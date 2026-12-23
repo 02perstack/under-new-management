@@ -302,7 +302,9 @@ static func spanish_gaps(node, path: String="") -> Array:
 	var gaps: Array=[]
 	if node is Dictionary:
 		if node.has("en") and node.size()<=2 and node.en is String and not node.has("es"): return [path]
-		for k in node: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
+		for k in node:
+			if str(k)=="label" and node[k] is String: gaps.append(path+"/label") # a bare label is English on a Spanish page
+			else: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
 	elif node is Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps

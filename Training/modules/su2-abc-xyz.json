@@ -304,7 +304,10 @@
 				"items": [
 					{
 						"id": "i38",
-						"label": "CV of item 38 (%)",
+						"label": {
+							"en": "CV of item 38 (%)",
+							"es": "CV del artículo 38 (%)"
+						},
 						"expect": {
 							"value": 25.1
 						},
@@ -327,7 +330,10 @@
 					},
 					{
 						"id": "i19",
-						"label": "CV of item 19 (%)",
+						"label": {
+							"en": "CV of item 19 (%)",
+							"es": "CV del artículo 19 (%)"
+						},
 						"expect": {
 							"value": 34.0
 						},
@@ -350,7 +356,10 @@
 					},
 					{
 						"id": "i44",
-						"label": "CV of item 44 (%)",
+						"label": {
+							"en": "CV of item 44 (%)",
+							"es": "CV del artículo 44 (%)"
+						},
 						"expect": {
 							"value": 65.3
 						},
@@ -373,7 +382,10 @@
 					},
 					{
 						"id": "i16",
-						"label": "CV of item 16 (%)",
+						"label": {
+							"en": "CV of item 16 (%)",
+							"es": "CV del artículo 16 (%)"
+						},
 						"expect": {
 							"value": 113.0
 						},

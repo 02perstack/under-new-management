@@ -142,7 +142,10 @@
 				"items": [
 					{
 						"id": "cm_unit",
-						"label": "Contribution per unit ($)",
+						"label": {
+							"en": "Contribution per unit ($)",
+							"es": "Contribución por unidad ($)"
+						},
 						"expect": {
 							"value": 10
 						},
@@ -154,7 +157,10 @@
 					},
 					{
 						"id": "cm_ratio",
-						"label": "Contribution ratio (% of price)",
+						"label": {
+							"en": "Contribution ratio (% of price)",
+							"es": "Razón de contribución (% del precio)"
+						},
 						"expect": {
 							"value": 40
 						},
@@ -177,7 +183,10 @@
 					},
 					{
 						"id": "be_units",
-						"label": "Break-even (units a month)",
+						"label": {
+							"en": "Break-even (units a month)",
+							"es": "Punto de equilibrio (unidades al mes)"
+						},
 						"expect": {
 							"value": 2000
 						},
@@ -200,7 +209,10 @@
 					},
 					{
 						"id": "be_revenue",
-						"label": "Break-even revenue ($ a month)",
+						"label": {
+							"en": "Break-even revenue ($ a month)",
+							"es": "Ingresos de equilibrio ($ al mes)"
+						},
 						"expect": {
 							"value": 50000
 						},
@@ -248,7 +260,10 @@
 				"items": [
 					{
 						"id": "units_target",
-						"label": "Units for a $12,000 profit",
+						"label": {
+							"en": "Units for a $12,000 profit",
+							"es": "Unidades para una utilidad de $12,000"
+						},
 						"expect": {
 							"value": 3200
 						},
@@ -271,7 +286,10 @@
 					},
 					{
 						"id": "mos_pct",
-						"label": "Margin of safety (% of forecast sales)",
+						"label": {
+							"en": "Margin of safety (% of forecast sales)",
+							"es": "Margen de seguridad (% de las ventas pronosticadas)"
+						},
 						"expect": {
 							"value": 23.08
 						},
@@ -332,7 +350,10 @@
 				"items": [
 					{
 						"id": "cm",
-						"label": "Contribution per unit ($)",
+						"label": {
+							"en": "Contribution per unit ($)",
+							"es": "Contribución por unidad ($)"
+						},
 						"expect": {
 							"value": 80
 						},
@@ -344,7 +365,10 @@
 					},
 					{
 						"id": "be_units",
-						"label": "Break-even (units)",
+						"label": {
+							"en": "Break-even (units)",
+							"es": "Punto de equilibrio (unidades)"
+						},
 						"expect": {
 							"value": 225
 						},
@@ -367,7 +391,10 @@
 					},
 					{
 						"id": "be_rev",
-						"label": "Break-even revenue ($)",
+						"label": {
+							"en": "Break-even revenue ($)",
+							"es": "Ingresos de equilibrio ($)"
+						},
 						"expect": {
 							"value": 22500
 						},
@@ -379,7 +406,10 @@
 					},
 					{
 						"id": "target",
-						"label": "Units for $16,000 profit",
+						"label": {
+							"en": "Units for $16,000 profit",
+							"es": "Unidades para una utilidad de $16,000"
+						},
 						"expect": {
 							"value": 425
 						},
@@ -453,7 +483,10 @@
 				"items": [
 					{
 						"id": "indiff",
-						"label": "Volume where A and B earn the same profit (units)",
+						"label": {
+							"en": "Volume where A and B earn the same profit (units)",
+							"es": "Volumen en que A y B dan la misma utilidad (unidades)"
+						},
 						"expect": {
 							"value": 3000
 						},
@@ -465,7 +498,10 @@
 					},
 					{
 						"id": "profit_b_2600",
-						"label": "Profit of line B at 2,600 units ($)",
+						"label": {
+							"en": "Profit of line B at 2,600 units ($)",
+							"es": "Utilidad de la línea B con 2,600 unidades ($)"
+						},
 						"expect": {
 							"value": 3600
 						},
@@ -488,7 +524,10 @@
 					},
 					{
 						"id": "adv_b_3500",
-						"label": "B's profit minus A's profit at 3,500 units ($)",
+						"label": {
+							"en": "B's profit minus A's profit at 3,500 units ($)",
+							"es": "Utilidad de B menos utilidad de A con 3,500 unidades ($)"
+						},
 						"expect": {
 							"value": 3000
 						},
@@ -645,7 +684,10 @@
 			"items": [
 				{
 					"id": "cm_ratio",
-					"label": "Contribution ratio (% of price)",
+					"label": {
+						"en": "Contribution ratio (% of price)",
+						"es": "Razón de contribución (% del precio)"
+					},
 					"expect": {
 						"value": 62.5
 					},
@@ -668,7 +710,10 @@
 				},
 				{
 					"id": "be_units",
-					"label": "Break-even (visits a month)",
+					"label": {
+						"en": "Break-even (visits a month)",
+						"es": "Punto de equilibrio (consultas al mes)"
+					},
 					"expect": {
 						"value": 400
 					},

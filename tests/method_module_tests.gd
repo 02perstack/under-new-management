@@ -22,6 +22,7 @@ func run() -> void:
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
+		if any.has("module"): check(Module.spanish_gaps(any.module).is_empty(),"%s: Spanish for every text %s" % [id,Module.spanish_gaps(any.module)])
 		if any.has("module"): check(Module.without_sheet(any.module).is_empty(),"%s: each scenario with data needs a sheet with units in both languages. Without one: %s" % [id,Module.without_sheet(any.module)])
 	var loaded: Dictionary=Module.load_file(Module.DIR+"framework-example.json")
 	check(loaded.has("module"),"the framework example loads: "+str(loaded.get("error","")))
@@ -31,6 +32,8 @@ func run() -> void:
 
 	var bare: Dictionary=m.duplicate(true)
 	bare.scenarios[0].erase("sheet")
+	bare.scenarios[0].task.items[0].label="MTBF (hours)"
+	check(Module.spanish_gaps(bare)==["/scenarios/0/task/items/0/label"],"a label in English only is a Spanish gap: "+str(Module.spanish_gaps(bare)))
 	bare.follow_up_case.data={"hours":[1]}
 	bare.follow_up_case.sheet=[]
 	check(Module.without_sheet(m).is_empty() and Module.without_sheet(bare)==[str(m.scenarios[0].id),str(m.follow_up_case.id)],"a scenario with data and no sheet, or an empty one, is reported: "+str(Module.without_sheet(bare)))

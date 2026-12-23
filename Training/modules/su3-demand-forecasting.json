@@ -155,7 +155,10 @@
 				"items": [
 					{
 						"id": "ma3",
-						"label": "3-month moving average forecast for month 9",
+						"label": {
+							"en": "3-month moving average forecast for month 9",
+							"es": "Pronóstico del mes 9 con media móvil de 3 meses"
+						},
 						"expect": {
 							"value": 112.0
 						},
@@ -178,7 +181,10 @@
 					},
 					{
 						"id": "ses",
-						"label": "Smoothing forecast for month 9 (alpha 0.3)",
+						"label": {
+							"en": "Smoothing forecast for month 9 (alpha 0.3)",
+							"es": "Pronóstico del mes 9 con suavizado (alfa 0.3)"
+						},
 						"expect": {
 							"value": 109.63
 						},
@@ -251,7 +257,10 @@
 				"items": [
 					{
 						"id": "bias_02",
-						"label": "Bias at alpha 0.2 (units a month)",
+						"label": {
+							"en": "Bias at alpha 0.2 (units a month)",
+							"es": "Sesgo con alfa 0.2 (unidades al mes)"
+						},
 						"expect": {
 							"value": -20.57
 						},
@@ -263,7 +272,10 @@
 					},
 					{
 						"id": "bias_07",
-						"label": "Bias at alpha 0.7 (units a month)",
+						"label": {
+							"en": "Bias at alpha 0.7 (units a month)",
+							"es": "Sesgo con alfa 0.7 (unidades al mes)"
+						},
 						"expect": {
 							"value": -9.03
 						},
@@ -275,7 +287,10 @@
 					},
 					{
 						"id": "better_alpha",
-						"label": "Alpha you would use (0.2 or 0.7)",
+						"label": {
+							"en": "Alpha you would use (0.2 or 0.7)",
+							"es": "Alfa que usarías (0.2 o 0.7)"
+						},
 						"expect": {
 							"value": 0.7
 						},
@@ -341,7 +356,10 @@
 				"items": [
 					{
 						"id": "f1961",
-						"label": "Forecast for 1961",
+						"label": {
+							"en": "Forecast for 1961",
+							"es": "Pronóstico de 1961"
+						},
 						"expect": {
 							"value": 39.12
 						},
@@ -364,7 +382,10 @@
 					},
 					{
 						"id": "f1962",
-						"label": "Forecast for 1962",
+						"label": {
+							"en": "Forecast for 1962",
+							"es": "Pronóstico de 1962"
+						},
 						"expect": {
 							"value": 45.1
 						},
@@ -376,7 +397,10 @@
 					},
 					{
 						"id": "f1965",
-						"label": "Forecast for 1965",
+						"label": {
+							"en": "Forecast for 1965",
+							"es": "Pronóstico de 1965"
+						},
 						"expect": {
 							"value": 25.0
 						},
@@ -434,7 +458,10 @@
 				"items": [
 					{
 						"id": "ma3_clean",
-						"label": "3-month moving average for month 9 with month 6 corrected",
+						"label": {
+							"en": "3-month moving average for month 9 with month 6 corrected",
+							"es": "Media móvil de 3 meses para el mes 9 con el mes 6 corregido"
+						},
 						"expect": {
 							"value": 100.67
 						},
@@ -457,7 +484,10 @@
 					},
 					{
 						"id": "excess",
-						"label": "Extra units you would buy using the raw forecast",
+						"label": {
+							"en": "Extra units you would buy using the raw forecast",
+							"es": "Unidades de más que comprarías con el pronóstico sin corregir"
+						},
 						"expect": {
 							"value": 66.67
 						},
@@ -638,7 +668,10 @@
 			"items": [
 				{
 					"id": "ses",
-					"label": "Forecast for month 7 (alpha 0.4)",
+					"label": {
+						"en": "Forecast for month 7 (alpha 0.4)",
+						"es": "Pronóstico del mes 7 (alfa 0.4)"
+					},
 					"expect": {
 						"value": 58.3
 					},

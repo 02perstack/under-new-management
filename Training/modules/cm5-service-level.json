@@ -361,7 +361,10 @@
         "items": [
           {
             "id": "cost95",
-            "label": "Yearly holding cost of the buffer at 95% ($)",
+            "label": {
+              "en": "Yearly holding cost of the buffer at 95% ($)",
+              "es": "Costo anual de mantener el colchón al 95 % ($)"
+            },
             "expect": {
               "value": 10575
             },
@@ -373,7 +376,10 @@
           },
           {
             "id": "extra99",
-            "label": "Extra yearly cost of 99% over 95% ($)",
+            "label": {
+              "en": "Extra yearly cost of 99% over 95% ($)",
+              "es": "Costo anual adicional de 99 % frente a 95 % ($)"
+            },
             "expect": {
               "value": 4450
             },
@@ -396,7 +402,10 @@
           },
           {
             "id": "per_point",
-            "label": "Extra cost per point, 95% to 99% ($)",
+            "label": {
+              "en": "Extra cost per point, 95% to 99% ($)",
+              "es": "Costo adicional por punto, de 95 % a 99 % ($)"
+            },
             "expect": {
               "value": 1112.5
             },

@@ -161,7 +161,10 @@
 				"items": [
 					{
 						"id": "duty",
-						"label": "Duty (currency units)",
+						"label": {
+							"en": "Duty (currency units)",
+							"es": "Arancel (unidades monetarias)"
+						},
 						"expect": {
 							"value": 800
 						},
@@ -184,7 +187,10 @@
 					},
 					{
 						"id": "landed",
-						"label": "Landed outlay (currency units)",
+						"label": {
+							"en": "Landed outlay (currency units)",
+							"es": "Costo puesto en destino (unidades monetarias)"
+						},
 						"expect": {
 							"value": 11400
 						},
@@ -297,7 +303,10 @@
 				"items": [
 					{
 						"id": "tv",
-						"label": "Transaction value of the toys ($)",
+						"label": {
+							"en": "Transaction value of the toys ($)",
+							"es": "Valor de transacción de los juguetes ($)"
+						},
 						"expect": {
 							"value": 2200
 						},
@@ -329,7 +338,10 @@
 					},
 					{
 						"id": "cif",
-						"label": "Value with insurance and freight ($)",
+						"label": {
+							"en": "Value with insurance and freight ($)",
+							"es": "Valor con seguro y flete ($)"
+						},
 						"expect": {
 							"value": 13500
 						},
@@ -341,7 +353,10 @@
 					},
 					{
 						"id": "duty",
-						"label": "Illustrative duty ($)",
+						"label": {
+							"en": "Illustrative duty ($)",
+							"es": "Arancel ilustrativo ($)"
+						},
 						"expect": {
 							"value": 675
 						},
@@ -353,7 +368,10 @@
 					},
 					{
 						"id": "vat",
-						"label": "Illustrative VAT ($)",
+						"label": {
+							"en": "Illustrative VAT ($)",
+							"es": "IVA ilustrativo ($)"
+						},
 						"expect": {
 							"value": 2693.25
 						},
@@ -520,7 +538,10 @@
 			"items": [
 				{
 					"id": "duty",
-					"label": "Duty (currency units)",
+					"label": {
+						"en": "Duty (currency units)",
+						"es": "Arancel (unidades monetarias)"
+					},
 					"expect": {
 						"value": 200
 					},
@@ -532,7 +553,10 @@
 				},
 				{
 					"id": "landed",
-					"label": "Landed outlay (currency units)",
+					"label": {
+						"en": "Landed outlay (currency units)",
+						"es": "Costo puesto en destino (unidades monetarias)"
+					},
 					"expect": {
 						"value": 4800
 					},

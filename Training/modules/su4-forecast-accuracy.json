@@ -167,7 +167,10 @@
 				"items": [
 					{
 						"id": "mape",
-						"label": "MAPE (%)",
+						"label": {
+							"en": "MAPE (%)",
+							"es": "MAPE (%)"
+						},
 						"expect": {
 							"value": 6.45
 						},
@@ -190,7 +193,10 @@
 					},
 					{
 						"id": "bias",
-						"label": "Bias (units a month)",
+						"label": {
+							"en": "Bias (units a month)",
+							"es": "Sesgo (unidades al mes)"
+						},
 						"expect": {
 							"value": 8.33
 						},
@@ -202,7 +208,10 @@
 					},
 					{
 						"id": "tracking",
-						"label": "Tracking signal",
+						"label": {
+							"en": "Tracking signal",
+							"es": "Señal de seguimiento"
+						},
 						"expect": {
 							"value": 6.0
 						},
@@ -276,7 +285,10 @@
 				"items": [
 					{
 						"id": "mape_a",
-						"label": "MAPE of A (%)",
+						"label": {
+							"en": "MAPE of A (%)",
+							"es": "MAPE de A (%)"
+						},
 						"expect": {
 							"value": 7.07
 						},
@@ -288,7 +300,10 @@
 					},
 					{
 						"id": "mape_b",
-						"label": "MAPE of B (%)",
+						"label": {
+							"en": "MAPE of B (%)",
+							"es": "MAPE de B (%)"
+						},
 						"expect": {
 							"value": 5.77
 						},
@@ -300,7 +315,10 @@
 					},
 					{
 						"id": "tracking_b",
-						"label": "Tracking signal of B",
+						"label": {
+							"en": "Tracking signal of B",
+							"es": "Señal de seguimiento de B"
+						},
 						"expect": {
 							"value": 6.0
 						},
@@ -312,7 +330,10 @@
 					},
 					{
 						"id": "fix_first",
-						"label": "Who to ask to fix first (1 = A, 2 = B)",
+						"label": {
+							"en": "Who to ask to fix first (1 = A, 2 = B)",
+							"es": "A quién pedir que corrija primero (1 = A, 2 = B)"
+						},
 						"expect": {
 							"value": 2
 						},
@@ -435,7 +456,10 @@
 				"items": [
 					{
 						"id": "mae",
-						"label": "MAE (index points)",
+						"label": {
+							"en": "MAE (index points)",
+							"es": "MAE (puntos del índice)"
+						},
 						"expect": {
 							"value": 453.52
 						},
@@ -447,7 +471,10 @@
 					},
 					{
 						"id": "mape",
-						"label": "MAPE (%)",
+						"label": {
+							"en": "MAPE (%)",
+							"es": "MAPE (%)"
+						},
 						"expect": {
 							"value": 12.7
 						},
@@ -470,7 +497,10 @@
 					},
 					{
 						"id": "bias",
-						"label": "Bias (index points, forecast minus actual)",
+						"label": {
+							"en": "Bias (index points, forecast minus actual)",
+							"es": "Sesgo (puntos del índice, pronóstico menos real)"
+						},
 						"expect": {
 							"value": -330.7
 						},
@@ -623,7 +653,10 @@
 			"items": [
 				{
 					"id": "mape",
-					"label": "MAPE (%) skipping the zero month",
+					"label": {
+						"en": "MAPE (%) skipping the zero month",
+						"es": "MAPE (%) sin contar el mes con cero"
+					},
 					"expect": {
 						"value": 9.52
 					},
@@ -646,7 +679,10 @@
 				},
 				{
 					"id": "bias",
-					"label": "Bias (units a month, all four months)",
+					"label": {
+						"en": "Bias (units a month, all four months)",
+						"es": "Sesgo (unidades al mes, los cuatro meses)"
+					},
 					"expect": {
 						"value": 5
 					},

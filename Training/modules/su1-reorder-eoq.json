@@ -146,7 +146,10 @@
 				"items": [
 					{
 						"id": "eoq",
-						"label": "EOQ (units)",
+						"label": {
+							"en": "EOQ (units)",
+							"es": "EOQ (unidades)"
+						},
 						"expect": {
 							"value": 774.6
 						},
@@ -169,7 +172,10 @@
 					},
 					{
 						"id": "total_cost",
-						"label": "Yearly ordering + holding cost at the EOQ ($)",
+						"label": {
+							"en": "Yearly ordering + holding cost at the EOQ ($)",
+							"es": "Costo anual de pedir más mantener con el EOQ ($)"
+						},
 						"expect": {
 							"value": 1549.2
 						},
@@ -181,7 +187,10 @@
 					},
 					{
 						"id": "cost_at_500",
-						"label": "Same cost ordering 500 at a time ($)",
+						"label": {
+							"en": "Same cost ordering 500 at a time ($)",
+							"es": "El mismo costo pidiendo de 500 en 500 ($)"
+						},
 						"expect": {
 							"value": 1700
 						},
@@ -341,7 +350,10 @@
 				"items": [
 					{
 						"id": "safety",
-						"label": "Safety stock (units)",
+						"label": {
+							"en": "Safety stock (units)",
+							"es": "Existencia de seguridad (unidades)"
+						},
 						"expect": {
 							"value": 29.4
 						},
@@ -364,7 +376,10 @@
 					},
 					{
 						"id": "rop",
-						"label": "Reorder point (units)",
+						"label": {
+							"en": "Reorder point (units)",
+							"es": "Punto de reorden (unidades)"
+						},
 						"expect": {
 							"value": 229.4
 						},
@@ -431,7 +446,10 @@
 				"items": [
 					{
 						"id": "eoq",
-						"label": "EOQ (units)",
+						"label": {
+							"en": "EOQ (units)",
+							"es": "EOQ (unidades)"
+						},
 						"expect": {
 							"stat": "eoq",
 							"args": [
@@ -448,7 +466,10 @@
 					},
 					{
 						"id": "safety95",
-						"label": "Safety stock at 95% (units)",
+						"label": {
+							"en": "Safety stock at 95% (units)",
+							"es": "Existencia de seguridad al 95 % (unidades)"
+						},
 						"expect": {
 							"value": 423
 						},
@@ -471,7 +492,10 @@
 					},
 					{
 						"id": "rop95",
-						"label": "Reorder point at 95% (units)",
+						"label": {
+							"en": "Reorder point at 95% (units)",
+							"es": "Punto de reorden al 95 % (unidades)"
+						},
 						"expect": {
 							"value": 923
 						},
@@ -494,7 +518,10 @@
 					},
 					{
 						"id": "safety99",
-						"label": "Safety stock at 99% (units)",
+						"label": {
+							"en": "Safety stock at 99% (units)",
+							"es": "Existencia de seguridad al 99 % (unidades)"
+						},
 						"expect": {
 							"value": 601
 						},
@@ -661,7 +688,10 @@
 				"items": [
 					{
 						"id": "sd_lt",
-						"label": "Std deviation of demand over the lead time (units)",
+						"label": {
+							"en": "Std deviation of demand over the lead time (units)",
+							"es": "Desviación estándar de la demanda durante el plazo (unidades)"
+						},
 						"expect": {
 							"value": 81.98
 						},
@@ -673,7 +703,10 @@
 					},
 					{
 						"id": "safety",
-						"label": "Safety stock (units)",
+						"label": {
+							"en": "Safety stock (units)",
+							"es": "Existencia de seguridad (unidades)"
+						},
 						"expect": {
 							"value": 134.8
 						},
@@ -696,7 +729,10 @@
 					},
 					{
 						"id": "rop",
-						"label": "Reorder point (units)",
+						"label": {
+							"en": "Reorder point (units)",
+							"es": "Punto de reorden (unidades)"
+						},
 						"expect": {
 							"value": 334.8
 						},
@@ -875,7 +911,10 @@
 			"items": [
 				{
 					"id": "holding",
-					"label": "Holding cost per roll per year ($)",
+					"label": {
+						"en": "Holding cost per roll per year ($)",
+						"es": "Costo de mantener un rollo un año ($)"
+					},
 					"expect": {
 						"value": 3
 					},
@@ -887,7 +926,10 @@
 				},
 				{
 					"id": "eoq",
-					"label": "EOQ (rolls)",
+					"label": {
+						"en": "EOQ (rolls)",
+						"es": "EOQ (rollos)"
+					},
 					"expect": {
 						"value": 316.2
 					},
@@ -910,7 +952,10 @@
 				},
 				{
 					"id": "orders",
-					"label": "Orders per year at the EOQ",
+					"label": {
+						"en": "Orders per year at the EOQ",
+						"es": "Pedidos al año con el EOQ"
+					},
 					"expect": {
 						"value": 15.8
 					},
@@ -922,7 +967,10 @@
 				},
 				{
 					"id": "rop",
-					"label": "Reorder point (rolls)",
+					"label": {
+						"en": "Reorder point (rolls)",
+						"es": "Punto de reorden (rollos)"
+					},
 					"expect": {
 						"value": 238.8
 					},

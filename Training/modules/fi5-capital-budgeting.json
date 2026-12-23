@@ -147,7 +147,10 @@
 				"items": [
 					{
 						"id": "payback",
-						"label": "Payback (years)",
+						"label": {
+							"en": "Payback (years)",
+							"es": "Recuperación (años)"
+						},
 						"expect": {
 							"value": 2.5
 						},
@@ -159,7 +162,10 @@
 					},
 					{
 						"id": "npv",
-						"label": "NPV at 10% ($)",
+						"label": {
+							"en": "NPV at 10% ($)",
+							"es": "VPN al 10% ($)"
+						},
 						"expect": {
 							"value": 26795
 						},
@@ -182,7 +188,10 @@
 					},
 					{
 						"id": "irr",
-						"label": "IRR (%)",
+						"label": {
+							"en": "IRR (%)",
+							"es": "TIR (%)"
+						},
 						"expect": {
 							"value": 21.86
 						},
@@ -247,7 +256,10 @@
 				"items": [
 					{
 						"id": "payback_a",
-						"label": "Payback of A (years)",
+						"label": {
+							"en": "Payback of A (years)",
+							"es": "Recuperación de A (años)"
+						},
 						"expect": {
 							"value": 1.67
 						},
@@ -259,7 +271,10 @@
 					},
 					{
 						"id": "payback_b",
-						"label": "Payback of B (years)",
+						"label": {
+							"en": "Payback of B (years)",
+							"es": "Recuperación de B (años)"
+						},
 						"expect": {
 							"value": 3.13
 						},
@@ -271,7 +286,10 @@
 					},
 					{
 						"id": "npv_a",
-						"label": "NPV of A at 10% ($)",
+						"label": {
+							"en": "NPV of A at 10% ($)",
+							"es": "VPN de A al 10% ($)"
+						},
 						"expect": {
 							"value": 4132
 						},
@@ -283,7 +301,10 @@
 					},
 					{
 						"id": "npv_b",
-						"label": "NPV of B at 10% ($)",
+						"label": {
+							"en": "NPV of B at 10% ($)",
+							"es": "VPN de B al 10% ($)"
+						},
 						"expect": {
 							"value": 27669
 						},
@@ -295,7 +316,10 @@
 					},
 					{
 						"id": "higher_npv",
-						"label": "Option with the higher NPV (1 = A, 2 = B)",
+						"label": {
+							"en": "Option with the higher NPV (1 = A, 2 = B)",
+							"es": "Opción con mayor VPN (1 = A, 2 = B)"
+						},
 						"expect": {
 							"value": 2
 						},
@@ -329,7 +353,7 @@
 			},
 			"brief": {
 				"en": "Three textbook cases. (1) $40,000 is invested and returns 10,000, 10,000, 5,000, 5,000, 7,500 and 7,500 in years 1 to 6: find the payback. (2) A postage meter costs $135,000 and returns $40,000 a year for 5 years: find the NPV at 10%. (3) Welding equipment costs $312,000 and returns $49,944 a year for 9 years: find the IRR.",
-				"es": "Tres casos de libro. (1) Se invierten $40,000, que devuelven 10,000, 10,000, 5,000, 5,000, 7,500 y 7,500 en los años 1 a 6: halla el plazo de recuperación. (2) Una franqueadora cuesta $135,000 y devuelve $40,000 al año durante 5 años: halla el VAN al 10 %. (3) Un equipo de soldadura cuesta $312,000 y devuelve $49,944 al año durante 9 años: halla la TIR."
+				"es": "Tres casos de libro. (1) Se invierten $40,000, que devuelven 10,000, 10,000, 5,000, 5,000, 7,500 y 7,500 en los años 1 a 6: halla el plazo de recuperación. (2) Una franqueadora cuesta $135,000 y devuelve $40,000 al año durante 5 años: halla el VPN al 10 %. (3) Un equipo de soldadura cuesta $312,000 y devuelve $49,944 al año durante 9 años: halla la TIR."
 			},
 			"sheet": [
 				{
@@ -378,14 +402,17 @@
 			},
 			"imperfect": {
 				"en": "The textbook prints rounded table factors, so its NPV differs from exact discounting by a few dollars.",
-				"es": "El libro imprime factores de tabla redondeados, así que su VAN difiere en unos dólares del descuento exacto."
+				"es": "El libro imprime factores de tabla redondeados, así que su VPN difiere en unos dólares del descuento exacto."
 			},
 			"task": {
 				"type": "calculation",
 				"items": [
 					{
 						"id": "payback",
-						"label": "Payback of case 1 (years)",
+						"label": {
+							"en": "Payback of case 1 (years)",
+							"es": "Recuperación del caso 1 (años)"
+						},
 						"expect": {
 							"value": 5.33
 						},
@@ -408,7 +435,10 @@
 					},
 					{
 						"id": "npv",
-						"label": "NPV of case 2 ($)",
+						"label": {
+							"en": "NPV of case 2 ($)",
+							"es": "VPN del caso 2 ($)"
+						},
 						"expect": {
 							"value": 16631
 						},
@@ -431,7 +461,10 @@
 					},
 					{
 						"id": "irr",
-						"label": "IRR of case 3 (%)",
+						"label": {
+							"en": "IRR of case 3 (%)",
+							"es": "TIR del caso 3 (%)"
+						},
 						"expect": {
 							"value": 8.0
 						},
@@ -483,7 +516,10 @@
 				"items": [
 					{
 						"id": "npv10",
-						"label": "NPV at 10% ($)",
+						"label": {
+							"en": "NPV at 10% ($)",
+							"es": "VPN al 10% ($)"
+						},
 						"expect": {
 							"value": 2066
 						},
@@ -495,7 +531,10 @@
 					},
 					{
 						"id": "n_irr",
-						"label": "How many rates make NPV zero",
+						"label": {
+							"en": "How many rates make NPV zero",
+							"es": "Cuántas tasas hacen el VPN cero"
+						},
 						"expect": {
 							"value": 2
 						},
@@ -518,7 +557,10 @@
 					},
 					{
 						"id": "irr_high",
-						"label": "The higher IRR (%)",
+						"label": {
+							"en": "The higher IRR (%)",
+							"es": "La TIR mayor (%)"
+						},
 						"expect": {
 							"value": 60
 						},
@@ -541,7 +583,7 @@
 			},
 			"brief": {
 				"en": "Choose what to fund this year and say why. Capital is limited to $200,000, the funded projects together must have an NPV of at least $20,000 at 10%, and the press guard is required by the site's safety rule.",
-				"es": "Elige qué financiar este año y di por qué. El capital se limita a $200,000, los proyectos financiados deben sumar un VAN de al menos $20,000 al 10 %, y el resguardo de la prensa lo exige la regla de seguridad de la planta."
+				"es": "Elige qué financiar este año y di por qué. El capital se limita a $200,000, los proyectos financiados deben sumar un VPN de al menos $20,000 al 10 %, y el resguardo de la prensa lo exige la regla de seguridad de la planta."
 			},
 			"data": {
 				"capital_limit": 200000,
@@ -631,7 +673,7 @@
 						"min": 20000,
 						"text": {
 							"en": "The funded projects add at least $20,000 of NPV",
-							"es": "Los proyectos financiados aportan al menos $20,000 de VAN"
+							"es": "Los proyectos financiados aportan al menos $20,000 de VPN"
 						},
 						"why": {
 							"en": "Below this the plan ties up cash for too little return.",
@@ -697,7 +739,10 @@
 			"items": [
 				{
 					"id": "payback",
-					"label": "Payback (years)",
+					"label": {
+						"en": "Payback (years)",
+						"es": "Recuperación (años)"
+					},
 					"expect": {
 						"value": 2.67
 					},
@@ -709,7 +754,10 @@
 				},
 				{
 					"id": "npv",
-					"label": "NPV at 12% ($)",
+					"label": {
+						"en": "NPV at 12% ($)",
+						"es": "VPN al 12% ($)"
+					},
 					"expect": {
 						"value": 11120
 					},
@@ -732,7 +780,10 @@
 				},
 				{
 					"id": "irr",
-					"label": "IRR (%)",
+					"label": {
+						"en": "IRR (%)",
+						"es": "TIR (%)"
+					},
 					"expect": {
 						"value": 18.45
 					},
@@ -1260,11 +1311,11 @@
 	"disagreements": [
 		{
 			"en": "Using IRR to choose between projects. OpenStax's drill press example picks the option with the 12% IRR when money is limited. The MIT lecture says the IRR rule ignores scale and to use NPV, and ACCA shows a higher IRR with a lower NPV.",
-			"es": "Usar la TIR para elegir entre proyectos. El ejemplo del taladro de OpenStax elige la opción con TIR de 12 % cuando el dinero es limitado. La clase del MIT dice que la regla de la TIR no tiene en cuenta la escala y que hay que usar el VAN, y ACCA muestra una TIR mayor con un VAN menor."
+			"es": "Usar la TIR para elegir entre proyectos. El ejemplo del taladro de OpenStax elige la opción con TIR de 12 % cuando el dinero es limitado. La clase del MIT dice que la regla de la TIR no tiene en cuenta la escala y que hay que usar el VPN, y ACCA muestra una TIR mayor con un VPN menor."
 		},
 		{
 			"en": "How exact the figures are. OpenStax reads rounded factors from a table and prints an NPV of $16,640 for a case where exact discounting gives $16,631. ACCA gets an IRR of about 9% from tables and 9.9% by interpolation for the same project.",
-			"es": "Qué tan exactas son las cifras. OpenStax lee factores redondeados de una tabla e imprime un VAN de $16,640 donde el descuento exacto da $16,631. ACCA obtiene para un mismo proyecto una TIR cercana a 9 % con tablas y 9.9 % por interpolación."
+			"es": "Qué tan exactas son las cifras. OpenStax lee factores redondeados de una tabla e imprime un VPN de $16,640 donde el descuento exacto da $16,631. ACCA obtiene para un mismo proyecto una TIR cercana a 9 % con tablas y 9.9 % por interpolación."
 		}
 	],
 	"registers": {
@@ -1349,7 +1400,7 @@
 						],
 						"why": {
 							"en": "The guard is a required safety control. Its negative NPV is a cost of operating, never a reason to leave people exposed.",
-							"es": "El resguardo es un control de seguridad obligatorio. Su VAN negativo es un costo de funcionar, nunca una razón para dejar expuestas a las personas."
+							"es": "El resguardo es un control de seguridad obligatorio. Su VPN negativo es un costo de funcionar, nunca una razón para dejar expuestas a las personas."
 						}
 					}
 				}
