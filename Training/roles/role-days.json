@@ -158,29 +158,33 @@
       "research": {
         "duties": [
           {
-            "text": "Assembles, operates and checks parts at a workstation to a work instruction and visually inspects them.",
+            "text": "Works to specifications from work orders and blueprints, checks the quality of parts, and rotates through the tasks of a production process.",
             "source": "onet-51-2092"
           }
         ],
         "rhythm": [
           {
-            "text": "Repetitive paced work in short cycles, with a start-of-shift briefing and a handover at the end.",
+            "text": "Time pressure is common every day, and about half of the workers surveyed repeat the same motions almost all the time.",
             "source": "onet-51-2092"
           }
         ],
         "authority": [
           {
-            "text": "An operator follows the work instruction and reports problems; anyone can stop for danger. The formal stop-work action on the game's safety record is limited to the floor lead or general manager as a game setting, and restarting or overriding needs authority.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that every worker can start or ask for a temporary stop of work they believe is unsafe. The formal stop-work action on the game's safety record is limited to the floor lead or general manager as a game setting. That restarting or overriding needs authority is the game's rule too.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Machine guards must be kept in place and used; hazardous energy is controlled by lockout, done by authorised people.",
+            "text": "Machines must be guarded so that operators and people nearby are protected from the point of operation and moving parts.",
             "source": "osha-1910-212"
           },
           {
-            "text": "Workers have a right to raise safety concerns without retaliation.",
+            "text": "Lockout for servicing a machine is done only by authorised employees.",
+            "source": "osha-1910-147"
+          },
+          {
+            "text": "Nobody may be dismissed or treated worse for making a safety complaint or using a right under the Act.",
             "source": "osha-11c"
           }
         ],
@@ -188,26 +192,42 @@
           {
             "id": "onet-51-2092",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 51-2092.00, Team Assemblers",
-            "read_in_this_build": false
+            "title": "Team Assemblers, 51-2092.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/51-2092.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "osha-rp-2016",
+            "publisher": "U.S. OSHA",
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-1910-212",
             "publisher": "U.S. OSHA",
             "title": "29 CFR 1910.212 General requirements for all machines",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
+          },
+          {
+            "id": "osha-1910-147",
+            "publisher": "U.S. OSHA",
+            "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-11c",
             "publisher": "U.S. OSHA",
             "title": "Occupational Safety and Health Act of 1970, section 11(c)",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/oshact/section_11",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
