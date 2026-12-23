@@ -91,6 +91,7 @@ const UI={
 	"The saved copy (Ghost) kept %d.":"La copia guardada (Ghost) cumplió %d.",
 	"An order that arrives late pays %d%% of its price.":"Un pedido que llega tarde paga el %d%% de su precio.",
 	"The floor has no machine for: %s.":"En la planta no hay ninguna máquina para: %s.",
+	"%d of %d missed orders had no material.":"%d de los %d pedidos fuera de plazo no tenían material.",
 	"Late orders lost most time before %s: %s in all, compared with the quickest order.":"Los pedidos tardíos perdieron más tiempo antes de %s: %s en total, comparados con el pedido más rápido.",
 	"Save a copy, shorten the walk to %s, and compare.":"Guarda una copia, acorta el recorrido hasta %s y compara.",
 	"Place the missing machines in Build, then run the shift.":"Coloca en Construir las máquinas que faltan y luego inicia el turno.",

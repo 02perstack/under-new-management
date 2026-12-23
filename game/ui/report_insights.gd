@@ -51,6 +51,9 @@ static func verdict(model, ghost) -> String:
 static func cause(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return ""
+	var starved: Array=without_material(model)
+	if not starved.is_empty():
+		return L.f("%d of %d missed orders had no material.",[starved.size(),late_orders(model).size()])+" "+L.dynamic(model.reason(starved[0]))+"\n"+L.f("Try next: %s",L.t("Save a copy, buy the missing material earlier and compare." if before_next_shift(model).is_empty() else "Order what the next shift needs"))
 	var open: String="" if worst.status=="Delivered" else suggestion(model)
 	if open.contains("\n"): return open
 	var waits: Dictionary=late_waits(model)
@@ -63,6 +66,7 @@ static func cause(model) -> String:
 static func cause_kind(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return ""
+	if not without_material(model).is_empty(): return "material"
 	var kind: String="" if worst.status=="Delivered" else holdup(model,worst)
 	return kind if kind!="" or longest_wait(late_waits(model))<0 else "wait"
 
@@ -228,11 +232,19 @@ static func before_next_shift(model) -> String:
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
 static func worst_late(model) -> Dictionary:
 	var worst: Dictionary={}
-	for job in model.s.jobs:
-		if not counted(model,job): continue
-		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
-		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
+	for job in late_orders(model):
+		if worst.is_empty() or job.wait>worst.wait: worst=job
 	return worst
+
+static func late_orders(model) -> Array:
+	return model.s.jobs.filter(func(job): return counted(model,job) and (job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute))
+
+## The late orders that cannot start for want of material, when they are most of the late ones; else none. They have no waiting
+## time on record, so a few delivered orders would otherwise name the cause for all of them.
+static func without_material(model) -> Array:
+	var late: Array=late_orders(model)
+	var starved: Array=late.filter(func(job): return job.status!="Delivered" and holdup(model,job)=="material")
+	return starved if starved.size()*2>late.size() else []
 
 ## #431: the missed promise traced to what its record holds, then two responses with what each keeps.
 ## Neither is presented as the only answer; the original due minute is never rewritten.

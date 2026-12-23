@@ -41,9 +41,10 @@ func run() -> void:
 	await rush()
 	await empty_campaign()
 	await working_shop()
+	await no_material()
 	await tools()
 	await door()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
@@ -151,6 +152,24 @@ func working_shop() -> void:
 	check(better.on_time()>game.model.on_time(),"a shorter walk to Assembly keeps %d promises, not %d" % [better.on_time(),game.model.on_time()])
 	for job in game.model.s.jobs: job.trace=[]
 	check(Insights.late_waits(game.model).is_empty() and not Insights.cause(game.model).contains("lost most time"),"without a record no step is blamed")
+
+## ACC-4980: a second shift without sheet stock. Three late orders of the first shift have left, six new ones never started.
+func no_material() -> void:
+	game.shell.launch(1,false)
+	await settle()
+	for shift in 2:
+		for plan in [game.model,game.ghost]:
+			while not plan.shift_ended(): plan.tick()
+		if shift==0: game.business_action("next_business_shift")
+	var model=game.model
+	var late: Array=Insights.late_orders(model)
+	var starved: Array=Insights.without_material(model)
+	check(late.size()==9 and starved.size()==6 and late.any(func(job): return job.status=="Delivered"),"six of the nine late orders never got material: %d of %d" % [starved.size(),late.size()])
+	game.show_report()
+	await settle()
+	var why: String=game.session_panels.comparison.get_node("ShiftCause").text
+	check(why=="6 of 9 missed orders had no material. Waiting for Sheet stock.\nTry next: Order what the next shift needs","the cause is the empty shelf, not a walk: "+why)
+	check(Insights.cause_kind(model)=="material" and game.session_panels.primary_action.text=="Order what the next shift needs","the lesson and the orange button say the same")
 
 func tools() -> void:
 	game.show_report()
