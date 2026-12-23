@@ -182,7 +182,7 @@ func sync(delta: float) -> void:
 		actions.visible=walk_pad.visible
 	if not visible: return
 	position=Vector2.ZERO
-	size=main.size
+	Scene.fit_window(self,main.size)
 	if eyes:
 		if not can_stand(Vector2i(at.round())): stand()  # another site, shift or save was opened, or a machine stands here now
 		walk(delta)

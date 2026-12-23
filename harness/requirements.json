@@ -28953,5 +28953,27 @@
     ],
     "dependencies": [],
     "next_action": "A native Spanish reader must check the names."
+  },
+  {
+    "id": "ACC-5200",
+    "description": "3D floor, first person and 3D view are sharp in a large window",
+    "acceptance": "floor_3d_tests.gd sharp(): a 2560 x 1600 window draws the floor at 2560 x 1600, a very large one at 2880 x 1800, a small one as before, and tiles stay where they are clicked; workshop_3d_tests.gd screen(): the 3D view does the same.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/floor_3d.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd",
+      "tests/workshop_3d_tests.gd",
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "Not tried on a 4K screen or a real phone."
   }
 ]

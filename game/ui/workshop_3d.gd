@@ -51,7 +51,6 @@ func _ready() -> void:
 	holder=SubViewportContainer.new()
 	holder.stretch=true
 	holder.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(holder)
 	view=SubViewport.new()
 	view.own_world_3d=true
@@ -73,7 +72,6 @@ func _ready() -> void:
 		refresh()
 		run_button.grab_focus.call_deferred()
 	else:
-		holder.anchor_right=LESSON_EDGE
 		show_model()
 		keep_focus()
 		bar.get_child(0).grab_focus.call_deferred()
@@ -247,6 +245,7 @@ func slide(delta: float) -> void:
 # ------------------------------------------------------------------ following the simulation
 
 func _process(delta: float) -> void:
+	Scene.fit_window(holder,Vector2(size.x*(1.0 if lesson.is_empty() else LESSON_EDGE),size.y))
 	if get_window().has_focus(): slide(delta)
 	if lesson.is_empty(): run_button.text=L.t("Pause" if main.running else "Run")
 	else: run_button.text=L.t("Movement off: reduced motion is on" if main.reduced_motion else "Start movement" if str(showing.row.clip).is_empty() else "Stop movement")

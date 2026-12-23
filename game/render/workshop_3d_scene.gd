@@ -17,6 +17,7 @@ const Hazards=preload("res://game/sim/hazards.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 const CrewProfile=preload("res://game/sim/crew_profile.gd")
 const WallView=preload("res://game/ui/wall_view.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const ReferenceCatalogue=preload("res://game/sim/reference_catalogue.gd")
 
 const RECIPES=["FR","ER","HR"]  # product models per sector
@@ -545,6 +546,15 @@ func _init() -> void:
 	sky.light_color=Color("c1e4ff")
 	sky.light_energy=0.14
 	add_child(sky)
+
+const SHARPEST=2.0  # shortcut: full sharpness up to 2880 x 1800; measure a 4K screen before raising it
+
+## A 3D picture is as large as its holder, in units of the 1440 x 900 interface. A larger window stretched it, so
+## the holder gets the window's own pixels and is scaled back to `room`.
+static func fit_window(holder: SubViewportContainer, room: Vector2) -> void:
+	var sharp: float=clampf(UiTheme.window_scale(holder.get_window().size),1.0,SHARPEST)
+	holder.size=room*sharp
+	holder.scale=Vector2.ONE/sharp
 
 func set_shadow_reach(metres: float) -> void:
 	for light in get_children(): if light is DirectionalLight3D and light.shadow_enabled: light.directional_shadow_max_distance=metres

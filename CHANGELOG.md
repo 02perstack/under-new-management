@@ -2,6 +2,9 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## A sharp 3D floor (23 December)
+- The 3D floor, first person and the 3D view are drawn with the window's own pixels, up to 2880 × 1800. Before, a large window showed a stretched picture with jagged edges.
+
 ## A lesson on low offers, and Spanish order names (23 December)
 - New lesson FI12: a customer offers less than your cost sheet says. Find what the order really changes, see what happens when the press is full, and answer six requests so that they pay for a new filter.
 - Spanish: the orders of all shipped cases have Spanish names, on every page and in the order search.
