@@ -39,7 +39,15 @@
             "benefit": "El control se mantiene, la persona responsable del turno tiene apoyo y la instrucción queda registrada.",
             "cost": "La visita puede ver una línea más lenta, y el jefe se enfada.",
             "debrief": "Negarse, ofrecer otra vía para la producción y escalar hace visible la decisión ante quienes pueden responder por ella."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              20
+            ]
+          ]
         },
         {
           "id": "stop-and-decide",
@@ -54,7 +62,15 @@
             "benefit": "La decisión la toma quien responde por la seguridad, no bajo presión en la planta.",
             "cost": "La línea se para y la visita se altera.",
             "debrief": "Parar y traer a la persona responsable de seguridad es defendible cuando la presión para anular la protección no se puede resolver en el turno."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "bypass-for-afternoon",
@@ -69,7 +85,15 @@
             "benefit": "El cliente ve una línea llena, y el calendario del jefe se mantiene.",
             "cost": "Una máquina funciona con su protección anulada, y quien la despeje después no tiene aviso.",
             "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita. La guía de Nueva Gales del Sur, en la fecha consultada, espera que las protecciones sean tan difíciles de anular o desactivar como sea razonablemente practicable."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -147,6 +171,18 @@
       "basis": {
         "version": 1,
         "digest": "03bb804bff055542"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The refusal, the other route to the output and the written message are played as a stop of 15 minutes. The customer visit is not simulated.",
+        "es": {
+          "note": "La negativa, la otra forma de lograr la producción y el mensaje por escrito se representan como una parada de 15 minutos. La visita del cliente no se simula."
+        }
       }
     },
     {
@@ -175,7 +211,15 @@
             "benefit": "El agua deja de llegar, así que el riesgo de resbalón baja para todos los que usan el paso.",
             "cost": "La línea de refrigeración se para mientras se hace la reparación.",
             "debrief": "Reparar el origen elimina la causa. Fregar solo traslada el problema a la siguiente hora."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              35
+            ]
+          ]
         },
         {
           "id": "drain-and-reroute",
@@ -190,7 +234,39 @@
             "benefit": "Personas y carros evitan la zona mojada mientras se resuelven el origen y el desagüe.",
             "cost": "La ruta es más larga, y el horario de los carros se retrasa.",
             "debrief": "Desviar el paso es defendible como medida provisional cuando el origen tarda; no es la solución en sí. Las normas federales de EE. UU., en la fecha consultada, esperan que un peligro en el suelo se corrija antes de usarlo, o que se impida el paso hasta entonces."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              12
+            ],
+            [
+              15,
+              "away",
+              [
+                2
+              ],
+              6
+            ],
+            [
+              30,
+              "away",
+              [
+                2
+              ],
+              6
+            ],
+            [
+              45,
+              "away",
+              [
+                2
+              ],
+              6
+            ]
+          ]
         },
         {
           "id": "mop-and-sign",
@@ -205,7 +281,15 @@
             "benefit": "La línea sigue funcionando, y el cartel muestra que el suelo se atiende.",
             "cost": "La fuga continúa, y el suelo resbala entre fregados, que es cuando la gente se cae.",
             "debrief": "Un cartel avisa del peligro; no lo elimina, y la fregona solo tapa la fuga una hora."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -283,6 +367,19 @@
       "basis": {
         "version": 1,
         "digest": "b77f9990015d12c3"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The wet spot is played as one work place. The longer route is played as three trips of six minutes. Rerouting ends the exposure here, but the leak still needs its repair. Mopping is not played as a fix.",
+        "es": {
+          "note": "La zona mojada se representa como un puesto de trabajo. La ruta más larga son tres viajes de seis minutos. El desvío termina aquí con la exposición, pero la fuga sigue pendiente de reparar. Fregar no cuenta como solución."
+        }
       }
     },
     {
