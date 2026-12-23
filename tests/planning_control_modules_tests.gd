@@ -128,6 +128,17 @@ func pr6() -> void:
 		check(Reg.accepts(s2[k+".flow"].accept[0],printed[k][2]) and Reg.accepts(s2[k+".late"].accept[0],printed[k][3]) and s2[k+".worst"].accept==[late.max()],"PR6 s2: the printed figures of %s are accepted" % k)
 		if printed[k][0]!="": check(dispatched(jobs,printed[k][0])==printed[k][1],"PR6: the game's rule %s runs the jobs in the printed order" % printed[k][0])
 		if k!="fcfs": check(jobs.keys().all(func(j): return s1["%s.%s" % [j,k]]==done[j]),"PR6 s1: finish days of "+k)
+	# s3: [now, first job, second job], a job as [hours here, hours elsewhere, due]. The keyed job has the lower ratio, and
+	# starting it never makes the longest delay worse than starting the other one. (Line 4 is a quality hold, not a race.)
+	var s3: Dictionary=Module.register_spec(m,"s3").answer.cells
+	var moments: Dictionary={"m1":[8,[2,6,20],[2,0,12]],"m2":[10,[2,6,20],[2,0,12]],"m3":[14,[4,0,12],[3,0,17]],"m5":[14,[1,7,22],[3,0,18]]}
+	var delay=func(now: int, one: Array, two: Array) -> int: return maxi(0,maxi(now+one[0]+one[1]-one[2],now+one[0]+two[0]+two[1]-two[2]))
+	for k in moments:
+		var at: Array=moments[k]
+		var ratios: Array=at.slice(1).map(func(j): return float(j[2]-at[0])/(j[0]+j[1]))
+		var first: bool=s3[k+".next"].accept==["a"]
+		check(Reg.accepts(s3[k+".first"].accept[0],ratios[0]) and Reg.accepts(s3[k+".second"].accept[0],ratios[1]) and first==(ratios[0]<ratios[1]),"PR6 s3: ratios and choice of "+k)
+		check(delay.call(at[0],at[1 if first else 2],at[2 if first else 1])<=delay.call(at[0],at[2 if first else 1],at[1 if first else 2]),"PR6 s3: the right answer of %s is also the better job to start" % k)
 	# s4 and f1: no plain rule keeps every promise, whoever asks for it; the module's stored rivals are those of the game's rules.
 	var good: Dictionary={"s4":["clinic","school","bakery","cinema","brewery","port","farm"],"f1":["emergency","study","surgery","dialysis","wards","clinic"]}
 	var plans: Dictionary={}
@@ -195,8 +206,9 @@ func pr7() -> void:
 	# s3: the cheapest plan does not fit the press; others pass.
 	var good: Dictionary={"brackets":[40,80,0,80,50,50],"covers":[40,0,70,0,40,30]}
 	var other: Dictionary={"brackets":[40,80,0,80,50,50],"covers":[30,10,70,0,40,30]}
-	check(fails(m,"s3",good).is_empty() and fails(m,"s3",other).is_empty() and fails(m,"s3",{"brackets":[40,80,0,80,50,60],"covers":[40,0,70,0,40,40]}).is_empty(),"PR7 create: different plans pass %s %s" % [fails(m,"s3",good),fails(m,"s3",other)])
+	check(fails(m,"s3",good).is_empty() and fails(m,"s3",other).is_empty() and fails(m,"s3",{"brackets":[40,80,0,80,50,55],"covers":[40,0,70,0,40,35]}).is_empty(),"PR7 create: different plans pass %s %s" % [fails(m,"s3",good),fails(m,"s3",other)])
 	check(fails(m,"s3",{"brackets":[40,80,0,130,0,50],"covers":[40,0,70,0,70,0]})==["ok.w4.brackets","crit.press"],"PR7 create: the cheapest plan, $670, does not fit week 4")
+	check(fails(m,"s3",{"brackets":[40,80,0,80,50,60],"covers":[40,0,70,0,40,40]})==["crit.press"],"PR7 create: ten more of each in the last week need 35 hours of 34")
 	check(fails(m,"s3",{"brackets":[40,60,20,80,50,50],"covers":[30,10,50,20,40,30]})==["ok.w4.covers","crit.press","crit.cost"],"PR7 create: a lot every week eats the press and the money")
 	check(fails(m,"s3",{"brackets":[100,0,100,0,100,0],"covers":[40,0,70,0,70,0]})==["crit.press"],"PR7 create: a lot every two weeks overfills the press")
 	check(fails(m,"s3",{"brackets":[40,80,0,80,50,40],"covers":[40,0,70,0,40,30]})==["crit.brackets"],"PR7 create: a customer without brackets")

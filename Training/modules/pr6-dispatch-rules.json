@@ -1523,15 +1523,15 @@
 				{
 					"id": "m1",
 					"label": {
-						"en": "08:00. P: 8 h of work, due 20:00. Q: 2 h, due 12:00",
-						"es": "08:00. P: 8 h de trabajo, entrega 20:00. Q: 2 h, entrega 12:00"
+						"en": "08:00. P: 2 h here, then 6 h elsewhere, due 20:00. Q: 2 h here and done, due 12:00",
+						"es": "08:00. P: 2 h aquí y luego 6 h en otras secciones, entrega 20:00. Q: 2 h aquí y listo, entrega 12:00"
 					}
 				},
 				{
 					"id": "m2",
 					"label": {
-						"en": "10:00, the machine only starts now. P: 8 h, due 20:00. Q: 2 h, due 12:00",
-						"es": "10:00, la máquina arranca ahora. P: 8 h, entrega 20:00. Q: 2 h, entrega 12:00"
+						"en": "10:00, the same two jobs: the machine only starts now. P: 2 h here, then 6 h elsewhere, due 20:00. Q: 2 h, due 12:00",
+						"es": "10:00, los mismos dos trabajos: la máquina arranca ahora. P: 2 h aquí y luego 6 h en otras secciones, entrega 20:00. Q: 2 h, entrega 12:00"
 					}
 				},
 				{
@@ -1566,8 +1566,15 @@
 							}
 						],
 						"why": {
-							"en": "12 hours left / 8 hours of work = 1.5.",
-							"es": "Quedan 12 horas / 8 horas de trabajo = 1,5."
+							"en": "12 hours left / (2 + 6) hours of work = 1.5.",
+							"es": "Quedan 12 horas / (2 + 6) horas de trabajo = 1,5."
+						},
+						"errors": {
+							"6": {
+								"en": "You counted only the 2 hours here. Six more hours wait in other departments.",
+								"es": "Has contado solo las 2 horas de aquí. Otras seis horas esperan en otras secciones.",
+								"misconception": "only_this_machine"
+							}
 						}
 					},
 					"m1.second": {
@@ -1587,8 +1594,8 @@
 							"a"
 						],
 						"why": {
-							"en": "P has less room: 1.5 against 2.",
-							"es": "P tiene menos margen: 1,5 frente a 2."
+							"en": "P has less room: 1.5 against 2. It leaves the machine at 10:00, so Q is still done by 12:00.",
+							"es": "P tiene menos margen: 1,5 frente a 2. Deja la máquina a las 10:00, así que Q aún termina a las 12:00."
 						},
 						"errors": {
 							"b": {
@@ -1610,6 +1617,11 @@
 							"es": "Han pasado dos horas: 10 / 8 = 1,25."
 						},
 						"errors": {
+							"5": {
+								"en": "You counted only the 2 hours here. Six more hours wait in other departments.",
+								"es": "Has contado solo las 2 horas de aquí. Otras seis horas esperan en otras secciones.",
+								"misconception": "only_this_machine"
+							},
 							"1.5": {
 								"en": "That was the ratio at 08:00. Two hours have gone since then.",
 								"es": "Esa era la razón a las 08:00. Han pasado dos horas.",
