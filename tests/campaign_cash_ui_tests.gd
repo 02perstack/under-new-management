@@ -66,8 +66,8 @@ func run() -> void:
 		var advance=report_button(game,"Continue to next shift")
 		assert(advance!=null)
 		# #1211: the end-of-shift status line names the report's enabled button, not Restart.
-		# On an empty floor that button is Place the missing machines, and Continue stays below it.
-		assert(game.hud.shift_complete_message().contains("orange button") and game.session_panels.primary_action.text=="Place the missing machines" and not advance.disabled)
+		# On an empty floor that button is Next shift: place the missing machines, and Continue stays below it.
+		assert(game.hud.shift_complete_message().contains("orange button") and game.session_panels.primary_action.text=="Next shift: place the missing machines" and not advance.disabled)
 		advance.pressed.emit()
 		assert(game.model.s.business.shift==2 and game.ghost.s==game.model.s)
 	quit()
