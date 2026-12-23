@@ -1171,8 +1171,8 @@ func business_action(method: String) -> void:
 	refresh()
 	if model.s.business.shift!=previous_shift: point_at_repair()
 
-## A machine that broke yesterday stays down until somebody presses Repair, so the new shift opens on its card. It comes
-## after refresh(), which announces the shift's goal on the same line.
+## A broken machine stays down until somebody presses Repair, so a new shift and the arrival of a spare part open its card.
+## At a new shift this comes after refresh(), which announces the goal on the same line.
 func point_at_repair() -> void:
 	if int(model.s.get("supply",{}).get("spares",0))==0 or model.s.has(Model.Maintenance.KEY): return # a technician has work orders
 	for index in model.s.stations.size():
@@ -1181,7 +1181,7 @@ func point_at_repair() -> void:
 		selected_station=index
 		set_floor_drawer("machine",false)
 		refresh()
-		set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card, then Run.",L.dynamic(model.station_name(station))))
+		set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card.",L.dynamic(model.station_name(station))))
 		return
 
 ## set_status that also returns the text, for tools that report what they did.
@@ -2315,9 +2315,11 @@ func _process(delta) -> void:
 			if paced and tick_budget_used(ticks,Time.get_ticks_usec()-began): break
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
+			var parts: int=int(model.s.get("supply",{}).get("spares",0))
 			model.tick()
 			if ghost!=null: ghost.tick()
 			inventory_surface.after_tick()
+			if int(model.s.get("supply",{}).get("spares",0))>parts: point_at_repair()
 			var adoption: Dictionary=model.s.get("plan_adoption",{})
 			if not adoption.is_empty() and model.s.minute==adoption.review_at:
 				adoption.observed_on_time=model.on_time()

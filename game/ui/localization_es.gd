@@ -5580,7 +5580,7 @@ const PLACE={
 	"%s: next shift's orders need %d. You have %d and %d on order.":"%s: los pedidos del próximo turno necesitan %d. Tienes %d y %d en camino.",
 	"%s has broken down and you have no spare part. It stays stopped until you order one and repair it.":"%s se ha averiado y no tienes repuesto. Seguirá parada hasta que pidas uno y la repares.",
 	"%s has run %d of the %d minutes after which it can break down, and you have no spare part.":"%s lleva %d de los %d minutos tras los que puede averiarse, y no tienes repuesto.",
-	"%s has broken down and your spare part is here. Press Repair… on its card, then Run.":"%s se ha averiado y ya tienes el repuesto. Pulsa Reparar… en su ficha y luego Iniciar.",
+	"%s has broken down and your spare part is here. Press Repair… on its card.":"%s se ha averiado y ya tienes el repuesto. Pulsa Reparar… en su ficha.",
 	"%d machines have broken down and you have %d of the spare parts they need.":"Se han averiado %d máquinas y tienes %d de los repuestos que necesitan.",
 	"The next shift has what it needs. Go back and continue.":"El próximo turno tiene lo que necesita. Vuelve atrás y continúa.",
 	"Order from Materials and purchasing before you continue.":"Haz el pedido en Materiales y compras antes de continuar.",
