@@ -21,4 +21,11 @@ func run() -> void:
 	check(assumed.counts.extra_late==1 and asked.counts.extra_on_time==1 and asked.counts.kept>assumed.counts.kept,"one question to the plant saves the promise and the plant's own customers")
 	check(RoleDay.play("operations_director",[1,1,0,1,1]).counts.exposed_minutes>0 and asked.counts.exposed_minutes==0,"what one plant learned about a guard protects the other only if it travels at once")
 	check(RoleDay.play("operations_director",[1,1,1,2,1]).counts.gain_held==0 and asked.counts.gain_held==1,"a better bench without an owner does not last")
+	# #490: the cheaper machine at the wrong step does worse than waiting, and a cushion is only there when it was agreed before.
+	var saw: Dictionary=RoleDay.play("chief_financial_officer",[0,1,1,1,1])
+	var waited: Dictionary=RoleDay.play("chief_financial_officer",[2,2,1,1,1])
+	var bench: Dictionary=RoleDay.play("chief_financial_officer",[1,2,1,1,1])
+	check(saw.counts.kept_today==4 and waited.counts.kept_today==6 and bench.counts.kept_today==8,"the first day under each of the two forecasts, and with nothing bought yet")
+	check(bench.counts.low_cash<1000 and RoleDay.play("chief_financial_officer",[1,1,1,1,1]).counts.low_cash>=1000,"a loan agreed beforehand holds the reserve that the good purchase breaks")
+	check(waited.goals.all(func(goal): return goal.met),"working out the forecasts first is a second way to do the job well")
 	finish("management")

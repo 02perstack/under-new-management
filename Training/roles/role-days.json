@@ -2482,62 +2482,100 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates financial activities, including capital, funding and financial reporting to senior management and the board.",
+            "text": "Analyses financial data to judge the present and future condition of the firm, prepares reports, and talks to investors to inform them or to raise capital.",
             "source": "onet-11-3031"
+          },
+          {
+            "text": "Prepares forecasts, helps management with financial decisions and advises top executives. Chief financial officers answer for the accuracy of financial reporting.",
+            "source": "bls-financial-managers"
           }
         ],
         "rhythm": [
           {
-            "text": "Cash is checked against obligations and collections regularly, and the cash flow statement is kept by period.",
+            "text": "A cash flow statement is built up month by month, each month's closing balance opening the next. It helps to see shortages coming.",
             "source": "bgov-cash-flow"
+          },
+          {
+            "text": "Looks through collection reports to see what customers still owe.",
+            "source": "onet-11-3031"
           }
         ],
         "authority": [
           {
-            "text": "Financing cash flows (equity, borrowing, repayment) are reported separately from operating cash flows.",
+            "text": "Cash flows from financing (owners' money and borrowing) are reported apart from operating and investing cash flows.",
             "source": "ifrs-ias-7"
           },
           {
-            "text": "Directors can be personally exposed if a company incurs debts while unable to pay them (Australian law; other jurisdictions differ).",
-            "source": "asic-insolvency"
+            "text": "In the United Kingdom, a director who should have seen that insolvent liquidation could not be avoided, and did not act to limit creditors' losses, can be ordered to contribute. Other countries differ.",
+            "source": "uk-ia-214"
           }
         ],
         "safety": [
           {
-            "text": "Top management ensures resources for the safety system, so safety and employee obligations are not discretionary funding levers.",
-            "source": "iso-45001"
+            "text": "Boards make sure that health and safety is properly funded, and look at the safety side of a change before it is made. So upkeep that keeps people safe is not a free place to save.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
             "id": "onet-11-3031",
-            "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3031.00, Financial Managers",
-            "read_in_this_build": false
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-3031.00 Financial Managers",
+            "url": "https://www.onetonline.org/link/summary/11-3031.00",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "bls-financial-managers",
+            "publisher": "U.S. Bureau of Labor Statistics",
+            "title": "Occupational Outlook Handbook: Financial Managers",
+            "url": "https://www.bls.gov/ooh/management/financial-managers.htm",
+            "edition": "Last modified 27 August 2026",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
             "id": "bgov-cash-flow",
             "publisher": "Australian Government, business.gov.au",
-            "title": "Set up a cash flow statement (https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement)",
-            "read_in_this_build": false
+            "title": "Set up a cash flow statement",
+            "url": "https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement",
+            "edition": "No date shown on the page",
+            "jurisdiction": "Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
             "id": "ifrs-ias-7",
             "publisher": "IFRS Foundation",
-            "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)",
-            "read_in_this_build": false
+            "title": "IAS 7 Statement of Cash Flows (the public summary page, not the standard)",
+            "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+            "edition": "No edition shown on the page read",
+            "jurisdiction": "International",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "asic-insolvency",
-            "publisher": "Australian Securities and Investments Commission",
-            "title": "Insolvency for directors (https://www.asic.gov.au/regulatory-resources/insolvency/insolvency-for-directors/)",
-            "read_in_this_build": false
+            "id": "uk-ia-214",
+            "publisher": "UK legislation",
+            "title": "Insolvency Act 1986, section 214 (wrongful trading)",
+            "url": "https://www.legislation.gov.uk/ukpga/1986/45/section/214",
+            "edition": "Up to date with changes in force on or before 18 December 2026",
+            "jurisdiction": "United Kingdom",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
       },
@@ -2545,7 +2583,38 @@
         "status": "not checked by a person who does the job",
         "reviewer": "",
         "said": ""
-      }
+      },
+      "play": {"length": 659, "overnight": true, "measures": ["bank", "kept", "kept_today", "kept_tomorrow", "promises_missed", "promised", "promise_true", "broken_promises", "breakdowns", "none_broken", "loan_unused"], "setup": {"business": 1, "spares": 1, "cash": 4600, "cells": {"0": [3, 4], "1": [6, 4], "2": [9, 4]}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 60, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 230, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 235, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 450, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 455, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}], "view": {"sees": ["cash", "receivables", "on_time"], "labels": {"cash": {"en": "Money in the bank", "es": "Dinero en el banco"}, "receivables": {"en": "Customers still owe ($)", "es": "Los clientes aún deben ($)"}, "on_time": {"en": "Orders on time today", "es": "Pedidos a tiempo hoy"}}, "hidden": [{"id": "queue", "why": {"en": "Where the orders really wait. You get forecasts from people who each want something.", "es": "Dónde esperan de verdad los pedidos. Recibes previsiones de personas que quieren algo."}}, {"id": "wear", "why": {"en": "How worn each machine is. In your figures, upkeep is only a cost.", "es": "Lo gastada que está cada máquina. En tus cifras, el mantenimiento es solo un coste."}}]}},
+      "play_question": {"en": "You look after the company's money. Three days, two proposals, and forecasts that cannot both be right. What do you pay for, what do you keep in the bank, and which number do you put your name to?", "es": "Cuidas el dinero de la empresa. Tres días, dos propuestas y previsiones que no pueden ser ciertas a la vez. ¿Qué pagas, qué dejas en el banco y qué cifra firmas?"},
+      "moments": [
+        {"at": 5, "prompt": {"en": "Day 1. There is ${bank} in the bank, and money for one of two proposals. Sales wants a second saw for $1,800: \"Every order starts at the saw. With two, everything goes out on time.\" Mara, the general manager, wants a second assembly bench for $2,400: \"Everything waits for assembly. Sales is wrong.\" Customers pay only after their goods arrive.", "es": "Día 1. Hay {bank} $ en el banco, y dinero para una de dos propuestas. Ventas quiere una segunda sierra por 1.800 $: «Todos los pedidos empiezan en la sierra. Con dos, todo sale a tiempo». Mara, que dirige la planta, quiere un segundo banco de montaje por 2.400 $: «Todo espera al montaje. Ventas se equivoca». Los clientes pagan solo después de recibir la mercancía."}, "options": [{"text": {"en": "Back the saw: it costs $600 less, and leaves more for a bad week", "es": "Apoyar la sierra: cuesta 600 $ menos y deja más para una mala semana"}, "after": {"en": "The saw is in place before the first break. ${bank} is left in the bank.", "es": "La sierra está en su sitio antes del primer descanso. Quedan {bank} $ en el banco."}, "do": [{"do": "place_machine", "kind": 0, "cell": [3, 2]}]}, {"text": {"en": "Back the bench: Mara sees the floor every day", "es": "Apoyar el banco: Mara ve el taller todos los días"}, "after": {"en": "The bench is in use the same morning. ${bank} is left in the bank.", "es": "El banco se usa esa misma mañana. Quedan {bank} $ en el banco."}, "do": [{"do": "invest", "option": "machine"}]}, {"text": {"en": "Buy nothing yet: have both forecasts worked through with the real order list first", "es": "No comprar nada aún: calcular antes las dos previsiones con la lista real de pedidos"}, "after": {"en": "Sales finds it slow. The sum takes the afternoon: with the same orders, {trial_now} of tomorrow's eight go out on time as things are, and {trial_new} if the bench were already there. For the saw, nobody can show any gain. The bench is ordered for this evening.", "es": "A Ventas le parece lento. El cálculo dura toda la tarde: con los mismos pedidos, mañana salen a tiempo {trial_now} de ocho tal como están las cosas, y {trial_new} si el banco ya estuviera puesto. Para la sierra, nadie puede mostrar ninguna mejora. El banco se encarga para esta noche."}, "do": [{"do": "try_on_copy", "change": [{"do": "invest", "option": "machine"}]}, {"do": "invest", "option": "machine", "in": 213, "after": {"en": "Day 1, evening: the second bench was delivered and paid for.", "es": "Día 1, por la noche: llegó el segundo banco y se pagó."}, "else": {"en": "Day 1, evening: there was no room or money for the bench.", "es": "Día 1, por la noche: no había sitio o dinero para el banco."}}]}]},
+        {"at": 40, "prompt": {"en": "The account will be thin until customers pay: metal and wages go out first. There is ${bank} in it now. The owners want at least $1,000 left on the worst day. Where does the cushion come from?", "es": "La cuenta andará justa hasta que paguen los clientes: el metal y los salarios salen antes. Ahora hay {bank} $. Los propietarios quieren que queden al menos 1.000 $ el peor día. ¿De dónde sale el colchón?"}, "options": [{"text": {"en": "From the customers: 6% off for everyone who pays sooner, starting with tomorrow's orders", "es": "De los clientes: un 6 % menos para quien pague antes, desde los pedidos de mañana"}, "after": {"en": "Most customers take it. From tomorrow the money comes in sooner, and there is a little less of it.", "es": "La mayoría acepta. Desde mañana el dinero entra antes, y entra algo menos."}, "do": [{"do": "customer_terms"}]}, {"text": {"en": "From the lender: agree now on a one-time loan of $5,000, for the day the account falls below $2,500", "es": "Del prestamista: acordar ya un préstamo único de 5.000 $, para el día en que la cuenta baje de 2.500 $"}, "after": {"en": "The lender agrees, once. Whatever you have above $2,500 at the end of a day goes towards paying it back.", "es": "El prestamista acepta, una sola vez. Lo que haya por encima de 2.500 $ al acabar el día se destina a devolverlo."}, "do": [{"do": "emergency_loan", "in": 1, "wait": 610, "after": {"en": "The account fell below $2,500, and the loan was paid in. It cannot be used a second time.", "es": "La cuenta bajó de 2.500 $ y se ingresó el préstamo. No se puede usar otra vez."}}]}, {"text": {"en": "From nobody: the customers are reliable, and you will watch the account every day", "es": "De nadie: los clientes son de fiar y tú mirarás la cuenta cada día"}, "after": {"en": "It costs nothing. You put the bank page first in your morning papers.", "es": "No cuesta nada. Pones la hoja del banco la primera entre tus papeles de la mañana."}, "do": []}]},
+        {"at": 130, "prompt": {"en": "The controller has made a list of savings. At the top: upkeep. Jules, who leads the floor, may spend up to $500 a day on looking after worn machines. \"Nothing is broken,\" says the list. \"This is the easiest money in the company.\"", "es": "Control ha preparado una lista de ahorros. En primer lugar: el mantenimiento. Jules, que dirige el taller, puede gastar hasta 500 $ al día en cuidar las máquinas gastadas. «No hay nada roto», dice la lista. «Es el dinero más fácil de la empresa»."}, "options": [{"text": {"en": "Stop it until the customers have paid, and repair only what breaks", "es": "Pararlo hasta que paguen los clientes y reparar solo lo que se rompa"}, "after": {"en": "The list gets a tick. Jules reads the note twice, and puts it in a drawer.", "es": "La lista recibe su visto bueno. Jules lee la nota dos veces y la guarda en un cajón."}, "do": [{"do": "care_round", "wear": 9999, "wait": 520, "in": 1}]}, {"text": {"en": "Leave the $500 as it is", "es": "Dejar los 500 $ como están"}, "after": {"en": "The controller moves on to the next line. Jules never hears that there was a list.", "es": "Control pasa a la línea siguiente. Jules nunca sabe que hubo una lista."}, "do": [{"do": "care_round", "wear": 80, "wait": 520, "in": 1}]}, {"text": {"en": "Bring it down to $120 a day: one machine, and Jules chooses which", "es": "Bajarlo a 120 $ al día: una máquina, y Jules elige cuál"}, "after": {"en": "Jules answers: \"One a day. Then I had better choose well.\"", "es": "Jules responde: «Una al día. Entonces más vale que elija bien»."}, "do": [{"do": "appoint", "role": "floor", "holder": 1, "backup": 2, "limit": 120}, {"do": "care_round", "wear": 80, "wait": 520, "in": 1}]}]},
+        {"at": 212, "prompt": {"en": "Evening. Today {kept_today} of eight orders went out on time. The owners want one number from you for tomorrow's eight. Sales says eight. The controller says that three is the only safe answer. You will be asked about it afterwards.", "es": "Final del día. Hoy salieron a tiempo {kept_today} de ocho pedidos. Los propietarios quieren de ti una sola cifra para los ocho de mañana. Ventas dice ocho. Control dice que lo único seguro son tres. Después te preguntarán por ella."}, "options": [{"text": {"en": "All eight", "es": "Los ocho"}, "after": {"en": "The owners are pleased, and tell the largest customer.", "es": "Los propietarios quedan contentos y se lo dicen a su mayor cliente."}, "do": [{"do": "capacity_commit", "forecast": 8}]}, {"text": {"en": "Six of the eight", "es": "Seis de los ocho"}, "after": {"en": "The owners ask why not eight. You say that a machine may have to stand still, for upkeep or repair.", "es": "Los propietarios preguntan por qué no ocho. Dices que quizá haya que parar una máquina, para mantenimiento o reparación."}, "do": [{"do": "capacity_commit", "forecast": 6}]}, {"text": {"en": "Three of the eight", "es": "Tres de los ocho"}, "after": {"en": "The owners are worried, and ask whether two customers should be warned.", "es": "Los propietarios se preocupan y preguntan si hay que avisar a dos clientes."}, "do": [{"do": "capacity_commit", "forecast": 3}]}]},
+        {"at": 300, "prompt": {"en": "Day 2. There is ${bank} in the bank. Sales comes back: \"There is money again. One more saw for $1,800, and the rest of the week is safe.\"", "es": "Día 2. Hay {bank} $ en el banco. Ventas vuelve: «Vuelve a haber dinero. Una sierra más por 1.800 $, y el resto de la semana está a salvo»."}, "options": [{"text": {"en": "Pay for it: the money is there, and Sales knows what the customers ask for", "es": "Pagarla: el dinero está ahí y Ventas sabe lo que piden los clientes"}, "after": {"en": "The saw is put in. ${bank} is left in the bank.", "es": "Se instala la sierra. Quedan {bank} $ en el banco."}, "do": [{"do": "place_machine", "kind": 0, "cell": [3, 6]}]}, {"text": {"en": "Not now: first ask Mara and Sales to show what waits where, and look again in a month", "es": "Ahora no: primero, que Mara y Ventas muestren qué espera y dónde, y volver a verlo en un mes"}, "after": {"en": "Sales calls it a polite no. Mara starts a list of what waits, and where.", "es": "Ventas lo llama un no educado. Mara empieza una lista de lo que espera, y dónde."}, "do": []}, {"text": {"en": "Put the money into metal instead: two more loads now, before the price goes up", "es": "Poner el dinero en metal: dos cargas más ahora, antes de que suba el precio"}, "after": {"en": "Two loads are ordered for $1,280. The price has not gone up yet, and the rack is full.", "es": "Se encargan dos cargas por 1.280 $. El precio aún no ha subido y el estante está lleno."}, "do": [{"do": "supplier_order", "material": 0, "supplier": 0, "told": true}, {"do": "supplier_order", "material": 0, "supplier": 0, "told": true}]}]}
+      ],
+      "play_best": [2, 1, 1, 1, 1],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 17, "text": {"en": "At least 17 orders leave on time in three days", "es": "Al menos 17 pedidos salen a tiempo en tres días"}},
+        {"id": "reserve", "fact": "low_cash", "at_least": 1000, "text": {"en": "The bank never falls below the owners' reserve of $1,000", "es": "El banco nunca baja de la reserva de los propietarios, 1.000 $"}},
+        {"id": "number", "fact": "promise_true", "at_least": 1, "text": {"en": "The number you gave for day 2 comes true, or is one too careful", "es": "La cifra que diste para el día 2 se cumple, o se queda corta por uno"}},
+        {"id": "bank", "fact": "bank", "at_least": 9000, "text": {"en": "At the end there is at least $9,000 in the bank", "es": "Al final hay al menos 9.000 $ en el banco"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders left on time. The account was down to ${low_cash} at its lowest, and stands at ${bank} now. Your number for day 2 was {promised}. What really left on time: {kept_tomorrow}.\n\nYou made nothing and sold nothing. You decided which story about the future got the money.\n\nNobody lied to you. Sales looked at where every order begins, and Mara at where orders wait. A second machine helps only at the step that everything else waits for. That can be worked out from the real order list, before the money is gone. The sum costs a day, and for that day the orders stay as late as they were.\n\nProfit and money in the bank are two things. Metal and wages are paid before the customer pays, so even a good purchase can empty the account on a bad day.", "es": "Tres días: {kept} pedidos salieron a tiempo. La cuenta bajó hasta {low_cash} $ en su peor momento y ahora está en {bank} $. Tu cifra para el día 2 era {promised}. Lo que salió a tiempo de verdad: {kept_tomorrow}.\n\nNo fabricaste ni vendiste nada. Decidiste qué historia sobre el futuro recibía el dinero.\n\nNadie te mintió. Ventas miraba dónde empieza cada pedido, y Mara dónde esperan los pedidos. Una segunda máquina solo ayuda en el paso que hace esperar a todo lo demás. Eso se puede calcular con la lista real de pedidos, antes de gastar el dinero. El cálculo cuesta un día, y ese día los pedidos siguen saliendo igual de tarde.\n\nLa ganancia y el dinero en el banco son dos cosas distintas. El metal y los salarios se pagan antes de que pague el cliente, así que incluso una buena compra puede vaciar la cuenta en un mal día."},
+      "play_also": [
+        {"fact": "kept_today", "at_most": 4, "en": "\n\nThe saw was the cheaper wish, and it was the wrong machine. The metal was cut sooner, and then it waited for the same single bench. On day 1 only {kept_today} orders left on time. With nothing bought at all, it would have been 6.", "es": "\n\nLa sierra era el deseo más barato, y era la máquina equivocada. El metal se cortaba antes, y luego esperaba al mismo y único banco. El día 1 solo salieron a tiempo {kept_today} pedidos. Sin comprar nada habrían sido 6."},
+        {"fact": "low_cash", "at_most": 999, "en": "\n\nThe owners had asked for at least $1,000. On the worst day there was less. The bench was the right machine, bought on a morning when the cushion was not there yet.", "es": "\n\nLos propietarios habían pedido al menos 1.000 $. El peor día hubo menos. El banco de montaje era la máquina correcta, comprada una mañana en la que el colchón aún no estaba."},
+        {"fact": "loan_unused", "at_most": 0, "en": "\n\nYou needed the lender, and you had asked while nobody was worried yet. On the day the account runs dry, the same question sounds different.", "es": "\n\nNecesitaste al prestamista, y lo habías pedido cuando nadie estaba preocupado aún. El día en que la cuenta se queda seca, la misma pregunta suena distinta."},
+        {"fact": "breakdowns", "at_least": 2, "en": "\n\nMachines broke down {breakdowns} times. In your figures upkeep is a cost and a late order is not, so the saving looked good on the list, and the bill came under another name.", "es": "\n\nLas máquinas se averiaron {breakdowns} veces. En tus cifras el mantenimiento es un coste y un pedido tarde no lo es: el ahorro quedaba bien en la lista, y la factura llegó con otro nombre."},
+        {"fact": "none_broken", "at_most": 0, "en": "\n\nAt the end of the third day a machine stands broken. The limit pays for a service, but not for a spare part.", "es": "\n\nAl acabar el tercer día hay una máquina averiada. El límite paga una revisión, pero no un repuesto."},
+        {"fact": "broken_promises", "at_least": 1, "en": "\n\nYour number was too high by {broken_promises}. By then somebody had already built a plan on it. The owners will now read your next number differently.", "es": "\n\nTu cifra era demasiado alta por {broken_promises}. Para entonces alguien ya había hecho planes con ella. Los propietarios leerán de otra manera tu próxima cifra."},
+        {"fact": "promised", "at_most": 3, "en": "\n\nThree was the safe answer. A number that can hardly go wrong protects the person who gives it. The owners have to plan with it, so for them it must also be close.", "es": "\n\nTres era la respuesta segura. Una cifra que casi no puede fallar protege a quien la da. Los propietarios tienen que planificar con ella, así que para ellos también debe acercarse."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Buy at once", "es": "Comprar enseguida"}, "gain": {"en": "The gain starts today.", "es": "La mejora empieza hoy."}, "cost": {"en": "If the forecast is wrong, the money is gone.", "es": "Si la previsión falla, el dinero ya no está."}},
+        {"choice": {"en": "Work through the forecasts first", "es": "Calcular antes las previsiones"}, "gain": {"en": "You pay for the machine that everything waits for.", "es": "Pagas la máquina que hace esperar a todo."}, "cost": {"en": "A day passes, and its late orders stay late.", "es": "Pasa un día, y sus pedidos tardíos siguen siendo tardíos."}},
+        {"choice": {"en": "Save on upkeep", "es": "Ahorrar en mantenimiento"}, "gain": {"en": "The saving shows up in this week's figures.", "es": "El ahorro aparece en las cifras de esta semana."}, "cost": {"en": "The breakdown shows up in somebody else's.", "es": "La avería aparece en las de otra persona."}}
+      ]
     },
     "board_director": {
       "issue": 495,
