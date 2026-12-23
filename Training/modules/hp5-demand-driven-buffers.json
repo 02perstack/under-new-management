@@ -98,6 +98,10 @@
 			{
 				"en": "The order plan's rule that allows a smaller order when cash is short is invented by this game. It is not part of demand-driven MRP, which orders up to top of green.",
 				"es": "La regla del plan de pedidos que permite un pedido menor cuando falta efectivo la inventó este juego. No forma parte del MRP impulsado por la demanda, que pide hasta el tope de verde."
+			},
+			{
+				"en": "The net flow rule is the one Kortabarria and others print as a formula. None of the three sources prints a worked net flow or order with numbers, so only the zone sizes are checked against a published example.",
+				"es": "La regla del flujo neto es la que Kortabarria y otros publican como fórmula. Ninguna de las tres fuentes publica un flujo neto o un pedido resuelto con números, así que solo los tamaños de zona se comprueban con un ejemplo publicado."
 			}
 		]
 	},
@@ -319,8 +323,8 @@
 				"es": "Un pico de demanda dentro del colchón"
 			},
 			"brief": {
-				"en": "The same zones (top of yellow 60, top of green 100). This period: 35 on hand, 20 on open supply, and qualified demand of 30 after a one-off customer call-off. Work out the net flow and the proposed order, using the same rule as before. Then say in one line whether the spike should change the order.",
-				"es": "Las mismas zonas (tope de amarillo 60, tope de verde 100). En este periodo: 35 disponibles, 20 en suministro abierto y demanda calificada de 30 tras un llamado puntual de un cliente. Calcula el flujo neto y el pedido propuesto con la misma regla. Luego di en una línea si el pico debe cambiar el pedido."
+				"en": "The same zones (top of yellow 60, top of green 100). This period: 35 on hand, 20 on open supply, and qualified demand of 30 after a one-off customer call-off. Work out the net flow and the proposed order, using the same rule as before. Watch whether the spike changes the rule.",
+				"es": "Las mismas zonas (tope de amarillo 60, tope de verde 100). En este periodo: 35 disponibles, 20 en suministro abierto y demanda calificada de 30 tras un llamado puntual de un cliente. Calcula el flujo neto y el pedido propuesto con la misma regla. Fíjate en si el pico cambia la regla."
 			},
 			"data": {
 				"on_hand": 35,
