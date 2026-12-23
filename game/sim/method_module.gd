@@ -742,13 +742,15 @@ static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
 ## `value` is a number column, or {row: n} or [n, ...] (with `labels`) when the figures are given; `along` is the column for the x axis of
 ## dots; `line` is a column of running percentages. `lines` [{name, at, side}] lie across: `at` is a number or the id of an
 ## item the player works out, and a reading beyond a line with `side` "upper" or "lower" gets another shape.
-## Returns [{kind, title, x, y, marks: [{label, value (null: a gap), along, share, out}], lines: [{name, at}]}].
+## Returns [{kind, title, x, y, marks: [{label, value (null: a gap), along, share, out}], lines: [{name, at}]}]. A `fish` is a cause-and-effect
+## diagram: each row is a cause, `value` the choice column that hangs it on a bone, `status` the choice column that says what is known.
 static func charts(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Array:
 	var task: Dictionary=scenario(module,scenario_id).get("task",{})
 	var spec: Dictionary=register_spec(module,scenario_id)
 	var state: Dictionary=response.get("state",{"cells":{},"order":[]})
 	var typed: Dictionary=response.get("values",{})
 	return task.get("charts",[]).map(func(c):
+		if str(c.kind)=="fish": return _fish(c,spec,state,lang)
 		var out: Dictionary={"kind":str(c.kind),"title":Text.pick(c.title,lang),"x":Text.pick(c.x,lang),"y":Text.pick(c.y,lang),"marks":[],"lines":[]}
 		for l in c.get("lines",[]):
 			var at=typed.get(l.at) if l.at is String else l.at
@@ -767,10 +769,27 @@ static func charts(module: Dictionary, scenario_id: String, response: Dictionary
 		for one in out.marks: one["out"]=one.value!=null and out.lines.any(func(l): return (l.side=="upper" and one.value>l.at) or (l.side=="lower" and one.value<l.at))
 		return out)
 
+## {kind, title, effect, states: [names], bones: [{name, causes: [{label, text, state (-1: not said yet)}]}]}.
+static func _fish(c: Dictionary, spec: Dictionary, state: Dictionary, lang: String) -> Dictionary:
+	var bones: Array=Reg.column(spec,str(c.value)).choices
+	var states: Array=Reg.column(spec,str(c.status)).choices
+	var place: Callable=func(choices, picked) -> int: return choices.map(func(x): return str(x.id)).find(str(picked))
+	var out: Dictionary={"kind":"fish","title":Text.pick(c.title,lang),"effect":Text.pick(c.effect,lang),"states":states.map(func(x): return Text.pick(x.label,lang)),
+		"bones":bones.map(func(x): return {"name":Text.pick(x.label,lang),"causes":[]})}
+	for r in Reg.rows(spec):
+		var bone: int=place.call(bones,state.cells.get(Reg.key(str(r.id),str(c.value))))
+		var text: String=Text.pick(r.label,lang)
+		if bone>=0: out.bones[bone].causes.append({"label":text.get_slice(":",0),"text":text,"state":place.call(states,state.cells.get(Reg.key(str(r.id),str(c.status))))})
+	return out
+
 static func _charts_issue(task: Dictionary, register: Dictionary) -> String:
 	var number: Callable=func(id): return str(Reg.column(register,str(id)).get("kind","")) in ["number","computed"]
 	for c in task.get("charts",[]):
-		if not str(c.get("kind","")) in ["bars","line","dots"] or not ["title","x","y"].all(func(k): return Text.has_english(c.get(k,""))): return "each chart needs a kind (bars, line or dots), a title and the names of both axes"
+		if str(c.get("kind",""))=="fish":
+			var picks: Callable=func(id) -> int: return Reg.column(register,str(id)).get("choices",[]).size()
+			if not ["title","effect"].all(func(k): return Text.has_english(c.get(k,""))) or picks.call(c.get("value",""))<2 or picks.call(c.get("value",""))>6 or not picks.call(c.get("status","")) in [2,3]: return "a fish needs a title, an effect, a choice column with 2 to 6 bones and a choice column with 2 or 3 states"
+			continue
+		if not str(c.get("kind","")) in ["bars","line","dots"] or not ["title","x","y"].all(func(k): return Text.has_english(c.get(k,""))): return "each chart needs a kind (bars, line, dots or fish), a title and the names of both axes"
 		if c.get("value") is Dictionary:
 			if not Reg.rows(register).all(func(r): return c.value.has(str(r.id))): return "a chart with given figures needs one for every row"
 		elif c.get("value") is Array:

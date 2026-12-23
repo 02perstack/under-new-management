@@ -136,6 +136,10 @@ static func plot(content: Dictionary):
 
 func show_plot(content: Dictionary) -> void:
 	data=content
+	if data.kind=="fish":
+		legend=range(data.states.size()).map(func(i): return [i,i,data.states[i]])
+		fit()
+		return
 	legend=[[0,1 if data.kind=="bars" else 0,data.y]]
 	if data.marks.any(func(one): return one.has("share")): legend.append([1,0,L.t("Running share of the total")])
 	if data.marks.any(func(one): return one.out): legend.append([1,1,L.t("Outside its limits")])
@@ -194,7 +198,7 @@ func fit() -> void:
 		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
 		"stream": body=line_height()*5.4
 		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
-		"plot": body=line_height()*8.0
+		"plot": body=line_height()*8.0 if data.kind!="fish" else 2.0*fish_side()+4.0
 		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
@@ -309,7 +313,64 @@ static func scale_marks(low: float, high: float) -> Array:
 func short_name(text: String, i: int, width: float) -> String:
 	return text if get_theme_font("font","Label").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,words).x<=width else str(i+1)
 
+## The room a fish needs above its spine, and as much below it: the name of the bone, and one line for each cause on the fullest one.
+func fish_side() -> float:
+	return line_height()*(1.7+maxi(2,data.bones.map(func(bone): return bone.causes.size()).max()))
+
+## Where a fish stands: the head with the effect on the right, the bones in pairs along the spine, each cause on a twig to the left of its bone.
+## {head: Rect2, spine: y, bones: [{foot, tip, name: Rect2, causes: [{box, say}]}]}; the twig is the lower edge of the box. A
+## cause is written in full where there is room, else by its short name.
+func fish_places() -> Dictionary:
+	var font: Font=get_theme_font("font","Label")
+	var spine: float=top()+fish_side()+2.0
+	var wide: float=size.x*0.17
+	var tall: float=font.get_multiline_string_size(data.effect,HORIZONTAL_ALIGNMENT_CENTER,wide-12.0,words).y+12.0
+	var out: Dictionary={"head":Rect2(size.x-12.0-wide,spine-tall*0.5,wide,tall),"spine":spine,"bones":[]}
+	var slot: float=(size.x-wide-24.0-words*2.0)/ceili(data.bones.size()/2.0)
+	for i in data.bones.size():
+		var up: bool=i%2==0
+		var foot:=Vector2(12.0+slot*(i/2+1),spine)
+		var reach:=Vector2(minf(slot*0.3,line_height()*2.0),fish_side()-line_height()*1.3)
+		var tip: Vector2=foot+Vector2(-reach.x,-reach.y if up else reach.y)
+		var named: float=text_width(data.bones[i].name)+words*1.2
+		var bone: Dictionary={"foot":foot,"tip":tip,"name":Rect2(tip.x-named*0.5,tip.y-line_height()*1.3 if up else tip.y,named,line_height()*1.3),"causes":[]}
+		for n in data.bones[i].causes.size():
+			var y: float=tip.y+line_height()*(n+1) if up else spine+line_height()*(n+1)
+			var x: float=lerpf(foot.x,tip.x,absf(y-spine)/reach.y)
+			var most: float=slot-reach.x-words
+			var beside: float=words*2.4+(line_height()*reach.x/reach.y if up else 0.0) # an upper bone leans over the words
+			var cause: Dictionary=data.bones[i].causes[n]
+			var say: String=cause.text if text_width(cause.text)+beside<=most else cause.label
+			var room: float=minf(text_width(say)+beside,most)
+			bone.causes.append({"box":Rect2(x-room,y-line_height(),room,line_height()),"say":say})
+		out.bones.append(bone)
+	return out
+
+## A cause somebody has seen hangs on a full line; one that was only said or guessed, or not judged yet, on a broken one.
+func draw_fish() -> void:
+	var at: Dictionary=fish_places()
+	var font: Font=get_theme_font("font","Label")
+	draw_line(Vector2(12.0,at.spine),Vector2(at.head.position.x,at.spine),UiTheme.INK,4.0)
+	for i in data.bones.size():
+		var bone: Dictionary=at.bones[i]
+		draw_line(bone.foot,bone.tip,UiTheme.INK,3.0)
+		draw_rect(bone.name,GRID)
+		write(data.bones[i].name,bone.name.position+Vector2(0.0,line_height()*0.92),bone.name.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.INK,UiTheme.heading_font())
+		for n in bone.causes.size():
+			var cause: Dictionary=data.bones[i].causes[n]
+			var box: Rect2=bone.causes[n].box
+			var ink: Color=INKS[cause.state if cause.state>=0 else 3]
+			if cause.state==0: draw_line(Vector2(box.position.x,box.end.y),box.end,ink,3.0)
+			else: draw_dashed_line(Vector2(box.position.x,box.end.y),box.end,ink,3.0,6.0)
+			if cause.state>=0: mark(cause.state,box.position+Vector2(words*0.6,line_height()*0.5),ink)
+			else: write("?",box.position+Vector2(words*0.3,line_height()*0.75),-1.0,HORIZONTAL_ALIGNMENT_LEFT,ink)
+			write(bone.causes[n].say,box.position+Vector2(words*1.4,line_height()*0.75),box.size.x-words*1.4)
+			hits.append([box,"%s. %s" % [cause.text,data.states[cause.state] if cause.state>=0 else "?"]])
+	draw_rect(at.head,UiTheme.INK)
+	draw_multiline_string(font,at.head.position+Vector2(6.0,6.0+font.get_ascent(words)),data.effect,HORIZONTAL_ALIGNMENT_CENTER,at.head.size.x-12.0,words,-1,Color.WHITE)
+
 func draw_plot() -> void:
+	if data.kind=="fish": return draw_fish()
 	var bars: bool=data.kind=="bars"
 	var known: Array=data.marks.filter(func(one): return one.value!=null and one.get("along",0)!=null)
 	var levels: Array=known.map(func(one): return float(one.value))
