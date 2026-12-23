@@ -259,6 +259,9 @@ func inspect_order(id: int, queue_kind: int=-1):
 		report_link(L.f("Back to %s queue",[L.t(Model.TYPES[queue_kind])]),func():
 			if not main.inspector_history.back(main): main.hud_panels.inspect_queue(queue_kind)
 		)
+	# #669: where a player asks why an order is late. The walk itself is on the floor (claim_hunt.gd).
+	if not main.hud.claims.walking() and main.model.ClaimWalk.waiting(main.model).any(func(row): return int(row.id)==id):
+		report_link(L.t("Go and check a claim about this order"),func(): main.operations_desk.check_claim(id))
 	if job.status=="Backlog" and main.model.s.has("supply") and not main.model.material_ready(job):
 		if main.model.s.supply.has("receiving"): report_navigation_link("Check receiving dock",from_order,show_receiving)
 		if main.model.s.supply.has("warehouse"):

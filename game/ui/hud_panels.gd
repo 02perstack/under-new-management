@@ -802,7 +802,7 @@ func focus_station(index: int) -> void:
 	main.set_floor_drawer("machine",false)
 	main.refresh()
 	var actions=[main.station_safety_button,main.handover_button,main.station_service_button,main.station_order_button,main.station_queue_button]
-	if main.hud!=null: actions.push_front(main.hud.hunt.buttons.layout) # #533: a safety walk's card has only its own buttons
+	if main.hud!=null: for walk in main.hud.hunts: actions=[walk.buttons.values()[0],walk.back_button]+actions # #533: a walk's card has only its own buttons
 	for action in actions:
 		if main.inspector_history.focusable(action):
 			action.grab_focus.call_deferred()

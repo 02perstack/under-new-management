@@ -35,6 +35,7 @@ const GOOD={
 	"ma12-mtbf-mttr":{"c1":{"action":{"filler":"none","labeller":"check","packer":"kit"}}},
 	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
+	"sa10-incident-timeline":{"s4":{"act":{"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"owner":{"corner":"site","pallets":"sup","rush":"site","reports":"site"},"check":{"corner":"watch","pallets":"watch","rush":"watch","reports":"watch"}}},
 	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
 	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
 	"su14-invoice-matching":{"s4":{"check":{"rent":"two","small":"inv","parts":"three","repair":"three","new":"three"}}},
