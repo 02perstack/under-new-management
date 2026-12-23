@@ -337,7 +337,7 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		if result.has("consequence"):
 			var c: Dictionary=result.consequence
 			label(L.f("Expected loss over the period: $%s with your plan, $%s with one acceptable plan, $%s with no planned service.",[L.num(c.mine),L.num(c.reference),L.num(c.none)]),feedback)
-		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met."),feedback)
+		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met." if result.has("consequence") else "Your plan does not pass yet. Fix what is not met."),feedback)
 	elif result.has("consequence"):
 		var c: Dictionary=result.consequence
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
@@ -347,8 +347,10 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		feedback.add_child(PageChart.compare(L.t("Your plan beside other plans"),result.rivals.answers,result.rivals.rows,-1))
 		for row in result.rivals.rows: label("%s %s" % [row.name,", ".join(range(row.shown.size()).map(func(i): return "%s %s" % [result.rivals.answers[i],row.shown[i]]))],feedback)
 	if not result.has("register"): # a register shows its own marks
+		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
+		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "
 		for item in result.items:
-			label("%s: %s" % [str(item.id),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)
+			label("%s%s" % [asked.get(item.id,""),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)
 	if ctx.has("summary") and is_instance_valid(ctx.summary): show_summary(ctx)
 
 ## The learner's own plan as text, for an instructor to read and grade the reasons.

@@ -4222,6 +4222,7 @@ func reason(job: Dictionary) -> String:
 	var free_station = false
 	for st in s.stations:
 		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
+	if not s.stations.any(func(station): return station.kind==job.stage): return "Waiting for %s: the floor has no machine for it." % TYPES[job.stage]
 	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
 
 static var registered: Array[Dictionary]=[]

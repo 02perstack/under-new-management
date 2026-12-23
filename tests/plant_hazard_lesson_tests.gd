@@ -10,7 +10,7 @@ const PageChart=preload("res://game/ui/page_chart.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
-const SOURCED=["cm5-service-level","crm1-crew-resource-management","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp12-target-gaming","hp27-problem-analysis","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp8-bad-news-up","hp9-operator-early-fault-finding","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","lr35-union-organizing-decision","ma1-asset-criticality","ma10-run-to-failure","ma11-reliability-block-diagrams","ma12-mtbf-mttr","ma2-rcm","ma3-fmeca","ma4-risk-based-inspection","ma5-tpm-six-losses","ma6-autonomous-maintenance","ma7-condition-based","ma8-monitoring-technique","ma9-pm-optimisation","pr4-rough-cut-capacity","pr6-dispatch-rules","pr7-lot-sizes","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa24-machine-guarding","sa25-electrical-safety","sa26-work-at-height","sa27-confined-space","sa28-lifting-operations","sa3-job-safety-analysis","sa4-human-performance-learning","sa7-energy-isolation","sa8-permit-to-work","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost","us11-workers-comp-two-states","us9-overtime-pay","wa11-mobile-plant-and-people"]
+const SOURCED=["cm5-service-level","crm1-crew-resource-management","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp12-target-gaming","hp27-problem-analysis","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp8-bad-news-up","hp9-operator-early-fault-finding","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","lr35-union-organizing-decision","ma1-asset-criticality","ma10-run-to-failure","ma11-reliability-block-diagrams","ma12-mtbf-mttr","ma2-rcm","ma3-fmeca","ma4-risk-based-inspection","ma5-tpm-six-losses","ma6-autonomous-maintenance","ma7-condition-based","ma8-monitoring-technique","ma9-pm-optimisation","pr2-master-schedule","pr3-bill-of-materials","pr4-rough-cut-capacity","pr6-dispatch-rules","pr7-lot-sizes","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa24-machine-guarding","sa25-electrical-safety","sa26-work-at-height","sa27-confined-space","sa28-lifting-operations","sa3-job-safety-analysis","sa4-human-performance-learning","sa7-energy-isolation","sa8-permit-to-work","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost","us11-workers-comp-two-states","us9-overtime-pay","wa1-slotting","wa11-mobile-plant-and-people","wa2-picking-methods"]
 
 ## The draft label every shipped lesson earns now that all 32 record their sources (#497-#531).
 func label(lang: String="en") -> String:
@@ -40,11 +40,8 @@ func basis_versions(game, cases: Array) -> void:
 	check(game.report_text.text.contains("You answered this on version 1 of its sources. They are now version 2, so read it again."),"a player who answered the old version is told")
 	check(game.report_text.text.contains("Sources, version 2") and not LegalBasis.unchanged({}),"the lesson names its version, and a lesson without one is never current")
 
-## ACC-4604 to ACC-4619: the player sees what was counted for the chosen response, and nothing where nothing was played.
+## ACC-4604 to ACC-4619, ACC-4740 to ACC-4747: the player sees what was counted for the chosen response.
 func measured_result(entry: Dictionary, chosen: Dictionary, shown: String) -> void:
-	if not Lesson.playable(entry):
-		check(not shown.contains("Measured in the simulation"),str(entry.id)+" claims no measured result")
-		return
 	var out: Dictionary=Lesson.results(entry)[entry.responses.find(chosen)]
 	var fact: String=Lesson.shown(entry)[0]
 	check(shown.contains("Measured in the simulation") and shown.contains("- %s: %d (" % [Lesson.FACTS[fact],out[fact]]),str(entry.id)+" shows the measured result of the chosen response")
@@ -66,8 +63,11 @@ func charts(game, cases: Array) -> void:
 		check(game.report_text.get_meta("story",false),entry.id+" keeps its text open in a small window")
 		var page: String=game.report_text.text
 		check(page.find(str(entry.responses[1].debrief))<page.find(str(entry.situation)),entry.id+" gives the answer before the case the player has already read")
-	Ui.show_case(game,"near-miss-learning",0,cases)
-	check(drawn.call().is_empty(),"a lesson that is not played draws no chart")
+	var written: Dictionary=cases.filter(func(e): return e.id=="near-miss-learning")[0].duplicate(true)
+	written.erase("sim")
+	for response in written.responses: response.erase("sim")
+	Ui.show_case(game,written.id,0,[written])
+	check(drawn.call().is_empty() and not game.report_text.text.contains("Measured in the simulation"),"a lesson without steps claims no measured result and draws no chart")
 
 func run() -> void:
 	L.install()
@@ -124,7 +124,7 @@ func run() -> void:
 		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 		measured_result(entry,bad,shown)
-	check(cases.filter(func(e): return Lesson.playable(e)).size()==24,"24 lessons show a measured result")
+	check(cases.filter(func(e): return Lesson.playable(e)).size()==32,"all 32 lessons show a measured result")
 	charts(game,cases)
 	basis_versions(game,cases)
 	L.select_locale("es")
