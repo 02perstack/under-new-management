@@ -92,8 +92,12 @@
 		],
 		"simplifications": [
 			{
-				"en": "Ideal cycle time is fixed per line. Breakdown and setup are logged as whole minutes. In the plan task, hours and recovered minutes are made-up teaching estimates, each loss gets one action, and nothing is simulated after you choose: no cash, safety or people effects.",
-				"es": "El tiempo de ciclo ideal es fijo por línea. Las averías y los cambios se registran en minutos enteros. En la tarea del plan, las horas y los minutos recuperados son estimaciones didácticas inventadas, cada pérdida recibe una sola acción y no se simula nada tras elegir: ni efectos de caja, ni de seguridad, ni de personas."
+				"en": "Ideal cycle time is fixed per line. Breakdown and setup are logged as whole minutes. In the plan task, hours and recovered minutes are made-up teaching estimates, each loss gets one action, and nothing is simulated after you choose. Scenario 4 shows one made-up before and after record. It is the same whatever you chose, and it follows output and money, not safety or people.",
+				"es": "El tiempo de ciclo ideal es fijo por línea. Las averías y los cambios se registran en minutos enteros. En la tarea del plan, las horas y los minutos recuperados son estimaciones didácticas inventadas, cada pérdida recibe una sola acción y no se simula nada tras elegir. El escenario 4 muestra un registro inventado de antes y después. Es el mismo elijas lo que elijas y sigue la producción y el dinero, no la seguridad ni las personas."
+			},
+			{
+				"en": "Published example checked: the four OEE figures. The loss bridge in minutes restates the same factors; no separate published example was found for it.",
+				"es": "Ejemplo publicado comprobado: las cuatro cifras del OEE. El puente de pérdidas en minutos expresa los mismos factores; no se encontró un ejemplo publicado aparte."
 			}
 		]
 	},
@@ -206,7 +210,7 @@
 							{
 								"near": 0.852,
 								"tolerance": 0.003,
-								"misconception": "skips_speed",
+								"misconception": "oee_skips_speed",
 								"why": {
 									"en": "You left out performance. This line runs at half its speed, so OEE is half of what you found.",
 									"es": "Dejaste fuera el rendimiento. Esta línea marcha a la mitad de su velocidad, así que el OEE es la mitad de lo que hallaste."
@@ -310,7 +314,7 @@
 							{
 								"near": 0.8075,
 								"tolerance": 0.002,
-								"misconception": "skips_speed",
+								"misconception": "oee_skips_speed",
 								"why": {
 									"en": "You multiplied availability by quality and left out performance. OEE has three factors.",
 									"es": "Multiplicaste disponibilidad por calidad y dejaste fuera el rendimiento. El OEE tiene tres factores."
@@ -354,32 +358,32 @@
 					{
 						"id": "availability",
 						"label": {
-							"en": "Availability (using 40 min breakdown)",
-							"es": "Disponibilidad (con avería de 40 min)"
+							"en": "Availability with the breakdown figure you chose",
+							"es": "Disponibilidad con la cifra de avería que elegiste"
 						},
 						"why": {
-							"en": "Run time is 480 - 40 - 30 = 410 min; 410 / 480 = 0.8542.",
-							"es": "El tiempo de marcha es 480 - 40 - 30 = 410 min; 410 / 480 = 0,8542."
+							"en": "With 40 min: run time 480 - 40 - 30 = 410 min; 410 / 480 = 0.854. With 30 min it is 0.875 and with 50 min 0.833. Any figure in that range is accepted; say which one you used.",
+							"es": "Con 40 min: tiempo de marcha 480 - 40 - 30 = 410 min; 410 / 480 = 0,854. Con 30 min es 0,875 y con 50 min 0,833. Se acepta cualquier cifra de ese rango; di cuál usaste."
 						},
 						"expect": {
 							"value": 0.854167
 						},
-						"tolerance": 0.003
+						"tolerance": 0.021
 					},
 					{
 						"id": "performance",
 						"label": {
-							"en": "Performance",
-							"es": "Rendimiento"
+							"en": "Performance with the same breakdown figure",
+							"es": "Rendimiento con la misma cifra de avería"
 						},
 						"why": {
-							"en": "Ideal output 360 min over 410 run min; 360 / 410 = 0.8780.",
-							"es": "Producción ideal 360 min sobre 410 min de marcha; 360 / 410 = 0,8780."
+							"en": "With 40 min: ideal output 360 min over 410 run min = 0.878. With 30 min it is 0.857 and with 50 min 0.900. What availability gains, performance loses.",
+							"es": "Con 40 min: producción ideal 360 min entre 410 min de marcha = 0,878. Con 30 min es 0,857 y con 50 min 0,900. Lo que gana la disponibilidad lo pierde el rendimiento."
 						},
 						"expect": {
 							"value": 0.878049
 						},
-						"tolerance": 0.003
+						"tolerance": 0.022
 					},
 					{
 						"id": "oee",
@@ -414,7 +418,7 @@
 							{
 								"near": 70,
 								"tolerance": 2,
-								"misconception": "availability_only",
+								"misconception": "loss_is_breakdowns_only",
 								"why": {
 									"en": "You counted only the availability loss. Speed and quality losses are real minutes too.",
 									"es": "Contaste solo la pérdida de disponibilidad. Las pérdidas de velocidad y de calidad también son minutos reales."
@@ -691,6 +695,159 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Three months later: what moved?",
+				"es": "Tres meses después: ¿qué se movió?"
+			},
+			"brief": {
+				"en": "A plan like yours ran on the packing line for a quarter. Compare one shift before with one shift after. See which losses and which part of OEE moved, how many more packs you can sell, and whether finance got its money back.",
+				"es": "Un plan como el tuyo se aplicó un trimestre en la línea de envasado. Compara un turno de antes con uno de después. Mira qué pérdidas y qué parte del OEE se movieron, cuántos paquetes más puedes vender y si finanzas recuperó el dinero."
+			},
+			"sheet": [
+				{
+					"en": "Before: planned time 480 min. Breakdowns 60 min, changeovers 30 min. 350 packs made, 343 good.",
+					"es": "Antes: tiempo planificado 480 min. Averías 60 min, cambios 30 min. 350 paquetes hechos, 343 buenos."
+				},
+				{
+					"en": "After: planned time 480 min. Breakdowns 35 min, changeovers 15 min. 380 packs made, 372 good.",
+					"es": "Después: tiempo planificado 480 min. Averías 35 min, cambios 15 min. 380 paquetes hechos, 372 buenos."
+				},
+				{
+					"en": "Ideal cycle 1 min per pack. Speed loss = run time - (ideal cycle x packs made).",
+					"es": "Ciclo ideal 1 min por paquete. Pérdida de velocidad = tiempo de marcha - (ciclo ideal x paquetes hechos)."
+				},
+				{
+					"en": "Every extra good pack sells and leaves $4 after materials. The quarter had 60 shifts. The plan took 120 team hours at $50 an hour.",
+					"es": "Cada paquete bueno adicional se vende y deja 4 $ tras los materiales. El trimestre tuvo 60 turnos. El plan usó 120 horas de equipo a 50 $ la hora."
+				},
+				{
+					"en": "Operators now spend 10 min a shift on checks, before the planned time starts.",
+					"es": "Los operarios dedican ahora 10 min por turno a revisiones, antes de que empiece el tiempo planificado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One shift before and one after is thin evidence. The product mix changed between them, so part of the gain may not come from the plan.",
+				"es": "Un turno de antes y uno de después es poca evidencia. La mezcla de productos cambió entre ambos, así que parte de la mejora puede no venir del plan."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "oee_before",
+						"label": {
+							"en": "OEE before (0 to 1)",
+							"es": "OEE antes (0 a 1)"
+						},
+						"expect": {
+							"value": 0.714583
+						},
+						"tolerance": 0.003,
+						"why": {
+							"en": "0.8125 x 0.8974 x 0.98 = 0.715, or 343 good packs x 1 min / 480 min.",
+							"es": "0,8125 x 0,8974 x 0,98 = 0,715, o 343 paquetes buenos x 1 min / 480 min."
+						}
+					},
+					{
+						"id": "oee_after",
+						"label": {
+							"en": "OEE after (0 to 1)",
+							"es": "OEE después (0 a 1)"
+						},
+						"expect": {
+							"value": 0.775
+						},
+						"tolerance": 0.003,
+						"why": {
+							"en": "0.8958 x 0.8837 x 0.9789 = 0.775, or 372 / 480.",
+							"es": "0,8958 x 0,8837 x 0,9789 = 0,775, o 372 / 480."
+						},
+						"errors": [
+							{
+								"near": 0.8769,
+								"tolerance": 0.003,
+								"misconception": "oee_skips_speed",
+								"why": {
+									"en": "You multiplied only availability and quality. The line also runs below its ideal speed.",
+									"es": "Multiplicaste solo disponibilidad y calidad. La línea también funciona por debajo de su velocidad ideal."
+								}
+							}
+						]
+					},
+					{
+						"id": "speed",
+						"label": {
+							"en": "Change in speed loss (min a shift, + is worse)",
+							"es": "Cambio en la pérdida de velocidad (min por turno, + es peor)"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Before 390 - 350 = 40 min. After 430 - 380 = 50 min. The line stops less but runs 10 min further below its ideal speed, so the next plan has a new loss to look at.",
+							"es": "Antes 390 - 350 = 40 min. Después 430 - 380 = 50 min. La línea para menos, pero pierde 10 min más de velocidad, así que el próximo plan tiene una pérdida nueva que mirar."
+						}
+					},
+					{
+						"id": "packs",
+						"label": {
+							"en": "Extra good packs a shift",
+							"es": "Paquetes buenos adicionales por turno"
+						},
+						"expect": {
+							"value": 29
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "372 - 343 = 29 packs.",
+							"es": "372 - 343 = 29 paquetes."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.5,
+								"misconception": "minutes_are_output",
+								"why": {
+									"en": "40 minutes less stopping is not 40 more packs. Slower running took back 10 and one more pack was scrapped.",
+									"es": "40 minutos menos de parada no son 40 paquetes más. Ir más lento quitó 10 y se desechó un paquete más."
+								}
+							}
+						]
+					},
+					{
+						"id": "net",
+						"label": {
+							"en": "Net gain in the quarter after the team's hours ($)",
+							"es": "Ganancia neta del trimestre tras las horas del equipo ($)"
+						},
+						"expect": {
+							"value": 960
+						},
+						"tolerance": 10,
+						"why": {
+							"en": "29 x 60 shifts x $4 = $6,960, less 120 h x $50 = $6,000: $960. Finance sees a small gain in the first quarter; it grows only if the losses stay down.",
+							"es": "29 x 60 turnos x 4 $ = 6.960 $, menos 120 h x 50 $ = 6.000 $: 960 $. Finanzas ve una ganancia pequeña en el primer trimestre; crece solo si las pérdidas siguen bajas."
+						},
+						"errors": [
+							{
+								"near": 3600,
+								"tolerance": 10,
+								"misconception": "minutes_are_output",
+								"why": {
+									"en": "That sells 40 packs a shift, one for every minute won. Only 29 more good packs came off the line.",
+									"es": "Eso vende 40 paquetes por turno, uno por cada minuto ganado. De la línea solo salieron 29 paquetes buenos más."
+								}
+							}
+						]
+					}
+				]
+			}
 		}
 	],
 	"follow_up_case": {
@@ -767,7 +924,7 @@
 						{
 							"near": 0.76,
 							"tolerance": 0.003,
-							"misconception": "skips_speed",
+							"misconception": "oee_skips_speed",
 							"why": {
 								"en": "Performance is missing from the product. OEE has three factors.",
 								"es": "Falta el rendimiento en el producto. El OEE tiene tres factores."
@@ -788,7 +945,18 @@
 					"expect": {
 						"value": 220
 					},
-					"tolerance": 3
+					"tolerance": 3,
+					"errors": [
+						{
+							"near": 120,
+							"tolerance": 3,
+							"misconception": "loss_is_breakdowns_only",
+							"why": {
+								"en": "120 min is only the time the line stood still. It also ran slow (80 min) and made bad pieces (20 min).",
+								"es": "120 min es solo el tiempo que la línea estuvo parada. También fue lenta (80 min) e hizo piezas malas (20 min)."
+							}
+						}
+					]
 				}
 			]
 		}
@@ -1100,6 +1268,33 @@
 								}
 							]
 						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also reads which losses, OEE and money moved afterwards.",
+							"es": "Además lee qué pérdidas, OEE y dinero se movieron después."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.choice",
+									"eq": true
+								},
+								{
+									"metric": "s4:items_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s4:complete",
+									"eq": true
+								}
+							]
+						}
 					}
 				]
 			},
@@ -1195,7 +1390,7 @@
 			"detect": {
 				"all": [
 					{
-						"metric": "misconception.skips_speed",
+						"metric": "misconception.oee_skips_speed",
 						"eq": true
 					}
 				]
@@ -1212,12 +1407,13 @@
 				"es": "Las pérdidas de velocidad y de calidad también son minutos perdidos. Un puente que se queda en disponibilidad oculta la pérdida de la restricción."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"all": [
 					{
-						"metric": "misconception.availability_only",
+						"metric": "misconception.loss_is_breakdowns_only",
 						"eq": true
 					}
 				]
@@ -1239,8 +1435,8 @@
 			"detect": {
 				"all": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
 					}
 				]
 			}
@@ -1283,15 +1479,41 @@
 			"detect": {
 				"all": [
 					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
 						"metric": "crit.guard",
 						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "minutes_are_output",
+			"title": {
+				"en": "Every minute won is a pack sold",
+				"es": "Cada minuto ganado es un paquete vendido"
+			},
+			"explain": {
+				"en": "Less stopping gives time, not output. Count good packs before and after, because a slower run or more scrap can take part of it back.",
+				"es": "Parar menos da tiempo, no producción. Cuenta los paquetes buenos antes y después, porque ir más lento o desechar más puede quitar una parte."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "misconception.minutes_are_output",
+						"eq": true
 					}
 				]
 			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 120,
+		"session_minutes": 135,
 		"plan": [
 			{
 				"minutes": 10,
@@ -1333,6 +1555,13 @@
 				"activity": {
 					"en": "Write the loss plan in pairs, then swap plans and test the reasons.",
 					"es": "Redactar el plan de pérdidas en parejas, intercambiarlos y poner a prueba los motivos."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 4: read what moved after a quarter, and say what the evidence cannot show.",
+					"es": "Escenario 4: leer qué se movió tras un trimestre y decir qué no puede mostrar la evidencia."
 				}
 			},
 			{
