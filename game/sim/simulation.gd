@@ -3900,6 +3900,11 @@ func release_work() -> void:
 		if s.jobs[RUSH_ORDER].status=="Backlog":
 			release_queue.erase(s.jobs[RUSH_ORDER])
 			release_queue.push_front(s.jobs[RUSH_ORDER])
+	var first: int=ShiftProblems.first_order(self)
+	if first>=0 and s.jobs[first].status=="Backlog":
+		release_queue=release_queue.duplicate()
+		release_queue.erase(s.jobs[first])
+		release_queue.push_front(s.jobs[first])
 	var bare: bool=s.has(SiteMarket.KEY) and s.stations.is_empty() # #371: no order goes to an empty second building
 	var available_slots: int=0 if release_paused() or bare else maxi(0,s.cap-active_count())
 	if not PublicCrisis.paper_event(s).is_empty(): available_slots=mini(available_slots,1)

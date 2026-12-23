@@ -23,8 +23,8 @@ const ANSWERS={
 		"other":["Buy from %s tonight","This supplier has its own price and is not late. What you already ordered still comes late."],
 	},
 	"rush":{
-		"":["Take it","It competes with your regular orders for people and machines."],
-		"later":["Ask for 40 more minutes","They agree, and pay 10% less."],
+		"":["Take it","It goes to the floor after your regular orders, so it will probably be late."],
+		"first":["Make it first","It goes to the floor before your regular orders, so one of them may be late instead."],
 		"refuse":["Say no","No order, and no penalty."],
 	},
 }
@@ -74,7 +74,7 @@ static func today(model) -> String:
 			return L.f("Today: everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)])
 		"rush":
 			if problem.answer=="refuse": return L.f("Today: you said no to the rush order of %s.",[problem.name])
-			return L.f("Today: the rush order of %s is due at minute %d.",[problem.name,int(problem.due)])
+			return L.f("Today: the rush order of %s goes first and is due at minute %d." if problem.answer=="first" else "Today: the rush order of %s is due at minute %d.",[problem.name,int(problem.due)])
 	return ""
 
 ## The evening after: what the problem did to the orders and what the preparation cost.
@@ -108,9 +108,11 @@ static func label_of(model, problem: Dictionary, answer: String) -> String:
 	if not text.contains("%s"): return text
 	return text % (L.dynamic(model.SUPPLIERS[Problems.other_supplier(problem)].name) if answer=="other" else model.s.workers[int(problem.pupil if answer=="teach" else problem.worker)].name)
 
-## Tomorrow tried on copies: answer -> orders on time. Forgotten when anything but the choice changes in the shop.
-static var tried: Dictionary={}
+## Tomorrow tried on copies (Problems.trials). Forgotten when anything but the choice changes in the shop.
+static var job: Dictionary={}
 static var tried_for: int=0
+## The part of each frame the trial may take, in microseconds: four whole shifts at once would hold the page.
+const FRAME_SHARE=10000
 
 static func fingerprint(model, problem: Dictionary) -> int:
 	var chosen: String=problem.answer
@@ -118,6 +120,23 @@ static func fingerprint(model, problem: Dictionary) -> int:
 	var stamp: int=model.s.hash()
 	problem.answer=chosen
 	return stamp
+
+## Writes what is known so far on the buttons.
+static func fill(test: Button, captions: Dictionary) -> void:
+	var kept: Dictionary=job.get("kept",{})
+	for answer in captions:
+		captions[answer][0].text=captions[answer][1]+("\n"+L.f("On a copy: %d on time, result %s",[int(kept[answer][0]),L.signed_money(int(kept[answer][1]))]) if kept.has(answer) else "")
+	test.text=L.t("Trying each on a copy…" if not job.get("left",[]).is_empty() else "Try each on a copy")
+
+## Plays the trial a little each frame while this card is on screen.
+static func keep_trying(test: Button, captions: Dictionary) -> void:
+	var mine: Dictionary=job
+	while not mine.get("left",[]).is_empty():
+		await Engine.get_main_loop().process_frame
+		if not is_instance_valid(test) or test.is_queued_for_deletion() or not is_same(job,mine): return
+		if not test.is_visible_in_tree(): continue
+		Problems.work(mine,FRAME_SHARE)
+		fill(test,captions)
 
 static func show(main) -> void:
 	var panels=main.session_panels
@@ -131,7 +150,7 @@ static func show(main) -> void:
 		at+=1
 	var problem: Dictionary=Problems.tomorrow(main.model)
 	if problem.is_empty(): return
-	if fingerprint(main.model,problem)!=tried_for: tried={}
+	if fingerprint(main.model,problem)!=tried_for: job={}
 	var card=PanelContainer.new()
 	card.name="TomorrowCard"
 	var paper=UiTheme.panel_style(UiTheme.CREAM,9,UiTheme.INK,2,0)
@@ -161,6 +180,7 @@ static func show(main) -> void:
 		main.report_dialogs.show_report()
 		var button=panels.comparison.find_child(name,true,false)
 		if button!=null: button.grab_focus()
+	var captions: Dictionary={} # answer button -> its words without the result
 	for answer in ANSWERS[problem.kind]:
 		var button=Button.new()
 		button.name="Answer_"+(answer if answer!="" else "none")
@@ -168,7 +188,7 @@ static func show(main) -> void:
 		button.button_pressed=problem.answer==answer
 		var cost: int=Problems.price(main.model,problem,answer)
 		button.text=label_of(main.model,problem,answer)+(" · "+L.money(cost) if cost>0 else "")
-		if tried.has(answer): button.text+="\n"+L.f("On a copy: %d on time",[int(tried[answer])])
+		captions[answer]=[button,button.text]
 		button.tooltip_text=L.t(ANSWERS[problem.kind][answer][1])
 		button.pressed.connect(func():
 			var said: String=Problems.choose(main.model,answer)
@@ -178,11 +198,13 @@ static func show(main) -> void:
 		row.add_child(button)
 	var test=Button.new()
 	test.name="TryTomorrow"
-	test.text=L.t("Try each on a copy")
 	test.tooltip_text=L.t("Runs tomorrow's shift on a copy for each answer, with the material it needs and nobody stepping in. Your shop does not change.")
 	test.pressed.connect(func():
+		if not job.is_empty(): return
 		tried_for=fingerprint(main.model,problem)
-		for answer in ANSWERS[problem.kind]: tried[answer]=Problems.trial(main.model,answer)
-		again.call("TryTomorrow"))
+		job=Problems.trials(main.model)
+		keep_trying(test,captions))
 	row.add_child(test)
+	fill(test,captions)
+	keep_trying(test,captions) # goes on where the last page left off
 	add.call(L.t(ANSWERS[problem.kind][problem.answer][1])).name="AnswerMeans"

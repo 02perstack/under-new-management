@@ -15,7 +15,7 @@ func evenings(origin: int, run_seed: int, shifts: int) -> Array:
 	return kept
 
 func play(model) -> void:
-	Balance.order_to_target(model,int(model.s.business.sector),16)
+	Balance.order_to_target(model,int(model.s.business.sector),18) # a shift's orders and a rush order
 	while not model.shift_ended():
 		Balance.maintain(model)
 		model.tick()
@@ -38,6 +38,8 @@ func run() -> void:
 	stop(nights[2])
 	away(nights[2])
 	late(nights[2])
+	rush(nights[2])
+	pieces(nights[2])
 	for kind in Problems.KINDS: worth_it(nights[2],kind)
 	await card(nights[2])
 	for kind in Problems.KINDS:
@@ -107,6 +109,12 @@ func saving(nights: Array) -> void:
 		var broken=evening.copy_model()
 		broken.s.business[Problems.KEY].next.merge(damage,true)
 		check(not broken.state_problem().is_empty(),"a damaged record is refused: "+str(damage))
+	# The card looks names up with these numbers, so one past the end must not load.
+	for damage in [["stop","step",Model.TYPES.size()],["away","step",Model.TYPES.size()],["away","worker",evening.s.workers.size()],["away","pupil",evening.s.workers.size()],["late","supplier",Model.SUPPLIERS.size()],["late","material",Model.MATERIALS.size()],["late","worker",evening.s.workers.size()],["rush","order",evening.s.jobs.size()]]:
+		var broken=with_kind(evening,damage[0])
+		check(broken.state_problem().is_empty(),"the undamaged one loads: "+broken.state_problem())
+		Problems.tomorrow(broken)[damage[1]]=damage[2]
+		check(not broken.state_problem().is_empty(),"a number past the end of its list is refused: "+str(damage))
 
 func stop(evening) -> void:
 	var results: Dictionary={}
@@ -173,12 +181,53 @@ func late(evening) -> void:
 	stocked.s.supply.stock[int(stocked.s.business.sector)]=Problems.SHIFT_UNITS
 	check(Problems.draw(stocked,"late",func(_purpose,_size): return 0).is_empty(),"a shop with a shift of stock has no problem with a late lorry")
 
+func rush(evening) -> void:
+	var first_out: Dictionary={}
+	for answer in ["","first","refuse"]:
+		var model=with_kind(evening,"rush")
+		var cash: float=model.s.cash
+		Problems.choose(model,answer)
+		model.next_business_shift()
+		var now: Dictionary=Problems.record(model).now
+		check(model.s.cash==cash and now.has("order")==(answer!="refuse"),"saying no brings no order and costs nothing: "+answer)
+		play(model)
+		check(model.state_problem().is_empty(),model.state_problem())
+		if answer=="refuse": continue
+		var order: Dictionary=model.s.jobs[int(now.order)]
+		var opened: Array=model.s.jobs.filter(func(job): return int(job.started)>=model.shift_start())
+		first_out[answer]=opened.all(func(job): return int(job.started)>=int(order.started))
+		var on_time: bool=order.status=="Delivered" and int(order.finished)<=int(order.due)
+		check(on_time==(answer=="first") and order.has("breach_paid")!=on_time,"the rush order is on time when it goes first, and late and paid for when it waits: "+answer)
+	check(first_out=={"":false,"first":true},"only that answer sends it to the floor before the others: "+str(first_out))
+
+## The card plays the trial between frames; cut up as small as it goes, it must give the same counts.
+func pieces(evening) -> void:
+	var model=with_kind(evening,"stop")
+	var before: int=model.s.hash()
+	var job: Dictionary=Problems.trials(model)
+	var turns: int=1
+	while not Problems.work(job,0): turns+=1
+	check(turns>3*Model.SHIFT_LENGTH,"three shifts take many small turns: %d" % turns)
+	check(job.kept==trials(model),"and end as in one go: "+str(job.kept))
+	check(job.kept.size()==3 and model.s.hash()==before,"every answer is tried and the shop stays as it was")
+
+## Every answer to tomorrow's problem, tried in one go.
+func trials(model) -> Dictionary:
+	var job: Dictionary=Problems.trials(model)
+	while not Problems.work(job,1000000): pass
+	return job.kept
+
 ## On the third evening of an ordinary run, the best answer must keep more promises than leaving the problem alone.
 func worth_it(evening, kind: String) -> void:
 	var kept: Dictionary={}
-	for answer in Card.ANSWERS[kind]: kept[answer]=Problems.trial(with_kind(evening,kind),answer)
+	var money: Dictionary={}
+	var tried: Dictionary=trials(with_kind(evening,kind))
+	for answer in tried:
+		kept[answer]=tried[answer][0]
+		money[answer]=tried[answer][1]
 	var best: int=kept.values().max()
-	print(kind," on a copy: ",kept)
+	print(kind," on a copy: ",tried)
+	check(money.values().max()>int(money[""]),"and the shift ends with more money: "+str(money))
 	check(best>int(kept[""]),"preparing for %s keeps more promises than leaving it: %s" % [kind,str(kept)])
 	check(int(kept[""])>0,"and leaving it still keeps some: "+str(kept))
 
@@ -200,7 +249,14 @@ func card(evening) -> void:
 	var before: float=game.model.s.cash
 	shown.find_child("TryTomorrow",true,false).pressed.emit()
 	await process_frame
+	check(shown.find_child("TryTomorrow",true,false).text.begins_with("Trying") and not Card.job.left.is_empty(),"the page goes on while the copies are played")
+	game.show_report() # another page of the same evening takes the trial over
 	shown=page.get_node("TomorrowCard")
+	for frame in 3000:
+		if Card.job.left.is_empty(): break
+		await process_frame
+	await process_frame
+	check(shown.find_child("TryTomorrow",true,false).text=="Try each on a copy","and says when it is done")
 	check(shown.find_child("Answer_none",true,false).text.contains("On a copy: ") and shown.find_child("Answer_later",true,false).text.contains("On a copy: ") and game.model.s.cash==before and game.model.shift_ended(),"one press tries every answer, on copies only")
 	shown.find_child("Answer_tonight",true,false).pressed.emit()
 	await process_frame
@@ -213,5 +269,6 @@ func card(evening) -> void:
 		game.ghost.tick()
 	game.show_report()
 	await process_frame
+	check(game.session_panels.primary_action.visible and game.hud.shift_complete_message().contains("orange button"),"ACC-4665: the status line and the report name the same next step: "+game.hud.shift_complete_message())
 	check(page.get_node("ProblemResult").text.contains("serviced last night"),"the next evening says what the preparation did: "+page.get_node("ProblemResult").text)
 	game.queue_free()

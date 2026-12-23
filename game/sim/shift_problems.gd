@@ -5,11 +5,12 @@ extends RefCounted
 ## The kind, machine and minute are fixed when announced, so nothing the player does in the evening can reroll them.
 const Draws=preload("res://game/sim/draws.gd")
 const Units=preload("res://game/sim/units.gd")
+const WorkplaceCatalogue=preload("res://game/sim/workplace_catalogue.gd")
 const KEY="shift_problem"
 const FIRST_SHIFT=4
 const KINDS=["stop","away","late","rush"]
 ## What the player can choose in the evening, with its price in dollars. Paid when the shift opens, so a choice is free to change.
-const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360},"late":{"fetch":0,"other":0},"rush":{"later":0,"refuse":0}}
+const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360},"late":{"fetch":0,"other":0},"rush":{"first":0,"refuse":0}}
 ## Minutes the planned stop takes, by difficulty.
 const STOP_MINUTES=[45,60,75]
 ## Minutes from the opening until the person who is away is back, by difficulty; with "early" they are back after a third of it.
@@ -21,11 +22,10 @@ const SHIFT_UNITS=16
 ## Minutes the person who collects the material is away from the floor.
 const FETCH_MINUTES=60
 ## The rush order: due this many minutes into the shift by difficulty, its price as a share of a regular order's, and
-## what the customer gets back when it is late. More time costs a tenth of the price.
+## what the customer gets back when it is late.
 const RUSH_DUE=[120,105,90]
 const RUSH_PERCENT=160
-const RUSH_CREDIT=400
-const RUSH_MORE_TIME=40
+const RUSH_CREDIT=650
 ## A regular order that is late by no more than this may have waited for the rush order.
 const RUSH_MINUTES=45
 ## The whole numbers each kind keeps beside from and minutes.
@@ -217,7 +217,6 @@ static func apply(model, problem: Dictionary) -> void:
 				model.Wellbeing.remember(model,pupil,"qualified",int(problem.step))
 			var leave: Array=worker.get_or_add("personal_leave",[])
 			leave.append([model.shift_start(),model.shift_start()+int(problem.minutes)])
-
 		"late":
 			if problem.answer=="fetch":
 				problem.minutes=0
@@ -228,14 +227,10 @@ static func apply(model, problem: Dictionary) -> void:
 			if problem.answer=="other":
 				for lot in int(problem.lots): model.buy_material(int(problem.material),other_supplier(problem))
 			model.s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
-
 		"rush":
 			if problem.answer=="refuse":
 				problem.minutes=0
 				return
-			if problem.answer=="later":
-				problem.due=int(problem.due)+RUSH_MORE_TIME
-				problem.price=int(problem.price)*9/10
 			var job: Dictionary=model.new_order(model.s.jobs.size(),0)
 			job.merge({"name":"Rush batch","customer":problem.name,"sector":int(model.s.business.sector),"units":2,"due":model.shift_start()+int(problem.due),"price":problem.price,"payment_term":model.PAYMENT_TERM,"breach_credit":int(problem.credit)},true)
 			model.s.jobs.append(job)
@@ -257,8 +252,13 @@ static func result(model) -> Dictionary:
 		lost+=roundi(job.price*(100-model.MARKET_LATE_PERCENT)/(float(model.MARKET_LATE_PERCENT) if job.status=="Delivered" else 100.0))
 	return {"problem":now,"hit":now.hit.size(),"late":late,"lost":lost,"paid":int(now.paid)}
 
-## Orders on time tomorrow with this answer, on a copy that gets the material its orders need and is then left alone.
-static func trial(model, answer: String) -> int:
+## The rush order that goes to the floor before all others, or -1.
+static func first_order(model) -> int:
+	var now: Dictionary=record(model).get("now",{})
+	return int(now.order) if now.get("answer","")=="first" and now.has("order") else -1
+
+## Tomorrow's shift with this answer, opened on a copy that gets the material its orders need and is then left alone.
+static func rehearse(model, answer: String):
 	var copy=model.copy_model()
 	copy.s.business[KEY].next.answer=answer
 	copy.next_business_shift()
@@ -271,8 +271,30 @@ static func trial(model, answer: String) -> int:
 		var short: int=need[kind]-copy.usable_stock(kind)
 		for delivery in copy.s.supply.incoming: if int(delivery.kind)==kind: short-=int(delivery.units)
 		for lot in ceili(short/float(copy.SUPPLY_LOT)): copy.buy_material(kind)
-	while not copy.shift_ended(): copy.tick()
-	return copy.on_time()
+	return copy
+
+## What the shop holds in money: cash, unpaid invoices and stock at cost, less the bridge funding it owes.
+static func worth(model) -> int:
+	var stock: int=["raw_inventory","wip","finished_goods"].reduce(func(sum,account): return sum+model.Ledger.balance(model,account),0)/100
+	return int(model.s.cash)+int(model.s.get("finance",{}).get("receivables",0))+stock-int(model.s.business.get("bridge_due",0))
+
+## Every answer to tomorrow's problem tried on a copy, cut into simulated minutes, so a page can play them between frames.
+## `kept` fills with answer -> [orders on time, money the shift made].
+static func trials(model) -> Dictionary:
+	return {"from":model.copy_model(),"left":[""]+ANSWERS[tomorrow(model).kind].keys(),"copy":null,"kept":{}}
+
+## Plays on for about this many microseconds; true once every answer is tried.
+static func work(job: Dictionary, budget: int) -> bool:
+	var until: int=Time.get_ticks_usec()+budget
+	while not job.left.is_empty():
+		if job.copy==null: job.copy=rehearse(job.from,job.left[0])
+		elif not job.copy.shift_ended(): job.copy.tick()
+		else:
+			job.kept[job.left.pop_front()]=[job.copy.on_time(),worth(job.copy)-worth(job.from)]
+			job.copy=null
+		if Time.get_ticks_usec()>=until: break
+	if job.left.is_empty(): job.from=null # only the counts are needed now
+	return job.left.is_empty()
 
 static func valid_state(state: Dictionary) -> bool:
 	var business=state.get("business",{})
@@ -291,7 +313,7 @@ static func valid_problem(state: Dictionary, problem, shift: int, open: bool) ->
 	if not problem.get("name") is String or problem.name.length()>80: return false
 	if not Units.whole(problem.get("from"),0,220) or not Units.whole(problem.get("minutes"),0,220): return false
 	if not FIELDS[problem.kind].all(func(field): return Units.whole(problem.get(field),0,100000)): return false
-	if maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size(): return false
+	if int(problem.get("step",0))>=WorkplaceCatalogue.STAGE_NAMES.size() or maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size(): return false
 	if problem.kind=="late" and (int(problem.supplier)>2 or int(problem.material)>2 or int(problem.lots)>2 or not state.has("supply")): return false
 	if not Units.whole(problem.get("order",0),0,state.jobs.size()-1): return false
 	if open and not Units.whole(problem.get("paid"),0,1000000): return false
