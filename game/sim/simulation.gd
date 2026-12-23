@@ -1239,7 +1239,7 @@ func buy_material(kind: int, supplier: int=-1) -> String:
 		"return_credit":cost},terms.lead))
 	SupplierPerformance.count_lot(self,terms.name)
 	s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
-	var message="%s: %d %s for %s. Arrival in %dm." % [terms.name,SUPPLY_LOT,MATERIALS[kind],dollars(cost),terms.lead]
+	var message="%s: %d %s for %s. %s" % [terms.name,SUPPLY_LOT,MATERIALS[kind],dollars(cost),arrival_text(terms.lead)]
 	log_event(message)
 	return message
 
@@ -1866,6 +1866,7 @@ func next_business_shift() -> String:
 	business.shift+=1
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
+	var unattended_night: bool=business.has("night") # its minutes were played, so deliveries have travelled already
 	business.erase("night")
 	business.defects=0
 	business.lead_spend=0
@@ -1885,15 +1886,60 @@ func next_business_shift() -> String:
 	if business.demand_level!="steady":
 		log_event("Customer demand %s: %d orders this shift%s." % [business.demand_level,orders," at 4% better prices" if business.demand_level=="strong" else " after late deliveries"])
 	var first: int=s.jobs.size()
+	var carried: int=open_orders()
 	for slot in range(orders):
 		s.jobs.append(new_order(first+slot,slot))
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
-	ShiftProblems.open_shift(self)
+	promise_behind_open_work(first,carried)
+	if not unattended_night: travel_overnight()
+	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
+	receive_overnight()
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
+
+## New promises are quoted behind the orders still open, at the pace of a full book: eight a shift. Supported quotes at
+## five a shift, what the inherited line makes before anybody improves it.
+const PROMISED_A_SHIFT=[5,8,8]
+## Without this a missed shift made every later promise late, whatever the player did. The chapter's two promises stay
+## inside the shift, and the finale's emergency dates are fixed.
+func promise_behind_open_work(first: int, carried: int) -> void:
+	var wait: int=carried*SHIFT_LENGTH/PROMISED_A_SHIFT[int(s.business.get("difficulty",1))]
+	var chapter: int=first+2 if Chapters.enabled(self) else first
+	for index in range(first,s.jobs.size()):
+		var job: Dictionary=s.jobs[index]
+		if index>=chapter: job.due+=wait
+		elif s.business.chapters.current.kind!=Chapters.FINALE: job.due=mini(job.due+wait,shift_start()+SHIFT_LENGTH)
+
+## Purchases travel while the shop is closed: the night covers one standard delivery, so an evening order is there when
+## the shift opens and a cheaper, slower supplier still costs time.
+func travel_overnight() -> void:
+	if not s.has("supply"): return
+	for delivery in s.supply.incoming: delivery.arrival=maxi(s.minute,delivery.arrival-SUPPLY_LEAD)
+	if s.supply.get("spare_due",0)>0: s.supply.spare_due=maxi(s.minute,s.supply.spare_due-SUPPLY_LEAD)
+
+## Minutes into the next shift at which something arriving at this minute is here; -1 while the shop is open.
+func minutes_after_opening(arrival: int) -> int:
+	if not is_campaign() or not shift_ended() or s.business.has("night"): return -1
+	return maxi(0,arrival-s.minute-SUPPLY_LEAD)
+
+func arrival_text(lead: int) -> String:
+	var wait: int=minutes_after_opening(s.minute+lead)
+	if wait<0: return "Arrival in %dm." % lead
+	return "Here when the next shift opens." if wait==0 else "Arrival %dm into the next shift." % wait
+
+func receive_overnight() -> void:
+	if not s.has("supply"): return
+	receive_material()
+	receive_spare()
+
+func receive_spare() -> void:
+	if s.supply.get("spare_due",0)==0 or s.supply.spare_due>s.minute: return
+	s.supply.spare_due=0
+	s.supply.spares=s.supply.get("spares",0)+1
+	log_event("Spare part received.")
 
 func business_goal_met() -> bool:
 	if Chapters.enabled(self): return Chapters.goal_met(self)
@@ -2563,7 +2609,7 @@ func buy_spare() -> String:
 	spend(SPARE_COST)
 	s.supply.spare_due=s.minute+SUPPLY_LEAD
 	log_event("Ordered a spare part.")
-	return "Spare part ordered. Arrival in %dm." % SUPPLY_LEAD
+	return "Spare part ordered. "+arrival_text(SUPPLY_LEAD)
 
 func shift_ended() -> bool:
 	if s.get("casual_factory",false): return false
@@ -3702,10 +3748,7 @@ func advance_supply_and_costs() -> void:
 		SupplierPerformance.settle(self)
 		if s.has("business") and s.business.get("purchase_limit",0)>0:
 			lead_replenish()
-		if s.supply.get("spare_due",0)==s.minute:
-			s.supply.spare_due=0
-			s.supply.spares=s.supply.get("spares",0)+1
-			log_event("Spare part received.")
+		receive_spare()
 		for index in s.stations.size(): advance_station_service(index)
 	if s.has(Maintenance.KEY): Maintenance.advance(self)
 	pay_crew()

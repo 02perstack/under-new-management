@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 ## #429: a new session never inherits a speed, the clock stops at the first important moment, later stops
 ## follow the player's choice, and the advance control names where it stops.
+const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -13,6 +14,7 @@ func run() -> void:
 	an_advance_never_skips_a_hazard_or_deadline(game)
 	a_new_shift_starts_at_1x(game)
 	an_overdue_order_stops_the_clock_only_by_choice(game)
+	await the_first_breakdown_asks(game)
 	game.queue_free()
 	await process_frame
 	check(checks>10,"every section ran")
@@ -22,6 +24,49 @@ func run() -> void:
 func fast(game) -> void:
 	game.speed_picker.select(game.speed_picker.get_item_index(60))
 	game.set_speed(60)
+
+## ACC-5013: the first breakdown of a campaign stops the clock even late in play, opens the machine and asks once whether
+## later ones should stop it too.
+func the_first_breakdown_asks(game) -> void:
+	for answer in [false,true]:
+		for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,false)
+		game.shell.launch(1,false)
+		await process_frame
+		game.decision_seen=true
+		break_down(game,1)
+		check(not game.running and game.selected_station==1 and "Press Repair… on its card to order the spare part" in game.status.text,"the clock stops on the broken machine: "+game.status.text)
+		var asks: Array=game.find_children("BreakdownQuestion","ConfirmationDialog",true,false)
+		check(asks.size()==1 and asks[0].visible,"the first breakdown asks")
+		if asks.size()!=1: return
+		game.hud_panels.open_inventory()
+		check(game.inventory_panel.find_child("SparePartButton",true,false).theme_type_variation=="AccentButton","the spare part is the orange button")
+		game.model.buy_spare()
+		game.hud_panels.refresh_inventory()
+		check(game.inventory_panel.find_child("SparePartButton",true,false).theme_type_variation=="","until it is on order")
+		game.inventory_panel.hide()
+		if answer: asks[0].get_ok_button().pressed.emit()
+		else: asks[0].get_cancel_button().pressed.emit()
+		await process_frame
+		await process_frame
+		check(bool(game.shell.settings.get_value("time","critical",false))==answer,"the answer is the setting")
+		game.running=true
+		break_down(game,0)
+		check(game.running!=answer and game.find_children("BreakdownQuestion","ConfirmationDialog",true,false).is_empty(),"the second breakdown follows the answer without asking")
+	for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,false)
+	for key in ["Your first breakdown","Yes, stop the clock","No, let it run","%s has broken down. Press Repair… on its card to order the spare part."]:
+		check(L.spanish_entry(key)!="","no Spanish for: "+key)
+
+## The machine fails in the next minute, as it does at the end of a batch.
+func break_down(game, index: int) -> void:
+	game.running=true
+	var station: Dictionary=game.model.s.stations[index]
+	station.service_left=0
+	station.broken=false
+	var before: Dictionary=game.alert_snapshot()
+	station.wear=game.model.FAILURE_WEAR
+	for frame in 400:
+		if not game.running or game.alert_snapshot().faults>before.faults: return
+		game._process(0.31)
 
 func new_sessions_start_at_1x(game) -> void:
 	for friday in [true,false]:

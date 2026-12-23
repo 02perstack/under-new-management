@@ -272,6 +272,9 @@ static func rehearse(model, answer: String):
 		var short: int=need[kind]-copy.usable_stock(kind)
 		for delivery in copy.s.supply.incoming: if int(delivery.kind)==kind: short-=int(delivery.units)
 		for lot in ceili(short/float(copy.SUPPLY_LOT)): copy.buy_material(kind)
+	# The player buys this in the evening, before the night.
+	copy.travel_overnight()
+	copy.receive_overnight()
 	return copy
 
 ## What the shop holds in money: cash, unpaid invoices and stock at cost, less the bridge funding it owes.

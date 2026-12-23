@@ -239,13 +239,17 @@ func lavish_hard_shop_failure_is_explained() -> void:
 	check("Tube laser $6500" in corner.catalogue_bought and "Tube laser $6500" in fixed.catalogue_bought,"both runs buy the premium Tube laser")
 	check(distance(corner,lift,Vector2i(4,3))>=5,"cause: the corner fallback puts the second Assembly station %d tiles from its planned cell" % distance(corner,lift,Vector2i(4,3)))
 	check(distance(fixed,lift,Vector2i(4,3))<=2,"fix: the nearest-tile fallback keeps it beside the line (%d tiles)" % distance(fixed,lift,Vector2i(4,3)))
-	var behind: Array=corner.chapters.filter(func(c): return int(c.open)>0 and int(c.on_time)<Model.DELIVERY_TARGETS[2])
-	check(not behind.is_empty(),"cause: the corner layout closes shifts with a carried backlog and below the Hard delivery target")
+	# Since ACC-5012 new promises are quoted behind the open orders, so the backlog costs promises but no longer all later ones.
+	var worst=func(run_entry): return run_entry.chapters.map(func(c): return int(c.on_time)).min()
+	check(worst.call(corner)<worst.call(fixed) and corner.chapters.any(func(c): return int(c.open)>1),"cause: the corner layout falls behind and keeps fewer promises (worst shift %d against %d)" % [worst.call(corner),worst.call(fixed)])
 	check(fixed.goal and fixed.shifts<=12,"the lavish policy now fulfils Functioning shop Hard (%d shifts)" % fixed.shifts)
 	check(corner.shifts>fixed.shifts,"the corner layout is slower (%d vs %d shifts)" % [corner.shifts,fixed.shifts])
-	# ACC-075 makes even the poor layout recoverable: a missed shift brings fewer orders, the carryover
-	# clears and the business can still reach the goal instead of idling on cash.
-	check(corner.chapters.any(func(c): return c.demand=="weak") and corner.goal,"after missed shifts weak demand lets the corner layout recover and win (%d shifts)" % corner.shifts)
+	check(corner.goal,"even the corner layout reaches the goal instead of idling on cash (%d shifts)" % corner.shifts)
+	# ACC-075: a missed shift brings fewer orders, the carryover clears and the business still wins. The Hard turnaround
+	# misses its first shift.
+	var missed: Dictionary=Balance.run_campaign(2,2,"sensible")
+	var weak: Array=missed.chapters.filter(func(c): return c.demand=="weak")
+	check(int(missed.chapters[0].on_time)<Model.DELIVERY_TARGETS[2] and not weak.is_empty() and int(weak[0].open)==0 and missed.goal,"after a missed shift weak demand clears the carryover and the business wins (%d shifts)" % missed.shifts)
 
 ## ---- ACC-075 ----------------------------------------------------------------------------------
 ## A Functioning shop that runs its first shift on a sensible line: two extra machines, cap 4.
