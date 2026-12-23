@@ -42,7 +42,7 @@ func basis_versions(game, cases: Array) -> void:
 
 ## ACC-4604 to ACC-4619, ACC-4740 to ACC-4747: the player sees what was counted for the chosen response.
 func measured_result(entry: Dictionary, chosen: Dictionary, shown: String) -> void:
-	var out: Dictionary=Lesson.results(entry)[entry.responses.find(chosen)]
+	var out: Dictionary=Ui.played[entry.hash()][entry.responses.find(chosen)]
 	var fact: String=Lesson.shown(entry)[0]
 	check(shown.contains("Measured in the simulation") and shown.contains("- %s: %d (" % [Lesson.FACTS[fact],out[fact]]),str(entry.id)+" shows the measured result of the chosen response")
 
@@ -56,7 +56,7 @@ func charts(game, cases: Array) -> void:
 		check(drawn.call().size()==1,entry.id+" draws one chart after an answer")
 		if drawn.call().is_empty(): continue
 		var chart=drawn.call()[0]
-		var expected: Array=Lesson.results(entry)
+		var expected: Array=Ui.played[entry.hash()]
 		check(chart.data.rows.size()==Lesson.shown(entry).size() and range(3).all(func(i): return chart.data.rows[0].values[i]==expected[i][Lesson.shown(entry)[0]]),entry.id+" charts what was measured")
 		check(chart.data.answers==entry.responses.map(func(r): return str(r.label)) and chart.legend.map(func(mark): return mark[1])==[0,1,2],entry.id+" names each response with its own marker")
 		check(chart.legend[1][2].begins_with("Your choice: ") and not chart.legend[0][2].begins_with("Your choice"),entry.id+" marks the player's own answer")
