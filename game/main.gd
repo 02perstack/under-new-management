@@ -898,10 +898,12 @@ func make_report_panel() -> void:
 	report_replay.hide()
 	# #327: the comparison exports moved to Menu > Debug menu.
 	var decision_button=Button.new()
+	decision_button.name="RecordExperiment"
 	decision_button.text="Record experiment decision"
 	decision_button.pressed.connect(experiment_ui.record_experiment_decision)
 	content.add_child(decision_button)
 	var trials_button=Button.new()
+	trials_button.name="RunExperiment"
 	trials_button.text="Run Ghost experiment"
 	trials_button.pressed.connect(experiment_ui.open_experiment)
 	content.add_child(trials_button)
@@ -1132,6 +1134,7 @@ func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 		Company.set_company(model.s,next_company,next_sign)
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
+	floor_camera.fit_site_camera()
 	business_panel.hide()
 	set_status(EMPTY_FLOOR_PROMPT if model.s.stations.is_empty() else "Business opened. Use Business for contracts, coaching, delegation and expansion.")
 	refresh()

@@ -1055,6 +1055,9 @@ func set_report_style(kind: String, desk: String="") -> void:
 	for action in report_actions.get_children():
 		if action==host.report_replay or action==host.report_back: continue
 		action.visible=can_export
+		# Offered only where they work: a trial needs time left in the shift, a decision needs a trial.
+		if action.name=="RunExperiment": action.visible=can_export and not host.session_ended() and host.ghost!=null and host.model.s.has("supply")
+		if action.name=="RecordExperiment": action.visible=can_export and host.ghost!=null and not host.experiment_result.is_empty()
 	var terminal: bool=kind in ["STOCK TERMINAL","DOCK TERMINAL","SHIPPING TERMINAL"]
 	if kind=="MAINTENANCE WORK ORDERS":
 		var maintenance=preload("res://game/sim/maintenance.gd")

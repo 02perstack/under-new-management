@@ -212,7 +212,7 @@ func notices_and_toasts() -> void:
 	await settle(4)
 	var inbox=game.alert_inbox
 	var name: String="Heavy fabrication press brake with a very long catalogue name"
-	var row: Control=inbox.toast_row({"category":"Safety","index":0,"open":true,"toast":true,"issue":"Safety stop","name":name,"count":1})
+	var row: Control=inbox.toast_row([{"category":"Safety","index":0,"open":true,"toast":true,"issue":"Safety stop","name":name,"count":1}])
 	hud.root.add_child(row)
 	await settle()
 	var link: Button=row.find_children("*","Button",true,false)[0]

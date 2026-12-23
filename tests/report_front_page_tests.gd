@@ -125,6 +125,9 @@ func empty_campaign() -> void:
 func working_shop() -> void:
 	game.shell.launch(1,false)
 	await settle()
+	# ACC-4840: a new campaign opens as close as shows the whole shop.
+	var ends: Array=[Vector2i(0,0),Vector2i(game.model.site_width()-1,0),Vector2i(0,game.model.site_height()-1),Vector2i(game.model.site_width()-1,game.model.site_height()-1)].map(func(cell): return game.iso(Vector2(cell)))
+	check(game.zoom>1.4 and ends.all(func(point): return Rect2(100,95,1240,640).has_point(point)),"the shop opens large and whole: %.2f %s" % [game.zoom,ends])
 	var better=game.model.copy_model()
 	for plan in [game.model,game.ghost]:
 		for minute in plan.shift_limit(): plan.tick()
@@ -149,6 +152,8 @@ func tools() -> void:
 	check(not record.visible and not link("Open shift event log").visible,"records and exports start folded")
 	var shown: int=game.report_links.get_children().filter(func(node): return node is Button and node.visible).size()
 	check(shown<=6,"at most six links beside the result, not %d" % shown)
+	for name in ["RunExperiment","RecordExperiment"]:
+		check(not game.find_child(name,true,false).visible,"%s stays away from a finished shift, where it could only refuse" % name)
 	toggle.pressed.emit()
 	check(record.visible and toggle.text=="Fewer tools","one press shows them all")
 	link("How these numbers are worked out").pressed.emit()
@@ -200,8 +205,13 @@ func door() -> void:
 		root.size=window
 		game.layout_floor_toolbar()
 		await settle()
-		signals.effects=[{"kind":"delivered","job":int(jobs[0].id),"text":"Order 01 delivered","amount":0,"since":1000,"on_time":true}]
+		signals.effects=[{"kind":"delivered","job":int(jobs[0].id),"text":"Order 01 delivered","amount":0,"since":1000,"on_time":false}]
 		signals.update_notice()
 		check(signals.notice.visible and signals.notice.get_rect().end.y<=game.hud.happening_button.position.y,"%s: the notice stands clear of the shortcut row" % window)
+		game.hud.show_caption("late","","warning")
+		await settle()
+		signals.update_notice()
+		var bar: Dictionary=game.hud.caption_rows.filter(func(row): return row.cue=="late")[0]
+		check(int(bar.shown)>=0 and not signals.notice.get_global_rect().intersects(bar.panel.get_global_rect()),"%s: the notice does not cover the caption (%s, %s)" % [window,signals.notice.get_global_rect(),bar.panel.get_global_rect()])
 	root.size=Vector2i(1440,900)
 	signals.now_ms=-1
