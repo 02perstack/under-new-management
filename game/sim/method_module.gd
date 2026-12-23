@@ -134,7 +134,10 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 		var ok: bool=met[i].ok
 		var shown: String=""
 		match str(list[i].kind):
-			"total","group_total": ok=_totals_ok(list[i],register,response.state)
+			"total","group_total":
+				ok=_totals_ok(list[i],register,response.state)
+				var sums: Dictionary=_sums(list[i],register,response.state)
+				if list[i].get("show",false) and not sums.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
 			"balance":
 				var left: Array=_balance(list[i],register,response.state)
 				ok=not left.is_empty() and left.min()>=float(list[i].get("min",0.0))-0.000001 and left.max()<=float(list[i].get("max",INF))+0.000001
@@ -145,21 +148,28 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
 ## column) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
 ## (`amounts` {row: n}: a station's work, a person's hours), and each `before` pair [a, b] puts a no later than b in the
-## column's own order of choices. A row left empty never passes.
+## column's own order of choices. A row left empty never passes. `show` prints the player's own total beside a total.
 static func _totals_ok(c: Dictionary, register: Dictionary, state: Dictionary) -> bool:
 	var col: String=str(c.column)
-	var amounts: Dictionary=c.get("amounts",{})
-	var sums: Dictionary={}
-	for r in Reg.rows(register):
-		var given=Reg.value_of(register,state,str(r.id),col)
-		if given==null: return false
-		if str(c.kind)=="group_total": sums[str(given)]=float(sums.get(str(given),0.0))+float(amounts[str(r.id)])
-		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else given)
+	var sums: Dictionary=_sums(c,register,state)
+	if sums.is_empty(): return false
 	for total in sums.values():
 		if total>float(c.get("max",INF))+0.000001 or total<float(c.get("min",-INF))-0.000001: return false
 	if not c.has("before"): return true
 	var steps: Array=Reg.column(register,col).choices.map(func(x): return str(x.id))
 	return c.before.all(func(p): return steps.find(str(Reg.value_of(register,state,str(p[0]),col)))<=steps.find(str(Reg.value_of(register,state,str(p[1]),col))))
+
+## What a total ("all") or group_total (one sum per choice) adds up to; {} while a row is empty.
+static func _sums(c: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var col: String=str(c.column)
+	var amounts: Dictionary=c.get("amounts",{})
+	var sums: Dictionary={}
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),col)
+		if given==null: return {}
+		if str(c.kind)=="group_total": sums[str(given)]=float(sums.get(str(given),0.0))+float(amounts[str(r.id)])
+		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else given)
+	return sums
 
 ## balance: the rows are periods in order. Each entry in `column` arrives `lead` rows later, on top of `opening` and
 ## `receipts`; `demand` (one number a row) and `uses` {column: units used per unit entered there} go out. Returns what is

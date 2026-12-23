@@ -12,6 +12,7 @@ const Inventory=preload("res://game/sim/inventory_policy.gd")
 func run() -> void:
 	pr3()
 	pr2()
+	wa1()
 	if failures.is_empty(): print("PASS: planning and warehouse modules %d checks: ACC-4620" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -27,9 +28,9 @@ func right_cells(m: Dictionary, sid: String) -> Dictionary:
 func judge(m: Dictionary, sid: String, cells: Dictionary) -> Dictionary:
 	return Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"en").metrics
 
-## One cell changed from the right answer must name this misconception, and only then.
-func slips(m: Dictionary, sid: String) -> void:
-	var good: Dictionary=right_cells(m,sid)
+## One cell changed from the right answer must name this misconception, and only then. `plan` fills the cells left free.
+func slips(m: Dictionary, sid: String, plan: Dictionary={}) -> void:
+	var good: Dictionary=right_cells(m,sid).merged(plan,true)
 	var clean: Dictionary=judge(m,sid,good)
 	check(clean.cells_pct==100.0 and clean.complete and not clean.keys().any(func(k): return k.begins_with("misconception.")),"%s %s: the right table is accepted and names no slip" % [m.id,sid])
 	var answers: Dictionary=Module.register_spec(m,sid).answer.cells
@@ -44,7 +45,7 @@ func slips(m: Dictionary, sid: String) -> void:
 ## Every misconception is named by at least one wrong answer in a case it lists.
 func all_slips_named(m: Dictionary) -> void:
 	for x in m.misconceptions:
-		var found: bool=x.detect.any.any(func(c): return not str(c.metric).begins_with("misconception."))
+		var found: bool=x.detect.get("any",x.detect.get("all",[])).any(func(c): return not str(c.metric).begins_with("misconception."))
 		for sid in x.exposed_by:
 			var s: Dictionary=Module.scenario(m,sid)
 			for i in s.task.get("items",[]):
@@ -71,6 +72,16 @@ func grid(columns: Dictionary) -> Dictionary: # {column: [week 1, week 2, ...]} 
 	for col in columns:
 		for i in columns[col].size(): cells["w%d.%s" % [i+1,col]]=float(columns[col][i])
 	return cells
+
+## The one walking rule of the warehouse map: along the front, into each aisle as far as the furthest stop, back the same way.
+## `stops` are places such as "B2"; aisles open 5, 15 and 25 m from the dock and places lie 5, 10 and 15 m inside.
+func round_trip(stops: Array) -> float:
+	var front: float=0.0
+	var deep: Dictionary={}
+	for stop in stops:
+		front=maxf(front,{"A":5.0,"B":15.0,"C":25.0}[stop[0]])
+		deep[stop[0]]=maxf(deep.get(stop[0],0.0),5.0*int(stop[1]))
+	return 2.0*(front+deep.values().reduce(func(a,b): return a+b,0.0))
 
 func pr3() -> void:
 	var file:="pr3-bill-of-materials.json"
@@ -172,3 +183,62 @@ func pr2() -> void:
 	var kitchen: Dictionary=right_cells(m,"f1")
 	kitchen.merge({"d2.make":80.0,"d3.make":80.0,"d4.make":40.0,"d5.make":80.0},true)
 	finish(m,file,p,{"s2":good,"f1":kitchen})
+
+func wa1() -> void:
+	var file:="wa1-slotting.json"
+	var p: Dictionary=Walk.walk(self,file,3,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Kay, NC State, ISE 453 slides 163-164: A, B, C fill 4, 5 and 3 places with 24, 7 and 21 trips. Printed: density 6.00,
+	# 1.40 and 7.00; total distance 436 in order of density and 460 in order of trips alone.
+	var kay: Dictionary={"A":[4,24],"B":[5,7],"C":[3,21]}
+	var walked=func(order: Array) -> float:
+		var before: float=0.0
+		var total: float=0.0
+		for i in order:
+			total+=kay[i][1]*(2*before+kay[i][0])
+			before+=kay[i][0]
+		return total
+	check(walked.call(["C","A","B"])==436.0 and walked.call(["A","C","B"])==460.0 and 7.0/5==1.4,"WA1 published: 436 by trips for each place, 460 by trips alone")
+	var first: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(first.paper==24.0/4 and first.glue==21.0/3 and first.busy==460 and first.best==436,"WA1 s1: the figures of the published example "+str(first))
+	var spec: Dictionary=Module.register_spec(m,"s2")
+	var walk: Dictionary=Module.scenario(m,"s2").task.criteria.filter(func(c): return c.id=="walk")[0]
+	var picks: Dictionary={"gloves":60,"tape":45,"filters":30,"oil":20,"valves":15,"hoses":10,"acid":8,"signs":4}
+	for i in picks:
+		for place in walk.amounts[i]: check(walk.amounts[i][place]==picks[i]*round_trip([place]),"WA1 s2: %s in %s follows the walking rule" % [i,place])
+	var today: Dictionary={"gloves":"C2","tape":"B2","filters":"C3","oil":"B1","valves":"A1","hoses":"A2","acid":"C1","signs":"A3"}
+	check(picks.keys().reduce(func(sum,i): return sum+walk.amounts[i][today[i]],0.0)==10890.0 and spec.rows.all(func(r): return str(r.label.en).contains("%d picks a day, now in %s" % [picks[r.id],today[r.id]])),"WA1 s2: today's layout walks 10,890 m, and the rows say so")
+	var lay=func(sid: String, col: String, places: Dictionary) -> Array:
+		var cells: Dictionary=right_cells(m,sid)
+		for i in places: cells[i+"."+col]=places[i]
+		var r: Dictionary=judge(m,sid,cells)
+		return r.keys().filter(func(k): return (k.begins_with("crit.") or k.begins_with("ok.")) and not r[k])
+	var good: Dictionary={"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}
+	var other: Dictionary={"gloves":"A1","tape":"B1","filters":"A2","oil":"C1","valves":"A3","hoses":"B2","acid":"C3","signs":"C2"}
+	var third: Dictionary={"gloves":"A2","tape":"A3","filters":"B2","oil":"A1","valves":"B1","hoses":"B3","acid":"C3","signs":"C1"}
+	check(lay.call("s2","place",good).is_empty() and lay.call("s2","place",other).is_empty(),"WA1 create: two different layouts pass %s %s" % [lay.call("s2","place",good),lay.call("s2","place",other)])
+	check(lay.call("s2","place",third)==["crit.walk","crit.queue"],"WA1 create: drums in the best place cost metres and jam aisle A "+str(lay.call("s2","place",third)))
+	check(lay.call("s2","place",today)==["crit.walk"],"WA1 create: today's layout is safe but walks too far")
+	var crowded: Dictionary=good.merged({"filters":"A3","signs":"B1"},true)
+	check(lay.call("s2","place",crowded)==["crit.queue"],"WA1 create: the same metres with everything fast in aisle A jam it")
+	check(lay.call("s2","place",good.merged({"signs":"A2"},true))==["crit.one_each"],"WA1 create: two items cannot share a place")
+	check(lay.call("s2","place",good.merged({"oil":"A3","signs":"C1"},true)).has("ok.oil.place"),"WA1 create: drums stay where the pallet truck can go")
+	var cells: Dictionary={}
+	for i in good: cells[i+".place"]=good[i]
+	check(Module.check_task(m,"s2",{"state":{"cells":cells,"order":[]}},"en").criteria[1].text.ends_with("Yours: 7020."),"WA1 create: the player sees the metres of their own layout")
+	# s3: what each move saves on the same map, less what the item that makes room loses.
+	var s3: Dictionary=right_cells(m,"s3")
+	var gain=func(n: int, from: String, to: String) -> float: return n*(round_trip([from])-round_trip([to]))
+	check(s3["gloves.saved"]==gain.call(60,"C2","A1")+gain.call(4,"A1","C2") and s3["valves.saved"]==gain.call(15,"B3","B2")+gain.call(10,"B2","B3") and s3["lights.saved"]==gain.call(40,"C1","A2") and s3["drums.saved"]==gain.call(20,"B1","A2") and s3["filters.saved"]==gain.call(30,"C3","B2"),"WA1 s3: metres saved on the map")
+	check(2*s3["gloves.saved"]/50>90 and s3["gloves.saved"]/50<90 and s3["lights.saved"]/50<45,"WA1 s3: the gloves pay back on day two, the lights never")
+	var store: Dictionary={"masks":"h1","syringes":"h3","drip":"h2","meds":"h5","splints":"h4"}
+	var swap: Dictionary={"masks":"h2","syringes":"h1","drip":"h4","meds":"h5","splints":"h3"}
+	check(lay.call("f1","shelf",store).is_empty() and lay.call("f1","shelf",swap).is_empty(),"WA1 f1: two different stores pass")
+	check(lay.call("f1","shelf",{"masks":"h6","syringes":"h4","drip":"h2","meds":"h5","splints":"h1"})==["crit.walk"],"WA1 f1: the old store walks too far")
+	var ward: Dictionary=right_cells(m,"f1")
+	for i in store: ward[i+".shelf"]=store[i]
+	slips(m,"s2",cells)
+	slips(m,"s3")
+	slips(m,"f1",ward)
+	finish(m,file,p,{"s2":cells,"f1":ward})
