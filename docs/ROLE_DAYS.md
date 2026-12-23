@@ -35,6 +35,8 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 `setup`, `decisions`, `goals` (`fact` is a key of `counts` in `run`), Spanish for every player-facing string, and keep
 `review.status` unchanged. `problems()` reports anything missing.
 
+`python -m harness role-day <role>` plays every set of choices of a playable day and says how it can be won: how often each goal is met, how many winning sets hold each option, and what is wrong (fewer than two ways to win, an option that wins by itself, a refusal without its own text).
+
 ## Thirty additional role drafts — original planning map
 
 Size: **S** = data only (about 1 day); **M** = data plus one new fact reader or decision kind in `role_day.gd` that calls an
