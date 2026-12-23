@@ -100,7 +100,7 @@ func briefing() -> void:
 	press("Hold the briefing")
 	check(page().contains("Choose at least one item") and JSON.stringify(model.s)==state,"nothing shared is refused: "+page())
 	press("Share:")
-	check(page().contains("Mara asks for an interpreter.") and page().contains("Jules asks for a demonstration at the machine.") and page().contains("Ren asks for notes in their own language.") and page().contains("Cannot say the action back yet."),"each person asks for their own support: "+page())
+	check(page().contains("Mara asks for an interpreter.") and page().contains("Jules asks for a demonstration at the machine.") and page().contains("Ren asks for notes in their own language.") and page().contains("Cannot say the action back yet.") and page().contains("a little faster for the next 6 batches"),"each person asks for their own support: "+page())
 	press("Hold the briefing")
 	check(page().contains("Someone has no support yet.") and JSON.stringify(model.s)==state,"no support arranged is refused")
 	for name in ["Mara","Jules","Ren"]: press("Support for "+name)

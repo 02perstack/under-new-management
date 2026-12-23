@@ -21,6 +21,7 @@ const VOICE_LISTENED=10
 const VOICE_TALKED_AT=-3
 const EFFECT_PERCENT=-4      # percent batch time, only for a participant who took in two or more items
 const EFFECT_BATCHES=3
+const SAID_BACK_BATCHES=6     # what a person said back in their own way stays with them longer, even one item
 
 static func section(model) -> Dictionary:
 	if not model.s.has(KEY): model.s[KEY]={"records":[],"next":1}
@@ -170,6 +171,7 @@ static func accessible_hold(model, participants: Array, shared: Array, minutes: 
 	if not result.ok: return result
 	if result.get("repeat",false): return fail.call("briefing_already_recorded")
 	result.record["access"]=evidence
+	for p in participants: Talk.trust_map(model)[str(p)].merge({"effect":EFFECT_PERCENT,"batches":SAID_BACK_BATCHES},true)
 	result.record.needed=required
 	return result
 

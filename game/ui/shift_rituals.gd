@@ -146,6 +146,7 @@ func show_briefing(note: String="") -> void:
 	if not note.is_empty(): lines.append(note)
 	lines.append(L.t("The crew in this exercise share no first language. Ask each person which support works for them, then let them say the action back in their own way."))
 	lines.append(L.t("Saying it back shows the message arrived. It does not qualify anyone to repair or restart a machine."))
+	lines.append(L.f("What people have said back stays with them: each works a little faster for the next %d batches. An ordinary huddle does that for %d, and only when it shares two items or more.",[Huddle.SAID_BACK_BATCHES,Huddle.EFFECT_BATCHES]))
 	lines.append(L.t("TODAY'S BOARD"))
 	if today.is_empty(): lines.append(L.t("  Nothing on the floor needs a huddle today."))
 	for item in today:

@@ -1725,6 +1725,7 @@ const UI={
 	"BRIEFING IN SEVERAL LANGUAGES · minute %d":"REUNIÓN EN VARIOS IDIOMAS · minuto %d",
 	"The crew in this exercise share no first language. Ask each person which support works for them, then let them say the action back in their own way.":"En este ejercicio el equipo no comparte lengua materna. Pregunta a cada persona qué apoyo le sirve y deja que repita la acción a su manera.",
 	"Saying it back shows the message arrived. It does not qualify anyone to repair or restart a machine.":"Repetirlo demuestra que el mensaje ha llegado. No habilita a nadie para reparar ni volver a poner en marcha una máquina.",
+	"What people have said back stays with them: each works a little faster for the next %d batches. An ordinary huddle does that for %d, and only when it shares two items or more.":"Lo que cada persona ha repetido se le queda: trabaja un poco más rápido en los siguientes %d lotes. Una reunión normal lo consigue en %d, y solo si trata dos asuntos o más.",
 	"THE TEAM":"EL EQUIPO",
 	"%s asks for %s.":"%s pide %s.",
 	"Cannot say the action back yet.":"Todavía no puede repetir la acción.",

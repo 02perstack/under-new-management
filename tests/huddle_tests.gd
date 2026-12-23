@@ -155,6 +155,9 @@ func accessible_briefing() -> void:
 	check(made.ok,"all three individual support and teach-back responses permit the briefing")
 	if not made.ok: return
 	check(made.record.access.size()==3 and made.record.needed==6 and made.record.person_minutes==18,"individual evidence and person-minute cost recorded")
+	var plain=fixture()
+	check(Huddle.hold(plain,[0,1,2],[ITEM],6,true).ok,"an ordinary huddle on the same item")
+	for person in 3: check(Talk.extra_minutes(model,person,20)==-1 and Talk.extra_minutes(plain,person,20)==0,"what was said back makes the next batches quicker; the ordinary huddle with one item does not")
 	check(model.s.stations[2].broken,"briefing is not permission to repair or restart")
 	check(model.validate_state() and Save.check_state(Save.normalize(JSON.parse_string(JSON.stringify(model.s)))),"access evidence survives save validation")
 	var damaged: Dictionary=model.s.duplicate(true)
