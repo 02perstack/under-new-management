@@ -100,7 +100,8 @@ static func prepare(game, entry: Dictionary, ready: Callable=Callable()) -> void
 	var tree: SceneTree=game.get_tree()
 	while true:
 		await tree.process_frame
-		if not is_instance_valid(page) or page.is_queued_for_deletion() or not page.is_visible_in_tree() or not is_same(job,mine): return
+		if not is_instance_valid(page) or page.is_queued_for_deletion() or not is_same(job,mine): return
+		if not page.is_visible_in_tree(): continue # behind a menu for a moment: the open page still promises its figures
 		if Lesson.work(mine,FRAME_SHARE): break
 	played[entry.hash()]=Lesson.means(mine)
 	job={}

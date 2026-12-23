@@ -128,6 +128,12 @@ func played_in_pieces(game, entry: Dictionary, cases: Array) -> void:
 	check(left_at==[Ui.job.now,Ui.job.runs[Ui.job.now].get("out",{}).get("step")],"leaving the page stops the work")
 	Ui.show_case(game,str(entry.id),0,cases)
 	check(not drawn.call() and game.report_text.text.contains(str(entry.responses[0].debrief)),"a quick player reads the answer before the figures are ready")
+	game.report_panel.hide()
+	for frame in 2: await process_frame
+	var hidden_at: Array=[Ui.job.now,Ui.job.runs[Ui.job.now].get("out",{}).get("step")]
+	for frame in 5: await process_frame
+	check(hidden_at==[Ui.job.now,Ui.job.runs[Ui.job.now].get("out",{}).get("step")],"a page behind a menu plays nothing")
+	game.report_panel.show() # the page was not opened again, so the runs must go on by themselves
 	link(game,L.t("Try another response")).grab_focus()
 	for frame in 2000:
 		if drawn.call(): break
