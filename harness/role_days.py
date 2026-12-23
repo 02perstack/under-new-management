@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from .core import ROOT, godot_path, read_json, suite_env
 
-BAND = (2, 25)  # percent of the sets of choices that should meet every goal: below is a guess, above is no decision
+BAND = (1, 25)  # percent of the sets of choices that should meet every goal; 1.6% is a sound day of five decisions, three with one right answer
 
 
 def play(role, part, parts, root=ROOT):
