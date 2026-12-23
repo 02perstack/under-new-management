@@ -1195,10 +1195,6 @@
 					{
 						"metric": "pick.l1.action",
 						"eq": "fix"
-					},
-					{
-						"metric": "pick.l1.action",
-						"eq": "fix"
 					}
 				]
 			}
