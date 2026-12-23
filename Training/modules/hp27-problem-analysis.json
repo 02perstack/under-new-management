@@ -649,6 +649,44 @@
               "en": "The leak test is the same on the old revision, which passes, so the gauge does not explain the new failure.",
               "es": "La prueba de fuga es la misma con la revisión anterior, que pasa, así que el instrumento no explica el nuevo fallo."
             }
+          },
+          "fixture.contra": {
+            "accept": [
+              "yes"
+            ],
+            "why": {
+              "en": "If the fault needs Rev C and fixture 1 together, Rev C passing on fixture 2 is what you would expect.",
+              "es": "Si la falla necesita la Rev C y el fixture 1 juntos, que la Rev C pase en el fixture 2 es lo esperable."
+            }
+          },
+          "rev_only.contra": {
+            "accept": [
+              "no"
+            ],
+            "why": {
+              "en": "If the revision alone were faulty, it would leak on fixture 2 as well.",
+              "es": "Si la revisión sola fuera defectuosa, también perdería en el fixture 2."
+            }
+          },
+          "shift.contra": {
+            "accept": [
+              "no",
+              "unknown"
+            ],
+            "why": {
+              "en": "Both shifts leak on fixture 1. Fixture 2 was not logged in full at night, so unclear is a fair answer.",
+              "es": "Los dos turnos tienen fugas en el fixture 1. El fixture 2 no se registró completo de noche, así que no está claro es una respuesta válida."
+            }
+          },
+          "gauge.contra": {
+            "accept": [
+              "no",
+              "unknown"
+            ],
+            "why": {
+              "en": "The test did not change, so it cannot explain a difference between fixtures. Unclear is fair until a known part is run on both.",
+              "es": "La prueba no cambió, así que no explica una diferencia entre fixtures. No está claro es válido hasta pasar una pieza conocida por los dos."
+            }
           }
         },
         "rank": {
@@ -1294,17 +1332,22 @@
         "es": "Una causa debe explicar dónde pudo aparecer el problema y no apareció. Sin el lado NO ES, casi cualquier causa encaja."
       },
       "exposed_by": [
-        "o1"
+        "o1",
+        "s1"
       ],
       "detect": {
         "any": [
           {
-            "metric": "ok.oldplane.side",
-            "eq": false
+            "metric": "pick.oldplane.side",
+            "eq": "is"
           },
           {
-            "metric": "ok.land.side",
-            "eq": false
+            "metric": "pick.land.side",
+            "eq": "is"
+          },
+          {
+            "metric": "pick.rev_only.contra",
+            "eq": "yes"
           }
         ]
       }
@@ -1325,8 +1368,8 @@
       "detect": {
         "any": [
           {
-            "metric": "ok.rev_only.fit",
-            "eq": false
+            "metric": "pick.rev_only.fit",
+            "gte": 3
           }
         ]
       }
@@ -1348,8 +1391,11 @@
       "detect": {
         "any": [
           {
-            "metric": "ok.choice",
-            "eq": false
+            "metric": "choice",
+            "in": [
+              "rerun_old",
+              "retrain"
+            ]
           }
         ]
       }
@@ -1370,8 +1416,8 @@
       "detect": {
         "any": [
           {
-            "metric": "crit.contain",
-            "eq": false
+            "metric": "pick.contain.action",
+            "eq": "ship"
           }
         ]
       }
