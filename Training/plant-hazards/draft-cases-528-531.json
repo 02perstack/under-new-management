@@ -501,7 +501,17 @@
             "benefit": "El riesgo desaparece de inmediato, la persona se trata en privado y se puede ofrecer apoyo.",
             "cost": "La persona se disgusta, y el turno pierde a un conductor.",
             "debrief": "Apartar a alguien del riesgo en privado protege a todos y trata a la persona con respeto. Si puedes, cuenta con un segundo responsable sin retrasar la parada, y si la persona se va a casa, organiza el transporte en lugar de dejar que conduzca."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              41
+            ]
+          ]
         },
         {
           "id": "assess-and-support",
@@ -516,7 +526,26 @@
             "benefit": "Se hace una evaluación adecuada con apoyo, y el riesgo queda en pausa mientras tanto.",
             "cost": "El turno se altera, y la conversación es difícil.",
             "debrief": "Una conversación y una evaluación con apoyo son defendibles, siempre que el equipo esté parado mientras tanto. Anota lo observado en lugar de decidir la causa: signos parecidos pueden deberse a medicación o a un problema de salud."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              41
+            ],
+            [
+              5,
+              "away",
+              [
+                1,
+                3
+              ],
+              15
+            ]
+          ]
         },
         {
           "id": "delay-and-mention",
@@ -531,7 +560,8 @@
             "benefit": "El turno mantiene a su conductor, y la conversación puede aplazarse por ahora.",
             "cost": "La persona sigue manejando una carretilla sin estar en condiciones, y el casi accidente podría acabar en lesión.",
             "debrief": "Aplazar una preocupación de aptitud mientras el equipo está en uso deja el riesgo activo durante el resto del turno."
-          }
+          },
+          "sim": []
         }
       ],
       "follow_up": {
@@ -609,6 +639,20 @@
       "basis": {
         "version": 1,
         "digest": "7fc7aeb6cc5110f9"
+      },
+      "sim": {
+        "run_to": 45,
+        "from": 5,
+        "watch": 0,
+        "facts": [
+          "watched",
+          "away",
+          "output"
+        ],
+        "note": "Driving is played as running one machine. The model does not judge why the person seems unfit.",
+        "es": {
+          "note": "Conducir se representa como manejar una máquina. El modelo no juzga por qué la persona parece no estar en condiciones."
+        }
       }
     }
   ]
