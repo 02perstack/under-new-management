@@ -69,7 +69,6 @@ const TEXTS=[
 	"Import portable save",
 	"Import scenario pack…",
 	"Inspect kit order",
-	"Install %s (%d scenarios)? An existing pack with the same ID will be replaced. The active shift is retained.",
 	"Install data-only scenario pack",
 	"Install up to %d language packs.",
 	"Items requiring inspection go into quarantine. Release only quantities you inspected.",

@@ -239,7 +239,7 @@ static func render(ctx: Dictionary) -> void:
 			check_answer(ctx,response)
 			return
 		var result: Dictionary=Modules.attempt(model,m,str(s.id),response,lang())
-		var unsaved: String=Journal.practise(str(m.id),str(s.id)) if not result.has("error") and answered(response) else ""
+		var unsaved: String=Journal.practise(str(m.id),str(s.id),Modules.book(model,str(m.id)).attempts.back().metrics) if not result.has("error") and answered(response) else ""
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		if not result.has("error"): result.rivals=Module.compared(m,str(s.id),response,lang())
 		show_result(ctx,feedback,result)
@@ -427,10 +427,27 @@ static func show_summary(ctx: Dictionary) -> void:
 	for x in Rubric.misconceptions(m,saved,lang()): label("%s: %s" % [x.title,x.explain],summary)
 	show_gaps(ctx)
 
+## Whether a skill held over a gap: the first try of the latest day beside the first try of the practice day before it.
+static func show_held(ctx: Dictionary) -> void:
+	var m: Dictionary=ctx.module
+	var kept: Dictionary=Journal.then_and_now(str(m.id))
+	if kept.is_empty(): return
+	var was: Array=Rubric.evaluate(m,kept.then,lang()).outcomes
+	var now: Array=Rubric.evaluate(m,kept.now,lang()).outcomes
+	for i in was.size():
+		var days: Array=[]
+		for l in m.rubric.outcomes[i].levels:
+			for metric in Rubric.metric_names(l.get("when",{})): if kept.days.has(metric.get_slice(":",0)): days.append(kept.days[metric.get_slice(":",0)])
+		if days.is_empty(): continue
+		var change: String=L.t("That is better than before.") if now[i].level>was[i].level else (L.t("That is weaker than before.") if now[i].level<was[i].level else L.t("That is the same as before."))
+		var goal: String=Text.pick(m.outcomes.filter(func(x): return str(x.id)==str(was[i].id))[0].text,lang())
+		label(L.f("%s First try on %s: %s. First try after the gap: %s. %s",[goal,days.max(),was[i].name,now[i].name,change]),ctx.summary).name="Held_"+str(was[i].id)
+
 ## How long ago each skill was last practised on this device, in any factory, and the choice to do it again. A skill
 ## practised today is left out. It says only when: not that the skill was kept or lost.
 static func show_gaps(ctx: Dictionary) -> void:
 	var m: Dictionary=ctx.module
+	show_held(ctx)
 	var practised: Dictionary=Journal.read().practised
 	for o in m.rubric.outcomes:
 		var days: Dictionary={} # scenario: day, for the scenarios this skill is marked on

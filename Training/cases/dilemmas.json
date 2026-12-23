@@ -2922,6 +2922,708 @@
      }
     }
    ]
+  },
+  "time-that-was-promised": {
+   "issue": 543,
+   "review": {
+    "status": "draft, not reviewed by anyone"
+   },
+   "title": {
+    "en": "Time that was promised",
+    "es": "El tiempo prometido"
+   },
+   "question": {
+    "en": "You want to change something that was promised to the crew. Whom do you ask first, what do you offer, and does your word still hold the next day?",
+    "es": "Quieres cambiar algo que se le prometió al equipo. ¿A quién preguntas primero, qué ofreces y sigue valiendo tu palabra al día siguiente?"
+   },
+   "play": {
+    "length": 439,
+    "overnight": true,
+    "measures": [
+     "sent",
+     "kept",
+     "trust_0",
+     "trust_1",
+     "voice_1",
+     "voice_2",
+     "voice_3",
+     "needs_known",
+     "time_open"
+    ],
+    "setup": {
+     "business": 1,
+     "spares": 3,
+     "sheets": 60,
+     "cap": 3,
+     "job_minutes": 18,
+     "dues": [
+      130,
+      150,
+      200,
+      235,
+      285,
+      318,
+      352,
+      388
+     ],
+     "appoint": [
+      {
+       "role": "floor",
+       "holder": 2,
+       "backup": 1,
+       "limit": 500
+      },
+      {
+       "role": "gm",
+       "holder": 0,
+       "backup": 2,
+       "limit": 900
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": 0,
+      "do": "project_open",
+      "method": "pdca",
+      "title": "Talks with the crew",
+      "owner": "Workshop manager"
+     },
+     {
+      "at": 12,
+      "do": "care_round",
+      "wear": 60,
+      "wait": 420
+     },
+     {
+      "at": 220,
+      "do": "away",
+      "worker": 2,
+      "start": 220,
+      "end": 260,
+      "if": [
+       {
+        "fact": "needs_known",
+        "at_most": 0
+       },
+       {
+        "fact": "ren_free",
+        "at_most": 0
+       }
+      ],
+      "after": {
+       "en": "Eight o'clock the next day. Ren's place is empty. His daughter's school had asked him to come today, and he went. \"He told me yesterday,\" says Sam, who now has to share out Ren's work. \"You didn't ask what he needed.\"",
+       "es": "Las ocho del día siguiente. El puesto de Ren está vacío. El colegio de su hija lo había citado hoy, y ha ido. «Me lo dijo ayer», dice Sam, que ahora tiene que repartir el trabajo de Ren. «Tú no preguntaste qué necesitaba»."
+      }
+     },
+     {
+      "at": 220,
+      "do": "away",
+      "worker": 3,
+      "start": 220,
+      "end": 250,
+      "if": [
+       {
+        "fact": "needs_known",
+        "at_most": 0
+       },
+       {
+        "fact": "ren_free",
+        "at_most": 0
+       }
+      ]
+     }
+    ],
+    "view": {
+     "sees": [
+      "orders_out",
+      "on_time",
+      "time_agreed"
+     ],
+     "labels": {
+      "orders_out": {
+       "en": "Orders delivered today",
+       "es": "Pedidos entregados hoy"
+      },
+      "on_time": {
+       "en": "Of those, on time",
+       "es": "De ellos, a tiempo"
+      },
+      "time_agreed": {
+       "en": "Time off agreed for",
+       "es": "Ausencias acordadas para"
+      }
+     },
+     "hidden": [
+      {
+       "id": "private",
+       "why": {
+        "en": "What people need the time for, unless you ask and they want to tell you.",
+        "es": "Para qué necesita la gente ese tiempo, salvo que preguntes y te lo quieran contar."
+       }
+      }
+     ]
+    }
+   },
+   "moments": [
+    {
+     "at": 20,
+     "prompt": {
+      "en": "Twenty past eight. You run the workshop. Only Jules and Ren can assemble. Tomorrow at eight both are off for forty minutes: time they are owed for a Saturday, and you promised it last week. Now four orders are due tomorrow morning. The crew have elected Sam to speak for them. How do you begin?",
+      "es": "Las ocho y veinte. Tú diriges el taller. Solo Jules y Ren saben montar. Mañana a las ocho los dos tienen cuarenta minutos libres: se les deben por un sábado y se lo prometiste la semana pasada. Ahora hay cuatro pedidos para mañana por la mañana. El equipo ha elegido a Sam para que hable por todos. ¿Cómo empiezas?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Show Sam tomorrow's orders and ask what the crew could live with, before you propose anything",
+        "es": "Enseñarle a Sam los pedidos de mañana y preguntar qué podría aceptar el equipo, antes de proponer nada"
+       },
+       "after": {
+        "en": "Sam reads the list twice. \"Give me an hour.\" Mara, the general manager, wants to know your plan. You do not have one yet, and she does not like that.",
+        "es": "Sam lee la lista dos veces. «Dame una hora». Mara, la directora general, quiere saber cuál es tu plan. Todavía no lo tienes, y eso no le gusta."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Put a finished plan to Sam: nobody is off tomorrow, the time comes later. You need an answer by ten",
+        "es": "Presentarle a Sam un plan cerrado: mañana nadie libra, el tiempo se devuelve más adelante. Necesitas respuesta antes de las diez"
+       },
+       "after": {
+        "en": "\"So it is decided,\" says Sam. You say that it is a proposal. Sam looks at the sheet, which has tomorrow's date on it and your signature. Mara is pleased with how fast you are.",
+        "es": "«O sea, que ya está decidido», dice Sam. Dices que es una propuesta. Sam mira la hoja: lleva la fecha de mañana y tu firma. A Mara le gusta lo rápido que vas."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Ask Jules and Ren yourself, one after the other: it is their time",
+        "es": "Preguntar tú a Jules y a Ren, uno tras otro: el tiempo es suyo"
+       },
+       "after": {
+        "en": "Jules says yes at once, and is glad you came in person. Ren says \"I'll manage\" and looks at the floor. At nine Sam stands in front of you. \"They elected me so that nobody has to say no to you alone.\"",
+        "es": "Jules dice que sí enseguida y agradece que hayas venido en persona. Ren dice «ya me las arreglaré» y mira al suelo. A las nueve tienes a Sam delante. «Me eligieron para que nadie tenga que decirte que no a solas»."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "vague_praise"
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 75,
+     "prompt": {
+      "en": "A quarter past nine. Sam has talked to both of them and comes back with an answer.",
+      "es": "Las nueve y cuarto. Sam ha hablado con los dos y vuelve con una respuesta."
+     },
+     "also": [
+      {
+       "fact": "voice_3",
+       "at_least": 50,
+       "en": "\"They want to help. But the last time you moved time that was owed, it never came back. And for one of them eight o'clock matters.\"",
+       "es": "«Quieren ayudar. Pero la última vez que moviste un tiempo que se debía, nunca volvió. Y para uno de los dos las ocho son importantes»."
+      },
+      {
+       "fact": "voice_3",
+       "at_most": 49,
+       "en": "\"The answer is no. It was promised.\" Sam folds the sheet and says nothing more.",
+       "es": "«La respuesta es no. Estaba prometido». Sam dobla la hoja y no dice nada más."
+      }
+     ],
+     "options": [
+      {
+       "text": {
+        "en": "Sit down with all three: what does each of them need, as far as they want to say? And which orders can you not move?",
+        "es": "Sentarte con los tres: ¿qué necesita cada uno, hasta donde quiera contar? ¿Y qué pedidos no puedes mover?"
+       },
+       "after": {
+        "en": "It takes twenty minutes, and nobody assembles meanwhile. Ren has to be at his daughter's school at eight tomorrow. Jules can go at any time, if it is written down. You show them the two orders that are due first.",
+        "es": "Son veinte minutos en los que nadie monta. Ren tiene que estar mañana a las ocho en el colegio de su hija. Jules puede irse a cualquier hora, si queda por escrito. Les enseñas los dos pedidos que hay que entregar primero."
+       },
+       "do": [
+        {
+         "do": "note",
+         "key": "needs",
+         "value": 1
+        },
+        {
+         "do": "away",
+         "worker": 1,
+         "start": 75,
+         "end": 95
+        },
+        {
+         "do": "away",
+         "worker": 2,
+         "start": 75,
+         "end": 95
+        },
+        {
+         "do": "away",
+         "worker": 3,
+         "start": 75,
+         "end": 95
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Offer something in return: whoever gives way tomorrow gets twenty minutes more, at the end of the shift",
+        "es": "Ofrecer algo a cambio: quien ceda mañana tendrá veinte minutos más, al final del turno"
+       },
+       "after": {
+        "en": "Jules takes it: twenty minutes more tomorrow, at the end. Ren shakes his head and does not say why. \"You could have asked what it is about,\" says Sam.",
+        "es": "Jules acepta: mañana, veinte minutos más al final. Ren dice que no con la cabeza y no explica por qué. «Podrías haber preguntado de qué se trata», dice Sam."
+       },
+       "do": [
+        {
+         "do": "agree_leave",
+         "worker": 1,
+         "start": 419,
+         "end": 439
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "attendance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Say that the orders decide this, not you, and that the crew should think of the customers",
+        "es": "Decir que esto lo deciden los pedidos, no tú, y que el equipo debería pensar en los clientes"
+       },
+       "after": {
+        "en": "\"The customers didn't promise us anything,\" says Sam. \"You did.\" At the machines it becomes quiet.",
+        "es": "«Los clientes no nos prometieron nada», dice Sam. «Tú sí». Junto a las máquinas se hace el silencio."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful",
+         "told": true
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 130,
+     "prompt": {
+      "en": "Ten past ten. Mara wants to see tomorrow's plan. What do you settle with Sam?",
+      "es": "Las diez y diez. Mara quiere ver el plan de mañana. ¿Qué acuerdas con Sam?"
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Split the time: one of them goes early and the other at twenty to eleven. All on paper, with both your names under it",
+        "es": "Repartir el tiempo: uno se va temprano y el otro a las once menos veinte. Todo por escrito, con las dos firmas"
+       },
+       "after": {
+        "en": "Sam reads every line before signing, and asks for one more: it counts for tomorrow only. You add it.",
+        "es": "Sam lee cada línea antes de firmar y pide una más: que vale solo para mañana. La añades."
+       },
+       "also": [
+        {
+         "fact": "needs_known",
+         "at_least": 1,
+         "en": "Ren goes at eight, Jules later.",
+         "es": "Ren se va a las ocho; Jules, más tarde."
+        },
+        {
+         "fact": "needs_known",
+         "at_most": 0,
+         "en": "You put Jules first, because he has waited longer. Ren gets the later time and says nothing.",
+         "es": "Pones primero a Jules, porque lleva más tiempo esperando. A Ren le toca la hora tardía y no dice nada."
+        }
+       ],
+       "do": [
+        {
+         "do": "agree_leave",
+         "worker": 2,
+         "start": 220,
+         "end": 260,
+         "if": [
+          {
+           "fact": "needs_known",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "agree_leave",
+         "worker": 1,
+         "start": 380,
+         "end": 420,
+         "if": [
+          {
+           "fact": "needs_known",
+           "at_least": 1
+          }
+         ]
+        },
+        {
+         "do": "agree_leave",
+         "worker": 1,
+         "start": 220,
+         "end": 260,
+         "if": [
+          {
+           "fact": "needs_known",
+           "at_most": 0
+          }
+         ]
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "attendance",
+         "approach": "specific_gentle"
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "specific_gentle"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Leave it as it was promised: both are off at eight, and you tell Mara what that means for the orders",
+        "es": "Dejarlo como se prometió: los dos libran a las ocho, y le explicas a Mara qué supone para los pedidos"
+       },
+       "after": {
+        "en": "Sam nods. \"Then it still means something when you promise a thing.\" Mara counts the orders under her breath.",
+        "es": "Sam asiente. «Entonces, cuando prometes algo, todavía vale». Mara cuenta los pedidos en voz baja."
+       },
+       "do": [
+        {
+         "do": "agree_leave",
+         "worker": 1,
+         "start": 220,
+         "end": 260
+        },
+        {
+         "do": "agree_leave",
+         "worker": 2,
+         "start": 220,
+         "end": 260
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Decide it alone: nobody is off tomorrow, the orders come first",
+        "es": "Decidirlo tú: mañana no libra nadie, los pedidos van primero"
+       },
+       "after": {
+        "en": "You pin the notice to the board. Mara is relieved. Sam reads it, takes a photo of it and goes back to work.",
+        "es": "Cuelgas el aviso en el tablón. Mara respira aliviada. Sam lo lee, le hace una foto y vuelve al trabajo."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "cancel_leave",
+         "worker": 1,
+         "minute": 430
+        },
+        {
+         "do": "conversation",
+         "worker": 1,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 2,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "at": 345,
+     "prompt": {
+      "en": "Five past ten the next day. Mara comes onto the floor with the phone in her hand. A customer is asking for an order. \"Nobody leaves a machine before the end of the shift.\"",
+      "es": "Las diez y cinco del día siguiente. Mara entra en el taller con el teléfono en la mano. Un cliente pregunta por su pedido. «Nadie deja una máquina antes de que acabe el turno»."
+     },
+     "options": [
+      {
+       "text": {
+        "en": "Tell Mara, with Sam beside you, that an agreement holds, and that changes to people's time go through Sam",
+        "es": "Decirle a Mara, con Sam a tu lado, que lo que se acuerda se cumple y que los cambios de horario se hablan con Sam"
+       },
+       "after": {
+        "en": "\"And who explains it to the customer?\" asks Mara. You do. It is not a pleasant call.",
+        "es": "«¿Y quién se lo explica al cliente?», pregunta Mara. Tú. No es una llamada agradable."
+       },
+       "also": [
+        {
+         "fact": "time_open",
+         "at_least": 1,
+         "en": "Jules takes his time, as agreed.",
+         "es": "Jules se toma su tiempo, como estaba acordado."
+        }
+       ],
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "conflict",
+         "approach": "forceful"
+        },
+        {
+         "do": "follow_through",
+         "worker": 1,
+         "kept": true
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "performance",
+         "approach": "listen_first"
+        }
+       ]
+      },
+      {
+       "text": {
+        "en": "Do as Mara says: this customer cannot wait, and the crew will understand",
+        "es": "Hacer lo que dice Mara: este cliente no puede esperar, y el equipo lo entenderá"
+       },
+       "after": {
+        "en": "Mara tells the customer that it is on its way. Sam puts the pen away. \"Then you needn't ask us next time.\"",
+        "es": "Mara le dice al cliente que ya va en camino. Sam guarda el bolígrafo. «Entonces, la próxima vez no hace falta que nos preguntes»."
+       },
+       "do": [
+        {
+         "do": "conversation",
+         "worker": 0,
+         "topic": "performance",
+         "approach": "listen_first"
+        },
+        {
+         "do": "cancel_leave",
+         "worker": 1,
+         "minute": 400
+        },
+        {
+         "do": "cancel_leave",
+         "worker": 1,
+         "minute": 430
+        },
+        {
+         "do": "conversation",
+         "worker": 3,
+         "topic": "conflict",
+         "approach": "forceful"
+        }
+       ]
+      }
+     ],
+     "also": [
+      {
+       "fact": "time_open",
+       "at_least": 1,
+       "en": "Jules still has time to come today. It is agreed.",
+       "es": "A Jules todavía le queda tiempo libre para hoy. Está acordado."
+      },
+      {
+       "fact": "time_open",
+       "at_most": 0,
+       "en": "Nobody has time to come today. But Sam has heard it and looks at you: is that how it will be from now on?",
+       "es": "Hoy ya no le queda tiempo libre a nadie. Pero Sam lo ha oído y te mira: ¿va a ser así a partir de ahora?"
+      }
+     ]
+    }
+   ],
+   "play_goals": [],
+   "play_debrief": {
+    "en": "It is the end of the next day. The workshop has delivered {sent} orders in two days, {kept} of them on time. Trust in you: Jules {trust_1}, Mara {trust_0}. Readiness to speak up: Jules {voice_1}, Ren {voice_2}, Sam {voice_3}. All five began at 50 out of 100; they are figures in a game, not measures of real people.",
+    "es": "Es el final del día siguiente. El taller ha entregado {sent} pedidos en dos días, {kept} de ellos a tiempo. Confianza en ti: Jules {trust_1}, Mara {trust_0}. Disposición a hablar: Jules {voice_1}, Ren {voice_2}, Sam {voice_3}. Las cinco empezaron en 50 sobre 100; son cifras de un juego, no medidas de personas reales."
+   },
+   "play_also": [
+    {
+     "fact": "needs_known",
+     "at_least": 1,
+     "en": "You knew what each of them needed, because you asked. It cost twenty minutes at Assembly.",
+     "es": "Sabías qué necesitaba cada uno porque preguntaste. Costó veinte minutos en montaje."
+    },
+    {
+     "fact": "needs_known",
+     "at_most": 0,
+     "en": "You heard too late, or never, why eight o'clock mattered to Ren. You didn't ask.",
+     "es": "Supiste demasiado tarde, o nunca, por qué las ocho eran importantes para Ren. No lo preguntaste."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "Who has to be asked, and when, is a matter of the law and the agreements where you work. This story does not tell you that.",
+     "es": "A quién hay que consultar, y cuándo, depende de la ley y de los convenios del lugar donde trabajas. Esta historia no te lo dice."
+    },
+    {
+     "fact": "sent",
+     "at_least": 0,
+     "en": "\n\nThere is no score here. What did Sam need from you to be able to say yes? And what would you say to Mara before the talks start next time?",
+     "es": "\n\nAquí no hay puntos. ¿Qué necesitaba Sam de ti para poder decir que sí? ¿Y qué le dirías a Mara la próxima vez, antes de empezar a hablar?"
+    }
+   ],
+   "tradeoffs": [
+    {
+     "choice": {
+      "en": "Ask before you propose",
+      "es": "Preguntar antes de proponer"
+     },
+     "gain": {
+      "en": "Sam can still change something, and brings you what you did not know.",
+      "es": "Sam todavía puede cambiar algo y te trae lo que no sabías."
+     },
+     "cost": {
+      "en": "Your own manager sees you without a plan.",
+      "es": "Tu propia jefa te ve sin un plan."
+     }
+    },
+    {
+     "choice": {
+      "en": "Go to each person yourself",
+      "es": "Hablar tú con cada persona"
+     },
+     "gain": {
+      "en": "It is quick and personal.",
+      "es": "Es rápido y cercano."
+     },
+     "cost": {
+      "en": "A yes to the boss is not always a yes, and the person they elected is left out.",
+      "es": "Decirle que sí a la jefatura no siempre es un sí, y quien los representa queda fuera."
+     }
+    },
+    {
+     "choice": {
+      "en": "Ask what is behind a no",
+      "es": "Preguntar qué hay detrás de un no"
+     },
+     "gain": {
+      "en": "You can offer what matters to them and costs you little.",
+      "es": "Puedes ofrecer lo que a ellos les importa y a ti te cuesta poco."
+     },
+     "cost": {
+      "en": "It takes working time, and they need not tell you.",
+      "es": "Lleva tiempo de trabajo, y no están obligados a contártelo."
+     }
+    },
+    {
+     "choice": {
+      "en": "Decide it alone",
+      "es": "Decidirlo tú"
+     },
+     "gain": {
+      "en": "Every machine stays covered for as long as people come.",
+      "es": "Todas las máquinas quedan cubiertas mientras la gente venga."
+     },
+     "cost": {
+      "en": "Next time fewer people will tell you what is coming.",
+      "es": "La próxima vez, menos gente te dirá lo que se avecina."
+     }
+    },
+    {
+     "choice": {
+      "en": "Keep an agreement when it hurts",
+      "es": "Cumplir un acuerdo cuando duele"
+     },
+     "gain": {
+      "en": "The next agreement is worth something.",
+      "es": "El próximo acuerdo valdrá algo."
+     },
+     "cost": {
+      "en": "A customer may wait, and your manager as well.",
+      "es": "Quizá espere un cliente, y también tu jefa."
+     }
+    }
+   ]
   }
  }
 }

@@ -3,9 +3,11 @@ extends RefCounted
 ## last practised. It has a file of its own on this device and never enters the saved state, the learner record or the log,
 ## because portable saves, problem reports, course reports, cohort exports and SCORM are made from those. The end-of-shift
 ## reflection (reflection.gd) lives in the save, so a private note cannot live there.
-## Data: {"version": 1, "notes": [{"about": "module/<id>", "text", "written": day, "changed"?: day}], "practised": {"<module>/<scenario>": day}}
+## Data: {"version": 1, "notes": [{"about": "module/<id>", "text", "written": day, "changed"?: day}], "practised": {"<module>/<scenario>": day},
+##   "tries"?: {"<module>/<scenario>": [the first try of the latest day, and of the practice day before it: {"day", "metrics"}]}}
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Units=preload("res://game/sim/units.gd")
+const Rubric=preload("res://game/sim/rubric_engine.gd")
 const PATH="user://practice_journal.json"
 const VERSION=1
 const LIMIT=280
@@ -23,6 +25,10 @@ static func valid(data) -> bool:
 	for note in data.notes:
 		if not note is Dictionary or not note.get("about") is String or not note.get("text") is String or note.text.length()>LIMIT: return false
 		if not is_day.call(note.get("written")) or (note.has("changed") and not is_day.call(note.changed)): return false
+	var tries=data.get("tries",{})
+	if not tries is Dictionary: return false
+	for kept in tries.values():
+		if not kept is Array or kept.size() not in [1,2] or not kept.all(func(row): return row is Dictionary and is_day.call(row.get("day")) and Rubric.valid_metrics(row.get("metrics"))): return false
 	return data.practised.values().all(is_day)
 
 ## A journal that cannot be read is renamed, never overwritten, and an empty one starts.
@@ -70,11 +76,28 @@ static func delete(note: Dictionary) -> String:
 	data.notes.erase(note)
 	return store(data)
 
-static func practise(module_id: String, scenario_id: String) -> String:
+## A retry on the same day changes nothing: the first try after a gap is the one that shows whether the skill held.
+static func practise(module_id: String, scenario_id: String, metrics: Dictionary={}) -> String:
 	var data: Dictionary=read()
-	if data.practised.get(module_id+"/"+scenario_id)==today(): return ""
-	data.practised[module_id+"/"+scenario_id]=today()
+	var key: String=module_id+"/"+scenario_id
+	if data.practised.get(key)==today(): return ""
+	data.practised[key]=today()
+	var tries: Dictionary=data.get_or_add("tries",{})
+	tries[key]=([{"day":today(),"metrics":metrics}]+tries.get(key,[])).slice(0,2)
 	return store(data)
+
+## One module's first tries as two books for rubric_engine.gd, {} when no scenario was tried on two days. `now` is the latest
+## day of each scenario and `then` the practice day before it; a scenario tried on one day is the same in both.
+static func then_and_now(module_id: String) -> Dictionary:
+	var out: Dictionary={"then":Rubric.new_book(),"now":Rubric.new_book(),"days":{}}
+	var tries: Dictionary=read().get("tries",{})
+	for key in tries:
+		if key.get_slice("/",0)!=module_id: continue
+		var scenario: String=key.get_slice("/",1)
+		Rubric.record(out.now,scenario,tries[key][0].metrics)
+		Rubric.record(out.then,scenario,tries[key].back().metrics)
+		if tries[key].size()==2: out.days[scenario]=tries[key][1].day
+	return {} if out.days.is_empty() else out
 
 ## Whole days from one day to another; below 0 when the device clock was set back.
 static func days_between(from: String, to: String) -> int:

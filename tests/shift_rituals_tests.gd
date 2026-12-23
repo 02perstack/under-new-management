@@ -100,7 +100,7 @@ func briefing() -> void:
 	press("Hold the briefing")
 	check(page().contains("Choose at least one item") and JSON.stringify(model.s)==state,"nothing shared is refused: "+page())
 	press("Share:")
-	check(page().contains("Mara asks for an interpreter.") and page().contains("Jules asks for a demonstration at the machine.") and page().contains("Ren asks for notes in their own language.") and page().contains("Cannot say the action back yet."),"each person asks for their own support: "+page())
+	check(page().contains("Mara asks for an interpreter.") and page().contains("Jules asks for a demonstration at the machine.") and page().contains("Ren asks for notes in their own language.") and page().contains("Cannot say the action back yet.") and page().contains("a little faster for the next 6 batches"),"each person asks for their own support: "+page())
 	press("Hold the briefing")
 	check(page().contains("Someone has no support yet.") and JSON.stringify(model.s)==state,"no support arranged is refused")
 	for name in ["Mara","Jules","Ren"]: press("Support for "+name)
@@ -145,6 +145,7 @@ func adjusted_window() -> void:
 	press("Reserve the agreed time")
 	check(People.reserved_at(model.s.workers[0],340)=="Consulted protected time" and People.reserved_at(model.s.workers[0],220).is_empty(),"the agreed time is reserved: "+page())
 	check(page().contains("Agreed: Mara has protected time 340m–380m. Jules spoke for the crew.") and model.validate_state(),"the page confirms it")
+	check(links().any(func(b): return b.text.begins_with("Practise it first")),"ACC-4725: the page offers the talks as a practice")
 	press("Representative: Jules")
 	check(not links().any(func(b): return b.text.begins_with("Representative: Mara")),"nobody represents themselves")
 	# Work the crew cannot cover without the colleague: both agree and it is still refused with the reason.

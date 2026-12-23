@@ -94,6 +94,23 @@ static func load_installed() -> Dictionary:
 		packs.append(checked.pack)
 	return {"packs":packs,"errors":[]}
 
+## What installing a checked pack would do: {"kind": "new", "same" or "update"}; an update names the old pack and its
+## scenarios that come, change or go. Unchanged is by content, changed by name, because an edited campaign numbers its identifiers again.
+static func changes(pack: Dictionary) -> Dictionary:
+	var before: Array=load_installed().packs.filter(func(row): return row.id==pack.id)
+	if before.is_empty(): return {"kind":"new"}
+	var old: Dictionary=before[0]
+	if PlayerCampaign.digest(old)==PlayerCampaign.digest(pack): return {"kind":"same"}
+	var marks=func(rows: Array) -> Array: return rows.map(func(row): return PlayerCampaign.digest(row.scenario))
+	var names=func(rows: Array) -> Array: return rows.map(func(row): return row.name)
+	var played=func(from: Dictionary) -> Array: return marks.call(PlayerCampaign.stages(from)) if from.has("campaign") else []
+	var fresh: Array=pack.scenarios.filter(func(row): return PlayerCampaign.digest(row.scenario) not in marks.call(old.scenarios))
+	var gone: Array=old.scenarios.filter(func(row): return PlayerCampaign.digest(row.scenario) not in marks.call(pack.scenarios))
+	return {"kind":"update","old":old.name,"order":played.call(old)!=played.call(pack),
+		"added":names.call(fresh).filter(func(name): return name not in names.call(old.scenarios)),
+		"changed":names.call(fresh).filter(func(name): return name in names.call(old.scenarios)),
+		"removed":names.call(gone).filter(func(name): return name not in names.call(pack.scenarios))}
+
 static func install(text: String) -> Dictionary:
 	var checked: Dictionary=parse(text)
 	if checked.has("error"): return checked
