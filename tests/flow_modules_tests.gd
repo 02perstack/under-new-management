@@ -13,6 +13,7 @@ func run() -> void:
 	L.select_locale("en")
 	pr11()
 	pr15()
+	pr12()
 	await pages()
 	if failures.is_empty(): print("PASS: flow modules %d checks: ACC-4760" % checks)
 	quit(0 if failures.is_empty() else 1)
@@ -183,6 +184,68 @@ func pr15() -> void:
 	check(Rubric.misconceptions(m,filled,"en").map(func(x): return x.id)==["full_is_best"],"PR15 s5: filling the line names the mistake")
 	decide(m,"s5",p)
 	finish(m,file,p,{"s4":right_cells(m,"s4").merged(good_plan,true)})
+
+# ---- PR12 ---------------------------------------------------------------------------------------------------------------
+## Becker and Sandborn: money spent on one started part, bad parts thrown out by the checks in `at` (and always at the end),
+## over the share that is good. steps: [[cost, yield], ...].
+func yielded(steps: Array, at: Array, check_cost: float=0.0) -> float:
+	var flow: float=1.0
+	var alive: float=1.0
+	var money: float=0.0
+	for k in steps.size():
+		money+=flow*steps[k][0]
+		alive*=steps[k][1]
+		if k in at or k==steps.size()-1:
+			money+=flow*check_cost
+			flow=alive
+	return money/alive
+
+func pr12() -> void:
+	var file:="pr12-yield-and-scrap.json"
+	var p: Dictionary=Walk.walk(self,file,5,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	check(roundi(yielded([[100,0.9],[100,0.9],[100,0.9]],[]))==412,"PR12 published: three steps of $100 at 90% cost $412 a good assembly")
+	check(near(snappedf(950/1000.0,0.01)*snappedf(800/950.0,0.01)*snappedf(700/800.0,0.01),0.70,0.005) and near(950/1000.0*800/950.0*700/800.0,0.7),"PR12 published: Minitab's labels, 0.70 for the route")
+	check(near(60/7.0*0.92*0.88,6.94,0.005) and near(60/7.0*0.88+60/7.0*0.12*0.9,8.47,0.005),"PR12 published: Zurich, 6.94 an hour after scrap and 8.47 with rework")
+	# s1: the parts add up, and the game counts a pass the same way.
+	var s1: Dictionary=right_cells(m,"s1")
+	var parts: int=1000
+	var route: float=1.0
+	for row in [["cut",960,20,20],["weld",833,117,30],["mach",893,7,50],["paint",882,12,6]]:
+		check(row[1]+row[2]+row[3]==parts and s1[row[0]+".in"]==parts and inside(m,"s1",row[0]+".first",100.0*row[1]/parts),"PR12 s1: "+row[0])
+		route*=float(row[1])/parts
+		parts-=row[3]
+		check(s1[row[0]+".out"]==parts,"PR12 s1: parts passed on by "+row[0])
+	check(inside(m,"s1","all.first",100*route) and s1["all.out"]==parts,"PR12 s1: the whole route, %.1f%%" % (100*route))
+	var shop=Model.new()
+	shop.start_business(1)
+	for job in [{},{"reworked":true}]: shop.record_inspection(job,false)
+	shop.record_inspection({},true)
+	check(shop.quality_metrics().first_checks==2 and shop.quality_metrics().first_passes==1,"PR12: a repaired order is not a first pass in the game either")
+	var s2: Dictionary=right_cells(m,"s2")
+	var totals: Array=["found","started","cost"].map(func(col): return ["cut","weld","mach","paint","final"].reduce(func(sum,row): return sum+s2[row+"."+col],0))
+	check(int(totals[0])==60 and int(totals[1])==60 and int(totals[2])==6*25+30*45+24*55,"PR12 s2: every tag is found once, starts once and is paid once")
+	var cost: Array=[[30,0.8],[40,0.95],[10,0.95]]
+	for row in [["end",[]],["weld",[0]],["mach",[1]],["all",[0,1]]]: check(inside(m,"s3",row[0]+".each",yielded(cost,row[1],2)) and near(right_cells(m,"s3")[row[0]+".money"],yielded(cost,row[1],2)*722),"PR12 s3: checks "+row[0])
+	# s4: all 81 plans. Those that pass all remove the cause at welding.
+	var passed: Array=[]
+	var choices: Array=["none","gauge","cause"]
+	for n in 81:
+		var cells: Dictionary=right_cells(m,"s4")
+		var picks: Array=[n%3,n/3%3,n/9%3,n/27].map(func(k): return choices[k])
+		for i in 4: cells[["cut","weld","mach","paint"][i]+".do"]=picks[i]
+		var r: Dictionary=judge(m,"s4",cells)
+		if r["crit.budget"] and r["crit.saving"] and r.cells_pct==100.0: passed.append(picks)
+	check(passed.size()==4 and passed.all(func(x): return x[1]=="cause"),"PR12 create: 4 of 81 plans pass "+str(passed))
+	var plan: Dictionary={"cut.do":"gauge","mach.do":"none","paint.do":"none"}
+	for sid in ["s1","s2","s3","f1"]: slips(m,sid)
+	slips(m,"s4",plan)
+	var quiet: Dictionary=Rubric.new_book()
+	Rubric.record(quiet,"s5",Module.check_task(m,"s5",{"choice":"quiet"},"en").metrics,1)
+	check(Rubric.misconceptions(m,quiet,"en").map(func(x): return x.id)==["repair_hidden"],"PR12 s5: a hidden repair names the mistake")
+	decide(m,"s5",p)
+	finish(m,file,p,{"s4":right_cells(m,"s4").merged(plan,true)})
 
 # ---- the page ------------------------------------------------------------------------------------------------------------
 func pages() -> void:

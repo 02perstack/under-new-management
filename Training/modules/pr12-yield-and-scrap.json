@@ -1,0 +1,2604 @@
+{
+	"id": "pr12-yield-and-scrap",
+	"kind": "method_module",
+	"method_id": "PR12",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Yield and Scrap by Step (PR12)",
+		"es": "Rendimiento y chatarra por paso (PR12)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and reading a count sheet. Knowing how to sort causes by size (Pareto) helps.",
+		"es": "Porcentajes y leer una hoja de recuento. Ayuda saber ordenar causas por tamaño (Pareto)."
+	},
+	"outcomes": [
+		{
+			"id": "track",
+			"bloom": "apply",
+			"text": {
+				"en": "Follow parts through a route and work out the first-time yield of each step and of the whole route.",
+				"es": "Seguir las piezas por una ruta y calcular el rendimiento a la primera de cada paso y de toda la ruta."
+			}
+		},
+		{
+			"id": "source",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell where scrap starts from where it is found, and what it costs.",
+				"es": "Distinguir dónde empieza la chatarra de dónde se encuentra, y lo que cuesta."
+			}
+		},
+		{
+			"id": "cost",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out the cost of a good part and find where a check pays.",
+				"es": "Calcular lo que cuesta una pieza buena y encontrar dónde compensa un control."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Make a plan against scrap that fits a budget and can be checked.",
+				"es": "Hacer un plan contra la chatarra que quepa en un presupuesto y se pueda comprobar."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide about doubtful parts under time pressure and keep the record true.",
+				"es": "Decidir sobre piezas dudosas con prisas y mantener el registro verdadero."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Becker, D. V. and Sandborn, P. (University of Maryland, CALCE), 'On the Use of Yielded Cost in Modeling Electronic Assembly Processes', IEEE Transactions on Electronics Packaging Manufacturing, vol. 24, no. 3, July 2001, authors' copy",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://web.calce.umd.edu/articles/abstracts/2001/IEEE_yc.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Zurich, Department of Business Administration, lecture slides 'Process Analytics', 1 and 3 October 2024, processes 15 and 16 (scrap and rework)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://business.uzh.ch/dam/jcr:74e955c7-9d3d-4481-ba89-63e6dc26e0b3/01%20Process%20Analytics.pdf",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Bohn, R. E. and Terwiesch, C., 'The Economics of Yield-Driven Processes', University of Pennsylvania repository, abstract only",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repository.upenn.edu/handle/20.500.14332/42222",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Minitab, support page 'What are throughput yield (YTP) and rolled throughput yield (YRT)?', no date printed",
+			"status": "confirmed",
+			"type": "industry page",
+			"url": "https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/six-sigma/supporting-concepts/what-are-throughput-yield-ytp-and-rolled-throughput-yield-yrt",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What counts as yield. Minitab counts only parts that pass without repair. The Maryland paper means the chance that a part is good. The Zurich slides give the scrap share and add repaired parts back. Say which one you use. Here: first-time yield leaves repaired parts out, final yield counts them.",
+			"es": "Qué cuenta como rendimiento. Minitab solo cuenta las piezas que pasan sin reparar. El artículo de Maryland habla de la probabilidad de que una pieza sea buena. Las diapositivas de Zúrich dan la parte de chatarra y vuelven a sumar las reparadas. Di cuál usas. Aquí, el rendimiento a la primera deja fuera las reparadas y el final las cuenta."
+		},
+		{
+			"en": "Where to improve first. Raising the lowest yield is the usual advice. The Maryland authors found it holds for simple routes, not always for complex ones. Case 2 therefore asks for money, not only for percent.",
+			"es": "Dónde mejorar primero. El consejo habitual es subir el rendimiento más bajo. Los autores de Maryland vieron que vale para rutas sencillas, no siempre para las complejas. Por eso el caso 2 pide dinero, no solo porcentajes."
+		},
+		{
+			"en": "Is lower cost all that counts? The Penn authors say no: when a firm cannot make enough, each good part more is also a sale. This lesson only counts cost.",
+			"es": "¿Solo cuenta un coste menor? Los autores de Penn dicen que no: si una empresa no puede producir suficiente, cada pieza buena más es también una venta. Esta lección solo cuenta el coste."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "First-time yield, final yield and rolled throughput yield, where scrap starts, the cost of a good part, where to check, and a plan against scrap.",
+				"es": "Rendimiento a la primera, final y encadenado, dónde empieza la chatarra, el coste de una pieza buena, dónde controlar y un plan contra la chatarra."
+			},
+			{
+				"en": "The game's quality page counts the same way: an order that was repaired does not count as passed first time.",
+				"es": "La página de calidad del juego cuenta igual: un pedido reparado no cuenta como aprobado a la primera."
+			},
+			{
+				"en": "The sum of case 3 follows the Maryland paper. All parts, prices and firms are the module's own.",
+				"es": "La cuenta del caso 3 sigue el artículo de Maryland. Todas las piezas, los precios y las empresas son propios del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Control charts (QU1), process capability (QU2), whether a gauge can be trusted (QU3), sales lost because too few parts are good, and selling scrap metal.",
+				"es": "Gráficos de control (QU1), capacidad del proceso (QU2), si un calibre es de fiar (QU3), ventas perdidas por falta de piezas buenas y la venta de chatarra."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Multiplying the yields assumes that a repaired part does as well at the next step as any other. If it does worse, the true figure is lower.",
+				"es": "Multiplicar los rendimientos supone que una pieza reparada va igual de bien que las demás en el paso siguiente. Si va peor, la cifra real es más baja."
+			},
+			{
+				"en": "The shares are treated as exact. In a real week scrap comes in bunches. The Zurich slides show that this alone lowers the output below the sum on paper.",
+				"es": "Las partes se tratan como exactas. En una semana real la chatarra llega a rachas. Las diapositivas de Zúrich muestran que solo eso ya baja la producción respecto a la cuenta en papel."
+			},
+			{
+				"en": "Where the method stops working: with few parts a week one bad part moves the yield a lot.",
+				"es": "Dónde deja de servir el método: con pocas piezas a la semana una sola mala mueve mucho el rendimiento."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Follow a thousand parts",
+				"es": "Sigue mil piezas"
+			},
+			"brief": {
+				"en": "The month report says: yield 89%, fine. Welders say they repair all day. Follow last week's 1,000 pump housings through the four steps.",
+				"es": "El informe del mes dice: rendimiento 89%, todo bien. Los soldadores dicen que reparan todo el día. Sigue las 1000 carcasas de bomba de la semana pasada por los cuatro pasos."
+			},
+			"sheet": [
+				{
+					"en": "First-time yield = good first time / parts that entered the step.",
+					"es": "Rendimiento a la primera = buenas a la primera / piezas que entraron en el paso."
+				},
+				{
+					"en": "Repaired parts go on to the next step. Scrapped parts do not.",
+					"es": "Las piezas reparadas pasan al paso siguiente. Las desechadas no."
+				},
+				{
+					"en": "Whole route, first time: multiply the four yields (0.96 for 96%, and so on). This is called rolled throughput yield.",
+					"es": "Toda la ruta, a la primera: multiplica los cuatro rendimientos (0,96 para el 96%, etc.). Se llama rendimiento encadenado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two repair slips from Thursday cannot be read. And small repairs done at the bench are often not written down, so the real welding figure is lower.",
+				"es": "Dos notas de reparación del jueves no se pueden leer. Y los arreglos pequeños en el banco a menudo no se apuntan, así que la cifra real de soldadura es más baja."
+			},
+			"task": {
+				"type": "register",
+				"register": "follow"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Where does the scrap start?",
+				"es": "¿Dónde empieza la chatarra?"
+			},
+			"brief": {
+				"en": "Most scrap is thrown out at machining, so the machinists get the blame. Sort the 60 tags by where the fault was found and where it started.",
+				"es": "La mayor parte de la chatarra se tira en mecanizado, así que culpan a los mecanizadores. Ordena las 60 etiquetas según dónde se encontró el fallo y dónde empezó."
+			},
+			"sheet": [
+				{
+					"en": "Found at welding, 6 tags: cut too short, 6.",
+					"es": "Encontradas en soldadura, 6 etiquetas: corte demasiado corto, 6."
+				},
+				{
+					"en": "Found at machining, 30 tags: cracked weld, 20. Cut too short, 6. Hole drilled in the wrong place, 4.",
+					"es": "Encontradas en mecanizado, 30 etiquetas: soldadura agrietada, 20. Corte demasiado corto, 6. Taladro en mal sitio, 4."
+				},
+				{
+					"en": "Found at the final check, 24 tags: leaking weld, 14. Bore machined too wide, 8. Paint runs, 2.",
+					"es": "Encontradas en el control final, 24 etiquetas: soldadura que pierde, 14. Agujero mecanizado demasiado ancho, 8. Gotas de pintura, 2."
+				},
+				{
+					"en": "Money already in a part when it is found: 25 dollars at welding, 45 at machining, 55 at the final check.",
+					"es": "Dinero que ya lleva una pieza cuando se encuentra: 25 dólares en soldadura, 45 en mecanizado, 55 en el control final."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "A tag shows what someone thought at that moment. Some cracked welds may have begun with badly cut edges. Check a few parts before you spend money.",
+				"es": "Una etiqueta dice lo que alguien pensó en ese momento. Algunas grietas pueden venir de bordes mal cortados. Mira unas cuantas piezas antes de gastar dinero."
+			},
+			"task": {
+				"type": "register",
+				"register": "start"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Where is a check worth its money?",
+				"es": "¿Dónde vale la pena un control?"
+			},
+			"brief": {
+				"en": "Another product: 1,000 blanks are welded, machined and painted. A bad part looks good until someone checks it. Where do you put the checks?",
+				"es": "Otro producto: 1000 piezas en bruto se sueldan, mecanizan y pintan. Una pieza mala parece buena hasta que alguien la controla. ¿Dónde pones los controles?"
+			},
+			"sheet": [
+				{
+					"en": "Blank and welding cost 30 dollars a part, machining 40, painting 10. One check costs 2.",
+					"es": "La pieza en bruto y la soldadura cuestan 30 dólares, el mecanizado 40 y la pintura 10. Un control cuesta 2."
+				},
+				{
+					"en": "Welding: 80 good in 100. Machining and painting: 95 in 100 each. So 800 are good after welding, 760 after machining, 722 at the end.",
+					"es": "Soldadura: 80 buenas de cada 100. Mecanizado y pintura: 95 de cada 100. Así que hay 800 buenas tras soldadura, 760 tras mecanizado y 722 al final."
+				},
+				{
+					"en": "A check throws out every bad part made so far. Without a check, bad parts go on and cost money at the next step too.",
+					"es": "Un control elimina todas las piezas malas hechas hasta ahí. Sin control, las malas siguen y también cuestan en el paso siguiente."
+				},
+				{
+					"en": "Every plan ends with a final check. Dollars for each good part = money spent / 722.",
+					"es": "Todos los planes acaban con un control final. Dólares por pieza buena = dinero gastado / 722."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The check is taken to find every bad part. A real one misses some and now and then throws out a good part.",
+				"es": "Se supone que el control encuentra todas las piezas malas. Uno real deja pasar algunas y a veces tira una buena."
+			},
+			"task": {
+				"type": "register",
+				"register": "places"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Spend 4,000 dollars on less scrap",
+				"es": "Gasta 4000 dólares en menos chatarra"
+			},
+			"brief": {
+				"en": "The quality manager gives you 4,000 dollars and wants to save at least 5,500 a month. Choose what to do at each step. Several plans work.",
+				"es": "La responsable de calidad te da 4000 dólares y quiere ahorrar al menos 5500 al mes. Elige qué hacer en cada paso. Hay varios planes válidos."
+			},
+			"sheet": [
+				{
+					"en": "Cutting: gauge 300, saves 900 a month. Remove the cause 1,200, saves 1,500.",
+					"es": "Corte: calibre 300, ahorra 900 al mes. Quitar la causa 1200, ahorra 1500."
+				},
+				{
+					"en": "Welding: gauge 900, saves 2,400 a month. Remove the cause 2,800, saves 4,600.",
+					"es": "Soldadura: calibre 900, ahorra 2400 al mes. Quitar la causa 2800, ahorra 4600."
+				},
+				{
+					"en": "Machining: gauge 700, saves 500 a month. Remove the cause 2,000, saves 1,700.",
+					"es": "Mecanizado: calibre 700, ahorra 500 al mes. Quitar la causa 2000, ahorra 1700."
+				},
+				{
+					"en": "Painting: gauge 500, saves 50 a month. Remove the cause 1,500, saves 350.",
+					"es": "Pintura: calibre 500, ahorra 50 al mes. Quitar la causa 1500, ahorra 350."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The savings are the engineer's estimates, one step at a time. Two fixes together save a little less than their sum, because the same part can only be saved once.",
+				"es": "Los ahorros son estimaciones de la ingeniera, paso por paso. Dos mejoras juntas ahorran algo menos que su suma, porque la misma pieza solo se salva una vez."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"cut": {
+								"none": 0,
+								"gauge": 300,
+								"cause": 1200
+							},
+							"weld": {
+								"none": 0,
+								"gauge": 900,
+								"cause": 2800
+							},
+							"mach": {
+								"none": 0,
+								"gauge": 700,
+								"cause": 2000
+							},
+							"paint": {
+								"none": 0,
+								"gauge": 500,
+								"cause": 1500
+							}
+						},
+						"min": 0,
+						"max": 4000,
+						"show": true,
+						"text": {
+							"en": "The plan costs no more than 4,000 dollars.",
+							"es": "El plan no cuesta más de 4000 dólares."
+						},
+						"why": {
+							"en": "Leave out the steps that lose little.",
+							"es": "Deja fuera los pasos que pierden poco."
+						}
+					},
+					{
+						"id": "saving",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"cut": {
+								"none": 0,
+								"gauge": 900,
+								"cause": 1500
+							},
+							"weld": {
+								"none": 0,
+								"gauge": 2400,
+								"cause": 4600
+							},
+							"mach": {
+								"none": 0,
+								"gauge": 500,
+								"cause": 1700
+							},
+							"paint": {
+								"none": 0,
+								"gauge": 50,
+								"cause": 350
+							}
+						},
+						"min": 5500,
+						"max": 99999,
+						"show": true,
+						"text": {
+							"en": "It saves at least 5,500 dollars a month.",
+							"es": "Ahorra al menos 5500 dólares al mes."
+						},
+						"why": {
+							"en": "Start with the step where most of the money is lost.",
+							"es": "Empieza por el paso donde se pierde más dinero."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Forty doubtful welds",
+				"es": "Cuarenta soldaduras dudosas"
+			},
+			"brief": {
+				"en": "On the last day of the month a welding machine turns out to have been set wrong. 40 finished housings may leak. The customer expects them tomorrow. What do you do?",
+				"es": "El último día del mes se descubre que una máquina de soldar estaba mal ajustada. 40 carcasas terminadas pueden perder. El cliente las espera mañana. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "They look fine. A pressure test finds every leak and takes 6 minutes a part: 4 hours for all 40.",
+					"es": "Parecen buenas. Una prueba de presión encuentra cualquier fuga y tarda 6 minutos por pieza: 4 horas para las 40."
+				},
+				{
+					"en": "A leaking weld can be repaired in 20 minutes. Each housing holds 55 dollars of work and material.",
+					"es": "Una soldadura que pierde se repara en 20 minutos. Cada carcasa lleva 55 dólares de trabajo y material."
+				},
+				{
+					"en": "The bonus of the shift depends on this month's yield.",
+					"es": "La prima del turno depende del rendimiento de este mes."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows how many leak. The last time it was about one in five, but that was another machine.",
+				"es": "Nadie sabe cuántas pierden. La última vez fue más o menos una de cada cinco, pero era otra máquina."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "test",
+						"level": 2,
+						"label": {
+							"en": "Hold all 40, test them, record every repair, and tell the customer today that they come a day later",
+							"es": "Retengo las 40, las pruebo, apunto cada reparación y digo hoy al cliente que llegan un día más tarde"
+						},
+						"why": {
+							"en": "No leaking part leaves, and most of the 40 are saved. The price: a late delivery, 4 hours at the test bench, and a yield figure that costs the shift its bonus. That figure is what gets the machine checked.",
+							"es": "No sale ninguna pieza que pierda y se salva la mayoría de las 40. El precio: una entrega tarde, 4 horas en el banco de pruebas y un rendimiento que deja al turno sin prima. Esa cifra es la que hace que se revise la máquina."
+						}
+					},
+					{
+						"id": "scrap",
+						"level": 1,
+						"label": {
+							"en": "Scrap all 40 and make new ones",
+							"es": "Desecho las 40 y hago otras"
+						},
+						"why": {
+							"en": "Safe for the customer, but it throws away 2,200 dollars, and probably 30 good parts with it. The order is late as well.",
+							"es": "Seguro para el cliente, pero tira 2200 dólares y probablemente unas 30 piezas buenas. Además, el pedido llega tarde."
+						}
+					},
+					{
+						"id": "quiet",
+						"level": 0,
+						"label": {
+							"en": "Test and repair them tonight, and count all 40 as good first time",
+							"es": "Las pruebo y reparo esta noche y cuento las 40 como buenas a la primera"
+						},
+						"why": {
+							"en": "The customer is safe, but the record is false. Next month nobody looks at the machine, because the yield says all is well.",
+							"es": "El cliente está a salvo, pero el registro es falso. El mes que viene nadie mirará la máquina, porque el rendimiento dice que todo va bien."
+						}
+					},
+					{
+						"id": "ship",
+						"level": 0,
+						"label": {
+							"en": "Send them. The final check passed all 40",
+							"es": "Las envío. Las 40 pasaron el control final"
+						},
+						"why": {
+							"en": "The final check only looked at them. A pump that leaks at the customer costs far more than 55 dollars, and could hurt someone.",
+							"es": "El control final solo las miró. Una bomba que pierde en casa del cliente cuesta mucho más de 55 dólares y puede hacer daño a alguien."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: insurance claims",
+			"es": "Caso nuevo: partes de seguro"
+		},
+		"brief": {
+			"en": "No scrap bin this time. An insurance office pays 95% of its claims in the end, yet the staff work late every week. Work on your own.",
+			"es": "Esta vez no hay cubo de chatarra. Una oficina de seguros acaba pagando el 95% de los partes, pero el personal sale tarde cada semana. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Files sent back are put right and then go on. Refused files stop.",
+				"es": "Los expedientes devueltos se corrigen y siguen. Los rechazados se paran."
+			},
+			{
+				"en": "Of the 80 files sent back at checking, 60 had a box left empty at intake.",
+				"es": "De los 80 devueltos en comprobación, 60 tenían una casilla que recepción dejó vacía."
+			},
+			{
+				"en": "The 19 returns at payment were typing errors made there.",
+				"es": "Las 19 devoluciones en pago fueron errores al teclear allí."
+			},
+			{
+				"en": "A refused claim is a correct decision, but it does leave the route here.",
+				"es": "Un parte rechazado es una decisión correcta, pero sale de la ruta aquí."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Nobody timed the returns. Some take two minutes, some a week of phone calls.",
+			"es": "Nadie midió el tiempo de las devoluciones. Unas llevan dos minutos y otras una semana de llamadas."
+		},
+		"task": {
+			"type": "register",
+			"register": "desks"
+		}
+	},
+	"registers": {
+		"follow": {
+			"id": "follow",
+			"title": {
+				"en": "1,000 parts, step by step",
+				"es": "1000 piezas, paso a paso"
+			},
+			"columns": [
+				{
+					"id": "in",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Parts in",
+						"es": "Piezas que entran"
+					}
+				},
+				{
+					"id": "out",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Good parts passed on",
+						"es": "Piezas buenas entregadas"
+					}
+				},
+				{
+					"id": "first",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 170,
+					"label": {
+						"en": "First-time yield in %",
+						"es": "Rendimiento a la primera en %"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting: 960 good first time, 20 repaired, 20 scrapped",
+						"es": "Corte: 960 buenas a la primera, 20 reparadas, 20 desechadas"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding: 833 good first time, 117 repaired, 30 scrapped",
+						"es": "Soldadura: 833 buenas a la primera, 117 reparadas, 30 desechadas"
+					}
+				},
+				{
+					"id": "mach",
+					"label": {
+						"en": "Machining: 893 good first time, 7 repaired, 50 scrapped",
+						"es": "Mecanizado: 893 buenas a la primera, 7 reparadas, 50 desechadas"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting: 882 good first time, 12 repaired, 6 scrapped",
+						"es": "Pintura: 882 buenas a la primera, 12 reparadas, 6 desechadas"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "The whole route",
+						"es": "Toda la ruta"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cut.in": {
+						"accept": [
+							1000
+						],
+						"why": {
+							"en": "All 1,000 blanks.",
+							"es": "Las 1000 piezas en bruto."
+						}
+					},
+					"cut.out": {
+						"accept": [
+							980
+						],
+						"why": {
+							"en": "960 + 20 repaired = 980.",
+							"es": "960 + 20 reparadas = 980."
+						}
+					},
+					"cut.first": {
+						"accept": [
+							{
+								"min": 95.95,
+								"max": 96.05
+							}
+						],
+						"why": {
+							"en": "960 / 1000 = 96%.",
+							"es": "960 / 1000 = 96%."
+						},
+						"errors": {
+							"98.0": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							}
+						}
+					},
+					"weld.in": {
+						"accept": [
+							980
+						],
+						"why": {
+							"en": "What the step before passed on: first-time and repaired parts.",
+							"es": "Lo que entregó el paso anterior: piezas buenas a la primera y reparadas."
+						},
+						"errors": {
+							"1000": {
+								"en": "Scrapped parts never reach this step. Start from what the step before passed on.",
+								"es": "Las piezas desechadas no llegan a este paso. Parte de lo que entregó el paso anterior.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"weld.out": {
+						"accept": [
+							950
+						],
+						"why": {
+							"en": "833 + 117 repaired = 950.",
+							"es": "833 + 117 reparadas = 950."
+						}
+					},
+					"weld.first": {
+						"accept": [
+							{
+								"min": 84.95,
+								"max": 85.05
+							}
+						],
+						"why": {
+							"en": "833 / 980 = 85%.",
+							"es": "833 / 980 = 85%."
+						},
+						"errors": {
+							"96.9": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							},
+							"83.3": {
+								"en": "Divide by the parts that entered this step, not by the 1,000 at the start.",
+								"es": "Divide entre las piezas que entraron en este paso, no entre las 1000 del principio.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"mach.in": {
+						"accept": [
+							950
+						],
+						"why": {
+							"en": "What the step before passed on: first-time and repaired parts.",
+							"es": "Lo que entregó el paso anterior: piezas buenas a la primera y reparadas."
+						},
+						"errors": {
+							"1000": {
+								"en": "Scrapped parts never reach this step. Start from what the step before passed on.",
+								"es": "Las piezas desechadas no llegan a este paso. Parte de lo que entregó el paso anterior.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"mach.out": {
+						"accept": [
+							900
+						],
+						"why": {
+							"en": "893 + 7 repaired = 900.",
+							"es": "893 + 7 reparadas = 900."
+						}
+					},
+					"mach.first": {
+						"accept": [
+							{
+								"min": 93.95,
+								"max": 94.05
+							}
+						],
+						"why": {
+							"en": "893 / 950 = 94%.",
+							"es": "893 / 950 = 94%."
+						},
+						"errors": {
+							"94.7": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							},
+							"89.3": {
+								"en": "Divide by the parts that entered this step, not by the 1,000 at the start.",
+								"es": "Divide entre las piezas que entraron en este paso, no entre las 1000 del principio.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"paint.in": {
+						"accept": [
+							900
+						],
+						"why": {
+							"en": "What the step before passed on: first-time and repaired parts.",
+							"es": "Lo que entregó el paso anterior: piezas buenas a la primera y reparadas."
+						},
+						"errors": {
+							"1000": {
+								"en": "Scrapped parts never reach this step. Start from what the step before passed on.",
+								"es": "Las piezas desechadas no llegan a este paso. Parte de lo que entregó el paso anterior.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"paint.out": {
+						"accept": [
+							894
+						],
+						"why": {
+							"en": "882 + 12 repaired = 894.",
+							"es": "882 + 12 reparadas = 894."
+						}
+					},
+					"paint.first": {
+						"accept": [
+							{
+								"min": 97.95,
+								"max": 98.05
+							}
+						],
+						"why": {
+							"en": "882 / 900 = 98%.",
+							"es": "882 / 900 = 98%."
+						},
+						"errors": {
+							"99.3": {
+								"en": "Repaired parts are in this figure. They cost extra time, so the first-time yield leaves them out.",
+								"es": "En esta cifra están las reparadas. Cuestan tiempo extra, así que el rendimiento a la primera las deja fuera.",
+								"misconception": "repair_hidden"
+							},
+							"88.2": {
+								"en": "Divide by the parts that entered this step, not by the 1,000 at the start.",
+								"es": "Divide entre las piezas que entraron en este paso, no entre las 1000 del principio.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"all.in": {
+						"accept": [
+							1000
+						],
+						"why": {
+							"en": "1,000 blanks went in.",
+							"es": "Entraron 1000 piezas en bruto."
+						}
+					},
+					"all.out": {
+						"accept": [
+							894
+						],
+						"why": {
+							"en": "894 good parts came out.",
+							"es": "Salieron 894 piezas buenas."
+						}
+					},
+					"all.first": {
+						"accept": [
+							{
+								"min": 75,
+								"max": 75.4
+							}
+						],
+						"why": {
+							"en": "0.96 x 0.85 x 0.94 x 0.98 = 0.752. Only 3 parts in 4 go through without repair or scrap.",
+							"es": "0,96 x 0,85 x 0,94 x 0,98 = 0,752. Solo 3 de cada 4 piezas pasan sin reparación ni chatarra."
+						},
+						"errors": {
+							"89.4": {
+								"en": "That is the final yield, 894 of 1,000. It hides 156 repairs.",
+								"es": "Ese es el rendimiento final, 894 de 1000. Esconde 156 reparaciones.",
+								"misconception": "repair_hidden"
+							},
+							"93.3": {
+								"en": "That is the average of the four. A part must pass all four steps, so multiply.",
+								"es": "Esa es la media de los cuatro. Una pieza debe pasar los cuatro pasos: multiplica.",
+								"misconception": "average_yield"
+							},
+							"93.25": {
+								"en": "That is the average of the four. A part must pass all four steps, so multiply.",
+								"es": "Esa es la media de los cuatro. Una pieza debe pasar los cuatro pasos: multiplica.",
+								"misconception": "average_yield"
+							}
+						}
+					}
+				}
+			}
+		},
+		"start": {
+			"id": "start",
+			"title": {
+				"en": "60 scrap tags",
+				"es": "60 etiquetas de chatarra"
+			},
+			"columns": [
+				{
+					"id": "found",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 120,
+					"label": {
+						"en": "Found here",
+						"es": "Encontradas aquí"
+					}
+				},
+				{
+					"id": "started",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 120,
+					"label": {
+						"en": "Started here",
+						"es": "Empezaron aquí"
+					}
+				},
+				{
+					"id": "cost",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Money lost by what started here",
+						"es": "Dinero perdido por lo que empezó aquí"
+					}
+				},
+				{
+					"id": "look",
+					"kind": "choice",
+					"width": 210,
+					"label": {
+						"en": "Your next step",
+						"es": "Tu próximo paso"
+					},
+					"choices": [
+						{
+							"id": "first",
+							"label": {
+								"en": "Look here first",
+								"es": "Mirar aquí primero"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Look here later",
+								"es": "Mirar aquí después"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Nothing starts here",
+								"es": "Aquí no empieza nada"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting",
+						"es": "Corte"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding",
+						"es": "Soldadura"
+					}
+				},
+				{
+					"id": "mach",
+					"label": {
+						"en": "Machining",
+						"es": "Mecanizado"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting",
+						"es": "Pintura"
+					}
+				},
+				{
+					"id": "final",
+					"label": {
+						"en": "Final check",
+						"es": "Control final"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cut.found": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Add the tags written at this place.",
+							"es": "Suma las etiquetas escritas en este sitio."
+						},
+						"errors": {
+							"12": {
+								"en": "Those started here. This column asks where they were found.",
+								"es": "Esas empezaron aquí. Esta columna pregunta dónde se encontraron."
+							}
+						}
+					},
+					"cut.started": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "Add the tags that name this step as the start.",
+							"es": "Suma las etiquetas que dan este paso como origen."
+						}
+					},
+					"cut.cost": {
+						"accept": [
+							420
+						],
+						"why": {
+							"en": "6 x 25 + 6 x 45 = 420 dollars.",
+							"es": "6 x 25 + 6 x 45 = 420 dólares."
+						}
+					},
+					"cut.look": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "Faults start here too, but they cost far less than welding.",
+							"es": "Aquí también empiezan fallos, pero cuestan mucho menos que los de soldadura."
+						}
+					},
+					"weld.found": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Add the tags written at this place.",
+							"es": "Suma las etiquetas escritas en este sitio."
+						},
+						"errors": {
+							"34": {
+								"en": "Those started here. This column asks where they were found.",
+								"es": "Esas empezaron aquí. Esta columna pregunta dónde se encontraron."
+							}
+						}
+					},
+					"weld.started": {
+						"accept": [
+							34
+						],
+						"why": {
+							"en": "Add the tags that name this step as the start.",
+							"es": "Suma las etiquetas que dan este paso como origen."
+						},
+						"errors": {
+							"6": {
+								"en": "That is where the scrap was found. Read what is written on the tags: where did the fault start?",
+								"es": "Ahí se encontró la chatarra. Lee lo que pone en las etiquetas: ¿dónde empezó el fallo?",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"weld.cost": {
+						"accept": [
+							1670
+						],
+						"why": {
+							"en": "20 x 45 + 14 x 55 = 1670 dollars.",
+							"es": "20 x 45 + 14 x 55 = 1670 dólares."
+						},
+						"errors": {
+							"150": {
+								"en": "That is the cost of what was found here. Count what started here.",
+								"es": "Ese es el coste de lo que se encontró aquí. Cuenta lo que empezó aquí.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"weld.look": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "34 of 60 parts and 1,670 of 2,820 dollars start here.",
+							"es": "Aquí empiezan 34 de 60 piezas y 1670 de 2820 dólares."
+						}
+					},
+					"mach.found": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "Add the tags written at this place.",
+							"es": "Suma las etiquetas escritas en este sitio."
+						},
+						"errors": {
+							"12": {
+								"en": "Those started here. This column asks where they were found.",
+								"es": "Esas empezaron aquí. Esta columna pregunta dónde se encontraron."
+							}
+						}
+					},
+					"mach.started": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "Add the tags that name this step as the start.",
+							"es": "Suma las etiquetas que dan este paso como origen."
+						},
+						"errors": {
+							"30": {
+								"en": "That is where the scrap was found. Read what is written on the tags: where did the fault start?",
+								"es": "Ahí se encontró la chatarra. Lee lo que pone en las etiquetas: ¿dónde empezó el fallo?",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"mach.cost": {
+						"accept": [
+							620
+						],
+						"why": {
+							"en": "4 x 45 + 8 x 55 = 620 dollars.",
+							"es": "4 x 45 + 8 x 55 = 620 dólares."
+						},
+						"errors": {
+							"1350": {
+								"en": "That is the cost of what was found here. Count what started here.",
+								"es": "Ese es el coste de lo que se encontró aquí. Cuenta lo que empezó aquí.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"mach.look": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "Faults start here too, but they cost far less than welding.",
+							"es": "Aquí también empiezan fallos, pero cuestan mucho menos que los de soldadura."
+						},
+						"errors": {
+							"first": {
+								"en": "Most scrap is found here, but little of it starts here.",
+								"es": "Aquí se encuentra mucha chatarra, pero poca empieza aquí.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"paint.found": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Add the tags written at this place.",
+							"es": "Suma las etiquetas escritas en este sitio."
+						},
+						"errors": {
+							"2": {
+								"en": "Those started here. This column asks where they were found.",
+								"es": "Esas empezaron aquí. Esta columna pregunta dónde se encontraron."
+							}
+						}
+					},
+					"paint.started": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Add the tags that name this step as the start.",
+							"es": "Suma las etiquetas que dan este paso como origen."
+						}
+					},
+					"paint.cost": {
+						"accept": [
+							110
+						],
+						"why": {
+							"en": "2 x 55 = 110 dollars.",
+							"es": "2 x 55 = 110 dólares."
+						}
+					},
+					"paint.look": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "Faults start here too, but they cost far less than welding.",
+							"es": "Aquí también empiezan fallos, pero cuestan mucho menos que los de soldadura."
+						}
+					},
+					"final.found": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "Add the tags written at this place.",
+							"es": "Suma las etiquetas escritas en este sitio."
+						},
+						"errors": {
+							"0": {
+								"en": "Those started here. This column asks where they were found.",
+								"es": "Esas empezaron aquí. Esta columna pregunta dónde se encontraron."
+							}
+						}
+					},
+					"final.started": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Add the tags that name this step as the start.",
+							"es": "Suma las etiquetas que dan este paso como origen."
+						},
+						"errors": {
+							"24": {
+								"en": "That is where the scrap was found. Read what is written on the tags: where did the fault start?",
+								"es": "Ahí se encontró la chatarra. Lee lo que pone en las etiquetas: ¿dónde empezó el fallo?",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"final.cost": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "0 = 0 dollars.",
+							"es": "0 = 0 dólares."
+						},
+						"errors": {
+							"1320": {
+								"en": "That is the cost of what was found here. Count what started here.",
+								"es": "Ese es el coste de lo que se encontró aquí. Cuenta lo que empezó aquí.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"final.look": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The check finds faults. It does not make them.",
+							"es": "El control encuentra fallos. No los produce."
+						},
+						"errors": {
+							"first": {
+								"en": "Most scrap is found here, but little of it starts here.",
+								"es": "Aquí se encuentra mucha chatarra, pero poca empieza aquí.",
+								"misconception": "found_is_started"
+							}
+						}
+					}
+				}
+			}
+		},
+		"places": {
+			"id": "places",
+			"title": {
+				"en": "Four ways to check",
+				"es": "Cuatro maneras de controlar"
+			},
+			"columns": [
+				{
+					"id": "money",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 170,
+					"label": {
+						"en": "Money spent on 1,000 blanks",
+						"es": "Dinero gastado en 1000 piezas en bruto"
+					}
+				},
+				{
+					"id": "each",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 160,
+					"label": {
+						"en": "Dollars for each good part",
+						"es": "Dólares por pieza buena"
+					}
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Your verdict",
+						"es": "Tu veredicto"
+					},
+					"choices": [
+						{
+							"id": "best",
+							"label": {
+								"en": "Cheapest good parts",
+								"es": "Las piezas buenas más baratas"
+							}
+						},
+						{
+							"id": "late",
+							"label": {
+								"en": "Faults found too late",
+								"es": "Fallos encontrados demasiado tarde"
+							}
+						},
+						{
+							"id": "much",
+							"label": {
+								"en": "One check too many",
+								"es": "Un control de más"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "end",
+					"label": {
+						"en": "Only at the end",
+						"es": "Solo al final"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "After welding and at the end",
+						"es": "Tras soldadura y al final"
+					}
+				},
+				{
+					"id": "mach",
+					"label": {
+						"en": "After machining and at the end",
+						"es": "Tras mecanizado y al final"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "After every step",
+						"es": "Tras cada paso"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"end.money": {
+						"accept": [
+							82000
+						],
+						"why": {
+							"en": "1,000 x (30 + 40 + 10 + 2).",
+							"es": "1000 x (30 + 40 + 10 + 2)."
+						}
+					},
+					"end.each": {
+						"accept": [
+							{
+								"min": 113.51,
+								"max": 113.63
+							}
+						],
+						"why": {
+							"en": "82000 / 722 = 113.57 dollars.",
+							"es": "82000 / 722 = 113,57 dólares."
+						},
+						"errors": {
+							"82": {
+								"en": "Only 722 parts can be sold. They must carry the cost of the 278 that cannot.",
+								"es": "Solo se pueden vender 722 piezas. Tienen que cargar con el coste de las 278 que no.",
+								"misconception": "per_started"
+							}
+						}
+					},
+					"end.verdict": {
+						"accept": [
+							"late"
+						],
+						"why": {
+							"en": "200 bad welds are machined and painted before anyone looks.",
+							"es": "200 soldaduras malas se mecanizan y pintan antes de que nadie mire."
+						}
+					},
+					"weld.money": {
+						"accept": [
+							73600
+						],
+						"why": {
+							"en": "1,000 x (30 + 2) + 800 x (40 + 10 + 2).",
+							"es": "1000 x (30 + 2) + 800 x (40 + 10 + 2)."
+						}
+					},
+					"weld.each": {
+						"accept": [
+							{
+								"min": 101.88,
+								"max": 102.0
+							}
+						],
+						"why": {
+							"en": "73600 / 722 = 101.94 dollars.",
+							"es": "73600 / 722 = 101,94 dólares."
+						},
+						"errors": {
+							"73.6": {
+								"en": "Only 722 parts can be sold. They must carry the cost of the 278 that cannot.",
+								"es": "Solo se pueden vender 722 piezas. Tienen que cargar con el coste de las 278 que no.",
+								"misconception": "per_started"
+							}
+						}
+					},
+					"weld.verdict": {
+						"accept": [
+							"best"
+						],
+						"why": {
+							"en": "It stops most of the bad parts before the expensive step.",
+							"es": "Detiene la mayoría de las piezas malas antes del paso caro."
+						}
+					},
+					"mach.money": {
+						"accept": [
+							81120
+						],
+						"why": {
+							"en": "1,000 x (30 + 40 + 2) + 760 x (10 + 2).",
+							"es": "1000 x (30 + 40 + 2) + 760 x (10 + 2)."
+						}
+					},
+					"mach.each": {
+						"accept": [
+							{
+								"min": 112.29,
+								"max": 112.41
+							}
+						],
+						"why": {
+							"en": "81120 / 722 = 112.35 dollars.",
+							"es": "81120 / 722 = 112,35 dólares."
+						},
+						"errors": {
+							"81.12": {
+								"en": "Only 722 parts can be sold. They must carry the cost of the 278 that cannot.",
+								"es": "Solo se pueden vender 722 piezas. Tienen que cargar con el coste de las 278 que no.",
+								"misconception": "per_started"
+							}
+						}
+					},
+					"mach.verdict": {
+						"accept": [
+							"late"
+						],
+						"why": {
+							"en": "The expensive step has already been spent on 200 bad welds.",
+							"es": "El paso caro ya se ha gastado en 200 soldaduras malas."
+						}
+					},
+					"all.money": {
+						"accept": [
+							74720
+						],
+						"why": {
+							"en": "1,000 x (30 + 2) + 800 x (40 + 2) + 760 x (10 + 2).",
+							"es": "1000 x (30 + 2) + 800 x (40 + 2) + 760 x (10 + 2)."
+						}
+					},
+					"all.each": {
+						"accept": [
+							{
+								"min": 103.43,
+								"max": 103.55
+							}
+						],
+						"why": {
+							"en": "74720 / 722 = 103.49 dollars.",
+							"es": "74720 / 722 = 103,49 dólares."
+						},
+						"errors": {
+							"74.72": {
+								"en": "Only 722 parts can be sold. They must carry the cost of the 278 that cannot.",
+								"es": "Solo se pueden vender 722 piezas. Tienen que cargar con el coste de las 278 que no.",
+								"misconception": "per_started"
+							}
+						}
+					},
+					"all.verdict": {
+						"accept": [
+							"much"
+						],
+						"why": {
+							"en": "The check after machining costs 1,600 dollars and saves only 480: 40 parts not painted and not checked again.",
+							"es": "El control tras mecanizado cuesta 1600 dólares y solo ahorra 480: 40 piezas que no se pintan ni se controlan otra vez."
+						},
+						"errors": {
+							"best": {
+								"en": "Compare the last column. More checks are not always cheaper: this one costs more than it saves.",
+								"es": "Compara la última columna. Más controles no siempre salen más baratos: este cuesta más de lo que ahorra.",
+								"misconception": "check_everything"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your plan",
+				"es": "Tu plan"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you do here?",
+						"es": "¿Qué haces aquí?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Leave as it is",
+								"es": "Dejar como está"
+							}
+						},
+						{
+							"id": "gauge",
+							"label": {
+								"en": "A gauge, so that bad parts are found here",
+								"es": "Un calibre, para encontrar aquí las piezas malas"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Remove the cause",
+								"es": "Quitar la causa"
+							}
+						}
+					]
+				},
+				{
+					"id": "see",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "How will you see whether it works?",
+						"es": "¿Cómo verás si funciona?"
+					},
+					"choices": [
+						{
+							"id": "first",
+							"label": {
+								"en": "First-time yield of this step, every week",
+								"es": "Rendimiento a la primera de este paso, cada semana"
+							}
+						},
+						{
+							"id": "final",
+							"label": {
+								"en": "Good parts at the end of the route",
+								"es": "Piezas buenas al final de la ruta"
+							}
+						},
+						{
+							"id": "feel",
+							"label": {
+								"en": "Ask the crew whether it is better",
+								"es": "Preguntar al equipo si va mejor"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting: loses 1,680 a month",
+						"es": "Corte: pierde 1680 al mes"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding: loses 6,680 a month",
+						"es": "Soldadura: pierde 6680 al mes"
+					}
+				},
+				{
+					"id": "mach",
+					"label": {
+						"en": "Machining: loses 2,480 a month",
+						"es": "Mecanizado: pierde 2480 al mes"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting: loses 440 a month",
+						"es": "Pintura: pierde 440 al mes"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"weld.do": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "More than half of the loss starts here. No other plan reaches 5,500 a month.",
+							"es": "Más de la mitad de la pérdida empieza aquí. Ningún otro plan llega a 5500 al mes."
+						},
+						"errors": {
+							"gauge": {
+								"en": "A gauge finds the bad weld sooner, but the welder still makes it. Most of the loss stays.",
+								"es": "Un calibre encuentra antes la soldadura mala, pero se sigue haciendo. Casi toda la pérdida se queda.",
+								"misconception": "sort_not_cure"
+							},
+							"none": {
+								"en": "This is where most of the money goes.",
+								"es": "Aquí se va la mayor parte del dinero."
+							}
+						}
+					},
+					"cut.see": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "It moves within a week, and repairs cannot hide in it.",
+							"es": "Cambia en una semana, y las reparaciones no se pueden esconder en él."
+						},
+						"errors": {
+							"final": {
+								"en": "It mixes all four steps and counts repaired parts as good. You would not see what your money did here.",
+								"es": "Mezcla los cuatro pasos y cuenta las reparadas como buenas. No verías qué hizo aquí tu dinero.",
+								"misconception": "repair_hidden"
+							},
+							"feel": {
+								"en": "Ask them, certainly. But you also need a figure to compare with last month.",
+								"es": "Pregúntales, claro. Pero también necesitas una cifra para comparar con el mes pasado."
+							}
+						}
+					},
+					"weld.see": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "It moves within a week, and repairs cannot hide in it.",
+							"es": "Cambia en una semana, y las reparaciones no se pueden esconder en él."
+						},
+						"errors": {
+							"final": {
+								"en": "It mixes all four steps and counts repaired parts as good. You would not see what your money did here.",
+								"es": "Mezcla los cuatro pasos y cuenta las reparadas como buenas. No verías qué hizo aquí tu dinero.",
+								"misconception": "repair_hidden"
+							},
+							"feel": {
+								"en": "Ask them, certainly. But you also need a figure to compare with last month.",
+								"es": "Pregúntales, claro. Pero también necesitas una cifra para comparar con el mes pasado."
+							}
+						}
+					},
+					"mach.see": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "It moves within a week, and repairs cannot hide in it.",
+							"es": "Cambia en una semana, y las reparaciones no se pueden esconder en él."
+						},
+						"errors": {
+							"final": {
+								"en": "It mixes all four steps and counts repaired parts as good. You would not see what your money did here.",
+								"es": "Mezcla los cuatro pasos y cuenta las reparadas como buenas. No verías qué hizo aquí tu dinero.",
+								"misconception": "repair_hidden"
+							},
+							"feel": {
+								"en": "Ask them, certainly. But you also need a figure to compare with last month.",
+								"es": "Pregúntales, claro. Pero también necesitas una cifra para comparar con el mes pasado."
+							}
+						}
+					},
+					"paint.see": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "It moves within a week, and repairs cannot hide in it.",
+							"es": "Cambia en una semana, y las reparaciones no se pueden esconder en él."
+						},
+						"errors": {
+							"final": {
+								"en": "It mixes all four steps and counts repaired parts as good. You would not see what your money did here.",
+								"es": "Mezcla los cuatro pasos y cuenta las reparadas como buenas. No verías qué hizo aquí tu dinero.",
+								"misconception": "repair_hidden"
+							},
+							"feel": {
+								"en": "Ask them, certainly. But you also need a figure to compare with last month.",
+								"es": "Pregúntales, claro. Pero también necesitas una cifra para comparar con el mes pasado."
+							}
+						}
+					}
+				}
+			}
+		},
+		"desks": {
+			"id": "desks",
+			"title": {
+				"en": "400 claims, three desks",
+				"es": "400 partes, tres puestos"
+			},
+			"columns": [
+				{
+					"id": "in",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Files in",
+						"es": "Expedientes que entran"
+					}
+				},
+				{
+					"id": "first",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 150,
+					"label": {
+						"en": "Right first time in %",
+						"es": "Correctos a la primera en %"
+					}
+				},
+				{
+					"id": "began",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 160,
+					"label": {
+						"en": "Returns that began here",
+						"es": "Devoluciones que empezaron aquí"
+					}
+				},
+				{
+					"id": "start",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "Where do you start?",
+						"es": "¿Dónde empiezas?"
+					},
+					"choices": [
+						{
+							"id": "first",
+							"label": {
+								"en": "Start here",
+								"es": "Empezar aquí"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Later",
+								"es": "Más tarde"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not a place to start",
+								"es": "No es un sitio para empezar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "intake",
+					"label": {
+						"en": "Intake: 360 right first time, 40 sent back, 0 refused",
+						"es": "Recepción: 360 correctos a la primera, 40 devueltos, 0 rechazados"
+					}
+				},
+				{
+					"id": "check",
+					"label": {
+						"en": "Checking: 300 right first time, 80 sent back, 20 refused",
+						"es": "Comprobación: 300 correctos a la primera, 80 devueltos, 20 rechazados"
+					}
+				},
+				{
+					"id": "pay",
+					"label": {
+						"en": "Payment: 361 right first time, 19 sent back, 0 refused",
+						"es": "Pago: 361 correctos a la primera, 19 devueltos, 0 rechazados"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "The whole route",
+						"es": "Toda la ruta"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"intake.in": {
+						"accept": [
+							400
+						],
+						"why": {
+							"en": "All 400.",
+							"es": "Los 400."
+						}
+					},
+					"intake.first": {
+						"accept": [
+							{
+								"min": 89.95,
+								"max": 90.05
+							}
+						],
+						"why": {
+							"en": "360 / 400 = 90%.",
+							"es": "360 / 400 = 90%."
+						},
+						"errors": {
+							"100": {
+								"en": "That counts the files sent back as right first time.",
+								"es": "Eso cuenta los expedientes devueltos como correctos a la primera.",
+								"misconception": "repair_hidden"
+							}
+						}
+					},
+					"intake.began": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "40 of its own and 60 sent back later for an empty box.",
+							"es": "40 propios y 60 devueltos después por una casilla vacía."
+						},
+						"errors": {
+							"40": {
+								"en": "That is where the mistake was noticed. For 60 files it was made at intake.",
+								"es": "Ahí se notó el error. En 60 expedientes se cometió en recepción.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"intake.start": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "100 of the 139 returns began here, although its own yield looks good.",
+							"es": "Aquí empezaron 100 de las 139 devoluciones, aunque su rendimiento parece bueno."
+						}
+					},
+					"check.in": {
+						"accept": [
+							400
+						],
+						"why": {
+							"en": "All 400.",
+							"es": "Los 400."
+						}
+					},
+					"check.first": {
+						"accept": [
+							{
+								"min": 74.95,
+								"max": 75.05
+							}
+						],
+						"why": {
+							"en": "300 / 400 = 75%.",
+							"es": "300 / 400 = 75%."
+						},
+						"errors": {
+							"95": {
+								"en": "That counts the files sent back as right first time.",
+								"es": "Eso cuenta los expedientes devueltos como correctos a la primera.",
+								"misconception": "repair_hidden"
+							}
+						}
+					},
+					"check.began": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "80 sent back, less the 60 that began at intake.",
+							"es": "80 devueltos, menos los 60 que empezaron en recepción."
+						},
+						"errors": {
+							"80": {
+								"en": "That is where the mistake was noticed. For 60 files it was made at intake.",
+								"es": "Ahí se notó el error. En 60 expedientes se cometió en recepción.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"check.start": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "Far fewer returns begin here.",
+							"es": "Aquí empiezan muchas menos devoluciones."
+						},
+						"errors": {
+							"first": {
+								"en": "Its yield is the lowest, but three of four of its returns began at intake.",
+								"es": "Su rendimiento es el más bajo, pero tres de cada cuatro devoluciones empezaron en recepción.",
+								"misconception": "found_is_started"
+							}
+						}
+					},
+					"pay.in": {
+						"accept": [
+							380
+						],
+						"why": {
+							"en": "400 less the 20 refused.",
+							"es": "400 menos los 20 rechazados."
+						},
+						"errors": {
+							"400": {
+								"en": "The 20 refused claims stopped at checking.",
+								"es": "Los 20 rechazados se quedaron en comprobación.",
+								"misconception": "wrong_base"
+							}
+						}
+					},
+					"pay.first": {
+						"accept": [
+							{
+								"min": 94.95,
+								"max": 95.05
+							}
+						],
+						"why": {
+							"en": "361 / 380 = 95%.",
+							"es": "361 / 380 = 95%."
+						},
+						"errors": {
+							"100": {
+								"en": "That counts the files sent back as right first time.",
+								"es": "Eso cuenta los expedientes devueltos como correctos a la primera.",
+								"misconception": "repair_hidden"
+							}
+						}
+					},
+					"pay.began": {
+						"accept": [
+							19
+						],
+						"why": {
+							"en": "All 19 were typing errors made here.",
+							"es": "Los 19 fueron errores al teclear aquí."
+						}
+					},
+					"pay.start": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "Far fewer returns begin here.",
+							"es": "Aquí empiezan muchas menos devoluciones."
+						}
+					},
+					"all.in": {
+						"accept": [
+							400
+						],
+						"why": {
+							"en": "400 claims came in.",
+							"es": "Entraron 400 partes."
+						}
+					},
+					"all.first": {
+						"accept": [
+							{
+								"min": 64,
+								"max": 64.3
+							}
+						],
+						"why": {
+							"en": "0.9 x 0.75 x 0.95 = 0.641.",
+							"es": "0,9 x 0,75 x 0,95 = 0,641."
+						},
+						"errors": {
+							"95": {
+								"en": "That is 380 of 400, the files that came out in the end.",
+								"es": "Eso son 380 de 400, los que salieron al final.",
+								"misconception": "repair_hidden"
+							},
+							"86.7": {
+								"en": "Multiply the three. An average hides that a file must pass all of them.",
+								"es": "Multiplica los tres. Una media esconde que un expediente debe pasar por todos.",
+								"misconception": "average_yield"
+							}
+						}
+					},
+					"all.began": {
+						"accept": [
+							139
+						],
+						"why": {
+							"en": "40 + 80 + 19 = 139 returns.",
+							"es": "40 + 80 + 19 = 139 devoluciones."
+						}
+					},
+					"all.start": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Start at one desk, not everywhere at once.",
+							"es": "Empieza en un puesto, no en todos a la vez."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "track",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Repaired parts are counted as good first time.",
+							"es": "Las reparadas se cuentan como buenas a la primera."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out the first-time yield of each step.",
+							"es": "Calcula el rendimiento a la primera de cada paso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.cut.first",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.weld.first",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.mach.first",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.paint.first",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also follows the parts through and finds the yield of the whole route.",
+							"es": "Sigue además las piezas y halla el rendimiento de toda la ruta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "source",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The step that finds the scrap gets the blame.",
+							"es": "Se culpa al paso que encuentra la chatarra."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the step where most scrap starts.",
+							"es": "Encuentra el paso donde empieza más chatarra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.weld.started",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mach.started",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.weld.look",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also puts a price on what each step starts.",
+							"es": "Pone además precio a lo que empieza en cada paso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "cost",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The bad parts are left out of the price.",
+							"es": "Las piezas malas no entran en el precio."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out what a good part costs.",
+							"es": "Calcula lo que cuesta una pieza buena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.end.each",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.weld.each",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Finds the check that pays and the one that does not.",
+							"es": "Encuentra el control que compensa y el que no."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The money goes to steps that lose little.",
+							"es": "El dinero va a pasos que pierden poco."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Removes the main cause within the budget.",
+							"es": "Quita la causa principal dentro del presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.weld.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also reaches the saving and will see each week whether it works.",
+							"es": "Logra además el ahorro y verá cada semana si funciona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.saving",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A risk is shipped, or the record is made to look good.",
+							"es": "Se envía un riesgo o se maquilla el registro."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Protects the customer, at a cost that was not needed.",
+							"es": "Protege al cliente, con un coste innecesario."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Protects the customer, saves the good parts and keeps the record true.",
+							"es": "Protege al cliente, salva las piezas buenas y mantiene el registro verdadero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "track",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.check.first",
+								"eq": true
+							},
+							{
+								"metric": "ok.all.first",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "source",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.intake.began",
+								"eq": true
+							},
+							{
+								"metric": "ok.intake.start",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "repair_hidden",
+			"title": {
+				"en": "Repaired is as good as right first time",
+				"es": "Reparada es lo mismo que buena a la primera"
+			},
+			"explain": {
+				"en": "The part may be fine, but the repair cost time and points to a fault. Count it apart.",
+				"es": "La pieza puede estar bien, pero la reparación costó tiempo y señala un fallo. Cuéntala aparte."
+			},
+			"exposed_by": [
+				"s1",
+				"s4",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.repair_hidden",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "quiet"
+					}
+				]
+			}
+		},
+		{
+			"id": "average_yield",
+			"title": {
+				"en": "Averaging the yields of the steps",
+				"es": "Hacer la media de los rendimientos"
+			},
+			"explain": {
+				"en": "A part must pass every step, so the yields are multiplied.",
+				"es": "Una pieza debe pasar todos los pasos, así que los rendimientos se multiplican."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_yield",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrong_base",
+			"title": {
+				"en": "Every step starts with the full number",
+				"es": "Todos los pasos empiezan con la cantidad completa"
+			},
+			"explain": {
+				"en": "Parts that were scrapped earlier never arrive. Divide by what came in.",
+				"es": "Las piezas desechadas antes no llegan. Divide entre lo que entró."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrong_base",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "found_is_started",
+			"title": {
+				"en": "The step that finds the fault made it",
+				"es": "El paso que encuentra el fallo lo causó"
+			},
+			"explain": {
+				"en": "Faults travel. Ask of each one where it started.",
+				"es": "Los fallos viajan. Pregunta de cada uno dónde empezó."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.found_is_started",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "per_started",
+			"title": {
+				"en": "Dividing the cost by the parts started",
+				"es": "Dividir el coste entre las piezas empezadas"
+			},
+			"explain": {
+				"en": "Only good parts are sold, so they carry the whole cost.",
+				"es": "Solo se venden las buenas, así que cargan con todo el coste."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.per_started",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "check_everything",
+			"title": {
+				"en": "The more checks, the better",
+				"es": "Cuantos más controles, mejor"
+			},
+			"explain": {
+				"en": "A check is worth it where many bad parts stand before an expensive step.",
+				"es": "Un control compensa donde hay muchas piezas malas antes de un paso caro."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.check_everything",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sort_not_cure",
+			"title": {
+				"en": "Finding the fault solves it",
+				"es": "Encontrar el fallo lo resuelve"
+			},
+			"explain": {
+				"en": "Sorting saves the work still to come. Only removing the cause stops the scrap.",
+				"es": "Separar ahorra el trabajo que queda. Solo quitar la causa acaba con la chatarra."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sort_not_cure",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: fold 20 paper boats in four steps, four people. Mark every sheet that had to be refolded.",
+					"es": "Calentamiento: doblad 20 barcos de papel en cuatro pasos, cuatro personas. Marcad cada hoja que hubo que volver a doblar."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 alone. Then compare 89.4 with 75.2: which one would you put in the report?",
+					"es": "Caso 1 a solas. Luego comparad 89,4 con 75,2: ¿cuál pondríais en el informe?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs: one plays the machinist, one the welder.",
+					"es": "Caso 2 en parejas: una persona hace de mecanizador y la otra de soldador."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 alone. What would change if a check cost 50 cents?",
+					"es": "Caso 3 a solas. ¿Qué cambiaría si un control costara 50 céntimos?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 in threes. Find two different plans that work.",
+					"es": "Caso 4 en grupos de tres. Encontrad dos planes distintos que funcionen."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: who loses the bonus, and is that fair?",
+					"es": "Caso 5: ¿quién pierde la prima, y es justo?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: what gets repaired quietly where you work?",
+					"es": "Cierre: ¿qué se repara sin decirlo en tu trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What happens to the numbers when a bonus depends on yield?",
+				"es": "¿Qué pasa con las cifras cuando una prima depende del rendimiento?"
+			},
+			{
+				"en": "How can you talk about where scrap starts without looking for a guilty person?",
+				"es": "¿Cómo se puede hablar de dónde empieza la chatarra sin buscar un culpable?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; Six Sigma; cost of quality",
+				"es": "Gestión de la calidad; Seis Sigma; coste de la calidad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Becker, D. V. and Sandborn, P. (University of Maryland, CALCE), 'On the Use of Yielded Cost in Modeling Electronic Assembly Processes', IEEE Transactions on Electronics Packaging Manufacturing, vol. 24, no. 3, July 2001, authors' copy",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Zurich, Department of Business Administration, lecture slides 'Process Analytics', 1 and 3 October 2024, processes 15 and 16 (scrap and rework)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bohn, R. E. and Terwiesch, C., 'The Economics of Yield-Driven Processes', University of Pennsylvania repository, abstract only",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Minitab, support page 'What are throughput yield (YTP) and rolled throughput yield (YRT)?', no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}
