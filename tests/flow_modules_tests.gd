@@ -5,12 +5,14 @@ extends "res://tests/planning_warehouse_modules_tests.gd"
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Player=preload("res://game/ui/module_player.gd")
+const Plan=preload("res://game/sim/capacity_plan.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
 	L.install()
 	L.select_locale("en")
 	pr11()
+	pr15()
 	await pages()
 	if failures.is_empty(): print("PASS: flow modules %d checks: ACC-4760" % checks)
 	quit(0 if failures.is_empty() else 1)
@@ -92,6 +94,96 @@ func pr11() -> void:
 	decide(m,"s5",p)
 	finish(m,file,p,{})
 
+# ---- PR15 ---------------------------------------------------------------------------------------------------------------
+## Orders in 100 that take longer than `promise` minutes through a line of fully irregular stations: the time at each is
+## exponential with mean minutes / (1 - rho), and the times add up (Erlang).
+func late(rho: float, stations: int, minutes: float, promise: float) -> float:
+	var x: float=promise*(1.0-rho)/minutes
+	var term: float=1.0
+	var sum: float=0.0
+	for n in stations:
+		sum+=term
+		term*=x/(n+1)
+	return 100.0*exp(-x)*sum
+
+## The same line played order by order: [mean minutes through it, orders in 100 over the promise]. Fixed seed.
+func played_line(rho: float, stations: int, minutes: float, promise: float, orders: int) -> Array:
+	var dice:=RandomNumberGenerator.new()
+	dice.seed=15
+	var free: Array=[]
+	free.resize(stations)
+	free.fill(0.0)
+	var now: float=0.0
+	var total: float=0.0
+	var over: int=0
+	for i in orders:
+		now-=log(1.0-dice.randf())*minutes/rho
+		var at: float=now
+		for k in stations:
+			at=maxf(at,free[k])-log(1.0-dice.randf())*minutes
+			free[k]=at
+		total+=at-now
+		if at-now>promise: over+=1
+	return [total/orders,100.0*over/orders]
+
+func pr15() -> void:
+	var file:="pr15-load-and-queues.json"
+	var p: Dictionary=Walk.walk(self,file,5,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Adan and Resing, table 4.1 (mean service time 1) and table 6.1 (steadier work, squared variation 1/r).
+	for row in [[0.5,1],[0.8,4],[0.9,9],[0.95,19]]: check(near(Plan.kingman_wait(row[0],1),row[1]),"PR15 published: Eindhoven table 4.1 at %s" % row[0])
+	for row in [[0.8,2,3],[0.8,4,2.5],[0.8,10,2.2],[0.9,2,6.75],[0.9,4,5.625],[0.9,10,4.95]]: check(near(Plan.kingman_wait(row[0],1,1,1/sqrt(row[1])),row[2]),"PR15 published: Eindhoven table 6.1 at "+str(row))
+	# Roser: orders every 10 minutes (deviation 8), 8 minutes of work (deviation 7), 22.49 minutes of waiting.
+	check(near(Plan.kingman_wait(0.8,8,0.8,0.875),22.49,0.005),"PR15 published: Roser's example")
+	# Hong Kong notes: time through a line is the sum of 1 / (service rate - arrival rate), here 4 an hour against 5.
+	check(near(Plan.line_load(0.8,2,12).through,2*60.0/(5-4)),"PR15 published: two stations in a row")
+	# s1: the figures of the buttons are the game's formula, and the line played order by order agrees.
+	var trial: Dictionary=Module.scenario(m,"s1").trial
+	var steps: Dictionary=right_cells(m,"s1")
+	var loads: Array=trial.responses.map(func(r): return float(r.load))
+	var through: Array=loads.map(func(x): return Plan.line_load(x/100.0,4,12).through)
+	for i in range(1,loads.size()):
+		var row: String="to%d" % loads[i]
+		var more: float=(loads[i]-loads[i-1])*0.4
+		check(near(steps[row+".more"],more) and near(steps[row+".longer"],through[i]-through[i-1]) and near(steps[row+".each"],(through[i]-through[i-1])/more),"PR15 s1: "+row)
+		check(steps[row+".promise"]==("broken" if through[i]>600 else ("room" if through[i]<300 else "tight")),"PR15 s1: the promise at "+row)
+	for said in [[0.8,600,1],[0.85,600,6],[0.9,600,26],[0.95,600,76],[0.95,1440,15]]: check(near(late(said[0],4,12,said[1]),said[2],0.6),"PR15: %s in 100 late at %s, worked out %.1f" % [said[2],said[0],late(said[0],4,12,said[1])])
+	var line: Array=played_line(0.8,4,12,600,150000)
+	check(near(line[0],240,8) and near(line[1],late(0.8,4,12,600),0.4),"PR15: 150,000 orders played through the line take %.0f minutes and %.2f in 100 are late" % line)
+	# s2, s3 and f1 against the game's formula.
+	var paint: Dictionary=right_cells(m,"s2")
+	for row in [["now",0.9,1,1],["split",0.9,1,0.5],["both",0.9,0.5,0.5],["fewer",0.8,1,1],["bunch",0.9,2,1]]:
+		check(inside(m,"s2",row[0]+".wait",Plan.kingman_wait(row[1],12,row[2],row[3])) and near(paint[row[0]+".load"],row[1]/(1-row[1])),"PR15 s2: "+row[0])
+	for row in [["saw",5.0],["weld",7.2/0.8],["paint",8.0],["pack",2.0]]: check(inside(m,"s3",row[0]+".wait",Plan.kingman_wait(row[1]/10,row[1])),"PR15 s3: "+row[0])
+	check(near(Plan.kingman_wait(0.72,7.2),18.5,0.05),"PR15 s3: the slip is the wait the job card gives")
+	var rooms: Dictionary=right_cells(m,"f1")
+	for row in [["a",0,0],["b",1,1],["c",1,0]]: check(near(rooms[row[0]+".wait"],Plan.kingman_wait(0.8,12,row[1],row[2])),"PR15 f1: room "+row[0])
+	check(Plan.kingman_wait(1.1,12)==INF and rooms["d.honest"]=="no","PR15 f1: above 100% the game gives no wait either")
+	# s4: each limit just keeps its promise; several plans pass, one target for all never does.
+	var tops: Dictionary={}
+	for row in [["repair",20,2.0,60],["frames",20,0.25,45],["paint",12,1.0,48],["pack",5,1.0,15]]:
+		var top: float=Module.register_spec(m,"s4").answer.cells[row[0]+".limit"].accept[0].max
+		tops[row[0]]=top
+		check(near(Plan.kingman_wait(top/100,row[1],sqrt(row[2]),sqrt(row[2])),row[3]),"PR15 s4: %s waits just as long as promised at %d%%" % [row[0],top])
+	var plan=func(loads_now: Array) -> Dictionary:
+		var cells: Dictionary=right_cells(m,"s4")
+		for i in 4: cells[tops.keys()[i]+".limit"]=float(loads_now[i])
+		return judge(m,"s4",cells)
+	for good in [[60,90,80,75],[50,85,75,70],[60,80,70,70]]: check(plan.call(good).cells_pct==100.0 and plan.call(good)["crit.pay"],"PR15 create: %s passes" % str(good))
+	for one in range(5,101,5):
+		var r: Dictionary=plan.call([one,one,one,one])
+		check(r.cells_pct<100.0 or not r["crit.pay"],"PR15 create: %d%% for every area fails" % one)
+	check(not plan.call([40,60,60,60])["crit.pay"],"PR15 create: too much free time does not pay the wages")
+	var good_plan: Dictionary={"repair.limit":60.0,"frames.limit":90.0,"paint.limit":80.0,"pack.limit":75.0}
+	for sid in ["s1","s2","s3","f1"]: slips(m,sid)
+	slips(m,"s4",good_plan)
+	var filled: Dictionary=Rubric.new_book()
+	Rubric.record(filled,"s5",Module.check_task(m,"s5",{"choice":"all"},"en").metrics,1)
+	check(Rubric.misconceptions(m,filled,"en").map(func(x): return x.id)==["full_is_best"],"PR15 s5: filling the line names the mistake")
+	decide(m,"s5",p)
+	finish(m,file,p,{"s4":right_cells(m,"s4").merged(good_plan,true)})
+
 # ---- the page ------------------------------------------------------------------------------------------------------------
 func pages() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -100,7 +192,7 @@ func pages() -> void:
 	game.launch_business(1)
 	for frame in 3: await process_frame
 	var before: String=JSON.stringify(game.model.s.get("flow_observation",{}))+str(game.model.s.wip_cap if game.model.s.has("wip_cap") else game.model.s.cap)
-	for id in ["pr11-wip-limits"]:
+	for id in ["pr11-wip-limits","pr15-load-and-queues"]:
 		var dialog: AcceptDialog=Player.open(game,id)
 		await process_frame
 		var words=func() -> String: return " ".join(dialog.find_child("Trial",true,false).find_children("*","Label",true,false).map(func(l): return l.text))

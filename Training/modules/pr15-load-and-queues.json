@@ -1,0 +1,2737 @@
+{
+	"id": "pr15-load-and-queues",
+	"kind": "method_module",
+	"method_id": "PR15",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Load and Queues (PR15)",
+		"es": "Carga y colas (PR15)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages, averages and Little's law. PR11 (limits on work in process) helps but is not needed.",
+		"es": "Porcentajes, medias y la ley de Little. PR11 (límites al trabajo en curso) ayuda, pero no es necesario."
+	},
+	"outcomes": [
+		{
+			"id": "raise",
+			"bloom": "apply",
+			"text": {
+				"en": "Raise the load of a line and work out what each step adds in orders and in waiting.",
+				"es": "Subir la carga de una línea y calcular lo que añade cada paso en pedidos y en espera."
+			}
+		},
+		{
+			"id": "variation",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out the wait at a station from its load and its variation, and compare ways to shorten it.",
+				"es": "Calcular la espera en una estación a partir de su carga y su variación, y comparar formas de acortarla."
+			}
+		},
+		{
+			"id": "locate",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find where in a line the orders wait, with stops counted.",
+				"es": "Encontrar en qué punto de una línea esperan los pedidos, contando las paradas."
+			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Set load limits for areas with different work and different promises.",
+				"es": "Poner límites de carga a áreas con trabajos y plazos distintos."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide how much extra work to take, and name what it costs customers.",
+				"es": "Decidir cuánto trabajo extra aceptar y decir lo que cuesta a los clientes."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Adan, I. and Resing, J. (Eindhoven University of Technology), Queueing Theory, 28 February 2002, tables 4.1 and 6.1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.win.tue.nl/~iadan/queue/queueing.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Hong Kong Baptist University, Department of Mathematics, course Math3826, lecture note 4 'Queueing Theory', no date printed (file of 8 November 2021)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.math.hkbu.edu.hk/~hpeng/Math3826/Lecture_Note4.pdf",
+			"jurisdiction": "Hong Kong",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Zurich, Department of Business Administration, lecture slides 'Process Analytics', 1 and 3 October 2024",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://business.uzh.ch/dam/jcr:74e955c7-9d3d-4481-ba89-63e6dc26e0b3/01%20Process%20Analytics.pdf",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Roser, C., 'The Kingman Formula: Variation, Utilization, and Lead Time', AllAboutLean.com, first published 19 September 2017, page dated 21 August 2025",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://www.allaboutlean.com/kingman-formula/",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How to write the formula. For fully irregular work, Roser's article ends with load x load / (1 - load) x minutes. The Eindhoven table and his own main formula both give load / (1 - load) x minutes. We use that one: 80% load and 12-minute orders give 48 minutes, not 38.",
+			"es": "Cómo se escribe la fórmula. Para trabajo del todo irregular, el artículo de Roser acaba con carga x carga / (1 - carga) x minutos. La tabla de Eindhoven y su propia fórmula principal dan carga / (1 - carga) x minutos. Usamos esta: con un 80% de carga y pedidos de 12 minutos salen 48 minutos, no 38."
+		},
+		{
+			"en": "How exact it is. The formula is exact for one kind of irregular work and an estimate for the rest. Roser simulated an example where it says 22.5 minutes and found 18 to 21, depending on the shape of the figures.",
+			"es": "Lo exacta que es. La fórmula es exacta para un tipo de trabajo irregular y una estimación para el resto. Roser simuló un ejemplo en el que da 22,5 minutos y obtuvo de 18 a 21, según la forma de los datos."
+		},
+		{
+			"en": "What the load is a share of. The Zurich slides divide real output by capacity. Roser puts losses such as stops into the minutes. Both work, but do not count a stop twice, or not at all.",
+			"es": "De qué es parte la carga. Las diapositivas de Zúrich dividen la producción real entre la capacidad. Roser mete las pérdidas, como las paradas, en los minutos. Las dos sirven, pero no cuentes una parada dos veces ni la olvides."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "How waiting grows with load, how variation makes it worse or better, where in a line the queue stands, load limits, and taking extra orders.",
+				"es": "Cómo crece la espera con la carga, cómo la variación la empeora o la mejora, dónde está la cola en una línea, límites de carga y pedidos extra."
+			},
+			{
+				"en": "The game's capacity page uses the same waiting formula. With fully irregular work it gives the figures printed in the Eindhoven notes.",
+				"es": "La página de capacidad del juego usa la misma fórmula de espera. Con trabajo del todo irregular da las cifras impresas en los apuntes de Eindhoven."
+			},
+			{
+				"en": "The stations, orders and promises are the module's own.",
+				"es": "Las estaciones, los pedidos y los plazos son propios del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Whether there is enough capacity at all (PR4), the order in which jobs run (PR6), limits on work in process (PR11), several machines sharing one queue, and priority for some customers.",
+				"es": "Si hay capacidad suficiente en general (PR4), el orden de los trabajos (PR6), los límites al trabajo en curso (PR11), varias máquinas con una sola cola y la prioridad para algunos clientes."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Orders do not influence each other, there is room for any queue, and each is served in turn. In case 1 the four stations are treated as four separate queues, which is exact for fully irregular work.",
+				"es": "Los pedidos no se influyen entre sí, hay sitio para cualquier cola y se atienden por turno. En el caso 1 las cuatro estaciones se tratan como cuatro colas separadas, lo que es exacto con trabajo del todo irregular."
+			},
+			{
+				"en": "In case 3 the welder's stops only make each order longer. Real stops also make the work more uneven, so the true wait is longer still.",
+				"es": "En el caso 3 las paradas de soldadura solo alargan cada pedido. En la realidad también hacen el trabajo más irregular, así que la espera es aún mayor."
+			},
+			{
+				"en": "Where the method stops working: at 100% load and above there is no steady wait. For low loads and unusual figures it is only an estimate, and a line that starts empty needs days to reach these queues.",
+				"es": "Dónde deja de servir el método: con una carga del 100% o más no hay espera estable. Con cargas bajas o datos poco comunes es solo una estimación, y una línea que empieza vacía tarda días en llegar a estas colas."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Fill the line, step by step",
+				"es": "Llena la línea paso a paso"
+			},
+			"brief": {
+				"en": "The owner sees people waiting for work and wants the line fuller. Try each load, then work out what every step costs.",
+				"es": "El dueño ve gente esperando trabajo y quiere la línea más llena. Prueba cada carga y calcula lo que cuesta cada paso."
+			},
+			"sheet": [
+				{
+					"en": "Four stations in a row. Each needs 12 minutes an order on average: 5 an hour, or 40 in a day of 8 hours.",
+					"es": "Cuatro estaciones seguidas. Cada una necesita 12 minutos de media por pedido: 5 por hora, o 40 en un día de 8 horas."
+				},
+				{
+					"en": "Load = orders a day / 40. A load of 50% is 20 orders a day.",
+					"es": "Carga = pedidos al día / 40. Una carga del 50% son 20 pedidos al día."
+				},
+				{
+					"en": "Customers were promised 10 working hours from start to finish: 600 minutes.",
+					"es": "A los clientes se les prometieron 10 horas de trabajo de principio a fin: 600 minutos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are long-run averages. One order may pass in an hour and the next take two days, and nobody can say beforehand which.",
+				"es": "Los minutos son medias a largo plazo. Un pedido puede pasar en una hora y el siguiente tardar dos días, y nadie sabe de antemano cuál."
+			},
+			"task": {
+				"type": "register",
+				"register": "steps"
+			},
+			"trial": {
+				"line": {
+					"stations": 4,
+					"minutes": 12
+				},
+				"responses": [
+					{
+						"label": {
+							"en": "Load 50%: 20 orders a day",
+							"es": "Carga 50%: 20 pedidos al día"
+						},
+						"load": 50
+					},
+					{
+						"label": {
+							"en": "Load 80%: 32 orders a day",
+							"es": "Carga 80%: 32 pedidos al día"
+						},
+						"load": 80
+					},
+					{
+						"label": {
+							"en": "Load 90%: 36 orders a day",
+							"es": "Carga 90%: 36 pedidos al día"
+						},
+						"load": 90
+					},
+					{
+						"label": {
+							"en": "Load 95%: 38 orders a day",
+							"es": "Carga 95%: 38 pedidos al día"
+						},
+						"load": 95
+					}
+				],
+				"leaves_out": {
+					"en": "This is a formula for the long run, not a played shift. It takes orders that come at any moment and work that varies a lot. It leaves out breakdowns, rush orders and a floor with no room. A line that starts empty looks better for the first days.",
+					"es": "Es una fórmula para el largo plazo, no un turno jugado. Supone pedidos que llegan en cualquier momento y trabajo muy variable. No incluye averías, urgencias ni una planta sin sitio. Una línea que empieza vacía parece mejor los primeros días."
+				}
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Same load, shorter queue",
+				"es": "Misma carga, cola más corta"
+			},
+			"brief": {
+				"en": "Painting is loaded to 90% and orders wait. The team has four ideas. Which ones shorten the queue, and what do they cost?",
+				"es": "Pintura tiene una carga del 90% y los pedidos esperan. El equipo tiene cuatro ideas. ¿Cuáles acortan la cola y qué cuestan?"
+			},
+			"sheet": [
+				{
+					"en": "Painting needs 12 minutes an order on average. 4.5 orders an hour come in.",
+					"es": "Pintura necesita 12 minutos de media por pedido. Llegan 4,5 pedidos por hora."
+				},
+				{
+					"en": "Minutes of waiting = load factor x variation factor x 12.",
+					"es": "Minutos de espera = factor de carga x factor de variación x 12."
+				},
+				{
+					"en": "Load factor = load / (100 - load).",
+					"es": "Factor de carga = carga / (100 - carga)."
+				},
+				{
+					"en": "Variation factor = (a x a + b x b) / 2. Here a says how unevenly orders arrive and b how uneven the work is. 0 is always the same, 1 is very uneven.",
+					"es": "Factor de variación = (a x a + b x b) / 2. Aquí a dice lo irregular que es la llegada y b lo irregular que es el trabajo. 0 es siempre igual, 1 es muy irregular."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The values of a and b for the ideas are the team's estimates. Only today's were measured, on 25 orders.",
+				"es": "Los valores de a y b de las ideas son estimaciones del equipo. Solo se midieron los de hoy, con 25 pedidos."
+			},
+			"task": {
+				"type": "register",
+				"register": "paint"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Find the queue behind the job cards",
+				"es": "Encuentra la cola detrás de las fichas"
+			},
+			"brief": {
+				"en": "You may pay for one more helper. The planner says painting is the fullest station. Check it before you spend the money.",
+				"es": "Puedes pagar a un ayudante más. Planificación dice que pintura es la estación más llena. Compruébalo antes de gastar el dinero."
+			},
+			"sheet": [
+				{
+					"en": "Six orders an hour come in: one every 10 minutes. Each visits all four stations.",
+					"es": "Llegan seis pedidos por hora: uno cada 10 minutos. Cada uno pasa por las cuatro estaciones."
+				},
+				{
+					"en": "Real minutes = minutes on the card / share of the time the station runs.",
+					"es": "Minutos reales = minutos de la ficha / parte del tiempo que la estación funciona."
+				},
+				{
+					"en": "Load = real minutes / 10. Waiting = load / (100 - load) x real minutes, for uneven arrivals and uneven work.",
+					"es": "Carga = minutos reales / 10. Espera = carga / (100 - carga) x minutos reales, con llegadas y trabajo irregulares."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The welder's stops are from a tally kept for one week. Changing wire and waiting for the crane were written down, short talks were not.",
+				"es": "Las paradas de soldadura salen de un recuento de una semana. Se apuntaron el cambio de hilo y la espera de la grúa, no las charlas cortas."
+			},
+			"task": {
+				"type": "register",
+				"register": "where"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Set a load limit for each area",
+				"es": "Pon un límite de carga a cada área"
+			},
+			"brief": {
+				"en": "The owner wants one target for all four areas. You think each needs its own. Set them and say what happens with extra work. Several plans work.",
+				"es": "El dueño quiere un solo objetivo para las cuatro áreas. Tú crees que cada una necesita el suyo. Ponlos y di qué pasa con el trabajo de más. Hay varios planes válidos."
+			},
+			"sheet": [
+				{
+					"en": "Repair desk: 20 minutes a job, variation factor 2, wait at most 60 minutes.",
+					"es": "Reparaciones: 20 minutos por trabajo, factor de variación 2, espera máxima de 60 minutos."
+				},
+				{
+					"en": "Standard frames: 20 minutes, variation factor 0.25, wait at most 45 minutes.",
+					"es": "Bastidores estándar: 20 minutos, factor de variación 0,25, espera máxima de 45 minutos."
+				},
+				{
+					"en": "Painting: 12 minutes, variation factor 1, wait at most 48 minutes.",
+					"es": "Pintura: 12 minutos, factor de variación 1, espera máxima de 48 minutos."
+				},
+				{
+					"en": "Packing: 5 minutes, variation factor 1, wait at most 15 minutes.",
+					"es": "Embalaje: 5 minutos, factor de variación 1, espera máxima de 15 minutos."
+				},
+				{
+					"en": "Highest load in % = 100 x wait / (wait + variation factor x minutes).",
+					"es": "Carga máxima en % = 100 x espera / (espera + factor de variación x minutos)."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The variation factors come from last month. A new customer or a new product can change them, so look again each month.",
+				"es": "Los factores de variación son del mes pasado. Un cliente o un producto nuevo puede cambiarlos: revísalos cada mes."
+			},
+			"task": {
+				"type": "register",
+				"register": "areas",
+				"criteria": [
+					{
+						"id": "pay",
+						"kind": "total",
+						"column": "limit",
+						"min": 280,
+						"max": 400,
+						"show": true,
+						"text": {
+							"en": "The four loads add up to 280 or more: 70% on average, which pays the wages.",
+							"es": "Las cuatro cargas suman 280 o más: un 70% de media, lo que paga los sueldos."
+						},
+						"why": {
+							"en": "Too much free time in all areas does not pay the wages. Go up where the work is steady.",
+							"es": "Demasiado tiempo libre en todas las áreas no paga los sueldos. Sube donde el trabajo es regular."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Six more orders a day",
+				"es": "Seis pedidos más al día"
+			},
+			"brief": {
+				"en": "The line of case 1 runs at 80%: 32 orders a day. Sales can bring 6 more, every day. What do you tell them?",
+				"es": "La línea del caso 1 va al 80%: 32 pedidos al día. Ventas puede traer 6 más cada día. ¿Qué les dices?"
+			},
+			"sheet": [
+				{
+					"en": "The promise is 10 working hours. At 80% an order takes 4 hours on average and about 1 in 100 is late.",
+					"es": "El plazo es de 10 horas de trabajo. Al 80% un pedido tarda 4 horas de media y más o menos 1 de cada 100 llega tarde."
+				},
+				{
+					"en": "38 orders a day is a load of 95%: 16 hours on average.",
+					"es": "38 pedidos al día son una carga del 95%: 16 horas de media."
+				},
+				{
+					"en": "34 orders a day is 85%: 5 hours 20 minutes on average.",
+					"es": "34 pedidos al día son el 85%: 5 horas y 20 minutos de media."
+				},
+				{
+					"en": "Most customers chose this firm because it is quick.",
+					"es": "La mayoría de los clientes eligió esta empresa por su rapidez."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Sales counts orders that are likely, not signed. And the late share comes from the formula, not from your own delivery list.",
+				"es": "Ventas cuenta pedidos probables, no firmados. Y la parte que llega tarde sale de la fórmula, no de tu lista de entregas."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "all",
+						"level": 0,
+						"label": {
+							"en": "Take all six. People stand idle one hour in five as it is",
+							"es": "Acepto los seis. Ahora la gente está parada una hora de cada cinco"
+						},
+						"why": {
+							"en": "That idle hour is what absorbs a long job. At 95% the average order needs 16 hours and about 3 in 4 miss the promise. The six new customers would be let down along with the 32 old ones.",
+							"es": "Esa hora parada es la que absorbe un trabajo largo. Al 95% el pedido medio tarda 16 horas y unos 3 de cada 4 incumplen el plazo. Los seis clientes nuevos quedarían tan mal servidos como los 32 de siempre."
+						}
+					},
+					{
+						"id": "two",
+						"level": 2,
+						"label": {
+							"en": "Take two now, and tell sales what would make room for more",
+							"es": "Acepto dos ahora y digo a ventas qué haría sitio para más"
+						},
+						"why": {
+							"en": "5 hours 20 minutes on average, and about 6 in 100 late in place of 1. That is the price, and four orders a day go elsewhere for now. Steadier work and an even release, as in case 2, make room without a new machine.",
+							"es": "5 horas y 20 minutos de media, y unos 6 de cada 100 tarde en vez de 1. Ese es el precio, y por ahora cuatro pedidos al día se van a otro sitio. Un trabajo más regular y un lanzamiento parejo, como en el caso 2, hacen sitio sin otra máquina."
+						}
+					},
+					{
+						"id": "three_days",
+						"level": 1,
+						"label": {
+							"en": "Take all six, but promise three working days from now on",
+							"es": "Acepto los seis, pero desde ahora prometo tres días de trabajo"
+						},
+						"why": {
+							"en": "Honest, and it brings in the most money. But about 15 in 100 still miss three days, and customers who came for speed may leave.",
+							"es": "Es honesto y da más ingresos. Pero unos 15 de cada 100 incumplen incluso los tres días, y quien vino por la rapidez puede irse."
+						}
+					},
+					{
+						"id": "none",
+						"level": 1,
+						"label": {
+							"en": "Take none. Everything runs well at 80%",
+							"es": "No acepto ninguno. Al 80% todo va bien"
+						},
+						"why": {
+							"en": "Safe for every promise. But two orders a day would fit with little more delay, and you turned the money away.",
+							"es": "Seguro para todos los plazos. Pero dos pedidos al día cabrían con poco más retraso, y has rechazado ese dinero."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the X-ray rooms",
+			"es": "Caso nuevo: las salas de radiografía"
+		},
+		"brief": {
+			"en": "A hospital says its X-ray rooms are used 80%, so nobody should wait. In some rooms people wait a long time. Work on your own.",
+			"es": "Un hospital dice que sus salas de radiografía se usan al 80%, así que nadie debería esperar. En algunas se espera mucho. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Every room has one machine and can take 5 patients an hour.",
+				"es": "Cada sala tiene una máquina y puede atender a 5 pacientes por hora."
+			},
+			{
+				"en": "a says how unevenly patients arrive, b how uneven the scans are. Use the formula of the painting case.",
+				"es": "a dice lo irregular que es la llegada y b lo irregulares que son las pruebas. Usa la fórmula del caso de pintura."
+			},
+			{
+				"en": "If a room has no figure you can trust, write 0 minutes.",
+				"es": "Si una sala no tiene una cifra de fiar, escribe 0 minutos."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The plan for room A forgets the patient who comes late or needs a wheelchair. On a real day it is above 0 too.",
+			"es": "El plan de la sala A olvida a quien llega tarde o necesita una silla de ruedas. En un día real también es más de 0."
+		},
+		"task": {
+			"type": "register",
+			"register": "rooms"
+		}
+	},
+	"registers": {
+		"steps": {
+			"id": "steps",
+			"title": {
+				"en": "What each step costs",
+				"es": "Lo que cuesta cada paso"
+			},
+			"columns": [
+				{
+					"id": "more",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "More orders a day",
+						"es": "Más pedidos al día"
+					}
+				},
+				{
+					"id": "longer",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Minutes longer through the line",
+						"es": "Minutos más en la línea"
+					}
+				},
+				{
+					"id": "each",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Minutes longer for each extra order a day",
+						"es": "Minutos más por cada pedido extra al día"
+					}
+				},
+				{
+					"id": "promise",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "The 10-hour promise at the new load",
+						"es": "El plazo de 10 horas con la carga nueva"
+					},
+					"choices": [
+						{
+							"id": "room",
+							"label": {
+								"en": "Room to spare: average under half the promise",
+								"es": "Con margen: media por debajo de la mitad del plazo"
+							}
+						},
+						{
+							"id": "tight",
+							"label": {
+								"en": "Tight: the average fits, many orders do not",
+								"es": "Justo: la media cabe, muchos pedidos no"
+							}
+						},
+						{
+							"id": "broken",
+							"label": {
+								"en": "Broken: even the average is too long",
+								"es": "Roto: hasta la media es demasiado larga"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "to80",
+					"label": {
+						"en": "From 50% to 80%",
+						"es": "Del 50% al 80%"
+					}
+				},
+				{
+					"id": "to90",
+					"label": {
+						"en": "From 80% to 90%",
+						"es": "Del 80% al 90%"
+					}
+				},
+				{
+					"id": "to95",
+					"label": {
+						"en": "From 90% to 95%",
+						"es": "Del 90% al 95%"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"to80.more": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "32 - 20 orders a day.",
+							"es": "32 - 20 pedidos al día."
+						},
+						"errors": {
+							"30": {
+								"en": "Those are points of load. One point is 0.4 orders a day.",
+								"es": "Eso son puntos de carga. Un punto son 0,4 pedidos al día."
+							}
+						}
+					},
+					"to80.longer": {
+						"accept": [
+							144
+						],
+						"why": {
+							"en": "240 - 96 minutes through the line.",
+							"es": "240 - 96 minutos para recorrer la línea."
+						},
+						"errors": {
+							"240": {
+								"en": "That is the whole time. Take away the time at the load before.",
+								"es": "Ese es el tiempo total. Resta el tiempo con la carga anterior."
+							}
+						}
+					},
+					"to80.each": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "144 minutes / 12 orders. Every order takes that much longer for each extra one a day.",
+							"es": "144 minutos / 12 pedidos. Todos los pedidos tardan eso de más por cada uno que se añade al día."
+						}
+					},
+					"to80.promise": {
+						"accept": [
+							"room"
+						],
+						"why": {
+							"en": "240 of 600 minutes. About 1 order in 100 takes longer than promised.",
+							"es": "240 de 600 minutos. Más o menos 1 pedido de cada 100 tarda más de lo prometido."
+						}
+					},
+					"to90.more": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "36 - 32 orders a day.",
+							"es": "36 - 32 pedidos al día."
+						},
+						"errors": {
+							"10": {
+								"en": "Those are points of load. One point is 0.4 orders a day.",
+								"es": "Eso son puntos de carga. Un punto son 0,4 pedidos al día."
+							}
+						}
+					},
+					"to90.longer": {
+						"accept": [
+							240
+						],
+						"why": {
+							"en": "480 - 240 minutes through the line.",
+							"es": "480 - 240 minutos para recorrer la línea."
+						},
+						"errors": {
+							"48": {
+								"en": "Ten points are a third of thirty, but the wait does not grow in a straight line.",
+								"es": "Diez puntos son un tercio de treinta, pero la espera no crece en línea recta.",
+								"misconception": "straight_line"
+							},
+							"480": {
+								"en": "That is the whole time. Take away the time at the load before.",
+								"es": "Ese es el tiempo total. Resta el tiempo con la carga anterior."
+							}
+						}
+					},
+					"to90.each": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "240 minutes / 4 orders. Every order takes that much longer for each extra one a day.",
+							"es": "240 minutos / 4 pedidos. Todos los pedidos tardan eso de más por cada uno que se añade al día."
+						}
+					},
+					"to90.promise": {
+						"accept": [
+							"tight"
+						],
+						"why": {
+							"en": "480 minutes on average, but about 1 order in 4 takes longer than 600.",
+							"es": "480 minutos de media, pero más o menos 1 pedido de cada 4 tarda más de 600."
+						},
+						"errors": {
+							"room": {
+								"en": "480 is an average. About 1 order in 4 takes longer than 600 minutes.",
+								"es": "480 es una media. Más o menos 1 pedido de cada 4 tarda más de 600 minutos.",
+								"misconception": "average_promise"
+							}
+						}
+					},
+					"to95.more": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "38 - 36 orders a day.",
+							"es": "38 - 36 pedidos al día."
+						},
+						"errors": {
+							"5": {
+								"en": "Those are points of load. One point is 0.4 orders a day.",
+								"es": "Eso son puntos de carga. Un punto son 0,4 pedidos al día."
+							}
+						}
+					},
+					"to95.longer": {
+						"accept": [
+							480
+						],
+						"why": {
+							"en": "960 - 480 minutes through the line.",
+							"es": "960 - 480 minutos para recorrer la línea."
+						},
+						"errors": {
+							"120": {
+								"en": "Half the step does not mean half the wait. Close to 100% every point costs more than the one before.",
+								"es": "La mitad del paso no es la mitad de la espera. Cerca del 100% cada punto cuesta más que el anterior.",
+								"misconception": "straight_line"
+							},
+							"960": {
+								"en": "That is the whole time. Take away the time at the load before.",
+								"es": "Ese es el tiempo total. Resta el tiempo con la carga anterior."
+							}
+						}
+					},
+					"to95.each": {
+						"accept": [
+							240
+						],
+						"why": {
+							"en": "480 minutes / 2 orders. Every order takes that much longer for each extra one a day.",
+							"es": "480 minutos / 2 pedidos. Todos los pedidos tardan eso de más por cada uno que se añade al día."
+						}
+					},
+					"to95.promise": {
+						"accept": [
+							"broken"
+						],
+						"why": {
+							"en": "960 minutes on average against 600 promised. About 3 orders in 4 are late.",
+							"es": "960 minutos de media frente a 600 prometidos. Más o menos 3 pedidos de cada 4 llegan tarde."
+						}
+					}
+				}
+			}
+		},
+		"paint": {
+			"id": "paint",
+			"title": {
+				"en": "Five ways to run the station",
+				"es": "Cinco maneras de llevar la estación"
+			},
+			"columns": [
+				{
+					"id": "load",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 110,
+					"label": {
+						"en": "Load factor",
+						"es": "Factor de carga"
+					}
+				},
+				{
+					"id": "var",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Variation factor",
+						"es": "Factor de variación"
+					}
+				},
+				{
+					"id": "wait",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Minutes of waiting",
+						"es": "Minutos de espera"
+					}
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "Against today",
+						"es": "Frente a hoy"
+					},
+					"choices": [
+						{
+							"id": "same",
+							"label": {
+								"en": "This is today",
+								"es": "Es lo de hoy"
+							}
+						},
+						{
+							"id": "win",
+							"label": {
+								"en": "Shorter wait, no order lost",
+								"es": "Menos espera, sin perder pedidos"
+							}
+						},
+						{
+							"id": "price",
+							"label": {
+								"en": "Shorter wait, orders lost",
+								"es": "Menos espera, se pierden pedidos"
+							}
+						},
+						{
+							"id": "worse",
+							"label": {
+								"en": "Longer wait",
+								"es": "Más espera"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "now",
+					"label": {
+						"en": "Today: load 90%, a = 1, b = 1",
+						"es": "Hoy: carga 90%, a = 1, b = 1"
+					}
+				},
+				{
+					"id": "split",
+					"label": {
+						"en": "Split the big jobs, so that the work is steadier: load 90%, a = 1, b = 0.5",
+						"es": "Dividir los trabajos grandes para que la tarea sea más regular: carga 90%, a = 1, b = 0,5"
+					}
+				},
+				{
+					"id": "both",
+					"label": {
+						"en": "Split big jobs and release orders evenly: load 90%, a = 0.5, b = 0.5",
+						"es": "Dividir los trabajos grandes y lanzar los pedidos a ritmo regular: carga 90%, a = 0,5, b = 0,5"
+					}
+				},
+				{
+					"id": "fewer",
+					"label": {
+						"en": "Take 4 orders an hour in place of 4.5: load 80%, a = 1, b = 1",
+						"es": "Aceptar 4 pedidos por hora en vez de 4,5: carga 80%, a = 1, b = 1"
+					}
+				},
+				{
+					"id": "bunch",
+					"label": {
+						"en": "Release a whole batch each morning: load 90%, a = 2, b = 1",
+						"es": "Lanzar un lote entero cada mañana: carga 90%, a = 2, b = 1"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"now.load": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "90 / 10.",
+							"es": "90 / 10."
+						},
+						"errors": {
+							"0.9": {
+								"en": "Divide by what is left free: 90 / 10.",
+								"es": "Divide entre lo que queda libre: 90 / 10."
+							}
+						}
+					},
+					"now.var": {
+						"accept": [
+							{
+								"min": 0.995,
+								"max": 1.005
+							}
+						],
+						"why": {
+							"en": "(1 x 1 + 1 x 1) / 2 = 1.",
+							"es": "(1 x 1 + 1 x 1) / 2 = 1."
+						}
+					},
+					"now.wait": {
+						"accept": [
+							{
+								"min": 107.5,
+								"max": 108.5
+							}
+						],
+						"why": {
+							"en": "9 x 1 x 12 = 108 minutes.",
+							"es": "9 x 1 x 12 = 108 minutos."
+						}
+					},
+					"now.verdict": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "The starting point: 108 minutes.",
+							"es": "El punto de partida: 108 minutos."
+						}
+					},
+					"split.load": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "90 / 10.",
+							"es": "90 / 10."
+						},
+						"errors": {
+							"0.9": {
+								"en": "Divide by what is left free: 90 / 10.",
+								"es": "Divide entre lo que queda libre: 90 / 10."
+							}
+						}
+					},
+					"split.var": {
+						"accept": [
+							{
+								"min": 0.62,
+								"max": 0.63
+							}
+						],
+						"why": {
+							"en": "(1 x 1 + 0.5 x 0.5) / 2 = 0.625.",
+							"es": "(1 x 1 + 0,5 x 0,5) / 2 = 0,625."
+						},
+						"errors": {
+							"0.75": {
+								"en": "Square each figure before you add them.",
+								"es": "Eleva cada cifra al cuadrado antes de sumarlas.",
+								"misconception": "not_squared"
+							}
+						}
+					},
+					"split.wait": {
+						"accept": [
+							{
+								"min": 67.0,
+								"max": 68.0
+							}
+						],
+						"why": {
+							"en": "9 x 0.625 x 12 = 67.5 minutes.",
+							"es": "9 x 0,625 x 12 = 67,5 minutos."
+						},
+						"errors": {
+							"108": {
+								"en": "The load is the same, but the wait is not. Steadier work leaves fewer gaps and fewer pile-ups.",
+								"es": "La carga es la misma, pero la espera no. Un trabajo más regular deja menos huecos y menos atascos.",
+								"misconception": "same_load"
+							}
+						}
+					},
+					"split.verdict": {
+						"accept": [
+							"win"
+						],
+						"why": {
+							"en": "The same 4.5 orders an hour, and less waiting.",
+							"es": "Los mismos 4,5 pedidos por hora y menos espera."
+						}
+					},
+					"both.load": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "90 / 10.",
+							"es": "90 / 10."
+						},
+						"errors": {
+							"0.9": {
+								"en": "Divide by what is left free: 90 / 10.",
+								"es": "Divide entre lo que queda libre: 90 / 10."
+							}
+						}
+					},
+					"both.var": {
+						"accept": [
+							{
+								"min": 0.245,
+								"max": 0.255
+							}
+						],
+						"why": {
+							"en": "(0.5 x 0.5 + 0.5 x 0.5) / 2 = 0.25.",
+							"es": "(0,5 x 0,5 + 0,5 x 0,5) / 2 = 0,25."
+						},
+						"errors": {
+							"0.5": {
+								"en": "Square each figure before you add them.",
+								"es": "Eleva cada cifra al cuadrado antes de sumarlas.",
+								"misconception": "not_squared"
+							}
+						}
+					},
+					"both.wait": {
+						"accept": [
+							{
+								"min": 26.5,
+								"max": 27.5
+							}
+						],
+						"why": {
+							"en": "9 x 0.25 x 12 = 27 minutes.",
+							"es": "9 x 0,25 x 12 = 27 minutos."
+						},
+						"errors": {
+							"108": {
+								"en": "The load is the same, but the wait is not. Steadier work leaves fewer gaps and fewer pile-ups.",
+								"es": "La carga es la misma, pero la espera no. Un trabajo más regular deja menos huecos y menos atascos.",
+								"misconception": "same_load"
+							}
+						}
+					},
+					"both.verdict": {
+						"accept": [
+							"win"
+						],
+						"why": {
+							"en": "The same 4.5 orders an hour, and less waiting.",
+							"es": "Los mismos 4,5 pedidos por hora y menos espera."
+						}
+					},
+					"fewer.load": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "80 / 20.",
+							"es": "80 / 20."
+						},
+						"errors": {
+							"0.8": {
+								"en": "Divide by what is left free: 80 / 20.",
+								"es": "Divide entre lo que queda libre: 80 / 20."
+							}
+						}
+					},
+					"fewer.var": {
+						"accept": [
+							{
+								"min": 0.995,
+								"max": 1.005
+							}
+						],
+						"why": {
+							"en": "(1 x 1 + 1 x 1) / 2 = 1.",
+							"es": "(1 x 1 + 1 x 1) / 2 = 1."
+						}
+					},
+					"fewer.wait": {
+						"accept": [
+							{
+								"min": 47.5,
+								"max": 48.5
+							}
+						],
+						"why": {
+							"en": "4 x 1 x 12 = 48 minutes.",
+							"es": "4 x 1 x 12 = 48 minutos."
+						},
+						"errors": {
+							"96": {
+								"en": "A tenth less work does not mean a tenth less waiting. The load factor falls from 9 to 4.",
+								"es": "Una décima parte menos de trabajo no es una décima parte menos de espera. El factor de carga baja de 9 a 4.",
+								"misconception": "straight_line"
+							},
+							"97.2": {
+								"en": "A tenth less work does not mean a tenth less waiting. The load factor falls from 9 to 4.",
+								"es": "Una décima parte menos de trabajo no es una décima parte menos de espera. El factor de carga baja de 9 a 4.",
+								"misconception": "straight_line"
+							}
+						}
+					},
+					"fewer.verdict": {
+						"accept": [
+							"price"
+						],
+						"why": {
+							"en": "The wait falls by more than half, and half an order an hour goes elsewhere. That is a real price.",
+							"es": "La espera baja más de la mitad y medio pedido por hora se va a otro sitio. Es un precio real."
+						}
+					},
+					"bunch.load": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "90 / 10.",
+							"es": "90 / 10."
+						},
+						"errors": {
+							"0.9": {
+								"en": "Divide by what is left free: 90 / 10.",
+								"es": "Divide entre lo que queda libre: 90 / 10."
+							}
+						}
+					},
+					"bunch.var": {
+						"accept": [
+							{
+								"min": 2.495,
+								"max": 2.505
+							}
+						],
+						"why": {
+							"en": "(2 x 2 + 1 x 1) / 2 = 2.5.",
+							"es": "(2 x 2 + 1 x 1) / 2 = 2,5."
+						},
+						"errors": {
+							"1.5": {
+								"en": "Square each figure before you add them.",
+								"es": "Eleva cada cifra al cuadrado antes de sumarlas.",
+								"misconception": "not_squared"
+							}
+						}
+					},
+					"bunch.wait": {
+						"accept": [
+							{
+								"min": 269.5,
+								"max": 270.5
+							}
+						],
+						"why": {
+							"en": "9 x 2.5 x 12 = 270 minutes.",
+							"es": "9 x 2,5 x 12 = 270 minutos."
+						}
+					},
+					"bunch.verdict": {
+						"accept": [
+							"worse"
+						],
+						"why": {
+							"en": "Everything arrives at once and stands in a queue all day.",
+							"es": "Todo llega a la vez y hace cola todo el día."
+						}
+					}
+				}
+			}
+		},
+		"where": {
+			"id": "where",
+			"title": {
+				"en": "Where the orders wait",
+				"es": "Dónde esperan los pedidos"
+			},
+			"columns": [
+				{
+					"id": "real",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Real minutes an order",
+						"es": "Minutos reales por pedido"
+					}
+				},
+				{
+					"id": "load",
+					"kind": "number",
+					"min": 0,
+					"max": 200,
+					"width": 110,
+					"label": {
+						"en": "Load in %",
+						"es": "Carga en %"
+					}
+				},
+				{
+					"id": "wait",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Minutes of waiting",
+						"es": "Minutos de espera"
+					}
+				},
+				{
+					"id": "help",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "Where would you help?",
+						"es": "¿Dónde ayudarías?"
+					},
+					"choices": [
+						{
+							"id": "first",
+							"label": {
+								"en": "Help here first",
+								"es": "Ayudar aquí primero"
+							}
+						},
+						{
+							"id": "next",
+							"label": {
+								"en": "Help here second",
+								"es": "Ayudar aquí después"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Hardly anything to gain",
+								"es": "Casi nada que ganar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "Sawing: card 5 minutes, runs all the time",
+						"es": "Sierra: ficha 5 minutos, funciona siempre"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding: card 7.2 minutes, stands still 1 minute in 5",
+						"es": "Soldadura: ficha 7,2 minutos, parada 1 minuto de cada 5"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting: card 8 minutes, runs all the time",
+						"es": "Pintura: ficha 8 minutos, funciona siempre"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing: card 2 minutes, runs all the time",
+						"es": "Embalaje: ficha 2 minutos, funciona siempre"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"saw.real": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "It never stands still, so the card is right.",
+							"es": "Nunca se para, así que la ficha es correcta."
+						}
+					},
+					"saw.load": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "5 minutes of work every 10 minutes.",
+							"es": "5 minutos de trabajo cada 10 minutos."
+						}
+					},
+					"saw.wait": {
+						"accept": [
+							{
+								"min": 4.5,
+								"max": 5.5
+							}
+						],
+						"why": {
+							"en": "50 / 50 x 5 = 5 minutes.",
+							"es": "50 / 50 x 5 = 5 minutos."
+						}
+					},
+					"saw.help": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "There is almost no queue to remove here.",
+							"es": "Aquí casi no hay cola que quitar."
+						}
+					},
+					"weld.real": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "7.2 / 0.8 = 9. It runs only 4 minutes in 5.",
+							"es": "7,2 / 0,8 = 9. Solo funciona 4 minutos de cada 5."
+						},
+						"errors": {
+							"7.2": {
+								"en": "The card leaves out the stops. In 7.2 minutes of clock time only 5.8 minutes of welding get done.",
+								"es": "La ficha no cuenta las paradas. En 7,2 minutos de reloj solo se sueldan 5,8.",
+								"misconception": "paper_load"
+							},
+							"8.64": {
+								"en": "One fifth of the clock is lost, not one fifth of the card. Divide by 0.8.",
+								"es": "Se pierde una quinta parte del reloj, no de la ficha. Divide entre 0,8."
+							}
+						}
+					},
+					"weld.load": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "9 minutes of work every 10 minutes.",
+							"es": "9 minutos de trabajo cada 10 minutos."
+						},
+						"errors": {
+							"72": {
+								"en": "That is the load on paper. With the stops it is 90%.",
+								"es": "Esa es la carga sobre el papel. Con las paradas es del 90%.",
+								"misconception": "paper_load"
+							}
+						}
+					},
+					"weld.wait": {
+						"accept": [
+							{
+								"min": 80.5,
+								"max": 81.5
+							}
+						],
+						"why": {
+							"en": "90 / 10 x 9 = 81 minutes.",
+							"es": "90 / 10 x 9 = 81 minutos."
+						},
+						"errors": {
+							"18.5": {
+								"en": "That is what the job card gives. The stops make the real queue four times as long.",
+								"es": "Eso es lo que da la ficha. Con las paradas, la cola real es cuatro veces más larga.",
+								"misconception": "paper_load"
+							}
+						}
+					},
+					"weld.help": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "81 of all 118.5 minutes of waiting stand here.",
+							"es": "Aquí están 81 de los 118,5 minutos de espera."
+						},
+						"errors": {
+							"next": {
+								"en": "Work out its load again with the stops: 90%, the highest of the four.",
+								"es": "Calcula otra vez su carga con las paradas: 90%, la más alta de las cuatro.",
+								"misconception": "paper_load"
+							}
+						}
+					},
+					"paint.real": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "It never stands still, so the card is right.",
+							"es": "Nunca se para, así que la ficha es correcta."
+						}
+					},
+					"paint.load": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "8 minutes of work every 10 minutes.",
+							"es": "8 minutos de trabajo cada 10 minutos."
+						}
+					},
+					"paint.wait": {
+						"accept": [
+							{
+								"min": 31.5,
+								"max": 32.5
+							}
+						],
+						"why": {
+							"en": "80 / 20 x 8 = 32 minutes.",
+							"es": "80 / 20 x 8 = 32 minutos."
+						}
+					},
+					"paint.help": {
+						"accept": [
+							"next"
+						],
+						"why": {
+							"en": "32 minutes. Once welding is helped, this is the longest queue.",
+							"es": "32 minutos. Cuando se ayude a soldadura, esta será la cola más larga."
+						},
+						"errors": {
+							"first": {
+								"en": "It looks fullest on the job cards. Count the stops, and welding is fuller.",
+								"es": "Según las fichas parece la más llena. Si cuentas las paradas, soldadura está más llena.",
+								"misconception": "paper_load"
+							}
+						}
+					},
+					"pack.real": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "It never stands still, so the card is right.",
+							"es": "Nunca se para, así que la ficha es correcta."
+						}
+					},
+					"pack.load": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "2 minutes of work every 10 minutes.",
+							"es": "2 minutos de trabajo cada 10 minutos."
+						}
+					},
+					"pack.wait": {
+						"accept": [
+							{
+								"min": 0.4,
+								"max": 0.6
+							}
+						],
+						"why": {
+							"en": "20 / 80 x 2 = 0.5 minutes.",
+							"es": "20 / 80 x 2 = 0,5 minutos."
+						}
+					},
+					"pack.help": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "There is almost no queue to remove here.",
+							"es": "Aquí casi no hay cola que quitar."
+						}
+					}
+				}
+			}
+		},
+		"areas": {
+			"id": "areas",
+			"title": {
+				"en": "Your load limits",
+				"es": "Tus límites de carga"
+			},
+			"columns": [
+				{
+					"id": "limit",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 170,
+					"label": {
+						"en": "Highest planned load in %",
+						"es": "Carga máxima prevista en %"
+					}
+				},
+				{
+					"id": "above",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "When more work than that comes in",
+						"es": "Si llega más trabajo que eso"
+					},
+					"choices": [
+						{
+							"id": "later",
+							"label": {
+								"en": "Agree a later day with the customer",
+								"es": "Acordar un día posterior con el cliente"
+							}
+						},
+						{
+							"id": "extra",
+							"label": {
+								"en": "Add hours or a trained helper",
+								"es": "Añadir horas o un ayudante formado"
+							}
+						},
+						{
+							"id": "start",
+							"label": {
+								"en": "Start it anyway, so that it is under way",
+								"es": "Empezarlo igualmente, así ya está en marcha"
+							}
+						},
+						{
+							"id": "hurry",
+							"label": {
+								"en": "Ask everyone to work faster",
+								"es": "Pedir a todos que trabajen más deprisa"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "repair",
+					"label": {
+						"en": "Repair desk",
+						"es": "Taller de reparaciones"
+					}
+				},
+				{
+					"id": "frames",
+					"label": {
+						"en": "Standard frames",
+						"es": "Bastidores estándar"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting",
+						"es": "Pintura"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing",
+						"es": "Embalaje"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"repair.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 60
+							}
+						],
+						"why": {
+							"en": "60 / (60 + 2 x 20) = 60%. Any load up to that keeps the promise.",
+							"es": "60 / (60 + 2 x 20) = 60%. Cualquier carga hasta ahí cumple el plazo."
+						},
+						"errors": {
+							"100": {
+								"en": "At 100% nothing is left to catch up with. The queue grows without end.",
+								"es": "Al 100% no queda nada para recuperar el retraso. La cola crece sin fin.",
+								"misconception": "full_is_best"
+							},
+							"0": {
+								"en": "At 0% the area does nothing.",
+								"es": "Al 0% el área no hace nada."
+							},
+							"95": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"98": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"70": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"75": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"80": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"85": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"90": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							}
+						}
+					},
+					"repair.above": {
+						"accept": [
+							"later",
+							"extra"
+						],
+						"why": {
+							"en": "Both keep the load under your limit. A later day costs patience, extra hours cost money.",
+							"es": "Las dos mantienen la carga bajo tu límite. Un día posterior cuesta paciencia; las horas extra, dinero."
+						},
+						"errors": {
+							"start": {
+								"en": "It only starts to wait. The orders behind it wait longer too.",
+								"es": "Solo empieza a esperar. Y los pedidos de detrás esperan más.",
+								"misconception": "push_in"
+							},
+							"hurry": {
+								"en": "Hurry lasts an hour and brings mistakes, which come back as more work.",
+								"es": "La prisa dura una hora y trae errores, que vuelven como más trabajo."
+							}
+						}
+					},
+					"frames.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 90
+							}
+						],
+						"why": {
+							"en": "45 / (45 + 0.25 x 20) = 90%. Any load up to that keeps the promise.",
+							"es": "45 / (45 + 0,25 x 20) = 90%. Cualquier carga hasta ahí cumple el plazo."
+						},
+						"errors": {
+							"100": {
+								"en": "At 100% nothing is left to catch up with. The queue grows without end.",
+								"es": "Al 100% no queda nada para recuperar el retraso. La cola crece sin fin.",
+								"misconception": "full_is_best"
+							},
+							"0": {
+								"en": "At 0% the area does nothing.",
+								"es": "Al 0% el área no hace nada."
+							},
+							"95": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"98": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							}
+						}
+					},
+					"frames.above": {
+						"accept": [
+							"later",
+							"extra"
+						],
+						"why": {
+							"en": "Both keep the load under your limit. A later day costs patience, extra hours cost money.",
+							"es": "Las dos mantienen la carga bajo tu límite. Un día posterior cuesta paciencia; las horas extra, dinero."
+						},
+						"errors": {
+							"start": {
+								"en": "It only starts to wait. The orders behind it wait longer too.",
+								"es": "Solo empieza a esperar. Y los pedidos de detrás esperan más.",
+								"misconception": "push_in"
+							},
+							"hurry": {
+								"en": "Hurry lasts an hour and brings mistakes, which come back as more work.",
+								"es": "La prisa dura una hora y trae errores, que vuelven como más trabajo."
+							}
+						}
+					},
+					"paint.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 80
+							}
+						],
+						"why": {
+							"en": "48 / (48 + 1 x 12) = 80%. Any load up to that keeps the promise.",
+							"es": "48 / (48 + 1 x 12) = 80%. Cualquier carga hasta ahí cumple el plazo."
+						},
+						"errors": {
+							"100": {
+								"en": "At 100% nothing is left to catch up with. The queue grows without end.",
+								"es": "Al 100% no queda nada para recuperar el retraso. La cola crece sin fin.",
+								"misconception": "full_is_best"
+							},
+							"0": {
+								"en": "At 0% the area does nothing.",
+								"es": "Al 0% el área no hace nada."
+							},
+							"95": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"98": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"85": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"90": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							}
+						}
+					},
+					"paint.above": {
+						"accept": [
+							"later",
+							"extra"
+						],
+						"why": {
+							"en": "Both keep the load under your limit. A later day costs patience, extra hours cost money.",
+							"es": "Las dos mantienen la carga bajo tu límite. Un día posterior cuesta paciencia; las horas extra, dinero."
+						},
+						"errors": {
+							"start": {
+								"en": "It only starts to wait. The orders behind it wait longer too.",
+								"es": "Solo empieza a esperar. Y los pedidos de detrás esperan más.",
+								"misconception": "push_in"
+							},
+							"hurry": {
+								"en": "Hurry lasts an hour and brings mistakes, which come back as more work.",
+								"es": "La prisa dura una hora y trae errores, que vuelven como más trabajo."
+							}
+						}
+					},
+					"pack.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 75
+							}
+						],
+						"why": {
+							"en": "15 / (15 + 1 x 5) = 75%. Any load up to that keeps the promise.",
+							"es": "15 / (15 + 1 x 5) = 75%. Cualquier carga hasta ahí cumple el plazo."
+						},
+						"errors": {
+							"100": {
+								"en": "At 100% nothing is left to catch up with. The queue grows without end.",
+								"es": "Al 100% no queda nada para recuperar el retraso. La cola crece sin fin.",
+								"misconception": "full_is_best"
+							},
+							"0": {
+								"en": "At 0% the area does nothing.",
+								"es": "Al 0% el área no hace nada."
+							},
+							"95": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"98": {
+								"en": "So little is left free that one long job blocks the rest of the day.",
+								"es": "Queda tan poco libre que un trabajo largo bloquea el resto del día.",
+								"misconception": "full_is_best"
+							},
+							"80": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"85": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							},
+							"90": {
+								"en": "A load that suits another area is too much here. Look at this area's variation and promise.",
+								"es": "Una carga que va bien en otra área es demasiada aquí. Mira la variación y el plazo de esta área.",
+								"misconception": "one_target"
+							}
+						}
+					},
+					"pack.above": {
+						"accept": [
+							"later",
+							"extra"
+						],
+						"why": {
+							"en": "Both keep the load under your limit. A later day costs patience, extra hours cost money.",
+							"es": "Las dos mantienen la carga bajo tu límite. Un día posterior cuesta paciencia; las horas extra, dinero."
+						},
+						"errors": {
+							"start": {
+								"en": "It only starts to wait. The orders behind it wait longer too.",
+								"es": "Solo empieza a esperar. Y los pedidos de detrás esperan más.",
+								"misconception": "push_in"
+							},
+							"hurry": {
+								"en": "Hurry lasts an hour and brings mistakes, which come back as more work.",
+								"es": "La prisa dura una hora y trae errores, que vuelven como más trabajo."
+							}
+						}
+					}
+				}
+			}
+		},
+		"rooms": {
+			"id": "rooms",
+			"title": {
+				"en": "Four X-ray rooms",
+				"es": "Cuatro salas de radiografía"
+			},
+			"columns": [
+				{
+					"id": "load",
+					"kind": "number",
+					"min": 0,
+					"max": 300,
+					"width": 110,
+					"label": {
+						"en": "Load in %",
+						"es": "Carga en %"
+					}
+				},
+				{
+					"id": "wait",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Minutes of waiting",
+						"es": "Minutos de espera"
+					}
+				},
+				{
+					"id": "honest",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "Can it go on like this?",
+						"es": "¿Puede seguir así?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, the queue stays about the same",
+								"es": "Sí, la cola se mantiene más o menos igual"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No, the queue grows every hour",
+								"es": "No, la cola crece cada hora"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "Room A: booked, one every 15 minutes (a = 0). Always 12 minutes (b = 0)",
+						"es": "Sala A: con cita, uno cada 15 minutos (a = 0). Siempre 12 minutos (b = 0)"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Room B: walk-ins, 4 an hour (a = 1). About 12 minutes, very uneven (b = 1)",
+						"es": "Sala B: sin cita, 4 por hora (a = 1). Unos 12 minutos, muy irregular (b = 1)"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Room C: walk-ins, 4 an hour (a = 1). Always 12 minutes (b = 0)",
+						"es": "Sala C: sin cita, 4 por hora (a = 1). Siempre 12 minutos (b = 0)"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "Room D: walk-ins, 5.5 an hour (a = 1). About 12 minutes, very uneven (b = 1)",
+						"es": "Sala D: sin cita, 5,5 por hora (a = 1). Unos 12 minutos, muy irregular (b = 1)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"a.load": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "4 x 12 = 48 minutes of work in every 60.",
+							"es": "4 x 12 = 48 minutos de trabajo de cada 60."
+						}
+					},
+					"a.wait": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "4 x 0 x 12 = 0 minutes.",
+							"es": "4 x 0 x 12 = 0 minutos."
+						},
+						"errors": {
+							"48": {
+								"en": "Same load as room B, but not the same queue. Put this room's a and b into the formula.",
+								"es": "La misma carga que la sala B, pero no la misma cola. Pon en la fórmula la a y la b de esta sala.",
+								"misconception": "same_load"
+							}
+						}
+					},
+					"a.honest": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Fewer come in than the room can take.",
+							"es": "Entran menos de los que la sala puede atender."
+						}
+					},
+					"b.load": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "4 x 12 = 48 minutes of work in every 60.",
+							"es": "4 x 12 = 48 minutos de trabajo de cada 60."
+						}
+					},
+					"b.wait": {
+						"accept": [
+							48
+						],
+						"why": {
+							"en": "4 x 1 x 12 = 48 minutes.",
+							"es": "4 x 1 x 12 = 48 minutos."
+						},
+						"errors": {
+							"0": {
+								"en": "20% free time does not help the patient who arrives just after three others.",
+								"es": "El 20% de tiempo libre no ayuda a quien llega justo después de otros tres."
+							}
+						}
+					},
+					"b.honest": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Fewer come in than the room can take.",
+							"es": "Entran menos de los que la sala puede atender."
+						}
+					},
+					"c.load": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "4 x 12 = 48 minutes of work in every 60.",
+							"es": "4 x 12 = 48 minutos de trabajo de cada 60."
+						}
+					},
+					"c.wait": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "4 x 0.5 x 12 = 24 minutes.",
+							"es": "4 x 0,5 x 12 = 24 minutos."
+						},
+						"errors": {
+							"48": {
+								"en": "Same load as room B, but not the same queue. Put this room's a and b into the formula.",
+								"es": "La misma carga que la sala B, pero no la misma cola. Pon en la fórmula la a y la b de esta sala.",
+								"misconception": "same_load"
+							}
+						}
+					},
+					"c.honest": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Fewer come in than the room can take.",
+							"es": "Entran menos de los que la sala puede atender."
+						}
+					},
+					"d.load": {
+						"accept": [
+							110
+						],
+						"why": {
+							"en": "5.5 x 12 = 66 minutes of work in every 60.",
+							"es": "5,5 x 12 = 66 minutos de trabajo de cada 60."
+						},
+						"errors": {
+							"100": {
+								"en": "A room cannot work more than 100%, but more than that can be asked of it.",
+								"es": "Una sala no puede trabajar más del 100%, pero sí se le puede pedir más."
+							}
+						}
+					},
+					"d.wait": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "There is no honest figure: the wait grows all day.",
+							"es": "No hay cifra honesta: la espera crece todo el día."
+						},
+						"errors": {
+							"132": {
+								"en": "Above 100% the formula gives nonsense. It only works for a load below 100%.",
+								"es": "Por encima del 100% la fórmula da un disparate. Solo sirve con una carga menor del 100%.",
+								"misconception": "it_settles"
+							}
+						}
+					},
+					"d.honest": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "5.5 in, at most 5 out.",
+							"es": "Entran 5,5 y salen 5 como mucho."
+						},
+						"errors": {
+							"yes": {
+								"en": "5.5 patients come and at most 5 leave each hour. The queue grows by one every two hours and never settles.",
+								"es": "Llegan 5,5 pacientes y salen como mucho 5 cada hora. La cola crece en uno cada dos horas y nunca se estabiliza.",
+								"misconception": "it_settles"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "raise",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The price of a fuller line is not worked out.",
+							"es": "No se calcula el precio de una línea más llena."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out what each step adds in orders and in minutes.",
+							"es": "Calcula lo que añade cada paso en pedidos y en minutos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.to80.more",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.to80.longer",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.to90.more",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.to90.longer",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.to95.more",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.to95.longer",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also sees that every step costs more than the last, and when the promise breaks.",
+							"es": "Ve además que cada paso cuesta más que el anterior y cuándo se rompe el plazo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "variation",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Only the load is looked at.",
+							"es": "Solo se mira la carga."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out the wait from load and variation.",
+							"es": "Calcula la espera a partir de la carga y la variación."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.now.wait",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.split.wait",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.fewer.wait",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.bunch.wait",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also tells which idea costs nothing and which costs orders.",
+							"es": "Distingue además qué idea no cuesta nada y cuál cuesta pedidos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "locate",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The queue is looked for in the wrong place.",
+							"es": "La cola se busca en el sitio equivocado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts the stops and finds the fullest station.",
+							"es": "Cuenta las paradas y encuentra la estación más llena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.weld.load",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.weld.help",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Works out the wait at every station and puts help where most of it stands.",
+							"es": "Calcula la espera en cada estación y pone la ayuda donde más se acumula."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "One target for all, or loads that break a promise.",
+							"es": "Un objetivo para todos, o cargas que rompen un plazo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every load keeps its promise.",
+							"es": "Cada carga cumple su plazo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.repair.limit",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.frames.limit",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.paint.limit",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.pack.limit",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The loads also pay the wages, and extra work has a way out.",
+							"es": "Las cargas además pagan los sueldos y el trabajo de más tiene una salida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:crit.pay",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The line is filled and the promises break.",
+							"es": "Se llena la línea y se rompen los plazos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Protects most promises, at a cost that was not needed.",
+							"es": "Protege la mayoría de los plazos, con un coste innecesario."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Takes what fits, names the price and shows how to make room.",
+							"es": "Acepta lo que cabe, dice el precio y muestra cómo hacer sitio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "variation",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.a.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.b.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.c.wait",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "raise",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.d.load",
+								"eq": true
+							},
+							{
+								"metric": "ok.d.honest",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "full_is_best",
+			"title": {
+				"en": "Idle time is waste, so aim for 100%",
+				"es": "El tiempo libre es un desperdicio: hay que ir al 100%"
+			},
+			"explain": {
+				"en": "Free time is what absorbs a long job or three orders at once. Without it the queue only grows.",
+				"es": "El tiempo libre absorbe un trabajo largo o tres pedidos a la vez. Sin él, la cola solo crece."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.full_is_best",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "all"
+					}
+				]
+			}
+		},
+		{
+			"id": "straight_line",
+			"title": {
+				"en": "A little more load, a little more waiting",
+				"es": "Un poco más de carga, un poco más de espera"
+			},
+			"explain": {
+				"en": "Near 100% each step costs far more than the one before.",
+				"es": "Cerca del 100% cada paso cuesta mucho más que el anterior."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.straight_line",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_promise",
+			"title": {
+				"en": "If the average fits, the promise is safe",
+				"es": "Si la media cabe, el plazo está a salvo"
+			},
+			"explain": {
+				"en": "Many orders take longer than the average. Leave room for them.",
+				"es": "Muchos pedidos tardan más que la media. Deja margen para ellos."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_promise",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "same_load",
+			"title": {
+				"en": "The same load gives the same queue",
+				"es": "La misma carga da la misma cola"
+			},
+			"explain": {
+				"en": "Uneven arrivals and uneven work make the queue. Two places with 80% load can wait 0 and 48 minutes.",
+				"es": "Las llegadas y el trabajo irregulares hacen la cola. Dos sitios con un 80% de carga pueden esperar 0 y 48 minutos."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_load",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "not_squared",
+			"title": {
+				"en": "Variation added without squaring",
+				"es": "Variación sumada sin elevar al cuadrado"
+			},
+			"explain": {
+				"en": "Multiply a by itself and b by itself, then add and halve.",
+				"es": "Multiplica a por sí misma y b por sí misma; luego suma y divide entre dos."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.not_squared",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "paper_load",
+			"title": {
+				"en": "The job card shows the real load",
+				"es": "La ficha muestra la carga real"
+			},
+			"explain": {
+				"en": "Cards leave out stops. Divide by the share of the time the station really runs.",
+				"es": "Las fichas no cuentan las paradas. Divide entre la parte del tiempo que la estación funciona de verdad."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.paper_load",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_target",
+			"title": {
+				"en": "One load target for every area",
+				"es": "Un solo objetivo de carga para todas las áreas"
+			},
+			"explain": {
+				"en": "Uneven work and a short promise need more free time than steady work.",
+				"es": "El trabajo irregular y un plazo corto necesitan más tiempo libre que el trabajo regular."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_target",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "push_in",
+			"title": {
+				"en": "Once it is started, it is on its way",
+				"es": "Si está empezado, ya va en camino"
+			},
+			"explain": {
+				"en": "Starting an order on a full line only moves its waiting to the floor.",
+				"es": "Empezar un pedido en una línea llena solo lleva su espera a la planta."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.push_in",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "it_settles",
+			"title": {
+				"en": "A queue always settles by itself",
+				"es": "Una cola siempre se estabiliza sola"
+			},
+			"explain": {
+				"en": "Not when more comes in than can go out. Then only less work or more hands help.",
+				"es": "No si entra más de lo que puede salir. Entonces solo ayuda menos trabajo o más manos."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.it_settles",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: ask everyone to draw waiting time against load from 50% to 100%. Keep the drawings for later.",
+					"es": "Calentamiento: pide a todos que dibujen la espera frente a la carga, del 50% al 100%. Guarda los dibujos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs: guess before each button, then try it. Compare with the drawings.",
+					"es": "Caso 1 en parejas: adivinad antes de cada botón y probadlo. Comparad con los dibujos."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 alone. Which idea would your own firm try first, and why?",
+					"es": "Caso 2 a solas. ¿Qué idea probaría primero tu empresa y por qué?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in pairs: one trusts the job cards, one the tally.",
+					"es": "Caso 3 en parejas: una persona se fía de las fichas y la otra del recuento."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 in threes. Swap plans and look for a broken promise.",
+					"es": "Caso 4 en grupos de tres. Intercambiad planes y buscad un plazo roto."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: vote, then hear one voice for each answer.",
+					"es": "Caso 5: votad y escuchad una voz a favor de cada respuesta."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: where you work, who has no free time at all, and who waits for them?",
+					"es": "Cierre: en tu trabajo, ¿quién no tiene nada de tiempo libre y quién le espera?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "How would you explain to an owner that free time is not waste?",
+				"es": "¿Cómo explicarías a un dueño que el tiempo libre no es un desperdicio?"
+			},
+			{
+				"en": "A hospital and a paint shop have the same load. Should they have the same target?",
+				"es": "Un hospital y un taller de pintura tienen la misma carga. ¿Deben tener el mismo objetivo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; queueing; capacity and flow",
+				"es": "Dirección de operaciones; teoría de colas; capacidad y flujo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Adan, I. and Resing, J. (Eindhoven University of Technology), Queueing Theory, 28 February 2002, tables 4.1 and 6.1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hong Kong Baptist University, Department of Mathematics, course Math3826, lecture note 4 'Queueing Theory', no date printed (file of 8 November 2021)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Zurich, Department of Business Administration, lecture slides 'Process Analytics', 1 and 3 October 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roser, C., 'The Kingman Formula: Variation, Utilization, and Lead Time', AllAboutLean.com, first published 19 September 2017, page dated 21 August 2025",
+				"status": "confirmed"
+			}
+		]
+	}
+}

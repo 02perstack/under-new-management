@@ -195,8 +195,8 @@
 				"responses": [
 					{
 						"label": {
-							"en": "At most 2 orders on the floor",
-							"es": "Como mucho 2 pedidos en la planta"
+							"en": "Limit 2",
+							"es": "Límite 2"
 						},
 						"sim": [
 							[
@@ -208,8 +208,8 @@
 					},
 					{
 						"label": {
-							"en": "At most 3 orders on the floor",
-							"es": "Como mucho 3 pedidos en la planta"
+							"en": "Limit 3",
+							"es": "Límite 3"
 						},
 						"sim": [
 							[
@@ -221,8 +221,8 @@
 					},
 					{
 						"label": {
-							"en": "At most 4 orders on the floor",
-							"es": "Como mucho 4 pedidos en la planta"
+							"en": "Limit 4",
+							"es": "Límite 4"
 						},
 						"sim": [
 							[
@@ -234,8 +234,8 @@
 					},
 					{
 						"label": {
-							"en": "At most 8 orders on the floor",
-							"es": "Como mucho 8 pedidos en la planta"
+							"en": "Limit 8",
+							"es": "Límite 8"
 						},
 						"sim": [
 							[
