@@ -28,4 +28,10 @@ func run() -> void:
 	check(saw.counts.kept_today==4 and waited.counts.kept_today==6 and bench.counts.kept_today==8,"the first day under each of the two forecasts, and with nothing bought yet")
 	check(bench.counts.low_cash<1000 and RoleDay.play("chief_financial_officer",[1,1,1,1,1]).counts.low_cash>=1000,"a loan agreed beforehand holds the reserve that the good purchase breaks")
 	check(waited.goals.all(func(goal): return goal.met),"working out the forecasts first is a second way to do the job well")
+	# #492: an early hour pushes the regular customers back and is missed all the same; the later one can be kept, on a day that is followed by another.
+	var north: Dictionary=RoleDay.play("chief_commercial_officer",[0,2,1,2,2])
+	var cedar: Dictionary=RoleDay.play("chief_commercial_officer",[1,2,1,2,2])
+	check(north.counts.extra_late==1 and cedar.counts.promise_kept==1 and cedar.counts.extra_late==0,"a new customer's order of day 2 is judged by its own due minute on day 3")
+	check(RoleDay.play("chief_commercial_officer",[2,2,1,2,2]).counts.kept_tomorrow==8 and cedar.counts.kept_tomorrow<8 and north.counts.kept_tomorrow<cedar.counts.kept_tomorrow,"every new customer costs regular orders their place")
+	check(RoleDay.play("chief_commercial_officer",[1,2,0,2,2]).counts.late_untold>0 and cedar.counts.late_untold==0,"who is not rung finds out alone")
 	finish("management")

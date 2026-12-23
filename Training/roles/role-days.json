@@ -16009,39 +16009,121 @@
       "research": {
         "duties": [
           {
-            "source": "onet-11-2021",
-            "text": "Review demand, pricing and commercial opportunities."
+            "text": "Marketing managers develop pricing strategies that weigh the firm's aims against customer satisfaction, and use sales forecasts to keep products and services profitable. No separate O*NET page for a chief commercial officer was used.",
+            "source": "onet-11-2021"
+          },
+          {
+            "text": "Marketing managers estimate demand, find possible markets, and develop prices and ways to win and keep customers, together with sales and product development.",
+            "source": "bls-marketing-managers"
           }
         ],
         "rhythm": [
           {
-            "source": "onet-11-2021",
-            "text": "Assess market conditions and coordinate strategy."
+            "text": "Works mostly full time, some over 40 hours a week, sometimes travelling to customers. The source gives no fixed rhythm for a day.",
+            "source": "bls-marketing-managers"
           }
         ],
         "authority": [
           {
-            "source": "onet-11-2021",
-            "text": "This case changes future terms only."
+            "text": "Payment terms say how and when customers pay. A firm sets credit limits, checks whether a customer can pay, and may offer a discount for early payment.",
+            "source": "qld-payment-terms"
+          },
+          {
+            "text": "Giving credit raises the risk of late or unpaid invoices. In Australia, payment terms are part of the sales contract. So the game changes terms only for orders from the next day on.",
+            "source": "wa-credit"
           }
         ],
         "safety": [
           {
-            "source": "onet-11-2021",
-            "text": "Do not make promises dependent on unsafe work."
+            "text": "Senior leaders look at the health and safety side of new products, processes and working practices before they are introduced. A new market is such a change for the floor.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
             "id": "onet-11-2021",
-            "title": "Marketing Managers",
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-2021.00 Marketing Managers",
             "url": "https://www.onetonline.org/link/details/11-2021.00",
-            "publisher": "US Department of Labor, O*NET",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
             "read_in_this_build": true,
-            "accessed": "2026-12-16"
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "bls-marketing-managers",
+            "publisher": "U.S. Bureau of Labor Statistics",
+            "title": "Occupational Outlook Handbook: Advertising, Promotions, and Marketing Managers",
+            "url": "https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm",
+            "edition": "Last modified 30 November 2026",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "qld-payment-terms",
+            "publisher": "Queensland Government, Business Queensland",
+            "title": "Payment terms",
+            "url": "https://www.business.qld.gov.au/running-business/finances-cash-flow/managing-money/managing-debtors/payment-terms",
+            "edition": "Updated 27 February 2024",
+            "jurisdiction": "Queensland, Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "wa-credit",
+            "publisher": "Small Business Development Corporation",
+            "title": "Providing credit to customers",
+            "url": "https://www.smallbusiness.wa.gov.au/finance/providing-credit-to-customers",
+            "edition": "No date shown on the page",
+            "jurisdiction": "Western Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
-      }
+      },
+      "play": {"length": 659, "overnight": true, "measures": ["money_in_hand", "customers_owe", "kept", "kept_today", "kept_tomorrow", "promises_missed", "custom_mix", "extra_open", "extra_northline", "extra_cedar", "extra_late", "extra_on_time", "promise_kept", "late_untold", "late_told", "terms", "voice_1"], "setup": {"business": 1, "difficulty": 0, "spares": 1, "sheets": 56, "cap": 8, "job_minutes": 7, "wear": {"0": 0}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 12, "do": "care_round", "wear": 80, "wait": 645}, {"at": 300, "do": "act", "role": "gm", "action": "purchase", "target": 0, "told": true}], "view": {"sees": ["receivables", "kept", "extra_order"], "labels": {"receivables": {"en": "Customers owe you ($)", "es": "Los clientes te deben ($)"}, "kept": {"en": "Orders on time so far", "es": "Pedidos a tiempo hasta ahora"}, "extra_order": {"en": "The extra customer (due minute · price)", "es": "El cliente adicional (minuto límite · precio)"}}, "hidden": [{"id": "floor", "why": {"en": "How full the floor is. Jules, who leads it, knows, and tells you if you ask.", "es": "Lo lleno que está el taller. Jules, que lo dirige, lo sabe, y te lo dice si preguntas."}}, {"id": "mind", "why": {"en": "Whether a customer who says nothing is content or already looking elsewhere.", "es": "Si un cliente que no dice nada está contento o ya busca en otra parte."}}]}},
+      "play_question": {"en": "You decide whom the company works for, at what price and on what terms. There is not enough room for everybody. Whom do you turn away, and who may pay later?", "es": "Tú decides para quién trabaja la empresa, a qué precio y con qué condiciones. No hay sitio para todos. ¿A quién dices que no, y quién puede pagar más tarde?"},
+      "moments": [
+        {"at": 20, "prompt": {"en": "Day 1. Eight regular customers order every day. Two others want to come in tomorrow, and there is room for one at most. Northline needs its goods early, by minute 120, pays $1,550 and pays fast. Cedar Works can wait until minute 185, pays $1,750, and takes its time to pay.", "es": "Día 1. Ocho clientes fijos piden cada día. Otros dos quieren entrar mañana, y como mucho hay sitio para uno. Northline necesita la mercancía pronto, en el minuto 120, paga 1.550 $ y paga rápido. Cedar Works puede esperar hasta el minuto 185, paga 1.750 $ y tarda en pagar."}, "options": [{"text": {"en": "Take Northline, and turn Cedar away", "es": "Aceptar a Northline y decir que no a Cedar"}, "after": {"en": "Northline signs. Cedar's buyer says: \"Call me when you have grown.\"", "es": "Northline firma. Quien compra en Cedar dice: «Llámame cuando hayáis crecido»."}, "do": [{"do": "take_order", "customer": 0}]}, {"text": {"en": "Take Cedar, and turn Northline away", "es": "Aceptar a Cedar y decir que no a Northline"}, "after": {"en": "Cedar signs. Northline rings the next workshop on its list.", "es": "Cedar firma. Northline llama al siguiente taller de su lista."}, "do": [{"do": "take_order", "customer": 1}]}, {"text": {"en": "Turn both away: the eight you have come first", "es": "Decir que no a los dos: primero, los ocho que ya tienes"}, "after": {"en": "Both are surprised. Sales asks you twice whether you are sure.", "es": "Los dos se sorprenden. Ventas te pregunta dos veces si lo has pensado bien."}, "do": []}]},
+        {"at": 75, "prompt": {"en": "Sales wants a better offer for the eight regular customers from tomorrow. Today they pay the list price, 25 minutes after delivery. The head of finance would like less money out on credit.", "es": "Ventas quiere una oferta mejor para los ocho clientes fijos desde mañana. Hoy pagan el precio de lista, 25 minutos después de la entrega. Finanzas querría menos dinero pendiente de cobro."}, "options": [{"text": {"en": "Let them pay after 45 minutes, for 8% more", "es": "Dejar que paguen a los 45 minutos, por un 8 % más"}, "after": {"en": "They like it. On paper, tomorrow is your best day ever.", "es": "Les gusta. Sobre el papel, mañana es tu mejor día."}, "do": [{"do": "customer_terms"}, {"do": "customer_terms"}]}, {"text": {"en": "Give 6% off to whoever pays within 10 minutes", "es": "Dar un 6 % de descuento a quien pague en 10 minutos"}, "after": {"en": "They take it. The money comes in sooner, and there is less of it.", "es": "Lo aceptan. El dinero entra antes, y es menos."}, "do": [{"do": "customer_terms"}]}, {"text": {"en": "Leave the terms alone: price is not why they stay", "es": "No tocar las condiciones: no se quedan por el precio"}, "after": {"en": "Sales had hoped for something to talk about. The customers notice nothing.", "es": "Ventas esperaba tener algo que contar. Los clientes no notan nada."}, "do": []}]},
+        {"at": 100, "prompt": {"en": "Some of today's orders will be late; nobody can say yet which. Sales asks for your rule. \"Do we tell customers, or do we wait until they ask?\"", "es": "Algunos pedidos de hoy llegarán tarde; aún nadie sabe cuáles. Ventas te pide una norma. «¿Avisamos a los clientes o esperamos a que pregunten?»"}, "options": [{"text": {"en": "Wait: most orders will arrive in time, and a warning makes people nervous", "es": "Esperar: la mayoría llegará a tiempo, y un aviso pone nerviosa a la gente"}, "after": {"en": "The phones stay quiet all day.", "es": "Los teléfonos están tranquilos todo el día."}, "do": []}, {"text": {"en": "Ring every customer who is still waiting, today and every day at this time", "es": "Llamar cada día a esta hora a todos los clientes que aún esperan, empezando hoy"}, "after": {"en": "It takes sales an hour. Two customers ask for something in return and get 10% off.", "es": "A ventas le lleva una hora. Dos clientes piden algo a cambio y reciben un 10 % de descuento."}, "do": [{"do": "tell_customers", "about": "late"}, {"do": "discount", "order": 6, "percent": 10, "told": true}, {"do": "discount", "order": 7, "percent": 10, "told": true}, {"do": "tell_customers", "about": "late", "in": 220}, {"do": "tell_customers", "about": "late", "in": 440}]}, {"text": {"en": "Ring the two customers at the end of today's list, and answer the others when they call", "es": "Llamar a los dos clientes del final de la lista de hoy y contestar a los demás cuando llamen"}, "after": {"en": "The two are grateful. The others find out in their own way.", "es": "Los dos lo agradecen. Los demás se enteran a su manera."}, "do": [{"do": "tell_customers", "about": "late", "order": 6}, {"do": "tell_customers", "about": "late", "order": 7}]}]},
+        {"at": 140, "prompt": {"en": "Several of your eight regular customers would like cabinets made to their own size. Sales wants to put them on the price list: up to $260 more per order than the plain ones. \"The same customers, a better price, and no advertising,\" says sales.", "es": "Varios de tus ocho clientes fijos querrían armarios hechos a su medida. Ventas quiere ponerlos en la lista de precios: hasta 260 $ más por pedido que los normales. «Los mismos clientes, mejor precio y sin publicidad», dice ventas."}, "options": [{"text": {"en": "Put them on the list from tomorrow", "es": "Ponerlos en la lista desde mañana"}, "after": {"en": "The orders for tomorrow change the same afternoon.", "es": "Los pedidos de mañana cambian esa misma tarde."}, "do": [{"do": "custom_orders"}]}, {"text": {"en": "Put them on the list one day later: Jules wants to try the new setup first", "es": "Ponerlos en la lista un día después: Jules quiere probar antes el nuevo ajuste"}, "after": {"en": "\"One day is short,\" says Jules, and starts at once.", "es": "«Un día es poco», dice Jules, y empieza enseguida."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "listen_first"}, {"do": "coach_setup", "in": 2, "wait": 60, "free": [1], "told": true}, {"do": "custom_orders", "in": 230, "after": {"en": "Day 2: from tomorrow, customers can order cabinets made to size.", "es": "Día 2: desde mañana, los clientes pueden encargar armarios a medida."}}]}, {"text": {"en": "Leave them off the list, and give those who ask the name of a workshop that does it well", "es": "Dejarlos fuera de la lista, y dar a quien pregunte el nombre de un taller que lo hace bien"}, "after": {"en": "Sales does not speak to you for the rest of the day. The workshop sends you a box of pears.", "es": "Ventas no te habla en el resto del día. El taller te manda una caja de peras."}, "do": []}]},
+        {"at": 235, "prompt": {"en": "Day 2. {kept_today} of yesterday's eight orders were on time. Cedar and Northline now each want a standing agreement: one order a day from tomorrow, and a credit of 10% whenever it is late. Your regular customers were not asked.", "es": "Día 2. Ayer llegaron a tiempo {kept_today} de ocho pedidos. Ahora Cedar y Northline quieren cada uno un acuerdo fijo: un pedido al día desde mañana, y un abono del 10 % cada vez que llegue tarde. A tus clientes fijos nadie les ha preguntado."}, "options": [{"text": {"en": "Sign with Cedar: the larger order, and the later hour", "es": "Firmar con Cedar: el pedido más grande y la hora más tardía"}, "after": {"en": "Cedar signs: minute 185, $1,750. Northline is out.", "es": "Cedar firma: minuto 185, 1.750 $. Northline se queda fuera."}, "do": [{"do": "agree_terms", "customer": 1, "lead": 185, "percent": 0}]}, {"text": {"en": "Sign with Northline, twenty minutes later for 4% less", "es": "Firmar con Northline, veinte minutos más tarde por un 4 % menos"}, "after": {"en": "Northline signs: minute 140, $1,488. Cedar is out.", "es": "Northline firma: minuto 140, 1.488 $. Cedar se queda fuera."}, "do": [{"do": "agree_terms", "customer": 0, "lead": 140, "percent": -4}]}, {"text": {"en": "Sign with neither, and tell both why", "es": "No firmar con ninguno, y decir a los dos por qué"}, "after": {"en": "\"You are the first one who tells us that,\" says Cedar's buyer. Both look elsewhere.", "es": "«Eres la primera persona que nos lo dice», responde quien compra en Cedar. Los dos buscan en otra parte."}, "do": []}]}
+      ],
+      "play_best": [1, 2, 1, 2, 2],
+      "play_goals": [
+        {"id": "money", "fact": "money_in_hand", "at_least": 26000, "text": {"en": "After three days there is at least $26,000 in the bank and in bills that customers still have to pay", "es": "Tras tres días hay al menos 26.000 $ en el banco y en facturas por cobrar"}},
+        {"id": "orders", "fact": "kept", "at_least": 18, "text": {"en": "At least 18 orders arrive on time in three days", "es": "Al menos 18 pedidos llegan a tiempo en tres días"}},
+        {"id": "told", "fact": "late_told", "at_least": 1, "text": {"en": "Every customer whose order is late has heard it from you first", "es": "Todos los clientes con un pedido tarde lo han sabido antes por ti"}},
+        {"id": "promise", "fact": "promise_kept", "at_least": 1, "text": {"en": "If you let a new customer in, its first order arrives on time", "es": "Si aceptas a un cliente nuevo, su primer pedido llega a tiempo"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders arrived on time, and {promises_missed} did not. In the bank and in unpaid bills there is ${money_in_hand}; ${customers_owe} of that is still with your customers.\n\nYou moved no machine and made nothing. You decided who gets a promise, at what price and on what terms. Other people had to keep it.\n\nA price has a second half: the hour at which the goods must be there. An early hour puts one customer in front of all the others, and none of them is asked. That is why the price alone does not tell you which order to take.\n\nEvery yes in this job is a no to somebody who is not in the room. Saying no openly is part of the work, and the person who hears it can plan.", "es": "Tres días: {kept} pedidos llegaron a tiempo, y {promises_missed} no. En el banco y en facturas sin cobrar hay {money_in_hand} $; de ellos, {customers_owe} $ siguen en manos de tus clientes.\n\nNo moviste ninguna máquina ni fabricaste nada. Decidiste a quién se le hace una promesa, a qué precio y con qué condiciones. Otras personas tenían que cumplirla.\n\nUn precio tiene una segunda mitad: la hora a la que debe llegar la mercancía. Una hora temprana pone a un cliente por delante de todos los demás, y a ellos nadie les pregunta. Por eso el precio solo no dice qué pedido aceptar.\n\nEn este trabajo, cada sí es un no para alguien que no está en la sala. Decir que no con claridad es parte del trabajo, y quien lo oye puede organizarse."},
+      "play_also": [
+        {"fact": "kept_tomorrow", "at_most": 3, "en": "\n\nCabinets made to size went on the list before the workshop had set up for them once. On day 2 only {kept_tomorrow} orders arrived on time. The better price was real. So was the time that every new setup took.", "es": "\n\nLos armarios a medida entraron en la lista antes de que el taller los hubiera preparado una sola vez. El día 2 solo llegaron a tiempo {kept_tomorrow} pedidos. El mejor precio era real. También lo era el tiempo que llevó cada nuevo ajuste."},
+        {"fact": "kept_tomorrow", "at_least": 4, "at_most": 5, "en": "\n\nNorthline came in on day 2, and {kept_tomorrow} orders arrived on time. With nobody new it would have been 8. Its early hour pushed the regular customers back, and it was late all the same.", "es": "\n\nNorthline entró el día 2, y llegaron a tiempo {kept_tomorrow} pedidos. Sin nadie nuevo habrían sido 8. Su hora temprana retrasó a los clientes fijos, y aun así llegó tarde."},
+        {"fact": "kept_tomorrow", "at_least": 6, "at_most": 7, "en": "\n\nCedar came in on day 2 and had its order on time. In all, {kept_tomorrow} orders arrived on time that day; with nobody new it would have been 8. The new customer was paid for by regular ones, who do not know it.", "es": "\n\nCedar entró el día 2 y tuvo su pedido a tiempo. En total llegaron a tiempo {kept_tomorrow} pedidos ese día; sin nadie nuevo habrían sido 8. Al cliente nuevo lo pagaron los fijos, que no lo saben."},
+        {"fact": "terms", "at_least": 1, "at_most": 1, "en": "\n\nYour customers pay less, and sooner. Finance sleeps better, and every order brings in 6% less.", "es": "\n\nTus clientes pagan menos, y antes. Finanzas duerme mejor, y cada pedido trae un 6 % menos."},
+        {"fact": "terms", "at_least": 2, "en": "\n\nYour customers pay 8% more, and later. In this game everybody pays in the end. Outside it, somebody does not, and the longer you wait for the money, the later you find out who.", "es": "\n\nTus clientes pagan un 8 % más, y más tarde. En este juego todos acaban pagando. Fuera de él, alguien no paga, y cuanto más esperas el dinero, más tarde descubres quién."},
+        {"fact": "late_untold", "at_least": 1, "en": "\n\nOrders that were late without a word from you: {late_untold}. A quiet phone looked like content customers.", "es": "\n\nPedidos que llegaron tarde sin una palabra tuya: {late_untold}. Un teléfono callado parecía un cliente contento."},
+        {"fact": "late_told", "at_least": 1, "en": "\n\nEverybody whose order was late heard it from you. That does not make an order faster. It lets the customer plan.", "es": "\n\nTodos los que recibieron tarde su pedido lo supieron por ti. Eso no acelera ningún pedido. Le permite al cliente organizarse."},
+        {"fact": "extra_late", "at_least": 1, "en": "\n\nThe first order of a new customer arrived late. It is the only thing that this customer knows about you so far.", "es": "\n\nEl primer pedido de un cliente nuevo llegó tarde. Es lo único que ese cliente sabe de ti hasta ahora."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Let a new customer in", "es": "Aceptar a un cliente nuevo"}, "gain": {"en": "More money, and one customer more to count on.", "es": "Más dinero, y un cliente más con quien contar."}, "cost": {"en": "Orders that you already had lose their place in the queue.", "es": "Los pedidos que ya tenías pierden su sitio en la cola."}},
+        {"choice": {"en": "Let customers pay later", "es": "Dejar que los clientes paguen más tarde"}, "gain": {"en": "They accept a higher price.", "es": "Aceptan un precio más alto."}, "cost": {"en": "You lend them your money, and carry the risk.", "es": "Les prestas tu dinero y cargas con el riesgo."}},
+        {"choice": {"en": "Tell customers that an order will be late", "es": "Avisar a los clientes de que un pedido llegará tarde"}, "gain": {"en": "They hear it from you, and can plan.", "es": "Lo saben por ti y pueden organizarse."}, "cost": {"en": "Some of them ask for something in return.", "es": "Algunos piden algo a cambio."}}
+      ]
     },
     "chief_technology_officer": {
       "epic": 451,
