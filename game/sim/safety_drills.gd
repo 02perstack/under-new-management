@@ -82,6 +82,7 @@ static func run(model, scenario: String) -> String:
 	var gaps: Array=met.keys().filter(func(need): return not met[need])
 	var seconds: int=int(SCENARIOS[scenario].seconds)+GAP_SECONDS*gaps.size()
 	d.runs.append({"scenario":scenario,"minute":int(model.s.minute),"gaps":gaps,"seconds":seconds})
+	if gaps.size()==1: return "Drill run: 1 gap, response took %d seconds." % seconds
 	return "Drill run: %d gaps, response took %d seconds." % [gaps.size(),seconds]
 
 ## What the last run of the scenario found, the fix for each gap, and what changed since the run before.

@@ -804,7 +804,7 @@ func show_maintenance() -> void:
 	lines.append(L.f("Policy %s · planned service at %d wear minutes · %d technician(s) · %d spare(s) · %s spent",[L.t(policy_label(book.policy)),int(book.threshold),technicians,
 		int(s().get("supply",{}).get("spares",0)),L.money(int(book.spent))]))
 	lines.append(L.f("Restart checks: %s",", ".join(book.checks.map(func(item): return L.dynamic(item)))))
-	if technicians==0: lines.append(L.t("Nobody has the maintenance role, so work orders wait for a technician."))
+	if technicians==0: lines.append(L.t("Nobody has the maintenance role, so work orders are off. To service a machine, select it on the floor and press Maintenance."))
 	var other: String=Maintenance.POLICIES[(Maintenance.POLICIES.find(book.policy)+1)%Maintenance.POLICIES.size()]
 	link(L.f("Switch to the %s policy",L.t(policy_label(other))),func():
 		book.policy=other

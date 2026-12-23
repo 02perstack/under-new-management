@@ -5,6 +5,10 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Market due times a shop can meet (22 December)
 - Market orders now fall due one every 45 minutes instead of every 20, and urgent ones 20 minutes sooner instead of 40. Before, every firm was late on nearly every order, so delivery could not win work. Results from before cannot be compared with new ones (rules version 3).
 
+## Clearer wording (22 December)
+- A machine that lacks work now says "waiting for work" instead of "starved", the market counts shifts instead of steps, and "1 gaps" and "Lease a Assembly" are fixed, in English and Spanish.
+- A business whose work orders nobody can do, including one saved earlier, gets its machines back: the orders close and you repair from the floor.
+
 ## An ending for the campaign (21 December)
 - Campaign progress now lets you practise the stage you are on, or skip it by answering two questions. After the last stage comes a final challenge in a business you have not run, then an account of what was hard, what you now handle and what to practise next (#441).
 - From there you can replay the shift with another question, start another business, open free play or keep going. It is not a qualification.

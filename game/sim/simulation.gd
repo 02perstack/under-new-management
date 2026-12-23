@@ -2074,7 +2074,7 @@ func service_station(index: int) -> String:
 	if shift_ended(): return "Start the next shift before servicing equipment."
 	if index<0 or index>=s.stations.size(): return "Select a station first."
 	var station: Dictionary=s.stations[index]
-	if s.has(Maintenance.KEY):
+	if s.has(Maintenance.KEY) and (Maintenance.has_technician(self) or station.get("holds",{}).has("maintenance")):
 		if station.get("broken",false) or station.get("holds",{}).has("maintenance"): return "A maintenance work order already covers this machine."
 		return Maintenance.plan(self,index,int(s.minute))
 	if station.get("broken",false):

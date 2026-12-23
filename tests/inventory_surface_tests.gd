@@ -591,7 +591,7 @@ func constraint(game) -> void:
 	check(result.constraint.id=="Cutting" and result.constraint.cause=="capacity","Cutting is the constraint: "+str(result.constraint))
 	var marks: Array=surface.floor_marks().filter(func(mark): return mark.kind in ["constraint","symptom"])
 	var texts: Array=marks.map(func(mark): return mark.text)
-	check(marks.size()==4 and marks[0].kind=="constraint" and at(marks[0].cell,2,2) and texts.has("CONSTRAINT · limited processing capacity") and texts.has("blocked") and texts.has("starved") and texts.has("qualification shortage"),"the floor marks the constraint and each cause: "+str(texts))
+	check(marks.size()==4 and marks[0].kind=="constraint" and at(marks[0].cell,2,2) and texts.has("CONSTRAINT · limited processing capacity") and texts.has("blocked") and texts.has("waiting for work") and texts.has("qualification shortage"),"the floor marks the constraint and each cause: "+str(texts))
 	game.selected_station=0
 	game.refresh()
 	check(game.inspector.text.contains("CONSTRAINT · limited processing capacity") and game.inspector.tooltip_text.contains("busy 40 of 40 min"),"the inspector shows the constraint with its evidence: "+game.inspector.text)

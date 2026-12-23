@@ -88,7 +88,7 @@ static func options(model, kind: int=-1, target: int=-1) -> Array:
 		"capacity_minutes":model.SHIFT_LENGTH,"machines_after":count+1,"failure_risk":risk if count>0 else "normal","downtime":0,
 		"hits":[{"when":"on purchase","amount":price,"type":"capital spending"},{"when":"every minute after, as carrying","amount":carry,"type":"operating expense per shift"}]})
 	var lease: int=roundi(price*LEASE_PERCENT/100.0)
-	rows.append({"id":"lease","label":"Lease a %s" % stage,"spend":"operating","cash_now":lease,"per_shift":lease,
+	rows.append({"id":"lease","label":"Lease one %s machine" % stage,"spend":"operating","cash_now":lease,"per_shift":lease,
 		"capacity_minutes":model.SHIFT_LENGTH,"machines_after":count+1,"failure_risk":risk if count>0 else "normal","downtime":0,
 		"hits":[{"when":"at the start of every shift","amount":lease,"type":"operating expense"}]})
 	var shift_cost: int=roundi(model.wage_per_minute()*model.SHIFT_LENGTH*SHIFT_PREMIUM_PERCENT/100.0)

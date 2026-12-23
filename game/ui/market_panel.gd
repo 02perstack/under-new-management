@@ -46,7 +46,7 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	var busy: bool=shell.has_meta("market_busy")
 	# In the page's note, not rows of their own: the shell keeps keyboard focus by row number.
 	var note: Array[String]=damage(store)
-	note.append(L.f("Step %d · the market asks for %d orders each shift.",[market.step+1,market.demand]))
+	note.append(L.f("Shift %d · the market asks for %d orders each shift.",[market.step+1,market.demand]))
 	# Said in the note because the tables are above the scroll once Run has the focus.
 	if market.step==0: note.append(L.t("Set your price and stock, then press Run next shift further down the page."))
 	elif not busy and not store.last.is_empty(): note.append(L.f("Last round: you won %d orders, delivered %d and have %s. The full result is at the top of the page.",[store.last.firms[STUDENT].orders,store.last.firms[STUDENT].sales,money(store.last.firms[STUDENT].cash)]))
