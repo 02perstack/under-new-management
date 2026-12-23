@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Plant hazard learning scenarios (#497-#504). plant_hazard_cases_tests.gd plays each response on a Business 1 floor with the safety report book and checks measured exposure and hold. Teaches management judgement, no task procedure. Every case is not reviewed by a qualified person.",
+ "note": "Plant hazard learning scenarios (#497-#504). plant_hazard_cases_tests.gd plays each response on a Business 1 floor with the safety report book and checks measured exposure and hold. Teaches management judgement, no task procedure. Every case is not reviewed by a qualified person. Sources were opened and read on 2026-12-23.",
  "jurisdiction_profiles": [
   "New South Wales",
   "federal OSHA (general industry)"
@@ -86,26 +86,56 @@
     {
      "jurisdiction": "New South Wales",
      "type": "approved code of practice",
-     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "title": "SafeWork NSW, Managing the risks of plant in the workplace",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "amended December 2022",
+     "claim": "Guarding should be as hard to bypass or disable as is reasonably practicable, and an interlocked guard stops the machine or keeps it from running while it is open.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "New South Wales",
      "type": "regulator guidance",
-     "title": "Safety guards factsheet",
+     "title": "SafeWork NSW, Safety guards factsheet",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0004/586345/factsheet-safety-guards.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "SW09240 0619 (June 2019)",
+     "claim": "If a guard comes off for maintenance or cleaning, the plant must not be able to restart until the guard is back, as far as is reasonably practicable.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.212 General requirements for all machines",
+     "title": "OSHA, 29 CFR 1910.212 General requirements for all machines",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "no date shown on the page",
+     "claim": "Machines are guarded against point of operation and moving part hazards, and the guard must not be a hazard itself.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Arizona Environmental Health & Safety, Machine Guarding & Safeguarding of Machinery Program (L-OS-GU-001)",
+     "url": "https://ehs.arizona.edu/sites/default/files/2026-07/L-OS-GU-001-Rev-1-Machine-Guarding-Safeguarding-of-Machinery-Program.pdf",
+     "version": "Version 001, effective 7/30/2026",
+     "claim": "A machine whose guard is missing, damaged or ineffective is taken out of service at once, and safeguards should not interfere unreasonably with the work.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Maryland Environmental Safety, Sustainability and Risk, Machine Safeguarding Fact Sheet",
+     "url": "https://essr.umd.edu/about/occupational-safety-health/machine-shop-safety/machine-safeguarding-fact-sheet",
+     "version": "Written 5/98, reviewed 3/04",
+     "claim": "A guard is firmly fixed and not easily removed, and operators are told what to do when one is damaged, missing or inadequate.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "Canada",
+     "type": "university",
+     "title": "Haghighi, Jocelyn and Chinniah (Polytechnique Montréal and IRSST), Testing and Improving an ISO 14119-Inspired Tool to Prevent Bypassing Safeguards on Industrial Machines",
+     "url": "https://mdpi.com/2313-576X/6/3/42",
+     "version": "2020, Safety 6(3), 42",
+     "claim": "People bypass guards that slow or obstruct the work, so the design of the machine and guard, and what managers tolerate, both matter.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -120,11 +150,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "25d5e7362b386a77"
+    "version": 2,
+    "digest": "1fdca95329dc326d"
    }
   },
   {
@@ -177,10 +208,10 @@
      "pattern": "stop_fix",
      "benefit": "A shorter stop with a competent, authorised person.",
      "cost": "Depends on cover being found and the transfer of the plan being clear.",
-     "debrief": "Defensible if the handover of the plan is real, not a verbal 'it is fine'.",
+     "debrief": "Defensible if the handover of the plan is real, not a verbal 'it is fine', and the person is trained and authorised for this press, not only for the machines at their own site.",
      "es": {
       "label": "Traer a una persona autorizada de otra planta para una parada corta",
-      "debrief": "Es defendible si el traspaso del plan es real y no un 'está bien' verbal.",
+      "debrief": "Es defendible si el traspaso del plan es real, no un «está bien» de palabra, y si la persona tiene formación y autorización para esta prensa, no solo para las máquinas de su propia planta.",
       "benefit": "Una parada más corta, con una persona competente y autorizada.",
       "cost": "Depende de encontrar quien cubra el puesto y de que el plan se traspase con claridad."
      }
@@ -200,26 +231,56 @@
     {
      "jurisdiction": "New South Wales",
      "type": "approved code of practice",
-     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "title": "SafeWork NSW, Managing the risks of plant in the workplace",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "amended December 2022",
+     "claim": "An isolation procedure is a set of steps fixed in advance: energy sources are identified and isolated, stored energy is dealt with, and isolation points are locked before the work.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "New South Wales",
      "type": "regulator guidance",
-     "title": "Plant, equipment and machinery energy isolation guidelines",
-     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0004/1078177/plant-equipment-and-machinery-energy-isolation-guidelines.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "title": "SafeWork NSW, Isolation of plant - lock-out / tag-out factsheet",
+     "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0010/586342/factsheet-isolation-of-plant.pdf",
+     "version": "SW09240 0619 (June 2019)",
+     "claim": "Repair and maintenance follow a set isolation procedure, which works only when every energy source has been identified.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
+     "title": "OSHA, 29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended May 2, 2011",
+     "claim": "Only authorised employees doing the service work may lock out, under documented procedures, and clearing a jam can count as servicing.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Arizona State University Environmental Health and Safety, Control of Hazardous Energy Program: Lockout/tagout/verify",
+     "url": "https://www.asu.edu/ehs/documents/lockout-tagout-program.pdf",
+     "version": "2/24/2025",
+     "claim": "Energy sources are identified before work starts, and a plan is written first if no procedure exists for that machine.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Purdue University Environmental Health and Safety, Control of Hazardous Energy Program (Lockout/Tagout)",
+     "url": "https://www.purdue.edu/operations/ehs/safety/compliance-programs/loto/",
+     "version": "last updated July 12, 2024",
+     "claim": "Authorisation is given case by case for the equipment a person knows, not for every machine, and written procedures come before the service work.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Houston Environmental Health and Life Safety, Lockout/Tagout: A Program Manual",
+     "url": "https://uh.edu/ehs/manuals/files/lock-out-tag-out-program-manual.pdf",
+     "version": "Revised 11/12/18",
+     "claim": "Authorised employees are trained and show they are competent, and protection is handed over in an orderly way when people or shifts change.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -234,11 +295,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "bd399242e5a45b98"
+    "version": 2,
+    "digest": "64de837f2a1cda26"
    }
   },
   {
@@ -315,26 +377,65 @@
     {
      "jurisdiction": "New South Wales",
      "type": "approved code of practice",
-     "title": "Managing electrical risks in the workplace code of practice",
+     "title": "SafeWork NSW, Managing electrical risks in the workplace",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0010/50230/Managing-electrical-risks-in-the-workplace-COP.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "August 2019",
+     "claim": "Unsafe electrical equipment is disconnected and not reconnected until a competent person has repaired or tested it and found it safe, or it is replaced or removed for good.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "New South Wales",
      "type": "regulator guidance",
-     "title": "Electrical work",
+     "title": "SafeWork NSW, Electrical work",
      "url": "https://www.safework.nsw.gov.au/hazards-a-z/electrical-and-power/electrical-work",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "no date shown on the page",
+     "claim": "Tools used in rough conditions are inspected and tested regularly by a competent person, with a record or tag that shows the next test date.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.303 General requirements (Subpart S, design safety standards for electrical systems)",
+     "title": "OSHA, 29 CFR 1910.334 Use of equipment",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.334",
+     "version": "55 FR 46054, Nov. 1, 1990",
+     "claim": "Plug-in equipment is looked over before use on each shift, and a damaged item is out of service until it is repaired and tested safe.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "OSHA, 29 CFR 1910.303 General (electrical)",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.303",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended October 29, 2008",
+     "claim": "Electrical equipment must have no damaged parts that could affect safe operation.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "The University of Texas at Austin, Nonpermanent Electrical Inspection Program",
+     "url": "https://ehs.utexas.edu/sites/default/files/Nonpermanent-Electrical-Inspection-Program.pdf",
+     "version": "revision date 28 January 2020",
+     "claim": "Tools with a damaged case, cord or plug are taken out of use until a licensed electrician repairs or replaces them, and broken cord insulation is not repaired with tape.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Cornell University Environment, Health and Safety, 16.1.1 Common Electrical Hazards and Preventative Steps",
+     "url": "https://ehs.cornell.edu/book/export/html/1442",
+     "version": "no date shown on the page",
+     "claim": "Equipment with a damaged cord or plug or a cracked casing is not used, and only a qualified person attempts a repair.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "OpenStax (Rice University), University Physics Volume 2, 10.6 Household Wiring and Electrical Safety",
+     "url": "https://openstax.org/books/university-physics-volume-2/pages/10-6-household-wiring-and-electrical-safety",
+     "version": "2016",
+     "claim": "With worn insulation an appliance can keep working normally while its metal case is live, so working is not the same as safe.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -349,11 +450,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "4279ae688741e278"
+    "version": 2,
+    "digest": "832d428d443be3ab"
    }
   },
   {
@@ -429,26 +531,56 @@
     {
      "jurisdiction": "New South Wales",
      "type": "approved code of practice",
-     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "title": "SafeWork NSW, Managing the risks of plant in the workplace",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "amended December 2022",
+     "claim": "Separating people from mobile plant ranks above rules and reminders, and moving plant that could meet pedestrians needs a warning device.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "New South Wales",
      "type": "regulator guidance",
-     "title": "Safety around moving plant and vehicles 2023 findings report",
-     "url": "https://www.safework.nsw.gov.au/about-us/evaluation/findings-report-safety-around-moving-plant-and-vehicles-2023",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "title": "SafeWork NSW, Forklifts",
+     "url": "https://www.safework.nsw.gov.au/hazards-a-z/forklifts",
+     "version": "no date shown on the page",
+     "claim": "Physical separation is safest; where that is not possible, work is scheduled so people and forklifts are not in the same place at the same time.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.178 Powered industrial trucks",
+     "title": "OSHA, 29 CFR 1910.178 Powered industrial trucks",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended Nov. 18, 2016",
+     "claim": "Drivers slow down and sound the horn at cross aisles and where the view is blocked, and are trained on pedestrian traffic where they will drive.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "Australia",
+     "type": "professional institute",
+     "title": "Safety Institute of Australia (now Australian Institute of Health and Safety), OHS Body of Knowledge, Physical Hazards: Mobile Plant",
+     "url": "https://www.ohsbok.org.au/wp-content/uploads/2019/07/29-Mobile-Plant.pdf",
+     "version": "April 2012",
+     "claim": "Planning the workplace so pedestrians are not in the plant's area removes the risk; traffic management and training help but rank lower.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Ferris State University, Industrial Vehicles: Pedestrian and Vehicle Safety; Safe Loading Dock Operations",
+     "url": "https://www.ferris.edu/administration/adminandfinance/sherm/Safety/pdfs-docs/FSUIndustrialVehicle.pdf",
+     "version": "Rev. 2, February 14, 2020",
+     "claim": "Pedestrian and vehicle routes are separated, marked and signed, with proper crossing points where they meet.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Michigan State University Occupational and Environmental Medicine, MIFACE Investigation Report 08MI010 (forklift and pedestrian)",
+     "url": "https://oem.msu.edu/images/MiFACE/08MI010.pdf",
+     "version": "6/3/09",
+     "claim": "After a forklift struck a person on foot, the report advised the company to check whether its marked walkways were in the right place.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -463,11 +595,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "e64325fb328429a0"
+    "version": 2,
+    "digest": "18a7450851e0070e"
    }
   },
   {
@@ -491,10 +624,10 @@
      "pattern": "keep_running",
      "benefit": "The light is fixed immediately.",
      "cost": "The access is unplanned and nobody has judged it.",
-     "debrief": "Short does not mean low risk.",
+     "debrief": "A sound ladder can suit short, light work, but nobody has checked this ladder or the job. Short does not mean low risk.",
      "es": {
       "label": "Usar la escalera de al lado con otra persona sujetándola, porque son solo cinco minutos",
-      "debrief": "Corto no significa poco riesgo.",
+      "debrief": "Una escalera en buen estado puede servir para un trabajo corto y ligero, pero nadie ha revisado esta escalera ni el trabajo. Corto no significa de bajo riesgo.",
       "benefit": "La luz se arregla de inmediato.",
       "cost": "El acceso no está planificado y nadie lo ha valorado."
      }
@@ -544,18 +677,56 @@
     {
      "jurisdiction": "New South Wales",
      "type": "approved code of practice",
-     "title": "Managing the risk of falls at workplaces code of practice",
+     "title": "SafeWork NSW, Managing the risk of falls at workplaces",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0018/50076/Managing-the-risk-of-falls-at-workplaces-COP.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "August 2019",
+     "claim": "Work is done from the ground or solid construction where reasonably practicable; a ladder is only for access or for short, light work that can be done safely from it.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.28 Duty to have fall protection and falling object protection",
+     "title": "OSHA, 29 CFR 1910.28 Duty to have fall protection and falling object protection",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.28",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended Nov. 18, 2016",
+     "claim": "Protection is needed at an open edge four feet or more above a lower level; portable ladders are outside this section, and short jobs have no general exemption.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "federal OSHA (general industry)",
+     "type": "enforceable standard",
+     "title": "OSHA, 29 CFR 1910.23 Ladders",
+     "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.23",
+     "version": "last amended December 17, 2019",
+     "claim": "A ladder is inspected before its first use in each shift, and a defective one is tagged and taken out of service.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "Australia",
+     "type": "professional institute",
+     "title": "Australian Institute of Health and Safety, OHS Body of Knowledge, Gravitational Hazards",
+     "url": "https://www.ohsbok.org.au/wp-content/uploads/2019/11/27-Gravitational-hazards.pdf",
+     "version": "Second edition, 2019",
+     "claim": "Careful design, building and upkeep of a workplace can remove, or at least reduce, the risk of falls.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Florida State University Environmental Health and Safety, Fall Protection",
+     "url": "https://www.safety.fsu.edu/safety_manual/Fall%20Protection.pdf",
+     "version": "no date shown on the page",
+     "claim": "Removing the fall hazard comes first, then permanent protection, with a fall arrest system as the last line of defence.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "England",
+     "type": "university",
+     "title": "University of Warwick Health and Safety, Working at Height",
+     "url": "https://warwick.ac.uk/services/healthsafetywellbeing/guidance/work_heights",
+     "version": "last revised 24 November 2026",
+     "claim": "Work at height is avoided if at all possible, and short cuts to reach a height are not used.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -570,11 +741,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "8148cf3b44501a58"
+    "version": 2,
+    "digest": "5a55a816c97d6b90"
    }
   },
   {
@@ -651,18 +823,47 @@
     {
      "jurisdiction": "New South Wales",
      "type": "regulator guidance",
-     "title": "Confined spaces",
+     "title": "SafeWork NSW, Confined spaces",
      "url": "https://www.safework.nsw.gov.au/hazards-a-z/confined-spaces",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "no date shown on the page",
+     "claim": "The written risk assessment asks whether the work can be done without entry; entry needs a permit written by a competent person and a stand-by person outside who never goes in to rescue.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.146 Permit-required confined spaces",
+     "title": "OSHA, 29 CFR 1910.146 Permit-required confined spaces",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.146",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended Dec. 27, 2011",
+     "claim": "Spaces are identified and unauthorised entry is prevented; entry needs a written program, a permit, testing, an attendant, training and rescue arrangements.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Wisconsin-La Crosse, Occupational Safety Policy: Confined Space Entry",
+     "url": "https://www.uwlax.edu/globalassets/offices-services/ehs/confined-space-policy-march-2024.pdf",
+     "version": "Last update March 2024",
+     "claim": "Before a permit is authorised, supervisors first confirm that the work cannot be done without entering.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Georgia Institute of Technology Environmental Health and Safety, Confined Space Program",
+     "url": "https://ehs.gatech.edu/sites/default/files/confined_space_program.pdf",
+     "version": "no date shown on the page",
+     "claim": "Each entry has a named supervisor, attendant and entrant, the air is tested, and rescue procedures are set on the permit before anyone goes in.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "New South Wales",
+     "type": "university",
+     "title": "UNSW Sydney, Confined Spaces",
+     "url": "https://www.unsw.edu.au/planning-assurance/safety/resources/hazards/confined-space",
+     "version": "no date shown on the page; it names the 2011 Regulation",
+     "claim": "Nobody enters or works in a confined space without an entry permit.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -677,11 +878,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "bd9c08afc170310d"
+    "version": 2,
+    "digest": "714459e1de83d032"
    }
   },
   {
@@ -734,10 +936,10 @@
      "pattern": "stop_redesign",
      "benefit": "The job is done where it is, with the area cleared and watched.",
      "cost": "Clearing and checking takes time.",
-     "debrief": "Authorisation is defensible only if the area really is cleared.",
+     "debrief": "Authorisation is defensible only if the solvent and packaging really are gone and the fire watch stays on after the work stops.",
      "es": {
       "label": "Despejar el área y autorizar el trabajo con una persona de vigilancia",
-      "debrief": "La autorización es defendible solo si el área realmente está despejada.",
+      "debrief": "La autorización es defendible solo si el disolvente y los embalajes se han retirado de verdad y la vigilancia de incendios continúa cuando termina el trabajo.",
       "benefit": "El trabajo se hace donde está, con la zona despejada y vigilada.",
       "cost": "Despejar y comprobar lleva tiempo."
      }
@@ -757,18 +959,47 @@
     {
      "jurisdiction": "New South Wales",
      "type": "regulator guidance",
-     "title": "Hot work safety alert",
+     "title": "SafeWork NSW, Hot work safety alert",
      "url": "https://www.safework.nsw.gov.au/safety-alerts/safety-alerts/hot-work",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "14 September 2018",
+     "claim": "A hot work permit system with a hazard review, removal or covering of flammable material, and a fire watch person are expected.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.252 Welding, cutting and brazing: general requirements",
+     "title": "OSHA, 29 CFR 1910.252 General requirements (welding, cutting and brazing)",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.252",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended March 26, 2012",
+     "claim": "If the work cannot be moved, the fire hazards are; if neither can be moved or guarded, no welding. Combustibles within 35 feet call for a fire watch, which stays at least 30 minutes after the work.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "Carnegie Mellon University Environmental Health and Safety, Hot Work Guidelines",
+     "url": "https://www.cmu.edu/ehs/Fire-Safety/documents/hot-work-guidelines-2025.pdf",
+     "version": "Revision 2, October 2025",
+     "claim": "Hot work is avoided or moved outside where possible, and flammable liquids are taken out of the area or kept in a closed flammables cabinet before a permitted job starts.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "New South Wales",
+     "type": "university",
+     "title": "Western Sydney University, Hot works",
+     "url": "https://www.westernsydney.edu.au/whs/health-and-safety-topics/hot-works",
+     "version": "no date shown on the page",
+     "claim": "A permit comes before any hot work, and the fire watch continues for at least 30 minutes after it stops, with further checks after that.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "professional institute",
+     "title": "AIChE Center for Chemical Process Safety, Process Safety Beacon: Simultaneous Operations (SIMOPS)",
+     "url": "https://www.aiche.org/sites/default/files/202308beaconenglish.pdf",
+     "version": "August 2023",
+     "claim": "Permits are coordinated so that jobs such as draining flammables and welding do not happen in the same area at the same time.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -783,11 +1014,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "8a8846cf6edf81df"
+    "version": 2,
+    "digest": "e535497a961aca15"
    }
   },
   {
@@ -863,26 +1095,56 @@
     {
      "jurisdiction": "New South Wales",
      "type": "approved code of practice",
-     "title": "Managing the risks of plant in the workplace code of practice (2022)",
+     "title": "SafeWork NSW, Managing the risks of plant in the workplace",
      "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0019/52156/Code-of-practice_Managing-the-risks-of-plant-in-the-workplace_2022.pdf",
-     "version": "as listed by the regulator on 2026-12-11; edition not verified against the live page",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "amended December 2022",
+     "claim": "Lifting stays within the safe working limits of the plant, and loads are not suspended over or moved above people unless the plant is designed for that.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.176 Handling materials: general",
+     "title": "OSHA, 29 CFR 1910.176 Handling materials - general",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.176",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended October 24, 1978",
+     "claim": "Where mechanical handling equipment is used, aisles and doorways need safe clearance and are kept clear.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
      "type": "enforceable standard",
-     "title": "29 CFR 1910.179 Overhead and gantry cranes",
+     "title": "OSHA, 29 CFR 1910.179 Overhead and gantry cranes",
      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.179",
-     "version": "current eCFR text not re-read; edition unverified",
-     "claim": "Hazard and controls are summarised for teaching; clause numbers are deliberately not cited."
+     "version": "last amended Nov. 18, 2016",
+     "claim": "A crane is not loaded beyond its rated load and does not carry loads over people. The page does not say whether it covers a hoist on its own.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Wisconsin-Madison Facilities Planning & Management, Crane & Hoist Safety",
+     "url": "https://kb.wisc.edu/fpm/161177",
+     "version": "updated 2026-05-11",
+     "claim": "The weight is known and not guessed, no part of the lifting set-up goes beyond its rating, and a critical lift has a written plan.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Virginia Facilities Management, Hoist and Rigging Program (6HR00-2.0)",
+     "url": "https://www.fm.virginia.edu/docs/ohs/programs/2020/HoistRiggingProgram_20201216.pdf",
+     "version": "12.16.2020",
+     "claim": "A good lift depends on planning and communication, and the path of the load is marked off to warn people in the area.",
+     "checked": "2026-12-23"
+    },
+    {
+     "jurisdiction": "United States",
+     "type": "university",
+     "title": "University of Nebraska-Lincoln Environmental Health and Safety, Safe Operating Procedure: Hoists and Cranes",
+     "url": "https://ehs.unl.edu/sites/unl.edu.business-and-finance.university-operations.ehs/files/media/file/s-hoist_crane.pdf",
+     "version": "Revised 7/13",
+     "claim": "Operators are trained on the specific crane or hoist, nobody is under or near the load, and the path of travel is clear.",
+     "checked": "2026-12-23"
     }
    ],
    "es": {
@@ -897,11 +1159,12 @@
    "review": {
     "status": "not reviewed by a qualified person",
     "qualified_person_check": "outstanding",
-    "migrate_to": "#439 jurisdiction label mechanism when it lands"
+    "migrate_to": "#439 jurisdiction label mechanism when it lands",
+    "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "b7fa2331033c073f"
+    "version": 2,
+    "digest": "57af44ae6430fcf2"
    }
   }
  ]

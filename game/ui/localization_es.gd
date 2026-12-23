@@ -1637,6 +1637,7 @@ const UI={
 	"regulator guidance":"guía del organismo regulador",
 	"enforceable standard":"norma obligatoria",
 	"university":"universidad",
+	"professional institute":"instituto profesional",
 	"government":"gobierno",
 	"approved code of practice":"código de prácticas aprobado",
 	"law":"ley",

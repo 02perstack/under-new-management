@@ -158,29 +158,33 @@
       "research": {
         "duties": [
           {
-            "text": "Assembles, operates and checks parts at a workstation to a work instruction and visually inspects them.",
+            "text": "Works to specifications from work orders and blueprints, checks the quality of parts, and rotates through the tasks of a production process.",
             "source": "onet-51-2092"
           }
         ],
         "rhythm": [
           {
-            "text": "Repetitive paced work in short cycles, with a start-of-shift briefing and a handover at the end.",
+            "text": "Time pressure is common every day, and about half of the workers surveyed repeat the same motions almost all the time.",
             "source": "onet-51-2092"
           }
         ],
         "authority": [
           {
-            "text": "An operator follows the work instruction and reports problems; anyone can stop for danger. The formal stop-work action on the game's safety record is limited to the floor lead or general manager as a game setting, and restarting or overriding needs authority.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that every worker can start or ask for a temporary stop of work they believe is unsafe. The formal stop-work action on the game's safety record is limited to the floor lead or general manager as a game setting. That restarting or overriding needs authority is the game's rule too.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Machine guards must be kept in place and used; hazardous energy is controlled by lockout, done by authorised people.",
+            "text": "Machines must be guarded so that operators and people nearby are protected from the point of operation and moving parts.",
             "source": "osha-1910-212"
           },
           {
-            "text": "Workers have a right to raise safety concerns without retaliation.",
+            "text": "Lockout for servicing a machine is done only by authorised employees.",
+            "source": "osha-1910-147"
+          },
+          {
+            "text": "Nobody may be dismissed or treated worse for making a safety complaint or using a right under the Act.",
             "source": "osha-11c"
           }
         ],
@@ -188,26 +192,42 @@
           {
             "id": "onet-51-2092",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 51-2092.00, Team Assemblers",
-            "read_in_this_build": false
+            "title": "Team Assemblers, 51-2092.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/51-2092.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "osha-rp-2016",
+            "publisher": "U.S. OSHA",
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-1910-212",
             "publisher": "U.S. OSHA",
             "title": "29 CFR 1910.212 General requirements for all machines",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
+          },
+          {
+            "id": "osha-1910-147",
+            "publisher": "U.S. OSHA",
+            "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-11c",
             "publisher": "U.S. OSHA",
             "title": "Occupational Safety and Health Act of 1970, section 11(c)",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/oshact/section_11",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -373,29 +393,29 @@
       "research": {
         "duties": [
           {
-            "text": "Directs and coordinates the activities of a production crew, trains workers and still does some of the work.",
+            "text": "Directs and coordinates a production crew, trains workers or assigns the training, and may still set up and adjust machines.",
             "source": "onet-51-1011"
           },
           {
-            "text": "Job instruction in four steps: prepare the learner, present the job, have them try it, follow up.",
+            "text": "Job instruction in four steps: prepare the worker, present the operation, have them try it, follow up.",
             "source": "twi-ji"
           }
         ],
         "rhythm": [
           {
-            "text": "Start-of-shift briefing, assigning people to stations, solving problems as they arise, shift handover.",
+            "text": "Plans schedules and assignments to meet production goals, checks materials and equipment for faults, and confers with others to solve production problems.",
             "source": "onet-51-1011"
           }
         ],
         "authority": [
           {
-            "text": "Anyone can stop for danger. Authority for formal stop-work actions, spending and quality holds is set by the employer; the game models it as a per-shift limit and a list of allowed actions, not as a fact about any workplace.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that every worker can start or ask for a temporary stop of unsafe work, and that management defines and communicates safety responsibilities and authorities. The game models spending and quality holds as a per-shift limit and a list of allowed actions, not as a fact about any workplace.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Leaders support worker participation and act on reported hazards.",
+            "text": "Reports of hazards are followed up promptly, and workers are encouraged to report without fear of reprisal.",
             "source": "osha-rp-2016"
           }
         ],
@@ -403,26 +423,26 @@
           {
             "id": "onet-51-1011",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 51-1011.00, First-Line Supervisors of Production and Operating Workers",
-            "read_in_this_build": false
+            "title": "First-Line Supervisors of Production and Operating Workers, 51-1011.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/51-1011.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "twi-ji",
-            "publisher": "Training Within Industry Service, U.S. War Manpower Commission",
-            "title": "Job Instruction (1940s)",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4",
-            "read_in_this_build": false
+            "publisher": "War Manpower Commission, Training Within Industry Service",
+            "title": "The Training Within Industry Report, 1940-1945, September 1945",
+            "url": "https://www.govinfo.gov/content/pkg/GOVPUB-PR32_5200-00275cf1fd80a1d51995ae716fd38f34/html/GOVPUB-PR32_5200-00275cf1fd80a1d51995ae716fd38f34.htm",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -604,25 +624,25 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates production activities, including quality, cost, schedule and staffing.",
+            "text": "Directs production, decides staffing, inventory and work procedures from orders and schedules, sets budgets and monitors product standards.",
             "source": "onet-11-3051"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular review of production, quality and cost against plan, with decisions escalated to and from supervisors.",
+            "text": "Reviews production, quality and maintenance reports to find problems, and confers with staff to solve them.",
             "source": "onet-11-3051"
           }
         ],
         "authority": [
           {
-            "text": "Top management assigns and communicates responsibilities and authorities for the management system's roles.",
-            "source": "iso-9001"
+            "text": "OSHA recommends that management defines safety responsibilities and authorities and communicates them regularly. The game models a manager's authority as a spending limit and a list of allowed actions.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Management leadership of the safety programme and worker participation are the first elements of OSHA's recommended practices.",
+            "text": "Management leadership and worker participation are the first two core elements of OSHA's recommended practices.",
             "source": "osha-rp-2016"
           }
         ],
@@ -630,20 +650,18 @@
           {
             "id": "onet-11-3051",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3051.00, Industrial Production Managers",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-9001",
-            "publisher": "ISO",
-            "title": "ISO 9001:2015 Quality management systems, clause 5.3",
-            "read_in_this_build": false
+            "title": "Industrial Production Managers, 11-3051.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3051.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -1000,25 +1018,25 @@
       "research": {
         "duties": [
           {
-            "text": "Supervises and coordinates mechanics and repairers, assigns and schedules work, and checks completed work.",
+            "text": "Sets the order of work and crew assignments by priority, equipment and skill, and inspects and tests finished work.",
             "source": "onet-49-1011"
           }
         ],
         "rhythm": [
           {
-            "text": "Daily balance of breakdown calls against planned and preventive work, with handovers between shifts.",
+            "text": "Schedules repair, installation and maintenance, watches parts stocks and shop conditions, and keeps maintenance records. Balancing breakdowns against planned work is this exercise's own problem, not a task the page names.",
             "source": "onet-49-1011"
           }
         ],
         "authority": [
           {
-            "text": "Who may release a machine back to production is set by the employer's programme; the game models it as the floor role's allowed actions.",
-            "source": "iso-45001"
+            "text": "The employer's written energy control procedures set out authorisation and the steps for removing locks and testing. Who may release a machine back to production is modelled in the game as the floor role's allowed actions.",
+            "source": "osha-1910-147"
           }
         ],
         "safety": [
           {
-            "text": "Servicing machines requires control of hazardous energy by lockout or tagout, done by authorised employees.",
+            "text": "Servicing where a machine could start or release stored energy needs lockout or tagout, done only by authorised employees.",
             "source": "osha-1910-147"
           }
         ],
@@ -1026,20 +1044,18 @@
           {
             "id": "onet-49-1011",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 49-1011.00, First-Line Supervisors of Mechanics, Installers, and Repairers",
-            "read_in_this_build": false
+            "title": "First-Line Supervisors of Mechanics, Installers, and Repairers, 49-1011.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/49-1011.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-1910-147",
             "publisher": "U.S. OSHA",
             "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -1214,25 +1230,25 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates quality assurance programmes and formulates quality control policies.",
+            "text": "Formulates quality control policies, identifies quality problems and recommends solutions, and stops production when serious product defects are found.",
             "source": "onet-11-3051-01"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular review of nonconformities and corrective actions, with escalation when a customer may be affected.",
+            "text": "Reports on nonconformance, daily production quality, root causes and trends, and shares quality information with other departments, vendors and contractors.",
             "source": "onet-11-3051-01"
           }
         ],
         "authority": [
           {
-            "text": "Nonconforming outputs are identified and controlled to prevent unintended use or delivery; release needs authorisation and retained records.",
-            "source": "iso-9001"
+            "text": "One published rule, for nuclear storage in the United States, requires nonconforming parts to be identified, segregated, documented and reviewed, then accepted, rejected, repaired or reworked under documented procedures, so none is used by mistake. It is an example of the practice, not the rule for this plant.",
+            "source": "cfr-10-72-170"
           }
         ],
         "safety": [
           {
-            "text": "Leaders act on reported hazards and support worker participation, including in quality checks on the floor.",
+            "text": "Reports of hazards are followed up promptly, and workers take part in the safety programme.",
             "source": "osha-rp-2016"
           }
         ],
@@ -1240,20 +1256,26 @@
           {
             "id": "onet-11-3051-01",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3051.01, Quality Control Systems Managers",
-            "read_in_this_build": false
+            "title": "Quality Control Systems Managers, 11-3051.01, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3051.01",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-9001",
-            "publisher": "ISO",
-            "title": "ISO 9001:2015 Quality management systems, clauses 8.5.2 and 8.7",
-            "read_in_this_build": false
+            "id": "cfr-10-72-170",
+            "publisher": "Legal Information Institute, Cornell Law School",
+            "title": "10 CFR 72.170 Nonconforming materials, parts, or components",
+            "url": "https://www.law.cornell.edu/cfr/text/10/72.170",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -1980,56 +2002,76 @@
       "research": {
         "duties": [
           {
-            "text": "Directs financial activities such as preparing budgets, financial reports and cash forecasts for decision makers.",
+            "text": "Directs budgets, financial statements and forecasts of the financial position, and monitors cash flow and reserves.",
             "source": "onet-11-3031-01"
           },
           {
-            "text": "A cash flow forecast sets expected receipts and payments by period, separately from profit.",
-            "source": "bvic-forecast"
+            "text": "A cash flow forecast puts receipts and payments in the month the cash moves, because cash is not the same as profit.",
+            "source": "bw-forecast"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular reconciliation of actual cash against the forecast, with the forecast rolled forward each period.",
-            "source": "bvic-forecast"
+            "text": "Compares actual cash with the forecast, revises the months that remain when the difference matters, and looks at cash at least weekly.",
+            "source": "bw-forecast"
           }
         ],
         "authority": [
           {
-            "text": "Cash flows are classified as operating, investing or financing; borrowing and repaying principal are financing, not expense.",
+            "text": "Cash flows are classified as operating, investing or financing, and borrowings belong to financing.",
             "source": "ifrs-ias-7"
+          },
+          {
+            "text": "Repaying loan principal is a financing cash flow, while interest expense is counted under operating.",
+            "source": "openstax-16-2"
           }
         ],
         "safety": [
           {
-            "text": "Top management provides the resources the safety system needs, so safety spending is not a lever to close a cash gap.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that management provides the resources the safety programme needs and builds them into budgets. The game therefore does not offer safety spending as a way to close a cash gap.",
+            "source": "osha-rp-2016"
           }
         ],
         "sources": [
           {
             "id": "onet-11-3031-01",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3031.01, Treasurers and Controllers",
-            "read_in_this_build": false
+            "title": "Treasurers and Controllers, 11-3031.01, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3031.01",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "bvic-forecast",
-            "publisher": "Business Victoria",
-            "title": "Cash flow forecasting (https://business.vic.gov.au/business-information/finance/cash-flow/cash-flow-forecasting)",
-            "read_in_this_build": false
+            "id": "bw-forecast",
+            "publisher": "Business Wales, Welsh Government",
+            "title": "Cashflow forecast, last updated 3 December 2026",
+            "url": "https://businesswales.gov.wales/node/8824",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "ifrs-ias-7",
             "publisher": "IFRS Foundation",
-            "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)",
-            "read_in_this_build": false
+            "title": "IAS 7 Statement of Cash Flows, summary page",
+            "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "openstax-16-2",
+            "publisher": "OpenStax, Rice University",
+            "title": "Principles of Accounting, Volume 1: Financial Accounting, section 16.2, 2019",
+            "url": "https://openstax.org/books/principles-financial-accounting/pages/16-2-differentiate-between-operating-investing-and-financing-activities",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
+          },
+          {
+            "id": "osha-rp-2016",
+            "publisher": "U.S. OSHA",
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },

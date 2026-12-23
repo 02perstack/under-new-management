@@ -9,12 +9,8 @@ const LegalBasis=preload("res://game/sim/safety_basis.gd")
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
 const SOURCED=["cm5-service-level","crm1-crew-resource-management","fi4-break-even","fi5-capital-budgeting","hop27-human-performance","hp11-safety-quality-cost-tradeoff","hp12-target-gaming","hp27-problem-analysis","hp27-safety-ii-resilience","hp3-precursor-severity","hp4-critical-control-verification","hp5-demand-driven-buffers","hp8-bad-news-up","hp9-operator-early-fault-finding","le13-takt-line-balancing","le16-oee","le2-eight-wastes","le4-standard-work","lr35-union-organizing-decision","ma1-asset-criticality","ma10-run-to-failure","ma11-reliability-block-diagrams","ma12-mtbf-mttr","ma2-rcm","ma3-fmeca","ma4-risk-based-inspection","ma5-tpm-six-losses","ma6-autonomous-maintenance","ma7-condition-based","ma8-monitoring-technique","ma9-pm-optimisation","qu1-control-charts","qu2-process-capability","qu3-gauge-study","sa1-hierarchy-of-controls","sa2-risk-matrix","sa24-machine-guarding","sa25-electrical-safety","sa26-work-at-height","sa27-confined-space","sa28-lifting-operations","sa3-job-safety-analysis","sa4-human-performance-learning","sa7-energy-isolation","sa8-permit-to-work","su1-reorder-eoq","su2-abc-xyz","su3-demand-forecasting","su4-forecast-accuracy","us10-tariff-cost","us11-workers-comp-two-states","us9-overtime-pay","wa11-mobile-plant-and-people"]
 
-## The hazard cases still short of three such sources, so still hidden: the first eight, now full method modules (#497-#504).
-const UNSOURCED_CASES=["machine-guarding", "stored-energy", "electrical-hazard", "mobile-plant-and-people", "work-at-height", "confined-space", "hot-work", "heavy-lift"]
-
-## The draft label a lesson's own sources earn, worked out from the pinned list and not from the code under test.
-func label(entry: Dictionary, lang: String="en") -> String:
-	if str(entry.id) in UNSOURCED_CASES: return "Draft, not reviewed by a qualified person; sources not yet recorded" if lang=="en" else "Borrador, no revisado por una persona cualificada; fuentes aún sin registrar"
+## The draft label every shipped lesson earns now that all 32 record their sources (#497-#531).
+func label(lang: String="en") -> String:
 	return "Research-based, not reviewed by a qualified person" if lang=="en" else "Basado en investigación, no revisado por una persona cualificada"
 
 func link(game, text: String) -> Button:
@@ -45,10 +41,9 @@ func run() -> void:
 	L.install()
 	L.select_locale("en")
 	var cases: Array=Ui.cases()
-	check(cases.size()>=8,"the screen reads every listed case (%d)" % cases.size())
+	check(cases.size()==32 and Ui.player_cases().size()==32,"a player can open all 32 lessons (%d of %d)" % [Ui.player_cases().size(),cases.size()])
 	for entry in cases:
-		check(Ui.sourced(entry)==(str(entry.id) not in UNSOURCED_CASES),"%s is %s" % [entry.id,"still short of a source" if str(entry.id) in UNSOURCED_CASES else "sourced"])
-		if str(entry.id) in UNSOURCED_CASES: continue
+		check(Ui.sourced(entry),"%s records three university or institute sources" % entry.id)
 		check(entry.sources.all(func(s): return str(s.url).begins_with("https://") and str(s.checked).length()==10),str(entry.id)+" cites only real, dated links")
 		check(["New South Wales","federal OSHA"].all(func(place): return entry.sources.any(func(s): return str(s.jurisdiction).contains(place))),str(entry.id)+" cites New South Wales and federal OSHA")
 	var game=load("res://main.tscn").instantiate()
@@ -74,15 +69,20 @@ func run() -> void:
 		broken[bad[0]]=bad[1]
 		check(not Ui.sourced({"sources":three.slice(0,2)+[broken]}),"a source with %s '%s' does not count" % bad)
 	check(not Ui.sourced({}) and not Ui.sourced({"sources":"to be confirmed"}),"missing or malformed sources hide the lesson")
+	var bare: Dictionary=cases[0].duplicate(true)
+	bare.sources=bare.sources.filter(func(s): return str(s.type) not in ["university","professional institute"])
+	Ui.show_case(game,str(bare.id),-1,[bare].filter(Ui.sourced))
+	check(not game.report_text.text.contains(str(bare.evidence_trail[0])),"a player cannot open a lesson that has only regulator sources")
+	check(Ui.basis_line(bare).contains("Draft, not reviewed by a qualified person; sources not yet recorded"),"a lesson short of sources says so")
 	Ui.show_list(game,cases)
 	check(game.report_text.text.contains("draft, not reviewed") and game.report_text.text.contains("not a task procedure"),"the list carries the draft label")
 	for entry in cases:
 		check(link(game,str(entry.title))!=null,"the list offers "+str(entry.id))
 	for entry in cases:
 		Ui.show_case(game,str(entry.id),-1,cases)
-		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains(label(entry)),str(entry.id)+" shows its evidence and review status")
+		check(game.report_text.text.contains(str(entry.evidence_trail[0])) and game.report_text.text.contains(label()),str(entry.id)+" shows its evidence and review status")
 		var basis: String=Ui.basis_line(entry)
-		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains(label(entry)) and game.report_text.text.contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
+		check(basis.contains("New South Wales") and basis.contains("federal OSHA") and basis.contains(label()) and game.report_text.text.contains(basis),str(entry.id)+" names the jurisdictions it rests on, unreviewed")
 		check(entry.responses.all(func(r): return link(game,str(r.label))!=null),str(entry.id)+" offers every response")
 		var bad: Dictionary=entry.responses.filter(func(r): return not r.defensible)[0]
 		link(game,str(bad.label)).pressed.emit()
@@ -97,12 +97,12 @@ func run() -> void:
 	check(game.report_text.text.contains(str(cases[0].responses[0].es.benefit)) and game.report_text.text.contains("Nueva Gales del Sur"),"the benefit, cost and places read in Spanish")
 	Ui.show_case(game,str(cases[0].id),-1,cases)
 	check(game.report_text.text.contains(str(cases[0].es.situation)) and link(game,str(cases[0].responses[0].es.label))!=null,"the lesson shows Spanish when Spanish is chosen")
-	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains(label(cases[0],"es")),"the basis line shows Spanish when Spanish is chosen")
+	check(game.report_text.text.contains("Se basa en") and game.report_text.text.contains(label("es")),"the basis line shows Spanish when Spanish is chosen")
 	for entry in cases:
-		check(Ui.basis_line(entry).contains(label(entry,"es")),str(entry.id)+" shows its draft label in Spanish")
+		check(Ui.basis_line(entry).contains(label("es")),str(entry.id)+" shows its draft label in Spanish")
 	L.select_locale("en")
 	for entry in cases:
-		check(Ui.basis_line(entry).contains(label(entry)),str(entry.id)+" shows its draft label in English")
+		check(Ui.basis_line(entry).contains(label()),str(entry.id)+" shows its draft label in English")
 	var recorded: Dictionary={"sources":[]}
 	for n in 3: recorded.sources.append({"type":"university","url":"https://example.edu/%d" % n,"jurisdiction":"England","checked":"2026-12-17"})
 	check(Ui.basis_line(recorded).contains("Research-based, not reviewed by a qualified person"),"#1245 ACC-2605 a lesson with three recorded sources shows the tier 2 policy label")
