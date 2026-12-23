@@ -116,7 +116,7 @@
 		},
 		{
 			"en": "How big a difference still counts as right. The US audit office found sites with 0% for all items and others with up to 5%. The Arkansas review quotes 0.5%, 1% and 5% for A, B and C. This module uses 0%, 3% and 5%.",
-			"es": "Qué diferencia se acepta aún como correcta. La oficina de auditoría de EE. UU. vio sitios con 0% para todo y otros con hasta el 5%. La revisión de Arkansas cita 0.5%, 1% y 5% para A, B y C. Este módulo usa 0%, 3% y 5%."
+			"es": "Qué diferencia se acepta aún como correcta. La oficina de auditoría de EE. UU. vio sitios con 0% para todo y otros con hasta el 5%. La revisión de Arkansas cita 0,5%, 1% y 5% para A, B y C. Este módulo usa 0%, 3% y 5%."
 		},
 		{
 			"en": "Whether the counter may see the record. The audit office calls counting without it one of the strongest controls. Two authors quoted in the Arkansas review show the number, because it is faster and finds the places that look wrong.",
@@ -135,7 +135,7 @@
 			},
 			{
 				"en": "In case 1 the item numbers, 46,000 counts and 184 a day are printed in a training company's example. The percentage in case 2 follows the audit office's printed formula. All other figures are the module's own.",
-				"es": "En el caso 1, el número de artículos, los 46,000 conteos y los 184 al día están impresos en el ejemplo de una empresa de formación. El porcentaje del caso 2 sigue la fórmula impresa de la oficina de auditoría. Las demás cifras son propias del módulo."
+				"es": "En el caso 1, el número de artículos, los 46.000 conteos y los 184 al día están impresos en el ejemplo de una empresa de formación. El porcentaje del caso 2 sigue la fórmula impresa de la oficina de auditoría. Las demás cifras son propias del módulo."
 			}
 		],
 		"not_covered": [
@@ -170,12 +170,12 @@
 			},
 			"brief": {
 				"en": "Counting a few items every day, all year, is called cycle counting. A warehouse has 10,000 items, already sorted into A, B and C by yearly value. Work out how much counting a plan means.",
-				"es": "Contar unos pocos artículos cada día, todo el año, se llama conteo cíclico. Un almacén tiene 10,000 artículos, ya clasificados en A, B y C por valor anual. Calcula cuánto trabajo supone un plan."
+				"es": "Contar unos pocos artículos cada día, todo el año, se llama conteo cíclico. Un almacén tiene 10.000 artículos, ya clasificados en A, B y C por valor anual. Calcula cuánto trabajo supone un plan."
 			},
 			"sheet": [
 				{
 					"en": "Plan 1 (a published example): 2,000 A items 12 times a year, 3,000 B items 4 times, 5,000 C items 2 times.",
-					"es": "Plan 1 (un ejemplo publicado): 2,000 artículos A 12 veces al año, 3,000 B 4 veces, 5,000 C 2 veces."
+					"es": "Plan 1 (un ejemplo publicado): 2.000 artículos A 12 veces al año, 3.000 B 4 veces, 5.000 C 2 veces."
 				},
 				{
 					"en": "Plan 2 (counts a university review calls typical): A 4 times, B 2 times, C once.",
@@ -206,7 +206,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "2,000 x 12 + 3,000 x 4 + 5,000 x 2 = 46,000.",
-							"es": "2,000 x 12 + 3,000 x 4 + 5,000 x 2 = 46,000."
+							"es": "2.000 x 12 + 3.000 x 4 + 5.000 x 2 = 46.000."
 						},
 						"errors": [
 							{
@@ -232,7 +232,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "46,000 / 250 = 184.",
-							"es": "46,000 / 250 = 184."
+							"es": "46.000 / 250 = 184."
 						},
 						"errors": [
 							{
@@ -258,7 +258,7 @@
 						"tolerance": 0.01,
 						"why": {
 							"en": "184 x 5 = 920 minutes a day. 920 / 400 = 2.3, so three people.",
-							"es": "184 x 5 = 920 minutos al día. 920 / 400 = 2.3, así que tres personas."
+							"es": "184 x 5 = 920 minutos al día. 920 / 400 = 2,3, así que tres personas."
 						},
 						"errors": [
 							{
@@ -284,7 +284,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "(2,000 x 4 + 3,000 x 2 + 5,000 x 1) / 250 = 19,000 / 250 = 76. One person can do it.",
-							"es": "(2,000 x 4 + 3,000 x 2 + 5,000 x 1) / 250 = 19,000 / 250 = 76. Una persona puede hacerlo."
+							"es": "(2.000 x 4 + 3.000 x 2 + 5.000 x 1) / 250 = 19.000 / 250 = 76. Una persona puede hacerlo."
 						},
 						"errors": [
 							{
@@ -328,7 +328,7 @@
 				},
 				{
 					"en": "C, record / count: gloves 250 / 241. Labels 100 / 100. Bolts 6,000 / 5,760. Tape ($3) 60 / 54. Washers 900 / 900.",
-					"es": "C, registro / conteo: guantes 250 / 241. Etiquetas 100 / 100. Tornillos 6,000 / 5,760. Cinta ($3) 60 / 54. Arandelas 900 / 900."
+					"es": "C, registro / conteo: guantes 250 / 241. Etiquetas 100 / 100. Tornillos 6.000 / 5.760. Cinta ($3) 60 / 54. Arandelas 900 / 900."
 				},
 				{
 					"en": "Production plans jobs from the records. A normal job needs three different parts.",
@@ -422,7 +422,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "0.6 x 0.6 x 0.6 = 0.216. About four jobs in five meet a wrong record. At 95% it would be one in seven.",
-							"es": "0.6 x 0.6 x 0.6 = 0.216. Unos cuatro de cada cinco trabajos topan con un registro malo. Con el 95% sería uno de cada siete."
+							"es": "0,6 x 0,6 x 0,6 = 0,216. Unos cuatro de cada cinco trabajos topan con un registro malo. Con el 95% sería uno de cada siete."
 						},
 						"errors": [
 							{
@@ -506,11 +506,11 @@
 				},
 				{
 					"en": "20 A items: motors, pump kits. Cause: typed in hours after they reach the shelf. Hours 2 / 8 / 24 / 12 / 18. Loss $3,000 / 1,500 / 900 / 900 / 450.",
-					"es": "20 artículos A: motores, kits de bomba. Causa: se anotan horas después de llegar al estante. Horas 2 / 8 / 24 / 12 / 18. Pérdida $3,000 / 1,500 / 900 / 900 / 450."
+					"es": "20 artículos A: motores, kits de bomba. Causa: se anotan horas después de llegar al estante. Horas 2 / 8 / 24 / 12 / 18. Pérdida $3.000 / 1.500 / 900 / 900 / 450."
 				},
 				{
 					"en": "60 B items: seals, couplings. Cause: look-alikes in neighbouring bins. Hours 6 / 24 / 72 / 26 / 44. Loss $2,400 / 1,200 / 720 / 720 / 360.",
-					"es": "60 artículos B: sellos, acoplamientos. Causa: artículos parecidos en cajas vecinas. Horas 6 / 24 / 72 / 26 / 44. Pérdida $2,400 / 1,200 / 720 / 720 / 360."
+					"es": "60 artículos B: sellos, acoplamientos. Causa: artículos parecidos en cajas vecinas. Horas 6 / 24 / 72 / 26 / 44. Pérdida $2.400 / 1.200 / 720 / 720 / 360."
 				},
 				{
 					"en": "200 C items: screws, tape, labels. Cause: handfuls taken without a slip. Hours 20 / 80 / 240 / 60 / 120. Loss $800 / 400 / 240 / 240 / 120.",
@@ -518,11 +518,11 @@
 				},
 				{
 					"en": "10 cheap C items that stop a machine. Cause: kept in two places, one of them unwritten. Hours 1 / 4 / 12 / 7 / 10. Loss $4,000 / 2,000 / 1,200 / 1,200 / 600.",
-					"es": "10 artículos C baratos que paran una máquina. Causa: están en dos sitios y uno no consta. Horas 1 / 4 / 12 / 7 / 10. Pérdida $4,000 / 2,000 / 1,200 / 1,200 / 600."
+					"es": "10 artículos C baratos que paran una máquina. Causa: están en dos sitios y uno no consta. Horas 1 / 4 / 12 / 7 / 10. Pérdida $4.000 / 2.000 / 1.200 / 1.200 / 600."
 				},
 				{
 					"en": "30 items cut to length: hose, cable. Cause: offcuts are never booked. Hours 3 / 12 / 36 / 15 / 24. Loss $3,600 / 1,800 / 1,080 / 1,080 / 540.",
-					"es": "30 artículos que se cortan: manguera, cable. Causa: los recortes nunca se anotan. Horas 3 / 12 / 36 / 15 / 24. Pérdida $3,600 / 1,800 / 1,080 / 1,080 / 540."
+					"es": "30 artículos que se cortan: manguera, cable. Causa: los recortes nunca se anotan. Horas 3 / 12 / 36 / 15 / 24. Pérdida $3.600 / 1.800 / 1.080 / 1.080 / 540."
 				},
 				{
 					"en": "Loss is what wrong records cost in a year: stopped machines, rushed orders, wrong parts sent.",
@@ -635,7 +635,7 @@
 						"show": true,
 						"text": {
 							"en": "No more than $4,500 lost a year.",
-							"es": "No más de $4,500 perdidos al año."
+							"es": "No más de $4.500 perdidos al año."
 						},
 						"why": {
 							"en": "Too much still goes wrong. Where does removing the cause save more than another count?",
@@ -842,7 +842,7 @@
 					"id": "gear",
 					"label": {
 						"en": "Gearboxes ($1,500): record 6, first count 5",
-						"es": "Reductoras ($1,500): registro 6, primer conteo 5"
+						"es": "Reductoras ($1.500): registro 6, primer conteo 5"
 					}
 				},
 				{
@@ -2189,8 +2189,8 @@
 				"es": "Una persona que prepara pedidos sale a menudo en la lista de errores. ¿Cómo buscas la causa sin que la gente empiece a ocultar fallos?"
 			},
 			{
-				"en": "One store found 65% of its records wrong. What would you check first in your own?",
-				"es": "Una cadena halló mal el 65% de sus registros. ¿Qué mirarías primero en los tuyos?"
+				"en": "A chain of 37 stores found 65% of its records wrong. What would you check first in your own?",
+				"es": "Una cadena de 37 tiendas halló mal el 65% de sus registros. ¿Qué mirarías primero en los tuyos?"
 			}
 		],
 		"course_topics": [

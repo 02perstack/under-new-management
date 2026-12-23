@@ -151,7 +151,7 @@
 				},
 				{
 					"en": "Safety stock = z x that. You want to get through 95 of 100 waits: z = 1.645.",
-					"es": "Existencias de seguridad = z x ese valor. Quieres superar 95 de cada 100 esperas: z = 1.645."
+					"es": "Existencias de seguridad = z x ese valor. Quieres superar 95 de cada 100 esperas: z = 1,645."
 				},
 				{
 					"en": "Steadier supplier: 10 days, SD 4. Faster supplier: 8 days, SD 5.",
@@ -178,7 +178,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "Square root of (10 x 15² + 20² x 5²) = square root of 12,250 = 110.7.",
-							"es": "Raíz de (10 x 15² + 20² x 5²) = raíz de 12,250 = 110.7."
+							"es": "Raíz de (10 x 15² + 20² x 5²) = raíz de 12.250 = 110,7."
 						},
 						"errors": [
 							{
@@ -196,7 +196,7 @@
 								"misconception": "add_sds",
 								"why": {
 									"en": "You added 47.4 and 100. Two independent swings rarely peak together: square them, add, then take the root.",
-									"es": "Has sumado 47.4 y 100. Dos variaciones independientes rara vez coinciden en su máximo: eleva al cuadrado, suma y saca la raíz."
+									"es": "Has sumado 47,4 y 100. Dos variaciones independientes rara vez coinciden en su máximo: eleva al cuadrado, suma y saca la raíz."
 								}
 							}
 						]
@@ -213,7 +213,7 @@
 						"tolerance": 1,
 						"why": {
 							"en": "1.645 x 110.7 = 182.",
-							"es": "1.645 x 110.7 = 182."
+							"es": "1,645 x 110,7 = 182."
 						},
 						"errors": [
 							{
@@ -248,7 +248,7 @@
 						"tolerance": 1,
 						"why": {
 							"en": "1.645 x square root of (2,250 + 6,400) = 1.645 x 93 = 153. That is 29 units less.",
-							"es": "1.645 x raíz de (2,250 + 6,400) = 1.645 x 93 = 153. Son 29 unidades menos."
+							"es": "1,645 x raíz de (2.250 + 6.400) = 1,645 x 93 = 153. Son 29 unidades menos."
 						}
 					},
 					{
@@ -263,7 +263,7 @@
 						"tolerance": 1,
 						"why": {
 							"en": "1.645 x square root of (1,800 + 10,000) = 1.645 x 108.6 = 179. Only 3 units less. Speed helps the pipeline, not the buffer.",
-							"es": "1.645 x raíz de (1,800 + 10,000) = 1.645 x 108.6 = 179. Solo 3 unidades menos. La rapidez reduce lo que está en camino, no el colchón."
+							"es": "1,645 x raíz de (1.800 + 10.000) = 1,645 x 108,6 = 179. Solo 3 unidades menos. La rapidez reduce lo que está en camino, no el colchón."
 						},
 						"errors": [
 							{
@@ -351,7 +351,7 @@
 				},
 				{
 					"en": "Demand: 40 bearings a day, SD 8. You want 95%: z = 1.645.",
-					"es": "Demanda: 40 rodamientos al día, DE 8. Quieres el 95%: z = 1.645."
+					"es": "Demanda: 40 rodamientos al día, DE 8. Quieres el 95%: z = 1,645."
 				},
 				{
 					"en": "For the SD of a few measured values, divide the squares by one less than their number (9 - 1 = 8).",
@@ -447,7 +447,7 @@
 						"tolerance": 1,
 						"why": {
 							"en": "Square root of (7 x 8² + 40² x 3²) = 121.9. 1.645 x 121.9 = 200.4.",
-							"es": "Raíz de (7 x 8² + 40² x 3²) = 121.9. 1.645 x 121.9 = 200.4."
+							"es": "Raíz de (7 x 8² + 40² x 3²) = 121,9. 1,645 x 121,9 = 200,4."
 						},
 						"errors": [
 							{
@@ -482,7 +482,7 @@
 						"tolerance": 1,
 						"why": {
 							"en": "7 x 40 + 200.4 = 480.4. In practice: 481.",
-							"es": "7 x 40 + 200.4 = 480.4. En la práctica: 481."
+							"es": "7 x 40 + 200,4 = 480,4. En la práctica: 481."
 						},
 						"errors": [
 							{
@@ -557,23 +557,23 @@
 				},
 				{
 					"en": "Bearings: 40 a day, SD 8. 7 days, SD 3 (promised 5). Cost $120 / 800 / 1,135 / 600. Empty shelves 6.6 / 0.5 / 0.1 / 0.5.",
-					"es": "Rodamientos: 40 al día, DE 8. 7 días, DE 3 (prometidos 5). Costo $120 / 800 / 1,135 / 600. Estantes vacíos 6.6 / 0.5 / 0.1 / 0.5."
+					"es": "Rodamientos: 40 al día, DE 8. 7 días, DE 3 (prometidos 5). Costo $120 / 800 / 1.135 / 600. Estantes vacíos 6,6 / 0,5 / 0,1 / 0,5."
 				},
 				{
 					"en": "Motors: 2 a day, SD 1. 20 days, SD 10 (promised 15). Cost $190 / 1,010 / 1,430 / 770. Empty shelves 3.4 / 0.3 / 0.06 / 0.3.",
-					"es": "Motores: 2 al día, DE 1. 20 días, DE 10 (prometidos 15). Costo $190 / 1,010 / 1,430 / 770. Estantes vacíos 3.4 / 0.3 / 0.06 / 0.3."
+					"es": "Motores: 2 al día, DE 1. 20 días, DE 10 (prometidos 15). Costo $190 / 1.010 / 1.430 / 770. Estantes vacíos 3,4 / 0,3 / 0,06 / 0,3."
 				},
 				{
 					"en": "Packing film: 100 a day, SD 40. 5 days, SD 0.5 (promised 5). Cost $295 / 335 / 475 / 600. Empty shelves 1.5 / 1.0 / 0.2 / 1.0.",
-					"es": "Película de embalaje: 100 al día, DE 40. 5 días, DE 0.5 (prometidos 5). Costo $295 / 335 / 475 / 600. Estantes vacíos 1.5 / 1.0 / 0.2 / 1.0."
+					"es": "Película de embalaje: 100 al día, DE 40. 5 días, DE 0,5 (prometidos 5). Costo $295 / 335 / 475 / 600. Estantes vacíos 1,5 / 1,0 / 0,2 / 1,0."
 				},
 				{
 					"en": "Seals: 15 a day, SD 5. 10 days, SD 5 (promised 8). Cost $70 / 380 / 535 / 465. Empty shelves 6.4 / 0.6 / 0.12 / 0.6.",
-					"es": "Sellos: 15 al día, DE 5. 10 días, DE 5 (prometidos 8). Costo $70 / 380 / 535 / 465. Estantes vacíos 6.4 / 0.6 / 0.12 / 0.6."
+					"es": "Sellos: 15 al día, DE 5. 10 días, DE 5 (prometidos 8). Costo $70 / 380 / 535 / 465. Estantes vacíos 6,4 / 0,6 / 0,12 / 0,6."
 				},
 				{
 					"en": "Pumps: 1 a day, SD 1. 30 days, SD 2 (promised 28). Cost $435 / 480 / 680 / 810. Empty shelves 0.5 / 0.2 / 0.04 / 0.2.",
-					"es": "Bombas: 1 al día, DE 1. 30 días, DE 2 (prometidos 28). Costo $435 / 480 / 680 / 810. Estantes vacíos 0.5 / 0.2 / 0.04 / 0.2."
+					"es": "Bombas: 1 al día, DE 1. 30 días, DE 2 (prometidos 28). Costo $435 / 480 / 680 / 810. Estantes vacíos 0,5 / 0,2 / 0,04 / 0,2."
 				}
 			],
 			"data": {},
@@ -625,7 +625,7 @@
 						"show": true,
 						"text": {
 							"en": "No more than $2,800 a year.",
-							"es": "No más de $2,800 al año."
+							"es": "No más de $2.800 al año."
 						},
 						"why": {
 							"en": "Too dear. Which part swings because of its customers, not its supplier? Paying the supplier does not help there.",
@@ -720,7 +720,7 @@
 			},
 			{
 				"en": "The shop sells 30 tyres a week, SD 6. It wants 95%: z = 1.645.",
-				"es": "El taller vende 30 neumáticos a la semana, DE 6. Quiere el 95%: z = 1.645."
+				"es": "El taller vende 30 neumáticos a la semana, DE 6. Quiere el 95%: z = 1,645."
 			},
 			{
 				"en": "Another ship line also takes 7 weeks on average, but with an SD of 1 week.",
@@ -815,7 +815,7 @@
 					"tolerance": 1,
 					"why": {
 						"en": "Square root of (7 x 6² + 30² x 2²) = 62.1. 1.645 x 62.1 = 102.1.",
-						"es": "Raíz de (7 x 6² + 30² x 2²) = 62.1. 1.645 x 62.1 = 102.1."
+						"es": "Raíz de (7 x 6² + 30² x 2²) = 62,1. 1,645 x 62,1 = 102,1."
 					},
 					"errors": [
 						{
@@ -850,7 +850,7 @@
 					"tolerance": 1,
 					"why": {
 						"en": "7 x 30 + 102.1 = 312.1. Order when 313 are left.",
-						"es": "7 x 30 + 102.1 = 312.1. Pide cuando queden 313."
+						"es": "7 x 30 + 102,1 = 312,1. Pide cuando queden 313."
 					},
 					"errors": [
 						{
@@ -876,7 +876,7 @@
 					"tolerance": 1.5,
 					"why": {
 						"en": "1.645 x square root of (252 + 900) = 55.8. 102.1 - 55.8 = 46.3. The same speed, only steadier.",
-						"es": "1.645 x raíz de (252 + 900) = 55.8. 102.1 - 55.8 = 46.3. La misma rapidez, solo que más regular."
+						"es": "1,645 x raíz de (252 + 900) = 55,8. 102,1 - 55,8 = 46,3. La misma rapidez, solo que más regular."
 					},
 					"errors": [
 						{

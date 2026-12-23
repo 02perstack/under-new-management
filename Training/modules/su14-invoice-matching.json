@@ -108,7 +108,7 @@
 		},
 		{
 			"en": "When a receipt is needed. El Paso wants one for every order, except monthly contracts, which need one a year. Texas Tech demands it above $10,000 and for certain funds. Northwestern's rule covers purchases over $500 outside its catalogue.",
-			"es": "Cuándo hace falta una recepción. El Paso la pide en todos los pedidos, salvo contratos mensuales, que necesitan una al año. Texas Tech la exige a partir de $10,000 y para ciertos fondos. La regla de Northwestern vale para compras de más de $500 fuera de su catálogo."
+			"es": "Cuándo hace falta una recepción. El Paso la pide en todos los pedidos, salvo contratos mensuales, que necesitan una al año. Texas Tech la exige a partir de $10.000 y para ciertos fondos. La regla de Northwestern vale para compras de más de $500 fuera de su catálogo."
 		},
 		{
 			"en": "What to do when the papers disagree. El Paso stops the payment until all three agree. The accounting textbook pays what is owed after returns. This module pays the accepted units when only the quantity is short, and waits when the price is wrong.",
@@ -123,7 +123,7 @@
 			},
 			{
 				"en": "Case 1 is a published example. The units, prices, returns, terms and the $6,380 are printed there. All other figures are the module's own.",
-				"es": "El caso 1 es un ejemplo publicado. Allí están impresos las unidades, los precios, las devoluciones, las condiciones y los $6,380. Las demás cifras son propias del módulo."
+				"es": "El caso 1 es un ejemplo publicado. Allí están impresos las unidades, los precios, las devoluciones, las condiciones y los $6.380. Las demás cifras son propias del módulo."
 			}
 		],
 		"not_covered": [
@@ -159,7 +159,7 @@
 			"sheet": [
 				{
 					"en": "Invoice of 1 July: 80 printers at $100, $8,000.",
-					"es": "Factura del 1 de julio: 80 impresoras a $100, $8,000."
+					"es": "Factura del 1 de julio: 80 impresoras a $100, $8.000."
 				},
 				{
 					"en": "6 July: 15 damaged printers go back for a full refund.",
@@ -177,7 +177,7 @@
 			"data": {},
 			"imperfect": {
 				"en": "The supplier's own statement still says $8,000. Their credit note is not here yet.",
-				"es": "El extracto del proveedor sigue diciendo $8,000. Su nota de crédito aún no ha llegado."
+				"es": "El extracto del proveedor sigue diciendo $8.000. Su nota de crédito aún no ha llegado."
 			},
 			"task": {
 				"type": "calculation",
@@ -194,7 +194,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "8,000 - 15 x 100 - 4 x 30 = 6,380.",
-							"es": "8,000 - 15 x 100 - 4 x 30 = 6,380."
+							"es": "8.000 - 15 x 100 - 4 x 30 = 6.380."
 						},
 						"errors": [
 							{
@@ -229,7 +229,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "Day 14 is in time: 6,380 x 0.95 = 6,061.",
-							"es": "El día 14 está dentro del plazo: 6,380 x 0.95 = 6,061."
+							"es": "El día 14 está dentro del plazo: 6.380 x 0,95 = 6.061."
 						},
 						"errors": [
 							{
@@ -238,7 +238,7 @@
 								"misconception": "discount_on_all",
 								"why": {
 									"en": "You took 5% of the whole $8,000. The discount is on what you still owe: 5% of 6,380.",
-									"es": "Has quitado el 5% de los $8,000. El descuento es sobre lo que aún debes: el 5% de 6,380."
+									"es": "Has quitado el 5% de los $8.000. El descuento es sobre lo que aún debes: el 5% de 6.380."
 								}
 							},
 							{
@@ -295,8 +295,32 @@
 			},
 			"sheet": [
 				{
-					"en": "Orders: 101 Norte, 100 filters at $10. 102 Delta, 40 belts at $25. 103 Sur, 200 boxes of gloves at $4. 104 Volt, 10 motors at $300. 105 Norte, 60 seals at $12. 106 Lima, 50 brushes at $8. 107 Tarn, 30 lamps at $20.",
-					"es": "Pedidos: 101 Norte, 100 filtros a $10. 102 Delta, 40 correas a $25. 103 Sur, 200 cajas de guantes a $4. 104 Volt, 10 motores a $300. 105 Norte, 60 sellos a $12. 106 Lima, 50 cepillos a $8. 107 Tarn, 30 lámparas a $20."
+					"en": "Order 101, Norte: 100 filters at $10.",
+					"es": "Pedido 101, Norte: 100 filtros a $10."
+				},
+				{
+					"en": "Order 102, Delta: 40 belts at $25.",
+					"es": "Pedido 102, Delta: 40 correas a $25."
+				},
+				{
+					"en": "Order 103, Sur: 200 boxes of gloves at $4.",
+					"es": "Pedido 103, Sur: 200 cajas de guantes a $4."
+				},
+				{
+					"en": "Order 104, Volt: 10 motors at $300.",
+					"es": "Pedido 104, Volt: 10 motores a $300."
+				},
+				{
+					"en": "Order 105, Norte: 60 seals at $12.",
+					"es": "Pedido 105, Norte: 60 sellos a $12."
+				},
+				{
+					"en": "Order 106, Lima: 50 brushes at $8.",
+					"es": "Pedido 106, Lima: 50 cepillos a $8."
+				},
+				{
+					"en": "Order 107, Tarn: 30 lamps at $20.",
+					"es": "Pedido 107, Tarn: 30 lámparas a $20."
 				},
 				{
 					"en": "Receipts, days 5 to 9: 101, 80 accepted. 102, 40 accepted. 103, 120 accepted. 104, 10 accepted.",
@@ -308,7 +332,7 @@
 				},
 				{
 					"en": "Paid so far: Delta, invoice D-7, 40 belts, $1,000, on day 12.",
-					"es": "Pagado hasta hoy: Delta, factura D-7, 40 correas, $1,000, el día 12."
+					"es": "Pagado hasta hoy: Delta, factura D-7, 40 correas, $1.000, el día 12."
 				},
 				{
 					"en": "House rule 1: pay only for accepted units, at the order price.",
@@ -383,7 +407,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "10 x 300 = 3,000. Less 2%: 2,940.",
-							"es": "10 x 300 = 3,000. Menos el 2%: 2,940."
+							"es": "10 x 300 = 3.000. Menos el 2%: 2.940."
 						},
 						"errors": [
 							{
@@ -409,7 +433,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "You pay 3,234 - 2,940 = 294 too much. 4 times in 10 it stays lost: 0.4 x 294 = 117.60.",
-							"es": "Pagas 3,234 - 2,940 = 294 de más. 4 de cada 10 veces se pierde: 0.4 x 294 = 117.60."
+							"es": "Pagas 3.234 - 2.940 = 294 de más. 4 de cada 10 veces se pierde: 0,4 x 294 = 117,60."
 						},
 						"errors": [
 							{
@@ -443,7 +467,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "The lost 2% on 3,000 is 60. The stopped shift is 500. Together 560.",
-							"es": "El 2% perdido sobre 3,000 son 60. El turno parado son 500. En total 560."
+							"es": "El 2% perdido sobre 3.000 son 60. El turno parado son 500. En total 560."
 						},
 						"errors": [
 							{
@@ -478,7 +502,7 @@
 						"tolerance": 0.5,
 						"why": {
 							"en": "117.60 - 45 = 72.60. C is the cheapest, and it still costs $45 and a second signature.",
-							"es": "117.60 - 45 = 72.60. C es la más barata y aun así cuesta $45 y una segunda firma."
+							"es": "117,60 - 45 = 72,60. C es la más barata y aun así cuesta $45 y una segunda firma."
 						},
 						"errors": [
 							{
@@ -525,7 +549,7 @@
 				},
 				{
 					"en": "Equipment over $10,000, 2 a month. Minutes a month 0 / 10 / 40. Lost a month $700 / $300 / $20.",
-					"es": "Equipos de más de $10,000, 2 al mes. Minutos al mes 0 / 10 / 40. Pérdida al mes $700 / $300 / $20."
+					"es": "Equipos de más de $10.000, 2 al mes. Minutos al mes 0 / 10 / 40. Pérdida al mes $700 / $300 / $20."
 				},
 				{
 					"en": "Repairs and services, 15 a month. Minutes a month 0 / 45 / 90. Lost a month $300 / $150 / $40.",
@@ -545,7 +569,7 @@
 				},
 				{
 					"en": "Equipment over $10,000: the auditor demands a signed receipt.",
-					"es": "Equipos de más de $10,000: la auditoría exige una recepción firmada."
+					"es": "Equipos de más de $10.000: la auditoría exige una recepción firmada."
 				}
 			],
 			"data": {},
@@ -684,7 +708,7 @@
 		"sheet": [
 			{
 				"en": "Orders: 300 litres of milk at $1.20. 90 loaves at $2. 50 crates of fruit at $14. Cleaning by contract, $250 a month.",
-				"es": "Pedidos: 300 litros de leche a $1.20. 90 panes a $2. 50 cajas de fruta a $14. Limpieza por contrato, $250 al mes."
+				"es": "Pedidos: 300 litros de leche a $1,20. 90 panes a $2. 50 cajas de fruta a $14. Limpieza por contrato, $250 al mes."
 			},
 			{
 				"en": "Signed on delivery: milk 180 litres, a week later 120 litres. 90 loaves, 10 of them mouldy and sent back. 50 crates of fruit, all good.",
@@ -787,14 +811,14 @@
 					"id": "n1",
 					"label": {
 						"en": "N-1, Norte: 100 filters at $10, $1,000",
-						"es": "N-1, Norte: 100 filtros a $10, $1,000"
+						"es": "N-1, Norte: 100 filtros a $10, $1.000"
 					}
 				},
 				{
 					"id": "d7b",
 					"label": {
 						"en": "D-7B, Delta: 40 belts at $25, $1,000",
-						"es": "D-7B, Delta: 40 correas a $25, $1,000"
+						"es": "D-7B, Delta: 40 correas a $25, $1.000"
 					}
 				},
 				{
@@ -808,7 +832,7 @@
 					"id": "v3",
 					"label": {
 						"en": "V-3, Volt: 10 motors at $330, $3,300",
-						"es": "V-3, Volt: 10 motores a $330, $3,300"
+						"es": "V-3, Volt: 10 motores a $330, $3.300"
 					}
 				},
 				{
@@ -829,7 +853,7 @@
 					"id": "l2",
 					"label": {
 						"en": "L-2, Lima: 50 brushes at $8.20, $410",
-						"es": "L-2, Lima: 50 cepillos a $8.20, $410"
+						"es": "L-2, Lima: 50 cepillos a $8,20, $410"
 					}
 				},
 				{
@@ -1049,7 +1073,7 @@
 						],
 						"why": {
 							"en": "50 x $0.20 = $10 over the order. That is inside the $50 limit: pay $410 and write it down.",
-							"es": "50 x $0.20 = $10 más que el pedido. Está dentro del límite de $50: paga $410 y anótalo."
+							"es": "50 x $0,20 = $10 más que el pedido. Está dentro del límite de $50: paga $410 y anótalo."
 						},
 						"errors": {
 							"price": {
@@ -1065,7 +1089,7 @@
 						],
 						"why": {
 							"en": "50 x $0.20 = $10 over the order. That is inside the $50 limit: pay $410 and write it down.",
-							"es": "50 x $0.20 = $10 más que el pedido. Está dentro del límite de $50: paga $410 y anótalo."
+							"es": "50 x $0,20 = $10 más que el pedido. Está dentro del límite de $50: paga $410 y anótalo."
 						},
 						"errors": {
 							"0": {
@@ -1189,7 +1213,7 @@
 					"id": "equip",
 					"label": {
 						"en": "Equipment over $10,000, 2 a month",
-						"es": "Equipos de más de $10,000, 2 al mes"
+						"es": "Equipos de más de $10.000, 2 al mes"
 					}
 				},
 				{
@@ -1215,7 +1239,7 @@
 						],
 						"why": {
 							"en": "The auditor demands a signed receipt above $10,000. One wrong bill costs more than a year of checking.",
-							"es": "La auditoría exige recepción firmada por encima de $10,000. Una sola factura errónea cuesta más que un año de control."
+							"es": "La auditoría exige recepción firmada por encima de $10.000. Una sola factura errónea cuesta más que un año de control."
 						},
 						"errors": {
 							"inv": {
@@ -1309,14 +1333,14 @@
 					"id": "m31",
 					"label": {
 						"en": "M-31, dairy: 180 litres at $1.20, $216",
-						"es": "M-31, lechería: 180 litros a $1.20, $216"
+						"es": "M-31, lechería: 180 litros a $1,20, $216"
 					}
 				},
 				{
 					"id": "m32",
 					"label": {
 						"en": "M-32, dairy: 140 litres at $1.20, $168",
-						"es": "M-32, lechería: 140 litros a $1.20, $168"
+						"es": "M-32, lechería: 140 litros a $1,20, $168"
 					}
 				},
 				{
@@ -1344,7 +1368,7 @@
 					"id": "f2",
 					"label": {
 						"en": "F-2, fruit: 50 crates at $15.50, $775",
-						"es": "F-2, fruta: 50 cajas a $15.50, $775"
+						"es": "F-2, fruta: 50 cajas a $15,50, $775"
 					}
 				},
 				{
@@ -1363,7 +1387,7 @@
 						],
 						"why": {
 							"en": "The first delivery was 180 litres: 180 x $1.20 = $216.",
-							"es": "La primera entrega fue de 180 litros: 180 x $1.20 = $216."
+							"es": "La primera entrega fue de 180 litros: 180 x $1,20 = $216."
 						}
 					},
 					"m31.pay": {
@@ -1372,7 +1396,7 @@
 						],
 						"why": {
 							"en": "The first delivery was 180 litres: 180 x $1.20 = $216.",
-							"es": "La primera entrega fue de 180 litros: 180 x $1.20 = $216."
+							"es": "La primera entrega fue de 180 litros: 180 x $1,20 = $216."
 						}
 					},
 					"m32.find": {
@@ -1381,7 +1405,7 @@
 						],
 						"why": {
 							"en": "The second delivery was 120 litres, not 140: 120 x $1.20 = $144.",
-							"es": "La segunda entrega fue de 120 litros, no 140: 120 x $1.20 = $144."
+							"es": "La segunda entrega fue de 120 litros, no 140: 120 x $1,20 = $144."
 						},
 						"errors": {
 							"ok": {
@@ -1397,7 +1421,7 @@
 						],
 						"why": {
 							"en": "The second delivery was 120 litres, not 140: 120 x $1.20 = $144.",
-							"es": "La segunda entrega fue de 120 litros, no 140: 120 x $1.20 = $144."
+							"es": "La segunda entrega fue de 120 litros, no 140: 120 x $1,20 = $144."
 						},
 						"errors": {
 							"168": {
@@ -1509,7 +1533,7 @@
 						],
 						"why": {
 							"en": "$1.50 over on 50 crates is $75, more than the $20 limit. Pay nothing until the cook has an answer.",
-							"es": "$1.50 de más en 50 cajas son $75, más que el límite de $20. No se paga hasta que la cocina tenga una respuesta."
+							"es": "$1,50 de más en 50 cajas son $75, más que el límite de $20. No se paga hasta que la cocina tenga una respuesta."
 						},
 						"errors": {
 							"ok": {
@@ -1525,7 +1549,7 @@
 						],
 						"why": {
 							"en": "$1.50 over on 50 crates is $75, more than the $20 limit. Pay nothing until the cook has an answer.",
-							"es": "$1.50 de más en 50 cajas son $75, más que el límite de $20. No se paga hasta que la cocina tenga una respuesta."
+							"es": "$1,50 de más en 50 cajas son $75, más que el límite de $20. No se paga hasta que la cocina tenga una respuesta."
 						},
 						"errors": {
 							"775": {
@@ -2132,7 +2156,7 @@
 				"minutes": 10,
 				"activity": {
 					"en": "Case 1 alone. Why is the discount not 5% of $8,000?",
-					"es": "Caso 1 a solas. ¿Por qué el descuento no es el 5% de $8,000?"
+					"es": "Caso 1 a solas. ¿Por qué el descuento no es el 5% de $8.000?"
 				}
 			},
 			{
