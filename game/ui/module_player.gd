@@ -353,8 +353,10 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 			var gone: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s past the date on day %d.",[L.num(row.short[i]),i+1]))
 			label("%s. %s %s. %s" % [L.f("Lot %s",row.name),L.t("Left after each day:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(gone)],feedback)
 	if not result.has("register"): # a register shows its own marks
+		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
+		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "
 		for item in result.items:
-			label("%s: %s" % [str(item.id),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)
+			label("%s%s" % [asked.get(item.id,""),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)
 	if ctx.has("summary") and is_instance_valid(ctx.summary): show_summary(ctx)
 
 ## The learner's own plan as text, for an instructor to read and grade the reasons.

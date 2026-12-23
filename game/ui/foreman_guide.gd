@@ -65,6 +65,7 @@ func step() -> Dictionary:
 ## What the foreman says now: the confirmation first, then the step's instruction (translated).
 func speech() -> String:
 	if not active(): return ""
+	if main.shell.guide_step==5 and main.report_dialogs.onward().get("earned",false) and not confirming(): return main.shell.shift_answer("First Shift complete. You kept %d promises and the saved copy kept %d. Press Review for the next step.")
 	if main.shell.guide_step==5 and main.session_ended() and not confirming(): return L.t("First Shift complete. Did shorter walking improve delivery? Try another layout to find out.")
 	return L.t(confirm_text) if confirming() else L.t(step().say)
 

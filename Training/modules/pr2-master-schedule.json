@@ -122,8 +122,8 @@
 				"es": "Un producto, semanas enteras, sin desecho, y cada lote está listo en su propia semana."
 			},
 			{
-				"en": "Where the method stops working: when most orders are one of a kind there is no useful forecast to plan with, and when customers never wait a frozen zone only loses sales. A plan for one product also says nothing about others that share the crew.",
-				"es": "Dónde deja de servir el método: si casi todos los pedidos son únicos no hay previsión útil, y si los clientes nunca esperan una zona congelada solo pierde ventas. Un plan de un solo producto tampoco dice nada de otros que comparten equipo."
+				"en": "Where the method stops working: when most orders are one of a kind, there is no useful forecast to plan with. When customers never wait, a frozen zone only loses sales. A plan for one product also says nothing about others that share the crew.",
+				"es": "Dónde deja de servir el método: si casi todos los pedidos son únicos, no hay previsión útil. Si los clientes nunca esperan, una zona congelada solo pierde ventas. Un plan de un solo producto tampoco dice nada de otros que comparten equipo."
 			}
 		]
 	},
@@ -1837,7 +1837,8 @@
 				"es": "Cerca de la entrega ya conoces los pedidos reales. Usa esos."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1881,7 +1882,8 @@
 				"es": "Los pedidos consumen la previsión. Sumarlos cuenta dos veces al mismo cliente."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1903,7 +1905,8 @@
 				"es": "En una semana congelada las piezas y el equipo ya están preparados. Resuélvelo en una semana abierta."
 			},
 			"exposed_by": [
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [

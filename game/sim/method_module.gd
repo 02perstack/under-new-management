@@ -146,7 +146,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var trips: Dictionary=_trips(list[i],register,response.state)
 				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
 				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
-				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)]
+				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)] if trips.size()>1 else " %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(length)]
 			"refill":
 				var played: Array=refills(task.faces,register,response.state)
 				var total: float=played.reduce(func(sum,p): return sum+(p.calls if str(list[i].measure)=="calls" else p.short.reduce(func(a,b): return a+b,0.0)),0.0)

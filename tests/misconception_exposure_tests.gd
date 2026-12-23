@@ -9,8 +9,8 @@ const Reg=preload("res://game/sim/register_builder.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Walk=preload("res://tests/module_walk.gd")
 
-## Modules still being written in batch 12, by the start of the file name. Empty this list when they are merged.
-const SKIP=["pr","wa1-","wa2-"]
+## Modules still being written, by the start of the file name.
+const SKIP=[]
 ## A passing plan for a register that has no single key: {module: {scenario: {column: {row: choice}}}}.
 const GOOD={
 	"ma1-asset-criticality":{"c1":{"task":{"retort":"service","palletiser":"service","compressor":"service","filler":"none","pump":"none","labeller":"none"}}},
@@ -29,6 +29,7 @@ const GOOD={
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
 	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
 	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
+	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
 	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
@@ -166,7 +167,7 @@ func run() -> void:
 		read+=1
 		if failures.size()>before[1]: print("FAIL %s%d of %d checks" % [at,failures.size()-before[1],checks-before[0]])
 	at=""
-	check(read>=53,"every module file is read")
+	check(read>=57,"every module file is read")
 	# The marks a detector reads: what was picked is recorded, and a blank records nothing.
 	var hp4: Dictionary=Module.load_file(Module.DIR+"hp4-critical-control-verification.json").module
 	var picked: Dictionary=Module.check_task(hp4,"s1",{"state":{"cells":{"c3.hold":"no"},"order":[]}},"en").metrics
