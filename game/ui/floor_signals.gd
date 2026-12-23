@@ -17,6 +17,8 @@ const FADE_SECONDS=3.0
 const ICON_SIZE=24.0
 ## #60: how long an order effect and its notice stay.
 const NEWS_SECONDS=3.0
+## Trucks that leave closer together than this would be drawn over each other, so one truck stands for them.
+const TRUCK_GAP_MS=1400
 ## Statuses that stay on screen even when nothing is selected.
 const IMPORTANT=["NOTICE","EXHAUSTED","AWAY","LEAD"]
 
@@ -54,6 +56,7 @@ var watched=null
 var told: Dictionary={}
 var risk_minute: int=-1
 var effects: Array=[]
+var watched_shift: int=-1
 var notice: Label
 
 func _init(host) -> void:
@@ -251,6 +254,10 @@ func watch() -> Array:
 		told={}
 		effects=[]
 		risk_minute=-1
+	# Yesterday's news has no place on the next shift's floor.
+	var shift: int=int(model.s.get("business",{}).get("shift",0))
+	if shift!=watched_shift: effects=[]
+	watched_shift=shift
 	var found: Array=[]
 	var credit: bool=model.s.has("finance")
 	for job in model.s.jobs:
@@ -261,9 +268,9 @@ func watch() -> Array:
 			var text: String=L.f("Order %s delivered",order)
 			if not credit: text+=" · +"+L.money(int(job.price))
 			tell(found,"delivered",job,text)
-		if job.has("paid_at") and not told.has("paid:%d:" % int(job.id)): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(job.price))]))
+		if job.has("paid_at") and not told.has("paid:%d:" % int(job.id)): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(job.price))]),"",int(job.price))
 		for shipment in job.get("shipments",[]):
-			if shipment.has("paid_at") and not told.has("paid:%d:%s" % [int(job.id),str(shipment.id)]): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(shipment.amount))]),str(shipment.id))
+			if shipment.has("paid_at") and not told.has("paid:%d:%s" % [int(job.id),str(shipment.id)]): tell(found,"paid",job,L.f("Order %s paid · +%s",[order,L.money(int(shipment.amount))]),str(shipment.id),int(shipment.amount))
 	if int(model.s.minute)!=risk_minute:
 		risk_minute=int(model.s.minute)
 		for row in Daily.estimate(model):
@@ -272,7 +279,7 @@ func watch() -> Array:
 				tell(found,"risk",job,L.f("Order %s at risk","%02d" % (int(row.id)+1)))
 	if learning: found=[]
 	for event in found:
-		effects.append(event)
+		if event.kind!="truck" or not effects.any(func(other): return other.kind=="truck" and int(event.since)-int(other.since)<TRUCK_GAP_MS): effects.append(event)
 		if event.kind=="paid": main.workshop_audio.play_cue("cash")
 		elif event.kind=="risk": main.workshop_audio.play_cue("risk")
 	age_notices()
@@ -284,11 +291,11 @@ func age_notices() -> void:
 	effects=effects.filter(func(event): return now-int(event.since)<int(NEWS_SECONDS*1000.0))
 	update_notice()
 
-func tell(found: Array, kind: String, job: Dictionary, text: String, part: String="") -> void:
+func tell(found: Array, kind: String, job: Dictionary, text: String, part: String="", amount: int=0) -> void:
 	var key: String="%s:%d:%s" % [kind,int(job.id),part]
 	if told.has(key): return
 	told[key]=true
-	found.append({"kind":kind,"job":int(job.id),"text":text,"since":clock(),"on_time":int(job.get("finished",-1))<=int(job.due)})
+	found.append({"kind":kind,"job":int(job.id),"text":text,"amount":amount,"since":clock(),"on_time":int(job.get("finished",-1))<=int(job.due)})
 
 ## 1 to 0 over the last second; reduced motion holds, then hides.
 func news_alpha(event: Dictionary) -> float:
@@ -307,53 +314,72 @@ func update_notice() -> void:
 		notice.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		notice.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
 		notice.grow_vertical=Control.GROW_DIRECTION_BEGIN
-		notice.position.y=630
 		notice.size=Vector2(500,90)
-		notice.add_theme_font_size_override("font_size",20)
 		notice.add_theme_color_override("font_color",Color("fffaf0"))
 		notice.add_theme_color_override("font_outline_color",UiTheme.INK)
 		notice.add_theme_constant_override("outline_size",8)
 		main.ui.add_child(notice)
 	notice.visible=not main.report_panel.visible and not good.is_empty()
 	if good.is_empty(): return
-	notice.position.x=470.0+main.extra_width*0.5
+	# A small window enlarges the shortcut row, so the notice stands on that row and keeps letters of 12 pixels.
+	notice.add_theme_font_size_override("font_size",maxi(20,int(UiTheme.on_screen(12.0,UiTheme.window_pixels(main.get_window())))))
+	notice.position=Vector2(470.0+main.extra_width*0.5,main.hud.happening_button.position.y-14.0-notice.size.y)
 	notice.text="\n".join(good.slice(-2).map(func(event): return event.text))
 	notice.modulate.a=news_alpha(good.back())
+
+## The labels to draw: one for each kind of news at each place, counted, so a fast shift does not pile them up over the wall.
+## `station` is -1 at the door. A warning ends when its order is delivered.
+func floor_news() -> Array:
+	var model=main.model
+	var groups: Dictionary={}
+	for kind in ["delivered","paid","risk"]:
+		for event in effects:
+			if event.kind!=kind or news_alpha(event)<=0.0 or (kind=="delivered" and not event.on_time): continue
+			var station: int=-1
+			if kind=="risk":
+				if int(event.job)<model.s.jobs.size() and model.s.jobs[int(event.job)].status in ["In transit","Delivered"]: continue
+				for w in model.s.workers:
+					if int(w.job)==int(event.job) and int(w.station)>=0: station=int(w.station)
+			var group: Dictionary=groups.get_or_add([kind,station],{"kind":kind,"station":station,"count":0,"amount":0,"text":event.text,"since":event.since})
+			group.count+=1
+			group.amount+=int(event.amount)
+			group.since=maxi(int(group.since),int(event.since))
+	for group in groups.values():
+		match group.kind:
+			"delivered": group.text=L.t("ON TIME")+(" ×%d" % group.count if group.count>1 else "")
+			"paid": group.text="+"+L.money(int(group.amount))
+			"risk": if group.count>1: group.text=L.f("%d orders at risk",group.count)
+	return groups.values()
 
 ## The truck leaving, the ON TIME stamp and cash at dispatch; the at-risk sign over the order's machine.
 func draw_effects() -> void:
 	var model=main.model
 	var door: Vector2=main.floor_camera.iso(Vector2(model.dispatch_cell()))
-	var row: int=0
 	for event in effects:
 		var a: float=news_alpha(event)
-		if a<=0.0: continue
+		# Dock sites already animate their own truck (dock_truck_art.gd).
+		if a<=0.0 or event.kind!="truck" or model.s.has("shipping"): continue
 		fading=true
 		var travel: float=0.0 if main.reduced_motion else float(clock()-int(event.since))/1000.0*40.0*main.zoom
-		var lift: float=(60.0+row*28.0)*main.zoom
-		match event.kind:
-			"truck":
-				# Dock sites already animate their own truck (dock_truck_art.gd).
-				if model.s.has("shipping"): continue
-				var at: Vector2=door+Vector2(travel,travel*0.5)
-				var u: float=main.zoom
-				main.draw_rect(Rect2(at+Vector2(-26,-30)*u,Vector2(34,22)*u),Color("ecd9a6",a))
-				main.draw_rect(Rect2(at+Vector2(9,-22)*u,Vector2(14,14)*u),Color("4a8fd9",a))
-				for wheel in [-18,14]: Batched.circle(main,at+Vector2(wheel,-6)*u,5.0*u,Color(UiTheme.INK,a))
-				continue
-			"delivered":
-				if not event.on_time: continue
-				main.floor_painter.floor_tag(door+Vector2(-40,-lift),L.t("ON TIME"))
-			"paid":
-				main.floor_painter.floor_tag(door+Vector2(-40,-lift-travel*0.5),event.text.get_slice("· ",1))
-			"risk":
-				var spot: Vector2=door
-				for w in model.s.workers:
-					if int(w.job)==int(event.job) and int(w.station)>=0: spot=main.floor_camera.iso(Vector2(model.cell_vec(model.s.stations[int(w.station)].cell)))
-				var centre: Vector2=spot+Vector2(0,-lift-30.0*main.zoom)
-				Batched.polygon(main,regular_polygon(centre,14.0*maxf(main.zoom,1.0),3,0.0),Color("e8b54a",a))
-				main.floor_painter.floor_tag(centre+Vector2(18,-8),event.text)
-		row+=1
+		var at: Vector2=door+Vector2(travel,travel*0.5)
+		var u: float=main.zoom
+		main.draw_rect(Rect2(at+Vector2(-26,-30)*u,Vector2(34,22)*u),Color("ecd9a6",a))
+		main.draw_rect(Rect2(at+Vector2(9,-22)*u,Vector2(14,14)*u),Color("4a8fd9",a))
+		for wheel in [-18,14]: Batched.circle(main,at+Vector2(wheel,-6)*u,5.0*u,Color(UiTheme.INK,a))
+	var row: int=0
+	for news in floor_news():
+		fading=true
+		var spot: Vector2=door
+		var lift: float=60.0*main.zoom
+		if news.station>=0: spot=main.floor_camera.iso(Vector2(model.cell_vec(model.s.stations[news.station].cell)))
+		else:
+			lift+=row*maxf(28.0*main.zoom,26.0)
+			row+=1
+		if news.kind=="risk":
+			var centre: Vector2=spot+Vector2(0,-lift-30.0*main.zoom)
+			Batched.polygon(main,regular_polygon(centre,14.0*maxf(main.zoom,1.0),3,0.0),Color("e8b54a",news_alpha(news)))
+			main.floor_painter.floor_tag(centre+Vector2(18,-8),news.text)
+		else: main.floor_painter.floor_tag(door+Vector2(-40,-lift),news.text)
 
 # ---------------------------------------------------------------- drawing and the screen-reader text
 

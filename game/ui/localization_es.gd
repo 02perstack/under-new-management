@@ -9515,7 +9515,7 @@ const RITUALS={
 	"No readable save in this slot. Current shift retained. Choose a slot with a saved name.":"No hay una partida legible en esta ranura. Se conserva el turno actual. Elija una ranura con un nombre guardado.",
 	"Order %s delivered":"Pedido %s entregado",
 	"Order %s paid · +%s":"Pedido %s cobrado · +%s",
-	"Order %s at risk":"Pedido %s en riesgo",
+	"Order %s at risk":"Pedido %s en riesgo","%d orders at risk":"%d pedidos en riesgo",
 	"Save one-page debrief":"Guardar informe de turno de una página",
 	"Debrief page saved. Open it in a browser to print.":"Informe guardado. Ábralo en un navegador para imprimirlo.",
 	"Completion record":"Registro de finalización",

@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Design review 2026-12. ACC-4640 a kept First Shift leads on, ACC-4641 the Rush Order leads to the player's own shop,
 ## ACC-4642 the report opens with result, true cause and one action, ACC-4643 the late line is true in a campaign,
-## ACC-4644 tools fold away.
+## ACC-4644 tools fold away, ACC-4645 one counted label per kind of news at the door.
 const L=preload("res://game/ui/localization.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 
@@ -42,7 +42,8 @@ func run() -> void:
 	await empty_campaign()
 	await working_shop()
 	await tools()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Place the missing machines","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
+	await door()
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Place the missing machines","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
@@ -165,3 +166,42 @@ func tools() -> void:
 	check(game.report_links.get_node("MoreTools").text=="Más herramientas ("+folded,"the same tools fold in Spanish: "+game.report_links.get_node("MoreTools").text)
 	L.select_locale("en")
 	game.report_panel.hide()
+
+func door() -> void:
+	game.shell.launch(1,false)
+	await settle()
+	var signals=game.floor_signals
+	var jobs: Array=game.model.s.jobs
+	signals.now_ms=1000
+	signals.watch()
+	signals.effects=[]
+	for index in 4:
+		var event: Dictionary={"kind":"risk","job":int(jobs[index].id),"text":"Order %02d at risk" % (index+1),"amount":0,"since":1000,"on_time":false}
+		signals.effects.append(event)
+	for worker in game.model.s.workers: worker.job=-1
+	var news: Array=signals.floor_news()
+	check(news.size()==1 and news[0].text=="4 orders at risk","four warnings at the door are one label: "+str(news))
+	for index in 3:
+		jobs[index].status="Delivered"
+		signals.effects.append({"kind":"delivered","job":int(jobs[index].id),"text":"","amount":0,"since":1000,"on_time":index<2})
+		signals.effects.append({"kind":"paid","job":int(jobs[index].id),"text":"","amount":100,"since":1000,"on_time":true})
+	news=signals.floor_news()
+	check(news.map(func(item): return item.text)==["ON TIME ×2","+$300","Order 04 at risk"],"one label each; a delivered order is no longer at risk and a late one gets no stamp: "+str(news))
+	signals.effects=[]
+	signals.told={}
+	for index in range(3,6):
+		jobs[index].status="In transit"
+		jobs[index].delivery_due=int(game.model.s.minute)+game.model.TRANSIT_TIME
+	check(signals.watch().filter(func(event): return event.kind=="truck").size()>=3 and signals.effects.filter(func(event): return event.kind=="truck").size()==1,"orders that leave together share one truck")
+	game.model.s.business.shift+=1
+	signals.watch()
+	check(signals.effects.is_empty(),"the next shift starts without yesterday's news")
+	for window in [Vector2i(1440,900),Vector2i(960,600),Vector2i(844,390)]:
+		root.size=window
+		game.layout_floor_toolbar()
+		await settle()
+		signals.effects=[{"kind":"delivered","job":int(jobs[0].id),"text":"Order 01 delivered","amount":0,"since":1000,"on_time":true}]
+		signals.update_notice()
+		check(signals.notice.visible and signals.notice.get_rect().end.y<=game.hud.happening_button.position.y,"%s: the notice stands clear of the shortcut row" % window)
+	root.size=Vector2i(1440,900)
+	signals.now_ms=-1
