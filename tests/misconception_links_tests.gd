@@ -21,6 +21,10 @@ const GOOD={
 	"ma10-run-to-failure":{"s2":{"policy":{"lamp":"rtf","pump_a":"rtf","pump_b":"test","standby":"test","printer":"service"}}},
 	"ma11-reliability-block-diagrams":{"c1":{"buy":{"pump":"standby","capper":"none","air":"standby","conveyor":"none"}}},
 	"ma12-mtbf-mttr":{"c1":{"action":{"filler":"none","labeller":"check","packer":"kit"}}},
+	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
+	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
+	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
+	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
 }
 ## The mistake itself, as {cell: value} on the passing plan or a decision option.
 const WRONG={
@@ -31,6 +35,10 @@ const WRONG={
 	"ma4-risk-based-inspection":{"save_hours_on_protection":{"c1":{"valve.interval":"w52"}}},
 	"ma5-tpm-six-losses":{"pillars_as_buffs":{"s3":"all_equal"},"safety_is_a_trade":{"c1":{"guard.action":"none"}}},
 	"ma7-condition-based":{"interval_longer_than_warning":{"s4":{"fan.check":"weekly"}},"monitoring_replaces_safety_test":{"s4":{"guard.check":"online"}},"silence_the_data":{"s4":{"motor.suspect":"raise"}}},
+	"sa7-energy-isolation":{"need_is_authority":{"s3":"cut"}},
+	"sa8-permit-to-work":{"quick_is_safe":{"s1":"quick"}},
+	"sa24-machine-guarding":{"word_restart":{"s3":"word"}},
+	"wa11-mobile-plant-and-people":{"warning_separates":{"s4":"marshal"}},
 }
 ## Drawings that are right, for the scenarios where the player draws links.
 const DRAWN={"ma11-reliability-block-diagrams":{"s1":[["in","conveyor"],["conveyor","pump1"],["conveyor","pump2"],["pump1","capper"],["pump2","capper"],["capper","air"],["air","out"]]}}
