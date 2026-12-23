@@ -13,6 +13,7 @@ func run() -> void:
 	pr3()
 	pr2()
 	wa1()
+	wa2()
 	if failures.is_empty(): print("PASS: planning and warehouse modules %d checks: ACC-4620" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -242,3 +243,43 @@ func wa1() -> void:
 	slips(m,"s3")
 	slips(m,"f1",ward)
 	finish(m,file,p,{"s2":cells,"f1":ward})
+
+func wa2() -> void:
+	var file:="wa2-picking-methods.json"
+	var p: Dictionary=Walk.walk(self,file,4,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# No printed example could be reproduced, and the module says so. Every length is reworked here with the map of WA1.
+	check(m.scope.covers.any(func(x): return str(x.en).contains("figures are the module's own")),"WA2 says its figures are its own")
+	var first: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	var four: Array=[["A1","B2"],["A3"],["A2","B2"],["A1","C1"]]
+	var together: Array=four.reduce(func(all,o): return all+o,[])
+	check(four.map(round_trip)==[60.0,40.0,70.0,70.0] and first.single==240 and first.together==round_trip(together) and is_equal_approx(first.single_min,240/50.0) and is_equal_approx(first.together_min,round_trip(together)/50+together.size()*0.5) and first.together_min>first.single_min,"WA2 s1: the shared round is shorter and still slower")
+	var day: Dictionary=Walk.right(Module.scenario(m,"s3"))
+	var round_min: float=700/50.0+4*2
+	var zone_min: float=450/50.0+4*3
+	check(day.single==20*400/50.0 and day.batch==5*round_min and day.zone==15*zone_min/3 and day.uneven==15*zone_min/2 and day.wave_first==2*round_min and day.wave_all==day.batch,"WA2 s3: minutes for each way "+str(day))
+	check(day.single>120 and day.batch<=120 and day.uneven>120 and day.wave_first<=60 and day.batch>60,"WA2 s3: which lorry each way catches")
+	var walk: Dictionary=Module.scenario(m,"s2").task.criteria.filter(func(c): return c.id=="walk")[0]
+	check(walk.places.keys().all(func(x): return round_trip([x])==2.0*(walk.places[x][0]+walk.places[x][1])),"WA2 uses the map of WA1")
+	check(walk.stops.values().reduce(func(sum,x): return sum+round_trip(x),0.0)==460.0 and Module.register_spec(m,"s2").rows.all(func(r): return str(r.label.en).contains(": "+", ".join(walk.stops[r.id])+",")),"WA2 s2: 460 m one by one, and the rows show the same places")
+	var fails=func(sid: String, plan: Array) -> Array:
+		var cells: Dictionary=right_cells(m,sid)
+		for i in plan.size(): cells["%s%d.round" % ["o" if sid=="s2" else "t",i+1]]="r%d" % plan[i]
+		var r: Dictionary=judge(m,sid,cells)
+		return r.keys().filter(func(k): return (k.begins_with("crit.") or k.begins_with("ok.")) and not r[k])
+	for plan in [[2,3,1,2,3,1,1,2],[2,2,1,3,2,1,1,3],[2,3,1,4,3,1,1,4]]: check(fails.call("s2",plan).is_empty(),"WA2 create: a different good plan passes %s %s" % [plan,fails.call("s2",plan)])
+	check(fails.call("s2",[1,2,1,2,2,3,1,3])==["crit.walk"],"WA2 create: orders as they came walk too far "+str(fails.call("s2",[1,2,1,2,2,3,1,3])))
+	check(fails.call("s2",[2,3,2,2,3,1,1,4]).has("ok.o3.round"),"WA2 create: an order for the 10:00 lorry cannot wait")
+	check(fails.call("s2",[1,3,1,1,3,2,1,3]).has("crit.boxes"),"WA2 create: a fourth order does not fit the cart")
+	var plans: Dictionary={}
+	for sid in ["s2","f1"]:
+		plans[sid]=right_cells(m,sid)
+		var plan: Array=[2,3,1,2,3,1,1,2] if sid=="s2" else [2,1,3,2,3,1,1]
+		for i in plan.size(): plans[sid]["%s%d.round" % ["o" if sid=="s2" else "t",i+1]]="r%d" % plan[i]
+		slips(m,sid,plans[sid])
+	check(fails.call("f1",[2,1,3,2,3,1,1]).is_empty() and fails.call("f1",[3,1,2,3,2,1,1]).is_empty() and fails.call("f1",[2,1,2,3,2,1,1]).is_empty(),"WA2 f1: different rounds pass")
+	check(fails.call("f1",[1,1,2,2,3,1,3])==["crit.walk"],"WA2 f1: trays as they came walk too far "+str(fails.call("f1",[1,1,2,2,3,1,3])))
+	check(Module.check_task(m,"s2",{"state":{"cells":plans.s2,"order":[]}},"es").criteria[2].text.ends_with("= 240."),"WA2 create: the player sees the metres of each round")
+	slips(m,"s4")
+	finish(m,file,p,plans)

@@ -323,6 +323,12 @@ func free_criteria(example: Dictionary) -> void:
 	stock.merge({"uses":{"cost":2},"demand":[0,0,0],"opening":6,"max":6},true)
 	check(judge.call({"a.cost":3,"b.cost":1,"c.cost":1})["crit.stock"] and not judge.call({"a.cost":4,"b.cost":0,"c.cost":0})["crit.stock"],"what is entered can also use stock")
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].demand=[1]).contains("for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="station").contains("number columns"),"a balance without a demand per row or a number column is refused")
+	# #725: route walks the player's own rounds: a and b stand in one aisle 5 m along, c 15 m along in another.
+	var walk: Dictionary={"id":"walk","kind":"route","column":"station","stops":{"a":["A1"],"b":["A2"],"c":["B1"]},"places":{"A1":[5,5],"A2":[5,10],"B1":[15,5]},"max":60,"text":"Walk","why":"Too far."}
+	m.scenarios[2].task.criteria=[load,walk]
+	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"one","c.station":"one"})["crit.walk"] and not judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.walk"],"one round of 2 x (15 + 10 + 5) = 60 m passes; rounds of 20 and 60 m do not")
+	check(not judge.call({"a.station":"one","b.station":"one"})["crit.walk"],"an order without a round is not a plan")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].stops.c=["Z9"]).contains("known stops") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="cost").contains("choice column"),"a route with an unknown place or a number column is refused")
 	m.scenarios[2].task.criteria=[load,budget]
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 

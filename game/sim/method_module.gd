@@ -11,8 +11,8 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance"]
-const FREE_CRITERIA=["filled","total","group_total","balance"] # judged from the register alone, with no consequence model
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -137,11 +137,16 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 			"total","group_total":
 				ok=_totals_ok(list[i],register,response.state)
 				var sums: Dictionary=_sums(list[i],register,response.state)
-				if list[i].get("show",false) and not sums.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
+				if list[i].get("show",false) and sums.has("all"): shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
 			"balance":
 				var left: Array=_balance(list[i],register,response.state)
 				ok=not left.is_empty() and left.min()>=float(list[i].get("min",0.0))-0.000001 and left.max()<=float(list[i].get("max",INF))+0.000001
 				if not left.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(left.map(_num))]
+			"route":
+				var trips: Dictionary=_trips(list[i],register,response.state)
+				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
+				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
+				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)]
 		out.metrics["crit."+str(list[i].id)]=ok
 		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang)})
 
@@ -198,6 +203,28 @@ static func _balance_issue(c: Dictionary, register: Dictionary) -> String:
 	if not ([str(c.get("column",""))]+c.get("uses",{}).keys()).all(func(x): return str(Reg.column(register,str(x)).get("kind",""))=="number"): return "needs number columns"
 	if c.get("demand",[]).is_empty() and c.get("uses",{}).is_empty(): return "needs demand or uses"
 	return "" if ["demand","receipts"].all(func(k): return not c.has(k) or c[k].size()==n) and int(c.get("lead",0))>=0 else "needs one demand and one receipt for every row"
+
+## route: rows given the same choice in `column` share one trip. `stops` {row: [places]} and `places` {place: [along the
+## front, into the aisle]}. A trip goes along the front to its furthest aisle, into each aisle as far as its furthest stop,
+## and back the same way (the return method). Length per trip in the column's order of choices; {} while a row is empty.
+static func _trips(c: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var aisles: Dictionary={}
+	for step in Reg.column(register,str(c.column)).choices: aisles[str(step.id)]={}
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),str(c.column))
+		if given==null: return {}
+		for stop in c.stops[str(r.id)]:
+			var at: Array=c.places[stop]
+			var trip: Dictionary=aisles[str(given)]
+			trip[float(at[0])]=maxf(trip.get(float(at[0]),0.0),float(at[1]))
+	var out: Dictionary={}
+	for step in aisles:
+		if not aisles[step].is_empty(): out[step]=2.0*(aisles[step].keys().max()+aisles[step].values().reduce(func(a,b): return a+b,0.0))
+	return out
+
+static func _route_issue(c: Dictionary, register: Dictionary) -> String:
+	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="choice" or not c.has("max"): return "needs a choice column and a max"
+	return "" if Reg.rows(register).all(func(r): return not c.get("stops",{}).get(str(r.id),[]).is_empty() and c.stops[str(r.id)].all(func(x): return c.get("places",{}).get(x,[]).size()==2)) else "needs known stops for every row"
 
 ## "" when a total or group_total criterion names a real column and an amount for every row (and choice).
 static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
@@ -326,8 +353,9 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance"]:
-					var bad_total: String=_balance_issue(c,m.registers[task.register]) if str(c.kind)=="balance" else _totals_issue(c,m.registers[task.register])
+				if str(c.kind) in ["total","group_total","balance","route"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue}.get(str(c.kind),_totals_issue)
+					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 		"calculation","chart":
 			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
