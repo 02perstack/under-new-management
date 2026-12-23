@@ -149,6 +149,8 @@ func run() -> void:
 	var fpp: Dictionary=Stats.exponential_smoothing(scenario_of(m3,"s4").data.actuals,0.84,39.54)
 	check(near(fpp.forecasts[1],39.12,0.01) and near(fpp.forecasts[2],45.10,0.01) and near(fpp.forecasts[3],23.84,0.01) and near(fpp.forecasts[4],24.55,0.01) and near(fpp.next,25.00,0.01),"SU3 published: the printed forecasts 39.12, 45.10, 23.84, 24.55, 25.00")
 	check(near(expect_of(m3,"s4","f1961"),39.12,0.001) and near(expect_of(m3,"s4","f1962"),45.10,0.001) and near(expect_of(m3,"s4","f1965"),25.00,0.001),"SU3 s4 asks for the printed figures")
+	# Published moving average: Drane and Faramarzi, section 3.6: demand 42, 37, 34, 40 gives 37 for period 5 (n = 3) and 38.985 smoothed at 0.3.
+	check(near(Stats.moving_average([42,37,34,40],3).next,37,0.001) and near(Stats.exponential_smoothing([42,37,34,40],0.3).next,38.985,0.001),"SU3 published: 3-period average 37 and smoothing 38.985")
 	var fplan=func(methods: Array, data: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 3:
