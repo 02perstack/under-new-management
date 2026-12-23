@@ -11,6 +11,7 @@ const Inventory=preload("res://game/sim/inventory_policy.gd")
 
 func run() -> void:
 	pr3()
+	pr2()
 	if failures.is_empty(): print("PASS: planning and warehouse modules %d checks: ACC-4620" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -53,10 +54,11 @@ func all_slips_named(m: Dictionary) -> void:
 					if rule.get("errors",{}).values().any(func(e): return str(e.get("misconception",""))==x.id): found=true
 		check(found,"%s: a wrong answer triggers '%s'" % [m.id,x.id])
 
-func finish(m: Dictionary, file: String, played: Dictionary, create: String, plan: Dictionary) -> void:
+## plans: {scenario id: cells} where the player's own plan is judged, not one stored answer.
+func finish(m: Dictionary, file: String, played: Dictionary, plans: Dictionary) -> void:
 	for s in Walk.scenarios_of(m):
 		if s.task.type=="calculation": continue
-		var cells: Dictionary=plan if s.id==create else right_cells(m,s.id)
+		var cells: Dictionary=plans.get(s.id,right_cells(m,s.id))
 		if s.task.type=="register": Rubric.record(played.book,s.id,judge(m,s.id,cells),10)
 		var empty: Dictionary=Module.check_task(m,s.id,{"state":{"cells":{},"order":[]}},"en").metrics
 		Rubric.record(played.wrong,s.id,empty,10)
@@ -129,4 +131,44 @@ func pr3() -> void:
 	blank.erase("w6.slat")
 	check(judge(m,"s5",blank)["crit.slats"]==false,"PR3 create: an empty week is not a plan")
 	check(Module.check_task(m,"s5",{"state":{"cells":late_plan,"order":[]}},"es").criteria[0].text.contains("Los tuyos, fila a fila: 10, 10, 10, 10, 0, 0."),"PR3 create: the player sees their own stock week by week, in Spanish")
-	finish(m,file,p,"s5",late_plan)
+	finish(m,file,p,{"s5":late_plan})
+
+func pr2() -> void:
+	var file:="pr2-master-schedule.json"
+	var p: Dictionary=Walk.walk(self,file,4,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# ETH Zurich, OPESS: figure 5.3.5.1 (product PR) and exercise 5.7.2 (can openers): stock left, then the running promise.
+	var promise=func(left: Array) -> Array: return range(left.size()).map(func(i): return left.slice(i).min())
+	var pr: Array=Stats.project(12,[0,30,0,30,0],[5,3,25,20,10])
+	check(pr==[7.0,34.0,9.0,19.0,9.0] and promise.call(pr)==[7.0,9.0,9.0,9.0,9.0],"PR2 published: ETH figure 5.3.5.1 "+str(pr))
+	var openers: Array=Stats.project(800,[600,600,600,600,450,450],[0,1200,0,1400,0,450])
+	check(openers==[1400.0,800.0,1400.0,600.0,1050.0,1050.0] and promise.call(openers)==[600.0,600.0,600.0,600.0,1050.0,1050.0],"PR2 published: ETH exercise 5.7.2 "+str(openers))
+	var s1: Dictionary=right_cells(m,"s1")
+	for i in 6: check(float(s1["left.m%d" % (i+1)])==openers[i] and float(s1["free.m%d" % (i+1)])==promise.call(openers)[i],"PR2 s1: month %d as published" % (i+1))
+	# s3: what is free comes from the agreed plan and real orders only; each request is judged against it.
+	var free: Array=promise.call(Stats.project(20,[40,20,60,20,60,40],[25,50,20,10,5,0]))
+	var s3: Dictionary=right_cells(m,"s3")
+	for ask in [["hotel",2,5,"yes"],["shop",1,20,"later"],["clinic",2,10,"change"],["dealer",3,40,"yes"],["export",4,60,"batch"]]:
+		check(float(s3[ask[0]+".free"])==free[ask[1]-1] and s3[ask[0]+".say"]==ask[3] and (ask[3]=="yes")==(ask[2]<=free[ask[1]-1]),"PR2 s3: "+ask[0])
+	var right: Dictionary=Walk.right(Module.scenario(m,"s4"))
+	var change: float=3*30+120
+	check(right.open==10*change and right.frozen==change+3*250 and right.hours==9*3 and change+right.limit*250>right.open and change+(right.limit-1)*250<right.open,"PR2 s4: both lines priced, and the turning point "+str(right))
+	var crit=func(sid: String, plan: Array) -> Array: # the criteria and cells that fail
+		var cells: Dictionary=right_cells(m,sid)
+		for i in plan.size(): cells["%s%d.make" % ["w" if sid=="s2" else "d",i+1]]=float(plan[i])
+		var r: Dictionary=judge(m,sid,cells)
+		return r.keys().filter(func(k): return (k.begins_with("crit.") or k.begins_with("ok.")) and not r[k])
+	for plan in [[40,20,60,20,60,40],[40,20,40,40,60,40],[40,20,60,60,40,20]]: check(crit.call("s2",plan).is_empty(),"PR2 create: a different good plan passes %s %s" % [plan,crit.call("s2",plan)])
+	check(crit.call("s2",[40,20,40,20,60,60])==["crit.stock"],"PR2 create: waiting for week 5 leaves it short")
+	check(crit.call("s2",[40,20,60,60,60,60])==["crit.stock"],"PR2 create: running flat out overfills the store")
+	check(crit.call("s2",[40,20,45,45,60,40])==["ok.w3.make","ok.w4.make"],"PR2 create: half a batch is refused")
+	check(crit.call("s2",[60,0,60,20,60,40]).has("ok.w1.make"),"PR2 create: a frozen week is not the place to add")
+	for plan in [[40,80,80,40,80],[40,80,80,80,40]]: check(crit.call("f1",plan).is_empty(),"PR2 f1: a different good plan passes "+str(plan))
+	check(crit.call("f1",[40,80,80,80,80])==["crit.stock"] and crit.call("f1",[40,40,80,80,80])==["crit.stock"],"PR2 f1: too much and too little fail")
+	for sid in ["s1","s2","s3","f1"]: slips(m,sid)
+	var good: Dictionary=right_cells(m,"s2")
+	good.merge({"w3.make":60.0,"w4.make":20.0,"w5.make":60.0,"w6.make":40.0},true)
+	var kitchen: Dictionary=right_cells(m,"f1")
+	kitchen.merge({"d2.make":80.0,"d3.make":80.0,"d4.make":40.0,"d5.make":80.0},true)
+	finish(m,file,p,{"s2":good,"f1":kitchen})
