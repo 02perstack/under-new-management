@@ -118,6 +118,16 @@
 				"en": "A buffered item has 50 on hand, 30 on open supply and 40 of qualified demand this period. Top of yellow is 60 and top of green is 100. Work out the net flow (on hand + open supply - qualified demand). If the net flow is at or below top of yellow, the order restores top of green: order = top of green - net flow. Give the net flow and the proposed order.",
 				"es": "Un artículo con colchón tiene 50 disponibles, 30 en suministro abierto y 40 de demanda calificada en este periodo. El tope de amarillo es 60 y el tope de verde es 100. Calcula el flujo neto (disponible + suministro abierto - demanda calificada). Si el flujo neto está en o por debajo del tope de amarillo, el pedido restituye el tope de verde: pedido = tope de verde - flujo neto. Da el flujo neto y el pedido propuesto."
 			},
+			"sheet": [
+				{
+					"en": "This period: 50 on hand, 30 on open supply, 40 of qualified demand (units).",
+					"es": "Este periodo: 50 disponibles, 30 en suministro abierto y 40 de demanda calificada (unidades)."
+				},
+				{
+					"en": "Top of yellow 60. Top of green 100.",
+					"es": "Tope de amarillo: 60. Tope de verde: 100."
+				}
+			],
 			"data": {
 				"on_hand": 50,
 				"open_supply": 30,
@@ -326,6 +336,16 @@
 				"en": "The same zones (top of yellow 60, top of green 100). This period: 35 on hand, 20 on open supply, and qualified demand of 30 after a one-off customer call-off. Work out the net flow and the proposed order, using the same rule as before. Watch whether the spike changes the rule.",
 				"es": "Las mismas zonas (tope de amarillo 60, tope de verde 100). En este periodo: 35 disponibles, 20 en suministro abierto y demanda calificada de 30 tras un llamado puntual de un cliente. Calcula el flujo neto y el pedido propuesto con la misma regla. Fíjate en si el pico cambia la regla."
 			},
+			"sheet": [
+				{
+					"en": "This period: 35 on hand, 20 on open supply, 30 of qualified demand (units).",
+					"es": "Este periodo: 35 disponibles, 20 en suministro abierto y 30 de demanda calificada (unidades)."
+				},
+				{
+					"en": "Top of yellow 60. Top of green 100.",
+					"es": "Tope de amarillo: 60. Tope de verde: 100."
+				}
+			],
 			"data": {
 				"on_hand": 35,
 				"open_supply": 20,
@@ -396,6 +416,16 @@
 				"en": "Same item as scenario 2, with the same zones. Daily demand over five days was 10, 10, 30, 10, 10 (one spike, not forecast). MRP would plan from the forecast and open orders, so it would not see the spike until the forecast changes. The buffer reacts to qualified demand as it arrives. Which way of planning do you use for this item this week? Choose one option and give the reason.",
 				"es": "El mismo artículo del escenario 2, con las mismas zonas. La demanda diaria en cinco días fue 10, 10, 30, 10, 10 (un solo pico, no pronosticado). MRP planificaría desde el pronóstico y los pedidos abiertos, así que no vería el pico hasta que cambie el pronóstico. El colchón reacciona a la demanda calificada conforme llega. ¿Qué forma de planificar usas para este artículo esta semana? Elige una opción y da la razón."
 			},
+			"sheet": [
+				{
+					"en": "Demand on days 1 to 5: 10, 10, 30, 10, 10 units.",
+					"es": "Demanda de los días 1 a 5: 10, 10, 30, 10, 10 unidades."
+				},
+				{
+					"en": "Now: 35 on hand, 20 on open supply. Top of yellow 60. Top of green 100.",
+					"es": "Ahora: 35 disponibles y 20 en suministro abierto. Tope de amarillo: 60. Tope de verde: 100."
+				}
+			],
 			"data": {
 				"demand_days": [
 					10,
@@ -1103,6 +1133,16 @@
 			"en": "A spare seal has 80 on hand and nothing on open supply. Qualified demand this period is 15. Top of yellow is 40 and top of green is 70. Work out the net flow and whether an order is triggered, and if so how many to order.",
 			"es": "Un sello de repuesto tiene 80 disponibles y nada en suministro abierto. La demanda calificada de este periodo es 15. El tope de amarillo es 40 y el tope de verde es 70. Calcula el flujo neto y si se dispara un pedido y, si es así, cuántos pedir."
 		},
+		"sheet": [
+			{
+				"en": "This period: 80 on hand, 0 on open supply, 15 of qualified demand (units).",
+				"es": "Este periodo: 80 disponibles, 0 en suministro abierto y 15 de demanda calificada (unidades)."
+			},
+			{
+				"en": "Top of yellow 40. Top of green 70.",
+				"es": "Tope de amarillo: 40. Tope de verde: 70."
+			}
+		],
 		"data": {
 			"on_hand": 80,
 			"open_supply": 0,

@@ -140,9 +140,7 @@
 				"en": "A worker uses a workaround after the approved tool is unavailable. Two deadlines conflict, and the instruction does not say what to do when the tool is down. For each factor, choose the source it comes from and write the evidence you have.",
 				"es": "Una persona usa un atajo cuando la herramienta aprobada no está disponible. Dos plazos chocan y la instrucción no dice qué hacer si la herramienta falla. Para cada factor, elige su origen y escribe la evidencia que tienes."
 			},
-			"data": {
-				"case": "tool_outage"
-			},
+			"data": {},
 			"imperfect": {
 				"en": "Only the worker's account exists. There was no supervisor interview, and the length of the outage was not recorded.",
 				"es": "Solo existe el relato de la persona. No hubo entrevista con el supervisor y no se registró cuánto duró la caída."
@@ -196,9 +194,7 @@
 				"en": "The same job and the same outage. This time a second person checks the workaround before the risky step, and the step works. For each action the team could take, decide whether to do it, and write why.",
 				"es": "El mismo trabajo y la misma caída. Esta vez una segunda persona revisa el atajo antes del paso arriesgado, y el paso sale bien. Para cada acción que podría tomar el equipo, decide si hacerla y escribe por qué."
 			},
-			"data": {
-				"case": "team_crosscheck"
-			},
+			"data": {},
 			"imperfect": {
 				"en": "One success is not proof the workaround is safe. It may have been luck, and the time the check took was not measured.",
 				"es": "Un éxito no demuestra que el atajo sea seguro. Puede ser suerte, y no se midió el tiempo que tomó la revisión."
