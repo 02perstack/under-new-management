@@ -4,6 +4,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 ## The hazard hunt on the floor (23 December)
 - The safety walk is now a hunt: press a machine to step up to it, note what looks wrong with one press, and finish to see on the floor itself what you found and missed.
+- Start a safety walk from the Lenses menu. The card tells what you would hear and be told there, because noise cannot be seen.
+- Noise now counts as an equipment hazard in the safety walk and the hazard evidence, where it comes from.
+- The evening report offers one way to play again after a missed promise, and no longer compares a shift with an identical copy.
 - In Spanish, machines are named in Spanish on every card and page. Many still showed their English name.
 
 ## A new problem each shift, thirteen method lessons and a guess before the figures (23 December)

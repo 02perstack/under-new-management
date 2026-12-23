@@ -456,6 +456,7 @@ func build_lens_menu() -> void:
 	lens_menu.add_separator()
 	lens_menu.add_item("Walls",101)
 	lens_menu.add_item("Clearance",100)
+	lens_menu.add_item("Safety walk",105)
 	if Workshop3D.Scene.available():
 		lens_menu.add_check_item("3D floor",103)
 		lens_menu.add_item("First person",104)
@@ -468,6 +469,7 @@ func build_lens_menu() -> void:
 			host.floor_3d.set_on(not host.floor_3d.wanted)
 			host.floor_camera.save_view_settings()
 		elif id==104: host.floor_3d.enter_eyes()
+		elif id==105: hunt.start()
 		else: host.set_floor_view(id)
 		sync())
 
@@ -479,6 +481,9 @@ func open_lens_menu() -> void:
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(101),shown_keys(L.t("Cycle walls Up, Cutaway and Down (W)")))
 	lens_menu.set_item_text(lens_menu.get_item_index(100),L.t("Clearance"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(100),L.t(host.TOOL_HELP["Clearance"]))
+	lens_menu.set_item_text(lens_menu.get_item_index(105),L.t("Safety walk"))
+	lens_menu.set_item_tooltip(lens_menu.get_item_index(105),L.t("Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing."))
+	lens_menu.set_item_disabled(lens_menu.get_item_index(105),hunt.walking())
 	if lens_menu.get_item_index(102)>=0:
 		for entry in [[102,"3D view"],[103,"3D floor"],[104,"First person"]]: lens_menu.set_item_text(lens_menu.get_item_index(entry[0]),L.t(entry[1]))
 		lens_menu.set_item_checked(lens_menu.get_item_index(103),host.floor_3d.wanted)
