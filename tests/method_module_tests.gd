@@ -151,6 +151,11 @@ func human_performance() -> void:
 		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
 		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# HP2: the two counts follow from the shift log the learner reads.
+	var shifts: Dictionary=Module.scenario(Module.load_file(Module.DIR+"hp27-safety-ii-resilience.json").module,"s1")
+	var minutes:=RegEx.create_from_string("(\\d+) minutes left")
+	var log_lines: Array=shifts.sheet.map(func(l): return str(l.en)).filter(func(l): return l.begins_with("Shift "))
+	check(log_lines.size()==10 and log_lines.filter(func(l): return "approved" in l).size()==Module.expected_value(shifts.task.items[0]) and log_lines.filter(func(l): return int(minutes.search(l).get_string(1))<30).size()==Module.expected_value(shifts.task.items[1]),"HP2: the log gives 7 approved changes and 3 thin shifts")
 
 ## #966, #967, #969: the US law modules. Each published case is marked as printed, the right work passes, two different
 ## plans pass the Create task and an unlawful one fails.
