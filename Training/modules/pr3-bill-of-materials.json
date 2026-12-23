@@ -1,0 +1,2602 @@
+{
+	"id": "pr3-bill-of-materials",
+	"kind": "method_module",
+	"method_id": "PR3",
+	"tier": "A",
+	"wave": 3,
+	"title": {
+		"en": "Material Requirements Planning (PR3)",
+		"es": "Planificación de necesidades de materiales (PR3)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "A product is made of parts. Reading a stock record. Adding and subtracting week by week.",
+		"es": "Un producto se hace con piezas. Leer un registro de existencias. Sumar y restar semana a semana."
+	},
+	"outcomes": [
+		{
+			"id": "explode",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn what customers want into dated orders for a product and every part in it, using stock, open orders and lead times.",
+				"es": "Convertir lo que quieren los clientes en pedidos con fecha para un producto y todas sus piezas, usando existencias, pedidos abiertos y plazos."
+			}
+		},
+		{
+			"id": "trace",
+			"bloom": "analyse",
+			"text": {
+				"en": "Trace one late part to the products, customers, cash and people it reaches.",
+				"es": "Seguir una pieza tarde hasta los productos, los clientes, el dinero y las personas a los que llega."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which planning messages are real shortages and spend scarce urgent calls on them.",
+				"es": "Juzgar qué avisos del plan son faltas reales y gastar en ellas las pocas llamadas urgentes."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Build a plan for a product and its parts that delivers on time within crew and storage limits.",
+				"es": "Construir un plan para un producto y sus piezas que entregue a tiempo dentro de los límites de personal y espacio."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Beasley, J. E. (Brunel University and Imperial College), OR-Notes, 'Materials requirements planning (MRP)', no edition or date printed, chair example",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://people.brunel.ac.uk/~mastjjb/jeb/or/mrp.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Gardner, E. S. (University of Houston, Bauer College of Business), Operations Management course text, chapter 4 'Material Requirements Planning', no edition printed, figure 4-1 (part X552-6)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.bauer.uh.edu/egardner/3301H%20Operations%20Management/OM%20Text/4MRP-1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Gershwin, S. B. (Massachusetts Institute of Technology), 2.854 Introduction to Manufacturing Systems, Fall 2016, lecture slides 'Material Requirements Planning', copyright 2006",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/4eec617bb52d64f4ea1bed6d9905bc00_MIT2_854F16_MatrialRequire.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, section 12.3.2 'The Material Requirements Planning (MRP) Technique and Planned Orders', no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-12-3/12-3-2-the-material-requirements-planning-technique-mrp-technique-and-planned-orders/",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Safety stock. Beasley's worked case uses none. Gardner keeps some but warns that topping it up creates orders nobody needs yet. Gershwin says real uncertainty calls for extra stock or extra time.",
+			"es": "Existencias de seguridad. El caso de Beasley no usa ninguna. Gardner las mantiene, pero avisa de que reponerlas crea pedidos que nadie necesita aún. Gershwin dice que la incertidumbre real pide existencias o tiempo de más."
+		},
+		{
+			"en": "What a lot size means. Gardner treats it either as a multiple or as a minimum, and the two give different orders. Beasley orders the exact need, or groups a fixed number of weeks.",
+			"es": "Qué significa el tamaño de lote. Gardner lo trata como múltiplo o como mínimo, y cada uno da pedidos distintos. Beasley pide la necesidad exacta o agrupa un número fijo de semanas."
+		},
+		{
+			"en": "How far to trust the plan. ETH works out the load on each work centre from the planned orders. Beasley leaves capacity out and says to settle it in the master schedule. Gershwin warns that a small change can make the whole plan jump.",
+			"es": "Hasta dónde fiarse del plan. ETH calcula la carga de cada puesto a partir de los pedidos planificados. Beasley deja fuera la capacidad y dice que se resuelve en el plan maestro. Gershwin avisa de que un cambio pequeño puede hacer saltar todo el plan."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Net need, lead-time offset, quantity per product, stock already on order, held stock, lot sizes, and what one late part does.",
+				"es": "Necesidad neta, adelanto por plazo, cantidad por producto, lo ya pedido, existencias retenidas, tamaños de lote y lo que hace una pieza tarde."
+			},
+			{
+				"en": "A plan for a product and two parts that has to work together.",
+				"es": "Un plan de un producto y dos piezas que tienen que encajar."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Choosing economic lot sizes (PR7), checking machine hours (PR4), forecasting (SU3) and running planning software.",
+				"es": "Elegir lotes económicos (PR7), comprobar horas de máquina (PR4), prever la demanda (SU3) y manejar un programa de planificación."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Time moves in whole weeks, lead times are fixed and scrap is left out. On your own shop floor the Material plan does the same sum minute by minute, for one shift.",
+				"es": "El tiempo va por semanas enteras, los plazos son fijos y no hay desecho. En tu propia planta, el Plan de materiales hace la misma cuenta minuto a minuto, para un turno."
+			},
+			{
+				"en": "Where the method stops working: wrong stock counts or parts lists give wrong orders with great precision. It ignores capacity unless you add a limit, and long padded lead times hide problems instead of solving them.",
+				"es": "Dónde deja de servir el método: unos recuentos o listas de piezas erróneos dan pedidos erróneos con mucha precisión. Ignora la capacidad si no le pones un límite, y los plazos inflados esconden los problemas en vez de resolverlos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "When do we start the chairs?",
+				"es": "¿Cuándo empezamos las sillas?"
+			},
+			"brief": {
+				"en": "Customers have told you what they want for eight weeks. Fill in what is left each week, then the week each batch has to start.",
+				"es": "Los clientes te han dicho qué quieren en ocho semanas. Rellena lo que queda cada semana y luego la semana en que debe empezar cada lote."
+			},
+			"sheet": [
+				{
+					"en": "Each column says how many chairs customers want by the end of that week.",
+					"es": "Cada columna dice cuántas sillas quieren los clientes al final de esa semana."
+				},
+				{
+					"en": "260 chairs are on the shelf now.",
+					"es": "Ahora hay 260 sillas en el estante."
+				},
+				{
+					"en": "A batch takes 2 weeks. It is ready to deliver in the second week after the week it starts.",
+					"es": "Un lote tarda 2 semanas. Está listo para entregar en la segunda semana después de la de inicio."
+				},
+				{
+					"en": "Make exactly what is missing, as late as you can. No spare stock.",
+					"es": "Haz justo lo que falta, lo más tarde posible. Sin existencias de sobra."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Weeks 7 and 8 are a forecast, not orders. Nothing has to start for them before week 5, so there is time to check.",
+				"es": "Las semanas 7 y 8 son una previsión, no pedidos. Nada tiene que empezar para ellas antes de la 5, así que hay tiempo de comprobar."
+			},
+			"task": {
+				"type": "register",
+				"register": "chairs"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Every chair needs its parts",
+				"es": "Cada silla necesita sus piezas"
+			},
+			"brief": {
+				"en": "The chair plan is agreed. Now the buyer needs to know what to order and when, so that no batch starts without its parts.",
+				"es": "El plan de sillas está acordado. Ahora compras necesita saber qué pedir y cuándo, para que ningún lote empiece sin sus piezas."
+			},
+			"sheet": [
+				{
+					"en": "Chairs to start: 135 in week 3, 90 in week 5, 60 in week 6. All parts must be there when a batch starts.",
+					"es": "Sillas que empiezan: 135 en la semana 3, 90 en la 5 y 60 en la 6. Todas las piezas deben estar cuando empieza un lote."
+				},
+				{
+					"en": "One chair takes 1 seat, 1 back and 4 legs.",
+					"es": "Una silla lleva 1 asiento, 1 respaldo y 4 patas."
+				},
+				{
+					"en": "Seats: 60 on the shelf, 50 more arrive in week 1. A new order takes 2 weeks.",
+					"es": "Asientos: 60 en el estante y llegan 50 más en la semana 1. Un pedido nuevo tarda 2 semanas."
+				},
+				{
+					"en": "Backs: 40 on the shelf, 10 more arrive in week 1. A new order takes 2 weeks.",
+					"es": "Respaldos: 40 en el estante y llegan 10 más en la semana 1. Un pedido nuevo tarda 2 semanas."
+				},
+				{
+					"en": "Legs: 80 on the shelf. A new order takes 1 week.",
+					"es": "Patas: 80 en el estante. Un pedido nuevo tarda 1 semana."
+				},
+				{
+					"en": "Order exactly what is missing, as late as you can.",
+					"es": "Pide justo lo que falta, lo más tarde posible."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 80 legs come from a count made in spring. If it is wrong, so is your order. Plan with it, but ask for a recount before week 2.",
+				"es": "Las 80 patas salen de un recuento de primavera. Si está mal, tu pedido también. Planifica con él, pero pide otro recuento antes de la semana 2."
+			},
+			"task": {
+				"type": "register",
+				"register": "parts"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The backs are a week late",
+				"es": "Los respaldos llegan una semana tarde"
+			},
+			"brief": {
+				"en": "It is week 2. The supplier of the backs rings: the 85 due in week 3 will come in week 4. Work out who feels it before you tell anyone.",
+				"es": "Es la semana 2. Llama el proveedor de respaldos: los 85 de la semana 3 llegarán en la 4. Calcula a quién le afecta antes de avisar a nadie."
+			},
+			"sheet": [
+				{
+					"en": "Ready for week 3: 135 seats, 540 legs, 50 backs. The plan was to start 135 chairs.",
+					"es": "Listo para la semana 3: 135 asientos, 540 patas, 50 respaldos. El plan era empezar 135 sillas."
+				},
+				{
+					"en": "A batch started in week 3 is ready in week 5. Two starts are fine: some now, the rest when the backs come.",
+					"es": "Un lote que empieza en la 3 está listo en la 5. Se puede empezar en dos veces: unas ahora y el resto cuando lleguen los respaldos."
+				},
+				{
+					"en": "In week 5 customers want 175 chairs. 40 finished chairs will be in store.",
+					"es": "En la semana 5 los clientes quieren 175 sillas. Habrá 40 terminadas en almacén."
+				},
+				{
+					"en": "A seat costs $12 and a leg $3. The crew needs half an hour for each chair it starts.",
+					"es": "Un asiento cuesta $12 y una pata $3. El equipo necesita media hora por cada silla que empieza."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The supplier said \"week 4, probably\". Work with week 4, and have an answer ready if it slips again.",
+				"es": "El proveedor dijo «semana 4, probablemente». Trabaja con la 4 y ten una respuesta lista por si vuelve a retrasarse."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "start_now",
+						"label": {
+							"en": "Chairs you can start in week 3",
+							"es": "Sillas que puedes empezar en la semana 3"
+						},
+						"expect": {
+							"value": 50
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "The scarcest part decides: 50 backs, so 50 chairs.",
+							"es": "Decide la pieza más escasa: 50 respaldos, 50 sillas."
+						},
+						"errors": [
+							{
+								"near": 135,
+								"tolerance": 0,
+								"misconception": "own_delay_only",
+								"why": {
+									"en": "Seats and legs are there for 135, but a chair without a back cannot start. The late part stops the rest.",
+									"es": "Hay asientos y patas para 135, pero una silla sin respaldo no puede empezar. La pieza tarde frena a las demás."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "all_or_nothing",
+								"why": {
+									"en": "You have full sets of parts for 50 chairs. Start those, and the damage is smaller.",
+									"es": "Tienes juegos completos para 50 sillas. Empieza esas y el daño es menor."
+								}
+							}
+						]
+					},
+					{
+						"id": "missing",
+						"label": {
+							"en": "Chairs customers will miss in week 5",
+							"es": "Sillas que les faltarán a los clientes en la semana 5"
+						},
+						"expect": {
+							"value": 85
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "175 wanted, less 40 in store and the 50 you can finish: 85.",
+							"es": "175 pedidas, menos 40 en almacén y las 50 que puedes terminar: 85."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "own_delay_only",
+								"why": {
+									"en": "A week's delay in backs becomes a week's delay in chairs. 85 are missing in week 5.",
+									"es": "Una semana de retraso en respaldos es una semana de retraso en sillas. Faltan 85 en la semana 5."
+								}
+							},
+							{
+								"near": 125,
+								"tolerance": 0,
+								"misconception": "stock_ignored",
+								"why": {
+									"en": "You left out the 40 finished chairs in store.",
+									"es": "Has olvidado las 40 sillas terminadas del almacén."
+								}
+							}
+						]
+					},
+					{
+						"id": "ready",
+						"label": {
+							"en": "Week in which those chairs are ready",
+							"es": "Semana en que esas sillas estarán listas"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "The backs come in week 4 and the chairs take 2 weeks: week 6.",
+							"es": "Los respaldos llegan en la 4 y las sillas tardan 2 semanas: semana 6."
+						},
+						"errors": [
+							{
+								"near": 4,
+								"tolerance": 0,
+								"misconception": "own_delay_only",
+								"why": {
+									"en": "Week 4 is when the backs arrive. The chairs still take 2 weeks.",
+									"es": "En la 4 llegan los respaldos. Las sillas aún tardan 2 semanas."
+								}
+							}
+						]
+					},
+					{
+						"id": "idle_cash",
+						"label": {
+							"en": "Money lying in seats and legs that wait, in $",
+							"es": "Dinero parado en asientos y patas que esperan, en $"
+						},
+						"expect": {
+							"value": 2040
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "85 chairs wait: 85 seats x $12 + 340 legs x $3 = $2,040.",
+							"es": "Esperan 85 sillas: 85 asientos x $12 + 340 patas x $3 = $2.040."
+						},
+						"errors": [
+							{
+								"near": 1275,
+								"tolerance": 0,
+								"misconception": "usage_forgotten",
+								"why": {
+									"en": "You counted one leg per waiting chair. 85 chairs hold back 340 legs.",
+									"es": "Has contado una pata por silla. 85 sillas retienen 340 patas."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "own_delay_only",
+								"why": {
+									"en": "The other parts were bought on time and now wait on the shelf. That is money too.",
+									"es": "Las otras piezas se compraron a tiempo y ahora esperan en el estante. Eso también es dinero."
+								}
+							}
+						]
+					},
+					{
+						"id": "crew",
+						"label": {
+							"en": "Crew hours in week 3 with no chair to work on",
+							"es": "Horas del equipo en la semana 3 sin silla en la que trabajar"
+						},
+						"expect": {
+							"value": 42.5
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "85 chairs do not start: 85 x 0.5 h = 42.5 h. Tell the crew lead now, so the time can go to other work.",
+							"es": "No empiezan 85 sillas: 85 x 0,5 h = 42,5 h. Avisa ya a quien dirige el equipo para que use ese tiempo en otra cosa."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "own_delay_only",
+								"why": {
+									"en": "The crew was planned for 135 chairs and can start 50.",
+									"es": "El equipo contaba con 135 sillas y puede empezar 50."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Monday morning, five messages",
+				"es": "Lunes por la mañana, cinco avisos"
+			},
+			"brief": {
+				"en": "The planning system at a pump maker prints a message for five parts. It is only as clever as its records. Work out what is really missing, then decide what to do about each.",
+				"es": "El sistema de planificación de un fabricante de bombas imprime un aviso para cinco piezas. Solo es tan listo como sus registros. Calcula qué falta de verdad y decide qué hacer con cada una."
+			},
+			"sheet": [
+				{
+					"en": "You can make two urgent calls. Each costs $400 and most of the buyer's morning.",
+					"es": "Puedes hacer dos llamadas urgentes. Cada una cuesta $400 y casi toda la mañana de compras."
+				},
+				{
+					"en": "Seal. System: \"LATE, order 5\". 30 on the shelf, 25 used this week. The system keeps 10 as safety stock.",
+					"es": "Junta. Sistema: «TARDE, pedir 5». 30 en el estante, 25 se usan esta semana. El sistema guarda 10 como reserva de seguridad."
+				},
+				{
+					"en": "Shaft. System: \"OK\". 40 on the record, 15 of them held by quality after cracks were found. 30 used in week 2. A new order takes 3 weeks.",
+					"es": "Eje. Sistema: «OK». 40 en el registro, 15 retenidos por calidad tras aparecer grietas. 30 se usan en la semana 2. Un pedido nuevo tarda 3 semanas."
+				},
+				{
+					"en": "Motor. System: \"OK, 20 on order\". None on the shelf, 20 used in week 2. The order is due in week 4.",
+					"es": "Motor. Sistema: «OK, 20 pedidos». Ninguno en el estante, 20 se usan en la semana 2. El pedido llega en la 4."
+				},
+				{
+					"en": "Bolt. System: \"SHORT\". 120 on the shelf. 50 pumps start in week 4 and take 4 bolts each. A new order takes 1 week.",
+					"es": "Tornillo. Sistema: «FALTAN». 120 en el estante. En la semana 4 empiezan 50 bombas con 4 tornillos cada una. Un pedido nuevo tarda 1 semana."
+				},
+				{
+					"en": "Housing. System: \"OK\". 10 on the shelf, 60 more arrive this week. 60 used in week 6. They are large and already paid for on delivery.",
+					"es": "Carcasa. Sistema: «OK». 10 en el estante y llegan 60 esta semana. 60 se usan en la semana 6. Son grandes y se pagan al recibirlas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The system prints only what its records say. Nobody has told it about the held shafts, and it does not know what an early delivery costs you.",
+				"es": "El sistema imprime solo lo que dicen sus registros. Nadie le ha contado lo de los ejes retenidos y no sabe cuánto te cuesta una entrega temprana."
+			},
+			"task": {
+				"type": "register",
+				"register": "messages",
+				"criteria": [
+					{
+						"id": "calls",
+						"kind": "total",
+						"column": "call",
+						"amounts": {
+							"seal": {
+								"urgent": 1,
+								"normal": 0,
+								"later": 0
+							},
+							"shaft": {
+								"urgent": 1,
+								"normal": 0,
+								"later": 0
+							},
+							"motor": {
+								"urgent": 1,
+								"normal": 0,
+								"later": 0
+							},
+							"bolt": {
+								"urgent": 1,
+								"normal": 0,
+								"later": 0
+							},
+							"housing": {
+								"urgent": 1,
+								"normal": 0,
+								"later": 0
+							}
+						},
+						"max": 2,
+						"text": {
+							"en": "You make at most two urgent calls.",
+							"es": "Haces como mucho dos llamadas urgentes."
+						},
+						"why": {
+							"en": "If everything is urgent, nothing is. Keep the calls for parts that stop pumps.",
+							"es": "Si todo es urgente, nada lo es. Guarda las llamadas para las piezas que paran bombas."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "Build the plan: garden benches",
+				"es": "Construye el plan: bancos de jardín"
+			},
+			"brief": {
+				"en": "Spring orders are in. Plan when to start the benches and when to order the frames and slats. There is more than one good plan.",
+				"es": "Han entrado los pedidos de primavera. Planifica cuándo empezar los bancos y cuándo pedir armazones y listones. Hay más de un buen plan."
+			},
+			"sheet": [
+				{
+					"en": "Customers want 20 benches in week 3, 30 in week 4, 40 in week 5 and 30 in week 6. 10 are finished now.",
+					"es": "Los clientes quieren 20 bancos en la semana 3, 30 en la 4, 40 en la 5 y 30 en la 6. Ahora hay 10 terminados."
+				},
+				{
+					"en": "A bench started this week is ready next week. The crew can start 30 a week.",
+					"es": "Un banco que empieza esta semana está listo la siguiente. El equipo puede empezar 30 por semana."
+				},
+				{
+					"en": "One bench takes 1 frame and 6 slats, on the bench the week it starts.",
+					"es": "Un banco lleva 1 armazón y 6 listones, en el taller la semana en que empieza."
+				},
+				{
+					"en": "Frames: 35 on the record, but 5 are bent. An order takes 2 weeks.",
+					"es": "Armazones: 35 en el registro, pero 5 están doblados. Un pedido tarda 2 semanas."
+				},
+				{
+					"en": "Slats: 90 on the shelf. An order takes 1 week.",
+					"es": "Listones: 90 en el estante. Un pedido tarda 1 semana."
+				},
+				{
+					"en": "Space: up to 30 finished benches, or they block the fire exit. Up to 40 frames and 240 slats left at a week's end.",
+					"es": "Espacio: hasta 30 bancos terminados, o tapan la salida de incendios. Hasta 40 armazones y 240 listones al final de una semana."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Garden orders move with the weather. A plan that starts everything on the last possible day has no answer to a wet week or a late lorry.",
+				"es": "Los pedidos de jardín cambian con el tiempo que hace. Un plan que empieza todo el último día posible no aguanta una semana de lluvia ni un camión tarde."
+			},
+			"task": {
+				"type": "register",
+				"register": "bench",
+				"criteria": [
+					{
+						"id": "deliver",
+						"kind": "balance",
+						"column": "bench",
+						"opening": 10,
+						"demand": [
+							0,
+							0,
+							20,
+							30,
+							40,
+							30
+						],
+						"lead": 1,
+						"min": 0,
+						"max": 30,
+						"text": {
+							"en": "Finished benches stay between 0 and 30 every week.",
+							"es": "Los bancos terminados quedan entre 0 y 30 todas las semanas."
+						},
+						"why": {
+							"en": "Below 0 a customer waits. Above 30 the fire exit is blocked. Week 5 needs more than the crew can start in one week, so begin earlier.",
+							"es": "Por debajo de 0 espera un cliente. Por encima de 30 se tapa la salida de incendios. La semana 5 pide más de lo que el equipo puede empezar en una semana: empieza antes."
+						}
+					},
+					{
+						"id": "frames",
+						"kind": "balance",
+						"column": "frame",
+						"opening": 30,
+						"uses": {
+							"bench": 1
+						},
+						"lead": 2,
+						"min": 0,
+						"text": {
+							"en": "Frames never run out (good ones only).",
+							"es": "Nunca faltan armazones (solo los buenos)."
+						},
+						"why": {
+							"en": "Below 0 the crew has no frame to build on. Count from the week a bench starts, and leave out the 5 bent ones.",
+							"es": "Por debajo de 0 el equipo no tiene armazón. Cuenta desde la semana en que empieza el banco y no uses los 5 doblados."
+						}
+					},
+					{
+						"id": "slats",
+						"kind": "balance",
+						"column": "slat",
+						"opening": 90,
+						"uses": {
+							"bench": 6
+						},
+						"lead": 1,
+						"min": 0,
+						"text": {
+							"en": "Slats never run out.",
+							"es": "Nunca faltan listones."
+						},
+						"why": {
+							"en": "Below 0 the crew stops. Each bench takes 6 slats, and an order arrives a week later.",
+							"es": "Por debajo de 0 el equipo se para. Cada banco lleva 6 listones y un pedido llega una semana después."
+						}
+					},
+					{
+						"id": "frame_room",
+						"kind": "balance",
+						"column": "frame",
+						"opening": 30,
+						"uses": {
+							"bench": 1
+						},
+						"lead": 2,
+						"min": -9999,
+						"max": 40,
+						"text": {
+							"en": "At most 40 frames are left at a week's end.",
+							"es": "Quedan como mucho 40 armazones al final de una semana."
+						},
+						"why": {
+							"en": "Frames bought too early fill the racks and tie up cash. Split the order.",
+							"es": "Los armazones comprados demasiado pronto llenan las estanterías y atan dinero. Divide el pedido."
+						}
+					},
+					{
+						"id": "slat_room",
+						"kind": "balance",
+						"column": "slat",
+						"opening": 90,
+						"uses": {
+							"bench": 6
+						},
+						"lead": 1,
+						"min": -9999,
+						"max": 240,
+						"text": {
+							"en": "At most 240 slats are left at a week's end.",
+							"es": "Quedan como mucho 240 listones al final de una semana."
+						},
+						"why": {
+							"en": "Slats left out in the rain warp. Order nearer to the week you use them.",
+							"es": "Los listones a la lluvia se comban. Pide más cerca de la semana en que los usas."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: kits for a relief team",
+			"es": "Caso nuevo: kits para un equipo de socorro"
+		},
+		"brief": {
+			"en": "A charity packs first-aid kits. A lorry leaves in week 4 and another in week 6. Plan the packing and the orders on your own.",
+			"es": "Una organización prepara kits de primeros auxilios. Un camión sale en la semana 4 y otro en la 6. Planifica tú el montaje y los pedidos."
+		},
+		"sheet": [
+			{
+				"en": "50 kits must be ready in week 4 and 40 more in week 6. Packing takes 1 week.",
+				"es": "Deben estar listos 50 kits en la semana 4 y 40 más en la 6. El montaje tarda 1 semana."
+			},
+			{
+				"en": "20 kits are in store. 5 of them are past their date and may not go out.",
+				"es": "Hay 20 kits en almacén. 5 están caducados y no pueden salir."
+			},
+			{
+				"en": "Each kit takes 1 pouch and 3 bandage rolls.",
+				"es": "Cada kit lleva 1 bolsa y 3 vendas."
+			},
+			{
+				"en": "Pouches: 10 on the shelf, 2 weeks to come, ordered one by one.",
+				"es": "Bolsas: 10 en el estante, tardan 2 semanas, se piden por unidades."
+			},
+			{
+				"en": "Rolls: 30 on the shelf, 1 week to come, sold in boxes of 50. Write rolls, not boxes.",
+				"es": "Vendas: 30 en el estante, tardan 1 semana, se venden en cajas de 50. Escribe vendas, no cajas."
+			},
+			{
+				"en": "Order as late as you can.",
+				"es": "Pide lo más tarde posible."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The store list says 20 kits. Only a person who opened the box knew about the dates.",
+			"es": "La lista del almacén dice 20 kits. Solo quien abrió la caja sabía lo de las fechas."
+		},
+		"task": {
+			"type": "register",
+			"register": "kits"
+		}
+	},
+	"registers": {
+		"chairs": {
+			"id": "chairs",
+			"title": {
+				"en": "Chair plan (type 0 where nothing happens)",
+				"es": "Plan de sillas (escribe 0 donde no pase nada)"
+			},
+			"columns": [
+				{
+					"id": "w1",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 1: want 150",
+						"es": "Semana 1: piden 150"
+					}
+				},
+				{
+					"id": "w2",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 2: want 0",
+						"es": "Semana 2: piden 0"
+					}
+				},
+				{
+					"id": "w3",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 3: want 70",
+						"es": "Semana 3: piden 70"
+					}
+				},
+				{
+					"id": "w4",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 4: want 0",
+						"es": "Semana 4: piden 0"
+					}
+				},
+				{
+					"id": "w5",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 5: want 175",
+						"es": "Semana 5: piden 175"
+					}
+				},
+				{
+					"id": "w6",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 6: want 0",
+						"es": "Semana 6: piden 0"
+					}
+				},
+				{
+					"id": "w7",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 7: want 90",
+						"es": "Semana 7: piden 90"
+					}
+				},
+				{
+					"id": "w8",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 8: want 60",
+						"es": "Semana 8: piden 60"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "left",
+					"label": {
+						"en": "Chairs left at week end",
+						"es": "Sillas que quedan al final"
+					}
+				},
+				{
+					"id": "start",
+					"label": {
+						"en": "Chairs to start this week",
+						"es": "Sillas que empiezas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"left.w1": {
+						"accept": [
+							110
+						],
+						"why": {
+							"en": "Take what customers want this week from what was left last week.",
+							"es": "Resta lo que quieren los clientes esta semana de lo que quedaba la anterior."
+						}
+					},
+					"start.w1": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing that could be started this week is missing two weeks from now. Write 0.",
+							"es": "No falta nada dentro de dos semanas que debas empezar ahora. Escribe 0."
+						},
+						"errors": {
+							"150": {
+								"en": "260 chairs are on the shelf. Week 1 needs no new ones.",
+								"es": "Hay 260 sillas en el estante. La semana 1 no necesita nuevas.",
+								"misconception": "stock_ignored"
+							}
+						}
+					},
+					"left.w2": {
+						"accept": [
+							110
+						],
+						"why": {
+							"en": "Take what customers want this week from what was left last week.",
+							"es": "Resta lo que quieren los clientes esta semana de lo que quedaba la anterior."
+						}
+					},
+					"start.w2": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing that could be started this week is missing two weeks from now. Write 0.",
+							"es": "No falta nada dentro de dos semanas que debas empezar ahora. Escribe 0."
+						},
+						"errors": {}
+					},
+					"left.w3": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "Take what customers want this week from what was left last week.",
+							"es": "Resta lo que quieren los clientes esta semana de lo que quedaba la anterior."
+						}
+					},
+					"start.w3": {
+						"accept": [
+							135
+						],
+						"why": {
+							"en": "Week 5 is short by 135 chairs, and they take 2 weeks. Start 135 now.",
+							"es": "En la semana 5 faltan 135 sillas y tardan 2 semanas. Empieza 135 ahora."
+						},
+						"errors": {
+							"175": {
+								"en": "175 is what customers want in week 5. 40 chairs are already on the shelf, so make 135.",
+								"es": "175 es lo que quieren los clientes en la semana 5. Ya hay 40 sillas en el estante, así que haz 135.",
+								"misconception": "stock_ignored"
+							}
+						}
+					},
+					"left.w4": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "Take what customers want this week from what was left last week.",
+							"es": "Resta lo que quieren los clientes esta semana de lo que quedaba la anterior."
+						}
+					},
+					"start.w4": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing that could be started this week is missing two weeks from now. Write 0.",
+							"es": "No falta nada dentro de dos semanas que debas empezar ahora. Escribe 0."
+						},
+						"errors": {}
+					},
+					"left.w5": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "40 chairs plus the 135 that are finished this week cover the 175.",
+							"es": "Las 40 sillas más las 135 que se terminan esta semana cubren las 175."
+						}
+					},
+					"start.w5": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "Week 7 is short by 90 chairs, and they take 2 weeks. Start 90 now.",
+							"es": "En la semana 7 faltan 90 sillas y tardan 2 semanas. Empieza 90 ahora."
+						},
+						"errors": {
+							"135": {
+								"en": "135 is the right number in the wrong week. Started in week 5, they are finished in week 7.",
+								"es": "135 es el número correcto en la semana equivocada. Si empiezan en la 5, acaban en la 7.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"left.w6": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The shelf is empty and you make only what is missing, so nothing is left: 0.",
+							"es": "El estante está vacío y solo haces lo que falta, así que no queda nada: 0."
+						}
+					},
+					"start.w6": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "Week 8 is short by 60 chairs, and they take 2 weeks. Start 60 now.",
+							"es": "En la semana 8 faltan 60 sillas y tardan 2 semanas. Empieza 60 ahora."
+						},
+						"errors": {}
+					},
+					"left.w7": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The shelf is empty and you make only what is missing, so nothing is left: 0.",
+							"es": "El estante está vacío y solo haces lo que falta, así que no queda nada: 0."
+						}
+					},
+					"start.w7": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing that could be started this week is missing two weeks from now. Write 0.",
+							"es": "No falta nada dentro de dos semanas que debas empezar ahora. Escribe 0."
+						},
+						"errors": {
+							"90": {
+								"en": "These 90 must be finished in week 7, so start them in week 5.",
+								"es": "Estas 90 deben estar terminadas en la semana 7: empiézalas en la 5.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"left.w8": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The shelf is empty and you make only what is missing, so nothing is left: 0.",
+							"es": "El estante está vacío y solo haces lo que falta, así que no queda nada: 0."
+						}
+					},
+					"start.w8": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing that could be started this week is missing two weeks from now. Write 0.",
+							"es": "No falta nada dentro de dos semanas que debas empezar ahora. Escribe 0."
+						},
+						"errors": {
+							"60": {
+								"en": "These 60 must be finished in week 8, so start them in week 6.",
+								"es": "Estas 60 deben estar terminadas en la semana 8: empiézalas en la 6.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					}
+				}
+			}
+		},
+		"parts": {
+			"id": "parts",
+			"title": {
+				"en": "Order plan for the parts (type 0 where nothing is ordered)",
+				"es": "Plan de pedidos de piezas (escribe 0 donde no pidas nada)"
+			},
+			"columns": [
+				{
+					"id": "w1",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Order in week 1",
+						"es": "Pedir en semana 1"
+					}
+				},
+				{
+					"id": "w2",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Order in week 2",
+						"es": "Pedir en semana 2"
+					}
+				},
+				{
+					"id": "w3",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Order in week 3",
+						"es": "Pedir en semana 3"
+					}
+				},
+				{
+					"id": "w4",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Order in week 4",
+						"es": "Pedir en semana 4"
+					}
+				},
+				{
+					"id": "w5",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Order in week 5",
+						"es": "Pedir en semana 5"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "seat",
+					"label": {
+						"en": "Seats",
+						"es": "Asientos"
+					}
+				},
+				{
+					"id": "back",
+					"label": {
+						"en": "Backs",
+						"es": "Respaldos"
+					}
+				},
+				{
+					"id": "leg",
+					"label": {
+						"en": "Legs",
+						"es": "Patas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"seat.w1": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "Week 3 starts 135 chairs, so it needs 135 seats. Take off what is there or already coming, and order 2 weeks earlier: 25.",
+							"es": "En la semana 3 empiezan 135 sillas y hacen falta 135 asientos. Resta lo que hay o ya viene y pide 2 semanas antes: 25."
+						},
+						"errors": {
+							"135": {
+								"en": "135 is the whole need. 60 seats are on the shelf and 50 arrive this week, so 25 are missing.",
+								"es": "135 es la necesidad entera. Hay 60 asientos en el estante y llegan 50 esta semana: faltan 25.",
+								"misconception": "stock_ignored"
+							},
+							"75": {
+								"en": "You used the 60 on the shelf but not the 50 already on their way. Only 25 are missing.",
+								"es": "Has usado los 60 del estante, pero no los 50 que ya vienen. Solo faltan 25.",
+								"misconception": "stock_ignored"
+							}
+						}
+					},
+					"seat.w2": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No chairs start in week 4, so nothing has to be ordered now. Write 0.",
+							"es": "En la semana 4 no empieza ninguna silla, así que ahora no hay que pedir nada. Escribe 0."
+						}
+					},
+					"seat.w3": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "Week 5 starts 90 chairs, so it needs 90 seats. Take off what is there or already coming, and order 2 weeks earlier: 90.",
+							"es": "En la semana 5 empiezan 90 sillas y hacen falta 90 asientos. Resta lo que hay o ya viene y pide 2 semanas antes: 90."
+						},
+						"errors": {
+							"25": {
+								"en": "25 is right, the week is not. The chairs start in week 3 and seats take 2 weeks to come.",
+								"es": "25 es correcto, la semana no. Las sillas empiezan en la 3 y los asientos tardan 2 semanas.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"seat.w4": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "Week 6 starts 60 chairs, so it needs 60 seats. Take off what is there or already coming, and order 2 weeks earlier: 60.",
+							"es": "En la semana 6 empiezan 60 sillas y hacen falta 60 asientos. Resta lo que hay o ya viene y pide 2 semanas antes: 60."
+						}
+					},
+					"seat.w5": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No chairs start in week 7, so nothing has to be ordered now. Write 0.",
+							"es": "En la semana 7 no empieza ninguna silla, así que ahora no hay que pedir nada. Escribe 0."
+						},
+						"errors": {
+							"90": {
+								"en": "These 90 have to be on the bench in week 5. Order them in week 3.",
+								"es": "Estos 90 deben estar en el banco en la semana 5. Pídelos en la 3.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"back.w1": {
+						"accept": [
+							85
+						],
+						"why": {
+							"en": "Week 3 starts 135 chairs, so it needs 135 backs. Take off what is there or already coming, and order 2 weeks earlier: 85.",
+							"es": "En la semana 3 empiezan 135 sillas y hacen falta 135 respaldos. Resta lo que hay o ya viene y pide 2 semanas antes: 85."
+						},
+						"errors": {
+							"135": {
+								"en": "135 is the whole need. 40 backs are on the shelf and 10 arrive this week, so 85 are missing.",
+								"es": "135 es la necesidad entera. Hay 40 respaldos en el estante y llegan 10 esta semana: faltan 85.",
+								"misconception": "stock_ignored"
+							},
+							"95": {
+								"en": "You used the 40 on the shelf but not the 10 already on their way. Only 85 are missing.",
+								"es": "Has usado los 40 del estante, pero no los 10 que ya vienen. Solo faltan 85.",
+								"misconception": "stock_ignored"
+							}
+						}
+					},
+					"back.w2": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No chairs start in week 4, so nothing has to be ordered now. Write 0.",
+							"es": "En la semana 4 no empieza ninguna silla, así que ahora no hay que pedir nada. Escribe 0."
+						}
+					},
+					"back.w3": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "Week 5 starts 90 chairs, so it needs 90 backs. Take off what is there or already coming, and order 2 weeks earlier: 90.",
+							"es": "En la semana 5 empiezan 90 sillas y hacen falta 90 respaldos. Resta lo que hay o ya viene y pide 2 semanas antes: 90."
+						},
+						"errors": {
+							"85": {
+								"en": "85 is right, the week is not. The chairs start in week 3 and backs take 2 weeks to come.",
+								"es": "85 es correcto, la semana no. Las sillas empiezan en la 3 y los respaldos tardan 2 semanas.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"back.w4": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "Week 6 starts 60 chairs, so it needs 60 backs. Take off what is there or already coming, and order 2 weeks earlier: 60.",
+							"es": "En la semana 6 empiezan 60 sillas y hacen falta 60 respaldos. Resta lo que hay o ya viene y pide 2 semanas antes: 60."
+						}
+					},
+					"back.w5": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No chairs start in week 7, so nothing has to be ordered now. Write 0.",
+							"es": "En la semana 7 no empieza ninguna silla, así que ahora no hay que pedir nada. Escribe 0."
+						},
+						"errors": {
+							"90": {
+								"en": "These 90 have to be on the bench in week 5. Order them in week 3.",
+								"es": "Estos 90 deben estar en el banco en la semana 5. Pídelos en la 3.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"leg.w1": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No chairs start in week 2, so nothing has to be ordered now. Write 0.",
+							"es": "En la semana 2 no empieza ninguna silla, así que ahora no hay que pedir nada. Escribe 0."
+						}
+					},
+					"leg.w2": {
+						"accept": [
+							460
+						],
+						"why": {
+							"en": "Week 3 starts 135 chairs, so it needs 540 legs. Take off what is there or already coming, and order 1 week earlier: 460.",
+							"es": "En la semana 3 empiezan 135 sillas y hacen falta 540 patas. Resta lo que hay o ya viene y pide 1 semana antes: 460."
+						},
+						"errors": {
+							"55": {
+								"en": "That gives each chair one leg. 135 chairs x 4 = 540, less 80 on the shelf, is 460.",
+								"es": "Así cada silla tiene una pata. 135 sillas x 4 = 540, menos 80 del estante, son 460.",
+								"misconception": "usage_forgotten"
+							},
+							"540": {
+								"en": "540 is the whole need. 80 legs are on the shelf: order 460.",
+								"es": "540 es la necesidad entera. Hay 80 patas en el estante: pide 460.",
+								"misconception": "stock_ignored"
+							}
+						}
+					},
+					"leg.w3": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No chairs start in week 4, so nothing has to be ordered now. Write 0.",
+							"es": "En la semana 4 no empieza ninguna silla, así que ahora no hay que pedir nada. Escribe 0."
+						},
+						"errors": {
+							"460": {
+								"en": "460 is right, but legs take a week. Ordered in week 3 they miss the start.",
+								"es": "460 es correcto, pero las patas tardan una semana. Pedidas en la 3 no llegan al inicio.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"leg.w4": {
+						"accept": [
+							360
+						],
+						"why": {
+							"en": "Week 5 starts 90 chairs, so it needs 360 legs. Take off what is there or already coming, and order 1 week earlier: 360.",
+							"es": "En la semana 5 empiezan 90 sillas y hacen falta 360 patas. Resta lo que hay o ya viene y pide 1 semana antes: 360."
+						},
+						"errors": {
+							"460": {
+								"en": "You counted back from the week customers get the chairs. Legs are needed when the chairs start, in week 3.",
+								"es": "Has contado desde la semana en que los clientes reciben las sillas. Las patas hacen falta cuando empiezan, en la 3.",
+								"misconception": "delivery_date"
+							},
+							"90": {
+								"en": "90 chairs need 4 legs each: 360.",
+								"es": "90 sillas necesitan 4 patas cada una: 360.",
+								"misconception": "usage_forgotten"
+							}
+						}
+					},
+					"leg.w5": {
+						"accept": [
+							240
+						],
+						"why": {
+							"en": "Week 6 starts 60 chairs, so it needs 240 legs. Take off what is there or already coming, and order 1 week earlier: 240.",
+							"es": "En la semana 6 empiezan 60 sillas y hacen falta 240 patas. Resta lo que hay o ya viene y pide 1 semana antes: 240."
+						},
+						"errors": {
+							"60": {
+								"en": "60 chairs need 4 legs each: 240.",
+								"es": "60 sillas necesitan 4 patas cada una: 240.",
+								"misconception": "usage_forgotten"
+							},
+							"360": {
+								"en": "These 360 are used in week 5 itself. Order them in week 4.",
+								"es": "Estas 360 se usan en la misma semana 5. Pídelas en la 4.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					}
+				}
+			}
+		},
+		"messages": {
+			"id": "messages",
+			"title": {
+				"en": "Monday's list",
+				"es": "La lista del lunes"
+			},
+			"columns": [
+				{
+					"id": "short",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 150,
+					"label": {
+						"en": "Pieces really missing if you do nothing",
+						"es": "Piezas que faltan de verdad si no haces nada"
+					}
+				},
+				{
+					"id": "call",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "urgent",
+							"label": {
+								"en": "Phone today, pay to speed it up",
+								"es": "Llamar hoy y pagar por acelerar"
+							}
+						},
+						{
+							"id": "normal",
+							"label": {
+								"en": "Leave it on the normal plan",
+								"es": "Dejarlo en el plan normal"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Ask for it to come later",
+								"es": "Pedir que llegue más tarde"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seal",
+						"es": "Junta"
+					}
+				},
+				{
+					"id": "shaft",
+					"label": {
+						"en": "Shaft",
+						"es": "Eje"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motor",
+						"es": "Motor"
+					}
+				},
+				{
+					"id": "bolt",
+					"label": {
+						"en": "Bolt",
+						"es": "Tornillo"
+					}
+				},
+				{
+					"id": "housing",
+					"label": {
+						"en": "Housing",
+						"es": "Carcasa"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"seal.short": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "30 are on the shelf and 25 are used. Nobody waits.",
+							"es": "Hay 30 en el estante y se usan 25. Nadie espera."
+						},
+						"errors": {
+							"5": {
+								"en": "Those 5 only refill the safety stock. No pump waits for them.",
+								"es": "Esos 5 solo reponen la reserva de seguridad. Ninguna bomba los espera.",
+								"misconception": "safety_is_shortage"
+							}
+						}
+					},
+					"seal.call": {
+						"accept": [
+							"normal"
+						],
+						"why": {
+							"en": "The order is late for the safety stock, not for a pump. Refill it at the normal price.",
+							"es": "El pedido llega tarde para la reserva, no para una bomba. Repón al precio normal."
+						},
+						"errors": {
+							"urgent": {
+								"en": "You would spend an urgent call on a refill that no pump waits for.",
+								"es": "Gastarías una llamada urgente en reponer algo que ninguna bomba espera."
+							}
+						}
+					},
+					"shaft.short": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "15 of the 40 are held by quality. 25 are free and 30 are needed: 5 missing.",
+							"es": "Calidad retiene 15 de los 40. Quedan 25 libres y hacen falta 30: faltan 5."
+						},
+						"errors": {
+							"0": {
+								"en": "The 40 on the record include 15 held by quality. You may not build with those.",
+								"es": "Los 40 del registro incluyen 15 retenidos por calidad. Con esos no se puede montar.",
+								"misconception": "held_counted"
+							}
+						}
+					},
+					"shaft.call": {
+						"accept": [
+							"urgent"
+						],
+						"why": {
+							"en": "A normal order takes 3 weeks and the need is in week 2. Call the supplier today, and ask quality when the held shafts will be judged.",
+							"es": "Un pedido normal tarda 3 semanas y hacen falta en la 2. Llama hoy al proveedor y pregunta a calidad cuándo decidirá sobre los ejes retenidos."
+						}
+					},
+					"motor.short": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "None on the shelf, 20 needed in week 2, and the 20 on order come in week 4.",
+							"es": "Ninguno en el estante, hacen falta 20 en la semana 2 y los 20 pedidos llegan en la 4."
+						},
+						"errors": {
+							"0": {
+								"en": "20 are on order, but they come two weeks after the pumps need them. The date counts as much as the number.",
+								"es": "Hay 20 pedidos, pero llegan dos semanas después de que las bombas los necesiten. La fecha cuenta tanto como el número.",
+								"misconception": "quantity_not_date"
+							}
+						}
+					},
+					"motor.call": {
+						"accept": [
+							"urgent"
+						],
+						"why": {
+							"en": "20 pumps stop without it. Pull the open order forward.",
+							"es": "Sin él se paran 20 bombas. Adelanta el pedido abierto."
+						}
+					},
+					"bolt.short": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "50 pumps x 4 bolts = 200, less 120 on the shelf: 80.",
+							"es": "50 bombas x 4 tornillos = 200, menos 120 del estante: 80."
+						},
+						"errors": {
+							"0": {
+								"en": "Each pump takes 4 bolts, so 50 pumps need 200.",
+								"es": "Cada bomba lleva 4 tornillos: 50 bombas necesitan 200.",
+								"misconception": "usage_forgotten"
+							}
+						}
+					},
+					"bolt.call": {
+						"accept": [
+							"normal"
+						],
+						"why": {
+							"en": "Needed in week 4 and one week away. A normal order in week 3 is in time.",
+							"es": "Hacen falta en la semana 4 y tardan una. Un pedido normal en la 3 llega a tiempo."
+						}
+					},
+					"housing.short": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The 60 on order come five weeks before they are used. Nothing is missing.",
+							"es": "Los 60 pedidos llegan cinco semanas antes de usarse. No falta nada."
+						}
+					},
+					"housing.call": {
+						"accept": [
+							"later"
+						],
+						"why": {
+							"en": "60 housings would stand in the aisle for five weeks and be paid for early. Ask for week 5 or 6.",
+							"es": "60 carcasas estarían cinco semanas en el pasillo y se pagarían antes de tiempo. Pide la semana 5 o la 6."
+						}
+					}
+				}
+			}
+		},
+		"bench": {
+			"id": "bench",
+			"title": {
+				"en": "Your plan (type 0 where nothing happens)",
+				"es": "Tu plan (escribe 0 donde no pase nada)"
+			},
+			"columns": [
+				{
+					"id": "bench",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 130,
+					"label": {
+						"en": "Benches to start",
+						"es": "Bancos que empiezas"
+					}
+				},
+				{
+					"id": "frame",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 130,
+					"label": {
+						"en": "Frames to order",
+						"es": "Armazones que pides"
+					}
+				},
+				{
+					"id": "slat",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 130,
+					"label": {
+						"en": "Slats to order",
+						"es": "Listones que pides"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "w1",
+					"label": {
+						"en": "Week 1",
+						"es": "Semana 1"
+					}
+				},
+				{
+					"id": "w2",
+					"label": {
+						"en": "Week 2",
+						"es": "Semana 2"
+					}
+				},
+				{
+					"id": "w3",
+					"label": {
+						"en": "Week 3: 20 wanted",
+						"es": "Semana 3: piden 20"
+					}
+				},
+				{
+					"id": "w4",
+					"label": {
+						"en": "Week 4: 30 wanted",
+						"es": "Semana 4: piden 30"
+					}
+				},
+				{
+					"id": "w5",
+					"label": {
+						"en": "Week 5: 40 wanted",
+						"es": "Semana 5: piden 40"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Week 6: 30 wanted",
+						"es": "Semana 6: piden 30"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w1.bench": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "The crew can start 30 benches a week. More means unpaid overtime or rushed work.",
+							"es": "El equipo puede empezar 30 bancos por semana. Más supone horas sin pagar o trabajo con prisas."
+						}
+					},
+					"w2.bench": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "The crew can start 30 benches a week. More means unpaid overtime or rushed work.",
+							"es": "El equipo puede empezar 30 bancos por semana. Más supone horas sin pagar o trabajo con prisas."
+						}
+					},
+					"w3.bench": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "The crew can start 30 benches a week. More means unpaid overtime or rushed work.",
+							"es": "El equipo puede empezar 30 bancos por semana. Más supone horas sin pagar o trabajo con prisas."
+						}
+					},
+					"w4.bench": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "The crew can start 30 benches a week. More means unpaid overtime or rushed work.",
+							"es": "El equipo puede empezar 30 bancos por semana. Más supone horas sin pagar o trabajo con prisas."
+						}
+					},
+					"w5.bench": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "The crew can start 30 benches a week. More means unpaid overtime or rushed work.",
+							"es": "El equipo puede empezar 30 bancos por semana. Más supone horas sin pagar o trabajo con prisas."
+						}
+					},
+					"w6.bench": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "The crew can start 30 benches a week. More means unpaid overtime or rushed work.",
+							"es": "El equipo puede empezar 30 bancos por semana. Más supone horas sin pagar o trabajo con prisas."
+						}
+					}
+				}
+			}
+		},
+		"kits": {
+			"id": "kits",
+			"title": {
+				"en": "Kit plan (type 0 where nothing happens)",
+				"es": "Plan de kits (escribe 0 donde no pase nada)"
+			},
+			"columns": [
+				{
+					"id": "w1",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 1",
+						"es": "Semana 1"
+					}
+				},
+				{
+					"id": "w2",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 2",
+						"es": "Semana 2"
+					}
+				},
+				{
+					"id": "w3",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 3",
+						"es": "Semana 3"
+					}
+				},
+				{
+					"id": "w4",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 4",
+						"es": "Semana 4"
+					}
+				},
+				{
+					"id": "w5",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 100,
+					"label": {
+						"en": "Week 5",
+						"es": "Semana 5"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "kit",
+					"label": {
+						"en": "Kits to start packing",
+						"es": "Kits que empiezas a montar"
+					}
+				},
+				{
+					"id": "pouch",
+					"label": {
+						"en": "Pouches to order",
+						"es": "Bolsas que pides"
+					}
+				},
+				{
+					"id": "roll",
+					"label": {
+						"en": "Bandage rolls to order",
+						"es": "Vendas que pides"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"kit.w1": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Take off the 15 good kits, not 20, and start one week before the kits leave.",
+							"es": "Resta los 15 kits buenos, no 20, y empieza una semana antes de que salgan."
+						}
+					},
+					"kit.w2": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Take off the 15 good kits, not 20, and start one week before the kits leave.",
+							"es": "Resta los 15 kits buenos, no 20, y empieza una semana antes de que salgan."
+						}
+					},
+					"kit.w3": {
+						"accept": [
+							35
+						],
+						"why": {
+							"en": "Take off the 15 good kits, not 20, and start one week before the kits leave.",
+							"es": "Resta los 15 kits buenos, no 20, y empieza una semana antes de que salgan."
+						},
+						"errors": {
+							"30": {
+								"en": "You used the 5 expired kits. They may not go out: 50 less 15 is 35.",
+								"es": "Has usado los 5 kits caducados. No pueden salir: 50 menos 15 son 35.",
+								"misconception": "held_counted"
+							}
+						}
+					},
+					"kit.w4": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Take off the 15 good kits, not 20, and start one week before the kits leave.",
+							"es": "Resta los 15 kits buenos, no 20, y empieza una semana antes de que salgan."
+						},
+						"errors": {
+							"35": {
+								"en": "Started in week 4, they are ready in week 5, a week after the lorry leaves.",
+								"es": "Si empiezan en la 4 están listos en la 5, una semana después de salir el camión.",
+								"misconception": "lead_forgotten"
+							}
+						}
+					},
+					"kit.w5": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "Take off the 15 good kits, not 20, and start one week before the kits leave.",
+							"es": "Resta los 15 kits buenos, no 20, y empieza una semana antes de que salgan."
+						}
+					},
+					"pouch.w1": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "Kits start in weeks 3 and 5 and pouches take 2 weeks. 10 are on the shelf.",
+							"es": "Los kits empiezan en las semanas 3 y 5 y las bolsas tardan 2 semanas. Hay 10 en el estante."
+						}
+					},
+					"pouch.w2": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Kits start in weeks 3 and 5 and pouches take 2 weeks. 10 are on the shelf.",
+							"es": "Los kits empiezan en las semanas 3 y 5 y las bolsas tardan 2 semanas. Hay 10 en el estante."
+						}
+					},
+					"pouch.w3": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "Kits start in weeks 3 and 5 and pouches take 2 weeks. 10 are on the shelf.",
+							"es": "Los kits empiezan en las semanas 3 y 5 y las bolsas tardan 2 semanas. Hay 10 en el estante."
+						}
+					},
+					"pouch.w4": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Kits start in weeks 3 and 5 and pouches take 2 weeks. 10 are on the shelf.",
+							"es": "Los kits empiezan en las semanas 3 y 5 y las bolsas tardan 2 semanas. Hay 10 en el estante."
+						}
+					},
+					"pouch.w5": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Kits start in weeks 3 and 5 and pouches take 2 weeks. 10 are on the shelf.",
+							"es": "Los kits empiezan en las semanas 3 y 5 y las bolsas tardan 2 semanas. Hay 10 en el estante."
+						}
+					},
+					"roll.w1": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "3 rolls a kit, 30 on the shelf, boxes of 50, one week to come. What is left from the first order helps the second.",
+							"es": "3 vendas por kit, 30 en el estante, cajas de 50, una semana de plazo. Lo que sobra del primer pedido ayuda al segundo."
+						}
+					},
+					"roll.w2": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "3 rolls a kit, 30 on the shelf, boxes of 50, one week to come. What is left from the first order helps the second.",
+							"es": "3 vendas por kit, 30 en el estante, cajas de 50, una semana de plazo. Lo que sobra del primer pedido ayuda al segundo."
+						},
+						"errors": {
+							"50": {
+								"en": "35 kits need 105 rolls, not 35. After the 30 on the shelf you miss 75: two boxes.",
+								"es": "35 kits necesitan 105 vendas, no 35. Tras las 30 del estante faltan 75: dos cajas.",
+								"misconception": "usage_forgotten"
+							},
+							"75": {
+								"en": "75 are missing, but rolls come in boxes of 50. Order 100.",
+								"es": "Faltan 75, pero las vendas vienen en cajas de 50. Pide 100."
+							}
+						}
+					},
+					"roll.w3": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "3 rolls a kit, 30 on the shelf, boxes of 50, one week to come. What is left from the first order helps the second.",
+							"es": "3 vendas por kit, 30 en el estante, cajas de 50, una semana de plazo. Lo que sobra del primer pedido ayuda al segundo."
+						}
+					},
+					"roll.w4": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "3 rolls a kit, 30 on the shelf, boxes of 50, one week to come. What is left from the first order helps the second.",
+							"es": "3 vendas por kit, 30 en el estante, cajas de 50, una semana de plazo. Lo que sobra del primer pedido ayuda al segundo."
+						},
+						"errors": {
+							"95": {
+								"en": "95 are missing, but rolls come in boxes of 50. Order 100.",
+								"es": "Faltan 95, pero las vendas vienen en cajas de 50. Pide 100."
+							},
+							"150": {
+								"en": "25 rolls are left over from the first two boxes. You miss 95, so two boxes are enough.",
+								"es": "Sobran 25 vendas de las dos primeras cajas. Faltan 95, así que bastan dos cajas.",
+								"misconception": "stock_ignored"
+							}
+						}
+					},
+					"roll.w5": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "3 rolls a kit, 30 on the shelf, boxes of 50, one week to come. What is left from the first order helps the second.",
+							"es": "3 vendas por kit, 30 en el estante, cajas de 50, una semana de plazo. Lo que sobra del primer pedido ayuda al segundo."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "explode",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Quantities or weeks are wrong for the product or its parts.",
+							"es": "Las cantidades o las semanas del producto o de sus piezas están mal."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Most orders for the chairs and their parts have the right size and week.",
+							"es": "La mayoría de los pedidos de sillas y piezas tienen el tamaño y la semana correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 80
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 80
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every order has the right size and week.",
+							"es": "Todos los pedidos tienen el tamaño y la semana correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "trace",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The late part is treated as its own problem only.",
+							"es": "La pieza tarde se trata como un problema solo suyo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows how many chairs can start and how many customers' chairs are missing.",
+							"es": "Muestra cuántas sillas pueden empezar y cuántas les faltan a los clientes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.start_now",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.missing",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also dates the recovery and prices what waits: money and crew hours.",
+							"es": "También fecha la recuperación y valora lo que espera: dinero y horas del equipo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Real shortages are missed or urgent calls are spent on parts nobody waits for.",
+							"es": "Se pasan por alto faltas reales o se gastan llamadas en piezas que nadie espera."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds both parts that stop pumps and keeps the urgent calls for them.",
+							"es": "Encuentra las dos piezas que paran bombas y guarda para ellas las llamadas urgentes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.shaft.short",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.motor.short",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.shaft.call",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.motor.call",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.calls",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every message is read correctly, the early delivery too.",
+							"es": "Lee bien todos los avisos, también el de la entrega temprana."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:crit.calls",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A customer or the crew runs short, or a safety limit is broken.",
+							"es": "Algún cliente o el equipo se queda sin nada, o se rompe un límite de seguridad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every bench is delivered, no part runs out, and crew and fire-exit limits hold.",
+							"es": "Se entregan todos los bancos, no falta ninguna pieza y se respetan los límites de equipo y de salida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s5:crit.deliver",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.frames",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.slats",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also keeps parts, and the cash in them, within the space there is.",
+							"es": "Además mantiene las piezas, y su dinero, dentro del espacio que hay."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s5:crit.deliver",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.frames",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.slats",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.frame_room",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.slat_room",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "explode",
+					"when": {
+						"all": [
+							{
+								"metric": "cells_pct",
+								"gte": 80
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.kit.w3",
+								"eq": true
+							},
+							{
+								"metric": "ok.pouch.w1",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "lead_forgotten",
+			"title": {
+				"en": "Order it in the week you need it",
+				"es": "Pedirlo en la semana en que hace falta"
+			},
+			"explain": {
+				"en": "An order takes time to arrive. Place it earlier by the lead time.",
+				"es": "Un pedido tarda en llegar. Hazlo antes, tanto como dure el plazo."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lead_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "stock_ignored",
+			"title": {
+				"en": "Order the whole need",
+				"es": "Pedir toda la necesidad"
+			},
+			"explain": {
+				"en": "Take off what is on the shelf and what is already on its way first.",
+				"es": "Resta antes lo que hay en el estante y lo que ya viene."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.stock_ignored",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "usage_forgotten",
+			"title": {
+				"en": "One product, one of each part",
+				"es": "Un producto, una pieza de cada"
+			},
+			"explain": {
+				"en": "Multiply by how many of the part go into one product.",
+				"es": "Multiplica por cuántas piezas de ese tipo lleva un producto."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.usage_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "delivery_date",
+			"title": {
+				"en": "Parts are needed when the customer is",
+				"es": "Las piezas hacen falta cuando recibe el cliente"
+			},
+			"explain": {
+				"en": "Parts are needed when work on the product starts, not when it is delivered.",
+				"es": "Las piezas hacen falta cuando empieza el trabajo, no cuando se entrega."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.delivery_date",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "own_delay_only",
+			"title": {
+				"en": "A late part delays only itself",
+				"es": "Una pieza tarde solo se retrasa ella"
+			},
+			"explain": {
+				"en": "It stops every product that contains it, leaves the other parts waiting and reaches the customer.",
+				"es": "Frena todos los productos que la llevan, deja esperando las demás piezas y llega hasta el cliente."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.own_delay_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "all_or_nothing",
+			"title": {
+				"en": "Short of one part, so nothing starts",
+				"es": "Falta una pieza, así que no empieza nada"
+			},
+			"explain": {
+				"en": "Start the full sets you have. A smaller batch now cuts the damage.",
+				"es": "Empieza los juegos completos que tengas. Un lote menor ahora reduce el daño."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_or_nothing",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "safety_is_shortage",
+			"title": {
+				"en": "Below safety stock means short",
+				"es": "Por debajo de la reserva significa que falta"
+			},
+			"explain": {
+				"en": "Safety stock is there to be used. Refill it at the normal price unless a product waits.",
+				"es": "La reserva está para usarse. Repón al precio normal salvo que espere un producto."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.safety_is_shortage",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "held_counted",
+			"title": {
+				"en": "Everything on the record can be used",
+				"es": "Todo lo que hay en el registro sirve"
+			},
+			"explain": {
+				"en": "Held, bent or expired stock does not count.",
+				"es": "Lo retenido, doblado o caducado no cuenta."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.held_counted",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "quantity_not_date",
+			"title": {
+				"en": "It is on order, so it is covered",
+				"es": "Está pedido, así que está cubierto"
+			},
+			"explain": {
+				"en": "An order that comes after the need covers nothing.",
+				"es": "Un pedido que llega después de la necesidad no cubre nada."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.quantity_not_date",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 125,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: hand out a toy or chair and list its parts. Which would you order first?",
+					"es": "Calentamiento: reparte un juguete o una silla y anotad sus piezas. ¿Cuál pedirías primero?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 alone, then compare the week each batch starts.",
+					"es": "Caso 1 a solas y luego comparar la semana en que empieza cada lote."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in pairs: one reads the parts list, one places the orders.",
+					"es": "Caso 2 en parejas: uno lee la lista de piezas y otro hace los pedidos."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3: one person each for sales, buying, cash and crew. Each says what the late backs cost them.",
+					"es": "Caso 3: una persona por ventas, compras, dinero y equipo. Cada una dice qué le cuestan los respaldos tarde."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4: argue for your two calls.",
+					"es": "Caso 4: defiende tus dos llamadas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 5: build a plan, swap it, and try to break the other pair's plan with one late order.",
+					"es": "Caso 5: construid un plan, intercambiadlo e intentad romper el de la otra pareja con un pedido tarde."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone, then talk about where this method stops helping.",
+					"es": "Caso nuevo a solas y luego hablar de dónde deja de ayudar este método."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Beasley says you never order before you must. What would a buyer with one unreliable supplier say to that?",
+				"es": "Beasley dice que nunca se pide antes de tiempo. ¿Qué diría una compradora con un proveedor poco fiable?"
+			},
+			{
+				"en": "The plan is rerun every Monday and the dates move. What does that do to the supplier, and what would you hold still?",
+				"es": "El plan se recalcula cada lunes y las fechas se mueven. ¿Qué le hace eso al proveedor y qué dejarías quieto?"
+			},
+			{
+				"en": "Who should own the stock count: the store, the planner or the crew? What happens when nobody does?",
+				"es": "¿Quién debe responder del recuento: almacén, planificación o el equipo? ¿Qué pasa cuando nadie lo hace?"
+			},
+			{
+				"en": "Two bench plans pass, one early and one late. Which would you sign in a wet spring, and why?",
+				"es": "Hay dos planes de bancos válidos, uno temprano y otro tardío. ¿Cuál firmarías en una primavera lluviosa y por qué?"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Beasley, J. E. (Brunel University and Imperial College), OR-Notes, 'Materials requirements planning (MRP)', no edition or date printed, chair example",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gardner, E. S. (University of Houston, Bauer College of Business), Operations Management course text, chapter 4 'Material Requirements Planning', no edition printed, figure 4-1 (part X552-6)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Gershwin, S. B. (Massachusetts Institute of Technology), 2.854 Introduction to Manufacturing Systems, Fall 2016, lecture slides 'Material Requirements Planning', copyright 2006",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, section 12.3.2 'The Material Requirements Planning (MRP) Technique and Planned Orders', no edition printed",
+				"status": "confirmed"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; production planning and control; purchasing",
+				"es": "Gestión de operaciones; planificación y control de la producción; compras"
+			}
+		]
+	}
+}

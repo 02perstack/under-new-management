@@ -243,10 +243,38 @@ static func gauge_rr(ss_operator: float, ss_interaction: float, ss_repeat: float
 	var rr2: float=ms_e+var_o+var_i
 	return {"repeatability":sqrt(ms_e),"reproducibility":sqrt(var_o+var_i),"rr":sqrt(rr2),"repeat_share":100.0*ms_e/rr2 if rr2>0.0 else NAN}
 
+# ---- planning in periods ---------------------------------------------------------------------------------------------
+
+## Stock left at the end of each period; below zero is what is missing by then.
+static func project(opening: float, receipts: Array, demand: Array) -> Array:
+	var left: Array=[]
+	for i in demand.size(): left.append((left[-1] if i>0 else opening)+(float(receipts[i]) if i<receipts.size() else 0.0)-float(demand[i]))
+	return left
+
+## One item of a material requirements plan (Beasley, OR-Notes; lots and safety stock as in Gardner): gross need less stock and receipts already on order, topped
+## up to `safety`, rounded up to whole lots and ordered `lead` periods earlier. Arrays run from period 1. `past_due` is what
+## should have been ordered before period 1.
+static func mrp(gross: Array, scheduled: Array, on_hand: float, lead: int, lot: float=1.0, safety: float=0.0) -> Dictionary:
+	var out: Dictionary={"projected":[],"net":[],"receipts":[],"releases":[],"past_due":0.0}
+	out.releases.resize(gross.size())
+	out.releases.fill(0.0)
+	var left: float=on_hand
+	for i in gross.size():
+		left+=(float(scheduled[i]) if i<scheduled.size() else 0.0)-float(gross[i])
+		var net: float=maxf(0.0,safety-left)
+		var planned: float=ceilf(net/lot-0.000001)*lot
+		left+=planned
+		out.net.append(net)
+		out.receipts.append(planned)
+		out.projected.append(left)
+		if i>=lead: out.releases[i-lead]+=planned
+		else: out.past_due+=planned
+	return out
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg","mrp"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -315,5 +343,8 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"safety_distance": value=safety_distance(float(args[0]),float(args[1])) if args.size()==2 else NAN
 		"sling_leg": value=sling_leg(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN # [load, this leg's angle, other leg's angle], degrees from horizontal
 		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
+		"mrp": # [gross, scheduled, on hand, lead, lot, safety, key, period from 1]
+			var plan=mrp(args[0],args[1],float(args[2]),int(args[3]),float(args[4]),float(args[5])).get(str(args[6]),NAN) if args.size()==8 and args[0] is Array and args[1] is Array else NAN
+			value=plan if not plan is Array else plan[int(args[7])-1] if int(args[7])>=1 and int(args[7])<=plan.size() else NAN
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}

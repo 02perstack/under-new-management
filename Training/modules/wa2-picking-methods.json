@@ -1,0 +1,2151 @@
+{
+	"id": "wa2-picking-methods",
+	"kind": "method_module",
+	"method_id": "WA2",
+	"tier": "B",
+	"wave": 3,
+	"title": {
+		"en": "Picking Methods: Batch, Wave and Zone (WA2)",
+		"es": "Métodos de picking: lote, ola y zona (WA2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The store map and walking distances (WA1). Turning metres into minutes.",
+		"es": "El plano del almacén y las distancias (WA1). Pasar metros a minutos."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the length and time of a picking round from a map and a stated walking rule.",
+				"es": "Calcular la longitud y el tiempo de una ronda a partir de un plano y una regla de recorrido."
+			}
+		},
+		{
+			"id": "build",
+			"bloom": "create",
+			"text": {
+				"en": "Build picking rounds that catch the lorry, respect the cart and keep walking short.",
+				"es": "Construir rondas que lleguen al camión, respeten el carro y anden poco."
+			}
+		},
+		{
+			"id": "compare",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare one-by-one, batch, zone and wave picking on one day's orders, sorting included.",
+				"es": "Comparar la recogida uno a uno, por lotes, por zonas y por olas con los pedidos de un día, contando la clasificación."
+			}
+		},
+		{
+			"id": "choose",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which way of picking fits a store from its orders, people, deadlines and risks.",
+				"es": "Juzgar qué forma de recoger encaja en un almacén según sus pedidos, personas, plazos y riesgos."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Le-Duc, T. (Erasmus University Rotterdam), Design and Control of Efficient Order Picking Processes, doctoral thesis, 2005, sections 1.2 and 1.3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repub.eur.nl/pub/6910/EPS2005064LIS_9058920941_LEDUC.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 3.3, 6.2.2 and 10.2",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.warehouse-science.com/book/editions/wh-sci-0.98.1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Kay, M. G. (North Carolina State University), ISE 453 Design of Production, Logistics, and Service Systems, lecture slides on order picking, page 180 'Methods of Order Picking', no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://mgkay.github.io/ise453/slides/ISE453S20-15.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What a wave is. Le-Duc releases together all orders that leave together, often with one lorry. Kay shows wave picking as an example of zones and batches used at once. This module uses Le-Duc's meaning.",
+			"es": "Qué es una ola. Le-Duc lanza juntos los pedidos que salen juntos, a menudo en un mismo camión. Kay muestra la ola como un ejemplo de zonas y lotes a la vez. Este módulo usa el sentido de Le-Duc."
+		},
+		{
+			"en": "When to batch. Bartholdi and Hackman give a rough limit of about 4 lines an order, and also a cost rule: batch when sorting costs less than the walking it saves. The two can disagree. This module follows the cost.",
+			"es": "Cuándo agrupar. Bartholdi y Hackman dan un límite aproximado de unas 4 líneas por pedido y también una regla de coste: agrupar si clasificar cuesta menos que lo que se deja de andar. Las dos pueden discrepar. Este módulo sigue el coste."
+		},
+		{
+			"en": "The best route. Le-Duc reports that computed shortest routes can look illogical to pickers, who then leave them. A simple rule walks a little more but is followed.",
+			"es": "La mejor ruta. Le-Duc cuenta que las rutas más cortas por ordenador pueden parecer ilógicas a quien recoge, que entonces no las sigue. Una regla simple anda algo más, pero se cumple."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "The length of a round, sharing rounds, sorting time, zones, waves, and which way fits which orders.",
+				"es": "La longitud de una ronda, compartir rondas, el tiempo de clasificar, zonas, olas y qué forma encaja con qué pedidos."
+			},
+			{
+				"en": "All figures are the module's own. No source we opened prints a worked example that could be reproduced. The walking rule is the return method that Le-Duc describes.",
+				"es": "Todas las cifras son propias del módulo. Ninguna fuente que abrimos imprime un ejemplo resuelto que se pueda reproducir. La regla de recorrido es el método de retorno que describe Le-Duc."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Where each item belongs (WA1), refilling places (WA4), measuring picking errors (WA12), software that builds batches, and robots (WA16).",
+				"es": "Dónde va cada artículo (WA1), reponer sitios (WA4), medir errores (WA12), programas que forman lotes y robots (WA16)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The map is flat and small. Time to take an item from the shelf is the same in every method, so it is left out. Nobody waits in an aisle in cases 1 to 3.",
+				"es": "El plano es llano y pequeño. Coger un artículo lleva lo mismo con todos los métodos, así que no se cuenta. En los casos 1 a 3 nadie espera en un pasillo."
+			},
+			{
+				"en": "Where the method stops working: when orders arrive one by one all day, there is no list to plan rounds from. When pickers meet in the aisles, metres no longer tell you the time.",
+				"es": "Dónde deja de servir el método: si los pedidos llegan sueltos todo el día, no hay lista con la que planificar rondas. Si la gente coincide en los pasillos, los metros ya no dicen el tiempo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One round or four?",
+				"es": "¿Una ronda o cuatro?"
+			},
+			"brief": {
+				"en": "Four small orders come in at once. One picker could fetch them one by one, or all together on one cart.",
+				"es": "Entran a la vez cuatro pedidos pequeños. Una persona puede recogerlos uno a uno o todos juntos en un carro."
+			},
+			"sheet": [
+				{
+					"en": "The aisles open 5 m (A), 15 m (B) and 25 m (C) from the dock. Each has places 1, 2 and 3, at 5, 10 and 15 m inside.",
+					"es": "Los pasillos se abren a 5 m (A), 15 m (B) y 25 m (C) del muelle. Cada uno tiene los sitios 1, 2 y 3, a 5, 10 y 15 m hacia dentro."
+				},
+				{
+					"en": "Walking rule for a round: along the front to the furthest aisle you need and back. Into each aisle on the way as far as the last thing you need there, and out the same end.",
+					"es": "Regla para una ronda: por el frente hasta el pasillo más lejano que necesites y vuelta. En cada pasillo, hasta lo último que necesites allí, y sales por el mismo lado."
+				},
+				{
+					"en": "Example: A1 and B2 on one round. Front 15 m, aisle A 5 m, aisle B 10 m: 30 m out, 60 m there and back.",
+					"es": "Ejemplo: A1 y B2 en una ronda. Frente 15 m, pasillo A 5 m, pasillo B 10 m: 30 m de ida, 60 m ida y vuelta."
+				},
+				{
+					"en": "Order 1: A1, B2. Order 2: A3. Order 3: A2, B2. Order 4: A1, C1.",
+					"es": "Pedido 1: A1, B2. Pedido 2: A3. Pedido 3: A2, B2. Pedido 4: A1, C1."
+				},
+				{
+					"en": "A picker walks 50 m a minute. After a shared round each of the 7 lines is sorted at the bench: half a minute a line.",
+					"es": "Se andan 50 m por minuto. Tras una ronda compartida hay que clasificar las 7 líneas en la mesa: medio minuto por línea."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Half a minute a line was timed with a calm, skilled person. On a busy day it may take longer, and a mix-up costs more than minutes.",
+				"es": "El medio minuto por línea se midió con una persona tranquila y experta. En un día de prisas puede ser más, y una confusión cuesta más que minutos."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "single",
+						"label": {
+							"en": "Metres for four separate rounds",
+							"es": "Metros con cuatro rondas separadas"
+						},
+						"expect": {
+							"value": 240
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "60 + 40 + 70 + 70 = 240 m.",
+							"es": "60 + 40 + 70 + 70 = 240 m."
+						},
+						"errors": [
+							{
+								"near": 270,
+								"tolerance": 0,
+								"misconception": "add_places",
+								"why": {
+									"en": "You added a trip for every place. Order 1 is one round of 60 m, not 20 + 50.",
+									"es": "Has sumado un viaje por sitio. El pedido 1 es una ronda de 60 m, no 20 + 50."
+								}
+							},
+							{
+								"near": 120,
+								"tolerance": 0,
+								"misconception": "one_way",
+								"why": {
+									"en": "That is one way. Every round also comes back.",
+									"es": "Eso es solo la ida. Cada ronda también vuelve."
+								}
+							}
+						]
+					},
+					{
+						"id": "together",
+						"label": {
+							"en": "Metres for one shared round",
+							"es": "Metros con una ronda compartida"
+						},
+						"expect": {
+							"value": 110
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Front 25, aisle A 15, B 10, C 5: 55 m out, 110 m there and back.",
+							"es": "Frente 25, pasillo A 15, B 10, C 5: 55 m de ida, 110 m ida y vuelta."
+						},
+						"errors": [
+							{
+								"near": 240,
+								"tolerance": 0,
+								"misconception": "add_places",
+								"why": {
+									"en": "On a shared round you walk each aisle once, however many orders need it.",
+									"es": "En una ronda compartida recorres cada pasillo una vez, lo pidan los pedidos que lo pidan."
+								}
+							},
+							{
+								"near": 55,
+								"tolerance": 0,
+								"misconception": "one_way",
+								"why": {
+									"en": "That is one way. The round also comes back.",
+									"es": "Eso es solo la ida. La ronda también vuelve."
+								}
+							}
+						]
+					},
+					{
+						"id": "single_min",
+						"label": {
+							"en": "Minutes for the separate rounds",
+							"es": "Minutos con las rondas separadas"
+						},
+						"expect": {
+							"value": 4.8
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "240 m / 50 = 4.8 minutes. Nothing to sort.",
+							"es": "240 m / 50 = 4,8 minutos. No hay nada que clasificar."
+						}
+					},
+					{
+						"id": "together_min",
+						"label": {
+							"en": "Minutes for the shared round, with sorting",
+							"es": "Minutos con la ronda compartida, clasificando"
+						},
+						"expect": {
+							"value": 5.7
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "110 / 50 = 2.2 minutes of walking and 7 x 0.5 = 3.5 of sorting: 5.7. Less than half the walk, and still slower.",
+							"es": "110 / 50 = 2,2 minutos andando y 7 x 0,5 = 3,5 clasificando: 5,7. Se anda menos de la mitad y aun así se tarda más."
+						},
+						"errors": [
+							{
+								"near": 2.2,
+								"tolerance": 0.05,
+								"misconception": "sorting_is_free",
+								"why": {
+									"en": "That is only the walking. Someone still has to sort 7 lines into 4 orders.",
+									"es": "Eso es solo andar. Alguien tiene que repartir 7 líneas en 4 pedidos."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the morning's rounds",
+				"es": "Planifica las rondas de la mañana"
+			},
+			"brief": {
+				"en": "Eight orders, one picker, one cart with three boxes. Decide which orders share a round. Many plans work.",
+				"es": "Ocho pedidos, una persona y un carro con tres cajas. Decide qué pedidos comparten ronda. Hay muchos planes válidos."
+			},
+			"sheet": [
+				{
+					"en": "The aisles open 5 m (A), 15 m (B) and 25 m (C) from the dock. Each has places 1, 2 and 3, at 5, 10 and 15 m inside.",
+					"es": "Los pasillos se abren a 5 m (A), 15 m (B) y 25 m (C) del muelle. Cada uno tiene los sitios 1, 2 y 3, a 5, 10 y 15 m hacia dentro."
+				},
+				{
+					"en": "Walking rule for a round: along the front to the furthest aisle you need and back. Into each aisle on the way as far as the last thing you need there, and out the same end.",
+					"es": "Regla para una ronda: por el frente hasta el pasillo más lejano que necesites y vuelta. En cada pasillo, hasta lo último que necesites allí, y sales por el mismo lado."
+				},
+				{
+					"en": "Example: A1 and B2 on one round. Front 15 m, aisle A 5 m, aisle B 10 m: 30 m out, 60 m there and back.",
+					"es": "Ejemplo: A1 y B2 en una ronda. Frente 15 m, pasillo A 5 m, pasillo B 10 m: 30 m de ida, 60 m ida y vuelta."
+				},
+				{
+					"en": "Each order goes straight into its own box on the cart, so nothing is sorted later.",
+					"es": "Cada pedido va directo a su propia caja del carro, así que luego no se clasifica nada."
+				},
+				{
+					"en": "Orders 3 and 7 leave on the 10:00 lorry. Only round 1 is back in time.",
+					"es": "Los pedidos 3 y 7 salen en el camión de las 10:00. Solo la ronda 1 vuelve a tiempo."
+				},
+				{
+					"en": "You need not use all four rounds.",
+					"es": "No hace falta usar las cuatro rondas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "A ninth order may come at any minute. Would your plan have a free box for it, and on which round?",
+				"es": "En cualquier momento puede entrar un noveno pedido. ¿Tendría tu plan una caja libre, y en qué ronda?"
+			},
+			"task": {
+				"type": "register",
+				"register": "rounds",
+				"criteria": [
+					{
+						"id": "boxes",
+						"kind": "group_total",
+						"column": "round",
+						"amounts": {
+							"o1": 1,
+							"o2": 1,
+							"o3": 1,
+							"o4": 1,
+							"o5": 1,
+							"o6": 1,
+							"o7": 1,
+							"o8": 1
+						},
+						"max": 3,
+						"text": {
+							"en": "No more than 3 orders on a round.",
+							"es": "No más de 3 pedidos por ronda."
+						},
+						"why": {
+							"en": "The cart has 3 boxes. A fourth order would share one, and that is how orders get mixed.",
+							"es": "El carro tiene 3 cajas. Un cuarto pedido compartiría una, y así se mezclan los pedidos."
+						}
+					},
+					{
+						"id": "weight",
+						"kind": "group_total",
+						"column": "round",
+						"amounts": {
+							"o1": 20,
+							"o2": 30,
+							"o3": 25,
+							"o4": 15,
+							"o5": 40,
+							"o6": 35,
+							"o7": 20,
+							"o8": 30
+						},
+						"max": 90,
+						"text": {
+							"en": "No more than 90 kg on a round.",
+							"es": "No más de 90 kg por ronda."
+						},
+						"why": {
+							"en": "Above 90 kg the cart is hard to stop, and backs and feet get hurt. Move one heavy order.",
+							"es": "Con más de 90 kg cuesta parar el carro y sufren espaldas y pies. Cambia un pedido pesado."
+						}
+					},
+					{
+						"id": "walk",
+						"kind": "route",
+						"column": "round",
+						"stops": {
+							"o1": [
+								"A1",
+								"A2"
+							],
+							"o2": [
+								"C2"
+							],
+							"o3": [
+								"B1",
+								"B3"
+							],
+							"o4": [
+								"A3"
+							],
+							"o5": [
+								"C1",
+								"C3"
+							],
+							"o6": [
+								"B2"
+							],
+							"o7": [
+								"A1",
+								"B1"
+							],
+							"o8": [
+								"A2",
+								"C1"
+							]
+						},
+						"places": {
+							"A1": [
+								5,
+								5
+							],
+							"A2": [
+								5,
+								10
+							],
+							"A3": [
+								5,
+								15
+							],
+							"B1": [
+								15,
+								5
+							],
+							"B2": [
+								15,
+								10
+							],
+							"B3": [
+								15,
+								15
+							],
+							"C1": [
+								25,
+								5
+							],
+							"C2": [
+								25,
+								10
+							],
+							"C3": [
+								25,
+								15
+							]
+						},
+						"max": 270,
+						"text": {
+							"en": "270 m or less in all (460 m one by one).",
+							"es": "270 m o menos en total (460 m uno a uno)."
+						},
+						"why": {
+							"en": "Too much walking. Put orders together that need the same aisle, and send only one round to aisle C.",
+							"es": "Se anda demasiado. Junta pedidos que necesiten el mismo pasillo y manda una sola ronda al pasillo C."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Sixty orders, two lorries",
+				"es": "Sesenta pedidos, dos camiones"
+			},
+			"brief": {
+				"en": "A bigger store, three pickers, 60 orders at 8:00. 20 of them leave on a lorry in 60 minutes, the rest in 2 hours. Compare the ways to pick.",
+				"es": "Un almacén mayor, tres personas, 60 pedidos a las 8:00. 20 salen en un camión dentro de 60 minutos y el resto en 2 horas. Compara las formas de recoger."
+			},
+			"sheet": [
+				{
+					"en": "Everyone walks 50 m a minute. The three pickers start together and share the work equally.",
+					"es": "Todos andan 50 m por minuto. Las tres personas empiezan a la vez y se reparten el trabajo por igual."
+				},
+				{
+					"en": "One by one: each order is a round of 400 m. Nothing to sort.",
+					"es": "Uno a uno: cada pedido es una ronda de 400 m. Nada que clasificar."
+				},
+				{
+					"en": "Batch: 4 orders share a round of 700 m. The picker then sorts: 2 minutes an order.",
+					"es": "Lote: 4 pedidos comparten una ronda de 700 m. Después la misma persona clasifica: 2 minutos por pedido."
+				},
+				{
+					"en": "Zone: each picker stays in one part. 4 orders together need 450 m over the three parts. Joining the parts takes 3 minutes an order.",
+					"es": "Zona: cada persona se queda en una parte. 4 pedidos juntos piden 450 m entre las tres partes. Unirlos lleva 3 minutos por pedido."
+				},
+				{
+					"en": "Wave: batches again, but the 20 orders of the first lorry are released first.",
+					"es": "Ola: otra vez lotes, pero primero se lanzan los 20 pedidos del primer camión."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The times are averages of one quiet week. In a real rush, three pickers meet in the same aisle and wait.",
+				"es": "Los tiempos son medias de una semana tranquila. Con prisa de verdad, tres personas coinciden en el mismo pasillo y esperan."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "single",
+						"label": {
+							"en": "One by one: minutes until all 60 are ready",
+							"es": "Uno a uno: minutos hasta tener los 60"
+						},
+						"expect": {
+							"value": 160
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "20 orders each x 8 minutes = 160. The second lorry has left.",
+							"es": "20 pedidos por persona x 8 minutos = 160. El segundo camión ya ha salido."
+						},
+						"errors": [
+							{
+								"near": 480,
+								"tolerance": 0.5,
+								"misconception": "hands_forgotten",
+								"why": {
+									"en": "That is the work of one person. Three share it.",
+									"es": "Ese es el trabajo de una persona. Lo reparten entre tres."
+								}
+							}
+						]
+					},
+					{
+						"id": "batch",
+						"label": {
+							"en": "Batch: minutes until all 60 are ready",
+							"es": "Lote: minutos hasta tener los 60"
+						},
+						"expect": {
+							"value": 110
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "15 rounds, 5 for each picker. One round is 14 minutes of walking and 8 of sorting: 5 x 22 = 110.",
+							"es": "15 rondas, 5 por persona. Una ronda son 14 minutos andando y 8 clasificando: 5 x 22 = 110."
+						},
+						"errors": [
+							{
+								"near": 70,
+								"tolerance": 0.5,
+								"misconception": "sorting_is_free",
+								"why": {
+									"en": "That is only the walking. Sorting adds 8 minutes to each round.",
+									"es": "Eso es solo andar. Clasificar añade 8 minutos a cada ronda."
+								}
+							},
+							{
+								"near": 330,
+								"tolerance": 0.5,
+								"misconception": "hands_forgotten",
+								"why": {
+									"en": "That is the work of one person. Three share it.",
+									"es": "Ese es el trabajo de una persona. Lo reparten entre tres."
+								}
+							}
+						]
+					},
+					{
+						"id": "zone",
+						"label": {
+							"en": "Zone, all parts equally busy: minutes until all 60 are ready",
+							"es": "Zona, con partes igual de cargadas: minutos hasta tener los 60"
+						},
+						"expect": {
+							"value": 105
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Each batch takes 9 minutes of walking and 12 of joining. 15 x 21 = 315, shared by three: 105.",
+							"es": "Cada lote lleva 9 minutos andando y 12 uniendo. 15 x 21 = 315, entre tres: 105."
+						},
+						"errors": [
+							{
+								"near": 45,
+								"tolerance": 0.5,
+								"misconception": "sorting_is_free",
+								"why": {
+									"en": "That is only the walking. Joining the parts adds 12 minutes to each batch.",
+									"es": "Eso es solo andar. Unir las partes añade 12 minutos a cada lote."
+								}
+							}
+						]
+					},
+					{
+						"id": "uneven",
+						"label": {
+							"en": "Zone, but half of all the work lies in one part: minutes",
+							"es": "Zona, pero la mitad del trabajo está en una parte: minutos"
+						},
+						"expect": {
+							"value": 157.5
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Half of 315 is 157.5 minutes for one person, while the others wait. The second lorry leaves without them.",
+							"es": "La mitad de 315 son 157,5 minutos para una persona, mientras las otras esperan. El segundo camión se va sin ellos."
+						},
+						"errors": [
+							{
+								"near": 105,
+								"tolerance": 0.5,
+								"misconception": "zones_balance",
+								"why": {
+									"en": "Only if the work is spread evenly. Here one person has half of it, and the day ends when that person does.",
+									"es": "Solo si el trabajo está repartido por igual. Aquí una persona tiene la mitad, y el día acaba cuando acaba ella."
+								}
+							}
+						]
+					},
+					{
+						"id": "wave_first",
+						"label": {
+							"en": "Wave: minutes until the 20 orders of the first lorry are ready",
+							"es": "Ola: minutos hasta tener los 20 pedidos del primer camión"
+						},
+						"expect": {
+							"value": 44
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "5 batches for three pickers: two of them do 2, so 2 x 22 = 44 minutes. The lorry leaves at 60.",
+							"es": "5 lotes para tres personas: dos hacen 2, así que 2 x 22 = 44 minutos. El camión sale a los 60."
+						},
+						"errors": [
+							{
+								"near": 110,
+								"tolerance": 0.5,
+								"misconception": "any_order",
+								"why": {
+									"en": "That is when everything is ready. The first lorry's orders go first, so count only their 5 batches.",
+									"es": "Eso es cuando está todo. Los del primer camión van primero: cuenta solo sus 5 lotes."
+								}
+							}
+						]
+					},
+					{
+						"id": "wave_all",
+						"label": {
+							"en": "Wave: minutes until all 60 are ready",
+							"es": "Ola: minutos hasta tener los 60"
+						},
+						"expect": {
+							"value": 110
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "The same 15 rounds as before: 110. A wave changes the order of the work, not the amount.",
+							"es": "Las mismas 15 rondas de antes: 110. Una ola cambia el orden del trabajo, no la cantidad."
+						},
+						"errors": [
+							{
+								"near": 44,
+								"tolerance": 0.5,
+								"misconception": "wave_is_faster",
+								"why": {
+									"en": "44 is only the first lorry. The other 10 batches still have to be picked.",
+									"es": "44 es solo el primer camión. Los otros 10 lotes aún hay que recogerlos."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Which way fits which store?",
+				"es": "¿Qué forma encaja en cada almacén?"
+			},
+			"brief": {
+				"en": "Five warehouse managers ask for advice. Work out the lines an order first, then read what else matters.",
+				"es": "Cinco responsables de almacén piden consejo. Calcula primero las líneas por pedido y luego mira qué más importa."
+			},
+			"sheet": [
+				{
+					"en": "One line is one kind of item on one order.",
+					"es": "Una línea es un tipo de artículo en un pedido."
+				},
+				{
+					"en": "Small orders waste walking when picked alone. Large ones do not.",
+					"es": "Los pedidos pequeños malgastan pasos si van solos. Los grandes no."
+				},
+				{
+					"en": "Whatever is picked together must be sorted, before or after.",
+					"es": "Lo que se recoge junto hay que clasificarlo, antes o después."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "An average hides a lot. Among the web shop's 300 orders there may be ten with twenty lines each. Ask for the full list.",
+				"es": "Una media esconde mucho. Entre los 300 pedidos de la tienda en línea puede haber diez de veinte líneas. Pide la lista completa."
+			},
+			"task": {
+				"type": "register",
+				"register": "fit"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: breakfast on one floor",
+			"es": "Caso nuevo: desayunos en una planta"
+		},
+		"brief": {
+			"en": "A hotel porter brings seven breakfast orders from the lift. The trolley takes three orders. Plan the rounds on your own.",
+			"es": "Una persona del hotel lleva siete desayunos desde el ascensor. En el carrito caben tres pedidos. Planifica tú las rondas."
+		},
+		"sheet": [
+			{
+				"en": "Corridors N, M and S open 5, 20 and 35 m from the lift. The rooms lie every 4 m: N1 is 4 m inside, N2 is 8 m, and so on.",
+				"es": "Los pasillos N, M y S se abren a 5, 20 y 35 m del ascensor. Hay una habitación cada 4 m: N1 a 4 m, N2 a 8 m, y así."
+			},
+			{
+				"en": "The walking rule is the same as in the store: into each corridor and out the same end.",
+				"es": "La regla para andar es la del almacén: entras en cada pasillo y sales por el mismo lado."
+			},
+			{
+				"en": "Some orders are for two rooms of one family.",
+				"es": "Algunos pedidos son para dos habitaciones de una familia."
+			},
+			{
+				"en": "Tray 6 goes with medicine at 7:00. Only round 1 is there by then.",
+				"es": "La bandeja 6 va con una medicina a las 7:00. Solo la ronda 1 llega a tiempo."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Guests fill in the card the night before, and some change their minds. Coffee also gets cold on a long round.",
+			"es": "Los huéspedes rellenan la tarjeta la noche anterior y algunos cambian de idea. Además, el café se enfría en una ronda larga."
+		},
+		"task": {
+			"type": "register",
+			"register": "trays",
+			"criteria": [
+				{
+					"id": "boxes",
+					"kind": "group_total",
+					"column": "round",
+					"amounts": {
+						"t1": 1,
+						"t2": 1,
+						"t3": 1,
+						"t4": 1,
+						"t5": 1,
+						"t6": 1,
+						"t7": 1
+					},
+					"max": 3,
+					"text": {
+						"en": "No more than 3 orders on a round.",
+						"es": "No más de 3 pedidos por ronda."
+					},
+					"why": {
+						"en": "The trolley has 3 shelves.",
+						"es": "El carrito tiene 3 estantes."
+					}
+				},
+				{
+					"id": "walk",
+					"kind": "route",
+					"column": "round",
+					"stops": {
+						"t1": [
+							"N2"
+						],
+						"t2": [
+							"M1",
+							"M5"
+						],
+						"t3": [
+							"S3"
+						],
+						"t4": [
+							"N6"
+						],
+						"t5": [
+							"S1",
+							"S4"
+						],
+						"t6": [
+							"M2"
+						],
+						"t7": [
+							"N3",
+							"M3"
+						]
+					},
+					"places": {
+						"N1": [
+							5,
+							4
+						],
+						"N2": [
+							5,
+							8
+						],
+						"N3": [
+							5,
+							12
+						],
+						"N4": [
+							5,
+							16
+						],
+						"N5": [
+							5,
+							20
+						],
+						"N6": [
+							5,
+							24
+						],
+						"M1": [
+							20,
+							4
+						],
+						"M2": [
+							20,
+							8
+						],
+						"M3": [
+							20,
+							12
+						],
+						"M4": [
+							20,
+							16
+						],
+						"M5": [
+							20,
+							20
+						],
+						"M6": [
+							20,
+							24
+						],
+						"S1": [
+							35,
+							4
+						],
+						"S2": [
+							35,
+							8
+						],
+						"S3": [
+							35,
+							12
+						],
+						"S4": [
+							35,
+							16
+						],
+						"S5": [
+							35,
+							20
+						],
+						"S6": [
+							35,
+							24
+						]
+					},
+					"max": 290,
+					"text": {
+						"en": "290 m or less in all (504 m one by one).",
+						"es": "290 m o menos en total (504 m uno a uno)."
+					},
+					"why": {
+						"en": "Too much walking. Which trays go to the same corridor?",
+						"es": "Se anda demasiado. ¿Qué bandejas van al mismo pasillo?"
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"rounds": {
+			"id": "rounds",
+			"title": {
+				"en": "Your rounds",
+				"es": "Tus rondas"
+			},
+			"columns": [
+				{
+					"id": "round",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Goes on",
+						"es": "Va en"
+					},
+					"choices": [
+						{
+							"id": "r1",
+							"label": {
+								"en": "Round 1 (before the 10:00 lorry)",
+								"es": "Ronda 1 (antes del camión de las 10:00)"
+							}
+						},
+						{
+							"id": "r2",
+							"label": {
+								"en": "Round 2",
+								"es": "Ronda 2"
+							}
+						},
+						{
+							"id": "r3",
+							"label": {
+								"en": "Round 3",
+								"es": "Ronda 3"
+							}
+						},
+						{
+							"id": "r4",
+							"label": {
+								"en": "Round 4",
+								"es": "Ronda 4"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "o1",
+					"label": {
+						"en": "Order 1: A1, A2, 20 kg",
+						"es": "Pedido 1: A1, A2, 20 kg"
+					}
+				},
+				{
+					"id": "o2",
+					"label": {
+						"en": "Order 2: C2, 30 kg",
+						"es": "Pedido 2: C2, 30 kg"
+					}
+				},
+				{
+					"id": "o3",
+					"label": {
+						"en": "Order 3: B1, B3, 25 kg, 10:00 lorry",
+						"es": "Pedido 3: B1, B3, 25 kg, camión 10:00"
+					}
+				},
+				{
+					"id": "o4",
+					"label": {
+						"en": "Order 4: A3, 15 kg",
+						"es": "Pedido 4: A3, 15 kg"
+					}
+				},
+				{
+					"id": "o5",
+					"label": {
+						"en": "Order 5: C1, C3, 40 kg",
+						"es": "Pedido 5: C1, C3, 40 kg"
+					}
+				},
+				{
+					"id": "o6",
+					"label": {
+						"en": "Order 6: B2, 35 kg",
+						"es": "Pedido 6: B2, 35 kg"
+					}
+				},
+				{
+					"id": "o7",
+					"label": {
+						"en": "Order 7: A1, B1, 20 kg, 10:00 lorry",
+						"es": "Pedido 7: A1, B1, 20 kg, camión 10:00"
+					}
+				},
+				{
+					"id": "o8",
+					"label": {
+						"en": "Order 8: A2, C1, 30 kg",
+						"es": "Pedido 8: A2, C1, 30 kg"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"o3.round": {
+						"accept": [
+							"r1"
+						],
+						"why": {
+							"en": "Only round 1 is back before the 10:00 lorry leaves.",
+							"es": "Solo la ronda 1 vuelve antes de que salga el camión de las 10:00."
+						},
+						"errors": {
+							"r2": {
+								"en": "The 10:00 lorry leaves after round 1. This order would miss it.",
+								"es": "El camión de las 10:00 sale tras la ronda 1. Este pedido lo perdería.",
+								"misconception": "short_walk_only"
+							},
+							"r3": {
+								"en": "The 10:00 lorry leaves after round 1. This order would miss it.",
+								"es": "El camión de las 10:00 sale tras la ronda 1. Este pedido lo perdería.",
+								"misconception": "short_walk_only"
+							},
+							"r4": {
+								"en": "The 10:00 lorry leaves after round 1. This order would miss it.",
+								"es": "El camión de las 10:00 sale tras la ronda 1. Este pedido lo perdería.",
+								"misconception": "short_walk_only"
+							}
+						}
+					},
+					"o7.round": {
+						"accept": [
+							"r1"
+						],
+						"why": {
+							"en": "Only round 1 is back before the 10:00 lorry leaves.",
+							"es": "Solo la ronda 1 vuelve antes de que salga el camión de las 10:00."
+						},
+						"errors": {
+							"r2": {
+								"en": "The 10:00 lorry leaves after round 1. This order would miss it.",
+								"es": "El camión de las 10:00 sale tras la ronda 1. Este pedido lo perdería.",
+								"misconception": "short_walk_only"
+							},
+							"r3": {
+								"en": "The 10:00 lorry leaves after round 1. This order would miss it.",
+								"es": "El camión de las 10:00 sale tras la ronda 1. Este pedido lo perdería.",
+								"misconception": "short_walk_only"
+							},
+							"r4": {
+								"en": "The 10:00 lorry leaves after round 1. This order would miss it.",
+								"es": "El camión de las 10:00 sale tras la ronda 1. Este pedido lo perdería.",
+								"misconception": "short_walk_only"
+							}
+						}
+					}
+				}
+			}
+		},
+		"fit": {
+			"id": "fit",
+			"title": {
+				"en": "Five stores, five mornings",
+				"es": "Cinco almacenes, cinco mañanas"
+			},
+			"columns": [
+				{
+					"id": "lines",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Lines an order",
+						"es": "Líneas por pedido"
+					}
+				},
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "How to pick",
+						"es": "Cómo recoger"
+					},
+					"choices": [
+						{
+							"id": "single",
+							"label": {
+								"en": "One order at a time",
+								"es": "Un pedido cada vez"
+							}
+						},
+						{
+							"id": "batch",
+							"label": {
+								"en": "In batches",
+								"es": "Por lotes"
+							}
+						},
+						{
+							"id": "zone",
+							"label": {
+								"en": "By zone",
+								"es": "Por zonas"
+							}
+						},
+						{
+							"id": "wave",
+							"label": {
+								"en": "In batches, released by lorry (wave)",
+								"es": "Por lotes, lanzados por camión (ola)"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "web",
+					"label": {
+						"en": "Web shop: 300 orders, 330 lines",
+						"es": "Tienda en línea: 300 pedidos, 330 líneas"
+					}
+				},
+				{
+					"id": "refill",
+					"label": {
+						"en": "Shop refills: 12 orders, 960 lines, a full cart each",
+						"es": "Reposición de tiendas: 12 pedidos, 960 líneas, un carro lleno cada uno"
+					}
+				},
+				{
+					"id": "hub",
+					"label": {
+						"en": "Parts hub: 900 orders, 5,400 lines, 12 pickers blocking each other",
+						"es": "Centro de recambios: 900 pedidos, 5.400 líneas, 12 personas que se estorban"
+					}
+				},
+				{
+					"id": "lorries",
+					"label": {
+						"en": "Three lorries at 10, 12 and 15: 90 orders, 270 lines",
+						"es": "Tres camiones a las 10, 12 y 15: 90 pedidos, 270 líneas"
+					}
+				},
+				{
+					"id": "ward",
+					"label": {
+						"en": "Medicines for 40 patients, 80 lines. House rule: one patient, one cart",
+						"es": "Medicinas para 40 pacientes, 80 líneas. Norma de la casa: un paciente, un carro"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"web.lines": {
+						"accept": [
+							{
+								"min": 1.05,
+								"max": 1.1500000000000001
+							}
+						],
+						"why": {
+							"en": "330 lines / 300 orders = 1.1.",
+							"es": "330 líneas / 300 pedidos = 1,1."
+						}
+					},
+					"web.how": {
+						"accept": [
+							"batch"
+						],
+						"why": {
+							"en": "Almost every order is one line. There is next to nothing to sort, so share the walk.",
+							"es": "Casi todos los pedidos son de una línea. No hay casi nada que clasificar: comparte el recorrido."
+						},
+						"errors": {
+							"single": {
+								"en": "300 separate walks for one thing each. These are the cheapest orders to put together.",
+								"es": "300 recorridos para una cosa cada uno. Son los pedidos más baratos de juntar.",
+								"misconception": "one_by_one_is_safe"
+							}
+						}
+					},
+					"refill.lines": {
+						"accept": [
+							{
+								"min": 79.95,
+								"max": 80.05
+							}
+						],
+						"why": {
+							"en": "960 lines / 12 orders = 80.",
+							"es": "960 líneas / 12 pedidos = 80."
+						}
+					},
+					"refill.how": {
+						"accept": [
+							"single"
+						],
+						"why": {
+							"en": "One order already fills the cart and visits most of the store. There is nothing left to share.",
+							"es": "Un pedido ya llena el carro y recorre casi todo el almacén. No queda nada que compartir."
+						},
+						"errors": {
+							"batch": {
+								"en": "The cart is full with one order. Sharing only adds sorting.",
+								"es": "El carro se llena con un pedido. Compartir solo añade clasificación.",
+								"misconception": "sorting_is_free"
+							}
+						}
+					},
+					"hub.lines": {
+						"accept": [
+							{
+								"min": 5.95,
+								"max": 6.05
+							}
+						],
+						"why": {
+							"en": "5,400 lines / 900 orders = 6.",
+							"es": "5.400 líneas / 900 pedidos = 6."
+						}
+					},
+					"hub.how": {
+						"accept": [
+							"zone"
+						],
+						"why": {
+							"en": "Too many people in the same aisles. Give each one a part of the store, and check the load of each part every day.",
+							"es": "Demasiada gente en los mismos pasillos. Da a cada una una parte del almacén y revisa cada día la carga de cada parte."
+						},
+						"errors": {
+							"batch": {
+								"en": "The walk gets shorter, but 12 carts still meet in the same aisles.",
+								"es": "Se anda menos, pero 12 carros siguen coincidiendo en los mismos pasillos."
+							}
+						}
+					},
+					"lorries.lines": {
+						"accept": [
+							{
+								"min": 2.95,
+								"max": 3.05
+							}
+						],
+						"why": {
+							"en": "270 lines / 90 orders = 3.",
+							"es": "270 líneas / 90 pedidos = 3."
+						}
+					},
+					"lorries.how": {
+						"accept": [
+							"wave"
+						],
+						"why": {
+							"en": "Small orders share a walk, and each lorry's orders are released in time for it.",
+							"es": "Los pedidos pequeños comparten recorrido y los de cada camión se lanzan a tiempo."
+						},
+						"errors": {
+							"batch": {
+								"en": "Batches save walking, but nobody makes sure that the 10:00 orders come first.",
+								"es": "Los lotes ahorran pasos, pero nadie asegura que los de las 10:00 vayan primero.",
+								"misconception": "any_order"
+							}
+						}
+					},
+					"ward.lines": {
+						"accept": [
+							{
+								"min": 1.95,
+								"max": 2.05
+							}
+						],
+						"why": {
+							"en": "80 lines / 40 orders = 2.",
+							"es": "80 líneas / 40 pedidos = 2."
+						}
+					},
+					"ward.how": {
+						"accept": [
+							"single"
+						],
+						"why": {
+							"en": "A mix-up can kill. The extra walk is the price of never sorting.",
+							"es": "Una confusión puede matar. Andar más es el precio de no clasificar nunca."
+						},
+						"errors": {
+							"batch": {
+								"en": "Sorting is where orders get mixed. Here a mix-up can kill, and the house rule forbids it.",
+								"es": "Al clasificar es cuando se mezclan los pedidos. Aquí una confusión puede matar, y la norma lo prohíbe.",
+								"misconception": "sorting_is_free"
+							}
+						}
+					}
+				}
+			}
+		},
+		"trays": {
+			"id": "trays",
+			"title": {
+				"en": "Breakfast rounds",
+				"es": "Rondas de desayuno"
+			},
+			"columns": [
+				{
+					"id": "alone",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Metres if it went alone",
+						"es": "Metros si fuera solo"
+					}
+				},
+				{
+					"id": "round",
+					"kind": "choice",
+					"width": 200,
+					"label": {
+						"en": "Goes on",
+						"es": "Va en"
+					},
+					"choices": [
+						{
+							"id": "r1",
+							"label": {
+								"en": "Round 1 (by 7:00)",
+								"es": "Ronda 1 (antes de las 7:00)"
+							}
+						},
+						{
+							"id": "r2",
+							"label": {
+								"en": "Round 2",
+								"es": "Ronda 2"
+							}
+						},
+						{
+							"id": "r3",
+							"label": {
+								"en": "Round 3",
+								"es": "Ronda 3"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "t1",
+					"label": {
+						"en": "Tray 1: N2",
+						"es": "Bandeja 1: N2"
+					}
+				},
+				{
+					"id": "t2",
+					"label": {
+						"en": "Tray 2: M1 and M5",
+						"es": "Bandeja 2: M1 y M5"
+					}
+				},
+				{
+					"id": "t3",
+					"label": {
+						"en": "Tray 3: S3",
+						"es": "Bandeja 3: S3"
+					}
+				},
+				{
+					"id": "t4",
+					"label": {
+						"en": "Tray 4: N6",
+						"es": "Bandeja 4: N6"
+					}
+				},
+				{
+					"id": "t5",
+					"label": {
+						"en": "Tray 5: S1 and S4",
+						"es": "Bandeja 5: S1 y S4"
+					}
+				},
+				{
+					"id": "t6",
+					"label": {
+						"en": "Tray 6: M2, medicine at 7:00",
+						"es": "Bandeja 6: M2, medicina a las 7:00"
+					}
+				},
+				{
+					"id": "t7",
+					"label": {
+						"en": "Tray 7: N3 and M3",
+						"es": "Bandeja 7: N3 y M3"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"t1.alone": {
+						"accept": [
+							26
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"13": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"t2.alone": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"40": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							},
+							"128": {
+								"en": "You added a trip for each room. It is one round.",
+								"es": "Has sumado un viaje por habitación. Es una sola ronda.",
+								"misconception": "add_places"
+							}
+						}
+					},
+					"t3.alone": {
+						"accept": [
+							94
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"47": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"t4.alone": {
+						"accept": [
+							58
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"29": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"t5.alone": {
+						"accept": [
+							102
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"51": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							},
+							"180": {
+								"en": "You added a trip for each room. It is one round.",
+								"es": "Has sumado un viaje por habitación. Es una sola ronda.",
+								"misconception": "add_places"
+							}
+						}
+					},
+					"t6.alone": {
+						"accept": [
+							56
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"28": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"t7.alone": {
+						"accept": [
+							88
+						],
+						"why": {
+							"en": "Front to the furthest corridor, then each corridor as far as its last room, all doubled.",
+							"es": "Frente hasta el pasillo más lejano, luego cada pasillo hasta su última habitación, todo por dos."
+						},
+						"errors": {
+							"44": {
+								"en": "That is one way. The porter also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							},
+							"98": {
+								"en": "You added a trip for each room. It is one round.",
+								"es": "Has sumado un viaje por habitación. Es una sola ronda.",
+								"misconception": "add_places"
+							}
+						}
+					},
+					"t6.round": {
+						"accept": [
+							"r1"
+						],
+						"why": {
+							"en": "This guest takes medicine with the meal at 7:00.",
+							"es": "Este huésped toma su medicina con la comida a las 7:00."
+						},
+						"errors": {
+							"r2": {
+								"en": "Only round 1 arrives by 7:00.",
+								"es": "Solo la ronda 1 llega antes de las 7:00.",
+								"misconception": "short_walk_only"
+							},
+							"r3": {
+								"en": "Only round 1 arrives by 7:00.",
+								"es": "Solo la ronda 1 llega antes de las 7:00.",
+								"misconception": "short_walk_only"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The length of a round is wrong.",
+							"es": "La longitud de una ronda está mal."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Gets the metres right for separate and shared rounds.",
+							"es": "Acierta los metros de rondas separadas y compartidas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.single",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.together",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Turns metres into minutes and adds the sorting.",
+							"es": "Pasa los metros a minutos y suma la clasificación."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "build",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "An order misses its lorry, or the cart is too full or too heavy.",
+							"es": "Un pedido pierde su camión, o el carro va demasiado lleno o pesado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every order is on time and every cart is safe.",
+							"es": "Todos los pedidos llegan a tiempo y todos los carros son seguros."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.boxes",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.weight",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The rounds are short as well.",
+							"es": "Además, las rondas son cortas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:crit.boxes",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.weight",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.walk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "compare",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Only walking is compared.",
+							"es": "Solo se compara lo andado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Compares one by one, batch and zone with sorting and three pickers.",
+							"es": "Compara uno a uno, lote y zona contando la clasificación y tres personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.single",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.batch",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.zone",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also sees what an uneven zone costs and what a wave does and does not change.",
+							"es": "Ve además lo que cuesta una zona desigual y qué cambia o no una ola."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choose",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "One method is chosen for everybody.",
+							"es": "Se elige un método para todos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Fits the method to order size and to the harm a mix-up can do.",
+							"es": "Ajusta el método al tamaño del pedido y al daño de una confusión."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.web.how",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.refill.how",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.ward.how",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "All five stores get the way that fits.",
+							"es": "Los cinco almacenes reciben la forma que encaja."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.t2.alone",
+								"eq": true
+							},
+							{
+								"metric": "ok.t5.alone",
+								"eq": true
+							},
+							{
+								"metric": "ok.t7.alone",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "build",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.t6.round",
+								"eq": true
+							},
+							{
+								"metric": "crit.boxes",
+								"eq": true
+							},
+							{
+								"metric": "crit.walk",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "add_places",
+			"title": {
+				"en": "A round is the sum of single trips",
+				"es": "Una ronda es la suma de viajes sueltos"
+			},
+			"explain": {
+				"en": "On one round you walk the front once and each aisle once.",
+				"es": "En una ronda recorres el frente una vez y cada pasillo una vez."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.add_places",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_way",
+			"title": {
+				"en": "Counting only the way there",
+				"es": "Contar solo la ida"
+			},
+			"explain": {
+				"en": "Every round also comes back.",
+				"es": "Cada ronda también vuelve."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_way",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sorting_is_free",
+			"title": {
+				"en": "Less walking is always faster",
+				"es": "Andar menos siempre es más rápido"
+			},
+			"explain": {
+				"en": "What is picked together must be sorted, and sorting takes time and causes mix-ups.",
+				"es": "Lo que se recoge junto hay que clasificarlo, y eso lleva tiempo y causa confusiones."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sorting_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "short_walk_only",
+			"title": {
+				"en": "The shortest round is the best round",
+				"es": "La ronda más corta es la mejor"
+			},
+			"explain": {
+				"en": "First the lorry, the weight and the boxes. Then the metres.",
+				"es": "Primero el camión, el peso y las cajas. Después los metros."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.short_walk_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hands_forgotten",
+			"title": {
+				"en": "Minutes of work are minutes on the clock",
+				"es": "Los minutos de trabajo son minutos de reloj"
+			},
+			"explain": {
+				"en": "Divide by the people who share the work, if they really can share it.",
+				"es": "Divide entre quienes comparten el trabajo, si de verdad pueden compartirlo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hands_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zones_balance",
+			"title": {
+				"en": "Zones share the work by themselves",
+				"es": "Las zonas se reparten solas el trabajo"
+			},
+			"explain": {
+				"en": "The busiest zone decides when the day ends. Move items or people.",
+				"es": "La zona más cargada decide cuándo acaba el día. Mueve artículos o personas."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zones_balance",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_order",
+			"title": {
+				"en": "It does not matter which orders go first",
+				"es": "Da igual qué pedidos van primero"
+			},
+			"explain": {
+				"en": "A lorry waits for no one. Release its orders first.",
+				"es": "Un camión no espera a nadie. Lanza primero sus pedidos."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_order",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wave_is_faster",
+			"title": {
+				"en": "A wave makes the work less",
+				"es": "Una ola reduce el trabajo"
+			},
+			"explain": {
+				"en": "It puts the work in a better order. The amount stays the same.",
+				"es": "Pone el trabajo en mejor orden. La cantidad es la misma."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wave_is_faster",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_by_one_is_safe",
+			"title": {
+				"en": "One at a time is always the careful choice",
+				"es": "De uno en uno siempre es lo prudente"
+			},
+			"explain": {
+				"en": "For one-line orders it only adds walking. There is nothing to mix up.",
+				"es": "Con pedidos de una línea solo añade pasos. No hay nada que confundir."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_by_one_is_safe",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: tape the map on the floor. One person fetches four orders one by one, one fetches them all at once and sorts. Time both.",
+					"es": "Calentamiento: marca el plano en el suelo. Una persona recoge cuatro pedidos uno a uno y otra todos a la vez y clasifica. Mide los dos tiempos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone. Why did the shorter walk lose?",
+					"es": "Caso 1 a solas. ¿Por qué perdió el recorrido más corto?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs, then add a ninth order and see whose plan survives.",
+					"es": "Caso 2 en parejas; luego añadid un noveno pedido y ved qué plan aguanta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in threes, one method each.",
+					"es": "Caso 3 en grupos de tres, un método cada persona."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 4: give your advice in one sentence.",
+					"es": "Caso 4: da tu consejo en una frase."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: what gets mixed up most often where you work?",
+					"es": "Cierre: ¿qué se confunde más a menudo en tu trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Batching saves steps but the picker sorts all day. What does that do to people, and how would you share it?",
+				"es": "Los lotes ahorran pasos, pero la gente clasifica todo el día. ¿Qué les supone y cómo lo repartirías?"
+			},
+			{
+				"en": "A zone is overloaded every Friday. Would you move people, move items or change the method?",
+				"es": "Una zona se satura todos los viernes. ¿Moverías personas, artículos o cambiarías el método?"
+			},
+			{
+				"en": "Should pickers follow the computer's route or their own? What would change your mind?",
+				"es": "¿Hay que seguir la ruta del ordenador o la propia? ¿Qué te haría cambiar de opinión?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Logistics; warehouse management; order fulfilment",
+				"es": "Logística; gestión de almacenes; preparación de pedidos"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Le-Duc, T. (Erasmus University Rotterdam), Design and Control of Efficient Order Picking Processes, doctoral thesis, 2005, sections 1.2 and 1.3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 3.3, 6.2.2 and 10.2",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Kay, M. G. (North Carolina State University), ISE 453 Design of Production, Logistics, and Service Systems, lecture slides on order picking, page 180 'Methods of Order Picking', no edition printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}
