@@ -85,3 +85,14 @@ func promises() -> void:
 		var wait: int=open*Model.SHIFT_LENGTH/Model.PROMISED_A_SHIFT[difficulty]
 		check(open>0 and range(first+2,first+6).all(func(id): return model.s.jobs[id].due==clear.s.jobs[id].due+wait),"%d open orders move the new promises back by %d minutes" % [open,wait])
 		check(range(first,first+2).all(func(id): return model.s.jobs[id].due>=clear.s.jobs[id].due and model.s.jobs[id].due<=model.shift_start()+Model.SHIFT_LENGTH),"the chapter's promises stay inside the shift")
+	# A role day was written and measured on fixed terms, and keeps them.
+	var day=evening()
+	day.s.business.authored_day=true
+	day.s.supply.stock[0]=0
+	var plain=day.copy_model()
+	for job in plain.s.jobs: job.status="Delivered"
+	var count: int=day.s.jobs.size()
+	check(day.buy_material(0,0).ends_with("Arrival in 28m."),"a role day's purchase takes its full time")
+	day.next_business_shift()
+	plain.next_business_shift()
+	check(day.s.supply.stock[0]==0 and range(count,count+6).all(func(id): return day.s.jobs[id].due==plain.s.jobs[id].due) and day.validate_state(),"and its promises do not wait for open orders")

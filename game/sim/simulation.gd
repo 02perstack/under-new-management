@@ -1867,6 +1867,7 @@ func next_business_shift() -> String:
 	business.shift_start=s.minute
 	Wellbeing.open_shift(self)
 	var unattended_night: bool=business.has("night") # its minutes were played, so deliveries have travelled already
+	var authored: bool=business.has("authored_day") # a role day keeps the terms it was written and measured with (role_day.gd)
 	business.erase("night")
 	business.defects=0
 	business.lead_spend=0
@@ -1891,8 +1892,8 @@ func next_business_shift() -> String:
 		s.jobs.append(new_order(first+slot,slot))
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
-	promise_behind_open_work(first,carried)
-	if not unattended_night: travel_overnight()
+	if not authored: promise_behind_open_work(first,carried)
+	if not authored and not unattended_night: travel_overnight()
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()
 	release_booked_bid()
@@ -1922,7 +1923,7 @@ func travel_overnight() -> void:
 
 ## Minutes into the next shift at which something arriving at this minute is here; -1 while the shop is open.
 func minutes_after_opening(arrival: int) -> int:
-	if not is_campaign() or not shift_ended() or s.business.has("night"): return -1
+	if not is_campaign() or not shift_ended() or s.business.has("night") or s.business.has("authored_day"): return -1
 	return maxi(0,arrival-s.minute-SUPPLY_LEAD)
 
 func arrival_text(lead: int) -> String:

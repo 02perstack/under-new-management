@@ -14,25 +14,31 @@
  "investigations": {
   "0/0": {
    "dominant": "sensible",
-   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash, never recovers it and keeps about two points fewer of the promises it takes on.",
-   "verdict": "Real but narrow: it holds only at difficulty 0 of origin 0, service is within two points, and the catalogue line still wins service in origin 1 and on Standard in origin 2. After late campaign invoices fell to 70%, Supported and Hard turnaround also have their own distinct dominance records.",
+   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash and never recovers it. Both finish in eight shifts; stage price kept 60/69 promises, median 58/68. Closing cash was $32,024 versus $24,500 and lowest cash $4,123 versus $725.",
+   "verdict": "Real but limited to the empty workshop, where it now holds at all three difficulties. On a functioning shop neither plan wins on every measure at any difficulty.",
    "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
+  },
+  "0/1": {
+   "dominant": "sensible",
+   "why": "The same cause as on Supported: the catalogue machines cost more and add no throughput. New since batch 16, when promises began to be quoted behind the orders still open. Stage price kept 60/69 promises in eight shifts, median 65/77 in nine. Closing cash was $29,739 versus $27,594 and lowest cash $2,123 versus $78.",
+   "verdict": "Real but limited to the empty workshop, where it now holds at all three difficulties. On a functioning shop neither plan wins on every measure at any difficulty.",
+   "action": "No balance change in batch 16. The median plan still reaches the goal, but it comes within $78 of running out of cash; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
   },
   "0/2": {
    "dominant": "sensible",
-   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash, never recovers it and keeps about the same share of the promises it takes on.",
-   "verdict": "Real but narrow: it holds only at difficulty 2 of origin 0, service is within two points, and the catalogue line still wins service in origin 1 and on Standard in origin 2. After late campaign invoices fell to 70%, Supported and Hard turnaround also have their own distinct dominance records.",
+   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model. Service is almost the same: stage price kept 62/68 promises in eight shifts, median 71/78 in nine. Closing cash was $27,989 versus $23,669 and lowest cash $1,123 versus $25.",
+   "verdict": "Real but limited to the empty workshop, where it now holds at all three difficulties. On a functioning shop neither plan wins on every measure at any difficulty.",
    "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
   },
   "2/0": {
    "dominant": "sensible",
-   "why": "After campaign late deliveries began invoicing at 70%, catalogue purchases consume more working cash. Keeping $1,800 available for operations means deferring the median machines. In the deterministic Supported run, the stage-price plan kept 51/64 promises in eight shifts; median kept 50/68 in ten. Closing cash was $25,759 versus $13,175 and lowest cash $3,606 versus $813. Neither needed a bridge.",
+   "why": "After campaign late deliveries began invoicing at 70%, catalogue purchases consume more working cash. Keeping $1,800 available for operations means deferring the median machines. In the deterministic Supported run, the stage-price plan kept 56/69 promises in eight shifts; median kept 65/81 in nine. Closing cash was $28,613 versus $15,883 and lowest cash $3,606 versus $1,991. Neither needed a bridge.",
    "verdict": "Stage price dominates this particular turnaround strategy on all measured dimensions. The median plan remains viable, purchases every planned machine, and does not need extra owner capital. The catalogue line offers a service trade-off on Standard, so this is not universal dominance.",
    "action": "Retain the 70% late-delivery consequence and opening cash; teach deferring capital until operating cash is available. Retest both plans on the frozen candidate and have the owner play the turnaround."
   },
   "2/2": {
    "dominant": "sensible",
-   "why": "Hard turnaround has no bridge and 70% invoices for late deliveries. Reserving $1,800 for operations prevents the median line from exhausting cash, but delays planned equipment. Stage price kept 60/70 promises in nine shifts; median kept 72/86 in twelve. Closing cash was $27,389 versus $21,310 and lowest cash $1,976 versus $796. Neither needed a bridge.",
+   "why": "Hard turnaround has no bridge and 70% invoices for late deliveries. Reserving $1,800 for operations prevents the median line from exhausting cash, but delays planned equipment. Stage price kept 62/72 promises in nine shifts; median kept 65/94 in eleven. Closing cash was $26,893 versus $15,056 and lowest cash $1,976 versus $1,492. Neither needed a bridge.",
    "verdict": "Stage price dominates this scripted Hard plan on measured service share, time and cash. The median line fulfils the contract within twelve shifts and remains solvent without reducing the late penalty or introducing a subsidy.",
    "action": "Keep the commercial penalty and the existing equipment prices and difficulty rules. Revisit with the owner during the turnaround play-through; do not treat the more expensive catalogue as automatically advantageous."
   }

@@ -161,6 +161,7 @@ func working_shop() -> void:
 func no_material() -> void:
 	game.shell.launch(1,false)
 	await settle()
+	game.model.s.business.authored_day=true # on a role day's fixed promise dates an idle shop has both kinds of late order at once
 	for shift in 2:
 		for plan in [game.model,game.ghost]:
 			while not plan.shift_ended(): plan.tick()

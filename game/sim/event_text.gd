@@ -966,6 +966,8 @@ const MESSAGES={
 	"last review minute %d: %s (%s vs target %d)":"nttn",
 	"    action: %s":"t",
 	"%s: %d on time, %d paid, $%d carried forward.":"tnnn",
+	"%s: %d %s for %s. Here when the next shift opens.":"tntt",
+	"%s: %d %s for %s. Arrival %dm into the next shift.":"tnttn",
 	"%d earlier attempts are not listed.":"n",
 	"%s (version %s), completed %s: game result %s, assessed score %s":"toott",
 	"Fewest containers with no late request: %d. Each extra container is stock the loop must carry.":"n",
