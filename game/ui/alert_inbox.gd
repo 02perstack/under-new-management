@@ -32,7 +32,7 @@ static func key_of(alert: Dictionary) -> String:
 
 
 ## #669: a shortage gives a claim's answer away, so it stays open but unseen until the claim is settled.
-func hidden(entry: Dictionary) -> bool: return entry.issue=="Materials" and main.model.ClaimWalk.active(main.model)
+func hidden(entry: Dictionary) -> bool: return main.model.ClaimWalk.active(main.model) and entry.issue=="Materials"
 
 func kept() -> int: return inbox.filter(func(entry): return not hidden(entry)).size()
 
