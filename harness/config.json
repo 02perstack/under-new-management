@@ -217,6 +217,7 @@
     "method_cases_tests.gd",
     "method_floor_library_tests.gd",
     "method_module_tests.gd",
+    "misconception_exposure_tests.gd",
     "missed_order_recovery_tests.gd",
     "modernisation_tests.gd",
     "module_player_tests.gd",
@@ -250,6 +251,7 @@
     "planner_preview_tests.gd",
     "planner_spanish_tests.gd",
     "planner_terrain_ui_tests.gd",
+    "planning_warehouse_modules_tests.gd",
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
     "plant_hazard_lesson_tests.gd",
@@ -295,6 +297,7 @@
     "replay_objectives_tests.gd",
     "replay_question_tests.gd",
     "report_figures_tests.gd",
+    "report_front_page_tests.gd",
     "report_styles_tests.gd",
     "returns_tests.gd",
     "revised_eta_tests.gd",
@@ -1175,6 +1178,10 @@
       "pattern": "PASS: method module \\d+ checks: ACC-1703",
       "count": 1
     },
+    "misconception_exposure_tests.gd": {
+      "pattern": "PASS: misconception exposure \\d+ checks: ACC-4580\\b",
+      "count": 1
+    },
     "missed_order_recovery_tests.gd": {
       "pattern": "PASS: missed order recovery",
       "count": 1
@@ -1305,6 +1312,10 @@
     },
     "planner_terrain_ui_tests.gd": {
       "pattern": "PASS:\\ terrain\\ UI\\ authors,\\ rejects,\\ edits,\\ saves\\ and\\ reopens",
+      "count": 1
+    },
+    "planning_warehouse_modules_tests.gd": {
+      "pattern": "PASS: planning and warehouse modules \\d+ checks: ACC-4620\\b",
       "count": 1
     },
     "plant_gap_tests.gd": {
@@ -1485,6 +1496,10 @@
     },
     "report_figures_tests.gd": {
       "pattern": "PASS: report figures",
+      "count": 1
+    },
+    "report_front_page_tests.gd": {
+      "pattern": "PASS: report front page, \\d+ checks",
       "count": 1
     },
     "report_styles_tests.gd": {

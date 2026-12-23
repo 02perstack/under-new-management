@@ -2,6 +2,30 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Five directors to play, every hazard lesson measured, and four planning and warehouse lessons (23 December)
+- The campaign opens on the Functioning shop, marked Start here, and Start is in view without scrolling. The empty site is still there.
+- The shift report opens with the result in one sentence, the cause from the orders' own records and one thing to try. Records and exports fold away under More tools.
+- A First Shift with every promise kept now leads on to The Rush Order, and from there to your own shop. Replay is still there.
+- News on the floor is grouped: one counted label for each kind at the door, and no warning for an order that has already left.
+- Five more jobs can be played, as drafts that no one in the job has checked: operations director, chief financial officer, chief commercial officer, chief technology officer and board director. Each has five decisions over two or three days, and a debrief that tells what you could not see.
+- All 32 hazard lessons are now played, not only written: after you choose, a chart shows what each response measured, such as minutes worked beside the hazard, minutes stopped and work done. The answer now comes first, and a small window no longer folds the case away.
+- Four new method lessons under Learn → Method modules: material requirements (PR3), master schedule with frozen weeks (PR2), slotting (WA1) and picking methods (WA2). In each one you build the plan, and any plan that keeps to the limits passes.
+- Maintenance lessons name a mistake only when you make it, and no longer blame a blank page.
+- The TPM lesson now shows which losses, OEE and money moved a quarter after the plan.
+- The energy isolation lesson asks you to find every energy source on a press.
+- The machine guarding lesson puts four guard designs through a bypass attempt.
+- The forklift lesson now includes a walk along damaged racking.
+- Method lessons name a mistake only when the answer shows it. The union, overtime, two-state claim, waste, standard work and safety lessons were corrected.
+- The waste lesson and the tariff lesson each gained a case where you judge claims and write your reasons.
+- Line balancing, OEE, standard work and combined controls are now checked against more published examples. None of these lessons has been reviewed by a qualified person.
+- Supply, finance and buffer lessons now list their figures with units. The reorder lesson no longer prints the answer in its data.
+- Eight lessons that asked for figures in English on a Spanish page now ask in Spanish.
+- Method modules name a mistake in the debrief only when you made it, in every module. A blank answer no longer counts as one.
+- Supply, finance and human performance modules: more figures checked against published examples, a shift log to count from (Safety-II), the evidence shown on screen (critical controls), and new questions in the bad news, crew and problem analysis modules.
+- Checking a maintenance plan in the RCM and FMECA modules is instant; it took more than two seconds.
+- Eight more hazard lessons are open: machine guards, stored energy, damaged electrical tools, forklifts and walkways, work at height, confined spaces, hot work and heavy lifts. All 32 now record at least three university or professional institute sources. None has been reviewed by a qualified person.
+- Six playable roles now rest on public sources that were opened and read; claims the sources did not support were corrected. No one who does the job has checked them.
+
 ## Hazards you can see, walking by touch or controller, a material plan and a public crisis (22 December)
 - Safety training in 3D: spills, dust, burn marks, open guards, stored energy, heavy loads and items left in the way can now be seen on the 3D floor and in first person, with the guards, trays and screens you have fitted. Nothing labels them as hazards.
 - The marked emergency route is painted on the 3D floor in green lines.

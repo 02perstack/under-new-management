@@ -23217,7 +23217,7 @@
     "description": "#542 criterion 2: a method module sets the first saved try against the latest, per learning outcome, in plain words",
     "release": "v1",
     "owner": "Method modules: Module player",
-    "acceptance": "From the second try of a scenario the page says how the outcome was first and is now, better, weaker or the same; one try shows no comparison; the first and latest attempt of every scenario survive the cap of 12 in every module; comparing changes no attempt; English and Spanish.",
+    "acceptance": "From the second try of a scenario the page says how the outcome was first and is now, better, weaker or the same; one try shows no comparison; the first and latest attempt of every scenario survive the cap of 14 in every module; comparing changes no attempt; English and Spanish.",
     "status": "implemented",
     "sources": [
       "game/sim/rubric_engine.gd",
@@ -25127,5 +25127,1408 @@
     ],
     "dependencies": [],
     "next_action": "Not tried on a real phone."
+  },
+  {
+    "id": "ACC-4500",
+    "description": "#489 (#451): the operations director is a playable two days",
+    "acceptance": "role_day_management_tests.gd: five decisions between two plants, a set of picks that meets all four goals, and no option that wins alone; one question to the plant saves the promised order and the plant's own customers; a near miss that waits for the call leaves people beside the same loose guard; a better bench without an owner does not last. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. Only one plant runs in the simulation; the other reaches the player as calls and reports."
+  },
+  {
+    "id": "ACC-4501",
+    "description": "#490 (#451): the chief financial officer is a playable three days",
+    "acceptance": "role_day_management_tests.gd: with the cheaper machine 4 of day 1's orders leave on time, with nothing bought 6, with the right one 8; a loan agreed beforehand holds the $1,000 reserve that the good purchase breaks; working out the forecasts first also meets every goal. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4502",
+    "description": "#492 (#451): the chief commercial officer is a playable three days",
+    "acceptance": "role_day_management_tests.gd: every new customer costs regular orders their place; the early customer is late all the same and the later one is not; customers who are not rung are counted. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. Entering and leaving markets and bad debts are not simulated."
+  },
+  {
+    "id": "ACC-4503",
+    "description": "#493 (#451): the chief technology officer is a playable three days",
+    "acceptance": "role_day_management_tests.gd: the newest machine helps least, two different purchases can meet every goal, and a written rule leaves people working at a press with a taped-over sensor while listening does not. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. The sensor is a guard fault in the simulation; its false stops are told, not simulated."
+  },
+  {
+    "id": "ACC-4504",
+    "description": "#495 (#451): the board director is a playable three days",
+    "acceptance": "role_day_management_tests.gd: a loose guard stays out of the papers when the board asks about the policy and reaches it when it asks for bad news; the same purchase breaks the reserve in the morning and keeps it in the evening. Data complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd",
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does the job must check the day; the Spanish needs a native reader. The voting and the legal duties of a board are told, not simulated."
+  },
+  {
+    "id": "ACC-4505",
+    "description": "A new customer's order is judged on its own day, also when a role day goes on after it",
+    "acceptance": "role_day_management_tests.gd: an order due and delivered on day 2 still counts as on time at the end of day 3, and a late one as late.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_management_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None; days that end with the order's own shift give the same result as before."
+  },
+  {
+    "id": "ACC-4541",
+    "description": "A wrong register answer can name the mistake behind it",
+    "acceptance": "method_module_tests.gd: a register error entry with a misconception records it for that exact answer only, also when a number column holds 1.0; another wrong answer and a right one do not.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/register_builder.gd",
+      "docs/METHOD_MODULES.md"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4542",
+    "description": "MA1: scores follow the module's own scoring guide",
+    "acceptance": "maintenance_modules_tests.gd: a $3,000 repair scores 4 and not 3; $800 and $700 an hour score 4 only.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma1-asset-criticality.json"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No published example was found for the 4-3-2-1 weighted score."
+  },
+  {
+    "id": "ACC-4543",
+    "description": "MA2: a reliability plan must test silent protective devices",
+    "acceptance": "rcm_modules_tests.gd: no task, a condition check or a replacement on the divert or interlock fails the mandatory criterion.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma2-rcm.json"
+    ],
+    "tests": [
+      "tests/rcm_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4544",
+    "description": "MA5: the losses, OEE and money that moved after the plan",
+    "acceptance": "maintenance_modules_tests.gd: scenario 4 follows from two shift records (OEE 0.715 to 0.775, speed loss 10 min worse, 29 packs, $960); a breakdown of 30 or 50 minutes is accepted in scenario 2. module_player_tests.gd: 14 saved attempts keep the first and latest try of all seven cases.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma5-tpm-six-losses.json",
+      "game/sim/method_modules.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The before and after record is made up and is the same whatever plan the player chose."
+  },
+  {
+    "id": "ACC-4545",
+    "description": "SA7: find every energy source on a machine",
+    "acceptance": "safety_method_modules_tests.gd: with only the main switch locked off, each of the five energies left behind is shown and explained when the player misses it.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa7-energy-isolation.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An outside expert has not reviewed any of these drafts."
+  },
+  {
+    "id": "ACC-4546",
+    "description": "SA24: guard designs are tested with a bypass attempt",
+    "acceptance": "safety_method_modules_tests.gd: a design that was beaten in the test record is only accepted as change it and test again.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa24-machine-guarding.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An outside expert has not reviewed any of these drafts. The test record is made up."
+  },
+  {
+    "id": "ACC-4547",
+    "description": "WA11: walk the racking and decide what stops",
+    "acceptance": "safety_method_modules_tests.gd: a bent upright under load stops use and is not unloaded first, a brace 14 mm out over 1 m is not used and one at 6 mm is, and four 1,150 kg pallets do not go in a 4,000 kg bay.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/wa11-mobile-plant-and-people.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An outside expert has not reviewed any of these drafts. The flowchart in the SafeWork NSW guide was not read."
+  },
+  {
+    "id": "ACC-4560",
+    "description": "A slip is named only in the scenarios built to expose it",
+    "acceptance": "rubric_engine_tests.gd: the same metric in a scenario that is not in the slip's exposed_by list names nothing.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/rubric_engine.gd"
+    ],
+    "tests": [
+      "tests/rubric_engine_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4561",
+    "description": "#600 SA1 shows what each control removes and checks combined controls against a printed example",
+    "acceptance": "safety_method_modules_tests.gd: two 85% controls in series stop 97.75%, as printed by the University of Waterloo; the 85% and 35% are on screen; adding 70 and 40 is named.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa1-hierarchy-of-controls.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-4562",
+    "description": "#601 SA2 shows every rater's score and names judging by the average",
+    "acceptance": "safety_method_modules_tests.gd: the mean given as the range, and a count of five from the means, are both named as average_hides_disagreement.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa2-risk-matrix.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person. The published risk case is a preprint, not peer reviewed."
+  },
+  {
+    "id": "ACC-4563",
+    "description": "#602 SA3 accepts removing the lift and catches a step copied from the old form",
+    "acceptance": "safety_method_modules_tests.gd: level 1 for the lift is accepted and names no slip; a step resting on the old signed analysis is named old_form whatever its control.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa3-job-safety-analysis.json"
+    ],
+    "tests": [
+      "tests/safety_method_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-4564",
+    "description": "#625 #626 #627 The unfamiliar gauge case matches its own readings",
+    "acceptance": "method_module_tests.gd loads the three quality modules, checks both languages and asserts the published figures. The QU3 follow-up no longer hints that the two means are equal; they differ by 0.03 mm. QU1 and QU2 changed only their source dates.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu1-control-charts.json",
+      "Training/modules/qu2-process-capability.json",
+      "Training/modules/qu3-gauge-study.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-4565",
+    "description": "#663 LE13 stations and efficiency match published exercises",
+    "acceptance": "lean_modules_tests.gd: the King Saud University exercise gives 3.33 min, 4 stations, 78% and 86.7%; the mixed-line table of Reginato et al. gives 12.97 min and 6 stations.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le13-takt-line-balancing.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-4566",
+    "description": "#653 LE4 tells an unsafe unload from a dropped check",
+    "acceptance": "lean_modules_tests.gd: moving the gauge check fails only the check condition and is named drop_the_check; loading during the run fails the safety condition; 510 minutes for 3 routes gives the published 170.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le4-standard-work.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person. No source found prints a worked sequence with overlapping machine time."
+  },
+  {
+    "id": "ACC-4567",
+    "description": "#666 LE16 matches a published OEE example factor by factor",
+    "acceptance": "lean_modules_tests.gd: the Vorne example gives 88.81%, 86.11%, 97.80% and 74.79%; the unfamiliar case needs availability, performance, quality and OEE right.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le16-oee.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-4568",
+    "description": "#651 LE2 asks which ideas really remove waste",
+    "acceptance": "lean_modules_tests.gd: five ideas are judged with reasons; cutting a required reading, overrunning the order and hiding stock are each named as their own slip; the moved pallets are accepted as inventory or transportation.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le2-eight-wastes.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person. Sorting waste has no published calculation; the module says so."
+  },
+  {
+    "id": "ACC-4569",
+    "description": "#966 US8 names a union slip only from the answer that shows it",
+    "acceptance": "method_module_tests.gd: silence is not called a threat, a warning before the records check is named reason_is_enough, a ban on union talk is named intent_excuses, and deciding coverage alone is named title_decides.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/lr35-union-organizing-decision.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Needs review by a qualified person for US labour law."
+  },
+  {
+    "id": "ACC-4570",
+    "description": "#967 US9 tells title, salary and averaged weeks apart",
+    "acceptance": "method_module_tests.gd: using the unchecked supervisor, treating a salary as exempt and moving hours to next week each name one slip and no other.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/us9-overtime-pay.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Needs review by a qualified person for US wage law."
+  },
+  {
+    "id": "ACC-4571",
+    "description": "#968 US10 asks what a landed figure does not settle",
+    "acceptance": "finance_module_tests.gd: five statements about two quotes are judged with reasons; taking the lower quote's duty rate or contract terms as shown is named lowest_landed_wins; a wrong subtraction is not.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/us10-tariff-cost.json"
+    ],
+    "tests": [
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Needs review by a customs specialist. All rates are invented or a published illustration."
+  },
+  {
+    "id": "ACC-4572",
+    "description": "#969 US11 tells waiting from mixing up two states",
+    "acceptance": "method_module_tests.gd: waiting is named time_to_wait; following one state only, or promising the higher figure, is named other_state_rule; each has its own plan condition.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/us11-workers-comp-two-states.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Needs review by a qualified person for each state."
+  },
+  {
+    "id": "ACC-4573",
+    "description": "A lesson scenario with data shows it as a facts sheet with units, in English and Spanish",
+    "acceptance": "method_module_tests.gd: every shipped module is checked; a scenario with data and no sheet, or an empty sheet, fails. A copy of the framework example without sheets is reported.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "Training/modules/su1-reorder-eoq.json",
+      "Training/modules/su2-abc-xyz.json",
+      "Training/modules/su3-demand-forecasting.json",
+      "Training/modules/su4-forecast-accuracy.json",
+      "Training/modules/cm5-service-level.json",
+      "Training/modules/fi4-break-even.json",
+      "Training/modules/fi5-capital-budgeting.json",
+      "Training/modules/hp5-demand-driven-buffers.json",
+      "Training/modules/hop27-human-performance.json",
+      "Training/modules/framework-example.json",
+      "Training/modules/hp8-bad-news-up.json",
+      "Training/modules/hp11-safety-quality-cost-tradeoff.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Spanish not checked by a native speaker."
+  },
+  {
+    "id": "ACC-4574",
+    "description": "#666 LE16 names \"fix what everyone notices\" only when money goes to breakdowns",
+    "acceptance": "lean_modules_tests.gd: a plan that misses demand but leaves breakdowns alone names no slip; the same kind of plan with breakdowns fixed names visible_loss_first.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le16-oee.json"
+    ],
+    "tests": [
+      "tests/lean_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person."
+  },
+  {
+    "id": "ACC-4575",
+    "description": "Every answer label in a lesson has Spanish, so a Spanish page never asks for a figure in English",
+    "acceptance": "method_module_tests.gd: every shipped module has no Spanish gap, and a label written in English only is reported as a gap with its path.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "Training/modules/su1-reorder-eoq.json",
+      "Training/modules/su2-abc-xyz.json",
+      "Training/modules/su3-demand-forecasting.json",
+      "Training/modules/su4-forecast-accuracy.json",
+      "Training/modules/cm5-service-level.json",
+      "Training/modules/fi4-break-even.json",
+      "Training/modules/fi5-capital-budgeting.json",
+      "Training/modules/us10-tariff-cost.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Spanish not checked by a native speaker."
+  },
+  {
+    "id": "ACC-4580",
+    "description": "The debrief of a method module names a mistake only when the learner made it, in every module",
+    "acceptance": "misconception_exposure_tests.gd reads every file in Training/modules and plays one wrong answer at a time: each listed mistake is named in every case its exposed_by lists, and a wrong answer the data ties to a mistake names that mistake. A blank page, the right answer and every other accepted answer name none. method_module_tests.gd: a sound plan names none.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/sim/register_builder.gd",
+      "game/sim/rubric_engine.gd",
+      "Training/modules/cm5-service-level.json",
+      "Training/modules/crm1-crew-resource-management.json",
+      "Training/modules/fi4-break-even.json",
+      "Training/modules/fi5-capital-budgeting.json",
+      "Training/modules/framework-example.json",
+      "Training/modules/hop27-human-performance.json",
+      "Training/modules/hp11-safety-quality-cost-tradeoff.json",
+      "Training/modules/hp12-target-gaming.json",
+      "Training/modules/hp27-problem-analysis.json",
+      "Training/modules/hp27-safety-ii-resilience.json",
+      "Training/modules/hp3-precursor-severity.json",
+      "Training/modules/hp4-critical-control-verification.json",
+      "Training/modules/hp5-demand-driven-buffers.json",
+      "Training/modules/hp8-bad-news-up.json",
+      "Training/modules/hp9-operator-early-fault-finding.json",
+      "Training/modules/le13-takt-line-balancing.json",
+      "Training/modules/le16-oee.json",
+      "Training/modules/le2-eight-wastes.json",
+      "Training/modules/le4-standard-work.json",
+      "Training/modules/lr35-union-organizing-decision.json",
+      "Training/modules/ma1-asset-criticality.json",
+      "Training/modules/ma10-run-to-failure.json",
+      "Training/modules/ma11-reliability-block-diagrams.json",
+      "Training/modules/ma12-mtbf-mttr.json",
+      "Training/modules/ma2-rcm.json",
+      "Training/modules/ma3-fmeca.json",
+      "Training/modules/ma4-risk-based-inspection.json",
+      "Training/modules/ma5-tpm-six-losses.json",
+      "Training/modules/ma6-autonomous-maintenance.json",
+      "Training/modules/ma7-condition-based.json",
+      "Training/modules/ma8-monitoring-technique.json",
+      "Training/modules/ma9-pm-optimisation.json",
+      "Training/modules/qu1-control-charts.json",
+      "Training/modules/qu2-process-capability.json",
+      "Training/modules/qu3-gauge-study.json",
+      "Training/modules/sa1-hierarchy-of-controls.json",
+      "Training/modules/sa2-risk-matrix.json",
+      "Training/modules/sa24-machine-guarding.json",
+      "Training/modules/sa25-electrical-safety.json",
+      "Training/modules/sa26-work-at-height.json",
+      "Training/modules/sa27-confined-space.json",
+      "Training/modules/sa28-lifting-operations.json",
+      "Training/modules/sa3-job-safety-analysis.json",
+      "Training/modules/sa4-human-performance-learning.json",
+      "Training/modules/sa7-energy-isolation.json",
+      "Training/modules/sa8-permit-to-work.json",
+      "Training/modules/su1-reorder-eoq.json",
+      "Training/modules/su2-abc-xyz.json",
+      "Training/modules/su3-demand-forecasting.json",
+      "Training/modules/su4-forecast-accuracy.json",
+      "Training/modules/us10-tariff-cost.json",
+      "Training/modules/us11-workers-comp-two-states.json",
+      "Training/modules/us9-overtime-pay.json",
+      "Training/modules/wa11-mobile-plant-and-people.json"
+    ],
+    "tests": [
+      "tests/misconception_exposure_tests.gd",
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4581",
+    "description": "The supply, finance and service-level formulas reproduce printed worked examples (#700-#703, #744, #745, #771)",
+    "acceptance": "supply_module_tests.gd and finance_module_tests.gd reproduce the printed yearly order and holding cost, safety stock with a variable lead time, value classes, moving average, bias, tracking signal, contribution ratio, margin of safety, equal-cost volume, two rates of return and share on time.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/su1-reorder-eoq.json",
+      "Training/modules/su2-abc-xyz.json",
+      "Training/modules/su3-demand-forecasting.json",
+      "Training/modules/su4-forecast-accuracy.json",
+      "Training/modules/fi4-break-even.json",
+      "Training/modules/fi5-capital-budgeting.json",
+      "Training/modules/cm5-service-level.json"
+    ],
+    "tests": [
+      "tests/supply_module_tests.gd",
+      "tests/finance_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4582",
+    "description": "The learner counts adapted and thin shifts from a written shift log (#972)",
+    "acceptance": "method_module_tests.gd counts the ten log lines and gets the module's own answers, 7 and 3.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/hp27-safety-ii-resilience.json"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4583",
+    "description": "A maintenance plan is checked at once: the cheapest possible plan is found without trying every combination (#569-#571)",
+    "acceptance": "maintenance_modules_tests.gd: the cheapest plans in MA1, MA2 and MA3 cost what an exhaustive search found, $197,624, $17,041 and $62,784.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/module_consequence.gd"
+    ],
+    "tests": [
+      "tests/maintenance_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-4600",
+    "description": "#497-#504 The first eight hazard lessons record three university or institute sources each and open for players",
+    "acceptance": "plant_hazard_lesson_tests.gd: all 32 lessons are sourced and open for players, each with dated links, New South Wales and federal OSHA sources and the draft label in English and Spanish; a lesson with only regulator sources stays closed and says its sources are not recorded.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "Training/plant-hazards/plant-hazard-cases.json",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4601",
+    "description": "#506-#531 The 24 later hazard lessons are held to the same content checks as the first eight",
+    "acceptance": "plant_hazard_cases_tests.gd drafts() and content(): one lesson per issue; three facts, two defensible responses and one that is not, benefit, cost, debrief, unfamiliar follow-up, labelled sources, no graphic harm and the unreviewed label, in both languages.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "Training/plant-hazards/draft-cases-506-510.json",
+      "Training/plant-hazards/draft-cases-511-516.json",
+      "Training/plant-hazards/draft-cases-517-521.json",
+      "Training/plant-hazards/draft-cases-522-527.json",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4603",
+    "description": "Six playable roles (#452, #461, #467, #468, #483, #488) rest on sources that were opened and read",
+    "acceptance": "role_day_tests.gd: every source of the six roles is marked read, with a link and the day it was read; every research claim names a listed source.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "docs/ROLE_DAYS.md"
+    ],
+    "tests": [
+      "tests/role_day_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No one who does the job has checked any role (criterion 5)."
+  },
+  {
+    "id": "ACC-4604",
+    "description": "#508 Each response of this hazard lesson is played on its own fresh workshop: the drum is held, changed before use, or used unassessed",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-506-510.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4605",
+    "description": "#510 Each response of this hazard lesson is played on its own fresh workshop: the crew leaves before the hot hours, cools and rotates, or pushes through",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, highest fatigue, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-506-510.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4606",
+    "description": "#511 Each response of this hazard lesson is played on its own fresh workshop: rest only, rest with a temporary worker, or neither",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked while tired, highest fatigue, wages, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/people.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-511-516.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4607",
+    "description": "#512 Each response of this hazard lesson is played on its own fresh workshop: different hours with work design controls, different hours with check-ins, or neither",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes the people concerned work side by side, team work pressure, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_psychosocial.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-511-516.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4608",
+    "description": "#513 Each response of this hazard lesson is played on its own fresh workshop: the area is closed for a specialist, closed with a health check, or cleaned as usual",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-511-516.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4609",
+    "description": "#516 Each response of this hazard lesson is played on its own fresh workshop: the area is stopped, the person is taken to care with cover, or the shift carries on",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes the hurt person keeps working, uncontrolled hazard minutes, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-511-516.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4610",
+    "description": "#517 Each response of this hazard lesson is played on its own fresh workshop: the crew leaves at once, leaves by a longer way, or waits for confirmation",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes people spend inside after the alarm, fire drill time, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_drills.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-517-521.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4611",
+    "description": "#519 Each response of this hazard lesson is played on its own fresh workshop: the yard is secured and people leave early, the yard closes, or work runs on",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-517-521.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4612",
+    "description": "#520 Each response of this hazard lesson is played on its own fresh workshop: authorised after all checks, authorised after a parallel induction, or never authorised",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes of motor work without an authorisation, minutes waited, uncontrolled hazard minutes, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_authority.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-517-521.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4613",
+    "description": "#525 Each response of this hazard lesson is played on its own fresh workshop: the edge is fixed first, fixed during a trial, or left",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-522-527.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4614",
+    "description": "#526 Each response of this hazard lesson is played on its own fresh workshop: a short stop for limits, a longer stop to separate, or left as it is",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-522-527.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4615",
+    "description": "#527 Each response of this hazard lesson is played on its own fresh workshop: the bay is unloaded and assessed, closed for a specialist, or reopened",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-522-527.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4616",
+    "description": "#528 Each response of this hazard lesson is played on its own fresh workshop: the job waits for the licence, waits for a secure store, or goes ahead",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts uncontrolled hazard minutes, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4617",
+    "description": "#529 Each response of this hazard lesson is played on its own fresh workshop: supervised practice away from the press, induction only, or put on the press",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes the starter runs the press alone, minutes of supervised practice, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/supervised_practice.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4618",
+    "description": "#530 Each response of this hazard lesson is played on its own fresh workshop: two people later, one person with tested arrangements, or one person with a phone",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes with one person on site, first-aid drill response, minutes before anyone could start. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_drills.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4619",
+    "description": "#531 Each response of this hazard lesson is played on its own fresh workshop: the person stops and is supported, stops for an assessment, or keeps working",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes the person keeps working, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4740",
+    "description": "#506 Each response of this hazard lesson is played on its own fresh workshop: the press is stopped until its drive is changed, enclosed while people work, or kept running with hearing protection only",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-506-510.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4741",
+    "description": "#507 Each response of this hazard lesson is played on its own fresh workshop: the process is changed, extraction is fitted and tested, or large batches go on with masks only",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-506-510.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4742",
+    "description": "#509 Each response of this hazard lesson is played on its own fresh workshop: the station is laid out again, equipment is added with training, or only rest and rotation change",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-506-510.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4743",
+    "description": "#515 Each response of this hazard lesson is played on its own fresh workshop: the rack is investigated and fixed, the walkway stays closed while old cards are reopened, or the operator is blamed",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-511-516.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4744",
+    "description": "#518 Each response of this hazard lesson is played on its own fresh workshop: everyone leaves until responders are done, one trained person contains the spill, or it is mopped and work goes on",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes people stayed inside after the alarm, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-517-521.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4745",
+    "description": "#521 Each response of this hazard lesson is played on its own fresh workshop: the new layout is stopped, kept with barriers during the review, or left as it is",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-517-521.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4746",
+    "description": "#522 Each response of this hazard lesson is played on its own fresh workshop: the bypass is refused and escalated, the machine is stopped for a decision, or the interlock is bypassed",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-522-527.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4747",
+    "description": "#524 Each response of this hazard lesson is played on its own fresh workshop: the leak is repaired, people are rerouted, or the floor is only mopped",
+    "acceptance": "plant_hazard_cases_tests.gd responses() and one_start(): from three different starts, the lesson counts minutes worked beside the uncontrolled hazard, minutes stopped, minutes away, production minutes. The response that is not defensible measures the most of the first one, the two defensible ones differ, no step is refused and the played state is valid. plant_hazard_lesson_tests.gd measured_result(): the player sees the result after choosing.",
+    "release": "v1",
+    "owner": "People, safety and continuity",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_lesson.gd",
+      "game/sim/safety_incidents.gd",
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/page_chart.gd",
+      "Training/plant-hazards/draft-cases-522-527.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_cases_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not reviewed by a qualified person (criterion 5)."
+  },
+  {
+    "id": "ACC-4620",
+    "description": "Method module PR3: material requirements planning",
+    "acceptance": "planning_warehouse_modules_tests.gd: the chair and part orders printed in Beasley's OR-Notes come out of the shared formula and are the answers of cases 1 and 2; the late part agrees with the game's own stock forecast; an early and a late bench plan both pass and seven unworkable ones fail for their own reason; every listed slip is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr3-bill-of-materials.json",
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd",
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4621",
+    "description": "Method module PR2: master schedule with frozen weeks",
+    "acceptance": "planning_warehouse_modules_tests.gd: projected stock and available-to-promise match two ETH Zurich tables (figure 5.3.5.1, exercise 5.7.2); three different six-week plans pass, and plans that run short, overfill the store, split a batch or change a frozen week fail; each of five requests is judged against the same plan; the cost of freezing and its turning point are recomputed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pr2-master-schedule.json"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4622",
+    "description": "Method module WA1: slotting on a small warehouse map",
+    "acceptance": "planning_warehouse_modules_tests.gd: 436 and 460 m match a printed NC State example; every distance follows the one walking rule; two different layouts pass, and layouts that walk too far, jam the near aisle, share a place or put drums where the pallet truck cannot go fail; the player sees the metres of their own layout.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/wa1-slotting.json"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4623",
+    "description": "Method module WA2: batch, wave and zone picking on the same map",
+    "acceptance": "planning_warehouse_modules_tests.gd: the module says its figures are its own and every one is recomputed; three different round plans pass, and plans that walk too far, overfill the cart or miss the 10:00 lorry fail; the map equals that of WA1.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/wa2-picking-methods.json"
+    ],
+    "tests": [
+      "tests/planning_warehouse_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No opened source prints an example to rework. A named subject expert must review it; the label stays draft or research-based, not reviewed."
+  },
+  {
+    "id": "ACC-4624",
+    "description": "Method modules: criteria for stock over periods and for walking rounds",
+    "acceptance": "method_module_tests.gd: a balance criterion walks the player's own receipts against demand and use, a route criterion measures the player's own rounds, a total can show the player's sum; empty rows never pass and bad data is refused. A register error can name a misconception.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/sim/register_builder.gd"
+    ],
+    "tests": [
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4640",
+    "description": "A First Shift with every promise kept leads to The Rush Order",
+    "acceptance": "report_front_page_tests.gd: with every promise kept the report's main button is Next: The Rush Order, Replay stays beside it, and the guide and the status line name the same step. It says what the next shift asks and replaces nothing until the player agrees. With one promise missed Replay stays the main button.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/ui/foreman_guide.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet."
+  },
+  {
+    "id": "ACC-4641",
+    "description": "A Rush Order kept leads to the player's own shop",
+    "acceptance": "report_front_page_tests.gd: when the rush order is on time the main button opens the campaign page with the working shop selected; when it is late Replay stays first and the next shift is only offered.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet."
+  },
+  {
+    "id": "ACC-4642",
+    "description": "The shift report opens with the result, the true cause and one thing to try",
+    "acceptance": "report_front_page_tests.gd: the first line says how many promises were kept, with the saved copy's number when there is one; a floor without the machines names them, offers Place the missing machines as the main button and gives no advice about machines that are not there; no cause is shown when the record holds none. The status line names the same button.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/report_dialogs.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet."
+  },
+  {
+    "id": "ACC-4643",
+    "description": "The report's late lines are true",
+    "acceptance": "report_front_page_tests.gd: a campaign report says a late order pays 70% of its price and no longer says lateness is free; the large late figure reads Delivered late, so it does not contradict orders that are still open.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The large figure still leaves out orders that are past due and open; they are in the line above it."
+  },
+  {
+    "id": "ACC-4644",
+    "description": "Records and exports fold away under More tools",
+    "acceptance": "report_front_page_tests.gd: at most six links stand beside the result; one press shows the rest; Back from a tool returns to the open list; a new end report starts folded; the same tools fold in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No player has tried it yet."
+  },
+  {
+    "id": "ACC-4645",
+    "description": "News on the floor is one counted label of each kind",
+    "acceptance": "report_front_page_tests.gd: four warnings at the door are one label, on-time stamps and payments are counted, a delivered order is no longer at risk, orders that leave together share one truck, the next shift starts without old news, and the delivery notice stays clear of the shortcut row at 1440x900, 960x600 and 844x390.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The on-time stamp, the notice and the green message still report the same delivery in three places."
+  },
+  {
+    "id": "ACC-4646",
+    "description": "The campaign opens on the working shop, with Start in view",
+    "acceptance": "campaign_map_tests.gd: Functioning shop is selected, says Start here on the map, in the heading and to a screen reader, has the keyboard focus, and starts a shop with machines; Start is inside the visible part of the page in English and Spanish; the empty site still starts an empty site.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/render/campaign_map_art.gd"
+    ],
+    "tests": [
+      "tests/campaign_map_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Approved by the owner on 2026-12-22. The headless run does not enlarge text for small windows; real windows of 960x600 and 844x390 were measured by script. The Rush Order's longer brief still puts Start below the fold at 844x390."
+  },
+  {
+    "id": "ACC-4647",
+    "description": "A finished shift names the step where late orders lost the most time",
+    "acceptance": "report_front_page_tests.gd: in an untouched working shop the orders' own records put Assembly first, the report says so and suggests a shorter walk, and the same shift with Assembly beside Cutting keeps more promises; without a record no step is blamed.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "It compares late orders with the quickest order of the shift, so slower work at the step before counts as lost time too."
   }
 ]
