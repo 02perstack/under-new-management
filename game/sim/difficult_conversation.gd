@@ -62,7 +62,8 @@ static func hold(model, index: int, topic: String, approach: String) -> Dictiona
 	rec.batches=EFFECT_BATCHES if result[3]!=0 else 0
 	rec.talks.append(minute)
 	if rec.talks.size()>MAX_TALKS: rec.talks=rec.talks.slice(rec.talks.size()-MAX_TALKS)
-	if topic=="attendance" and approach!="vague_praise": rec.commitment={"minute":minute,"kept":-1}
+	# a promise still open stays open: another talk must not wipe it before it is recorded as kept or broken
+	if topic=="attendance" and approach!="vague_praise" and int(rec.get("commitment",{}).get("kept",1))!=-1: rec.commitment={"minute":minute,"kept":-1}
 	trust_map(model)[str(index)]=rec
 	var why: String="%s (%s, %d earlier talks in %dm): trust %+d, voice %+d, clarity %+d, batch time %+d%%." % [LABEL[approach],topic,recent,RECENT_WINDOW,result[0],result[1],result[2],result[3]]
 	var text: String="%s · %s" % [worker.name,why]
