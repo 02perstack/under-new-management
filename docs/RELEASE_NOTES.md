@@ -18,7 +18,7 @@ This is not a release. Nothing has been published, and no check on the [version 
 
 **Learn (drafts that no subject expert has reviewed)**
 - Case files, 53 method modules and 24 hazard lessons. A hazard lesson stays hidden until three checked sources are recorded for it.
-- Role days: play one day in one job, from new starter to chief executive. **Learn → Role days** lists the jobs that can be played; the other roles exist as data only. All are drafts that nobody who does the job has checked.
+- Role days: play one day in one job, from new starter to chief executive. **Learn → Role days** lists all 40 jobs. All are drafts that nobody who does the job has checked.
 - Safety management: ten tabs on the Safety and quality desk, covering authorised work, resource recovery, work design, ergonomics, emergency drills, a safety walk, rebuilding an event, a team exercise, trying a control and worker ideas.
 - Succession plan: prepare a successor for each delegated duty, and see which minutes of the next shift are uncovered if someone is away.
 

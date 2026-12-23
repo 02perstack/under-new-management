@@ -256,7 +256,7 @@ static func suggestion(model) -> String:
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
 	# More of what is there cannot help an order whose machine is not there at all.
 	var missing: Array[String]=missing_stations(model,[worst])
-	if not missing.is_empty(): return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing)])+"\n"+L.f("Try next: %s",L.t("Place the missing machines in Build, then run the shift."))
+	if not missing.is_empty(): return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing)])+"\n"+L.f("Try next: %s",L.t("Go on to the next shift and place the missing machines in Build." if model.shift_ended() and model.is_campaign() else "Place the missing machines in Build, then run the shift."))
 	var reason: String=model.reason(worst)
 	# A stopped machine later on the route outranks whatever the order is queueing for now (#1212).
 	var short: bool=worst.status=="Backlog" and model.s.has("supply") and not model.material_shortage(worst).is_empty()
