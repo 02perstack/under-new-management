@@ -363,7 +363,13 @@
 							"es": "Demasiado tiempo libre en todas las áreas no paga los sueldos. Sube donde el trabajo es regular."
 						}
 					}
-				]
+				],
+				"same_answer": {
+					"above": {
+						"en": "A later day or more hours is right in each area: both keep the load under its limit. The areas are told apart by their limits, not by this column. Starting anyway and hurrying are wrong everywhere.",
+						"es": "Un día posterior o más horas vale en todas las áreas: las dos cosas mantienen la carga por debajo del límite. Las áreas se distinguen por su límite, no por esta columna. Empezar igualmente y meter prisa está mal en todas."
+					}
+				}
 			}
 		},
 		{

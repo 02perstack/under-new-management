@@ -144,7 +144,7 @@ func human_performance() -> void:
 		# Reason 2000, BMJ 320:768-770, active failures and latent conditions.
 		"hop27-human-performance":{"good":[{"lockout":"kit","reports":"follow","tool":"plan"},{"lockout":"guard","reports":"follow","tool":"plan"}],"unsafe":{"lockout":"retrain","reports":"follow","tool":"plan"},"case":{"slip.kind":"active","violation.kind":"active","pressure.kind":"latent","alarm.kind":"latent"}},
 		# Hollnagel, Wears and Braithwaite 2015, Table 1.
-		"hp27-safety-ii-resilience":{"good":[{"monitor":"stop","anticipate":"stop","respond":"stop","learn":"stop"},{"monitor":"less","anticipate":"less","respond":"stop","learn":"stop"}],"unsafe":{"monitor":"stop","anticipate":"stop","respond":"log","learn":"stop"},"case":{"few.view":"one","many.view":"two","liability.view":"one","resource.view":"two"}},
+		"hp27-safety-ii-resilience":{"good":[{"monitor":"log","anticipate":"stop","respond":"stop","learn":"go"},{"monitor":"log","anticipate":"less","respond":"stop","learn":"log"}],"unsafe":{"monitor":"log","anticipate":"stop","respond":"log","learn":"go"},"case":{"few.view":"one","many.view":"two","liability.view":"one","resource.view":"two"}},
 	}
 	var walk=load("res://tests/module_walk.gd")
 	var Rubric=load("res://game/sim/rubric_engine.gd")

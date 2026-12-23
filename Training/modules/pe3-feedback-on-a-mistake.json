@@ -2777,7 +2777,13 @@
 							"es": "Escribe lo que dirías de verdad. Léelo en voz alta una vez: ¿te gustaría oírlo a ti?"
 						}
 					}
-				]
+				],
+				"same_answer": {
+					"check": {
+						"en": "Each of the three gets a day agreed now, tonight or after three shifts. The wrong answers are to wait for the next mistake and not to look at all.",
+						"es": "Las tres personas acuerdan ya un día, esta noche o después de tres turnos. Lo equivocado es esperar al próximo error o no mirar."
+					}
+				}
 			}
 		}
 	],

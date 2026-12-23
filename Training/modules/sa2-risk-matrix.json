@@ -1140,6 +1140,36 @@
 							"en": "A fall from the dock can kill: severity 5.",
 							"es": "Una caída desde el muelle puede matar: gravedad 5."
 						}
+					},
+					"cuts.sev": {
+						"accept": [
+							1,
+							2
+						],
+						"why": {
+							"en": "All nine were treated with first aid: 1 or 2.",
+							"es": "Las nueve se resolvieron con una cura: 1 o 2."
+						}
+					},
+					"cuts.lik": {
+						"accept": [
+							4,
+							5
+						],
+						"why": {
+							"en": "Nine cuts this year: it is happening, 4 or 5.",
+							"es": "Nueve cortes este año: está ocurriendo, 4 o 5."
+						}
+					},
+					"dock.lik": {
+						"accept": [
+							2,
+							3
+						],
+						"why": {
+							"en": "One near miss this year: it can happen and it is not frequent, 2 or 3.",
+							"es": "Un casi accidente este año: puede ocurrir y no es frecuente, 2 o 3."
+						}
 					}
 				}
 			}

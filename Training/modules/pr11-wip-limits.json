@@ -387,7 +387,13 @@
 							"es": "Más pedidos en la línea no hacen más rápida la soldadura. Cada uno espera más. Quita puestos donde el trabajo es rápido."
 						}
 					}
-				]
+				],
+				"same_answer": {
+					"full": {
+						"en": "A limit works only if everybody stops at it. One station that keeps sending fills the line for all, so the rule is the same at each.",
+						"es": "Un límite solo funciona si todos paran al llegar a él. Una estación que sigue enviando llena la línea para todas, así que la regla es la misma en cada una."
+					}
+				}
 			}
 		},
 		{
