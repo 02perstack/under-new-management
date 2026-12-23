@@ -75,6 +75,14 @@
 			"url": "https://journals.uran.ua/eejet/article/download/277256/272802/641054",
 			"jurisdiction": "Indonesia",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "West, G., 'RCM: On-Condition Task Interval Determination', Reliabilityweb, 10 April 2016: interval = P-F interval / number of inspections, and half the P-F interval as the usual rule",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://reliabilityweb.com/articles/entry/rcm-on-condition-task-interval-determination",
+			"jurisdiction": "Not stated on the page",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -94,6 +102,10 @@
 			{
 				"en": "Failures start at a uniformly random moment within the interval, so an inspection every I weeks finds a developing failure only if I is not longer than the P-F interval; the share missed is 1 minus P-F divided by I. Inspection finds every developing fault it sees. Everything is computed on the module's own numbers, not on the factory simulation. Where a regulator sets an interval, the regulator's interval wins.",
 				"es": "Los fallos empiezan en un momento uniformemente aleatorio dentro del intervalo, así que una inspección cada I semanas encuentra un fallo en desarrollo solo si I no supera el intervalo P-F; la parte perdida es 1 menos P-F entre I. La inspección encuentra todo fallo en desarrollo que ve. Todo se calcula con los números del propio módulo, no con la simulación de la fábrica. Si una autoridad fija un intervalo, manda el de la autoridad."
+			},
+			{
+				"en": "Published example checked: the pipeline probabilities and risks. Half the P-F interval is a common rule, not a law: West gives it for low risk and a smaller share for high risk. No published example was found for the share of failures missed; it follows from the assumption above.",
+				"es": "Ejemplo publicado comprobado: las probabilidades y los riesgos de la tubería. La mitad del intervalo P-F es una regla habitual, no una ley: West la da para riesgo bajo y una parte menor para riesgo alto. No se encontró ejemplo publicado para la parte de fallos no detectados; se deduce del supuesto anterior."
 			}
 		]
 	},
@@ -1404,8 +1416,8 @@
 			"es": "Cuánto debe durar el siguiente intervalo. Soedarsono y otros obtienen 20 años con los mismos datos de la tubería usando el espesor restante con el enfoque API 581, y 10 años con el enfoque ASME B31.8S."
 		},
 		{
-			"en": "How short against the P-F interval. This module uses half. Vatn says only that it should be shorter than the average P-F interval, because the interval varies and an inspection can miss, and then finds it from a cost model.",
-			"es": "Cuánto más corto que el intervalo P-F. Este módulo usa la mitad. Vatn solo dice que debe ser más corto que el intervalo P-F medio, porque este varía y una inspección puede no ver el defecto, y luego lo calcula con un modelo de costes."
+			"en": "How short against the P-F interval. This module uses half. Vatn says only that it should be shorter than the average P-F interval, because the interval varies and an inspection can miss, and then finds it from a cost model. West calls half the usual rule for low-risk failures, and gets one fifth in an example where failure must be very unlikely.",
+			"es": "Cuánto más corto que el intervalo P-F. Este módulo usa la mitad. Vatn solo dice que debe ser más corto que el intervalo P-F medio, porque este varía y una inspección puede no ver el defecto, y luego lo calcula con un modelo de costes. West llama a la mitad la regla habitual para fallos de bajo riesgo, y obtiene un quinto en un ejemplo donde el fallo debe ser muy improbable."
 		},
 		{
 			"en": "Whether published or maker's intervals can be trusted as they stand. The Institute of Asset Management says maker's recommendations are often generic and can be too cautious or miss the site's conditions; methods such as RBI are used to challenge them.",
