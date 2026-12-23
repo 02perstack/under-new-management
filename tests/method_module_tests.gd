@@ -22,11 +22,21 @@ func run() -> void:
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
+		if any.has("module"): check(Module.spanish_gaps(any.module).is_empty(),"%s: Spanish for every text %s" % [id,Module.spanish_gaps(any.module)])
+		if any.has("module"): check(Module.without_sheet(any.module).is_empty(),"%s: each scenario with data needs a sheet with units in both languages. Without one: %s" % [id,Module.without_sheet(any.module)])
 	var loaded: Dictionary=Module.load_file(Module.DIR+"framework-example.json")
 	check(loaded.has("module"),"the framework example loads: "+str(loaded.get("error","")))
 	var m: Dictionary=loaded.module
 	check(m.kind=="framework_example" and m.method_id=="none" and m.title.en.begins_with("FRAMEWORK EXAMPLE"),"the example says it is a framework example, not a method module")
 	check(Module.load_file("res://Training/modules/missing.json").has("error") and Module.parse("[1]").has("error") and Module.parse("{").has("error"),"missing or malformed files give an error, not a crash")
+
+	var bare: Dictionary=m.duplicate(true)
+	bare.scenarios[0].erase("sheet")
+	bare.scenarios[0].task.items[0].label="MTBF (hours)"
+	check(Module.spanish_gaps(bare)==["/scenarios/0/task/items/0/label"],"a label in English only is a Spanish gap: "+str(Module.spanish_gaps(bare)))
+	bare.follow_up_case.data={"hours":[1]}
+	bare.follow_up_case.sheet=[]
+	check(Module.without_sheet(m).is_empty() and Module.without_sheet(bare)==[str(m.scenarios[0].id),str(m.follow_up_case.id)],"a scenario with data and no sheet, or an empty one, is reported: "+str(Module.without_sheet(bare)))
 
 	# The label is never "reviewed" without a reviewer and a date.
 	check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and Module.review_label(m,"es")=="Borrador, no revisado por una persona cualificada; fuentes aún sin registrar" and not Module.is_reviewed(m),"a draft says draft, not reviewed")

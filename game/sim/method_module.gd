@@ -302,10 +302,16 @@ static func spanish_gaps(node, path: String="") -> Array:
 	var gaps: Array=[]
 	if node is Dictionary:
 		if node.has("en") and node.size()<=2 and node.en is String and not node.has("es"): return [path]
-		for k in node: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
+		for k in node:
+			if str(k)=="label" and node[k] is String: gaps.append(path+"/label") # a bare label is English on a Spanish page
+			else: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
 	elif node is Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps
+
+## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet`.
+static func without_sheet(m: Dictionary) -> Array:
+	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",[]).is_empty()).map(func(s): return str(s.id))
 
 # ---- instructor export ---------------------------------------------------------------------------------------------------------
 

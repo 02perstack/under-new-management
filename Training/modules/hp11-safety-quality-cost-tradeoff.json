@@ -291,6 +291,16 @@
 				"en": "A textbook firm can buy 120,000 lids at $1.75 each or make them. The variable cost of making one is $1.68, and $0.12 of fixed cost per lid would disappear if it bought. Work out the cost to buy, the relevant cost to make and the saving from buying.",
 				"es": "Una empresa de un libro puede comprar 120,000 tapas a $1.75 o fabricarlas. El costo variable de fabricar una es $1.68, y $0.12 de costo fijo por tapa desaparecería si las comprara. Calcula el costo de comprar, el costo relevante de fabricar y el ahorro de comprar."
 			},
+			"sheet": [
+				{
+					"en": "120,000 lids. Buy: $1.75 a lid.",
+					"es": "120,000 tapas. Comprar: $1.75 por tapa."
+				},
+				{
+					"en": "Make: $1.68 variable cost a lid, plus $0.12 of fixed cost a lid that ends if the firm buys.",
+					"es": "Fabricar: $1.68 de costo variable por tapa, más $0.12 de costo fijo por tapa que desaparece si la empresa compra."
+				}
+			],
 			"data": {
 				"units": 120000,
 				"buy_price": 1.75,
@@ -375,6 +385,16 @@
 				"en": "Decide yes or no for each action and say why. The 30 missing units must be covered, at most $300 of extra cost is approved, and the safety interlock and final check are mandatory.",
 				"es": "Decide sí o no para cada acción y di por qué. Hay que cubrir las 30 unidades que faltan, se aprueban como máximo $300 de costo extra, y el enclavamiento de seguridad y la inspección final son obligatorios."
 			},
+			"sheet": [
+				{
+					"en": "Missing: 30 units. Approved extra cost: $300 at most.",
+					"es": "Faltan: 30 unidades. Costo extra aprobado: $300 como máximo."
+				},
+				{
+					"en": "Mandatory: the safety interlock and the final check. Units and cost of each action are in the row names.",
+					"es": "Obligatorios: el enclavamiento de seguridad y la inspección final. Las unidades y el costo de cada acción están en los nombres de las filas."
+				}
+			],
 			"data": {
 				"shortfall": 30,
 				"approved_extra": 300

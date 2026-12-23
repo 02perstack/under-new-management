@@ -122,6 +122,16 @@
 				"en": "A seal kit sells 12,000 a year. Each order costs $50 to place. Holding one kit for a year costs $2. Work out the EOQ, the yearly ordering-plus-holding cost at that size, and the same cost if you order 500 at a time.",
 				"es": "Un kit de sellos vende 12,000 al año. Cada pedido cuesta $50. Mantener un kit un año cuesta $2. Calcula el EOQ, el costo anual de pedir más mantener a ese tamaño y el mismo costo si pides de 500 en 500."
 			},
+			"sheet": [
+				{
+					"en": "Demand 12,000 kits a year.",
+					"es": "Demanda: 12,000 kits al año."
+				},
+				{
+					"en": "An order costs $50. Holding one kit for a year costs $2.",
+					"es": "Un pedido cuesta $50. Mantener un kit un año cuesta $2."
+				}
+			],
 			"data": {
 				"annual_demand": 12000,
 				"order_cost": 50,
@@ -136,7 +146,10 @@
 				"items": [
 					{
 						"id": "eoq",
-						"label": "EOQ (units)",
+						"label": {
+							"en": "EOQ (units)",
+							"es": "EOQ (unidades)"
+						},
 						"expect": {
 							"value": 774.6
 						},
@@ -159,7 +172,10 @@
 					},
 					{
 						"id": "total_cost",
-						"label": "Yearly ordering + holding cost at the EOQ ($)",
+						"label": {
+							"en": "Yearly ordering + holding cost at the EOQ ($)",
+							"es": "Costo anual de pedir más mantener con el EOQ ($)"
+						},
 						"expect": {
 							"value": 1549.2
 						},
@@ -171,7 +187,10 @@
 					},
 					{
 						"id": "cost_at_500",
-						"label": "Same cost ordering 500 at a time ($)",
+						"label": {
+							"en": "Same cost ordering 500 at a time ($)",
+							"es": "El mismo costo pidiendo de 500 en 500 ($)"
+						},
 						"expect": {
 							"value": 1700
 						},
@@ -207,6 +226,28 @@
 				"en": "A bearing sells 40 a day on average with a standard deviation of 8 a day. The supplier always delivers in 5 days. You want a 95% cycle service level (z = 1.645). Work out the safety stock and the reorder point. Then read the replay of 60 days below.",
 				"es": "Un rodamiento vende en promedio 40 al día con desviación estándar de 8 al día. El proveedor siempre entrega en 5 días. Quieres un nivel de servicio por ciclo de 95% (z = 1.645). Calcula la existencia de seguridad y el punto de reorden. Luego lee la repetición de 60 días de abajo."
 			},
+			"sheet": [
+				{
+					"en": "Demand: 40 a day on average, standard deviation 8 a day.",
+					"es": "Demanda: 40 al día en promedio, desviación estándar de 8 al día."
+				},
+				{
+					"en": "Lead time: always 5 days. Service level 95%, z = 1.645.",
+					"es": "Plazo de entrega: siempre 5 días. Nivel de servicio: 95%, z = 1.645."
+				},
+				{
+					"en": "Replay of 60 days (order 400 at a time, 450 in stock at the start):",
+					"es": "Repetición de 60 días (pedidos de 400, 450 en existencia al empezar):"
+				},
+				{
+					"en": "- Reorder at 200, no safety stock: 170 units short on 8 days, 181 in stock on average.",
+					"es": "- Reordenar en 200, sin existencia de seguridad: faltan 170 unidades en 8 días; 181 en existencia en promedio."
+				},
+				{
+					"en": "- Reorder point with your safety stock, rounded up: 9 units short on 2 days, 187 in stock on average.",
+					"es": "- Punto de reorden con tu existencia de seguridad, redondeado hacia arriba: faltan 9 unidades en 2 días; 187 en existencia en promedio."
+				}
+			],
 			"data": {
 				"demand_mean": 40,
 				"demand_sd": 8,
@@ -309,7 +350,10 @@
 				"items": [
 					{
 						"id": "safety",
-						"label": "Safety stock (units)",
+						"label": {
+							"en": "Safety stock (units)",
+							"es": "Existencia de seguridad (unidades)"
+						},
 						"expect": {
 							"value": 29.4
 						},
@@ -332,7 +376,10 @@
 					},
 					{
 						"id": "rop",
-						"label": "Reorder point (units)",
+						"label": {
+							"en": "Reorder point (units)",
+							"es": "Punto de reorden (unidades)"
+						},
 						"expect": {
 							"value": 229.4
 						},
@@ -368,6 +415,20 @@
 				"en": "From an MIT lecture. Forecast demand is 13,000 units a year, the lead time 2 weeks and the forecast error (root mean square) 1,316 units a year. An order costs $50, a unit costs $250 and holding costs 10% a year. Work out the order size, then safety stock and reorder point for a 95% cycle service level, and the safety stock for 99%. Use 52 weeks a year.",
 				"es": "De una clase del MIT. La demanda prevista es de 13,000 unidades al año, el plazo de 2 semanas y el error del pronóstico (raíz cuadrática media) de 1,316 unidades al año. Un pedido cuesta $50, una unidad $250 y mantener cuesta 10 % al año. Calcula el tamaño de pedido, luego la existencia de seguridad y el punto de reorden para un nivel por ciclo de 95 %, y la existencia de seguridad para 99 %. Usa 52 semanas por año."
 			},
+			"sheet": [
+				{
+					"en": "Demand 13,000 units a year. Forecast error 1,316 units a year. Lead time 2 weeks of a 52-week year.",
+					"es": "Demanda: 13,000 unidades al año. Error del pronóstico: 1,316 unidades al año. Plazo: 2 semanas de un año de 52."
+				},
+				{
+					"en": "An order costs $50. A unit costs $250. Holding costs 10% of that a year.",
+					"es": "Un pedido cuesta $50. Una unidad cuesta $250. Mantenerla cuesta el 10 % de eso al año."
+				},
+				{
+					"en": "The lecture's z: 1.64 for 95%, 2.33 for 99%.",
+					"es": "La z de la clase: 1.64 para 95 %, 2.33 para 99 %."
+				}
+			],
 			"data": {
 				"annual_demand": 13000,
 				"order_cost": 50,
@@ -385,7 +446,10 @@
 				"items": [
 					{
 						"id": "eoq",
-						"label": "EOQ (units)",
+						"label": {
+							"en": "EOQ (units)",
+							"es": "EOQ (unidades)"
+						},
 						"expect": {
 							"stat": "eoq",
 							"args": [
@@ -402,7 +466,10 @@
 					},
 					{
 						"id": "safety95",
-						"label": "Safety stock at 95% (units)",
+						"label": {
+							"en": "Safety stock at 95% (units)",
+							"es": "Existencia de seguridad al 95 % (unidades)"
+						},
 						"expect": {
 							"value": 423
 						},
@@ -425,7 +492,10 @@
 					},
 					{
 						"id": "rop95",
-						"label": "Reorder point at 95% (units)",
+						"label": {
+							"en": "Reorder point at 95% (units)",
+							"es": "Punto de reorden al 95 % (unidades)"
+						},
 						"expect": {
 							"value": 923
 						},
@@ -448,7 +518,10 @@
 					},
 					{
 						"id": "safety99",
-						"label": "Safety stock at 99% (units)",
+						"label": {
+							"en": "Safety stock at 99% (units)",
+							"es": "Existencia de seguridad al 99 % (unidades)"
+						},
 						"expect": {
 							"value": 601
 						},
@@ -473,6 +546,32 @@
 				"en": "Same bearing, new supplier. Lead time averages 5 days with a standard deviation of 2 days. Demand is still 40 a day with sd 8. Service level 95%. Work out the standard deviation of demand over the lead time, safety stock and reorder point. Then compare the replay at three reorder points.",
 				"es": "El mismo rodamiento, proveedor nuevo. El plazo promedia 5 días con desviación de 2 días. La demanda sigue en 40 al día con sd 8. Nivel de servicio 95%. Calcula la desviación de la demanda durante el plazo, la existencia de seguridad y el punto de reorden. Luego compara la repetición con tres puntos de reorden."
 			},
+			"sheet": [
+				{
+					"en": "Demand: 40 a day on average, standard deviation 8 a day.",
+					"es": "Demanda: 40 al día en promedio, desviación estándar de 8 al día."
+				},
+				{
+					"en": "Lead time: 5 days on average, standard deviation 2 days. Service level 95%, z = 1.645.",
+					"es": "Plazo de entrega: 5 días en promedio, desviación estándar de 2 días. Nivel de servicio: 95%, z = 1.645."
+				},
+				{
+					"en": "Replay of 60 days (order 400 at a time, 450 in stock at the start; deliveries take 5, 8, 4, 9, 5 and 3 days in turn):",
+					"es": "Repetición de 60 días (pedidos de 400, 450 en existencia al empezar; las entregas tardan 5, 8, 4, 9, 5 y 3 días, por turno):"
+				},
+				{
+					"en": "- No safety stock: 406 units short on 13 days, 156 in stock on average.",
+					"es": "- Sin existencia de seguridad: faltan 406 unidades en 13 días; 156 en existencia en promedio."
+				},
+				{
+					"en": "- Safety stock from the last case (fixed lead time): 337 short on 10 days, 175 in stock.",
+					"es": "- Existencia de seguridad del caso anterior (plazo fijo): faltan 337 en 10 días; 175 en existencia."
+				},
+				{
+					"en": "- Safety stock for both kinds of variation: 73 short on 3 days, 266 in stock.",
+					"es": "- Existencia de seguridad para ambas variaciones: faltan 73 en 3 días; 266 en existencia."
+				}
+			],
 			"data": {
 				"demand_mean": 40,
 				"demand_sd": 8,
@@ -589,7 +688,10 @@
 				"items": [
 					{
 						"id": "sd_lt",
-						"label": "Std deviation of demand over the lead time (units)",
+						"label": {
+							"en": "Std deviation of demand over the lead time (units)",
+							"es": "Desviación estándar de la demanda durante el plazo (unidades)"
+						},
 						"expect": {
 							"value": 81.98
 						},
@@ -601,7 +703,10 @@
 					},
 					{
 						"id": "safety",
-						"label": "Safety stock (units)",
+						"label": {
+							"en": "Safety stock (units)",
+							"es": "Existencia de seguridad (unidades)"
+						},
 						"expect": {
 							"value": 134.8
 						},
@@ -624,7 +729,10 @@
 					},
 					{
 						"id": "rop",
-						"label": "Reorder point (units)",
+						"label": {
+							"en": "Reorder point (units)",
+							"es": "Punto de reorden (unidades)"
+						},
 						"expect": {
 							"value": 334.8
 						},
@@ -771,6 +879,20 @@
 			"en": "Film is used at 5,000 rolls a year. An order costs $30. A roll costs $12 and holding costs 25% of its cost a year. Weekly demand varies with a standard deviation of 20 rolls, the supplier always takes 2 weeks, and the wanted cycle service level is 95% (z = 1.645). Use 52 weeks. Work out the yearly holding cost per roll, the EOQ, the orders a year and the reorder point.",
 			"es": "La película se usa a 5,000 rollos al año. Un pedido cuesta $30. Un rollo cuesta $12 y mantenerlo cuesta 25 % de su costo al año. La demanda semanal varía con una desviación de 20 rollos, el proveedor siempre tarda 2 semanas y se busca un nivel por ciclo de 95 % (z = 1.645). Usa 52 semanas. Calcula el costo anual de mantener por rollo, el EOQ, los pedidos al año y el punto de reorden."
 		},
+		"sheet": [
+			{
+				"en": "Demand 5,000 rolls a year, standard deviation 20 rolls a week. Use 52 weeks.",
+				"es": "Demanda: 5,000 rollos al año, desviación estándar de 20 rollos por semana. Usa 52 semanas."
+			},
+			{
+				"en": "An order costs $30. A roll costs $12. Holding costs 25% of that a year.",
+				"es": "Un pedido cuesta $30. Un rollo cuesta $12. Mantenerlo cuesta el 25 % de eso al año."
+			},
+			{
+				"en": "Lead time: always 2 weeks. Service level 95%, z = 1.645.",
+				"es": "Plazo: siempre 2 semanas. Nivel de servicio: 95 %, z = 1.645."
+			}
+		],
 		"data": {
 			"annual_demand": 5000,
 			"order_cost": 30,
@@ -789,7 +911,10 @@
 			"items": [
 				{
 					"id": "holding",
-					"label": "Holding cost per roll per year ($)",
+					"label": {
+						"en": "Holding cost per roll per year ($)",
+						"es": "Costo de mantener un rollo un año ($)"
+					},
 					"expect": {
 						"value": 3
 					},
@@ -801,7 +926,10 @@
 				},
 				{
 					"id": "eoq",
-					"label": "EOQ (rolls)",
+					"label": {
+						"en": "EOQ (rolls)",
+						"es": "EOQ (rollos)"
+					},
 					"expect": {
 						"value": 316.2
 					},
@@ -824,7 +952,10 @@
 				},
 				{
 					"id": "orders",
-					"label": "Orders per year at the EOQ",
+					"label": {
+						"en": "Orders per year at the EOQ",
+						"es": "Pedidos al año con el EOQ"
+					},
 					"expect": {
 						"value": 15.8
 					},
@@ -836,7 +967,10 @@
 				},
 				{
 					"id": "rop",
-					"label": "Reorder point (rolls)",
+					"label": {
+						"en": "Reorder point (rolls)",
+						"es": "Punto de reorden (rollos)"
+					},
 					"expect": {
 						"value": 238.8
 					},

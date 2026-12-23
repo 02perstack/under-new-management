@@ -125,6 +125,10 @@ func run() -> void:
 	var small: Dictionary={"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}
 	var rejects: Dictionary=small.merged({"l4":"leave","l5":"fix"},true)
 	create(m16,"s4","action",[small,rejects],[["demand",small.merged({"l1":"fix","l2":"leave","l3":"leave","l6":"fix"},true)],["budget",small.merged({"l1":"fix"},true)]],"visible_loss_first",p16)
+	for pair in [[small.merged({"l3":"leave"},true),[]],[small.merged({"l1":"fix"},true),["visible_loss_first"]]]: # too few minutes without breakdowns is a miss, not this slip
+		var plan_book: Dictionary=Rubric.new_book()
+		Rubric.record(plan_book,"s4",plan(m16,"s4","action",pair[0]),1)
+		check(Rubric.misconceptions(m16,plan_book,"en").map(func(x): return x.id)==pair[1],"LE16 s4: 'fix what everyone notices' is named only when money goes to breakdowns: "+str(pair[0]))
 	var o1: Dictionary=Maintenance.oee(400,50,350,70,14)
 	check(near(o1.availability*100.0,want(m16,"s1","avail_pct")) and near(o1.performance*100.0,want(m16,"s1","perf_pct")) and near(o1.quality*100.0,want(m16,"s1","qual_pct")) and near(o1.oee*100.0,want(m16,"s1","oee_pct")) and near(o1.oee,266.0/400.0,1e-9),"LE16 s1: 87.5% x 80% x 95% = 66.5% = 266 good units in 400 min")
 	check(480-80==int(want(m16,"s1","planned_min")) and near(350.0/480.0*100.0,72.917,0.001),"LE16 s1: planned time 400 min; 72.9% is the wrong 480 denominator")

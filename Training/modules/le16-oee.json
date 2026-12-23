@@ -1184,8 +1184,8 @@
 				"es": "Arreglar lo que todos notan"
 			},
 			"explain": {
-				"en": "Money goes where the recoverable minutes per dollar are, not where the noise is.",
-				"es": "El dinero va donde hay más minutos recuperables por dólar, no donde hay más ruido."
+				"en": "Everyone sees a breakdown, but fixing them takes half the budget and wins back 12 minutes. Money goes where it wins back the most minutes per dollar.",
+				"es": "Una avería la ve todo el mundo, pero arreglarlas se lleva la mitad del presupuesto y recupera 12 minutos. El dinero va donde recupera más minutos por dólar."
 			},
 			"exposed_by": [
 				"s4"
@@ -1193,8 +1193,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.demand",
-						"eq": false
+						"metric": "pick.l1.action",
+						"eq": "fix"
 					}
 				]
 			}

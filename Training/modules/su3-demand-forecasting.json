@@ -122,6 +122,16 @@
 				"en": "Monthly sales of a filter: 100, 104, 98, 110, 107, 112, 109, 115. Forecast month 9 with a 3-month moving average and with exponential smoothing at alpha 0.3 (first forecast = first month).",
 				"es": "Ventas mensuales de un filtro: 100, 104, 98, 110, 107, 112, 109, 115. Pronostica el mes 9 con media móvil de 3 meses y con suavizado exponencial con alfa 0.3 (primer pronóstico = primer mes)."
 			},
+			"sheet": [
+				{
+					"en": "Units sold, months 1 to 8: 100, 104, 98, 110, 107, 112, 109, 115.",
+					"es": "Unidades vendidas, meses 1 a 8: 100, 104, 98, 110, 107, 112, 109, 115."
+				},
+				{
+					"en": "Moving average: 3 months. Smoothing: alpha 0.3, first forecast 100.",
+					"es": "Media móvil: 3 meses. Suavizado: alfa 0.3, primer pronóstico 100."
+				}
+			],
 			"data": {
 				"actuals": [
 					100,
@@ -145,7 +155,10 @@
 				"items": [
 					{
 						"id": "ma3",
-						"label": "3-month moving average forecast for month 9",
+						"label": {
+							"en": "3-month moving average forecast for month 9",
+							"es": "Pronóstico del mes 9 con media móvil de 3 meses"
+						},
 						"expect": {
 							"value": 112.0
 						},
@@ -168,7 +181,10 @@
 					},
 					{
 						"id": "ses",
-						"label": "Smoothing forecast for month 9 (alpha 0.3)",
+						"label": {
+							"en": "Smoothing forecast for month 9 (alpha 0.3)",
+							"es": "Pronóstico del mes 9 con suavizado (alfa 0.3)"
+						},
 						"expect": {
 							"value": 109.63
 						},
@@ -204,6 +220,16 @@
 				"en": "Ten months of rising sales: 100, 108, 115, 121, 130, 138, 145, 152, 160, 166. Forecast each month by smoothing (first forecast = first actual) with alpha 0.2 and with alpha 0.7. Work out each one's bias (average of forecast minus actual; negative = under-forecasting). Then enter the alpha, of the two, that you would use.",
 				"es": "Diez meses de ventas crecientes: 100, 108, 115, 121, 130, 138, 145, 152, 160, 166. Pronostica cada mes con suavizado (primer pronóstico = primer dato) con alfa 0.2 y con alfa 0.7. Calcula el sesgo de cada uno (promedio de pronóstico menos real; negativo = pronóstico bajo). Luego indica el alfa, de los dos, que usarías."
 			},
+			"sheet": [
+				{
+					"en": "Units sold, months 1 to 10: 100, 108, 115, 121, 130, 138, 145, 152, 160, 166.",
+					"es": "Unidades vendidas, meses 1 a 10: 100, 108, 115, 121, 130, 138, 145, 152, 160, 166."
+				},
+				{
+					"en": "Alpha 0.2 and alpha 0.7. First forecast 100 for both.",
+					"es": "Alfa 0.2 y alfa 0.7. Primer pronóstico: 100 en ambos."
+				}
+			],
 			"data": {
 				"actuals": [
 					100,
@@ -231,7 +257,10 @@
 				"items": [
 					{
 						"id": "bias_02",
-						"label": "Bias at alpha 0.2 (units a month)",
+						"label": {
+							"en": "Bias at alpha 0.2 (units a month)",
+							"es": "Sesgo con alfa 0.2 (unidades al mes)"
+						},
 						"expect": {
 							"value": -20.57
 						},
@@ -243,7 +272,10 @@
 					},
 					{
 						"id": "bias_07",
-						"label": "Bias at alpha 0.7 (units a month)",
+						"label": {
+							"en": "Bias at alpha 0.7 (units a month)",
+							"es": "Sesgo con alfa 0.7 (unidades al mes)"
+						},
 						"expect": {
 							"value": -9.03
 						},
@@ -255,7 +287,10 @@
 					},
 					{
 						"id": "better_alpha",
-						"label": "Alpha you would use (0.2 or 0.7)",
+						"label": {
+							"en": "Alpha you would use (0.2 or 0.7)",
+							"es": "Alfa que usarías (0.2 o 0.7)"
+						},
 						"expect": {
 							"value": 0.7
 						},
@@ -291,6 +326,16 @@
 				"en": "A textbook series: exports as a share of the economy were 39.04, 46.24, 19.79, 24.68 and 25.08 in 1960 to 1964. Smooth it with alpha 0.84, starting from a level of 39.54 (the forecast for 1960). Work out the forecasts for 1961, 1962 and 1965.",
 				"es": "Una serie de libro: las exportaciones como parte de la economía fueron 39.04, 46.24, 19.79, 24.68 y 25.08 de 1960 a 1964. Suavízala con alfa 0.84, partiendo de un nivel de 39.54 (pronóstico de 1960). Calcula los pronósticos de 1961, 1962 y 1965."
 			},
+			"sheet": [
+				{
+					"en": "Exports, % of the economy, 1960 to 1964: 39.04, 46.24, 19.79, 24.68, 25.08.",
+					"es": "Exportaciones, % de la economía, 1960 a 1964: 39.04, 46.24, 19.79, 24.68, 25.08."
+				},
+				{
+					"en": "Alpha 0.84. Forecast for 1960: 39.54.",
+					"es": "Alfa 0.84. Pronóstico de 1960: 39.54."
+				}
+			],
 			"data": {
 				"actuals": [
 					39.04,
@@ -311,7 +356,10 @@
 				"items": [
 					{
 						"id": "f1961",
-						"label": "Forecast for 1961",
+						"label": {
+							"en": "Forecast for 1961",
+							"es": "Pronóstico de 1961"
+						},
 						"expect": {
 							"value": 39.12
 						},
@@ -334,7 +382,10 @@
 					},
 					{
 						"id": "f1962",
-						"label": "Forecast for 1962",
+						"label": {
+							"en": "Forecast for 1962",
+							"es": "Pronóstico de 1962"
+						},
 						"expect": {
 							"value": 45.1
 						},
@@ -346,7 +397,10 @@
 					},
 					{
 						"id": "f1965",
-						"label": "Forecast for 1965",
+						"label": {
+							"en": "Forecast for 1965",
+							"es": "Pronóstico de 1965"
+						},
 						"expect": {
 							"value": 25.0
 						},
@@ -371,6 +425,16 @@
 				"en": "Sales: 100, 96, 104, 100, 98, 300, 102, 100. Month 6 was a one-off promotion; normal sales that month would have been about 100. Forecast month 9 with a 3-month moving average using the raw data and then with month 6 corrected to 100. Then work out how many units too many you would buy for that month if you used the raw figure.",
 				"es": "Ventas: 100, 96, 104, 100, 98, 300, 102, 100. El mes 6 fue una promoción única; las ventas normales ese mes habrían sido unas 100. Pronostica el mes 9 con media móvil de 3 meses con los datos brutos y luego con el mes 6 corregido a 100. Luego calcula cuántas unidades de más comprarías ese mes con la cifra bruta."
 			},
+			"sheet": [
+				{
+					"en": "Units sold, months 1 to 8: 100, 96, 104, 100, 98, 300, 102, 100.",
+					"es": "Unidades vendidas, meses 1 a 8: 100, 96, 104, 100, 98, 300, 102, 100."
+				},
+				{
+					"en": "Month 6 was a one-off promotion. Normal sales that month: 100.",
+					"es": "El mes 6 fue una promoción única. Ventas normales ese mes: 100."
+				}
+			],
 			"data": {
 				"actuals": [
 					100,
@@ -394,7 +458,10 @@
 				"items": [
 					{
 						"id": "ma3_clean",
-						"label": "3-month moving average for month 9 with month 6 corrected",
+						"label": {
+							"en": "3-month moving average for month 9 with month 6 corrected",
+							"es": "Media móvil de 3 meses para el mes 9 con el mes 6 corregido"
+						},
 						"expect": {
 							"value": 100.67
 						},
@@ -417,7 +484,10 @@
 					},
 					{
 						"id": "excess",
-						"label": "Extra units you would buy using the raw forecast",
+						"label": {
+							"en": "Extra units you would buy using the raw forecast",
+							"es": "Unidades de más que comprarías con el pronóstico sin corregir"
+						},
 						"expect": {
 							"value": 66.67
 						},
@@ -568,6 +638,16 @@
 			"en": "Six months of use of a lubricant: 50, 56, 48, 60, 58, 62. Forecast month 7 with exponential smoothing at alpha 0.4 (first forecast = first month).",
 			"es": "Seis meses de uso de un lubricante: 50, 56, 48, 60, 58, 62. Pronostica el mes 7 con suavizado exponencial con alfa 0.4 (primer pronóstico = primer mes)."
 		},
+		"sheet": [
+			{
+				"en": "Units used, months 1 to 6: 50, 56, 48, 60, 58, 62.",
+				"es": "Unidades usadas, meses 1 a 6: 50, 56, 48, 60, 58, 62."
+			},
+			{
+				"en": "Smoothing: alpha 0.4, first forecast 50.",
+				"es": "Suavizado: alfa 0.4, primer pronóstico 50."
+			}
+		],
 		"data": {
 			"actuals": [
 				50,
@@ -588,7 +668,10 @@
 			"items": [
 				{
 					"id": "ses",
-					"label": "Forecast for month 7 (alpha 0.4)",
+					"label": {
+						"en": "Forecast for month 7 (alpha 0.4)",
+						"es": "Pronóstico del mes 7 (alfa 0.4)"
+					},
 					"expect": {
 						"value": 58.3
 					},

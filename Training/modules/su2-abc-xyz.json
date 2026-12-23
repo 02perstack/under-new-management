@@ -122,6 +122,16 @@
 				"en": "Work out each item's yearly value (units x price) for the eight stock items. Rank them from largest to smallest. Then class them: A = items up to a running total of 80% of all value, B = up to 95%, C = the rest (an item that lands exactly on 80% is still A, and one exactly on 95% is still B).",
 				"es": "Calcula el valor anual (unidades x precio) de ocho artículos. Ordénalos de mayor a menor. Luego clasifícalos: A = artículos hasta un acumulado de 80% del valor total, B = hasta 95%, C = el resto (un artículo que cae justo en 80% sigue siendo A, y uno justo en 95% sigue siendo B)."
 			},
+			"sheet": [
+				{
+					"en": "Units a year and price are in the row names. All eight items together: $100,000 a year.",
+					"es": "Las unidades al año y el precio están en los nombres de las filas. Los ocho artículos juntos: $100,000 al año."
+				},
+				{
+					"en": "Running total: A up to 80%, B up to 95%, C the rest.",
+					"es": "Acumulado: A hasta 80%, B hasta 95%, C el resto."
+				}
+			],
 			"data": {
 				"total_value": 100000
 			},
@@ -146,6 +156,16 @@
 				"en": "For six of the items, the twelve months of demand are in the table. Work out the coefficient of variation (standard deviation / mean, in percent, sample standard deviation). Class each X (to 25%), Y (over 25% to 50%) or Z (over 50%). Then choose a stock rule for each, using the A, B or C class in its name.",
 				"es": "Para seis de los artículos, la demanda de doce meses está en la tabla. Calcula el coeficiente de variación (desviación estándar / media, en porcentaje, desviación muestral). Clasifica cada uno X (hasta 25%), Y (sobre 25% hasta 50%) o Z (sobre 50%). Luego elige una regla de existencias para cada uno, usando la clase A, B o C de su nombre."
 			},
+			"sheet": [
+				{
+					"en": "Units used in each of the 12 months are in the row names.",
+					"es": "Las unidades usadas en cada uno de los 12 meses están en los nombres de las filas."
+				},
+				{
+					"en": "Variation: X up to 25%, Y over 25% to 50%, Z over 50%.",
+					"es": "Variación: X hasta 25%, Y sobre 25% hasta 50%, Z sobre 50%."
+				}
+			],
 			"data": {
 				"series": {
 					"a": [
@@ -284,7 +304,10 @@
 				"items": [
 					{
 						"id": "i38",
-						"label": "CV of item 38 (%)",
+						"label": {
+							"en": "CV of item 38 (%)",
+							"es": "CV del artículo 38 (%)"
+						},
 						"expect": {
 							"value": 25.1
 						},
@@ -307,7 +330,10 @@
 					},
 					{
 						"id": "i19",
-						"label": "CV of item 19 (%)",
+						"label": {
+							"en": "CV of item 19 (%)",
+							"es": "CV del artículo 19 (%)"
+						},
 						"expect": {
 							"value": 34.0
 						},
@@ -330,7 +356,10 @@
 					},
 					{
 						"id": "i44",
-						"label": "CV of item 44 (%)",
+						"label": {
+							"en": "CV of item 44 (%)",
+							"es": "CV del artículo 44 (%)"
+						},
 						"expect": {
 							"value": 65.3
 						},
@@ -353,7 +382,10 @@
 					},
 					{
 						"id": "i16",
-						"label": "CV of item 16 (%)",
+						"label": {
+							"en": "CV of item 16 (%)",
+							"es": "CV del artículo 16 (%)"
+						},
 						"expect": {
 							"value": 113.0
 						},
@@ -389,6 +421,16 @@
 				"en": "Choose a rule for each of four parts and say why. The storekeeper has 8 hours a month for them: tight control takes 4 hours per item, forecast buying 2, buying to order 1, two-bin 0.5.",
 				"es": "Elige una regla para cada una de cuatro piezas y di por qué. El encargado del almacén tiene 8 horas al mes para ellas: el control estricto toma 4 horas por artículo, comprar según pronóstico 2, comprar bajo pedido 1 y dos cajones 0.5."
 			},
+			"sheet": [
+				{
+					"en": "Time available: 8 hours a month for the four parts.",
+					"es": "Tiempo disponible: 8 horas al mes para las cuatro piezas."
+				},
+				{
+					"en": "Hours a month per item: tight control 4, forecast buying 2, buying to order 1, two-bin 0.5.",
+					"es": "Horas al mes por artículo: control estricto 4, comprar según pronóstico 2, comprar bajo pedido 1, dos cajones 0.5."
+				}
+			],
 			"data": {
 				"hours_limit": 8
 			},
@@ -1488,6 +1530,16 @@
 			"en": "Rank four clinic items by yearly value and class them with the same limits. Then choose a stock rule for each; the defibrillator pads are the hard one.",
 			"es": "Ordena cuatro artículos de una clínica por valor anual y clasifícalos con los mismos límites. Luego elige una regla de existencias para cada uno; los parches de desfibrilador son el caso difícil."
 		},
+		"sheet": [
+			{
+				"en": "Units a year and price are in the row names. All four items together: $100,000 a year.",
+				"es": "Las unidades al año y el precio están en los nombres de las filas. Los cuatro artículos juntos: $100,000 al año."
+			},
+			{
+				"en": "Running total: A up to 80%, B up to 95%, C the rest.",
+				"es": "Acumulado: A hasta 80%, B hasta 95%, C el resto."
+			}
+		],
 		"data": {
 			"total_value": 100000
 		},
