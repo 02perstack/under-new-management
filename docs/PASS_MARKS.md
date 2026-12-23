@@ -52,7 +52,7 @@ None of these can be run honestly yet: there are no trained judges and no pilot 
 | Name-after cases: Gemba walk, Kaizen event (8) | `game/sim/gemba_walk.gd`, `kaizen_event.gd` | Keep: no zero, at least 6 of 8; Kaizen also needs its follow-up. | No change needed |
 | Name-after cases: 5S, poka-yoke, Hoshin checklists | `five_s.gd`, `poka_yoke.gd`, `hoshin.gd` | Keep: every required step shown (100%, conjunctive). | No change needed |
 | Name-after cases with one computed answer (p-chart, kanban cards, heijunka, takt) | `name_after_cases.gd` | Keep: the exact computed answer. | No change needed |
-| Method modules, weighted rubric | `Training/modules/*.json` `rubric.pass`, `game/sim/rubric_engine.gd` | Raise `min_pct` from 60 to 70 for college-level modules and to 80 for safety modules. Keep `min_each_level` 1 and the unfamiliar (transfer) case. | **Not yet.** Every module still uses 60. |
+| Method modules, weighted rubric | `Training/modules/*.json` `rubric.pass`, `game/sim/rubric_engine.gd` | Raise `min_pct` from 60 to 70 for college-level modules and to 80 for safety modules. Keep `min_each_level` 1, the unfamiliar (transfer) case and the rule that every case is done (docs/METHOD_MODULES.md, Rubric). | **Not yet.** Every module still uses 60. |
 | Plant hazard lessons | `game/ui/plant_hazard_ui.gd`: a lesson screen with no scored check yet | When a check is added: every safety-critical item right (non-compensatory), at least 80% overall, retries allowed. | **Not yet.** Nothing is scored. |
 | Scenario stars, campaign chapter mastery, industry campaign stages | `scenario_stars.gd`, `campaign_chapters.gd`, `industry_campaign.gd` | Game ratings and goals shown to the player, not assessments. No pass mark. | Out of scope |
 

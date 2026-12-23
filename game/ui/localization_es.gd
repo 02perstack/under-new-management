@@ -10583,6 +10583,7 @@ const CLASSROOM={
 	"That is the same as before.":"Es igual que antes.",
 	"Weakest so far: %s":"Lo más flojo hasta ahora: %s",
 	"Practise again: %s":"Practicar otra vez: %s",
+	"Not done yet: %s. A case is done when half of it is right, your answers tell the rows apart and your plan meets its goals.":"Sin terminar: %s. Un caso está hecho cuando la mitad está bien, tus respuestas distinguen unas filas de otras y tu plan cumple sus objetivos.",
 	# Names of the figures in the shipped method modules (module_player.gd data_name).
 	"yes":"sí",
 	"no":"no",

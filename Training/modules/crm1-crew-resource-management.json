@@ -358,6 +358,10 @@
 				{
 					"en": "The lift is due in 20 minutes. No person can do two rows at once.",
 					"es": "La elevación toca en 20 minutos. Nadie puede hacer dos filas a la vez."
+				},
+				{
+					"en": "Confirming takes time: hearing it read back 1 minute, a signed note 3, two independent sources 5. The lift can spare 15 minutes for all four.",
+					"es": "Confirmar lleva tiempo: oírlo repetir 1 minuto, una nota firmada 3, dos fuentes independientes 5. La elevación puede ceder 15 minutos para las cuatro."
 				}
 			],
 			"data": {},
@@ -516,6 +520,51 @@
 							"brief": 5
 						},
 						"max": 20
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"text": {
+							"en": "Confirming all four takes 15 minutes or less",
+							"es": "Confirmar las cuatro lleva 15 minutos o menos"
+						},
+						"why": {
+							"en": "A second source is for reports that contradict each other. Where nobody disagrees, hearing it read back is enough, and the lift does not wait.",
+							"es": "La segunda fuente es para informes que se contradicen. Donde nadie discrepa basta con oírlo repetir, y la elevación no espera."
+						},
+						"column": "how",
+						"amounts": {
+							"first": {
+								"loop": 1,
+								"two": 5,
+								"signed": 3,
+								"once": 0,
+								"assume": 0
+							},
+							"query": {
+								"loop": 1,
+								"two": 5,
+								"signed": 3,
+								"once": 0,
+								"assume": 0
+							},
+							"crane": {
+								"loop": 1,
+								"two": 5,
+								"signed": 3,
+								"once": 0,
+								"assume": 0
+							},
+							"brief": {
+								"loop": 1,
+								"two": 5,
+								"signed": 3,
+								"once": 0,
+								"assume": 0
+							}
+						},
+						"max": 15,
+						"show": true
 					},
 					{
 						"id": "reason",
@@ -830,8 +879,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "The plan also closes every loop, shares the load and names the evidence.",
-							"es": "Además cierra todos los bucles, reparte la carga y nombra la evidencia."
+							"en": "The plan also closes every loop, shares the load, fits the time and names the evidence.",
+							"es": "Además cierra todos los bucles, reparte la carga, cabe en el tiempo y nombra la evidencia."
 						},
 						"when": {
 							"all": [
@@ -853,6 +902,10 @@
 								},
 								{
 									"metric": "a1:crit.reason",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.time",
 									"eq": true
 								}
 							]

@@ -448,8 +448,8 @@
 					"es": "Cruce: eliminar, cambiar el recorrido para que nadie cruce $5.000; ingeniería, barrera y paso con puerta $2.500; administrativo, pasillo pintado y una norma $200; EPI, chalecos reflectantes $150."
 				},
 				{
-					"en": "Lifting: eliminate, supplier delivers on raised racks $3,000; engineering, lift table $1,800; administrative, job rotation $0; PPE, grip gloves $100.",
-					"es": "Levantamiento: eliminar, el proveedor entrega en soportes elevados $3.000; ingeniería, mesa elevadora $1.800; administrativo, rotación $0; EPI, guantes de agarre $100."
+					"en": "Lifting, at two packing places: eliminate, supplier delivers on raised racks $3,000; engineering, a lift table for each $3,600; administrative, job rotation $0; PPE, grip gloves $100.",
+					"es": "Levantamiento, en dos puestos de embalaje: eliminar, el proveedor entrega en soportes elevados $3.000; ingeniería, una mesa elevadora en cada uno $3.600; administrativo, rotación $0; EPI, guantes de agarre $100."
 				},
 				{
 					"en": "Noise: eliminate, buy cartons already strapped $4,000; engineering, enclosure $1,200; administrative, rotation $0; PPE, hearing protection $300.",
@@ -517,8 +517,8 @@
 							"es": "El plan cuesta $8.000 o menos"
 						},
 						"why": {
-							"en": "The money is not there; a plan that cannot be bought protects nobody.",
-							"es": "No hay ese dinero; un plan que no se puede pagar no protege a nadie."
+							"en": "The money is not there; a plan that cannot be bought protects nobody. The same level for every hazard costs more than looking at each one: sometimes removing the hazard is cheaper than guarding it.",
+							"es": "No hay dinero para eso; un plan que no se puede comprar no protege a nadie. El mismo nivel para todos los peligros cuesta más que mirar cada uno: a veces quitar el peligro sale más barato que protegerlo."
 						},
 						"column": "control",
 						"amounts": {
@@ -530,7 +530,7 @@
 							},
 							"lifting": {
 								"eliminate": 3000,
-								"engineer": 1800,
+								"engineer": 3600,
 								"admin": 0,
 								"ppe": 100
 							},

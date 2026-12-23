@@ -251,10 +251,12 @@ func sa10() -> void:
 		if ["root","fair","money","hours"].all(func(c): return got["crit."+c]): fits.append(picks)
 	check(fits.size()==12 and fits.all(func(f): return f.corner=="place" and "talk" not in f.values() and f.values().filter(func(a): return a in ["place","plan"]).size()>=3),"SA10 create: twelve of 625 plans fit, and each changes the corner and two more conditions (%d)" % fits.size())
 	var good: Dictionary=fill.call({"corner":"place","pallets":"plan","rush":"plan","reports":"plan"})
+	good.merge({"pallets.owner":"sup","reports.owner":"sup"},true)
 	var got: Dictionary=judge(m,"s4",good)
-	for c in ["root","fair","money","hours","power","proof"]: check(got["crit."+c],"SA10 create: a plan that changes every condition meets "+c)
+	for c in ["root","fair","money","hours","power","share","proof"]: check(got["crit."+c],"SA10 create: a plan that changes every condition meets "+c)
 	var weak: Dictionary=judge(m,"s4",fill.call({"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"driver","quiet"))
 	check(not weak["crit.power"] and not weak["crit.proof"],"SA10 create: the driver cannot change it, and a quiet month proves nothing")
+	check(not judge(m,"s4",good.merged({"pallets.owner":"site"},true))["crit.share"],"SA10 create: the site manager cannot see to three of them")
 	finish(m,file,p,{"s4":good})
 
 ## Twice the standard error of a share, both in percent: the rule on the sheet of LE19. `times` is 1.96 in the course slides.

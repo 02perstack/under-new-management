@@ -379,7 +379,13 @@
 							"es": "Empieza por el paso donde se pierde más dinero."
 						}
 					}
-				]
+				],
+				"same_answer": {
+					"see": {
+						"en": "Only the first-time yield of a step shows whether that step changed, so the same measure is right at each. Good parts at the end mix all four.",
+						"es": "Solo el rendimiento a la primera de un paso muestra si ese paso cambió, así que la misma medida vale en todos. Las piezas buenas del final mezclan los cuatro."
+					}
+				}
 			}
 		},
 		{

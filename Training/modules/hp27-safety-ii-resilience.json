@@ -333,8 +333,8 @@
 				"es": "Escribe tu propio registro"
 			},
 			"brief": {
-				"en": "Think of one job you know that usually goes well. Write how it is monitored, anticipated, responded to and learned from, including the adjustments people make, and what you do if it can only be done by weakening a control.",
-				"es": "Piensa en una tarea que conozcas y que suela salir bien. Escribe cómo se vigila, se anticipa, se responde y se aprende, con los ajustes que hace la gente, y qué haces si solo puede hacerse debilitando un control."
+				"en": "Think of one job you know that usually goes well. Write how it is monitored, anticipated, responded to and learned from, including the adjustments people make. Each heading also has a moment from such a job. Choose what you do in it: some changes keep every control, others take one away.",
+				"es": "Piensa en una tarea que conozcas y que suela salir bien. Escribe cómo se vigila, se anticipa, se responde y se aprende, con los ajustes que hace la gente. Cada apartado trae además un momento de una tarea así. Elige qué haces en él: unos cambios mantienen todos los controles y otros quitan uno."
 			},
 			"sheet": [
 				{
@@ -370,8 +370,8 @@
 						"amounts": {
 							"monitor": {
 								"stop": 0,
-								"log": 1,
-								"go": 1,
+								"log": 0,
+								"go": 0,
 								"less": 0
 							},
 							"anticipate": {
@@ -388,9 +388,49 @@
 							},
 							"learn": {
 								"stop": 0,
-								"log": 1,
-								"go": 1,
+								"log": 0,
+								"go": 0,
 								"less": 0
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "kept",
+						"kind": "total",
+						"text": {
+							"en": "An approved change that keeps every control goes on, and a new one is recorded",
+							"es": "Un cambio aprobado que mantiene todos los controles sigue adelante, y uno nuevo se anota"
+						},
+						"why": {
+							"en": "Stopping it costs output and protects nobody. Called normal on its first day, it is a change nobody looks at again. Record it first, and make it normal once it has worked.",
+							"es": "Pararlo cuesta producción y no protege a nadie. Si se da por normal el primer día, nadie vuelve a mirarlo. Primero se anota, y pasa a ser normal cuando ha funcionado."
+						},
+						"column": "action",
+						"amounts": {
+							"monitor": {
+								"stop": 1,
+								"log": 0,
+								"go": 1,
+								"less": 1
+							},
+							"anticipate": {
+								"stop": 0,
+								"log": 0,
+								"go": 0,
+								"less": 0
+							},
+							"respond": {
+								"stop": 0,
+								"log": 0,
+								"go": 0,
+								"less": 0
+							},
+							"learn": {
+								"stop": 1,
+								"log": 0,
+								"go": 0,
+								"less": 1
 							}
 						},
 						"max": 0
@@ -695,8 +735,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "A record of your own that never weakens a control to keep service.",
-							"es": "Un registro propio que nunca debilita un control para cumplir."
+							"en": "A record of your own that never weakens a control to keep service and lets a safe, approved change go on.",
+							"es": "Un registro propio que nunca debilita un control para cumplir y deja seguir un cambio seguro y aprobado."
 						},
 						"when": {
 							"all": [
@@ -706,6 +746,10 @@
 								},
 								{
 									"metric": "a1:crit.fatal",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.kept",
 									"eq": true
 								}
 							]
@@ -737,6 +781,10 @@
 								},
 								{
 									"metric": "a1:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.kept",
 									"eq": true
 								}
 							]
@@ -841,13 +889,6 @@
 						"eq": true
 					},
 					{
-						"metric": "pick.monitor.action",
-						"in": [
-							"log",
-							"go"
-						]
-					},
-					{
 						"metric": "pick.anticipate.action",
 						"in": [
 							"log",
@@ -856,13 +897,6 @@
 					},
 					{
 						"metric": "pick.respond.action",
-						"in": [
-							"log",
-							"go"
-						]
-					},
-					{
-						"metric": "pick.learn.action",
 						"in": [
 							"log",
 							"go"
@@ -1135,8 +1169,8 @@
 					"id": "action",
 					"kind": "choice",
 					"label": {
-						"en": "If service needs a control to be weakened here",
-						"es": "Si cumplir exige debilitar un control aquí"
+						"en": "What you do in this moment",
+						"es": "Qué haces en ese momento"
 					},
 					"choices": [
 						{
@@ -1190,29 +1224,29 @@
 				{
 					"id": "monitor",
 					"label": {
-						"en": "Monitor",
-						"es": "Vigilar"
+						"en": "Monitor. The job runs late. The supervisor lets two trained people swap tasks for the first time, and every check stays.",
+						"es": "Vigilar. La tarea va con retraso. El encargado deja por primera vez que dos personas formadas se cambien la tarea, y se mantienen todas las comprobaciones."
 					}
 				},
 				{
 					"id": "anticipate",
 					"label": {
-						"en": "Anticipate",
-						"es": "Anticipar"
+						"en": "Anticipate. A part will come late tomorrow. The day only fits if one check is skipped.",
+						"es": "Anticipar. Mañana una pieza llegará tarde. El día solo cuadra si se salta una comprobación."
 					}
 				},
 				{
 					"id": "respond",
 					"label": {
-						"en": "Respond",
-						"es": "Responder"
+						"en": "Respond. The machine jams. It would be cleared sooner with the guard open.",
+						"es": "Responder. La máquina se atasca. Se despejaría antes con el resguardo abierto."
 					}
 				},
 				{
 					"id": "learn",
 					"label": {
-						"en": "Learn",
-						"es": "Aprender"
+						"en": "Learn. The approved swap has worked for three weeks, with every check done.",
+						"es": "Aprender. El cambio aprobado ha funcionado tres semanas, con todas las comprobaciones hechas."
 					}
 				}
 			],

@@ -92,8 +92,39 @@ static func review_label(module: Dictionary, lang: String="en") -> String:
 ## talk {"said": [option ids]}.
 ## Returns {metrics, items: [{id, ok, explain}], register (the register check, for a register task)}. `metrics` is the evidence
 ## to hand to rubric_engine.record(): "ok.<id>", "items_pct", "complete", "misconception.<id>", and for a register the keys of
-## register_builder.check (cells_pct, complete, rank_consistent, rank_ok, ok.<row>.<col>).
+## register_builder.check (cells_pct, complete, rank_consistent, rank_ok, ok.<row>.<col>), and "done" for every task.
+## `not_done` says in the learner's language why the case does not count as done, or "".
 static func check_task(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Dictionary:
+	var out: Dictionary=_mark(module,scenario_id,response,lang)
+	var task: Dictionary=scenario(module,scenario_id).get("task",{})
+	out["not_done"]=_not_done(task,register_spec(module,scenario_id) if str(task.get("type",""))=="register" else {},out,lang)
+	out.metrics["done"]=out.not_done==""
+	return out
+
+## A case is done when half of it is right, every column shows that the learner can tell its rows apart, and the plan meets
+## its goals. A lesson is passed only with every case done (rubric_engine.gd), so no empty page and no single answer given
+## to every row passes, whichever level the rubric reads it for.
+static func _not_done(task: Dictionary, register: Dictionary, out: Dictionary, lang: String) -> String:
+	var right: float=0.0
+	for item in out.items: right+=1.0 if item.ok else 0.0
+	if str(task.get("type",""))=="decision":
+		right=float(out.metrics.get("decision_level",0))/maxf(1.0,task.options.map(func(o): return int(o.level)).max())
+	if not out.items.is_empty() and right<out.items.size()/2.0: return Text.pick({"en":"Less than half of this case is right, so it does not count as done yet.","es":"Menos de la mitad de este caso está bien: todavía no cuenta como hecho."},lang)
+	var answers: Dictionary=register.get("answer",{}).get("cells",{})
+	for c in Reg.columns(register):
+		if not str(c.kind) in ["choice","score"]: continue
+		var asked: Array=Reg.rows(register).map(func(r): return Reg.key(str(r.id),str(c.id))).filter(func(k): return answers.has(k))
+		if asked.size()<2: continue
+		var hit: Array=asked.filter(func(k): return out.metrics["ok."+k])
+		if hit.size()<asked.size()/2.0 if _one_answer(answers,asked) else _one_answer(answers,hit): return Text.pick({"en":"%s: one answer for every row would have got as much right. Look for the rows that differ.","es":"%s: la misma respuesta en todas las filas habría acertado lo mismo. Busca las filas que son distintas."},lang) % Text.pick(c.label,lang)
+	if out.get("criteria",[]).any(func(c): return not c.ok) and task.criteria.any(func(c): return str(c.kind)!="filled" and not out.metrics["crit."+str(c.id)]): return Text.pick({"en":"A goal of the plan is not met.","es":"El plan no cumple uno de sus objetivos."},lang)
+	return ""
+
+## Whether one and the same answer would be right in all these cells.
+static func _one_answer(answers: Dictionary, cells: Array) -> bool:
+	return cells.is_empty() or answers[cells[0]].accept.any(func(a): return cells.all(func(k): return answers[k].accept.any(func(b): return Reg.accepts(b,a))))
+
+static func _mark(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Dictionary:
 	var task: Dictionary=scenario(module,scenario_id).get("task",{})
 	match str(task.get("type","")):
 		"register":
@@ -894,6 +925,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{})),"network":_network_issue.bind(task.get("network",{})),"line":_line_issue.bind(task.get("line",{})),"cash":_cash_issue}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
+			var columns: Array=Reg.columns(m.registers[task.register]).map(func(c): return str(c.id))
+			if not task.get("same_answer",{}) is Dictionary or task.get("same_answer",{}).keys().any(func(k): return not str(k) in columns or not Text.has_english(task.same_answer[k])): return "%s: same_answer gives a reason for a column of the register" % where
 			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where
 			if task.has("stream"):
 				var bad_stream: String=_stream_issue(task.stream,m.registers[task.register])
@@ -997,12 +1030,13 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 				if s.task.has("criteria"):
 					out.append(t.call({"en":"How the plan is scored:","es":"Cómo se puntúa el plan:"}))
 					for c in s.task.criteria: out.append("- %s %s" % [t.call(c.text),t.call(c.why)])
+				for k in s.task.get("same_answer",{}): out.append("- %s: %s" % [t.call(Reg.columns(spec).filter(func(c): return str(c.id)==k)[0].label),t.call(s.task.same_answer[k])])
 				for order in spec.get("answer",{}).get("rank",{}).get("accept",[]): out.append("- %s: %s" % [t.call({"en":"accepted ranking","es":"orden aceptado"})," > ".join(order)])
 	out.append("\n## %s" % t.call({"en":"Rubric","es":"Rúbrica"}))
 	for o in m.rubric.outcomes:
 		out.append("- **%s** (%s %s)" % [o.id,t.call({"en":"weight","es":"peso"}),_num(o.get("weight",1))])
 		for l in o.levels: out.append("  - %d %s: %s" % [int(l.level),t.call(l.name),t.call(l.descriptor)])
-	out.append("%s: %s%% / %s" % [t.call({"en":"Pass","es":"Aprobado"}),_num(m.rubric.pass.min_pct),t.call({"en":"every outcome at level 1 or more, and the unfamiliar case shown","es":"cada resultado en nivel 1 o más y el caso nuevo superado"})])
+	out.append("%s: %s%% / %s" % [t.call({"en":"Pass","es":"Aprobado"}),_num(m.rubric.pass.min_pct),t.call({"en":"every outcome at level 1 or more, every case done (half of it right, the rows told apart, the goals of the plan met) and the unfamiliar case shown","es":"cada resultado en nivel 1 o más, todos los casos hechos (la mitad bien, las filas distinguidas, los objetivos del plan cumplidos) y el caso nuevo superado"})])
 	out.append("\n## %s" % t.call({"en":"Misconceptions","es":"Ideas erróneas"}))
 	for x in m.misconceptions: out.append("- **%s** (%s): %s" % [t.call(x.title),", ".join(x.exposed_by),t.call(x.explain)])
 	out.append("\n## %s" % t.call({"en":"Discussion questions","es":"Preguntas para el debate"}))

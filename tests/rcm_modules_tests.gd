@@ -321,13 +321,15 @@ func condition_and_run_to_failure() -> void:
 	check(published["ok.pub_ucl"] and published["ok.pub_arl"],"MA7: the module accepts the printed figures")
 	var watch: Dictionary={"press":"fortnight","gear":"fortnight","fan":"twice","motor":"monthly","guard":"proof"}
 	var other: Dictionary={"press":"weekly","gear":"fortnight","fan":"online","motor":"weekly","guard":"proof"}
-	var good: Dictionary=_plan(cbm,"s4","check",watch,{"suspect":"retake"})
-	var second: Dictionary=_plan(cbm,"s4","check",other,{"suspect":"inspect"})
-	for r in [good,second]: check(["budget","warning","interlock","suspect","reason"].all(func(k): return r["crit."+k]),"MA7 s4: two different monitoring plans pass: "+str(r))
+	var by_need: Dictionary={"press":"retake","gear":"retake","fan":"retake","motor":"retake","guard":"inspect"}
+	var good: Dictionary=_plan(cbm,"s4","check",watch,{"suspect":by_need})
+	var second: Dictionary=_plan(cbm,"s4","check",other,{"suspect":by_need.merged({"fan":"inspect"},true)})
+	for r in [good,second]: check(["budget","warning","interlock","suspect","stops","reason"].all(func(k): return r["crit."+k]),"MA7 s4: two different monitoring plans pass: "+str(r))
 	check(not _plan(cbm,"s4","check",watch.merged({"guard":"online"},true),{"suspect":"retake"})["crit.interlock"],"MA7 s4: a sensor does not replace the interlock test")
 	check(not _plan(cbm,"s4","check",watch.merged({"fan":"weekly"},true),{"suspect":"retake"})["crit.warning"],"MA7 s4: a weekly reading is too slow for the fan")
 	check(not _plan(cbm,"s4","check",other.merged({"press":"online","gear":"online"},true),{"suspect":"retake"})["crit.budget"],"MA7 s4: sensors everywhere do not fit the money")
 	check(not _plan(cbm,"s4","check",watch,{"suspect":"carry"})["crit.suspect"],"MA7 s4: carrying a value forward fails")
+	check(not _plan(cbm,"s4","check",watch,{"suspect":"retake"})["crit.suspect"] and not _plan(cbm,"s4","check",watch,{"suspect":"inspect"})["crit.stops"],"MA7 s4: a guard in doubt cannot wait, and a stop for every item is too many")
 	Rubric.record(walked.book,"s4",good,10)
 	Rubric.record(walked.wrong,"s4",Module.check_task(cbm,"s4",{"state":{"cells":{},"order":[]}},"en").metrics,10)
 	Walk.grade(self,"ma7-condition-based.json",walked)
@@ -359,12 +361,12 @@ func condition_and_run_to_failure() -> void:
 	var score: Dictionary=Rubric.evaluate(rtf,book,"en")
 	check(score.status=="passed" and score.pct>=99.0,"MA10: model work passes the rubric at full level: %s %s" % [score.status,str(score.pct)])
 
-## A Create register filled with one choice per row, the same extra choices on every row, and written text.
+## A Create register filled with one choice per row, the extra choices the same on every row or named by row, and written text.
 func _plan(m: Dictionary, sid: String, column: String, choices: Dictionary, every: Dictionary) -> Dictionary:
 	var cells: Dictionary={}
 	for row in choices:
 		cells[row+"."+column]=choices[row]
-		for k in every: cells[row+"."+k]=every[k]
+		for k in every: cells[row+"."+k]=every[k][row] if every[k] is Dictionary else every[k]
 		cells[row+".reason"]="It fits the facts written on the sheet."
 		cells[row+".trigger"]="A new duty or a lost spare."
 	return Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"en").metrics

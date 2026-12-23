@@ -232,7 +232,13 @@
 			},
 			"task": {
 				"type": "register",
-				"register": "risk"
+				"register": "risk",
+				"same_answer": {
+					"lik": {
+						"en": "The example gives no facts about likelihood, so it is not marked. A real lesson gives them.",
+						"es": "El ejemplo no da datos sobre la probabilidad, así que no se puntúa. Una lección real los da."
+					}
+				}
 			}
 		}
 	],

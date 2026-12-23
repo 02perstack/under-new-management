@@ -96,6 +96,7 @@ static func outcome_level(outcome: Dictionary, reader: Callable) -> int:
 ## Scores the book against the module's rubric. Returns {
 ##   outcomes: [{id, level, max, name, descriptor, evidence: [{metric, value}], waiting_for: [scenario ids], transfer}],
 ##   pct (0..100 or null while pending), pending (bool), missing: [scenario ids not yet attempted],
+##   undone: [scenario ids whose latest try is not `done`: no lesson is passed with one],
 ##   follow_up: {scenario, required, attempted, shown}, status: "pending" | "passed" | "not_passed" }.
 ## `transfer` is true/false for an outcome tested in the unfamiliar follow-up case, null when it is not tested or not attempted.
 static func evaluate(module: Dictionary, book: Dictionary, lang: String="en") -> Dictionary:
@@ -143,13 +144,14 @@ static func evaluate(module: Dictionary, book: Dictionary, lang: String="en") ->
 	var pct=null
 	if missing.is_empty() and weights>0.0: pct=100.0*weighted/weights
 	var required: bool=bool(follow.get("required",false))
+	var undone: Array=last.keys().filter(func(sid): return (required or sid!=follow_id) and last[sid].metrics.get("done",true)==false) # tries saved before this rule have no mark
 	var transferred: bool=true
 	for line in lines:
 		if line.transfer==false: transferred=false
 	var status: String="pending"
 	if pct!=null and (not required or attempted):
-		status="passed" if pct>=float(rubric.get("pass",{}).get("min_pct",60)) and floor_ok and (not required or transferred) else "not_passed"
-	return {"outcomes":lines,"pct":pct,"pending":status=="pending","missing":missing,"status":status,
+		status="passed" if pct>=float(rubric.get("pass",{}).get("min_pct",60)) and floor_ok and undone.is_empty() and (not required or transferred) else "not_passed"
+	return {"outcomes":lines,"pct":pct,"pending":status=="pending","missing":missing,"undone":undone,"status":status,
 		"follow_up":{"scenario":follow_id,"required":required,"attempted":attempted}}
 
 ## Where the learner started: {outcome id: that outcome's line from evaluate(), scored on the first attempts only}. Only
