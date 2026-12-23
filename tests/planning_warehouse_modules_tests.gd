@@ -76,6 +76,13 @@ func finish(m: Dictionary, file: String, played: Dictionary, plans: Dictionary) 
 	check(Rubric.misconceptions(m,played.book,"en").is_empty(),file+": right work shows no misconception")
 	all_slips_named(m)
 
+## The map drawn of a plan shows the same metres as the criterion counts, names every place, and a blank page draws nothing.
+func drawn(m: Dictionary, sid: String, cells: Dictionary, metres: float) -> void:
+	var plan: Dictionary=Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"es").floor
+	check(is_equal_approx(plan.trips.reduce(func(sum,trip): return sum+trip.times*trip.metres,0.0),metres),"%s %s: the map shows %s m" % [m.id,sid,metres])
+	check(plan.trips.all(func(trip): return not trip.stops.is_empty() and trip.stops.all(func(stop): return plan.places.has(stop))),"%s %s: every trip ends at a place on the map" % [m.id,sid])
+	check(not Module.check_task(m,sid,{"state":{"cells":{},"order":[]}},"en").has("floor"),"%s %s: a blank page draws no map" % [m.id,sid])
+
 func grid(columns: Dictionary) -> Dictionary: # {column: [week 1, week 2, ...]} to cells
 	var cells: Dictionary={}
 	for col in columns:
@@ -236,6 +243,7 @@ func wa1() -> void:
 	var cells: Dictionary={}
 	for i in good: cells[i+".place"]=good[i]
 	check(Module.check_task(m,"s2",{"state":{"cells":cells,"order":[]}},"en").criteria[1].text.ends_with("Yours: 7020."),"WA1 create: the player sees the metres of their own layout")
+	drawn(m,"s2",cells,7020.0)
 	# s3: what each move saves on the same map, less what the item that makes room loses.
 	var s3: Dictionary=right_cells(m,"s3")
 	var gain=func(n: int, from: String, to: String) -> float: return n*(round_trip([from])-round_trip([to]))
@@ -244,6 +252,10 @@ func wa1() -> void:
 	var store: Dictionary={"masks":"h1","syringes":"h3","drip":"h2","meds":"h5","splints":"h4"}
 	var swap: Dictionary={"masks":"h2","syringes":"h1","drip":"h4","meds":"h5","splints":"h3"}
 	check(lay.call("f1","shelf",store).is_empty() and lay.call("f1","shelf",swap).is_empty(),"WA1 f1: two different stores pass")
+	var shelves: Dictionary={}
+	for i in store: shelves[i+".shelf"]=store[i]
+	var trips: Dictionary=Module.scenario(m,"f1").task.criteria.filter(func(c): return c.id=="walk")[0].amounts
+	drawn(m,"f1",shelves,store.keys().reduce(func(sum,i): return sum+float(trips[i][store[i]]),0.0))
 	check(lay.call("f1","shelf",{"masks":"h6","syringes":"h4","drip":"h2","meds":"h5","splints":"h1"})==["crit.walk"],"WA1 f1: the old store walks too far")
 	var ward: Dictionary=right_cells(m,"f1")
 	for i in store: ward[i+".shelf"]=store[i]
@@ -324,6 +336,7 @@ func wa2() -> void:
 	var one: Dictionary={}
 	for i in 8: one["o%d.round" % (i+1)]="r1"
 	check(Module.check_task(m,"s2",{"state":{"cells":one,"order":[]}},"en").criteria[2].text.ends_with("Yours: 140."),"WA2 create: one round is not shown as a sum")
+	drawn(m,"s2",plans.s2,240.0)
 	slips(m,"s4")
 	finish(m,file,p,plans)
 

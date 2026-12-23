@@ -342,6 +342,10 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	for c in result.get("criteria",[]):
 		label("%s: %s%s" % [L.t("Met") if c.ok else L.t("Not met"),c.text,"" if c.ok else " "+c.explain],feedback)
+	if result.has("floor") and not result.floor.trips.is_empty(): # the plan on the map: drawn, and the same facts written below
+		feedback.add_child(PageChart.floor_map(L.t("Your plan on the map"),result.floor))
+		for trip in result.floor.trips:
+			label(L.f("%s: %s. %s m.",[trip.name,", ".join(trip.stops),L.num(trip.metres)]) if trip.times==1 else L.f("%s: %s. %d trips x %s m = %s m.",[trip.name,", ".join(trip.stops),trip.times,L.num(trip.metres),L.num(trip.times*trip.metres)]),feedback)
 	if result.has("refills"): # what the player's own rules did, wave by wave: drawn, and written below for everyone who does not see it
 		feedback.add_child(PageChart.refills(L.t("Your rules, round by round"),result.refills))
 		for row in result.refills:

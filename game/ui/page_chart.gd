@@ -91,6 +91,16 @@ static func issued_lots(heading: String, rows: Array):
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Past the date")])
 	return chart
 
+## The player's plan on the map, as method_module.gd gives it in `floor`. Rounds each get a line of their own; where every
+## trip fetches one thing (`times` a day), one line grows thicker with the trips that pass.
+static func floor_map(heading: String, plan: Dictionary):
+	var rounds: bool=plan.trips.all(func(trip): return trip.times==1)
+	var chart=new("floor",heading,plan.merged({"rounds":rounds}))
+	if rounds:
+		for i in plan.trips.size(): chart.legend.append([i%4,i%3,"%s: %s m" % [plan.trips[i].name,L.num(plan.trips[i].metres)]])
+	else: chart.legend=[[0,3,L.t("Thicker line: more trips")]]
+	return chart
+
 static func percent(value: float) -> String:
 	return "%d%%" % roundi(100.0*value)
 
@@ -125,6 +135,7 @@ func fit() -> void:
 		"parts": body=line_height()*1.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
 		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
+		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
 		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
 	if not is_equal_approx(custom_minimum_size.y,tall): custom_minimum_size.y=tall
@@ -166,6 +177,7 @@ func _draw() -> void:
 		"matrix": draw_matrix()
 		"compare": draw_compare()
 		"refills": draw_refills()
+		"floor": draw_floor()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -279,6 +291,59 @@ func draw_compare() -> void:
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room,words*0.6),GRID)
 			draw_rect(Rect2(x+words*5.4,middle-words*0.3,room*row.values[i]/most,words*0.6),INKS[i])
 			hits.append([Rect2(x,y+line_height(),slot,line_height()),"%s\n%s: %s" % [data.answers[i],row.name,row.shown[i]]])
+
+func draw_floor() -> void:
+	var far:=Vector2(1.0,0.0)
+	for at in data.places.values(): far=far.max(Vector2(at[0],at[1]))
+	var start:=Vector2(maxf(text_width(L.t("Start"))+20.0,words*4.0),size.y-line_height()*1.7)
+	var step:=Vector2((size.x-start.x-words*13.0)/far.x,(start.y-top()-line_height()*1.2)/maxf(far.y,1.0))
+	var spot=func(along: float, into: float) -> Vector2: return start+Vector2(along*step.x,-into*step.y)
+	var aisles: Dictionary={} # metres along the front: how deep the aisle is
+	for at in data.places.values(): aisles[float(at[0])]=maxf(aisles.get(float(at[0]),0.0),float(at[1]))
+	var wide: float=words*2.0
+	draw_line(start,spot.call(far.x,0.0),GRID,wide)
+	for x in aisles:
+		if aisles[x]>0.0: draw_line(spot.call(x,0.0)+Vector2(0,wide*0.5),spot.call(x,aisles[x])-Vector2(0,wide*0.5),GRID,wide)
+		write("%s m" % L.num(x),spot.call(x,0.0)+Vector2(-words*2.5,line_height()*1.4),words*5.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	mark(1,start,INKS[3])
+	write(L.t("Start"),Vector2(8.0,start.y+line_height()*1.4))
+	if data.rounds:
+		for i in data.trips.size():
+			var shift: float=(i-(data.trips.size()-1)/2.0)*4.0
+			var deepest: Dictionary={}
+			for stop in data.trips[i].stops: deepest[float(data.places[stop][0])]=maxf(deepest.get(float(data.places[stop][0]),0.0),float(data.places[stop][1]))
+			draw_line(start+Vector2(0,shift),spot.call(deepest.keys().max(),0.0)+Vector2(shift,shift),INKS[i%4],2.5)
+			for x in deepest: draw_line(spot.call(x,0.0)+Vector2(shift,shift),spot.call(x,deepest[x])+Vector2(shift,0),INKS[i%4],2.5)
+			for stop in data.trips[i].stops: mark(i%3,spot.call(data.places[stop][0],data.places[stop][1])+Vector2(shift*2.0,0),INKS[i%4])
+	else:
+		var all: float=maxf(1.0,data.trips.reduce(func(sum,trip): return sum+trip.times,0))
+		var passing=func(test: Callable) -> float: # line width: the share of all trips that go past
+			var some: float=data.trips.reduce(func(sum,trip): return sum+(trip.times if test.call(data.places[trip.stops[0]]) else 0),0)
+			return 0.0 if some==0.0 else 1.5+wide*some/all
+		var before: float=0.0
+		var xs: Array=aisles.keys()
+		xs.sort()
+		for x in xs:
+			var front: float=passing.call(func(at): return at[0]>=x)
+			if front>0.0: draw_line(spot.call(before,0.0),spot.call(x,0.0),INKS[0],front)
+			before=x
+			var ends: Array=data.places.values().filter(func(at): return float(at[0])==x and at[1]>0).map(func(at): return float(at[1]))
+			ends.sort()
+			var low: float=0.0
+			for deep in ends:
+				var inside: float=passing.call(func(at): return float(at[0])==x and at[1]>=deep)
+				if inside>0.0: draw_line(spot.call(x,low),spot.call(x,deep),INKS[0],inside)
+				low=deep
+	for place in data.places:
+		var at: Vector2=spot.call(data.places[place][0],data.places[place][1])
+		var here: Array=data.trips.filter(func(trip): return place in trip.stops)
+		var names: String=", ".join(here.map(func(trip): return trip.name))
+		if not data.rounds: mark(0,at,UiTheme.INK if not here.is_empty() else INKS[3])
+		if far.y>0.0: write(place if data.rounds or names.is_empty() else place+" "+names,at+Vector2(wide*0.7,words*0.35),words*11.0)
+		else: # one corridor: names above the places, on two lines in turn so that long ones do not meet
+			write(place,at-Vector2(words*5.0,wide),words*10.0,HORIZONTAL_ALIGNMENT_CENTER)
+			write(names,at-Vector2(words*9.0,wide+line_height()*(1+data.places.keys().find(place)%2)),words*18.0,HORIZONTAL_ALIGNMENT_CENTER)
+		hits.append([Rect2(at-Vector2(wide,wide)*0.6,Vector2(wide,wide)*1.2),place+(": "+names if not names.is_empty() else "")])
 
 func draw_refills() -> void:
 	var names: float=minf(size.x*0.3,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)

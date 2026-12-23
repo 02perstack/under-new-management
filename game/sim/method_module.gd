@@ -128,6 +128,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 		out.metrics["service_loss_ok"]=out.consequence.ok
 		out.metrics["service_loss"]=out.consequence.mine
 	if list.is_empty(): return
+	if task.has("floor") and not cells.is_empty(): out["floor"]=_places_on_floor(task.floor,register,response.state,lang)
 	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.get("consequence",{}))
 	out["criteria"]=[]
 	for i in list.size():
@@ -146,6 +147,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var trips: Dictionary=_trips(list[i],register,response.state)
 				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
 				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
+				if not trips.is_empty(): out["floor"]=_rounds_on_floor(list[i],register,response.state,trips,lang)
 				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)] if trips.size()>1 else " %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(length)]
 			"refill":
 				var played: Array=refills(task.faces,register,response.state)
@@ -237,6 +239,39 @@ static func _trips(c: Dictionary, register: Dictionary, state: Dictionary) -> Di
 	for step in aisles:
 		if not aisles[step].is_empty(): out[step]=2.0*(aisles[step].keys().max()+aisles[step].values().reduce(func(a,b): return a+b,0.0))
 	return out
+
+## What the page draws of a plan on the map: {places {name: [along the front, into the aisle]}, trips [{name, stops, metres, times}]}.
+## A route criterion gives one trip per round. A task with `floor` {column, places {choice: [along, into]}, times {row: trips}}
+## gives one per row: the trips a day from the start to the place chosen for it, and back.
+static func _rounds_on_floor(c: Dictionary, register: Dictionary, state: Dictionary, trips: Dictionary, lang: String) -> Dictionary:
+	var out: Dictionary={"places":c.places,"trips":[]}
+	for step in Reg.column(register,str(c.column)).choices:
+		if not trips.has(str(step.id)): continue
+		var stops: Array=[]
+		for r in Reg.rows(register):
+			if str(Reg.value_of(register,state,str(r.id),str(c.column)))==str(step.id):
+				for stop in c.stops[str(r.id)]:
+					if not stop in stops: stops.append(stop)
+		stops.sort()
+		out.trips.append({"name":Text.pick(step.label,lang).get_slice(" (",0),"stops":stops,"metres":trips[str(step.id)],"times":1})
+	return out
+
+static func _places_on_floor(floor_map: Dictionary, register: Dictionary, state: Dictionary, lang: String) -> Dictionary:
+	var out: Dictionary={"places":{},"trips":[]}
+	var names: Dictionary={}
+	for step in Reg.column(register,str(floor_map.column)).choices:
+		names[str(step.id)]=Text.pick(step.label,lang).get_slice(":",0)
+		out.places[names[str(step.id)]]=floor_map.places[str(step.id)]
+	for r in Reg.rows(register):
+		var chosen=Reg.value_of(register,state,str(r.id),str(floor_map.column))
+		if chosen==null: continue
+		var at: Array=floor_map.places[str(chosen)]
+		out.trips.append({"name":Text.pick(r.label,lang).get_slice(":",0),"stops":[names[str(chosen)]],"metres":2.0*(float(at[0])+float(at[1])),"times":int(floor_map.times[str(r.id)])})
+	return out
+
+static func _floor_issue(floor_map: Dictionary, register: Dictionary) -> String:
+	var column: Dictionary=Reg.column(register,str(floor_map.get("column","")))
+	return "" if not column.get("choices",[]).is_empty() and column.choices.all(func(x): return floor_map.get("places",{}).get(str(x.id),[]).size()==2) and Reg.rows(register).all(func(r): return floor_map.get("times",{}).has(str(r.id))) else "floor needs a choice column, a place for every choice and times for every row"
 
 static func _route_issue(c: Dictionary, register: Dictionary) -> String:
 	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="choice" or not c.has("max"): return "needs a choice column and a max"
@@ -471,6 +506,9 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{}))}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
+			if task.has("floor"):
+				var bad_floor: String=_floor_issue(task.floor,m.registers[task.register])
+				if bad_floor!="": return "%s: %s" % [where,bad_floor]
 		"calculation","chart":
 			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
 			for item in task.items:
