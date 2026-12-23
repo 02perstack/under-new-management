@@ -161,6 +161,14 @@ func number_boxes() -> void:
 			await process_frame
 			await process_frame
 			check(box.value==seen[text],"a number box reads '%s' as %s, got %s (Enter: %s)" % [text,seen[text],box.value,by_enter])
+	# A page that redraws itself on an entry frees the box before the entry is read; a script error here fails the run.
+	var gone:=SpinBox.new()
+	root.add_child(gone)
+	gone.get_line_edit().text_changed.emit("5")
+	gone.get_line_edit().text_submitted.emit("5")
+	gone.free()
+	await process_frame
+	check(not is_instance_valid(gone),"a box can go in the middle of an entry")
 	box.step=0.01
 	L.select_locale("es")
 	for entry in [["1,5",1.5],["1.200",1200.0],["1.200,5",1200.5]]:

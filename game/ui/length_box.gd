@@ -25,11 +25,14 @@ static func shown(tenths: int) -> String:
 static func watch_typing(box: SpinBox) -> void:
 	var edit: LineEdit=box.get_line_edit()
 	var typed_text: Array=[""]
+	var still: WeakRef=weakref(box) # an entry can redraw the page, and then the box is gone before it is read
 	var read: Callable=func():
-		var text: String=typed_text[0].trim_suffix(box.suffix).strip_edges()
+		var here: SpinBox=still.get_ref()
+		if here==null: return
+		var text: String=typed_text[0].trim_suffix(here.suffix).strip_edges()
 		typed_text[0]=""
-		var value: Variant=L.typed_whole(text) if box.step==floorf(box.step) else L.typed_number(text)
-		if value!=null: box.value=value
+		var value: Variant=L.typed_whole(text) if here.step==floorf(here.step) else L.typed_number(text)
+		if value!=null: here.value=value
 	edit.text_changed.connect(func(text: String): typed_text[0]=text)
 	edit.text_submitted.connect(func(_text): read.call(),CONNECT_DEFERRED) # Godot's own reading is deferred too, and comes first
 	edit.editing_toggled.connect(func(on: bool): if not on: read.call(),CONNECT_DEFERRED)
