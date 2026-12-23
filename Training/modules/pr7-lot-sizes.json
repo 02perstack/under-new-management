@@ -537,8 +537,8 @@
 				"rivals": [
 					{
 						"label": {
-							"en": "A lot every week",
-							"es": "Un lote cada semana"
+							"en": "Every week (press too full)",
+							"es": "Cada semana (prensa llena)"
 						},
 						"cells": {
 							"w1.brackets": 40.0,
@@ -557,8 +557,8 @@
 					},
 					{
 						"label": {
-							"en": "A lot every two weeks",
-							"es": "Un lote cada dos semanas"
+							"en": "Every two weeks (press too full)",
+							"es": "Cada dos semanas (prensa llena)"
 						},
 						"cells": {
 							"w1.brackets": 100.0,
