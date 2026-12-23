@@ -75,6 +75,14 @@
 			"url": "https://acta.uni-obuda.hu/Stojanovic_Regodic_76.pdf",
 			"jurisdiction": "Serbia",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Kentucky, 'Inventory Management Definition', course notes page (no author or date shown)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.uky.edu/~dsianita/300/inventory.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -111,9 +119,19 @@
 				"es": "Clasificar ocho artículos por valor"
 			},
 			"brief": {
-				"en": "Work out each item's yearly value (units x price) for the eight stock items. Rank them from largest to smallest. Then class them: A = items up to a running total of 80% of all value, B = up to 95%, C = the rest (exactly 80% or 95% belongs to the lower class).",
-				"es": "Calcula el valor anual (unidades x precio) de ocho artículos. Ordénalos de mayor a menor. Luego clasifícalos: A = artículos hasta un acumulado de 80% del valor total, B = hasta 95%, C = el resto (exactamente 80% o 95% pertenece a la clase menor)."
+				"en": "Work out each item's yearly value (units x price) for the eight stock items. Rank them from largest to smallest. Then class them: A = items up to a running total of 80% of all value, B = up to 95%, C = the rest (an item that lands exactly on 80% is still A, and one exactly on 95% is still B).",
+				"es": "Calcula el valor anual (unidades x precio) de ocho artículos. Ordénalos de mayor a menor. Luego clasifícalos: A = artículos hasta un acumulado de 80% del valor total, B = hasta 95%, C = el resto (un artículo que cae justo en 80% sigue siendo A, y uno justo en 95% sigue siendo B)."
 			},
+			"sheet": [
+				{
+					"en": "Units a year and price are in the row names. All eight items together: $100,000 a year.",
+					"es": "Las unidades al año y el precio están en los nombres de las filas. Los ocho artículos juntos: $100,000 al año."
+				},
+				{
+					"en": "Running total: A up to 80%, B up to 95%, C the rest.",
+					"es": "Acumulado: A hasta 80%, B hasta 95%, C el resto."
+				}
+			],
 			"data": {
 				"total_value": 100000
 			},
@@ -138,6 +156,16 @@
 				"en": "For six of the items, the twelve months of demand are in the table. Work out the coefficient of variation (standard deviation / mean, in percent, sample standard deviation). Class each X (to 25%), Y (over 25% to 50%) or Z (over 50%). Then choose a stock rule for each, using the A, B or C class in its name.",
 				"es": "Para seis de los artículos, la demanda de doce meses está en la tabla. Calcula el coeficiente de variación (desviación estándar / media, en porcentaje, desviación muestral). Clasifica cada uno X (hasta 25%), Y (sobre 25% hasta 50%) o Z (sobre 50%). Luego elige una regla de existencias para cada uno, usando la clase A, B o C de su nombre."
 			},
+			"sheet": [
+				{
+					"en": "Units used in each of the 12 months are in the row names.",
+					"es": "Las unidades usadas en cada uno de los 12 meses están en los nombres de las filas."
+				},
+				{
+					"en": "Variation: X up to 25%, Y over 25% to 50%, Z over 50%.",
+					"es": "Variación: X hasta 25%, Y sobre 25% hasta 50%, Z sobre 50%."
+				}
+			],
 			"data": {
 				"series": {
 					"a": [
@@ -227,8 +255,8 @@
 				}
 			},
 			"imperfect": {
-				"en": "Twelve months include one year-end stock-out for motor starters. A rule that is wrong ties up cash in the A items or stops a line.",
-				"es": "Los doce meses incluyen un faltante de fin de año en arranques de motor. Una regla equivocada inmoviliza efectivo en los A o detiene una línea."
+				"en": "Twelve months include one year-end stock-out for motor starters. A rule that is wrong ties up cash in the A items or stops a line. The months come from a different year than the yearly totals in the first task.",
+				"es": "Los doce meses incluyen un faltante de fin de año en arranques de motor. Una regla equivocada inmoviliza efectivo en los A o detiene una línea. Los meses son de un año distinto al de los totales anuales de la primera tarea."
 			},
 			"task": {
 				"type": "register",
@@ -276,7 +304,10 @@
 				"items": [
 					{
 						"id": "i38",
-						"label": "CV of item 38 (%)",
+						"label": {
+							"en": "CV of item 38 (%)",
+							"es": "CV del artículo 38 (%)"
+						},
 						"expect": {
 							"value": 25.1
 						},
@@ -299,7 +330,10 @@
 					},
 					{
 						"id": "i19",
-						"label": "CV of item 19 (%)",
+						"label": {
+							"en": "CV of item 19 (%)",
+							"es": "CV del artículo 19 (%)"
+						},
 						"expect": {
 							"value": 34.0
 						},
@@ -322,7 +356,10 @@
 					},
 					{
 						"id": "i44",
-						"label": "CV of item 44 (%)",
+						"label": {
+							"en": "CV of item 44 (%)",
+							"es": "CV del artículo 44 (%)"
+						},
 						"expect": {
 							"value": 65.3
 						},
@@ -345,7 +382,10 @@
 					},
 					{
 						"id": "i16",
-						"label": "CV of item 16 (%)",
+						"label": {
+							"en": "CV of item 16 (%)",
+							"es": "CV del artículo 16 (%)"
+						},
 						"expect": {
 							"value": 113.0
 						},
@@ -381,6 +421,16 @@
 				"en": "Choose a rule for each of four parts and say why. The storekeeper has 8 hours a month for them: tight control takes 4 hours per item, forecast buying 2, buying to order 1, two-bin 0.5.",
 				"es": "Elige una regla para cada una de cuatro piezas y di por qué. El encargado del almacén tiene 8 horas al mes para ellas: el control estricto toma 4 horas por artículo, comprar según pronóstico 2, comprar bajo pedido 1 y dos cajones 0.5."
 			},
+			"sheet": [
+				{
+					"en": "Time available: 8 hours a month for the four parts.",
+					"es": "Tiempo disponible: 8 horas al mes para las cuatro piezas."
+				},
+				{
+					"en": "Hours a month per item: tight control 4, forecast buying 2, buying to order 1, two-bin 0.5.",
+					"es": "Horas al mes por artículo: control estricto 4, comprar según pronóstico 2, comprar bajo pedido 1, dos cajones 0.5."
+				}
+			],
 			"data": {
 				"hours_limit": 8
 			},
@@ -505,29 +555,29 @@
 				{
 					"id": "h",
 					"label": {
-						"en": "Labels: 2,000 a year at $0.2",
-						"es": "Etiquetas: 2,000 al año a $0.2"
+						"en": "Labels: 100 rolls a year at $4",
+						"es": "Etiquetas: 100 rollos al año a $4"
 					}
 				},
 				{
 					"id": "c",
 					"label": {
-						"en": "Hydraulic seals: 2,500 a year at $4",
-						"es": "Sellos hidráulicos: 2,500 al año a $4"
+						"en": "Hydraulic seals: 800 a year at $12.50",
+						"es": "Sellos hidráulicos: 800 al año a $12.50"
 					}
 				},
 				{
 					"id": "a",
 					"label": {
-						"en": "Pump kits: 400 a year at $125",
-						"es": "Kits de bomba: 400 al año a $125"
+						"en": "Pump kits: 1,250 a year at $40",
+						"es": "Kits de bomba: 1,250 al año a $40"
 					}
 				},
 				{
 					"id": "e",
 					"label": {
-						"en": "Gloves: 5,000 a year at $0.5",
-						"es": "Guantes: 5,000 al año a $0.5"
+						"en": "Gloves: 250 boxes a year at $10",
+						"es": "Guantes: 250 cajas al año a $10"
 					}
 				},
 				{
@@ -540,22 +590,22 @@
 				{
 					"id": "g",
 					"label": {
-						"en": "Bolts: 6,000 a year at $0.1",
-						"es": "Tornillos: 6,000 al año a $0.1"
+						"en": "Bolts: 6,000 a year at $0.10",
+						"es": "Tornillos: 6,000 al año a $0.10"
 					}
 				},
 				{
 					"id": "d",
 					"label": {
-						"en": "Filters: 2,000 a year at $2.5",
-						"es": "Filtros: 2,000 al año a $2.5"
+						"en": "Filters: 625 a year at $8",
+						"es": "Filtros: 625 al año a $8"
 					}
 				},
 				{
 					"id": "f",
 					"label": {
-						"en": "Fuses: 3,000 a year at $0.5",
-						"es": "Fusibles: 3,000 al año a $0.5"
+						"en": "Spare gearbox: 1 a year at $1,500",
+						"es": "Caja reductora de repuesto: 1 al año a $1,500"
 					}
 				}
 			],
@@ -1480,6 +1530,16 @@
 			"en": "Rank four clinic items by yearly value and class them with the same limits. Then choose a stock rule for each; the defibrillator pads are the hard one.",
 			"es": "Ordena cuatro artículos de una clínica por valor anual y clasifícalos con los mismos límites. Luego elige una regla de existencias para cada uno; los parches de desfibrilador son el caso difícil."
 		},
+		"sheet": [
+			{
+				"en": "Units a year and price are in the row names. All four items together: $100,000 a year.",
+				"es": "Las unidades al año y el precio están en los nombres de las filas. Los cuatro artículos juntos: $100,000 al año."
+			},
+			{
+				"en": "Running total: A up to 80%, B up to 95%, C the rest.",
+				"es": "Acumulado: A hasta 80%, B hasta 95%, C el resto."
+			}
+		],
 		"data": {
 			"total_value": 100000
 		},
@@ -1834,8 +1894,25 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "rank_ok",
-						"eq": false
+						"metric": "pick.f.abc",
+						"in": [
+							"A",
+							"B"
+						]
+					},
+					{
+						"metric": "pick.g.abc",
+						"in": [
+							"A",
+							"B"
+						]
+					},
+					{
+						"metric": "pick.x4.abc",
+						"in": [
+							"A",
+							"B"
+						]
 					}
 				]
 			}
@@ -1857,12 +1934,23 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.b.xyz",
-						"eq": false
+						"metric": "misconception.cv_confused",
+						"eq": true
 					},
 					{
-						"metric": "ok.a.xyz",
-						"eq": false
+						"metric": "pick.a.xyz",
+						"in": [
+							"Y",
+							"Z"
+						]
+					},
+					{
+						"metric": "pick.b.xyz",
+						"eq": "X"
+					},
+					{
+						"metric": "pick.h.xyz",
+						"eq": "X"
 					}
 				]
 			}
@@ -1878,13 +1966,24 @@
 				"es": "ABC trata de dinero. Un artículo barato que detiene la atención o una línea necesita un mínimo de existencias sea cual sea su clase."
 			},
 			"exposed_by": [
+				"s4",
 				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.x4.rule",
-						"eq": false
+						"metric": "pick.x4.rule",
+						"in": [
+							"to_order",
+							"forecast_buy"
+						]
+					},
+					{
+						"metric": "pick.estop.rule",
+						"in": [
+							"to_order",
+							"forecast_buy"
+						]
 					}
 				]
 			}
@@ -1954,6 +2053,14 @@
 			{
 				"cite": "Stojanović, M. and Regodić, D. (University of Singidunum), 'The Significance of the Integrated Multicriteria ABC-XYZ Method for the Inventory Management Process', Acta Polytechnica Hungarica 14(5), 2017, section 2 and section 3, Table 6",
 				"status": "confirmed"
+			},
+			{
+				"cite": "University of Kentucky, 'Inventory Management Definition', course notes page (no author or date shown)",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://www.uky.edu/~dsianita/300/inventory.html",
+				"jurisdiction": "United States",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [

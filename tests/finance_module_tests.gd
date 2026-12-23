@@ -19,7 +19,7 @@ func expect_of(m: Dictionary, sid: String, item_id: String) -> float:
 # US10: published figures from 19 CFR 152.103 (example 4: $2,200, freight and insurance excluded) and trade.gov "Determine
 # total export price" ($13,500, $675, $2,693.25). Every duty rate in the lesson's own case is invented.
 func us10() -> void:
-	var p: Dictionary=Walk.walk(self,"us10-tariff-cost.json",3)
+	var p: Dictionary=Walk.walk(self,"us10-tariff-cost.json",4)
 	var m: Dictionary=p.module
 	check(expect_of(m,"s2","tv")==1850.0+350.0 and expect_of(m,"s2","cif")==10000.0+1000.0+2500.0 and near(expect_of(m,"s2","duty"),0.05*13500.0,0.001) and near(expect_of(m,"s2","vat"),0.19*(13500.0+675.0),0.001),"US10 published: 2,200; 13,500; 675; 2,693.25")
 	check(near(4000.0*1.10+600.0,5000.0,0.001) and near(6000.0*1.15+900.0,7800.0,0.001) and near(2500.0*1.12+400.0,3200.0,0.001),"US10 s3: overseas landed figures 5,000, 7,800 and 3,200")
@@ -37,6 +37,17 @@ func us10() -> void:
 	check(not ok.call(plan.call(["home","overseas","overseas"],said)) and not plan.call(["home","home","home"],said)["crit.budget"] and not plan.call(["overseas","overseas","home"],said)["crit.home"],"US10 create: unproven origin, overspend or too little home purchase fails")
 	Rubric.record(p.book,"s3",one,10)
 	Rubric.record(p.wrong,"s3",plan.call(["overseas","overseas","overseas"],""),10)
+	var judge=func(change: Dictionary) -> Dictionary:
+		var cells: Dictionary={"c1.verdict":"shown","c2.verdict":"ask","c3.verdict":"ask","c4.verdict":"ask","c5.verdict":"shown"}.merged(change,true)
+		for i in 5: cells["c%d.reason" % (i+1)]="Read from the two quotes."
+		return Module.check_task(m,"q1",{"state":{"cells":cells,"order":[]}},"en").metrics
+	Rubric.record(p.book,"q1",judge.call({}),10)
+	Rubric.record(p.wrong,"q1",judge.call({"c1.verdict":"ask","c2.verdict":"shown"}),10)
+	for slip in [["c2","shown",["lowest_landed_wins"]],["c4","shown",["lowest_landed_wins"]],["c1","ask",[]]]:
+		var judged: Dictionary=Rubric.new_book()
+		Rubric.record(judged,"q1",judge.call({slip[0]+".verdict":slip[1]}),1)
+		check(Rubric.misconceptions(m,judged,"en").map(func(x): return x.id)==slip[2],"US10 q1: %s judged '%s' names %s" % slip)
+	check(near(expect_of(m,"s1","landed")-11200.0,200.0,0.001),"US10 q1: quote B is 200 below the landed figure of quote A")
 	Walk.grade(self,"us10-tariff-cost.json",p)
 
 # HP11: published figures from OpenStax, Principles of Accounting vol. 2, section 10.3 (Thermal Mugs lids: $210,000 to buy,
@@ -91,6 +102,14 @@ func run() -> void:
 	check(expect_of(m4,"f1","be_units")==30000.0/(120.0-45.0) and near(expect_of(m4,"f1","cm_ratio"),62.5,0.0001),"FI4 follow-up: 400 visits, 62.5%")
 	# Published worked example: OpenStax, Principles of Accounting vol. 2, section 3.2 (the birdbath): $80, 225 units, $22,500, 425 units for $16,000.
 	check(expect_of(m4,"s4","cm")==100.0-20.0 and expect_of(m4,"s4","be_units")==225.0 and 18000.0/80.0==225.0 and expect_of(m4,"s4","be_rev")==22500.0 and expect_of(m4,"s4","target")==425.0 and (18000.0+16000.0)/80.0==425.0,"FI4 published: 225 units, $22,500 and 425 units")
+	# Published ratio, margin of safety and choice of cost structure: OpenStax 3.2 (80%); ACCA (sales 20,000, break-even 10,000: 50%);
+	# Drane and Faramarzi 7.6 (A $160,000 + $150, B $200,000 + $100: equal at 800; at 1,000 units $310,000 and $300,000).
+	var ratio=func(price: float, variable: float) -> float: return 100.0*(price-variable)/price
+	var margin=func(sales: float, even: float) -> float: return 100.0*(sales-even)/sales
+	var equal_at=func(fixed_a: float, unit_a: float, fixed_b: float, unit_b: float) -> float: return (fixed_b-fixed_a)/(unit_a-unit_b)
+	check(near(ratio.call(100,20),80.0,0.001) and near(ratio.call(25,15),expect_of(m4,"s1","cm_ratio"),0.001),"FI4 published: contribution ratio 80%")
+	check(near(margin.call(20000,200000.0/(50.0-30.0)),50.0,0.001) and near(margin.call(2600,2000),expect_of(m4,"s2","mos_pct"),0.01),"FI4 published: margin of safety 50%")
+	check(equal_at.call(160000,150,200000,100)==800.0 and 160000+150*1000==310000 and 200000+100*1000==300000 and equal_at.call(20000,15,38000,9)==expect_of(m4,"s3","indiff"),"FI4 published: two cost structures are equal at 800 units")
 	var lines=func(choices: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 3:
@@ -130,6 +149,9 @@ func run() -> void:
 	check(near(Stats.payback(pub5.flows_1).uniform_years,5.33,0.005) and near(expect_of(m5,"s4","payback"),5.33,0.001),"FI5 published: payback 5.33 years")
 	check(near(Stats.npv(pub5.flows_2,0.10),16640,10.0) and near(expect_of(m5,"s4","npv"),Stats.npv(pub5.flows_2,0.10),1.0),"FI5 published: NPV 16,640 (16,631 exactly)")
 	check(near(Stats.irr(pub5.flows_3).rate*100.0,8.0,0.001) and expect_of(m5,"s4","irr")==8.0,"FI5 published: IRR 8%")
+	# Published two rates: Penn State EME 801: -10, 21, -11 has an IRR at 0% and at 10%.
+	var twice: Array=[-10,21,-11]
+	check(near(Stats.npv(twice,0.0),0.0,0.0001) and near(Stats.npv(twice,0.10),0.0,0.0001) and Stats.irr(twice).status=="ambiguous","FI5 published: two IRRs, 0% and 10%")
 	for pair in [[[-30000,8000,8000,8000,8000],-4641],[[-100000,20000,30000,40000,80000],27669],[[-60000,25000,25000,25000],2171],[[-80000,30000,30000,30000,30000],15096]]:
 		check(near(Stats.npv(pair[0],0.10),pair[1],1.0),"FI5 s5: the plan's NPV %d matches the engine" % pair[1])
 	var cplan=func(picks: Array, reason: String) -> Dictionary:

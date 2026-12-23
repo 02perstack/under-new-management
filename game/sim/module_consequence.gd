@@ -12,6 +12,11 @@ static func cost_of_failure(m: Dictionary) -> float:
 	return float(m.repair_hours)*float(m.loss_per_hour)+float(m.repair_cost)+float(m.get("safety_cost",0))
 
 static func loss(spec: Dictionary, order: Array, choices: Dictionary={}) -> Dictionary:
+	var r: Dictionary=exact_loss(spec,order,choices)
+	return {"loss":int(round(r.loss)),"served":r.served,"hours_used":int(round(r.hours))}
+
+## The same before rounding: {loss, served, hours}.
+static func exact_loss(spec: Dictionary, order: Array, choices: Dictionary={}) -> Dictionary:
 	var total: float=0.0
 	var left: float=float(spec.budget_hours)
 	var served: Array=[]
@@ -40,7 +45,7 @@ static func loss(spec: Dictionary, order: Array, choices: Dictionary={}) -> Dict
 		var failures: float=float(m.rate)*float(spec.horizon_hours)/1000.0*(1.0-float(cut.get(id,0.0)))
 		total+=failures*cost_of_failure(m)
 	total+=cost
-	return {"loss":int(round(total)),"served":served,"hours_used":int(round(float(spec.budget_hours)-left))}
+	return {"loss":total,"served":served,"hours":float(spec.budget_hours)-left}
 
 ## {mine, reference, none: whole-dollar losses, served: the player's serviced ids, ok: within tolerance of the reference}.
 static func run(spec: Dictionary, order: Array, choices: Dictionary={}) -> Dictionary:
@@ -67,24 +72,23 @@ static func criteria(spec: Dictionary, list: Array, cells: Dictionary, rows: Arr
 		out.append({"id":str(c.id),"ok":ok})
 	return out
 
-## The cheapest plan that fits the hours and does every mandatory row, found by trying every plan (a few hundred).
+## The cheapest plan that fits the hours and does every mandatory row. The loss is a sum over the machines, so for each
+## number of hours left only the cheapest way to get there has to be kept.
 static func best_loss(spec: Dictionary, list: Array) -> int:
 	var must: Array=[]
 	for c in list:
 		if str(c.kind)=="mandatory": must.append_array(c.rows)
-	var plans: Array=[{}]
+	var cheapest: Dictionary={float(spec.budget_hours):0.0} # hours left: lowest loss so far
 	for id in spec.machines:
-		var next: Array=[]
-		for p in plans:
-			for task in ["none"]+spec.tasks.keys():
-				var q: Dictionary=p.duplicate()
-				q[id]=task
-				next.append(q)
-		plans=next
-	var best: int=-1
-	for p in plans:
-		var r: Dictionary=loss(spec,spec.machines.keys(),p)
-		var fits: bool=p.keys().all(func(id): return p[id]=="none" or id in r.served) and must.all(func(id): return str(id) in r.served)
-		if fits and (best<0 or r.loss<best): best=r.loss
-	return best
-
+		var alone: Dictionary=spec.merged({"machines":{id:spec.machines[id]}},true)
+		var next: Dictionary={}
+		for task in ["none"]+spec.tasks.keys():
+			var r: Dictionary=exact_loss(alone,[id],{id:task})
+			var done: bool=id in r.served
+			if not done and (task!="none" or must.any(func(row): return str(row)==str(id))): continue
+			for left in cheapest:
+				if r.hours>left: continue
+				var after: float=left-r.hours
+				next[after]=minf(next.get(after,INF),cheapest[left]+r.loss)
+		cheapest=next
+	return -1 if cheapest.is_empty() else int(round(cheapest.values().min()))

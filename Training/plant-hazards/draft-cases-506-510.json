@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft noise-exposure and workplace hazard scenarios (#506-#510). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and read on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft noise-exposure and workplace hazard scenarios (#506-#510). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and read on 2026-12-21. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -39,7 +39,15 @@
             "benefit": "El ruido se elimina en origen, así que no llega a nadie de la planta, ni ahora ni después.",
             "cost": "La prensa se para durante el cambio y el pedido llega tarde.",
             "debrief": "Eliminar la fuente costó más tiempo ahora, pero protege a todos los que trabajan cerca de la prensa, no solo a quienes llevan protección. Hasta que se haga el cambio, los operarios siguen necesitando protección auditiva."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "enclose-and-move",
@@ -54,7 +62,23 @@
             "benefit": "La exposición baja para la gente cercana sin esperar a una reforma larga.",
             "cost": "La cabina tarda en diseñarse y la prensa es más difícil de ajustar.",
             "debrief": "La cabina reduce la exposición desde la fuente; es defendible cuando la fuente aún no puede cambiar. La protección auditiva cubre el intervalo mientras se construye la cabina."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              26
+            ],
+            [
+              10,
+              "away",
+              [
+                1
+              ],
+              14
+            ]
+          ]
         },
         {
           "id": "protection-only",
@@ -69,7 +93,15 @@
             "benefit": "La producción se mantiene según el plan y nada cambia en la planta.",
             "cost": "La exposición continúa, y la protección solo sirve si se lleva siempre.",
             "debrief": "La protección es el último control. Confiar solo en ella deja la fuente funcionando y la exposición igual."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -156,6 +188,19 @@
       "basis": {
         "version": 1,
         "digest": "695e784e581c6169"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The model measures no sound level and does not count hearing protection. The enclosure goes up while the press runs, and planning it takes the floor lead 14 minutes.",
+        "es": {
+          "note": "El modelo no mide el nivel de ruido ni cuenta la protección auditiva. El cerramiento se monta con la prensa en marcha y prepararlo ocupa 14 minutos a la persona encargada de planta."
+        }
       }
     },
     {
@@ -184,7 +229,15 @@
             "benefit": "Se genera menos contaminante desde el principio, así que la zona se mantiene más limpia a cualquier producción.",
             "cost": "Los cambios de proceso necesitan pruebas, y la producción puede bajar mientras se prueba el método.",
             "debrief": "Cambiar el proceso elimina la mayor parte del polvo en su origen; la campana tiene menos que captar. Los operarios siguen necesitando protección respiratoria mientras se prueba el nuevo método."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "extract-at-source",
@@ -199,7 +252,15 @@
             "benefit": "El contaminante se capta donde empieza, sin cambiar el trabajo.",
             "cost": "La campana necesita mantenimiento y puede no captar todo con el lote más grande.",
             "debrief": "La extracción en el origen es defendible cuando se prueba a plena producción, no solo cuando se instala. Vuelve a probarla cuando cambie el proceso o la ventilación."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              25
+            ]
+          ]
         },
         {
           "id": "masks-only",
@@ -214,7 +275,15 @@
             "benefit": "La producción se mantiene alta y no hay que cambiar ni comprar nada.",
             "cost": "Todos en la zona respiran el polvo, y las mascarillas se empañan y se quitan en las tandas largas.",
             "debrief": "Las mascarillas son el último control; confiar solo en ellas deja el contaminante en el aire."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -292,6 +361,18 @@
       "basis": {
         "version": 1,
         "digest": "e189a063c099a619"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The model measures no dust. The trials of the new method and the test of the hood are played as time with the machine stopped, and masks are not counted.",
+        "es": {
+          "note": "El modelo no mide el polvo. Las pruebas del nuevo método y la comprobación de la campana se representan como tiempo con la máquina parada, y las mascarillas no se cuentan."
+        }
       }
     },
     {
@@ -299,7 +380,7 @@
       "issue": 508,
       "title": "The cheaper product with the unfamiliar label",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Chemical",
       "situation": "A cheaper degreaser arrives in a drum with a short safety data sheet. The buyer has already promised it to the cleaning crew for Monday. Nobody on the floor has used it before.",
       "evidence_trail": [
         "The safety data sheet runs to four pages and lists two hazards that the current product does not have.",
@@ -320,7 +401,8 @@
             "benefit": "Los riesgos se conocen antes de que nadie se exponga, y el equipo mantiene un producto conocido.",
             "cost": "El producto más barato se retrasa y el ahorro se pierde durante un mes.",
             "debrief": "Retener el bidón hasta conocer sus riesgos cuesta poco comparado con exponer al equipo a un producto desconocido."
-          }
+          },
+          "sim": []
         },
         {
           "id": "change-handling",
@@ -335,7 +417,15 @@
             "benefit": "El producto puede usarse si los riesgos están controlados antes de que el equipo lo toque.",
             "cost": "Los cambios de manejo llevan tiempo y dependen de que el equipo los siga siempre.",
             "debrief": "Cambiar el manejo solo es defendible si los controles están en marcha y se comprueban antes del primer uso. Eso incluye formar al equipo sobre cada peligro nuevo antes de que lo manipule."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              30
+            ]
+          ]
         },
         {
           "id": "use-as-supplied",
@@ -350,7 +440,15 @@
             "benefit": "El calendario del lunes se mantiene y el ahorro se conserva.",
             "cost": "El equipo maneja un producto cuyos riesgos nadie ha evaluado, en una sala sin extracción.",
             "debrief": "La tranquilidad general de un proveedor no es una evaluación de los riesgos en tu propia sala."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -428,6 +526,18 @@
       "basis": {
         "version": 1,
         "digest": "7a7eb4852c166fbe"
+      },
+      "sim": {
+        "run_to": 45,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The drum is played as a hazard at one work place. The month of lost saving is not in the model.",
+        "es": {
+          "note": "El bidón se representa como un peligro en un puesto de trabajo. El ahorro perdido durante el mes no está en el modelo."
+        }
       }
     },
     {
@@ -456,7 +566,15 @@
             "benefit": "Se reducen la carga y el alcance para todos los del puesto, no solo para los más afectados.",
             "cost": "Recolocar el puesto lleva un día y puede ralentizar la línea un rato.",
             "debrief": "Cambiar el alcance elimina la causa de la tensión en lugar de pedir a la gente que la aguante."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              40
+            ]
+          ]
         },
         {
           "id": "add-equipment",
@@ -471,7 +589,24 @@
             "benefit": "La elevación se comparte con el equipo y cada caja se alcanza a menor distancia.",
             "cost": "El equipo necesita revisión, espacio y formación, y quizá no resuelva la repetición por sí solo.",
             "debrief": "El equipo es defendible cuando cambia el alcance o la fuerza. Una herramienta que solo añade pasos no lo es."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              21
+            ],
+            [
+              6,
+              "away",
+              [
+                0,
+                2
+              ],
+              14
+            ]
+          ]
         },
         {
           "id": "rest-only",
@@ -486,7 +621,31 @@
             "benefit": "El objetivo no cambia y el puesto sigue funcionando igual.",
             "cost": "La tensión vuelve cada turno porque el trabajo en sí no ha cambiado.",
             "debrief": "El descanso ayuda a la persona un tiempo, pero deja el alcance, la fuerza y la repetición que causan el dolor. La rotación y las pausas pueden apoyar un rediseño, no sustituirlo."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ],
+            [
+              15,
+              "away",
+              [
+                0
+              ],
+              10
+            ],
+            [
+              35,
+              "away",
+              [
+                2
+              ],
+              10
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -564,6 +723,19 @@
       "basis": {
         "version": 1,
         "digest": "61ef9473a3c01375"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "A day spent changing the station is played as 35 minutes. The training on the new equipment and the longer rests are time off the floor. The model does not measure strain.",
+        "es": {
+          "note": "Un día de cambios en el puesto se representa en 35 minutos. La formación con el equipo nuevo y los descansos más largos son tiempo fuera de planta. El modelo no mide el esfuerzo físico."
+        }
       }
     },
     {
@@ -571,7 +743,7 @@
       "issue": 510,
       "title": "A hot week and a large order",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Heat",
       "situation": "The forecast is 36 degrees for the week. A large order has landed with a short deadline, and the warehouse crew works in a steel shed where the afternoon temperature climbs above the rest of the site.",
       "evidence_trail": [
         "Last summer's heat log shows the shed reached the top of the heat band twice in the afternoons.",
@@ -592,7 +764,30 @@
             "benefit": "La exposición a la parte más calurosa del día baja, y el trabajo se hace igual.",
             "cost": "Los inicios tempranos cuestan horas extra, y el cliente puede preguntar por qué se movió el pedido.",
             "debrief": "Cambiar el horario protege al equipo de las horas peores y cumple la promesa de otra forma."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "tired",
+              [
+                0,
+                1,
+                2
+              ],
+              400
+            ],
+            [
+              30,
+              "away",
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              41
+            ]
+          ]
         },
         {
           "id": "cool-and-rotate",
@@ -607,7 +802,60 @@
             "benefit": "El equipo cumple el pedido mientras el enfriamiento y las pausas están en marcha.",
             "cost": "El enfriamiento solo funciona si se mantiene, y un objetivo diario menor retrasa la entrega.",
             "debrief": "Enfriar con pausas rotadas es defendible si el equipo puede descansar y el trabajo sigue el ritmo del calor. Los ventiladores solos no bastan: por encima de unos 35 grados Celsius, mover más aire deja de ayudar."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              20
+            ],
+            [
+              20,
+              "tired",
+              [
+                0,
+                1,
+                2
+              ],
+              400
+            ],
+            [
+              28,
+              "report",
+              true,
+              34
+            ],
+            [
+              40,
+              "away",
+              [
+                0
+              ],
+              10
+            ],
+            [
+              50,
+              "away",
+              [
+                1
+              ],
+              10
+            ],
+            [
+              60,
+              "away",
+              [
+                0
+              ],
+              10
+            ]
+          ]
         },
         {
           "id": "push-through",
@@ -622,7 +870,36 @@
             "benefit": "Se cumple la fecha y nadie tiene que explicar un cambio al cliente.",
             "cost": "El equipo trabaja en las horas más calurosas, donde ya se sabe que ocurren golpes de calor.",
             "debrief": "Pedir que se aguante el calor conocido pone la salud de la gente en el calendario. Eso no es un plan."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                0,
+                1,
+                2,
+                3
+              ],
+              20
+            ],
+            [
+              20,
+              "tired",
+              [
+                0,
+                1,
+                2
+              ],
+              400
+            ],
+            [
+              30,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -700,6 +977,19 @@
       "basis": {
         "version": 1,
         "digest": "29137a6ff7961beb"
+      },
+      "sim": {
+        "run_to": 70,
+        "facts": [
+          "exposed",
+          "held",
+          "peak_fatigue",
+          "output"
+        ],
+        "note": "The hot hours start 30 minutes in. The early start is played as 20 more minutes at the beginning. The model has no temperature, so fatigue comes from the work alone.",
+        "es": {
+          "note": "Las horas de calor empiezan a los 30 minutos. El inicio temprano son 20 minutos más al principio. El modelo no tiene temperatura: la fatiga viene solo del trabajo."
+        }
       }
     }
   ]

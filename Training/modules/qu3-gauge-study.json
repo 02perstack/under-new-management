@@ -58,7 +58,7 @@
 			"type": "university",
 			"url": "https://peer.asee.org/introducing-che-sophomores-to-measurement-system-analysis-and-analysis-of-variance-through-experiential-learning.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Zhan, W. (Texas A&M University), Gauge R&R and Troubleshooting, ASEE Annual Conference 2016, paper 14565",
@@ -74,7 +74,7 @@
 			"type": "university",
 			"url": "https://uwaterloo.ca/business-and-industrial-statistics-research-group/sites/default/files/uploads/documents/rr-07-01_0.pdf",
 			"jurisdiction": "Canada",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, section 2.4.4.1, Analysis of repeatability",
@@ -82,7 +82,7 @@
 			"type": "government",
 			"url": "https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc441.htm",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -859,8 +859,8 @@
 		],
 		"data": {},
 		"imperfect": {
-			"en": "Equal means on one bore do not show that the operators agree elsewhere.",
-			"es": "Medias iguales en un agujero no demuestran acuerdo en otros."
+			"en": "One bore and no certified value: a difference here does not say who is right, or how they compare on other sizes.",
+			"es": "Un solo agujero y ningún valor certificado: una diferencia aquí no dice quién tiene razón ni cómo se comparan en otros tamaños."
 		},
 		"task": {
 			"type": "calculation",
@@ -1634,8 +1634,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.study.doubt",
-						"eq": false
+						"metric": "pick.study.doubt",
+						"eq": "ship"
 					}
 				]
 			}

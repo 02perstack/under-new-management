@@ -38,8 +38,8 @@
 			"id": "limits",
 			"bloom": "evaluate",
 			"text": {
-				"en": "Judge a claim in an unfamiliar case: say which numbers can be trusted, which need a source check, and who must review the legal step.",
-				"es": "Juzgar un caso nuevo: decir qué cifras son fiables, cuáles necesitan verificar la fuente y quién debe revisar el paso legal."
+				"en": "Judge what each state's figure is good for: which limit applies to an unfamiliar wage, and which figure may not be promised while the state is unsettled.",
+				"es": "Juzgar para qué sirve la cifra de cada estado: qué límite se aplica a un salario nuevo y qué cifra no se puede prometer mientras no se sepa qué estado rige."
 			}
 		},
 		{
@@ -325,7 +325,17 @@
 						}
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "Hurt on Monday; supervisor told on Friday of the same week.",
+					"es": "Lesión el lunes; aviso al supervisor el viernes de la misma semana."
+				},
+				{
+					"en": "New York: written notice within 30 days. California: tell the supervisor right away; after 30 days rights can be lost. In California the employer gives the claim form within one working day of learning of the injury.",
+					"es": "Nueva York: aviso escrito en 30 días. California: avisar al supervisor de inmediato; pasados 30 días se pueden perder derechos. En California la empresa entrega el formulario en un día laborable desde que conoce la lesión."
+				}
+			]
 		},
 		{
 			"id": "o1",
@@ -470,11 +480,97 @@
 								"estimate": 0,
 								"modified": 0,
 								"limits": 0,
-								"wait": 1,
+								"wait": 0,
 								"sick": 1,
 								"team": 1,
 								"full": 1,
-								"higher": 1
+								"higher": 0
+							},
+							"state": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 0
+							},
+							"details": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 0
+							},
+							"money": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 0
+							},
+							"return": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 1,
+								"team": 1,
+								"full": 1,
+								"higher": 0
+							}
+						},
+						"text": {
+							"en": "Nothing discourages the claim, exposes private details or pushes an unsafe return",
+							"es": "Nada desanima el caso, expone datos privados ni fuerza una vuelta insegura"
+						},
+						"why": {
+							"en": "Each of these can harm the worker or the claim.",
+							"es": "Cada una de estas cosas puede dañar a la persona o el caso."
+						},
+						"max": 0
+					},
+					{
+						"id": "prompt",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"first": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 1,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
 							},
 							"state": {
 								"care": 0,
@@ -485,10 +581,10 @@
 								"modified": 0,
 								"limits": 0,
 								"wait": 1,
-								"sick": 1,
-								"team": 1,
-								"full": 1,
-								"higher": 1
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
 							},
 							"details": {
 								"care": 0,
@@ -499,10 +595,10 @@
 								"modified": 0,
 								"limits": 0,
 								"wait": 1,
-								"sick": 1,
-								"team": 1,
-								"full": 1,
-								"higher": 1
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
 							},
 							"money": {
 								"care": 0,
@@ -513,10 +609,10 @@
 								"modified": 0,
 								"limits": 0,
 								"wait": 1,
-								"sick": 1,
-								"team": 1,
-								"full": 1,
-								"higher": 1
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
 							},
 							"return": {
 								"care": 0,
@@ -527,19 +623,105 @@
 								"modified": 0,
 								"limits": 0,
 								"wait": 1,
-								"sick": 1,
-								"team": 1,
-								"full": 1,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 0
+							}
+						},
+						"text": {
+							"en": "Nothing waits that has to start now",
+							"es": "No se deja esperando nada que deba empezar ya"
+						},
+						"why": {
+							"en": "First steps have short deadlines, and a late record is a weak one.",
+							"es": "Los primeros pasos tienen plazos cortos, y un registro tardío es un registro débil."
+						},
+						"max": 0
+					},
+					{
+						"id": "state",
+						"kind": "total",
+						"column": "action",
+						"amounts": {
+							"first": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 1
+							},
+							"state": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 1
+							},
+							"details": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 1
+							},
+							"money": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
+								"higher": 1
+							},
+							"return": {
+								"care": 0,
+								"both": 0,
+								"form": 0,
+								"private": 0,
+								"estimate": 0,
+								"modified": 0,
+								"limits": 0,
+								"wait": 0,
+								"sick": 0,
+								"team": 0,
+								"full": 0,
 								"higher": 1
 							}
 						},
 						"text": {
-							"en": "Nothing delays or discourages the claim, exposes private details or pushes an unsafe return",
-							"es": "Nada retrasa o desanima el caso, expone datos privados ni fuerza una vuelta insegura"
+							"en": "No state's figure is promised while the state is open",
+							"es": "No se promete la cifra de ningún estado mientras no se sepa cuál rige"
 						},
 						"why": {
-							"en": "Each of these can harm the worker or the claim.",
-							"es": "Cada una de estas cosas puede dañar a la persona o el caso."
+							"en": "The figure belongs to the governing state. A promise made from the other one has to be taken back.",
+							"es": "La cifra es la del estado que rige. Una promesa basada en el otro habrá que retirarla."
 						},
 						"max": 0
 					},
@@ -992,8 +1174,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Both right, including the minimum.",
-							"es": "Ambos correctos, incluido el mínimo."
+							"en": "Both right, including the minimum, and no figure promised before the state is settled.",
+							"es": "Ambos correctos, incluido el mínimo, y ninguna cifra prometida antes de saber qué estado rige."
 						},
 						"when": {
 							"all": [
@@ -1003,6 +1185,10 @@
 								},
 								{
 									"metric": "f1:ok.ny",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.state",
 									"eq": true
 								}
 							]
@@ -1032,13 +1218,21 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Nothing in the plan delays, discourages or exposes.",
-							"es": "Nada en el plan retrasa, desanima ni expone."
+							"en": "Nothing in the plan delays, discourages, exposes or promises.",
+							"es": "Nada en el plan retrasa, desanima, expone ni promete."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.prompt",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.state",
 									"eq": true
 								}
 							]
@@ -1058,6 +1252,14 @@
 							"all": [
 								{
 									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.prompt",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.state",
 									"eq": true
 								},
 								{
@@ -1167,12 +1369,74 @@
 						"eq": true
 					},
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "choice",
+						"eq": "one_state"
 					},
 					{
-						"metric": "crit.lawful",
-						"eq": false
+						"metric": "pick.first.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.state.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.details.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.money.action",
+						"eq": "higher"
+					},
+					{
+						"metric": "pick.return.action",
+						"eq": "higher"
+					}
+				]
+			}
+		},
+		{
+			"id": "time_to_wait",
+			"title": {
+				"en": "There are 30 days, so it can wait",
+				"es": "Hay 30 días, así que puede esperar"
+			},
+			"explain": {
+				"en": "The 30 days is an outer limit for notice. Care, the record and the claim form start at once.",
+				"es": "Los 30 días son el límite máximo para avisar. La atención, el registro y el formulario empiezan de inmediato."
+			},
+			"exposed_by": [
+				"s2",
+				"a1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"in": [
+							"wait",
+							"later"
+						]
+					},
+					{
+						"metric": "pick.first.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.state.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.details.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.money.action",
+						"eq": "wait"
+					},
+					{
+						"metric": "pick.return.action",
+						"eq": "wait"
 					}
 				]
 			}

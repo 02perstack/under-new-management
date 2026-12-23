@@ -74,6 +74,16 @@
 				"en": "Four presses ran. Two failed. Work out the MTBF.",
 				"es": "Cuatro prensas funcionaron. Dos fallaron. Calcula el MTBF."
 			},
+			"sheet": [
+				{
+					"en": "Press 1: 200 hours, failed. Press 2: 400 hours, failed.",
+					"es": "Prensa 1: 200 horas, falló. Prensa 2: 400 horas, falló."
+				},
+				{
+					"en": "Presses 3 and 4: 600 hours each, still running.",
+					"es": "Prensas 3 y 4: 600 horas cada una, siguen en marcha."
+				}
+			],
 			"data": {
 				"runs": [
 					{
@@ -162,6 +172,16 @@
 				"en": "Same presses. Repairs took 6 and 10 hours. Work out availability.",
 				"es": "Mismas prensas. Las reparaciones duraron 6 y 10 horas. Calcula la disponibilidad."
 			},
+			"sheet": [
+				{
+					"en": "Same presses: failed at 200 and 400 hours; two still running at 600 hours.",
+					"es": "Las mismas prensas: fallaron a las 200 y 400 horas; dos siguen en marcha con 600 horas."
+				},
+				{
+					"en": "Repairs: 6 hours and 10 hours.",
+					"es": "Reparaciones: 6 horas y 10 horas."
+				}
+			],
 			"data": {
 				"repairs": [
 					6,

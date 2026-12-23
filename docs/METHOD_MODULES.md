@@ -6,7 +6,7 @@ Modules aim at a draft [college-level standard](planning/college-level-standard.
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
-The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 53 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
+The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 57 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
 
 ## Copy MA1
 
@@ -14,7 +14,7 @@ The format example is `Training/modules/framework-example.json`. It is marked **
 
 1. Sources you have fetched and read, each with `type`, `url`, `jurisdiction`, `checked`; `disagreements` where they differ.
 2. A published worked example the module computes (`expect.stat`), asserted in its test against the printed figures.
-3. Facts in `sheet`, both languages (`data` shows raw English keys).
+3. Facts in `sheet`, both languages, with units. A test fails when a scenario has `data` and no `sheet`.
 4. A written reason for every accepted answer.
 5. A Create task: a register with `consequence` and `criteria`, and a test that two different plans pass and an unsafe one fails.
 
@@ -38,6 +38,7 @@ All are static functions in `stats.gd`. A bad input returns `NAN` (a number) or 
 - Basics: `mean`, `stdev` (sample; pass `true` for population), `percentile` (linear interpolation, like Excel PERCENTILE.INC).
 - Reliability: `reliability(runs)` where each run is `{"hours", "failed"}`. A unit still running has `failed: false` and counts as exposure. Gives MTBF, failure rate, and the "plain average" so you can show why it misleads. `mttr`, `availability` (MTBF / (MTBF + MTTR)), `oee` (same formula as the game's floor).
 - Forecasting: `moving_average`, `exponential_smoothing`, `forecast_error` (bias, MAD, MAPE, tracking signal). Error is forecast minus actual, so positive bias means over-forecasting.
+- Planning in periods: `project` (stock left after each period), `mrp` (net need, lots, safety stock, lead time and what is past due for one item).
 - Inventory: `eoq`, `z_for_service`, `lead_time_demand_sd`, `reorder_policy` (safety stock and reorder point with demand and lead-time variation).
 - Money: `npv`, `irr`, `payback`, `life_cycle_cost(costs, rate, salvage)` (present cost over one service horizon; salvage is a credit at the end). These call `investment_appraisal.gd`, so there is one definition. Appraisal decisions take whole-dollar flows and have no tax; see its header.
 - By name: `Stats.call_named("eoq", [1000, 10, 0.5])`. Module data uses this (see below).
@@ -94,7 +95,7 @@ Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), 
   - `expect` is `{"value": 900}` or `{"stat": "mtbf", "args": [[runs]]}` (the statistics library works out the answer, so data and formula cannot drift apart).
   - `errors` is a list of known slips: `{"near": 300, "tolerance": 1, "misconception": "average_failed_only", "why": "..."}`. A matching wrong answer shows that explanation and records the misconception.
 - `register`: `{"type": "register", "register": "risk"}`, naming an entry in `registers`.
-- A register task may add `consequence` and `criteria` to make it a Create task. Each criterion is `{id, kind, text, why}` with `kind` `within_hours`, `mandatory` (`rows`), `loss_within` (`pct`), `filled` (`column`, `min_length`), `total` (`column`, `min` and/or `max`, and for a choice column `amounts` `{row: {choice: n}}`) or `group_total` (`column`, `amounts` `{row: n}`, `max`, optional `before` pairs: line balance, workload per person); the last three need no `consequence`; it is recorded as the metric `crit.<id>`. The game checks that reasons exist, not that they are good.
+- A register task may add `consequence` and `criteria` to make it a Create task. Each criterion is `{id, kind, text, why}` with `kind` `within_hours`, `mandatory` (`rows`), `loss_within` (`pct`), `filled` (`column`, `min_length`), `total` (`column`, `min` and/or `max`, for a choice column `amounts` `{row: {choice: n}}`, and `show: true` to print the player's own total) or `group_total` (`column`, `amounts` `{row: n}`, `max`, optional `before` pairs: line balance, workload per person) or `balance` (rows are periods in order: `column` arrives `lead` rows later on top of `opening` and `receipts`, while `demand` (one number a row) and `uses` `{column: n per unit}` go out; what is left stays between `min` (0) and `max` every period: stock, schedules) or `route` (rows given the same choice in `column` share one trip; `stops` `{row: [places]}`, `places` `{place: [metres along the front, metres into the aisle]}`, `max` metres in all; the trip goes into each aisle and back out the same end); the last five need no `consequence`; it is recorded as the metric `crit.<id>`. The game checks that reasons exist, not that they are good.
 - `decision`: `{"type": "decision", "options": [{id, label, level 0-2, why}]}`. Use it only as the last step after the player has done a calculation or built a register. Picking from a list alone does not meet the standard.
 
 - `diagram`: `{"type": "diagram", "nodes": [{id, label}], "accept": [[[from, to], ...], ...], "why": text}`. `"meaning": "order"` accepts any links that give the same before-and-after order; the default `"links"` compares links exactly. `"acyclic": false` allows loops. Recorded as `ok.diagram`.
@@ -106,12 +107,13 @@ scales:  {"s5": {min, max, labels}}
 columns: [{id, kind: score|number|choice|text|computed, label, scale | choices | op+of(+weights)}]
 rows:    [{id, label}]
 rank:    {by: "risk", order: "desc", why_inconsistent: text}
-answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {"1": text}}},
+answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {"1": text}}}, # an error text may add "misconception": id
           rank: {accept: [[row ids...], ...], top: N, match: "order"|"set", why: text}}
 ```
 
 - Computed columns: `product`, `sum`, `weighted_sum`, `max`.
 - `accept` lists every answer you will accept. Add alternatives where experts differ (for example severity 4 or 5).
+- An `errors` entry may also name a misconception, as calculation errors do: `errors: {"none": {"en": "...", "es": "...", "misconception": "rare_means_ignore"}}`. That exact answer then records `misconception.rare_means_ignore`. Use this instead of `ok.<row>.<col>` = false, which any wrong or empty answer sets.
 - Cells not listed in `answer.cells` are not scored (free notes, judgement calls).
 - The ranking has two separate checks. **Consistent**: the order follows the player's own scores (they applied the method). **Matches**: the order is one of your accepted orders. A wrong score ranked correctly from itself is consistent but not matching.
 - Register limits: 40 rows, 12 columns. Rows are given by the module; the player does not add rows yet.
@@ -129,11 +131,11 @@ For each outcome, list levels from 0. Each level above 0 has a `when` condition 
 ```
 
 - Metrics are written `scenario:metric` and read from the **latest** attempt of that scenario.
-- Metrics that marking produces: `ok.<item id>`, `items_pct`, `complete`, `misconception.<id>`; for registers `cells_pct`, `complete`, `rank_consistent`, `rank_ok`, `ok.<row>.<col>`; for decisions `decision_level`, `ok.choice`.
+- Metrics that marking produces: `ok.<item id>`, `items_pct`, `complete`, `misconception.<id>`; for registers `cells_pct`, `complete`, `rank_consistent`, `rank_ok`, `ok.<row>.<col>`, `pick.<row>.<col>` (the option or score the player entered, absent while blank); for decisions `decision_level`, `ok.choice`, `choice` (the option chosen). `ok.…` is false for a blank answer too, so a misconception's `detect` should read `pick.…`, `choice` or `misconception.<id>`, which only a real wrong answer sets.
 - Operators: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`. `all` and `any` combine them. No evidence means false.
 - `pass`: `{min_pct, min_each_level}`. A zero on one outcome fails the module even if the total is high.
 - `follow_up`: `{scenario, required, outcomes: [{id, when}]}`. Its conditions use plain metric names from the follow-up case. When `required`, the module is "pending" until the follow-up is attempted and "not passed" if a tested outcome does not transfer.
-- Misconceptions: `{id, title, explain, exposed_by: [scenario ids], detect: {any: [{metric: "misconception.<id>", eq: true}]}}`. Each must be exposed by at least one scenario.
+- Misconceptions: `{id, title, explain, exposed_by: [scenario ids], detect: {any: [{metric: "misconception.<id>", eq: true}]}}`. Each must be exposed by at least one scenario. It is named only in the cases `exposed_by` lists. `tests/misconception_exposure_tests.gd` reads every module and checks each one: some wrong answer in each listed case must bring it up, and a blank page or an accepted answer must not.
 
 ### Instructor pack
 
@@ -155,8 +157,8 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 ## What exists and what does not
 
 - Done and tested: the four pieces above and the framework example.
-- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
-- A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
+- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 14 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
+- A scenario carries `sheet` (the facts to show, both languages) whenever it has `data`, and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
 - The attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
 - A chart task is a list of numbers to enter, not a drawing surface.

@@ -116,6 +116,10 @@
 			{
 				"en": "The game's 1 to 5 severity scale is a teaching scale and differs from the published model, which asks about energy and direct controls.",
 				"es": "La escala de 1 a 5 del juego es didáctica y difiere del modelo publicado, que pregunta por la energía y los controles directos."
+			},
+			{
+				"en": "The method has no published calculation. The last task only counts people and takes a percentage, on invented figures.",
+				"es": "El método no tiene un cálculo publicado. La última tarea solo cuenta personas y saca un porcentaje, con cifras inventadas."
 			}
 		]
 	},
@@ -885,18 +889,42 @@
 				"es": "Decide el potencial, no la lesión ocurrida ni la frecuencia. Una anulación rara con energía detrás va antes que un daño menor frecuente."
 			},
 			"exposed_by": [
+				"s1",
 				"o1",
+				"s2",
 				"a1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.fatal",
-						"eq": false
+						"metric": "pick.e2.sev",
+						"lte": 2
 					},
 					{
-						"metric": "ok.c2.class",
-						"eq": false
+						"metric": "pick.e3.sev",
+						"lte": 2
+					},
+					{
+						"metric": "pick.c2.class",
+						"eq": "success"
+					},
+					{
+						"metric": "choice",
+						"eq": "log_and_monitor"
+					},
+					{
+						"metric": "pick.barrier.action",
+						"in": [
+							"trend",
+							"brief"
+						]
+					},
+					{
+						"metric": "pick.jam.action",
+						"in": [
+							"trend",
+							"brief"
+						]
 					}
 				]
 			}
@@ -1035,6 +1063,10 @@
 								},
 								{
 									"metric": "s1:rank_consistent",
+									"eq": true
+								},
+								{
+									"metric": "f1:ok.exposed_unavailable",
 									"eq": true
 								}
 							]

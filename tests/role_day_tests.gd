@@ -6,6 +6,8 @@ extends "res://tests/test_case.gd"
 
 const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
+## Original roles whose sources were opened and read again (ACC-4603).
+const REREAD=["production_operator","team_leader","plant_manager","maintenance_manager","quality_manager","finance_controller"]
 const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer","small_business_owner","chief_commercial_officer","chief_technology_officer","chief_executive_officer","product_design_engineer","systems_manager"]
 
 func run() -> void:
@@ -14,6 +16,8 @@ func run() -> void:
 	for id in roles:
 		for problem in RoleDay.problems(id,roles[id]): check(false,problem)
 	check(RoleDay.problems("bad",{"issue":1}).size()>0,"a role missing parts is reported")
+	for id in REREAD:
+		check(roles[id].research.sources.all(func(s): return s.read_in_this_build and str(s.get("url","")).begins_with("https://") and str(s.get("accessed","")).length()==10),id+" links every source and gives the day it was read")
 	var forged: Dictionary=roles.team_leader.duplicate(true)
 	forged.review.status="checked by a team leader"
 	check(RoleDay.problems("forged",forged).any(func(p): return p.contains("claims a check")),"a claimed expert check is rejected")

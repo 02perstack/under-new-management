@@ -14,7 +14,7 @@ The detail is in the [open issues](https://github.com/02perstack/under-new-manag
 
 ## Then: training people can rely on
 
-- Job roles on the floor. Many can be played now under **Learn → Role days**. The rest exist as data and still need a playable day, and every role needs a check by someone who does the job ([#451](https://github.com/02perstack/under-new-management/issues/451)).
+- Job roles on the floor. All 40 can be played as drafts under **Learn → Role days**. Every role still needs a check by someone who does the job ([#451](https://github.com/02perstack/under-new-management/issues/451)).
 - Hazard lessons and safety activities. Drafts can be played now; more work and expert review remain ([#496](https://github.com/02perstack/under-new-management/issues/496), [#532](https://github.com/02perstack/under-new-management/issues/532)).
 - Method lessons in maintenance, safety, lean, quality, stock and finance. 53 drafts can be played now ([#559](https://github.com/02perstack/under-new-management/issues/559)).
 - Assessing a cohort across a programme ([#102](https://github.com/02perstack/under-new-management/issues/102)).

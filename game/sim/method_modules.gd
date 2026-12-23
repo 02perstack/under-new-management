@@ -8,7 +8,7 @@ extends RefCounted
 const Module=preload("res://game/sim/method_module.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const KEY="method_modules"
-const MAX_ATTEMPTS=12
+const MAX_ATTEMPTS=14
 
 ## The metric names (without the scenario prefix) a module's scoring can read.
 static func kept_metrics(module: Dictionary) -> Array:
