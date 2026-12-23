@@ -1599,7 +1599,10 @@ const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material rou
 var report_tools_open: bool=false
 
 func fold_tools() -> void:
-	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and (link.text in REPORT_TOOLS or REPORT_TOOLS.any(func(name): return link.text==L.t(name))))
+	var names: Array=REPORT_TOOLS.duplicate()
+	# After a missed promise "Replay this shift" is the way to play again; a second, similar button only raises the question which.
+	if main.session_ended() and main.report_replay.visible and int(Insights.attempt(main.model).late)>0: names.append(ReplayQuestion.LABEL)
+	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and (link.text in names or names.any(func(name): return link.text==L.t(name))))
 	if tools.size()<2: return
 	var toggle: Button=report_link(L.f("More tools (%d)",[tools.size()]),func(): pass)
 	toggle.name="MoreTools"

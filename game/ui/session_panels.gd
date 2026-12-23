@@ -804,6 +804,7 @@ var comparison: VBoxContainer
 const Summary=preload("res://game/ui/shift_summary.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
+const DecisionMomentUi=preload("res://game/ui/decision_moment_ui.gd")
 var cards: Dictionary={}  ## #327: panel name -> its figure cards, made here so the panel is laid out before the HUD exists
 var primary_action: Button
 
@@ -1058,8 +1059,9 @@ func set_report_style(kind: String, desk: String="") -> void:
 	for action in report_actions.get_children():
 		if action==host.report_replay or action==host.report_back: continue
 		action.visible=can_export
-		# Offered only where they work: a trial needs time left in the shift, a decision needs a trial.
+		# Offered only where they work: a trial needs time left in the shift, a decision needs a trial, and a finished shift only has a moment marked earlier.
 		if action.name=="RunExperiment": action.visible=can_export and not host.session_ended() and host.ghost!=null and host.model.s.has("supply")
+		if action.name=="TryDifferentDecision": action.visible=can_export and (not host.session_ended() or FileAccess.file_exists(DecisionMomentUi.PATH))
 		if action.name=="RecordExperiment": action.visible=can_export and host.ghost!=null and not host.experiment_result.is_empty()
 	var terminal: bool=kind in ["STOCK TERMINAL","DOCK TERMINAL","SHIPPING TERMINAL"]
 	if kind=="MAINTENANCE WORK ORDERS":
@@ -1172,6 +1174,7 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 	var totals=Insights.totals(host.model)
 	var summary=cell(comparison,L.f("%d shipped  /  %d on time  /  %d late  /  %d still overdue",[host.model.s.completed,on_time,late,totals.overdue]),"184c46","fff4d4")
 	summary.name="DispatchSummary"
+	if host.model.shift_ended() and Insights.same_run(host.model,ghost): kind="empty" # nothing to compare
 	if kind=="empty": ghost=null
 	var clock_matches: bool=kind in ["snapshot","rerun"]
 	if not clock_matches or (host.model.s.completed==0 and ghost.s.completed==0):

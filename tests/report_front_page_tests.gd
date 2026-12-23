@@ -64,12 +64,16 @@ func first_shift() -> void:
 	var total: int=game.model.s.jobs.size()
 	check(panels.comparison.get_node("ShiftVerdict").text=="You kept %d of %d promises. The saved copy (Ghost) kept %d." % [total-1,total,total],"the result is one sentence: "+panels.comparison.get_node("ShiftVerdict").text)
 	check(not panels.comparison.has_node("ShiftCause"),"no cause is invented for an order that has been delivered")
+	var again: String="Play it again with a different question"
+	check(link(again)!=null and not link(again).visible and not game.find_child("TryDifferentDecision",true,false).visible,"a missed promise offers one way to play again, not three")
 	check(not game.hud.shift_complete_message().contains("orange button"),"the status line does not promise a next step")
 	finish(true)
 	game.show_report()
 	await settle()
 	check(panels.primary_action.visible and panels.primary_action.text=="Next: The Rush Order","every promise kept: the main action leads on, not "+panels.primary_action.text)
 	check(game.report_replay.visible and game.report_replay.theme_type_variation!="AccentButton","Replay is still there, quieter")
+	check(link(again).visible,"every promise kept: another question is the replay worth having")
+	check(Insights.same_run(game.model,game.ghost) and not panels.comparison.get_node("ShiftVerdict").text.contains("Ghost") and panels.report_totals.find_children("*","Label",true,false).all(func(node): return not node.text.contains("Ghost")),"a copy that ran the same shift is not set against it")
 	check(panels.comparison.get_child(0).name=="ShiftVerdict" and panels.comparison.get_child(0).text.begins_with("You kept all %d promises." % total),"the result is the first line")
 	check(game.hud.shift_complete_message().contains("orange button"),"the status line points at the next step")
 	game.shell.guide_step=5
