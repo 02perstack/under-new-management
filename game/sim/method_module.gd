@@ -130,6 +130,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 	if list.is_empty(): return
 	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.get("consequence",{}))
 	out["criteria"]=[]
+	var figure: Callable=_figure.bind(lang)
 	for i in list.size():
 		var ok: bool=met[i].ok
 		var shown: String=""
@@ -141,34 +142,34 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var sums: Dictionary=_sums(list[i],register,response.state)
 				if list[i].get("show",false) and sums.has("all"):
 					value=sums.all
-					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(sums.all)]
 			"balance":
 				var left: Array=_balance(list[i],register,response.state)
 				ok=not left.is_empty() and left.min()>=float(list[i].get("min",0.0))-0.000001 and left.max()<=float(list[i].get("max",INF))+0.000001
-				if not left.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(left.map(_num))]
+				if not left.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(left.map(figure))]
 			"route":
 				var trips: Dictionary=_trips(list[i],register,response.state)
 				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
 				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
-				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)]
+				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(figure)),figure.call(length)]
 			"load":
 				var hours: Array=_loads(list[i],register,response.state)
 				var limits=list[i].max
 				ok=not hours.is_empty() and range(hours.size()).all(func(n): return hours[n]<=float(limits[n] if limits is Array else limits)+0.000001)
-				if not hours.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(hours.map(_num))]
+				if not hours.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(hours.map(figure))]
 			"sequence":
 				var done: Dictionary=_sequence(list[i],register,response.state)
 				if not done.is_empty():
 					value=_measure(list[i],done)
-					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),_num(value)]
-					if str(list[i].of)=="mean_flow": shown+=" %s %s." % [Text.pick({"en":"Done one after another at","es":"Terminados uno tras otro en"},lang),", ".join(done.values().map(_num))]
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
+					if str(list[i].of)=="mean_flow": shown+=" %s %s." % [Text.pick({"en":"Done one after another at","es":"Terminados uno tras otro en"},lang),", ".join(done.values().map(figure))]
 				ok=value!=null and value<=float(list[i].max)+0.000001
 			"lots":
 				var costs: Array=_lots(list[i],register,response.state)
 				if not costs.is_empty():
 					value=costs[0]+costs[1]
 					parts=[{"name":Text.pick(list[i].parts[0],lang),"value":costs[0]},{"name":Text.pick(list[i].parts[1],lang),"value":costs[1]}]
-					shown=" %s %s + %s = %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),_num(costs[0]),_num(costs[1]),_num(value)]
+					shown=" %s %s + %s = %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(costs[0]),figure.call(costs[1]),figure.call(value)]
 				ok=value!=null and value<=float(list[i].max)+0.000001
 		out.metrics["crit."+str(list[i].id)]=ok
 		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
@@ -181,11 +182,12 @@ static func compared(module: Dictionary, scenario_id: String, response: Dictiona
 	var results: Array=[check_task(module,scenario_id,response,lang)]
 	for plan in rivals: results.append(check_task(module,scenario_id,{"state":{"cells":plan.cells,"order":[]}},lang))
 	var rows: Array=[]
+	var figure: Callable=_figure.bind(lang)
 	for i in results[0].criteria.size():
 		if results.any(func(result): return result.criteria[i].parts.size()!=results[0].criteria[i].parts.size()): continue
 		for k in results[0].criteria[i].parts.size():
 			var values: Array=results.map(func(result): return result.criteria[i].parts[k].value)
-			if not values.has(null): rows.append({"name":results[0].criteria[i].parts[k].name,"values":values,"shown":values.map(_num)})
+			if not values.has(null): rows.append({"name":results[0].criteria[i].parts[k].name,"values":values,"shown":values.map(figure)})
 	return {} if rows.is_empty() else {"answers":[Text.pick({"en":"Your plan","es":"Tu plan"},lang)]+rivals.map(func(plan): return Text.pick(plan.label,lang)),"rows":rows}
 
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
@@ -500,6 +502,11 @@ static func without_sheet(m: Dictionary) -> Array:
 
 static func _num(v) -> String:
 	return "—" if v==null else (str(int(v)) if is_equal_approx(float(v),roundf(float(v))) else String.num(float(v),3))
+
+## A figure of the player's own plan: two decimals at most, with a comma in Spanish, where 18.571 reads as thousands.
+static func _figure(v: float, lang: String) -> String:
+	var text: String=_num(snappedf(v,0.01))
+	return text.replace(".",",") if lang=="es" else text
 
 ## The instructor pack as markdown: label, outcomes, prior knowledge, sources, scope, session plan, scenarios with answer keys,
 ## rubric, misconceptions and discussion questions.

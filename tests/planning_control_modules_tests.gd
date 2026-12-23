@@ -146,6 +146,7 @@ func pr6() -> void:
 	check(fails(m,"s4",{"turn":[7,7,7,7,7,7,7]}).has("crit.flow"),"PR6 create: one turn for everybody is no order")
 	var shown: Array=Module.check_task(m,"s4",{"state":{"cells":plans.s4,"order":[]}},"en").criteria
 	check(shown[0].text.contains("Done one after another at 4, 10, 13, 15, 24, 29, 41") and shown[1].text.ends_with("Yours: 7."),"PR6 create: the player sees when each job is done "+str(shown))
+	check(Module.check_task(m,"s4",{"state":{"cells":plans.s4,"order":[]}},"es").criteria[0].text.contains("Tu resultado: 18,57.") and shown[0].text.contains("Yours: 18.57."),"PR6 create: the average has two decimals, and a comma in Spanish")
 	var beside: Dictionary=Module.compared(m,"s4",{"state":{"cells":plans.s4,"order":[]}})
 	check(beside.answers.size()==3 and beside.rows.size()==3 and beside.rows[1].values==[7.0,9.0,5.0],"PR6 create: the plan stands beside shortest first and due date first "+str(beside))
 	slips(m,"s1")

@@ -629,8 +629,8 @@
 					"of": "finish",
 					"max": 40,
 					"text": {
-						"en": "The emergency batch is done by 08:40.",
-						"es": "El lote de urgencias está listo a las 08:40."
+						"en": "The emergency batch is done by 08:40, 40 minutes after 08:00.",
+						"es": "El lote de urgencias está listo a las 08:40, 40 minutos después de las 08:00."
 					},
 					"why": {
 						"en": "A patient bleeds while the sample waits. This comes before any rule.",
