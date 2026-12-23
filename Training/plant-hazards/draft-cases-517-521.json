@@ -39,7 +39,24 @@
       "benefit": "Todos quedan a salvo y los equipos de emergencia tienen un recuento claro de quién puede seguir dentro.",
       "cost": "El turno se detiene y los visitantes ven el proceso completo.",
       "debrief": "Contar a las personas es lo primero que necesitan los equipos de emergencia; un recuento conocido importa más que la causa de la alarma. La lista de visitantes está desactualizada, así que los anfitriones deben comprobar quién estaba con ellos e informar de cualquier ausencia."
-     }
+     },
+     "sim": [
+      [
+       0,
+       "name",
+       "wardens",
+       1
+      ],
+      [
+       5,
+       "alarm"
+      ],
+      [
+       5,
+       "evacuate",
+       20
+      ]
+     ]
     },
     {
      "id": "reroute-and-check",
@@ -54,7 +71,24 @@
       "benefit": "Todos llegan a un lugar seguro por una ruta clara, y una persona designada comprueba el recuento.",
       "cost": "El segundo punto tarda unos minutos más en llegar, y la comprobación añade tiempo.",
       "debrief": "Cambiar de punto cuando el habitual está bloqueado es defendible si una persona designada responde del recuento."
-     }
+     },
+     "sim": [
+      [
+       0,
+       "name",
+       "wardens",
+       1
+      ],
+      [
+       5,
+       "alarm"
+      ],
+      [
+       5,
+       "evacuate",
+       25
+      ]
+     ]
     },
     {
      "id": "wait-for-confirmation",
@@ -69,7 +103,18 @@
       "benefit": "Los visitantes no se molestan y la tarde mantiene su horario.",
       "cost": "Si la alarma es real, la gente sigue dentro cuando el fuego crece.",
       "debrief": "Esperar la confirmación antes de mover a la gente apuesta con el tiempo que necesita una evacuación. Nunca hay que dar por hecho que una alarma es falsa."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "alarm"
+      ],
+      [
+       15,
+       "evacuate",
+       20
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -147,6 +192,30 @@
    "basis": {
     "version": 1,
     "digest": "45c3d3f11d2d0773"
+   },
+   "sim": {
+    "run_to": 60,
+    "setup": [
+     [
+      0,
+      "route"
+     ],
+     [
+      0,
+      "ready",
+      "alarm_tested"
+     ]
+    ],
+    "facts": [
+     "inside",
+     "evacuation",
+     "away",
+     "output"
+    ],
+    "note": "Only the four crew members are in the model, not the twelve visitors. Checking the panel is played as ten minutes.",
+    "es": {
+     "note": "El modelo incluye solo a las cuatro personas del equipo, no a los doce visitantes. La comprobación del panel dura diez minutos."
+    }
    }
   },
   {
@@ -483,7 +552,7 @@
    "issue": 520,
    "title": "A contractor arrives with little notice",
    "station": 0,
-   "sim_hazard": null,
+   "sim_hazard": "Stored energy",
    "situation": "A maintenance contractor arrives at seven in the morning to replace a motor in the packing area. The planned job was a week away, and nobody has checked the contractor's induction or insurance.",
    "evidence_trail": [
     "A manager booked the job by phone, and no hazard information was sent in advance.",
@@ -504,7 +573,19 @@
       "benefit": "El contratista queda informado, la zona está controlada y el trabajo empieza con buen pie.",
       "cost": "El trabajo espera mientras se hacen las comprobaciones, y el contratista pierde una mañana.",
       "debrief": "Compartir los peligros y acordar el control primero evita que el contratista tenga que descubrir los riesgos durante el trabajo. En un cambio de motor, esto incluye que cada parte explique cómo se aísla y bloquea el equipo; en los lugares de trabajo bajo OSHA federal, la norma de bloqueo lo exige cuando es aplicable (en la fecha consultada)."
-     }
+     },
+     "sim": [
+      [
+       20,
+       "authorise"
+      ],
+      [
+       22,
+       "report",
+       true,
+       37
+      ]
+     ]
     },
     {
      "id": "limit-and-check",
@@ -519,7 +600,19 @@
       "benefit": "La acogida y la planificación avanzan mientras se terminan las comprobaciones.",
       "cost": "La línea funciona alrededor de un contratista al que todavía se le están haciendo las comprobaciones.",
       "debrief": "Preparar el trabajo mientras se terminan las comprobaciones es defendible solo si el contratista permanece en la parte controlada y no trabaja en el motor hasta confirmar la acogida y el seguro."
-     }
+     },
+     "sim": [
+      [
+       10,
+       "authorise"
+      ],
+      [
+       12,
+       "report",
+       true,
+       27
+      ]
+     ]
     },
     {
      "id": "trust-experience",
@@ -534,7 +627,15 @@
       "benefit": "El trabajo empieza enseguida y el motor se cambia antes de que la línea lo necesite.",
       "cost": "El contratista trabaja en una línea en marcha sin conocer los peligros ni los controles de la planta.",
       "debrief": "La experiencia en otro sitio no es una acogida. Los peligros de la planta y el control de la zona siguen por compartir."
-     }
+     },
+     "sim": [
+      [
+       2,
+       "report",
+       false,
+       17
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -612,6 +713,26 @@
    "basis": {
     "version": 2,
     "digest": "7f8148812b9b34aa"
+   },
+   "sim": {
+    "run_to": 45,
+    "setup": [
+     [
+      2,
+      "contractor"
+     ]
+    ],
+    "facts": [
+     "unauthorised",
+     "waited",
+     "exposed",
+     "held",
+     "output"
+    ],
+    "note": "The motor work takes 15 minutes in every response. Insurance is not in the model; the signed authorisation stands for the finished checks.",
+    "es": {
+     "note": "El trabajo del motor dura 15 minutos en todas las respuestas. El seguro no está en el modelo; la autorización firmada representa las comprobaciones terminadas."
+    }
    }
   },
   {

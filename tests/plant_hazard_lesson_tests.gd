@@ -103,7 +103,7 @@ func run() -> void:
 		check(entry.sources.all(func(s): return shown.contains(str(s.url)) and shown.contains(str(s.type))),str(entry.id)+" shows each source's link and type")
 		check(link(game,L.t("Try another response"))!=null,str(entry.id)+" lets the learner weigh another response")
 		measured_result(entry,bad,shown)
-	check(cases.filter(func(e): return Lesson.playable(e)).size()==20,"20 lessons show a measured result")
+	check(cases.filter(func(e): return Lesson.playable(e)).size()==24,"24 lessons show a measured result")
 	basis_versions(game,cases)
 	L.select_locale("es")
 	for fact in Lesson.FACTS: check(L.has_spanish(Lesson.FACTS[fact]),"the fact '%s' has Spanish" % fact)

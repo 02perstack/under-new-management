@@ -11,7 +11,7 @@ const DRAFTS=[506,507,508,509,510,511,512,513,515,516,517,518,519,520,521,522,52
 ## The later lessons whose hazard is measured left running and stopped, but not response by response.
 const MEASURED=[506,507,509,515,518,521,522,524]
 ## The later lessons where each of the three responses is played.
-const PLAYED=[508,510,511,512,513,516,519,525,526,527,528,531]
+const PLAYED=[508,510,511,512,513,516,517,519,520,525,526,527,528,529,530,531]
 const REVIEW="not reviewed by a qualified person"
 const GRAPHIC="\\b(blood|dead|death|killed|amput\\w*|fatal\\w*|gore|crush\\w*)\\b"
 var failures: Array[String]=[]
@@ -52,14 +52,13 @@ func drafts() -> void:
 				played.append(int(entry.issue))
 				responses(entry)
 				continue
-			if entry.sim_hazard==null: continue # still a written situation
 			measured.append(int(entry.issue))
 			check(entry.sim_hazard in Safety.REPORT_HAZARDS,str(entry.id)+" uses a hazard label the report book accepts")
 			var stopped: Dictionary=Lesson.play(entry,{"pattern":"stop_fix"})
 			var running: Dictionary=Lesson.play(entry,{"pattern":"keep_running"})
 			check(running.exposed>0 and not running.restarted,"%s: left running, the hazard keeps people exposed (%d minutes)" % [entry.id,running.exposed])
 			check(stopped.exposed==0 and stopped.refused_early and stopped.restarted,str(entry.id)+": stopped, nobody is exposed and the restart waits for evidence")
-	check(issues==DRAFTS and measured==MEASURED and played==PLAYED,"one lesson for each later issue, twelve played and eight measured: %s %s %s" % [issues,played,measured])
+	check(issues==DRAFTS and measured==MEASURED and played==PLAYED,"one lesson for each later issue, sixteen played and eight measured: %s %s %s" % [issues,played,measured])
 
 ## ACC-4604 to ACC-4619: the first fact a lesson shows is its risk. The response that is not defensible must measure the
 ## most of it, the two defensible ones must differ, and nothing the lesson asked for may have been refused.

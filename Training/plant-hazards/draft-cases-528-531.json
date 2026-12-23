@@ -220,7 +220,13 @@
             "benefit": "La persona aprende el trabajo dentro de límites y con supervisión, y las preguntas son bienvenidas.",
             "cost": "El supervisor renuncia a parte de la ayuda extra a corto plazo.",
             "debrief": "Los límites claros y la supervisión protegen a una persona joven y hacen que su ayuda sea útil en lugar de arriesgada. Los límites deben incluir el trabajo que la ley prohíbe: en Estados Unidos, en la fecha de consulta, las normas federales de trabajo infantil en general no permiten a menores de 18 años trabajar en prensas mecánicas, salvo excepciones limitadas para aprendices y estudiantes en prácticas."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "practice"
+            ]
+          ]
         },
         {
           "id": "induct-first",
@@ -235,7 +241,8 @@
             "benefit": "La persona conoce los riesgos antes de usarlos, y el supervisor revisa el avance.",
             "cost": "El entusiasmo de la persona se frena y algunos trabajos se retrasan.",
             "debrief": "Terminar la acogida antes del trabajo en la prensa es defendible: nadie puede juzgar lo que no le han enseñado. La acogida por sí sola no autoriza el trabajo en la prensa a una persona de dieciséis años: comprueba las normas de edad de tu jurisdicción antes de que nadie diga que sí."
-          }
+          },
+          "sim": []
         },
         {
           "id": "use-eagerness",
@@ -250,7 +257,13 @@
             "benefit": "Los trabajos se hacen, y la persona se siente valorada.",
             "cost": "Una persona joven trabaja en una prensa sin acogida completa ni supervisión, y nadie ha notado con qué frecuencia.",
             "debrief": "El entusiasmo no es competencia. Usarlo para tapar huecos pone a la persona menos experimentada donde el riesgo es mayor."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "press"
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -337,6 +350,32 @@
       "basis": {
         "version": 1,
         "digest": "abf1ba2c8c2be29d"
+      },
+      "sim": {
+        "run_to": 60,
+        "setup": [
+          [
+            0,
+            "starter"
+          ],
+          [
+            0,
+            "away",
+            [
+              0
+            ],
+            61
+          ]
+        ],
+        "facts": [
+          "starter_alone",
+          "supervised",
+          "output"
+        ],
+        "note": "The press operator is away in every response. The supervised practice is at the assembly bench, not the press. The model does not know the starter's age or the law.",
+        "es": {
+          "note": "La persona que maneja la prensa falta en todas las respuestas. La práctica supervisada es en el banco de montaje, no en la prensa. El modelo no conoce la edad de la persona ni la ley."
+        }
       }
     },
     {
@@ -365,7 +404,37 @@
             "benefit": "Hay dos personas en la planta, o el trabajo se hace cuando hay una segunda persona disponible.",
             "cost": "La entrega llega más tarde, y el cliente puede quejarse.",
             "debrief": "Cambiar la hora o enviar a dos personas elimina el riesgo de trabajar solo en lugar de gestionarlo."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                1,
+                2
+              ],
+              61
+            ],
+            [
+              0,
+              "away",
+              [
+                0,
+                3
+              ],
+              15
+            ],
+            [
+              0,
+              "ready",
+              "contact_posted"
+            ],
+            [
+              20,
+              "drill",
+              "first_aid"
+            ]
+          ]
         },
         {
           "id": "lone-work-arrangements",
@@ -380,7 +449,37 @@
             "benefit": "La persona que trabaja sola tiene contacto periódico, una forma fiable de pedir ayuda y una salida.",
             "cost": "Las medidas requieren preparación y comprobación cada vez, y no pueden sustituir del todo a una segunda persona.",
             "debrief": "Las medidas de trabajo en solitario son defendibles cuando se prueban antes del trabajo y la persona acepta que son seguras. Primero confirma que la tarea tiene un riesgo lo bastante bajo para una sola persona; si el riesgo no se puede reducir, espera a que haya una segunda."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                1,
+                2,
+                3
+              ],
+              61
+            ],
+            [
+              0,
+              "away",
+              [
+                0
+              ],
+              7
+            ],
+            [
+              0,
+              "ready",
+              "contact_posted"
+            ],
+            [
+              20,
+              "drill",
+              "first_aid"
+            ]
+          ]
         },
         {
           "id": "call-if-needed",
@@ -395,7 +494,24 @@
             "benefit": "La entrega sale a tiempo y sin coste extra.",
             "cost": "Una persona en un patio oscuro con poca señal depende de una llamada que quizá no pueda hacer.",
             "debrief": "Decir a alguien que llame si lo necesita supone que la llamada se puede hacer. No es un plan para una persona aislada. En Nueva Gales del Sur, en la fecha de consulta, el trabajo remoto o aislado exige un sistema de trabajo que garantice una comunicación eficaz."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                1,
+                2,
+                3
+              ],
+              61
+            ],
+            [
+              20,
+              "drill",
+              "first_aid"
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -473,6 +589,31 @@
       "basis": {
         "version": 1,
         "digest": "5a5753e968059121"
+      },
+      "sim": {
+        "run_to": 60,
+        "setup": [
+          [
+            0,
+            "ready",
+            "isolation_marked"
+          ],
+          [
+            0,
+            "name",
+            "first_aiders",
+            3
+          ]
+        ],
+        "facts": [
+          "alone",
+          "response",
+          "output"
+        ],
+        "note": "The first-aid drill shows how fast help would come with what each plan put in place. The delivery itself is played as normal floor work.",
+        "es": {
+          "note": "El simulacro de primeros auxilios muestra lo que tardaría la ayuda con lo que prevé cada plan. La entrega se representa como trabajo normal del taller."
+        }
       }
     },
     {
