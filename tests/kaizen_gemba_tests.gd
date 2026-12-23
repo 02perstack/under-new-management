@@ -29,6 +29,7 @@ func run() -> void:
 	claim_record()
 	await desk()
 	await claim_on_the_floor()
+	await reason_stays_hidden()
 	if failures.is_empty(): print("PASS: kaizen and gemba %d checks: ACC-600 ACC-601 team and time-box, measured before and after, sustain follow-up; observation, role-play labelled, ledger check and revisit. ACC-4960 to ACC-4963 a claim checked on the floor." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
@@ -461,3 +462,64 @@ func claim_on_the_floor() -> void:
 	L.select_locale("en")
 	root.size=was
 	game.reduced_motion=motion
+
+## #669, ACC-5050: every place that prints why an order waits, as {name: text}.
+func told(game) -> Dictionary:
+	var m=game.model
+	var job: Dictionary=m.s.jobs[0]
+	var Investigation=preload("res://game/ui/investigation.gd")
+	var Insights=preload("res://game/ui/report_insights.gd")
+	var out: Dictionary={}
+	game.refresh()
+	game.refresh_orders()
+	out.list=" ".join(game.order_box.get_children().filter(func(b): return b.visible).map(func(b): return b.text+" "+game.atr(b.tooltip_text)))
+	out.alerts=" ".join(Investigation.alerts(game).map(Investigation.alert_label))
+	out.inbox=" ".join(game.alert_inbox.filtered().map(func(row): return game.alert_inbox.label(row)+str(row.open)))
+	game.report_dialogs.show_alert_board()
+	out.board=game.report_text.text
+	check(game.report_links.find_child("AlertInboxLink",false,false).text==L.f("Alert inbox · %d kept",game.alert_inbox.filtered().size()),"the inbox counts only what it shows")
+	var card: Dictionary=Investigation.card(game,"order",0)
+	out.card=" ".join([card.status,card.cause,card.promise,card.owner]+card.responses.map(func(row): return row.label))
+	out.priorities=str(game.hud_panels.shift_priorities().map(func(row): return L.dynamic(row.reason)+row.flag))
+	out.insight=Insights.happening(m).text+Insights.holdup(m,job)+Insights.stopped(m,job)
+	out.ticket=preload("res://game/ui/job_ticket.gd").progress_line(m,job)
+	out.motion=" ".join(preload("res://game/ui/status_vocabulary.gd").motion_rows(m).map(func(row): return row.text))
+	out.meeting=str(m.DailyManagement.meeting(m).items.filter(func(row): return row.kind=="material"))
+	out.floor=" ".join(range(m.s.stations.size()).map(func(index): return game.floor_painter.MACHINE_STATES[game.floor_painter.machine_state(index)]))
+	game.report_dialogs.inspect_order(0)
+	game.refresh()
+	out.page=game.report_text.text+" ".join(game.report_links.get_children().filter(func(n): return n is Button).map(func(n): return n.text))
+	out.floor_card=game.hud.worker_role.text
+	game.report_panel.hide()
+	return out
+
+func reason_stays_hidden() -> void:
+	var game=root.get_child(root.get_child_count()-1)
+	# Words that only an order short of material brings up.
+	var words: Dictionary={"en":["Electrical kits","Waiting for","aiting for materials","Materials","purchasing","[>]"],"es":["Kits eléctricos","Esperando","ateriales","compras","[>]"]}
+	for language in words:
+		L.select_locale(language)
+		game.model=load_scenario("method-go-and-see.json")
+		game.ghost=game.model.copy_model()
+		var m=game.model
+		var shows: Callable=func(texts: Dictionary) -> Array: return texts.keys().filter(func(place): return words[language].any(func(word): return str(texts[place]).contains(word)))
+		var before: Dictionary=told(game)
+		check(shows.call(before).size()>=9,language+": the reason is printed in many places before a claim: "+str(shows.call(before)))
+		check(C.start(m,0).is_empty(),"a claim about the order without material")
+		var during: Dictionary=told(game)
+		check(shows.call(during).is_empty(),"%s: no place gives the reason away during a claim: %s" % [language,shows.call(during).map(func(place): return [place,during[place]])])
+		for place in ["list","card","priorities","ticket","motion","page","floor_card"]: check(during[place].contains(L.t(C.HIDDEN)),"%s: %s says when the reason comes back: %s" % [language,place,during[place]])
+		check(L.t(C.HIDDEN)!=C.HIDDEN or language=="en","in Spanish too")
+		check(G.start(m).is_empty() and G.observe(m,"order")==G.CLAIM_FIRST and G.observe(m,"dock").contains("order first"),"the notebook writes no reason down either")
+		C.rule(m,"none" if language=="en" else "wrong")
+		check(told(game)==before,language+": and all of it comes back once the claim is settled or left")
+		check(G.observe(m,"order").is_empty() and m.s.gemba_walk.notes.back().text.contains("Waiting for"),"the notebook too")
+	L.select_locale("en")
+	# Every cause, and the orders beside the one in the claim: they stand in the same queue for the same reason.
+	var b=Model.new()
+	b.start_business(1)
+	for minute in 60:
+		b.tick()
+		if not C.waiting(b).is_empty(): break
+	check(C.start(b).is_empty(),"a claim on a busy floor")
+	for job in b.s.jobs: check((b.reason(job)==C.HIDDEN)==(job.status in ["Backlog","Waiting"]),"%s: hidden only while it waits: %s" % [job.status,b.reason(job)])

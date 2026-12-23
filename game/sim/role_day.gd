@@ -1084,6 +1084,7 @@ static func _clear_machine(model, d: Dictionary) -> bool:
 
 static func _setup(model, setup: Dictionary) -> void:
 	model.start_business(int(setup.business),int(setup.get("difficulty",1)))
+	model.s.business.authored_day=true
 	if setup.has("cash"):
 		model.s.cash=float(setup.cash)
 		model.s.finance.opening_cash=model.s.cash

@@ -26,6 +26,7 @@ extends "res://game/ui/desk_page.gd"
 
 const Quote=preload("res://game/sim/quote_model.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
+const Module=preload("res://game/sim/method_module.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const Hoshin=preload("res://game/sim/hoshin.gd")
 const ProjectPanel=preload("res://game/ui/project_panel.gd")
@@ -543,6 +544,8 @@ func show_capital() -> void:
 	var budget: int=maxi(0,int(model().s.cash))
 	var limit: Dictionary=Capital.constraint(model())
 	var lines: Array=[L.f("Budget: %s cash · constraint %s",[L.money(budget),L.t(limit.get("stage",""))])]
+	var plan: Dictionary=Capital.schedule(model())
+	lines.append_array(schedule_lines(plan))
 	for row in Capital.options(model()): lines.append(option_line(row,budget))
 	var chosen: Array=PAIRS[pair%PAIRS.size()]
 	var compared: Dictionary=Capital.compare(model(),chosen[0],chosen[1],budget)
@@ -606,6 +609,50 @@ func show_capital() -> void:
 			act(review.error if review.has("error") else review.text,show_capital))
 	back_links()
 	finish(lines)
+	main.session_panels.add_chart(schedule_chart(plan),L.t("No project is open, so there is no plan to draw. Plan a commissioning project below: its steps then stand here on a clock, with the ones that have no spare time marked."),schedule_next(plan))
+
+const STEPS={"wait":"%s · wait","install":"%s · installation","trial":"%s · trial"}
+func step_name(plan: Dictionary, id: String) -> String:
+	return L.f(STEPS[plan.tasks[id].step],plan.tasks[id].project)
+
+## The lesson's own network chart (PJ1): filled bars have no spare time.
+func schedule_chart(plan: Dictionary):
+	if plan.is_empty(): return null
+	var rows: Array=plan.tasks.keys().map(func(id): return {"id":id,"label":step_name(plan,id)})
+	var chart=PageChart.network(L.t("Your open projects on the clock"),Module.network_bars(plan.net,rows,{},"en"),true)
+	chart.data.across="Minutes from now"
+	return chart
+
+func schedule_lines(plan: Dictionary) -> Array:
+	if plan.is_empty(): return []
+	var net: Dictionary=plan.net
+	var lines: Array=[L.t("WHAT THE CHART SAYS"),"  "+L.f("Everything is proven in %d minutes at the earliest. Steps without spare time: %s. A minute lost on one of them moves the finish.",[int(net.finish),", ".join(net.critical.map(func(id): return step_name(plan,id)))])]
+	var spare: Array=plan.tasks.keys().filter(func(id): return id not in net.critical).map(func(id): return L.f("%s, %d min",[step_name(plan,id),int(net.tasks[id].float)]))
+	if not spare.is_empty(): lines.append("  "+L.f("Steps that can wait without moving the finish: %s. Steps of one project share that time.","; ".join(spare)))
+	lines.append("")
+	return lines
+
+## What to do next, for each step that holds up the finish and can start now.
+func schedule_next(plan: Dictionary) -> String:
+	if plan.is_empty(): return ""
+	var now: Array=plan.net.critical.filter(func(id): return plan.net.tasks[id].early<=0.0)
+	return "\n".join(now.map(func(id): return L.f("Do next for %s",step_name(plan,id))+": "+next_step(plan.tasks[id])))
+
+func next_step(task: Dictionary) -> String:
+	var project: Dictionary=Capital.find(model(),task.project)
+	match task.step:
+		"wait": return L.f("the installer starts at minute %d. Have the machine on the floor by then.",int(project.install.start))
+		"install":
+			if project.has("install"):
+				var waiting: String=Capital.wait_reason(model(),project)
+				return L.t("the installation is running. Let the installer finish it.") if waiting.is_empty() else L.dynamic(waiting)
+			if Quote.crew(model()).any(func(worker): return int(project.kind) in worker.skills): return L.t("book an installer below. Every minute without one moves the finish.")
+			return L.t("nobody on the crew can install it. Train or hire somebody for this stage first.")
+	if project.state=="planned":
+		var open: Array=Capital.readiness(model(),project).filter(func(check): return not check.ready)
+		return L.t("everything is ready. Launch it below.") if open.is_empty() else L.f("it cannot be launched yet. %s.",L.dynamic(open[0].evidence))
+	if project.get("variation",{}).get("state","")=="open": return L.t("answer the variation below. The trial stands still until you do.")
+	return L.f("keep work at %s. Only minutes the machines work count for the trial.",L.t(model().TYPES[int(project.kind)]))
 
 # ---------------------------------------------------------------- investment portfolio (#1293)
 

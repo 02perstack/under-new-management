@@ -1,6 +1,6 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
 ## Method modules on records you can trust: SU14 (invoice matching), SU17 (cycle counts), SU16 (lead times), ACC-4800 to ACC-4802,
-## and SA10 (incident timeline, #609), ACC-4964 and ACC-4965.
+## SA10 (incident timeline, #609), ACC-4964 and ACC-4965, and LE19 (go and see, #669), ACC-5052 to ACC-5054.
 ## The helpers come from the planning and warehouse suite. Published examples are asserted as printed; the module's own cases
 ## are worked out again here from the papers, not read from the answers.
 
@@ -9,8 +9,9 @@ func run() -> void:
 	su17()
 	su16()
 	sa10()
-	for file in ["sa10-incident-timeline","su14-invoice-matching","su16-lead-time-variation","su17-cycle-counting"]: spanish_numbers(file)
-	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801, ACC-4802, ACC-4964, ACC-4965" % checks)
+	le19()
+	for file in ["le19-go-and-see","sa10-incident-timeline","su14-invoice-matching","su16-lead-time-variation","su17-cycle-counting"]: spanish_numbers(file)
+	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801, ACC-4802, ACC-4964, ACC-4965, ACC-5052, ACC-5053, ACC-5054" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 ## Spanish amounts read as the game writes them, "8.000 $": no "$8", no "8,000", no "0.4".
@@ -250,8 +251,67 @@ func sa10() -> void:
 		if ["root","fair","money","hours"].all(func(c): return got["crit."+c]): fits.append(picks)
 	check(fits.size()==12 and fits.all(func(f): return f.corner=="place" and "talk" not in f.values() and f.values().filter(func(a): return a in ["place","plan"]).size()>=3),"SA10 create: twelve of 625 plans fit, and each changes the corner and two more conditions (%d)" % fits.size())
 	var good: Dictionary=fill.call({"corner":"place","pallets":"plan","rush":"plan","reports":"plan"})
+	good.merge({"pallets.owner":"sup","reports.owner":"sup"},true)
 	var got: Dictionary=judge(m,"s4",good)
-	for c in ["root","fair","money","hours","power","proof"]: check(got["crit."+c],"SA10 create: a plan that changes every condition meets "+c)
+	for c in ["root","fair","money","hours","power","share","proof"]: check(got["crit."+c],"SA10 create: a plan that changes every condition meets "+c)
 	var weak: Dictionary=judge(m,"s4",fill.call({"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"driver","quiet"))
 	check(not weak["crit.power"] and not weak["crit.proof"],"SA10 create: the driver cannot change it, and a quiet month proves nothing")
+	check(not judge(m,"s4",good.merged({"pallets.owner":"site"},true))["crit.share"],"SA10 create: the site manager cannot see to three of them")
 	finish(m,file,p,{"s4":good})
+
+## Twice the standard error of a share, both in percent: the rule on the sheet of LE19. `times` is 1.96 in the course slides.
+func points(share: float, looks: float, times: float=2.0) -> float:
+	return times*sqrt(share*(100.0-share)/looks)
+
+func le19() -> void:
+	var file:="le19-go-and-see.json"
+	var p: Dictionary=Walk.walk(self,file,3)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# King Saud University, Work Sampling: example 1, 75 of 500 looks is 0.15; example 2, standard deviation 0.01597, limits 0.1187
+	# and 0.1813; example 3, a margin of 3 points at 20% needs 684 looks (683 without the slide's rounding).
+	var share: float=100.0*75/500
+	check(is_equal_approx(share,15.0) and absf(points(share,500,1.0)-1.597)<0.0005 and absf(share-points(share,500,1.96)-11.87)<0.005 and absf(share+points(share,500,1.96)-18.13)<0.005,"LE19: the published share and its limits")
+	check(points(20,684,1.96)<=3.0 and points(20,681,1.96)>3.0,"LE19: the published number of looks")
+	check(Module.scenario(m,"s2").sheet[2].en.contains("75 of 500 looks is 15%") and absf(points(15,500)-3.0)<0.25,"LE19 s2: the sheet shows that example, rounded")
+	# The four places again from the counts in the rows: looks, still, the share claimed.
+	var counted: Dictionary=right_cells(m,"s2")
+	var told: Dictionary={"press":[100,20,50.0],"oven":[16,8,50.0],"saw":[100,10,100.0/8],"pack":[400,80,25.0]}
+	for row in Module.register_spec(m,"s2").rows:
+		var q: Array=told[row.id]
+		check(str(row.label.en).ends_with("%d looks, %d still" % [q[0],q[1]]) and str(row.label.es).contains("%d miradas, %d parad" % [q[0],q[1]]),"LE19 s2 %s: the row gives the count" % row.id)
+		var part: float=100.0*q[1]/q[0]
+		var wide: float=points(part,q[0])
+		check(is_equal_approx(counted[row.id+".share"],part) and counted[row.id+".rule"]==("more" if wide>10 else "fits" if absf(q[2]-part)<=wide else "wrong"),"LE19 s2 %s: %s%% and %s points give the ruling" % [row.id,part,wide])
+		for margin in [wide,points(part,q[0],1.96)]: check(judge(m,"s2",counted.merged({row.id+".margin":snappedf(margin,0.1)},true))["ok.%s.margin" % row.id],"LE19 s2 %s: the margin with 2 and with 1.96 both count" % row.id)
+	check(points(50,4)==50.0 and right_cells(m,"f1")["fold.rule"]=="open","LE19 f1: two of four looks say nothing")
+	for sid in ["s1","s2","f1"]: slips(m,sid)
+	# Every plan for the half hour, 3,125 in all: two fit, and no way that is the same for every claim does.
+	var ways: Array=["screen","ask","look","check","tally"]
+	var claims: Array=Module.register_spec(m,"s3").rows.map(func(r): return r.id)
+	var plan=func(picks: Array, say: String="I came to look, not to judge you.") -> Dictionary:
+		var cells: Dictionary={}
+		for i in claims.size(): cells.merge({claims[i]+".way":picks[i],claims[i]+".say":say})
+		return cells
+	var fits: Array=[]
+	for i in 3125:
+		var picks: Array=range(5).map(func(at): return ways[(i/int(pow(5,at)))%5])
+		var got: Dictionary=judge(m,"s3",plan.call(picks))
+		if ["seen","habit","source","time"].all(func(c): return got["crit."+c]): fits.append(picks)
+	check(fits==[["look","check","check","tally","ask"],["check","check","check","tally","ask"]],"LE19 create: the plans that fit "+str(fits))
+	check(not judge(m,"s3",plan.call(fits[0],"Hi"))["crit.say"] and judge(m,"s3",plan.call(["check","check","check","check","ask"]))["crit.time"]==false,"LE19 create: a list for everything takes too long, and the words must be ready")
+	# The same answer in every row of a column, with everything else right, never passes the lesson.
+	var good: Dictionary=plan.call(fits[0])
+	for sid in ["s1","s2","s3","f1"]:
+		for column in Module.register_spec(m,sid).columns:
+			if column.kind!="choice": continue
+			for one in column.choices:
+				var book: Dictionary=Rubric.new_book()
+				for other in ["s1","s2","s3","f1"]:
+					var cells: Dictionary=good.duplicate() if other=="s3" else right_cells(m,other)
+					if other==sid: for row in Module.register_spec(m,sid).rows: cells["%s.%s" % [row.id,column.id]]=str(one.id)
+					Rubric.record(book,other,judge(m,other,cells),10)
+				var result: Dictionary=Rubric.evaluate(m,book,"en")
+				check(result.pct<100.0 or result.status=="not_passed","LE19 %s: \"%s\" in every row of %s is not full marks" % [sid,one.id,column.id])
+				if column.id!="says": check(result.status=="not_passed","LE19 %s: \"%s\" in every row of %s does not pass" % [sid,one.id,column.id])
+	finish(m,file,p,{"s3":good})

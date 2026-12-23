@@ -829,6 +829,13 @@
 			],
 			"rows": [
 				{
+					"id": "step",
+					"label": {
+						"en": "General industry: one step of 6 in (15 cm) down to a rubber mat; your assessment says a fall is unlikely to injure",
+						"es": "Industria general: un escalón de 15 cm (6 pulgadas) hasta una alfombra de goma; su evaluación dice que una caída difícilmente lesione"
+					}
+				},
+				{
 					"id": "low",
 					"label": {
 						"en": "General industry: platform edge 3 ft (0.9 m) above a concrete floor; a fall is likely to injure",
@@ -852,6 +859,30 @@
 			],
 			"answer": {
 				"cells": {
+					"step.osha": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Far below 4 ft (1.2 m), where that edge rule starts.",
+							"es": "Muy por debajo de 4 pies (1,2 m), donde empieza esa regla de borde."
+						}
+					},
+					"step.nsw": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The duty covers falls that are reasonably likely to injure somebody. This one is not, as long as the assessment still holds.",
+							"es": "El deber abarca las caídas que razonablemente puedan lesionar a alguien. Esta no, mientras la evaluación siga siendo válida."
+						},
+						"errors": {
+							"yes": {
+								"en": "No minimum height does not mean every step. Ask whether a fall from here is likely to injure.",
+								"es": "Que no haya altura mínima no significa cualquier escalón. Pregúntese si una caída desde aquí puede lesionar."
+							}
+						}
+					},
 					"low.osha": {
 						"accept": [
 							"no"

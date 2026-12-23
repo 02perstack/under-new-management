@@ -981,14 +981,14 @@ func label_obstacles() -> Array:
 	for spot in main.floor_callouts.last.placed: rects.append(spot.rect)
 	return rects
 
-## #62: a name that would cover a neighbouring machine takes a free spot by the callout placement rule.
+## #62: a name that would cover a neighbouring machine, or lie under a callout or a HUD control, takes a free spot by the callout placement rule.
 ## With no free spot the plate gives way to the machine's callout, which already names it; with no callout
 ## either it stays above its own machine rather than disappear. An empty rect means "do not draw".
 func clear_of_machines(plate: Rect2, point: Vector2) -> Rect2:
 	var own: int=main.selected_station
 	var stations: Array=[]
 	for index in main.model.s.stations.size(): stations.append(StatusVocabulary.station_rect(main.floor_callouts.station_point(index),main.zoom))
-	if not range(stations.size()).any(func(index): return index!=own and plate.intersects(stations[index])): return plate
+	if not range(stations.size()).any(func(index): return index!=own and plate.intersects(stations[index])) and not label_obstacles().any(func(rect): return rect.intersects(plate)): return plate
 	var request: Dictionary={"station":own,"kind":"name","text":"","anchor":StatusVocabulary.station_rect(point,main.zoom),"size":plate.size}
 	var placed: Array=StatusVocabulary.place_callouts([request],main.get_viewport_rect(),label_obstacles(),stations).placed
 	if not placed.is_empty(): return placed[0].rect
@@ -1072,7 +1072,7 @@ func machine_state(index: int) -> String:
 	var activity: String=main.model.station_activity(index)
 	if activity=="Working" or activity=="Reserved": return "working"
 	if activity in ["Blocked output","Interrupted","Offline"]: return "blocked"
-	if activity=="Available" and main.model.material_waiting(index): return "material"
+	if activity=="Available" and not main.model.ClaimWalk.active(main.model) and main.model.material_waiting(index): return "material"
 	return "starved"
 
 
@@ -1314,9 +1314,9 @@ func floor_tag(point: Vector2, caption: String) -> void:
 	main.draw_string(main.font,tag.position+Vector2(6,font_size+2),caption,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,FLOOR_GOLD)
 
 
-## Moves a floor caption down until it clears the names and captions already drawn this frame.
+## Moves a floor caption down until it clears the machine callouts and the names and captions already drawn this frame.
 func reserve_caption(rect: Rect2) -> Rect2:
-	rect=below(rect,caption_rects+dock_labels)
+	rect=below(rect,caption_rects+dock_labels+main.floor_callouts.last.placed.map(func(spot): return spot.rect))
 	caption_rects.append(rect)
 	return rect
 

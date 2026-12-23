@@ -180,7 +180,8 @@ func late(evening) -> void:
 		check(model.within_worker_calendar(driver)==(answer!="fetch"),"who collects the material is off the floor")
 		check(model.state_problem().is_empty(),model.state_problem())
 	var delay: int=Problems.LATE_MINUTES[1]
-	check(arrivals[""]==arrivals.fetch.map(func(at): return at+delay),"both deliveries come later by the announced time: "+str(arrivals))
+	# What was ordered this evening is there at the opening, unless its supplier is late.
+	check(arrivals[""]==[delay,evening.SUPPLY_LEAD+delay] and arrivals.fetch==[evening.SUPPLY_LEAD],"both deliveries come later by the announced time: "+str(arrivals))
 	var stocked=evening.copy_model()
 	stocked.s.supply.stock[int(stocked.s.business.sector)]=Problems.SHIFT_UNITS
 	check(Problems.draw(stocked,"late",func(_purpose,_size): return 0).is_empty(),"a shop with a shift of stock has no problem with a late lorry")

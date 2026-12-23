@@ -147,7 +147,13 @@
 			},
 			"task": {
 				"type": "register",
-				"register": "die"
+				"register": "die",
+				"same_answer": {
+					"level": {
+						"en": "An engineering control (3) fits every step here, and aiming that high is the habit to learn. The steps are told apart by their hazard, not by this column.",
+						"es": "Un control de ingeniería (3) sirve en todos los pasos, y apuntar tan alto es el hábito que se aprende. Los pasos se distinguen por su peligro, no por esta columna."
+					}
+				}
 			}
 		},
 		{
@@ -179,7 +185,17 @@
 			},
 			"task": {
 				"type": "register",
-				"register": "casting"
+				"register": "casting",
+				"same_answer": {
+					"level": {
+						"en": "An engineering control (3) fits every step here, and aiming that high is the habit to learn. The steps are told apart by their hazard, not by this column.",
+						"es": "Un control de ingeniería (3) sirve en todos los pasos, y apuntar tan alto es el hábito que se aprende. Los pasos se distinguen por su peligro, no por esta columna."
+					},
+					"hazard": {
+						"en": "The three hazards belong to one step of the published case, lifting a casting by hand, so lifting is right for all three.",
+						"es": "Los tres peligros son de un mismo paso del caso publicado, levantar una pieza a mano, así que el levantamiento vale para los tres."
+					}
+				}
 			}
 		},
 		{
@@ -201,7 +217,13 @@
 			},
 			"task": {
 				"type": "register",
-				"register": "solvent"
+				"register": "solvent",
+				"same_answer": {
+					"level": {
+						"en": "An engineering control (3) fits every step here, and aiming that high is the habit to learn. The steps are told apart by their hazard, not by this column.",
+						"es": "Un control de ingeniería (3) sirve en todos los pasos, y apuntar tan alto es el hábito que se aprende. Los pasos se distinguen por su peligro, no por esta columna."
+					}
+				}
 			}
 		},
 		{
@@ -378,7 +400,13 @@
 						"column": "check",
 						"min_length": 30
 					}
-				]
+				],
+				"same_answer": {
+					"basis": {
+						"en": "One walk through the changed aisle, or one talk with the people who do the job, covers all three parts. Only the old form is wrong.",
+						"es": "Un recorrido por el pasillo cambiado, o una charla con quienes hacen la tarea, sirve para las tres partes. Solo el análisis antiguo está mal."
+					}
+				}
 			}
 		}
 	],
@@ -401,7 +429,13 @@
 		},
 		"task": {
 			"type": "register",
-			"register": "stripper"
+			"register": "stripper",
+			"same_answer": {
+				"level": {
+					"en": "An engineering control (3) fits every step here, and aiming that high is the habit to learn. The steps are told apart by their hazard, not by this column.",
+					"es": "Un control de ingeniería (3) sirve en todos los pasos, y apuntar tan alto es el hábito que se aprende. Los pasos se distinguen por su peligro, no por esta columna."
+				}
+			}
 		}
 	},
 	"registers": {
@@ -612,17 +646,20 @@
 						"accept": [
 							2,
 							3,
-							4,
 							1
 						],
 						"why": {
-							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
-							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+							"en": "Choose a control from eliminate (1) down to engineering (3). The weight itself can be taken away here.",
+							"es": "Elige un control de eliminar (1) a ingeniería (3). Aquí se puede quitar el peso mismo."
 						},
 						"errors": {
 							"5": {
 								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
 								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							},
+							"4": {
+								"en": "A rule about lifting leaves the weight in somebody's arms. Look higher: a hoist or a roller table carries it (3), a lighter part makes it smaller (2).",
+								"es": "Una norma sobre cómo levantar deja el peso en los brazos de alguien. Mira más arriba: un polipasto o una mesa de rodillos lo lleva (3), una pieza más ligera lo reduce (2)."
 							}
 						}
 					},
@@ -856,17 +893,20 @@
 						"accept": [
 							1,
 							2,
-							3,
-							4
+							3
 						],
 						"why": {
-							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
-							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+							"en": "Choose a control from eliminate (1) down to engineering (3). The splash itself can be taken away here.",
+							"es": "Elige un control de eliminar (1) a ingeniería (3). Aquí se puede quitar la salpicadura misma."
 						},
 						"errors": {
 							"5": {
 								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
 								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							},
+							"4": {
+								"en": "A rule about pouring leaves the splash where it is. Look higher: a pump or a closed can keeps the solvent in (3).",
+								"es": "Una norma sobre cómo verter deja la salpicadura donde está. Mira más arriba: una bomba o un bidón cerrado mantiene dentro el disolvente (3)."
 							}
 						}
 					},
@@ -1150,17 +1190,20 @@
 						"accept": [
 							2,
 							3,
-							4,
 							1
 						],
 						"why": {
-							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
-							"es": "Elige un control de eliminar (1) a administrativo (4). Di cuál es en la nota."
+							"en": "Choose a control from eliminate (1) down to engineering (3). The weight itself can be taken away here.",
+							"es": "Elige un control de eliminar (1) a ingeniería (3). Aquí se puede quitar el peso mismo."
 						},
 						"errors": {
 							"5": {
 								"en": "PPE alone is the last level. Look higher first: can the step be removed, replaced or guarded?",
 								"es": "El EPI solo es el último nivel. Mira antes más arriba: ¿se puede quitar, sustituir o proteger el paso?"
+							},
+							"4": {
+								"en": "A rule about lifting leaves the weight in somebody's arms. Look higher: a hoist or a roller table carries it (3), a lighter part makes it smaller (2).",
+								"es": "Una norma sobre cómo levantar deja el peso en los brazos de alguien. Mira más arriba: un polipasto o una mesa de rodillos lo lleva (3), una pieza más ligera lo reduce (2)."
 							}
 						}
 					}
@@ -1646,8 +1689,8 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Controls in the right range for the lift and the guard.",
-							"es": "Controles en el rango correcto para levantar y proteger."
+							"en": "Controls in the right range for the lift, the guard, the refill and the drips.",
+							"es": "Controles en el rango correcto para el levantamiento, el resguardo, el rellenado y los goteos."
 						},
 						"when": {
 							"all": [
@@ -1657,6 +1700,14 @@
 								},
 								{
 									"metric": "s1:ok.clamp.level",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.refill.level",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.clean.level",
 									"eq": true
 								}
 							]
@@ -1669,8 +1720,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Also for the solvent refill and the hidden step.",
-							"es": "También para el rellenado y el paso oculto."
+							"en": "Also for the hidden step.",
+							"es": "También para el paso oculto."
 						},
 						"when": {
 							"all": [
@@ -1688,6 +1739,10 @@
 								},
 								{
 									"metric": "s2:ok.hidden.level",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.clean.level",
 									"eq": true
 								}
 							]
@@ -1789,6 +1844,14 @@
 							},
 							{
 								"metric": "complete",
+								"eq": true
+							},
+							{
+								"metric": "ok.open.level",
+								"eq": true
+							},
+							{
+								"metric": "ok.lift.level",
 								"eq": true
 							}
 						]

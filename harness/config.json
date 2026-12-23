@@ -129,6 +129,7 @@
     "financing_tests.gd",
     "first_30_minutes_tests.gd",
     "first_delivery_feedback_tests.gd",
+    "first_shifts_tests.gd",
     "five_s_tests.gd",
     "floor_3d_tests.gd",
     "floor_art_tests.gd",
@@ -183,6 +184,7 @@
     "layout_preflight_residual_tests.gd",
     "layout_routes_tests.gd",
     "layout_tests.gd",
+    "lazy_plans_tests.gd",
     "leadership_cases_tests.gd",
     "leadership_timing_tests.gd",
     "lean_modules_tests.gd",
@@ -2039,6 +2041,14 @@
     },
     "talk_modules_tests.gd": {
       "pattern": "PASS: talk modules \\d+ checks: ACC-4920 ACC-4921 ACC-4922 ACC-4924 ACC-4925",
+      "count": 1
+    },
+    "first_shifts_tests.gd": {
+      "pattern": "PASS: first shifts",
+      "count": 1
+    },
+    "lazy_plans_tests.gd": {
+      "pattern": "PASS: lazy plans \\d+ checks: ACC-5090 ACC-5091",
       "count": 1
     }
   }

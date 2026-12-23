@@ -28326,5 +28326,409 @@
     ],
     "dependencies": [],
     "next_action": "None planned."
+  },
+  {
+    "id": "ACC-5010",
+    "description": "The first three campaign shifts are winnable for a player who only does what the game asks for",
+    "acceptance": "first_shifts_tests.gd: on all three starts and difficulties, buying what the evening lists and repairing a machine when it stops keeps at least three promises in each of shifts 1 to 3; a shorter line keeps at least five more over the three shifts; doing nothing still loses shifts 2 and 3.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/first_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first three shifts."
+  },
+  {
+    "id": "ACC-5011",
+    "description": "What is bought in the evening travels overnight",
+    "acceptance": "first_shifts_tests.gd: a standard delivery and a spare part ordered after the shift are there when the next one opens, the economy supplier still takes 20 minutes of it, and the messages say so; shift_problems_tests.gd: a late supplier is late after the night.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/shift_problems.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/first_shifts_tests.gd",
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-5010"
+    ],
+    "next_action": "The Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5012",
+    "description": "New promises are quoted behind the orders still open",
+    "acceptance": "first_shifts_tests.gd: each order carried over moves the new due times back by an eighth of a shift, on Supported by a fifth; the chapter's two promises stay inside the shift. economy_balance_tests.gd keeps its limits: careful play wins on every start and passive play never does.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/economy_balance.gd"
+    ],
+    "tests": [
+      "tests/first_shifts_tests.gd",
+      "tests/economy_balance_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-5010"
+    ],
+    "next_action": "A person who has never played must play the first three shifts."
+  },
+  {
+    "id": "ACC-5013",
+    "description": "#429: the first breakdown of a campaign stops the clock, opens the machine and offers the pause on faults",
+    "acceptance": "time_control_tests.gd: the first breakdown stops the clock whatever came before, selects the machine, says how to get it repaired and asks once; the answer is the existing setting, and the second breakdown follows it. Without a part the button that orders one is orange.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/operations_ui.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must meet the first breakdown; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5070",
+    "description": "Lesson DA1 on the player's own floor: the Cost of quality page draws a Pareto chart of the player's own quality costs",
+    "acceptance": "quality_costs_tests.gd adds up every bar and running share again from the records, with nothing recorded, one kind and equal bars; operations_desk_tests.gd opens the page: the lesson's own chart, dearest first, past six kinds a last bar Other, and the text names the next button. A tall bar of checks is not called a fault.",
+    "owner": "Simulation",
+    "sources": [
+      "game/sim/quality_costs.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/quality_costs_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "next_action": "A quality manager should read the advice; the Spanish needs a native reader.",
+    "release": "v1",
+    "status": "implemented",
+    "dependencies": []
+  },
+  {
+    "id": "ACC-5071",
+    "description": "Lesson PJ1 on the player's own floor: the Capital plan page draws the open projects on a clock with the critical path marked",
+    "acceptance": "quote_actual_tests.gd: no project, one step left, one installer for two projects, a late booking, two equal steps, and worked trial minutes give the expected finish, critical steps and spare time; finance_surface_tests.gd opens the page through a whole project: the lesson's own chart and the next step for whatever holds up the finish.",
+    "owner": "Simulation",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/sim/method_module.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "next_action": "A project manager should read the advice; the Spanish needs a native reader.",
+    "release": "v1",
+    "status": "implemented",
+    "dependencies": []
+  },
+  {
+    "id": "ACC-5030",
+    "description": "#106: a difficult conversation on the player's own floor is held in sentences, judged by the crew model",
+    "acceptance": "difficult_conversation_tests.gd: every possible talk (3 topics, 3 levels of trust, 2 of voice, 0 to 2 earlier talks) ends with exactly one sentence that carries an approach; the figures shown are the ones difficult_conversation.gd stores; all five approaches can be reached; one talk is recorded each time; the state validates as a save.",
+    "sources": [
+      "game/ui/floor_talk.gd",
+      "game/ui/talk_page.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/difficult_conversation_tests.gd"
+    ],
+    "next_action": "A person who leads a team should play a few talks, and the Spanish needs a native reader. No person has read either.",
+    "release": "v1",
+    "owner": "Leadership",
+    "status": "implemented",
+    "dependencies": [
+      "ACC-309"
+    ]
+  },
+  {
+    "id": "ACC-5031",
+    "description": "#106: the sentences name what the floor knows about this person",
+    "acceptance": "difficult_conversation_tests.gd: a waiting order by number and process, tiredness with its cost, an open request with its minutes, the colleague with the fewest handovers and their count; with nothing wrong on the floor no mistake is claimed; no placeholder is left open and every sentence has its own Spanish.",
+    "sources": [
+      "game/ui/floor_talk.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/difficult_conversation_tests.gd"
+    ],
+    "next_action": "More facts per topic when the floor records them, such as late starts.",
+    "release": "v1",
+    "owner": "Leadership",
+    "status": "implemented",
+    "dependencies": [
+      "ACC-309"
+    ]
+  },
+  {
+    "id": "ACC-5032",
+    "description": "#106: what is said is said, and a promise is kept by coming back",
+    "acceptance": "difficult_conversation_tests.gd: half a talk changes nothing and goes on where it was left; it cannot be started again; the topic is fixed after the first sentence; a promise about hours can be answered only after time has passed, and only once.",
+    "sources": [
+      "game/ui/hud_panels.gd",
+      "game/ui/talk_page.gd"
+    ],
+    "tests": [
+      "tests/difficult_conversation_tests.gd"
+    ],
+    "next_action": "A talk left half way is not written to a save.",
+    "release": "v1",
+    "owner": "Leadership",
+    "status": "implemented",
+    "dependencies": [
+      "ACC-309"
+    ]
+  },
+  {
+    "id": "ACC-5050",
+    "description": "#669 (#649): while a claim is being checked, no page gives the game's own reason for the wait",
+    "acceptance": "kaizen_gemba_tests.gd reason_stays_hidden(), in English and Spanish: order list and its hover text, order page, floor card, investigation card, priorities, alerts, alert inbox and board, job ticket, motion list, insights, daily meeting and machine states name the missing material before a claim, none does during it, and all of them read exactly as before once the claim is settled or left.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/claim_walk.gd",
+      "game/sim/simulation.gd",
+      "game/ui/investigation.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/alert_inbox.gd"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5051",
+    "description": "#669 (#649): orders beside the one in the claim hide their reason too, and the notebook writes none down",
+    "acceptance": "kaizen_gemba_tests.gd reason_stays_hidden(): on a busy floor every order in the backlog or a queue is hidden and no other order is; the Gemba notebook asks to settle the claim before it notes the order or comes back to it.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/claim_walk.gd",
+      "game/sim/gemba_walk.gd"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5052",
+    "description": "#669 (#649): lesson LE19, go and see before you decide, is playable in both languages",
+    "acceptance": "stock_records_modules_tests.gd le19(): three rising cases and an unfamiliar one; every slip in the data names its mistake; the same answer in every row of a column never passes; right work shows no mistake. The published share, limits and number of looks (King Saud University, examples 1 to 3) come out of the rule the lesson uses.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le19-go-and-see.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A production supervisor must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5053",
+    "description": "#669 (#649): the player works out how often a place stands still and rules on the claim",
+    "acceptance": "stock_records_modules_tests.gd le19(): share, margin and ruling for four places are worked out again from the counts in the rows; a count that agrees to the point is refused when the margin is 25 points.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le19-go-and-see.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A production supervisor must check the lesson."
+  },
+  {
+    "id": "ACC-5054",
+    "description": "#669 (#649): the player plans a half hour on the floor that settles what can be settled",
+    "acceptance": "stock_records_modules_tests.gd le19(): all 3,125 plans are played; two fit, and both leave the claim about every day open. module_player_tests.gd checks the names in the floor task.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le19-go-and-see.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A production supervisor must check the lesson."
+  },
+  {
+    "id": "ACC-5090",
+    "description": "No lesson is passed by an answer that takes no thought",
+    "acceptance": "lazy_plans_tests.gd reads every file in Training/modules. With everything else right it leaves one case empty, gives the same choice in every row (one column, or all at once) or follows a listed simple rule: none of these passes the lesson. Where one answer is right in every row, the task gives the reason in same_answer, in English and Spanish.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Column combinations are tried by option number only, not all of them. A learning designer must judge whether half of a case is the right line, and a native reader must check the Spanish."
+  },
+  {
+    "id": "ACC-5091",
+    "description": "A lesson is passed only when every case is done",
+    "acceptance": "A case is done when at least half of it is right, the right cells of each marked column could not all come from one answer, and the goals of the plan are met. One case that is not done keeps the lesson open. Tries saved before this rule keep their result.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/sim/rubric_engine.gd",
+      "game/sim/method_modules.gd",
+      "docs/METHOD_MODULES.md"
+    ],
+    "tests": [
+      "tests/lazy_plans_tests.gd",
+      "tests/rubric_engine_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A learning designer must judge whether half of a case is the right line, and a native reader must check the Spanish."
+  },
+  {
+    "id": "ACC-5092",
+    "description": "The lesson page says which case is not done and why",
+    "acceptance": "After checking, the page gives the reason in plain words; the summary names the cases and offers to practise the first one. English and Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not looked at on a real phone; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5110",
+    "description": "#62: words in lesson charts and link diagrams are as large as the small text beside them in a small window",
+    "acceptance": "phone_screen_tests.gd: at 844x390 and 960x600 in English and Spanish six kinds of lesson chart, the order curves and the link diagrams of PJ1, MA11 and SA10 are drawn at 11 pixels or more (they were 6.1 or less); every name is whole in its box and no box meets another; at 1440x900 the chart words stay at 14.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/diagram_builder.gd",
+      "game/ui/bullwhip_chart.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd",
+      "tests/diagram_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person must try the game on a real phone; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5111",
+    "description": "#62: the purchase page shows the orange order button without scrolling",
+    "acceptance": "next_shift_warning_tests.gd: in the evening, with every material short and a machine down, every orange order button is in view under its reason when the page opens, at 844x390 and 1440x900 in English and Spanish; the stock figures follow below. phone_screen_tests.gd: the answer to an order shows under the page.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/next_shift_warning_tests.gd",
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person must try the game on a real phone; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5112",
+    "description": "#62: the guide card and the cards of machines and workers leave Alerts and the other shortcuts free",
+    "acceptance": "phone_screen_tests.gd: at four window sizes in English and Spanish, at each of the six guide steps, Alerts shows, a press opens it, and no card meets a shortcut or the order ticket; the same for the card of every worker.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person must try the game on a real phone; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5113",
+    "description": "#62: the selected machine's name and the waiting tags stand clear of its callout",
+    "acceptance": "floor_readability_tests.gd: in Your First Shift Away the name of the selected machine lies under no callout or control at 1440x900, 960x600 and 844x390, and no waiting tag meets the callout.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person must try the game on a real phone; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5114",
+    "description": "#62: messages stand beside an open desk with every line shown, desk captions can be read on a phone, and the title menu fits",
+    "acceptance": "phone_screen_tests.gd: at four window sizes in English and Spanish messages stand clear of the purchase page, and of Business at 844x390 and 1440x900, with no line dropped; every word on the Business, crew and purchase pages is 10.3 pixels or more on a phone; every title menu button is whole without scrolling.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd",
+      "tests/caption_soundscape_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person must try the game on a real phone; the Spanish needs a native reader."
   }
 ]

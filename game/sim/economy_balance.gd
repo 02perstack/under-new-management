@@ -128,12 +128,12 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 	for step in keep_going if keep_going>0 else MAX_SHIFTS:
 		var business: Dictionary=model.s.business
 		var sector: int=business.sector
+		order_to_target(model,sector,16) # today's orders before kits for the next sector: short of cash, the other way round stops the line
 		if policy!="passive":
 			if sector<2 and business.project==0 and business.trust>=2 and model.s.cash>=Model.EXPANSION_COST+2000:
 				model.fund_expansion()
 			if business.project>0 and model.s.supply.stock[sector+1]<16:
 				order_to_target(model,sector+1,16)
-		order_to_target(model,sector,16)
 		if step>0 and not result.catalogue_deferred.is_empty(): retry_deferred(model,policy,result)
 		if step>0 and result.hires_deferred>0:
 			var waiting: int=result.hires_deferred

@@ -246,6 +246,7 @@ var difficulty_button: Button
 var money_labels: Array=[]
 var inventory_panel: PanelContainer
 var inventory_text: Label
+var inventory_stock: Label  ## the stock figures; in the evening they stand under what the next shift lacks
 var receiving_button: Button
 var warehouse_button: Button
 var shipping_button: Button
@@ -1035,6 +1036,9 @@ func make_inventory_panel() -> void:
 	inventory_text=Label.new()
 	inventory_text.add_theme_font_size_override("font_size",17)
 	inventory_content.add_child(inventory_text)
+	inventory_stock=Label.new()
+	inventory_stock.add_theme_font_size_override("font_size",17)
+	inventory_content.add_child(inventory_stock)
 	var spare=Button.new()
 	spare.name="SparePartButton"
 	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
@@ -1174,8 +1178,10 @@ func business_action(method: String) -> void:
 ## A broken machine stays down until somebody presses Repair, so a new shift and the arrival of a spare part open its card.
 ## At a new shift this comes after refresh(), which announces the goal on the same line.
 ## `interrupt` false: an open page or tool stays as it is, and only the status line says so.
-func point_at_repair(interrupt: bool=true) -> void:
-	if int(model.s.get("supply",{}).get("spares",0))==0 or model.s.has(Model.Maintenance.KEY): return # a technician has work orders
+## `without_part`: also when no spare part is here yet; the card then leads to ordering one.
+func point_at_repair(interrupt: bool=true, without_part: bool=false) -> void:
+	var parts: int=int(model.s.get("supply",{}).get("spares",0))
+	if (parts==0 and not without_part) or model.s.has(Model.Maintenance.KEY): return # a technician has work orders
 	for index in model.s.stations.size():
 		var station: Dictionary=model.s.stations[index]
 		if not station.get("broken",false) or int(station.get("service_left",0))>0: continue
@@ -1183,8 +1189,35 @@ func point_at_repair(interrupt: bool=true) -> void:
 			selected_station=index
 			set_floor_drawer("machine",false)
 			refresh()
-		set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card.",L.dynamic(model.station_name(station))))
+		var name: String=L.dynamic(model.station_name(station))
+		if parts>0: set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card.",name))
+		elif int(model.s.supply.get("spare_due",0))>0: set_status(L.f("%s has broken down. The spare part on order arrives at minute %d.",[name,int(model.s.supply.spare_due)]))
+		else: set_status(L.f("%s has broken down. Press Repair… on its card to order the spare part.",name))
 		return
+
+## The first breakdown of a campaign always stops the clock and asks whether later ones should. Before, a new player at 12x
+## found out in the evening, when the shift was lost.
+func first_breakdown(before: Dictionary) -> bool:
+	return model.is_campaign() and not bool(shell.settings.get_value("time","breakdown_asked",false)) and alert_snapshot().faults>int(before.faults)
+
+func ask_about_breakdowns() -> void:
+	shell.settings.set_value("time","breakdown_asked",true)
+	shell.save_settings()
+	if bool(shell.settings.get_value("time","critical",false)): return # chosen already
+	var dialog=ConfirmationDialog.new()
+	dialog.name="BreakdownQuestion"
+	dialog.title=L.t("Your first breakdown")
+	dialog.dialog_text=L.t("A machine has broken down and stays stopped until you have it repaired. The clock has stopped so that you can act.\n\nShould the clock stop every time there is a fault or an incident? You can change this in Settings.")
+	dialog.dialog_autowrap=true
+	dialog.ok_button_text=L.t("Yes, stop the clock")
+	dialog.cancel_button_text=L.t("No, let it run")
+	add_child(dialog)
+	dialog.confirmed.connect(func():
+		shell.settings.set_value("time","critical",true)
+		shell.save_settings()
+		dialog.queue_free())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(520,230))
 
 ## set_status that also returns the text, for tools that report what they did.
 func set_status_text(text: String) -> String:
@@ -1384,7 +1417,7 @@ func refresh() -> void:
 		UiTheme.set_accessible(rush_promise_button,rush_promise_button.text,L.t("Open the pinned customer order."))
 	var open_alerts: int=Investigation.alerts(self).size()
 	alerts_button.visible=not build_mode and (hud==null or not hud.desk_open())
-	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.","No stoppages or risks right now.")
+	update_attention(alerts_button,"Alerts",open_alerts,"Stoppages and risks: open one to see its cause, affected work and response.",Investigation.no_alerts(model))
 	if rush_case:
 		var commitment: Dictionary=model.s.jobs[0]
 		mission.text=L.f("RUSH CONTROL MODULE · %s · Due %dm · %s\n%s",[L.money(int(commitment.price)),commitment.due,L.t(str(commitment.status)),L.dynamic(model.reason(commitment))])
@@ -1680,7 +1713,7 @@ func pause_reason(before: Dictionary) -> String:
 	for kind in changed:
 		# A skip is for waiting with no decision in it: a hazard or a missed deadline always ends it.
 		var skipped_over: bool=advance_until>=0 and kind!="commitments"
-		if not decision_seen or skipped_over or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
+		if not decision_seen or skipped_over or (kind=="critical" and first_breakdown(before)) or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
 			decision_seen=true
 			var more: Array=[report_dialogs.Insights.arrived_late(model) if kind=="deadlines" else "",overdue_reason(before,now)].filter(func(part): return part!="")
 			return PAUSE_MESSAGES[kind] if more.is_empty() else L.t(PAUSE_MESSAGES[kind])+" "+" ".join(more)
@@ -2370,6 +2403,8 @@ func _process(delta) -> void:
 				break
 			# A workshop checkpoint has already stopped the clock with its own prompt.
 			var pause: String="" if workshop_checkpoint or model.s.get("business",{}).has("night") else pause_reason(pause_before)
+			var broke: bool=alert_snapshot().faults>int(pause_before.faults)
+			var first: bool=first_breakdown(pause_before)
 			pause_before=alert_snapshot()
 			if not pause.is_empty():
 				advance_until=-1
@@ -2377,6 +2412,8 @@ func _process(delta) -> void:
 				running=false
 				refresh() # first: it announces a changed shift goal, which must not replace the reason
 				show_pause_notice(pause)
+				if broke and model.is_campaign(): point_at_repair(true,true)
+				if first: ask_about_breakdowns()
 				break
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)

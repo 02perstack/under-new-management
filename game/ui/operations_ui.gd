@@ -76,12 +76,14 @@ static func maintenance_report(game, index: int) -> void:
 				game.report_navigation_link(L.t("Authorised work"),func(): maintenance_report(game,index),func(): authorise_service(game,index))
 			if broken and not has_spare:
 				game.report_navigation_link("Order a spare part",func(): maintenance_report(game,index),game.open_inventory)
+				game.session_panels.pin_report_action(game.report_links.get_child(-1))
 			elif not blocked.is_empty(): pass
 			elif broken or (model.station_available(station) and model.s.cash>=model.SERVICE_COST):
 				game.report_link(L.t("Start repair · 1 spare part") if broken else L.f("Service now · %s",[money(model.SERVICE_COST)]),func():
 					game.set_status(model.service_station(index))
 					maintenance_report(game,index)
 				)
+				if broken: game.session_panels.pin_report_action(game.report_links.get_child(-1))
 			elif model.s.cash<model.SERVICE_COST:
 				lines.append("Immediate service needs %s in available cash." % money(model.SERVICE_COST))
 			else: lines.append("Immediate service is available when the machine is idle and clear.")

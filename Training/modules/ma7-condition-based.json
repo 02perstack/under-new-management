@@ -755,6 +755,10 @@
 				{
 					"en": "If the guard interlock fails unnoticed, an operator can reach running rollers. No monitoring reading replaces its scheduled functional test. Only the supervisor may authorise a stop or change an alarm limit.",
 					"es": "Si el enclavamiento del resguardo falla sin que se note, un operario puede alcanzar los rodillos en marcha. Ninguna lectura de vigilancia sustituye su prueba funcional programada. Solo el encargado puede autorizar una parada o cambiar un límite de alarma."
+				},
+				{
+					"en": "A stop to inspect takes the line out for two hours. Production can give two such stops in four weeks. While a test of the guard is missing or in doubt, nobody knows whether the guard works.",
+					"es": "Una parada para inspeccionar deja la línea dos horas sin producir. Producción puede dar dos en cuatro semanas. Mientras falte una prueba del resguardo o sea dudosa, nadie sabe si el resguardo funciona."
 				}
 			],
 			"imperfect": {
@@ -964,19 +968,65 @@
 								"raise": 1
 							},
 							"guard": {
-								"retake": 0,
+								"retake": 1,
 								"inspect": 0,
 								"carry": 1,
 								"raise": 1
 							}
 						},
 						"text": {
-							"en": "Missing or suspect data leads to a new reading or an authorised inspection.",
-							"es": "Un dato ausente o dudoso lleva a una lectura nueva o a una inspección autorizada."
+							"en": "Missing or suspect data leads to a new reading or an authorised inspection, and a guard in doubt is inspected at once.",
+							"es": "Los datos ausentes o dudosos llevan a una nueva lectura o a una inspección autorizada, y un resguardo dudoso se inspecciona enseguida."
 						},
 						"why": {
-							"en": "Carrying an old value forward hides the change you are looking for, and raising a limit to silence it removes the warning.",
-							"es": "Arrastrar un valor antiguo oculta el cambio que buscas, y subir un límite para silenciarlo elimina el aviso."
+							"en": "Carrying an old value forward hides the change you are looking for, and raising a limit to silence it removes the warning. A guard in doubt is different again: until somebody has looked, an operator can reach running rollers.",
+							"es": "Arrastrar un valor antiguo oculta el cambio que buscas, y subir un límite para callarlo quita el aviso. Un resguardo dudoso es otra cosa: hasta que alguien lo mire, un operario puede alcanzar los rodillos en marcha."
+						}
+					},
+					{
+						"id": "stops",
+						"kind": "total",
+						"column": "suspect",
+						"max": 2,
+						"amounts": {
+							"press": {
+								"retake": 0,
+								"inspect": 1,
+								"carry": 0,
+								"raise": 0
+							},
+							"gear": {
+								"retake": 0,
+								"inspect": 1,
+								"carry": 0,
+								"raise": 0
+							},
+							"fan": {
+								"retake": 0,
+								"inspect": 1,
+								"carry": 0,
+								"raise": 0
+							},
+							"motor": {
+								"retake": 0,
+								"inspect": 1,
+								"carry": 0,
+								"raise": 0
+							},
+							"guard": {
+								"retake": 0,
+								"inspect": 1,
+								"carry": 0,
+								"raise": 0
+							}
+						},
+						"text": {
+							"en": "No more than two items stop the line for a doubtful reading.",
+							"es": "No más de dos elementos paran la línea por una lectura dudosa."
+						},
+						"why": {
+							"en": "Many odd readings are a bad sample or a loose probe. Take those again the same day and keep the stops for what cannot wait.",
+							"es": "Muchas lecturas raras son una mala muestra o una sonda suelta. Repítelas el mismo día y guarda las paradas para lo que no puede esperar."
 						}
 					},
 					{
@@ -1396,6 +1446,10 @@
 								},
 								{
 									"metric": "s4:crit.reason",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.stops",
 									"eq": true
 								}
 							]

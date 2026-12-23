@@ -33,6 +33,8 @@ const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
+const FloorTalk=preload("res://game/ui/floor_talk.gd")
+const TalkPage=preload("res://game/ui/talk_page.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
 
 var main
@@ -373,7 +375,7 @@ func talk_to_worker(index: int) -> void:
 		elif aim=="mentor" or aim=="priorities":
 			main.report_dialogs.report_navigation_link(L.t("Roster board"),from_worker,func(): main.people_surface.show_roster())
 		main.report_dialogs.report_link(L.t("Teach a job (four steps)"),func(): open_teaching(index))
-		main.report_dialogs.report_link(L.t("Have a difficult conversation"),func(): open_conversation(index))
+		main.report_dialogs.report_navigation_link(L.t("Have a difficult conversation"),from_worker,func(): start_conversation(index))
 		for case_id in Leadership.short_cases().get("cases",{}):
 			var id: String=case_id
 			main.report_dialogs.report_link(L.t("Rehearse (13 min): ")+L.t(Leadership.short_cases().cases[id].title),func(): rehearse_case(index,id))
@@ -487,19 +489,25 @@ func refresh_inventory() -> void:
 	ItemInventoryUI.refresh_controls(main.model,main.warehouse_inventory_button.get_parent())
 	main.warehouse_inventory_button.visible=supply.has("warehouse")
 	var lines: Array[String]=[L.t("MATERIALS AND PURCHASING")]
+	var lead: String=""
 	# In the evening the page opens with what the next shift lacks, and the orange button is the one that covers it.
 	var short: Dictionary=Insights.shortages(main.model)
 	if not short.is_empty():
-		if short.lines.is_empty(): lines=[L.t("The next shift has what it needs. Go back and continue.")]
-		else: lines.assign([L.t("BEFORE THE NEXT SHIFT")]+short.lines)
-		lines.append("")
+		lead=L.t("The next shift has what it needs. Go back and continue.") if short.lines.is_empty() else "\n".join([L.t("BEFORE THE NEXT SHIFT")]+short.lines)
+		lines=[]
 	main.inventory_panel.find_child("InventoryBack",true,false).theme_type_variation="AccentButton" if short.get("lines",[""]).is_empty() else ""
 	for kind in Model.MATERIALS.size():
 		main.material_buttons[kind].theme_type_variation="AccentButton" if kind in short.get("kinds",[]) else ""
 		var orders: Array=supply.incoming.filter(func(delivery): return delivery.kind==kind)
 		var inbound: int=0
 		for delivery in orders: inbound+=delivery.units
-		var eta: String="" if orders.is_empty() else L.f(" · %s in %s",[L.t(str(orders[0].get("supplier","Standard"))),L.duration(int(orders[0].arrival-main.model.s.minute))])
+		var eta: String=""
+		if not orders.is_empty():
+			var from: String=L.t(str(orders[0].get("supplier","Standard")))
+			var opening: int=main.model.minutes_after_opening(int(orders[0].arrival))
+			if opening<0: eta=L.f(" · %s in %s",[from,L.duration(int(orders[0].arrival-main.model.s.minute))])
+			elif opening==0: eta=L.f(" · %s, here when the next shift opens",[from])
+			else: eta=L.f(" · %s, %s into the next shift",[from,L.duration(opening)])
 		if supply.has("receiving") and not orders.is_empty() and orders[0].arrival<=main.model.s.minute: eta=L.t(" · waiting for dock")
 		var usable: int=main.model.usable_stock(kind)
 		var unavailable: String=""
@@ -510,13 +518,22 @@ func refresh_inventory() -> void:
 		if supply.get("chosen",{}).has(str(kind)): main.material_buttons[kind].text+="  ·  "+L.t(Model.SUPPLIERS[order_supplier(kind)].name)
 	lines.append(L.f("%s spent on purchase orders",L.money(int(supply.spend))))
 	var spare_eta: int=maxi(0,supply.get("spare_due",0)-main.model.s.minute)
-	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),L.f(" · arriving in %s",L.duration(int(spare_eta))) if spare_eta>0 else ""]))
+	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),(L.t(" · one more when the next shift opens") if main.model.minutes_after_opening(int(supply.spare_due))==0 else L.f(" · arriving in %s",L.duration(int(spare_eta)))) if spare_eta>0 else ""]))
 	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
 	if spare_button!=null:
 		spare_button.disabled=supply.get("spare_due",0)>0
-		spare_button.theme_type_variation="AccentButton" if short.get("kinds",[0]).is_empty() and not short.lines.is_empty() else ""
+		# During a shift, a machine that is down and has no part on the way is the one thing to buy for.
+		var stopped: bool=short.is_empty() and not spare_button.disabled and int(supply.get("spares",0))==0 and main.model.s.stations.any(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)
+		spare_button.theme_type_variation="AccentButton" if stopped or (short.get("kinds",[0]).is_empty() and not short.lines.is_empty()) else ""
 		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s",L.money(Model.SPARE_COST))
-	main.inventory_text.text="\n".join(lines)
+	main.inventory_text.text="\n".join(lines) if lead.is_empty() else lead
+	main.inventory_stock.text="" if lead.is_empty() else "\n".join(lines)
+	main.inventory_stock.visible=not lead.is_empty()
+	# #62: the orange button stands right under its reason, so a small window shows both without scrolling.
+	var usual: Array=[spare_button,main.supplier_picker]+main.material_buttons
+	var orange: Array=usual.filter(func(control): return control.theme_type_variation=="AccentButton")
+	var order: Array=orange+[main.inventory_stock]+usual.filter(func(control): return not control in orange)
+	for index in order.size(): main.inventory_text.get_parent().move_child(order[index],main.inventory_text.get_index()+1+index)
 
 
 func open_business() -> void:
@@ -748,7 +765,7 @@ func order_issue(job: Dictionary) -> String:
 	if job.get("reworked",false): return "Rework"
 	if job.status=="Blocked output": return "Output blocked"
 	if not main.model.held_material_lots(job).is_empty(): return "Material held"
-	if job.status=="Backlog" and not main.model.material_ready(job): return "Materials"
+	if job.status=="Backlog" and not main.model.ClaimWalk.hides(main.model,job) and not main.model.material_ready(job): return "Materials"
 	return ""
 
 
@@ -978,7 +995,7 @@ func shift_priorities() -> Array[Dictionary]:
 	var items: Array[Dictionary]=[]
 	for job in main.model.s.jobs:
 		var flag: String=order_issue(job)
-		if flag.is_empty() and job.status=="Waiting": flag="Queued"
+		if flag.is_empty() and (job.status=="Waiting" or main.model.ClaimWalk.hides(main.model,job)): flag="Queued"
 		if not flag.is_empty():
 			items.append({"id":job.id,"name":L.job(job.name),"due":job.due,"flag":flag,"reason":main.model.reason(job)})
 	items.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
@@ -1115,27 +1132,69 @@ func open_teaching(index: int, message: String="") -> void:
 %s" % [L.t("Process: ")+a.process,L.t("Outcome: ")+a.outcome,a.achievement,a.competency]
 
 
-## #106 screen: pick a topic and an approach; each choice is logged with its effect on trust and voice safety.
+## #106 screen: a talk in sentences on the lesson's talk page. A talk left half way goes on where it was: what is said is said.
 var conversation_topic: String=Talk.TOPICS[0]
+var talks: Dictionary={} # crew index: {state, name, task, said, and result once it is over}
+
+func start_conversation(index: int) -> void:
+	if talks.get(index,{}).has("result"): talks.erase(index)
+	open_conversation(index)
 
 func open_conversation(index: int, message: String="") -> void:
 	var model=main.model
-	talk_to_worker(index)
-	for approach in Talk.APPROACHES:
-		var chosen: String=approach
-		main.report_dialogs.report_link(L.t(Talk.LABEL[approach]),func(): open_conversation(index,Talk.hold(model,index,conversation_topic,chosen).text))
-	main.report_dialogs.report_link(L.f("Topic: %s (change)",[conversation_topic]),func():
-		conversation_topic=Talk.TOPICS[(Talk.TOPICS.find(conversation_topic)+1)%Talk.TOPICS.size()]
-		open_conversation(index))
-	if not Talk.state_for(model,index).get("commitment",{}).is_empty() and int(Talk.state_for(model,index).commitment.kept)==-1:
-		main.report_dialogs.report_link(L.t("Record: commitment kept"),func(): open_conversation(index,Talk.follow_through(model,index,true).text))
-		main.report_dialogs.report_link(L.t("Record: commitment not kept"),func(): open_conversation(index,Talk.follow_through(model,index,false).text))
+	var worker: Dictionary=model.s.workers[index]
+	var talk: Dictionary=talks.get(index,{})
+	if talk.is_empty() or not is_same(talk.state,model.s) or talk.name!=worker.name:
+		var topics: Array=FloorTalk.topics(model,index)
+		talk={"state":model.s,"name":worker.name,"task":FloorTalk.task(model,index,conversation_topic if conversation_topic in topics else topics[0]),"said":[]}
+		talks[index]=talk
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("CREW CLIPBOARD")
+	var briefing: VBoxContainer=main.session_panels.briefing
+	var page:=TalkPage.new()
+	page.name="Talk"
+	briefing.add_child(page)
+	page.setup(talk.task,talk.said,true)
+	briefing.show()
+	if talk.has("result"):
+		var came:=VBoxContainer.new()
+		came.name="CameOfIt"
+		briefing.add_child(came)
+		page.outcome(talk.result,came)
+		for line in came.get_children(): line.custom_minimum_size.x=0 # the page is as wide as the panel
+		main.report_dialogs.report_link(L.f("Talk to %s",[worker.name]),func(): start_conversation(index))
+	elif talk.said.is_empty():
+		var others: Array=[]
+		for topic in FloorTalk.topics(model,index):
+			if topic==talk.task.topic: continue
+			var chosen: String=topic
+			others.append(main.report_dialogs.report_link(L.f("Talk about something else: %s",[FloorTalk.say(FloorTalk.SUBJECT[topic],FloorTalk.facts(model,index,topic))]),func():
+				conversation_topic=chosen
+				talks.erase(index)
+				open_conversation(index)))
+		page.spoken.connect(func(): for link in others: link.hide())
+	page.spoken.connect(func(): main.session_panels.layout_panel(main.report_panel)) # the new lines get the panel's text size
+	page.finished.connect(func():
+		talk.result=FloorTalk.hold(model,index,talk.task,talk.said)
+		if talk.result.has("refused"):
+			talks.erase(index)
+			talk_to_worker(index)
+			main.session_panels.show_result(L.dynamic(talk.result.refused))
+			return
+		open_conversation(index)
+		var ended: Control=main.session_panels.briefing.get_node("Talk")
+		ended.show_latest(ended.get_node("Latest"),null))
+	var promised: int=FloorTalk.promised(model,index)
+	if promised>=0 and int(model.s.minute)>promised: # a promise made this minute has nothing to show yet
+		for kept in [true,false]:
+			main.report_dialogs.report_link(L.t("Your promise: “I said I would come back to you, and here I am.”" if kept else "Your promise: “I did not get round to it. I'm sorry.”"),func():
+				open_conversation(index,L.t("“You came back. I won't forget that.”" if kept else "“You did say you would.”")+"\n"+L.dynamic(Talk.follow_through(model,index,kept).text)))
 	var a: Dictionary=Talk.assessment(model,index)
-	main.report_text.text=(message+"
-
-" if not message.is_empty() else "")+"%s
-%s
-%s" % [L.t("Outcome: ")+a.outcome,a.achievement,a.competency]
+	main.report_text.text=(message+"\n\n" if not message.is_empty() else "")+("\n".join([L.t("Outcome: ")+a.outcome,a.achievement,a.competency]) if talk.has("result")
+		else L.f("You are talking to %s about: %s. You cannot take a sentence back. If you leave, the talk goes on here later.",[worker.name,FloorTalk.say(FloorTalk.SUBJECT[talk.task.topic],FloorTalk.facts(model,index,talk.task.topic))]))
+	main.session_panels.open_report()
+	main.session_panels.show_result(message)
+	main.refresh()
 
 
 ## #111: plays a short case on a separate practice model (the live shift is untouched) and shows its debrief.

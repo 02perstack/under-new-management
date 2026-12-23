@@ -735,8 +735,10 @@ func show_quality_costs() -> void:
 	begin("COST OF QUALITY","quality_costs")
 	var number: int=QualityCosts.closed(model()).size()
 	var now: Dictionary=QualityCosts.period(model())
-	var lines: Array=[L.t("COST OF QUALITY · each amount comes from a recorded event"),
-		L.f("Period %d, still open. Inspection and rework are minutes already paid as wages, priced here, not a second payment.",number+1)]
+	var bars: Array=QualityCosts.pareto(model())
+	var lines: Array=[L.t("COST OF QUALITY · each amount comes from a recorded event")]
+	lines.append_array(pareto_lines(bars))
+	lines.append(L.f("Period %d, still open. Inspection and rework are minutes already paid as wages, priced here, not a second payment.",number+1))
 	var before: Dictionary=QualityCosts.period(model(),1) if number>0 else {}
 	for kind in QualityCosts.CLASSES:
 		var shown: String=L.money(roundi(now[kind]/100.0))
@@ -758,6 +760,39 @@ func show_quality_costs() -> void:
 	link(L.t("Close this cost period"),func(): act(QualityCosts.close_period(model()),show_quality_costs))
 	back_links()
 	finish(lines)
+	main.session_panels.add_chart(pareto_chart(bars),L.t("No quality cost is recorded yet, so there is no chart. Inspect, calibrate or finish orders: every kind of cost becomes a bar."),pareto_next(bars))
+
+## The lesson's Pareto chart (DA1). Past PARETO_BARS kinds the smallest share one last bar, so that the names fit on a phone.
+const PARETO_BARS=6
+func pareto_chart(bars: Array):
+	if bars.is_empty(): return null
+	var shown: Array=bars
+	if bars.size()>PARETO_BARS:
+		var rest: Array=bars.slice(PARETO_BARS-1)
+		shown=bars.slice(0,PARETO_BARS-1)+[{"name":"Other","cents":rest.reduce(func(sum,bar): return sum+int(bar.cents),0),"share":100.0}]
+	return PageChart.plot({"kind":"bars","title":L.t("Your Pareto chart: quality cost since the start"),"x":L.t("Kind of record, dearest first"),"y":L.f("Cost (%s)",L.symbol()),"lines":[],
+		"marks":shown.map(func(bar): return {"label":L.t(bar.name),"value":bar.cents/100.0,"share":bar.share,"out":false})})
+
+## The chart in figures.
+func pareto_lines(bars: Array) -> Array:
+	if bars.is_empty(): return []
+	return [L.t("WHAT THE CHART SAYS")]+bars.map(func(bar): return "  "+L.f("%s (%s): %s · running share %d%%",[L.t(bar.name),L.t(QualityCosts.NAMES[bar.class]),bar_cost(bar),roundi(bar.share)]))+[""]
+
+func bar_cost(bar: Dictionary) -> String:
+	return L.money(roundi(bar.cents/100.0))
+
+## What to do next. Prevention and appraisal are money the player chose to spend, so a tall bar there is no fault to hunt.
+func pareto_next(bars: Array) -> String:
+	if bars.is_empty(): return ""
+	var total: int=bars.reduce(func(sum,bar): return sum+int(bar.cents),0)
+	var said: Array=[L.f("Tallest bar: %s, %s of %s (%d%%).",[L.t(bars[0].name),bar_cost(bars[0]),L.money(roundi(total/100.0)),roundi(bars[0].share)])]
+	var failures: Array=bars.filter(func(bar): return bar.class in ["internal","external"])
+	if failures.is_empty(): return said[0]+" "+L.t("No failure has cost money yet: every bar is money you chose to spend on preventing or finding faults. Do next: keep the checks, close this period and compare the next one.")
+	if bars[0]!=failures[0]: said.append(L.f("That is money you chose to spend on preventing or finding faults. Do not cut it because it is tall. The tallest failure bar is %s, %s.",[L.t(failures[0].name),bar_cost(failures[0])]))
+	var tied: Array=failures.filter(func(bar): return bar.cents==failures[0].cents)
+	if tied.size()>1: said.append(L.f("These failures cost the same: %s. Start with the one you can change soonest.",", ".join(tied.map(func(bar): return L.t(bar.name)))))
+	said.append(L.f("Do next: press \"%s\" and look for what the records under %s have in common. The bar says where to look, not why.",[L.f("Show the records: %s",L.t(QualityCosts.NAMES[failures[0].class])),L.t(failures[0].name)]))
+	return " ".join(said)
 
 # ---------------------------------------------------------------- process audit (#1281)
 

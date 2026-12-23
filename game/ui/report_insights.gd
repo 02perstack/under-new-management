@@ -312,6 +312,7 @@ static func holdup(model, order: Dictionary) -> String:
 ## The breakdown on this order's route, "" when there is none. A stopped machine later on the route outranks whatever the order
 ## is queueing for now (#1212), unless it still lacks its material.
 static func stopped(model, order: Dictionary) -> String:
+	if model.ClaimWalk.hides(model,order): return ""
 	if order.status=="Backlog" and model.s.has("supply") and not model.material_shortage(order).is_empty(): return ""
 	for kind in model.remaining_operations(order):
 		var breakdown: String=model.breakdown_reason(int(kind))

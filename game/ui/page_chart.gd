@@ -47,7 +47,7 @@ static func spans(heading: String, rows: Array, waits: Array, now: int):
 	if not waits.is_empty(): chart.legend.append([2,2,L.t("Waiting")])
 	return chart
 
-## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:_bars gives them: filled bars have no spare time.
+## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:network_bars gives them: filled bars have no spare time.
 static func network(heading: String, rows: Array, minutes: bool=false):
 	var ends: float=rows.reduce(func(most,row): return maxf(most,row.to),0.0)
 	var chart=new("spans",heading,{"rows":rows,"waits":[],"now":ceili(ends),"start":0,"across":"Minutes from the start" if minutes else "Hours from the start","bar":"minute %d to %d" if minutes else "hour %d to %d"})
@@ -161,8 +161,8 @@ func set_words(size_now: int) -> void:
 
 ## In a lesson the chart follows the size of the text around it, which grows on a small screen.
 func _notification(what: int) -> void:
-	if what==NOTIFICATION_THEME_CHANGED and kind in ["plot","compare"] and get_window() is AcceptDialog:
-		var near: int=maxi(14,roundi(get_theme_font_size("font_size","Label")*0.85))
+	if what==NOTIFICATION_THEME_CHANGED and get_window() is AcceptDialog:
+		var near: int=UiTheme.drawing_text(get_theme_font_size("font_size","Label"))
 		if near!=words: set_words(near)
 
 func line_height() -> float:
@@ -329,7 +329,7 @@ func draw_plot() -> void:
 	var y=func(value: float) -> float: return area.end.y-area.size.y*clampf((value-low)/(high-low),-0.03,1.03)
 	for tick in ticks:
 		draw_line(Vector2(area.position.x,y.call(tick)),Vector2(area.end.x,y.call(tick)),GRID,1.0)
-		write(L.num(snappedf(tick,0.01)),Vector2(0.0,y.call(tick)+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+		write(L.num(snappedf(tick,0.01 if high<1000.0 else 1.0)),Vector2(0.0,y.call(tick)+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
 		if shares: write(percent((tick-low)/(high-low)),Vector2(area.end.x+8.0,y.call(tick)+words*0.35))
 	for l in data.lines:
 		var ends: Array=[Vector2(area.position.x,y.call(l.at)),Vector2(area.end.x,y.call(l.at))]
@@ -476,7 +476,11 @@ func draw_floor() -> void:
 		var here: Array=data.trips.filter(func(trip): return place in trip.stops)
 		var names: String=", ".join(here.map(func(trip): return trip.name))
 		if not data.rounds: mark(0,at,UiTheme.INK if not here.is_empty() else INKS[3])
-		if far.y>0.0: write(place if data.rounds or names.is_empty() else place+" "+names,at+Vector2(wide*0.7,words*0.35),words*11.0)
+		if far.y>0.0:
+			# A name ends before the next aisle: what is too long for that takes a second line.
+			var next: float=aisles.keys().reduce(func(near,x): return minf(near,x) if x>data.places[place][0] else near,INF)
+			var room: float=minf(words*11.0,(next-data.places[place][0])*step.x-wide*1.4)
+			draw_multiline_string(get_theme_font("font","Label"),at+Vector2(wide*0.7,words*0.35),place if data.rounds or names.is_empty() else place+" "+names,HORIZONTAL_ALIGNMENT_LEFT,room,words,2,UiTheme.INK)
 		else: # one corridor: names above the places, on two lines in turn so that long ones do not meet
 			write(place,at-Vector2(words*5.0,wide),words*10.0,HORIZONTAL_ALIGNMENT_CENTER)
 			write(names,at-Vector2(words*9.0,wide+line_height()*(1+data.places.keys().find(place)%2)),words*18.0,HORIZONTAL_ALIGNMENT_CENTER)

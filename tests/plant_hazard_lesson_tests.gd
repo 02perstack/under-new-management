@@ -35,6 +35,7 @@ const SOURCED=[
 	"le10-kanban-loops",
 	"le13-takt-line-balancing",
 	"le16-oee",
+	"le19-go-and-see",
 	"le2-eight-wastes",
 	"le4-standard-work",
 	"le9-faster-changeovers",

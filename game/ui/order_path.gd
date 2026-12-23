@@ -37,7 +37,8 @@ static func text(model, job: Dictionary) -> String:
 	var done: int=1+int(job.get("route_index",mini(int(job.stage),route.size())))
 	if OrderStatus.is_outbound(job): done=route.size()+1
 	if delivered: done=route.size()+2
-	if not released and not model.material_ready(job): done=0
+	if OrderStatus.is_unreleased(job) and model.ClaimWalk.hides(model,job): done=-1 # no row is marked: the material row would give the reason away
+	elif not released and not model.material_ready(job): done=0
 	lines.append(row(done,0,"Material","what the order is made from"))
 	for index in route.size():
 		var kind: int=int(route[index])

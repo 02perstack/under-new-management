@@ -13,6 +13,42 @@ const Walk=preload("res://tests/module_walk.gd")
 const SKIP=[]
 ## A passing plan for a register that has no single key: {module: {scenario: {column: {row: choice}}}}.
 const GOOD={
+	"framework-example":{"s3":{"sev":{"press":4},"lik":{"crane":2,"press":2,"label":3}}},
+	"pr15-load-and-queues":{"s4":{"limit":{"repair":60,"frames":90,"paint":80,"pack":75}}},
+	"cm5-service-level":{"s5":{"target":{"order":"t90","billing":"t80"}}},
+	"crm1-crew-resource-management":{"a1":{"who":{"first":"lead","query":"sup","crane":"deputy","brief":"s2"},"how":{"first":"loop","query":"two","crane":"two","brief":"signed"}}},
+	"fi4-break-even":{"s5":{"line":{"housing":"b","clip":"a"}}},
+	"fi5-capital-budgeting":{"s5":{"decide":{"press":"fund","table":"fund","oven":"no"}}},
+	"hop27-human-performance":{"a1":{"action":{"lockout":"kit","reports":"follow","tool":"plan"}}},
+	"hp11-safety-quality-cost-tradeoff":{"s4":{"do":{"outside":"yes","later":"yes"}}},
+	"hp12-target-gaming":{"a1":{"measure":{"safety":"open_reports","delivery":"orig","packing":"net_good","press":"demand"},"guard":{"safety":"confidential","delivery":"log","packing":"returns","press":"wip"}}},
+	"hp27-problem-analysis":{"a1":{"action":{"contain":"hold","interact":"swap","revision":"drawing","gauge":"master"}}},
+	"hp27-safety-ii-resilience":{"a1":{"action":{"monitor":"log","anticipate":"less","respond":"stop","learn":"go"}}},
+	"hp3-precursor-severity":{"a1":{"action":{"barrier":"barrier","jam":"lock","wrap":"trend"}}},
+	"hp4-critical-control-verification":{"a1":{"action":{"roof":"rail","shredder":"lockout","truck":"barrier"}}},
+	"hp8-bad-news-up":{"a1":{"action":{"first":"thank","parts":"hold","customer":"tell","feedback":"named","follow":"review"}}},
+	"hp9-operator-early-fault-finding":{"c1":{"who":{"a":"do","b":"do","c":"look","d":"look","e":"look","f":"maint","g":"maint"}}},
+	"le4-standard-work":{"s4":{"when":{"load":"before","deburr":"next","gauge":"during","walk":"during","unload":"after"}}},
+	"lr35-union-organizing-decision":{"a1":{"action":{"pay":"refer","talk":"leave","late":"records","closure":"facts","lead":"legal"}}},
+	"pr11-wip-limits":{"s4":{"limit":{"saw":1,"weld":3,"paint":2,"pack":2}}},
+	"pr12-yield-and-scrap":{"s4":{"do":{"cut":"gauge","mach":"none","paint":"none"}}},
+	"qu1-control-charts":{"s5":{"plan":{"bore":"xbar_hourly","coat":"imr_shift","wall":"xbar_shift","label":"imr_hourly"}}},
+	"qu2-process-capability":{"s5":{"work":{"press":"centre","seal":"none","brake":"chart","paint":"gauge"}}},
+	"qu3-gauge-study":{"s5":{"role":{"p1":"use","p2":"use","p3":"use","p4":"use","p5":"leave","p6":"leave","p7":"use","p8":"use","p9":"leave"}}},
+	"sa1-hierarchy-of-controls":{"s4":{"control":{"crossing":"eliminate","lifting":"admin","noise":"engineer","wet":"engineer"}}},
+	"sa2-risk-matrix":{"s4":{"lik":{"mixer":2,"fumes":3},"sev":{"fumes":3},"control":{"mixer":"eliminate","dock":"engineer","fumes":"admin","cuts":"ppe"}}},
+	"sa25-electrical-safety":{"s2":{"now":{"plan":"remove"},"who":{"plan":"electrician"},"dead":{"plan":"tested"},"back":{"plan":"repair"},"trace":{"plan":"system"}},"f1":{"now":{"plan":"remove"},"who":{"plan":"electrician"},"dead":{"plan":"tested"},"back":{"plan":"repair"},"trace":{"plan":"system"}}},
+	"sa26-work-at-height":{"a1":{"action":{"lamp":"lower","filter":"ground","gauge":"remote"}}},
+	"sa27-confined-space":{"s3":{"use":{"isolate":"in","valve":"out","tests":"in","sniff":"out","vent":"in","standby":"in","sharedstandby":"out","siterescue":"in","hiredrescue":"in","call":"out","permit":"in","email":"out","keepdate":"out","movedate":"in"}}},
+	"sa3-job-safety-analysis":{"s4":{"basis":{"meet":"watched","lift":"watched","stack":"asked"},"control":{"meet":"separate","lift":"trolley","stack":"deliver"}}},
+	"sa4-human-performance-learning":{"a1":{"action":{"alarm":"fix","cabin":"remove","board":"indicator","cut":"assess"}}},
+	"su1-reorder-eoq":{"s5":{"service":{"bearing":"s90","film":"s99"}}},
+	"su2-abc-xyz":{"s4":{"rule":{"board":"forecast_buy","grease":"to_order","estop":"two_bin"}}},
+	"su3-demand-forecasting":{"s5":{"method":{"filter":"ma","belt":"trend","pump":"ses"},"data":{"belt":"raw"}}},
+	"us10-tariff-cost":{"s3":{"source":{"gasket":"home","casting":"overseas"}}},
+	"us11-workers-comp-two-states":{"a1":{"action":{"first":"care","state":"both","details":"private","money":"estimate","return":"limits"}}},
+	"us9-overtime-pay":{"a1":{"who":{"b1":"ana","b2":"ben","b3":"ben","b4":"chi"}}},
+	"wa2-picking-methods":{"s2":{"round":{"o1":"r2","o2":"r3","o3":"r1","o4":"r2","o5":"r3","o6":"r1","o7":"r1","o8":"r2"}},"f1":{"round":{"t1":"r2","t2":"r1","t3":"r3","t4":"r2","t5":"r3","t6":"r1","t7":"r1"}}},
 	"da1-pareto-analysis":{"s4":{"do":{"label":"leave","press":"project","scratch":"leave","manual":"fix","bolt":"hold"}}},
 	"da2-run-chart":{"s5":{"do":{"a":"start","b":"split","c":"leave"}}},
 	"da3-control-limits-run-rules":{"s4":{"rules":{"torque":"four","fill":"two","label":"one","oven":"two"}}},
@@ -35,7 +71,8 @@ const GOOD={
 	"ma12-mtbf-mttr":{"c1":{"action":{"filler":"none","labeller":"check","packer":"kit"}}},
 	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
-	"sa10-incident-timeline":{"s4":{"act":{"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"owner":{"corner":"site","pallets":"sup","rush":"site","reports":"site"},"check":{"corner":"watch","pallets":"watch","rush":"watch","reports":"watch"}}},
+	"le19-go-and-see":{"s3":{"way":{"saw":"look","brass":"check","crew":"check","oven":"tally","cust":"ask"}}},
+	"sa10-incident-timeline":{"s4":{"act":{"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"owner":{"corner":"site","pallets":"sup","rush":"site","reports":"sup"},"check":{"corner":"watch","pallets":"watch","rush":"watch","reports":"watch"}}},
 	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
 	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
 	"su14-invoice-matching":{"s4":{"check":{"rent":"two","small":"inv","parts":"three","repair":"three","new":"three"}}},
@@ -47,7 +84,7 @@ const GOOD={
 	"fi7-weekly-cash-forecast":{
 		"s3":{"do":{"norte":"leave","sur":"agree","lease":"agree","loan":"leave","guard":"leave"}},
 		"s4":{"how":{"deposit":"some","split":"none","loan":"lot","stock":"none"}}},
-	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
+	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}},"f1":{"shelf":{"masks":"h1","syringes":"h2","drip":"h4","splints":"h3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
 	"le12-bottleneck":{
 		"s3":{"do":{"lunch":"1","plates":"1","sort":"1","check":"0","over":"1","cutter":"0","second":"0"}},
@@ -182,7 +219,7 @@ func judge(m: Dictionary) -> void:
 		var good: Dictionary=right(m,s)
 		var marked: Dictionary=Module.check_task(m,sid,good,"en")
 		check(marked.items.all(func(i): return i.ok),sid+": the model answer used here is marked right")
-		if GOOD.get(m.id,{}).has(sid): check(marked.criteria.all(func(c): return c.ok),sid+": the plan in GOOD passes")
+		if GOOD.get(m.id,{}).has(sid): check(marked.get("criteria",[]).all(func(c): return c.ok),sid+": the plan in GOOD passes")
 		check(named(m,sid,blank(m,s)).is_empty(),"%s: a blank page names %s" % [sid,named(m,sid,blank(m,s))])
 		check(named(m,sid,good).is_empty(),"%s: the right answer names %s" % [sid,named(m,sid,good)])
 		for other in other_right(m,s): check(named(m,sid,other).is_empty(),"%s: another accepted answer names %s" % [sid,named(m,sid,other)])

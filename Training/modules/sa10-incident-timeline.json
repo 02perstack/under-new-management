@@ -355,6 +355,10 @@
 				{
 					"en": "There has been one near miss like this in about two months, and no injury.",
 					"es": "Ha habido un casi accidente así en unos dos meses, y ningún herido."
+				},
+				{
+					"en": "The site manager has time to see to two of the four.",
+					"es": "La dirección de planta tiene tiempo para ocuparse de dos de las cuatro."
 				}
 			],
 			"data": {},
@@ -581,6 +585,42 @@
 						"max": 0
 					},
 					{
+						"id": "share",
+						"kind": "total",
+						"column": "owner",
+						"amounts": {
+							"corner": {
+								"driver": 0,
+								"sup": 0,
+								"site": 1
+							},
+							"pallets": {
+								"driver": 0,
+								"sup": 0,
+								"site": 1
+							},
+							"rush": {
+								"driver": 0,
+								"sup": 0,
+								"site": 1
+							},
+							"reports": {
+								"driver": 0,
+								"sup": 0,
+								"site": 1
+							}
+						},
+						"text": {
+							"en": "The site manager sees to two of them at most.",
+							"es": "La dirección de planta se ocupa de dos como máximo."
+						},
+						"why": {
+							"en": "Whoever gets everything follows up nothing. Give the supervisor what a supervisor can change.",
+							"es": "Quien recibe todo no sigue nada. Da a supervisión lo que supervisión puede cambiar."
+						},
+						"max": 2
+					},
+					{
 						"id": "proof",
 						"kind": "total",
 						"column": "check",
@@ -616,7 +656,13 @@
 						},
 						"max": 0
 					}
-				]
+				],
+				"same_answer": {
+					"check": {
+						"en": "Whether a condition is gone can only be seen by looking there, so the same check is right for all four. The other two are the usual ways not to look.",
+						"es": "Solo mirando allí se ve si una condición ha desaparecido, así que la misma comprobación vale para las cuatro. Las otras dos son las formas habituales de no mirar."
+					}
+				}
 			}
 		}
 	],
@@ -1901,6 +1947,10 @@
 								},
 								{
 									"metric": "s4:crit.proof",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.share",
 									"eq": true
 								}
 							]

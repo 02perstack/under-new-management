@@ -129,6 +129,9 @@ func run() -> void:
 	find(dialog,"scenario_s3").pressed.emit()
 	await process_frame
 	check(find(dialog,"Register")!=null and find(dialog,"scenario_s3").custom_minimum_size.y>=44,"a register task shows the register table")
+	find(dialog,"CheckButton").pressed.emit()
+	await process_frame
+	check(find(dialog,"NotDone")!=null and find(dialog,"NotDone").text.begins_with("Less than half of this case is right") and find(dialog,"Undone").text.contains(Module.scenario(m,"s3").title.en),"ACC-5092: an empty table says that the case is not done, and the summary names it")
 	dialog.queue_free()
 	for frame in 2: await process_frame
 	var ma1: AcceptDialog=Player.open(game,"ma1-asset-criticality")
@@ -210,7 +213,7 @@ func run() -> void:
 	check(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})==(["Costo fijo: 20.000","Tasa: 0,1","Periodos en marcha:","  1. Horas 200, Averiado sí","Puntuaciones:","  H1: 12 · 15"] as Array[String]),"ACC-4284: names, numbers and yes or no are Spanish: "+str(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})))
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284 ACC-4860 ACC-4861" % checks)
+		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284 ACC-4860 ACC-4861 ACC-5092" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)
