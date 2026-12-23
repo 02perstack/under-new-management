@@ -112,8 +112,8 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "Duty as a stipulated ad valorem rate on customs value. Landed outlay = customs value + duty + freight + other fees, with freight outside customs value in this toy case. Comparing two quotes on landed cost.",
-				"es": "Arancel como tasa ad valorem estipulada sobre el valor aduanero. Costo puesto en destino = valor aduanero + arancel + flete + otras tarifas, con el flete fuera del valor aduanero en este caso de juguete. Comparar dos cotizaciones por costo puesto en destino."
+				"en": "Duty as a stipulated ad valorem rate on customs value. Landed outlay = customs value + duty + freight + other fees, with freight outside customs value in this toy case. Comparing two quotes on landed cost. Meeting a fictional home-purchase minimum.",
+				"es": "Arancel como tasa ad valorem estipulada sobre el valor aduanero. Costo puesto en destino = valor aduanero + arancel + flete + otras tarifas, con el flete fuera del valor aduanero en este caso de juguete. Comparar dos cotizaciones por costo puesto en destino. Cumplir un mínimo ficticio de compra nacional."
 			}
 		],
 		"not_covered": [
@@ -143,19 +143,18 @@
 				"es": "Costo puesto en destino de una cotización"
 			},
 			"brief": {
-				"en": "Customs value 10000, stipulated ad valorem duty rate 8%, freight 500 (outside customs value in this toy case), other fees 100. Work out the duty and the landed outlay. The approved alternative quote lands at 11200; say which of the two you would take before you know origin and classification.",
-				"es": "Valor aduanero 10000, tasa ad valorem estipulada del 8%, flete 500 (fuera del valor aduanero en este caso de juguete), otras tarifas 100. Calcula el arancel y el costo puesto en destino. La cotización alternativa aprobada llega a 11200; di cuál tomarías antes de conocer el origen y la clasificación."
+				"en": "Quote A: customs value 10,000, stipulated ad valorem duty rate 8%, freight 500 (outside customs value in this toy case), other fees 100. Work out the duty and the landed outlay.",
+				"es": "Cotización A: valor aduanero 10,000, tasa ad valorem estipulada del 8%, flete 500 (fuera del valor aduanero en este caso simplificado), otras tarifas 100. Calcula el arancel y el costo puesto en destino."
 			},
 			"data": {
 				"customs_value": 10000,
 				"rate_pct": 8,
 				"freight": 500,
-				"fees": 100,
-				"alternative_landed": 11200
+				"fees": 100
 			},
 			"imperfect": {
-				"en": "The rate is stipulated, not looked up. The alternative quote's origin and classification are not given, so its lower landed figure may not be comparable.",
-				"es": "La tasa está estipulada, no consultada. No se dan el origen ni la clasificación de la cotización alternativa, así que su cifra menor puede no ser comparable."
+				"en": "The rate is stipulated, not looked up, and the freight is a quote, not a bill.",
+				"es": "La tasa está estipulada, no consultada, y el flete es una cotización, no una factura."
 			},
 			"task": {
 				"type": "calculation",
@@ -190,8 +189,8 @@
 							"value": 11400
 						},
 						"why": {
-							"en": "10000 + duty 800 + freight 500 + fees 100 = 11400. The alternative at 11200 is cheaper on this number alone, but the number does not settle origin, classification, entry date or who carries the duty.",
-							"es": "10000 + arancel 800 + flete 500 + tarifas 100 = 11400. La alternativa de 11200 es más barata solo por esta cifra, pero la cifra no resuelve el origen, la clasificación, la fecha de entrada ni quién paga el arancel."
+							"en": "10,000 + duty 800 + freight 500 + fees 100 = 11,400.",
+							"es": "10,000 + arancel 800 + flete 500 + tarifas 100 = 11,400."
 						},
 						"tolerance": 0.5,
 						"errors": [
@@ -205,6 +204,64 @@
 								}
 							}
 						]
+					}
+				]
+			},
+			"sheet": [
+				{
+					"en": "Quote A: customs value 10,000; duty 8% of customs value; freight 500; other fees 100.",
+					"es": "Cotización A: valor aduanero 10,000; arancel del 8% del valor aduanero; flete 500; otras tarifas 100."
+				},
+				{
+					"en": "Landed outlay = customs value + duty + freight + fees.",
+					"es": "Costo puesto en destino = valor aduanero + arancel + flete + tarifas."
+				}
+			]
+		},
+		{
+			"id": "q1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What the landed figure does not settle",
+				"es": "Lo que la cifra final no resuelve"
+			},
+			"brief": {
+				"en": "Quote A lands at 11,400 and quote B at 11,200. Finance wants to switch to B today. For each statement, say whether the quotes show it or you must ask first, and write why. If B's duty turns out higher, finance pays more than it was told and production waits for goods held at the border.",
+				"es": "La cotización A llega a 11,400 y la B a 11,200. Finanzas quiere pasarse hoy a la B. Para cada afirmación, di si las cotizaciones la demuestran o si hay que preguntar antes, y escribe por qué. Si el arancel de B resulta mayor, finanzas paga más de lo que se le dijo y producción espera una mercancía retenida en la frontera."
+			},
+			"sheet": [
+				{
+					"en": "Quote A: customs value 10,000; duty 800; freight 500; fees 100; lands at 11,400.",
+					"es": "Cotización A: valor aduanero 10,000; arancel 800; flete 500; tarifas 100; llega a 11,400."
+				},
+				{
+					"en": "Quote B: one total, 11,200. It does not state the origin, the classification, the entry date or the contract terms on duty.",
+					"es": "Cotización B: un solo total, 11,200. No indica el origen, la clasificación, la fecha de entrada ni las condiciones del contrato sobre el arancel."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Quote B is a single total, and nobody has asked its supplier anything yet.",
+				"es": "La cotización B es un solo total y nadie ha preguntado nada todavía a su proveedor."
+			},
+			"task": {
+				"type": "register",
+				"register": "quotes",
+				"criteria": [
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason",
+							"es": "Cada fila tiene un motivo escrito"
+						},
+						"why": {
+							"en": "The reason is what finance or the next buyer will read.",
+							"es": "El motivo es lo que leerá finanzas o el próximo comprador."
+						}
 					}
 				]
 			}
@@ -307,7 +364,17 @@
 						"tolerance": 0.5
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "(1) Toys: usual price $2,200; the seller owes the buyer $350; paid for the toys $1,850; ocean freight and insurance $150.",
+					"es": "(1) Juguetes: precio normal $2,200; el vendedor debe $350 al comprador; pagado por los juguetes $1,850; flete marítimo y seguro $150."
+				},
+				{
+					"en": "(2) Invoice $10,000; insurance $1,000; freight $2,500. Duty 5% of the value with insurance and freight. VAT 19% of that value plus the duty.",
+					"es": "(2) Factura $10,000; seguro $1,000; flete $2,500. Arancel: 5 % del valor con seguro y flete. IVA: 19 % de ese valor más el arancel."
+				}
+			]
 		},
 		{
 			"id": "s3",
@@ -476,7 +543,13 @@
 					"tolerance": 0.5
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "Customs value 4,000; duty 5% of customs value; freight 600; no other fees.",
+				"es": "Valor aduanero 4,000; arancel del 5% del valor aduanero; flete 600; sin otras tarifas."
+			}
+		]
 	},
 	"rubric": {
 		"pass": {
@@ -525,8 +598,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Duty and landed outlay right, including the unfamiliar case.",
-							"es": "Arancel y costo puesto en destino correctos, incluido el caso nuevo."
+							"en": "Duty and landed outlay right.",
+							"es": "Arancel y costo puesto en destino correctos."
 						},
 						"when": {
 							"all": [
@@ -628,13 +701,17 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Landed outlay right, comparison made.",
-							"es": "Costo puesto en destino correcto y comparación hecha."
+							"en": "Landed outlay right and the two totals compared.",
+							"es": "Costo puesto en destino correcto y los dos totales comparados."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s1:ok.landed",
+									"eq": true
+								},
+								{
+									"metric": "q1:ok.c1.verdict",
 									"eq": true
 								}
 							]
@@ -647,8 +724,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Landed outlay right and the caveats on origin, classification and responsibility stated.",
-							"es": "Costo puesto en destino correcto y advertencias sobre origen, clasificación y responsabilidad indicadas."
+							"en": "Also says what the figures do not settle (duty rate, entry date, who pays), with reasons.",
+							"es": "Además dice qué no resuelven las cifras (tasa, fecha de entrada, quién paga), con motivos."
 						},
 						"when": {
 							"all": [
@@ -657,7 +734,11 @@
 									"eq": true
 								},
 								{
-									"metric": "s1:ok.duty",
+									"metric": "q1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "q1:crit.why",
 									"eq": true
 								}
 							]
@@ -808,10 +889,45 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "lowest_landed_wins",
+			"title": {
+				"en": "The lowest landed figure can be bought as it stands",
+				"es": "La cifra final más baja se puede comprar sin más"
+			},
+			"explain": {
+				"en": "The figure is only as good as the origin, classification, entry date and contract terms behind it. Get those first, then compare.",
+				"es": "La cifra vale lo que valgan el origen, la clasificación, la fecha de entrada y el contrato que hay detrás. Consíguelos primero y luego compara."
+			},
+			"exposed_by": [
+				"q1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.c2.verdict",
+						"eq": false
+					},
+					{
+						"metric": "ok.c3.verdict",
+						"eq": false
+					},
+					{
+						"metric": "ok.c4.verdict",
+						"eq": false
+					},
+					{
+						"metric": "ok.sensor.source",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 70,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 10,
@@ -821,10 +937,10 @@
 				}
 			},
 			{
-				"minutes": 15,
+				"minutes": 20,
 				"activity": {
-					"en": "Scenario 1 alone: duty and landed outlay, then the two-quote decision.",
-					"es": "Escenario 1 en solitario: arancel y costo puesto en destino, luego la decisión entre dos cotizaciones."
+					"en": "Scenario 1 alone: duty and landed outlay. Then the two quotes: what do the figures not settle?",
+					"es": "Escenario 1 en solitario: arancel y costo puesto en destino. Luego las dos cotizaciones: ¿qué no resuelven las cifras?"
 				}
 			},
 			{
@@ -978,6 +1094,134 @@
 						"why": {
 							"en": "The overseas sensor has no origin evidence, so its duty and its landed figure cannot be relied on.",
 							"es": "El sensor extranjero no tiene prueba de origen, así que ni su arancel ni su costo en destino son fiables."
+						}
+					}
+				}
+			}
+		},
+		"quotes": {
+			"id": "quotes",
+			"title": {
+				"en": "What do the two quotes show?",
+				"es": "¿Qué demuestran las dos cotizaciones?"
+			},
+			"rows": [
+				{
+					"id": "c1",
+					"label": {
+						"en": "On the figures given, B costs 200 less than A",
+						"es": "Con las cifras dadas, B cuesta 200 menos que A"
+					}
+				},
+				{
+					"id": "c2",
+					"label": {
+						"en": "B is priced with the right duty rate for these goods",
+						"es": "B está calculada con la tasa de arancel correcta para esta mercancía"
+					}
+				},
+				{
+					"id": "c3",
+					"label": {
+						"en": "The duty in B will still be right on the day the goods enter",
+						"es": "El arancel de B seguirá siendo correcto el día que entre la mercancía"
+					}
+				},
+				{
+					"id": "c4",
+					"label": {
+						"en": "If customs asks for more duty, B's supplier pays it",
+						"es": "Si la aduana pide más arancel, lo paga el proveedor de B"
+					}
+				},
+				{
+					"id": "c5",
+					"label": {
+						"en": "Freight and fees make up 600 of A",
+						"es": "El flete y las tarifas suman 600 en A"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "Shown, or ask first?",
+						"es": "¿Demostrado o preguntar antes?"
+					},
+					"choices": [
+						{
+							"id": "shown",
+							"label": {
+								"en": "The quotes show it",
+								"es": "Las cotizaciones lo demuestran"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Not settled: ask first",
+								"es": "Sin resolver: preguntar antes"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 220,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"c1.verdict": {
+						"accept": [
+							"shown"
+						],
+						"why": {
+							"en": "11,400 - 11,200 = 200. That is all the two totals show.",
+							"es": "11,400 - 11,200 = 200. Eso es todo lo que demuestran los dos totales."
+						}
+					},
+					"c2.verdict": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "The rate depends on origin and classification, and B states neither.",
+							"es": "La tasa depende del origen y de la clasificación, y B no indica ninguno de los dos."
+						}
+					},
+					"c3.verdict": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Rates and trade measures change, and B gives no entry date.",
+							"es": "Las tasas y las medidas comerciales cambian, y B no da fecha de entrada."
+						}
+					},
+					"c4.verdict": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Who carries extra duty depends on the contract terms, and B does not state them.",
+							"es": "Quién asume el arancel adicional depende del contrato, y B no indica sus condiciones."
+						}
+					},
+					"c5.verdict": {
+						"accept": [
+							"shown"
+						],
+						"why": {
+							"en": "500 + 100 = 600, read straight from quote A.",
+							"es": "500 + 100 = 600, leído directamente en la cotización A."
 						}
 					}
 				}

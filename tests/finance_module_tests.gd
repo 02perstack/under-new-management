@@ -19,7 +19,7 @@ func expect_of(m: Dictionary, sid: String, item_id: String) -> float:
 # US10: published figures from 19 CFR 152.103 (example 4: $2,200, freight and insurance excluded) and trade.gov "Determine
 # total export price" ($13,500, $675, $2,693.25). Every duty rate in the lesson's own case is invented.
 func us10() -> void:
-	var p: Dictionary=Walk.walk(self,"us10-tariff-cost.json",3)
+	var p: Dictionary=Walk.walk(self,"us10-tariff-cost.json",4)
 	var m: Dictionary=p.module
 	check(expect_of(m,"s2","tv")==1850.0+350.0 and expect_of(m,"s2","cif")==10000.0+1000.0+2500.0 and near(expect_of(m,"s2","duty"),0.05*13500.0,0.001) and near(expect_of(m,"s2","vat"),0.19*(13500.0+675.0),0.001),"US10 published: 2,200; 13,500; 675; 2,693.25")
 	check(near(4000.0*1.10+600.0,5000.0,0.001) and near(6000.0*1.15+900.0,7800.0,0.001) and near(2500.0*1.12+400.0,3200.0,0.001),"US10 s3: overseas landed figures 5,000, 7,800 and 3,200")
@@ -37,6 +37,17 @@ func us10() -> void:
 	check(not ok.call(plan.call(["home","overseas","overseas"],said)) and not plan.call(["home","home","home"],said)["crit.budget"] and not plan.call(["overseas","overseas","home"],said)["crit.home"],"US10 create: unproven origin, overspend or too little home purchase fails")
 	Rubric.record(p.book,"s3",one,10)
 	Rubric.record(p.wrong,"s3",plan.call(["overseas","overseas","overseas"],""),10)
+	var judge=func(change: Dictionary) -> Dictionary:
+		var cells: Dictionary={"c1.verdict":"shown","c2.verdict":"ask","c3.verdict":"ask","c4.verdict":"ask","c5.verdict":"shown"}.merged(change,true)
+		for i in 5: cells["c%d.reason" % (i+1)]="Read from the two quotes."
+		return Module.check_task(m,"q1",{"state":{"cells":cells,"order":[]}},"en").metrics
+	Rubric.record(p.book,"q1",judge.call({}),10)
+	Rubric.record(p.wrong,"q1",judge.call({"c1.verdict":"ask","c2.verdict":"shown"}),10)
+	for slip in [["c2","shown",["lowest_landed_wins"]],["c4","shown",["lowest_landed_wins"]],["c1","ask",[]]]:
+		var judged: Dictionary=Rubric.new_book()
+		Rubric.record(judged,"q1",judge.call({slip[0]+".verdict":slip[1]}),1)
+		check(Rubric.misconceptions(m,judged,"en").map(func(x): return x.id)==slip[2],"US10 q1: %s judged '%s' names %s" % slip)
+	check(near(expect_of(m,"s1","landed")-11200.0,200.0,0.001),"US10 q1: quote B is 200 below the landed figure of quote A")
 	Walk.grade(self,"us10-tariff-cost.json",p)
 
 # HP11: published figures from OpenStax, Principles of Accounting vol. 2, section 10.3 (Thermal Mugs lids: $210,000 to buy,
