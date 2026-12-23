@@ -118,6 +118,16 @@
 				"en": "A bracket sells for $25. Materials and direct labour are $15 a unit. Fixed costs are $20,000 a month. Work out contribution per unit, the contribution ratio (% of price) and break-even in units and in revenue.",
 				"es": "Un soporte se vende a $25. Materiales y mano de obra directa cuestan $15 por unidad. Los costos fijos son $20,000 al mes. Calcula la contribución por unidad, la razón de contribución (% del precio) y el equilibrio en unidades y en ingresos."
 			},
+			"sheet": [
+				{
+					"en": "Price $25 a unit. Materials and direct labour $15 a unit.",
+					"es": "Precio: $25 por unidad. Materiales y mano de obra directa: $15 por unidad."
+				},
+				{
+					"en": "Fixed costs $20,000 a month.",
+					"es": "Costos fijos: $20,000 al mes."
+				}
+			],
 			"data": {
 				"price": 25,
 				"variable_cost": 15,
@@ -215,6 +225,16 @@
 				"en": "Same bracket. The owner wants $12,000 profit a month. How many units must be sold? Sales are forecast at 2,600 units. What is the margin of safety as a % of forecast sales?",
 				"es": "El mismo soporte. El dueño quiere $12,000 de utilidad al mes. ¿Cuántas unidades hay que vender? Las ventas se pronostican en 2,600 unidades. ¿Cuál es el margen de seguridad como % de las ventas pronosticadas?"
 			},
+			"sheet": [
+				{
+					"en": "Same bracket: price $25, variable cost $15 a unit, fixed costs $20,000 a month.",
+					"es": "El mismo soporte: precio $25, costo variable $15 por unidad, costos fijos $20,000 al mes."
+				},
+				{
+					"en": "Profit wanted: $12,000 a month. Sales forecast: 2,600 units a month.",
+					"es": "Utilidad deseada: $12,000 al mes. Ventas pronosticadas: 2,600 unidades al mes."
+				}
+			],
 			"data": {
 				"target_profit": 12000,
 				"forecast_units": 2600
@@ -287,6 +307,16 @@
 				"en": "A textbook case. A birdbath sells for $100 and has variable costs of $20; fixed costs are $18,000 a month. Work out the contribution per unit, break-even in units and dollars, and the units needed for $16,000 profit before tax.",
 				"es": "Un caso de libro. Un bebedero para pájaros se vende a $100 y tiene costos variables de $20; los costos fijos son $18,000 al mes. Calcula la contribución por unidad, el punto de equilibrio en unidades y en dinero, y las unidades para ganar $16,000 antes de impuestos."
 			},
+			"sheet": [
+				{
+					"en": "Price $100 and variable costs $20 a birdbath. Fixed costs $18,000 a month.",
+					"es": "Precio $100 y costos variables $20 por bebedero. Costos fijos: $18,000 al mes."
+				},
+				{
+					"en": "Profit wanted before tax: $16,000.",
+					"es": "Utilidad deseada antes de impuestos: $16,000."
+				}
+			],
 			"data": {
 				"price": 100,
 				"variable_cost": 20,
@@ -385,6 +415,20 @@
 				"en": "Line A (today): variable $15 a unit, fixed $20,000. Line B (automated): variable $9 a unit, fixed $38,000, and two jobs move to other work. Price stays $25. Find the volume where the two lines make the same profit. Then find line B's profit at 2,600 units and how much better B is than A at 3,500 units.",
 				"es": "Línea A (hoy): variable $15 por unidad, fijos $20,000. Línea B (automatizada): variable $9 por unidad, fijos $38,000, y dos puestos pasan a otras tareas. El precio sigue en $25. Halla el volumen en que ambas líneas dan la misma utilidad. Luego halla la utilidad de B con 2,600 unidades y cuánto mejor es B que A con 3,500 unidades."
 			},
+			"sheet": [
+				{
+					"en": "Line A: variable $15 a unit, fixed $20,000 a month.",
+					"es": "Línea A: variable $15 por unidad, fijos $20,000 al mes."
+				},
+				{
+					"en": "Line B: variable $9 a unit, fixed $38,000 a month.",
+					"es": "Línea B: variable $9 por unidad, fijos $38,000 al mes."
+				},
+				{
+					"en": "Price on both: $25. Volumes to compare: 2,600 and 3,500 units.",
+					"es": "Precio en ambas: $25. Volúmenes a comparar: 2,600 y 3,500 unidades."
+				}
+			],
 			"data": {
 				"a": {
 					"variable": 15,
@@ -577,6 +621,16 @@
 			"en": "A clinic charges $120 a visit. Each visit uses $45 of supplies and paid time. Fixed costs are $30,000 a month. Work out the contribution ratio (%) and the break-even number of visits.",
 			"es": "Una clínica cobra $120 por consulta. Cada consulta usa $45 de insumos y tiempo pagado. Los costos fijos son $30,000 al mes. Calcula la razón de contribución (%) y el número de consultas de equilibrio."
 		},
+		"sheet": [
+			{
+				"en": "$120 a visit. Supplies and paid time: $45 a visit.",
+				"es": "$120 por consulta. Insumos y tiempo pagado: $45 por consulta."
+			},
+			{
+				"en": "Fixed costs $30,000 a month.",
+				"es": "Costos fijos: $30,000 al mes."
+			}
+		],
 		"data": {
 			"price": 120,
 			"variable_cost": 45,
