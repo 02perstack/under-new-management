@@ -1,0 +1,2150 @@
+{
+	"id": "le19-go-and-see",
+	"kind": "method_module",
+	"method_id": "LE19",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Go and See Before You Decide (LE19)",
+		"es": "Ve a verlo antes de decidir (LE19)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and the square root key of a calculator. No earlier lesson is needed.",
+		"es": "Porcentajes y la tecla de raíz cuadrada de una calculadora. No hace falta otra lección."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate what you saw from what you were told and what somebody guesses, and see which of it speaks about the claim.",
+				"es": "Separar lo que viste de lo que te contaron y de lo que alguien supone, y ver qué parte habla de la afirmación."
+			}
+		},
+		{
+			"id": "count",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out from random looks how often a place stands still, with the margin.",
+				"es": "Calcular con miradas al azar cuánto tiempo está parado un lugar, con el margen."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Rule on a claim, or leave it open when the evidence is too thin.",
+				"es": "Decidir sobre una afirmación o dejarla abierta si las pruebas son pocas."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan a short walk that settles what can be settled today.",
+				"es": "Planificar un recorrido corto que decida lo que hoy se puede decidir."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Ross, G. (University of Strathclyde), Go and See: How to Get to the Root of Problems and help improve processes in your organisation, Information Services, 30 October 2023",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.strath.ac.uk/professionalservices/informationservices/continuousimprovementforyourorganisation/ourblogs/goandseehowtogettotherootofproblemsandhelpimproveprocessesinyourorganisation/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "The Ohio State University, Environmental Health and Safety, Accident/Incident Investigation Follow-up (no edition stated)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ehs.osu.edu/kb/accidentincident-investigation-follow",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "King Saud University, Work Sampling, part 2, course slides, examples 1 to 3 (dated April 2017 in the file name)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://faculty.ksu.edu.sa/sites/default/files/6_work_sampling_ams_apr17_17_-_p2.pdf",
+			"jurisdiction": "Saudi Arabia",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Canadian Centre for Occupational Health and Safety (CCOHS), Incident Investigation, OSH Answers fact sheet, last revised 23 June 2025",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://ccohs.ca/oshanswers/hsprograms/investig.html",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Agency for Healthcare Research and Quality (AHRQ), PSNet summary of Tucker, A. L. and Singer, S. J., The Effectiveness of Management-By-Walking-Around: A Randomized Field Study, 2014 (only the summary was read)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://psnet.ahrq.gov/issue/effectiveness-management-walking-around-randomized-field-study",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Lean Enterprise Institute, Gemba Walk, Lean Lexicon web page (no edition stated)",
+			"status": "confirmed",
+			"type": "industry",
+			"url": "https://www.lean.org/lexicon-terms/gemba-walk/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Whether walking the floor helps. Ross says it shows problems that no desk can see and builds trust. A randomised study in hospitals, as AHRQ sums it up, found that such walks made the work worse, except where managers took charge of the problems people named. So here a walk ends with who does what.",
+			"es": "Si recorrer la planta ayuda. Ross dice que muestra problemas que no se ven desde una mesa y crea confianza. Un estudio aleatorizado en hospitales, según el resumen de AHRQ, halló que esos recorridos empeoraban el trabajo, salvo cuando la dirección se hacía cargo de los problemas señalados. Por eso aquí un recorrido termina con quién hace qué."
+		},
+		{
+			"en": "Together or alone. The Lean Enterprise Institute wants everybody who touches the work to walk it together. CCOHS wants witnesses heard one at a time, so that nobody copies the others. The first looks for how the work flows, the second for what happened.",
+			"es": "En grupo o por separado. El Lean Enterprise Institute quiere que todas las personas que tocan el trabajo lo recorran juntas. El CCOHS quiere escuchar a los testigos de uno en uno, para que nadie copie a los demás. Lo primero busca cómo fluye el trabajo; lo segundo, qué ocurrió."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Checking what somebody says about a wait: notes, random looks, a ruling and a plan for the walk.",
+				"es": "Comprobar lo que alguien dice sobre una espera: notas, miradas al azar, una decisión y un plan de recorrido."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Following a whole product flow (see LE1), standard times from looks, interviews after an accident (see SA10), and what the law says about watching people at work.",
+				"es": "Seguir todo el flujo de un producto (ver LE1), tiempos estándar a partir de miradas, entrevistas tras un accidente (ver SA10) y lo que dice la ley sobre observar a personas en el trabajo."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The margin uses 2. The course slides use 1.96, for 95 times in 100, and also name 1.65, for 90 in 100. The 10-point limit is a rule of this lesson, not of a source.",
+				"es": "El margen usa 2. Las diapositivas del curso usan 1,96, para 95 de cada 100 veces, y también mencionan 1,65, para 90 de cada 100. El límite de 10 puntos es una norma de esta lección, no de una fuente."
+			},
+			{
+				"en": "Where the method stops working: if a place never stood still in 4 looks, the formula gives a margin of 0, which is nonsense. It needs many looks at random times, and people who know they are watched may work differently.",
+				"es": "Dónde deja de servir: si un lugar no estuvo parado en ninguna de 4 miradas, la fórmula da un margen de 0, y eso no tiene sentido. Hacen falta muchas miradas a horas al azar, y quien sabe que lo observan puede trabajar de otra forma."
+			},
+			{
+				"en": "All cases, costs and minutes are invented. On your own floor the counts come from the game, but the words of the people are written for it, and one walk shows one moment.",
+				"es": "Todos los casos, costes y minutos son inventados. En tu propia planta los recuentos salen del juego, pero las palabras de las personas están escritas para él, y un recorrido muestra un solo momento."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Is the saw really broken?",
+				"es": "¿De verdad está averiada la sierra?"
+			},
+			"brief": {
+				"en": "Order 14 is due at 14:00 and has not started. The shift report says: “It waits because the saw is broken.” Before anybody calls the repair firm, you walk over and write down seven things. Sort them.",
+				"es": "El pedido 14 vence a las 14:00 y no ha empezado. El informe del turno dice: «Espera porque la sierra está averiada». Antes de que alguien llame al servicio técnico, vas allí y anotas siete cosas. Clasifícalas."
+			},
+			"sheet": [
+				{
+					"en": "The claim: “The saw is broken.” There is one saw.",
+					"es": "La afirmación: «La sierra está averiada». Hay una sola sierra."
+				},
+				{
+					"en": "The repair firm charges $400 for coming, and the saw stops for an hour while they look at it.",
+					"es": "El servicio técnico cobra 400 $ por venir, y la sierra para una hora mientras la revisan."
+				},
+				{
+					"en": "A test for each note: would I have this note too if the saw ran well?",
+					"es": "Una prueba para cada nota: ¿tendría también esta nota si la sierra funcionara bien?"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two notes came from people who may be mistaken, and two sound like facts but are not.",
+				"es": "Dos notas vienen de personas que pueden equivocarse, y dos suenan a hechos sin serlo."
+			},
+			"task": {
+				"type": "register",
+				"register": "notes"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How often does it stand still?",
+				"es": "¿Cuántas veces está parada?"
+			},
+			"brief": {
+				"en": "Four people want money for a second machine, and there is money for one. For two weeks you looked at each place at random times and noted whether it stood still. Work out what your count says about each claim.",
+				"es": "Cuatro personas quieren dinero para una segunda máquina y solo hay para una. Durante dos semanas miraste cada lugar a horas al azar y anotaste si estaba parado. Calcula qué dice tu recuento de cada afirmación."
+			},
+			"sheet": [
+				{
+					"en": "Share = looks standing still ÷ all looks × 100.",
+					"es": "Parte = miradas con la máquina parada ÷ todas las miradas × 100."
+				},
+				{
+					"en": "Margin in points = 2 × √(share × (100 − share) ÷ looks). With a margin above 10 points the house rule is: do not rule yet.",
+					"es": "Margen en puntos = 2 × √(parte × (100 − parte) ÷ miradas). Con un margen de más de 10 puntos, la norma de la casa es no decidir todavía."
+				},
+				{
+					"en": "Example from a university course: 75 of 500 looks is 15%, with a margin of about 3 points. So the true share lies between about 12% and 18%.",
+					"es": "Ejemplo de un curso universitario: 75 de 500 miradas son 15 %, con un margen de unos 3 puntos. La parte real está entre 12 % y 18 %, más o menos."
+				},
+				{
+					"en": "A claim fits when it lies inside your share plus or minus the margin.",
+					"es": "Una afirmación encaja si está dentro de tu parte más o menos el margen."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The oven was often locked, so you could look only 16 times.",
+				"es": "El horno estuvo cerrado con llave muchas veces y solo pudiste mirar 16 veces."
+			},
+			"task": {
+				"type": "register",
+				"register": "looks"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Thirty minutes before the meeting",
+				"es": "Treinta minutos antes de la reunión"
+			},
+			"brief": {
+				"en": "It is 10:30. At 11:00 the team decides what to do about the late orders, and five claims are on the table. Plan your walk: how you check each claim, and the first thing you say or write there.",
+				"es": "Son las 10:30. A las 11:00 el equipo decide qué hacer con los pedidos atrasados y hay cinco afirmaciones sobre la mesa. Planifica tu recorrido: cómo compruebas cada afirmación y qué es lo primero que dices o escribes allí."
+			},
+			"sheet": [
+				{
+					"en": "You have 30 minutes. The list shows what each way takes. A tally means: no ruling today, and somebody notes at random times for two weeks whether it stands still.",
+					"es": "Tienes 30 minutos. La lista muestra lo que tarda cada forma. «Contar» significa no decidir hoy: alguien anota a horas al azar, durante dos semanas, si está parado."
+				},
+				{
+					"en": "A check against a list needs the person who works there. While the storekeeper counts brass with you, a customer’s van waits 8 minutes at the gate.",
+					"es": "Para comprobar con una lista hace falta quien trabaja allí. Mientras la persona del almacén cuenta latón contigo, la furgoneta de un cliente espera 8 minutos en la puerta."
+				},
+				{
+					"en": "The licences for the saw are on a list in the team room. Ask people alone, and tell them why you came.",
+					"es": "Los permisos para la sierra están en una lista en la sala del equipo. Pregunta a las personas a solas y diles por qué vienes."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The office screen is four and a half hours old. Whatever you choose, at least one claim cannot be settled by 11:00.",
+				"es": "La pantalla de la oficina tiene cuatro horas y media. Elijas lo que elijas, al menos una afirmación no se puede decidir antes de las 11:00."
+			},
+			"task": {
+				"type": "register",
+				"register": "walk",
+				"criteria": [
+					{
+						"id": "seen",
+						"kind": "total",
+						"column": "way",
+						"amounts": {
+							"saw": {
+								"screen": 0,
+								"ask": 0,
+								"look": 1,
+								"check": 1,
+								"tally": 0
+							},
+							"brass": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 1,
+								"tally": 0
+							},
+							"crew": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 1,
+								"tally": 0
+							},
+							"oven": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"cust": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							}
+						},
+						"min": 3,
+						"text": {
+							"en": "You see or count for yourself what holds the saw, the brass and the crew.",
+							"es": "Ves o cuentas tú qué pasa con la sierra, el latón y el equipo."
+						},
+						"why": {
+							"en": "Take each claim: what would you have in your hand at 11:00? An old screen and somebody’s word are not proof. One look shows a saw running, but not whether 2 sheets are enough or who has a licence.",
+							"es": "Toma cada afirmación: ¿qué tendrías en la mano a las 11:00? Una pantalla vieja y la palabra de alguien no son prueba. Una mirada muestra una sierra en marcha, pero no si bastan 2 chapas ni quién tiene permiso."
+						}
+					},
+					{
+						"id": "habit",
+						"kind": "total",
+						"column": "way",
+						"amounts": {
+							"saw": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"brass": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"crew": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"oven": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 1
+							},
+							"cust": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The claim about every day stays open today.",
+							"es": "La afirmación sobre cada día queda abierta hoy."
+						},
+						"why": {
+							"en": "Whatever the oven does at 10:40, it cannot show what it does every day.",
+							"es": "Haga lo que haga el horno a las 10:40, no puede mostrar lo que hace cada día."
+						}
+					},
+					{
+						"id": "source",
+						"kind": "total",
+						"column": "way",
+						"amounts": {
+							"saw": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"brass": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"crew": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"oven": {
+								"screen": 0,
+								"ask": 0,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							},
+							"cust": {
+								"screen": 0,
+								"ask": 1,
+								"look": 0,
+								"check": 0,
+								"tally": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "You ask the only one who knows what the customer will do.",
+							"es": "Preguntas a quien sabe qué hará el cliente."
+						},
+						"why": {
+							"en": "No place on the floor shows what a customer will decide. The customer can tell you.",
+							"es": "Ningún lugar de la planta muestra lo que decidirá un cliente. El cliente puede decírtelo."
+						}
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "way",
+						"amounts": {
+							"saw": {
+								"screen": 1,
+								"ask": 3,
+								"look": 5,
+								"check": 8,
+								"tally": 2
+							},
+							"brass": {
+								"screen": 1,
+								"ask": 3,
+								"look": 5,
+								"check": 8,
+								"tally": 2
+							},
+							"crew": {
+								"screen": 1,
+								"ask": 3,
+								"look": 5,
+								"check": 8,
+								"tally": 2
+							},
+							"oven": {
+								"screen": 1,
+								"ask": 3,
+								"look": 5,
+								"check": 8,
+								"tally": 2
+							},
+							"cust": {
+								"screen": 1,
+								"ask": 3,
+								"look": 5,
+								"check": 8,
+								"tally": 2
+							}
+						},
+						"max": 30,
+						"show": true,
+						"text": {
+							"en": "No more than 30 minutes.",
+							"es": "No más de 30 minutos."
+						},
+						"why": {
+							"en": "You would miss the meeting. Which claim needs a list, and which is settled by one look?",
+							"es": "Te perderías la reunión. ¿Qué afirmación necesita una lista y cuál se decide con una mirada?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "You know what you will say or write at each place.",
+							"es": "Sabes qué dirás o escribirás en cada lugar."
+						},
+						"why": {
+							"en": "People should hear what you came to look at, and that you are not there to judge them.",
+							"es": "La gente debe oír qué vienes a mirar y que no vienes a juzgarla."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hotel laundry",
+			"es": "Caso nuevo: la lavandería del hotel"
+		},
+		"brief": {
+			"en": "Clean sheets reach the rooms two hours late. Six people have six explanations. You walked through the laundry this morning. For each claim, say what you have and how you rule.",
+			"es": "Las sábanas limpias llegan a las habitaciones con dos horas de retraso. Seis personas tienen seis explicaciones. Esta mañana recorriste la lavandería. Di qué tienes para cada afirmación y cómo decides."
+		},
+		"sheet": [
+			{
+				"en": "Log in the lift, this week: 310 trips, one stop of 4 minutes.",
+				"es": "Registro en el ascensor, esta semana: 310 viajes, una parada de 4 minutos."
+			},
+			{
+				"en": "Ironing machine 2 is off. Card on it: “Out of service since Monday, part on order.” Machine 1 runs, with 9 full trolleys in front of it.",
+				"es": "La planchadora 2 está apagada. Tarjeta: «Fuera de servicio desde el lunes, pieza pedida». La 1 funciona, con 9 carros llenos delante."
+			},
+			{
+				"en": "Today’s list has 10 names. You count 10 people.",
+				"es": "La lista de hoy tiene 10 nombres. Cuentas 10 personas."
+			},
+			{
+				"en": "You looked at the folding table 4 times. It stood still 2 times.",
+				"es": "Miraste la mesa de doblado 4 veces. Estaba parada 2 veces."
+			},
+			{
+				"en": "Reception told you about the night shift. Nobody from the day has been there at night, and nobody keeps a count.",
+				"es": "Recepción te habló del turno de noche. Nadie del día ha estado allí de noche y nadie lleva la cuenta."
+			},
+			{
+				"en": "Margin in points = 2 × √(share × (100 − share) ÷ looks). With a margin above 10 points the house rule is: do not rule yet.",
+				"es": "Margen en puntos = 2 × √(parte × (100 − parte) ÷ miradas). Con un margen de más de 10 puntos, la norma de la casa es no decidir todavía."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "You saw one morning. The laundry works day and night.",
+			"es": "Viste una mañana. La lavandería trabaja día y noche."
+		},
+		"task": {
+			"type": "register",
+			"register": "hotel"
+		}
+	},
+	"registers": {
+		"notes": {
+			"id": "notes",
+			"title": {
+				"en": "What you wrote down",
+				"es": "Lo que anotaste"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "What is it?",
+						"es": "¿Qué es?"
+					},
+					"choices": [
+						{
+							"id": "fact",
+							"label": {
+								"en": "Fact: seen or counted there",
+								"es": "Hecho: visto o contado allí"
+							}
+						},
+						{
+							"id": "said",
+							"label": {
+								"en": "Somebody says so",
+								"es": "Lo dice alguien"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "Guess or judgement",
+								"es": "Suposición o juicio"
+							}
+						}
+					]
+				},
+				{
+					"id": "says",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "And the claim about the saw?",
+						"es": "¿Y la afirmación sobre la sierra?"
+					},
+					"choices": [
+						{
+							"id": "for",
+							"label": {
+								"en": "Speaks for it",
+								"es": "Habla a favor"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Speaks against it",
+								"es": "Habla en contra"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Says nothing about it",
+								"es": "No dice nada de ella"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "ada",
+					"label": {
+						"en": "Ada says: “The saw broke down again.”",
+						"es": "Ada dice: «La sierra se ha averiado otra vez»."
+					}
+				},
+				{
+					"id": "run",
+					"label": {
+						"en": "At 10:20 the saw is cutting a sheet for order 12.",
+						"es": "A las 10:20 la sierra corta una chapa para el pedido 12."
+					}
+				},
+				{
+					"id": "slow",
+					"label": {
+						"en": "The saw crew cannot be bothered with small orders.",
+						"es": "Al equipo de la sierra no le importan los pedidos pequeños."
+					}
+				},
+				{
+					"id": "count",
+					"label": {
+						"en": "There are 2 brass sheets on the rack. Order 14 needs 6.",
+						"es": "Hay 2 chapas de latón en la estantería. El pedido 14 necesita 6."
+					}
+				},
+				{
+					"id": "old",
+					"label": {
+						"en": "The saw is old, so it must have stopped again.",
+						"es": "La sierra es vieja, así que se habrá vuelto a parar."
+					}
+				},
+				{
+					"id": "ben",
+					"label": {
+						"en": "Ben says: “The truck with the brass comes at 11:00.”",
+						"es": "Ben dice: «El camión con el latón llega a las 11:00»."
+					}
+				},
+				{
+					"id": "wait",
+					"label": {
+						"en": "At 10:20 nobody is working on order 14.",
+						"es": "A las 10:20 nadie trabaja en el pedido 14."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"ada.kind": {
+						"accept": [
+							"said"
+						],
+						"why": {
+							"en": "Ada’s word. Ask her what she saw, and when.",
+							"es": "Es la palabra de Ada. Pregúntale qué vio y cuándo."
+						},
+						"errors": {
+							"fact": {
+								"en": "You heard this. It may be true, but you have not seen it. Write down who said it.",
+								"es": "Esto lo has oído. Puede ser verdad, pero no lo has visto. Anota quién lo dijo.",
+								"misconception": "word_is_fact"
+							}
+						}
+					},
+					"ada.says": {
+						"accept": [
+							"for"
+						],
+						"why": {
+							"en": "She speaks for the claim. That still makes it her word, not proof.",
+							"es": "Habla a favor. Aun así es su palabra, no una prueba."
+						}
+					},
+					"run.kind": {
+						"accept": [
+							"fact"
+						],
+						"why": {
+							"en": "You stood there and saw it.",
+							"es": "Estabas allí y lo viste."
+						}
+					},
+					"run.says": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A saw that is cutting is not broken. This one note settles the claim.",
+							"es": "Una sierra que corta no está averiada. Esta sola nota decide."
+						}
+					},
+					"slow.kind": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "A judgement about people. Nobody can see or count it.",
+							"es": "Un juicio sobre personas. Nadie puede verlo ni contarlo."
+						},
+						"errors": {
+							"fact": {
+								"en": "It sounds sure, but nobody looked. It is a judgement or a conclusion.",
+								"es": "Suena seguro, pero nadie lo miró. Es un juicio o una conclusión.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"slow.says": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It is about the crew, not about the saw.",
+							"es": "Trata del equipo, no de la sierra."
+						}
+					},
+					"count.kind": {
+						"accept": [
+							"fact"
+						],
+						"why": {
+							"en": "You counted it.",
+							"es": "Lo contaste."
+						}
+					},
+					"count.says": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It is the real reason for the wait, but it does not tell you whether the saw runs. Both could be so.",
+							"es": "Es el motivo real de la espera, pero no dice si la sierra funciona. Podrían darse las dos cosas."
+						},
+						"errors": {
+							"no": {
+								"en": "True, but you would see this with a working saw too. So it says nothing about the saw.",
+								"es": "Es verdad, pero lo verías igual con una sierra que funciona. No dice nada de la sierra.",
+								"misconception": "true_is_proof"
+							},
+							"for": {
+								"en": "True, but you would see this with a working saw too. So it says nothing about the saw.",
+								"es": "Es verdad, pero lo verías igual con una sierra que funciona. No dice nada de la sierra.",
+								"misconception": "true_is_proof"
+							}
+						}
+					},
+					"old.kind": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "A conclusion from its age. Nobody looked.",
+							"es": "Una conclusión por su edad. Nadie miró."
+						},
+						"errors": {
+							"fact": {
+								"en": "It sounds sure, but nobody looked. It is a judgement or a conclusion.",
+								"es": "Suena seguro, pero nadie lo miró. Es un juicio o una conclusión.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"old.says": {
+						"accept": [
+							"for"
+						],
+						"why": {
+							"en": "It speaks for the claim, and it is worth nothing until somebody looks.",
+							"es": "Habla a favor y no vale nada hasta que alguien mire."
+						}
+					},
+					"ben.kind": {
+						"accept": [
+							"said"
+						],
+						"why": {
+							"en": "Ben’s word. The delivery note would show it.",
+							"es": "Es la palabra de Ben. El albarán lo mostraría."
+						},
+						"errors": {
+							"fact": {
+								"en": "You heard this. It may be true, but you have not seen it. Write down who said it.",
+								"es": "Esto lo has oído. Puede ser verdad, pero no lo has visto. Anota quién lo dijo.",
+								"misconception": "word_is_fact"
+							}
+						}
+					},
+					"ben.says": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It is about the brass.",
+							"es": "Trata del latón."
+						}
+					},
+					"wait.kind": {
+						"accept": [
+							"fact"
+						],
+						"why": {
+							"en": "You saw it.",
+							"es": "Lo viste."
+						}
+					},
+					"wait.says": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The order waits. That is what the claim tries to explain, so it cannot prove it.",
+							"es": "El pedido espera. Eso es lo que la afirmación intenta explicar, así que no puede probarla."
+						},
+						"errors": {
+							"for": {
+								"en": "True, but you would see this with a working saw too. So it says nothing about the saw.",
+								"es": "Es verdad, pero lo verías igual con una sierra que funciona. No dice nada de la sierra.",
+								"misconception": "true_is_proof"
+							}
+						}
+					}
+				}
+			}
+		},
+		"looks": {
+			"id": "looks",
+			"title": {
+				"en": "Four claims about standing still",
+				"es": "Cuatro afirmaciones sobre paradas"
+			},
+			"columns": [
+				{
+					"id": "share",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 90,
+					"label": {
+						"en": "Still, %",
+						"es": "Parada, %"
+					}
+				},
+				{
+					"id": "margin",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 90,
+					"label": {
+						"en": "Margin",
+						"es": "Margen"
+					}
+				},
+				{
+					"id": "rule",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Your ruling",
+						"es": "Tu decisión"
+					},
+					"choices": [
+						{
+							"id": "fits",
+							"label": {
+								"en": "It fits",
+								"es": "Encaja"
+							}
+						},
+						{
+							"id": "wrong",
+							"label": {
+								"en": "Ruled out",
+								"es": "Descartada"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "Too few looks",
+								"es": "Pocas miradas"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Press: “It stands still half of the time.” 100 looks, 20 still",
+						"es": "Prensa: «Está parada la mitad del tiempo». 100 miradas, 20 parada"
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "Oven: “It stands still half of the time.” 16 looks, 8 still",
+						"es": "Horno: «Está parado la mitad del tiempo». 16 miradas, 8 parado"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "Saw: “It stands still one hour in every 8-hour shift.” 100 looks, 10 still",
+						"es": "Sierra: «Está parada una hora en cada turno de 8 horas». 100 miradas, 10 parada"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing table: “It stands still a quarter of the time.” 400 looks, 80 still",
+						"es": "Mesa de embalaje: «Está parada una cuarta parte del tiempo». 400 miradas, 80 parada"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"press.share": {
+						"accept": [
+							{
+								"min": 20,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "20 ÷ 100 = 20%.",
+							"es": "20 ÷ 100 = 20 %."
+						}
+					},
+					"press.margin": {
+						"accept": [
+							{
+								"min": 7.8,
+								"max": 8.1
+							}
+						],
+						"why": {
+							"en": "2 × √(20 × 80 ÷ 100) = 2 × 4 = 8 points.",
+							"es": "2 × √(20 × 80 ÷ 100) = 2 × 4 = 8 puntos."
+						},
+						"errors": {
+							"4": {
+								"en": "You left out the 2. One time the root covers only about two times in three.",
+								"es": "Olvidaste el 2. Una sola vez la raíz cubre solo unas dos de cada tres veces.",
+								"misconception": "half_margin"
+							}
+						}
+					},
+					"press.rule": {
+						"accept": [
+							"wrong"
+						],
+						"why": {
+							"en": "The count leaves room for 12% to 28%. Half is far outside.",
+							"es": "El recuento deja sitio de 12 % a 28 %. La mitad queda muy lejos."
+						}
+					},
+					"oven.share": {
+						"accept": [
+							{
+								"min": 50,
+								"max": 50
+							}
+						],
+						"why": {
+							"en": "8 ÷ 16 = 50%.",
+							"es": "8 ÷ 16 = 50 %."
+						}
+					},
+					"oven.margin": {
+						"accept": [
+							{
+								"min": 24.4,
+								"max": 25.1
+							}
+						],
+						"why": {
+							"en": "2 × √(50 × 50 ÷ 16) = 2 × 12.5 = 25 points.",
+							"es": "2 × √(50 × 50 ÷ 16) = 2 × 12,5 = 25 puntos."
+						},
+						"errors": {
+							"12.5": {
+								"en": "You left out the 2. One time the root covers only about two times in three.",
+								"es": "Olvidaste el 2. Una sola vez la raíz cubre solo unas dos de cada tres veces.",
+								"misconception": "half_margin"
+							}
+						}
+					},
+					"oven.rule": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "The count agrees to the point, but 16 looks leave room for 25% to 75%. Look more often before you spend money.",
+							"es": "El recuento coincide exactamente, pero 16 miradas dejan sitio de 25 % a 75 %. Mira más veces antes de gastar dinero."
+						},
+						"errors": {
+							"fits": {
+								"en": "The same number is not proof. With 16 looks, 25% or 75% would fit as well.",
+								"es": "El mismo número no es una prueba. Con 16 miradas también encajarían 25 % o 75 %.",
+								"misconception": "match_is_proof"
+							}
+						}
+					},
+					"saw.share": {
+						"accept": [
+							{
+								"min": 10,
+								"max": 10
+							}
+						],
+						"why": {
+							"en": "10 ÷ 100 = 10%.",
+							"es": "10 ÷ 100 = 10 %."
+						}
+					},
+					"saw.margin": {
+						"accept": [
+							{
+								"min": 5.8,
+								"max": 6.1
+							}
+						],
+						"why": {
+							"en": "2 × √(10 × 90 ÷ 100) = 2 × 3 = 6 points.",
+							"es": "2 × √(10 × 90 ÷ 100) = 2 × 3 = 6 puntos."
+						},
+						"errors": {
+							"3": {
+								"en": "You left out the 2. One time the root covers only about two times in three.",
+								"es": "Olvidaste el 2. Una sola vez la raíz cubre solo unas dos de cada tres veces.",
+								"misconception": "half_margin"
+							}
+						}
+					},
+					"saw.rule": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "One hour in 8 is 12.5%. The count leaves room for 4% to 16%, so it can be so.",
+							"es": "Una hora de 8 es 12,5 %. El recuento deja sitio de 4 % a 16 %, así que puede ser."
+						},
+						"errors": {
+							"wrong": {
+								"en": "12.5% is not 10%, but it lies inside the margin. A count is never exact.",
+								"es": "12,5 % no es 10 %, pero está dentro del margen. Un recuento nunca es exacto.",
+								"misconception": "must_be_exact"
+							}
+						}
+					},
+					"pack.share": {
+						"accept": [
+							{
+								"min": 20,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "80 ÷ 400 = 20%.",
+							"es": "80 ÷ 400 = 20 %."
+						}
+					},
+					"pack.margin": {
+						"accept": [
+							{
+								"min": 3.9,
+								"max": 4.1
+							}
+						],
+						"why": {
+							"en": "2 × √(20 × 80 ÷ 400) = 2 × 2 = 4 points.",
+							"es": "2 × √(20 × 80 ÷ 400) = 2 × 2 = 4 puntos."
+						},
+						"errors": {
+							"2": {
+								"en": "You left out the 2. One time the root covers only about two times in three.",
+								"es": "Olvidaste el 2. Una sola vez la raíz cubre solo unas dos de cada tres veces.",
+								"misconception": "half_margin"
+							}
+						}
+					},
+					"pack.rule": {
+						"accept": [
+							"wrong"
+						],
+						"why": {
+							"en": "The count leaves room for 16% to 24%. A quarter is just outside. The same 20% with 100 looks would have let it pass.",
+							"es": "El recuento deja sitio de 16 % a 24 %. Una cuarta parte queda justo fuera. El mismo 20 % con 100 miradas la habría dejado pasar."
+						}
+					}
+				}
+			}
+		},
+		"walk": {
+			"id": "walk",
+			"title": {
+				"en": "Your half hour on the floor",
+				"es": "Tu media hora en la planta"
+			},
+			"columns": [
+				{
+					"id": "way",
+					"kind": "choice",
+					"width": 335,
+					"label": {
+						"en": "How you check it",
+						"es": "Cómo lo compruebas"
+					},
+					"choices": [
+						{
+							"id": "screen",
+							"label": {
+								"en": "Read the screen from 06:00 (1 min)",
+								"es": "Leer la pantalla de las 06:00 (1 min)"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask one person (3 min)",
+								"es": "Preguntar a una persona (3 min)"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Go and look once (5 min)",
+								"es": "Ir y mirar una vez (5 min)"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Go and check with a list (8 min)",
+								"es": "Ir y comprobar con lista (8 min)"
+							}
+						},
+						{
+							"id": "tally",
+							"label": {
+								"en": "Leave open, start a tally (2 min)",
+								"es": "Dejar abierta y contar (2 min)"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 300,
+					"label": {
+						"en": "The first thing you say or write there",
+						"es": "Lo primero que dices o escribes allí"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "“The saw is down today.”",
+						"es": "«Hoy la sierra no funciona»."
+					}
+				},
+				{
+					"id": "brass",
+					"label": {
+						"en": "“There is not enough brass for order 14.”",
+						"es": "«No hay latón suficiente para el pedido 14»."
+					}
+				},
+				{
+					"id": "crew",
+					"label": {
+						"en": "“Nobody here today may run the saw.”",
+						"es": "«Hoy no hay nadie que pueda manejar la sierra»."
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "“The oven stands still half of every day.”",
+						"es": "«El horno está parado la mitad de cada día»."
+					}
+				},
+				{
+					"id": "cust",
+					"label": {
+						"en": "“The customer will cancel if we are a day late.”",
+						"es": "«El cliente cancelará si llegamos un día tarde»."
+					}
+				}
+			]
+		},
+		"hotel": {
+			"id": "hotel",
+			"title": {
+				"en": "What you have for each claim",
+				"es": "Qué tienes para cada afirmación"
+			},
+			"columns": [
+				{
+					"id": "base",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Best you have for it or against it",
+						"es": "Lo mejor que tienes a favor o en contra"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "Seen, counted or read there",
+								"es": "Visto, contado o leído allí"
+							}
+						},
+						{
+							"id": "word",
+							"label": {
+								"en": "Only somebody’s word",
+								"es": "Solo la palabra de alguien"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing: a judgement",
+								"es": "Nada: es un juicio"
+							}
+						}
+					]
+				},
+				{
+					"id": "rule",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Your ruling",
+						"es": "Tu decisión"
+					},
+					"choices": [
+						{
+							"id": "true",
+							"label": {
+								"en": "True",
+								"es": "Verdadera"
+							}
+						},
+						{
+							"id": "wrong",
+							"label": {
+								"en": "Wrong",
+								"es": "Falsa"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Still open",
+								"es": "Sigue abierta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "night",
+					"label": {
+						"en": "“The night shift leaves half of the sheets unwashed.”",
+						"es": "«El turno de noche deja la mitad de las sábanas sin lavar»."
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "“The lift keeps breaking down.”",
+						"es": "«El ascensor se avería sin parar»."
+					}
+				},
+				{
+					"id": "fold",
+					"label": {
+						"en": "“The folding table stands still half of the time.”",
+						"es": "«La mesa de doblado está parada la mitad del tiempo»."
+					}
+				},
+				{
+					"id": "iron",
+					"label": {
+						"en": "“One of the two ironing machines is out of service.”",
+						"es": "«Una de las dos planchadoras está fuera de servicio»."
+					}
+				},
+				{
+					"id": "lazy",
+					"label": {
+						"en": "“The morning crew does not care.”",
+						"es": "«Al equipo de la mañana le da igual»."
+					}
+				},
+				{
+					"id": "sick",
+					"label": {
+						"en": "“Two people are missing today.”",
+						"es": "«Hoy faltan dos personas»."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"night.base": {
+						"accept": [
+							"word"
+						],
+						"why": {
+							"en": "Reception says so. Nobody was there and nobody counted.",
+							"es": "Lo dice recepción. Nadie estuvo allí y nadie contó."
+						},
+						"errors": {
+							"seen": {
+								"en": "You heard this. It may be true, but you have not seen it. Write down who said it.",
+								"es": "Esto lo has oído. Puede ser verdad, pero no lo has visto. Anota quién lo dijo.",
+								"misconception": "word_is_fact"
+							}
+						}
+					},
+					"night.rule": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Count the unwashed sheets at 06:00 for a week, and tell the night shift why.",
+							"es": "Cuenta las sábanas sin lavar a las 06:00 durante una semana y explica el motivo al turno de noche."
+						},
+						"errors": {
+							"true": {
+								"en": "You heard this. It may be true, but you have not seen it. Write down who said it.",
+								"es": "Esto lo has oído. Puede ser verdad, pero no lo has visto. Anota quién lo dijo.",
+								"misconception": "word_is_fact"
+							},
+							"wrong": {
+								"en": "No proof for it is not proof against it. Leave it open and say what is missing.",
+								"es": "Que no haya prueba a favor no es prueba en contra. Déjala abierta y di qué falta.",
+								"misconception": "no_proof_is_wrong"
+							}
+						}
+					},
+					"lift.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "You read the lift’s own log.",
+							"es": "Leíste el registro del propio ascensor."
+						}
+					},
+					"lift.rule": {
+						"accept": [
+							"wrong"
+						],
+						"why": {
+							"en": "One stop of 4 minutes in 310 trips.",
+							"es": "Una parada de 4 minutos en 310 viajes."
+						}
+					},
+					"fold.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "You looked four times. That is a count, but a short one.",
+							"es": "Miraste cuatro veces. Es un recuento, pero corto."
+						}
+					},
+					"fold.rule": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "2 of 4 is 50%, with a margin of 50 points. It could be anything.",
+							"es": "2 de 4 es 50 %, con un margen de 50 puntos. Podría ser cualquier cosa."
+						},
+						"errors": {
+							"true": {
+								"en": "2 of 4 looks like half, but the margin is 50 points.",
+								"es": "2 de 4 parece la mitad, pero el margen es de 50 puntos.",
+								"misconception": "match_is_proof"
+							}
+						}
+					},
+					"iron.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "It is switched off, and you read its card.",
+							"es": "Está apagada y leíste su tarjeta."
+						}
+					},
+					"iron.rule": {
+						"accept": [
+							"true"
+						],
+						"why": {
+							"en": "Off since Monday, part on order. This is what holds the sheets back.",
+							"es": "Apagada desde el lunes, con la pieza pedida. Esto es lo que retrasa las sábanas."
+						}
+					},
+					"lazy.base": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "A judgement about people. You cannot see it or count it.",
+							"es": "Un juicio sobre personas. No se puede ver ni contar."
+						},
+						"errors": {
+							"seen": {
+								"en": "It sounds sure, but nobody looked. It is a judgement or a conclusion.",
+								"es": "Suena seguro, pero nadie lo miró. Es un juicio o una conclusión.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"lazy.rule": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "No look can settle it. Ask what the crew is waiting for.",
+							"es": "Ninguna mirada puede decidirlo. Pregunta a qué espera el equipo."
+						},
+						"errors": {
+							"wrong": {
+								"en": "No proof for it is not proof against it. Leave it open and say what is missing.",
+								"es": "Que no haya prueba a favor no es prueba en contra. Déjala abierta y di qué falta.",
+								"misconception": "no_proof_is_wrong"
+							},
+							"true": {
+								"en": "It sounds sure, but nobody looked. It is a judgement or a conclusion.",
+								"es": "Suena seguro, pero nadie lo miró. Es un juicio o una conclusión.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"sick.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "You counted the people against the list.",
+							"es": "Contaste a las personas con la lista."
+						}
+					},
+					"sick.rule": {
+						"accept": [
+							"wrong"
+						],
+						"why": {
+							"en": "10 names, 10 people.",
+							"es": "10 nombres, 10 personas."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Words or guesses still pass for facts.",
+							"es": "Palabras o suposiciones pasan todavía por hechos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps what people say and what they guess apart from facts.",
+							"es": "Separa de los hechos lo que la gente dice y lo que supone."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ada.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ben.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.slow.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.old.kind",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also sees what each note says about the claim.",
+							"es": "Además ve qué dice cada nota sobre la afirmación."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s1:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "count",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Share or margin is still wrong.",
+							"es": "La parte o el margen todavía no son correctos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out share and margin for the press.",
+							"es": "Calcula la parte y el margen de la prensa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.press.share",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.press.margin",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Works them out for all four places.",
+							"es": "Los calcula para los cuatro lugares."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.press.share",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.press.margin",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oven.share",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oven.margin",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.saw.share",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.saw.margin",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pack.share",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pack.margin",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Rules on more than the count can bear, or on less.",
+							"es": "Decide más de lo que el recuento permite, o menos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Rejects what the count rules out and waits where it is too short.",
+							"es": "Rechaza lo que el recuento descarta y espera donde es corto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.press.rule",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oven.rule",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Rules right on all four claims, also the close ones.",
+							"es": "Decide bien las cuatro afirmaciones, también las ajustadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.press.rule",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oven.rule",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.saw.rule",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pack.rule",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The walk would not settle what can be settled.",
+							"es": "El recorrido no decidiría lo que se puede decidir."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Sees or counts what can be seen, inside the half hour.",
+							"es": "Ve o cuenta lo que se puede ver, dentro de la media hora."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.seen",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.time",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also leaves the habit open, asks the one who knows, and has the words ready.",
+							"es": "Además deja abierto el hábito, pregunta a quien sabe y tiene preparadas las palabras."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.seen",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.habit",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.source",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.night.base",
+								"eq": true
+							},
+							{
+								"metric": "ok.lazy.base",
+								"eq": true
+							},
+							{
+								"metric": "ok.lift.base",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.fold.rule",
+								"eq": true
+							},
+							{
+								"metric": "ok.iron.rule",
+								"eq": true
+							},
+							{
+								"metric": "ok.lift.rule",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "word_is_fact",
+			"title": {
+				"en": "Somebody told me, so it is a fact",
+				"es": "Me lo han dicho, así que es un hecho"
+			},
+			"explain": {
+				"en": "An honest person can be mistaken. Note who said it, then go and look.",
+				"es": "Una persona honrada puede equivocarse. Anota quién lo dijo y ve a mirar."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.word_is_fact",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "guess_is_fact",
+			"title": {
+				"en": "It sounds sure, so it is a fact",
+				"es": "Suena seguro, así que es un hecho"
+			},
+			"explain": {
+				"en": "Ask: what did somebody see or count? If the answer is nothing, it is a guess.",
+				"es": "Pregunta: ¿qué vio o contó alguien? Si la respuesta es nada, es una suposición."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.guess_is_fact",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "true_is_proof",
+			"title": {
+				"en": "It is true, so it settles the claim",
+				"es": "Es verdad, así que decide la afirmación"
+			},
+			"explain": {
+				"en": "A fact settles a claim only if you would not see it when the claim is wrong, or right.",
+				"es": "Un hecho decide una afirmación solo si no lo verías en el caso contrario."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.true_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "half_margin",
+			"title": {
+				"en": "The root alone is the margin",
+				"es": "La raíz sola es el margen"
+			},
+			"explain": {
+				"en": "Take the root twice. Otherwise the true share lies outside about one time in three.",
+				"es": "Toma la raíz dos veces. Si no, la parte real queda fuera más o menos una de cada tres veces."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.half_margin",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "match_is_proof",
+			"title": {
+				"en": "My count gives the same number, so the claim is right",
+				"es": "Mi recuento da el mismo número, así que la afirmación es cierta"
+			},
+			"explain": {
+				"en": "Look at the margin first. A few looks agree with almost any claim.",
+				"es": "Mira primero el margen. Unas pocas miradas encajan con casi cualquier afirmación."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.match_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "must_be_exact",
+			"title": {
+				"en": "My count gives another number, so the claim is wrong",
+				"es": "Mi recuento da otro número, así que la afirmación es falsa"
+			},
+			"explain": {
+				"en": "A count of some moments is never exact. Ask whether the claim lies inside the margin.",
+				"es": "Un recuento de algunos momentos nunca es exacto. Pregunta si la afirmación está dentro del margen."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.must_be_exact",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_proof_is_wrong",
+			"title": {
+				"en": "There is no proof, so it is wrong",
+				"es": "No hay prueba, así que es falsa"
+			},
+			"explain": {
+				"en": "Then you do not know yet. Say what is missing and who will look.",
+				"es": "Entonces aún no lo sabes. Di qué falta y quién mirará."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_proof_is_wrong",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "desk_is_enough",
+			"title": {
+				"en": "The screen or one phone call tells me enough",
+				"es": "La pantalla o una llamada me bastan"
+			},
+			"explain": {
+				"en": "A screen shows what somebody typed earlier. For what stands on the floor, go there.",
+				"es": "Una pantalla muestra lo que alguien escribió antes. Para lo que está en la planta, ve allí."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.saw.way",
+						"eq": "screen"
+					},
+					{
+						"metric": "pick.saw.way",
+						"eq": "ask"
+					},
+					{
+						"metric": "pick.brass.way",
+						"eq": "screen"
+					},
+					{
+						"metric": "pick.brass.way",
+						"eq": "ask"
+					},
+					{
+						"metric": "pick.crew.way",
+						"eq": "screen"
+					},
+					{
+						"metric": "pick.crew.way",
+						"eq": "ask"
+					}
+				]
+			}
+		},
+		{
+			"id": "one_look_is_habit",
+			"title": {
+				"en": "I saw it once, so it is always like that",
+				"es": "Lo vi una vez, así que siempre es así"
+			},
+			"explain": {
+				"en": "One look shows one moment. A claim about every day needs many looks at random times.",
+				"es": "Una mirada muestra un momento. Una afirmación sobre cada día necesita muchas miradas a horas al azar."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.oven.way",
+						"eq": "look"
+					},
+					{
+						"metric": "pick.oven.way",
+						"eq": "check"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Everybody writes down one thing they “know” about the next room. Who has seen it today?",
+					"es": "Cada persona escribe una cosa que «sabe» de la sala de al lado. ¿Quién la ha visto hoy?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone, then compare in pairs. Argue about the brass: a true fact, but does it settle the claim?",
+					"es": "Caso 1 a solas y luego en parejas. Discutid lo del latón: es un hecho, pero ¿decide la afirmación?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs, with a calculator. Which machine gets the money, and what do you tell the other three people?",
+					"es": "Caso 2 en parejas, con calculadora. ¿Qué máquina recibe el dinero y qué decís a las otras tres personas?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in threes. One plays the storekeeper and says what the count costs them.",
+					"es": "Caso 3 en grupos de tres. Una persona hace de almacén y dice qué le cuesta el recuento."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone. Then “Check a claim” in the game, on your own floor.",
+					"es": "Caso nuevo a solas. Después, «Comprobar una afirmación» en el juego, en tu propia planta."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which claim at your work would you go and look at tomorrow?",
+					"es": "Cierre: ¿qué afirmación de tu trabajo irías a mirar mañana?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A study in hospitals found that managers’ walks did harm unless somebody took charge of what they found. What would you do in the hour after your walk?",
+				"es": "Un estudio en hospitales halló que los recorridos de la dirección hacían daño si nadie se hacía cargo de lo hallado. ¿Qué harías en la hora siguiente a tu recorrido?"
+			},
+			{
+				"en": "A place never stood still in 4 looks. The formula gives a margin of 0. Do you believe it?",
+				"es": "Un lugar no estuvo parado en ninguna de 4 miradas. La fórmula da un margen de 0. ¿Te lo crees?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Lean management; operations management; work measurement",
+				"es": "Gestión lean; dirección de operaciones; medición del trabajo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Ross, G. (University of Strathclyde), Go and See: How to Get to the Root of Problems and help improve processes in your organisation, Information Services, 30 October 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "The Ohio State University, Environmental Health and Safety, Accident/Incident Investigation Follow-up (no edition stated)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "King Saud University, Work Sampling, part 2, course slides, examples 1 to 3 (dated April 2017 in the file name)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Canadian Centre for Occupational Health and Safety (CCOHS), Incident Investigation, OSH Answers fact sheet, last revised 23 June 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Agency for Healthcare Research and Quality (AHRQ), PSNet summary of Tucker, A. L. and Singer, S. J., The Effectiveness of Management-By-Walking-Around: A Randomized Field Study, 2014 (only the summary was read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lean Enterprise Institute, Gemba Walk, Lean Lexicon web page (no edition stated)",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "When an order waits, open \"Menu\", then \"Safety and quality desk\", then \"Check a claim on the floor\". Sort what you find at the machines before you rule. The page of a waiting order also starts it.",
+		"es": "Cuando un pedido espere, abre «Menú», luego «Mesa de seguridad y calidad» y luego «Comprobar una afirmación en la planta». Clasifica lo que encuentres en las máquinas antes de decidir. También se empieza desde la página de un pedido que espera."
+	}
+}
