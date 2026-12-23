@@ -1133,7 +1133,7 @@ func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	else:
 		model.start_business(origin_cell,next_difficulty,true)
 		Company.set_company(model.s,next_company,next_sign)
-		model.s.business[Model.ShiftProblems.KEY]={"seed":randi()} # each run meets its own problems
+		model.s.business[Model.ShiftProblems.KEY]={"seed":randi() if paced else 2} # each run meets its own problems; a run without a window always the same
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()

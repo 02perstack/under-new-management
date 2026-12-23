@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Finish a shift. Open \"Menu\", then \"Safety and quality desk\", then \"Performance trend\". The first line is the OEE of your own machines. Change one thing, play another shift and compare the two figures.",
+		"es": "Termina un turno. Abre «Menú», luego «Mesa de seguridad y calidad» y luego «Tendencia de desempeño». La primera línea es el OEE de tus propias máquinas. Cambia una sola cosa, juega otro turno y compara las dos cifras."
+	},
 	"prior_knowledge": {
 		"en": "Percentages and ratios. Basic machine downtime vocabulary (MTBF, changeover).",
 		"es": "Porcentajes y razones. Vocabulario básico de paros de máquina (MTBF, cambio de formato)."
