@@ -5,6 +5,11 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 ## Fairer first shifts, real talks on the floor and your own figures as charts (23 December)
 - Fairer first shifts: what you order in the evening is there in the morning, new customers are promised dates behind the work you still have, and the first breakdown stops the clock, shows you the machine and asks whether later ones should stop it too.
 - The Cost of quality page shows your own costs as a Pareto chart, and the Capital plan page shows your open projects on a clock with the steps that have no spare time. Both say what to do next.
+- "Have a difficult conversation" is now a talk in real sentences: the person answers, the sentences name orders, hours and colleagues from your own floor, and afterwards you see what your words did.
+- New draft lesson: go and see before you decide (LE19). Sort what you saw from what you were told, count how often a place stands still, and plan a short walk.
+- While you check a claim on your floor, the game keeps its own reason for the wait to itself. It comes back when you settle the claim.
+- Lessons can no longer be passed with an empty case or the same answer in every row: every case must be at least half right, tell its rows apart and meet the goals of its plan. The page says which case is not done and why. Eight lessons got a fact, a goal or a row that makes the easy answer wrong.
+- On a phone held sideways, words in lesson charts and diagrams are almost twice as large, the orange order button is in view when the purchase page opens, and no card covers Alerts.
 
 ## Twelve lessons you do yourself, a claim to check on the floor and a clearer first hour (23 December)
 - Role days: choices that the day itself calls a mistake no longer win as often as the best course; several days gained a consequence or a goal that shows the difference.
