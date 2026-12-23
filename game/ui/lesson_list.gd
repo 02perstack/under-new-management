@@ -46,7 +46,7 @@ const FIRST={
 ## a fitting lesson is left out: a missing machine is placed, not studied. A lesson that is not installed is passed over.
 const FOR_CAUSE={
 	"breakdown":["ma12-mtbf-mttr","hp9-operator-early-fault-finding"],"material":["su1-reorder-eoq","su3-demand-forecasting"],
-	"capacity":["le13-takt-line-balancing"],"wait":["le2-eight-wastes","le13-takt-line-balancing"],"wip":["pr11-wip-limits"]}
+	"capacity":["le13-takt-line-balancing"],"wait":["le2-eight-wastes","le13-takt-line-balancing","le19-go-and-see"],"wip":["pr11-wip-limits"]}
 
 static var open_topics: Dictionary={} # the topics the player unfolded, until the game closes
 
