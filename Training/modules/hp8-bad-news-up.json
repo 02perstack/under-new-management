@@ -114,6 +114,10 @@
 			{
 				"en": "Six concerns per team on the same work, fixed in advance by the scenario author. The manager sees only the reports and closure marks. A report count is never a score of safety.",
 				"es": "Seis inquietudes por equipo sobre el mismo trabajo, fijadas de antemano por el autor del escenario. El gerente ve solo los reportes y las marcas de cierre. Un conteo de reportes nunca es una puntuación de seguridad."
+			},
+			{
+				"en": "Only the hospital counts in the first task come from a published study. The closure and repeat rates are plain percentages on invented figures, not checked against a published example.",
+				"es": "Solo los recuentos del hospital de la primera tarea vienen de un estudio publicado. Las tasas de cierre y de repetición son porcentajes simples con cifras inventadas, sin comprobar con un ejemplo publicado."
 			}
 		]
 	},
