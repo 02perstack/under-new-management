@@ -67,12 +67,14 @@ static func stranded(game, pack: Dictionary) -> Array:
 		if not data.is_empty(): states.append([game.slot_label(slot,data.get("name","")),data.current])
 	return states.filter(func(row):
 		var context: Dictionary=row[1].get(Campaign.KEY,{})
-		return context.get("pack")==pack.id and int(context.stage)<context.digests.size()-1 and Campaign.next_in(pack,context).has("error")).map(func(row): return row[0])
+		return context.get("pack")==pack.id and int(context.stage)<context.digests.size()-1 and (not pack.has("campaign") or Campaign.next_in(pack,context).has("error"))).map(func(row): return row[0])
 
 ## The builder, empty or filled with an installed campaign to edit. `saved` runs with the pack's identifier once it is in the library.
 static func open_builder(game, parent: Node, saved: Callable, editing: Dictionary={}) -> ConfirmationDialog:
 	var installed: Dictionary=ContentPack.load_installed()
 	var offered: Array=ContentPack.scenarios(installed.packs)
+	for row in game.casual_mode.built_in_cases():
+		offered.append({"name":L.t(row[0]).left(80),"pack_id":L.t("built in"),"scenario":JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % row[1]))})
 	var chosen: Array=[] if editing.is_empty() else Campaign.stages(editing).map(func(entry): return {"name":entry.name,"scenario":entry.scenario})
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Make a campaign" if editing.is_empty() else "Edit campaign"
@@ -93,18 +95,15 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 	body.add_child(add_row)
 	var picker=OptionButton.new()
 	picker.name="InstalledScenario"
-	picker.accessibility_name="Scenario from an installed pack"
+	picker.accessibility_name="Scenario that is built in or from an installed pack"
 	picker.auto_translate_mode=Node.AUTO_TRANSLATE_MODE_DISABLED
 	picker.fit_to_longest_item=false
 	picker.custom_minimum_size.x=220
 	picker.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	for entry in offered: picker.add_item("%s · %s" % [entry.name,entry.pack_id])
-	if offered.is_empty(): picker.add_item(L.t("No scenario packs installed yet"))
-	picker.disabled=offered.is_empty()
 	add_row.add_child(picker)
 	var add_installed: Button=button(add_row,"AddInstalled","Add")
-	add_installed.disabled=offered.is_empty()
 	var add_file: Button=button(add_row,"AddScenarioFile","Add a scenario file…")
 	add_file.tooltip_text="A scenario you saved in the site designer with Save scenario JSON."
 	var list=ItemList.new()
