@@ -1,0 +1,2937 @@
+{
+	"id": "pr6-dispatch-rules",
+	"kind": "method_module",
+	"method_id": "PR6",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Dispatch Rules (PR6)",
+		"es": "Reglas de despacho (PR6)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Adding, dividing and averages. What a schedule is.",
+		"es": "Sumar, dividir y medias. Qué es un programa de trabajo."
+	},
+	"outcomes": [
+		{
+			"id": "follow",
+			"bloom": "apply",
+			"text": {
+				"en": "Put jobs in the order of a dispatch rule and work out when each is done.",
+				"es": "Poner los trabajos en el orden de una regla de despacho y calcular cuándo termina cada uno."
+			}
+		},
+		{
+			"id": "compare",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare rules by time in the shop and by lateness, and say what each is good for.",
+				"es": "Comparar reglas por tiempo en el taller y por retraso, y decir para qué sirve cada una."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the next job at a given moment, with the critical ratio, the work left elsewhere and holds in view.",
+				"es": "Elegir el siguiente trabajo en un momento dado, con la razón crítica, el trabajo que queda en otros sitios y las retenciones a la vista."
+			}
+		},
+		{
+			"id": "order",
+			"bloom": "create",
+			"text": {
+				"en": "Set an order of work that keeps several promises at once when no single rule does.",
+				"es": "Crear un orden de trabajo que cumpla varias promesas a la vez cuando ninguna regla sola lo consigue."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Kentucky, staff web page of course 300, notes 'Scheduling' (n jobs, one machine), no author, edition or date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.uky.edu/~dsianita/300/schedule.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Erkip, N. K. (Bilkent University), IE375 Fall 2020, lecture slides 'Scheduling I'",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://courses.ie.bilkent.edu.tr/ie375/wp-content/uploads/sites/7/2020/12/Scheduling-1.pdf",
+			"jurisdiction": "Turkey",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 14.3.1 and 14.3.1b (operations sequencing and priority rules), no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-14-3/14-3-1-operations-oriented-finite-loading/",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What late means. The Kentucky notes count a job that is early as 0. Bilkent lets lateness go below zero and calls the other figure tardiness. This module counts early as 0, because an early job does not repair a late one.",
+			"es": "Qué significa tarde. Los apuntes de Kentucky cuentan como 0 un trabajo adelantado. Bilkent deja que el retraso baje de cero y usa otro nombre para la cifra sin negativos. Este módulo cuenta el adelanto como 0, porque un trabajo adelantado no arregla uno tarde."
+		},
+		{
+			"en": "When to work out the critical ratio. Kentucky does it once, at the start. Bilkent works it out again each time the machine is free. The two can give different orders, and case 3 shows why this module follows Bilkent.",
+			"es": "Cuándo calcular la razón crítica. Kentucky lo hace una vez, al principio. Bilkent la vuelve a calcular cada vez que la máquina queda libre. Las dos vías pueden dar órdenes distintas, y el caso 3 muestra por qué este módulo sigue a Bilkent."
+		},
+		{
+			"en": "Which way up the ratio goes. ETH lists it with the time needed on top, so there the highest goes first. Kentucky and Bilkent put the time left on top, and the lowest goes first, as in this module. Ask which one your workplace uses.",
+			"es": "Qué va arriba en la razón. ETH la anota con el tiempo necesario arriba, y entonces va primero la más alta. Kentucky y Bilkent ponen arriba el tiempo que queda, y va primero la más baja, como en este módulo. Pregunta cuál usa tu empresa."
+		},
+		{
+			"en": "What first come, first served is good for. ETH says that it keeps waiting short and even and is easy, because nobody needs a list. In the Kentucky example it is worse than the due date rule on every figure.",
+			"es": "Para qué sirve atender por orden de llegada. ETH dice que la espera es corta y pareja y que es fácil, porque nadie necesita una lista. En el ejemplo de Kentucky es peor que la regla de la fecha de entrega en todas las cifras."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "First come first served, shortest first, earliest due date first and critical ratio, on one machine; average time in the shop, average and longest delay; holds and late material.",
+				"es": "Orden de llegada, el más corto primero, la entrega más próxima primero y razón crítica en una máquina; tiempo medio en el taller, retraso medio y mayor; retenciones y material tardío."
+			},
+			{
+				"en": "Cases 1 and 2 use the jobs and results of a University of Kentucky example. The longest delays, and all figures of the other cases, are the module's own.",
+				"es": "Los casos 1 y 2 usan los trabajos y resultados de un ejemplo de la Universidad de Kentucky. Los mayores retrasos y todas las cifras de los demás casos son propios del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Several machines in a row, set-up times that depend on the order, splitting a job, and finding the best order by computer. Lot sizes are in PR7 and hours by week in PR4.",
+				"es": "Varias máquinas seguidas, preparaciones que dependen del orden, dividir un trabajo y buscar el mejor orden por ordenador. Los tamaños de lote están en PR7 y las horas por semana en PR4."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "One machine that never stops, work times that are known, and one job at a time from start to end.",
+				"es": "Una máquina que nunca para, tiempos de trabajo conocidos y un trabajo a la vez de principio a fin."
+			},
+			{
+				"en": "Where the method stops working: shortest first gives the lowest average time, and due date first the smallest longest delay, only when all jobs are ready at once on one machine. With late material, breakdowns or many machines the winner can change. A rule also cannot repair a week with more work than hours.",
+				"es": "Dónde deja de servir el método: el más corto primero da el menor tiempo medio, y la entrega más próxima el menor retraso máximo, solo si todos los trabajos están listos a la vez en una máquina. Con material tardío, averías o muchas máquinas puede ganar otra. Y una regla no arregla una semana con más trabajo que horas."
+			},
+			{
+				"en": "The game's scheduling rules offer first come, due date and shortest work. They have no critical ratio yet, so that rule can only be tried here.",
+				"es": "Las reglas de programación del juego ofrecen orden de llegada, fecha de entrega y trabajo más corto. Aún no tienen razón crítica, así que esa regla solo se puede probar aquí."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Five jobs, one machine",
+				"es": "Cinco trabajos, una máquina"
+			},
+			"brief": {
+				"en": "Five jobs wait for the same machine. A dispatch rule says which goes next. Follow three rules and write down when each job is done.",
+				"es": "Cinco trabajos esperan la misma máquina. Una regla de despacho dice cuál va ahora. Sigue tres reglas y anota cuándo termina cada trabajo."
+			},
+			"sheet": [
+				{
+					"en": "Today is day 0. All five jobs are ready.",
+					"es": "Hoy es el día 0. Los cinco trabajos están listos."
+				},
+				{
+					"en": "The machine does one job at a time and does not stop in between.",
+					"es": "La máquina hace un trabajo a la vez y no para entre uno y otro."
+				},
+				{
+					"en": "Critical ratio = days until the job is due / days of work left. The lowest goes first.",
+					"es": "Razón crítica = días hasta la entrega / días de trabajo que quedan. La más baja va primero."
+				},
+				{
+					"en": "Example, first come first served: A is done on day 20, B on 50, C on 60, D on 76, E on 94.",
+					"es": "Ejemplo, por orden de llegada: A termina el día 20, B el 50, C el 60, D el 76 y E el 94."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The days of work are the planner's estimates. If job B takes 40 days instead of 30, which of your three lists suffers most?",
+				"es": "Los días de trabajo son estimaciones de planificación. Si B tarda 40 días en vez de 30, ¿cuál de tus tres listas sufre más?"
+			},
+			"task": {
+				"type": "register",
+				"register": "jobs"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What does each rule cost?",
+				"es": "¿Qué cuesta cada regla?"
+			},
+			"brief": {
+				"en": "The same five jobs. Work out what each rule does to the shop and to the customers, then say what it is good for.",
+				"es": "Los mismos cinco trabajos. Calcula qué hace cada regla con el taller y con los clientes, y di para qué sirve."
+			},
+			"sheet": [
+				{
+					"en": "First come: done on days A 20, B 50, C 60, D 76, E 94.",
+					"es": "Orden de llegada: terminan los días A 20, B 50, C 60, D 76, E 94."
+				},
+				{
+					"en": "Shortest first: C 10, D 26, E 44, A 64, B 94.",
+					"es": "El más corto primero: C 10, D 26, E 44, A 64, B 94."
+				},
+				{
+					"en": "Earliest due date first: C 10, A 30, B 60, E 78, D 94.",
+					"es": "La entrega más próxima primero: C 10, A 30, B 60, E 78, D 94."
+				},
+				{
+					"en": "Lowest ratio first: A 20, B 50, C 60, E 78, D 94.",
+					"es": "La razón más baja primero: A 20, B 50, C 60, E 78, D 94."
+				},
+				{
+					"en": "Due on day: A 30, B 50, C 25, D 80, E 60. A job that is early counts as 0 days late.",
+					"es": "Entrega el día: A 30, B 50, C 25, D 80, E 60. Un trabajo adelantado cuenta como 0 días de retraso."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One queue on one day proves little. With other jobs the gap can shrink or turn. And nobody asked the customers whether 5 days late matters to them.",
+				"es": "Una sola cola de un solo día demuestra poco. Con otros trabajos la diferencia puede encoger o invertirse. Y nadie preguntó a los clientes si les importan 5 días de retraso."
+			},
+			"task": {
+				"type": "register",
+				"register": "board"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The clock runs",
+				"es": "El reloj corre"
+			},
+			"brief": {
+				"en": "You run the shift. Five times the machine is free and two jobs wait. Work out both ratios at that moment and start one job. Judge each line on its own.",
+				"es": "Diriges el turno. Cinco veces queda libre la máquina y esperan dos trabajos. Calcula las dos razones en ese momento y empieza uno. Juzga cada línea por separado."
+			},
+			"sheet": [
+				{
+					"en": "Critical ratio = hours until the job is due / hours of work left, now.",
+					"es": "Razón crítica = horas hasta la entrega / horas de trabajo que quedan, ahora."
+				},
+				{
+					"en": "Work left means all the work on the job, also in other departments.",
+					"es": "El trabajo que queda es todo el del pedido, también en otras secciones."
+				},
+				{
+					"en": "Lines 1 and 2 show the same two jobs, two hours apart.",
+					"es": "Las líneas 1 y 2 muestran los mismos dos trabajos con dos horas de diferencia."
+				},
+				{
+					"en": "Round to two decimals.",
+					"es": "Redondea a dos decimales."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours in other departments do not include waiting there. How would you find out how long a job really waits?",
+				"es": "Las horas en otras secciones no incluyen la espera allí. ¿Cómo averiguarías cuánto espera de verdad un trabajo?"
+			},
+			"task": {
+				"type": "register",
+				"register": "clock"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Your own order: the repair shop",
+				"es": "Tu propio orden: el taller de reparación"
+			},
+			"brief": {
+				"en": "Seven repairs wait for your only lathe. No rule on its own keeps all three promises below. Set your own order. More than one works, but somebody will be late.",
+				"es": "Siete reparaciones esperan tu único torno. Ninguna regla por sí sola cumple las tres promesas de abajo. Pon tu propio orden. Hay más de uno, pero alguien tendrá que esperar."
+			},
+			"sheet": [
+				{
+					"en": "The hours count from now. The list below is in the order in which the jobs came in.",
+					"es": "Las horas cuentan desde ahora. La lista de abajo está en el orden de llegada."
+				},
+				{
+					"en": "The lathe does one job at a time. The hours include setting it up.",
+					"es": "El torno hace un trabajo a la vez. Las horas incluyen la preparación."
+				},
+				{
+					"en": "The winch cannot start before its part arrives at hour 6. If its turn comes sooner, the lathe waits.",
+					"es": "El cabrestante no puede empezar antes de que llegue su pieza en la hora 6. Si le toca antes, el torno espera."
+				},
+				{
+					"en": "A job takes shelf space from the hour it can start until it is done.",
+					"es": "Un trabajo ocupa estante desde que puede empezar hasta que termina."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The brewery's motor is 9 hours if the shaft is straight. Nobody can see that before it is open. Whom do you call first when it is not?",
+				"es": "El motor de la cervecería son 9 horas si el eje está recto. Eso no se ve hasta abrirlo. Si no lo está, ¿a quién llamas primero?"
+			},
+			"task": {
+				"type": "register",
+				"register": "own",
+				"criteria": [
+					{
+						"start": 0,
+						"id": "flow",
+						"kind": "sequence",
+						"column": "turn",
+						"jobs": {
+							"farm": {
+								"work": 12,
+								"due": 34
+							},
+							"bakery": {
+								"work": 3,
+								"due": 30
+							},
+							"school": {
+								"work": 6,
+								"due": 16
+							},
+							"clinic": {
+								"work": 4,
+								"due": 14
+							},
+							"brewery": {
+								"work": 9,
+								"due": 20
+							},
+							"cinema": {
+								"work": 2,
+								"due": 40
+							},
+							"port": {
+								"work": 5,
+								"due": 24,
+								"ready": 6
+							}
+						},
+						"of": "mean_flow",
+						"max": 19,
+						"text": {
+							"en": "A job is in the shop 19 hours or less on average.",
+							"es": "Un trabajo está en el taller 19 horas o menos de media."
+						},
+						"why": {
+							"en": "Your shelf is full, so new customers are turned away at the door. Short jobs earlier make room sooner. Check also that every turn is used once.",
+							"es": "Tu estante está lleno y rechazas a clientes nuevos en la puerta. Los trabajos cortos antes dejan sitio antes. Comprueba también que cada turno se usa una vez."
+						}
+					},
+					{
+						"start": 0,
+						"id": "late",
+						"kind": "sequence",
+						"column": "turn",
+						"jobs": {
+							"farm": {
+								"work": 12,
+								"due": 34
+							},
+							"bakery": {
+								"work": 3,
+								"due": 30
+							},
+							"school": {
+								"work": 6,
+								"due": 16
+							},
+							"clinic": {
+								"work": 4,
+								"due": 14
+							},
+							"brewery": {
+								"work": 9,
+								"due": 20
+							},
+							"cinema": {
+								"work": 2,
+								"due": 40
+							},
+							"port": {
+								"work": 5,
+								"due": 24,
+								"ready": 6
+							}
+						},
+						"of": "worst_late",
+						"max": 7,
+						"text": {
+							"en": "No job is more than 7 hours late.",
+							"es": "Ningún trabajo llega con más de 7 horas de retraso."
+						},
+						"why": {
+							"en": "One customer pays for all the others. Look at the long jobs with a near due time.",
+							"es": "Un cliente paga por todos los demás. Mira los trabajos largos con la entrega cerca."
+						}
+					},
+					{
+						"start": 0,
+						"id": "clinic",
+						"kind": "sequence",
+						"column": "turn",
+						"jobs": {
+							"farm": {
+								"work": 12,
+								"due": 34
+							},
+							"bakery": {
+								"work": 3,
+								"due": 30
+							},
+							"school": {
+								"work": 6,
+								"due": 16
+							},
+							"clinic": {
+								"work": 4,
+								"due": 14
+							},
+							"brewery": {
+								"work": 9,
+								"due": 20
+							},
+							"cinema": {
+								"work": 2,
+								"due": 40
+							},
+							"port": {
+								"work": 5,
+								"due": 24,
+								"ready": 6
+							}
+						},
+						"of": "finish",
+						"max": 14,
+						"text": {
+							"en": "The clinic's compressor is done by hour 14.",
+							"es": "El compresor de la clínica está listo en la hora 14."
+						},
+						"why": {
+							"en": "The clinic runs on its last spare air bottles until hour 14. That is a danger to people, not a delay.",
+							"es": "La clínica tiene sus últimas botellas de aire hasta la hora 14. Eso es un peligro para las personas, no un retraso."
+						},
+						"row": "clinic"
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "Shortest first",
+							"es": "El más corto primero"
+						},
+						"cells": {
+							"cinema.turn": 1,
+							"bakery.turn": 2,
+							"clinic.turn": 3,
+							"port.turn": 4,
+							"school.turn": 5,
+							"brewery.turn": 6,
+							"farm.turn": 7
+						}
+					},
+					{
+						"label": {
+							"en": "Earliest due date first",
+							"es": "La entrega más próxima primero"
+						},
+						"cells": {
+							"clinic.turn": 1,
+							"school.turn": 2,
+							"brewery.turn": 3,
+							"port.turn": 4,
+							"bakery.turn": 5,
+							"farm.turn": 6,
+							"cinema.turn": 7
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hospital laboratory",
+			"es": "Caso nuevo: el laboratorio del hospital"
+		},
+		"brief": {
+			"en": "One analyser, six batches of blood samples. It is 08:10 and nothing has run yet, because the analyser was being cleaned. Work out the ratios, then set the order on your own.",
+			"es": "Un analizador y seis lotes de muestras de sangre. Son las 08:10 y aún no se ha analizado nada, porque el analizador estaba en limpieza. Calcula las razones y pon tú el orden."
+		},
+		"sheet": [
+			{
+				"en": "The analyser runs one batch at a time.",
+				"es": "El analizador trabaja un lote a la vez."
+			},
+			{
+				"en": "Critical ratio = minutes until the batch is due / minutes of work, counted from 08:10.",
+				"es": "Razón crítica = minutos hasta la entrega / minutos de trabajo, contados desde las 08:10."
+			},
+			{
+				"en": "For the checks below, waiting counts from 08:00, or from arrival for a later batch.",
+				"es": "Para las comprobaciones de abajo, la espera cuenta desde las 08:00, o desde la llegada si el lote llegó después."
+			},
+			{
+				"en": "The due times are the ones that the departments asked for.",
+				"es": "Los tiempos de entrega son los que pidieron las secciones."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Every ward asks for its results early, just in case. Which due times would you check with a phone call?",
+			"es": "Todas las secciones piden sus resultados pronto, por si acaso. ¿Qué horas comprobarías con una llamada?"
+		},
+		"task": {
+			"type": "register",
+			"register": "lab",
+			"criteria": [
+				{
+					"start": 10,
+					"id": "flow",
+					"kind": "sequence",
+					"column": "turn",
+					"jobs": {
+						"emergency": {
+							"work": 15,
+							"due": 40,
+							"ready": 10
+						},
+						"surgery": {
+							"work": 20,
+							"due": 50
+						},
+						"wards": {
+							"work": 50,
+							"due": 130
+						},
+						"clinic": {
+							"work": 30,
+							"due": 150
+						},
+						"dialysis": {
+							"work": 25,
+							"due": 80
+						},
+						"study": {
+							"work": 10,
+							"due": 240
+						}
+					},
+					"of": "mean_flow",
+					"max": 85,
+					"text": {
+						"en": "A batch waits and runs 85 minutes or less on average.",
+						"es": "Un lote espera y se analiza en 85 minutos o menos de media."
+					},
+					"why": {
+						"en": "The doctors behind the small batches wait for nothing. Check also that every turn is used once.",
+						"es": "Los médicos de los lotes pequeños esperan sin motivo. Comprueba también que cada turno se usa una vez."
+					}
+				},
+				{
+					"start": 10,
+					"id": "late",
+					"kind": "sequence",
+					"column": "turn",
+					"jobs": {
+						"emergency": {
+							"work": 15,
+							"due": 40,
+							"ready": 10
+						},
+						"surgery": {
+							"work": 20,
+							"due": 50
+						},
+						"wards": {
+							"work": 50,
+							"due": 130
+						},
+						"clinic": {
+							"work": 30,
+							"due": 150
+						},
+						"dialysis": {
+							"work": 25,
+							"due": 80
+						},
+						"study": {
+							"work": 10,
+							"due": 240
+						}
+					},
+					"of": "worst_late",
+					"max": 10,
+					"text": {
+						"en": "No batch is more than 10 minutes late.",
+						"es": "Ningún lote llega con más de 10 minutos de retraso."
+					},
+					"why": {
+						"en": "A ward cannot send patients home without its results.",
+						"es": "Una planta no puede dar altas sin sus resultados."
+					}
+				},
+				{
+					"start": 10,
+					"id": "emergency",
+					"kind": "sequence",
+					"column": "turn",
+					"jobs": {
+						"emergency": {
+							"work": 15,
+							"due": 40,
+							"ready": 10
+						},
+						"surgery": {
+							"work": 20,
+							"due": 50
+						},
+						"wards": {
+							"work": 50,
+							"due": 130
+						},
+						"clinic": {
+							"work": 30,
+							"due": 150
+						},
+						"dialysis": {
+							"work": 25,
+							"due": 80
+						},
+						"study": {
+							"work": 10,
+							"due": 240
+						}
+					},
+					"of": "finish",
+					"max": 40,
+					"text": {
+						"en": "The emergency batch is done by 08:40, 40 minutes after 08:00.",
+						"es": "El lote de urgencias está listo a las 08:40, 40 minutos después de las 08:00."
+					},
+					"why": {
+						"en": "A patient bleeds while the sample waits. This comes before any rule.",
+						"es": "Un paciente sangra mientras su muestra espera. Esto va antes que cualquier regla."
+					},
+					"row": "emergency"
+				}
+			],
+			"rivals": [
+				{
+					"label": {
+						"en": "Shortest first",
+						"es": "El más corto primero"
+					},
+					"cells": {
+						"study.turn": 1,
+						"emergency.turn": 2,
+						"surgery.turn": 3,
+						"dialysis.turn": 4,
+						"clinic.turn": 5,
+						"wards.turn": 6
+					}
+				},
+				{
+					"label": {
+						"en": "Earliest due date first",
+						"es": "La entrega más próxima primero"
+					},
+					"cells": {
+						"emergency.turn": 1,
+						"surgery.turn": 2,
+						"dialysis.turn": 3,
+						"wards.turn": 4,
+						"clinic.turn": 5,
+						"study.turn": 6
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"jobs": {
+			"id": "jobs",
+			"title": {
+				"en": "When is each job done?",
+				"es": "¿Cuándo termina cada trabajo?"
+			},
+			"columns": [
+				{
+					"id": "spt",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Done on day: shortest first",
+						"es": "Termina el día: el más corto primero"
+					}
+				},
+				{
+					"id": "edd",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Done on day: earliest due date first",
+						"es": "Termina el día: la entrega más próxima primero"
+					}
+				},
+				{
+					"id": "ratio",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 140,
+					"label": {
+						"en": "Critical ratio on day 0",
+						"es": "Razón crítica el día 0"
+					}
+				},
+				{
+					"id": "cr",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Done on day: lowest ratio first",
+						"es": "Termina el día: la razón más baja primero"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "A",
+					"label": {
+						"en": "Job A: 20 days of work, due on day 30",
+						"es": "Trabajo A: 20 días, entrega el día 30"
+					}
+				},
+				{
+					"id": "B",
+					"label": {
+						"en": "Job B: 30 days of work, due on day 50",
+						"es": "Trabajo B: 30 días, entrega el día 50"
+					}
+				},
+				{
+					"id": "C",
+					"label": {
+						"en": "Job C: 10 days of work, due on day 25",
+						"es": "Trabajo C: 10 días, entrega el día 25"
+					}
+				},
+				{
+					"id": "D",
+					"label": {
+						"en": "Job D: 16 days of work, due on day 80",
+						"es": "Trabajo D: 16 días, entrega el día 80"
+					}
+				},
+				{
+					"id": "E",
+					"label": {
+						"en": "Job E: 18 days of work, due on day 60",
+						"es": "Trabajo E: 18 días, entrega el día 60"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"A.spt": {
+						"accept": [
+							64
+						],
+						"why": {
+							"en": "The order is C, D, E, A, B. 44 days of work before it, plus its own 20: day 64.",
+							"es": "El orden es C, D, E, A, B. 44 días de trabajo antes, más los 20 suyos: día 64."
+						},
+						"errors": {
+							"20": {
+								"en": "20 days is the work on job A alone. It first waits 44 days for the jobs before it.",
+								"es": "20 días es solo el trabajo A. Antes espera 44 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							},
+							"50": {
+								"en": "You ran the longest job first. This rule starts with the shortest.",
+								"es": "Has empezado por el más largo. Esta regla empieza por el más corto.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"A.edd": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "The order is C, A, B, E, D. 10 days of work before it, plus its own 20: day 30.",
+							"es": "El orden es C, A, B, E, D. 10 días de trabajo antes, más los 20 suyos: día 30."
+						},
+						"errors": {
+							"20": {
+								"en": "20 days is the work on job A alone. It first waits 10 days for the jobs before it.",
+								"es": "20 días es solo el trabajo A. Antes espera 10 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"A.cr": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "The order is A, B, C, E, D. 0 days of work before it, plus its own 20: day 20.",
+							"es": "El orden es A, B, C, E, D. 0 días de trabajo antes, más los 20 suyos: día 20."
+						},
+						"errors": {
+							"94": {
+								"en": "You ran the highest ratio first. That is the job with the most time to spare.",
+								"es": "Has empezado por la razón más alta. Ese es el trabajo con más tiempo de sobra.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"A.ratio": {
+						"accept": [
+							{
+								"min": 1.45,
+								"max": 1.55
+							}
+						],
+						"why": {
+							"en": "30 days until it is due / 20 days of work = 1.50.",
+							"es": "30 días hasta la entrega / 20 días de trabajo = 1,50."
+						},
+						"errors": {
+							"0.67": {
+								"en": "Upside down. Divide the time left by the work left.",
+								"es": "Al revés. Divide el tiempo que queda entre el trabajo que queda.",
+								"misconception": "ratio_upside_down"
+							}
+						}
+					},
+					"B.spt": {
+						"accept": [
+							94
+						],
+						"why": {
+							"en": "The order is C, D, E, A, B. 64 days of work before it, plus its own 30: day 94.",
+							"es": "El orden es C, D, E, A, B. 64 días de trabajo antes, más los 30 suyos: día 94."
+						},
+						"errors": {
+							"30": {
+								"en": "30 days is the work on job B alone. It first waits 64 days for the jobs before it.",
+								"es": "30 días es solo el trabajo B. Antes espera 64 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"B.edd": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "The order is C, A, B, E, D. 30 days of work before it, plus its own 30: day 60.",
+							"es": "El orden es C, A, B, E, D. 30 días de trabajo antes, más los 30 suyos: día 60."
+						},
+						"errors": {
+							"30": {
+								"en": "30 days is the work on job B alone. It first waits 30 days for the jobs before it.",
+								"es": "30 días es solo el trabajo B. Antes espera 30 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"B.cr": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "The order is A, B, C, E, D. 20 days of work before it, plus its own 30: day 50.",
+							"es": "El orden es A, B, C, E, D. 20 días de trabajo antes, más los 30 suyos: día 50."
+						},
+						"errors": {
+							"30": {
+								"en": "30 days is the work on job B alone. It first waits 20 days for the jobs before it.",
+								"es": "30 días es solo el trabajo B. Antes espera 20 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							},
+							"74": {
+								"en": "You ran the highest ratio first. That is the job with the most time to spare.",
+								"es": "Has empezado por la razón más alta. Ese es el trabajo con más tiempo de sobra.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"B.ratio": {
+						"accept": [
+							{
+								"min": 1.65,
+								"max": 1.72
+							}
+						],
+						"why": {
+							"en": "50 days until it is due / 30 days of work = 1.67.",
+							"es": "50 días hasta la entrega / 30 días de trabajo = 1,67."
+						},
+						"errors": {
+							"0.6": {
+								"en": "Upside down. Divide the time left by the work left.",
+								"es": "Al revés. Divide el tiempo que queda entre el trabajo que queda.",
+								"misconception": "ratio_upside_down"
+							}
+						}
+					},
+					"C.spt": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The order is C, D, E, A, B. 0 days of work before it, plus its own 10: day 10.",
+							"es": "El orden es C, D, E, A, B. 0 días de trabajo antes, más los 10 suyos: día 10."
+						},
+						"errors": {
+							"94": {
+								"en": "You ran the longest job first. This rule starts with the shortest.",
+								"es": "Has empezado por el más largo. Esta regla empieza por el más corto.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"C.edd": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The order is C, A, B, E, D. 0 days of work before it, plus its own 10: day 10.",
+							"es": "El orden es C, A, B, E, D. 0 días de trabajo antes, más los 10 suyos: día 10."
+						},
+						"errors": {}
+					},
+					"C.cr": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "The order is A, B, C, E, D. 50 days of work before it, plus its own 10: day 60.",
+							"es": "El orden es A, B, C, E, D. 50 días de trabajo antes, más los 10 suyos: día 60."
+						},
+						"errors": {
+							"10": {
+								"en": "10 days is the work on job C alone. It first waits 50 days for the jobs before it.",
+								"es": "10 días es solo el trabajo C. Antes espera 50 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							},
+							"44": {
+								"en": "You ran the highest ratio first. That is the job with the most time to spare.",
+								"es": "Has empezado por la razón más alta. Ese es el trabajo con más tiempo de sobra.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"C.ratio": {
+						"accept": [
+							{
+								"min": 2.45,
+								"max": 2.55
+							}
+						],
+						"why": {
+							"en": "25 days until it is due / 10 days of work = 2.50.",
+							"es": "25 días hasta la entrega / 10 días de trabajo = 2,50."
+						},
+						"errors": {
+							"0.4": {
+								"en": "Upside down. Divide the time left by the work left.",
+								"es": "Al revés. Divide el tiempo que queda entre el trabajo que queda.",
+								"misconception": "ratio_upside_down"
+							}
+						}
+					},
+					"D.spt": {
+						"accept": [
+							26
+						],
+						"why": {
+							"en": "The order is C, D, E, A, B. 10 days of work before it, plus its own 16: day 26.",
+							"es": "El orden es C, D, E, A, B. 10 días de trabajo antes, más los 16 suyos: día 26."
+						},
+						"errors": {
+							"16": {
+								"en": "16 days is the work on job D alone. It first waits 10 days for the jobs before it.",
+								"es": "16 días es solo el trabajo D. Antes espera 10 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							},
+							"84": {
+								"en": "You ran the longest job first. This rule starts with the shortest.",
+								"es": "Has empezado por el más largo. Esta regla empieza por el más corto.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"D.edd": {
+						"accept": [
+							94
+						],
+						"why": {
+							"en": "The order is C, A, B, E, D. 78 days of work before it, plus its own 16: day 94.",
+							"es": "El orden es C, A, B, E, D. 78 días de trabajo antes, más los 16 suyos: día 94."
+						},
+						"errors": {
+							"16": {
+								"en": "16 days is the work on job D alone. It first waits 78 days for the jobs before it.",
+								"es": "16 días es solo el trabajo D. Antes espera 78 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"D.cr": {
+						"accept": [
+							94
+						],
+						"why": {
+							"en": "The order is A, B, C, E, D. 78 days of work before it, plus its own 16: day 94.",
+							"es": "El orden es A, B, C, E, D. 78 días de trabajo antes, más los 16 suyos: día 94."
+						},
+						"errors": {
+							"16": {
+								"en": "16 days is the work on job D alone. It first waits 78 days for the jobs before it.",
+								"es": "16 días es solo el trabajo D. Antes espera 78 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"D.ratio": {
+						"accept": [
+							{
+								"min": 4.95,
+								"max": 5.05
+							}
+						],
+						"why": {
+							"en": "80 days until it is due / 16 days of work = 5.00.",
+							"es": "80 días hasta la entrega / 16 días de trabajo = 5,00."
+						},
+						"errors": {
+							"0.2": {
+								"en": "Upside down. Divide the time left by the work left.",
+								"es": "Al revés. Divide el tiempo que queda entre el trabajo que queda.",
+								"misconception": "ratio_upside_down"
+							}
+						}
+					},
+					"E.spt": {
+						"accept": [
+							44
+						],
+						"why": {
+							"en": "The order is C, D, E, A, B. 26 days of work before it, plus its own 18: day 44.",
+							"es": "El orden es C, D, E, A, B. 26 días de trabajo antes, más los 18 suyos: día 44."
+						},
+						"errors": {
+							"18": {
+								"en": "18 days is the work on job E alone. It first waits 26 days for the jobs before it.",
+								"es": "18 días es solo el trabajo E. Antes espera 26 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							},
+							"68": {
+								"en": "You ran the longest job first. This rule starts with the shortest.",
+								"es": "Has empezado por el más largo. Esta regla empieza por el más corto.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"E.edd": {
+						"accept": [
+							78
+						],
+						"why": {
+							"en": "The order is C, A, B, E, D. 60 days of work before it, plus its own 18: day 78.",
+							"es": "El orden es C, A, B, E, D. 60 días de trabajo antes, más los 18 suyos: día 78."
+						},
+						"errors": {
+							"18": {
+								"en": "18 days is the work on job E alone. It first waits 60 days for the jobs before it.",
+								"es": "18 días es solo el trabajo E. Antes espera 60 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"E.cr": {
+						"accept": [
+							78
+						],
+						"why": {
+							"en": "The order is A, B, C, E, D. 60 days of work before it, plus its own 18: day 78.",
+							"es": "El orden es A, B, C, E, D. 60 días de trabajo antes, más los 18 suyos: día 78."
+						},
+						"errors": {
+							"18": {
+								"en": "18 days is the work on job E alone. It first waits 60 days for the jobs before it.",
+								"es": "18 días es solo el trabajo E. Antes espera 60 días a los trabajos anteriores.",
+								"misconception": "waiting_forgotten"
+							},
+							"34": {
+								"en": "You ran the highest ratio first. That is the job with the most time to spare.",
+								"es": "Has empezado por la razón más alta. Ese es el trabajo con más tiempo de sobra.",
+								"misconception": "wrong_end"
+							}
+						}
+					},
+					"E.ratio": {
+						"accept": [
+							{
+								"min": 3.25,
+								"max": 3.38
+							}
+						],
+						"why": {
+							"en": "60 days until it is due / 18 days of work = 3.33.",
+							"es": "60 días hasta la entrega / 18 días de trabajo = 3,33."
+						},
+						"errors": {
+							"0.3": {
+								"en": "Upside down. Divide the time left by the work left.",
+								"es": "Al revés. Divide el tiempo que queda entre el trabajo que queda.",
+								"misconception": "ratio_upside_down"
+							}
+						}
+					}
+				}
+			}
+		},
+		"board": {
+			"id": "board",
+			"title": {
+				"en": "One queue, four rules",
+				"es": "Una cola, cuatro reglas"
+			},
+			"columns": [
+				{
+					"id": "flow",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 140,
+					"label": {
+						"en": "Average days in the shop",
+						"es": "Media de días en el taller"
+					}
+				},
+				{
+					"id": "late",
+					"kind": "number",
+					"min": -999,
+					"max": 999,
+					"width": 160,
+					"label": {
+						"en": "Average days late (early = 0)",
+						"es": "Media de días de retraso (adelanto = 0)"
+					}
+				},
+				{
+					"id": "worst",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Longest delay, days",
+						"es": "Mayor retraso, días"
+					}
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "Pick it in this queue when you want...",
+						"es": "Elígela en esta cola si quieres..."
+					},
+					"choices": [
+						{
+							"id": "flow",
+							"label": {
+								"en": "jobs out of the shop soonest",
+								"es": "sacar antes los trabajos"
+							}
+						},
+						{
+							"id": "late",
+							"label": {
+								"en": "the longest delay as short as possible",
+								"es": "que el mayor retraso sea el menor posible"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "nothing: another rule beats it on all three",
+								"es": "nada: otra regla la supera en las tres"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "fcfs",
+					"label": {
+						"en": "First come, first served: A, B, C, D, E",
+						"es": "Por orden de llegada: A, B, C, D, E"
+					}
+				},
+				{
+					"id": "spt",
+					"label": {
+						"en": "Shortest first: C, D, E, A, B",
+						"es": "El más corto primero: C, D, E, A, B"
+					}
+				},
+				{
+					"id": "edd",
+					"label": {
+						"en": "Earliest due date first: C, A, B, E, D",
+						"es": "La entrega más próxima primero: C, A, B, E, D"
+					}
+				},
+				{
+					"id": "cr",
+					"label": {
+						"en": "Lowest ratio first: A, B, C, E, D",
+						"es": "La razón más baja primero: A, B, C, E, D"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fcfs.flow": {
+						"accept": [
+							{
+								"min": 59.95,
+								"max": 60.05
+							}
+						],
+						"why": {
+							"en": "(20 + 50 + 60 + 76 + 94) / 5 = 60 days.",
+							"es": "(20 + 50 + 60 + 76 + 94) / 5 = 60 días."
+						},
+						"errors": {
+							"18.8": {
+								"en": "18.8 is the average work on a job. Jobs also wait, so use the days on which they are done.",
+								"es": "18,8 es el trabajo medio de un pedido. También esperan: usa los días en que terminan.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"fcfs.late": {
+						"accept": [
+							{
+								"min": 13.75,
+								"max": 13.85
+							}
+						],
+						"why": {
+							"en": "Days late: (0 + 0 + 35 + 0 + 34) / 5 = 13.8.",
+							"es": "Días de retraso: (0 + 0 + 35 + 0 + 34) / 5 = 13,8."
+						},
+						"errors": {
+							"11": {
+								"en": "You let early jobs pay for late ones. The customer who waits gets nothing from that. Count early as 0.",
+								"es": "Has dejado que los adelantados compensen a los tardíos. Al cliente que espera no le sirve. Cuenta el adelanto como 0.",
+								"misconception": "early_pays_late"
+							}
+						}
+					},
+					"fcfs.worst": {
+						"accept": [
+							35
+						],
+						"why": {
+							"en": "The days late are 0, 0, 35, 0, 34. The longest is 35.",
+							"es": "Los días de retraso son 0, 0, 35, 0, 34. El mayor es 35."
+						}
+					},
+					"spt.flow": {
+						"accept": [
+							{
+								"min": 47.55,
+								"max": 47.65
+							}
+						],
+						"why": {
+							"en": "(10 + 26 + 44 + 64 + 94) / 5 = 47.6 days.",
+							"es": "(10 + 26 + 44 + 64 + 94) / 5 = 47,6 días."
+						},
+						"errors": {
+							"18.8": {
+								"en": "18.8 is the average work on a job. Jobs also wait, so use the days on which they are done.",
+								"es": "18,8 es el trabajo medio de un pedido. También esperan: usa los días en que terminan.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"spt.late": {
+						"accept": [
+							{
+								"min": 15.55,
+								"max": 15.65
+							}
+						],
+						"why": {
+							"en": "Days late: (0 + 0 + 0 + 34 + 44) / 5 = 15.6.",
+							"es": "Días de retraso: (0 + 0 + 0 + 34 + 44) / 5 = 15,6."
+						},
+						"errors": {
+							"-1.4": {
+								"en": "You let early jobs pay for late ones. The customer who waits gets nothing from that. Count early as 0.",
+								"es": "Has dejado que los adelantados compensen a los tardíos. Al cliente que espera no le sirve. Cuenta el adelanto como 0.",
+								"misconception": "early_pays_late"
+							}
+						}
+					},
+					"spt.worst": {
+						"accept": [
+							44
+						],
+						"why": {
+							"en": "The days late are 0, 0, 0, 34, 44. The longest is 44.",
+							"es": "Los días de retraso son 0, 0, 0, 34, 44. El mayor es 44."
+						}
+					},
+					"edd.flow": {
+						"accept": [
+							{
+								"min": 54.35,
+								"max": 54.45
+							}
+						],
+						"why": {
+							"en": "(10 + 30 + 60 + 78 + 94) / 5 = 54.4 days.",
+							"es": "(10 + 30 + 60 + 78 + 94) / 5 = 54,4 días."
+						},
+						"errors": {
+							"18.8": {
+								"en": "18.8 is the average work on a job. Jobs also wait, so use the days on which they are done.",
+								"es": "18,8 es el trabajo medio de un pedido. También esperan: usa los días en que terminan.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"edd.late": {
+						"accept": [
+							{
+								"min": 8.35,
+								"max": 8.45
+							}
+						],
+						"why": {
+							"en": "Days late: (0 + 0 + 10 + 18 + 14) / 5 = 8.4.",
+							"es": "Días de retraso: (0 + 0 + 10 + 18 + 14) / 5 = 8,4."
+						},
+						"errors": {
+							"5.4": {
+								"en": "You let early jobs pay for late ones. The customer who waits gets nothing from that. Count early as 0.",
+								"es": "Has dejado que los adelantados compensen a los tardíos. Al cliente que espera no le sirve. Cuenta el adelanto como 0.",
+								"misconception": "early_pays_late"
+							}
+						}
+					},
+					"edd.worst": {
+						"accept": [
+							18
+						],
+						"why": {
+							"en": "The days late are 0, 0, 10, 18, 14. The longest is 18.",
+							"es": "Los días de retraso son 0, 0, 10, 18, 14. El mayor es 18."
+						}
+					},
+					"cr.flow": {
+						"accept": [
+							{
+								"min": 60.35,
+								"max": 60.45
+							}
+						],
+						"why": {
+							"en": "(20 + 50 + 60 + 78 + 94) / 5 = 60.4 days.",
+							"es": "(20 + 50 + 60 + 78 + 94) / 5 = 60,4 días."
+						},
+						"errors": {
+							"18.8": {
+								"en": "18.8 is the average work on a job. Jobs also wait, so use the days on which they are done.",
+								"es": "18,8 es el trabajo medio de un pedido. También esperan: usa los días en que terminan.",
+								"misconception": "waiting_forgotten"
+							}
+						}
+					},
+					"cr.late": {
+						"accept": [
+							{
+								"min": 13.35,
+								"max": 13.45
+							}
+						],
+						"why": {
+							"en": "Days late: (0 + 0 + 35 + 18 + 14) / 5 = 13.4.",
+							"es": "Días de retraso: (0 + 0 + 35 + 18 + 14) / 5 = 13,4."
+						},
+						"errors": {
+							"11.4": {
+								"en": "You let early jobs pay for late ones. The customer who waits gets nothing from that. Count early as 0.",
+								"es": "Has dejado que los adelantados compensen a los tardíos. Al cliente que espera no le sirve. Cuenta el adelanto como 0.",
+								"misconception": "early_pays_late"
+							}
+						}
+					},
+					"cr.worst": {
+						"accept": [
+							35
+						],
+						"why": {
+							"en": "The days late are 0, 0, 35, 18, 14. The longest is 35.",
+							"es": "Los días de retraso son 0, 0, 35, 18, 14. El mayor es 35."
+						}
+					},
+					"fcfs.use": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The due date rule beats it here on all three figures. It is fair and simple, but in this queue it buys nothing else.",
+							"es": "Aquí la regla de la entrega la supera en las tres cifras. Es justa y sencilla, pero en esta cola no aporta nada más."
+						}
+					},
+					"spt.use": {
+						"accept": [
+							"flow"
+						],
+						"why": {
+							"en": "No order gets jobs out sooner on average: 47.6 days. The price is one customer who waits 44 days too long.",
+							"es": "Ningún orden saca antes los trabajos de media: 47,6 días. El precio es un cliente que espera 44 días de más."
+						},
+						"errors": {
+							"late": {
+								"en": "Look at the last column: 44 days, the worst of all four. Shortest first forgets the long jobs.",
+								"es": "Mira la última columna: 44 días, la peor de las cuatro. El más corto primero se olvida de los largos.",
+								"misconception": "shortest_is_best"
+							}
+						}
+					},
+					"edd.use": {
+						"accept": [
+							"late"
+						],
+						"why": {
+							"en": "No order has a smaller longest delay: 18 days. The price is 6.8 days more in the shop for the average job.",
+							"es": "Ningún orden tiene un retraso máximo menor: 18 días. El precio son 6,8 días más en el taller para el trabajo medio."
+						}
+					},
+					"cr.use": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The due date rule beats it here on all three figures. The ratio was worked out only once. Case 3 shows what it can do.",
+							"es": "Aquí la regla de la entrega la supera en las tres cifras. La razón se calculó una sola vez. El caso 3 muestra lo que puede hacer."
+						}
+					}
+				}
+			}
+		},
+		"clock": {
+			"id": "clock",
+			"title": {
+				"en": "Which job is next?",
+				"es": "¿Qué trabajo va ahora?"
+			},
+			"columns": [
+				{
+					"id": "first",
+					"kind": "number",
+					"min": -99,
+					"max": 99,
+					"width": 150,
+					"label": {
+						"en": "Critical ratio, first job",
+						"es": "Razón crítica, primer trabajo"
+					}
+				},
+				{
+					"id": "second",
+					"kind": "number",
+					"min": -99,
+					"max": 99,
+					"width": 150,
+					"label": {
+						"en": "Critical ratio, second job",
+						"es": "Razón crítica, segundo trabajo"
+					}
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Start now",
+						"es": "Empieza ahora"
+					},
+					"choices": [
+						{
+							"id": "a",
+							"label": {
+								"en": "The first job",
+								"es": "El primero"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "The second job",
+								"es": "El segundo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "m1",
+					"label": {
+						"en": "08:00. P: 2 h here, then 6 h elsewhere, due 20:00. Q: 2 h here and done, due 12:00",
+						"es": "08:00. P: 2 h aquí y luego 6 h en otras secciones, entrega 20:00. Q: 2 h aquí y listo, entrega 12:00"
+					}
+				},
+				{
+					"id": "m2",
+					"label": {
+						"en": "10:00, the same two jobs: the machine only starts now. P: 2 h here, then 6 h elsewhere, due 20:00. Q: 2 h, due 12:00",
+						"es": "10:00, los mismos dos trabajos: la máquina arranca ahora. P: 2 h aquí y luego 6 h en otras secciones, entrega 20:00. Q: 2 h, entrega 12:00"
+					}
+				},
+				{
+					"id": "m3",
+					"label": {
+						"en": "14:00. R: 4 h, was due 12:00. S: 3 h, due 17:00",
+						"es": "14:00. R: 4 h, la entrega era 12:00. S: 3 h, entrega 17:00"
+					}
+				},
+				{
+					"id": "m4",
+					"label": {
+						"en": "14:00. T: 2 h, due 15:00, on hold by quality. U: 4 h, due 22:00",
+						"es": "14:00. T: 2 h, entrega 15:00, retenido por calidad. U: 4 h, entrega 22:00"
+					}
+				},
+				{
+					"id": "m5",
+					"label": {
+						"en": "14:00. V: 1 h here, then 7 h elsewhere, due 22:00. W: 3 h here and done, due 18:00",
+						"es": "14:00. V: 1 h aquí y luego 7 h en otras secciones, entrega 22:00. W: 3 h aquí y listo, entrega 18:00"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"m1.first": {
+						"accept": [
+							{
+								"min": 1.48,
+								"max": 1.52
+							}
+						],
+						"why": {
+							"en": "12 hours left / (2 + 6) hours of work = 1.5.",
+							"es": "Quedan 12 horas / (2 + 6) horas de trabajo = 1,5."
+						},
+						"errors": {
+							"6": {
+								"en": "You counted only the 2 hours here. Six more hours wait in other departments.",
+								"es": "Has contado solo las 2 horas de aquí. Otras seis horas esperan en otras secciones.",
+								"misconception": "only_this_machine"
+							}
+						}
+					},
+					"m1.second": {
+						"accept": [
+							{
+								"min": 1.98,
+								"max": 2.02
+							}
+						],
+						"why": {
+							"en": "4 / 2 = 2.",
+							"es": "4 / 2 = 2."
+						}
+					},
+					"m1.next": {
+						"accept": [
+							"a"
+						],
+						"why": {
+							"en": "P has less room: 1.5 against 2. It leaves the machine at 10:00, so Q is still done by 12:00.",
+							"es": "P tiene menos margen: 1,5 frente a 2. Deja la máquina a las 10:00, así que Q aún termina a las 12:00."
+						},
+						"errors": {
+							"b": {
+								"en": "Q is due first, but it has twice the time it needs. P has only 1.5 times.",
+								"es": "Q vence antes, pero tiene el doble del tiempo que necesita. P solo 1,5 veces.",
+								"misconception": "due_date_only"
+							}
+						}
+					},
+					"m2.first": {
+						"accept": [
+							{
+								"min": 1.23,
+								"max": 1.27
+							}
+						],
+						"why": {
+							"en": "Two hours are gone: 10 / 8 = 1.25.",
+							"es": "Han pasado dos horas: 10 / 8 = 1,25."
+						},
+						"errors": {
+							"5": {
+								"en": "You counted only the 2 hours here. Six more hours wait in other departments.",
+								"es": "Has contado solo las 2 horas de aquí. Otras seis horas esperan en otras secciones.",
+								"misconception": "only_this_machine"
+							},
+							"1.5": {
+								"en": "That was the ratio at 08:00. Two hours have gone since then.",
+								"es": "Esa era la razón a las 08:00. Han pasado dos horas.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"m2.second": {
+						"accept": [
+							{
+								"min": 0.98,
+								"max": 1.02
+							}
+						],
+						"why": {
+							"en": "Two hours are gone: 2 / 2 = 1. It must start now.",
+							"es": "Han pasado dos horas: 2 / 2 = 1. Tiene que empezar ya."
+						},
+						"errors": {
+							"2": {
+								"en": "That was the ratio at 08:00. Two hours have gone since then.",
+								"es": "Esa era la razón a las 08:00. Han pasado dos horas.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"m2.next": {
+						"accept": [
+							"b"
+						],
+						"why": {
+							"en": "Same jobs, other answer. Time runs out faster for a short job, so Q now goes first.",
+							"es": "Los mismos trabajos, otra respuesta. A un trabajo corto se le acaba antes el tiempo, así que ahora Q va primero."
+						},
+						"errors": {
+							"a": {
+								"en": "That was right at 08:00. Two hours later Q has no time to spare, and P still has some.",
+								"es": "Eso era correcto a las 08:00. Dos horas después Q no tiene margen y a P aún le queda.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"m3.first": {
+						"accept": [
+							{
+								"min": -0.52,
+								"max": -0.48
+							}
+						],
+						"why": {
+							"en": "It is 2 hours late already: -2 / 4 = -0.5.",
+							"es": "Ya lleva 2 horas de retraso: -2 / 4 = -0,5."
+						},
+						"errors": {
+							"0.5": {
+								"en": "The due time has passed, so the time left is minus 2 hours.",
+								"es": "La hora de entrega ya pasó: el tiempo que queda es menos 2 horas."
+							}
+						}
+					},
+					"m3.second": {
+						"accept": [
+							{
+								"min": 0.98,
+								"max": 1.02
+							}
+						],
+						"why": {
+							"en": "3 / 3 = 1.",
+							"es": "3 / 3 = 1."
+						}
+					},
+					"m3.next": {
+						"accept": [
+							"a"
+						],
+						"why": {
+							"en": "Below zero means late already, so R goes first. Tell the customer of S: it will be late too, and somebody should know now.",
+							"es": "Por debajo de cero significa que ya va tarde, así que R va primero. Avisa al cliente de S: también llegará tarde, y conviene que lo sepa ya."
+						},
+						"errors": {
+							"b": {
+								"en": "Then R gets later still. A job is not lost because it is late: somebody is waiting for it.",
+								"es": "Entonces R se retrasa aún más. Un trabajo no está perdido por ir tarde: alguien lo espera.",
+								"misconception": "late_is_lost"
+							}
+						}
+					},
+					"m4.first": {
+						"accept": [
+							{
+								"min": 0.48,
+								"max": 0.52
+							}
+						],
+						"why": {
+							"en": "1 / 2 = 0.5.",
+							"es": "1 / 2 = 0,5."
+						}
+					},
+					"m4.second": {
+						"accept": [
+							{
+								"min": 1.98,
+								"max": 2.02
+							}
+						],
+						"why": {
+							"en": "8 / 4 = 2.",
+							"es": "8 / 4 = 2."
+						}
+					},
+					"m4.next": {
+						"accept": [
+							"b"
+						],
+						"why": {
+							"en": "T is the most urgent, but quality has not released it. Run U, and call quality now.",
+							"es": "T es el más urgente, pero calidad no lo ha liberado. Haz U y llama ya a calidad."
+						},
+						"errors": {
+							"a": {
+								"en": "No rule beats a hold. Run T now and you may make scrap, or worse, ship it.",
+								"es": "Ninguna regla está por encima de una retención. Si haces T ahora, quizá fabriques desecho o, peor, lo envíes.",
+								"misconception": "rule_beats_hold"
+							}
+						}
+					},
+					"m5.first": {
+						"accept": [
+							{
+								"min": 0.98,
+								"max": 1.02
+							}
+						],
+						"why": {
+							"en": "All the work left counts: 8 / (1 + 7) = 1.",
+							"es": "Cuenta todo el trabajo que queda: 8 / (1 + 7) = 1."
+						},
+						"errors": {
+							"8": {
+								"en": "You counted only the hour here. Seven more hours wait in other departments.",
+								"es": "Has contado solo la hora de aquí. Otras siete horas esperan en otras secciones.",
+								"misconception": "only_this_machine"
+							}
+						}
+					},
+					"m5.second": {
+						"accept": [
+							{
+								"min": 1.31,
+								"max": 1.35
+							}
+						],
+						"why": {
+							"en": "4 / 3 = 1.33.",
+							"es": "4 / 3 = 1,33."
+						}
+					},
+					"m5.next": {
+						"accept": [
+							"a"
+						],
+						"why": {
+							"en": "V has no room at all: its one hour here holds up seven hours elsewhere.",
+							"es": "V no tiene ningún margen: su hora aquí frena siete horas en otras secciones."
+						},
+						"errors": {
+							"b": {
+								"en": "W is due first and has more work here. But V still has seven hours to go after this machine.",
+								"es": "W vence antes y tiene más trabajo aquí. Pero a V aún le quedan siete horas después de esta máquina.",
+								"misconception": "only_this_machine"
+							}
+						}
+					}
+				}
+			}
+		},
+		"own": {
+			"id": "own",
+			"title": {
+				"en": "Your order of work",
+				"es": "Tu orden de trabajo"
+			},
+			"columns": [
+				{
+					"id": "turn",
+					"kind": "number",
+					"min": 1,
+					"max": 7,
+					"width": 130,
+					"label": {
+						"en": "Turn (1 = first)",
+						"es": "Turno (1 = primero)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "farm",
+					"label": {
+						"en": "Farm pump: 12 h, due at hour 34",
+						"es": "Bomba de la granja: 12 h, entrega en la hora 34"
+					}
+				},
+				{
+					"id": "bakery",
+					"label": {
+						"en": "Bakery mixer: 3 h, due at hour 30",
+						"es": "Amasadora de la panadería: 3 h, entrega en la hora 30"
+					}
+				},
+				{
+					"id": "school",
+					"label": {
+						"en": "School boiler: 6 h, due at hour 16",
+						"es": "Caldera de la escuela: 6 h, entrega en la hora 16"
+					}
+				},
+				{
+					"id": "clinic",
+					"label": {
+						"en": "Clinic compressor: 4 h, due at hour 14",
+						"es": "Compresor de la clínica: 4 h, entrega en la hora 14"
+					}
+				},
+				{
+					"id": "brewery",
+					"label": {
+						"en": "Brewery motor: 9 h, due at hour 20",
+						"es": "Motor de la cervecería: 9 h, entrega en la hora 20"
+					}
+				},
+				{
+					"id": "cinema",
+					"label": {
+						"en": "Cinema fan: 2 h, due at hour 40",
+						"es": "Ventilador del cine: 2 h, entrega en la hora 40"
+					}
+				},
+				{
+					"id": "port",
+					"label": {
+						"en": "Port winch: 5 h, due at hour 24, part arrives at hour 6",
+						"es": "Cabrestante del puerto: 5 h, entrega en la hora 24, la pieza llega en la hora 6"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"farm.turn": {
+						"accept": [
+							2,
+							3,
+							4,
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						},
+						"errors": {
+							"1": {
+								"en": "It came first, but 12 hours at the front make six other customers wait.",
+								"es": "Llegó primero, pero 12 horas al principio hacen esperar a otros seis clientes.",
+								"misconception": "first_is_fair"
+							}
+						}
+					},
+					"bakery.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						}
+					},
+					"school.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						}
+					},
+					"clinic.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						}
+					},
+					"brewery.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							7
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						},
+						"errors": {
+							"6": {
+								"en": "Shortest first pushes the long jobs back. In sixth place this one is more than 7 hours late.",
+								"es": "El más corto primero empuja hacia atrás los largos. En sexto lugar, este llega con más de 7 horas de retraso.",
+								"misconception": "shortest_is_best"
+							}
+						}
+					},
+					"cinema.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						},
+						"errors": {
+							"7": {
+								"en": "It is due last, but it needs only 2 hours. At the end it fills your shelf for 41 hours.",
+								"es": "Vence el último, pero solo necesita 2 horas. Al final ocupa tu estante durante 41 horas.",
+								"misconception": "due_date_only"
+							}
+						}
+					},
+					"port.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6,
+							7
+						],
+						"why": {
+							"en": "Use each number from 1 to 7 once.",
+							"es": "Usa cada número del 1 al 7 una vez."
+						}
+					}
+				}
+			}
+		},
+		"lab": {
+			"id": "lab",
+			"title": {
+				"en": "Order of the batches",
+				"es": "Orden de los lotes"
+			},
+			"columns": [
+				{
+					"id": "ratio",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 140,
+					"label": {
+						"en": "Critical ratio at 08:10",
+						"es": "Razón crítica a las 08:10"
+					}
+				},
+				{
+					"id": "turn",
+					"kind": "number",
+					"min": 1,
+					"max": 6,
+					"width": 120,
+					"label": {
+						"en": "Turn (1 = first)",
+						"es": "Turno (1 = primero)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "emergency",
+					"label": {
+						"en": "Emergency room: 15 min, due 08:40, arrives 08:10",
+						"es": "Urgencias: 15 min, entrega 08:40, llega a las 08:10"
+					}
+				},
+				{
+					"id": "surgery",
+					"label": {
+						"en": "Surgery: 20 min, due 08:50",
+						"es": "Cirugía: 20 min, entrega 08:50"
+					}
+				},
+				{
+					"id": "wards",
+					"label": {
+						"en": "All wards, morning round: 50 min, due 10:10",
+						"es": "Todas las plantas, ronda de la mañana: 50 min, entrega 10:10"
+					}
+				},
+				{
+					"id": "clinic",
+					"label": {
+						"en": "Outpatient clinic: 30 min, due 10:30",
+						"es": "Consultas externas: 30 min, entrega 10:30"
+					}
+				},
+				{
+					"id": "dialysis",
+					"label": {
+						"en": "Dialysis: 25 min, due 09:20",
+						"es": "Diálisis: 25 min, entrega 09:20"
+					}
+				},
+				{
+					"id": "study",
+					"label": {
+						"en": "Research study: 10 min, due 12:00",
+						"es": "Estudio de investigación: 10 min, entrega 12:00"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"emergency.ratio": {
+						"accept": [
+							{
+								"min": 1.95,
+								"max": 2.05
+							}
+						],
+						"why": {
+							"en": "At 08:10 there are 30 minutes left. 30 / 15 = 2.00.",
+							"es": "A las 08:10 quedan 30 minutos. 30 / 15 = 2,00."
+						},
+						"errors": {
+							"2.67": {
+								"en": "That is the ratio at 08:00. Ten minutes have gone.",
+								"es": "Esa es la razón a las 08:00. Han pasado diez minutos.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"emergency.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Use each number from 1 to 6 once.",
+							"es": "Usa cada número del 1 al 6 una vez."
+						}
+					},
+					"surgery.ratio": {
+						"accept": [
+							{
+								"min": 1.95,
+								"max": 2.05
+							}
+						],
+						"why": {
+							"en": "At 08:10 there are 40 minutes left. 40 / 20 = 2.00.",
+							"es": "A las 08:10 quedan 40 minutos. 40 / 20 = 2,00."
+						},
+						"errors": {
+							"2.5": {
+								"en": "That is the ratio at 08:00. Ten minutes have gone.",
+								"es": "Esa es la razón a las 08:00. Han pasado diez minutos.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"surgery.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Use each number from 1 to 6 once.",
+							"es": "Usa cada número del 1 al 6 una vez."
+						}
+					},
+					"wards.ratio": {
+						"accept": [
+							{
+								"min": 2.35,
+								"max": 2.4499999999999997
+							}
+						],
+						"why": {
+							"en": "At 08:10 there are 120 minutes left. 120 / 50 = 2.40.",
+							"es": "A las 08:10 quedan 120 minutos. 120 / 50 = 2,40."
+						},
+						"errors": {
+							"2.6": {
+								"en": "That is the ratio at 08:00. Ten minutes have gone.",
+								"es": "Esa es la razón a las 08:00. Han pasado diez minutos.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"wards.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5
+						],
+						"why": {
+							"en": "Use each number from 1 to 6 once.",
+							"es": "Usa cada número del 1 al 6 una vez."
+						},
+						"errors": {
+							"6": {
+								"en": "Shortest first leaves the big batch until last. Then every ward gets its results 30 minutes late.",
+								"es": "El más corto primero deja el lote grande para el final. Todas las plantas reciben sus resultados 30 minutos tarde.",
+								"misconception": "shortest_is_best"
+							}
+						}
+					},
+					"clinic.ratio": {
+						"accept": [
+							{
+								"min": 4.62,
+								"max": 4.72
+							}
+						],
+						"why": {
+							"en": "At 08:10 there are 140 minutes left. 140 / 30 = 4.67.",
+							"es": "A las 08:10 quedan 140 minutos. 140 / 30 = 4,67."
+						},
+						"errors": {
+							"5": {
+								"en": "That is the ratio at 08:00. Ten minutes have gone.",
+								"es": "Esa es la razón a las 08:00. Han pasado diez minutos.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"clinic.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Use each number from 1 to 6 once.",
+							"es": "Usa cada número del 1 al 6 una vez."
+						}
+					},
+					"dialysis.ratio": {
+						"accept": [
+							{
+								"min": 2.75,
+								"max": 2.8499999999999996
+							}
+						],
+						"why": {
+							"en": "At 08:10 there are 70 minutes left. 70 / 25 = 2.80.",
+							"es": "A las 08:10 quedan 70 minutos. 70 / 25 = 2,80."
+						},
+						"errors": {
+							"3.2": {
+								"en": "That is the ratio at 08:00. Ten minutes have gone.",
+								"es": "Esa es la razón a las 08:00. Han pasado diez minutos.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"dialysis.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5,
+							6
+						],
+						"why": {
+							"en": "Use each number from 1 to 6 once.",
+							"es": "Usa cada número del 1 al 6 una vez."
+						}
+					},
+					"study.ratio": {
+						"accept": [
+							{
+								"min": 22.95,
+								"max": 23.05
+							}
+						],
+						"why": {
+							"en": "At 08:10 there are 230 minutes left. 230 / 10 = 23.00.",
+							"es": "A las 08:10 quedan 230 minutos. 230 / 10 = 23,00."
+						},
+						"errors": {
+							"24": {
+								"en": "That is the ratio at 08:00. Ten minutes have gone.",
+								"es": "Esa es la razón a las 08:00. Han pasado diez minutos.",
+								"misconception": "ratio_stands_still"
+							}
+						}
+					},
+					"study.turn": {
+						"accept": [
+							1,
+							2,
+							3,
+							4,
+							5
+						],
+						"why": {
+							"en": "Use each number from 1 to 6 once.",
+							"es": "Usa cada número del 1 al 6 una vez."
+						},
+						"errors": {
+							"6": {
+								"en": "It is due last, but it needs only 10 minutes and then the tray is free.",
+								"es": "Vence el último, pero solo necesita 10 minutos y luego la bandeja queda libre.",
+								"misconception": "due_date_only"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "follow",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The jobs are not in the order of the rule, or the waiting is left out.",
+							"es": "Los trabajos no siguen el orden de la regla, o falta la espera."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Most finish days are right for all three rules.",
+							"es": "Casi todos los días de fin están bien en las tres reglas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 75
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every finish day and every ratio is right.",
+							"es": "Todos los días de fin y todas las razones están bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "compare",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Time in the shop and lateness are not told apart.",
+							"es": "No se distingue el tiempo en el taller del retraso."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows what shortest first and due date first each win.",
+							"es": "Muestra qué gana el más corto primero y qué gana la entrega más próxima."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.spt.flow",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.edd.flow",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.spt.worst",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.edd.worst",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.spt.use",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.edd.use",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "All figures and all four rules are judged right.",
+							"es": "Todas las cifras y las cuatro reglas están bien juzgadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Uses an old ratio, or runs a job that quality holds.",
+							"es": "Usa una razón antigua o hace un trabajo retenido por calidad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works the ratios out again as time passes and respects the hold.",
+							"es": "Vuelve a calcular las razones con el paso del tiempo y respeta la retención."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.m2.next",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.m4.next",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every moment gets the right ratios and the right job.",
+							"es": "Cada momento tiene las razones y el trabajo correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "order",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The clinic waits too long, or a turn is used twice.",
+							"es": "La clínica espera demasiado o un turno se usa dos veces."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The clinic is safe and no job is more than 7 hours late.",
+							"es": "La clínica está segura y ningún trabajo se retrasa más de 7 horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clinic",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Jobs also leave the shop soon enough to make room.",
+							"es": "Además los trabajos salen a tiempo para dejar sitio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.flow",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clinic",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "decide",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.emergency.ratio",
+								"eq": true
+							},
+							{
+								"metric": "ok.surgery.ratio",
+								"eq": true
+							},
+							{
+								"metric": "ok.wards.ratio",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "order",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.flow",
+								"eq": true
+							},
+							{
+								"metric": "crit.late",
+								"eq": true
+							},
+							{
+								"metric": "crit.emergency",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "waiting_forgotten",
+			"title": {
+				"en": "A job takes as long as its own work",
+				"es": "Un trabajo tarda lo que dura su tarea"
+			},
+			"explain": {
+				"en": "It also waits for every job in front of it. Most of the time in a shop is waiting.",
+				"es": "También espera a todos los que van delante. En un taller, casi todo el tiempo es espera."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.waiting_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrong_end",
+			"title": {
+				"en": "Starting at the wrong end of the list",
+				"es": "Empezar por el extremo equivocado de la lista"
+			},
+			"explain": {
+				"en": "Shortest work first, lowest ratio first.",
+				"es": "El trabajo más corto primero, la razón más baja primero."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrong_end",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ratio_upside_down",
+			"title": {
+				"en": "The ratio upside down",
+				"es": "La razón al revés"
+			},
+			"explain": {
+				"en": "Time left goes on top, work left below. Below 1 there is not enough time.",
+				"es": "Arriba el tiempo que queda, abajo el trabajo que queda. Por debajo de 1 no hay tiempo suficiente."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ratio_upside_down",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "early_pays_late",
+			"title": {
+				"en": "Early jobs make up for late ones",
+				"es": "Los adelantos compensan los retrasos"
+			},
+			"explain": {
+				"en": "Count early as 0. No customer is helped by another customer's early delivery.",
+				"es": "Cuenta el adelanto como 0. A ningún cliente le ayuda que otro reciba antes."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.early_pays_late",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "shortest_is_best",
+			"title": {
+				"en": "Shortest first is always best",
+				"es": "El más corto primero siempre es mejor"
+			},
+			"explain": {
+				"en": "It empties the shop fastest, and leaves the long jobs waiting. Watch the longest delay too.",
+				"es": "Vacía antes el taller y deja esperando los trabajos largos. Mira también el mayor retraso."
+			},
+			"exposed_by": [
+				"s2",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.shortest_is_best",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "due_date_only",
+			"title": {
+				"en": "Only the due date counts",
+				"es": "Solo cuenta la fecha de entrega"
+			},
+			"explain": {
+				"en": "Look at the work as well. A long job may have to start before one that is due sooner, and a tiny job can go early at little cost.",
+				"es": "Mira también el trabajo. Uno largo quizá deba empezar antes que otro que vence antes, y uno muy corto puede adelantarse casi gratis."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.due_date_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "first_is_fair",
+			"title": {
+				"en": "First come, first served is fair, so it is right",
+				"es": "Por orden de llegada es justo, así que es lo correcto"
+			},
+			"explain": {
+				"en": "Fair to the first, slow for the rest. One long job in front makes everybody wait.",
+				"es": "Justo para el primero, lento para los demás. Un trabajo largo delante hace esperar a todos."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.first_is_fair",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ratio_stands_still",
+			"title": {
+				"en": "Work out the ratio once and keep it",
+				"es": "Calcular la razón una vez y guardarla"
+			},
+			"explain": {
+				"en": "The clock runs. Work the ratio out again each time you choose.",
+				"es": "El reloj corre. Vuelve a calcular la razón cada vez que elijas."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ratio_stands_still",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "late_is_lost",
+			"title": {
+				"en": "A late job no longer matters",
+				"es": "Un trabajo tarde ya no importa"
+			},
+			"explain": {
+				"en": "Somebody is still waiting for it, and every hour makes it worse.",
+				"es": "Alguien sigue esperándolo, y cada hora lo empeora."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.late_is_lost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rule_beats_hold",
+			"title": {
+				"en": "The rule says it, so we run it",
+				"es": "La regla lo dice, así que se hace"
+			},
+			"explain": {
+				"en": "A rule chooses among jobs that may run. Quality and safety holds come first.",
+				"es": "Una regla elige entre trabajos que se pueden hacer. Las retenciones de calidad y seguridad van antes."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rule_beats_hold",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_this_machine",
+			"title": {
+				"en": "Only the work at my machine counts",
+				"es": "Solo cuenta el trabajo de mi máquina"
+			},
+			"explain": {
+				"en": "Count all the work left on the job, also in the departments after yours.",
+				"es": "Cuenta todo el trabajo que le queda al pedido, también en las secciones posteriores."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_this_machine",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Warm-up: how does a supermarket choose who pays next, and how does an emergency room? Why not the same way?",
+					"es": "Calentamiento: ¿cómo elige un supermercado a quién cobra ahora, y cómo elige urgencias? ¿Por qué no igual?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1. Cut five strips of paper as long as the jobs and lay them in line for each rule.",
+					"es": "Caso 1. Cortad cinco tiras de papel del largo de cada trabajo y ponedlas en fila para cada regla."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. One speaks for the customers, one for the shop floor. Which rule does each want?",
+					"es": "Caso 2 en parejas. Una persona habla por los clientes y otra por el taller. ¿Qué regla quiere cada una?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 alone, then compare line 1 with line 2.",
+					"es": "Caso 3 a solas y luego comparad la línea 1 con la 2."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 in pairs. Then call the customer who will be late, out loud.",
+					"es": "Caso 4 en parejas. Luego llamad en voz alta al cliente que recibirá tarde."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which rule does your workplace really use? Who decided that?",
+					"es": "Cierre: ¿qué regla usa de verdad tu lugar de trabajo? ¿Quién lo decidió?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "In case 4 the farm waits longest although it came first. How would you explain that to the farmer?",
+				"es": "En el caso 4 la granja es la que más espera aunque llegó primero. ¿Cómo se lo explicarías?"
+			},
+			{
+				"en": "Operators often take the easy or short job first. When does that help, and when does it hide a problem?",
+				"es": "A menudo se coge primero el trabajo fácil o corto. ¿Cuándo ayuda eso y cuándo esconde un problema?"
+			},
+			{
+				"en": "Who may break the rule for a rush order, and how do you stop every order from becoming a rush order?",
+				"es": "¿Quién puede saltarse la regla por una urgencia y cómo evitas que todo pedido se vuelva urgente?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; scheduling; shop floor control",
+				"es": "Gestión de operaciones; programación; control de planta"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Kentucky, staff web page of course 300, notes 'Scheduling' (n jobs, one machine), no author, edition or date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Erkip, N. K. (Bilkent University), IE375 Fall 2020, lecture slides 'Scheduling I'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Operations and Supply Chain Management, online course OPESS, sections 14.3.1 and 14.3.1b (operations sequencing and priority rules), no edition printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

@@ -8,6 +8,7 @@ const L=preload("res://game/ui/localization.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const TARGET=44
+const ROW_TEXT=360 # widest row text before it wraps
 
 signal changed
 signal checked(result: Dictionary)
@@ -62,6 +63,9 @@ func rebuild(focus_name: String="") -> void:
 		row_label.custom_minimum_size.y=TARGET
 		row_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		grid.add_child(row_label)
+		if row_label.get_minimum_size().x>ROW_TEXT: # a long row text wraps, so the answer boxes stay in the window
+			row_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			row_label.custom_minimum_size.x=ROW_TEXT
 		for c in cols: grid.add_child(cell_control(id,c,tx(rows_by_id[id].label)))
 		if ranked: grid.add_child(rank_buttons(id,position,tx(rows_by_id[id].label)))
 	var bar:=HBoxContainer.new()
@@ -122,7 +126,8 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 			control=picker
 		"number":
 			var box:=LineEdit.new()
-			box.text="" if current==null else str(current)
+			# typed_number reads this back when the box loses focus.
+			box.text="" if current==null else str(current).trim_suffix(".0").replace(".",L.decimal_mark())
 			box.placeholder_text="—"
 			box.text_submitted.connect(func(text: String): enter_number(row,col_id,text,box))
 			box.focus_exited.connect(func(): enter_number(row,col_id,box.text,box))
@@ -136,6 +141,7 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 	control.name=name_text
 	control.custom_minimum_size=Vector2(int(col.get("width",96)),TARGET)
 	control.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	control.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	control.tooltip_text="%s: %s" % [row_text,tx(col.label)]
 	control.accessibility_name=control.tooltip_text
 	controls[name_text]=control
@@ -167,14 +173,14 @@ func enter(row: String, col_id: String, value) -> void:
 		changed.emit()
 
 func enter_number(row: String, col_id: String, text: String, box: LineEdit) -> void:
-	var trimmed: String=text.strip_edges()
-	if trimmed!="" and not trimmed.is_valid_float():
+	var value: Variant=L.typed_number(text)
+	if text.strip_edges()!="" and value==null:
 		show_message(L.t("Enter a number."))
 		box.text=""
 		Reg.set_cell(spec,state,row,col_id,null)
 		return
-	if state.cells.get(Reg.key(row,col_id),null)==(float(trimmed) if trimmed!="" else null): return
-	enter(row,col_id,float(trimmed) if trimmed!="" else null)
+	if state.cells.get(Reg.key(row,col_id),null)==value: return
+	enter(row,col_id,value)
 
 func refresh_computed() -> void:
 	for r in Reg.rows(spec):

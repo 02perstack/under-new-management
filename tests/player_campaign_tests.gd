@@ -18,7 +18,7 @@ func run() -> void:
 	var exported: String=await play()
 	await edit(exported)
 	await share(exported)
-	print("PASS: a campaign is built from installed scenarios and a scenario file, reordered, played in order with its place shown, saved mid-way and reloaded, and shared as a pack; a removed or changed pack is said and nothing crashes (ACC-4301 to ACC-4303); a saved campaign is edited in place or as a copy, with a warning when progress no longer fits (ACC-4443, ACC-4444).")
+	print("PASS: a campaign is built from installed scenarios and a scenario file, reordered, played in order with its place shown, saved mid-way and reloaded, and shared as a pack; a removed or changed pack is said and nothing crashes (ACC-4301 to ACC-4303); a saved campaign is edited in place or as a copy, with a warning when progress no longer fits (ACC-4443, ACC-4444); an import says what it replaces and every built-in case fits a campaign (ACC-4720, ACC-4721).")
 	quit()
 
 func named(name: String, cash: int) -> Dictionary:
@@ -204,6 +204,76 @@ func edit(exported: String) -> void:
 	assert(not Campaign.next_in(before,context).has("error"))
 	before.scenarios[0].name="Another floor"
 	assert(Campaign.next_in(before,context).has("error"))
+	await replaces()
+	await built_in()
+
+## ACC-4720: importing a pack says what it would replace, and what no longer goes on, before anything changes.
+func replaces() -> void:
+	var stored: Dictionary=Packs.load_installed().packs.filter(func(pack): return pack.id=="three-floors")[0]
+	var asked=func(pack: Dictionary) -> Array:
+		for child in game.get_children():
+			if child is ConfirmationDialog and child.title=="Workshop scenario library": child.free()
+		var dialog=game.casual_mode.open_workshop_library()
+		var note:=Label.new()
+		dialog.add_child(note)
+		game.casual_mode.confirm_pack_install(dialog,JSON.stringify(pack),pack,note)
+		return [note.text]+dialog.find_children("*","ConfirmationDialog",true,false)
+	var same: Array=asked.call(stored)
+	assert(same.size()==1 and same[0].contains("already in the library"),str(same))
+	var other: Dictionary=stored.duplicate(true)
+	other.id="never-seen"
+	assert(asked.call(other)[1].dialog_text.contains("It is new in your library"))
+	var update: Dictionary=stored.duplicate(true)
+	update.name="Floors, second edition"
+	update.scenarios[0].scenario.cash=12345
+	update.scenarios[2].merge({"name":"Dusk","scenario":named("Dusk floor",4000)},true)
+	update.campaign.stages=["scenario-2","scenario-1","scenario-3"]
+	var library_bytes: PackedByteArray=FileAccess.get_file_as_bytes(Packs.STORAGE_PATH)
+	for locale in ["es","en"]:
+		L.select_locale(locale)
+		var ask: ConfirmationDialog=asked.call(update)[1]
+		var parts: Array=["Floors, second edition (%d scenarios) replaces Three floors" % stored.scenarios.size(),"New scenarios: Dusk","Changed scenarios: Morning","Scenarios that go: Noon","another order","the shift now open"] if locale=="en" \
+			else ["Floors, second edition (%d escenarios) sustituye a Three floors" % stored.scenarios.size(),"Escenarios nuevos: Dusk","Escenarios que cambian: Morning","Escenarios que se quitan: Noon","otro orden","no podrá pasar"]
+		for part in parts: assert(ask.dialog_text.contains(part),part+" in "+ask.dialog_text)
+		if locale=="en":
+			ask.canceled.emit()
+			assert(FileAccess.get_file_as_bytes(Packs.STORAGE_PATH)==library_bytes,"Cancel replaces nothing.")
+			ask=asked.call(update)[1]
+			ask.confirmed.emit()
+			await process_frame # the sound of the answer waits for the end of the frame
+	assert(Packs.load_installed().packs.any(func(pack): return pack.name=="Floors, second edition"))
+	update.erase("campaign")
+	update.version=1
+	assert(asked.call(update)[1].dialog_text.contains("the shift now open"),"A pack that drops its campaign strands the progress too.")
+	assert(Packs.install(JSON.stringify(stored)).get("installed",false))
+
+## ACC-4721: every case that comes with the game can be put in a campaign, without a file or another pack.
+func built_in() -> void:
+	DirAccess.remove_absolute(Packs.STORAGE_PATH)
+	for child in game.get_children():
+		if child is ConfirmationDialog and child.title=="Workshop scenario library": child.free()
+	game.open_campaign_builder()
+	var dialog: ConfirmationDialog=library().find_children("*","ConfirmationDialog",true,false)[0]
+	var picker: OptionButton=dialog.find_child("InstalledScenario",true,false)
+	var cases: Array=game.casual_mode.built_in_cases()
+	assert(picker.item_count==cases.size() and cases.size()>=50 and picker.get_item_text(0)=="Small Fabrication Workshop · built in",str(picker.item_count))
+	for from in range(0,cases.size(),16):
+		var entries: Array=cases.slice(from,from+16).map(func(row): return {"name":str(row[0]),"scenario":JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % row[1]))})
+		if entries.size()<2: entries.append(entries[0])
+		var checked: Dictionary=Packs.validate_pack(Campaign.make("All",entries,[]))
+		assert(not checked.has("error"),str(checked.get("error","")))
+	dialog.find_child("CampaignName",true,false).text="My first campaign"
+	for index in [0,3]:
+		picker.select(index)
+		dialog.find_child("AddInstalled",true,false).pressed.emit()
+	dialog.confirmed.emit()
+	await process_frame
+	library().confirmed.emit()
+	await process_frame
+	assert(game.model.s.has(Campaign.KEY) and game.model.s[Campaign.KEY].scenario=="Small Fabrication Workshop" and game.model.validate_state())
+	finish()
+	game.session_panels.primary_action.pressed.emit()
+	assert(int(game.model.s[Campaign.KEY].stage)==1 and game.model.s[Campaign.KEY].scenario=="Food Packaging Plant","The second built-in case follows the first.")
 
 ## Another player imports the file and plays it from the start.
 func share(exported: String) -> void:

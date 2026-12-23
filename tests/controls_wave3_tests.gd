@@ -214,5 +214,18 @@ func notifications(game) -> void:
 	check(machine.open and not inbox.toasts().has(machine) and inbox.inbox.has(machine),"dismissing hides the toast but keeps it in the inbox")
 	model.s.stations[0].broken=false
 	game.refresh()
+	# ACC-4843: orders with the same trouble share one pop-up.
+	inbox.inbox.clear()
+	for index in [1,5,6]: inbox.inbox.append({"key":"risk%d" % index,"category":"Delivery","entity":"order","index":index,"issue":"At risk","name":"Guard panel","count":1,"open":true,"toast":true})
+	inbox.inbox.append({"key":"stop","category":"Equipment","entity":"machine","index":0,"issue":"Breakdown","name":"Cutting","count":1,"open":true,"toast":true})
+	game.report_panel.hide()
+	inbox.rebuild()
+	check(inbox.stack.get_child_count()==2,"three orders at risk and a stopped machine are two pop-ups, not %d" % inbox.stack.get_child_count())
+	var many: Node=inbox.stack.get_child(1).get_child(0)
+	check(many.get_child(0).text=="! At risk ×3\n#02 · #06 · #07","one pop-up names every order: "+many.get_child(0).text)
+	many.get_child(1).pressed.emit()
+	check(inbox.toasts().size()==1 and inbox.inbox.size()==4,"closing it closes all three and keeps them in the inbox")
+	inbox.inbox.clear()
+	game.refresh()
 	game.report_panel.hide()
 	proved.append("ACC-523 alerts raise one jump-linked notification, are kept in a filtered inbox and do not repeat")

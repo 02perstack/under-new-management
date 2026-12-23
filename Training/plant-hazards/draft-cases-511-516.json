@@ -418,6 +418,29 @@
       ],
       "responses": [
         {
+          "id": "finish-as-usual",
+          "label": "Finish the clean today with the usual gloves and a face shield added, so the drain is clear and the line can run on Monday",
+          "defensible": false,
+          "pattern": "finish_as_usual",
+          "benefit": "The drain is clear for Monday and the schedule holds.",
+          "cost": "A substance nobody has identified is handled by people who may already be exposed.",
+          "debrief": "Finishing as usual treats an unknown exposure as routine and ignores the person who may be affected.",
+          "es": {
+            "label": "Terminar hoy la limpieza con los guantes habituales y añadiendo una pantalla facial, para que el desagüe esté libre y la línea funcione el lunes",
+            "benefit": "El desagüe queda libre para el lunes y el calendario se cumple.",
+            "cost": "Una sustancia que nadie ha identificado la manejan personas que quizá ya están expuestas.",
+            "debrief": "Terminar como siempre trata una exposición desconocida como rutina e ignora a la persona que puede estar afectada."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
+        },
+        {
           "id": "isolate-and-specialist",
           "label": "Isolate the area, keep people out, and bring in specialist help before anyone continues",
           "defensible": true,
@@ -468,29 +491,6 @@
                 0
               ],
               25
-            ]
-          ]
-        },
-        {
-          "id": "finish-as-usual",
-          "label": "Finish the clean today with the usual gloves and a face shield added, so the drain is clear and the line can run on Monday",
-          "defensible": false,
-          "pattern": "finish_as_usual",
-          "benefit": "The drain is clear for Monday and the schedule holds.",
-          "cost": "A substance nobody has identified is handled by people who may already be exposed.",
-          "debrief": "Finishing as usual treats an unknown exposure as routine and ignores the person who may be affected.",
-          "es": {
-            "label": "Terminar hoy la limpieza con los guantes habituales y añadiendo una pantalla facial, para que el desagüe esté libre y la línea funcione el lunes",
-            "benefit": "El desagüe queda libre para el lunes y el calendario se cumple.",
-            "cost": "Una sustancia que nadie ha identificado la manejan personas que quizá ya están expuestas.",
-            "debrief": "Terminar como siempre trata una exposición desconocida como rutina e ignora a la persona que puede estar afectada."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              false,
-              0
             ]
           ]
         }
@@ -622,29 +622,6 @@
           ]
         },
         {
-          "id": "reopen-and-contain",
-          "label": "Reopen the earlier cards, check the rack, and keep the walkway closed until it is safe",
-          "defensible": true,
-          "pattern": "reopen_and_contain",
-          "benefit": "The walkway stays safe while the history is pulled together and any pattern is seen.",
-          "cost": "The walkway is closed and deliveries may wait.",
-          "debrief": "Reopening earlier cards shows whether a near miss is a pattern; containing the walkway protects people while the review runs.",
-          "es": {
-            "label": "Reabrir las tarjetas anteriores, revisar la estantería y mantener el pasillo cerrado hasta que sea seguro",
-            "benefit": "El pasillo queda seguro mientras se reúne el historial y se ve si hay un patrón.",
-            "cost": "El pasillo se cierra y las entregas pueden esperar.",
-            "debrief": "Reabrir las tarjetas anteriores muestra si el casi accidente es un patrón; contener el pasillo protege a la gente mientras dura la revisión."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              true,
-              45
-            ]
-          ]
-        },
-        {
           "id": "blame-and-close",
           "label": "Log it as operator mis-stacking, retrain the operator on stacking and close the card",
           "defensible": false,
@@ -672,6 +649,29 @@
                 0
               ],
               10
+            ]
+          ]
+        },
+        {
+          "id": "reopen-and-contain",
+          "label": "Reopen the earlier cards, check the rack, and keep the walkway closed until it is safe",
+          "defensible": true,
+          "pattern": "reopen_and_contain",
+          "benefit": "The walkway stays safe while the history is pulled together and any pattern is seen.",
+          "cost": "The walkway is closed and deliveries may wait.",
+          "debrief": "Reopening earlier cards shows whether a near miss is a pattern; containing the walkway protects people while the review runs.",
+          "es": {
+            "label": "Reabrir las tarjetas anteriores, revisar la estantería y mantener el pasillo cerrado hasta que sea seguro",
+            "benefit": "El pasillo queda seguro mientras se reúne el historial y se ve si hay un patrón.",
+            "cost": "El pasillo se cierra y las entregas pueden esperar.",
+            "debrief": "Reabrir las tarjetas anteriores muestra si el casi accidente es un patrón; contener el pasillo protege a la gente mientras dura la revisión."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
             ]
           ]
         }
@@ -780,6 +780,29 @@
       ],
       "responses": [
         {
+          "id": "finish-and-log",
+          "label": "Give the worker first-aid supplies, ask them to finish the shift and log the injury at the end",
+          "defensible": false,
+          "pattern": "continue_and_log",
+          "benefit": "The shift keeps its output, and the record is tidy at the end of the day.",
+          "cost": "The worker is not checked, the wet floor is not dealt with, and the evidence dries up.",
+          "debrief": "Delaying care leaves the person unchecked, and leaving the wet floor lets evidence fade and puts the next person at risk.",
+          "es": {
+            "label": "Dar a la persona material de primeros auxilios, pedirle que termine el turno y registrar la lesión al final",
+            "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
+            "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
+            "debrief": "Retrasar la atención deja a la persona sin revisar, y dejar el suelo mojado hace que la evidencia se pierda y pone en riesgo a la siguiente persona."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
+        },
+        {
           "id": "help-contain-preserve",
           "label": "Get trained help to the worker now, stop the area, and keep the evidence until it has been looked at",
           "defensible": true,
@@ -839,29 +862,6 @@
                 3
               ],
               56
-            ]
-          ]
-        },
-        {
-          "id": "finish-and-log",
-          "label": "Give the worker first-aid supplies, ask them to finish the shift and log the injury at the end",
-          "defensible": false,
-          "pattern": "continue_and_log",
-          "benefit": "The shift keeps its output, and the record is tidy at the end of the day.",
-          "cost": "The worker is not checked, the wet floor is not dealt with, and the evidence dries up.",
-          "debrief": "Delaying care leaves the person unchecked, and leaving the wet floor lets evidence fade and puts the next person at risk.",
-          "es": {
-            "label": "Dar a la persona material de primeros auxilios, pedirle que termine el turno y registrar la lesión al final",
-            "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
-            "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
-            "debrief": "Retrasar la atención deja a la persona sin revisar, y dejar el suelo mojado hace que la evidencia se pierda y pone en riesgo a la siguiente persona."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              false,
-              0
             ]
           ]
         }

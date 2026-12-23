@@ -27,20 +27,8 @@ func _init(host) -> void:
 	main=host
 
 
-## `campaign` is the pack whose campaign opens selected.
-func open_workshop_library(campaign: String="") -> ConfirmationDialog:
-	main.running=false
-	main.business_panel.hide()
-	main.refresh()
-	var dialog=ConfirmationDialog.new()
-	dialog.title="Workshop scenario library"
-	dialog.ok_button_text="Start selected case"
-	dialog.set_meta("discards",main.has_unsaved_progress())
-	dialog.dialog_hide_on_ok=false
-	main.add_child(dialog)
-	var body=VBoxContainer.new()
-	dialog.add_child(body)
-	var picker=OptionButton.new()
+## Every case that comes with the game: [title, file in Training/ without .json, what it is about].
+static func built_in_cases() -> Array:
 	var cases=[
 		["Small Fabrication Workshop","showcase-small-fabrication","Saw, form, weld and check handrails, gates and guards in a compact owner-run shop with one pallet jack and one steel delivery."],
 		["Electronics Assembly","showcase-electronics-assembly","Kit, place, reflow and test boards in an ESD cleanroom, then clear them through the QC lab."],
@@ -92,6 +80,24 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	# Method practice floors, listed under the problem title: the method is named only once the learner passes.
 	for c in NameAfter.cases():
 		cases.append([c.title,c.scenario.get_basename(),c.problem+"\nAnswer it on this floor: Safety and quality desk, then Problems to solve on this floor."])
+	return cases
+
+
+## `campaign` is the pack whose campaign opens selected.
+func open_workshop_library(campaign: String="") -> ConfirmationDialog:
+	main.running=false
+	main.business_panel.hide()
+	main.refresh()
+	var dialog=ConfirmationDialog.new()
+	dialog.title="Workshop scenario library"
+	dialog.ok_button_text="Start selected case"
+	dialog.set_meta("discards",main.has_unsaved_progress())
+	dialog.dialog_hide_on_ok=false
+	main.add_child(dialog)
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var picker=OptionButton.new()
+	var cases: Array=built_in_cases()
 	var packs: Array=ContentPack.load_installed().packs
 	for entry in ContentPack.scenarios(packs):
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
@@ -166,22 +172,7 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 			if parsed.has("error"):
 				briefing.text=parsed.error
 				return
-			var confirm=ConfirmationDialog.new()
-			confirm.title="Install data-only scenario pack"
-			confirm.dialog_text=L.f("Install %s (%d scenarios)? An existing pack with the same ID will be replaced. The active shift is retained.",[parsed.pack.name,parsed.pack.scenarios.size()])
-			dialog.add_child(confirm)
-			confirm.confirmed.connect(func():
-				var saved: Dictionary=ContentPack.install(result.text)
-				if saved.has("error"):
-					briefing.text=saved.error
-					confirm.queue_free()
-				else:
-					dialog.hide()
-					dialog.queue_free()
-					open_workshop_library())
-			confirm.canceled.connect(confirm.queue_free)
-			confirm.close_requested.connect(confirm.queue_free)
-			confirm.popup_centered(Vector2i(500,170))))
+			confirm_pack_install(dialog,result.text,parsed.pack,briefing)))
 	var pack_row=HFlowContainer.new()
 	body.add_child(pack_row)
 	pack_row.add_child(import_pack)
@@ -254,6 +245,43 @@ func campaign_card(pack: Dictionary) -> Dictionary:
 
 func installed_pack(id: String) -> Dictionary:
 	return ContentPack.load_installed().packs.filter(func(pack): return pack.id==id)[0]
+
+
+## #207: says what installing would do to the pack of the same ID, before anything is replaced.
+func confirm_pack_install(library: Window, text: String, pack: Dictionary, briefing: Label) -> void:
+	var change: Dictionary=ContentPack.changes(pack)
+	if change.kind=="same":
+		briefing.text=L.f("%s is already in the library, exactly as in this file. Nothing changes.",[pack.name])
+		return
+	var confirm=ConfirmationDialog.new()
+	confirm.title="Install data-only scenario pack"
+	confirm.dialog_autowrap=true
+	var told: Array=[]
+	if change.kind=="new": told.append(L.f("Install %s (%d scenarios)? It is new in your library. The active shift is retained.",[pack.name,pack.scenarios.size()]))
+	else:
+		confirm.ok_button_text="Replace"
+		told.append(L.f("%s (%d scenarios) replaces %s, which has the same ID. Your saves and the active shift are retained.",[pack.name,pack.scenarios.size(),change.old]))
+		for row in [["New scenarios: %s",change.added],["Changed scenarios: %s",change.changed],["Scenarios that go: %s",change.removed]]:
+			if not row[1].is_empty(): told.append(L.f(row[0],[", ".join(row[1])]))
+		if change.order: told.append(L.t("Its campaign plays other scenarios or another order."))
+		var lost: Array=PlayerCampaignUi.stranded(main,pack)
+		if not lost.is_empty(): told.append(L.f("This campaign progress cannot go on to the next scenario afterwards: %s.",[", ".join(lost)]))
+	confirm.dialog_text="\n".join(told)
+	confirm.get_label().custom_minimum_size.x=468
+	library.add_child(confirm)
+	confirm.confirmed.connect(func():
+		var saved: Dictionary=ContentPack.install(text)
+		if saved.has("error"):
+			briefing.text=saved.error
+			confirm.queue_free()
+		else:
+			library.hide()
+			library.queue_free()
+			open_workshop_library())
+	confirm.canceled.connect(confirm.queue_free)
+	confirm.close_requested.connect(confirm.queue_free)
+	confirm.popup_centered(Vector2i(500,170))
+	if change.kind=="update": confirm.get_cancel_button().grab_focus()
 
 
 ## #207: names the pack and says what happens to the shifts saved from it before anything is removed.

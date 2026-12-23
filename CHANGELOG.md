@@ -2,6 +2,35 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## A new problem each shift, thirteen method lessons and a guess before the figures (23 December)
+- Role days: choose from 40 job cards, see the choices without scrolling on a phone, and read each choice beside what followed it.
+- Three new method lessons under Learn → Method modules: rough-cut capacity (PR4), dispatch rules (PR6) and lot sizes (PR7). You build the plan yourself, and any plan that keeps the promises passes.
+- In the dispatch and lot size lessons, your plan is drawn beside what a plain rule would have done.
+- Long questions in lesson tables now wrap, so you no longer scroll sideways to reach the answer boxes.
+- New lesson: putaway and refill rules (WA4). You set a minimum and a maximum for each pick place, and ten waves show where a place runs empty.
+- New lesson: rotating stock by date (WA5). You decide which lot goes to which customer, and the days run on your plan until you see what passed its date.
+- The slotting and picking lessons (WA1, WA2) now draw your own plan on a map of the store.
+- The list of method lessons starts with one next step for your job, folds into topics and shows what you started and passed. The shift report offers the lesson that fits the cause it names.
+- Case files: a negotiation about promised time off, in which the crew's elected representative answers for the crew (#543, draft).
+- Campaigns: every case that comes with the game can be used, and importing a pack says what it replaces (#207).
+- Public crisis: a broken promise of quiet nights or a false word about safety now has a result (#544).
+- Lessons: after a gap the page shows your first try then and now for each skill (#542).
+- Briefing in several languages: what people say back stays with them longer than after an ordinary huddle (#543).
+- Three method lessons on flow: limiting work in process (PR11), load and queues (PR15), and yield and scrap by step (PR12). In the first two the player tries each setting and sees the result before answering.
+- New lesson: score suppliers on cost, delivery and quality, and find the weight at which the winner changes (SU7, draft)
+- New lesson: total cost of ownership. The cheapest price comes last once freight, bad parts, stock and late orders are added (SU9, draft)
+- Hazard lessons: before you see the measured result, you may guess which response comes out highest. The chart frames your guess. One click, no score.
+- Hazard lessons: the first answer no longer freezes the page, and the weak response is no longer always the third one.
+- Three lessons on records you can trust: match order, receipt and invoice (SU14), plan cycle counts and find the cause of record errors (SU17), and measure late deliveries and set stock against them (SU16).
+- Campaign, on Standard and Hard: from the fourth shift, each shift brings one known problem, announced the evening before: a planned machine stop, somebody away, a late supplier or a rush order. The evening report shows your answers and can try each on a copy.
+- The Play page now recommends one next step, Continue says what you left open, and an order without its machine names that machine.
+- A small shop now opens larger on screen, as close as shows all of it.
+- An on-time delivery is told once: the message, and a stamp at the door with the order's number. The payment line no longer covers a warning.
+- A finished shift's report no longer shows two experiment buttons that could only refuse.
+- Translation packs: the game had outgrown its own limit, so a template it saved could not be opened again. A pack now holds 20,000 messages and 8 MiB.
+- Orders with the same trouble share one pop-up that names them all, so other warnings are no longer pushed out.
+- Lesson boxes read numbers the way your language writes them: 1.125 in Spanish is one thousand one hundred and twenty-five, in English a little over one.
+
 ## All 40 jobs to play, every hazard lesson measured, and four planning and warehouse lessons (23 December)
 - The campaign opens on the Functioning shop, marked Start here, and Start is in view without scrolling. The empty site is still there.
 - The shift report opens with the result in one sentence, the cause from the orders' own records and one thing to try. Records and exports fold away under More tools.

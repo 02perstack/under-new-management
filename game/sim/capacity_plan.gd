@@ -23,6 +23,11 @@ static func kingman_wait(rho: float, tau: float, ca: float=CV_ARRIVAL, cs: float
 	if rho<=0.0 or rho>=1.0: return INF if rho>=1.0 else 0.0
 	return rho/(1.0-rho)*(ca*ca+cs*cs)/2.0*tau
 
+## PR15: one order's way through `stations` equal stations in a row, each asked for the share `rho` of its time.
+static func line_load(rho: float, stations: int, minutes: float, ca: float=CV_ARRIVAL, cs: float=CV_SERVICE) -> Dictionary:
+	var wait: float=stations*kingman_wait(rho,minutes,ca,cs)
+	return {"wait":wait,"through":wait+stations*minutes,"wip":(wait+stations*minutes)*rho/minutes}
+
 ## required: {kind: minutes}; available: {kind: minutes}; ops: {kind: operation count} (for tau).
 static func plan(required: Dictionary, available: Dictionary, ops: Dictionary={}, ca: float=CV_ARRIVAL, cs: float=CV_SERVICE) -> Dictionary:
 	var rows: Array=[]

@@ -24,26 +24,7 @@ static func lang() -> String:
 
 ## The report-panel list of modules, reached from the case files.
 static func show_list(game) -> void:
-	game.clear_report_links()
-	game.session_panels.set_report_style("METHOD MODULES")
-	var lines: Array[String]=[L.t("Method modules: a scenario, the work itself, then feedback. Every module here is a draft that no subject expert has reviewed.")]
-	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
-	var practised: Dictionary=Journal.read().practised
-	for id in Module.list():
-		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
-		if loaded.has("error") or loaded.module.kind=="framework_example": continue # the example is for authors, not players
-		var m: Dictionary=loaded.module
-		var shown: String=Text.pick(m.title,lang())
-		var days: Array=practised.keys().filter(func(key): return key.begins_with(id+"/")).map(func(key): return practised[key])
-		lines.append("%s · %s%s" % [shown,status_line(game.model,m),"" if days.is_empty() else " · "+JournalUi.ago(days.max())])
-		game.report_link(shown,func(): open(game,id))
-	game.report_text.text="\n\n".join(lines)
-	game.open_detail_report()
-
-static func status_line(model, m: Dictionary) -> String:
-	var score: Dictionary=Rubric.evaluate(m,Modules.book(model,str(m.id)),lang())
-	var state: String=L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.f("%d scenarios left",[score.missing.size()]))
-	return "%s · %s" % [Module.review_label(m,lang()),state]
+	load("res://game/ui/lesson_list.gd").show(game)
 
 static func open(game, id: String) -> AcceptDialog:
 	var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
@@ -231,6 +212,7 @@ static func render(ctx: Dictionary) -> void:
 	elif not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
 	if s.get("data",{}).has("readings"): card.add_child(PageChart.readings(L.t("The readings in time order"),s.data.readings))
 	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],card)
+	if s.has("trial"): show_trial(ctx,s.trial)
 	var feedback:=VBoxContainer.new()
 	feedback.name="Feedback"
 	var task: Dictionary=s.task
@@ -239,8 +221,10 @@ static func render(ctx: Dictionary) -> void:
 			check_answer(ctx,response)
 			return
 		var result: Dictionary=Modules.attempt(model,m,str(s.id),response,lang())
-		var unsaved: String=Journal.practise(str(m.id),str(s.id)) if not result.has("error") and answered(response) else ""
+		var unsaved: String=Journal.practise(str(m.id),str(s.id),Modules.book(model,str(m.id)).attempts.back().metrics) if not result.has("error") and answered(response) else ""
+		if unsaved=="" and Rubric.evaluate(m,Modules.book(model,str(m.id)),lang()).status=="passed": unsaved=Journal.practise(str(m.id),"passed")
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
+		if not result.has("error"): result.rivals=Module.compared(m,str(s.id),response,lang())
 		show_result(ctx,feedback,result)
 	var add_check:=func(answer: Callable):
 		var last_question: bool=checking and ctx.check.at+1==m.scenarios.size()
@@ -263,8 +247,8 @@ static func render(ctx: Dictionary) -> void:
 			add_check.call(func():
 				var values: Dictionary={}
 				for id in boxes:
-					var text: String=boxes[id].text.strip_edges().replace(",",".")
-					if text.is_valid_float(): values[id]=float(text)
+					var typed: Variant=L.typed_number(boxes[id].text)
+					if typed!=null: values[id]=typed
 				return {"values":values})
 		"register":
 			if task.has("criteria"):
@@ -325,6 +309,29 @@ static func render(ctx: Dictionary) -> void:
 	pack.pressed.connect(func(): show_pack(ctx))
 	body.add_child(pack)
 
+## Trying a setting before answering: one button for each, and what came of the ones tried, as bars and as text.
+static func show_trial(ctx: Dictionary, trial: Dictionary) -> void:
+	label(L.t("Try each setting before you answer."),ctx.body)
+	var buttons:=HFlowContainer.new()
+	ctx.body.add_child(buttons)
+	var shown:=VBoxContainer.new()
+	shown.name="Trial"
+	ctx.body.add_child(shown)
+	var tried: Dictionary={} # setting: its figures
+	for i in trial.responses.size():
+		button(Text.pick(trial.responses[i].label,lang()),"try_%d" % i,buttons,func():
+			if not tried.has(i): tried[i]=Module.try_setting(trial,i)
+			var order: Array=tried.keys()
+			order.sort()
+			clear(shown)
+			var rows: Array=tried[i].keys().map(func(fact):
+				var values: Array=order.map(func(k): return tried[k][fact])
+				return {"name":L.t(fact),"values":values,"shown":values.map(func(v): return L.num(snappedf(v,0.01)))})
+			var names: Array=order.map(func(k): return Text.pick(trial.responses[k].label,lang()))
+			shown.add_child(PageChart.compare(L.t("What each setting did"),names,rows,-1))
+			for row in rows: label("%s: %s" % [row.name,"; ".join(range(names.size()).map(func(k): return "%s: %s" % [names[k],row.shown[k]]))],shown)
+			label("%s: %s" % [L.t("What this leaves out"),Text.pick(trial.leaves_out,lang())],shown))
+
 static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictionary) -> void:
 	clear(feedback)
 	if result.has("error"):
@@ -342,6 +349,23 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	for c in result.get("criteria",[]):
 		label("%s: %s%s" % [L.t("Met") if c.ok else L.t("Not met"),c.text,"" if c.ok else " "+c.explain],feedback)
+	if not result.get("rivals",{}).is_empty(): # the plan beside a plain rule: the same figures as bars and as text
+		feedback.add_child(PageChart.compare(L.t("Your plan beside other plans"),result.rivals.answers,result.rivals.rows,-1))
+		for row in result.rivals.rows: label("%s %s" % [row.name,", ".join(range(row.shown.size()).map(func(i): return "%s %s" % [result.rivals.answers[i],row.shown[i]]))],feedback)
+	if result.has("floor") and not result.floor.trips.is_empty(): # the plan on the map: drawn, and the same facts written below
+		feedback.add_child(PageChart.floor_map(L.t("Your plan on the map"),result.floor))
+		for trip in result.floor.trips:
+			label(L.f("%s: %s. %s m.",[trip.name,", ".join(trip.stops),L.num(trip.metres)]) if trip.times==1 else L.f("%s: %s. %d trips x %s m = %s m.",[trip.name,", ".join(trip.stops),trip.times,L.num(trip.metres),L.num(trip.times*trip.metres)]),feedback)
+	if result.has("refills"): # what the player's own rules did, wave by wave: drawn, and written below for everyone who does not see it
+		feedback.add_child(PageChart.refills(L.t("Your rules, round by round"),result.refills))
+		for row in result.refills:
+			var missing: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s missing in round %d.",[L.num(row.short[i]),i+1]))
+			label("%s. %s %s. %s" % [row.name,L.t("Left after each round:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(missing)],feedback)
+	if result.has("issued"): # the same for a shipping plan: what each lot holds day by day, and what passed its date
+		feedback.add_child(PageChart.issued_lots(L.t("Your plan, day by day"),result.issued))
+		for row in result.issued:
+			var gone: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s past the date on day %d.",[L.num(row.short[i]),i+1]))
+			label("%s. %s %s. %s" % [L.f("Lot %s",row.name),L.t("Left after each day:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(gone)],feedback)
 	if not result.has("register"): # a register shows its own marks
 		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
 		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "
@@ -423,10 +447,27 @@ static func show_summary(ctx: Dictionary) -> void:
 	for x in Rubric.misconceptions(m,saved,lang()): label("%s: %s" % [x.title,x.explain],summary)
 	show_gaps(ctx)
 
+## Whether a skill held over a gap: the first try of the latest day beside the first try of the practice day before it.
+static func show_held(ctx: Dictionary) -> void:
+	var m: Dictionary=ctx.module
+	var kept: Dictionary=Journal.then_and_now(str(m.id))
+	if kept.is_empty(): return
+	var was: Array=Rubric.evaluate(m,kept.then,lang()).outcomes
+	var now: Array=Rubric.evaluate(m,kept.now,lang()).outcomes
+	for i in was.size():
+		var days: Array=[]
+		for l in m.rubric.outcomes[i].levels:
+			for metric in Rubric.metric_names(l.get("when",{})): if kept.days.has(metric.get_slice(":",0)): days.append(kept.days[metric.get_slice(":",0)])
+		if days.is_empty(): continue
+		var change: String=L.t("That is better than before.") if now[i].level>was[i].level else (L.t("That is weaker than before.") if now[i].level<was[i].level else L.t("That is the same as before."))
+		var goal: String=Text.pick(m.outcomes.filter(func(x): return str(x.id)==str(was[i].id))[0].text,lang())
+		label(L.f("%s First try on %s: %s. First try after the gap: %s. %s",[goal,days.max(),was[i].name,now[i].name,change]),ctx.summary).name="Held_"+str(was[i].id)
+
 ## How long ago each skill was last practised on this device, in any factory, and the choice to do it again. A skill
 ## practised today is left out. It says only when: not that the skill was kept or lost.
 static func show_gaps(ctx: Dictionary) -> void:
 	var m: Dictionary=ctx.module
+	show_held(ctx)
 	var practised: Dictionary=Journal.read().practised
 	for o in m.rubric.outcomes:
 		var days: Dictionary={} # scenario: day, for the scenarios this skill is marked on

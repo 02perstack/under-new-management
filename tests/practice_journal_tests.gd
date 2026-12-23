@@ -73,7 +73,7 @@ func run() -> void:
 	await check_first()
 	await gap_checks()
 	if failures.is_empty():
-		print("PASS: practice journal %d checks: ACC-4280 ACC-4281 ACC-4282 ACC-4283" % checks)
+		print("PASS: practice journal %d checks: ACC-4280 ACC-4281 ACC-4282 ACC-4283 ACC-4724" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)
@@ -201,7 +201,7 @@ func export_checks() -> void:
 	for path in scripts("res://game"):
 		if FileAccess.get_file_as_string(path).contains("practice_journal"): users.append(path.get_file())
 	users.sort()
-	check(users==["method_cases_ui.gd","module_player.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
+	check(users==["lesson_list.gd","method_cases_ui.gd","module_player.gd","plant_hazard_ui.gd","practice_journal.gd","practice_journal_ui.gd","report_dialogs.gd"],"ACC-4281: only the screens that open it know the journal: "+str(users))
 
 func files_with(text: String, folder: String) -> Array:
 	var found: Array=[]
@@ -250,13 +250,47 @@ func check_first() -> void:
 		var empty: Dictionary=Rubric.evaluate(m,Rubric.new_book())
 		for i in empty.outcomes.size(): check(empty.outcomes[i].level<empty.outcomes[i].max and Rubric.held_back(m.rubric.outcomes[i],empty.outcomes[i].level,Rubric.new_book()).is_empty(),"nothing answered is neither known nor weak: %s %s" % [id,empty.outcomes[i].id])
 
+## ACC-4724: after a gap, in a factory that knows nothing of the earlier one, the page sets the first try now beside the first try then.
+func held_checks() -> void:
+	var data: Dictionary=Journal.read()
+	data.practised[EXAMPLE+"/s1"]=day(21)
+	data.tries[EXAMPLE+"/s1"][0].day=day(21) # the right answer of a moment ago, three weeks old
+	Journal.store(data)
+	game.model.s.erase("method_modules")
+	var dialog: AcceptDialog=Player.open(game,EXAMPLE)
+	await settle()
+	check(find(dialog,"Held_calc")==null and find(dialog,"Gap_calc")!=null,"ACC-4724: nothing is compared before the skill is tried again")
+	for answer in ["300","900"]: # wrong at first, then put right on the same day
+		find(dialog,"item_mtbf").text=answer
+		find(dialog,"CheckButton").pressed.emit()
+		await settle()
+		var told: String=find(dialog,"Held_calc").text
+		check(told.contains("First try on %s: Partly" % day(21)) and told.contains("after the gap: Not yet. That is weaker than before."),"ACC-4724: the first try after the gap counts, not the retry: "+told)
+	check(find(dialog,"Held_rank")==null and Journal.read().tries[EXAMPLE+"/s1"].size()==2,"ACC-4724: a skill tried on one day is not compared")
+	dialog.queue_free()
+	await settle()
+	L.select_locale("es")
+	dialog=Player.open(game,EXAMPLE)
+	await settle()
+	check(find(dialog,"Held_calc").text.contains("Primer intento después de la pausa") and not find(dialog,"Held_calc").text.contains("First"),"ACC-4724: in Spanish")
+	L.select_locale("en")
+	dialog.queue_free()
+	await settle()
+	data=Journal.read()
+	for bad in [{"a/b":[]},{"a/b":[{"day":"soon","metrics":{}}]},{"a/b":[{"day":day(1),"metrics":[]}]},[]]:
+		var broken: Dictionary=data.duplicate(true)
+		broken.tries=bad
+		check(not Journal.valid(broken),"ACC-4724: a damaged comparison is not read: "+str(bad))
+	data.erase("tries")
+	check(Journal.valid(data),"ACC-4724: a journal from before this still opens")
+
 func gap_checks() -> void:
 	for row in [[0,"Last practised today"],[1,"Last practised yesterday (%s)"],[2,"Last practised 2 days ago (%s)"],[14,"Last practised 2 weeks ago (%s)"],[59,"Last practised 8 weeks ago (%s)"],[60,"Last practised 2 months ago (%s)"],[400,"Last practised more than a year ago (%s)"],[-3,"Last practised on %s"]]:
 		var told: String=JournalUi.ago(day(row[0]))
 		check(told==(row[1] % day(row[0]) if row[1].contains("%s") else row[1]),"ACC-4283: %d days in plain words: %s" % [row[0],told])
 	set_practised({EXAMPLE+"/s1":day(21),"ma1-asset-criticality/s1":day(40),"ma1-asset-criticality/s2":day(21)}) # the list leaves the authors' example out
 	Player.show_list(game)
-	check(game.report_text.text.contains("Last practised 3 weeks ago"),"ACC-4283: the lesson list says how long ago")
+	check(game.report_links.get_node("Lesson_ma1-asset-criticality").text.contains("Last practised 3 weeks ago"),"ACC-4283: the lesson list says how long ago")
 	var dialog: AcceptDialog=Player.open(game,EXAMPLE)
 	await settle()
 	check(find(dialog,"Gap_calc").text.contains("Last practised 3 weeks ago") and find(dialog,"Again_calc").custom_minimum_size.y>=44,"a new factory still knows the day, and offers the skill again")
@@ -272,6 +306,7 @@ func gap_checks() -> void:
 	check(Journal.read().practised[EXAMPLE+"/s1"]==Journal.today() and find(dialog,"Gap_calc")==null and Journal.notes().size()==2,"a real try is dated today, the question goes away and the notes stay")
 	dialog.queue_free()
 	await settle()
+	await held_checks()
 	# Spanish, with the note untouched.
 	set_practised({EXAMPLE+"/s1":day(3)})
 	L.select_locale("es")

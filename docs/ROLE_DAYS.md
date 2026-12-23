@@ -6,7 +6,7 @@ what is hidden and why (`hidden`), the decisions it may make (`may`), the day's 
 review status. `game/sim/role_day.gd` loads it, gates decisions by authority (a decision outside `may` is escalated and
 recorded, never performed) and calls existing actions: `Delegation.act`, `SafetyIncidents.report/stop_work`,
 `Teaching`, `Huddle`, `train`. The simulation's own authority rules still apply to anything performed. There is no
-second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the pilot and draft days; `tests/role_day_<area>_tests.gd` (floor, planning, customers, office, management) play every role that has a playable day, each for its areas of the business (`SUITES` in `tests/role_day_case.gd`); `tests/role_cases_tests.gd` runs the seven later roles.
+second simulation. `tests/role_day_tests.gd` checks the data of every role and runs the pilot and draft days; `tests/role_day_<suite>_tests.gd` (floor, planning, customers, office, management, chiefs, directors) play every role that has a playable day, each its own share (`SUITES` and `APART` in `tests/role_day_case.gd`); `tests/role_cases_tests.gd` runs the seven later roles.
 
 Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 
@@ -34,6 +34,8 @@ Add to a role: `play` (`setup` for a running floor, the `station` whose hazard t
 Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` (from `RoleDay.facts()`), `may`,
 `setup`, `decisions`, `goals` (`fact` is a key of `counts` in `run`), Spanish for every player-facing string, and keep
 `review.status` unchanged. `problems()` reports anything missing.
+
+`python -m harness role-day <role>` plays every set of choices of a playable day (all days when no role is named; one to six minutes of computing each, shared by runs of about a minute) and prints how often each goal is met and how many winning sets hold each option. A FAULT is wrong in any day: no winning set, a `play_best` that misses a goal, a goal that every set or no set meets, an option that wins by itself, a share of winning sets outside 1 to 25%, a refusal told in engine words, an unfilled figure. A LOOK line is for you to judge: an option that never wins, one in most winning sets, or one that wins as often as the option of `play_best`. Read it beside the debrief: does the day reward what the debrief criticises? On a shared PC, `GODOT_BIN` may name a wrapper that waits for a free slot. The screen puts the end of `play_question` on the card of the job, so let its last sentence say what the day is about.
 
 ## Thirty additional role drafts — original planning map
 

@@ -24,7 +24,9 @@
     "role_day_office_tests.gd": 240,
     "role_day_planning_tests.gd": 300,
     "proof_save_tests.gd": 240,
-    "dilemma_tests.gd": 240
+    "dilemma_tests.gd": 240,
+    "role_day_chiefs_tests.gd": 240,
+    "role_day_directors_tests.gd": 240
   },
   "godot_suites": [
     "a3_method_tests.gd",
@@ -135,6 +137,7 @@
     "floor_readability_tests.gd",
     "floor_sprite_tests.gd",
     "flow_metrics_tests.gd",
+    "flow_modules_tests.gd",
     "frame_cost_tests.gd",
     "freight_acceptance_tests.gd",
     "freight_surface_tests.gd",
@@ -186,6 +189,7 @@
     "ledger_replay_tests.gd",
     "ledger_tests.gd",
     "lesson_3d_tests.gd",
+    "lesson_list_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
@@ -251,6 +255,7 @@
     "planner_preview_tests.gd",
     "planner_spanish_tests.gd",
     "planner_terrain_ui_tests.gd",
+    "planning_control_modules_tests.gd",
     "planning_warehouse_modules_tests.gd",
     "plant_gap_tests.gd",
     "plant_hazard_cases_tests.gd",
@@ -305,7 +310,9 @@
     "revision_reconcile_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
+    "role_day_chiefs_tests.gd",
     "role_day_customers_tests.gd",
+    "role_day_directors_tests.gd",
     "role_day_floor_tests.gd",
     "role_day_management_tests.gd",
     "role_day_office_tests.gd",
@@ -365,6 +372,7 @@
     "shift_glance_tests.gd",
     "shift_goals_tests.gd",
     "shift_plan_tests.gd",
+    "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
     "simple_mode_tests.gd",
@@ -386,9 +394,11 @@
     "station_buffer_tests.gd",
     "stats_tests.gd",
     "stock_labour_valuation_tests.gd",
+    "stock_records_modules_tests.gd",
     "stop_work_tests.gd",
     "strategy_policy_tests.gd",
     "supervised_practice_tests.gd",
+    "supplier_choice_modules_tests.gd",
     "supply_module_tests.gd",
     "sweep_proof_tests.gd",
     "teaching_notes_tests.gd",
@@ -1972,6 +1982,38 @@
     },
     "yard_contention_tests.gd": {
       "pattern": "\\bPASS\\b",
+      "count": 1
+    },
+    "flow_modules_tests.gd": {
+      "pattern": "PASS: flow modules \\d+ checks: ACC-4760",
+      "count": 1
+    },
+    "lesson_list_tests.gd": {
+      "pattern": "PASS: lesson list \\d+ checks: ACC-4820 ACC-4821 ACC-4822 ACC-4823 ACC-4824",
+      "count": 1
+    },
+    "planning_control_modules_tests.gd": {
+      "pattern": "PASS: planning and control modules \\d+ checks: ACC-4680 to ACC-4683",
+      "count": 1
+    },
+    "role_day_chiefs_tests.gd": {
+      "pattern": "PASS: role day chiefs \\d+ checks",
+      "count": 1
+    },
+    "role_day_directors_tests.gd": {
+      "pattern": "PASS: role day directors \\d+ checks",
+      "count": 1
+    },
+    "shift_problems_tests.gd": {
+      "pattern": "PASS: shift problems, \\d+ checks",
+      "count": 1
+    },
+    "stock_records_modules_tests.gd": {
+      "pattern": "PASS: stock records modules \\d+ checks: ACC-4800, ACC-4801, ACC-4802",
+      "count": 1
+    },
+    "supplier_choice_modules_tests.gd": {
+      "pattern": "PASS: supplier choice modules \\d+ checks: ACC-4780 ACC-4781",
       "count": 1
     }
   }

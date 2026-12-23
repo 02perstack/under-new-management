@@ -1,6 +1,7 @@
 import argparse
 import json
 import sys
+from . import role_days
 from .core import ROOT, Ledger, doctor, trace_errors, verify, merge_evidence, record_seconds, validate_evidence, plan, run_task, recover, release_status
 
 
@@ -19,6 +20,9 @@ def main():
     m.add_argument('reports', nargs='+')
     s = sub.add_parser('record-seconds', help='rewrite suite-seconds.json, which balances the shards, from verify reports')
     s.add_argument('reports', nargs='+')
+    d = sub.add_parser('role-day', help='play every set of choices of role days (all when none is named) and say how each can be won')
+    d.add_argument('role', nargs='*'); d.add_argument('--jobs', type=int, default=3, help='Godot runs side by side')
+    d.add_argument('--parts', type=int, default=0, help='runs that share one day (default: as many as make each take about a minute)')
     p = sub.add_parser('plan')
     p.add_argument('task'); p.add_argument('requirements', nargs='+')
     p.add_argument('--max-attempts', type=int, default=2)
@@ -40,6 +44,7 @@ def main():
             path=merge_evidence(args.reports); print(path); validate_evidence(path); return 0
         elif args.command == 'record-seconds':
             print(record_seconds(args.reports)); return 0
+        elif args.command == 'role-day': return role_days.run(args.role, args.jobs, args.parts)
         elif args.command == 'release-check':
             result=release_status(release=args.release)
             print(json.dumps(result,indent=2)); return int(not result['release_verified'])

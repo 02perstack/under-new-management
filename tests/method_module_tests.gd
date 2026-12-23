@@ -366,6 +366,52 @@ func free_criteria(example: Dictionary) -> void:
 	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"one","c.station":"one"})["crit.walk"] and not judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.walk"],"one round of 2 x (15 + 10 + 5) = 60 m passes; rounds of 20 and 60 m do not")
 	check(not judge.call({"a.station":"one","b.station":"one"})["crit.walk"],"an order without a round is not a plan")
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].stops.c=["Z9"]).contains("known stops") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="cost").contains("choice column"),"a route with an unknown place or a number column is refused")
+	# #684: load holds every row to its own hours; an empty week does not lend its hours to the next.
+	var hours: Dictionary={"id":"hours","kind":"load","uses":{"cost":0.5},"max":[10,4,10],"text":"Fits","why":"A queue."}
+	m.scenarios[2].task.criteria=[load,hours]
+	check(Module.module_issue(m)=="" and judge.call({"a.cost":20,"b.cost":8,"c.cost":20})["crit.hours"] and not judge.call({"a.cost":0,"b.cost":9,"c.cost":0})["crit.hours"],"10, 4 and 10 hours fit exactly; 4.5 hours in a week of 4 do not, though the weeks around it are empty")
+	check(not judge.call({"a.cost":0,"b.cost":0})["crit.hours"],"a week left blank is not a plan")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].max=[1]).contains("one for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].uses={"station":1}).contains("number columns"),"a load without hours for every row or a number column is refused")
+	# #687: a set-up takes its hours once a lot, however small; lots adds set-up cost to the cost of what is left over.
+	m.scenarios[2].task.criteria=[load,hours.merged({"setup":{"cost":1}},true)]
+	check(Module.module_issue(m)=="" and judge.call({"a.cost":18,"b.cost":0,"c.cost":18})["crit.hours"] and not judge.call({"a.cost":18,"b.cost":7,"c.cost":18})["crit.hours"],"18 pieces and a set-up take 10 hours; 7 pieces and a set-up do not fit in 4, and no lot needs no set-up")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].setup={"station":1}).contains("set-up hours"),"set-up hours for an unknown column are refused")
+	var lots: Dictionary={"id":"lots","kind":"lots","items":[{"column":"cost","demand":[2,3,4],"opening":1,"setup":10,"hold":0.5}],"parts":["Set-ups","Stock"],"max":21,"text":"Cheap","why":"Too much."}
+	m.scenarios[2].task.criteria=[lots]
+	check(Module.module_issue(m)=="" and judge.call({"a.cost":4,"b.cost":0,"c.cost":4})["crit.lots"]==false and judge.call({"a.cost":1,"b.cost":7,"c.cost":0})["crit.lots"]==false,"3 left and then 0, two set-ups: 20 + 1.5 = 21.5; 4 left once: 20 + 2 = 22")
+	check(judge.call({"a.cost":8,"b.cost":0,"c.cost":0})["crit.lots"] and not judge.call({"a.cost":8,"b.cost":0})["crit.lots"],"one lot of 8: 10 + 0.5 x (7 + 4) = 15.5; an empty row is no plan")
+	m.scenarios[2].task.rivals=[{"label":"One lot","cells":{"a.cost":8,"b.cost":0,"c.cost":0}}]
+	check(Module.compared(m,str(m.scenarios[2].id),{"state":{"cells":{"a.cost":4,"b.cost":0,"c.cost":4},"order":[]}}).rows.map(func(x): return x.values)==[[20.0,10.0],[1.5,5.5],[21.5,15.5]],"set-ups, stock and their sum stand beside the rival's")
+	m.scenarios[2].task.erase("rivals")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].items[0].demand=[1]).contains("demand for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].erase("parts")).contains("two named parts"),"lots without demand for every row or names for its parts is refused")
+	# #686: sequence runs the rows one after another on one machine and measures the result; rivals are judged the same way.
+	var jobs: Dictionary={"a":{"work":4,"due":4},"b":{"work":2,"due":3},"c":{"work":1,"due":9,"ready":7}}
+	var flow: Dictionary={"id":"flow","kind":"sequence","column":"cost","jobs":jobs,"of":"mean_flow","max":3,"text":"Quick","why":"Waiting."}
+	m.scenarios[2].task.criteria=[flow,flow.merged({"id":"late","of":"worst_late","max":2},true),flow.merged({"id":"done","of":"finish","row":"c","max":8},true)]
+	m.scenarios[2].task.rivals=[{"label":{"en":"As they came","es":"Por llegada"},"cells":{"a.cost":1,"b.cost":2,"c.cost":3}}]
+	check(Module.module_issue(m)=="","a sequence with rivals is a valid task: "+Module.module_issue(m))
+	var run_first: Dictionary=judge.call({"a.cost":1,"b.cost":2,"c.cost":3})
+	check(not run_first["crit.flow"] and not run_first["crit.late"] and run_first["crit.done"],"a, b, c: done at 4, 6 and 8 after waiting for c; mean (4+6+1)/3 = 3.67 and 3 late")
+	var run_second: Dictionary=judge.call({"a.cost":2,"b.cost":1,"c.cost":3})
+	check(run_second["crit.flow"] and run_second["crit.late"],"b, a, c: done at 2, 6 and 8; mean (2+6+1)/3 = 3 and 2 late pass exactly")
+	check(judge.call({"a.cost":3,"b.cost":2,"c.cost":1})["crit.done"] and not judge.call({"a.cost":3,"b.cost":2,"c.cost":1})["crit.late"],"c first: the machine waits until 7, so c is done at 8 and b at 10")
+	check(not judge.call({"a.cost":1,"b.cost":1,"c.cost":2})["crit.done"] and not judge.call({"a.cost":1,"b.cost":2})["crit.done"],"two rows with one turn, or a row without one, are no order")
+	var beside: Dictionary=Module.compared(m,str(m.scenarios[2].id),{"state":{"cells":{"a.cost":2,"b.cost":1,"c.cost":3},"order":[]}})
+	check(beside.answers==["Your plan","As they came"] and beside.rows.map(func(r): return r.values)==[[3.0,11.0/3.0],[2.0,3.0],[8.0,8.0]],"the plan stands beside its rival: "+str(beside))
+	check(Module.compared(m,str(m.scenarios[2].id),{"state":{"cells":{},"order":[]}}).is_empty(),"nothing is compared before there is a plan")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].jobs.erase("b")).contains("work and a due time") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].of="luck").contains("known measure") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].column="station").contains("number column") and issue_of(m,func(x): x.scenarios[2].task.rivals[0].erase("cells")).contains("rival plan"),"a sequence without its jobs, measure or number column, or a rival without a plan, is refused")
+	m.scenarios[2].task.erase("rivals")
+	# #727: refill plays the player's own minimum and maximum: 4 a wave, packs of 5, a refill misses one wave.
+	m.registers.plan.columns.append_array([{"id":"min","kind":"number","label":"Min"},{"id":"max","kind":"number","label":"Max"}])
+	var short: Dictionary={"id":"short","kind":"refill","measure":"short","max":0,"text":"None missing","why":"A place ran empty."}
+	var faces: Dictionary={"lead":1,"items":{}}
+	for row in ["a","b","c"]: faces.items[row]={"pack":5,"opening":10,"demand":[4,4,4]}
+	m.scenarios[2].task.merge({"criteria":[load,short,short.merged({"id":"calls","measure":"calls","max":6},true)],"faces":faces},true)
+	var rules=func(low: int) -> Dictionary: return judge.call({"a.min":low,"b.min":low,"c.min":low,"a.max":11,"b.max":11,"c.max":11})
+	check(Module.module_issue(m)=="" and rules.call(7)["crit.short"] and rules.call(7)["crit.calls"],"below 7 calls after the first wave (6 left): one pack each, in time for the third, and again after it: "+Module.module_issue(m))
+	check(not rules.call(6)["crit.short"],"exactly at the minimum does not call, so the third wave finds 2 of 4")
+	check(not judge.call({"a.min":7,"a.max":10})["crit.short"],"a row without a rule is not a plan")
+	check(issue_of(m,func(x): x.scenarios[2].task.faces.items.erase("b")).contains("every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].measure="cost").contains("a measure"),"a refill without a pack and demand for every row, or without a known measure, is refused")
 	m.scenarios[2].task.criteria=[load,budget]
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 

@@ -200,7 +200,7 @@ Checked against all issues and pull requests and against `main` at `f724ca1` by 
 |---|---|---|
 | PF-01 | none | Not built. Difficulty changes starting cash, morale thresholds and the cash bridge only (`simulation.gd`, `crew_wellbeing.gd`, `cash_outlook.gd`) |
 | PF-02 | none (related #38) | Not re-checked. Open PR #1108 reports the untouched First Shift waits for a decision at minute 71, which disagrees with the bot run above |
-| PF-03 | none | Not built |
+| PF-03 | none | Built in the campaign from shift 4: one known problem a shift, announced the evening before (`game/sim/shift_problems.gd`, `tests/shift_problems_tests.gd`, [bot numbers](shift-problems-playtest.md)). No player has tested it |
 | PF-04 | none | Daily seeded challenge exists; no twist |
 | PF-05 | none | A cash bridge exists (`cash_outlook.gd`); no alarm or rescue plan |
 | PF-06 | none | Market and campaign: an invoice raised after the due minute pays 70% (market #1105; campaign by owner direction, PF-130 test updated). Each invoice keeps the percent it was raised at |

@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 
 const Model=preload("res://game/sim/simulation.gd")
 const People=preload("res://game/sim/people.gd")
+const Balance=preload("res://game/sim/economy_balance.gd")
 const Origins=["Empty site","Functioning shop","Turnaround"]
 
 func run() -> void:
@@ -109,6 +110,8 @@ func run_campaign(game, origin: int, difficulty: int, authored: bool) -> bool:
 				assert(business.chapters.finished and business.chapters.best.has("finale"))
 				return verify_finale_and_continuation(game,model,mode,campaign_test_slot(origin,difficulty))
 			return true
+		# The answers of the balance suites' careful player, to the problem announced for tomorrow.
+		Model.ShiftProblems.choose(model,Balance.CAREFUL_ANSWERS.get(Model.ShiftProblems.tomorrow(model).get("kind",""),""))
 		if not model.next_business_shift().begins_with("New shift"):
 			break
 	printerr(mode,": campaign did not reach its goal.")
