@@ -1158,7 +1158,7 @@ func show_kaizen() -> void:
 func show_inherited() -> void:
 	begin("INHERITED OPENING","inherited")
 	var book: Dictionary=s()[Inherited.KEY]
-	var lines: Array=[L.f("Unfinished improvement: %s",L.dynamic(book.improvement)),L.f("Promised order: %s",s().jobs[int(book.order)].name),
+	var lines: Array=[L.f("Unfinished improvement: %s",L.dynamic(book.improvement)),L.f("Promised order: %s",L.job(s().jobs[int(book.order)].name)),
 		L.f("Workaround: %s",L.dynamic(book.workaround)) if book.present else L.t("The workaround is gone.")]
 	if book.inspected: lines.append(L.f("Cause: %s",L.dynamic(book.cause)))
 	if book.present:

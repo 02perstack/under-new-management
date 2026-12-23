@@ -47,7 +47,7 @@ static func text(main) -> String:
 	var stock: Array=[]
 	for kind in opening.supply.stock.size(): stock.append("%s %d" % [L.t(main.model.MATERIALS[kind]),int(opening.supply.stock[kind])])
 	lines.append(L.f("Stock: %s",", ".join(stock)))
-	for job in opening.jobs: lines.append("- "+L.f("%s: due at minute %d",[job.name,int(job.due)]))
+	for job in opening.jobs: lines.append("- "+L.f("%s: due at minute %d",[L.job(job.name),int(job.due)]))
 	lines.append_array(["","## "+L.t("What was expected")])
 	var expected: Array[String]=[]
 	var note: String=str(state.get("workshop_guide",{}).get("notes",{}).get("prediction",""))

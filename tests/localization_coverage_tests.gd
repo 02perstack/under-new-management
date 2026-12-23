@@ -325,10 +325,26 @@ func place_names() -> void:
 	for spec in Templates.all_process(): names[spec[0]]=true
 	check(names.size()>120,"the shipped machines name themselves (%d)" % names.size())
 	for name in names: check(L.dynamic(name)!=name,"no Spanish for the machine "+name)
+	order_names()
 	# L.t knows no catalogue rows, so a machine shown through it stays English.
 	var plain:=RegEx.create_from_string("L\\.t\\([\\w.()]*station_name\\(")
 	for file in DirAccess.get_files_at("res://game/ui"):
 		if file.ends_with(".gd"): check(plain.search(FileAccess.get_file_as_string("res://game/ui/"+file))==null,file+" shows a machine name with L.t; use L.dynamic")
+
+## ACC-5195: the orders of the shipped cases have Spanish names, and every page shows them through L.job or L.dynamic.
+func order_names() -> void:
+	var names: Dictionary={}
+	for file in DirAccess.get_files_at("res://Training"):
+		if file.ends_with(".json"): shipped_places(JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+file)),"",names,["orders"])
+	check(names.size()>120,"the shipped orders were read (%d)" % names.size())
+	for name in names: check(L.job(name)!=name and L.dynamic(name)!=name,"no Spanish for the order "+name)
+	check(L.job("Pump frame 02")=="Bastidor de bomba 02" and L.job("Ana's frame 2")=="Ana's frame 2","an order keeps its number, and a typed name stays")
+	var bare:=RegEx.create_from_string("(?<!L\\.job\\()(?<!L\\.job\\(str\\()(?<!L\\.dynamic\\()(?<!L\\.dynamic\\(str\\()(?<!orders\\[)\\b(?:job|order)\\.name\\b")
+	check(bare.search("L.t(job.name)")!=null and bare.search("L.job(job.name)")==null,"the search finds a bare name")
+	for file in DirAccess.get_files_at("res://game/ui"):
+		if not file.ends_with(".gd"): continue
+		for text in FileAccess.get_file_as_string("res://game/ui/"+file).split("\n"):
+			if "L.f(" in text: check(bare.search(text)==null,"%s shows an order's name untranslated: %s" % [file,text.strip_edges().left(140)])
 
 func shipped_places(value, key: String, names: Dictionary, lists: Array=["rooms","locations","docks","units","terrain","overhead_cranes"]) -> void:
 	if value is Array: for item in value: shipped_places(item,key,names,lists)

@@ -1447,7 +1447,7 @@ func refresh_orders() -> void:
 	var query=order_filter.text.strip_edges().to_lower()
 	var orders: Array=model.s.jobs.filter(func(job):
 		if job.finished>=0 and job.finished<=model.shift_start(): return false
-		return query.is_empty() or ("%02d %s %s %s" % [job.id+1,job.name,job.status,hud_panels.order_issue(job)]).to_lower().contains(query)
+		return query.is_empty() or ("%02d %s %s %s" % [job.id+1,job.name+" "+L.job(job.name),job.status,hud_panels.order_issue(job)]).to_lower().contains(query)
 	)
 	orders.sort_custom(func(a,b):
 		var a_flag: bool=not hud_panels.order_issue(a).is_empty()

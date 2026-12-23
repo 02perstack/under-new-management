@@ -169,7 +169,7 @@ func show_quotes(index: int=-1) -> void:
 		lines.append("")
 		lines.append(L.t("QUOTED ORDERS"))
 	for job in quoted:
-		lines.append(L.f("Order %02d %s · %s",[int(job.id)+1,job.name,L.t(job.status)]))
+		lines.append(L.f("Order %02d %s · %s",[int(job.id)+1,L.job(job.name),L.t(job.status)]))
 		if job.status=="Delivered":
 			var id: int=int(job.id)
 			link(L.f("Quote vs actual · Order %02d",id+1),func(): show_actual(id))
@@ -203,7 +203,7 @@ func show_actual(id: int) -> void:
 	if result.has("error"):
 		lines.append(L.dynamic(result.error))
 	else:
-		lines.append(L.f("Order %02d %s · %s",[id+1,job.name,L.t("on time") if result.on_time else L.t("late")]))
+		lines.append(L.f("Order %02d %s · %s",[id+1,L.job(job.name),L.t("on time") if result.on_time else L.t("late")]))
 		for row in result.rows:
 			lines.append(L.f("%s: quoted %d · actual %d · variance %+d · %s",[L.t(row.name),int(row.estimate),int(row.actual),int(row.variance),L.dynamic(row.explanation)]))
 		lines.append(L.f("Receipt: quoted at minute %d of the order, paid at minute %d",[int(result.quoted_receipt_at),int(result.receipt_at)]))
@@ -461,7 +461,7 @@ func source(row: Dictionary) -> String:
 	if row.kind=="opening" or row.kind=="migration": return L.t("balances when the journal opened")
 	if parts.size()>1 and parts[0]=="order" and parts[1].is_valid_int() and int(parts[1])>=0 and int(parts[1])<model().s.jobs.size():
 		var job: Dictionary=model().s.jobs[int(parts[1])]
-		return L.f("Order %02d %s",[int(job.id)+1,job.name])
+		return L.f("Order %02d %s",[int(job.id)+1,L.job(job.name)])
 	if parts.size()>2 and parts[0]=="lot" and parts[1].is_valid_int(): return L.f("Material lot %d",int(parts[1])+1)
 	if parts.size()>2 and parts[0]=="po" and parts[1].is_valid_int(): return L.f("Purchase order %d",int(parts[1])+1)
 	if parts.size()>2 and parts[0]=="item": return L.f("Parts store item %s",parts[1])
@@ -757,14 +757,14 @@ func show_daily() -> void:
 	var schedule: Dictionary=Daily.plan(model())
 	var lines: Array=[L.f("INTEGRATED PLAN · minute %d",int(schedule.minute))]
 	for row in schedule.demand:
-		lines.append(L.f("  Order %02d %s · due %d · projected %d%s",[int(row.id)+1,row.name,int(row.due),int(row.finish)," · "+L.t("LATE") if row.late else ""]))
+		lines.append(L.f("  Order %02d %s · due %d · projected %d%s",[int(row.id)+1,L.job(row.name),int(row.due),int(row.finish)," · "+L.t("LATE") if row.late else ""]))
 	for row in schedule.capacity:
 		lines.append(L.f("  %s: %d machine(s), %dm left · present %s%s",[L.t(row.stage),int(row.machines),int(row.minutes),", ".join(row.qualified) if not row.qualified.is_empty() else L.t("nobody"),
 			(" · "+L.f("absent %s",", ".join(row.absent))) if not row.absent.is_empty() else ""]))
 	if schedule.at_risk.is_empty(): lines.append(L.t("Every open order is projected on time."))
 	else:
 		var target: Dictionary=schedule.at_risk
-		lines.append(L.f("AT RISK: Order %02d %s projected at minute %d, due %d",[int(target.id)+1,target.name,int(target.finish),int(target.due)]))
+		lines.append(L.f("AT RISK: Order %02d %s projected at minute %d, due %d",[int(target.id)+1,L.job(target.name),int(target.finish),int(target.due)]))
 		for option in schedule.options:
 			lines.append(L.f("  %s · cost %s · coverage %s · %s · makes late %s · helps %s · %s",[L.t(option.kind),L.money(int(option.cost)),", ".join(option.coverage.map(func(name): return L.t(name))) if not option.coverage.is_empty() else L.t("nobody"),
 				L.t("order on time") if option.target_on_time else L.t("order still late"),orders(option.made_late),orders(option.helped),L.dynamic(option.note)]))
@@ -1042,9 +1042,9 @@ func show_standard() -> void:
 			continue
 		var v: Dictionary=StandardCost.variances(model(),id)
 		if v.status!="ok":
-			lines.append(L.f("Order %02d %s: standard frozen at minute %d, not delivered yet.",[id+1,str(job.name),int(std.frozen_at)]))
+			lines.append(L.f("Order %02d %s: standard frozen at minute %d, not delivered yet.",[id+1,L.job(str(job.name)),int(std.frozen_at)]))
 			continue
-		lines.append(L.f("Order %02d %s: standard %s, actual %s, variance %s (%s)",[id+1,str(job.name),L.money_cents(float(v.standard_cents)/100.0),L.money_cents(float(v.actual_cents)/100.0),
+		lines.append(L.f("Order %02d %s: standard %s, actual %s, variance %s (%s)",[id+1,L.job(str(job.name)),L.money_cents(float(v.standard_cents)/100.0),L.money_cents(float(v.actual_cents)/100.0),
 			L.money_cents(float(v.variance_cents)/100.0),L.t(StandardCost.kind(int(v.variance_cents)))]))
 		for r in v.rows: lines.append(L.f("  %s: %s (%s)",[L.t(str(r.name)),L.money_cents(float(r.cents)/100.0),L.t(str(r.kind))]))
 		if v.material_unpriced: lines.append(L.t("This order used opening stock with no recorded cost, so its material price variance is not meaningful."))

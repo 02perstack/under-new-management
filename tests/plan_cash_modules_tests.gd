@@ -1,5 +1,5 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules PJ1 (critical path) and FI7 (weekly cash forecast), ACC-4940 and ACC-4941.
+## Method modules PJ1 (critical path), FI7 (weekly cash forecast) and FI12 (special order), ACC-4940, ACC-4941 and ACC-5190.
 ## The helpers come from the planning and warehouse suite. Published examples are asserted as printed; the module's own cases
 ## are worked out again here, and every set of choices is played to show that no wrong idea passes.
 const Model=preload("res://game/sim/simulation.gd")
@@ -11,9 +11,10 @@ func run() -> void:
 	published_cash()
 	pj1()
 	fi7()
-	for file in ["pj1-critical-path","fi7-weekly-cash-forecast"]: spanish_numbers(file)
+	fi12()
+	for file in ["pj1-critical-path","fi7-weekly-cash-forecast","fi12-special-order"]: spanish_numbers(file)
 	await on_screen()
-	if failures.is_empty(): print("PASS: plan and cash modules %d checks: ACC-4940, ACC-4941" % checks)
+	if failures.is_empty(): print("PASS: plan and cash modules %d checks: ACC-4940, ACC-4941, ACC-5190" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 ## Spanish amounts read as the game writes them, "8.000 $": no "$8", no "8,000", no "0.4".
@@ -223,6 +224,39 @@ func fi7() -> void:
 	Rubric.record(named,"s4",hope[0].metrics,10)
 	check(Rubric.misconceptions(m,named,"en").any(func(x): return x.id=="promised_dates"),"FI7 s4: a plan built on the promise names the mistake")
 	finish(m,file,p,{"s3":fit[0].cells,"s4":both[0].cells})
+
+## What an order leaves: its price less the costs it adds, less a cost paid once, less what the pushed-out work would have left.
+func leaves(units: float, price: float, adds: float, once: float=0.0, pushed_out: float=0.0) -> float:
+	return units*(price-adds)-once-pushed_out
+
+func fi12() -> void:
+	# Published figures, as printed. OpenStax 10.2: 800 chairs, $1,850 to cover the extra shift. Penn State ACCTG 211: $500.
+	# Saylor 7.6: the shirts leave $200; the copy shop wins $150 with room and loses $450 when full, 20,000 copies pushed out at 8 less 5 cents.
+	check(leaves(800,1850,1650,160000)==0.0 and leaves(500,19,18)==500.0 and leaves(200,17,13,600)==200.0,"FI12: the published orders with room")
+	check(is_equal_approx(leaves(20000,0.07,0.05,250),150.0) and is_equal_approx(leaves(20000,0.07,0.05,250,20000*(0.08-0.05)),-450.0),"FI12: the published copy shop, with room and full")
+	var file:="fi12-special-order.json"
+	var p: Dictionary=Walk.walk(self,file,4)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# The module's own answers follow from the same sum, worked out from the sheet.
+	var cells: Dictionary=right_cells(m,"s1")
+	var added: float=["sheet","coat","freight","wages","rent","jig","draw"].reduce(func(sum,line): return sum+cells[line+".amount"],0.0)
+	check(added==100*(45+12+8)+600 and leaves(100,90,65,600)==9000-added,"FI12 s1: the lines that change add up to $7,100")
+	slips(m,"s1")
+	var chairs: Dictionary=Walk.right(Module.scenario(m,"s2"))
+	check(chairs.free==leaves(800,1800,1650) and chairs.net==leaves(800,1800,1650,160000) and leaves(800,chairs.floor,1650,160000)==0.0,"FI12 s2: "+str(chairs))
+	var press: Dictionary=Walk.right(Module.scenario(m,"s3"))
+	check(press.lost==100*0.5/2*(200-80) and press.net==leaves(100,90,65,0,press.lost) and leaves(100,press.floor,65,0,press.lost)==0.0,"FI12 s3: "+str(press))
+	var coach: Dictionary=Walk.right(m.follow_up_case)
+	check(coach.change==160+110+30+40 and coach.net==leaves(1,420,coach.change,0,600-250) and leaves(1,coach.floor,coach.change,0,600-250)==0.0,"FI12 f1: "+str(coach))
+	# s4: all 64 sets of answers. Two pass; both leave the largest order, the hope and the dealer alone.
+	var asked: Dictionary={"mill":leaves(200,30,22),"builder":leaves(60,150,110),"school":leaves(50,40,28),"farm":leaves(100,70,74),"broker":leaves(80,60,45,100*(95-60)),"garage":leaves(30,100,70)}
+	var plan: Dictionary=right_cells(m,"s4")
+	for id in asked: check(plan[id+".gain"]==asked[id],"FI12 s4: %s leaves %d" % [id,asked[id]])
+	var fit: Array=plans(m,"s4","go").filter(func(tried): return tried.metrics["crit.hours"] and tried.metrics["crit.gain"])
+	check(fit.size()==2 and fit.all(func(tried): return tried.cells["mill.go"]=="take" and tried.cells["garage.go"]=="take" and ["builder.go","farm.go","broker.go"].all(func(k): return tried.cells[k]=="refuse")),"FI12 s4: %d of 64 sets of answers pass" % fit.size())
+	slips(m,"s4",{"school.go":"take"})
+	finish(m,file,p,{"s4":plan.merged({"school.go":"take"})})
 
 ## The player sees what follows from the plan: drawn, and written in words, in both languages.
 func on_screen() -> void:

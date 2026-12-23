@@ -79,13 +79,13 @@ func _supervisor() -> void:
 	_heading("Level 1 of 3 · Frontline supervisor","You decide which order the floor works on first. You advise on a date; you cannot agree one, move money or change how much work is released.")
 	var model=Request.play({},0).model
 	for job in model.s.jobs:
-		_say(L.t("%s: %d units, promised for minute %d.") % [L.t(job.name),job.units,job.due])
+		_say(L.t("%s: %d units, promised for minute %d.") % [L.job(job.name),job.units,job.due])
 	for worker in model.s.workers:
 		_say("%s: %s" % [worker.name,", ".join(worker.skills.map(func(kind): return L.t(model.TYPES[kind])))])
 	for floor in Request.FLOORS:
 		var done: Array=[]
 		for job in Request.play({"floor":floor},Request.HORIZON[0]).model.s.jobs:
-			if job.finished>=0: done.append(L.t("%s at minute %d") % [L.t(job.name),job.finished])
+			if job.finished>=0: done.append(L.t("%s at minute %d") % [L.job(job.name),job.finished])
 		_say(L.t("Forecast, %s: finished by minute 100: %s.") % [_floor_name(floor),", ".join(done)])
 	_say(L.t("Plant manager proposes: \"Work to the promised dates. Those customers booked first.\""))
 	_say(L.t("Chief executive proposes: \"The bed rails are our largest order. Put it first.\""))
