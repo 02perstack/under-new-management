@@ -11,8 +11,8 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route"] # judged from the register alone, with no consequence model
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","load"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
@@ -147,6 +147,11 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
 				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
 				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)] if trips.size()>1 else " %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(length)]
+			"load":
+				var hours: Array=_loads(list[i],register,response.state)
+				var limits=list[i].max
+				ok=not hours.is_empty() and range(hours.size()).all(func(n): return hours[n]<=float(limits[n] if limits is Array else limits)+0.000001)
+				if not hours.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(hours.map(_num))]
 		out.metrics["crit."+str(list[i].id)]=ok
 		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang)})
 
@@ -203,6 +208,23 @@ static func _balance_issue(c: Dictionary, register: Dictionary) -> String:
 	if not ([str(c.get("column",""))]+c.get("uses",{}).keys()).all(func(x): return str(Reg.column(register,str(x)).get("kind",""))=="number"): return "needs number columns"
 	if c.get("demand",[]).is_empty() and c.get("uses",{}).is_empty(): return "needs demand or uses"
 	return "" if ["demand","receipts"].all(func(k): return not c.has(k) or c[k].size()==n) and int(c.get("lead",0))>=0 else "needs one demand and one receipt for every row"
+
+## load: each row is a period and must fit its own hours, because hours left over cannot be used later. `uses` {column: hours
+## per unit entered there}, `max` one number or one per row. Returns the hours of each row; [] while a cell is empty.
+static func _loads(c: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var out: Array=[]
+	for r in Reg.rows(register):
+		var hours: float=0.0
+		for used in c.uses:
+			var given=Reg.value_of(register,state,str(r.id),str(used))
+			if given==null: return []
+			hours+=float(given)*float(c.uses[used])
+		out.append(hours)
+	return out
+
+static func _loads_issue(c: Dictionary, register: Dictionary) -> String:
+	if c.get("uses",{}).is_empty() or not c.uses.keys().all(func(x): return str(Reg.column(register,str(x)).get("kind","")) in ["number","computed"]): return "needs hours per unit for number columns"
+	return "" if c.has("max") and (not c.max is Array or c.max.size()==Reg.rows(register).size()) else "needs a max, or one for every row"
 
 ## route: rows given the same choice in `column` share one trip. `stops` {row: [places]} and `places` {place: [along the
 ## front, into the aisle]}. A trip goes along the front to its furthest aisle, into each aisle as far as its furthest stop,
@@ -353,8 +375,8 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","load"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 		"calculation","chart":
