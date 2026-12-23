@@ -2414,7 +2414,7 @@
 		]
 	},
 	"floor_task": {
-		"en": "Let your floor run a shift, then click a cutting or assembly machine. In the business panel, \"Plan quick-change tooling for selected machine…\" shows how many changeovers that machine had and how many minutes they took. Try the faster tooling against the Ghost first. Then decide: do you have orders waiting for those minutes?",
-		"es": "Deja correr tu planta un turno y pulsa una máquina de corte o de montaje. En el panel de negocio, «Planificar utillaje de cambio rápido para la máquina elegida…» muestra cuántos cambios tuvo esa máquina y cuántos minutos duraron. Prueba primero el utillaje rápido contra el fantasma. Luego decide: ¿tienes pedidos esperando esos minutos?"
+		"en": "While a shift is running, wait until a cutting or assembly machine has changed over, then click that machine. Press \"Business\" and \"Plan quick-change tooling for selected machine…\". It shows how many changeovers the machine had and how many minutes they took. Try the faster tooling against the Ghost before the shift ends. Then decide: do you have orders waiting for those minutes?",
+		"es": "Con un turno en marcha, espera a que una máquina de corte o de montaje haya hecho un cambio y púlsala. Pulsa «Negocio» y «Planificar utillaje de cambio rápido para la máquina elegida…». Muestra cuántos cambios tuvo la máquina y cuántos minutos duraron. Prueba el utillaje rápido contra el fantasma antes de que acabe el turno. Luego decide: ¿tienes pedidos esperando esos minutos?"
 	}
 }
