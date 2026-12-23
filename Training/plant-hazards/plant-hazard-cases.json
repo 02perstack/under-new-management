@@ -1059,7 +1059,7 @@
      "cost": "The load and route are unchecked while people work nearby.",
      "debrief": "Saving a fee is not a reason to skip the check.",
      "es": {
-      "label": "Moverla ahora para ahorrar el coste de otra entrega",
+      "label": "Moverla ahora para no tener que pagar una segunda entrega",
       "debrief": "Ahorrar una tarifa no justifica omitir la comprobación.",
       "benefit": "Se ahorra el coste de la entrega.",
       "cost": "Nadie ha comprobado la carga ni el recorrido, y hay personas trabajando cerca."
