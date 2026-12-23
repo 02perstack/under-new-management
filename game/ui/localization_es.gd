@@ -10331,6 +10331,7 @@ const CLASSROOM={
 	"Opening level":"Nivel inicial",
 	"1 to 5":"1 a 5",
 	"1-4 low, 5-9 medium, 10-16 high, 17-25 extreme (a local choice)":"1-4 bajo, 5-9 medio, 10-16 alto, 17-25 extremo (una elección local)",
+	"%s First try on %s: %s. First try after the gap: %s. %s":"%s Primer intento el %s: %s. Primer intento después de la pausa: %s. %s",
 	"Actuals":"Valores reales",
 	"Alpha":"Alfa",
 	"Alphas":"Valores de alfa",
