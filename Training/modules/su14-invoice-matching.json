@@ -1,0 +1,2221 @@
+{
+	"id": "su14-invoice-matching",
+	"kind": "method_module",
+	"method_id": "SU14",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Match Order, Receipt and Invoice (SU14)",
+		"es": "Cotejar pedido, recepción y factura (SU14)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. What an order, a delivery and an invoice are.",
+		"es": "Porcentajes. Qué son un pedido, una entrega y una factura."
+	},
+	"outcomes": [
+		{
+			"id": "owe",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out what is owed after returns, price cuts and an early-payment discount.",
+				"es": "Calcular lo que se debe tras devoluciones, rebajas y un descuento por pronto pago."
+			}
+		},
+		{
+			"id": "match",
+			"bloom": "analyse",
+			"text": {
+				"en": "Match invoices with orders, receipts and past payments, and find what is wrong with each.",
+				"es": "Cotejar facturas con pedidos, recepciones y pagos anteriores, y encontrar qué falla en cada una."
+			}
+		},
+		{
+			"id": "weigh",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether to pay, hold or part-pay a disputed bill by what each costs the whole business.",
+				"es": "Juzgar si pagar, retener o pagar en parte una factura discutida según lo que cuesta a todo el negocio."
+			}
+		},
+		{
+			"id": "rule",
+			"bloom": "create",
+			"text": {
+				"en": "Write a checking rule that keeps losses low within the time two people have.",
+				"es": "Redactar una regla de control que limite las pérdidas con el tiempo de dos personas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "OpenStax (Rice University), Principles of Accounting, Volume 1: Financial Accounting, 2019, section 6.3 (purchase returns, allowances and discounts)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-financial-accounting/pages/6-3-analyze-and-record-transactions-for-merchandise-purchases-using-the-perpetual-inventory-system",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Texas at El Paso, Disbursement Services, 'Three-Way Match Frequently Asked Questions', web page, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.utep.edu/vpba/disbursement-services/resources/3-way-match-faq.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Texas Tech University, Operating Policy and Procedure OP 72.11, 'Payment of Purchase Orders', 22 October 2026, sections 3 to 5",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.depts.ttu.edu/opmanual/OP72.11.php",
+			"jurisdiction": "United States (Texas)",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Virginia Tech, Accounts Payable Procedure 20310f, 'Payment Tolerance', revised 2 February 2023",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://controller.vt.edu/accountspayable/20310f.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Northwestern University, 'Match Exception Rules for NUFinancials', web page, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://services.northwestern.edu/TDClient/30/Portal/KB/Article/1224/Match-Exception-Rules-for-NUFinancials",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Kentucky, Purchasing Division, document 08-03, 'MRBR Reconcile Invoice and Goods Receipt Posting', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://purchasing.uky.edu/sites/default/files/2024-12/e-17-mrbr-reconcile-invoice-and-goods-receipt-postings.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How big a price difference may pass. Virginia Tech pays up to $100 over on a line without asking. Texas Tech allows 10 percent or $200, whichever is less. Kentucky speaks of cents or a dollar, and of the buyer's judgement. This module uses $50 a line. It is a choice to write down, not a fact.",
+			"es": "Qué diferencia de precio puede pasar. Virginia Tech paga hasta $100 de más por línea sin preguntar. Texas Tech admite el 10% o $200, lo que sea menor. Kentucky habla de centavos o de un dólar, y del criterio de quien compra. Este módulo usa $50 por línea. Es una decisión que se escribe, no un hecho."
+		},
+		{
+			"en": "When a receipt is needed. El Paso wants one for every order, except monthly contracts, which need one a year. Texas Tech demands it above $10,000 and for certain funds. Northwestern's rule covers purchases over $500 outside its catalogue.",
+			"es": "Cuándo hace falta una recepción. El Paso la pide en todos los pedidos, salvo contratos mensuales, que necesitan una al año. Texas Tech la exige a partir de $10,000 y para ciertos fondos. La regla de Northwestern vale para compras de más de $500 fuera de su catálogo."
+		},
+		{
+			"en": "What to do when the papers disagree. El Paso stops the payment until all three agree. The accounting textbook pays what is owed after returns. This module pays the accepted units when only the quantity is short, and waits when the price is wrong.",
+			"es": "Qué hacer si los papeles no coinciden. El Paso detiene el pago hasta que los tres coincidan. El libro de contabilidad paga lo que se debe tras las devoluciones. Este módulo paga las unidades aceptadas si solo falta cantidad, y espera si el precio está mal."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Three-way matching, short and split deliveries, price limits, repeated bills, early-payment discounts, and which bills deserve which check.",
+				"es": "El cotejo a tres, entregas cortas y partidas, límites de precio, facturas repetidas, descuentos por pronto pago y qué control merece cada factura."
+			},
+			{
+				"en": "Case 1 is a published example. The units, prices, returns, terms and the $6,380 are printed there. All other figures are the module's own.",
+				"es": "El caso 1 es un ejemplo publicado. Allí están impresos las unidades, los precios, las devoluciones, las condiciones y los $6,380. Las demás cifras son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Bills to your own customers and cancelled debts: play the accounts officer's role day. Sales tax, currency, bookkeeping entries, contract law and criminal fraud investigation.",
+				"es": "Las facturas a tus propios clientes y las deudas canceladas: juega el día de la persona de contabilidad. Impuestos, moneda, asientos contables, derecho contractual e investigación de fraudes."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every receipt here is a real count. A receipt copied from the delivery note, or forged, passes a three-way match. The accounts officer's role day has such a case.",
+				"es": "Aquí cada recepción es un conteo real. Una recepción copiada del albarán, o falsificada, supera el cotejo a tres. El día de la persona de contabilidad tiene un caso así."
+			},
+			{
+				"en": "Where the method stops working: with no written order there is nothing to match. For power, water or advice nobody can count units, so a contract and a responsible person take the place of the receipt.",
+				"es": "Dónde deja de servir el método: sin pedido escrito no hay nada que cotejar. En la luz, el agua o un consejo nadie cuenta unidades, así que un contrato y una persona responsable ocupan el lugar de la recepción."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What do you still owe?",
+				"es": "¿Cuánto debes todavía?"
+			},
+			"brief": {
+				"en": "A shop bought printers on credit. Some were damaged. This is a worked example from an open university textbook. Work out what to pay.",
+				"es": "Una tienda compró impresoras a crédito. Algunas llegaron dañadas. Es un ejemplo resuelto de un libro universitario abierto. Calcula cuánto hay que pagar."
+			},
+			"sheet": [
+				{
+					"en": "Invoice of 1 July: 80 printers at $100, $8,000.",
+					"es": "Factura del 1 de julio: 80 impresoras a $100, $8,000."
+				},
+				{
+					"en": "6 July: 15 damaged printers go back for a full refund.",
+					"es": "6 de julio: 15 impresoras dañadas se devuelven y se abonan enteras."
+				},
+				{
+					"en": "10 July: 4 more are scratched. You keep them for $30 less each.",
+					"es": "10 de julio: otras 4 tienen rayones. Te las quedas por $30 menos cada una."
+				},
+				{
+					"en": "Terms: 5% off if you pay within 15 days of the invoice date. All of it by day 40.",
+					"es": "Condiciones: 5% de descuento si pagas en los 15 días siguientes a la factura. Todo antes del día 40."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The supplier's own statement still says $8,000. Their credit note is not here yet.",
+				"es": "El extracto del proveedor sigue diciendo $8,000. Su nota de crédito aún no ha llegado."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "owed",
+						"label": {
+							"en": "Owed after the return and the price cut ($)",
+							"es": "Deuda tras la devolución y la rebaja ($)"
+						},
+						"expect": {
+							"value": 6380
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "8,000 - 15 x 100 - 4 x 30 = 6,380.",
+							"es": "8,000 - 15 x 100 - 4 x 30 = 6,380."
+						},
+						"errors": [
+							{
+								"near": 8000,
+								"tolerance": 0.5,
+								"misconception": "invoice_is_truth",
+								"why": {
+									"en": "That is the invoice. You no longer have 15 of those printers, and 4 are worth less.",
+									"es": "Eso es la factura. Ya no tienes 15 de esas impresoras y otras 4 valen menos."
+								}
+							},
+							{
+								"near": 6500,
+								"tolerance": 0.5,
+								"misconception": "arrived_is_accepted",
+								"why": {
+									"en": "The 4 scratched printers were not accepted at full price. Take off 4 x $30 as well.",
+									"es": "Las 4 con rayones no se aceptaron a precio completo. Quita también 4 x $30."
+								}
+							}
+						]
+					},
+					{
+						"id": "early",
+						"label": {
+							"en": "To pay on 15 July ($)",
+							"es": "A pagar el 15 de julio ($)"
+						},
+						"expect": {
+							"value": 6061
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Day 14 is in time: 6,380 x 0.95 = 6,061.",
+							"es": "El día 14 está dentro del plazo: 6,380 x 0.95 = 6,061."
+						},
+						"errors": [
+							{
+								"near": 5980,
+								"tolerance": 0.5,
+								"misconception": "discount_on_all",
+								"why": {
+									"en": "You took 5% of the whole $8,000. The discount is on what you still owe: 5% of 6,380.",
+									"es": "Has quitado el 5% de los $8,000. El descuento es sobre lo que aún debes: el 5% de 6,380."
+								}
+							},
+							{
+								"near": 7600,
+								"tolerance": 0.5,
+								"misconception": "invoice_is_truth",
+								"why": {
+									"en": "That is 5% off the printed invoice. The goods you sent back are still in it.",
+									"es": "Eso es la factura impresa menos el 5%. Lo que devolviste sigue dentro."
+								}
+							}
+						]
+					},
+					{
+						"id": "late",
+						"label": {
+							"en": "To pay on 20 July ($)",
+							"es": "A pagar el 20 de julio ($)"
+						},
+						"expect": {
+							"value": 6380
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Day 19 is too late for the 5%. All of it is due, but it is not overdue.",
+							"es": "El día 19 es tarde para el 5%. Se debe todo, pero aún no está vencido."
+						},
+						"errors": [
+							{
+								"near": 6061,
+								"tolerance": 0.5,
+								"misconception": "hold_is_free",
+								"why": {
+									"en": "The discount ended on 16 July. Waiting cost $319.",
+									"es": "El descuento terminó el 16 de julio. Esperar costó $319."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Eight invoices on the desk",
+				"es": "Ocho facturas en la mesa"
+			},
+			"brief": {
+				"en": "It is day 20. Find the order and the receipts for each invoice. Say what you found and what you pay today. The word 'invoice' and a neat logo prove nothing.",
+				"es": "Es el día 20. Busca el pedido y las recepciones de cada factura. Di qué has encontrado y cuánto pagas hoy. La palabra «factura» y un logotipo bonito no prueban nada."
+			},
+			"sheet": [
+				{
+					"en": "Orders: 101 Norte, 100 filters at $10. 102 Delta, 40 belts at $25. 103 Sur, 200 boxes of gloves at $4. 104 Volt, 10 motors at $300. 105 Norte, 60 seals at $12. 106 Lima, 50 brushes at $8. 107 Tarn, 30 lamps at $20.",
+					"es": "Pedidos: 101 Norte, 100 filtros a $10. 102 Delta, 40 correas a $25. 103 Sur, 200 cajas de guantes a $4. 104 Volt, 10 motores a $300. 105 Norte, 60 sellos a $12. 106 Lima, 50 cepillos a $8. 107 Tarn, 30 lámparas a $20."
+				},
+				{
+					"en": "Receipts, days 5 to 9: 101, 80 accepted. 102, 40 accepted. 103, 120 accepted. 104, 10 accepted.",
+					"es": "Recepciones, días 5 a 9: 101, 80 aceptados. 102, 40 aceptadas. 103, 120 aceptadas. 104, 10 aceptados."
+				},
+				{
+					"en": "Receipts, days 10 to 18: 103, 80 accepted. 105, 60 arrived, 12 rejected by inspection. 106, 50 accepted.",
+					"es": "Recepciones, días 10 a 18: 103, 80 aceptadas. 105, llegaron 60 y la inspección rechazó 12. 106, 50 aceptados."
+				},
+				{
+					"en": "Paid so far: Delta, invoice D-7, 40 belts, $1,000, on day 12.",
+					"es": "Pagado hasta hoy: Delta, factura D-7, 40 correas, $1,000, el día 12."
+				},
+				{
+					"en": "House rule 1: pay only for accepted units, at the order price.",
+					"es": "Regla 1 de la casa: solo se pagan unidades aceptadas, al precio del pedido."
+				},
+				{
+					"en": "House rule 2: up to $50 a line over the order price is paid as billed. Above that, pay nothing until the buyer has an answer.",
+					"es": "Regla 2: hasta $50 por línea sobre el precio del pedido se paga lo facturado. Por encima, no se paga nada hasta que quien compró tenga una respuesta."
+				},
+				{
+					"en": "House rule 3: no order, no signed receipt or already paid means $0 today.",
+					"es": "Regla 3: sin pedido, sin recepción firmada o ya pagada significa $0 hoy."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The storekeeper says on the phone that Tarn's lamps 'came this morning, I think all of them'. No receipt is signed.",
+				"es": "La persona del almacén dice por teléfono que las lámparas de Tarn «llegaron esta mañana, creo que todas». No hay recepción firmada."
+			},
+			"task": {
+				"type": "register",
+				"register": "pile"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The motors are in, the price is wrong",
+				"es": "Los motores están, el precio no"
+			},
+			"brief": {
+				"en": "Volt billed $330 a motor. The order says $300. All 10 were accepted. Production needs Volt's next delivery. Work out what each way of answering really costs.",
+				"es": "Volt facturó $330 por motor. El pedido dice $300. Se aceptaron los 10. Producción necesita la próxima entrega de Volt. Calcula lo que cuesta de verdad cada respuesta."
+			},
+			"sheet": [
+				{
+					"en": "Volt's terms: 2% off if paid by day 10, the full sum by day 30. Today is day 8.",
+					"es": "Condiciones de Volt: 2% de descuento si se paga antes del día 10, todo antes del día 30. Hoy es el día 8."
+				},
+				{
+					"en": "Way A: pay the whole invoice today, less 2%, and ask for the difference back. In 10 earlier cases the money came back 6 times.",
+					"es": "Opción A: pagar hoy toda la factura, menos el 2%, y reclamar la diferencia. En 10 casos anteriores el dinero volvió 6 veces."
+				},
+				{
+					"en": "Way B: pay nothing until a correct invoice comes, about day 20. The 2% on the agreed price is lost. Volt keeps back the spares, and the line stops for one shift: $500.",
+					"es": "Opción B: no pagar nada hasta que llegue una factura correcta, hacia el día 20. Se pierde el 2% del precio acordado. Volt retiene los repuestos y la línea para un turno: $500."
+				},
+				{
+					"en": "Way C: pay the agreed price today, less 2%, and dispute the rest in writing. A second person must sign. That costs $45 of two people's time.",
+					"es": "Opción C: pagar hoy el precio acordado, menos el 2%, y reclamar el resto por escrito. Debe firmar otra persona. Cuesta $45 de tiempo de dos personas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Six out of ten is a small sample. And Volt has only said on the phone that it will accept a part payment.",
+				"es": "Seis de diez es una muestra pequeña. Y Volt solo ha dicho por teléfono que acepta un pago parcial."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "agreed",
+						"label": {
+							"en": "Way C: what you pay Volt today ($)",
+							"es": "Opción C: lo que pagas hoy a Volt ($)"
+						},
+						"expect": {
+							"value": 2940
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "10 x 300 = 3,000. Less 2%: 2,940.",
+							"es": "10 x 300 = 3,000. Menos el 2%: 2,940."
+						},
+						"errors": [
+							{
+								"near": 3234,
+								"tolerance": 0.5,
+								"misconception": "invoice_is_truth",
+								"why": {
+									"en": "That is 2% off their price. You agreed $300 a motor.",
+									"es": "Eso es su precio menos el 2%. Acordaste $300 por motor."
+								}
+							}
+						]
+					},
+					{
+						"id": "a",
+						"label": {
+							"en": "Way A: average loss ($)",
+							"es": "Opción A: pérdida media ($)"
+						},
+						"expect": {
+							"value": 117.6
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "You pay 3,234 - 2,940 = 294 too much. 4 times in 10 it stays lost: 0.4 x 294 = 117.60.",
+							"es": "Pagas 3,234 - 2,940 = 294 de más. 4 de cada 10 veces se pierde: 0.4 x 294 = 117.60."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "credit_comes",
+								"why": {
+									"en": "The money came back only 6 times in 10.",
+									"es": "El dinero solo volvió 6 de cada 10 veces."
+								}
+							},
+							{
+								"near": 120,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Close. The 2% also comes off the $300 you overpay: 294, not 300.",
+									"es": "Casi. El 2% también se quita de los $300 de más: 294, no 300."
+								}
+							}
+						]
+					},
+					{
+						"id": "b",
+						"label": {
+							"en": "Way B: what waiting costs ($)",
+							"es": "Opción B: lo que cuesta esperar ($)"
+						},
+						"expect": {
+							"value": 560
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "The lost 2% on 3,000 is 60. The stopped shift is 500. Together 560.",
+							"es": "El 2% perdido sobre 3,000 son 60. El turno parado son 500. En total 560."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "hold_is_free",
+								"why": {
+									"en": "Holding a bill has a price: the discount, and here a stopped line.",
+									"es": "Retener una factura tiene un precio: el descuento y, aquí, una línea parada."
+								}
+							},
+							{
+								"near": 60,
+								"tolerance": 0.5,
+								"misconception": "hold_is_free",
+								"why": {
+									"en": "That is only the discount. Production loses a shift too: $500.",
+									"es": "Eso es solo el descuento. Producción pierde además un turno: $500."
+								}
+							}
+						]
+					},
+					{
+						"id": "save",
+						"label": {
+							"en": "How much less C costs than A, on average ($)",
+							"es": "Cuánto menos cuesta C que A, de media ($)"
+						},
+						"expect": {
+							"value": 72.6
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "117.60 - 45 = 72.60. C is the cheapest, and it still costs $45 and a second signature.",
+							"es": "117.60 - 45 = 72.60. C es la más barata y aun así cuesta $45 y una segunda firma."
+						},
+						"errors": [
+							{
+								"near": 117.6,
+								"tolerance": 0.5,
+								"why": {
+									"en": "C is not free. Take off the $45 of work.",
+									"es": "C no es gratis. Quita los $45 de trabajo."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Write the checking rule",
+				"es": "Escribe la regla de control"
+			},
+			"brief": {
+				"en": "Two clerks check about 200 bills a month. They cannot match everything. Choose a check for each kind of bill and give your reason. More than one plan works.",
+				"es": "Dos personas revisan unas 200 facturas al mes. No pueden comprobarlo todo. Elige un control para cada tipo de factura y di por qué. Vale más de un plan."
+			},
+			"sheet": [
+				{
+					"en": "For each kind of bill, three figures: invoice only / order + invoice / order + receipt + invoice.",
+					"es": "Para cada tipo de factura, tres cifras: solo la factura / pedido + factura / pedido + recepción + factura."
+				},
+				{
+					"en": "Rent and monthly contracts, 4 a month. Minutes a month 0 / 20 / 60. Lost a month $40 / $0 / $0.",
+					"es": "Alquiler y contratos mensuales, 4 al mes. Minutos al mes 0 / 20 / 60. Pérdida al mes $40 / $0 / $0."
+				},
+				{
+					"en": "Small items under $50, 120 a month. Minutes a month 0 / 240 / 600. Lost a month $30 / $12 / $6.",
+					"es": "Compras menores de $50, 120 al mes. Minutos al mes 0 / 240 / 600. Pérdida al mes $30 / $12 / $6."
+				},
+				{
+					"en": "Machine parts and materials, 60 a month. Minutes a month 0 / 120 / 360. Lost a month $900 / $420 / $60.",
+					"es": "Repuestos y materiales, 60 al mes. Minutos al mes 0 / 120 / 360. Pérdida al mes $900 / $420 / $60."
+				},
+				{
+					"en": "Equipment over $10,000, 2 a month. Minutes a month 0 / 10 / 40. Lost a month $700 / $300 / $20.",
+					"es": "Equipos de más de $10,000, 2 al mes. Minutos al mes 0 / 10 / 40. Pérdida al mes $700 / $300 / $20."
+				},
+				{
+					"en": "Repairs and services, 15 a month. Minutes a month 0 / 45 / 90. Lost a month $300 / $150 / $40.",
+					"es": "Reparaciones y servicios, 15 al mes. Minutos al mes 0 / 45 / 90. Pérdida al mes $300 / $150 / $40."
+				},
+				{
+					"en": "New suppliers, 8 a month. Minutes a month 0 / 24 / 56. Lost a month $400 / $180 / $30.",
+					"es": "Proveedores nuevos, 8 al mes. Minutos al mes 0 / 24 / 56. Pérdida al mes $400 / $180 / $30."
+				},
+				{
+					"en": "For a service, the receipt is a signature of the person who saw the finished work.",
+					"es": "En un servicio, la recepción es la firma de quien vio el trabajo terminado."
+				},
+				{
+					"en": "The person who orders never signs the receipt and never releases the payment.",
+					"es": "Quien hace el pedido nunca firma la recepción ni autoriza el pago."
+				},
+				{
+					"en": "Equipment over $10,000: the auditor demands a signed receipt.",
+					"es": "Equipos de más de $10,000: la auditoría exige una recepción firmada."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The losses come from one year of found errors. Errors nobody found are not in them, so 'invoice only' looks better than it is.",
+				"es": "Las pérdidas salen de un año de errores encontrados. Los que nadie encontró no están, así que «solo la factura» parece mejor de lo que es."
+			},
+			"task": {
+				"type": "register",
+				"register": "rule",
+				"criteria": [
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "check",
+						"amounts": {
+							"rent": {
+								"inv": 0,
+								"two": 20,
+								"three": 60
+							},
+							"small": {
+								"inv": 0,
+								"two": 240,
+								"three": 600
+							},
+							"parts": {
+								"inv": 0,
+								"two": 120,
+								"three": 360
+							},
+							"equip": {
+								"inv": 0,
+								"two": 10,
+								"three": 40
+							},
+							"repair": {
+								"inv": 0,
+								"two": 45,
+								"three": 90
+							},
+							"new": {
+								"inv": 0,
+								"two": 24,
+								"three": 56
+							}
+						},
+						"max": 780,
+						"show": true,
+						"text": {
+							"en": "No more than 780 minutes of checking a month.",
+							"es": "No más de 780 minutos de control al mes."
+						},
+						"why": {
+							"en": "Too much checking. Good bills would wait and lose their discounts. Where does a full match save least?",
+							"es": "Demasiado control. Las facturas buenas esperarían y perderían el descuento. ¿Dónde ahorra menos la comprobación completa?"
+						}
+					},
+					{
+						"id": "loss",
+						"kind": "total",
+						"column": "check",
+						"amounts": {
+							"rent": {
+								"inv": 40,
+								"two": 0,
+								"three": 0
+							},
+							"small": {
+								"inv": 30,
+								"two": 12,
+								"three": 6
+							},
+							"parts": {
+								"inv": 900,
+								"two": 420,
+								"three": 60
+							},
+							"equip": {
+								"inv": 700,
+								"two": 300,
+								"three": 20
+							},
+							"repair": {
+								"inv": 300,
+								"two": 150,
+								"three": 40
+							},
+							"new": {
+								"inv": 400,
+								"two": 180,
+								"three": 30
+							}
+						},
+						"max": 300,
+						"show": true,
+						"text": {
+							"en": "No more than $300 lost a month.",
+							"es": "No más de $300 perdidos al mes."
+						},
+						"why": {
+							"en": "Too much money slips out. Which kind of bill loses most without a receipt?",
+							"es": "Se escapa demasiado dinero. ¿Qué tipo de factura pierde más sin recepción?"
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every line.",
+							"es": "Un motivo en cada línea."
+						},
+						"why": {
+							"en": "Write a short reason. The next clerk has to defend the rule.",
+							"es": "Escribe un motivo breve. La próxima persona tendrá que defender la regla."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: a school kitchen in May",
+			"es": "Caso nuevo: la cocina de una escuela en mayo"
+		},
+		"brief": {
+			"en": "The school secretary asks you to clear seven papers from the kitchen. Find what each one proves and what to pay today.",
+			"es": "La secretaría de la escuela te pide resolver siete papeles de la cocina. Averigua qué prueba cada uno y cuánto se paga hoy."
+		},
+		"sheet": [
+			{
+				"en": "Orders: 300 litres of milk at $1.20. 90 loaves at $2. 50 crates of fruit at $14. Cleaning by contract, $250 a month.",
+				"es": "Pedidos: 300 litros de leche a $1.20. 90 panes a $2. 50 cajas de fruta a $14. Limpieza por contrato, $250 al mes."
+			},
+			{
+				"en": "Signed on delivery: milk 180 litres, a week later 120 litres. 90 loaves, 10 of them mouldy and sent back. 50 crates of fruit, all good.",
+				"es": "Firmado al recibir: 180 litros de leche y, una semana después, 120 litros. 90 panes, 10 con moho y devueltos. 50 cajas de fruta, todas buenas."
+			},
+			{
+				"en": "A teacher signed that the rooms were cleaned all month.",
+				"es": "Una maestra firmó que las aulas se limpiaron todo el mes."
+			},
+			{
+				"en": "School rule: pay accepted goods at the order price. Up to $20 a line over is paid as billed. Above that, pay nothing until there is an answer.",
+				"es": "Regla de la escuela: se pagan bienes aceptados al precio del pedido. Hasta $20 de más por línea se paga lo facturado. Por encima, nada hasta tener una respuesta."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The cook says the fruit 'has got dearer for everyone'. Nobody wrote down a new price.",
+			"es": "En la cocina dicen que la fruta «ha subido para todos». Nadie anotó un precio nuevo."
+		},
+		"task": {
+			"type": "register",
+			"register": "school"
+		}
+	},
+	"registers": {
+		"pile": {
+			"id": "pile",
+			"title": {
+				"en": "The invoice pile",
+				"es": "La pila de facturas"
+			},
+			"columns": [
+				{
+					"id": "find",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "What do the papers say?",
+						"es": "¿Qué dicen los papeles?"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Agrees, or within the limit",
+								"es": "Coincide o está en el límite"
+							}
+						},
+						{
+							"id": "short",
+							"label": {
+								"en": "Fewer accepted than billed",
+								"es": "Se aceptó menos de lo facturado"
+							}
+						},
+						{
+							"id": "price",
+							"label": {
+								"en": "Price too high",
+								"es": "Precio demasiado alto"
+							}
+						},
+						{
+							"id": "twice",
+							"label": {
+								"en": "Billed or paid before",
+								"es": "Ya facturado o pagado"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nobody ordered it",
+								"es": "Nadie lo pidió"
+							}
+						},
+						{
+							"id": "wait",
+							"label": {
+								"en": "No receipt yet",
+								"es": "Aún sin recepción"
+							}
+						}
+					]
+				},
+				{
+					"id": "pay",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 120,
+					"label": {
+						"en": "Pay today ($)",
+						"es": "Pagar hoy ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "n1",
+					"label": {
+						"en": "N-1, Norte: 100 filters at $10, $1,000",
+						"es": "N-1, Norte: 100 filtros a $10, $1,000"
+					}
+				},
+				{
+					"id": "d7b",
+					"label": {
+						"en": "D-7B, Delta: 40 belts at $25, $1,000",
+						"es": "D-7B, Delta: 40 correas a $25, $1,000"
+					}
+				},
+				{
+					"id": "s20",
+					"label": {
+						"en": "S-20, Sur: 200 boxes of gloves at $4, $800",
+						"es": "S-20, Sur: 200 cajas de guantes a $4, $800"
+					}
+				},
+				{
+					"id": "v3",
+					"label": {
+						"en": "V-3, Volt: 10 motors at $330, $3,300",
+						"es": "V-3, Volt: 10 motores a $330, $3,300"
+					}
+				},
+				{
+					"id": "p9",
+					"label": {
+						"en": "P-9, ProList: trade listing, $450",
+						"es": "P-9, ProList: anuncio en directorio, $450"
+					}
+				},
+				{
+					"id": "n5",
+					"label": {
+						"en": "N-5, Norte: 60 seals at $12, $720",
+						"es": "N-5, Norte: 60 sellos a $12, $720"
+					}
+				},
+				{
+					"id": "l2",
+					"label": {
+						"en": "L-2, Lima: 50 brushes at $8.20, $410",
+						"es": "L-2, Lima: 50 cepillos a $8.20, $410"
+					}
+				},
+				{
+					"id": "t4",
+					"label": {
+						"en": "T-4, Tarn: 30 lamps at $20, $600",
+						"es": "T-4, Tarn: 30 lámparas a $20, $600"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"n1.find": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "Order 101 is right, but only 80 of 100 arrived: 80 x $10 = $800. Ask Norte for a credit note for 20.",
+							"es": "El pedido 101 está bien, pero solo llegaron 80 de 100: 80 x $10 = $800. Pide a Norte una nota de crédito por 20."
+						},
+						"errors": {
+							"ok": {
+								"en": "Look at the receipt for order 101: 80 came.",
+								"es": "Mira la recepción del pedido 101: llegaron 80.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"n1.pay": {
+						"accept": [
+							800
+						],
+						"why": {
+							"en": "Order 101 is right, but only 80 of 100 arrived: 80 x $10 = $800. Ask Norte for a credit note for 20.",
+							"es": "El pedido 101 está bien, pero solo llegaron 80 de 100: 80 x $10 = $800. Pide a Norte una nota de crédito por 20."
+						},
+						"errors": {
+							"1000": {
+								"en": "That is what they billed. 20 filters never came.",
+								"es": "Eso es lo que facturaron. Faltan 20 filtros.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"d7b.find": {
+						"accept": [
+							"twice"
+						],
+						"why": {
+							"en": "Order 102 had 40 belts, and invoice D-7 for those same 40 was paid on day 12. One order, one delivery, two numbers.",
+							"es": "El pedido 102 eran 40 correas, y la factura D-7 por esas mismas 40 se pagó el día 12. Un pedido, una entrega, dos números."
+						},
+						"errors": {
+							"ok": {
+								"en": "The number is new, the belts are not. D-7 billed the same 40 and is paid.",
+								"es": "El número es nuevo, las correas no. La D-7 facturó las mismas 40 y está pagada.",
+								"misconception": "new_number"
+							}
+						}
+					},
+					"d7b.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Order 102 had 40 belts, and invoice D-7 for those same 40 was paid on day 12. One order, one delivery, two numbers.",
+							"es": "El pedido 102 eran 40 correas, y la factura D-7 por esas mismas 40 se pagó el día 12. Un pedido, una entrega, dos números."
+						},
+						"errors": {
+							"1000": {
+								"en": "You would pay the same 40 belts twice.",
+								"es": "Pagarías dos veces las mismas 40 correas.",
+								"misconception": "new_number"
+							}
+						}
+					},
+					"s20.find": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "Order 103 came in two deliveries: 120 + 80 = 200. Everything agrees: $800.",
+							"es": "El pedido 103 llegó en dos entregas: 120 + 80 = 200. Todo coincide: $800."
+						},
+						"errors": {
+							"short": {
+								"en": "There is a second receipt for order 103, on day 11.",
+								"es": "Hay una segunda recepción del pedido 103, del día 11.",
+								"misconception": "one_receipt"
+							}
+						}
+					},
+					"s20.pay": {
+						"accept": [
+							800
+						],
+						"why": {
+							"en": "Order 103 came in two deliveries: 120 + 80 = 200. Everything agrees: $800.",
+							"es": "El pedido 103 llegó en dos entregas: 120 + 80 = 200. Todo coincide: $800."
+						},
+						"errors": {
+							"480": {
+								"en": "You used only the first delivery. 80 more came on day 11.",
+								"es": "Solo has usado la primera entrega. El día 11 llegaron 80 más.",
+								"misconception": "one_receipt"
+							},
+							"320": {
+								"en": "You used only the second delivery. 120 came on day 6.",
+								"es": "Solo has usado la segunda entrega. El día 6 llegaron 120.",
+								"misconception": "one_receipt"
+							}
+						}
+					},
+					"v3.find": {
+						"accept": [
+							"price"
+						],
+						"why": {
+							"en": "The order says $300, the invoice $330. That is $300 too much on one line, far over the $50 limit. The buyer needs an answer first.",
+							"es": "El pedido dice $300 y la factura $330. Son $300 de más en una línea, muy por encima del límite de $50. Primero, quien compró necesita una respuesta."
+						},
+						"errors": {
+							"ok": {
+								"en": "Compare the price with order 104.",
+								"es": "Compara el precio con el pedido 104.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"v3.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The order says $300, the invoice $330. That is $300 too much on one line, far over the $50 limit. The buyer needs an answer first.",
+							"es": "El pedido dice $300 y la factura $330. Son $300 de más en una línea, muy por encima del límite de $50. Primero, quien compró necesita una respuesta."
+						},
+						"errors": {
+							"3300": {
+								"en": "That is their price, not the one agreed.",
+								"es": "Ese es su precio, no el acordado.",
+								"misconception": "invoice_is_truth"
+							},
+							"3000": {
+								"en": "That may be the way out, but the rule says the buyer answers first. See the next case.",
+								"es": "Puede ser la salida, pero la regla pide antes la respuesta de quien compró. Mira el caso siguiente."
+							}
+						}
+					},
+					"p9.find": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "No order, no receipt. Nobody here asked for a listing.",
+							"es": "Sin pedido y sin recepción. Aquí nadie pidió un anuncio."
+						},
+						"errors": {
+							"ok": {
+								"en": "Which order does it belong to? There is none.",
+								"es": "¿A qué pedido pertenece? A ninguno.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"p9.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No order, no receipt. Nobody here asked for a listing.",
+							"es": "Sin pedido y sin recepción. Aquí nadie pidió un anuncio."
+						},
+						"errors": {
+							"450": {
+								"en": "A neat invoice is not an order. Nobody asked for this.",
+								"es": "Una factura bien hecha no es un pedido. Nadie pidió esto.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"n5.find": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "60 arrived but inspection turned 12 away: 48 x $12 = $576.",
+							"es": "Llegaron 60, pero la inspección rechazó 12: 48 x $12 = $576."
+						},
+						"errors": {
+							"ok": {
+								"en": "60 arrived, but 12 were turned away.",
+								"es": "Llegaron 60, pero se rechazaron 12.",
+								"misconception": "arrived_is_accepted"
+							}
+						}
+					},
+					"n5.pay": {
+						"accept": [
+							576
+						],
+						"why": {
+							"en": "60 arrived but inspection turned 12 away: 48 x $12 = $576.",
+							"es": "Llegaron 60, pero la inspección rechazó 12: 48 x $12 = $576."
+						},
+						"errors": {
+							"720": {
+								"en": "You would pay for 12 seals that failed inspection.",
+								"es": "Pagarías 12 sellos que no pasaron la inspección.",
+								"misconception": "arrived_is_accepted"
+							}
+						}
+					},
+					"l2.find": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "50 x $0.20 = $10 over the order. That is inside the $50 limit: pay $410 and write it down.",
+							"es": "50 x $0.20 = $10 más que el pedido. Está dentro del límite de $50: paga $410 y anótalo."
+						},
+						"errors": {
+							"price": {
+								"en": "It is $10 over, and the limit is $50. Stopping it costs more than $10 of your time.",
+								"es": "Son $10 de más y el límite es $50. Detenerla cuesta más de $10 de tu tiempo.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"l2.pay": {
+						"accept": [
+							410
+						],
+						"why": {
+							"en": "50 x $0.20 = $10 over the order. That is inside the $50 limit: pay $410 and write it down.",
+							"es": "50 x $0.20 = $10 más que el pedido. Está dentro del límite de $50: paga $410 y anótalo."
+						},
+						"errors": {
+							"0": {
+								"en": "It is only $10 over. Holding it makes a good supplier wait for nothing.",
+								"es": "Solo son $10 de más. Retenerla hace esperar sin motivo a un buen proveedor.",
+								"misconception": "hold_is_free"
+							},
+							"400": {
+								"en": "The rule says: inside the limit, pay as billed.",
+								"es": "La regla dice: dentro del límite se paga lo facturado."
+							}
+						}
+					},
+					"t4.find": {
+						"accept": [
+							"wait"
+						],
+						"why": {
+							"en": "A phone call is not a receipt. Ask the store to count and sign today, then pay.",
+							"es": "Una llamada no es una recepción. Pide al almacén que cuente y firme hoy, y luego paga."
+						},
+						"errors": {
+							"ok": {
+								"en": "Nobody has counted or signed.",
+								"es": "Nadie ha contado ni firmado.",
+								"misconception": "phone_is_receipt"
+							}
+						}
+					},
+					"t4.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "A phone call is not a receipt. Ask the store to count and sign today, then pay.",
+							"es": "Una llamada no es una recepción. Pide al almacén que cuente y firme hoy, y luego paga."
+						},
+						"errors": {
+							"600": {
+								"en": "If the count comes out short, your money is already gone.",
+								"es": "Si al contar falta algo, tu dinero ya salió.",
+								"misconception": "phone_is_receipt"
+							}
+						}
+					}
+				}
+			}
+		},
+		"rule": {
+			"id": "rule",
+			"title": {
+				"en": "Checking rule",
+				"es": "Regla de control"
+			},
+			"columns": [
+				{
+					"id": "check",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "Check",
+						"es": "Control"
+					},
+					"choices": [
+						{
+							"id": "inv",
+							"label": {
+								"en": "Invoice only",
+								"es": "Solo la factura"
+							}
+						},
+						{
+							"id": "two",
+							"label": {
+								"en": "Order + invoice",
+								"es": "Pedido + factura"
+							}
+						},
+						{
+							"id": "three",
+							"label": {
+								"en": "Order + receipt + invoice",
+								"es": "Pedido + recepción + factura"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 280,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "rent",
+					"label": {
+						"en": "Rent and monthly contracts, 4 a month",
+						"es": "Alquiler y contratos mensuales, 4 al mes"
+					}
+				},
+				{
+					"id": "small",
+					"label": {
+						"en": "Small items under $50, 120 a month",
+						"es": "Compras menores de $50, 120 al mes"
+					}
+				},
+				{
+					"id": "parts",
+					"label": {
+						"en": "Machine parts and materials, 60 a month",
+						"es": "Repuestos y materiales, 60 al mes"
+					}
+				},
+				{
+					"id": "equip",
+					"label": {
+						"en": "Equipment over $10,000, 2 a month",
+						"es": "Equipos de más de $10,000, 2 al mes"
+					}
+				},
+				{
+					"id": "repair",
+					"label": {
+						"en": "Repairs and services, 15 a month",
+						"es": "Reparaciones y servicios, 15 al mes"
+					}
+				},
+				{
+					"id": "new",
+					"label": {
+						"en": "New suppliers, 8 a month",
+						"es": "Proveedores nuevos, 8 al mes"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"equip.check": {
+						"accept": [
+							"three"
+						],
+						"why": {
+							"en": "The auditor demands a signed receipt above $10,000. One wrong bill costs more than a year of checking.",
+							"es": "La auditoría exige recepción firmada por encima de $10,000. Una sola factura errónea cuesta más que un año de control."
+						},
+						"errors": {
+							"inv": {
+								"en": "Two big bills a month, and nobody looks?",
+								"es": "¿Dos facturas grandes al mes y nadie mira?",
+								"misconception": "trust_regular"
+							},
+							"two": {
+								"en": "Without a receipt you may pay for a machine that never came.",
+								"es": "Sin recepción puedes pagar una máquina que nunca llegó."
+							}
+						}
+					}
+				}
+			}
+		},
+		"school": {
+			"id": "school",
+			"title": {
+				"en": "Papers from the kitchen",
+				"es": "Papeles de la cocina"
+			},
+			"columns": [
+				{
+					"id": "find",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "What do the papers say?",
+						"es": "¿Qué dicen los papeles?"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Agrees, or within the limit",
+								"es": "Coincide o está en el límite"
+							}
+						},
+						{
+							"id": "short",
+							"label": {
+								"en": "Fewer accepted than billed",
+								"es": "Se aceptó menos de lo facturado"
+							}
+						},
+						{
+							"id": "price",
+							"label": {
+								"en": "Price too high",
+								"es": "Precio demasiado alto"
+							}
+						},
+						{
+							"id": "twice",
+							"label": {
+								"en": "Billed or paid before",
+								"es": "Ya facturado o pagado"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nobody ordered it",
+								"es": "Nadie lo pidió"
+							}
+						},
+						{
+							"id": "wait",
+							"label": {
+								"en": "No receipt yet",
+								"es": "Aún sin recepción"
+							}
+						}
+					]
+				},
+				{
+					"id": "pay",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 120,
+					"label": {
+						"en": "Pay today ($)",
+						"es": "Pagar hoy ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "m31",
+					"label": {
+						"en": "M-31, dairy: 180 litres at $1.20, $216",
+						"es": "M-31, lechería: 180 litros a $1.20, $216"
+					}
+				},
+				{
+					"id": "m32",
+					"label": {
+						"en": "M-32, dairy: 140 litres at $1.20, $168",
+						"es": "M-32, lechería: 140 litros a $1.20, $168"
+					}
+				},
+				{
+					"id": "may",
+					"label": {
+						"en": "Dairy, 'May statement': please pay $384",
+						"es": "Lechería, «extracto de mayo»: sírvase pagar $384"
+					}
+				},
+				{
+					"id": "b8",
+					"label": {
+						"en": "B-8, bakery: 90 loaves at $2, $180",
+						"es": "B-8, panadería: 90 panes a $2, $180"
+					}
+				},
+				{
+					"id": "c5",
+					"label": {
+						"en": "C-5, cleaning in May, $250",
+						"es": "C-5, limpieza de mayo, $250"
+					}
+				},
+				{
+					"id": "f2",
+					"label": {
+						"en": "F-2, fruit: 50 crates at $15.50, $775",
+						"es": "F-2, fruta: 50 cajas a $15.50, $775"
+					}
+				},
+				{
+					"id": "t1",
+					"label": {
+						"en": "T-1, toner, $96",
+						"es": "T-1, tóner, $96"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"m31.find": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "The first delivery was 180 litres: 180 x $1.20 = $216.",
+							"es": "La primera entrega fue de 180 litros: 180 x $1.20 = $216."
+						}
+					},
+					"m31.pay": {
+						"accept": [
+							216
+						],
+						"why": {
+							"en": "The first delivery was 180 litres: 180 x $1.20 = $216.",
+							"es": "La primera entrega fue de 180 litros: 180 x $1.20 = $216."
+						}
+					},
+					"m32.find": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "The second delivery was 120 litres, not 140: 120 x $1.20 = $144.",
+							"es": "La segunda entrega fue de 120 litros, no 140: 120 x $1.20 = $144."
+						},
+						"errors": {
+							"ok": {
+								"en": "Look at the second delivery: 120 litres.",
+								"es": "Mira la segunda entrega: 120 litros.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"m32.pay": {
+						"accept": [
+							144
+						],
+						"why": {
+							"en": "The second delivery was 120 litres, not 140: 120 x $1.20 = $144.",
+							"es": "La segunda entrega fue de 120 litros, no 140: 120 x $1.20 = $144."
+						},
+						"errors": {
+							"168": {
+								"en": "That is what they billed. 20 litres never came.",
+								"es": "Eso es lo que facturaron. Faltan 20 litros.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"may.find": {
+						"accept": [
+							"twice"
+						],
+						"why": {
+							"en": "A statement only lists M-31 and M-32 again: 216 + 168 = 384. It is not a new bill.",
+							"es": "Un extracto solo repite la M-31 y la M-32: 216 + 168 = 384. No es una factura nueva."
+						},
+						"errors": {
+							"ok": {
+								"en": "Add up M-31 and M-32. It is the same milk.",
+								"es": "Suma la M-31 y la M-32. Es la misma leche.",
+								"misconception": "new_number"
+							}
+						}
+					},
+					"may.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "A statement only lists M-31 and M-32 again: 216 + 168 = 384. It is not a new bill.",
+							"es": "Un extracto solo repite la M-31 y la M-32: 216 + 168 = 384. No es una factura nueva."
+						},
+						"errors": {
+							"384": {
+								"en": "You would pay for all the milk twice.",
+								"es": "Pagarías dos veces toda la leche.",
+								"misconception": "new_number"
+							}
+						}
+					},
+					"b8.find": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "90 loaves came, 10 went back mouldy: 80 x $2 = $160.",
+							"es": "Llegaron 90 panes y 10 se devolvieron con moho: 80 x $2 = $160."
+						},
+						"errors": {
+							"ok": {
+								"en": "10 loaves went back.",
+								"es": "Se devolvieron 10 panes.",
+								"misconception": "arrived_is_accepted"
+							}
+						}
+					},
+					"b8.pay": {
+						"accept": [
+							160
+						],
+						"why": {
+							"en": "90 loaves came, 10 went back mouldy: 80 x $2 = $160.",
+							"es": "Llegaron 90 panes y 10 se devolvieron con moho: 80 x $2 = $160."
+						},
+						"errors": {
+							"180": {
+								"en": "You would pay for 10 mouldy loaves.",
+								"es": "Pagarías 10 panes con moho.",
+								"misconception": "arrived_is_accepted"
+							}
+						}
+					},
+					"c5.find": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "A contract and a signature from the teacher who saw the clean rooms. That is order and receipt for a service.",
+							"es": "Hay un contrato y la firma de la maestra que vio las aulas limpias. En un servicio, eso es pedido y recepción."
+						},
+						"errors": {
+							"wait": {
+								"en": "The signature is the receipt. Holding this makes the cleaners wait for nothing.",
+								"es": "La firma es la recepción. Retenerla hace esperar sin motivo a la limpieza.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"c5.pay": {
+						"accept": [
+							250
+						],
+						"why": {
+							"en": "A contract and a signature from the teacher who saw the clean rooms. That is order and receipt for a service.",
+							"es": "Hay un contrato y la firma de la maestra que vio las aulas limpias. En un servicio, eso es pedido y recepción."
+						},
+						"errors": {
+							"0": {
+								"en": "Contract and signature are there. A good bill should not wait.",
+								"es": "El contrato y la firma están. Una factura buena no debe esperar.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"f2.find": {
+						"accept": [
+							"price"
+						],
+						"why": {
+							"en": "$1.50 over on 50 crates is $75, more than the $20 limit. Pay nothing until the cook has an answer.",
+							"es": "$1.50 de más en 50 cajas son $75, más que el límite de $20. No se paga hasta que la cocina tenga una respuesta."
+						},
+						"errors": {
+							"ok": {
+								"en": "Compare the price with the order.",
+								"es": "Compara el precio con el pedido.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"f2.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "$1.50 over on 50 crates is $75, more than the $20 limit. Pay nothing until the cook has an answer.",
+							"es": "$1.50 de más en 50 cajas son $75, más que el límite de $20. No se paga hasta que la cocina tenga una respuesta."
+						},
+						"errors": {
+							"775": {
+								"en": "That is their price. The order says $14.",
+								"es": "Ese es su precio. El pedido dice $14.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"t1.find": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Nobody at the school ordered toner.",
+							"es": "Nadie en la escuela pidió tóner."
+						},
+						"errors": {
+							"ok": {
+								"en": "Which order does it belong to? There is none.",
+								"es": "¿A qué pedido pertenece? A ninguno.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					},
+					"t1.pay": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nobody at the school ordered toner.",
+							"es": "Nadie en la escuela pidió tóner."
+						},
+						"errors": {
+							"96": {
+								"en": "Small sums nobody ordered are how this trick works.",
+								"es": "Sumas pequeñas que nadie pidió: así funciona este truco.",
+								"misconception": "invoice_is_truth"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "owe",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Pays what the paper says.",
+							"es": "Paga lo que dice el papel."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Takes off returns and price cuts.",
+							"es": "Descuenta devoluciones y rebajas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.owed",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also gets the discount and its last day right.",
+							"es": "Además acierta el descuento y su último día."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s3:ok.agreed",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "match",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A bad bill gets paid.",
+							"es": "Se paga una factura mala."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Stops the four bills that must not be paid, and pays the one that agrees.",
+							"es": "Detiene las cuatro facturas que no deben pagarse y paga la que coincide."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.d7b.pay",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.v3.pay",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.p9.pay",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.t4.pay",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.s20.pay",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every bill: the right finding and the right sum.",
+							"es": "En cada factura, el hallazgo y la suma correctos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "weigh",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Sees no price in waiting or in paying too soon.",
+							"es": "No ve el precio de esperar ni el de pagar demasiado pronto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts what waiting costs others.",
+							"es": "Cuenta lo que esperar cuesta a otros."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.b",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Compares all three ways.",
+							"es": "Compara las tres opciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rule",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The rule lets big losses through.",
+							"es": "La regla deja pasar pérdidas grandes."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Losses stay low and big equipment is always checked.",
+							"es": "Las pérdidas son bajas y los equipos caros siempre se comprueban."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.loss",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.equip.check",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Two clerks can also do the work, and every line has a reason.",
+							"es": "Además, dos personas pueden con el trabajo y cada línea tiene su motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.loss",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.equip.check",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "owe",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.m32.pay",
+								"eq": true
+							},
+							{
+								"metric": "ok.b8.pay",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "match",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.may.pay",
+								"eq": true
+							},
+							{
+								"metric": "ok.f2.pay",
+								"eq": true
+							},
+							{
+								"metric": "ok.t1.pay",
+								"eq": true
+							},
+							{
+								"metric": "ok.c5.pay",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "invoice_is_truth",
+			"title": {
+				"en": "An invoice says what you owe",
+				"es": "La factura dice lo que debes"
+			},
+			"explain": {
+				"en": "It says what someone asks for. The order and the receipt say what you owe.",
+				"es": "Dice lo que alguien pide. El pedido y la recepción dicen lo que debes."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.invoice_is_truth",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "arrived_is_accepted",
+			"title": {
+				"en": "What arrived is what you pay for",
+				"es": "Lo que llegó es lo que se paga"
+			},
+			"explain": {
+				"en": "Only accepted units count. Damaged and returned goods come off.",
+				"es": "Solo cuentan las unidades aceptadas. Lo dañado y lo devuelto se resta."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.arrived_is_accepted",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "discount_on_all",
+			"title": {
+				"en": "The discount is on the whole invoice",
+				"es": "El descuento es sobre toda la factura"
+			},
+			"explain": {
+				"en": "It is on what you still owe after returns.",
+				"es": "Es sobre lo que aún debes tras las devoluciones."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.discount_on_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "new_number",
+			"title": {
+				"en": "A new invoice number is a new bill",
+				"es": "Un número nuevo es una factura nueva"
+			},
+			"explain": {
+				"en": "Compare supplier, order, units and sum, not only the number.",
+				"es": "Compara proveedor, pedido, unidades y suma, no solo el número."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.new_number",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_receipt",
+			"title": {
+				"en": "One order has one receipt",
+				"es": "Un pedido tiene una sola recepción"
+			},
+			"explain": {
+				"en": "Orders often come in parts. Add up all the receipts first.",
+				"es": "Los pedidos suelen llegar por partes. Suma antes todas las recepciones."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_receipt",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "phone_is_receipt",
+			"title": {
+				"en": "Someone saw it, so it was received",
+				"es": "Alguien lo vio, así que se recibió"
+			},
+			"explain": {
+				"en": "A receipt is a count with a name and a date.",
+				"es": "Una recepción es un conteo con nombre y fecha."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.phone_is_receipt",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hold_is_free",
+			"title": {
+				"en": "Holding a bill costs nothing",
+				"es": "Retener una factura no cuesta nada"
+			},
+			"explain": {
+				"en": "Lost discounts, angry suppliers and stopped lines cost money too.",
+				"es": "Los descuentos perdidos, los proveedores enfadados y las líneas paradas también cuestan."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hold_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "credit_comes",
+			"title": {
+				"en": "Pay now, the supplier will send the money back",
+				"es": "Paga ahora, el proveedor devolverá el dinero"
+			},
+			"explain": {
+				"en": "Once paid, the wish to correct it is gone. Count how often it really came back.",
+				"es": "Una vez cobrado, ya no hay prisa por corregirlo. Cuenta cuántas veces volvió de verdad."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.credit_comes",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "check_all",
+			"title": {
+				"en": "The safest rule checks everything",
+				"es": "La regla más segura lo comprueba todo"
+			},
+			"explain": {
+				"en": "A full match on tiny bills takes 600 minutes to save $24. That time is missing where the money is.",
+				"es": "Comprobar a fondo las compras pequeñas lleva 600 minutos para ahorrar $24. Ese tiempo falta donde está el dinero."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.small.check",
+						"eq": "three"
+					}
+				]
+			}
+		},
+		{
+			"id": "trust_regular",
+			"title": {
+				"en": "Known suppliers and big names need no check",
+				"es": "Los proveedores conocidos no necesitan control"
+			},
+			"explain": {
+				"en": "A wrong bill can be an honest slip, so it can come from anyone. Check where the money is.",
+				"es": "Una factura errónea puede ser un descuido, así que puede venir de cualquiera. Controla donde está el dinero."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.trust_regular",
+						"eq": true
+					},
+					{
+						"metric": "pick.parts.check",
+						"eq": "inv"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: hand out one order, one receipt and one invoice that disagree. Who spots it first?",
+					"es": "Calentamiento: reparte un pedido, una recepción y una factura que no coinciden. ¿Quién lo ve antes?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone. Why is the discount not 5% of $8,000?",
+					"es": "Caso 1 a solas. ¿Por qué el descuento no es el 5% de $8,000?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs: one reads the papers, one fills in the table.",
+					"es": "Caso 2 en parejas: una persona lee los papeles y otra rellena la tabla."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 3. Say in one sentence who pays the price of waiting.",
+					"es": "Caso 3. Di en una frase quién paga el precio de esperar."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 in threes: buyer, storekeeper and clerk each defend one line.",
+					"es": "Caso 4 en grupos de tres: compras, almacén y administración defienden una línea cada uno."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which bill would have been paid where you work?",
+					"es": "Cierre: ¿qué factura se habría pagado en tu trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The same person orders and signs the receipt. What could go wrong, even with an honest person?",
+				"es": "La misma persona hace el pedido y firma la recepción. ¿Qué puede salir mal, incluso con alguien honrado?"
+			},
+			{
+				"en": "A small supplier needs the money this week, and its papers are untidy. What do you owe them besides the sum?",
+				"es": "Un proveedor pequeño necesita el dinero esta semana y sus papeles están desordenados. ¿Qué le debes además de la suma?"
+			},
+			{
+				"en": "Where would you set the price limit, and who should be able to change it?",
+				"es": "¿Dónde pondrías el límite de precio y quién debería poder cambiarlo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Purchasing; accounting information systems; internal control",
+				"es": "Compras; sistemas de información contable; control interno"
+			}
+		],
+		"reading": [
+			{
+				"cite": "OpenStax (Rice University), Principles of Accounting, Volume 1: Financial Accounting, 2019, section 6.3 (purchase returns, allowances and discounts)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Texas at El Paso, Disbursement Services, 'Three-Way Match Frequently Asked Questions', web page, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Texas Tech University, Operating Policy and Procedure OP 72.11, 'Payment of Purchase Orders', 22 October 2026, sections 3 to 5",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Virginia Tech, Accounts Payable Procedure 20310f, 'Payment Tolerance', revised 2 February 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Northwestern University, 'Match Exception Rules for NUFinancials', web page, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Kentucky, Purchasing Division, document 08-03, 'MRBR Reconcile Invoice and Goods Receipt Posting', no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

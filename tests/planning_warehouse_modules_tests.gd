@@ -50,7 +50,7 @@ func all_slips_named(m: Dictionary) -> void:
 		for sid in x.exposed_by:
 			var s: Dictionary=Module.scenario(m,sid)
 			for i in s.task.get("items",[]):
-				if i.get("errors",[]).any(func(e): return e.misconception==x.id): found=true
+				if i.get("errors",[]).any(func(e): return e.get("misconception","")==x.id): found=true
 			if s.task.type=="register":
 				for rule in Module.register_spec(m,sid).get("answer",{}).get("cells",{}).values():
 					if rule.get("errors",{}).values().any(func(e): return str(e.get("misconception",""))==x.id): found=true
