@@ -6,7 +6,7 @@ Modules aim at a draft [college-level standard](planning/college-level-standard.
 
 A module is **one JSON file** in `Training/modules/`. You write data, not code. If you need a new formula, add it to the statistics library with a worked-example test.
 
-The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. The other 57 files in `Training/modules/` (count on 22 December 2026) are draft lessons. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
+The format example is `Training/modules/framework-example.json`. It is marked **framework example**: it shows the format and teaches no method. Copy it to start. Every other file in `Training/modules/` is a draft lesson. Players can open them under **Learn → Method modules**. No subject expert has reviewed any of them.
 
 ## Copy MA1
 
@@ -19,6 +19,10 @@ The format example is `Training/modules/framework-example.json`. It is marked **
 5. A Create task: a register with `consequence` and `criteria`, and a test that two different plans pass and an unsafe one fails.
 
 The instructor pack needs no work: it is built from the file.
+
+## Write it as a short script
+
+A lesson file is long, and typing its JSON by hand invites slips. `harness/lesson_builder.py` has one helper for each part (`source`, `number`, `choice`, `register`, `cell`, `item`, `scenario`, `level`, `misconception`) and `module(...)`, which writes `Training/modules/<id>.json`, always as an unreviewed draft. Start your script with `from harness.lesson_builder import *` and run it from the repository folder; `harness/tests/test_lesson_builder.py` holds a complete small example. Give both languages to `T("...", "...")`. Write figures in the Spanish text the English way ($8,000.50): the builder turns them into 8.000,50 $. Commit the lesson file; the script does not have to be kept.
 
 ## The four pieces
 
