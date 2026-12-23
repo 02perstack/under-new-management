@@ -3,7 +3,7 @@
 python harness/issue_status.py          # show what would change
 python harness/issue_status.py --write  # apply (needs `gh` signed in)
 
-It reads records (requirement rows, merged PRs, sub-issues, labels). It does not
+It reads records (requirement rows, merged and open PRs, sub-issues, labels). It does not
 read code against each acceptance criterion, and the comment says so.
 """
 import collections
@@ -47,6 +47,9 @@ def classify(labels, children, rows=(), catalogued=0):
     # Open direct requirements also contradict a ready-to-close status.
     if catalogued or any(r["status"] != "implemented" for r in rows):
         return "status:to-build"
+    # The lesson is built; what is left is a check by a person who knows the method.
+    if "draft-built" in labels:
+        return "status:waiting-person"
     if children and all(c["state"] == "CLOSED" for c in children):
         return "status:ready-to-close"
     return "status:to-build"
@@ -66,7 +69,7 @@ def rows_for(number, rows):
     return [r for r in rows if ref.search(f"{r.get('owner', '')} {r.get('description', '')}")]
 
 
-def comment(status, children, prs, rows, catalogued=0):
+def comment(status, children, prs, rows, catalogued=0, open_prs=()):
     lines = [MARKER, f"**Status: {LABELS[status][0].lower()}** (`{status}`)", ""]
     if children:
         left = [f"#{c['number']}" for c in children if c["state"] != "CLOSED"]
@@ -76,6 +79,8 @@ def comment(status, children, prs, rows, catalogued=0):
         lines.append(f"- Catalogued methods not started (outside the linked sub-issue count): {catalogued}.")
     lines.append("- Merged PRs naming this issue: "
                  + (", ".join(f"#{n}" for n in sorted(prs)) if prs else "none found") + ".")
+    if open_prs:
+        lines.append("- Open PRs naming this issue: " + ", ".join(f"#{n}" for n in sorted(open_prs)) + ".")
     if rows:
         done = sum(r["status"] == "implemented" for r in rows)
         waiting = [r["id"] for r in rows if r["status"] != "implemented"]
@@ -96,8 +101,8 @@ def fetch():
              "nodes{number body labels(first:30){nodes{name}} subIssues(first:100){nodes{number state}}}}}}")
     issues = [json.loads(line) for line in gh("api", "graphql", "--paginate", "-f", f"query={query}",
                                               "--jq", ".data.repository.issues.nodes[]").splitlines()]
-    prs = json.loads(gh("pr", "list", "--repo", REPO, "--state", "merged", "--limit", "5000",
-                        "--json", "number,title,body"))
+    prs = json.loads(gh("pr", "list", "--repo", REPO, "--state", "all", "--limit", "5000",
+                        "--json", "number,title,body,state"))
     mine = {}
     for line in gh("api", "--paginate", f"repos/{REPO}/issues/comments?per_page=100",
                    "--jq", ".[] | {id, issue_url, body}").splitlines():
@@ -112,7 +117,8 @@ def main(write):
     rows = json.loads((root / "requirements.json").read_text(encoding="utf-8"))
     rows = rows["requirements"] if isinstance(rows, dict) else rows
     issues, prs, mine = fetch()
-    links = pr_links(prs)
+    links = pr_links(pr for pr in prs if pr["state"] == "MERGED")
+    open_links = pr_links(pr for pr in prs if pr["state"] == "OPEN")
     if write:
         for name, (description, colour) in LABELS.items():
             gh("label", "create", name, "--repo", REPO, "--force", "-d", description, "-c", colour)
@@ -127,7 +133,7 @@ def main(write):
         catalogued = catalogued_methods(issue.get("body"))
         status = classify(labels, children, direct_rows, catalogued)
         totals[status] += 1
-        body = comment(status, children, links.get(number), direct_rows, catalogued)
+        body = comment(status, children, links.get(number), direct_rows, catalogued, open_links.get(number, ()))
         stale = [n for n in labels if n in LABELS and n != status]
         old = mine.get(number)
         if status in labels and not stale and old and old["body"] == body:
