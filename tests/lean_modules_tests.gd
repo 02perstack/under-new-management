@@ -118,6 +118,10 @@ func run() -> void:
 	var m16: Dictionary=p16.module
 	# Printed figure: Lean Enterprise Institute, Lexicon, "Overall Equipment Effectiveness": 0.90 x 0.95 x 0.99 = 84.6%.
 	check(near(want(m16,"s1","lei_pct"),84.6) and near(0.90*0.95*0.99*100.0,84.6,0.05),"LE16: the Lean Enterprise Institute OEE example gives 84.6%")
+	# Printed worked example: Vorne, oee.com: 420 planned min, 47 down, 1.0 s ideal, 19,271 made, 423 rejected = 88.81%, 86.11%, 97.80%, 74.79%. In seconds.
+	var printed: Dictionary=Maintenance.oee(420*60,47*60,373*60,373*60-19271,423)
+	check([printed.availability,printed.performance,printed.quality,printed.oee].map(func(x): return snappedf(x*100.0,0.01))==[88.81,86.11,97.8,74.79],"LE16: the published worked example, factor by factor "+str(printed))
+	check(Module.scenario(m16,"f1").task.items.all(func(i): return m16.rubric.follow_up.outcomes[0].when.all.any(func(w): return w.metric=="ok."+i.id)),"LE16: the unfamiliar case must get all three factors and OEE right")
 	var small: Dictionary={"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}
 	var rejects: Dictionary=small.merged({"l4":"leave","l5":"fix"},true)
 	create(m16,"s4","action",[small,rejects],[["demand",small.merged({"l1":"fix","l2":"leave","l3":"leave","l6":"fix"},true)],["budget",small.merged({"l1":"fix"},true)]],"visible_loss_first",p16)
