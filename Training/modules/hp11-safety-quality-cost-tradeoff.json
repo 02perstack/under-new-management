@@ -110,6 +110,10 @@
 			{
 				"en": "The safety gate is given as yes or no. In practice a safety authority sets it. Costs are given, not estimated. Whether the customer accepts a later date is not known in the game; the accepted choice assumes it can be confirmed before committing. Only one choice is scored, not a full matrix.",
 				"es": "La puerta de seguridad se da como sí o no. En la práctica la fija una autoridad de seguridad. Los costos se dan, no se estiman. Si el cliente acepta una fecha posterior no se sabe en el juego; la opción aceptada supone que se puede confirmar antes de comprometerse. Solo se califica una elección, no una matriz completa."
+			},
+			{
+				"en": "Only the make-or-buy task repeats a published example. The units short, the extra cost and the contribution left are simple sums on invented figures, not checked against a published one.",
+				"es": "Solo la tarea de fabricar o comprar repite un ejemplo publicado. Las unidades que faltan, el costo adicional y la contribución restante son cuentas simples con cifras inventadas, sin comprobar con un ejemplo publicado."
 			}
 		]
 	},

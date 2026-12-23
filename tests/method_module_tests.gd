@@ -91,6 +91,11 @@ func run() -> void:
 	check(not r.metrics.complete and r.items[0].explain=="Not answered." and r.metrics.items_pct==0.0,"no answer is wrong, not guessed")
 	r=Module.check_task(m,"s3",{"state":{"cells":{"crane.sev":4},"order":["crane","press","label"]}},"en")
 	check(r.has("register") and r.metrics["ok.crane.sev"]==true and r.metrics.complete==false and r.items.size()==2,"a register task is marked by the register builder")
+	var slipped: Dictionary=m.duplicate(true)
+	slipped.registers.risk.answer.cells["crane.sev"]["errors"]={"1":{"en":"That is the easy score.","es":"Esa es la puntuación fácil.","misconception":"easy_score"}}
+	for given in [[1,true],[1.0,true],[2,false],[4,false]]: # number columns hold floats
+		r=Module.check_task(slipped,"s3",{"state":{"cells":{"crane.sev":given[0]},"order":["crane","press","label"]}},"en")
+		check(r.metrics.get("misconception.easy_score",false)==given[1],"a register slip names its misconception only for that answer: %s" % str(given[0]))
 	# Chart and decision tasks, on a copy.
 	var copy: Dictionary=m.duplicate(true)
 	copy.scenarios[0].task={"type":"chart","items":[{"id":"bar1","label":"Bar 1","expect":{"value":4},"tolerance":0.5,"why":"Count the first bin."},{"id":"bar2","label":"Bar 2","expect":{"value":7},"tolerance_pct":10,"why":"Count the second bin."}]}

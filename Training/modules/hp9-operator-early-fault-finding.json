@@ -112,6 +112,10 @@
 			{
 				"en": "Each observation has one route. Real cases can need more than one step. The seven-day count is given, not pulled from logs. Authorization levels differ by site and the module uses one set. The repeat rule, two sightings in seven days after an earlier action, is this lesson's own, not a published one. Task minutes in the plan are invented.",
 				"es": "Cada observación tiene una vía. En la práctica puede hacer falta más de un paso. El conteo de siete días se da, no se saca de registros. Los niveles de autorización cambian por sitio y el módulo usa uno solo. La regla de repetición, dos avistamientos en siete días tras una acción previa, es de esta lección, no una publicada. Los minutos de las tareas del plan son inventados."
+			},
+			{
+				"en": "Only the conveyor figures in the first task come from a published study. The last task just counts invented notes, so there is no published example to check it against.",
+				"es": "Solo las cifras de la cinta de la primera tarea vienen de un estudio publicado. La última tarea solo cuenta notas inventadas, así que no hay un ejemplo publicado con el que comprobarla."
 			}
 		]
 	},

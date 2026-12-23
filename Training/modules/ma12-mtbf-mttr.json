@@ -75,6 +75,14 @@
 			"url": "https://folk.ntnu.no/bo/TMA4275/2014v/TMA4275-Slides5-2014.pdf",
 			"jurisdiction": "Norway",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Reliable Media and Ramsey, M., 'How to Calculate MTBF and MTTR', Reliamag, last updated 7 December 2026: 714 h and 3.33 h give an inherent availability of 99.54%; 1,040 scheduled hours with 5 failures give 205 h, 3 h and 15 h down",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://reliamag.com/topics/guides/how-to-calculate-mtbf-mttr",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"disagreements": [
@@ -85,6 +93,10 @@
 		{
 			"en": "How much to assume. The Colorado State notes assume a constant failure rate throughout, while noting that failures rise again with wear-out. The NTNU slides estimate survival from censored records without assuming any shape. When failures bunch, do not trust one MTBF.",
 			"es": "Cuánto suponer. Los apuntes de Colorado State suponen siempre una tasa de fallos constante, aunque señalan que los fallos vuelven a subir con el desgaste. Las diapositivas de la NTNU estiman la supervivencia a partir de registros censurados sin suponer ninguna forma. Si los fallos se agrupan, no te fíes de un solo MTBF."
+		},
+		{
+			"en": "What counts as repair time. Reliamag separates active repair (3.33 h) from the whole time down (6 h) and gets 99.54% or 99.17% for the same pump. This module uses the average repair time given.",
+			"es": "Qué cuenta como tiempo de reparación. Reliamag separa la reparación activa (3,33 h) del tiempo total parado (6 h) y obtiene 99,54 % o 99,17 % con la misma bomba. Este módulo usa el tiempo medio de reparación dado."
 		}
 	],
 	"scope": {
@@ -104,6 +116,10 @@
 			{
 				"en": "The failure rate is treated as constant, so MTBF is total hours divided by failures. Hours are operating hours, not calendar hours. A unit still running counts only if it was left running or taken out for a reason unrelated to being about to fail. Repairs are taken as the average repair time, and availability is the long-run figure. Where failures bunch together the number is only a rough guide.",
 				"es": "La tasa de fallos se trata como constante, así que el MTBF son las horas totales entre los fallos. Las horas son horas en marcha, no de calendario. Una unidad en marcha cuenta solo si siguió funcionando o se retiró por un motivo que no tenga que ver con estar a punto de fallar. Las reparaciones se toman como el tiempo medio y la disponibilidad es la cifra a largo plazo. Si los fallos se agrupan, el número es solo orientativo."
+			},
+			{
+				"en": "Published examples checked: MTTF with units still running (Breneman), and availability and expected downtime (Reliamag). The money figures are this module's own.",
+				"es": "Ejemplos publicados comprobados: el MTTF con unidades aún en marcha (Breneman), y la disponibilidad y la parada esperada (Reliamag). Las cifras de dinero son propias del módulo."
 			}
 		]
 	},
