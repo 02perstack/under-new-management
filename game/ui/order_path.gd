@@ -32,7 +32,7 @@ static func text(model, job: Dictionary) -> String:
 		L.f("%s asked for %d × %s. You promised it by %s.",[who,int(job.get("ordered_units",job.get("units",1))),what,clock(int(job.due))]),""]
 	var route: Array=job.get("route",range(model.CORE_STAGES))
 	var delivered: bool=job.status=="Delivered"
-	var released: bool=not OrderStatus.is_unreleased(job) or int(job.stage)>0
+	var released: bool=not OrderStatus.is_unreleased(job) or int(job.get("route_index",job.stage))>0 # a route may start after Cutting
 	# Rows are material, one per stage, then the customer; `done` counts the rows behind the order.
 	var done: int=1+int(job.get("route_index",mini(int(job.stage),route.size())))
 	if OrderStatus.is_outbound(job): done=route.size()+1
