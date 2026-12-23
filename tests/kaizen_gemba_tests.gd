@@ -206,7 +206,7 @@ func claims_from_the_floor() -> void:
 		var m=Model.new()
 		if file=="": m.start_business(1)
 		else: m=load_scenario(file)
-		var walks: int=0
+		var walks: int=FLOORS.find(file)*100 # its own draws: with the same minutes and counts every floor would repeat one row of luck
 		for minute in 130:
 			m.tick()
 			if minute%7!=0: continue
@@ -368,7 +368,7 @@ func claim_on_the_floor() -> void:
 	# The answer stays off the screen, and a game loaded in the middle goes on with the same claim.
 	check(not game.hud.worker_card.visible,"no order card gives the reason away")
 	m=Model.new()
-	m.s=JSON.parse_string(JSON.stringify(game.model.s))
+	m.s=SaveValidation.normalize(JSON.parse_string(JSON.stringify(game.model.s)))
 	game.model=m
 	game.refresh()
 	check(claims.walking() and claims.bar.visible and claims.bar_text.text.contains("Priority harness waits."),"a loaded game goes on with the claim")
@@ -411,7 +411,8 @@ func claim_on_the_floor() -> void:
 	game.hud.hunt.finish()
 	claims.start()
 	check(claims.walking() and not game.hud.hunt.bar.visible,"a new walk clears the other one's debrief")
-	# The whole walk with keys.
+	# The whole walk with keys. The buttons rest for a moment after a ruling, and then Tab must find them again.
+	await create_timer(0.7).timeout
 	game.shell.close_menu()
 	game.set_keyboard_floor(true)
 	game.hover=m.cell_vec(m.s.stations[bench].cell)
@@ -427,6 +428,11 @@ func claim_on_the_floor() -> void:
 	await press_key(KEY_ENTER)
 	await press_key(KEY_ENTER)
 	check(claims.debriefing() and m.s[C.KEY].verdict=="wrong","Enter rules, and a second Enter does not wipe the debrief")
+	await create_timer(0.7).timeout
+	for step in 60:
+		if root.gui_get_focus_owner()==claims.finish_button: break
+		await press_key(KEY_TAB)
+	check(root.gui_get_focus_owner()==claims.finish_button,"Tab reaches the next claim once its button works again")
 	claims.close()
 	# Every card and the bar keep clear of the tools and the bottom buttons, in both languages.
 	var was: Vector2i=root.size

@@ -145,12 +145,15 @@ func show_kinds() -> void:
 	buttons.undo.text=L.t("Undo")
 	back_button.text=L.t("Close")
 
-## What you would rule on: only the notes taken as fact. A phone has room for three.
+## A phone's card has room for three.
+func fit(lines: Array) -> String:
+	var most: int=3 if UiTheme.phone_window(UiTheme.window_pixels(main.get_window())) else lines.size()
+	return "\n".join(lines.slice(0,most))+(" (+%d)" % (lines.size()-most) if lines.size()>most else "")
+
+## What you would rule on: only the notes taken as fact.
 func facts(rows: Array, notes: Array) -> String:
 	var taken: Array=range(rows.size()).filter(func(index): return notes[index]["as"]=="fact").map(func(index): return L.t("Fact")+" · "+say(rows[index]))
-	if taken.is_empty(): return L.t("You noted no fact here.")
-	var most: int=3 if UiTheme.phone_window(UiTheme.window_pixels(main.get_window())) else taken.size()
-	return "\n".join(taken.slice(0,most))+(" (+%d)" % (taken.size()-most) if taken.size()>most else "")
+	return fit(taken) if not taken.is_empty() else L.t("You noted no fact here.")
 
 func show_result() -> void:
 	var at: int=main.selected_station
@@ -158,10 +161,11 @@ func show_result() -> void:
 	var kind: int=int(main.model.s.stations[at].kind)
 	var rows: Array=Claim.rows_at(main.model,at)
 	var lines: Array=[]
+	var slips: Array=[] # last, so what was proven and what to do next always fit
 	if kind==int(walk.truth.kind): lines.append(L.t(Claim.CAUSES[walk.truth.cause].next)) # the bar says what holds the order
 	for index in rows.size():
 		var slip: Array=result.slips.filter(func(row): return row.station==at and row.row==index)
-		if not slip.is_empty(): lines.append(L.f("%s, not %s · %s",[L.t(SORT_NAMES[rows[index].is][0]),L.t(SORT_NAMES[slip[0]["as"]][0]).to_lower(),say(rows[index])]))
+		if not slip.is_empty(): slips.append(L.f("%s, not %s · %s",[L.t(SORT_NAMES[rows[index].is][0]),L.t(SORT_NAMES[slip[0]["as"]][0]).to_lower(),say(rows[index])]))
 		elif rows[index].is=="fact" and [walk.claim,walk.truth].any(func(row): return Claim.settles(rows[index],row,kind)):
 			lines.append(L.f("Found · %s" if notes_at(at).size()>index else "Missed · %s",say(rows[index])))
-	intro.text="\n".join(lines) if not lines.is_empty() else L.t("Nothing here was needed to decide.")
+	intro.text=fit(lines+slips) if not (lines+slips).is_empty() else L.t("Nothing here was needed to decide.")

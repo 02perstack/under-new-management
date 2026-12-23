@@ -152,7 +152,9 @@ func settle() -> void:
 	if not home.is_empty(): travel(home) # the whole floor is the debrief
 	# The same buttons start the next walk or clear this debrief: a double press must not.
 	for button in [finish_button,close_button]: button.disabled=true
-	main.get_tree().create_timer(0.6).timeout.connect(func(): for button in [finish_button,close_button]: button.disabled=false)
+	main.get_tree().create_timer(0.6).timeout.connect(func():
+		for button in [finish_button,close_button]: button.disabled=false
+		main.hud.update_focus_chain()) # Tab passes a button that was disabled when the order was made
 
 func close() -> void:
 	shown=null
