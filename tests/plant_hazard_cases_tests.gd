@@ -1,6 +1,6 @@
 extends SceneTree
-## #497-#531 plant hazard learning scenarios: authored data for all 32. #497-#504 and the sixteen lessons in PLAYED: each
-## response played on its own fresh model (hazard_lesson.gd). The other eight: their hazard left running and stopped.
+## #497-#531 plant hazard learning scenarios: authored data for all 32, and each response played on its own fresh model
+## (hazard_lesson.gd).
 
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
@@ -8,10 +8,6 @@ const FILE="res://Training/plant-hazards/plant-hazard-cases.json"
 const DIR="res://Training/plant-hazards/"
 const ISSUES=[497,498,499,500,501,502,503,504]
 const DRAFTS=[506,507,508,509,510,511,512,513,515,516,517,518,519,520,521,522,524,525,526,527,528,529,530,531]
-## The later lessons whose hazard is measured left running and stopped, but not response by response.
-const MEASURED=[506,507,509,515,518,521,522,524]
-## The later lessons where each of the three responses is played.
-const PLAYED=[508,510,511,512,513,516,517,519,520,525,526,527,528,529,530,531]
 const REVIEW="not reviewed by a qualified person"
 const GRAPHIC="\\b(blood|dead|death|killed|amput\\w*|fatal\\w*|gore|crush\\w*)\\b"
 var failures: Array[String]=[]
@@ -39,8 +35,6 @@ func _initialize() -> void:
 ## ACC-4601, ACC-4602: the 24 later lessons.
 func drafts() -> void:
 	var issues: Array=[]
-	var measured: Array=[]
-	var played: Array=[]
 	for file in DirAccess.get_files_at(DIR):
 		if not file.begins_with("draft-cases") or not file.ends_with(".json"): continue
 		var doc: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(DIR+file))
@@ -48,20 +42,12 @@ func drafts() -> void:
 			issues.append(int(entry.issue))
 			content(entry)
 			entry.run=doc.run
-			if entry.has("sim"):
-				played.append(int(entry.issue))
-				responses(entry)
-				continue
-			measured.append(int(entry.issue))
-			check(entry.sim_hazard in Safety.REPORT_HAZARDS,str(entry.id)+" uses a hazard label the report book accepts")
-			var stopped: Dictionary=Lesson.play(entry,{"pattern":"stop_fix"})
-			var running: Dictionary=Lesson.play(entry,{"pattern":"keep_running"})
-			check(running.exposed>0 and not running.restarted,"%s: left running, the hazard keeps people exposed (%d minutes)" % [entry.id,running.exposed])
-			check(stopped.exposed==0 and stopped.refused_early and stopped.restarted,str(entry.id)+": stopped, nobody is exposed and the restart waits for evidence")
-	check(issues==DRAFTS and measured==MEASURED and played==PLAYED,"one lesson for each later issue, sixteen played and eight measured: %s %s %s" % [issues,played,measured])
+			check(entry.has("sim"),str(entry.id)+" has steps to play")
+			if entry.has("sim"): responses(entry)
+	check(issues==DRAFTS,"one played lesson for each later issue: %s" % [issues])
 
-## ACC-4604 to ACC-4619: the first fact a lesson shows is its risk. The response that is not defensible must measure the
-## most of it, the two defensible ones must differ, and nothing the lesson asked for may have been refused.
+## ACC-4604 to ACC-4619, ACC-4740 to ACC-4747: the first fact a lesson shows is its risk. The response that is not
+## defensible must measure the most of it, the two defensible ones must differ, and nothing may have been refused.
 func responses(entry: Dictionary) -> void:
 	var id: String=str(entry.id)
 	var facts: Array=Lesson.shown(entry)

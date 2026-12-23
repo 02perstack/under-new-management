@@ -140,6 +140,7 @@ static func act(model, action: Array, out: Dictionary) -> void:
 			out.leave=int(s.minute)+ceili(Drills.data(model).runs.back().seconds/60.0)
 			out.outside=int(action[2])
 		"alarm": out.alarm=int(s.minute)
+		"all_clear": out.erase("alarm") # somebody stayed inside until it was safe
 		"contractor":
 			need(out,Authority.add_contractor(model,"Contractor","Motor service",[0]),"added")
 			need(out,Authority.sign(model,0,true),"signed in")

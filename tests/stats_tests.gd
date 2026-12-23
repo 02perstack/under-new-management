@@ -79,6 +79,7 @@ func run() -> void:
 	quality()
 	capability()
 	gauge()
+	periods()
 
 	if failures.is_empty():
 		print("PASS: stats %d checks: ACC-1700" % checks)
@@ -118,3 +119,13 @@ func gauge() -> void:
 	var study: Dictionary=Stats.gauge_rr(0.234,0.166,0.200,3,4,3)
 	check(near(study.repeatability,0.0912,0.0002) and near(study.reproducibility,0.110,0.0005) and near(study.rr,0.143,0.0005) and near(study.repeat_share,41.0,0.5),"Koretsky: repeatability 0.0912, reproducibility 0.110, R&R 0.143 mil, 41% repeatability")
 	check(Stats.gauge_rr(1,1,1,1,4,3).has("error") and not Stats.ok(Stats.pooled_sd([])),"a study with one part, or no groups, is refused")
+
+## #683. Printed figures: Gardner, University of Houston, Operations Management text, figure 4-1, part X552-6: 50 in stock with 20
+## allocated, safety stock 50, lots of 100, lead time 1. The printed releases also add 2% for yield, which is left out here.
+func periods() -> void:
+	var plan: Dictionary=Stats.mrp([50,100,220,175,0,190,120,120],[75],50-20,1,100,50)
+	check(plan.net==[0.0,95.0,215.0,90.0,0.0,180.0,100.0,120.0] and plan.receipts==[0.0,100.0,300.0,100.0,0.0,200.0,100.0,200.0],"Gardner 4-1: net need and planned receipts "+str(plan))
+	check(plan.projected==[55.0,55.0,135.0,60.0,60.0,70.0,50.0,130.0] and plan.releases==[100.0,300.0,100.0,0.0,200.0,100.0,200.0,0.0],"Gardner 4-1: stock left, and releases one week earlier")
+	check(Stats.mrp([10,20],[],0,1).past_due==10.0 and Stats.mrp([],[],5,1).net.is_empty(),"what should have been ordered before week 1 is past due")
+	check(Stats.project(10,[0,5],[4,12])==[6.0,-1.0],"stock below zero is what is missing")
+	check(Stats.call_named("mrp",[[50,100],[75],30,1,100,50,"releases",1]).value==100.0 and Stats.call_named("mrp",[[50],[],0,1,1,0,"net",2]).has("error"),"module data can name one figure of the plan")

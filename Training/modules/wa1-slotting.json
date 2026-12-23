@@ -1,0 +1,2067 @@
+{
+	"id": "wa1-slotting",
+	"kind": "method_module",
+	"method_id": "WA1",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Slotting and Pick-Face Design (WA1)",
+		"es": "Ubicación de artículos y diseño del picking (WA1)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Sorting items by how often they are used (SU2). Multiplying and adding.",
+		"es": "Clasificar artículos por su uso (SU2). Multiplicar y sumar."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out trips for each place and metres walked from a map with a stated walking rule.",
+				"es": "Calcular viajes por sitio y metros andados a partir de un plano con una regla de recorrido."
+			}
+		},
+		{
+			"id": "compare",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare orders of items to see why the busiest one does not always belong in front.",
+				"es": "Comparar órdenes de artículos para ver por qué el más pedido no siempre va delante."
+			}
+		},
+		{
+			"id": "place",
+			"bloom": "create",
+			"text": {
+				"en": "Lay out a small store that cuts walking and respects weight, danger and queues.",
+				"es": "Distribuir un almacén pequeño que reduzca lo andado y respete peso, peligro y colas."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge proposed moves by what they save, what they cost and whether they are safe.",
+				"es": "Juzgar cambios propuestos por lo que ahorran, lo que cuestan y si son seguros."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Kay, M. G. (North Carolina State University), ISE 453 Design of Production, Logistics, and Service Systems, lecture slides 'Dedicated Storage Assignment', pages 162-169, no edition printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://mgkay.github.io/ise453/slides/ISE453S20-14.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 3.3, 6.2.2 and 10.2",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.warehouse-science.com/book/editions/wh-sci-0.98.1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Le-Duc, T. (Erasmus University Rotterdam), Design and Control of Efficient Order Picking Processes, doctoral thesis, 2005, sections 1.2 and 1.3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repub.eur.nl/pub/6910/EPS2005064LIS_9058920941_LEDUC.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Schuur, P. C., 'The worst-case performance of the Cube per Order Index slotting strategy is infinitely bad - A technical note', International Journal of Production Economics, December 2015, abstract only",
+			"status": "confirmed",
+			"type": "journal",
+			"url": "https://iaorifors.com/paper/90234",
+			"jurisdiction": "international",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What comes first. Bartholdi and Hackman say industry agrees that fast items belong in good places, but not on what 'fast' means. They and Kay count trips for each place an item fills, not trips alone.",
+			"es": "Qué va primero. Bartholdi y Hackman dicen que el sector coincide en poner lo rápido en los buenos sitios, pero no en qué significa «rápido». Ellos y Kay cuentan viajes por cada sitio que ocupa un artículo, no solo viajes."
+		},
+		{
+			"en": "How good the rule is. For one item a trip it gives the shortest walk. Schuur shows that with several items a trip there is no limit to how badly it can do.",
+			"es": "Qué tan buena es la regla. Con un artículo por viaje da el recorrido más corto. Schuur muestra que con varios artículos por viaje no hay límite a lo mal que puede salir."
+		},
+		{
+			"en": "Fixed places or shared ones. Kay's example walks least when each item has its own place, but it needs 12 places instead of 9.",
+			"es": "Sitios fijos o compartidos. En el ejemplo de Kay se anda menos si cada artículo tiene su sitio, pero hacen falta 12 sitios en lugar de 9."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Trips for each place, there-and-back distance, a full layout under limits, and when moving goods pays.",
+				"es": "Viajes por sitio, distancia de ida y vuelta, una distribución completa con límites y cuándo compensa mover género."
+			},
+			{
+				"en": "Case 1 uses the figures of a North Carolina State University example. The map and the figures of the other cases are the module's own.",
+				"es": "El caso 1 usa las cifras de un ejemplo de North Carolina State University. El plano y las cifras de los demás casos son propios del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Several items on one trip (WA2), refilling the places (WA4), choosing racks and trucks (WA10), and traffic rules (WA11).",
+				"es": "Varios artículos en un viaje (WA2), reponer los sitios (WA4), elegir estanterías y carretillas (WA10) y normas de tráfico (WA11)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The map is flat and small. Shelf height, carts passing each other and refilling are left out. One item fills one place in case 2.",
+				"es": "El plano es llano y pequeño. No cuenta la altura, los cruces de carros ni la reposición. En el caso 2 cada artículo ocupa un sitio."
+			},
+			{
+				"en": "Where the method stops working: when people pick many items on one trip, single distances no longer add up to the walk. When demand changes every week, the layout is out of date before the move is done.",
+				"es": "Dónde deja de servir el método: si se recogen muchos artículos en un viaje, las distancias sueltas ya no suman el recorrido. Si la demanda cambia cada semana, la distribución caduca antes de acabar el cambio."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Busy, but bulky",
+				"es": "Muy pedido, pero voluminoso"
+			},
+			"brief": {
+				"en": "Three items share one lane that starts at the dock. Work out which one deserves the front.",
+				"es": "Tres artículos comparten un carril que empieza en el muelle. Calcula cuál merece el frente."
+			},
+			"sheet": [
+				{
+					"en": "Paper fills 4 places and has 24 trips a day. Paint fills 5 and has 7. Glue fills 3 and has 21.",
+					"es": "El papel ocupa 4 sitios y tiene 24 viajes al día. La pintura ocupa 5 y tiene 7. La cola ocupa 3 y tiene 21."
+				},
+				{
+					"en": "Each place is 1 m long. The items stand one behind the other, with no gaps.",
+					"es": "Cada sitio mide 1 m. Los artículos van uno detrás de otro, sin huecos."
+				},
+				{
+					"en": "One trip goes to the middle of the item's row of places and back: twice the metres before it, plus its own length.",
+					"es": "Un viaje va hasta el centro de los sitios del artículo y vuelve: el doble de los metros que hay antes, más su propia longitud."
+				},
+				{
+					"en": "Example: paper at the front, 0 m before it and 4 m long: 4 m a trip. Glue behind it: 2 x 4 + 3 = 11 m.",
+					"es": "Ejemplo: papel al frente, 0 m antes y 4 m de largo: 4 m por viaje. La cola detrás: 2 x 4 + 3 = 11 m."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The trips are an average of the last three months. Glue sells mostly in spring.",
+				"es": "Los viajes son la media de los últimos tres meses. La cola se vende sobre todo en primavera."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "paper",
+						"label": {
+							"en": "Paper: trips for each place it fills",
+							"es": "Papel: viajes por cada sitio que ocupa"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "24 trips / 4 places = 6.",
+							"es": "24 viajes / 4 sitios = 6."
+						},
+						"errors": [
+							{
+								"near": 24,
+								"tolerance": 0,
+								"misconception": "busy_first",
+								"why": {
+									"en": "24 is the trips. Paper also takes 4 good places: 6 trips for each.",
+									"es": "24 son los viajes. El papel también ocupa 4 buenos sitios: 6 viajes por cada uno."
+								}
+							}
+						]
+					},
+					{
+						"id": "glue",
+						"label": {
+							"en": "Glue: trips for each place it fills",
+							"es": "Cola: viajes por cada sitio que ocupa"
+						},
+						"expect": {
+							"value": 7
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "21 trips / 3 places = 7. Glue uses the front better than paper.",
+							"es": "21 viajes / 3 sitios = 7. La cola aprovecha el frente mejor que el papel."
+						},
+						"errors": [
+							{
+								"near": 21,
+								"tolerance": 0,
+								"misconception": "busy_first",
+								"why": {
+									"en": "21 is the trips. Divide by the 3 places it fills.",
+									"es": "21 son los viajes. Divide por los 3 sitios que ocupa."
+								}
+							}
+						]
+					},
+					{
+						"id": "busy",
+						"label": {
+							"en": "Metres a day with paper first, then glue, then paint",
+							"es": "Metros al día con papel primero, luego cola y luego pintura"
+						},
+						"expect": {
+							"value": 460
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Paper 24 x 4 = 96. Glue 21 x 11 = 231. Paint 7 x 19 = 133. Together 460.",
+							"es": "Papel 24 x 4 = 96. Cola 21 x 11 = 231. Pintura 7 x 19 = 133. En total, 460."
+						},
+						"errors": [
+							{
+								"near": 230,
+								"tolerance": 0.5,
+								"misconception": "one_way",
+								"why": {
+									"en": "That is one way. Every trip also comes back.",
+									"es": "Eso es solo la ida. Cada viaje también vuelve."
+								}
+							}
+						]
+					},
+					{
+						"id": "best",
+						"label": {
+							"en": "Metres a day in the best order",
+							"es": "Metros al día en el mejor orden"
+						},
+						"expect": {
+							"value": 436
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Glue first: 21 x 3 = 63. Paper: 24 x 10 = 240. Paint: 7 x 19 = 133. Together 436, although paper has more trips.",
+							"es": "Cola primero: 21 x 3 = 63. Papel: 24 x 10 = 240. Pintura: 7 x 19 = 133. En total 436, aunque el papel tenga más viajes."
+						},
+						"errors": [
+							{
+								"near": 460,
+								"tolerance": 0.5,
+								"misconception": "busy_first",
+								"why": {
+									"en": "That is the order by trips alone. Put the item with the most trips for each place first.",
+									"es": "Ese es el orden solo por viajes. Pon primero el artículo con más viajes por sitio."
+								}
+							},
+							{
+								"near": 218,
+								"tolerance": 0.5,
+								"misconception": "one_way",
+								"why": {
+									"en": "That is one way. Every trip also comes back.",
+									"es": "Eso es solo la ida. Cada viaje también vuelve."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Lay out the store",
+				"es": "Distribuye el almacén"
+			},
+			"brief": {
+				"en": "Items went wherever there was room when they first came in. Give each one a place, so that the pickers walk less. Many layouts work.",
+				"es": "Cada artículo quedó donde había sitio al llegar. Da un sitio a cada uno para que se ande menos. Hay muchas distribuciones válidas."
+			},
+			"sheet": [
+				{
+					"en": "The aisles open 5 m (A), 15 m (B) and 25 m (C) from the dock. Each has places 1, 2 and 3, at 5, 10 and 15 m inside.",
+					"es": "Los pasillos se abren a 5 m (A), 15 m (B) y 25 m (C) del muelle. Cada uno tiene los sitios 1, 2 y 3, a 5, 10 y 15 m hacia dentro."
+				},
+				{
+					"en": "One pick is one trip: from the dock along the front, into the aisle to the place, and back the same way.",
+					"es": "Cada artículo recogido es un viaje: del muelle por el frente, pasillo adentro hasta el sitio, y vuelta por el mismo camino."
+				},
+				{
+					"en": "There and back: A1 20, A2 30, A3 40, B1 40, B2 50, B3 60, C1 60, C2 70 and C3 80 metres.",
+					"es": "Ida y vuelta: A1 20, A2 30, A3 40, B1 40, B2 50, B3 60, C1 60, C2 70 y C3 80 metros."
+				},
+				{
+					"en": "Oil drums weigh 200 kg. The pallet truck reaches only A1, B1 and C1.",
+					"es": "Los bidones de aceite pesan 200 kg. La transpaleta solo llega a A1, B1 y C1."
+				},
+				{
+					"en": "Acid cleaner stays in aisle C, with the spill tray and the eye wash.",
+					"es": "El limpiador ácido se queda en el pasillo C, con la bandeja para derrames y el lavaojos."
+				},
+				{
+					"en": "Above 110 picks a day in aisle A the carts queue.",
+					"es": "Con más de 110 recogidas al día en el pasillo A los carros hacen cola."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The picks come from last month. Two new customers start next week, and nobody knows yet what they will order.",
+				"es": "Las recogidas son del mes pasado. La semana que viene empiezan dos clientes nuevos y nadie sabe aún qué pedirán."
+			},
+			"task": {
+				"type": "register",
+				"register": "layout",
+				"criteria": [
+					{
+						"id": "one_each",
+						"kind": "group_total",
+						"column": "place",
+						"amounts": {
+							"gloves": 1,
+							"tape": 1,
+							"filters": 1,
+							"oil": 1,
+							"valves": 1,
+							"hoses": 1,
+							"acid": 1,
+							"signs": 1
+						},
+						"max": 1,
+						"text": {
+							"en": "Every item has a place of its own.",
+							"es": "Cada artículo tiene su propio sitio."
+						},
+						"why": {
+							"en": "Two items share a place. The second one ends up on the floor, where people trip.",
+							"es": "Dos artículos comparten sitio. El segundo acaba en el suelo, donde la gente tropieza."
+						}
+					},
+					{
+						"id": "walk",
+						"kind": "total",
+						"column": "place",
+						"amounts": {
+							"gloves": {
+								"A1": 1200,
+								"A2": 1800,
+								"A3": 2400,
+								"B1": 2400,
+								"B2": 3000,
+								"B3": 3600,
+								"C1": 3600,
+								"C2": 4200,
+								"C3": 4800
+							},
+							"tape": {
+								"A1": 900,
+								"A2": 1350,
+								"A3": 1800,
+								"B1": 1800,
+								"B2": 2250,
+								"B3": 2700,
+								"C1": 2700,
+								"C2": 3150,
+								"C3": 3600
+							},
+							"filters": {
+								"A1": 600,
+								"A2": 900,
+								"A3": 1200,
+								"B1": 1200,
+								"B2": 1500,
+								"B3": 1800,
+								"C1": 1800,
+								"C2": 2100,
+								"C3": 2400
+							},
+							"oil": {
+								"A1": 400,
+								"A2": 600,
+								"A3": 800,
+								"B1": 800,
+								"B2": 1000,
+								"B3": 1200,
+								"C1": 1200,
+								"C2": 1400,
+								"C3": 1600
+							},
+							"valves": {
+								"A1": 300,
+								"A2": 450,
+								"A3": 600,
+								"B1": 600,
+								"B2": 750,
+								"B3": 900,
+								"C1": 900,
+								"C2": 1050,
+								"C3": 1200
+							},
+							"hoses": {
+								"A1": 200,
+								"A2": 300,
+								"A3": 400,
+								"B1": 400,
+								"B2": 500,
+								"B3": 600,
+								"C1": 600,
+								"C2": 700,
+								"C3": 800
+							},
+							"acid": {
+								"A1": 160,
+								"A2": 240,
+								"A3": 320,
+								"B1": 320,
+								"B2": 400,
+								"B3": 480,
+								"C1": 480,
+								"C2": 560,
+								"C3": 640
+							},
+							"signs": {
+								"A1": 80,
+								"A2": 120,
+								"A3": 160,
+								"B1": 160,
+								"B2": 200,
+								"B3": 240,
+								"C1": 240,
+								"C2": 280,
+								"C3": 320
+							}
+						},
+						"max": 7500,
+						"show": true,
+						"text": {
+							"en": "The pickers walk 7,500 m a day or less (10,890 today).",
+							"es": "Se andan 7.500 m al día o menos (hoy, 10.890)."
+						},
+						"why": {
+							"en": "Too much walking is left. Look for the item with the most picks that is still far away, and swap it.",
+							"es": "Aún se anda demasiado. Busca el artículo con más recogidas que siga lejos y cámbialo."
+						}
+					},
+					{
+						"id": "queue",
+						"kind": "total",
+						"column": "place",
+						"amounts": {
+							"gloves": {
+								"A1": 60,
+								"A2": 60,
+								"A3": 60,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"tape": {
+								"A1": 45,
+								"A2": 45,
+								"A3": 45,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"filters": {
+								"A1": 30,
+								"A2": 30,
+								"A3": 30,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"oil": {
+								"A1": 20,
+								"A2": 20,
+								"A3": 20,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"valves": {
+								"A1": 15,
+								"A2": 15,
+								"A3": 15,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"hoses": {
+								"A1": 10,
+								"A2": 10,
+								"A3": 10,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"acid": {
+								"A1": 8,
+								"A2": 8,
+								"A3": 8,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							},
+							"signs": {
+								"A1": 4,
+								"A2": 4,
+								"A3": 4,
+								"B1": 0,
+								"B2": 0,
+								"B3": 0,
+								"C1": 0,
+								"C2": 0,
+								"C3": 0
+							}
+						},
+						"max": 110,
+						"show": true,
+						"text": {
+							"en": "Aisle A has 110 picks a day or fewer.",
+							"es": "El pasillo A tiene 110 recogidas al día o menos."
+						},
+						"why": {
+							"en": "More than 110 and the pickers queue with their carts. The metres you save are lost in waiting. Move one busy item to aisle B.",
+							"es": "Con más de 110 hay cola de carros. Los metros que ahorras se pierden esperando. Lleva un artículo muy pedido al pasillo B."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Is the move worth it?",
+				"es": "¿Compensa el cambio?"
+			},
+			"brief": {
+				"en": "Another store with the same map gets five proposals. Moving goods takes people away from the orders, so judge each one.",
+				"es": "Otro almacén con el mismo plano recibe cinco propuestas. Mover género quita gente de los pedidos, así que juzga cada una."
+			},
+			"sheet": [
+				{
+					"en": "One pick is one trip: from the dock along the front, into the aisle to the place, and back the same way.",
+					"es": "Cada artículo recogido es un viaje: del muelle por el frente, pasillo adentro hasta el sitio, y vuelta por el mismo camino."
+				},
+				{
+					"en": "There and back: A1 20, A2 30, A3 40, B1 40, B2 50, B3 60, C1 60, C2 70 and C3 80 metres.",
+					"es": "Ida y vuelta: A1 20, A2 30, A3 40, B1 40, B2 50, B3 60, C1 60, C2 70 y C3 80 metros."
+				},
+				{
+					"en": "Picks a day: gloves 60, signs 4, valves 15, hoses 10, party lights 40, oil drums 20, filters 30.",
+					"es": "Recogidas al día: guantes 60, carteles 4, válvulas 15, mangueras 10, luces de fiesta 40, bidones 20, filtros 30."
+				},
+				{
+					"en": "Moving one item takes 45 minutes. A picker walks 50 m a minute.",
+					"es": "Mover un artículo lleva 45 minutos. Una persona anda 50 m por minuto."
+				},
+				{
+					"en": "The party lights are on sale until tomorrow. The pallet truck for the drums reaches only places A1, B1 and C1.",
+					"es": "Las luces están de campaña hasta mañana. La transpaleta de los bidones solo llega a A1, B1 y C1."
+				},
+				{
+					"en": "The filter count comes from one week, when a big customer refitted a plant.",
+					"es": "El recuento de filtros es de una semana en que un gran cliente renovó una planta."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "50 m a minute is an average. With a full cart, or after six hours, people are slower.",
+				"es": "50 m por minuto es una media. Con el carro lleno, o tras seis horas, se va más despacio."
+			},
+			"task": {
+				"type": "register",
+				"register": "moves"
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the ward store",
+			"es": "Caso nuevo: el almacén de la planta"
+		},
+		"brief": {
+			"en": "On a hospital ward, nurses fetch supplies from one corridor with six shelves. Plan it on your own.",
+			"es": "En una planta de hospital, el personal de enfermería busca material en un pasillo con seis estantes. Planifícalo tú."
+		},
+		"sheet": [
+			{
+				"en": "Shelf 1 is 5 m from the desk, shelf 2 is 10 m, and so on up to shelf 6 at 30 m. One trip fetches one thing, there and back.",
+				"es": "El estante 1 está a 5 m del mostrador, el 2 a 10 m, y así hasta el 6, a 30 m. Cada viaje trae una cosa, ida y vuelta."
+			},
+			{
+				"en": "The boxes of drip fluid weigh 12 kg. Only shelves 2 and 4 are at waist height.",
+				"es": "Las cajas de suero pesan 12 kg. Solo los estantes 2 y 4 están a la altura de la cintura."
+			},
+			{
+				"en": "Controlled medicines must be locked up. Only shelf 5 has a lock.",
+				"es": "Los medicamentos controlados van bajo llave. Solo el estante 5 tiene cerradura."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The trips were counted on weekdays. Nights and weekends may look different.",
+			"es": "Los viajes se contaron de lunes a viernes. Las noches y los fines de semana pueden ser distintos."
+		},
+		"task": {
+			"type": "register",
+			"register": "store",
+			"criteria": [
+				{
+					"id": "one_each",
+					"kind": "group_total",
+					"column": "shelf",
+					"amounts": {
+						"masks": 1,
+						"syringes": 1,
+						"drip": 1,
+						"meds": 1,
+						"splints": 1
+					},
+					"max": 1,
+					"text": {
+						"en": "Every item has a shelf of its own.",
+						"es": "Cada artículo tiene su propio estante."
+					},
+					"why": {
+						"en": "Two items share a shelf, and one will be picked by mistake.",
+						"es": "Dos artículos comparten estante y alguno se cogerá por error."
+					}
+				},
+				{
+					"id": "walk",
+					"kind": "total",
+					"column": "shelf",
+					"amounts": {
+						"masks": {
+							"h1": 500,
+							"h2": 1000,
+							"h3": 1500,
+							"h4": 2000,
+							"h5": 2500,
+							"h6": 3000
+						},
+						"syringes": {
+							"h1": 400,
+							"h2": 800,
+							"h3": 1200,
+							"h4": 1600,
+							"h5": 2000,
+							"h6": 2400
+						},
+						"drip": {
+							"h1": 300,
+							"h2": 600,
+							"h3": 900,
+							"h4": 1200,
+							"h5": 1500,
+							"h6": 1800
+						},
+						"meds": {
+							"h1": 120,
+							"h2": 240,
+							"h3": 360,
+							"h4": 480,
+							"h5": 600,
+							"h6": 720
+						},
+						"splints": {
+							"h1": 30,
+							"h2": 60,
+							"h3": 90,
+							"h4": 120,
+							"h5": 150,
+							"h6": 180
+						}
+					},
+					"max": 3300,
+					"show": true,
+					"text": {
+						"en": "The nurses walk 3,300 m a day or less (5,830 today).",
+						"es": "El personal anda 3.300 m al día o menos (hoy, 5.830)."
+					},
+					"why": {
+						"en": "Too much walking is left. Which item with many trips is still far away?",
+						"es": "Aún se anda demasiado. ¿Qué artículo con muchos viajes sigue lejos?"
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"layout": {
+			"id": "layout",
+			"title": {
+				"en": "Your layout",
+				"es": "Tu distribución"
+			},
+			"columns": [
+				{
+					"id": "place",
+					"kind": "choice",
+					"width": 180,
+					"label": {
+						"en": "Place (there and back)",
+						"es": "Sitio (ida y vuelta)"
+					},
+					"choices": [
+						{
+							"id": "A1",
+							"label": {
+								"en": "A1: 20 m",
+								"es": "A1: 20 m"
+							}
+						},
+						{
+							"id": "A2",
+							"label": {
+								"en": "A2: 30 m",
+								"es": "A2: 30 m"
+							}
+						},
+						{
+							"id": "A3",
+							"label": {
+								"en": "A3: 40 m",
+								"es": "A3: 40 m"
+							}
+						},
+						{
+							"id": "B1",
+							"label": {
+								"en": "B1: 40 m",
+								"es": "B1: 40 m"
+							}
+						},
+						{
+							"id": "B2",
+							"label": {
+								"en": "B2: 50 m",
+								"es": "B2: 50 m"
+							}
+						},
+						{
+							"id": "B3",
+							"label": {
+								"en": "B3: 60 m",
+								"es": "B3: 60 m"
+							}
+						},
+						{
+							"id": "C1",
+							"label": {
+								"en": "C1: 60 m",
+								"es": "C1: 60 m"
+							}
+						},
+						{
+							"id": "C2",
+							"label": {
+								"en": "C2: 70 m",
+								"es": "C2: 70 m"
+							}
+						},
+						{
+							"id": "C3",
+							"label": {
+								"en": "C3: 80 m",
+								"es": "C3: 80 m"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Gloves: 60 picks a day, now in C2",
+						"es": "Guantes: 60 al día, ahora en C2"
+					}
+				},
+				{
+					"id": "tape",
+					"label": {
+						"en": "Tape: 45 picks a day, now in B2",
+						"es": "Cinta: 45 al día, ahora en B2"
+					}
+				},
+				{
+					"id": "filters",
+					"label": {
+						"en": "Filters: 30 picks a day, now in C3",
+						"es": "Filtros: 30 al día, ahora en C3"
+					}
+				},
+				{
+					"id": "oil",
+					"label": {
+						"en": "Oil drums: 20 picks a day, now in B1 (front places only)",
+						"es": "Bidones de aceite: 20 al día, ahora en B1 (solo sitios delanteros)"
+					}
+				},
+				{
+					"id": "valves",
+					"label": {
+						"en": "Valves: 15 picks a day, now in A1",
+						"es": "Válvulas: 15 al día, ahora en A1"
+					}
+				},
+				{
+					"id": "hoses",
+					"label": {
+						"en": "Hoses: 10 picks a day, now in A2",
+						"es": "Mangueras: 10 al día, ahora en A2"
+					}
+				},
+				{
+					"id": "acid",
+					"label": {
+						"en": "Acid cleaner: 8 picks a day, now in C1 (aisle C only)",
+						"es": "Limpiador ácido: 8 al día, ahora en C1 (solo pasillo C)"
+					}
+				},
+				{
+					"id": "signs",
+					"label": {
+						"en": "Signs: 4 picks a day, now in A3",
+						"es": "Carteles: 4 al día, ahora en A3"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"oil.place": {
+						"accept": [
+							"A1",
+							"B1",
+							"C1"
+						],
+						"why": {
+							"en": "The pallet truck cannot turn past the first place of an aisle. A drum further in must be lifted by hand.",
+							"es": "La transpaleta no puede girar más allá del primer sitio de un pasillo. Un bidón más adentro hay que levantarlo a mano."
+						},
+						"errors": {
+							"A2": {
+								"en": "A2 is close, but the pallet truck cannot get there. Someone would lift 200 kg drums by hand.",
+								"es": "A2 está cerca, pero la transpaleta no llega. Alguien tendría que mover a mano bidones de 200 kg.",
+								"misconception": "distance_only"
+							},
+							"A3": {
+								"en": "A3 is close, but the pallet truck cannot get there. Someone would lift 200 kg drums by hand.",
+								"es": "A3 está cerca, pero la transpaleta no llega. Alguien tendría que mover a mano bidones de 200 kg.",
+								"misconception": "distance_only"
+							},
+							"B2": {
+								"en": "B2 is close, but the pallet truck cannot get there. Someone would lift 200 kg drums by hand.",
+								"es": "B2 está cerca, pero la transpaleta no llega. Alguien tendría que mover a mano bidones de 200 kg.",
+								"misconception": "distance_only"
+							},
+							"B3": {
+								"en": "B3 is close, but the pallet truck cannot get there. Someone would lift 200 kg drums by hand.",
+								"es": "B3 está cerca, pero la transpaleta no llega. Alguien tendría que mover a mano bidones de 200 kg.",
+								"misconception": "distance_only"
+							}
+						}
+					},
+					"acid.place": {
+						"accept": [
+							"C1",
+							"C2",
+							"C3"
+						],
+						"why": {
+							"en": "Only aisle C has a spill tray and an eye wash.",
+							"es": "Solo el pasillo C tiene bandeja para derrames y lavaojos."
+						},
+						"errors": {
+							"A1": {
+								"en": "A1 saves metres, but a leak there has no spill tray and no eye wash.",
+								"es": "A1 ahorra metros, pero ahí una fuga no tiene bandeja ni lavaojos.",
+								"misconception": "distance_only"
+							},
+							"A2": {
+								"en": "A2 saves metres, but a leak there has no spill tray and no eye wash.",
+								"es": "A2 ahorra metros, pero ahí una fuga no tiene bandeja ni lavaojos.",
+								"misconception": "distance_only"
+							},
+							"A3": {
+								"en": "A3 saves metres, but a leak there has no spill tray and no eye wash.",
+								"es": "A3 ahorra metros, pero ahí una fuga no tiene bandeja ni lavaojos.",
+								"misconception": "distance_only"
+							},
+							"B1": {
+								"en": "B1 saves metres, but a leak there has no spill tray and no eye wash.",
+								"es": "B1 ahorra metros, pero ahí una fuga no tiene bandeja ni lavaojos.",
+								"misconception": "distance_only"
+							},
+							"B2": {
+								"en": "B2 saves metres, but a leak there has no spill tray and no eye wash.",
+								"es": "B2 ahorra metros, pero ahí una fuga no tiene bandeja ni lavaojos.",
+								"misconception": "distance_only"
+							},
+							"B3": {
+								"en": "B3 saves metres, but a leak there has no spill tray and no eye wash.",
+								"es": "B3 ahorra metros, pero ahí una fuga no tiene bandeja ni lavaojos.",
+								"misconception": "distance_only"
+							}
+						}
+					}
+				}
+			}
+		},
+		"moves": {
+			"id": "moves",
+			"title": {
+				"en": "Five proposed moves",
+				"es": "Cinco cambios propuestos"
+			},
+			"columns": [
+				{
+					"id": "saved",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Metres saved a day",
+						"es": "Metros ahorrados al día"
+					}
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "move",
+							"label": {
+								"en": "Move it this week",
+								"es": "Moverlo esta semana"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it: not worth the work",
+								"es": "Dejarlo: no compensa"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Count again before deciding",
+								"es": "Contar otra vez antes de decidir"
+							}
+						},
+						{
+							"id": "unsafe",
+							"label": {
+								"en": "Refuse it: not safe",
+								"es": "Rechazarlo: no es seguro"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Gloves C2 to A1, signs A1 to C2",
+						"es": "Guantes de C2 a A1, carteles de A1 a C2"
+					}
+				},
+				{
+					"id": "valves",
+					"label": {
+						"en": "Valves B3 to B2, hoses B2 to B3",
+						"es": "Válvulas de B3 a B2, mangueras de B2 a B3"
+					}
+				},
+				{
+					"id": "lights",
+					"label": {
+						"en": "Party lights C1 to A2 (empty)",
+						"es": "Luces de fiesta de C1 a A2 (vacío)"
+					}
+				},
+				{
+					"id": "drums",
+					"label": {
+						"en": "Oil drums B1 to A2 (empty)",
+						"es": "Bidones de aceite de B1 a A2 (vacío)"
+					}
+				},
+				{
+					"id": "filters",
+					"label": {
+						"en": "Filters C3 to B2 (after the hoses leave)",
+						"es": "Filtros de C3 a B2 (cuando salgan las mangueras)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gloves.saved": {
+						"accept": [
+							2800
+						],
+						"why": {
+							"en": "Gloves save 60 x 50 = 3,000 m. The signs now walk further: 4 x 50 = 200 m. Net 2,800.",
+							"es": "Los guantes ahorran 60 x 50 = 3.000 m. Los carteles andan más: 4 x 50 = 200 m. Neto, 2.800."
+						},
+						"errors": {
+							"3000": {
+								"en": "The signs have to go somewhere. They now walk 200 m more a day.",
+								"es": "Los carteles tienen que ir a algún sitio. Ahora andan 200 m más al día.",
+								"misconception": "swap_forgotten"
+							},
+							"1400": {
+								"en": "That is one way. Every trip also comes back: 2,800.",
+								"es": "Eso es solo la ida. Cada viaje también vuelve: 2.800.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"gloves.do": {
+						"accept": [
+							"move"
+						],
+						"why": {
+							"en": "2,800 m is 56 minutes a day for 90 minutes of work. It pays back on the second day.",
+							"es": "2.800 m son 56 minutos al día por 90 minutos de trabajo. Se recupera el segundo día."
+						},
+						"errors": {}
+					},
+					"valves.saved": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "Valves save 15 x 10 = 150 m. Hoses lose 10 x 10 = 100 m. Net 50.",
+							"es": "Las válvulas ahorran 15 x 10 = 150 m. Las mangueras pierden 10 x 10 = 100 m. Neto, 50."
+						},
+						"errors": {
+							"150": {
+								"en": "The hoses move the other way and lose 100 m a day.",
+								"es": "Las mangueras van al revés y pierden 100 m al día.",
+								"misconception": "swap_forgotten"
+							}
+						}
+					},
+					"valves.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "50 m is one minute a day for 90 minutes of work. The range changes long before that pays.",
+							"es": "50 m son un minuto al día por 90 minutos de trabajo. La gama cambia mucho antes de que compense."
+						},
+						"errors": {
+							"move": {
+								"en": "It is better on paper, but 90 minutes of work buys one minute a day.",
+								"es": "En papel mejora, pero 90 minutos de trabajo dan un minuto al día.",
+								"misconception": "always_move"
+							}
+						}
+					},
+					"lights.saved": {
+						"accept": [
+							1200
+						],
+						"why": {
+							"en": "40 trips x (60 - 30) = 1,200 m a day.",
+							"es": "40 viajes x (60 - 30) = 1.200 m al día."
+						},
+						"errors": {
+							"600": {
+								"en": "That is one way. Every trip also comes back: 1,200.",
+								"es": "Eso es solo la ida. Cada viaje también vuelve: 1.200.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"lights.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "The sale ends tomorrow. You would save 24 minutes once and spend 45.",
+							"es": "La campaña acaba mañana. Ahorrarías 24 minutos una vez y gastarías 45."
+						},
+						"errors": {
+							"move": {
+								"en": "Busy today, gone tomorrow. The move costs 45 minutes and earns 24.",
+								"es": "Hoy se piden mucho, mañana nada. Moverlas cuesta 45 minutos y da 24.",
+								"misconception": "always_move"
+							}
+						}
+					},
+					"drums.saved": {
+						"accept": [
+							200
+						],
+						"why": {
+							"en": "20 trips x (40 - 30) = 200 m a day.",
+							"es": "20 viajes x (40 - 30) = 200 m al día."
+						},
+						"errors": {
+							"100": {
+								"en": "That is one way. Every trip also comes back: 200.",
+								"es": "Eso es solo la ida. Cada viaje también vuelve: 200.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"drums.do": {
+						"accept": [
+							"unsafe"
+						],
+						"why": {
+							"en": "The pallet truck cannot reach A2. No number of metres pays for a crushed foot.",
+							"es": "La transpaleta no llega a A2. Ningún ahorro de metros paga un pie aplastado."
+						},
+						"errors": {
+							"move": {
+								"en": "It saves 200 m, and someone has to drag 200 kg drums by hand.",
+								"es": "Ahorra 200 m, y alguien tiene que arrastrar a mano bidones de 200 kg.",
+								"misconception": "distance_only"
+							},
+							"leave": {
+								"en": "Leaving them is right, but say why: the next person will propose it again unless it is marked as unsafe.",
+								"es": "Dejarlos es correcto, pero di por qué: otra persona volverá a proponerlo si no queda marcado como peligroso."
+							}
+						}
+					},
+					"filters.saved": {
+						"accept": [
+							900
+						],
+						"why": {
+							"en": "30 trips x (80 - 50) = 900 m a day, if the 30 is right.",
+							"es": "30 viajes x (80 - 50) = 900 m al día, si los 30 son ciertos."
+						},
+						"errors": {
+							"450": {
+								"en": "That is one way. Every trip also comes back: 900.",
+								"es": "Eso es solo la ida. Cada viaje también vuelve: 900.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"filters.do": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "The 30 comes from one odd week. Count a normal week first; that costs nothing.",
+							"es": "Los 30 salen de una semana rara. Cuenta antes una semana normal; no cuesta nada."
+						},
+						"errors": {
+							"move": {
+								"en": "Perhaps it is right. But one week with a big repair job says little about the next one.",
+								"es": "Quizá acierte. Pero una semana con una gran reparación dice poco de la siguiente.",
+								"misconception": "one_week"
+							}
+						}
+					}
+				}
+			}
+		},
+		"store": {
+			"id": "store",
+			"title": {
+				"en": "The ward store",
+				"es": "El almacén de la planta"
+			},
+			"columns": [
+				{
+					"id": "now",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Metres a day now",
+						"es": "Metros al día ahora"
+					}
+				},
+				{
+					"id": "shelf",
+					"kind": "choice",
+					"width": 200,
+					"label": {
+						"en": "New shelf (there and back)",
+						"es": "Estante nuevo (ida y vuelta)"
+					},
+					"choices": [
+						{
+							"id": "h1",
+							"label": {
+								"en": "Shelf 1: 10 m",
+								"es": "Estante 1: 10 m"
+							}
+						},
+						{
+							"id": "h2",
+							"label": {
+								"en": "Shelf 2: 20 m",
+								"es": "Estante 2: 20 m"
+							}
+						},
+						{
+							"id": "h3",
+							"label": {
+								"en": "Shelf 3: 30 m",
+								"es": "Estante 3: 30 m"
+							}
+						},
+						{
+							"id": "h4",
+							"label": {
+								"en": "Shelf 4: 40 m",
+								"es": "Estante 4: 40 m"
+							}
+						},
+						{
+							"id": "h5",
+							"label": {
+								"en": "Shelf 5: 50 m",
+								"es": "Estante 5: 50 m"
+							}
+						},
+						{
+							"id": "h6",
+							"label": {
+								"en": "Shelf 6: 60 m",
+								"es": "Estante 6: 60 m"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "masks",
+					"label": {
+						"en": "Masks: 50 trips a day, now on shelf 6",
+						"es": "Mascarillas: 50 viajes al día, ahora en el estante 6"
+					}
+				},
+				{
+					"id": "syringes",
+					"label": {
+						"en": "Syringes: 40 trips a day, now on shelf 4",
+						"es": "Jeringas: 40 viajes al día, ahora en el estante 4"
+					}
+				},
+				{
+					"id": "drip",
+					"label": {
+						"en": "Drip fluid, heavy boxes: 30 trips a day, now on shelf 2",
+						"es": "Suero, cajas pesadas: 30 viajes al día, ahora en el estante 2"
+					}
+				},
+				{
+					"id": "meds",
+					"label": {
+						"en": "Controlled medicines: 12 trips a day, now on shelf 5",
+						"es": "Medicamentos controlados: 12 viajes al día, ahora en el estante 5"
+					}
+				},
+				{
+					"id": "splints",
+					"label": {
+						"en": "Splints: 3 trips a day, now on shelf 1",
+						"es": "Férulas: 3 viajes al día, ahora en el estante 1"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"masks.now": {
+						"accept": [
+							3000
+						],
+						"why": {
+							"en": "50 trips x 60 m there and back = 3,000 m.",
+							"es": "50 viajes x 60 m de ida y vuelta = 3.000 m."
+						},
+						"errors": {
+							"1500": {
+								"en": "That is one way. The nurse also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"syringes.now": {
+						"accept": [
+							1600
+						],
+						"why": {
+							"en": "40 trips x 40 m there and back = 1,600 m.",
+							"es": "40 viajes x 40 m de ida y vuelta = 1.600 m."
+						},
+						"errors": {
+							"800": {
+								"en": "That is one way. The nurse also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"drip.now": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "30 trips x 20 m there and back = 600 m.",
+							"es": "30 viajes x 20 m de ida y vuelta = 600 m."
+						},
+						"errors": {
+							"300": {
+								"en": "That is one way. The nurse also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"meds.now": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "12 trips x 50 m there and back = 600 m.",
+							"es": "12 viajes x 50 m de ida y vuelta = 600 m."
+						},
+						"errors": {
+							"300": {
+								"en": "That is one way. The nurse also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"splints.now": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "3 trips x 10 m there and back = 30 m.",
+							"es": "3 viajes x 10 m de ida y vuelta = 30 m."
+						},
+						"errors": {
+							"15": {
+								"en": "That is one way. The nurse also walks back.",
+								"es": "Eso es solo la ida. También hay que volver.",
+								"misconception": "one_way"
+							}
+						}
+					},
+					"drip.shelf": {
+						"accept": [
+							"h2",
+							"h4"
+						],
+						"why": {
+							"en": "Only shelves 2 and 4 are at waist height. Boxes of 12 kg do not go up high or on the floor.",
+							"es": "Solo los estantes 2 y 4 están a la altura de la cintura. Las cajas de 12 kg no van arriba ni en el suelo."
+						},
+						"errors": {
+							"h1": {
+								"en": "Closer or not, that shelf means lifting 12 kg from the floor or above the head.",
+								"es": "Cerca o lejos, ese estante obliga a levantar 12 kg desde el suelo o por encima de la cabeza.",
+								"misconception": "distance_only"
+							},
+							"h3": {
+								"en": "Closer or not, that shelf means lifting 12 kg from the floor or above the head.",
+								"es": "Cerca o lejos, ese estante obliga a levantar 12 kg desde el suelo o por encima de la cabeza.",
+								"misconception": "distance_only"
+							},
+							"h5": {
+								"en": "Closer or not, that shelf means lifting 12 kg from the floor or above the head.",
+								"es": "Cerca o lejos, ese estante obliga a levantar 12 kg desde el suelo o por encima de la cabeza.",
+								"misconception": "distance_only"
+							},
+							"h6": {
+								"en": "Closer or not, that shelf means lifting 12 kg from the floor or above the head.",
+								"es": "Cerca o lejos, ese estante obliga a levantar 12 kg desde el suelo o por encima de la cabeza.",
+								"misconception": "distance_only"
+							}
+						}
+					},
+					"meds.shelf": {
+						"accept": [
+							"h5"
+						],
+						"why": {
+							"en": "Shelf 5 is the only one with a lock.",
+							"es": "El estante 5 es el único con cerradura."
+						},
+						"errors": {
+							"h1": {
+								"en": "That shelf has no lock. Controlled medicines stay locked up, however far that is.",
+								"es": "Ese estante no tiene cerradura. Los medicamentos controlados van bajo llave, esté lejos o no.",
+								"misconception": "distance_only"
+							},
+							"h2": {
+								"en": "That shelf has no lock. Controlled medicines stay locked up, however far that is.",
+								"es": "Ese estante no tiene cerradura. Los medicamentos controlados van bajo llave, esté lejos o no.",
+								"misconception": "distance_only"
+							},
+							"h3": {
+								"en": "That shelf has no lock. Controlled medicines stay locked up, however far that is.",
+								"es": "Ese estante no tiene cerradura. Los medicamentos controlados van bajo llave, esté lejos o no.",
+								"misconception": "distance_only"
+							},
+							"h4": {
+								"en": "That shelf has no lock. Controlled medicines stay locked up, however far that is.",
+								"es": "Ese estante no tiene cerradura. Los medicamentos controlados van bajo llave, esté lejos o no.",
+								"misconception": "distance_only"
+							},
+							"h6": {
+								"en": "That shelf has no lock. Controlled medicines stay locked up, however far that is.",
+								"es": "Ese estante no tiene cerradura. Los medicamentos controlados van bajo llave, esté lejos o no.",
+								"misconception": "distance_only"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Walking or trips for each place are wrong.",
+							"es": "Lo andado o los viajes por sitio están mal."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out trips for each place and the walking for one order of items.",
+							"es": "Calcula los viajes por sitio y lo que se anda con un orden dado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.paper",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.glue",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.busy",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also gets the metres right for all five moves.",
+							"es": "Acierta además los metros de los cinco cambios."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.paper",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.glue",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.busy",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gloves.saved",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.valves.saved",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.lights.saved",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.drums.saved",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.filters.saved",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "compare",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The busiest item goes first, whatever space it takes.",
+							"es": "El artículo más pedido va primero, ocupe lo que ocupe."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Sees that glue uses the front better than paper.",
+							"es": "Ve que la cola aprovecha el frente mejor que el papel."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.paper",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.glue",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Finds the best order and what it saves.",
+							"es": "Encuentra el mejor orden y lo que ahorra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "place",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A heavy or dangerous item is in the wrong place, or items share a place.",
+							"es": "Un artículo pesado o peligroso está mal colocado, o hay sitios compartidos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every item has a safe place of its own and the walking falls below the limit.",
+							"es": "Cada artículo tiene un sitio propio y seguro, y se anda menos que el límite."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:crit.one_each",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.walk",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The near aisle does not jam either.",
+							"es": "Además, el pasillo cercano no se atasca."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:crit.one_each",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.walk",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.queue",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Moves are approved because metres are saved, whatever they cost.",
+							"es": "Se aprueban cambios porque ahorran metros, cuesten lo que cuesten."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Picks the move that pays and refuses the unsafe one.",
+							"es": "Elige el cambio que compensa y rechaza el peligroso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.gloves.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.drums.do",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every proposal gets the right answer for the right reason.",
+							"es": "Cada propuesta recibe la respuesta correcta por la razón correcta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.masks.now",
+								"eq": true
+							},
+							{
+								"metric": "ok.syringes.now",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "place",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.drip.shelf",
+								"eq": true
+							},
+							{
+								"metric": "ok.meds.shelf",
+								"eq": true
+							},
+							{
+								"metric": "crit.one_each",
+								"eq": true
+							},
+							{
+								"metric": "crit.walk",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "busy_first",
+			"title": {
+				"en": "The busiest item always goes in front",
+				"es": "Lo más pedido siempre va delante"
+			},
+			"explain": {
+				"en": "A bulky item uses up many good places. Count trips for each place it fills.",
+				"es": "Un artículo voluminoso gasta muchos sitios buenos. Cuenta los viajes por cada sitio que ocupa."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.busy_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_way",
+			"title": {
+				"en": "Counting only the way there",
+				"es": "Contar solo la ida"
+			},
+			"explain": {
+				"en": "Every trip also comes back.",
+				"es": "Cada viaje también vuelve."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_way",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "near_aisle_full",
+			"title": {
+				"en": "All the fast items in the nearest aisle",
+				"es": "Todo lo más pedido en el pasillo más cercano"
+			},
+			"explain": {
+				"en": "Then everyone works in that aisle and waits. Spread the busiest items over two aisles.",
+				"es": "Entonces todo el mundo trabaja en ese pasillo y espera. Reparte lo más pedido entre dos pasillos."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.queue",
+						"eq": false
+					},
+					{
+						"metric": "complete",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "distance_only",
+			"title": {
+				"en": "Only the distance matters",
+				"es": "Solo importa la distancia"
+			},
+			"explain": {
+				"en": "Weight, danger and equipment come first. Then save metres.",
+				"es": "Primero el peso, el peligro y los equipos. Después, ahorrar metros."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.distance_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "swap_forgotten",
+			"title": {
+				"en": "The other item does not count",
+				"es": "El otro artículo no cuenta"
+			},
+			"explain": {
+				"en": "What leaves a good place walks further from now on. Take that off.",
+				"es": "Lo que deja un buen sitio anda más desde ahora. Réstalo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.swap_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "always_move",
+			"title": {
+				"en": "Every saving is worth a move",
+				"es": "Todo ahorro merece un cambio"
+			},
+			"explain": {
+				"en": "Moving costs hours. Compare them with what the move saves while it lasts.",
+				"es": "Mover cuesta horas. Compáralas con lo que ahorra mientras dura."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.always_move",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_week",
+			"title": {
+				"en": "One week of numbers is enough",
+				"es": "Basta con una semana de datos"
+			},
+			"explain": {
+				"en": "One odd week can move a slow item to the front. Count a normal one.",
+				"es": "Una semana rara puede llevar al frente un artículo lento. Cuenta una normal."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_week",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: mark the map on the floor with tape, one step for each metre. Walk to C3 and back.",
+					"es": "Calentamiento: marca el plano en el suelo con cinta, un paso por metro. Id a C3 y volved."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone, then compare the two orders.",
+					"es": "Caso 1 a solas y luego comparar los dos órdenes."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in pairs. Read out your metres. Who has the shortest walk, and what did it cost in other ways?",
+					"es": "Caso 2 en parejas. Leed vuestros metros. ¿Quién anda menos y qué ha costado por otro lado?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3: one proposes, one asks what it costs, one asks who gets hurt.",
+					"es": "Caso 3: una persona propone, otra pregunta cuánto cuesta y otra quién puede hacerse daño."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one thing at work that is in the wrong place.",
+					"es": "Cierre: nombra una cosa en tu trabajo que esté en mal sitio."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which matters more in your store: metres, lifting or waiting? How do you know?",
+				"es": "¿Qué pesa más en tu almacén: metros, cargas o esperas? ¿Cómo lo sabes?"
+			},
+			{
+				"en": "The pickers know the store best. How do you get their ideas before you move anything?",
+				"es": "Quien recoge conoce mejor el almacén. ¿Cómo consigues sus ideas antes de mover nada?"
+			},
+			{
+				"en": "How often should a store be laid out again, and what would tell you that it is time?",
+				"es": "¿Cada cuánto hay que redistribuir un almacén y qué te diría que ya toca?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Logistics; warehouse management; facility layout",
+				"es": "Logística; gestión de almacenes; distribución en planta"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Kay, M. G. (North Carolina State University), ISE 453 Design of Production, Logistics, and Service Systems, lecture slides 'Dedicated Storage Assignment', pages 162-169, no edition printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 3.3, 6.2.2 and 10.2",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Le-Duc, T. (Erasmus University Rotterdam), Design and Control of Efficient Order Picking Processes, doctoral thesis, 2005, sections 1.2 and 1.3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schuur, P. C., 'The worst-case performance of the Cube per Order Index slotting strategy is infinitely bad - A technical note', International Journal of Production Economics, December 2015, abstract only",
+				"status": "confirmed"
+			}
+		]
+	}
+}

@@ -10,7 +10,7 @@ second simulation. `tests/role_day_tests.gd` checks the data of every role and r
 
 Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 
-As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records were not yet interactive player days. More have been added since, as the same kind of draft: every role that lists `moments` in the data is on the screen. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
+As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records were not yet interactive player days. Since 23 December 2026 all 40 roles have such a day, as the same kind of draft: every role that lists `moments` in the data is on the screen. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
 
 ## Not claimed
 
@@ -23,7 +23,7 @@ As of 20 December 2026, the production-operator day has interactive moments and 
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
-* Only roles that list `moments` can be played on screen (Learn > Role days). The others are scripts: `RoleDay.run(id)`.
+* A role that lists `moments` can be played on screen (Learn > Role days). All 40 do. Each also keeps its scripted day, `RoleDay.run(id)`.
 
 ## Playable days (#452, shared screen)
 
@@ -128,3 +128,13 @@ Added on 22 December 2026, as drafts that no one who does these jobs has checked
 * **Board director** (three days): one question for each paper.
 
 In all of them customers pay in the end, because the simulation has no bad debts, and the scores for readiness to speak up are game values.
+
+### Managers' days to play (#466, #474, #475, #477, #482)
+
+Added on 23 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, three goals and two or more ways to meet them all.
+
+* **Warehouse manager** (one day, on a site of its own): ten orders, a blocked opening and a long way round. Steps, waiting and vans are simulated; the collision between two people is part of the story.
+* **Supply chain manager** (two days): where the steel really comes from, how much to hold, and a mill under water.
+* **Systems manager** (two days): three order screens, who may change what, and a morning when they freeze. The game has no computers: a screen is a standstill and then quicker work. Real data, security and backups are not simulated.
+* **Estimator** (two days): a price for a lid nobody has made before, and what it really took.
+* **Accounts officer** (two days): a bill that does not match, a false message about a bank account, and money that is missing.
