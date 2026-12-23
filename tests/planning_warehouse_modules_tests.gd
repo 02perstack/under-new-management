@@ -244,13 +244,45 @@ func wa1() -> void:
 	slips(m,"f1",ward)
 	finish(m,file,p,{"s2":cells,"f1":ward})
 
+## Seconds of one round in the published example: up one aisle and down the next, back out of the last one if the count is odd.
+## The places are read from its map; 3 m between aisles, 16 m through one and 1 m to the depot are fitted to its printed times.
+func through(items: Array) -> int:
+	var aisles: Dictionary={}
+	for i in items: aisles[i[0]]=maxi(aisles.get(i[0],0),i[1])
+	var last: int=aisles.keys().max()
+	var odd: int=aisles.size()%2
+	return 2+6*(last-1)+16*(aisles.size()-odd)+2*odd*aisles[last]
+
+## Erasmus University (ERIM), "Batching strategies": seven orders, a cart for 8 items, the savings of every pair that fits, and the rounds.
+func published_batches(m: Dictionary) -> void:
+	var orders: Array=[[[2,7],[4,2],[6,13]],[[1,11],[3,6]],[[1,2],[2,11],[4,13],[4,6],[5,10],[6,3]],[[1,14],[1,6],[5,5],[6,6]],[[4,8],[5,2]],[[1,8],[3,1],[4,12],[5,7],[6,12]],[[4,3]]]
+	var printed: Dictionary={[1,2]:14,[2,3]:21,[1,4]:44,[2,4]:26,[1,5]:52,[2,5]:14,[3,5]:58,[4,5]:38,[1,6]:82,[2,6]:46,[5,6]:58,[1,7]:26,[2,7]:14,[3,7]:26,[4,7]:6,[5,7]:26,[6,7]:26}
+	var off: Array=[]
+	for i in range(1,8): for j in range(i+1,8):
+		var a: Array=orders[i-1]
+		var b: Array=orders[j-1]
+		check(printed.has([i,j])==(a.size()+b.size()<=8),"WA2 example: orders %d and %d fit the cart as printed" % [i,j])
+		if printed.has([i,j]) and through(a)+through(b)-through(a+b)!=printed[[i,j]]: off.append([i,j])
+	check(off==[[2,3]] and through(orders[2])==102 and through(orders[4])==58 and through(orders[2]+orders[4])==102,"WA2 example: the printed times and savings come out; only 2 with 3 prints 21 where the rule gives 20: "+str(off))
+	var rounds: Array=[0]
+	for o in orders:
+		if rounds[-1]+o.size()>8: rounds.append(0)
+		rounds[-1]+=o.size()
+	var best: Array=printed.keys().filter(func(k): return printed[k]==printed.values().max())
+	var good: Dictionary=Walk.right(Module.scenario(m,"example"))
+	check(rounds==[5,6,6,6] and good.as_they_come==rounds.size() and best==[[1,6]] and good.save_16==printed[[1,6]] and good.save_35==printed[[3,5]],"WA2 example: four rounds as they come, and the printed savings "+str(good))
+	check(orders[0].size()+orders[5].size()==8 and orders[2].size()+orders[4].size()==8 and orders[1].size()+orders[3].size()+orders[6].size()==7 and good.chosen==3,"WA2 example: the three printed rounds fit the cart")
+	var sheet: String=" ".join(Module.scenario(m,"example").sheet.map(func(x): return str(x.en)))
+	check([through(orders[0]),through(orders[2]),through(orders[4]),through(orders[5]),through(orders[0]+orders[5])].all(func(x): return sheet.contains(str(x))) and sheet.contains(", ".join(orders.slice(0,6).map(func(o): return str(o.size())))),"WA2 example: the player reads the same sizes and times")
+
 func wa2() -> void:
 	var file:="wa2-picking-methods.json"
-	var p: Dictionary=Walk.walk(self,file,4,false)
+	var p: Dictionary=Walk.walk(self,file,5,false)
 	if p.is_empty(): return
 	var m: Dictionary=p.module
-	# No printed example could be reproduced, and the module says so. Every length is reworked here with the map of WA1.
-	check(m.scope.covers.any(func(x): return str(x.en).contains("figures are the module's own")),"WA2 says its figures are its own")
+	published_batches(m)
+	# The other cases use the module's own figures, and it says so. Every length is reworked here with the map of WA1.
+	check(m.scope.covers.any(func(x): return str(x.en).contains("other cases are the module's own")),"WA2 says which figures are its own")
 	var first: Dictionary=Walk.right(Module.scenario(m,"s1"))
 	var four: Array=[["A1","B2"],["A3"],["A2","B2"],["A1","C1"]]
 	var together: Array=four.reduce(func(all,o): return all+o,[])
