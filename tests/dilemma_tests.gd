@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## #541 (ACC-4102, ACC-4103, ACC-4260 to ACC-4264): the dilemmas. Results come from the game's own rules, whatever is picked; there
+## #541 (ACC-4102, ACC-4103, ACC-4260 to ACC-4264) and #543 (ACC-4725): the dilemmas. Results come from the game's own rules, whatever is picked; there
 ## are no points, each says that it is an unreviewed draft, and the player's floor is left alone. The loop reads every dilemma from its data.
 const RoleDay=preload("res://game/sim/role_day.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
@@ -89,6 +89,7 @@ func run() -> void:
 	defect()
 	fair()
 	speak()
+	negotiate()
 
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
@@ -97,8 +98,9 @@ func run() -> void:
 	for frame in 3: await process_frame
 	for id in dilemmas: for locale in ["en","es"]: await on_screen(id,dilemmas[id],locale)
 	L.select_locale("en")
+	await from_the_roster()
 	for failure in failures: printerr(failure)
-	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262 ACC-4263 ACC-4264" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
+	print(("PASS: dilemma %d checks: ACC-4102 ACC-4103 ACC-4260 ACC-4261 ACC-4262 ACC-4263 ACC-4264 ACC-4725" % checks) if failures.is_empty() else ("FAIL: dilemma %d of %d checks failed" % [failures.size(),checks]))
 	quit(0 if failures.is_empty() else 1)
 
 func ends(id: String, picks: Array) -> Dictionary:
@@ -148,6 +150,39 @@ func speak() -> void:
 	check(moved.sam_cuts==1 and kind.sam_cuts==0,"ACC-4264: the course is a real course")
 	check(ends(SPEAK,[2,1,1,1]).voice_2<kind.voice_2,"ACC-4264: a warning costs Ren's openness")
 	check(ends(SPEAK,[2,2,0,0]).sent<ends(SPEAK,[2,2,0,1]).sent,"ACC-4264: more time for inspections costs orders")
+
+## #543 criterion 4 (ACC-4725): the crew's elected representative answers for the crew. Two people are owed the same forty minutes tomorrow, and
+## only they can assemble. What was asked, agreed and kept decides who is at the machine and who still speaks up.
+func negotiate() -> void:
+	const TALKS="time-that-was-promised"
+	var agreed: Array=[0,1,2].map(func(opening): return ends(TALKS,[opening,0,0,0]))
+	for opening in 3:
+		var with: Dictionary=agreed[opening]
+		var guessed: Dictionary=ends(TALKS,[opening,2,0,0])
+		var untouched: Dictionary=ends(TALKS,[opening,0,1,0])
+		var imposed: Dictionary=ends(TALKS,[opening,2,2,0])
+		check(with.kept>guessed.kept and with.kept>untouched.kept,"ACC-4725: a split that fits what people need keeps more promises to customers than a guessed one or none: %s %s %s" % [with,guessed,untouched])
+		check(imposed.kept>with.kept and imposed.voice_1<with.voice_1 and imposed.voice_2<with.voice_2 and imposed.voice_3<with.voice_3,"ACC-4725: the pressure is real: deciding alone delivers most, and the crew speak up less: %s %s" % [imposed,with])
+		check(untouched.trust_0<imposed.trust_0,"ACC-4725: keeping the promise as it was costs Mara's trust")
+	check(agreed[0].voice_3>agreed[1].voice_3 and agreed[1].voice_3==agreed[2].voice_3,"ACC-4725: Sam speaks up less when the plan was finished, or when Sam was passed over")
+	var taken_back: Dictionary=ends(TALKS,[0,0,0,1])
+	check(taken_back.trust_1<agreed[0].trust_1-10 and taken_back.trust_0>agreed[0].trust_0,"ACC-4725: taking agreed time back pleases Mara and costs Jules's trust")
+	var asked: Array=RoleDay.play(TALKS,[0,0,0,0]).log
+	var not_asked: Array=RoleDay.play(TALKS,[0,2,0,0]).log
+	check(asked.any(func(line): return line.contains("Ren goes at eight, Jules later")) and not asked.any(func(line): return line.contains("Ren's place is empty")),"ACC-4725: whoever asked knows who has to go early")
+	check(not_asked.any(func(line): return line.contains("You didn't ask")),"ACC-4725: whoever did not ask finds out next morning")
+
+## The roster page, where the player notes both answers, leads to the talks in which the other side answers.
+func from_the_roster() -> void:
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		game.people_surface.show_roster()
+		press(L.t("Agree an adjusted work window"))
+		press(L.t("Practise it first: a negotiation in which the others answer (draft, not reviewed)"))
+		var entry: Dictionary=RoleDay.dilemmas()["time-that-was-promised"]
+		check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,locale=="es")),"ACC-4725: the roster page opens the talks: "+locale)
+		press(L.t("All case files"))
+	L.select_locale("en")
 
 ## One dilemma on the screen, always taking the first option.
 func on_screen(id: String, entry: Dictionary, locale: String) -> void:

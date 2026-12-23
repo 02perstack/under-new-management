@@ -313,6 +313,9 @@ static func measures() -> Dictionary:
 		"gift_told":func(m): return _noted(m,"gift told"),
 		"file_true":func(m): return _noted(m,"supplier file"),
 		"may_sign":func(m): return int(int(m.s.delegation.roles.dock.limit)>0),
+		"needs_known":func(m): return _noted(m,"needs"),
+		"ren_free":func(m): return int(m.s.workers[2].has("personal_leave")),
+		"time_open":func(m): return int(m.s.workers[1].get("personal_leave",[]).any(func(row): return int(row[1])>int(m.s.minute))),
 		"second_place":func(m): return int(int(m.s.business.shift)>1 and m.s.business.has("booked_bid")),
 	}
 

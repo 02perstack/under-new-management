@@ -145,6 +145,7 @@ func adjusted_window() -> void:
 	press("Reserve the agreed time")
 	check(People.reserved_at(model.s.workers[0],340)=="Consulted protected time" and People.reserved_at(model.s.workers[0],220).is_empty(),"the agreed time is reserved: "+page())
 	check(page().contains("Agreed: Mara has protected time 340m–380m. Jules spoke for the crew.") and model.validate_state(),"the page confirms it")
+	check(links().any(func(b): return b.text.begins_with("Practise it first")),"ACC-4725: the page offers the talks as a practice")
 	press("Representative: Jules")
 	check(not links().any(func(b): return b.text.begins_with("Representative: Mara")),"nobody represents themselves")
 	# Work the crew cannot cover without the colleague: both agree and it is still refused with the reason.

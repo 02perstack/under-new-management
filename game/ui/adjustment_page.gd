@@ -5,6 +5,9 @@ extends "res://game/ui/desk_page.gd"
 ## the game never decides or infers what either person wants.
 
 const People=preload("res://game/sim/people.gd")
+const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
+const CasesUi=preload("res://game/ui/method_cases_ui.gd")
+const PRACTICE="time-that-was-promised" ## the played negotiation, in which the other side answers for itself
 const START_STEP=20
 const LENGTHS=[20,40,60,120]
 const ANSWERS=["not asked yet","agrees","does not agree"]
@@ -90,6 +93,7 @@ func open(note: String="") -> void:
 			answers[who]=(int(answers[who])+1)%ANSWERS.size()
 			open())
 	link(L.t("Reserve the agreed time"),func(): agree(demand))
+	link(L.t("Practise it first: a negotiation in which the others answer (draft, not reviewed)"),func(): RoleDayUi.show_day(main,PRACTICE,[],func(): CasesUi.show_list(main)))
 	if back.is_valid(): link(L.t("Back to roster board"),back)
 	finish(lines)
 
