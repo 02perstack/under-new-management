@@ -85,6 +85,7 @@ const GOOD={
 	"fi7-weekly-cash-forecast":{
 		"s3":{"do":{"norte":"leave","sur":"agree","lease":"agree","loan":"leave","guard":"leave"}},
 		"s4":{"how":{"deposit":"some","split":"none","loan":"lot","stock":"none"}}},
+	"fi12-special-order":{"s4":{"go":{"mill":"take","builder":"refuse","school":"take","farm":"refuse","broker":"refuse","garage":"take"}}},
 	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}},"f1":{"shelf":{"masks":"h1","syringes":"h2","drip":"h4","splints":"h3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
 	"le12-bottleneck":{

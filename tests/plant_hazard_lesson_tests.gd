@@ -17,6 +17,7 @@ const SOURCED=[
 	"da1-pareto-analysis",
 	"da2-run-chart",
 	"da3-control-limits-run-rules",
+	"fi12-special-order",
 	"fi4-break-even",
 	"fi5-capital-budgeting",
 	"fi7-weekly-cash-forecast",

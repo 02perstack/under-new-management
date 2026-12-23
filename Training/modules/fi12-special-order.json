@@ -1,0 +1,1864 @@
+{
+	"id": "fi12-special-order",
+	"kind": "method_module",
+	"method_id": "FI12",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Special order: say yes to a low price? (FI12)",
+		"es": "Pedido especial: ¿aceptar un precio bajo? (FI12)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "What a piece leaves after its own costs, as in lesson FI4 (contribution margin).",
+		"es": "Lo que deja una pieza después de sus propios costes, como en la lección FI4 (margen de contribución)."
+	},
+	"outcomes": [
+		{
+			"id": "change",
+			"bloom": "apply",
+			"text": {
+				"en": "Find the costs that an order really changes.",
+				"es": "Hallar los costes que un pedido cambia de verdad."
+			}
+		},
+		{
+			"id": "room",
+			"bloom": "analyse",
+			"text": {
+				"en": "Count what the order pushes out when a machine is full.",
+				"es": "Contar lo que el pedido desplaza cuando una máquina está llena."
+			}
+		},
+		{
+			"id": "price",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge an offer against the lowest price that does not lose money.",
+				"es": "Juzgar una oferta frente al precio más bajo que no pierde dinero."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Answer six requests so that they fit the press and pay for a filter.",
+				"es": "Responder a seis peticiones para que quepan en la prensa y paguen un filtro."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Franklin, M., Graybeal, P. and Cooper, D., Principles of Accounting, Volume 2: Managerial Accounting, OpenStax (Rice University), 2019, section 10.2 on special orders (text read in full; the two figures were not visible)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/10-2-evaluate-and-determine-whether-to-accept-or-reject-a-special-order",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "ACCA (Association of Chartered Certified Accountants), Relevant costs, Performance Management technical article, no date printed (read in full)",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.accaglobal.com/gb/en/student/exam-support-resources/fundamentals-exams-study-resources/f5/technical-articles/relevant-costs.html",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Pennsylvania State University, ACCTG 211, lesson 15, Special Pricing Decisions, no date printed (page read in full)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://oer.hax.psu.edu/lnm105/sites/acctg211/15_lesson/06_page",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Managerial Accounting, section 7.6, Special Order Decisions, copy of the Saylor Academy open textbook, author and edition not stated on the page (text read in full; the tables were not visible)",
+			"status": "confirmed",
+			"type": "open textbook",
+			"url": "https://saylordotorg.github.io/text_managerial-accounting/s11-06-special-order-decisions.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Wages. OpenStax and Penn State count the crew’s pay as a cost of every extra piece. ACCA asks first whether the pay changes: people who are paid anyway and have nothing to do cost an order nothing extra. This lesson follows ACCA, so read each case: is anybody paid more because of this order?",
+			"es": "Salarios. OpenStax y Penn State cuentan el salario del equipo como coste de cada pieza de más. ACCA pregunta primero si el pago cambia: a quien cobra igual y no tiene trabajo, el pedido no le añade ningún coste. Esta lección sigue a ACCA, así que lee cada caso: ¿alguien cobra más por este pedido?"
+		},
+		{
+			"en": "An order that loses money. OpenStax says that some firms take one on purpose, to win a new customer. Saylor warns that a low price can spread to your regular customers. Here a promise counts for nothing until it is in writing, and a lower price for a regular customer is counted in full.",
+			"es": "Un pedido que pierde dinero. OpenStax dice que algunas empresas lo aceptan a propósito para ganar un cliente nuevo. Saylor advierte que un precio bajo puede extenderse a tus clientes habituales. Aquí una promesa no vale nada hasta que esté por escrito, y la rebaja a un cliente habitual se cuenta entera."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "One-time orders at a low price: costs that change, money already spent, a cost paid once, a full machine, the lowest price, and the effect on a regular customer.",
+				"es": "Pedidos únicos a precio bajo: costes que cambian, dinero ya gastado, un coste que se paga una vez, una máquina llena, el precio mínimo y el efecto en un cliente habitual."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Laws on different prices for different customers (OpenStax names the Robinson-Patman Act in the United States), tax, late payment (see FI7), and several full machines at once.",
+				"es": "Leyes sobre precios distintos para clientes distintos (OpenStax nombra la ley Robinson-Patman en Estados Unidos), impuestos, pagos tardíos (ver FI7) y varias máquinas llenas a la vez."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "All cases except the chairs are invented, with round figures. The loss when a plant is full is worked out as in the copy shop of the Saylor book.",
+				"es": "Todos los casos salvo las sillas son inventados, con cifras redondas. La pérdida con la fábrica llena se calcula como en la copistería del libro de Saylor."
+			},
+			{
+				"en": "Where the method stops working: it is for one order, now. If every order is priced like this, nobody pays the rent. Over a year, prices must cover all costs.",
+				"es": "Dónde deja de servir el método: vale para un pedido, ahora. Si todos los pedidos llevan este precio, nadie paga el alquiler. En un año, los precios tienen que cubrir todos los costes."
+			},
+			{
+				"en": "An hour on the press is worth the same all month, and a request is taken whole or not at all.",
+				"es": "Una hora de prensa vale lo mismo todo el mes, y una petición se acepta entera o no se acepta."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A price below cost?",
+				"es": "¿Un precio por debajo del coste?"
+			},
+			"brief": {
+				"en": "A farm shop wants 100 machine guards, once, for $90 each. You normally ask $140. Your cost sheet says that a guard costs $110, so the sales desk wants to say no. The press and the crew have free time this week. Go through the sheet line by line: what do you really pay more if you say yes?",
+				"es": "Una tienda agrícola quiere 100 protectores de máquina, una sola vez, a 90 $ cada uno. Normalmente pides 140 $. Tu hoja de costes dice que un protector cuesta 110 $, así que ventas quiere decir que no. La prensa y el equipo tienen tiempo libre esta semana. Repasa la hoja línea por línea: ¿qué pagas de más si dices que sí?"
+			},
+			"sheet": [
+				{
+					"en": "For each guard: sheet metal $45, powder coating by another firm $12, crate and freight $8.",
+					"es": "Por protector: chapa 45 $, pintura en polvo de otra empresa 12 $, caja y transporte 8 $."
+				},
+				{
+					"en": "Also on the sheet for each guard: crew wages $20, share of rent and machines $25.",
+					"es": "También en la hoja por protector: salario del equipo 20 $, parte de alquiler y máquinas 25 $."
+				},
+				{
+					"en": "The crew is paid by the week. Nobody works overtime for this order.",
+					"es": "El equipo cobra por semana. Nadie hace horas extra por este pedido."
+				},
+				{
+					"en": "The guards need a drilling jig that you do not have: $600. You cannot use it for anything else.",
+					"es": "Los protectores necesitan una plantilla de taladro que no tienes: 600 $. No sirve para nada más."
+				},
+				{
+					"en": "The drawing was made last week and is paid: $300.",
+					"es": "El plano se hizo la semana pasada y está pagado: 300 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The buyer says that this is a one-time order. You cannot be sure of that.",
+				"es": "Quien compra dice que es un pedido único. No puedes estar seguro."
+			},
+			"task": {
+				"type": "register",
+				"register": "lines",
+				"criteria": [
+					{
+						"id": "room",
+						"kind": "total",
+						"column": "amount",
+						"min": 1,
+						"max": 8999,
+						"show": true,
+						"text": {
+							"en": "What you pay more is less than the $9,000 that the customer pays.",
+							"es": "Lo que pagas de más es menos que los 9.000 $ que paga el cliente."
+						},
+						"why": {
+							"en": "The right lines add up to $7,100. So the order leaves you $1,900, although the price is below the cost sheet.",
+							"es": "Las líneas correctas suman 7.100 $. Así que el pedido te deja 1.900 $, aunque el precio está por debajo de la hoja de costes."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "A published example: the chairs",
+				"es": "Un ejemplo publicado: las sillas"
+			},
+			"brief": {
+				"en": "This case is in the OpenStax textbook, with its own figures. A maker of dental chairs is asked for 800 chairs at $1,800 each. First there is room in the plant. Then there is none, and an extra shift is needed. What changes?",
+				"es": "Este caso está en el libro de texto de OpenStax, con sus propias cifras. A un fabricante de sillas dentales le piden 800 sillas a 1.800 $ cada una. Primero hay sitio en la fábrica. Después no lo hay y hace falta un turno extra. ¿Qué cambia?"
+			},
+			"sheet": [
+				{
+					"en": "Costs that each chair adds: material $750, labour $600, other $300.",
+					"es": "Costes que añade cada silla: material 750 $, mano de obra 600 $, otros 300 $."
+				},
+				{
+					"en": "The book counts labour for each chair, as if people were paid by the chair.",
+					"es": "El libro cuenta la mano de obra por silla, como si se pagara por silla."
+				},
+				{
+					"en": "Fixed costs of the plant: $1,350,000 a year. The first 3,000 chairs of the year have paid for them already.",
+					"es": "Costes fijos de la fábrica: 1.350.000 $ al año. Las primeras 3.000 sillas del año ya los han pagado."
+				},
+				{
+					"en": "The extra shift: $90,000 for a temporary manager and $70,000 for maintenance and power.",
+					"es": "El turno extra: 90.000 $ por una dirección temporal y 70.000 $ por mantenimiento y energía."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The two amounts for the extra shift are estimates.",
+				"es": "Los dos importes del turno extra son estimaciones."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "free",
+						"label": {
+							"en": "With room in the plant: what the order leaves ($)",
+							"es": "Con sitio en la fábrica: lo que deja el pedido ($)"
+						},
+						"expect": {
+							"value": 120000
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "$1,800 - $1,650 = $150 for each chair, times 800 = $120,000.",
+							"es": "1.800 $ - 1.650 $ = 150 $ por silla, por 800 = 120.000 $."
+						},
+						"errors": [
+							{
+								"near": -240000,
+								"tolerance": 1,
+								"misconception": "full_cost",
+								"why": {
+									"en": "That adds $450 of fixed cost to every chair. The plant pays those costs with or without this order.",
+									"es": "Eso suma 450 $ de costes fijos a cada silla. La fábrica paga esos costes con o sin este pedido."
+								}
+							}
+						]
+					},
+					{
+						"id": "net",
+						"label": {
+							"en": "With the extra shift: what the order leaves ($, minus for a loss)",
+							"es": "Con el turno extra: lo que deja el pedido ($, con menos si es pérdida)"
+						},
+						"expect": {
+							"value": -40000
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "$120,000 - $160,000 = -$40,000. The order now loses money.",
+							"es": "120.000 $ - 160.000 $ = -40.000 $. Ahora el pedido pierde dinero."
+						},
+						"errors": [
+							{
+								"near": 120000,
+								"tolerance": 1,
+								"misconception": "once_is_free",
+								"why": {
+									"en": "The shift is paid once, not for each chair. But without this order nobody would pay it, so it counts.",
+									"es": "El turno se paga una vez, no por silla. Pero sin este pedido nadie lo pagaría, así que cuenta."
+								}
+							}
+						]
+					},
+					{
+						"id": "floor",
+						"label": {
+							"en": "With the extra shift: the lowest price for a chair without a loss ($)",
+							"es": "Con el turno extra: el precio más bajo por silla sin perder ($)"
+						},
+						"expect": {
+							"value": 1850
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "$1,650 + $160,000 ÷ 800 = $1,850. The book gives the same figure.",
+							"es": "1.650 $ + 160.000 $ ÷ 800 = 1.850 $. El libro da la misma cifra."
+						},
+						"errors": [
+							{
+								"near": 1650,
+								"tolerance": 0.5,
+								"misconception": "once_is_free",
+								"why": {
+									"en": "That pays for the chairs, but not for the shift: $160,000 ÷ 800 is $200 more for each chair.",
+									"es": "Eso paga las sillas, pero no el turno: 160.000 $ ÷ 800 son 200 $ más por silla."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The press is full",
+				"es": "La prensa está llena"
+			},
+			"brief": {
+				"en": "The farm shop comes back: another 100 guards at $90. You have the jig now, so each guard adds $65. But this month the press is full of shelves, and all of them are sold. Every hour for the guards is an hour that the shelves lose. Is the same price still good?",
+				"es": "La tienda agrícola vuelve: otros 100 protectores a 90 $. Ya tienes la plantilla, así que cada protector añade 65 $. Pero este mes la prensa está llena de estantes, y todos tienen comprador. Cada hora para los protectores es una hora que pierden los estantes. ¿Sigue siendo bueno el mismo precio?"
+			},
+			"sheet": [
+				{
+					"en": "A guard needs half an hour on the press.",
+					"es": "Un protector necesita media hora de prensa."
+				},
+				{
+					"en": "A shelf needs 2 hours on the press.",
+					"es": "Un estante necesita 2 horas de prensa."
+				},
+				{
+					"en": "A shelf sells for $200. The material and freight that it adds cost $80.",
+					"es": "Un estante se vende a 200 $. El material y el transporte que añade cuestan 80 $."
+				},
+				{
+					"en": "The crew is paid by the week, whatever the press makes.",
+					"es": "El equipo cobra por semana, haga lo que haga la prensa."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The times are from last month. A new operator may need longer.",
+				"es": "Los tiempos son del mes pasado. Una persona nueva puede necesitar más."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "free",
+						"label": {
+							"en": "What the guards alone leave ($)",
+							"es": "Lo que dejan solo los protectores ($)"
+						},
+						"expect": {
+							"value": 2500
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "100 × ($90 - $65) = $2,500.",
+							"es": "100 × (90 $ - 65 $) = 2.500 $."
+						}
+					},
+					{
+						"id": "lost",
+						"label": {
+							"en": "What the shelves would have left in those hours ($)",
+							"es": "Lo que habrían dejado los estantes en esas horas ($)"
+						},
+						"expect": {
+							"value": 3000
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "100 × 0.5 = 50 hours. That is 25 shelves, and each leaves $200 - $80 = $120. So $3,000.",
+							"es": "100 × 0,5 = 50 horas. Son 25 estantes, y cada uno deja 200 $ - 80 $ = 120 $. Es decir, 3.000 $."
+						},
+						"errors": [
+							{
+								"near": 5000,
+								"tolerance": 1,
+								"misconception": "sales_lost",
+								"why": {
+									"en": "$5,000 is what the 25 shelves sell for. But a shelf that you do not make also saves you its $80.",
+									"es": "5.000 $ es el precio de venta de los 25 estantes. Pero un estante que no haces también te ahorra sus 80 $."
+								}
+							}
+						]
+					},
+					{
+						"id": "net",
+						"label": {
+							"en": "What you win or lose with the guards ($, minus for a loss)",
+							"es": "Lo que ganas o pierdes con los protectores ($, con menos si es pérdida)"
+						},
+						"expect": {
+							"value": -500
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "$2,500 - $3,000 = -$500. If the shop can wait until the press has free time, the whole $2,500 is yours. Ask!",
+							"es": "2.500 $ - 3.000 $ = -500 $. Si la tienda puede esperar a que la prensa tenga tiempo libre, los 2.500 $ son tuyos. ¡Pregunta!"
+						},
+						"errors": [
+							{
+								"near": 2500,
+								"tolerance": 1,
+								"misconception": "full_press_free",
+								"why": {
+									"en": "That was right while the press stood still. Now the shelves pay for every hour.",
+									"es": "Eso valía cuando la prensa estaba parada. Ahora los estantes pagan cada hora."
+								}
+							},
+							{
+								"near": -2500,
+								"tolerance": 1,
+								"misconception": "sales_lost",
+								"why": {
+									"en": "You took off the whole price of the shelves. Take off only what they leave you.",
+									"es": "Has restado el precio entero de los estantes. Resta solo lo que te dejan."
+								}
+							}
+						]
+					},
+					{
+						"id": "floor",
+						"label": {
+							"en": "The lowest price for a guard without a loss ($)",
+							"es": "El precio más bajo por protector sin perder ($)"
+						},
+						"expect": {
+							"value": 95
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "$65 + $3,000 ÷ 100 = $95. That is only $5 above the offer: worth a phone call.",
+							"es": "65 $ + 3.000 $ ÷ 100 = 95 $. Son solo 5 $ más que la oferta: vale una llamada."
+						},
+						"errors": [
+							{
+								"near": 65,
+								"tolerance": 0.01,
+								"misconception": "full_press_free",
+								"why": {
+									"en": "$65 is enough only when the press has nothing else to do.",
+									"es": "65 $ basta solo cuando la prensa no tiene otra cosa que hacer."
+								}
+							},
+							{
+								"near": 115,
+								"tolerance": 0.01,
+								"misconception": "sales_lost",
+								"why": {
+									"en": "That adds the selling price of the shelves. Add only what they leave: $30 for each guard.",
+									"es": "Eso suma el precio de venta de los estantes. Suma solo lo que dejan: 30 $ por protector."
+								}
+							},
+							{
+								"near": 110,
+								"tolerance": 0.01,
+								"misconception": "full_cost",
+								"why": {
+									"en": "$110 is the cost sheet. Wages and rent stay the same whatever the press makes.",
+									"es": "110 $ es la hoja de costes. Los salarios y el alquiler no cambian, haga lo que haga la prensa."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Six requests, one press",
+				"es": "Seis peticiones, una prensa"
+			},
+			"brief": {
+				"en": "Next month the press has 44 free hours. Six customers ask for a special price. You need $2,500 for a new dust filter, and it has to come from these orders. Work out what each request leaves you after everything that changes, then answer all six.",
+				"es": "El mes que viene la prensa tiene 44 horas libres. Seis clientes piden un precio especial. Necesitas 2.500 $ para un filtro de polvo nuevo, y tienen que salir de estos pedidos. Calcula lo que te deja cada petición después de todo lo que cambia y responde a las seis."
+			},
+			"sheet": [
+				{
+					"en": "Mill: 200 plates at $30. Each adds $22. 20 press hours in all.",
+					"es": "Molino: 200 placas a 30 $. Cada una añade 22 $. 20 horas de prensa en total."
+				},
+				{
+					"en": "Builder: 60 frames at $150. Each adds $110. 40 press hours.",
+					"es": "Constructora: 60 marcos a 150 $. Cada uno añade 110 $. 40 horas de prensa."
+				},
+				{
+					"en": "School: 50 stands at $40. Each adds $28; the cost sheet says $45. 5 press hours.",
+					"es": "Escuela: 50 soportes a 40 $. Cada uno añade 28 $; la hoja de costes dice 45 $. 5 horas de prensa."
+				},
+				{
+					"en": "Farm: 100 gates at $70. Each adds $74. 10 press hours. “Maybe we order a big lot in spring.”",
+					"es": "Granja: 100 puertas a 70 $. Cada una añade 74 $. 10 horas de prensa. «Quizá pidamos un lote grande en primavera»."
+				},
+				{
+					"en": "Dealer: 80 guards at $60. Each adds $45. 10 press hours. The dealer’s shop is next door to Norte.",
+					"es": "Reventa: 80 protectores a 60 $. Cada uno añade 45 $. 10 horas de prensa. Su tienda está al lado de Norte."
+				},
+				{
+					"en": "Norte buys 100 of the same guards every month at $95. Norte’s contract: “We pay the lowest price that you give anybody.”",
+					"es": "Norte compra 100 de los mismos protectores cada mes a 95 $. Su contrato dice: «Pagamos el precio más bajo que deis a cualquiera»."
+				},
+				{
+					"en": "Garage: 30 sets of brackets at $100. Each adds $70. 15 press hours.",
+					"es": "Garaje: 30 juegos de soportes a 100 $. Cada uno añade 70 $. 15 horas de prensa."
+				},
+				{
+					"en": "For the dealer, count one month of Norte. Keep 4 press hours free for a breakdown.",
+					"es": "Para la reventa, cuenta un mes de Norte. Deja 4 horas de prensa libres por si hay una avería."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The press hours are estimates by the sales desk. All six want an answer today.",
+				"es": "Las horas de prensa son estimaciones de ventas. Los seis quieren una respuesta hoy."
+			},
+			"task": {
+				"type": "register",
+				"register": "week",
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "go",
+						"amounts": {
+							"mill": {
+								"take": 20,
+								"refuse": 0
+							},
+							"builder": {
+								"take": 40,
+								"refuse": 0
+							},
+							"school": {
+								"take": 5,
+								"refuse": 0
+							},
+							"farm": {
+								"take": 10,
+								"refuse": 0
+							},
+							"broker": {
+								"take": 10,
+								"refuse": 0
+							},
+							"garage": {
+								"take": 15,
+								"refuse": 0
+							}
+						},
+						"max": 40,
+						"show": true,
+						"text": {
+							"en": "No more than 40 press hours.",
+							"es": "No más de 40 horas de prensa."
+						},
+						"why": {
+							"en": "The press has 44 free hours, and 4 stay free for a breakdown. What does not fit is late, and then a regular customer waits.",
+							"es": "La prensa tiene 44 horas libres y 4 quedan libres por si hay una avería. Lo que no cabe llega tarde, y entonces espera un cliente habitual."
+						}
+					},
+					{
+						"id": "gain",
+						"kind": "total",
+						"column": "go",
+						"amounts": {
+							"mill": {
+								"take": 1600,
+								"refuse": 0
+							},
+							"builder": {
+								"take": 2400,
+								"refuse": 0
+							},
+							"school": {
+								"take": 600,
+								"refuse": 0
+							},
+							"farm": {
+								"take": -400,
+								"refuse": 0
+							},
+							"broker": {
+								"take": -2300,
+								"refuse": 0
+							},
+							"garage": {
+								"take": 900,
+								"refuse": 0
+							}
+						},
+						"min": 2500,
+						"show": true,
+						"text": {
+							"en": "The orders together leave you $2,500 or more, enough for the new dust filter.",
+							"es": "Los pedidos juntos te dejan 2.500 $ o más, suficiente para el filtro de polvo nuevo."
+						},
+						"why": {
+							"en": "Look at what each request leaves you for one hour on the press, not only at the sum.",
+							"es": "Mira cuánto te deja cada petición por hora de prensa, no solo la suma."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: one coach, one Saturday",
+			"es": "Caso nuevo: un autocar, un sábado"
+		},
+		"brief": {
+			"en": "You run a small coach firm. A school offers $420 for a trip on Saturday. A sports club wants the same coach on the same day. You have only one. What is the school trip really worth to you?",
+			"es": "Llevas una pequeña empresa de autocares. Una escuela ofrece 420 $ por un viaje el sábado. Un club deportivo quiere el mismo autocar el mismo día. Solo tienes uno. ¿Cuánto vale de verdad para ti el viaje de la escuela?"
+		},
+		"sheet": [
+			{
+				"en": "Your driver does not normally work on Saturday and gets $160 for the day.",
+				"es": "Quien conduce no trabaja normalmente los sábados y cobra 160 $ por el día."
+			},
+			{
+				"en": "School trip: fuel $110, tolls $30, cleaning by another firm $40.",
+				"es": "Viaje de la escuela: combustible 110 $, peajes 30 $, limpieza de otra empresa 40 $."
+			},
+			{
+				"en": "Your cost sheet adds for each day: insurance $90 and the loan for the coach $120. You pay both by the year.",
+				"es": "Tu hoja de costes suma por día: seguro 90 $ y préstamo del autocar 120 $. Pagas los dos por año."
+			},
+			{
+				"en": "The club pays $600. Its trip adds $250 of costs, driver included.",
+				"es": "El club paga 600 $. Su viaje añade 250 $ de costes, con quien conduce incluido."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The club has asked, but has not signed yet.",
+			"es": "El club lo ha pedido, pero aún no ha firmado."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "change",
+					"label": {
+						"en": "What the school trip adds to your costs ($)",
+						"es": "Lo que el viaje de la escuela añade a tus costes ($)"
+					},
+					"expect": {
+						"value": 340
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "$160 + $110 + $30 + $40 = $340. Here the driver is paid more because of the trip, so the wage counts.",
+						"es": "160 $ + 110 $ + 30 $ + 40 $ = 340 $. Aquí quien conduce cobra más por el viaje, así que ese salario cuenta."
+					},
+					"errors": [
+						{
+							"near": 550,
+							"tolerance": 0.5,
+							"misconception": "full_cost",
+							"why": {
+								"en": "Insurance and loan stay the same if the coach stands still on Saturday.",
+								"es": "El seguro y el préstamo no cambian si el autocar no sale el sábado."
+							}
+						},
+						{
+							"near": 180,
+							"tolerance": 0.5,
+							"why": {
+								"en": "The driver is missing. In the workshop the crew was paid anyway. Here nobody is paid for a Saturday at home.",
+								"es": "Falta quien conduce. En el taller el equipo cobraba igual. Aquí nadie cobra por un sábado en casa."
+							}
+						}
+					]
+				},
+				{
+					"id": "net",
+					"label": {
+						"en": "What you win or lose if the school gets the coach and the club does not ($, minus for a loss)",
+						"es": "Lo que ganas o pierdes si el autocar va a la escuela y no al club ($, con menos si es pérdida)"
+					},
+					"expect": {
+						"value": -270
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "The school leaves $420 - $340 = $80. The club would leave $600 - $250 = $350. $80 - $350 = -$270.",
+						"es": "La escuela deja 420 $ - 340 $ = 80 $. El club dejaría 600 $ - 250 $ = 350 $. 80 $ - 350 $ = -270 $."
+					},
+					"errors": [
+						{
+							"near": 80,
+							"tolerance": 0.5,
+							"misconception": "full_press_free",
+							"why": {
+								"en": "True if the coach would stand still. But the club wants it on the same day.",
+								"es": "Cierto si el autocar no tuviera otro viaje. Pero el club lo quiere el mismo día."
+							}
+						},
+						{
+							"near": -520,
+							"tolerance": 0.5,
+							"misconception": "sales_lost",
+							"why": {
+								"en": "You took off the club’s whole $600. Without the club trip you also save its $250.",
+								"es": "Has restado los 600 $ enteros del club. Sin ese viaje también te ahorras sus 250 $."
+							}
+						}
+					]
+				},
+				{
+					"id": "floor",
+					"label": {
+						"en": "The lowest price at which the school is as good as the club ($)",
+						"es": "El precio más bajo con el que la escuela vale tanto como el club ($)"
+					},
+					"expect": {
+						"value": 690
+					},
+					"tolerance": 0.5,
+					"why": {
+						"en": "$340 + $350 = $690.",
+						"es": "340 $ + 350 $ = 690 $."
+					},
+					"errors": [
+						{
+							"near": 340,
+							"tolerance": 0.5,
+							"misconception": "full_press_free",
+							"why": {
+								"en": "$340 is enough only if nobody else wants the coach.",
+								"es": "340 $ basta solo si nadie más quiere el autocar."
+							}
+						},
+						{
+							"near": 940,
+							"tolerance": 0.5,
+							"misconception": "sales_lost",
+							"why": {
+								"en": "Add what the club leaves you, $350, not what it pays.",
+								"es": "Suma lo que te deja el club, 350 $, no lo que paga."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"lines": {
+			"id": "lines",
+			"title": {
+				"en": "The cost sheet, line by line",
+				"es": "La hoja de costes, línea por línea"
+			},
+			"columns": [
+				{
+					"id": "counts",
+					"kind": "choice",
+					"width": 220,
+					"label": {
+						"en": "If you take the order",
+						"es": "Si aceptas el pedido"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "You pay more",
+								"es": "Pagas más"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "You pay the same",
+								"es": "Pagas lo mismo"
+							}
+						}
+					]
+				},
+				{
+					"id": "amount",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 210,
+					"label": {
+						"en": "What you pay more ($)",
+						"es": "Lo que pagas de más ($)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "sheet",
+					"label": {
+						"en": "Sheet metal",
+						"es": "Chapa"
+					}
+				},
+				{
+					"id": "coat",
+					"label": {
+						"en": "Powder coating",
+						"es": "Pintura en polvo"
+					}
+				},
+				{
+					"id": "freight",
+					"label": {
+						"en": "Crate and freight",
+						"es": "Caja y transporte"
+					}
+				},
+				{
+					"id": "wages",
+					"label": {
+						"en": "Crew wages",
+						"es": "Salario del equipo"
+					}
+				},
+				{
+					"id": "rent",
+					"label": {
+						"en": "Rent and machines",
+						"es": "Alquiler y máquinas"
+					}
+				},
+				{
+					"id": "jig",
+					"label": {
+						"en": "Drilling jig",
+						"es": "Plantilla de taladro"
+					}
+				},
+				{
+					"id": "draw",
+					"label": {
+						"en": "Drawing",
+						"es": "Plano"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"sheet.counts": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "No order, no sheet metal to buy.",
+							"es": "Sin pedido no compras esa chapa."
+						}
+					},
+					"coat.counts": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The painter sends a bill for every guard.",
+							"es": "El taller de pintura cobra cada protector."
+						}
+					},
+					"freight.counts": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Each guard needs a crate and a place on the truck.",
+							"es": "Cada protector necesita una caja y un sitio en el camión."
+						}
+					},
+					"wages.counts": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The crew is here for the whole week and is paid either way.",
+							"es": "El equipo está aquí toda la semana y cobra igual."
+						},
+						"errors": {
+							"yes": {
+								"en": "Look at the pay slip, not at the cost sheet: the crew gets the same with or without this order.",
+								"es": "Mira la nómina, no la hoja de costes: el equipo cobra lo mismo con o sin este pedido.",
+								"misconception": "full_cost"
+							}
+						}
+					},
+					"rent.counts": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The rent stays the same. The sheet only spreads it over the guards.",
+							"es": "El alquiler no cambia. La hoja solo lo reparte entre los protectores."
+						},
+						"errors": {
+							"yes": {
+								"en": "Will the landlord send a higher bill because of these guards? No. This is only a share of a bill that you pay anyway.",
+								"es": "¿Subirá el alquiler por estos protectores? No. Es solo una parte de una factura que pagas igual.",
+								"misconception": "full_cost"
+							}
+						}
+					},
+					"jig.counts": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Nobody buys the jig without this order.",
+							"es": "Sin este pedido nadie compra la plantilla."
+						},
+						"errors": {
+							"no": {
+								"en": "It is paid once, not for each guard. But you pay it only because of this order.",
+								"es": "Se paga una sola vez, no por protector. Pero la pagas solo por este pedido.",
+								"misconception": "once_is_free"
+							}
+						}
+					},
+					"draw.counts": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "The money is gone. Saying no does not bring it back.",
+							"es": "Ese dinero ya se gastó. Decir que no no lo devuelve."
+						},
+						"errors": {
+							"yes": {
+								"en": "It was paid last week. Yes or no, that money is gone.",
+								"es": "Se pagó la semana pasada. Digas sí o no, ese dinero ya no vuelve.",
+								"misconception": "spent_counts"
+							}
+						}
+					},
+					"sheet.amount": {
+						"accept": [
+							4500
+						],
+						"why": {
+							"en": "100 × $45 = $4,500.",
+							"es": "100 × 45 $ = 4.500 $."
+						}
+					},
+					"coat.amount": {
+						"accept": [
+							1200
+						],
+						"why": {
+							"en": "100 × $12 = $1,200.",
+							"es": "100 × 12 $ = 1.200 $."
+						}
+					},
+					"freight.amount": {
+						"accept": [
+							800
+						],
+						"why": {
+							"en": "100 × $8 = $800.",
+							"es": "100 × 8 $ = 800 $."
+						}
+					},
+					"wages.amount": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing more to pay: type 0.",
+							"es": "No pagas nada más: escribe 0."
+						},
+						"errors": {
+							"2000": {
+								"en": "100 × $20 is what the sheet writes down, not what you pay more.",
+								"es": "100 × 20 $ es lo que apunta la hoja, no lo que pagas de más.",
+								"misconception": "full_cost"
+							}
+						}
+					},
+					"rent.amount": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nothing more to pay: type 0.",
+							"es": "No pagas nada más: escribe 0."
+						},
+						"errors": {
+							"2500": {
+								"en": "100 × $25 is what the sheet writes down, not what you pay more.",
+								"es": "100 × 25 $ es lo que apunta la hoja, no lo que pagas de más.",
+								"misconception": "full_cost"
+							}
+						}
+					},
+					"jig.amount": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "Once, for the whole order: $600.",
+							"es": "Una vez, para todo el pedido: 600 $."
+						}
+					},
+					"draw.amount": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Already paid: type 0.",
+							"es": "Ya está pagado: escribe 0."
+						},
+						"errors": {
+							"300": {
+								"en": "That is what it cost. Now nothing more is due.",
+								"es": "Eso es lo que costó. Ahora no debes nada más.",
+								"misconception": "spent_counts"
+							}
+						}
+					}
+				}
+			}
+		},
+		"week": {
+			"id": "week",
+			"title": {
+				"en": "Six requests, one press",
+				"es": "Seis peticiones, una prensa"
+			},
+			"columns": [
+				{
+					"id": "gain",
+					"kind": "number",
+					"min": -99999,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Leaves you ($)",
+						"es": "Te deja ($)"
+					}
+				},
+				{
+					"id": "go",
+					"kind": "choice",
+					"width": 180,
+					"label": {
+						"en": "Your answer",
+						"es": "Tu respuesta"
+					},
+					"choices": [
+						{
+							"id": "take",
+							"label": {
+								"en": "Take it",
+								"es": "Aceptar"
+							}
+						},
+						{
+							"id": "refuse",
+							"label": {
+								"en": "Say no",
+								"es": "Decir que no"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "mill",
+					"label": {
+						"en": "Mill: 200 plates",
+						"es": "Molino: 200 placas"
+					}
+				},
+				{
+					"id": "builder",
+					"label": {
+						"en": "Builder: 60 frames",
+						"es": "Constructora: 60 marcos"
+					}
+				},
+				{
+					"id": "school",
+					"label": {
+						"en": "School: 50 stands",
+						"es": "Escuela: 50 soportes"
+					}
+				},
+				{
+					"id": "farm",
+					"label": {
+						"en": "Farm: 100 gates",
+						"es": "Granja: 100 puertas"
+					}
+				},
+				{
+					"id": "broker",
+					"label": {
+						"en": "Dealer: 80 guards",
+						"es": "Reventa: 80 protectores"
+					}
+				},
+				{
+					"id": "garage",
+					"label": {
+						"en": "Garage: 30 bracket sets",
+						"es": "Garaje: 30 juegos de soportes"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"mill.gain": {
+						"accept": [
+							1600
+						],
+						"why": {
+							"en": "200 × ($30 - $22) = $1,600.",
+							"es": "200 × (30 $ - 22 $) = 1.600 $."
+						}
+					},
+					"builder.gain": {
+						"accept": [
+							2400
+						],
+						"why": {
+							"en": "60 × ($150 - $110) = $2,400.",
+							"es": "60 × (150 $ - 110 $) = 2.400 $."
+						}
+					},
+					"garage.gain": {
+						"accept": [
+							900
+						],
+						"why": {
+							"en": "30 × ($100 - $70) = $900.",
+							"es": "30 × (100 $ - 70 $) = 900 $."
+						}
+					},
+					"school.gain": {
+						"accept": [
+							600
+						],
+						"why": {
+							"en": "50 × ($40 - $28) = $600.",
+							"es": "50 × (40 $ - 28 $) = 600 $."
+						},
+						"errors": {
+							"-250": {
+								"en": "$45 is the full cost on the sheet. Only $28 of it changes.",
+								"es": "45 $ es el coste completo de la hoja. Solo cambian 28 $.",
+								"misconception": "full_cost"
+							}
+						}
+					},
+					"farm.gain": {
+						"accept": [
+							-400
+						],
+						"why": {
+							"en": "100 × ($70 - $74) = -$400. Every gate costs you $4.",
+							"es": "100 × (70 $ - 74 $) = -400 $. Cada puerta te cuesta 4 $."
+						}
+					},
+					"broker.gain": {
+						"accept": [
+							-2300
+						],
+						"why": {
+							"en": "80 × ($60 - $45) = $1,200. But Norte then pays $35 less for 100 guards: -$3,500. Together -$2,300.",
+							"es": "80 × (60 $ - 45 $) = 1.200 $. Pero Norte paga entonces 35 $ menos por 100 protectores: -3.500 $. En total -2.300 $."
+						},
+						"errors": {
+							"1200": {
+								"en": "Right for the dealer alone. But Norte’s contract gives Norte the lowest price that anybody gets.",
+								"es": "Correcto solo para la reventa. Pero el contrato de Norte le da el precio más bajo que tenga cualquiera.",
+								"misconception": "price_stays_secret"
+							}
+						}
+					},
+					"mill.go": {
+						"accept": [
+							"take"
+						],
+						"why": {
+							"en": "$80 for each press hour, and it fits.",
+							"es": "80 $ por cada hora de prensa, y cabe."
+						}
+					},
+					"garage.go": {
+						"accept": [
+							"take"
+						],
+						"why": {
+							"en": "$60 for each press hour, and it fills the time that the mill leaves.",
+							"es": "60 $ por cada hora de prensa, y llena el tiempo que deja el molino."
+						}
+					},
+					"builder.go": {
+						"accept": [
+							"refuse"
+						],
+						"why": {
+							"en": "The largest sum, but it takes all 40 hours. The mill and the garage together leave you more in 35 hours.",
+							"es": "La suma más alta, pero ocupa las 40 horas. El molino y el garaje juntos te dejan más en 35 horas."
+						},
+						"errors": {
+							"take": {
+								"en": "$2,400 is the largest sum on the list. But it fills the whole press, and the filter costs $2,500.",
+								"es": "2.400 $ es la suma más alta de la lista. Pero llena toda la prensa, y el filtro cuesta 2.500 $.",
+								"misconception": "biggest_first"
+							}
+						}
+					},
+					"farm.go": {
+						"accept": [
+							"refuse"
+						],
+						"why": {
+							"en": "It loses $400 now, and the big order is only a hope.",
+							"es": "Pierde 400 $ ahora, y el pedido grande es solo una esperanza."
+						},
+						"errors": {
+							"take": {
+								"en": "“Maybe a big one in spring” is not an order. Ask for it in writing, then count it.",
+								"es": "«Quizá uno grande en primavera» no es un pedido. Pídelo por escrito y entonces cuéntalo.",
+								"misconception": "hope_is_money"
+							}
+						}
+					},
+					"broker.go": {
+						"accept": [
+							"refuse"
+						],
+						"why": {
+							"en": "You give up $1,200 this month and keep $3,500 from Norte.",
+							"es": "Renuncias a 1.200 $ este mes y conservas 3.500 $ de Norte."
+						},
+						"errors": {
+							"take": {
+								"en": "Norte sees the price in the shop next door and asks for it too. The contract says that Norte gets it.",
+								"es": "Norte ve el precio en la tienda de al lado y lo pide también. El contrato dice que se lo das.",
+								"misconception": "price_stays_secret"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "change",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Costs that stay the same are still counted.",
+							"es": "Todavía se cuentan costes que no cambian."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Tells for every line whether the order changes it.",
+							"es": "Dice de cada línea si el pedido la cambia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.sheet.counts",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.coat.counts",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.freight.counts",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wages.counts",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.rent.counts",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.jig.counts",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.draw.counts",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also puts the right amount on each line, and on the chairs of the textbook.",
+							"es": "Además pone el importe correcto en cada línea y en las sillas del libro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:ok.free",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "room",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A full machine still looks free.",
+							"es": "Una máquina llena todavía parece gratis."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts what the pushed-out work would have left.",
+							"es": "Cuenta lo que habría dejado el trabajo desplazado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.lost",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.net",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also counts a cost that comes once, only because of the order.",
+							"es": "Además cuenta un coste que llega una sola vez y solo por el pedido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.free",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.lost",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.net",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.net",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "price",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "No lowest price yet.",
+							"es": "Todavía sin precio mínimo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds the lowest price while the press is full.",
+							"es": "Halla el precio mínimo con la prensa llena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.floor",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also finds it when an extra shift is needed.",
+							"es": "También lo halla cuando hace falta un turno extra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.floor",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.floor",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The answers do not fit the press, or do not pay for the filter.",
+							"es": "Las respuestas no caben en la prensa o no pagan el filtro."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Answers all six inside 40 hours and earns the filter.",
+							"es": "Responde a los seis dentro de 40 horas y gana el filtro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.gain",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.farm.go",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.broker.go",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also knows what every request leaves, the dealer’s effect on Norte included.",
+							"es": "Además sabe lo que deja cada petición, incluido el efecto de la reventa en Norte."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.gain",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 70,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "change",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.change",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "room",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.net",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "price",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.floor",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "full_cost",
+			"title": {
+				"en": "A price below the cost sheet always loses money",
+				"es": "Un precio por debajo de la hoja de costes siempre pierde dinero"
+			},
+			"explain": {
+				"en": "The sheet spreads rent and other fixed costs over every piece. Ask only what you pay more because of this order.",
+				"es": "La hoja reparte el alquiler y otros costes fijos entre todas las piezas. Pregunta solo qué pagas de más por este pedido."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.full_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "spent_counts",
+			"title": {
+				"en": "Money already spent has to come back",
+				"es": "El dinero ya gastado tiene que volver"
+			},
+			"explain": {
+				"en": "It is gone whether you say yes or no, so it cannot help you to choose.",
+				"es": "Ya no está, digas sí o no, así que no te ayuda a elegir."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.spent_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "once_is_free",
+			"title": {
+				"en": "What is paid once does not belong to the order",
+				"es": "Lo que se paga una vez no es del pedido"
+			},
+			"explain": {
+				"en": "A jig or an extra shift that you buy only for this order counts in full.",
+				"es": "Una plantilla o un turno extra que pagas solo por este pedido cuenta entero."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.once_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "full_press_free",
+			"title": {
+				"en": "A machine costs nothing, busy or not",
+				"es": "Una máquina no cuesta nada, ocupada o no"
+			},
+			"explain": {
+				"en": "When it is full, each hour takes away what the other work would have left you.",
+				"es": "Cuando está llena, cada hora te quita lo que habría dejado el otro trabajo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.full_press_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sales_lost",
+			"title": {
+				"en": "Lost work costs its whole price",
+				"es": "El trabajo perdido cuesta su precio entero"
+			},
+			"explain": {
+				"en": "What you do not make also saves you its material. Count only what it would have left.",
+				"es": "Lo que no haces también te ahorra su material. Cuenta solo lo que habría dejado."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sales_lost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "biggest_first",
+			"title": {
+				"en": "The largest sum is the best order",
+				"es": "La suma más alta es el mejor pedido"
+			},
+			"explain": {
+				"en": "Divide by the hours on the machine that is short. Two small orders can leave more than one large one.",
+				"es": "Divide entre las horas de la máquina que falta. Dos pedidos pequeños pueden dejar más que uno grande."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.biggest_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hope_is_money",
+			"title": {
+				"en": "A loss now is an investment in the customer",
+				"es": "Una pérdida ahora es una inversión en el cliente"
+			},
+			"explain": {
+				"en": "Sometimes it is. Then the later order is in writing, with a price and a date.",
+				"es": "A veces lo es. Entonces el pedido futuro está por escrito, con precio y fecha."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hope_is_money",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "price_stays_secret",
+			"title": {
+				"en": "My regular customers never hear of it",
+				"es": "Mis clientes habituales no se enterarán"
+			},
+			"explain": {
+				"en": "Prices travel. Count what happens when your best customer asks for the same one.",
+				"es": "Los precios se saben. Cuenta lo que pasa si tu mejor cliente pide el mismo."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.price_stays_secret",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 60,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Show only two figures: price $90, cost sheet $110. Hands up: yes or no?",
+					"es": "Muestra solo dos cifras: precio 90 $, hoja de costes 110 $. A mano alzada: ¿sí o no?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 in pairs. Which line did you argue about longest?",
+					"es": "Caso 1 en parejas. ¿Qué línea discutisteis más tiempo?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The chairs, alone. Compare the lowest price.",
+					"es": "Las sillas, a solas. Comparad el precio mínimo."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The full press. Before typing, each person writes down whether the price is still good.",
+					"es": "La prensa llena. Antes de escribir cifras, cada persona anota si el precio sigue siendo bueno."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Six requests in threes: one speaks for sales, one for the press, one for Norte.",
+					"es": "Seis peticiones en grupos de tres: una persona habla por ventas, otra por la prensa y otra por Norte."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The coach, alone. Then: why does the wage count here and not in the workshop?",
+					"es": "El autocar, a solas. Después: ¿por qué aquí cuenta el salario y en el taller no?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "You take a low price every month “just this once”. What is wrong with that, although each order alone leaves money?",
+				"es": "Cada mes aceptas un precio bajo «solo esta vez». ¿Qué tiene de malo, aunque cada pedido por sí solo deje dinero?"
+			},
+			{
+				"en": "How do you say no to the dealer without losing them? Think of another product, another date or another quantity.",
+				"es": "¿Cómo dices que no a la reventa sin perder ese cliente? Piensa en otro producto, otra fecha u otra cantidad."
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Managerial accounting; pricing; operations management",
+				"es": "Contabilidad de gestión; fijación de precios; dirección de operaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Franklin, M., Graybeal, P. and Cooper, D., Principles of Accounting, Volume 2: Managerial Accounting, OpenStax (Rice University), 2019, section 10.2 on special orders (text read in full; the two figures were not visible)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "ACCA (Association of Chartered Certified Accountants), Relevant costs, Performance Management technical article, no date printed (read in full)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Pennsylvania State University, ACCTG 211, lesson 15, Special Pricing Decisions, no date printed (page read in full)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Managerial Accounting, section 7.6, Special Order Decisions, copy of the Saylor Academy open textbook, author and edition not stated on the page (text read in full; the tables were not visible)",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Open \"Business\", then \"Finance desk\", then \"Quotes and bids\". The margin there takes off your crew’s wages. Is anybody paid more because of this bid? If not, add the wages back. Then read the load of each machine: is one of them close to 100%? Which order would have to wait?",
+		"es": "Abre «Negocio», luego «Mesa de finanzas» y luego «Presupuestos y ofertas». El margen de esa página resta el salario de tu equipo. ¿Alguien cobra más por esta oferta? Si no, vuelve a sumar los salarios. Después lee la carga de cada máquina: ¿alguna está cerca del 100 %? ¿Qué pedido tendría que esperar?"
+	}
+}
