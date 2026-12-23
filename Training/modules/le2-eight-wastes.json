@@ -35,6 +35,14 @@
 			}
 		},
 		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether a proposal removes waste, only moves it, or cuts work that is needed.",
+				"es": "Juzgar si una propuesta elimina desperdicio, solo lo traslada o recorta trabajo necesario."
+			}
+		},
+		{
 			"id": "plan",
 			"bloom": "create",
 			"text": {
@@ -50,7 +58,7 @@
 			"type": "professional institute",
 			"url": "https://www.lean.org/lexicon-terms/seven-wastes/",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Cutcher-Gershenfeld, J. (Massachusetts Institute of Technology), Lean Thinking, ESD.60 Lean/Six Sigma Systems, module 1.1, Summer 2004, MIT OpenCourseWare, seven wastes exercise",
@@ -58,7 +66,7 @@
 			"type": "university",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/f7f840bd1685a22f07f980feb522f237_1_1leanthinking.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Roenigk, D. (UNC School of Government), Process Improvement Tools, course handout, undated (file name says 2025), section 'The 8 Wastes'",
@@ -66,7 +74,7 @@
 			"type": "university",
 			"url": "https://www.sog.unc.edu/sites/default/files/course_materials/ProcessToolsHandouts2025_1.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -86,6 +94,10 @@
 			{
 				"en": "Each observation has one type. Real cases often show several at once. Sources list seven or eight wastes and differ in names.",
 				"es": "Cada observación tiene un tipo. En la práctica a menudo hay varios a la vez. Las fuentes listan siete u ocho desperdicios y difieren en los nombres."
+			},
+			{
+				"en": "Sorting waste has no formula, and no source prints a worked calculation; the minutes here are plain sums. The bracket line and the order desk are made up.",
+				"es": "Clasificar el desperdicio no tiene fórmula y ninguna fuente publica un cálculo resuelto; aquí los minutos son sumas simples. La línea de soportes y la mesa de pedidos son inventadas."
 			}
 		]
 	},
@@ -104,8 +116,8 @@
 			},
 			"data": {},
 			"imperfect": {
-				"en": "The walk lasted 20 minutes on one day. Minutes are estimates. Two items could be argued as another type; the accepted answer is the one the worked example's rule gives. Sources list seven or eight wastes: this module uses eight, with unused talent.",
-				"es": "El recorrido duró 20 minutos un solo día. Los minutos son estimaciones. Dos casos podrían discutirse como otro tipo; se acepta la respuesta que da la regla del ejemplo. Las fuentes listan siete u ocho desperdicios: este módulo usa ocho, con el talento sin usar."
+				"en": "The walk lasted 20 minutes on one day. Minutes are estimates. The pallets in the aisle can be argued as inventory or transportation: both are accepted. Sources list seven or eight wastes: this module uses eight, with unused talent.",
+				"es": "El recorrido duró 20 minutos en un solo día. Los minutos son estimaciones. Los palés del pasillo pueden verse como inventario o transporte: se aceptan ambos. Las fuentes listan siete u ocho desperdicios: este módulo usa ocho, con el talento sin usar."
 			},
 			"task": {
 				"type": "register",
@@ -223,6 +235,54 @@
 							"es": "El equipo no tiene más tiempo."
 						}
 					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 12,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "A choice with no written reason cannot be checked or defended by anyone else.",
+							"es": "Una elección sin motivo escrito no la puede comprobar ni defender nadie más."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which ideas really remove waste?",
+				"es": "¿Qué ideas eliminan de verdad el desperdicio?"
+			},
+			"brief": {
+				"en": "Five ideas came in after the walk. Judge each one: does it remove waste, only move or hide it, or cut work that is needed? Write why. A wrong yes ships bad parts to the customer or fills the aisle with stock finance has already paid for.",
+				"es": "Tras el recorrido llegaron cinco ideas. Juzga cada una: ¿elimina desperdicio, solo lo traslada u oculta, o recorta trabajo necesario? Escribe por qué. Un sí equivocado envía piezas malas al cliente o llena el pasillo de existencias que finanzas ya ha pagado."
+			},
+			"sheet": [
+				{
+					"en": "Some work adds nothing the customer sees but the job still needs it, such as clamping a part or taking a required reading.",
+					"es": "Hay trabajo que no añade nada que el cliente vea, pero que hace falta, como sujetar una pieza o tomar una lectura exigida."
+				},
+				{
+					"en": "The customer's order requires a reading on the last bracket of each run.",
+					"es": "El pedido del cliente exige una lectura en el último soporte de cada tanda."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The ideas are one line each. Nobody has tried them, and the minutes are the crew's own guesses.",
+				"es": "Cada idea es una sola línea. Nadie las ha probado y los minutos son cálculos a ojo del equipo."
+			},
+			"task": {
+				"type": "register",
+				"register": "ideas",
+				"criteria": [
 					{
 						"id": "reasons",
 						"kind": "filled",
@@ -538,11 +598,12 @@
 					},
 					"r6.waste": {
 						"accept": [
-							"inventory"
+							"inventory",
+							"transport"
 						],
 						"why": {
-							"en": "Finished goods nobody has asked for yet: inventory. The 20 min of moving them is a cost of holding it.",
-							"es": "Producto terminado que nadie ha pedido: inventario. Los 20 min de moverlas son un costo de tenerlo."
+							"en": "Finished goods nobody has asked for yet: inventory. Moving them around is transportation, and is accepted too.",
+							"es": "Producto terminado que nadie ha pedido todavía: inventario. Moverlo de un lado a otro es transporte, y también se acepta."
 						}
 					},
 					"r6.minutes": {
@@ -659,6 +720,140 @@
 					}
 				}
 			]
+		},
+		"ideas": {
+			"id": "ideas",
+			"title": {
+				"en": "Judge the ideas",
+				"es": "Juzga las ideas"
+			},
+			"rows": [
+				{
+					"id": "p1",
+					"label": {
+						"en": "Stop measuring the last bracket of each run: saves 6 min a shift",
+						"es": "Dejar de medir el último soporte de cada tanda: ahorra 6 min por turno"
+					}
+				},
+				{
+					"id": "p2",
+					"label": {
+						"en": "Let the press run on past the order so it never waits: 15 min less waiting",
+						"es": "Dejar que la prensa siga más allá del pedido para que nunca espere: 15 min menos de espera"
+					}
+				},
+				{
+					"id": "p3",
+					"label": {
+						"en": "Keep the screws at the bench: 30 min less walking",
+						"es": "Tener los tornillos en el banco: 30 min menos de caminar"
+					}
+				},
+				{
+					"id": "p4",
+					"label": {
+						"en": "Store the extra pallets in building 2 so the aisle is clear",
+						"es": "Guardar los palés sobrantes en el edificio 2 para despejar el pasillo"
+					}
+				},
+				{
+					"id": "p5",
+					"label": {
+						"en": "Agree the changeover time with the crew the day before: 60 min less waiting",
+						"es": "Acordar la hora del cambio con el equipo el día anterior: 60 min menos de espera"
+					}
+				}
+			],
+			"columns": [
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"label": {
+						"en": "Your judgement",
+						"es": "Tu juicio"
+					},
+					"choices": [
+						{
+							"id": "removes",
+							"label": {
+								"en": "Removes waste",
+								"es": "Elimina desperdicio"
+							}
+						},
+						{
+							"id": "moves",
+							"label": {
+								"en": "Only moves or hides it",
+								"es": "Solo lo traslada u oculta"
+							}
+						},
+						{
+							"id": "needed",
+							"label": {
+								"en": "Cuts work that is needed",
+								"es": "Recorta trabajo necesario"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"p1.verdict": {
+						"accept": [
+							"needed"
+						],
+						"why": {
+							"en": "The reading adds no value the customer sees, but the order requires it. Work that is needed is not waste.",
+							"es": "La lectura no añade un valor visible para el cliente, pero el pedido la exige. El trabajo necesario no es desperdicio."
+						}
+					},
+					"p2.verdict": {
+						"accept": [
+							"moves"
+						],
+						"why": {
+							"en": "The wait turns into brackets nobody ordered: waiting becomes overproduction and stock.",
+							"es": "La espera se convierte en soportes que nadie pidió: pasa a ser sobreproducción e inventario."
+						}
+					},
+					"p3.verdict": {
+						"accept": [
+							"removes"
+						],
+						"why": {
+							"en": "The walk is gone and nothing else got worse.",
+							"es": "La caminata desaparece y nada más empeora."
+						}
+					},
+					"p4.verdict": {
+						"accept": [
+							"moves"
+						],
+						"why": {
+							"en": "The stock is still there, and now a forklift carries it both ways.",
+							"es": "Las existencias siguen ahí, y ahora una carretilla las lleva y las trae."
+						}
+					},
+					"p5.verdict": {
+						"accept": [
+							"removes"
+						],
+						"why": {
+							"en": "Four people stop waiting, and no work moves to anyone else.",
+							"es": "Cuatro personas dejan de esperar y el trabajo no pasa a nadie más."
+						}
+					}
+				}
+			}
 		}
 	},
 	"rubric": {
@@ -770,6 +965,69 @@
 							"all": [
 								{
 									"metric": "s1:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Did not tell needed work and moved waste from waste removed.",
+							"es": "No distinguió el trabajo necesario y el desperdicio trasladado del eliminado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "En parte"
+						},
+						"descriptor": {
+							"en": "Kept the needed reading and saw that running on only moves the waste.",
+							"es": "Mantuvo la lectura necesaria y vio que seguir produciendo solo traslada el desperdicio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.p1.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.p2.verdict",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "All five ideas judged right, each with a reason.",
+							"es": "Las cinco ideas bien juzgadas, cada una con su motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s3:crit.reasons",
 									"eq": true
 								}
 							]
@@ -895,14 +1153,14 @@
 			}
 		},
 		{
-			"id": "overproduction_is_good",
+			"id": "stock_not_the_run",
 			"title": {
-				"en": "Running extra keeps the machine busy and is efficient",
-				"es": "Producir de más mantiene ocupada la máquina y es eficiente"
+				"en": "Extra pieces are only a storage problem",
+				"es": "Las piezas de más son solo un problema de almacenamiento"
 			},
 			"explain": {
-				"en": "Making more than is ordered is the waste that hides the others. It fills the aisle, ties up cash and covers up defects.",
-				"es": "Hacer más de lo pedido es el desperdicio que esconde los demás. Llena el pasillo, inmoviliza efectivo y tapa defectos."
+				"en": "The stock is what you see afterwards. The press running past the order made it: that is overproduction. Stop the extra run and there is nothing to store.",
+				"es": "El inventario es lo que se ve después. Lo creó la prensa al producir más de lo pedido: eso es sobreproducción. Sin esa producción de más no hay nada que almacenar."
 			},
 			"exposed_by": [
 				"s1"
@@ -917,14 +1175,36 @@
 			}
 		},
 		{
-			"id": "busy_is_value",
+			"id": "overproduction_is_good",
 			"title": {
-				"en": "If people are busy, it is value-adding work",
-				"es": "Si la gente está ocupada, es trabajo que añade valor"
+				"en": "Running extra keeps the machine busy and is efficient",
+				"es": "Producir de más mantiene ocupada la máquina y es eficiente"
 			},
 			"explain": {
-				"en": "Rework and repainting keep people busy but add nothing the customer pays for. Ask what the customer would pay for.",
-				"es": "Retrabajo y repintado ocupan a la gente pero no añaden nada que pague el cliente. Pregunta qué pagaría el cliente."
+				"en": "Making more than is ordered is the waste that hides the others. It fills the aisle, ties up cash and covers up defects.",
+				"es": "Hacer más de lo pedido es el desperdicio que esconde los demás. Llena el pasillo, inmoviliza efectivo y tapa defectos."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.p2.verdict",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "rework_is_a_step",
+			"title": {
+				"en": "Rework is just one more step of the job",
+				"es": "Rehacer es solo un paso más del trabajo"
+			},
+			"explain": {
+				"en": "The step exists only because the part was wrong the first time, so it is a defect. Extra processing is doing more than the customer needs to a part that was already good.",
+				"es": "Ese paso existe solo porque la pieza salió mal la primera vez, así que es un defecto. El procesamiento extra es hacer más de lo que el cliente necesita a una pieza que ya estaba bien."
 			},
 			"exposed_by": [
 				"s1"
@@ -959,10 +1239,54 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "needed_is_waste",
+			"title": {
+				"en": "Everything the customer does not see is waste",
+				"es": "Todo lo que el cliente no ve es desperdicio"
+			},
+			"explain": {
+				"en": "Some work adds no value but the job or the customer still needs it. Shorten it if you can; do not cut it as if it were waste.",
+				"es": "Hay trabajo que no añade valor pero que hace falta para la tarea o para el cliente. Acórtalo si puedes; no lo recortes como si fuera desperdicio."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.p1.verdict",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "moved_is_removed",
+			"title": {
+				"en": "If it is out of sight, it is gone",
+				"es": "Si no se ve, ya no está"
+			},
+			"explain": {
+				"en": "Ask where the minutes and the stock went. Waste that turns into another kind, or into another building, is still there.",
+				"es": "Pregunta adónde fueron los minutos y las existencias. El desperdicio que cambia de tipo o de edificio sigue ahí."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "ok.p4.verdict",
+						"eq": false
+					}
+				]
+			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 10,
@@ -983,6 +1307,13 @@
 				"activity": {
 					"en": "Scenario 2: choose the fixes within the team's hours and compare.",
 					"es": "Escenario 2: elegir los arreglos dentro de las horas del equipo y comparar."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Scenario 3: judge the five ideas alone, then argue the two you doubt most.",
+					"es": "Escenario 3: juzgar solos las cinco ideas y luego discutir las dos más dudosas."
 				}
 			},
 			{

@@ -58,6 +58,10 @@ func run() -> void:
 	var m13: Dictionary=p13.module
 	# Printed figure: Lean Enterprise Institute, Lexicon, "Takt Time": 480 minutes / 240 widgets = 2 minutes.
 	check(near(want(m13,"s1","lei_takt"),2.0),"LE13: the Lean Enterprise Institute takt example gives 2 minutes")
+	# Printed solved exercise: King Saud University IE 314, Lecture 5: 200 min / 60 units = 3.33 min, 13 min of work, 4 stations at least, 78% against takt and 86.7% against the slowest station.
+	check(near(snappedf(Standard.takt(200,60).takt,0.01),3.33) and int(ceil(13.0/Standard.takt(200,60).takt))==4 and near(want(m13,"s2","ksu_pct"),100.0*13.0/(5*3),0.05) and near(13.0/(5*Standard.takt(200,60).takt),0.78),"LE13: the King Saud University exercise gives 4 stations and 86.7%")
+	# Printed table: Reginato et al. 2016, 480 min / 37 products = 12.97 min; 66.3 min of work needs 5.11, so 6 stations.
+	check(near(Standard.takt(480,37).takt,12.97) and near(66.3/Standard.takt(480,37).takt,5.11) and int(ceil(66.3/Standard.takt(480,37).takt))==6,"LE13: the published mixed-line table gives 6 stations")
 	var one: Dictionary={"a":1,"b":1,"c":2,"d":2,"e":3,"f":3,"g":4,"h":4}
 	var two: Dictionary={"a":1,"c":1,"e":1,"b":2,"g":2,"d":3,"f":4,"h":4}
 	create(m13,"s4","station",[one,two],[["takt",one.merged({"b":2,"d":1},true)],["takt",one.merged({"f":2},true)],["four",one.merged({"h":5},true)]],"sum_only",p13)
@@ -83,9 +87,11 @@ func run() -> void:
 	var m4: Dictionary=p4.module
 	# Printed figure: MIT ESD.60 module 8.1 (Ducharme and Ruddick), 8 hours / 4 units = takt of 2 hours.
 	check(near(want(m4,"s1","mit_takt"),2.0),"LE4: the MIT takt example gives 2 hours")
+	# Printed figure: Santos, Santos and Santos 2021, Gestão & Produção 28(1): 510 minutes for 3 routes = 170 minutes a route.
+	check(near(Standard.takt(510,3).takt,170.0),"LE4: the published case study's takt of 170 minutes a route")
 	var keep: Dictionary={"load":"before","deburr":"during","gauge":"after","walk":"after","unload":"after"}
 	var move: Dictionary={"load":"before","deburr":"next","gauge":"during","walk":"during","unload":"after"}
-	create(m4,"s4","when",[keep,move],[["safe",move.merged({"gauge":"next"},true)],["safe",move.merged({"load":"during"},true)],["during",keep.merged({"walk":"during"},true)],["outside",move.merged({"deburr":"after","gauge":"after","walk":"after"},true)]],"drop_the_check",p4)
+	create(m4,"s4","when",[keep,move],[["check",move.merged({"gauge":"next"},true)],["check",move.merged({"gauge":"before"},true)],["safe",move.merged({"load":"during"},true)],["during",keep.merged({"walk":"during"},true)],["outside",move.merged({"deburr":"after","gauge":"after","walk":"after"},true)]],"drop_the_check",p4)
 	var d1: Dictionary=scenario_of(m4,"s1").data
 	var takt1: float=Standard.takt(450,300).takt*60.0
 	var c1: Dictionary=Standard.check_sequence(seq_of(m4,"s1"))
@@ -112,6 +118,10 @@ func run() -> void:
 	var m16: Dictionary=p16.module
 	# Printed figure: Lean Enterprise Institute, Lexicon, "Overall Equipment Effectiveness": 0.90 x 0.95 x 0.99 = 84.6%.
 	check(near(want(m16,"s1","lei_pct"),84.6) and near(0.90*0.95*0.99*100.0,84.6,0.05),"LE16: the Lean Enterprise Institute OEE example gives 84.6%")
+	# Printed worked example: Vorne, oee.com: 420 planned min, 47 down, 1.0 s ideal, 19,271 made, 423 rejected = 88.81%, 86.11%, 97.80%, 74.79%. In seconds.
+	var printed: Dictionary=Maintenance.oee(420*60,47*60,373*60,373*60-19271,423)
+	check([printed.availability,printed.performance,printed.quality,printed.oee].map(func(x): return snappedf(x*100.0,0.01))==[88.81,86.11,97.8,74.79],"LE16: the published worked example, factor by factor "+str(printed))
+	check(Module.scenario(m16,"f1").task.items.all(func(i): return m16.rubric.follow_up.outcomes[0].when.all.any(func(w): return w.metric=="ok."+i.id)),"LE16: the unfamiliar case must get all three factors and OEE right")
 	var small: Dictionary={"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}
 	var rejects: Dictionary=small.merged({"l4":"leave","l5":"fix"},true)
 	create(m16,"s4","action",[small,rejects],[["demand",small.merged({"l1":"fix","l2":"leave","l3":"leave","l6":"fix"},true)],["budget",small.merged({"l1":"fix"},true)]],"visible_loss_first",p16)
@@ -129,9 +139,9 @@ func run() -> void:
 	Walk.grade(self,"le16-oee.json",p16)
 
 	# LE2: the eight wastes (register and a follow-up calculation)
-	var p2: Dictionary=Walk.walk(self,"le2-eight-wastes.json",2,false)
+	var p2: Dictionary=Walk.walk(self,"le2-eight-wastes.json",3,false)
 	var m2: Dictionary=p2.module
-	check(m2.tier=="C" and m2.scenarios.size()==2 and m2.registers.walk.columns[0].choices.size()==8,"LE2 is a tier C lesson with a sorting case, a planning case and the eight wastes as choices")
+	check(m2.tier=="C" and m2.scenarios.size()==3 and m2.registers.walk.columns[0].choices.size()==8,"LE2 is a tier C lesson with a sorting case, a planning case, a judging case and the eight wastes as choices")
 	var spec: Dictionary=Module.register_spec(m2,"s1")
 	var cells: Dictionary={}
 	var rows_minutes: Array=[]
@@ -151,10 +161,19 @@ func run() -> void:
 	Rubric.record(book,"f1",follow.metrics,2)
 	var fixes: Dictionary={"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"leave"}
 	create(m2,"s2","action",[fixes,fixes.merged({"r2":"leave","r6":"fix"},true)],[["recover",fixes.merged({"r4":"leave"},true)],["hours",fixes.merged({"r1":"fix"},true)]],"easiest_first",{"book":book,"wrong":Rubric.new_book()})
+	var verdicts: Dictionary={"p1":"needed","p2":"moves","p3":"removes","p4":"moves","p5":"removes"}
+	Rubric.record(book,"s3",plan(m2,"s3","verdict",verdicts),12)
+	for slip in [["p1","removes","needed_is_waste"],["p2","removes","overproduction_is_good"],["p4","removes","moved_is_removed"]]:
+		var judged: Dictionary=Rubric.new_book()
+		Rubric.record(judged,"s3",plan(m2,"s3","verdict",verdicts.merged({slip[0]:slip[1]},true)),1)
+		check(Rubric.misconceptions(m2,judged,"en").map(func(x): return x.id)==[slip[2]],"LE2 s3: a wrong judgement on %s names '%s'" % [slip[0],slip[2]])
+	var pallets: Dictionary=cells.duplicate()
+	pallets[Reg.key("r6","waste")]="transport"
+	check(Module.check_task(m2,"s1",{"state":{"cells":pallets,"order":order}},"en").metrics["ok.r6.waste"],"LE2 s1: the moved pallets are accepted as transportation too")
 	var score: Dictionary=Rubric.evaluate(m2,book,"en")
 	check(score.status=="passed" and score.pct>=99.0 and Rubric.misconceptions(m2,book,"en").is_empty(),"LE2: right work passes with no misconception")
 	# each slip is named by its row
-	for slip in [["r1","motion","transport_is_motion"],["r3","waiting","overproduction_is_good"],["r5","processing","busy_is_value"]]:
+	for slip in [["r1","motion","transport_is_motion"],["r3","inventory","stock_not_the_run"],["r5","processing","rework_is_a_step"]]:
 		var wrong: Dictionary=cells.duplicate()
 		wrong[Reg.key(slip[0],"waste")]=slip[1]
 		var bk: Dictionary=Rubric.new_book()
@@ -168,6 +187,7 @@ func run() -> void:
 	Rubric.record(wb,"s1",Module.check_task(m2,"s1",{"state":{"cells":bad,"order":order.duplicate()}},"en").metrics,1)
 	Rubric.record(wb,"f1",Module.check_task(m2,"f1",{"values":{"waiting_min":1,"processing_min":1,"total_min":1}},"en").metrics,2)
 	Rubric.record(wb,"s2",Module.check_task(m2,"s2",{"state":{"cells":{},"order":[]}},"en").metrics,1)
+	Rubric.record(wb,"s3",Module.check_task(m2,"s3",{"state":{"cells":{},"order":[]}},"en").metrics,1)
 	check(Rubric.evaluate(m2,wb,"en").status=="not_passed","LE2: all-wrong sorting does not pass")
 	check(Module.export_markdown(m2,"en").contains("**%s**" % Walk.label_of(m2)) and Module.spanish_gaps(m2).is_empty(),"LE2: instructor export and Spanish are complete")
 

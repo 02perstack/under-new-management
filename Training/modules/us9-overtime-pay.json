@@ -395,37 +395,81 @@
 								"ben": 0,
 								"chi": 0,
 								"lead": 1,
-								"next": 1
+								"next": 0
 							},
 							"b2": {
 								"ana": 0,
 								"ben": 0,
 								"chi": 0,
 								"lead": 1,
-								"next": 1
+								"next": 0
 							},
 							"b3": {
 								"ana": 0,
 								"ben": 0,
 								"chi": 0,
 								"lead": 1,
-								"next": 1
+								"next": 0
 							},
 							"b4": {
 								"ana": 0,
 								"ben": 0,
 								"chi": 0,
 								"lead": 1,
+								"next": 0
+							}
+						},
+						"text": {
+							"en": "Nobody is treated as exempt without a check",
+							"es": "No se trata a nadie como exento sin comprobarlo"
+						},
+						"why": {
+							"en": "A job title does not settle exemption. If she is not exempt, the extra hours are unpaid overtime.",
+							"es": "El nombre del puesto no decide la exención. Si no está exenta, son horas extra sin pagar."
+						},
+						"max": 0
+					},
+					{
+						"id": "week",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"b1": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 0,
+								"next": 1
+							},
+							"b2": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 0,
+								"next": 1
+							},
+							"b3": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 0,
+								"next": 1
+							},
+							"b4": {
+								"ana": 0,
+								"ben": 0,
+								"chi": 0,
+								"lead": 0,
 								"next": 1
 							}
 						},
 						"text": {
-							"en": "Every hour is paid in its own week and nobody is treated as exempt unchecked",
-							"es": "Cada hora se paga en su semana y nadie se trata como exento sin comprobarlo"
+							"en": "Every hour is paid in the week it was worked",
+							"es": "Cada hora se paga en la semana en que se trabajó"
 						},
 						"why": {
-							"en": "Moving hours to another week or using an unchecked exemption underpays.",
-							"es": "Pasar horas a otra semana o usar una exención sin comprobar deja horas sin pagar."
+							"en": "Each workweek stands alone. Moving hours to another week hides overtime.",
+							"es": "Cada semana laboral se cuenta por separado. Pasar horas a otra semana oculta horas extra."
 						},
 						"max": 0
 					},
@@ -724,8 +768,8 @@
 						{
 							"id": "lead",
 							"label": {
-								"en": "The salaried 'shift supervisor', unchecked, at no extra pay",
-								"es": "La «supervisora de turno» asalariada, sin comprobar y sin pago extra"
+								"en": "The 'shift supervisor', unchecked: with that title, no extra pay",
+								"es": "La «supervisora de turno», sin comprobar: con ese puesto, sin pago extra"
 							}
 						},
 						{
@@ -1035,6 +1079,10 @@
 									"eq": true
 								},
 								{
+									"metric": "a1:crit.week",
+									"eq": true
+								},
+								{
 									"metric": "a1:crit.budget",
 									"eq": true
 								}
@@ -1055,6 +1103,10 @@
 							"all": [
 								{
 									"metric": "a1:crit.lawful",
+									"eq": true
+								},
+								{
+									"metric": "a1:crit.week",
 									"eq": true
 								},
 								{
@@ -1110,18 +1162,13 @@
 				"es": "Un salario fijo es una parte de la prueba. La exención depende también de las funciones y de las normas vigentes en la jurisdicción."
 			},
 			"exposed_by": [
-				"f1",
-				"a1"
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
-					},
-					{
-						"metric": "crit.lawful",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
 					}
 				]
 			}
@@ -1137,17 +1184,12 @@
 				"es": "La exención depende de criterios aplicados a las funciones reales, no del nombre del puesto."
 			},
 			"exposed_by": [
-				"a1",
-				"f1"
+				"a1"
 			],
 			"detect": {
 				"any": [
 					{
 						"metric": "crit.lawful",
-						"eq": false
-					},
-					{
-						"metric": "ok.choice",
 						"eq": false
 					}
 				]
@@ -1196,7 +1238,7 @@
 						"eq": true
 					},
 					{
-						"metric": "crit.lawful",
+						"metric": "crit.week",
 						"eq": false
 					}
 				]

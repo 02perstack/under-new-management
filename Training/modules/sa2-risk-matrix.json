@@ -58,7 +58,7 @@
 			"type": "university",
 			"url": "https://backend.orbit.dtu.dk/ws/files/107807316/Recommendations_on_the_use_and_design_of_risk_matrices_Accepted_Corrected.pdf",
 			"jurisdiction": "Denmark",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Krisper, M. (Graz University of Technology), 'Problems with Risk Matrices Using Ordinal Scales', preprint arXiv:2103.05440v1, 2021, sections II and III (not peer reviewed; source of the published leak example)",
@@ -66,7 +66,7 @@
 			"type": "preprint",
 			"url": "https://arxiv.org/pdf/2103.05440",
 			"jurisdiction": "Austria",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Goerlandt, F. and Reniers, G. (Aalto University and KU Leuven), 'On the assessment of uncertainty in risk diagrams', Safety Science 84, 2016, pp. 67-77, repository author version",
@@ -208,7 +208,13 @@
 						]
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "Bands on this site: 1-4 low, 5-9 medium, 10-16 high, 17-25 extreme. They are a local choice.",
+					"es": "Franjas en esta planta: 1-4 baja, 5-9 media, 10-16 alta, 17-25 extrema. Son una elección local."
+				}
+			]
 		},
 		{
 			"id": "k1",
@@ -445,6 +451,15 @@
 									"en": "A range of 0 would mean full agreement. The mean of 13.3 looks moderate but hides a 4 and a 20.",
 									"es": "Un rango de 0 sería acuerdo total. La media de 13,3 parece moderada pero oculta un 4 y un 20."
 								}
+							},
+							{
+								"near": 13.33,
+								"tolerance": 0.1,
+								"misconception": "average_hides_disagreement",
+								"why": {
+									"en": "That is the mean. The range is highest minus lowest: 20 - 4 = 16. The mean alone hides that one rater said 4 and another said 20.",
+									"es": "Eso es la media. El rango es el más alto menos el más bajo: 20 - 4 = 16. La media sola oculta que un evaluador puso 4 y otro 20."
+								}
 							}
 						]
 					},
@@ -483,10 +498,43 @@
 						"why": {
 							"en": "H2 (range 16) and H4 (range 15). H1 is 3, H3 is 2, H5 is 0.",
 							"es": "H2 (rango 16) y H4 (rango 15). H1 es 3, H3 es 2, H5 es 0."
-						}
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0,
+								"misconception": "average_hides_disagreement",
+								"why": {
+									"en": "Every mean here is 8 or more, but the question is the range. Only H2 (16) and H4 (15) have raters who disagree by 8 or more.",
+									"es": "Aquí todas las medias son de 8 o más, pero se pregunta por el rango. Solo en H2 (16) y H4 (15) los evaluadores discrepan en 8 o más."
+								}
+							}
+						]
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "H1: rater A 12, rater B 12, rater C 15.",
+					"es": "H1: evaluador A 12, evaluador B 12, evaluador C 15."
+				},
+				{
+					"en": "H2: rater A 4, rater B 16, rater C 20.",
+					"es": "H2: evaluador A 4, evaluador B 16, evaluador C 20."
+				},
+				{
+					"en": "H3: rater A 9, rater B 10, rater C 8.",
+					"es": "H3: evaluador A 9, evaluador B 10, evaluador C 8."
+				},
+				{
+					"en": "H4: rater A 20, rater B 6, rater C 5.",
+					"es": "H4: evaluador A 20, evaluador B 6, evaluador C 5."
+				},
+				{
+					"en": "H5: rater A 8, rater B 8, rater C 8.",
+					"es": "H5: evaluador A 8, evaluador B 8, evaluador C 8."
+				}
+			]
 		},
 		{
 			"id": "s4",
@@ -709,7 +757,13 @@
 					]
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "Rater A 6, rater B 8, rater C 20. This site talks before ranking when the range is 8 or more.",
+				"es": "Evaluador A 6, evaluador B 8, evaluador C 20. En esta planta se habla antes de ordenar cuando el rango es de 8 o más."
+			}
+		]
 	},
 	"registers": {
 		"matrix": {

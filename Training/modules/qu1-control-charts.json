@@ -58,7 +58,7 @@
 			"type": "university",
 			"url": "https://extension.oregonstate.edu/sites/extd8/files/documents/em9109.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Hardt, D. and Boning, D. (Massachusetts Institute of Technology), 2.830J Control of Manufacturing Processes, Spring 2008, Lecture 7: Shewhart SPC and Process Capability, MIT OpenCourseWare",
@@ -74,7 +74,7 @@
 			"type": "university",
 			"url": "https://www.sog.unc.edu/sites/default/files/course_materials/ProcessToolsHandouts2025_1.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "NIST/SEMATECH e-Handbook of Statistical Methods, sections 6.3.2.1 (mean and range charts, constants; https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc321.htm) and 6.3.2.2 (individuals chart, flow-rate example)",
@@ -82,7 +82,7 @@
 			"type": "government",
 			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc322.htm",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {

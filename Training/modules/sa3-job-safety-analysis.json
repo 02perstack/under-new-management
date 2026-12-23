@@ -58,7 +58,7 @@
 			"type": "university",
 			"url": "https://www.cmu.edu/ehs/Guidelines/ehs---job-hazard-analysis2.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Boston University, Occupational and Environmental Health and Safety, 'Job Hazards Analysis', web page, undated, the five bullets under Job Description",
@@ -66,7 +66,7 @@
 			"type": "university",
 			"url": "https://www.bu.edu/ehs/ehs-topics/safe-work-practices/jha/",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "University of Maryland, Environmental Safety, Sustainability and Risk, 'Job Hazard Analysis (JHA)', web page, undated, review triggers",
@@ -74,7 +74,7 @@
 			"type": "university",
 			"url": "https://essr.umd.edu/who-we-are/occupational-safety-health/job-hazard-analysis-jha",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Occupational Safety and Health Administration, Job Hazard Analysis, OSHA 3071, 2002 (revised), grinding iron castings example and 'How do I correct or prevent hazards?'",
@@ -168,8 +168,8 @@
 					"es": "Paso 2: apretar la pieza contra la muela para quitar la rebaba. Paso 3: dejarla en la caja de la izquierda."
 				},
 				{
-					"en": "Levels on this screen: 1 eliminate, 2 substitute, 3 engineering, 4 administrative.",
-					"es": "Niveles de esta pantalla: 1 eliminar, 2 sustituir, 3 ingeniería, 4 administrativo."
+					"en": "Levels on this screen: 1 eliminate, 2 substitute, 3 engineering, 4 administrative, 5 protective equipment.",
+					"es": "Niveles de esta pantalla: 1 eliminar, 2 sustituir, 3 ingeniería, 4 administrativo, 5 equipo de protección."
 				}
 			],
 			"data": {},
@@ -315,6 +315,37 @@
 								"deliver": 0,
 								"rule": 0,
 								"ppe": 1
+							}
+						},
+						"max": 0
+					},
+					{
+						"id": "basis",
+						"kind": "total",
+						"text": {
+							"en": "Every step rests on the changed aisle, not on the old form",
+							"es": "Cada paso se basa en el pasillo cambiado, no en el formulario antiguo"
+						},
+						"why": {
+							"en": "The old analysis was signed for another layout. It cannot say where people and forklifts meet now.",
+							"es": "El análisis antiguo se firmó para otra distribución. No puede decir dónde se cruzan ahora personas y carretillas."
+						},
+						"column": "basis",
+						"amounts": {
+							"meet": {
+								"watched": 0,
+								"asked": 0,
+								"old": 1
+							},
+							"lift": {
+								"watched": 0,
+								"asked": 0,
+								"old": 1
+							},
+							"stack": {
+								"watched": 0,
+								"asked": 0,
+								"old": 1
 							}
 						},
 						"max": 0
@@ -581,7 +612,8 @@
 						"accept": [
 							2,
 							3,
-							4
+							4,
+							1
 						],
 						"why": {
 							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
@@ -797,7 +829,8 @@
 						"accept": [
 							2,
 							3,
-							4
+							4,
+							1
 						],
 						"why": {
 							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
@@ -1117,7 +1150,8 @@
 						"accept": [
 							2,
 							3,
-							4
+							4,
+							1
 						],
 						"why": {
 							"en": "Choose a control from eliminate (1) down to administrative (4). Say what it is in the note.",
@@ -1337,6 +1371,37 @@
 						"en": "The step, in your words",
 						"es": "El paso, con tus palabras"
 					}
+				},
+				{
+					"id": "basis",
+					"kind": "choice",
+					"label": {
+						"en": "How you know this step",
+						"es": "Cómo conoces este paso"
+					},
+					"choices": [
+						{
+							"id": "watched",
+							"label": {
+								"en": "Walked or watched the new layout",
+								"es": "Recorrí u observé la nueva distribución"
+							}
+						},
+						{
+							"id": "asked",
+							"label": {
+								"en": "Asked the people who do the job",
+								"es": "Pregunté a quienes hacen el trabajo"
+							}
+						},
+						{
+							"id": "old",
+							"label": {
+								"en": "Copied from the old signed analysis",
+								"es": "Copiado del antiguo análisis firmado"
+							}
+						}
+					]
 				},
 				{
 					"id": "control",
@@ -1675,8 +1740,8 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Also: every control fits its part, with your own steps, a verifier and a stop condition.",
-							"es": "Además: cada control encaja en su parte, con tus pasos, quien verifica y cuándo parar."
+							"en": "Also: every step rests on the changed aisle and every control fits its part, with your own steps, a verifier and a stop condition.",
+							"es": "Además: cada paso se basa en el pasillo cambiado y cada control encaja en su parte, con tus pasos, quien verifica y cuándo parar."
 						},
 						"when": {
 							"all": [
@@ -1690,6 +1755,10 @@
 								},
 								{
 									"metric": "s4:crit.fit",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.basis",
 									"eq": true
 								},
 								{
@@ -1796,7 +1865,8 @@
 			},
 			"exposed_by": [
 				"s1",
-				"s2"
+				"s2",
+				"f1"
 			],
 			"detect": {
 				"any": [
@@ -1820,6 +1890,28 @@
 			"explain": {
 				"en": "Review the analysis when the job, equipment, layout or people change, and after incidents and near misses.",
 				"es": "Revisa el análisis cuando cambien la tarea, el equipo, la disposición o las personas, y tras incidentes y casi accidentes."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "crit.basis",
+						"eq": false
+					}
+				]
+			}
+		},
+		{
+			"id": "rules_where_trucks_pass",
+			"title": {
+				"en": "A briefing and a painted line are enough where trucks pass",
+				"es": "Una charla y una línea pintada bastan donde pasan carretillas"
+			},
+			"explain": {
+				"en": "They leave a person and a truck in the same place and rely on everyone remembering, every time. Separate the route or move the work to another time first.",
+				"es": "Dejan a una persona y a una carretilla en el mismo sitio y dependen de que todos se acuerden siempre. Primero separa la ruta o cambia la hora del trabajo."
 			},
 			"exposed_by": [
 				"s4"

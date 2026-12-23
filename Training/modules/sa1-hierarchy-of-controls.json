@@ -58,7 +58,7 @@
 			"type": "university",
 			"url": "https://ehs.utexas.edu/working-safely/safety-programs/hierarchy-of-controls",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Rensselaer Polytechnic Institute, Environmental Health and Safety, 'Hierarchy of Controls', web page, undated (copyright 2026)",
@@ -66,7 +66,7 @@
 			"type": "university",
 			"url": "https://ehs.rpi.edu/hierarchy-controls",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Job Hazard Analysis', revision date 11 March 2024, sections 4 to 6",
@@ -74,7 +74,15 @@
 			"type": "university",
 			"url": "https://www.cmu.edu/ehs/Guidelines/ehs---job-hazard-analysis2.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Waterloo, Green Energy and Pollution Control Research Lab, lecture slides, Chapter 6 'Separation of Particles from Gas', dated 28 October 2014, slide 11, worked example of two filters in series",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://uwaterloo.ca/green-energy-pollution-control-research-lab/sites/default/files/uploads/files/ch06.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "US National Institute for Occupational Safety and Health (CDC), 'About Hierarchy of Controls', 15 May 2024, updated 28 October 2026",
@@ -82,7 +90,7 @@
 			"type": "government",
 			"url": "https://www.cdc.gov/niosh/hierarchy-of-controls/about/index.html",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Management of Health and Safety at Work Regulations 1999 (SI 1999/3242), Schedule 1, general principles of prevention",
@@ -144,6 +152,10 @@
 			{
 				"en": "The published case (OSHA 3071, grinding iron castings) has no calculation. The exposure figures elsewhere are the game's own simulated index, not from a source. The plan task uses invented costs.",
 				"es": "El caso publicado (OSHA 3071, amolado de piezas fundidas) no tiene cálculo. Las cifras de exposición del resto son el índice simulado del juego, no de una fuente. La tarea del plan usa costes inventados."
+			},
+			{
+				"en": "Multiplying what each control leaves behind is checked against a printed example: two filters that each stop 85% stop 97.75% together (University of Waterloo). It holds only when each control works on what the first left and neither spoils the other. The cost per point avoided is this module's own measure; no source prints one.",
+				"es": "Multiplicar lo que deja cada control se comprueba con un ejemplo publicado: dos filtros que retienen el 85% cada uno retienen juntos el 97,75% (University of Waterloo). Solo vale si cada control actúa sobre lo que dejó el primero y ninguno estropea al otro. El coste por punto evitado es una medida propia de este módulo; ninguna fuente la publica."
 			}
 		]
 	},
@@ -244,7 +256,17 @@
 						}
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "On its own the interlock removes 85% of the exposure. On its own the guard check removes 35%.",
+					"es": "Por sí solo, el enclavamiento elimina el 85% de la exposición. Por sí sola, la comprobación elimina el 35%."
+				},
+				{
+					"en": "Rate: 4 per worked minute. One shift is 480 worked minutes.",
+					"es": "Tasa: 4 por minuto trabajado. Un turno son 480 minutos trabajados."
+				}
+			]
 		},
 		{
 			"id": "o1",
@@ -374,7 +396,17 @@
 						}
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "Rate: 3 per worked minute. Five shifts of 480 minutes are 2,400 worked minutes.",
+					"es": "Tasa: 3 por minuto trabajado. Cinco turnos de 480 minutos son 2.400 minutos trabajados."
+				},
+				{
+					"en": "Exposure index = rate x remaining share x worked minutes / 100.",
+					"es": "Índice de exposición = tasa x parte restante x minutos trabajados / 100."
+				}
+			]
 		},
 		{
 			"id": "s3",
@@ -592,6 +624,15 @@
 								"en": "70 + 40 = 110 cannot be right: you cannot remove more than all. Controls multiply: 30% x 60% = 18%.",
 								"es": "70 + 40 = 110 no puede ser: no se puede quitar más que todo. Los controles se multiplican: 30 % x 60 % = 18 %."
 							}
+						},
+						{
+							"near": 0,
+							"tolerance": 0.5,
+							"misconception": "reductions_add",
+							"why": {
+								"en": "70 + 40 is more than 100, but that does not mean nothing is left. The wet method only acts on the 30% the extraction misses: 30% x 60% = 18%.",
+								"es": "70 + 40 pasa de 100, pero eso no significa que no quede nada. El método húmedo solo actúa sobre el 30% que la extracción no capta: 30% x 60% = 18%."
+							}
 						}
 					]
 				},
@@ -626,7 +667,13 @@
 					}
 				}
 			]
-		}
+		},
+		"sheet": [
+			{
+				"en": "Exposure index = rate x remaining share x worked minutes / 100. Three shifts are 1,440 worked minutes.",
+				"es": "Índice de exposición = tasa x parte restante x minutos trabajados / 100. Tres turnos son 1.440 minutos trabajados."
+			}
+		]
 	},
 	"registers": {
 		"controls": {
@@ -1577,6 +1624,10 @@
 			},
 			{
 				"cite": "Carnegie Mellon University, Environmental Health and Safety, 'Job Hazard Analysis', revision date 11 March 2024, sections 4 to 6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Waterloo, Green Energy and Pollution Control Research Lab, lecture slides, Chapter 6 'Separation of Particles from Gas', dated 28 October 2014, slide 11, worked example of two filters in series",
 				"status": "confirmed"
 			},
 			{
