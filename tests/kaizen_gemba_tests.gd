@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## 5 unused items + 3 loose tools = ceil(5/2)+3 = 6 search min per task; removing the vice 6->5, the boxes 5->5 (no gain), the rags 5->4,
 ## giving the jig a location 4->3; sorting the needed hammer tags it (+15 missing) so it is reverted and kept as a result.
 ## Two people x 20 min = 40 person-minutes; observe 1 each, a trial 3, the audit 10.
+## Claims (#669, ACC-4960 to 4963): what the walk says is read back from the live floor and compared with the simulation's own reason.
 ## Gemba: the 7 of 10 expected kits are held for inspection, so the idle Assembly bench is a symptom, not the cause.
 const Model=preload("res://game/sim/simulation.gd")
 const K=preload("res://game/sim/kaizen_event.gd")
@@ -11,6 +12,8 @@ const F=preload("res://game/sim/five_s.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Cases=preload("res://game/sim/name_after_cases.gd")
 const L=preload("res://game/ui/localization.gd")
+const C=preload("res://game/sim/claim_walk.gd")
+const SaveValidation=preload("res://game/sim/save_validation.gd")
 
 func load_scenario(file: String):
 	var parsed=Scenario.parse(FileAccess.get_file_as_string("res://Training/"+file))
@@ -21,8 +24,11 @@ func run() -> void:
 	kaizen()
 	gemba()
 	inherited()
+	claims_from_the_floor()
+	claim_record()
 	await desk()
-	if failures.is_empty(): print("PASS: kaizen and gemba %d checks: ACC-600 ACC-601 team and time-box, measured before and after, sustain follow-up; observation, role-play labelled, ledger check and revisit." % checks)
+	await claim_on_the_floor()
+	if failures.is_empty(): print("PASS: kaizen and gemba %d checks: ACC-600 ACC-601 team and time-box, measured before and after, sustain follow-up; observation, role-play labelled, ledger check and revisit. ACC-4960 to ACC-4963 a claim checked on the floor." % checks)
 	quit(1 if not failures.is_empty() else 0)
 
 func kaizen() -> void:
@@ -162,3 +168,229 @@ func inherited() -> void:
 	var bad: Dictionary=JSON.parse_string(JSON.stringify(blind.s))
 	bad.inherited.history.append({"shift":1,"minute":0,"event":"praised"})
 	check(not I.valid_state(bad),"an unknown event in a save is rejected")
+
+const FLOORS=["","method-go-and-see.json","wrong-bottleneck.json","machined-pump-parts.json","control-panel-build.json","rush-order.json","sector-fabrication.json","mature-workshop.json","late-kit.json"]
+## How simulation.gd:reason() words each cause. A stopped machine with no breakdown reads there as missing capacity.
+const REASONS={"busy":["capacity"],"stopped":["capacity","broken down","safety hold"],"person":["qualified, available person"],"material":["Waiting for "],"held":["Waiting for "],"slots":["free WIP slot"]}
+
+## Rules on a claim from the text of the facts alone, as a careful player can: null when no fact speaks about it.
+func judged(m):
+	var walk: Dictionary=m.s[C.KEY]
+	for entry in walk.sheet:
+		if int(m.s.stations[int(entry.station)].kind)!=int(walk.claim.kind): continue
+		for row in entry.rows:
+			var a: Array=row.args
+			match [walk.claim.cause,row.key]:
+				["stopped","seen.row"]: return a[1]==0 and a[2]==0
+				["busy","seen.row"]: return a[1]==0 and a[2]>0
+				["person","seen.person"]: return a[2]==0
+				["material","seen.stock"]: return a[2]<a[1] and a[3]==0
+				["held","seen.stock"]: return a[2]<a[1] and a[3]>0
+				["slots","seen.slots"]: return a[0]>=a[1]
+			if row.key in ["seen.open","seen.taken","seen.reserved","seen.blocked","seen.stopped"]:
+				if walk.claim.cause=="stopped": return row.key=="seen.stopped"
+				if walk.claim.cause=="busy": return row.key in ["seen.taken","seen.reserved","seen.blocked"]
+	return null
+
+## Walks every machine of the sheet; `how` names the sort for each statement.
+func sort_all(m, how: Callable) -> void:
+	for entry in m.s[C.KEY].sheet: for row in entry.rows: C.sort(m,int(entry.station),how.call(row))
+
+func claims_from_the_floor() -> void:
+	var told: Dictionary={true:0,false:0}
+	var causes: Dictionary={}
+	var claimed: Dictionary={}
+	var mistaken: int=0
+	for file in FLOORS:
+		var m=Model.new()
+		if file=="": m.start_business(1)
+		else: m=load_scenario(file)
+		var walks: int=0
+		for minute in 130:
+			m.tick()
+			if minute%7!=0: continue
+			if file=="wrong-bottleneck.json" and minute==70: for st in m.s.stations: if int(st.kind)==1: st.broken=true
+			for job in C.waiting(m):
+				var cause: String=C.cause_of(m,job)
+				check(REASONS[cause].any(func(part): return m.reason(job).contains(part)),"%s minute %d: %s agrees with the floor's own reason: %s" % [file,minute,cause,m.reason(job)])
+			if C.waiting(m).is_empty(): continue
+			m.s[C.KEY]={"count":walks,"proven":0,"verdict":"none"}
+			walks+=1
+			var before: int=m.s.hash()
+			check(C.start(m).is_empty() and C.active(m),file+": a walk starts")
+			var walk: Dictionary=m.s[C.KEY]
+			var so: bool=C.is_true(walk)
+			told[so]+=1
+			causes[walk.truth.cause]=true
+			claimed[walk.claim.cause]=true
+			check(judged(m)==so,"%s minute %d: the facts settle it: %s against %s" % [file,minute,walk.claim,walk.truth])
+			for entry in walk.sheet:
+				var sorts: Array=entry.rows.map(func(row): return row.is)
+				check("fact" in sorts and "guess" in sorts and entry.rows.all(C.valid_row),"every machine on the route has something to see and a guess")
+				mistaken+=entry.rows.filter(func(row): return row.key=="said."+walk.claim.cause and not so and int(m.s.stations[int(entry.station)].kind)==int(walk.truth.kind)).size()
+			var saved: Dictionary=m.s.duplicate(true)
+			sort_all(m,func(row): return row.is)
+			var good: Dictionary=C.rule(m,"true" if judged(m) else "wrong")
+			check(good.right and good.proof and good.found and good.slips.is_empty() and good.missed.is_empty() and m.s[C.KEY].proven==1,file+": careful sorting and ruling proves it, and finds what holds the order")
+			check(C.rule(m,"true").is_empty() and not C.sort(m,int(walk.sheet[0].station),"fact"),"a ruling is final")
+			# Every ruling without the fact stays unproven, right or not; so does every fact taken for a guess.
+			for verdict in ["true","wrong"]:
+				for how in [func(_row): return "",func(row): return "guess" if row.is=="fact" else row.is]:
+					m.s=saved.duplicate(true)
+					sort_all(m,how)
+					var bare: Dictionary=C.rule(m,verdict)
+					check(bare.right==((verdict=="true")==so) and not bare.proof and m.s[C.KEY].proven==0,"no fact, no proof")
+			m.s=saved.duplicate(true)
+			sort_all(m,func(_row): return "fact")
+			check(not C.rule(m,"wrong").slips.is_empty(),"calling everything a fact is found out")
+			m.s.erase(C.KEY)
+	check(told[true]>15 and told[false]>15 and absf(float(told[true]-told[false]))<0.35*(told[true]+told[false]),"some claims are true and some wrong, so neither answer is a habit that wins: "+str(told))
+	check(causes.size()>=5 and claimed.size()>=5,"many causes really occur and are claimed: %s and %s" % [causes.keys(),claimed.keys()])
+	check(mistaken>0,"somebody at the machine can honestly be mistaken")
+
+func claim_record() -> void:
+	# The parts came but are held: "not enough arrived" is half true, and only the count on the floor tells them apart.
+	var m=load_scenario("method-go-and-see.json")
+	check(C.cause_of(m,m.s.jobs[0])=="material","before the delivery the material is missing")
+	while not m.Receiving.ready(m.s.supply.receiving.dock,m.s.minute): m.tick()
+	m.check_in_delivery(7,0)
+	check(C.cause_of(m,m.s.jobs[0])=="held" and C.stock(m,m.s.jobs[0])=={"name":"Electrical kits","need":4,"usable":0,"held":7},"afterwards it is there and held: "+str(C.stock(m,m.s.jobs[0])))
+	check(not C.sort(m,1,"fact") and C.rule(m,"true").is_empty() and C.debrief(m).is_empty(),"nothing to sort or rule on before a walk")
+	# A save with the older notebook in progress loads, with and without a claim beside it.
+	G.start(m); G.observe(m,"order"); G.observe(m,"dock"); G.hypothesise(m,"machine")
+	var old: Dictionary=JSON.parse_string(JSON.stringify(m.s))
+	check(SaveValidation.problem(old).is_empty() and not old.has(C.KEY),"an older save with a walk in progress is valid: "+SaveValidation.problem(old))
+	check(C.start(m).is_empty() and C.start(m).contains("already") and m.s.gemba_walk.notes.size()==4,"one claim at a time, and the notebook keeps its notes")
+	C.sort(m,1,"fact")
+	C.sort(m,1,"said")
+	check(C.take_back(m,1) and C.notes_at(m,1).size()==1 and not C.take_back(m,2) and not C.sort(m,1,"rumour"),"a note can be taken back")
+	var other=Model.new()
+	other.s=JSON.parse_string(JSON.stringify(m.s))
+	check(SaveValidation.problem(other.s).is_empty() and Model.valid_systems(other.s),"a claim in progress saves and loads: "+SaveValidation.problem(other.s))
+	while C.open_row(other,1)>=0: C.sort(other,1,C.rows_at(other,1)[C.open_row(other,1)].is)
+	check(C.rule(other,"wrong").keys()==C.debrief(other).keys() and C.valid_state(other.s),"and is finished after loading")
+	for harm in [func(w): w.notes[0].row=9,func(w): w.sheet[0].rows[0].key="seen.luck",func(w): w.sheet[0].rows[0].args=["a","b","c","d","e"],func(w): w.verdict="maybe",func(w): w.claim.cause="luck",func(w): w.notes[0].station=99]:
+		var bad: Dictionary=m.s.duplicate(true)
+		harm.call(bad[C.KEY])
+		check(not C.valid_state(bad),"a corrupt claim is rejected")
+	C.rule(m,"none")
+	check(C.debrief(m).is_empty() and m.s[C.KEY].count==0,"leaving without a ruling counts for nothing")
+	# Machines are named by position: a dismantled one takes its notes with it, and the others keep theirs.
+	var b=Model.new()
+	b.start_business(1)
+	for minute in 40: b.tick()
+	C.start(b)
+	var last: int=b.s.stations.size()-1
+	while C.open_row(b,last)>=0: C.sort(b,last,"fact")
+	var notes: int=C.notes_at(b,last).size()
+	b.renumber_station_records(0,-1)
+	check(notes>0 and C.notes_at(b,last-1).size()==notes and not b.s[C.KEY].sheet.any(func(entry): return int(entry.station)==last),"records follow the machines")
+	var empty=Model.new()
+	empty.start_business(0)
+	check(C.start(empty).contains("Run the shift") and not empty.s.has(C.KEY),"a floor with nothing to check says so")
+	var texts: Array=C.CAUSES.values().map(func(row): return row.values()).reduce(func(all,row): return all+row,[])+C.SEEN.values()+C.GUESSES.values().reduce(func(all,row): return all+row,[])+[C.BAR,C.REPORT,C.NOWHERE,C.ELSEWHERE]
+	for path in ["res://game/ui/claim_hunt.gd","res://game/sim/claim_walk.gd"]:
+		for hit in RegEx.create_from_string("\"([A-Z%][^\"]* [^\"]*)\"").search_all(FileAccess.get_file_as_string(path)): if hit.get_string(1) not in [" · %d/%d"]: texts.append(hit.get_string(1))
+	for text in texts: check(L.TABLES.any(func(table): return table.has(text)),"Spanish: "+text)
+
+func press_key(code: int) -> void:
+	for down in [true,false]:
+		var event:=InputEventKey.new()
+		event.keycode=code
+		event.pressed=down
+		root.push_input(event)
+	for frame in 3: await process_frame
+
+func claim_on_the_floor() -> void:
+	var game=root.get_child(root.get_child_count()-1)
+	var motion: bool=game.reduced_motion
+	game.reduced_motion=true
+	var set_floor: Callable=func():
+		game.model=load_scenario("method-go-and-see.json")
+		game.ghost=game.model.copy_model()
+		game.refresh()
+		return game.model
+	var m=set_floor.call()
+	var claims=game.hud.claims
+	var select: Callable=func(index: int): game.activate_floor_tile(m.cell_vec(m.s.stations[index].cell))
+	game.operations_desk.open_desk()
+	var found: Array=game.report_links.get_children().filter(func(n): return n is Button and n.text=="Check a claim on the floor")
+	check(found.size()==1,"the desk starts the walk")
+	found[0].pressed.emit()
+	check(claims.walking() and claims.bar.visible and not game.report_panel.visible and claims.bar_text.text.contains("Priority harness waits."),"it goes to the floor with the claim on the bar: "+claims.bar_text.text)
+	game.hud.hunt.start()
+	check(not game.hud.hunt.walking() and not game.hud.hunt.bar.visible,"one walk at a time")
+	var bench: int=1
+	select.call(bench)
+	var rows: Array=C.rows_at(m,bench)
+	check(claims.kinds.is_visible_in_tree() and not game.hud.hunt.section.visible and not game.hud.ask_button.visible and claims.intro.text.contains(claims.say(rows[0])) and not claims.intro.text.contains(claims.say(rows[1])),"a pressed machine says one thing at a time: "+claims.intro.text)
+	check(not claims.buttons.undo.visible and claims.buttons.fact.is_visible_in_tree(),"with a button for each sort")
+	claims.buttons.guess.pressed.emit()
+	claims.buttons.undo.pressed.emit()
+	check(C.notes_at(m,bench).is_empty(),"Undo takes a note back")
+	for row in rows: claims.buttons[row.is].pressed.emit()
+	check(not claims.buttons.fact.visible and claims.intro.text.split("\n").size()==rows.filter(func(row): return row.is=="fact").size() and claims.intro.text.begins_with("Fact · "),"then the card lists the facts: "+claims.intro.text)
+	(claims.finish_button if C.is_true(m.s[C.KEY]) else claims.close_button).pressed.emit()
+	check(claims.debriefing() and claims.result.right and claims.bar_text.text.contains("Proven so far: ") and claims.finish_button.disabled and claims.close_button.disabled,"a ruling on the bar turns the floor into the debrief: "+claims.bar_text.text)
+	select.call(bench)
+	check(claims.results.has(bench) and claims.bar_text.text.contains("There is not enough material for it: Electrical kits.") and claims.intro.text.contains("Next: find out when the material arrives"),"the machine shows the proof and what to do next: "+claims.intro.text)
+	claims.close()
+	check(not claims.bar.visible and not claims.section.visible and game.hud.ask_button.visible,"closing gives the card back")
+	game.hud.close_inspector()
+	# The menu starts a walk and leaves it, and the safety walk still works beside it.
+	game.hud.lens_menu.id_pressed.emit(106)
+	game.hud.open_lens_menu()
+	check(claims.walking() and game.hud.lens_menu.is_item_disabled(game.hud.lens_menu.get_item_index(105)) and game.hud.lens_menu.get_item_text(game.hud.lens_menu.get_item_index(106))=="Stop checking the claim","the Lenses menu starts it")
+	game.hud.lens_menu.hide()
+	game.hud.lens_menu.id_pressed.emit(106)
+	check(not claims.on_floor() and not claims.bar.visible,"and leaves it")
+	game.hud.hunt.start()
+	check(game.hud.hunt.walking() and not claims.bar.visible,"then a safety walk can start")
+	game.hud.hunt.finish()
+	claims.start()
+	check(claims.walking() and not game.hud.hunt.bar.visible,"a new walk clears the other one's debrief")
+	# The whole walk with keys.
+	game.shell.close_menu()
+	game.set_keyboard_floor(true)
+	game.hover=m.cell_vec(m.s.stations[bench].cell)
+	await press_key(KEY_ENTER)
+	check(root.gui_get_focus_owner()==claims.buttons.fact,"Enter on a machine puts the focus on the first sort: "+str(root.gui_get_focus_owner()))
+	for row in C.rows_at(m,bench): await press_key(KEY_ENTER)
+	check(C.open_row(m,bench)<0 and root.gui_get_focus_owner()==claims.back_button,"Enter sorts, and the focus is not lost with the last statement: "+str(root.gui_get_focus_owner()))
+	await press_key(KEY_ESCAPE)
+	for step in 60:
+		if root.gui_get_focus_owner()==claims.close_button: break
+		print("Scanned ",root.gui_get_focus_owner())
+		await press_key(KEY_TAB)
+	check(root.gui_get_focus_owner()==claims.close_button,"Tab reaches the ruling")
+	await press_key(KEY_ENTER)
+	await press_key(KEY_ENTER)
+	check(claims.debriefing() and m.s[C.KEY].verdict=="wrong","Enter rules, and a second Enter does not wipe the debrief")
+	claims.close()
+	# Every card and the bar keep clear of the tools and the bottom buttons, in both languages.
+	var was: Vector2i=root.size
+	for size in [Vector2i(1440,900),Vector2i(844,390)]:
+		root.size=size
+		for language in ["en","es"]:
+			L.select_locale(language)
+			for count in 5:
+				m=set_floor.call()
+				m.s[C.KEY]={"count":count,"proven":0,"verdict":"none"}
+				claims.start()
+				for step in C.rows_at(m,bench).size()+2:
+					if step<=C.rows_at(m,bench).size(): select.call(bench)
+					else:
+						claims.decide("true")
+						select.call(bench)
+					for frame in 4: await process_frame
+					var card: Rect2=game.hud.worker_card.get_global_rect()
+					var bar: Rect2=claims.bar.get_global_rect()
+					var where: String="%s %s walk %d step %d" % [size,language,count,step]
+					check(card.end.y<game.hud.ghost_button.get_global_rect().position.y,where+": the card ends above the bottom bar: %s, %s" % [card,game.hud.ghost_button.get_global_rect()])
+					check(not card.intersects(bar) and bar.position.x>game.hud.rail[0].get_global_rect().end.x and bar.end.y<game.size.y*0.5,where+": the bar keeps clear: %s, %s" % [bar,card])
+					if C.active(m): C.sort(m,bench,"fact")
+				claims.close()
+				game.hud.close_inspector()
+	L.select_locale("en")
+	root.size=was
+	game.reduced_motion=motion

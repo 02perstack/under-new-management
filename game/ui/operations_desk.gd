@@ -210,6 +210,7 @@ func open_desk() -> void:
 	link(L.t("Supply chain: order amplification"),show_bullwhip)
 	link(L.t("Safety management"),func(): safety_management.open())
 	link(L.t("Safety reports"),show_reports)
+	link(L.t("Check a claim on the floor"),check_claim)
 	link(L.t("Hazards and egress"),show_hazards)
 	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
 	link(L.t("Quality gates"),show_quality)
@@ -1132,6 +1133,11 @@ func show_inherited() -> void:
 	back_links()
 	finish(lines)
 
+## #669: the walk itself is on the floor (claim_hunt.gd).
+func check_claim() -> void:
+	main.report_panel.hide() # first: an open page hides the walk's bar
+	if not main.hud.claims.walking(): main.hud.claims.start()
+
 ## Gemba walk notebook (gemba_walk.gd): customer promise first, then upstream; facts, testimony and inference stay apart.
 func show_gemba() -> void:
 	begin("GEMBA WALK","gemba")
@@ -1139,6 +1145,7 @@ func show_gemba() -> void:
 	var b: Dictionary=s()[Gemba.KEY]
 	var back: Callable=show_gemba
 	var data: Dictionary=Gemba.data()
+	link(L.t("Check a claim on the floor"),check_claim)
 	if int(b.started)<0: link(L.t("Start at the customer promise"),func(): act(Gemba.start(model()),back))
 	else:
 		link(L.t("Go to the waiting order"),func(): act(Gemba.observe(model(),"order"),back))

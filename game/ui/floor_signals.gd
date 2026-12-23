@@ -394,7 +394,7 @@ func draw() -> void:
 	draw_effects()
 	if main.build_mode: return
 	for mark in emergencies(): draw_icon(mark)
-	if main.hud!=null and main.hud.hunt!=null: main.hud.hunt.draw()
+	if main.hud!=null: for walk in main.hud.hunts: walk.draw()
 
 func reset_frame() -> void:
 	fading=false
