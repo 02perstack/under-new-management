@@ -3644,8 +3644,8 @@
         "es": "El registro contiene {audit_refused} acción(es) delegadas rechazadas. Tu intento de compra se remitió ({escalated}); acciones realizadas: {done}. Un rechazo demuestra que un control actuó en este intento, no que todas las operaciones cumplan. Registra la discrepancia, busca corroboración y deja la corrección a la dirección. Este borrador no tiene interfaz de hallazgos ni de seguimiento."
       },
       "play_question": {
-        "en": "You are the internal auditor. You check whether the company's own rules really work, and you say what you find. You run nothing: Mara manages, Jules leads the floor, Ren buys. What do you believe, whom do you ask, and what do you leave to others?",
-        "es": "Te encargas de la auditoría interna. Compruebas si las normas de la empresa funcionan de verdad y dices lo que encuentras. No diriges nada: Mara gestiona, Jules dirige la planta y Ren compra. ¿Qué das por bueno, a quién preguntas y qué dejas en manos de otros?"
+        "en": "You check whether the company's own rules really work, and you say what you find. You run nothing: Mara manages, Jules leads the floor, Ren buys. What do you believe, whom do you ask, and what do you leave to others?",
+        "es": "Compruebas si las normas de la empresa funcionan de verdad y dices lo que encuentras. No diriges nada: Mara gestiona, Jules dirige la planta y Ren compra. ¿Qué das por bueno, a quién preguntas y qué dejas en manos de otros?"
       },
       "play": {
         "station": 2,
