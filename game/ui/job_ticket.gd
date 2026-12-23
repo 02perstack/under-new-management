@@ -85,6 +85,8 @@ static func progress_line(model, job: Dictionary) -> String:
 	if job.status=="In transit": return L.f("Order %02d released to carrier.",order)+shipped
 	if job.status=="Ready to dispatch" and int(model.s.get("hand_send",-1))==int(job.id): return L.f("Order %02d is finished and checked. Open it and send it to the customer.",order)
 	if job.status=="Ready to dispatch": return L.f("Order %02d sent to dispatch.",order)+shipped
+	var missing: Array[String]=Investigation.Insights.missing_stations(model,[job])
+	if not missing.is_empty(): return L.f("Order %02d needs a machine you do not have: %s.",[order,missing[0]])+shipped
 	var reason: String=Investigation.blocked_reason(model,job)
 	if not reason.is_empty(): return L.f("Order %02d is waiting for %s.",[order,L.t(WAITING_FOR.get(reason,reason))])+shipped
 	var step: int=int(job.get("route_index",job.stage))

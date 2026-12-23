@@ -325,6 +325,13 @@ func update_notice() -> void:
 	notice.add_theme_font_size_override("font_size",maxi(20,int(UiTheme.on_screen(12.0,UiTheme.window_pixels(main.get_window())))))
 	notice.position=Vector2(470.0+main.extra_width*0.5,main.hud.happening_button.position.y-14.0-notice.size.y)
 	notice.text="\n".join(good.slice(-2).map(func(event): return event.text))
+	# The alert captions grow upward from their anchor; the notice then stands on top of them, so both can be read.
+	var captions: Control=main.hud.caption_box
+	if captions!=null and captions.visible:
+		var letters: Vector2=notice.get_theme_font("font").get_multiline_string_size(notice.text,HORIZONTAL_ALIGNMENT_CENTER,-1,notice.get_theme_font_size("font_size"))
+		var said:=Rect2(notice.position+Vector2((notice.size.x-letters.x)*0.5,notice.size.y-letters.y),letters)
+		var rows: Array=main.hud.caption_rows.filter(func(row): return row.panel.visible).map(func(row): return row.panel.get_global_rect())
+		if rows.any(func(row): return row.intersects(said)): notice.position.y=rows.reduce(func(top,row): return minf(top,row.position.y),INF)-8.0-notice.size.y
 	notice.modulate.a=news_alpha(good.back())
 
 ## The labels to draw: one for each kind of news at each place, counted, so a fast shift does not pile them up over the wall.

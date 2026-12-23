@@ -96,6 +96,9 @@ func run() -> void:
 	title=names(shell)
 	check(title[0]=="Continue" and title.slice(1,5)==["Learn","Play","Train others","Create"],"Continue sits above the doors once a save exists: "+str(title))
 	check(shell.menu_box.find_children("StartHere","Label",true,false).is_empty(),"no Start here for a returning player")
+	var open: int=game.model.open_orders()
+	check(open>0 and shell.menu_box.find_child("SaveUnfinished",true,false).text==L.f("%d promises kept, %d orders still open.",[game.model.on_time(),open]),"ACC-4670: Continue says what was left open")
+	check(shell.unfinished({"jobs":[{"status":"Delivered"}],"completed":1})=="","and nothing when no order is open")
 	# #1351: a long saved-shift name wraps into the Continue card; Settings, Credits and Quit must stay in view at the smallest tested size.
 	game.save_game(1,"Overnight packaging line for the north sector pilot with every extra station and a long customer name")
 	for long_window in [Vector2i(1152,720),Vector2i(1440,900)]:

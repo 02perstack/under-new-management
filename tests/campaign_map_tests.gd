@@ -5,6 +5,7 @@ func run() -> void:
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	recommended_first(game)
 	game.shell.open_door("Play")
 	game.shell.open_campaign()
 	assert(game.shell.screen=="campaign")
@@ -139,6 +140,24 @@ func opens_on_the_working_shop(game) -> void:
 	game.shell.open_title()
 	game.shell.open_door("Play")
 	game.shell.open_campaign()
+
+## ACC-4669: the Play page puts the next step this player has not taken first, larger than the rest.
+func recommended_first(game) -> void:
+	var shell=game.shell
+	var seen=shell.settings.get_value("player","first_promise_seen",false)
+	var kept: String=shell.campaign_progress.encode_to_text()
+	shell.campaign_progress.clear()
+	for step in [["Guided First Shift",false],["The Rush Order",true],["Campaign",true]]:
+		shell.settings.set_value("player","first_promise_seen",step[1])
+		if step[0]=="Campaign": shell.campaign_progress.set_value("rush_order","last",["Order 01"])
+		shell.open_door("Play")
+		var cards: Array=shell.menu_box.get_children().filter(func(node): return node is Button and not node.is_queued_for_deletion())
+		assert(cards[0].name=="Recommended" and cards[0].text.begins_with(step[0]),str([step,cards[0].text]))
+		assert(cards.slice(1).all(func(card): return card.custom_minimum_size.y<cards[0].custom_minimum_size.y),"the recommended card is the largest")
+		assert(cards.filter(func(card): return card.text.begins_with("Campaign")).size()==1,"the campaign is offered once")
+	shell.settings.set_value("player","first_promise_seen",seen)
+	shell.campaign_progress.clear()
+	shell.campaign_progress.parse(kept)
 
 func tap(code: Key) -> void:
 	for pressed in [true,false]:
