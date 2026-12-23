@@ -939,12 +939,44 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.measure",
-						"eq": false
+						"metric": "pick.safety.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
 					},
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "pick.delivery.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
+					},
+					{
+						"metric": "pick.packing.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
+					},
+					{
+						"metric": "pick.press.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
+					},
+					{
+						"metric": "choice",
+						"eq": "keep_shipped"
 					}
 				]
 			}
