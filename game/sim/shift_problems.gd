@@ -7,9 +7,9 @@ const Draws=preload("res://game/sim/draws.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="shift_problem"
 const FIRST_SHIFT=4
-const KINDS=["stop","away","late"]
+const KINDS=["stop","away","late","rush"]
 ## What the player can choose in the evening, with its price in dollars. Paid when the shift opens, so a choice is free to change.
-const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360},"late":{"fetch":0,"other":0}}
+const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360},"late":{"fetch":0,"other":0},"rush":{"later":0,"refuse":0}}
 ## Minutes the planned stop takes, by difficulty.
 const STOP_MINUTES=[45,60,75]
 ## Minutes from the opening until the person who is away is back, by difficulty; with "early" they are back after a third of it.
@@ -20,8 +20,16 @@ const LATE_MINUTES=[45,60,75]
 const SHIFT_UNITS=16
 ## Minutes the person who collects the material is away from the floor.
 const FETCH_MINUTES=60
+## The rush order: due this many minutes into the shift by difficulty, its price as a share of a regular order's, and
+## what the customer gets back when it is late. More time costs a tenth of the price.
+const RUSH_DUE=[120,105,90]
+const RUSH_PERCENT=160
+const RUSH_CREDIT=400
+const RUSH_MORE_TIME=40
+## A regular order that is late by no more than this may have waited for the rush order.
+const RUSH_MINUTES=45
 ## The whole numbers each kind keeps beside from and minutes.
-const FIELDS={"stop":["station","step"],"away":["worker","step","pupil"],"late":["supplier","material","lots","worker"]}
+const FIELDS={"stop":["station","step"],"away":["worker","step","pupil"],"late":["supplier","material","lots","worker"],"rush":["due","price","credit"]}
 ## A step counts as busy enough to hurt when each of its machines runs at least this share of the busiest step's minutes.
 const BUSY_PERCENT=60
 
@@ -99,6 +107,10 @@ static func draw(model, kind: String, pick: Callable) -> Dictionary:
 			var supplier: int=model.supplier_for(material)
 			var driver: int=crew.reduce(func(least,index): return index if int(model.s.workers[index].worked)<int(model.s.workers[least].worked) else least,crew[0])
 			return {"kind":kind,"supplier":supplier,"material":material,"lots":ceili(float(short)/model.SUPPLY_LOT),"worker":driver,"name":model.SUPPLIERS[supplier].name,"from":model.SUPPLY_LEAD+2,"minutes":LATE_MINUTES[difficulty(model)]}
+		"rush":
+			if not model.s.has("finance") or model.s.business.has("booked_bid"): return {}
+			var customer: Dictionary=model.BID_CUSTOMERS[pick.call("customer",model.BID_CUSTOMERS.size())]
+			return {"kind":kind,"name":customer.name,"due":RUSH_DUE[difficulty(model)],"price":(820+int(model.s.business.sector)*180)*RUSH_PERCENT/100,"credit":RUSH_CREDIT,"from":0,"minutes":RUSH_MINUTES}
 	return {}
 
 ## The problem announced for the coming shift; {} while a shift runs, and for a finale or a replayed chapter, which have their own.
@@ -140,8 +152,8 @@ static func watch(model, now: Dictionary) -> void:
 	if int(now.minutes)==0 or int(model.s.minute)-model.shift_start()!=int(now.from): return
 	for job in model.s.jobs:
 		if job.status in ["Delivered","Consumed","In transit"]: continue
-		var needs: bool=int(now.step) in model.remaining_operations(job) if now.has("step") else job.status=="Backlog" and not model.material_shortage(job).is_empty()
-		if needs: now.hit.append(int(job.id))
+		var needs: bool=int(now.step) in model.remaining_operations(job) if now.has("step") else (now.kind=="rush" or job.status=="Backlog" and not model.material_shortage(job).is_empty())
+		if needs and int(job.id)!=int(now.get("order",-1)): now.hit.append(int(job.id))
 
 ## Minutes a purchase from this supplier takes longer today.
 static func extra_lead(model, supplier: int) -> int:
@@ -172,6 +184,7 @@ static func open_shift(model) -> void:
 		"stop": model.log_f("Today's known problem: %s stops from minute %d to minute %d.",[problem.name,problem.from,int(problem.from)+int(problem.minutes)])
 		"away": model.log_f("Today's known problem: %s is away until minute %d.",[problem.name,problem.minutes])
 		"late": model.log_f("Today's known problem: deliveries from %s come %d minutes late.",[problem.name,problem.minutes])
+		"rush": model.log_f("Today's known problem: a rush order for %s is due at minute %d.",[problem.name,problem.due])
 
 static func apply(model, problem: Dictionary) -> void:
 	match problem.kind:
@@ -214,6 +227,18 @@ static func apply(model, problem: Dictionary) -> void:
 			if problem.answer=="other":
 				for lot in int(problem.lots): model.buy_material(int(problem.material),other_supplier(problem))
 			model.s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
+
+		"rush":
+			if problem.answer=="refuse":
+				problem.minutes=0
+				return
+			if problem.answer=="later":
+				problem.due=int(problem.due)+RUSH_MORE_TIME
+				problem.price=int(problem.price)*9/10
+			var job: Dictionary=model.new_order(model.s.jobs.size(),0)
+			job.merge({"name":"Rush batch","customer":problem.name,"sector":int(model.s.business.sector),"units":2,"due":model.shift_start()+int(problem.due),"price":problem.price,"payment_term":model.PAYMENT_TERM,"breach_credit":int(problem.credit)},true)
+			model.s.jobs.append(job)
+			problem.order=int(job.id)
 
 ## What today's problem did, read from the orders themselves: how many still needed the step when it began, how many of
 ## those are late by no more than the problem lasted, and the money those lost. {} when the shift has no problem.
@@ -267,5 +292,6 @@ static func valid_problem(state: Dictionary, problem, shift: int, open: bool) ->
 	if not FIELDS[problem.kind].all(func(field): return Units.whole(problem.get(field),0,100000)): return false
 	if maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size(): return false
 	if problem.kind=="late" and (int(problem.supplier)>2 or int(problem.material)>2 or int(problem.lots)>2 or not state.has("supply")): return false
+	if not Units.whole(problem.get("order",0),0,state.jobs.size()-1): return false
 	if open and not Units.whole(problem.get("paid"),0,1000000): return false
 	return not open or (problem.get("hit") is Array and problem.hit.all(func(id): return Units.whole(id,0,state.jobs.size()-1)))

@@ -22,6 +22,11 @@ const ANSWERS={
 		"fetch":["Send %s to collect it","The material comes at the usual time, but this person is off the floor for the first hour."],
 		"other":["Buy from %s tonight","This supplier has its own price and is not late. What you already ordered still comes late."],
 	},
+	"rush":{
+		"":["Take it","It competes with your regular orders for people and machines."],
+		"later":["Ask for 40 more minutes","They agree, and pay 10% less."],
+		"refuse":["Say no","No order, and no penalty."],
+	},
 }
 
 static func name_of(problem: Dictionary) -> String: return L.dynamic(str(problem.name))
@@ -43,6 +48,9 @@ static func announcement(model, problem: Dictionary) -> Array[String]:
 		"late":
 			return [L.f("Everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)]),
 				L.f("You have %d %s. A shift needs about %d.",[model.usable_stock(int(problem.material)),L.t(model.MATERIALS[int(problem.material)]),Problems.SHIFT_UNITS])]
+		"rush":
+			return [L.f("Sales promised %s a rush order by minute %d.",[problem.name,int(problem.due)]),
+				L.f("It pays %s. If it is late, you pay them %s. You can still change it tonight.",[L.money(int(problem.price)),L.money(int(problem.credit))])]
 	return ["",""]
 
 ## The time on the wall clock this many minutes into the running shift.
@@ -64,6 +72,9 @@ static func today(model) -> String:
 		"late":
 			if problem.answer=="fetch": return L.f("Today: %s collects the material and is back at minute %d.",[model.s.workers[int(problem.worker)].name,Problems.FETCH_MINUTES])
 			return L.f("Today: everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)])
+		"rush":
+			if problem.answer=="refuse": return L.f("Today: you said no to the rush order of %s.",[problem.name])
+			return L.f("Today: the rush order of %s is due at minute %d.",[problem.name,int(problem.due)])
 	return ""
 
 ## The evening after: what the problem did to the orders and what the preparation cost.
@@ -80,6 +91,12 @@ static func outcome(model) -> String:
 		"late":
 			about=L.f("Today's late lorry of %s",[name_of(problem)])
 			if problem.answer=="fetch": return L.f("%s held nothing up: %s collected the material.",[about,model.s.workers[int(problem.worker)].name])
+		"rush":
+			if not problem.has("order"): return L.f("You said no to the rush order of %s. It cost you nothing.",[problem.name])
+			var job: Dictionary=model.s.jobs[int(problem.order)]
+			if job.status=="Delivered" and job.finished<=job.due: about=L.f("The rush order of %s was on time and pays %s.",[problem.name,L.money(int(job.price))])
+			else: about=L.f("The rush order of %s was late, so you paid them %s.",[problem.name,L.money(int(problem.credit))])
+			return about+(" "+L.f("Regular orders that may be late because of it: %d.",[found.late]) if found.late>0 else "")
 	var line: String=L.f("%s: no late order can be traced to it.",[about])
 	# An order late by more than the problem lasted would have been late anyway.
 	if found.late>0: line=L.f("%s may have made %d orders late, by less than the problem lasted. Lost: %s.",[about,found.late,L.money(found.lost)])
