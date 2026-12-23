@@ -368,7 +368,10 @@ func wa4() -> void:
 	check(fails.call("s5",put.call(["near","near","mid","mid","near","dock"])).has("ok.motors.place"),"WA4 s5: 900 kg may not go into the near row")
 	var van: Dictionary=rules.call({"water":[72,108],"juice":[42,84],"milk":[24,60],"soup":[12,36]})
 	check(fails.call("f1",van).is_empty() and fails.call("f1",rules.call({"water":[70,120],"juice":[42,84],"milk":[24,48],"soup":[12,36]})).is_empty(),"WA4 f1: two different sets of rules pass")
-	check(fails.call("f1",rules.call({"water":[48,120],"juice":[28,84],"milk":[16,48],"soup":[8,36]})).has("crit.short"),"WA4 f1: covering two days is not enough when the van takes three")
+	check(fails.call("f1",rules.call({"water":[48,120],"juice":[28,84],"milk":[16,48],"soup":[8,36]})).has("crit.short"),"WA4 f1: covering two busy days is not enough")
+	# Asked for on Monday evening (after day 1), there on Thursday morning (day 4), as the lesson tells the player.
+	var van_trip: Dictionary=play.call({"lead":int(Module.scenario(m,"f1").task.faces.lead),"items":{"sku":{"pack":12,"demand":[12,0,0,0]}}},12.0,12.0)
+	check(van_trip.left==[0.0,0.0,0.0,12.0] and Module.scenario(m,"f1").sheet.any(func(x): return str(x.en).contains("Monday evening arrives on Thursday morning")),"WA4 f1: the van comes on the day the lesson says "+str(van_trip.left))
 	var plans: Dictionary={"s3":rules.call(good),"s4":right_cells(m,"s4"),"s5":right_cells(m,"s5").merged(rows,true),"f1":right_cells(m,"f1").merged(van,true)}
 	plans.s4["lamps.do"]="now"
 	for sid in ["s2","s3","s4","s5","f1"]: slips(m,sid,plans.get(sid,{}))

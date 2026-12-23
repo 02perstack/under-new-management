@@ -382,8 +382,8 @@
 					"es": "La regla: tras cada oleada, mira lo que hay más lo que viene. ¿Está por debajo del mínimo? Pide todos los cartones enteros que quepan hasta el máximo."
 				},
 				{
-					"en": "A refill that is called after a wave misses the next wave and is there for the one after. So the minimum must last two waves.",
-					"es": "Una reposición pedida tras una oleada no llega a la siguiente, sino a la otra. Así que el mínimo tiene que durar dos oleadas."
+					"en": "A refill that is called after a wave misses the next wave and is there for the one after. A place just at its minimum is called one wave later. So the minimum must last two waves.",
+					"es": "Una reposición pedida tras una oleada no llega a la siguiente, sino a la otra. Un sitio justo en su mínimo se pide una oleada después. Así que el mínimo tiene que durar dos oleadas."
 				},
 				{
 					"en": "All boxes are the same size, and the shelf holds 300. Every place is full in the morning.",
@@ -959,8 +959,12 @@
 				"es": "Cada noche la máquina suma lo que hay dentro y lo que ya ha pedido. Por debajo del mínimo, pide todas las cajas enteras de 12 que quepan hasta el máximo."
 			},
 			{
-				"en": "What is asked for on Monday evening arrives on Friday morning, before the first customer.",
-				"es": "Lo que se pide el lunes por la noche llega el viernes por la mañana, antes del primer cliente."
+				"en": "What is asked for on Monday evening arrives on Thursday morning, before the first customer.",
+				"es": "Lo que se pide el lunes por la noche llega el jueves por la mañana, antes del primer cliente."
+			},
+			{
+				"en": "If the machine is just at its minimum on Monday evening, it asks one evening later and the crates come on Friday. So the minimum must last three days.",
+				"es": "Si el lunes por la noche está justo en el mínimo, pide una noche después y las cajas llegan el viernes. Así que el mínimo tiene que durar tres días."
 			},
 			{
 				"en": "The machine holds 288 products of any kind. It starts full.",
@@ -2203,22 +2207,22 @@
 						},
 						"errors": {
 							"near": {
-								"en": "A leak there runs under the food and the feet of the pickers. Only the chemical store has a tray.",
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
 								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
 								"misconception": "place_limits"
 							},
 							"mid": {
-								"en": "A leak there runs under the food and the feet of the pickers. Only the chemical store has a tray.",
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
 								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
 								"misconception": "place_limits"
 							},
 							"dock": {
-								"en": "A leak there runs under the food and the feet of the pickers. Only the chemical store has a tray.",
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
 								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
 								"misconception": "place_limits"
 							},
 							"shelf": {
-								"en": "A leak there runs under the food and the feet of the pickers. Only the chemical store has a tray.",
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
 								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
 								"misconception": "place_limits"
 							}
@@ -2462,13 +2466,13 @@
 								"misconception": "average_is_enough"
 							},
 							"24": {
-								"en": "That is one day. The van needs three.",
-								"es": "Eso es un día. La furgoneta tarda tres.",
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
 								"misconception": "one_wave_only"
 							},
 							"48": {
-								"en": "Count again: Monday evening to Friday morning leaves Tuesday, Wednesday and Thursday to cover.",
-								"es": "Cuenta otra vez: de la noche del lunes a la mañana del viernes hay que cubrir martes, miércoles y jueves.",
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
 								"misconception": "one_wave_only"
 							}
 						}
@@ -2488,13 +2492,13 @@
 								"misconception": "average_is_enough"
 							},
 							"14": {
-								"en": "That is one day. The van needs three.",
-								"es": "Eso es un día. La furgoneta tarda tres.",
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
 								"misconception": "one_wave_only"
 							},
 							"28": {
-								"en": "Count again: Monday evening to Friday morning leaves Tuesday, Wednesday and Thursday to cover.",
-								"es": "Cuenta otra vez: de la noche del lunes a la mañana del viernes hay que cubrir martes, miércoles y jueves.",
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
 								"misconception": "one_wave_only"
 							}
 						}
@@ -2514,13 +2518,13 @@
 								"misconception": "average_is_enough"
 							},
 							"8": {
-								"en": "That is one day. The van needs three.",
-								"es": "Eso es un día. La furgoneta tarda tres.",
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
 								"misconception": "one_wave_only"
 							},
 							"16": {
-								"en": "Count again: Monday evening to Friday morning leaves Tuesday, Wednesday and Thursday to cover.",
-								"es": "Cuenta otra vez: de la noche del lunes a la mañana del viernes hay que cubrir martes, miércoles y jueves.",
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
 								"misconception": "one_wave_only"
 							}
 						}
@@ -2540,13 +2544,13 @@
 								"misconception": "average_is_enough"
 							},
 							"4": {
-								"en": "That is one day. The van needs three.",
-								"es": "Eso es un día. La furgoneta tarda tres.",
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
 								"misconception": "one_wave_only"
 							},
 							"8": {
-								"en": "Count again: Monday evening to Friday morning leaves Tuesday, Wednesday and Thursday to cover.",
-								"es": "Cuenta otra vez: de la noche del lunes a la mañana del viernes hay que cubrir martes, miércoles y jueves.",
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
 								"misconception": "one_wave_only"
 							}
 						}
