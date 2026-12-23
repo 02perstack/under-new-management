@@ -16248,39 +16248,114 @@
       "research": {
         "duties": [
           {
-            "source": "onet-11-1011",
-            "text": "Set technology-related direction and allocate resources."
+            "text": "Sets the technical direction, judges present and needed technologies, and brings in new ones that add value within acceptable risk. (Profile of a public service role, mainly digital technology.)",
+            "source": "uk-gov-cto"
+          },
+          {
+            "text": "Matches technology to the needs of the business, sets out the options without favouring a seller, and documents the match so that senior leaders can decide. (Profile of a public service role.)",
+            "source": "qld-sfia-cto"
+          },
+          {
+            "text": "Chief executives direct financial and budget activities to fund operations and make the most of investments. A technology case is one of the things that such a budget pays for.",
+            "source": "onet-11-1011"
           }
         ],
         "rhythm": [
           {
-            "source": "onet-11-1011",
-            "text": "Review investment proposals and performance with leaders."
+            "text": "Works closely with other senior leaders, and explains the full cost of technology decisions to finance, risk and commercial colleagues. The source gives no fixed rhythm for a day.",
+            "source": "uk-gov-cto"
           }
         ],
         "authority": [
           {
-            "source": "onet-11-1011",
-            "text": "This scenario plans an equipment capability, not an automatic purchase."
+            "text": "Advises and develops business cases; the decision to adopt lies with the senior leadership team. How much a technology officer may decide alone differs from company to company.",
+            "source": "qld-sfia-cto"
           }
         ],
         "safety": [
           {
-            "source": "onet-11-1011",
-            "text": "Require readiness and qualified people before operational use."
+            "text": "Makes sure that staff have the tools, skills and working environment they need.",
+            "source": "uk-gov-cto"
+          },
+          {
+            "text": "Before new processes or practices come in, their health and safety side is considered, resourced and, where needed, discussed with an adviser. Workers take part in decisions that affect their safety.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
-            "id": "onet-11-1011",
-            "title": "Chief Executives",
-            "url": "https://www.onetonline.org/link/details/11-1011.00",
-            "publisher": "US Department of Labor, O*NET",
+            "id": "uk-gov-cto",
+            "publisher": "UK Government Digital and Data",
+            "title": "Chief technology officer (role profile)",
+            "url": "https://understand-digital-data-roles-skills.service.gov.uk/role/chief-technology-officer",
+            "edition": "Updated 29 August 2025",
+            "jurisdiction": "United Kingdom (public service)",
             "read_in_this_build": true,
-            "accessed": "2026-12-16"
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "qld-sfia-cto",
+            "publisher": "Queensland Government, For government",
+            "title": "SFIA role profile: Chief Technology Officer",
+            "url": "https://www.forgov.qld.gov.au/recruitment-performance-and-career/career-development/develop-digital-and-ict-capabilities/skills-framework-for-the-information-age-sfia-role-profiles/chief-technology-officer",
+            "edition": "Updated 5 September 2025",
+            "jurisdiction": "Queensland, Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "onet-11-1011",
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-1011.00 Chief Executives",
+            "url": "https://www.onetonline.org/link/details/11-1011.00",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
-      }
+      },
+      "play": {"length": 659, "overnight": true, "station": 1, "hazard_at": 112, "measures": ["bank", "kept", "kept_today", "kept_tomorrow", "promises_missed", "assemblers", "breakdowns", "faster_machine", "voice_2"], "setup": {"business": 1, "spares": 1, "cash": 6000, "cells": {"0": [3, 4], "1": [6, 4], "2": [9, 4]}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 60, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 230, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 235, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 450, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 455, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}], "view": {"sees": ["cash", "on_time", "new_machine", "assembly_people", "broken"], "labels": {"cash": {"en": "Money in the bank", "es": "Dinero en el banco"}, "on_time": {"en": "Orders on time today", "es": "Pedidos a tiempo hoy"}, "new_machine": {"en": "Minutes an added machine has worked", "es": "Minutos que ha trabajado una máquina añadida"}, "assembly_people": {"en": "People who are trained to assemble", "es": "Personas formadas para montar"}, "broken": {"en": "Machines broken down", "es": "Máquinas averiadas"}}, "hidden": [{"id": "tape", "why": {"en": "What people do to a machine that gets in their way. No report has a line for it.", "es": "Lo que hace la gente con una máquina que le estorba. Ningún informe tiene una línea para eso."}}, {"id": "seller", "why": {"en": "What the seller leaves out. You only see what other customers were pleased about.", "es": "Lo que calla quien vende. Solo ves lo que gustó a otros clientes."}}]}},
+      "play_question": {"en": "You decide which technology the company bets on. Buying it is the short part. Who can work with it, who looks after it, and what does it change that nobody ordered?", "es": "Tú decides por qué tecnología apuesta la empresa. Comprarla es la parte corta. ¿Quién sabe usarla, quién la cuida y qué cambia que nadie había encargado?"},
+      "moments": [
+        {"at": 3, "prompt": {"en": "Day 1. Too many orders leave late, and most of them wait for assembly. You have ${bank} and three offers. Each one includes a hand sensor for the assembly press: it stops the press when a hand comes near.", "es": "Día 1. Demasiados pedidos salen tarde, y la mayoría esperan al montaje. Tienes {bank} $ y tres ofertas. Todas incluyen un sensor para la prensa de montaje: la para cuando se acerca una mano."}, "options": [{"text": {"en": "The saw that loads itself, $1,800: the only one of the three that is really new", "es": "La sierra que se carga sola, 1.800 $: la única de las tres que es de verdad nueva"}, "after": {"en": "Visitors will want to see it. Mara fits it this morning, and does not cut meanwhile.", "es": "Las visitas querrán verla. Mara la monta esta mañana, y mientras tanto no corta."}, "do": [{"do": "commission_plan", "option": "buy", "owner": "Jules", "stage": 0}, {"do": "book_installer", "project": "CP-001", "worker": 0, "start": 6}, {"do": "install_machine", "project": "CP-001", "cells": [[3, 2]], "in": 2, "wait": 90, "else": {"en": "The new machine could not be put in today.", "es": "Hoy no se pudo instalar la máquina nueva."}}, {"do": "commission_launch", "project": "CP-001", "in": 22, "wait": 90, "told": true}, {"do": "answer_variation", "project": "CP-001", "choice": "accept", "approver": "Jules", "reason": "Fittings and an added guard", "in": 30, "wait": 600, "told": true, "after": {"en": "The supplier sent a second bill for the new machine: dearer fittings, and one more guard. You paid it, and wrote the full price into the file.", "es": "El proveedor envió una segunda factura por la máquina nueva: piezas más caras y una protección más. La pagaste y anotaste el precio completo en el expediente."}}]}, {"text": {"en": "A second assembly bench, $2,400: the same as the old one, so nobody has to learn anything", "es": "Un segundo banco de montaje, 2.400 $: igual que el viejo, así nadie tiene que aprender nada"}, "after": {"en": "It is dull and it is known. Ren fits it this morning, and does not assemble meanwhile.", "es": "Es aburrido y es conocido. Ren lo monta esta mañana, y mientras tanto no monta pedidos."}, "do": [{"do": "commission_plan", "option": "buy", "owner": "Jules", "stage": 1}, {"do": "book_installer", "project": "CP-001", "worker": 2, "start": 6}, {"do": "install_machine", "project": "CP-001", "cells": [[6, 6]], "in": 2, "wait": 90, "else": {"en": "The new machine could not be put in today.", "es": "Hoy no se pudo instalar la máquina nueva."}}, {"do": "commission_launch", "project": "CP-001", "in": 22, "wait": 90, "told": true}, {"do": "answer_variation", "project": "CP-001", "choice": "accept", "approver": "Jules", "reason": "Fittings and an added guard", "in": 30, "wait": 600, "told": true, "after": {"en": "The supplier sent a second bill for the new machine: dearer fittings, and one more guard. You paid it, and wrote the full price into the file.", "es": "El proveedor envió una segunda factura por la máquina nueva: piezas más caras y una protección más. La pagaste y anotaste el precio completo en el expediente."}}]}, {"text": {"en": "New controls for the bench you have, $500: about 15% faster, says the seller", "es": "Un control nuevo para el banco que ya tienes, 500 $: un 15 % más rápido, según el vendedor"}, "after": {"en": "The bench will stand still for a quarter of an hour as soon as it is free. A small bet, on one machine.", "es": "El banco se parará un cuarto de hora en cuanto quede libre. Una apuesta pequeña, en una sola máquina."}, "do": [{"do": "upgrade", "station": 1, "free": true, "in": 1, "wait": 60}]}]},
+        {"at": 32, "prompt": {"en": "Only two people can assemble: Jules, who leads the floor, and Ren. The technology is new to both. If one of them is ill, half of what you bought stands still.", "es": "Solo dos personas saben montar: Jules, que dirige el taller, y Ren. La tecnología es nueva para ambos. Si falta uno de los dos, la mitad de lo que has comprado se queda parada."}, "options": [{"text": {"en": "Rely on Jules and Ren, and keep the handbook at the machine", "es": "Confiar en Jules y Ren, y dejar el manual junto a la máquina"}, "after": {"en": "The handbook has 140 pages. It is in very good condition.", "es": "El manual tiene 140 páginas. Está en muy buen estado."}, "do": []}, {"text": {"en": "Teach Mara as well, starting now ($300)", "es": "Formar también a Mara, desde ahora (300 $)"}, "after": {"en": "Mara also does most of the cutting. For a while, the saw waits.", "es": "Mara hace también casi todo el corte. Durante un rato, la sierra espera."}, "do": [{"do": "learn", "worker": 0, "kind": 1, "in": 1, "wait": 400, "after": {"en": "Mara has passed the course and assembles the first orders.", "es": "Mara ha aprobado el curso y monta sus primeros pedidos."}}]}, {"text": {"en": "Teach Mara tomorrow, when the first day's faults are known ($300)", "es": "Formar a Mara mañana, cuando se conozcan los fallos del primer día (300 $)"}, "after": {"en": "Jules starts a list of faults. It will be the first page of the course.", "es": "Jules empieza una lista de fallos. Será la primera página del curso."}, "do": [{"do": "learn", "worker": 0, "kind": 1, "in": 195, "wait": 400, "after": {"en": "Mara has passed the course and assembles the first orders.", "es": "Mara ha aprobado el curso y monta sus primeros pedidos."}}]}]},
+        {"at": 75, "prompt": {"en": "The seller's people pack up. From now on the machines are yours. Who looks after them?", "es": "El equipo del vendedor recoge sus cosas. Desde ahora las máquinas son vuestras. ¿Quién las cuida?"}, "options": [{"text": {"en": "Nobody yet: they are new, and there is a guarantee", "es": "De momento nadie: son nuevas y hay garantía"}, "after": {"en": "The guarantee pays for parts. It does not pay for the orders that wait.", "es": "La garantía paga las piezas. No paga los pedidos que esperan."}, "do": [{"do": "care_round", "wear": 9999, "wait": 580, "in": 1}]}, {"text": {"en": "Jules: up to $500 a day, and any worn machine may be stopped for a service", "es": "Jules: hasta 500 $ al día, y puede parar cualquier máquina gastada para revisarla"}, "after": {"en": "Jules wants to know what counts as worn. You agree on a number of working minutes.", "es": "Jules quiere saber qué es «gastada». Acordáis un número de minutos de trabajo."}, "do": [{"do": "care_round", "wear": 80, "wait": 580, "in": 1}]}, {"text": {"en": "The seller's technician: one visit for all machines, tomorrow morning", "es": "El técnico del vendedor: una visita para todas las máquinas, mañana por la mañana"}, "after": {"en": "The visit is booked. The technician will do the machines one after another, whether they need it or not.", "es": "La visita queda reservada. El técnico hará las máquinas una tras otra, lo necesiten o no."}, "do": [{"do": "care_round", "wear": 9999, "wait": 580, "in": 1}, {"do": "service_idle", "role": "gm", "station": 0, "free": true, "in": 150, "wait": 60, "told": true}, {"do": "service_idle", "role": "gm", "station": 1, "free": true, "in": 155, "wait": 60, "told": true}, {"do": "service_idle", "role": "gm", "station": 2, "free": true, "in": 160, "wait": 60, "told": true}]}]},
+        {"at": 112, "prompt": {"en": "On your round you see a strip of tape on the hand sensor of the assembly press. The sensor no longer sees anything. \"It stopped the press eleven times this morning,\" says Ren, \"and there was never a hand near it.\"", "es": "En tu ronda ves una tira de cinta sobre el sensor de la prensa de montaje. El sensor ya no ve nada. «Esta mañana paró la prensa once veces», dice Ren, «y nunca había una mano cerca»."}, "options": [{"text": {"en": "Write to everybody today: the sensor stays on, and taping it over will have consequences", "es": "Escribir hoy a todos: el sensor se queda encendido, y taparlo tendrá consecuencias"}, "after": {"en": "The message is clear. It says nothing about the eleven stops, and the press runs on.", "es": "El mensaje es claro. No dice nada de las once paradas, y la prensa sigue en marcha."}, "do": [{"do": "report", "worker": 1, "station": 1, "hazard": "Guard fault", "note": "Hand sensor taped over, written rule sent"}, {"do": "conversation", "worker": 2, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Stop the press until the seller has sent a better sensor: that takes an hour and a half", "es": "Parar la prensa hasta que el vendedor mande un sensor mejor: hora y media"}, "after": {"en": "The press stands still. The seller is surprised that anybody noticed.", "es": "La prensa se queda parada. Al vendedor le sorprende que alguien se haya dado cuenta."}, "do": [{"do": "make_safe", "worker": 1, "station": 1, "hazard": "Guard fault", "note": "Hand sensor taped over"}, {"do": "lead_fix", "worker": 1, "station": 1, "in": 90}]}, {"text": {"en": "Stop the press, and have Ren show Jules when it trips; it starts again once the sensor works", "es": "Parar la prensa y que Ren muestre a Jules cuándo salta; arranca de nuevo cuando el sensor funcione"}, "after": {"en": "It was the light from the window. Jules turns the sensor a little and tests it with a stick. That takes twenty minutes.", "es": "Era la luz de la ventana. Jules gira un poco el sensor y lo prueba con un palo. Lleva veinte minutos."}, "do": [{"do": "make_safe", "worker": 1, "station": 1, "hazard": "Guard fault", "note": "Hand sensor taped over"}, {"do": "conversation", "worker": 2, "topic": "performance", "approach": "listen_first"}, {"do": "lead_fix", "worker": 1, "station": 1, "in": 20}]}]},
+        {"at": 226, "prompt": {"en": "Day 2. Yesterday {kept_today} of eight orders left on time. The seller is back with new controls for the saw and for the inspection machine, $500 each, at this price only today. The chief executive has heard good things.", "es": "Día 2. Ayer salieron a tiempo {kept_today} de ocho pedidos. Vuelve el vendedor con controles nuevos para la sierra y para la máquina de inspección, 500 $ cada uno, a este precio solo hoy. La dirección general ha oído cosas buenas."}, "options": [{"text": {"en": "Take both: one kind of controls everywhere is easier to run", "es": "Quedarse los dos: un solo tipo de control en todas partes es más fácil de llevar"}, "after": {"en": "Each machine will stand still for a quarter of an hour, as soon as it is free.", "es": "Cada máquina se parará un cuarto de hora, en cuanto quede libre."}, "do": [{"do": "upgrade", "station": 0, "free": true, "in": 1, "wait": 90}, {"do": "upgrade", "station": 2, "free": true, "in": 1, "wait": 90}]}, {"text": {"en": "Take one, for the inspection machine, and compare it with the saw for a month", "es": "Quedarse uno, para la máquina de inspección, y compararla un mes con la sierra"}, "after": {"en": "The seller would rather have sold two. You will know more in a month than the seller does now.", "es": "El vendedor habría preferido vender dos. Dentro de un mes sabrás más de lo que sabe hoy el vendedor."}, "do": [{"do": "upgrade", "station": 2, "free": true, "in": 1, "wait": 90}]}, {"text": {"en": "Take none: one day proves nothing, and first you write down what would make you stop", "es": "Ninguno: un día no demuestra nada, y antes escribes qué te haría parar"}, "after": {"en": "The price goes up tomorrow. On one page there are now three figures, and what you will do if they are not reached.", "es": "Mañana sube el precio. En una hoja hay ahora tres cifras, y lo que harás si no se alcanzan."}, "do": []}]}
+      ],
+      "play_best": [1, 2, 1, 2, 2],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 15, "text": {"en": "At least 15 orders leave on time in three days", "es": "Al menos 15 pedidos salen a tiempo en tres días"}},
+        {"id": "bank", "fact": "bank", "at_least": 12000, "text": {"en": "At the end there is at least $12,000 in the bank", "es": "Al final hay al menos 12.000 $ en el banco"}},
+        {"id": "skills", "fact": "assemblers", "at_least": 3, "text": {"en": "At least three people can work where the new technology is", "es": "Al menos tres personas saben trabajar donde está la nueva tecnología"}},
+        {"id": "sensor", "fact": "unexposed", "at_least": 1, "text": {"en": "Nobody works at the press while its sensor is taped over", "es": "Nadie trabaja en la prensa mientras su sensor está tapado"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders left on time, and ${bank} is in the bank. People who can assemble: {assemblers}.\n\nChoosing the technology took you a minute. Everything after that was about what it changes: who can work with it, who looks after it, and what people do when it gets in their way. No price list has a line for these things.\n\nTape over a sensor is a message. It says that the device and the work do not fit together. It is dangerous all the same, so the machine has to stop first, and the question of who did it can wait. The person who put the tape there knows best what is wrong.\n\nA bet needs two things on paper before it starts: the figure you hope for, and the figure at which you stop. Later on, the money already spent will argue for going on.", "es": "Tres días: {kept} pedidos salieron a tiempo, y hay {bank} $ en el banco. Personas que saben montar: {assemblers}.\n\nElegir la tecnología te llevó un minuto. Todo lo demás trataba de lo que cambia: quién sabe usarla, quién la cuida y qué hace la gente cuando le estorba. Ninguna lista de precios tiene una línea para eso.\n\nUna cinta sobre un sensor es un mensaje. Dice que el aparato y el trabajo no encajan. Aun así es peligrosa, de modo que primero hay que parar la máquina, y la pregunta de quién fue puede esperar. Quien puso la cinta es quien mejor sabe qué falla.\n\nUna apuesta necesita dos cosas por escrito antes de empezar: la cifra que esperas y la cifra con la que paras. Más tarde, el dinero ya gastado pedirá seguir."},
+      "play_also": [
+        {"fact": "kept_today", "at_most": 1, "en": "\n\nThe saw is the newest thing in the hall, and it stands at a step that nobody was waiting for. Orders waited for assembly before, and they still do. Left on time on day 1: {kept_today}.", "es": "\n\nLa sierra es lo más nuevo de la nave, y está en un paso al que nadie esperaba. Los pedidos esperaban al montaje, y siguen esperando. Salidos a tiempo el día 1: {kept_today}."},
+        {"fact": "faster_machine", "at_least": 1, "en": "\n\nThe new controls were the small bet: $500, and a quarter of an hour of standstill. The bench is faster now. It is still the only one, and when it stops, everything stops.", "es": "\n\nEl control nuevo fue la apuesta pequeña: 500 $ y un cuarto de hora de parada. Ahora el banco va más rápido. Sigue siendo el único, y cuando se para, se para todo."},
+        {"fact": "exposed_minutes", "at_least": 1, "en": "\n\nFor {exposed_minutes} minutes people worked at the press with a sensor that saw nothing. Your message was clear, and the tape stayed where it was. It kept the orders moving, and so nobody mentioned it again.", "es": "\n\nDurante {exposed_minutes} minutos se trabajó en la prensa con un sensor que no veía nada. Tu mensaje era claro, y la cinta siguió en su sitio. Así los pedidos seguían avanzando, y por eso nadie volvió a mencionarlo."},
+        {"fact": "held_minutes", "at_least": 60, "en": "\n\nThe press stood still for {held_minutes} minutes, and nobody was in danger. The reason was the light from the window. Ren could have shown it to you while you waited for the seller.", "es": "\n\nLa prensa estuvo parada {held_minutes} minutos, y nadie corrió peligro. La causa era la luz de la ventana. Ren podría habértela mostrado mientras esperabas al vendedor."},
+        {"fact": "voice_2", "at_most": 40, "en": "\n\nRen had told you openly about the tape, and got a warning in writing. Ren's readiness to speak up went from 50 to {voice_2} out of 100. It is a score in a game, not a measure of a real person.", "es": "\n\nRen te había hablado abiertamente de la cinta y recibió un aviso por escrito. Su disposición a hablar pasó de 50 a {voice_2} sobre 100. Es una puntuación del juego, no mide a una persona real."},
+        {"fact": "assemblers", "at_most": 2, "en": "\n\nStill only two people can assemble. The handbook is in very good condition, because nobody has had time to open it.", "es": "\n\nSiguen siendo solo dos las personas que saben montar. El manual está en muy buen estado, porque nadie ha tenido tiempo de abrirlo."},
+        {"fact": "breakdowns", "at_least": 2, "en": "\n\nMachines broke down {breakdowns} times. A guarantee answers the question of who pays. It does not say who looks after the machine before it stops.", "es": "\n\nLas máquinas se averiaron {breakdowns} veces. Una garantía responde a quién paga. No dice quién cuida la máquina antes de que se pare."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Buy what is really new", "es": "Comprar lo que es de verdad nuevo"}, "gain": {"en": "You are ahead of the others, if it works out.", "es": "Vas por delante de los demás, si sale bien."}, "cost": {"en": "You are the first to find out what it cannot do.", "es": "Eres quien descubre primero lo que no sabe hacer."}},
+        {"choice": {"en": "Buy more of what people know", "es": "Comprar más de lo que la gente conoce"}, "gain": {"en": "It works from the first day.", "es": "Funciona desde el primer día."}, "cost": {"en": "You stay where you are, only with more of it.", "es": "Te quedas donde estás, solo que con más."}},
+        {"choice": {"en": "Teach a third person", "es": "Formar a una tercera persona"}, "gain": {"en": "The new technology no longer hangs on two people.", "es": "La nueva tecnología ya no depende de dos personas."}, "cost": {"en": "During the course, that person's own work waits.", "es": "Durante el curso, el trabajo propio de esa persona espera."}}
+      ]
     },
     "chief_executive_officer": {
       "epic": 451,
