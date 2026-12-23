@@ -58,21 +58,26 @@ const CALLS={"late":"Customer told that the order will be late.","door":"Custome
 const MAX_TICKS=60
 const MEASURING="Customer told that parts of this order are being measured."
 
+static var _read: Dictionary={} # each file of days is a megabyte, so it is parsed once
+
+static func _file(path: String) -> Dictionary:
+	if not _read.has(path):
+		var parsed=JSON.parse_string(FileAccess.get_file_as_string(path))
+		_read[path]=parsed if parsed is Dictionary else {}
+	return _read[path]
+
 static func data() -> Dictionary:
-	var parsed=JSON.parse_string(FileAccess.get_file_as_string(FILE))
-	return parsed if parsed is Dictionary else {}
+	return _file(FILE)
 
 static func roles() -> Dictionary:
 	return data().get("roles",{})
 
 static func dilemmas() -> Dictionary:
-	var parsed=JSON.parse_string(FileAccess.get_file_as_string(DILEMMAS))
-	return parsed.get("cases",{}) if parsed is Dictionary else {}
+	return _file(DILEMMAS).get("cases",{})
 
-## The day or dilemma with this id, {} when there is none. The dilemmas are the smaller file, so they are read first.
+## The day or dilemma with this id, {} when there is none. A copy, so that a day played never changes the data.
 static func entry_for(id: String) -> Dictionary:
-	var own: Dictionary=dilemmas()
-	return own[id] if own.has(id) else roles().get(id,{})
+	return dilemmas().get(id,roles().get(id,{})).duplicate(true)
 
 static func text(entry, spanish: bool=false) -> String:
 	if entry is Dictionary: return str(entry.get("es" if spanish else "en",entry.get("en","")))
@@ -174,6 +179,7 @@ static func measures() -> Dictionary:
 		"energy_second":func(m): return roundi(EnvRollup.totals(m).energy_kwh-_meter(m)),
 		"bank":func(m): return floori(float(m.s.cash)),
 		"terms":func(m): return int(m.s.business.get("customer_terms",0)),
+		"full_price":func(m): return int(int(m.s.business.get("customer_terms",0))!=1),
 		"customers_owe":func(m): return int(m.s.finance.receivables),
 		"book_list":func(m): return _order_book(m,false),
 		"book_late":func(m): return _order_book(m,true),
@@ -181,7 +187,6 @@ static func measures() -> Dictionary:
 		"first_on_time":func(m): return int(m.s.business.history.back().on_time) if not m.s.business.get("history",[]).is_empty() else int(m.on_time()),
 		"sheet_bought":func(m): return int(m.s.supply.received[0])+Delegation.incoming(m,0),
 		"loan_unused":func(m): return int(not m.s.business.get("bridge_used",false)),
-		"cutting_runs":func(m): return int(not m.s.stations[0].get("broken",false)),
 		"breakdowns":func(m): return m.s.get("event_history",[]).filter(func(e): return str(e.text).contains("failed after completing its batch")).size(),
 		"no_breakdown":func(m): return int(measures()["breakdowns"].call(m)==0),
 		"shelf_spares":func(m): return int(m.s.supply.get("spares",0)),
@@ -226,6 +231,7 @@ static func measures() -> Dictionary:
 		"harness_ready":func(m): return int(m.s.jobs[0].status in ["Ready to dispatch","In transit","Delivered"]),
 		"harness_warned":func(m): return int(_told(m.s.jobs[0],WARNED)),
 		"promise_broken":func(m): return int(_told(m.s.jobs[0],PROMISED) and _arrived(m,0)==0),
+		"kept_word":func(m): return int(measures()["surprised"].call(m)==0 and measures()["promise_broken"].call(m)==0),
 		"van_used":func(m): return int(m.s.shipping.has("extra_pickup")),
 		"van_empty":func(m): return int(m.s.shipping.has("extra_pickup") and not m.s.jobs.any(func(job): return int(job.get("dispatched_at",-1))==int(m.s.shipping.extra_pickup.minute))),
 		"van_not_wasted":func(m): return 1-int(measures()["van_empty"].call(m)),
@@ -277,7 +283,7 @@ static func measures() -> Dictionary:
 		"idea_kept":func(m): return _noted(m,"idea"),
 		"new_machine":func(m): return int(m.s.stations[3].worked) if m.s.stations.size()>3 else 0,
 		"near_machine":func(m): return int(_noted(m,"spot")>0),
-		"told_true":func(m): return int(_noted(m,"cost told")==1 and _noted(m,"result told")>0),
+		"told_true":func(m): return int(_noted(m,"cost told")==1 and _noted(m,"result told")==2),
 		"check_agreed":func(m): return int(_noted(m,"result told")==2),
 		"faster_machine":func(m): return int(m.station_level(m.s.stations[1])>1),
 		"gain_held":func(m): return int(Kaizen.book(m).follow.get("held",false)),
@@ -302,7 +308,7 @@ static func measures() -> Dictionary:
 		"economy_minutes":func(m): return int(Supplier.observed(m,0).get("Economy",{}).get("worst_lead",0)),
 		"called_back":func(m): return _called_back(m),
 		"nothing_called_back":func(m): return int(_called_back(m)==0),
-		"metal_budget_kept":func(m): return int(_sheet_cost(m)<=2050),
+		"metal_budget_kept":func(m): return int(_sheet_cost(m)<=2000),
 		"extra_open":func(m): return int(_extra_order(m).is_empty()),
 		"extra_northline":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[0].name),
 		"extra_cedar":func(m): return int(_extra_order(m).get("customer","")==m.BID_CUSTOMERS[1].name),
@@ -344,6 +350,7 @@ static func measures() -> Dictionary:
 		"paper":func(m): return _noted(m,"paper"),
 		"access":func(m): return _noted(m,"access"),
 		"traced":func(m): return int(_noted(m,"access")>1),
+		"open_point":func(m): return int(_noted(m,"signed")==2),
 		"signed":func(m): return _noted(m,"signed"),
 		"evidence":func(m): return _noted(m,"evidence"),
 		"quoted_minutes":func(m): return int(_quoted_job(m).get("quote",{}).get("labour_minutes",0)),

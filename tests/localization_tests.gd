@@ -66,7 +66,7 @@ func sweep(game) -> Array[String]:
 	shell.enter_session()
 	shell.close_menu()
 	for i in 8: await process_frame
-	check.call(shown(game.status).begins_with("Empresa abierta."),"business status: "+shown(game.status))
+	check.call(shown(game.status).begins_with("Tu taller está abierto."),"business status: "+shown(game.status))
 	for message in ["Fresh shift. Eight orders, four workers, three shared processes.","Recruit during an active business shift.","The available candidates have already joined.","Recruitment requires $480 in cash.","There is no accessible floor tile for a new hire.","Select a machine on the floor first."]:
 		game.refuse(message)
 		var words: String=shown(game.status)

@@ -998,10 +998,12 @@ func update_guide() -> void:
 		"1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
 		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
 		"3 / 5   Move a machine\nClick Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.",
-		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
+		"4 / 5   Run both plans\nBoth plans are running. Watch the first enclosure move from Cutting through Assembly." if game.running
+			else "4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
 		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly: at minute %d in your plan and minute %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[assembly_minute(game.model),assembly_minute(game.ghost)]),
 		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the saved copy kept %d. Press Review for the next step.") if game.report_dialogs.onward().get("earned",false)
 			else "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.") if game.session_ended()
+			else "First Shift complete\nBoth plans are running to the end of the shift. The report then shows how many orders each delivered on time." if game.running
 			else "First Shift complete\nPress Run to finish the shift and see how many orders each plan delivers on time."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.

@@ -264,6 +264,9 @@ func inspect_order(id: int, queue_kind: int=-1):
 		if main.model.s.supply.has("warehouse"):
 			report_navigation_link("Check warehouse and putaway",from_order,show_warehouse)
 		report_navigation_link("Open materials and purchasing",from_order,main.hud_panels.open_inventory)
+	# #669: where a player asks why an order is late. The walk itself is on the floor (claim_hunt.gd).
+	if not main.hud.claims.walking() and main.model.ClaimWalk.waiting(main.model).any(func(row): return int(row.id)==id):
+		report_link(L.t("Go and check a claim about this order"),func(): main.operations_desk.check_claim(id))
 	if main.model.s.has("shipping") and OrderStatus.is_outbound(job):
 		report_navigation_link("Inspect packing and shipping",from_order,func(): show_shipping(id))
 	if job.has("component_for"):

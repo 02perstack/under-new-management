@@ -18,8 +18,8 @@ As of 20 December 2026, the production-operator day has interactive moments and 
   rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
 * Six of the original ten roles (production operator, team leader, plant manager, maintenance manager, quality manager and
   finance controller) had their sources read on 23 December 2026. ISO standards that could not be opened were replaced by
-  public pages, and wording the sources did not support was corrected. The other four still cite sources with
-  `read_in_this_build: false`. The thirty draft roles also cite public guidance read on 16 December 2026
+  public pages, and wording the sources did not support was corrected. The other four followed; no role
+  cites a source with `read_in_this_build: false` any more. The thirty draft roles also cite public guidance read on 16 December 2026
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
@@ -35,7 +35,11 @@ Copy a pilot entry. Fill `research` (every claim names a listed source), `sees` 
 `setup`, `decisions`, `goals` (`fact` is a key of `counts` in `run`), Spanish for every player-facing string, and keep
 `review.status` unchanged. `problems()` reports anything missing.
 
-`python -m harness role-day <role>` plays every set of choices of a playable day (all days when no role is named; one to six minutes of computing each, shared by runs of about a minute) and prints how often each goal is met and how many winning sets hold each option. A FAULT is wrong in any day: no winning set, a `play_best` that misses a goal, a goal that every set or no set meets, an option that wins by itself, a share of winning sets outside 1 to 25%, a refusal told in engine words, an unfilled figure. A LOOK line is for you to judge: an option that never wins, one in most winning sets, or one that wins as often as the option of `play_best`. Read it beside the debrief: does the day reward what the debrief criticises? On a shared PC, `GODOT_BIN` may name a wrapper that waits for a free slot. The screen puts the end of `play_question` on the card of the job, so let its last sentence say what the day is about.
+`python -m harness role-day <role>` plays every set of choices of a playable day (all days when no role is named; one to six minutes of computing each, shared by runs of about a minute) and prints how often each goal is met and how many winning sets hold each option. A FAULT is wrong in any day: no winning set, a `play_best` that misses a goal, a goal that every set or no set meets, an option that wins by itself, a share of winning sets outside 1 to 25%, a refusal told in engine words, an unfilled figure, or an option that wins as often as the option of `play_best` beside it without a reason. A LOOK line is for you to judge: an option that never wins, or one in most winning sets. Read it beside the debrief: does the day reward what the debrief criticises? On a shared PC, `GODOT_BIN` may name a wrapper that waits for a free slot. The screen puts the end of `play_question` on the card of the job, so let its last sentence say what the day is about.
+
+**When another option wins as often as the best one.** Decide which of three cases it is. The option is worse by the day's own text or by good practice: then the day teaches something wrong, so give the option a consequence on the floor, or add a goal that sees what it costs. It is really the better one: change `play_best`, and the debrief if it says otherwise. Both are sound for a professional: say why in one English sentence in `play_equal`, for example `"play_equal": {"3.0": "..."}` for moment 3, option 0. Players do not see that sentence. A reason that is no longer needed is a FAULT too. Never change a number only to make the FAULT go away.
+
+**The record.** Each run writes what it measured to `harness/role-day-sets.json`: how often each goal is met, the winning sets, and a fingerprint of the rules of the day (`play`, `moments` and `play_goals` without their texts). Commit it with the day. The full check does not play every set again: `harness/tests/test_role_days.py` fails when the rules of a day changed after it was measured, when a day is missing, or when the record shows a FAULT in who wins, and `tests/role_day_case.gd` compares the days it plays with the record. Changing only a text, `play_best` or `play_equal` needs no new measurement.
 
 ## Thirty additional role drafts — original planning map
 
@@ -103,7 +107,7 @@ Both roles load the existing Two Loads, One Dock scenario via Scenario.parse. Th
 
 ### Operations management and engineering drafts (#463–465, #470, #472)
 
-These five scripted role days reuse delegated authority and backup coverage (ACC-250), capacity-plan commitment (ACC-321), the Kaizen team/time-box and measured trials (ACC-600), the existing paired Ghost experiment, and ordered PDCA project records (ACC-301/302). The department case exercises shared limits during an absence, not completed leadership development. The planner freezes one period, not a detailed finite schedule. The CI lead reports out after a beneficial and a failed bench trial; sustain checks remain open. The engineer compares alternative WIP caps on copies under matched disruption; the result is counterfactual and is not adopted. The PM records an explicitly authored baseline and refuses a premature benefit check. No project benefit or approval is claimed. Those are the scripts behind `RoleDay.run`. Since 22 December 2026 the production planner, continuous improvement lead, process engineer and project manager, and the product design engineer listed further down, also have a day to play on screen, each over two shifts. The systems manager stays a script, because the simulation has no IT model. All of them still need practitioner review. Research source URLs and access dates are in the role records. Stacked on the logistics draft to avoid parallel changes; no acceptance-status advancement. Local Cairn/worktrees and Godot are unavailable in this connector.
+These five scripted role days reuse delegated authority and backup coverage (ACC-250), capacity-plan commitment (ACC-321), the Kaizen team/time-box and measured trials (ACC-600), the existing paired Ghost experiment, and ordered PDCA project records (ACC-301/302). The department case exercises shared limits during an absence, not completed leadership development. The planner freezes one period, not a detailed finite schedule. The CI lead reports out after a beneficial and a failed bench trial; sustain checks remain open. The engineer compares alternative WIP caps on copies under matched disruption; the result is counterfactual and is not adopted. The PM records an explicitly authored baseline and refuses a premature benefit check. No project benefit or approval is claimed. Those are the scripts behind `RoleDay.run`. Since 22 December 2026 the production planner, continuous improvement lead, process engineer and project manager, and the product design engineer listed further down, also have a day to play on screen, each over two shifts. The systems manager followed on 23 December 2026 (see "Managers' days to play" below). All of them still need practitioner review. Research source URLs and access dates are in the role records. Stacked on the logistics draft to avoid parallel changes; no acceptance-status advancement. Local Cairn/worktrees and Godot are unavailable in this connector.
 
 ### Commercial and accounting drafts (#477, #479–482)
 
@@ -119,7 +123,7 @@ Six scripted exercises reuse existing delegation (ACC-250), commercial quote eco
 
 ### Directors' days to play (#489, #490, #492, #493, #495)
 
-Added on 22 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, four goals and two or more ways to meet them all; the simulation decides, and the debrief tells what the player could not see.
+Added on 22 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, four to six goals and two or more ways to meet them all; the simulation decides, and the debrief tells what the player could not see.
 
 * **Operations director** (two days): a better bench, a promise and a near miss each start in one plant and concern the other. Only Hillside runs in the simulation; Riverside reaches the player as calls and reports.
 * **Chief financial officer** (three days): two investment proposals, a cushion, a cut in upkeep and one number for the owners.
@@ -131,7 +135,7 @@ In all of them customers pay in the end, because the simulation has no bad debts
 
 ### Managers' days to play (#466, #474, #475, #477, #482)
 
-Added on 23 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, three goals and two or more ways to meet them all.
+Added on 23 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, three or four goals and two or more ways to meet them all.
 
 * **Warehouse manager** (one day, on a site of its own): ten orders, a blocked opening and a long way round. Steps, waiting and vans are simulated; the collision between two people is part of the story.
 * **Supply chain manager** (two days): where the steel really comes from, how much to hold, and a mill under water.

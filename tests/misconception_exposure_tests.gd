@@ -13,6 +13,9 @@ const Walk=preload("res://tests/module_walk.gd")
 const SKIP=[]
 ## A passing plan for a register that has no single key: {module: {scenario: {column: {row: choice}}}}.
 const GOOD={
+	"da1-pareto-analysis":{"s4":{"do":{"label":"leave","press":"project","scratch":"leave","manual":"fix","bolt":"hold"}}},
+	"da2-run-chart":{"s5":{"do":{"a":"start","b":"split","c":"leave"}}},
+	"da3-control-limits-run-rules":{"s4":{"rules":{"torque":"four","fill":"two","label":"one","oven":"two"}}},
 	"pr2-master-schedule":{"s2":{"make":{"w1":40.0,"w2":20.0,"w3":60.0,"w4":20.0,"w5":60.0,"w6":40.0}},"f1":{"make":{"d1":40.0,"d2":80.0,"d3":80.0,"d4":40.0,"d5":80.0}}},
 	"pr3-bill-of-materials":{"s5":{"bench":{"w1":0.0,"w2":20.0,"w3":30.0,"w4":30.0,"w5":30.0,"w6":0.0},"frame":{"w1":20.0,"w2":30.0,"w3":30.0,"w4":0.0,"w5":0.0,"w6":0.0},"slat":{"w1":30.0,"w2":180.0,"w3":180.0,"w4":180.0,"w5":0.0,"w6":0.0}}},
 	"pr4-rough-cut-capacity":{"s3":{"tables":{"w1":28.0,"w2":32.0,"w3":40.0,"w4":24.0,"w5":40.0,"w6":32.0},"benches":{"w1":62.0,"w2":66.0,"w3":60.0,"w4":32.0,"w5":64.0,"w6":48.0},"extra":{"w1":0.0,"w2":0.0,"w3":0.0,"w4":0.0,"w5":0.0,"w6":0.0}},"f1":{"hips":{"d1":5.0,"d2":4.0,"d3":3.0,"d4":6.0,"d5":4.0},"hands":{"d1":5.0,"d2":6.0,"d3":3.0,"d4":2.0,"d5":6.0}}},
@@ -32,13 +35,30 @@ const GOOD={
 	"ma12-mtbf-mttr":{"c1":{"action":{"filler":"none","labeller":"check","packer":"kit"}}},
 	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
+	"sa10-incident-timeline":{"s4":{"act":{"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"owner":{"corner":"site","pallets":"sup","rush":"site","reports":"site"},"check":{"corner":"watch","pallets":"watch","rush":"watch","reports":"watch"}}},
 	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
 	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
 	"su14-invoice-matching":{"s4":{"check":{"rent":"two","small":"inv","parts":"three","repair":"three","new":"three"}}},
 	"su16-lead-time-variation":{"s4":{"way":{"bearing":"steady","motor":"steady","film":"b95","seal":"b95","pump":"promise"}}},
 	"su17-cycle-counting":{"s4":{"do":{"dear":"yearfix","alike":"yearfix","small":"year","stop":"quarterfix","cut":"yearfix"}}},
+	"pj1-critical-path":{
+		"s3":{"cut":{"off":0,"out":2,"floor":1,"crate":0,"cable":0,"panel":1,"place":0,"wire":1,"test":0}},
+		"s4":{"start":{"cool":0,"old":3,"duct":3,"roof":11,"new":7,"panel":3,"join":11,"fan":14,"burn":16}}},
+	"fi7-weekly-cash-forecast":{
+		"s3":{"do":{"norte":"leave","sur":"agree","lease":"agree","loan":"leave","guard":"leave"}},
+		"s4":{"how":{"deposit":"some","split":"none","loan":"lot","stock":"none"}}},
 	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
+	"le12-bottleneck":{
+		"s3":{"do":{"lunch":"1","plates":"1","sort":"1","check":"0","over":"1","cutter":"0","second":"0"}},
+		"s4":{"cut":{"mon":10,"tue":60,"wed":40,"thu":60,"fri":40}},
+		"s5":{"do":{"saw":"3","glue":"1","sand":"2","var":"0"}}},
+	"le9-faster-changeovers":{
+		"s2":{"do":{"heat":"1","clamps":"1","hose":"0","sheet":"1","cart":"0","leak":"0"}},
+		"s3":{"start":{"run":0,"fetch":0,"lay":14,"lock":20,"out":23,"clean":23,"load":31,"in":30,"hose":38,"guard":38,"first":43,"store":41}},
+		"s5":{"extra":{"lids":600,"cups":0,"grips":0},"runs":{"lids":0,"cups":25,"grips":30}}},
+	"le1-value-stream-mapping":{"s4":{"do":{"sheet":"flow","weld":"shelf","paint":"keep","assy":"flow","done":"shelf"}}},
+	"le10-kanban-loops":{"s2":{"cards":{"bracket":8.0,"hinge":3.0,"cover":7.0}},"s4":{"cards":{"cast":5.0,"plate":11.0,"screw":2.0,"motor":3.0},"size":{"cast":10.0,"plate":20.0,"screw":500.0,"motor":10.0}},"f1":{"cards":{"dress":7.0,"drip":5.0,"glove":5.0}}},
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
 	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
 	"le2-eight-wastes":{"s2":{"action":{"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"fix"}}},
@@ -53,6 +73,12 @@ const WRONG={
 	"ma1-asset-criticality":{"c1":[{"palletiser.task":"none","filler.task":"service"}]},
 	"le16-oee":{"s4":[{"l1.action":"fix","l2.action":"leave","l4.action":"leave"}]},
 	"wa4-putaway-replenishment":{"s3":[{"gloves.max":80}],"f1":[{"water.max":84}]},
+	"pj1-critical-path":{
+		"s3":[{"cable.cut":4},{"floor.cut":4,"out.cut":0,"panel.cut":0,"wire.cut":0}],
+		"s4":[{"new.start":5},{"roof.start":3,"fan.start":9}]},
+	"fi7-weekly-cash-forecast":{"s4":[{"deposit.how":"lot","loan.how":"none"}]},
+	"le12-bottleneck":{"s3":[{"lunch.do":"0","second.do":"1"},{"cutter.do":"1"}],"s5":[{"var.do":"1"},{"saw.do":"1","glue.do":"2","sand.do":"3"}]},
+	"le9-faster-changeovers":{"s3":[{"in.start":28},{"store.start":30}]},
 	"wa5-stock-rotation":{
 		"s5":[{"d2.B":0,"d2.A":30,"d4.A":10,"d6.R":0,"d6.B":20},{"d4.R":30,"d4.A":10,"d6.R":0,"d6.A":20},{"d9.D":0,"d9.C":30}],
 		"f1":[{"d2.S":0,"d2.Q":5,"d3.Q":1,"d3.S":4},{"d4.U":0,"d4.Q":1,"d4.S":3}]},
@@ -74,6 +100,7 @@ func right(m: Dictionary, s: Dictionary) -> Dictionary:
 				if int(o.level)>int(best.level): best=o
 			return {"choice":best.id}
 		"calculation": return {"values":Walk.right(s)}
+		"talk": return {"said":s.task.best}
 		"diagram": return {"links":s.task.accept[0]}
 	var spec: Dictionary=Module.register_spec(m,str(s.id))
 	var cells: Dictionary={}
@@ -97,7 +124,7 @@ func with_cells(m: Dictionary, s: Dictionary, cells: Dictionary) -> Dictionary:
 	return ranked(Module.register_spec(m,str(s.id)),right(m,s).state.cells.merged(cells,true))
 
 func blank(m: Dictionary, s: Dictionary) -> Dictionary:
-	return {"state":Reg.new_state(Module.register_spec(m,str(s.id)))} if s.task.type=="register" else {"choice":"","values":{},"links":[]}
+	return {"state":Reg.new_state(Module.register_spec(m,str(s.id)))} if s.task.type=="register" else {"choice":"","values":{},"links":[],"said":[]}
 
 ## Answers wrong in one place, by a slip the module knows or another option in the list, and the plans in WRONG.
 ## Each is {answer, what, says: the mistake the data ties to exactly this answer, or ""}.
@@ -108,6 +135,9 @@ func slips(m: Dictionary, s: Dictionary) -> Array:
 		"decision":
 			for o in s.task.options:
 				if o.id!=good.choice: out.append({"answer":{"choice":o.id},"what":str(o.id),"says":""})
+		"talk": # every talk that misses a goal
+			for said in Walk.talks(s.task):
+				if not Module.check_task(m,str(s.id),{"said":said},"en").metrics["ok.talk"]: out.append({"answer":{"said":said},"what":str(said),"says":""})
 		"calculation":
 			for item in s.task.items:
 				for e in item.get("errors",[]): out.append({"answer":{"values":good.values.merged({item.id:float(e.near)},true)},"what":"%s = %s" % [item.id,e.near],"says":str(e.get("misconception",""))})
@@ -134,6 +164,7 @@ func slips(m: Dictionary, s: Dictionary) -> Array:
 func other_right(m: Dictionary, s: Dictionary) -> Array:
 	var out: Array=[]
 	if s.task.type=="diagram": return s.task.accept.slice(1).map(func(links): return {"links":links})
+	if s.task.type=="talk": return Walk.talks(s.task).filter(func(said): return Module.check_task(m,str(s.id),{"said":said},"en").metrics["ok.talk"]).map(func(said): return {"said":said})
 	if s.task.type!="register": return out
 	var answers: Dictionary=Module.register_spec(m,str(s.id)).get("answer",{}).get("cells",{})
 	for k in answers:

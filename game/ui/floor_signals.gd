@@ -321,7 +321,7 @@ func update_notice() -> void:
 		notice.add_theme_color_override("font_outline_color",UiTheme.INK)
 		notice.add_theme_constant_override("outline_size",8)
 		main.ui.add_child(notice)
-	notice.visible=not main.report_panel.visible and not good.is_empty()
+	notice.visible=not good.is_empty() and not main.session_panels.panels().any(func(panel): return panel.visible)
 	if good.is_empty(): return
 	# A small window enlarges the shortcut row, so the notice stands on that row and keeps letters of 12 pixels.
 	notice.add_theme_font_size_override("font_size",maxi(20,int(UiTheme.on_screen(12.0,UiTheme.window_pixels(main.get_window())))))
@@ -394,7 +394,7 @@ func draw() -> void:
 	draw_effects()
 	if main.build_mode: return
 	for mark in emergencies(): draw_icon(mark)
-	if main.hud!=null and main.hud.hunt!=null: main.hud.hunt.draw()
+	if main.hud!=null: for walk in main.hud.hunts: walk.draw()
 
 func reset_frame() -> void:
 	fading=false

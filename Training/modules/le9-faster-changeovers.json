@@ -1,0 +1,2420 @@
+{
+	"id": "le9-faster-changeovers",
+	"kind": "method_module",
+	"method_id": "LE9",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Faster Changeovers (LE9)",
+		"es": "Cambios más rápidos (LE9)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Takt and line balancing (LE13). Work inside a machine follows the energy isolation lesson (SA7).",
+		"es": "Takt y equilibrado de línea (LE13). El trabajo dentro de una máquina sigue la lección de aislamiento de energía (SA7)."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Sort the steps of a changeover into those that need a stopped machine and those that do not.",
+				"es": "Separar los pasos de un cambio entre los que exigen la máquina parada y los que no."
+			}
+		},
+		{
+			"id": "convert",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which ideas shorten the stop, at what price, and which never to accept.",
+				"es": "Juzgar qué ideas acortan la parada, a qué precio, y cuáles no aceptar nunca."
+			}
+		},
+		{
+			"id": "write",
+			"bloom": "create",
+			"text": {
+				"en": "Write a changeover for two people that keeps the stop short.",
+				"es": "Escribir un cambio para dos personas con una parada corta."
+			}
+		},
+		{
+			"id": "spend",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out what the freed time can do and spend it once: on smaller batches or on more output.",
+				"es": "Calcular lo que da el tiempo liberado y gastarlo una sola vez: en lotes más pequeños o en más producción."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Sahin, R. (Gazi University) and Kologlu, A., 'A Case Study on Reducing Setup Time Using SMED on a Turning Line', Gazi University Journal of Science 35(1), pages 60 to 71, 2022",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://dergipark.org.tr/en/download/article-file/1099297",
+			"jurisdiction": "Türkiye",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Moreira, A. C. and Pais, G. C. S. (University of Aveiro), 'Single Minute Exchange of Die: A Case Study Implementation', Journal of Technology Management & Innovation 6(1), pages 129 to 146, 2011",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.redalyc.org/pdf/847/84718815011.pdf",
+			"jurisdiction": "Portugal",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Integral Logistics Management, online course OPESS, section 6.2.1, 'Lead Time Reduction through Setup Time Reduction and Batch Size Reduction', no edition stated",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-6-2/6-2-1-lead-time-reduction-through-setup-time-reduction-and-batch-size-reduction-heijunka-modular-product-concept-and-smed-single-minutes-exchange-of-dies",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Schönsleben, P. (ETH Zurich), Integral Logistics Management, online course OPESS, section 6.8.1, exercise on the effect of setup time and batch size, no edition stated",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://opess.ethz.ch/course/section-6-8/6-8-1-exercise-operation-time-versus-operation-cost-or-the-effect-of-varying-setup-time-and-batch-size",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What the freed time is for: the ETH text wants smaller batches, so that orders pass faster. Moreira and Pais count the freed hours as money, for more production. The same hour cannot do both.",
+			"es": "Para qué sirve el tiempo liberado: el texto de ETH busca lotes más pequeños, para que los pedidos pasen antes. Moreira y Pais cuentan las horas liberadas como dinero, para producir más. La misma hora no sirve para las dos cosas."
+		},
+		{
+			"en": "How short is short enough: Sahin and Kologlu name the well-known goal of under ten minutes. Their own line went from 749 to 466 minutes, and it was still worth it.",
+			"es": "Cuánto es bastante corto: Sahin y Kologlu citan la conocida meta de menos de diez minutos. Su propia línea pasó de 749 a 466 minutos, y aun así mereció la pena."
+		},
+		{
+			"en": "Order of the steps: Moreira and Pais follow Shingo's order, first sort, then convert, then shorten. They also name authors who say the order may change.",
+			"es": "Orden de los pasos: Moreira y Pais siguen el orden de Shingo: primero separar, luego convertir, luego acortar. También citan a autores que dicen que el orden puede cambiar."
+		},
+		{
+			"en": "One printed sum in Moreira and Pais does not fit: table 17 gives 350 minutes for 6 changeovers of 50. That would be 300. This lesson does not use that figure.",
+			"es": "Una suma impresa de Moreira y Pais no cuadra: la tabla 17 da 350 minutos para 6 cambios de 50. Serían 300. Esta lección no usa esa cifra."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Filming and sorting the steps, moving steps out of the stop, shortening the rest, a timetable for two people, batch size, and what to do with the freed time.",
+				"es": "Filmar y separar los pasos, sacar pasos de la parada, acortar el resto, un horario para dos personas, el tamaño del lote y qué hacer con el tiempo liberado."
+			},
+			{
+				"en": "The published figures are checked in the game's tests. The figures of the cases are the module's own.",
+				"es": "Las cifras publicadas se comprueban en las pruebas del juego. Las de los casos son del propio módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "The best batch size when stock costs money (lesson PR7), the order of colours or sizes, and changeovers of a whole line at once.",
+				"es": "El mejor tamaño de lote cuando las existencias cuestan dinero (lección PR7), el orden de colores o tamaños y los cambios de una línea entera a la vez."
+			},
+			{
+				"en": "How to lock off power, lift a mould or test a guard. The safety lessons teach that.",
+				"es": "Cómo bloquear la energía, levantar un molde o probar una protección. Eso lo enseñan las lecciones de seguridad."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each step has one time, and each idea saves the same minutes every time. In real life times vary, and two ideas for the same step do not simply add up.",
+				"es": "Cada paso tiene un solo tiempo y cada idea ahorra siempre los mismos minutos. En la realidad los tiempos varían, y dos ideas para el mismo paso no se suman sin más."
+			},
+			{
+				"en": "All changeovers take the same time. In real life it often depends on which product comes after which.",
+				"es": "Todos los cambios tardan lo mismo. En la realidad suele depender de qué producto va detrás de cuál."
+			},
+			{
+				"en": "The method brings little when the machine has time to spare and batches are already small: then nobody waits for the stop.",
+				"es": "El método aporta poco cuando a la máquina le sobra tiempo y los lotes ya son pequeños: entonces nadie espera por la parada."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "88 minutes of film",
+				"es": "88 minutos de película"
+			},
+			"brief": {
+				"en": "A machine makes lids. To change the colour it gets another mould, and today it stands still for all 88 minutes of that. You filmed one changeover. Say for each step when it could be done, with the tools you have today.",
+				"es": "Una máquina hace tapas. Para cambiar de color se le pone otro molde, y hoy está parada los 88 minutos que dura. Filmaste un cambio. Di de cada paso cuándo se podría hacer con lo que hay hoy."
+			},
+			"sheet": [
+				{
+					"en": "Before: it can be done while the machine still makes the old lids.",
+					"es": "Antes: se puede hacer mientras la máquina aún hace las tapas viejas."
+				},
+				{
+					"en": "Stopped: it needs the machine to stand still, or the machine makes nothing you can sell.",
+					"es": "Parada: exige que la máquina esté quieta, o la máquina no hace nada que se pueda vender."
+				},
+				{
+					"en": "After: it can wait until good lids come out again.",
+					"es": "Después: puede esperar a que vuelvan a salir tapas buenas."
+				},
+				{
+					"en": "The minutes come from the film, one changeover by one crew.",
+					"es": "Los minutos salen de la película: un cambio, un equipo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "It is one changeover, and the crew knew that you were filming.",
+				"es": "Es un solo cambio, y el equipo sabía que lo filmabas."
+			},
+			"task": {
+				"type": "register",
+				"register": "sort",
+				"criteria": [
+					{
+						"id": "stop",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"fetch": {
+								"before": 0,
+								"stop": 12,
+								"after": 0
+							},
+							"lay": {
+								"before": 0,
+								"stop": 8,
+								"after": 0
+							},
+							"lock": {
+								"before": 0,
+								"stop": 4,
+								"after": 0
+							},
+							"out": {
+								"before": 0,
+								"stop": 9,
+								"after": 0
+							},
+							"in": {
+								"before": 0,
+								"stop": 11,
+								"after": 0
+							},
+							"hose": {
+								"before": 0,
+								"stop": 6,
+								"after": 0
+							},
+							"heat": {
+								"before": 0,
+								"stop": 14,
+								"after": 0
+							},
+							"guard": {
+								"before": 0,
+								"stop": 3,
+								"after": 0
+							},
+							"first": {
+								"before": 0,
+								"stop": 8,
+								"after": 0
+							},
+							"store": {
+								"before": 0,
+								"stop": 10,
+								"after": 0
+							},
+							"note": {
+								"before": 0,
+								"stop": 3,
+								"after": 0
+							}
+						},
+						"max": 55,
+						"show": true,
+						"text": {
+							"en": "The machine stands still for 55 minutes or less.",
+							"es": "La máquina está parada 55 minutos o menos."
+						},
+						"why": {
+							"en": "Look for steps that do not touch the machine.",
+							"es": "Busca pasos que no tocan la máquina."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "From 55 to 30",
+				"es": "De 55 a 30"
+			},
+			"brief": {
+				"en": "The easy steps are out: the machine now stands still for 55 minutes. The crew has six ideas for more. The stop must get at least 25 minutes shorter, and you have $2,400. What do you do?",
+				"es": "Los pasos fáciles ya están fuera: la máquina para ahora 55 minutos. El equipo tiene seis ideas más. La parada debe acortarse al menos 25 minutos, y tienes 2.400 $. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "Only minutes in which the machine stands still count.",
+					"es": "Solo cuentan los minutos en que la máquina está parada."
+				},
+				{
+					"en": "The machine is changed about ten times a week.",
+					"es": "La máquina se cambia unas diez veces por semana."
+				},
+				{
+					"en": "The mould is fetched while the machine still runs.",
+					"es": "El molde se trae mientras la máquina aún trabaja."
+				},
+				{
+					"en": "The water in the hoses is at 60 °C.",
+					"es": "El agua de las mangueras está a 60 °C."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are what the crew expects. For the heater the seller says '10 to 14'.",
+				"es": "Los minutos son lo que espera el equipo. Del calentador, el vendedor dice «de 10 a 14»."
+			},
+			"task": {
+				"type": "register",
+				"register": "ideas",
+				"criteria": [
+					{
+						"id": "saved",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"heat": {
+								"0": 0,
+								"1": 12
+							},
+							"clamps": {
+								"0": 0,
+								"1": 8
+							},
+							"hose": {
+								"0": 0,
+								"1": 4
+							},
+							"sheet": {
+								"0": 0,
+								"1": 5
+							},
+							"cart": {
+								"0": 0,
+								"1": 0
+							},
+							"leak": {
+								"0": 0,
+								"1": 2
+							}
+						},
+						"min": 25,
+						"show": true,
+						"text": {
+							"en": "The stop gets 25 minutes shorter or more.",
+							"es": "La parada se acorta 25 minutos o más."
+						},
+						"why": {
+							"en": "Which ideas take minutes out of the stop, and which only save a walk?",
+							"es": "¿Qué ideas quitan minutos de la parada y cuáles solo ahorran un paseo?"
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"heat": {
+								"0": 0,
+								"1": 1200
+							},
+							"clamps": {
+								"0": 0,
+								"1": 900
+							},
+							"hose": {
+								"0": 0,
+								"1": 300
+							},
+							"sheet": {
+								"0": 0,
+								"1": 0
+							},
+							"cart": {
+								"0": 0,
+								"1": 700
+							},
+							"leak": {
+								"0": 0,
+								"1": 0
+							}
+						},
+						"max": 2400,
+						"show": true,
+						"text": {
+							"en": "It costs $2,400 or less.",
+							"es": "Cuesta 2.400 $ o menos."
+						},
+						"why": {
+							"en": "Too much. Is there money in it that does not shorten the stop?",
+							"es": "Demasiado. ¿Hay dinero que no acorta la parada?"
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "All six ideas",
+							"es": "Las seis ideas"
+						},
+						"cells": {
+							"heat.do": "1",
+							"clamps.do": "1",
+							"hose.do": "1",
+							"sheet.do": "1",
+							"cart.do": "1",
+							"leak.do": "1"
+						}
+					},
+					{
+						"label": {
+							"en": "Only what is free",
+							"es": "Solo lo gratis"
+						},
+						"cells": {
+							"heat.do": "0",
+							"clamps.do": "0",
+							"hose.do": "0",
+							"sheet.do": "1",
+							"cart.do": "0",
+							"leak.do": "1"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Two people, one machine",
+				"es": "Dos personas, una máquina"
+			},
+			"brief": {
+				"en": "Now write the new changeover down, so that every crew can do it. The machine makes its last old lid at minute 20. Say at which minute each step starts. The operator and the setter each do their own steps.",
+				"es": "Ahora escribe el cambio nuevo para que lo pueda hacer cualquier equipo. La máquina hace la última tapa vieja en el minuto 20. Di en qué minuto empieza cada paso. El operario y el preparador hacen cada uno sus pasos."
+			},
+			"sheet": [
+				{
+					"en": "Minute 0 is 20 minutes before the machine stops. A step that starts at minute 3 and takes 4 minutes ends at minute 7. The next one can start at minute 7.",
+					"es": "El minuto 0 es 20 minutos antes de la parada. Un paso que empieza en el minuto 3 y dura 4 acaba en el minuto 7. El siguiente puede empezar en el minuto 7."
+				},
+				{
+					"en": "Each person does one step at a time and does not stop halfway.",
+					"es": "Cada persona hace un solo paso cada vez y no lo deja a medias."
+				},
+				{
+					"en": "The stop lasts from minute 20 until a trial lid is good.",
+					"es": "La parada dura desde el minuto 20 hasta que una tapa de prueba sale bien."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has done it this way yet. The first few times it will take longer.",
+				"es": "Nadie lo ha hecho así todavía. Las primeras veces llevará más tiempo."
+			},
+			"task": {
+				"type": "register",
+				"register": "times",
+				"network": {
+					"sets": "start",
+					"column": "start",
+					"unit": "minutes",
+					"tasks": {
+						"run": {
+							"time": 20,
+							"after": [],
+							"who": "op"
+						},
+						"fetch": {
+							"time": 14,
+							"after": [],
+							"who": "set"
+						},
+						"lay": {
+							"time": 6,
+							"after": [],
+							"who": "set"
+						},
+						"lock": {
+							"time": 3,
+							"after": [
+								"run"
+							],
+							"who": "op"
+						},
+						"out": {
+							"time": 7,
+							"after": [
+								"lock"
+							],
+							"who": "set"
+						},
+						"clean": {
+							"time": 8,
+							"after": [
+								"lock"
+							],
+							"who": "op"
+						},
+						"load": {
+							"time": 3,
+							"after": [
+								"lock"
+							],
+							"who": "op"
+						},
+						"in": {
+							"time": 8,
+							"after": [
+								"out",
+								"fetch"
+							],
+							"who": "set"
+						},
+						"hose": {
+							"time": 5,
+							"after": [
+								"in",
+								"lay"
+							],
+							"who": "op"
+						},
+						"guard": {
+							"time": 3,
+							"after": [
+								"in"
+							],
+							"who": "set"
+						},
+						"first": {
+							"time": 6,
+							"after": [
+								"clean",
+								"load",
+								"hose",
+								"guard"
+							],
+							"who": "op"
+						},
+						"store": {
+							"time": 5,
+							"after": [
+								"out"
+							],
+							"who": "set"
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "early",
+						"kind": "network",
+						"measure": "early",
+						"max": 0,
+						"slips": {
+							"early": "before_ready"
+						},
+						"text": {
+							"en": "No step starts before the steps it waits for are done (minutes too early: 0).",
+							"es": "Ningún paso empieza antes de que acaben los que espera (minutos de adelanto: 0)."
+						},
+						"why": {
+							"en": "A step begins before what it needs is there.",
+							"es": "Un paso empieza antes de tener lo que necesita."
+						}
+					},
+					{
+						"id": "clash",
+						"kind": "network",
+						"measure": "clash",
+						"max": 0,
+						"slips": {
+							"clash": "two_places"
+						},
+						"text": {
+							"en": "Nobody does two steps at once (minutes booked twice: 0).",
+							"es": "Nadie hace dos pasos a la vez (minutos dobles: 0)."
+						},
+						"why": {
+							"en": "One person is needed in two places. Look at the steps of the operator and of the setter one by one.",
+							"es": "Una persona hace falta en dos sitios. Mira por separado los pasos del operario y los del preparador."
+						}
+					},
+					{
+						"id": "stop",
+						"kind": "network",
+						"measure": "finish",
+						"row": "first",
+						"max": 49,
+						"text": {
+							"en": "A good lid comes out by minute 49: the machine stands still for 29 minutes or less.",
+							"es": "Sale una tapa buena en el minuto 49 como tarde: la máquina para 29 minutos o menos."
+						},
+						"why": {
+							"en": "It can be done sooner. What does the machine wait for that could be done before minute 20, or after?",
+							"es": "Se puede acabar antes. ¿A qué espera la máquina que se podría hacer antes del minuto 20, o después?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "The same 400 minutes",
+				"es": "Los mismos 400 minutos"
+			},
+			"brief": {
+				"en": "Another machine in the hall: its changeover went from 60 minutes to 20. The owner tells everybody that lids will now be ready sooner and that the machine will make more of them. Work out what it can really do.",
+				"es": "Otra máquina de la nave: su cambio pasó de 60 minutos a 20. La dirección cuenta a todos que las tapas estarán antes y que además la máquina hará más. Calcula lo que puede hacer de verdad."
+			},
+			"sheet": [
+				{
+					"en": "Each week: 3,000 lids in ten colours, 300 of each. One lid takes 1 minute.",
+					"es": "Cada semana: 3.000 tapas en diez colores, 300 de cada uno. Una tapa tarda 1 minuto."
+				},
+				{
+					"en": "Until now: one batch of 300 a colour, one after another.",
+					"es": "Hasta ahora: un lote de 300 por color, uno tras otro."
+				},
+				{
+					"en": "Machine minutes a lid = (changeover + batch x 1) / batch.",
+					"es": "Minutos de máquina por tapa = (cambio + lote x 1) / lote."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "20 minutes is the best time so far. On a bad day it is 30.",
+				"es": "20 minutos es el mejor tiempo hasta hoy. En un mal día son 30."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "each",
+						"label": {
+							"en": "Before: how many machine minutes does one lid take, with its share of the changeover?",
+							"es": "Antes: ¿cuántos minutos de máquina cuesta una tapa, con su parte del cambio?"
+						},
+						"expect": {
+							"value": 1.2
+						},
+						"tolerance": 0.001,
+						"why": {
+							"en": "(60 + 300 x 1) / 300 = 1.2.",
+							"es": "(60 + 300 x 1) / 300 = 1,2."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0.001,
+								"misconception": "forget_setup",
+								"why": {
+									"en": "That is the lid alone. Every batch also pays for its changeover: 60 / 300.",
+									"es": "Eso es solo la tapa. Cada lote paga también su cambio: 60 / 300."
+								}
+							}
+						]
+					},
+					{
+						"id": "small",
+						"label": {
+							"en": "Now: how small can a batch be so that a lid still takes 1.2 minutes?",
+							"es": "Ahora: ¿qué tamaño mínimo puede tener un lote para que una tapa siga costando 1,2 minutos?"
+						},
+						"expect": {
+							"value": 100
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "0.2 minutes of changeover a lid: 20 / 0.2 = 100.",
+							"es": "0,2 minutos de cambio por tapa: 20 / 0,2 = 100."
+						},
+						"errors": [
+							{
+								"near": 300,
+								"tolerance": 0,
+								"misconception": "same_batch",
+								"why": {
+									"en": "With 300 a lid takes less: (20 + 300) / 300 = 1.07. The batch can shrink as far as the changeover did.",
+									"es": "Con 300 una tapa cuesta menos: (20 + 300) / 300 = 1,07. El lote puede encoger tanto como el cambio."
+								}
+							}
+						]
+					},
+					{
+						"id": "back",
+						"label": {
+							"en": "With batches of 100: after how many minutes does the same colour come round again? (Before: 3,600.)",
+							"es": "Con lotes de 100: ¿tras cuántos minutos vuelve a tocar el mismo color? (Antes: 3.600.)"
+						},
+						"expect": {
+							"value": 1200
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Ten colours, each 20 + 100 minutes: 10 x 120 = 1,200. A customer waits a third as long.",
+							"es": "Diez colores, cada uno 20 + 100 minutos: 10 x 120 = 1.200. El cliente espera la tercera parte."
+						}
+					},
+					{
+						"id": "free",
+						"label": {
+							"en": "If the batches stay at 300 instead: how many minutes a week are free?",
+							"es": "Si en cambio los lotes siguen en 300: ¿cuántos minutos quedan libres a la semana?"
+						},
+						"expect": {
+							"value": 400
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Ten changeovers, each 40 minutes shorter: 400.",
+							"es": "Diez cambios, cada uno 40 minutos más corto: 400."
+						},
+						"errors": [
+							{
+								"near": 600,
+								"tolerance": 0,
+								"why": {
+									"en": "60 was the whole changeover. 20 of it is left: 10 x 40.",
+									"es": "60 era todo el cambio. Quedan 20: 10 x 40."
+								}
+							}
+						]
+					},
+					{
+						"id": "left",
+						"label": {
+							"en": "With batches of 100: how many of those minutes are still free?",
+							"es": "Con lotes de 100: ¿cuántos de esos minutos siguen libres?"
+						},
+						"expect": {
+							"value": 0
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "30 changeovers of 20 minutes are 600, as many as before. The small batches have used up all of it.",
+							"es": "30 cambios de 20 minutos son 600, tantos como antes. Los lotes pequeños se lo han gastado todo."
+						},
+						"errors": [
+							{
+								"near": 400,
+								"tolerance": 0,
+								"misconception": "both",
+								"why": {
+									"en": "You spent them already. Three times as many changeovers, each a third as long, take as much time as before.",
+									"es": "Ya los gastaste. El triple de cambios, cada uno un tercio de largo, ocupa el mismo tiempo que antes."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 5,
+			"follow_up": false,
+			"title": {
+				"en": "Three machines, one question",
+				"es": "Tres máquinas, una pregunta"
+			},
+			"brief": {
+				"en": "Faster changeovers freed 600 minutes a week on each of three machines. The owner wants 'more of everything'. Say what each machine does with its minutes. Several plans work.",
+				"es": "Los cambios rápidos liberaron 600 minutos por semana en cada una de tres máquinas. La dirección quiere «más de todo». Di qué hace cada máquina con sus minutos. Varios planes funcionan."
+			},
+			"sheet": [
+				{
+					"en": "An extra piece takes 1 minute. An extra changeover takes 20 minutes.",
+					"es": "Una pieza de más tarda 1 minuto. Un cambio de más tarda 20 minutos."
+				},
+				{
+					"en": "More changeovers for the same pieces means smaller batches.",
+					"es": "Más cambios para las mismas piezas significa lotes más pequeños."
+				},
+				{
+					"en": "The two setters have time for 55 extra changeovers a week in all.",
+					"es": "Los dos preparadores tienen tiempo para 55 cambios de más por semana en total."
+				},
+				{
+					"en": "Each changeover throws away about 6 pieces.",
+					"es": "En cada cambio se tiran unas 6 piezas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Sales says that lids stay sold out 'for the time being'. When that ends, ask again.",
+				"es": "Ventas dice que las tapas seguirán agotadas «por ahora». Cuando eso acabe, vuelve a preguntar."
+			},
+			"task": {
+				"type": "register",
+				"register": "use",
+				"criteria": [
+					{
+						"id": "fits",
+						"kind": "load",
+						"uses": {
+							"extra": 1,
+							"runs": 20
+						},
+						"max": 600,
+						"text": {
+							"en": "No machine uses more than its 600 freed minutes.",
+							"es": "Ninguna máquina usa más de sus 600 minutos liberados."
+						},
+						"why": {
+							"en": "A minute can make a piece or change a mould, not both.",
+							"es": "Un minuto sirve para hacer una pieza o para cambiar un molde, no para las dos cosas."
+						}
+					},
+					{
+						"id": "crew",
+						"kind": "total",
+						"column": "runs",
+						"max": 55,
+						"show": true,
+						"text": {
+							"en": "The setters do 55 extra changeovers a week or fewer.",
+							"es": "Los preparadores hacen 55 cambios de más por semana o menos."
+						},
+						"why": {
+							"en": "Too many for two people. Where does a customer gain least?",
+							"es": "Demasiados para dos personas. ¿Dónde gana menos un cliente?"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 5,
+		"follow_up": true,
+		"title": {
+			"en": "New case: between two operations",
+			"es": "Caso nuevo: entre dos operaciones"
+		},
+		"brief": {
+			"en": "No moulds this time. An operating room stands empty between two patients for 48 minutes. The hospital hopes for more operations a day. Work on your own.",
+			"es": "Esta vez no hay moldes. Un quirófano queda vacío 48 minutos entre dos pacientes. El hospital espera hacer más operaciones al día. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "The gap today: patient out 6, clean the room 10, fetch the next instruments 8, unpack and count them 7, bring the next patient 5, put the patient to sleep 12 minutes.",
+				"es": "La pausa de hoy: sacar al paciente 6, limpiar la sala 10, traer el instrumental siguiente 8, desempacarlo y contarlo 7, traer al paciente siguiente 5, dormirlo 12 minutos."
+			},
+			{
+				"en": "Five operations a day, 60 minutes each. The day has 500 minutes.",
+				"es": "Cinco operaciones al día, de 60 minutos cada una. El día tiene 500 minutos."
+			},
+			{
+				"en": "There is a clean room next door for instruments.",
+				"es": "Al lado hay una sala limpia para el instrumental."
+			},
+			{
+				"en": "Each question builds on the ones before.",
+				"es": "Cada pregunta parte de las anteriores."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "60 minutes is an average. Some operations take 40, some 100.",
+			"es": "60 minutos es una media. Hay operaciones de 40 y de 100."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "gap",
+					"label": {
+						"en": "The instruments are fetched and unpacked next door, before the patient leaves. How long is the gap now, in minutes?",
+						"es": "El instrumental se trae y se prepara en la sala de al lado antes de que salga el paciente. ¿Cuánto dura ahora la pausa, en minutos?"
+					},
+					"expect": {
+						"value": 33
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "48 - 8 - 7 = 33.",
+						"es": "48 - 8 - 7 = 33."
+					},
+					"errors": [
+						{
+							"near": 40,
+							"tolerance": 0,
+							"why": {
+								"en": "Unpacking and counting can also be done next door: 7 minutes more.",
+								"es": "Desempacar y contar también se puede hacer al lado: 7 minutos más."
+							}
+						}
+					]
+				},
+				{
+					"id": "freed",
+					"label": {
+						"en": "How many minutes does that free in a day?",
+						"es": "¿Cuántos minutos libera eso en un día?"
+					},
+					"expect": {
+						"value": 60
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Five operations have four gaps between them: 4 x 15 = 60.",
+						"es": "Entre cinco operaciones hay cuatro pausas: 4 x 15 = 60."
+					},
+					"errors": [
+						{
+							"near": 75,
+							"tolerance": 0,
+							"why": {
+								"en": "Between five operations there are only four gaps.",
+								"es": "Entre cinco operaciones solo hay cuatro pausas."
+							}
+						}
+					]
+				},
+				{
+					"id": "more",
+					"label": {
+						"en": "How many more operations fit into the day now?",
+						"es": "¿Cuántas operaciones más caben ahora en el día?"
+					},
+					"expect": {
+						"value": 0
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "5 x 60 + 4 x 33 = 432. 68 minutes are left. One more needs a gap and an operation: 33 + 60 = 93.",
+						"es": "5 x 60 + 4 x 33 = 432. Quedan 68 minutos. Una más necesita una pausa y una operación: 33 + 60 = 93."
+					},
+					"errors": [
+						{
+							"near": 1,
+							"tolerance": 0,
+							"misconception": "freed_is_used",
+							"why": {
+								"en": "68 minutes are free, and one more operation needs 93 with its gap. The team would work into the evening.",
+								"es": "Hay 68 minutos libres y una operación más necesita 93 con su pausa. El equipo acabaría de noche."
+							}
+						}
+					]
+				},
+				{
+					"id": "side",
+					"label": {
+						"en": "A second anaesthetist now puts the next patient to sleep in a side room. How many more operations than today's five fit?",
+						"es": "Una segunda persona anestesista duerme ahora al paciente siguiente en una sala contigua. ¿Cuántas operaciones más que las cinco de hoy caben?"
+					},
+					"expect": {
+						"value": 1
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "The gap is 33 - 12 = 21. 6 x 60 + 5 x 21 = 465 of 500 minutes.",
+						"es": "La pausa es 33 - 12 = 21. 6 x 60 + 5 x 21 = 465 de 500 minutos."
+					},
+					"errors": [
+						{
+							"near": 2,
+							"tolerance": 0,
+							"why": {
+								"en": "7 x 60 + 6 x 21 = 546. The day has 500.",
+								"es": "7 x 60 + 6 x 21 = 546. El día tiene 500."
+							}
+						}
+					]
+				},
+				{
+					"id": "count",
+					"label": {
+						"en": "Somebody wants to shorten the counting of instruments. How many minutes do you take off it?",
+						"es": "Alguien quiere acortar el recuento del instrumental. ¿Cuántos minutos le quitas?"
+					},
+					"expect": {
+						"value": 0
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "None. Counting makes sure that nothing stays in a patient. And it no longer holds up the room.",
+						"es": "Ninguno. Contar asegura que nada se quede dentro de un paciente. Y ya no retrasa la sala."
+					},
+					"errors": [
+						{
+							"near": 4,
+							"tolerance": 3,
+							"misconception": "check_is_waste",
+							"why": {
+								"en": "Counting protects the patient. Done next door, it does not hold up the room either.",
+								"es": "Contar protege al paciente. Hecho al lado, tampoco retrasa la sala."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"sort": {
+			"id": "sort",
+			"title": {
+				"en": "The film of one changeover",
+				"es": "La película de un cambio"
+			},
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "When could it be done?",
+						"es": "¿Cuándo se podría hacer?"
+					},
+					"choices": [
+						{
+							"id": "before",
+							"label": {
+								"en": "Before: the machine still runs",
+								"es": "Antes: la máquina aún trabaja"
+							}
+						},
+						{
+							"id": "stop",
+							"label": {
+								"en": "Machine stopped",
+								"es": "Máquina parada"
+							}
+						},
+						{
+							"id": "after",
+							"label": {
+								"en": "After: it makes lids again",
+								"es": "Después: ya hace tapas"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "fetch",
+					"label": {
+						"en": "12 min: Fetch the new mould from the store",
+						"es": "12 min: Traer el molde nuevo del almacén"
+					}
+				},
+				{
+					"id": "lay",
+					"label": {
+						"en": "8 min: Look for bolts, hoses and spanners",
+						"es": "8 min: Buscar pernos, mangueras y llaves"
+					}
+				},
+				{
+					"id": "lock",
+					"label": {
+						"en": "4 min: Stop, lock off the power, let the hot part cool",
+						"es": "4 min: Parar, bloquear la energía, dejar enfriar la parte caliente"
+					}
+				},
+				{
+					"id": "out",
+					"label": {
+						"en": "9 min: Unbolt the old mould and lift it out",
+						"es": "9 min: Soltar el molde viejo y sacarlo"
+					}
+				},
+				{
+					"id": "in",
+					"label": {
+						"en": "11 min: Lift the new mould in and bolt it down",
+						"es": "11 min: Meter el molde nuevo y atornillarlo"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "6 min: Connect the water hoses and check for leaks",
+						"es": "6 min: Conectar las mangueras de agua y buscar fugas"
+					}
+				},
+				{
+					"id": "heat",
+					"label": {
+						"en": "14 min: Heat the new mould. The only heater is in the machine.",
+						"es": "14 min: Calentar el molde nuevo. El único calentador está en la máquina."
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "3 min: Close the guard and test that it stops the machine",
+						"es": "3 min: Cerrar la protección y probar que detiene la máquina"
+					}
+				},
+				{
+					"id": "first",
+					"label": {
+						"en": "8 min: Make trial lids, measure them, adjust",
+						"es": "8 min: Hacer tapas de prueba, medirlas y ajustar"
+					}
+				},
+				{
+					"id": "store",
+					"label": {
+						"en": "10 min: Clean the old mould and take it to the store",
+						"es": "10 min: Limpiar el molde viejo y llevarlo al almacén"
+					}
+				},
+				{
+					"id": "note",
+					"label": {
+						"en": "3 min: Write down how many lids the old batch gave",
+						"es": "3 min: Anotar cuántas tapas dio el lote viejo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fetch.when": {
+						"accept": [
+							"before"
+						],
+						"why": {
+							"en": "The new mould can stand beside the machine before the last lid is made.",
+							"es": "El molde nuevo puede estar junto a la máquina antes de la última tapa."
+						},
+						"errors": {
+							"stop": {
+								"en": "The machine stood still for 12 minutes because of a walk to the store.",
+								"es": "La máquina estuvo 12 minutos parada por un paseo al almacén.",
+								"misconception": "all_inside"
+							}
+						}
+					},
+					"lay.when": {
+						"accept": [
+							"before"
+						],
+						"why": {
+							"en": "Lay them out on a cart while the machine still works.",
+							"es": "Déjalo todo en un carro mientras la máquina aún trabaja."
+						},
+						"errors": {
+							"stop": {
+								"en": "Looking for a spanner does not need a stopped machine.",
+								"es": "Para buscar una llave no hace falta parar la máquina.",
+								"misconception": "all_inside"
+							}
+						}
+					},
+					"lock.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "This is what makes it safe to reach in.",
+							"es": "Es lo que permite meter las manos sin peligro."
+						},
+						"errors": {
+							"after": {
+								"en": "Then people reach into a machine that can start.",
+								"es": "Entonces alguien mete las manos en una máquina que puede arrancar.",
+								"misconception": "hands_in"
+							}
+						}
+					},
+					"out.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "It sits inside the machine.",
+							"es": "Está dentro de la máquina."
+						},
+						"errors": {
+							"before": {
+								"en": "Nobody unbolts a mould in a running machine. Hands stay out until the power is locked off.",
+								"es": "Nadie suelta un molde con la máquina en marcha. Las manos, fuera hasta bloquear la energía.",
+								"misconception": "hands_in"
+							}
+						}
+					},
+					"in.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "It goes inside the machine.",
+							"es": "Va dentro de la máquina."
+						},
+						"errors": {
+							"before": {
+								"en": "The old mould is still in there, and the machine is moving.",
+								"es": "El molde viejo sigue dentro y la máquina se mueve.",
+								"misconception": "hands_in"
+							}
+						}
+					},
+					"hose.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "The hoses join the mould inside the machine.",
+							"es": "Las mangueras se unen al molde dentro de la máquina."
+						}
+					},
+					"heat.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "As things are today, it can only be heated inside. Case 2 can change that.",
+							"es": "Tal como están las cosas, solo se puede calentar dentro. El caso 2 puede cambiarlo."
+						}
+					},
+					"guard.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "No part is made before the guard is proven.",
+							"es": "No se hace ninguna pieza sin comprobar antes la protección."
+						},
+						"errors": {
+							"after": {
+								"en": "Then the first lids are made with a guard nobody has tested.",
+								"es": "Entonces las primeras tapas se hacen con una protección que nadie ha probado.",
+								"misconception": "guard_later"
+							}
+						}
+					},
+					"first.when": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "The machine moves, but nothing you can sell comes out. It counts as stopped until the first good lid.",
+							"es": "La máquina se mueve, pero no sale nada que puedas vender. Cuenta como parada hasta la primera tapa buena."
+						},
+						"errors": {
+							"after": {
+								"en": "The machine moves, but these 8 minutes make only scrap. A changeover ends with the first good lid.",
+								"es": "La máquina se mueve, pero estos 8 minutos solo dan desecho. Un cambio acaba con la primera tapa buena.",
+								"misconception": "moving_is_running"
+							}
+						}
+					},
+					"store.when": {
+						"accept": [
+							"after"
+						],
+						"why": {
+							"en": "The old mould can wait. The machine should not.",
+							"es": "El molde viejo puede esperar. La máquina no."
+						},
+						"errors": {
+							"stop": {
+								"en": "The machine waits 10 minutes for a mould it no longer needs.",
+								"es": "La máquina espera 10 minutos por un molde que ya no necesita.",
+								"misconception": "all_inside"
+							}
+						}
+					},
+					"note.when": {
+						"accept": [
+							"after"
+						],
+						"why": {
+							"en": "Paper can wait until the machine runs again.",
+							"es": "El papel puede esperar a que la máquina vuelva a trabajar."
+						},
+						"errors": {
+							"stop": {
+								"en": "Three minutes of writing beside a stopped machine.",
+								"es": "Tres minutos escribiendo junto a una máquina parada.",
+								"misconception": "all_inside"
+							}
+						}
+					}
+				}
+			}
+		},
+		"ideas": {
+			"id": "ideas",
+			"title": {
+				"en": "Six ideas from the crew",
+				"es": "Seis ideas del equipo"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 120,
+					"label": {
+						"en": "Do it?",
+						"es": "¿Lo haces?"
+					},
+					"choices": [
+						{
+							"id": "0",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						},
+						{
+							"id": "1",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "heat",
+					"label": {
+						"en": "A heater beside the machine: the new mould goes in warm. Stop 12 min shorter. $1,200.",
+						"es": "Un calentador junto a la máquina: el molde entra caliente. Parada 12 min más corta. 1.200 $."
+					}
+				},
+				{
+					"id": "clamps",
+					"label": {
+						"en": "Quick clamps instead of eight bolts. Stop 8 min shorter. $900.",
+						"es": "Bridas rápidas en vez de ocho pernos. Parada 8 min más corta. 900 $."
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Water hoses that click on. Stop 4 min shorter. $300.",
+						"es": "Mangueras con conexión rápida. Parada 4 min más corta. 300 $."
+					}
+				},
+				{
+					"id": "sheet",
+					"label": {
+						"en": "Write down the settings that gave good lids last time. Stop 5 min shorter. $0.",
+						"es": "Anotar los ajustes que dieron tapas buenas la última vez. Parada 5 min más corta. 0 $."
+					}
+				},
+				{
+					"id": "cart",
+					"label": {
+						"en": "An electric cart: fetching the mould takes 6 min instead of 12. $700.",
+						"es": "Un carro eléctrico: traer el molde lleva 6 min en vez de 12. 700 $."
+					}
+				},
+				{
+					"id": "leak",
+					"label": {
+						"en": "Leave out the check for leaks. Stop 2 min shorter. $0.",
+						"es": "Saltarse la búsqueda de fugas. Parada 2 min más corta. 0 $."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cart.do": {
+						"accept": [
+							"0"
+						],
+						"why": {
+							"en": "The mould is fetched while the machine still works. The stop stays as long as it was.",
+							"es": "El molde se trae mientras la máquina aún trabaja. La parada sigue igual de larga."
+						},
+						"errors": {
+							"1": {
+								"en": "It saves 6 minutes of walking and not one minute of the stop. First ask: does the machine wait for it?",
+								"es": "Ahorra 6 minutos de paseo y ni uno de parada. Pregunta primero: ¿la máquina espera por eso?",
+								"misconception": "any_minute"
+							}
+						}
+					},
+					"leak.do": {
+						"accept": [
+							"0"
+						],
+						"why": {
+							"en": "The water is at 60 °C. The check stays.",
+							"es": "El agua está a 60 °C. La revisión se queda."
+						},
+						"errors": {
+							"1": {
+								"en": "Two minutes, against hot water in somebody's face. A check that protects people is part of the work.",
+								"es": "Dos minutos, frente a agua caliente en la cara de alguien. Un control que protege a las personas es parte del trabajo.",
+								"misconception": "check_is_waste"
+							}
+						}
+					}
+				}
+			}
+		},
+		"times": {
+			"id": "times",
+			"title": {
+				"en": "Timetable of the changeover",
+				"es": "Horario del cambio"
+			},
+			"columns": [
+				{
+					"id": "start",
+					"kind": "number",
+					"min": 0,
+					"max": 120,
+					"width": 130,
+					"label": {
+						"en": "Starts at minute",
+						"es": "Empieza en el minuto"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "run",
+					"label": {
+						"en": "Watch the last lids: 20 min, operator. Can start at once.",
+						"es": "Vigilar las últimas tapas: 20 min, operario. Puede empezar enseguida."
+					}
+				},
+				{
+					"id": "fetch",
+					"label": {
+						"en": "Fetch the new mould and heat it: 14 min, setter. Can start at once.",
+						"es": "Traer el molde nuevo y calentarlo: 14 min, preparador. Puede empezar enseguida."
+					}
+				},
+				{
+					"id": "lay",
+					"label": {
+						"en": "Lay out clamps and hoses: 6 min, setter. Can start at once.",
+						"es": "Preparar bridas y mangueras: 6 min, preparador. Puede empezar enseguida."
+					}
+				},
+				{
+					"id": "lock",
+					"label": {
+						"en": "Stop and lock off: 3 min, operator. Waits for: watch the last lids.",
+						"es": "Parar y bloquear: 3 min, operario. Espera a: vigilar las últimas tapas."
+					}
+				},
+				{
+					"id": "out",
+					"label": {
+						"en": "Old mould out: 7 min, setter. Waits for: stop and lock off.",
+						"es": "Sacar el molde viejo: 7 min, preparador. Espera a: parar y bloquear."
+					}
+				},
+				{
+					"id": "clean",
+					"label": {
+						"en": "Clean the hopper: 8 min, operator. Waits for: stop and lock off.",
+						"es": "Limpiar la tolva: 8 min, operario. Espera a: parar y bloquear."
+					}
+				},
+				{
+					"id": "load",
+					"label": {
+						"en": "Enter the settings: 3 min, operator. Waits for: stop and lock off.",
+						"es": "Introducir los ajustes: 3 min, operario. Espera a: parar y bloquear."
+					}
+				},
+				{
+					"id": "in",
+					"label": {
+						"en": "New mould in: 8 min, setter. Waits for: old mould out, fetch the new mould and heat it.",
+						"es": "Meter el molde nuevo: 8 min, preparador. Espera a: sacar el molde viejo, traer el molde nuevo y calentarlo."
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hoses and leak check: 5 min, operator. Waits for: new mould in, lay out clamps and hoses.",
+						"es": "Mangueras y fugas: 5 min, operario. Espera a: meter el molde nuevo, preparar bridas y mangueras."
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Test the guard: 3 min, setter. Waits for: new mould in.",
+						"es": "Probar la protección: 3 min, preparador. Espera a: meter el molde nuevo."
+					}
+				},
+				{
+					"id": "first",
+					"label": {
+						"en": "Trial lids until one is good: 6 min, operator. Waits for: clean the hopper, enter the settings, hoses and leak check, test the guard.",
+						"es": "Tapas de prueba hasta una buena: 6 min, operario. Espera a: limpiar la tolva, introducir los ajustes, mangueras y fugas, probar la protección."
+					}
+				},
+				{
+					"id": "store",
+					"label": {
+						"en": "Old mould to the store: 5 min, setter. Waits for: old mould out.",
+						"es": "Molde viejo al almacén: 5 min, preparador. Espera a: sacar el molde viejo."
+					}
+				}
+			]
+		},
+		"use": {
+			"id": "use",
+			"title": {
+				"en": "What the freed minutes are for",
+				"es": "Para qué son los minutos liberados"
+			},
+			"columns": [
+				{
+					"id": "extra",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 130,
+					"label": {
+						"en": "Extra pieces a week",
+						"es": "Piezas de más por semana"
+					}
+				},
+				{
+					"id": "runs",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 130,
+					"label": {
+						"en": "Extra changeovers a week",
+						"es": "Cambios de más por semana"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lids",
+					"label": {
+						"en": "Lids: everything is sold, and orders wait for three weeks.",
+						"es": "Tapas: se vende todo y los pedidos esperan tres semanas."
+					}
+				},
+				{
+					"id": "cups",
+					"label": {
+						"en": "Cups: ten colours. Nobody orders more, but a customer waits 9 days until a colour comes round.",
+						"es": "Vasos: diez colores. Nadie pide más, pero un cliente espera 9 días hasta que toca su color."
+					}
+				},
+				{
+					"id": "grips",
+					"label": {
+						"en": "Handles in four sizes: they sell well, but the packing line behind cannot take one more. It often waits for the size it needs.",
+						"es": "Asas de cuatro tamaños: se venden bien, pero la línea de empaque que va detrás no admite ni una más. A menudo espera el tamaño que le falta."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lids.extra": {
+						"accept": [
+							{
+								"min": 450,
+								"max": 600
+							}
+						],
+						"why": {
+							"en": "Every lid is sold and the customers are waiting. Here the freed time makes lids.",
+							"es": "Cada tapa se vende y hay clientes esperando. Aquí el tiempo liberado hace tapas."
+						}
+					},
+					"lids.runs": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 7
+							}
+						],
+						"why": {
+							"en": "Each changeover takes 20 lids away from a customer who is waiting.",
+							"es": "Cada cambio le quita 20 tapas a un cliente que espera."
+						},
+						"errors": {
+							"30": {
+								"en": "Small batches would be ready sooner, but 600 lids that people want are never made.",
+								"es": "Los lotes pequeños estarían antes, pero 600 tapas que la gente quiere no se harían nunca.",
+								"misconception": "small_always"
+							},
+							"25": {
+								"en": "Small batches would be ready sooner, but 500 lids that people want are never made.",
+								"es": "Los lotes pequeños estarían antes, pero 500 tapas que la gente quiere no se harían nunca.",
+								"misconception": "small_always"
+							}
+						}
+					},
+					"cups.extra": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Nobody has ordered them. They would fill the store.",
+							"es": "Nadie los ha pedido. Llenarían el almacén."
+						},
+						"errors": {
+							"300": {
+								"en": "Nobody ordered these cups. They go into the store, and the customer with the other colour still waits 9 days.",
+								"es": "Nadie pidió estos vasos. Van al almacén, y el cliente del otro color sigue esperando 9 días.",
+								"misconception": "any_extra"
+							},
+							"400": {
+								"en": "Nobody ordered these cups. They go into the store, and the customer with the other colour still waits 9 days.",
+								"es": "Nadie pidió estos vasos. Van al almacén, y el cliente del otro color sigue esperando 9 días.",
+								"misconception": "any_extra"
+							},
+							"500": {
+								"en": "Nobody ordered these cups. They go into the store, and the customer with the other colour still waits 9 days.",
+								"es": "Nadie pidió estos vasos. Van al almacén, y el cliente del otro color sigue esperando 9 días.",
+								"misconception": "any_extra"
+							},
+							"600": {
+								"en": "Nobody ordered these cups. They go into the store, and the customer with the other colour still waits 9 days.",
+								"es": "Nadie pidió estos vasos. Van al almacén, y el cliente del otro color sigue esperando 9 días.",
+								"misconception": "any_extra"
+							}
+						}
+					},
+					"cups.runs": {
+						"accept": [
+							{
+								"min": 20,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "More, smaller batches bring each colour round sooner.",
+							"es": "Más lotes y más pequeños hacen que cada color toque antes."
+						}
+					},
+					"grips.extra": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The packing line sets the pace. More handles only make the pile in front of it bigger.",
+							"es": "La línea de empaque marca el ritmo. Más asas solo agrandan el montón de delante."
+						},
+						"errors": {
+							"300": {
+								"en": "They sell well, but the packing line cannot take one more. They would lie in front of it.",
+								"es": "Se venden bien, pero la línea de empaque no admite ni una más. Se quedarían delante de ella.",
+								"misconception": "any_extra"
+							},
+							"400": {
+								"en": "They sell well, but the packing line cannot take one more. They would lie in front of it.",
+								"es": "Se venden bien, pero la línea de empaque no admite ni una más. Se quedarían delante de ella.",
+								"misconception": "any_extra"
+							},
+							"500": {
+								"en": "They sell well, but the packing line cannot take one more. They would lie in front of it.",
+								"es": "Se venden bien, pero la línea de empaque no admite ni una más. Se quedarían delante de ella.",
+								"misconception": "any_extra"
+							},
+							"600": {
+								"en": "They sell well, but the packing line cannot take one more. They would lie in front of it.",
+								"es": "Se venden bien, pero la línea de empaque no admite ni una más. Se quedarían delante de ella.",
+								"misconception": "any_extra"
+							}
+						}
+					},
+					"grips.runs": {
+						"accept": [
+							{
+								"min": 20,
+								"max": 30
+							}
+						],
+						"why": {
+							"en": "Smaller batches: the packing line gets the size it needs sooner.",
+							"es": "Lotes más pequeños: la línea de empaque recibe antes el tamaño que le falta."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Leaves easy steps in the stop, or works in a running machine.",
+							"es": "Deja pasos fáciles en la parada, o trabaja en una máquina en marcha."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Sorts the steps so that the stop is 55 minutes, with the safety steps inside it.",
+							"es": "Separa los pasos: la parada queda en 55 minutos, con los pasos de seguridad dentro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:crit.stop",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.lock.when",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.out.when",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.in.when",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.guard.when",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.first.when",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Places every step where it belongs.",
+							"es": "Coloca cada paso en su sitio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "convert",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The stop stays long, or a safety check is gone.",
+							"es": "La parada sigue larga o falta un control de seguridad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shortens the stop by 25 minutes and keeps the leak check.",
+							"es": "Acorta la parada 25 minutos y mantiene la revisión de fugas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.saved",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.leak.do",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also stays within the budget and pays for nothing that does not shorten the stop.",
+							"es": "Además respeta el presupuesto y no paga nada que no acorte la parada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.saved",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.leak.do",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cart.do",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "write",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The timetable cannot be worked.",
+							"es": "El horario no se puede cumplir."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The timetable works with two people.",
+							"es": "El horario funciona con dos personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.clash",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "It also keeps the stop as short as it can be.",
+							"es": "Además deja la parada lo más corta posible."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.clash",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.stop",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "spend",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Counts the freed time twice.",
+							"es": "Cuenta dos veces el tiempo liberado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Knows that small batches use up the freed time, and spends it once on each machine.",
+							"es": "Sabe que los lotes pequeños gastan el tiempo liberado y lo usa una sola vez en cada máquina."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.left",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.fits",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also spends it on what customers of each machine wait for.",
+							"es": "Además lo usa en lo que esperan los clientes de cada máquina."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.small",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.free",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.left",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.fits",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.crew",
+									"eq": true
+								},
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.gap",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "spend",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.more",
+								"eq": true
+							},
+							{
+								"metric": "ok.side",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "all_inside",
+			"title": {
+				"en": "A changeover starts when the machine stops",
+				"es": "Un cambio empieza cuando para la máquina"
+			},
+			"explain": {
+				"en": "Much of it can be done before the stop or after it.",
+				"es": "Gran parte se puede hacer antes de la parada o después."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_inside",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hands_in",
+			"title": {
+				"en": "Quick hands can start while it still moves",
+				"es": "Con manos rápidas se puede empezar con la máquina en marcha"
+			},
+			"explain": {
+				"en": "Work inside the machine waits until the power is locked off.",
+				"es": "El trabajo dentro de la máquina espera hasta bloquear la energía."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hands_in",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "guard_later",
+			"title": {
+				"en": "The guard can be tested later",
+				"es": "La protección se puede probar después"
+			},
+			"explain": {
+				"en": "The first part already needs a guard that works.",
+				"es": "La primera pieza ya necesita una protección que funcione."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.guard_later",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "moving_is_running",
+			"title": {
+				"en": "The machine moves, so the changeover is over",
+				"es": "La máquina se mueve, así que el cambio ha terminado"
+			},
+			"explain": {
+				"en": "It is over with the first good piece.",
+				"es": "Termina con la primera pieza buena."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.moving_is_running",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_minute",
+			"title": {
+				"en": "Every minute saved counts",
+				"es": "Cada minuto ahorrado cuenta"
+			},
+			"explain": {
+				"en": "Only minutes for which the machine waits make the stop shorter.",
+				"es": "Solo acortan la parada los minutos por los que espera la máquina."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_minute",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "check_is_waste",
+			"title": {
+				"en": "A check makes nothing, so it is waste",
+				"es": "Un control no produce nada, así que sobra"
+			},
+			"explain": {
+				"en": "It protects a person. Move it if you can do so safely. Never drop it.",
+				"es": "Protege a una persona. Muévelo si se puede hacer con seguridad. No lo quites nunca."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.check_is_waste",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "before_ready",
+			"title": {
+				"en": "We can start a little early, it will fit",
+				"es": "Podemos empezar un poco antes, ya encajará"
+			},
+			"explain": {
+				"en": "The step waits for something that is not there yet.",
+				"es": "El paso espera algo que todavía no está."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.before_ready",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "two_places",
+			"title": {
+				"en": "Two steps at once, that is what teamwork is for",
+				"es": "Dos pasos a la vez, para eso somos un equipo"
+			},
+			"explain": {
+				"en": "Two people can do two steps at once. One person cannot.",
+				"es": "Dos personas pueden hacer dos pasos a la vez. Una sola no."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.two_places",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "forget_setup",
+			"title": {
+				"en": "A lid takes one minute, whatever the batch",
+				"es": "Una tapa tarda un minuto, sea cual sea el lote"
+			},
+			"explain": {
+				"en": "Each batch also pays for its changeover. In a small batch every piece pays more.",
+				"es": "Cada lote paga también su cambio. En un lote pequeño cada pieza paga más."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forget_setup",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "same_batch",
+			"title": {
+				"en": "The batch size is what it is",
+				"es": "El tamaño del lote es el que es"
+			},
+			"explain": {
+				"en": "It was chosen for a long changeover. When that gets shorter, choose again.",
+				"es": "Se eligió para un cambio largo. Si este se acorta, vuelve a elegirlo."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_batch",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "both",
+			"title": {
+				"en": "Smaller batches and more pieces, all from the same minutes",
+				"es": "Lotes más pequeños y más piezas, todo con los mismos minutos"
+			},
+			"explain": {
+				"en": "A freed minute can be spent once.",
+				"es": "Un minuto liberado se gasta una sola vez."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.both",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_extra",
+			"title": {
+				"en": "More pieces are always good",
+				"es": "Más piezas siempre es bueno"
+			},
+			"explain": {
+				"en": "Pieces that nobody ordered, or that the next station cannot take, only lie there.",
+				"es": "Las piezas que nadie pidió, o que la siguiente estación no admite, solo ocupan sitio."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_extra",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "small_always",
+			"title": {
+				"en": "Small batches are always the goal",
+				"es": "Los lotes pequeños son siempre la meta"
+			},
+			"explain": {
+				"en": "When every piece is sold and customers wait, each extra changeover takes pieces away from them.",
+				"es": "Si se vende todo y hay clientes esperando, cada cambio de más les quita piezas."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.small_always",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "freed_is_used",
+			"title": {
+				"en": "An hour freed is an hour used",
+				"es": "Una hora liberada es una hora usada"
+			},
+			"explain": {
+				"en": "Many small gains help only when together they are big enough for something.",
+				"es": "Muchas ganancias pequeñas solo sirven si juntas alcanzan para algo."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.freed_is_used",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: change the paper and the pen of a 'printer' made of two people while it 'prints'. Time it twice.",
+					"es": "Calentamiento: cambiad el papel y el bolígrafo de una «impresora» de dos personas mientras «imprime». Medid el tiempo dos veces."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs, with the steps on cards. Three piles: before, stopped, after.",
+					"es": "Caso 1 en parejas, con los pasos en tarjetas. Tres montones: antes, parada, después."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2. Which idea would the crew defend, and why?",
+					"es": "Caso 2. ¿Qué idea defendería el equipo y por qué?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3. Two people play operator and setter and walk through the timetable.",
+					"es": "Caso 3. Dos personas hacen de operario y preparador y recorren el horario."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then compare the last answer.",
+					"es": "Caso 4 a solas; luego comparad la última respuesta."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 5 in threes, one for each machine. The setters' time is shared.",
+					"es": "Caso 5 en grupos de tres, una persona por máquina. El tiempo de los preparadores se comparte."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "The operating room, alone.",
+					"es": "El quirófano, a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "What do you prepare too late in your own work?",
+					"es": "¿Qué preparas demasiado tarde en tu propio trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The crew is proud of doing the whole changeover in one go. How do you talk about the film?",
+				"es": "El equipo está orgulloso de hacer el cambio de un tirón. ¿Cómo hablas de la película?"
+			},
+			{
+				"en": "The owner has promised both shorter waits and more lids. You have worked out that it is one or the other. What do you say?",
+				"es": "La dirección ha prometido esperas más cortas y más tapas. Has calculado que es lo uno o lo otro. ¿Qué dices?"
+			},
+			{
+				"en": "Who loses when the machine waits less: the setter, the operator, nobody?",
+				"es": "¿Quién pierde cuando la máquina espera menos: el preparador, el operario, nadie?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Lean production; operations management; production planning",
+				"es": "Producción ajustada; dirección de operaciones; planificación de la producción"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Sahin, R. (Gazi University) and Kologlu, A., 'A Case Study on Reducing Setup Time Using SMED on a Turning Line', Gazi University Journal of Science 35(1), pages 60 to 71, 2022",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Moreira, A. C. and Pais, G. C. S. (University of Aveiro), 'Single Minute Exchange of Die: A Case Study Implementation', Journal of Technology Management & Innovation 6(1), pages 129 to 146, 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Integral Logistics Management, online course OPESS, section 6.2.1, 'Lead Time Reduction through Setup Time Reduction and Batch Size Reduction', no edition stated",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Schönsleben, P. (ETH Zurich), Integral Logistics Management, online course OPESS, section 6.8.1, exercise on the effect of setup time and batch size, no edition stated",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "While a shift is running, wait until a cutting or assembly machine has changed over, then click that machine. Press \"Business\" and \"Plan quick-change tooling for selected machine…\". It shows how many changeovers the machine had and how many minutes they took. Try the faster tooling against the Ghost before the shift ends. Then decide: do you have orders waiting for those minutes?",
+		"es": "Con un turno en marcha, espera a que una máquina de corte o de montaje haya hecho un cambio y púlsala. Pulsa «Negocio» y «Planificar utillaje de cambio rápido para la máquina elegida…». Muestra cuántos cambios tuvo la máquina y cuántos minutos duraron. Prueba el utillaje rápido contra el fantasma antes de que acabe el turno. Luego decide: ¿tienes pedidos esperando esos minutos?"
+	}
+}

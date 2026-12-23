@@ -27645,5 +27645,686 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and pictures only. Not read by a new player."
+  },
+  {
+    "id": "ACC-4860",
+    "description": "Batch 15: a lesson says what to try on your own floor",
+    "acceptance": "module_player_tests.gd: a lesson file may carry a floor task in both languages; the page shows it once, after every scenario has been tried, and every button or panel it names exists on the screen in English and Spanish. A floor task in one language is refused.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd",
+      "game/sim/method_module.gd",
+      "docs/METHOD_MODULES.md"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A teacher must try the tasks with learners."
+  },
+  {
+    "id": "ACC-4861",
+    "description": "Batch 15: the lesson page names the work that is still to do",
+    "acceptance": "module_player_tests.gd: when only the unfamiliar case is left, the page says so and lists no scenario as still to do.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None known."
+  },
+  {
+    "id": "ACC-4862",
+    "description": "#662 (#649): a player finds the bottleneck of a line and gets more out of it (LE12)",
+    "acceptance": "bottleneck_changeover_modules_tests.gd: case 1 is played on the real workshop and its sheet shows the measured minutes; the busiest machine and the biggest pile are not the bottleneck; every plan of cases 3 and 5 is played and no wrong idea passes; MacEwan figures 3 and 4 and ETH exercise 5.7.3 are reproduced. Complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le12-bottleneck.json",
+      "game/sim/hazard_lesson.gd"
+    ],
+    "tests": [
+      "tests/bottleneck_changeover_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A production expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4863",
+    "description": "#662 (#649): a lesson can work out a line from the player's own changes",
+    "acceptance": "bottleneck_changeover_modules_tests.gd: the slowest station sets the output in each period, money spent away from it or too early is named, a badly written line is refused, and each station is drawn and written out in both languages.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/constraint_analysis.gd",
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/bottleneck_changeover_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None known."
+  },
+  {
+    "id": "ACC-4864",
+    "description": "#659 (#649): a player shortens a changeover and decides what the freed time is for (LE9)",
+    "acceptance": "bottleneck_changeover_modules_tests.gd: the steps of a filmed changeover are sorted, moved and put in a timetable for two people; a freed minute cannot be spent twice; every plan of case 2 is played and none without the leak check passes; Sahin and Kologlu table 1, Moreira and Pais table 17 and page 133, and ETH exercise 6.8.1 are reproduced. Complete in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le9-faster-changeovers.json"
+    ],
+    "tests": [
+      "tests/bottleneck_changeover_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A production expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4865",
+    "description": "#659 (#649): a lesson's timetable can count in minutes and ask when one step is done",
+    "acceptance": "bottleneck_changeover_modules_tests.gd: a finish is judged for one named step, an unknown step is refused, and the page writes the timetable in minutes in both languages.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/bottleneck_changeover_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None known."
+  },
+  {
+    "id": "ACC-4880",
+    "description": "#650 (#649): the player fills in a value stream map from the notes of a walk",
+    "acceptance": "stream_modules_tests.gd: the 5.4 days, 50 products, 4 days and 73 seconds printed by Sousa and others (2026) come out; every figure of the player's map follows from the notes, and the finished map has the same waiting and work as value_stream.gd measures on that flow.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le1-value-stream-mapping.json",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/stream_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4881",
+    "description": "#650 (#649): the player designs a future line within days, money and late orders",
+    "acceptance": "stream_modules_tests.gd: all 3,125 plans are played; 15 pass, none buys speed or cuts a pile without protection, and no single answer for every step passes. The follow-up case is a permit office.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le1-value-stream-mapping.json",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/stream_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4882",
+    "description": "#650 (#649): the map is drawn from the player's own figures and grows with each one",
+    "acceptance": "stream_modules_tests.gd: a figure typed into the table shows in the map and in its text at once; today's line stands above the future one.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/stream_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4883",
+    "description": "#660 (#649): the player sizes card loops and watches ten days run on them",
+    "acceptance": "stream_modules_tests.gd: the 18, 50 and 15 cards of the King Saud University sheet come out; two loops are checked by hand; in two cases all 1,728 sets of cards are played, 10 pass each time, and the formula on averages runs dry.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le10-kanban-loops.json",
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/stream_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4884",
+    "description": "#660 (#649): the player designs four loops within money and trips, with a late lorry",
+    "acceptance": "stream_modules_tests.gd: two different designs pass; one number of cards and one bin for every part never pass in the sizes tried; 99 cards everywhere reach no level.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le10-kanban-loops.json",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/stream_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4900",
+    "description": "#885 (#633): the player counts raw tickets into a Pareto chart, by number, by money and by place, and plans thirty hours with it",
+    "acceptance": "data_modules_tests.gd works out every count, running share and saving again from the sheet; all 1,024 plans of the last scenario are played and the two that fit hold the dangerous row. Running shares match Oregon State EM 8771 and OpenStax section 1.3.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da1-pareto-analysis.json"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4901",
+    "description": "#886: the player draws a histogram, a run chart and a scatter plot from loose tickets and plans a night shift from what the charts show",
+    "acceptance": "data_modules_tests.gd: three lines with the same twelve values differ only in the number of runs; all 343 plans are played and four fit, none with a wrong idea. Runs match the University of Maryland answer file (20 means, 10 runs).",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da2-run-chart.json"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4902",
+    "description": "#887: the player sets control limits from a baseline with an upset, applies four run rules and chooses the rules for four charts",
+    "acceptance": "data_modules_tests.gd works out again all sixteen printed run lengths of Champ and Woodall that the lesson uses, and the Oregon State EM 9109 limits; all 256 choices are played, seven fit and the same rules everywhere never do.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da3-control-limits-run-rules.json"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject expert must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4903",
+    "description": "#885 #886 #887: a lesson can carry charts that are drawn from the player's own table or figures",
+    "acceptance": "data_modules_tests.gd: the chart follows the player's order, an empty cell leaves a gap, a limit appears when it is typed, and a chart that cannot be drawn is refused when the module loads.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried with a screen reader."
+  },
+  {
+    "id": "ACC-4904",
+    "description": "#886 #887: the statistics library counts runs and finds the first signal of Western Electric rules 1 to 4",
+    "acceptance": "data_modules_tests.gd: published run chart and control chart examples, points on the centre line, and two of three on one side only.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/stats.gd"
+    ],
+    "tests": [
+      "tests/data_modules_tests.gd",
+      "tests/stats_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-4920",
+    "description": "#803: a lesson can hold a conversation line by line",
+    "acceptance": "talk_modules_tests.gd: a talk is a pure replay of the picks; a sentence lands by the rule of difficult_conversation.gd; a talk with a flag that nothing sets, or whose model talk misses a goal, is refused; a turn can come several times and offers each line once.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/conversation.gd",
+      "game/ui/talk_page.gd",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/talk_modules_tests.gd",
+      "tests/method_module_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None known."
+  },
+  {
+    "id": "ACC-4921",
+    "description": "#803: feedback on a mistake lands differently with each person (PE3)",
+    "acceptance": "talk_modules_tests.gd: every possible talk with Dana, Milo, Vera and Sami is played; no talk with a named mistake meets every goal; no other line wins more often than the model line where both are on offer; always the first, second, third, last, longest or shortest line, in English or Spanish, meets at most 60% of the goals; the same sentence works with Dana and fails with Milo, and his notes say why; the best talk with Vera costs $220.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe3-feedback-on-a-mistake.json"
+    ],
+    "tests": [
+      "tests/talk_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who leads a team must check the talks, and the Spanish needs a native reader. No person has read either."
+  },
+  {
+    "id": "ACC-4922",
+    "description": "#803: the talk page works with buttons, in both languages",
+    "acceptance": "talk_modules_tests.gd: every line is a button of 44 pixels or more that wraps; the last line marks the talk once; starting again saves nothing; the check before the lesson gives no marks; the player's own crew is not touched.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/ui/talk_page.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/talk_modules_tests.gd",
+      "tests/module_player_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person should play one talk on a phone."
+  },
+  {
+    "id": "ACC-4923",
+    "description": "#803: a second attendance talk does not wipe an open promise",
+    "acceptance": "difficult_conversation_tests.gd: the first promise stays open with its own time after a second talk; once it is recorded as kept or broken, the next talk makes a new one.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "game/sim/difficult_conversation.gd"
+    ],
+    "tests": [
+      "tests/difficult_conversation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Only one promise per person is stored; a second, different promise is not kept apart."
+  },
+  {
+    "id": "ACC-4924",
+    "description": "#802: choosing between asking, showing and saying (PE2)",
+    "acceptance": "talk_modules_tests.gd: every possible talk with Rosa, Theo, Ana and Clara is played under the same rules as PE3; one question, word for word, works with Rosa, makes Theo guess, and helps Clara only after a look at the morning; a question works for Theo after he has done a part himself; a goal of her own and a given goal with a reason both pass.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe2-grow-coaching.json"
+    ],
+    "tests": [
+      "tests/talk_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who leads a team must check the talks, and the Spanish needs a native reader. No person has read either."
+  },
+  {
+    "id": "ACC-4925",
+    "description": "#802: a week plan for three people within 90 minutes (PE2)",
+    "acceptance": "talk_modules_tests.gd: two different plans pass, 110 minutes do not, and asking everyone is named as a mistake in two ways.",
+    "release": "v1",
+    "owner": "Method modules",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe2-grow-coaching.json"
+    ],
+    "tests": [
+      "tests/talk_modules_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who leads a team must check the talks, and the Spanish needs a native reader. No person has read either."
+  },
+  {
+    "id": "ACC-4940",
+    "description": "Method module PJ1 (#782): critical path",
+    "acceptance": "plan_cash_modules_tests.gd: early start, late start and float match Hendrickson's nine-job table (30 days, critical A, C, F, I), his example 11-5 falls from 32 to 18 days as printed, and Beasley's cheapest ways to 19 and 16 weeks (140 and 820) come out of the lesson's own check. The player links the jobs, works out 27 answers, buys hours and writes a timetable. Of all ways to buy hours three pass, none with a useless hour or a shorter guard test; 12 timetables of 20 hours pass and none is shorter.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pj1-critical-path.json",
+      "game/sim/stats.gd",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/plan_cash_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft. The Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4941",
+    "description": "Method module FI7 (#747): weekly cash forecast",
+    "acceptance": "plan_cash_modules_tests.gd: closing balances match ACCA's example (12, -30, 94) and the Leed Company example (-6,750 without and 5,000 with the loan). The player fills two weekly tables, finds the lowest week and closes the gap. All 243 ways out and all 81 thirteen-week plans are played: 3 and 6 pass, none that tells nobody, postpones the guard repair or holds only if the customer pays on time.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi7-weekly-cash-forecast.json",
+      "game/sim/method_module.gd"
+    ],
+    "tests": [
+      "tests/plan_cash_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A named subject expert must review it; the label stays draft. The Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4960",
+    "description": "#669 (#649): a claim about a waiting order can be checked on the player's own floor",
+    "acceptance": "kaizen_gemba_tests.gd: for each of six causes (stopped, busy, person, material, held, slots) and on nine floors, the cause the walk works out agrees with the simulation's own reason, the facts at the machines settle the claim, claims are true and wrong about equally often, and starting a walk changes nothing else in the state. A floor with no waiting order says so.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/claim_walk.gd",
+      "game/ui/claim_hunt.gd"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A production supervisor must judge whether the claims sound real; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4961",
+    "description": "#669 (#649): only a fact noted at the right machine proves a ruling",
+    "acceptance": "kaizen_gemba_tests.gd: ruling without walking, taking the fact for a guess, or noting everything as a fact never counts as proven, whether the ruling is right or not. The debrief names what really holds the order, what was missed or sorted wrongly, and the next step.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/claim_walk.gd",
+      "game/ui/claim_hunt.gd"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-4962",
+    "description": "#669 (#649): a claim in progress survives save, load and a removed machine",
+    "acceptance": "kaizen_gemba_tests.gd: a claim saves, loads and can be finished; corrupt claims are refused; older saves load; the records move with the machines.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/claim_walk.gd",
+      "game/ui/claim_hunt.gd",
+      "game/sim/simulation.gd",
+      "game/sim/site_market.gd"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4963",
+    "description": "#669 (#649): the walk is found from a waiting order and works by keys and on a phone",
+    "acceptance": "kaizen_gemba_tests.gd: it starts from the page of a waiting order, the Lenses menu and the safety and quality desk; one walk at a time beside the safety walk; the whole walk works with Enter, Escape and Tab; card and bar keep clear at 1440x900 and 844x390 in English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/claim_walk.gd",
+      "game/ui/claim_hunt.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/hazard_hunt.gd"
+    ],
+    "tests": [
+      "tests/kaizen_gemba_tests.gd",
+      "tests/safety_play_screen_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Not tried on a real phone or with a screen reader."
+  },
+  {
+    "id": "ACC-4964",
+    "description": "#609 (#599): the player builds an incident timeline from records whose clocks disagree",
+    "acceptance": "stock_records_modules_tests.gd: the order printed in Leveson's CAST Handbook, Table 1, is accepted and the order of the notes is not; the times are worked out again from the clock comparison; raw times and a correction the wrong way are each named.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa10-incident-timeline.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety specialist must review the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4965",
+    "description": "#609 (#599): the plan after an incident changes conditions and blames nobody",
+    "acceptance": "stock_records_modules_tests.gd: all 625 sets of actions are played; twelve fit the money and the hours, each changes the blind corner and at least two more conditions, and none warns the person. An owner without the power to act or a quiet month as proof fails.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa10-incident-timeline.json"
+    ],
+    "tests": [
+      "tests/stock_records_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety specialist must review the lesson."
+  },
+  {
+    "id": "ACC-4980",
+    "description": "#62: the evening report names missing material when most late orders never got any",
+    "acceptance": "report_front_page_tests.gd: when more than half of the late orders wait for stock, the first line counts them and names the material, and the thing to try is ordering it, in place of a walk to a machine.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first hour; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4981",
+    "description": "#62: the guide's marks follow the three presses of moving a machine, and nothing asks for Run while the plans run",
+    "acceptance": "floor_readability_tests.gd: the mark goes from the machine to the icon on its card to the taped tile; the bubble is clear of the guide card, the machine card and the machine tags; while both plans run no words or mark ask for Run.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/foreman_guide.gd",
+      "game/ui/floor_callouts.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first hour; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4982",
+    "description": "#62: the purchase page says what the next shift lacks and marks the button that covers it",
+    "acceptance": "next_shift_warning_tests.gd: in the evening the page opens with each shortage, the order button for that material is orange until enough is on order, then the way back is orange. report_front_page_tests.gd: floating delivery notices do not show over an open page.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/hud_panels.gd",
+      "game/ui/report_insights.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/next_shift_warning_tests.gd",
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first hour; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4983",
+    "description": "#62: the status line says what happened and what to do: which order came late, how to start, what speed changes",
+    "acceptance": "time_control_tests.gd: the untouched First Shift stops at minute 71 and the reason names the order, its lateness and the step it lost most time before (left out when the record shows less than 10 minutes lost). The first line of a new shop says to press Run; the speed line says that speed changes only how fast you watch; both in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/report_insights.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd",
+      "tests/language_switch_tests.gd",
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first hour; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-4984",
+    "description": "#62: a new shift, or the arrival of a spare part, opens the card of a machine that is still broken",
+    "acceptance": "next_shift_warning_tests.gd: after Continue, and again when a part arrives, the broken machine is selected, its Repair button is in sight and the status line says to press it. The evening says when more machines are down than there are parts.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/next_shift_warning_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first hour; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5000",
+    "description": "#451: a wrong idea no longer wins a playable role day as often as the best one, and a guard keeps it so",
+    "acceptance": "harness/tests/test_role_days.py: all 40 playable days were measured with every set of choices (harness/role-day-sets.json); the measurement matches the rules of each day; 1 to 25 percent of the sets win; an option beside play_best that wins as often as the best one is a fault unless play_equal says why. tests/role_day_case.gd compares the days it plays with that record.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "harness/role_days.py",
+      "harness/role-day-sets.json",
+      "game/sim/role_day.gd",
+      "docs/ROLE_DAYS.md"
+    ],
+    "tests": [
+      "harness/tests/test_role_days.py",
+      "tests/role_day_case.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does each job must judge whether the best course and the reasons in play_equal are right; a changed day must be measured again."
+  },
+  {
+    "id": "ACC-5002",
+    "description": "#990: a lesson file is written from a short script with shared helpers",
+    "acceptance": "harness/tests/test_lesson_builder.py: the helpers write a bilingual lesson file in the layout the game reads.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "harness/lesson_builder.py",
+      "docs/METHOD_MODULES.md",
+      "docs/TRAINING.md"
+    ],
+    "tests": [
+      "harness/tests/test_lesson_builder.py"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-5003",
+    "description": "#1228: the issue status tool lets an issue whose lesson is built wait for a person, and names open pull requests in its note",
+    "acceptance": "harness/tests/test_issue_status.py: an issue with a built lesson is waiting-person, not to-build; the note names open pull requests.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "harness/issue_status.py"
+    ],
+    "tests": [
+      "harness/tests/test_issue_status.py"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
   }
 ]

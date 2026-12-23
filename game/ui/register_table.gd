@@ -226,7 +226,7 @@ func show_result(result: Dictionary) -> void:
 	clear_message()
 	var rows_by_id: Dictionary={}
 	for r in Reg.rows(spec): rows_by_id[str(r.id)]=r
-	add_line(L.f("%d of %d entries correct",[result.correct,result.total]))
+	if result.total>0: add_line(L.f("%d of %d entries correct",[result.correct,result.total]))
 	for cell in result.cells:
 		var head: String="%s · %s" % [tx(rows_by_id[cell.row].label),tx(Reg.column(spec,cell.col).label)]
 		if cell.ok: add_line("%s: %s" % [head,L.t("Correct")])

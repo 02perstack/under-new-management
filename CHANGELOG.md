@@ -2,6 +2,20 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Twelve lessons you do yourself, a claim to check on the floor and a clearer first hour (23 December)
+- Role days: choices that the day itself calls a mistake no longer win as often as the best course; several days gained a consequence or a goal that shows the difference.
+- Two new lessons, as unchecked drafts: find the bottleneck of a line and get more out of it before you buy (LE12), and make changeovers faster and decide what the freed time is for (LE9).
+- Lessons can say what to try on your own floor afterwards.
+- Two new lessons, still unchecked drafts: draw a value stream map from your own walk along a line, and set the cards of kanban loops and watch ten days run on them.
+- Three new lessons as unchecked drafts: the Pareto chart, the histogram with run chart and scatter plot, and control limits with run rules. The charts are drawn from your own figures while you type.
+- New lesson: feedback on a mistake (PE3). You hold the talk yourself, line by line, and the same words land differently with each person.
+- New lesson: ask, show or say (PE2). Coaching helps Rosa, makes Theo guess, and cannot repair Clara's rota.
+- Fixed: a second talk about attendance no longer wipes a promise that is still open.
+- Two new lessons, as unchecked drafts: plan a machine change on the critical path, and forecast the bank balance week by week.
+- You can check a claim about a waiting order on your own floor: walk to the machines, sort what you see from what you are told, and decide whether it is true. Start it from the order's page, the Lenses menu or the safety and quality desk.
+- New draft lesson: build an incident timeline and find the system causes (SA10).
+- A clearer first hour: the guide points at each press, the evening report and the purchase page name what is missing, a late delivery says which order it was, and a broken machine waits for you with its repair button.
+
 ## The hazard hunt on the floor (23 December)
 - The safety walk is now a hunt: press a machine to step up to it, note what looks wrong with one press, and finish to see on the floor itself what you found and missed.
 - Start a safety walk from the Lenses menu. The card tells what you would hear and be told there, because noise cannot be seen.

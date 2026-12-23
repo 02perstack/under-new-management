@@ -46,7 +46,7 @@ logs, the before/after source manifest and the pass rule are unchanged, and
 `report.json` lists gates in configured order (plus `jobs`, `serial_suites`,
 `wall_seconds`). Suites that open a network port or write into `res://` are detected
 and run alone after the pool, with the reason in `serial_suites`; config
-`serial_suites` (`{suite: reason}`) adds owner-declared cases. Four are declared today (the performance, speed, market performance and full campaign suites); see `harness/config.json`.
+`serial_suites` (`{suite: reason}`) adds owner-declared cases. Six are declared today (the performance, speed and market performance suites and the three full campaign suites); see `harness/config.json`.
 
 `--shard K/N` runs share K of N, and `merge-evidence` joins the N reports into one; CI does this on separate machines.
 `suite-seconds.json` holds how long each suite took, and only decides which share a suite runs in. A suite missing from it

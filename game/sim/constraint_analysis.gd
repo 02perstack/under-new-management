@@ -61,3 +61,21 @@ static func describe(found: Dictionary, release_summary: String) -> String:
 	lines.append("4 Elevate: add capacity only after 2 and 3; then measure again, because the constraint may move.")
 	lines.append("5 Repeat: re-identify after every change. Improving a station that is not the constraint does not raise system throughput.")
 	return "\n".join(lines)
+
+## LE12: what each station can finish with some changes made, and which one is then the limit. stations: {id: {cycle, minutes,
+## machines (1)}}; each change is {station id: {minutes: more or fewer, machines: more, cycle: the new one}}.
+static func changed(stations: Dictionary, changes: Array) -> Dictionary:
+	var can: Dictionary={}
+	var limit: String=""
+	for id in stations:
+		var machines: int=int(stations[id].get("machines",1))
+		var cycle: int=int(stations[id].cycle)
+		var minutes: int=int(stations[id].minutes)
+		for change in changes:
+			var own: Dictionary=change.get(id,{})
+			machines+=int(own.get("machines",0))
+			minutes+=int(own.get("minutes",0))
+			cycle=int(own.get("cycle",cycle))
+		can[id]=capacity(machines,cycle,maxi(0,minutes))
+		if limit=="" or can[id]<can[limit]: limit=id
+	return {"can":can,"bound":can[limit],"limiting":limit}

@@ -1138,7 +1138,7 @@ func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
 	business_panel.hide()
-	set_status(EMPTY_FLOOR_PROMPT if model.s.stations.is_empty() else "Business opened. Use Business for contracts, coaching, delegation and expansion.")
+	set_status(EMPTY_FLOOR_PROMPT if model.s.stations.is_empty() else "Your shop is open. Press Run to start the shift, or click a machine to see what it does.")
 	refresh()
 
 func open_customer_bids() -> void: hud_panels.open_customer_bids()
@@ -1169,6 +1169,22 @@ func business_action(method: String) -> void:
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 			CampaignProgressUI.show_board(self)
 	refresh()
+	if model.s.business.shift!=previous_shift: point_at_repair()
+
+## A broken machine stays down until somebody presses Repair, so a new shift and the arrival of a spare part open its card.
+## At a new shift this comes after refresh(), which announces the goal on the same line.
+## `interrupt` false: an open page or tool stays as it is, and only the status line says so.
+func point_at_repair(interrupt: bool=true) -> void:
+	if int(model.s.get("supply",{}).get("spares",0))==0 or model.s.has(Model.Maintenance.KEY): return # a technician has work orders
+	for index in model.s.stations.size():
+		var station: Dictionary=model.s.stations[index]
+		if not station.get("broken",false) or int(station.get("service_left",0))>0: continue
+		if interrupt or not (moving or build_kind>=0 or placement_tool.site_tool_active() or session_panels.panels().any(func(panel): return panel.visible)):
+			selected_station=index
+			set_floor_drawer("machine",false)
+			refresh()
+		set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card.",L.dynamic(model.station_name(station))))
+		return
 
 ## set_status that also returns the text, for tools that report what they did.
 func set_status_text(text: String) -> String:
@@ -1666,8 +1682,8 @@ func pause_reason(before: Dictionary) -> String:
 		var skipped_over: bool=advance_until>=0 and kind!="commitments"
 		if not decision_seen or skipped_over or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
 			decision_seen=true
-			var overdue: String=overdue_reason(before,now)
-			return PAUSE_MESSAGES[kind] if overdue.is_empty() else L.t(PAUSE_MESSAGES[kind])+" "+overdue
+			var more: Array=[report_dialogs.Insights.arrived_late(model) if kind=="deadlines" else "",overdue_reason(before,now)].filter(func(part): return part!="")
+			return PAUSE_MESSAGES[kind] if more.is_empty() else L.t(PAUSE_MESSAGES[kind])+" "+" ".join(more)
 	return overdue_reason(before,now)
 
 ## Owner decision on #429: only by choice, and then once, in the minute after an order's promise. An order that
@@ -1685,7 +1701,7 @@ func overdue_reason(before: Dictionary, now: Dictionary) -> String:
 
 func set_speed(value: int) -> void:
 	speed=value
-	set_status(L.f("Simulation speed: %d×. One tick represents one manufacturing minute.",speed))
+	set_status(L.f("Speed %d×. This changes how fast you watch, not how well the shop works.",speed))
 
 ## #430: a recorded baseline is replaced only after the player agrees; the first capture needs no question.
 func fork_baseline(confirmed: bool=false) -> void:
@@ -2301,9 +2317,11 @@ func _process(delta) -> void:
 			if paced and tick_budget_used(ticks,Time.get_ticks_usec()-began): break
 			ticks+=1
 			accumulator-=SECONDS_PER_TICK
+			var parts: int=int(model.s.get("supply",{}).get("spares",0))
 			model.tick()
 			if ghost!=null: ghost.tick()
 			inventory_surface.after_tick()
+			if int(model.s.get("supply",{}).get("spares",0))>parts: point_at_repair(false)
 			var adoption: Dictionary=model.s.get("plan_adoption",{})
 			if not adoption.is_empty() and model.s.minute==adoption.review_at:
 				adoption.observed_on_time=model.on_time()

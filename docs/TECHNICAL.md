@@ -8,10 +8,10 @@ Under New Management is a single-player simulation in Godot 4.7.2 and GDScript, 
 
 | Area | What is there |
 | --- | --- |
-| Game | About 96,000 lines of GDScript, of which about 9,600 are Spanish text: [simulation](../game/sim), [interface](../game/ui), [rendering](../game/render), [site planner](../game/planner) |
-| Tests | About 370 headless Godot suites (56,000 more lines) and unit tests for the harness itself |
-| Traceability | A [requirement list](../harness/requirements.json) of over 1,000 rows. Each row names its acceptance check, its tests and whether it is implemented or open |
-| CI | [GitHub Actions](../.github/workflows): the suites run across six machines, then Windows and web packages are built and the web build is tested in Chrome |
+| Game | About 108,000 lines of GDScript, of which about 11,500 are Spanish text: [simulation](../game/sim), [interface](../game/ui), [rendering](../game/render), [site planner](../game/planner) |
+| Tests | About 400 headless Godot suites (65,000 more lines) and unit tests for the harness itself |
+| Traceability | A [requirement list](../harness/requirements.json) of over 1,400 rows. Each row names its acceptance check, its tests and whether it is implemented or open |
+| CI | [GitHub Actions](../.github/workflows): the suites run across eight machines, then Windows and web packages are built and the web build is tested in Chrome |
 | Languages | English, a Spanish pilot and installable translation packs |
 | Platform | Windows and browser exports from one code base. Neither has been published yet |
 
@@ -60,7 +60,7 @@ Nathan Taylor designs and directs the project. AI coding agents, mainly Claude C
 ## Known weak spots
 
 - **Speed on large sites.** The largest sample site (50 workers) does not hold 60 frames a second in the browser. [Measurements and causes](PERFORMANCE.md).
-- **Large files.** `simulation.gd` has about 4,400 lines and `main.gd` about 2,600. Moving screens off the main scene is [open work](https://github.com/02perstack/under-new-management/issues/80).
+- **Large files.** `simulation.gd` has about 4,500 lines and `main.gd` about 2,700. Moving screens off the main scene is [open work](https://github.com/02perstack/under-new-management/issues/80).
 - **No independent review.** The [class market security check](SECURITY_REVIEW_MARKET.md) was a self-assessment by an AI tool.
 - **Limited platforms.** Development used one Windows 11 computer. Screen readers, physical controllers, touch and browsers other than Chrome are untested.
 
