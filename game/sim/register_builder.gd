@@ -155,7 +155,10 @@ static func check(spec: Dictionary, state: Dictionary, lang: String="en") -> Dic
 			else:
 				for item in rule.get("accept",[]):
 					if accepts(item,given): ok=true
-				if not ok: explain=Text.pick(rule.get("errors",{}).get(str(given),rule.get("why","")),lang)
+				if not ok:
+					var slip=rule.get("errors",{}).get(str(int(given)) if given is float and is_equal_approx(given,roundf(given)) else str(given),rule.get("why",""))
+					explain=Text.pick(slip,lang)
+					if slip is Dictionary and slip.has("misconception"): metrics["misconception."+str(slip.misconception)]=true
 			if ok: correct+=1
 			metrics["ok."+k]=ok
 			out.append({"row":str(r.id),"col":str(c.id),"given":given,"ok":ok,"explain":explain})

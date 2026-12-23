@@ -38,6 +38,7 @@ All are static functions in `stats.gd`. A bad input returns `NAN` (a number) or 
 - Basics: `mean`, `stdev` (sample; pass `true` for population), `percentile` (linear interpolation, like Excel PERCENTILE.INC).
 - Reliability: `reliability(runs)` where each run is `{"hours", "failed"}`. A unit still running has `failed: false` and counts as exposure. Gives MTBF, failure rate, and the "plain average" so you can show why it misleads. `mttr`, `availability` (MTBF / (MTBF + MTTR)), `oee` (same formula as the game's floor).
 - Forecasting: `moving_average`, `exponential_smoothing`, `forecast_error` (bias, MAD, MAPE, tracking signal). Error is forecast minus actual, so positive bias means over-forecasting.
+- Planning in periods: `project` (stock left after each period), `mrp` (net need, lots, safety stock, lead time and what is past due for one item).
 - Inventory: `eoq`, `z_for_service`, `lead_time_demand_sd`, `reorder_policy` (safety stock and reorder point with demand and lead-time variation).
 - Money: `npv`, `irr`, `payback`, `life_cycle_cost(costs, rate, salvage)` (present cost over one service horizon; salvage is a credit at the end). These call `investment_appraisal.gd`, so there is one definition. Appraisal decisions take whole-dollar flows and have no tax; see its header.
 - By name: `Stats.call_named("eoq", [1000, 10, 0.5])`. Module data uses this (see below).
@@ -94,7 +95,7 @@ Every scenario has `title`, `brief`, `imperfect` (what is wrong with the data), 
   - `expect` is `{"value": 900}` or `{"stat": "mtbf", "args": [[runs]]}` (the statistics library works out the answer, so data and formula cannot drift apart).
   - `errors` is a list of known slips: `{"near": 300, "tolerance": 1, "misconception": "average_failed_only", "why": "..."}`. A matching wrong answer shows that explanation and records the misconception.
 - `register`: `{"type": "register", "register": "risk"}`, naming an entry in `registers`.
-- A register task may add `consequence` and `criteria` to make it a Create task. Each criterion is `{id, kind, text, why}` with `kind` `within_hours`, `mandatory` (`rows`), `loss_within` (`pct`), `filled` (`column`, `min_length`), `total` (`column`, `min` and/or `max`, and for a choice column `amounts` `{row: {choice: n}}`) or `group_total` (`column`, `amounts` `{row: n}`, `max`, optional `before` pairs: line balance, workload per person); the last three need no `consequence`; it is recorded as the metric `crit.<id>`. The game checks that reasons exist, not that they are good.
+- A register task may add `consequence` and `criteria` to make it a Create task. Each criterion is `{id, kind, text, why}` with `kind` `within_hours`, `mandatory` (`rows`), `loss_within` (`pct`), `filled` (`column`, `min_length`), `total` (`column`, `min` and/or `max`, and for a choice column `amounts` `{row: {choice: n}}`) or `group_total` (`column`, `amounts` `{row: n}`, `max`, optional `before` pairs: line balance, workload per person) or `balance` (rows are periods in order: `column` arrives `lead` rows later on top of `opening` and `receipts`, while `demand` (one number a row) and `uses` `{column: n per unit}` go out; what is left stays between `min` (0) and `max` every period: stock, schedules); the last four need no `consequence`; it is recorded as the metric `crit.<id>`. The game checks that reasons exist, not that they are good.
 - `decision`: `{"type": "decision", "options": [{id, label, level 0-2, why}]}`. Use it only as the last step after the player has done a calculation or built a register. Picking from a list alone does not meet the standard.
 
 - `diagram`: `{"type": "diagram", "nodes": [{id, label}], "accept": [[[from, to], ...], ...], "why": text}`. `"meaning": "order"` accepts any links that give the same before-and-after order; the default `"links"` compares links exactly. `"acyclic": false` allows loops. Recorded as `ok.diagram`.
@@ -106,7 +107,7 @@ scales:  {"s5": {min, max, labels}}
 columns: [{id, kind: score|number|choice|text|computed, label, scale | choices | op+of(+weights)}]
 rows:    [{id, label}]
 rank:    {by: "risk", order: "desc", why_inconsistent: text}
-answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {"1": text}}},
+answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {"1": text}}}, # an error text may add "misconception": id
           rank: {accept: [[row ids...], ...], top: N, match: "order"|"set", why: text}}
 ```
 

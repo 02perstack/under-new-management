@@ -315,6 +315,15 @@ func free_criteria(example: Dictionary) -> void:
 	check(not judge.call({"a.cost":3,"b.cost":3,"c.cost":3})["crit.budget"],"a total under the minimum fails")
 	budget.merge({"column":"station","amounts":{"a":{"one":60,"two":10},"b":{"one":60,"two":10},"c":{"one":60,"two":10}}},true)
 	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.budget"] and not judge.call({"a.station":"one","b.station":"one","c.station":"two"})["crit.budget"],"a choice can carry its own cost per row: $80 fits, $130 does not")
+	# #683: balance walks the player's own orders: 5 in stock, orders arrive a row later, 4 and 6 go out, and each unit uses 2.
+	var stock: Dictionary={"id":"stock","kind":"balance","column":"cost","opening":5,"lead":1,"demand":[0,4,6],"max":9,"text":"Stock","why":"Someone waits."}
+	m.scenarios[2].task.criteria=[load,stock]
+	check(Module.module_issue(m)=="" and judge.call({"a.cost":3,"b.cost":2,"c.cost":0})["crit.stock"] and not judge.call({"a.cost":3,"b.cost":1,"c.cost":9})["crit.stock"] and not judge.call({"a.cost":9,"b.cost":0,"c.cost":0})["crit.stock"],"4, 4 and 0 left pass; one short, or one over the shelf, fails")
+	check(not judge.call({"a.cost":3,"b.cost":2})["crit.stock"],"a row left empty is not a plan")
+	stock.merge({"uses":{"cost":2},"demand":[0,0,0],"opening":6,"max":6},true)
+	check(judge.call({"a.cost":3,"b.cost":1,"c.cost":1})["crit.stock"] and not judge.call({"a.cost":4,"b.cost":0,"c.cost":0})["crit.stock"],"what is entered can also use stock")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].demand=[1]).contains("for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="station").contains("number columns"),"a balance without a demand per row or a number column is refused")
+	m.scenarios[2].task.criteria=[load,budget]
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 
 ## #1227: every shipped module carries the id and tier of its row in docs/planning/method-tiers.md, and no id twice.
