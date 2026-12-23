@@ -21,6 +21,72 @@ static func headline(model) -> String:
 	if t.due==0: return L.t("No order has been delivered or passed its due time yet.")
 	return L.f("%d of %d orders on time · %d delivered late · %d still open past due",[t.on_time,t.due,t.late,t.overdue])
 
+## The kinds of machine that these orders still need and the floor does not have.
+static func missing_stations(model, jobs: Array) -> Array[String]:
+	var missing: Array[String]=[]
+	for job in jobs:
+		if job.status in ["Delivered","In transit","Consumed"]: continue
+		for kind in job.route.slice(int(job.get("route_index",0))) if job.has("route") else range(int(job.stage),model.CORE_STAGES):
+			var needed: String=L.t(model.TYPES[int(kind)])
+			if needed not in missing and not model.s.stations.any(func(station): return int(station.kind)==int(kind)): missing.append(needed)
+	return missing
+
+## The finished shift in one sentence, for the top of the report; "" when no order was due.
+static func verdict(model, ghost) -> String:
+	var now: Dictionary=attempt(model)
+	var kept: int=int(now.kept_count)
+	var total: int=kept+int(now.late)
+	if total==0: return ""
+	var line: String=L.f("You kept %d of %d promises.",[kept,total])
+	if kept==total: line=L.f("You kept all %d promises.",[total]) if total>1 else L.t("You kept your promise.")
+	if ghost==null or ghost.s.minute!=model.s.minute or ghost.s.stations.is_empty(): return line
+	return line+" "+L.f("The saved copy (Ghost) kept %d.",[int(attempt(ghost).kept_count)])
+
+## Why the late orders were late and one thing to try, for the top of a finished shift; "" when no order was late or the record does not say.
+static func cause(model) -> String:
+	var worst: Dictionary=worst_late(model)
+	if worst.is_empty(): return ""
+	var open: String="" if worst.status=="Delivered" else suggestion(model)
+	if open.contains("\n"): return open
+	var waits: Dictionary=late_waits(model)
+	var longest: int=-1
+	for kind in waits:
+		if longest<0 or waits[kind]>waits[longest]: longest=kind
+	if longest<0 or waits[longest]<LATE_WAIT_MINUTES: return open
+	var step: String=L.t(model.TYPES[longest])
+	return L.f("Late orders lost most time before %s: %s in all, compared with the quickest order.",[step,L.duration(waits[longest])])+"\n"+L.f("Try next: %s",L.f("Save a copy, shorten the walk to %s, and compare.",step))
+
+## Shorter than this, the time lost before a step does not explain a late order.
+const LATE_WAIT_MINUTES=10
+
+## Minutes the late orders took to get a place at each kind of machine, beyond the quickest order of this shift: {kind: minutes}.
+## Read from the orders' own records, so a step only one order reached counts nothing.
+static func late_waits(model) -> Dictionary:
+	var quickest: Dictionary={}
+	var rows: Array=[]
+	for job in model.s.jobs:
+		if not counted(model,job): continue
+		var late: bool=(job.finished if job.status=="Delivered" else model.s.minute)>job.due
+		var before: String=""
+		var since: int=-1
+		for line in job.get("trace",[]):
+			var minute: int=int(str(line).get_slice("m",0))
+			var detail: String=str(line).get_slice("   ",1)
+			if detail.contains(" for this batch.") and since>=0:
+				var kind: int=model.TYPES.find(detail.get_slice(" for this batch.",0).get_slice(" reserved ",1))
+				if kind<0: continue
+				var key: String="%s>%d" % [before,kind]
+				var minutes: int=minute-since
+				quickest[key]=mini(quickest.get(key,minutes),minutes)
+				if late: rows.append([key,kind,minutes])
+				since=-1
+			elif detail=="Released to production." or detail.contains(" began "):
+				before=detail.get_slice(" began ",1)
+				since=minute
+	var waits: Dictionary={}
+	for row in rows: waits[row[1]]=int(waits.get(row[1],0))+row[2]-quickest[row[0]]
+	return waits
+
 static func bar(count: int, of: int) -> String:
 	var filled: int=roundi(20.0*count/maxi(1,of))
 	# The UI font has no block glyphs.
@@ -78,8 +144,9 @@ static func lateness(model, ghost=null, previous: Dictionary={}) -> String:
 			if int(model.s.business.get("trust",0))<=0: template="You needed %d orders on time and kept %d. Customer trust is already 0/6, so it cannot fall further. Next shift customers send %d orders instead of %d, with bid prices %d%% lower."
 			lines.append(L.f(template,
 				[model.delivery_target(),model.on_time(),int(model.DEMAND_LEVELS.weak.orders),int(model.DEMAND_LEVELS.steady.orders),-int(model.DEMAND_LEVELS.weak.bid_percent)]))
-	elif late>0 and not model.s.jobs.any(func(job): return job.has("market")):
+	elif late>0 and not model.is_campaign() and not model.s.jobs.any(func(job): return job.has("market")):
 		lines.append(L.t("This exercise charges no late fee, so closing cash does not fall. Judge the plan by the work that arrived on time."))
+	if late>0 and model.is_campaign(): lines.append(L.f("An order that arrives late pays %d%% of its price.",[model.MARKET_LATE_PERCENT]))
 	return "\n".join(lines)
 
 ## At most four names are kept, so the rest of the count is said.
@@ -187,6 +254,9 @@ static func suggestion(model) -> String:
 	if worst.is_empty(): return L.t("No order is late, so there is no delay to experiment on.")
 	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
 	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
+	# More of what is there cannot help an order whose machine is not there at all.
+	var missing: Array[String]=missing_stations(model,[worst])
+	if not missing.is_empty(): return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing)])+"\n"+L.f("Try next: %s",L.t("Place the missing machines in Build, then run the shift."))
 	var reason: String=model.reason(worst)
 	# A stopped machine later on the route outranks whatever the order is queueing for now (#1212).
 	var short: bool=worst.status=="Backlog" and model.s.has("supply") and not model.material_shortage(worst).is_empty()

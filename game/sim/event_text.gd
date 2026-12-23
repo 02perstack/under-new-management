@@ -390,6 +390,7 @@ const TEMPLATES=[
 	"Staging is full (%d of %d). Load %s stays at packing.",
 	"Timeline events need a whole minute from 1 to %d.",
 	"Waiting for %s capacity (reserved or processing).",
+	"Waiting for %s: the floor has no machine for it.",
 	"Work order %d refers to an unknown item revision.",
 	"Work order %d status does not match its progress.",
 	"%d of %d %s packages staged. Next pickup at minute %d.",
