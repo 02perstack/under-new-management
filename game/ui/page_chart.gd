@@ -47,7 +47,7 @@ static func spans(heading: String, rows: Array, waits: Array, now: int):
 	if not waits.is_empty(): chart.legend.append([2,2,L.t("Waiting")])
 	return chart
 
-## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:_bars gives them: filled bars have no spare time.
+## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:network_bars gives them: filled bars have no spare time.
 static func network(heading: String, rows: Array, minutes: bool=false):
 	var ends: float=rows.reduce(func(most,row): return maxf(most,row.to),0.0)
 	var chart=new("spans",heading,{"rows":rows,"waits":[],"now":ceili(ends),"start":0,"across":"Minutes from the start" if minutes else "Hours from the start","bar":"minute %d to %d" if minutes else "hour %d to %d"})
@@ -329,7 +329,7 @@ func draw_plot() -> void:
 	var y=func(value: float) -> float: return area.end.y-area.size.y*clampf((value-low)/(high-low),-0.03,1.03)
 	for tick in ticks:
 		draw_line(Vector2(area.position.x,y.call(tick)),Vector2(area.end.x,y.call(tick)),GRID,1.0)
-		write(L.num(snappedf(tick,0.01)),Vector2(0.0,y.call(tick)+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+		write(L.num(snappedf(tick,0.01 if high<1000.0 else 1.0)),Vector2(0.0,y.call(tick)+words*0.35),area.position.x-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
 		if shares: write(percent((tick-low)/(high-low)),Vector2(area.end.x+8.0,y.call(tick)+words*0.35))
 	for l in data.lines:
 		var ends: Array=[Vector2(area.position.x,y.call(l.at)),Vector2(area.end.x,y.call(l.at))]
