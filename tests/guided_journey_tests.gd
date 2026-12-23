@@ -129,6 +129,7 @@ func run() -> void:
 	await settle()
 	check(shell.guide_step==4,"the report that opens by itself does not tick Compare (step %d)" % shell.guide_step)
 	# Going into a detail page and back re-renders the same automatic report; that is still not the player's Review.
+	await press(game.report_links.get_node_or_null("MoreTools"),"More tools")
 	await press(button(game.report_panel,"How these numbers are worked out"),"How these numbers are worked out")
 	await press(button(game.report_panel,"Back to previous view"),"Back to previous view")
 	check(game.report_panel.visible and shell.guide_step==4,"Back to the automatic report does not tick Compare (step %d)" % shell.guide_step)

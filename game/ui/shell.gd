@@ -907,6 +907,7 @@ func hold_guide(watching: bool) -> void:
 
 func open_end_report() -> void:
 	guide_report_auto=true
+	game.report_dialogs.report_tools_open=false
 	game.report_dialogs.show_report()
 
 func guide_comparison_ready() -> bool:

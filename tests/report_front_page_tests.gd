@@ -1,0 +1,101 @@
+extends "res://tests/test_case.gd"
+## Design review 2026-12. ACC-4642 the report opens with result, true cause and one action, ACC-4643 the late line is true in a campaign,
+## ACC-4644 tools fold away.
+const L=preload("res://game/ui/localization.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
+
+var game
+
+func settle(frames: int=6) -> void:
+	for frame in frames: await process_frame
+
+func link(text: String) -> Button:
+	for node in game.report_links.get_children():
+		if node is Button and node.text==L.t(text): return node
+	return null
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	await empty_campaign()
+	await working_shop()
+	await tools()
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","More tools (%d)","Fewer tools","Place the missing machines","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
+		check(L.spanish_entry(text)!="","no Spanish for: "+text)
+	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
+	else:
+		for failure in failures: print("FAIL: "+failure)
+	quit(0 if failures.is_empty() else 1)
+
+func empty_campaign() -> void:
+	game.shell.launch(0,false)
+	await settle()
+	var model=game.model
+	for plan in [model,game.ghost]:
+		for minute in plan.shift_limit(): plan.tick()
+	check(model.shift_ended() and model.s.stations.is_empty(),"the empty site ran a shift")
+	game.show_report()
+	await settle()
+	var panels=game.session_panels
+	var why: String=panels.comparison.get_node("ShiftCause").text
+	check(panels.comparison.get_node("ShiftVerdict").text.begins_with("You kept 0 of "),panels.comparison.get_node("ShiftVerdict").text)
+	check(game.hud.shift_complete_message().contains("orange button"),"the status line names the same button")
+	check(panels.report_totals.find_children("*","Label",true,false).any(func(node): return node.text==L.t("Delivered late")),"the late figure says what it counts")
+	check(why.contains("The floor has no machine for: Cutting, Assembly, Inspection.") and why.contains("Place the missing machines in Build"),"the cause is the missing machines: "+why)
+	check(not game.report_text.text.contains("shorten the walk") and not game.report_text.text.contains("Cutting capacity"),"no advice about a machine that is not there")
+	check(not game.report_text.text.contains("charges no late fee") and game.report_text.text.contains("arrives late pays 70% of its price"),"the late line is true for a campaign")
+	check(panels.primary_action.text=="Place the missing machines" and link("Continue to next shift").visible and link("Order what the next shift needs").visible,"building comes first; ordering and Continue stay")
+	panels.primary_action.pressed.emit()
+	await settle()
+	check(game.build_mode and not game.report_panel.visible,"the main action opens Build")
+	game.set_build_mode(false)
+
+## ACC-4647: an untouched working shop, where every machine is there and some late orders have already left.
+func working_shop() -> void:
+	game.shell.launch(1,false)
+	await settle()
+	var better=game.model.copy_model()
+	for plan in [game.model,game.ghost]:
+		for minute in plan.shift_limit(): plan.tick()
+	game.show_report()
+	await settle()
+	var why: String=game.session_panels.comparison.get_node("ShiftCause").text
+	var waits: Dictionary=Insights.late_waits(game.model)
+	check(waits[1]>waits[0] and waits[1]>waits[2],"the late orders' own records put Assembly first: "+str(waits))
+	check(why.begins_with("Late orders lost most time before Assembly: ") and why.contains("Try next: Save a copy, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
+	# The advice has to be worth trying: the same shift with Assembly beside Cutting keeps more promises.
+	better.place(1,Vector2i(1,5),1)
+	for minute in better.shift_limit(): better.tick()
+	check(better.on_time()>game.model.on_time(),"a shorter walk to Assembly keeps %d promises, not %d" % [better.on_time(),game.model.on_time()])
+	for job in game.model.s.jobs: job.trace=[]
+	check(Insights.late_waits(game.model).is_empty() and not Insights.cause(game.model).contains("lost most time"),"without a record no step is blamed")
+
+func tools() -> void:
+	game.show_report()
+	await settle()
+	var toggle: Button=game.report_links.get_node("MoreTools")
+	var record: Button=link("Learner record and teaching notes")
+	check(not record.visible and not link("Open shift event log").visible,"records and exports start folded")
+	var shown: int=game.report_links.get_children().filter(func(node): return node is Button and node.visible).size()
+	check(shown<=6,"at most six links beside the result, not %d" % shown)
+	toggle.pressed.emit()
+	check(record.visible and toggle.text=="Fewer tools","one press shows them all")
+	link("How these numbers are worked out").pressed.emit()
+	await settle()
+	game.inspector_history.back(game)
+	await settle()
+	check(link("How these numbers are worked out").visible,"Back returns to the open tools")
+	game.shell.open_end_report()
+	await settle()
+	check(not link("Learner record and teaching notes").visible,"a new end report starts folded")
+	var folded: String=game.report_links.get_node("MoreTools").text.get_slice("(",1)
+	L.select_locale("es")
+	game.shell.open_end_report()
+	await settle()
+	check(game.report_links.get_node("MoreTools").text=="Más herramientas ("+folded,"the same tools fold in Spanish: "+game.report_links.get_node("MoreTools").text)
+	L.select_locale("en")
+	game.report_panel.hide()

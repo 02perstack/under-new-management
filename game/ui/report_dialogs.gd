@@ -1592,6 +1592,29 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 	report_link("Return to title",main.shell.open_title)
 
 
+## Records, exports and reference pages: useful, but not what a player needs first, so they fold away together.
+const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material routes","Save team result file","Save one-page debrief","Record layout debrief",
+	"Review chapter order","Review campaign progress","Learner record and teaching notes","Open shift event log","How these numbers are worked out"]
+var report_tools_open: bool=false
+
+func fold_tools() -> void:
+	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and (link.text in REPORT_TOOLS or REPORT_TOOLS.any(func(name): return link.text==L.t(name))))
+	if tools.size()<2: return
+	var toggle: Button=report_link(L.f("More tools (%d)",[tools.size()]),func(): pass)
+	toggle.name="MoreTools"
+	toggle.set_meta("navigates",true)
+	var show_tools=func():
+		for tool in tools: tool.visible=report_tools_open
+		toggle.text=L.t("Fewer tools") if report_tools_open else L.f("More tools (%d)",[tools.size()])
+	toggle.pressed.connect(func():
+		report_tools_open=not report_tools_open
+		show_tools.call()
+		main.session_panels.layout_report_links())
+	for tool in tools:
+		main.report_links.move_child(tool,-1)
+		tool.pressed.connect(func(): report_tools_open=true) # so Back returns to a tool that is still on the page
+	show_tools.call()
+
 ## "Continue to next shift" on the report being built, or null when the campaign cannot go on.
 var next_shift_link: Button
 
@@ -1763,7 +1786,14 @@ func show_report() -> void:
 	ReplayQuestion.add_link(main)
 	# A next shift without materials ships nothing on time, so then ordering is the big button and Continue the first link.
 	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)
-	if next_shift_link!=null: main.session_panels.pin_report_action(order_link if order_link!=null else next_shift_link)
+	var build_link: Button=null
+	if next_shift_link!=null and not main.missing_stations().is_empty():
+		build_link=report_link("Place the missing machines",func():
+			main.report_panel.hide()
+			main.open_build_catalogue())
+	if next_shift_link!=null: main.session_panels.pin_report_action(build_link if build_link!=null else (order_link if order_link!=null else next_shift_link))
+	if main.session_ended(): main.session_panels.shift_verdict(Insights.verdict(main.model,main.ghost),Insights.cause(main.model))
+	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)
 	if not not_offered.is_empty(): lines.append(not_offered)
 	head=ReplayQuestion.report_lines(main)+head
