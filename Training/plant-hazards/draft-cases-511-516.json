@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened on 2026-12-21. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -85,19 +85,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Employer responsibilities",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/fatigue/employer-responsibilities",
+          "version": "no date shown on the page",
+          "claim": "Employers are to manage overtime and excessive hours, review rosters, time sheets and near misses with workers, and limit consecutive night shifts.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Long Work Hours, Extended or Irregular Shifts, and Worker Fatigue - Prevention",
+          "url": "https://www.osha.gov/worker-fatigue/prevention",
+          "version": "no date shown on the page",
+          "claim": "OSHA advises employers to review staffing levels and absences and to design schedules that leave time for rest and night sleep.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "Australia",
+          "type": "university",
+          "title": "University of Technology Sydney, Work-related fatigue",
+          "url": "https://www.uts.edu.au/vi/about/uts-vision/health-wellbeing/preventing-injury-and-illness/hazards/psychosocial-hazards/work-related-fatigue",
+          "version": "no date shown on the page",
+          "claim": "Controls include monitoring hours, planning for workload peaks and absences, and rostering enough rest between shifts.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "Australia",
+          "type": "university",
+          "title": "Australian National University, Information Sheet: Managing Fatigue in the Workplace",
+          "url": "https://imagedepot.anu.edu.au/whs/Information%20Sheet/Managing%20Fatigue%20in%20the%20Workplace.pdf",
+          "version": "Version 0.1, released March 2022",
+          "claim": "Managers should review rosters or timesheets and incident reports, and controls include avoiding long weekly hours and limiting successive night shifts.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Van Dongen, H.P.A. and Dinges, D.F. (University of Pennsylvania), Sleep Debt and Cumulative Excess Wakefulness",
+          "url": "https://www.med.upenn.edu/uep/assets/user-content/documents/Van_Dongen_Dinges_Sleep_26_3_2003.pdf",
+          "version": "2003",
+          "claim": "Performance impairment from lost sleep builds up over successive days of restricted sleep.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -188,19 +217,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "approved code of practice",
+          "title": "SafeWork NSW, Code of Practice: Managing psychosocial hazards at work",
+          "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0004/983353/Code-of-Practice_Managing-psychosocial-hazards.pdf",
+          "version": "May 2021",
+          "claim": "Reports should be handled fairly, objectively and in good time, with due process for both sides, privacy protected and a record kept.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Workplace Violence - Enforcement",
+          "url": "https://www.osha.gov/workplace-violence/enforcement",
+          "version": "no date shown on the page",
+          "claim": "OSHA has no specific workplace violence standard and relies on the General Duty Clause; the page does not address bullying as such.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Massachusetts Amherst Human Resources, Response to Workplace Bullying",
+          "url": "https://www.umass.edu/hr/support/workplace-bullying-support/response-workplace-bullying",
+          "version": "no date shown on the page",
+          "claim": "Supervisors keep a written record of a complaint and each step, can order interim measures and must prevent retaliation.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of California, Berkeley, Workplace Bullying Prevention",
+          "url": "https://hr.berkeley.edu/sites/default/files/workplace_bullying_prevention_policy_2016.pdf",
+          "version": "issued May 18, 2016",
+          "claim": "Interim protections such as separating the parties or changing work arrangements may be used while a complaint is looked into.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Tennessee, HR0580-K Bullying Procedure",
+          "url": "https://policy.tennessee.edu/procedure/hr0580-k-bullying-procedure/",
+          "version": "Version 1, effective 08/26/2022",
+          "claim": "Formal complaints are investigated, decisions are made by administrators not named in them, and retaliation is prohibited.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -239,12 +297,12 @@
           "pattern": "isolate_and_specialist",
           "benefit": "Exposure stops at once, and the risk is assessed by people trained for it.",
           "cost": "The drain is out of use longer and the shift plan changes.",
-          "debrief": "Isolating first protects everyone and lets specialists judge the risk, not the team on the day.",
+          "debrief": "Isolating first protects everyone and lets specialists judge the risk, not the team on the day. The cleaner's graze still needs washing and a medical check.",
           "es": {
             "label": "Aislar el área, mantener a la gente fuera y pedir ayuda especialista antes de seguir",
             "benefit": "La exposición se detiene de inmediato, y el riesgo lo evalúan personas formadas para ello.",
             "cost": "El desagüe queda fuera de uso más tiempo y cambia el plan del turno.",
-            "debrief": "Aislar primero protege a todos y deja que los especialistas juzguen el riesgo, no el equipo del momento."
+            "debrief": "Aislar primero protege a todos y deja que los especialistas juzguen el riesgo, no el equipo del momento. El rasguño de la persona de limpieza aún necesita lavado y una revisión médica."
           }
         },
         {
@@ -291,19 +349,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "approved code of practice",
+          "title": "SafeWork NSW, Managing the risks of biological hazards at work",
+          "url": "https://www.safework.nsw.gov.au/__data/assets/pdf_file/0008/1416473/Biological_Hazards-COP.pdf",
+          "version": "July 2026",
+          "claim": "Broken skin is a route of exposure, a specialist such as an occupational hygienist may be needed, and controls come before protective equipment.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Technical Manual (OTM) Section II: Chapter 2",
+          "url": "https://www.osha.gov/otm/section-2-health-hazards/chapter-2",
+          "version": "no date shown on the page",
+          "claim": "Damaged skin absorbs more than intact skin, and a hazard with no specific standard may be considered under the General Duty Clause.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Montclair State University, Sewage Overflow Emergency Response Procedures",
+          "url": "https://inside.montclair.edu/documents/sewage-overflow-emergency-response-procedures-0",
+          "version": "no date shown on the page",
+          "claim": "The area is secured against entry, and anyone exposed through a cut washes it and is referred to an occupational physician.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "SUNY Geneseo Environmental Health and Safety, Sewage Response Plan",
+          "url": "https://www.geneseo.edu/wp-content/uploads/2025/02/Sewage-Response-Plan-v2.pdf",
+          "version": "Revision 1, 2/14/25",
+          "claim": "Sewage contact with a cut or abrasion calls for immediate washing and medical care.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "California State University Channel Islands, Sewage Overflow Emergency Response Plan",
+          "url": "https://www.csuci.edu/office-departments/vpbfa/ehs/documents/101026-sewage-clean-up-for-web.pdf",
+          "version": "Rev. 10/26/2010",
+          "claim": "Sewage can cause disease through cuts and abrasions, and cleanup is for trained personnel while unprotected people are kept away.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -394,19 +481,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Incident notification",
+          "url": "https://www.safework.nsw.gov.au/notify-safework/incident-notification",
+          "version": "no date shown on the page",
+          "claim": "Some dangerous incidents must be notified even when no one is hurt.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "OSHA, Incident Investigation - Overview",
+          "url": "https://www.osha.gov/incident-investigation",
+          "version": "no date shown on the page",
+          "claim": "OSHA recommends investigating close calls to find root causes, including production pressure, rather than assigning fault.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "The Ohio State University Environmental Health and Safety, Accident/Incident Investigation Follow-up",
+          "url": "https://ehs.osu.edu/kb/accidentincident-investigation-follow",
+          "version": "no date shown on the page",
+          "claim": "All near misses should be investigated for contributing causes without laying sole blame on the worker.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "The University of New Mexico Environmental Health & Safety, Accident, Incident, Near Miss, and Hazard Reporting",
+          "url": "https://ehs.unm.edu/incident-reporting/index.html",
+          "version": "no date shown on the page",
+          "claim": "A no-blame approach to incidents and near misses is used to identify root causes in processes, systems and training.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of North Carolina at Chapel Hill, Environment, Health and Safety Manual - Chapter 03.03: Incident Investigation of Injuries, Illnesses, and Near Misses",
+          "url": "https://policies.unc.edu/TDClient/2833/Portal/KB/Article/132504/Environment-Health-and-Safety-Manual-Chapter-03-03-Injury-Illness-and-Near-Miss-Incident-Investigati",
+          "version": "no date shown on the page",
+          "claim": "Supervisors investigate near misses promptly, before the scene changes and memories alter.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -445,12 +561,12 @@
           "pattern": "help_contain_preserve",
           "benefit": "The worker is cared for, others are protected, and the cause can be found.",
           "cost": "The line stops for part of the shift.",
-          "debrief": "Getting help first and keeping the wet area as it is gives an honest account of the cause.",
+          "debrief": "Help comes first, and recording the wet area gives an honest account of the cause. Making it safe is allowed; in New South Wales, on the date checked, a notifiable incident site is otherwise left undisturbed.",
           "es": {
             "label": "Llevar ayuda formada a la persona ahora, parar la zona y conservar la evidencia hasta revisarla",
             "benefit": "La persona recibe atención, otros quedan protegidos y se puede encontrar la causa.",
             "cost": "La línea se para durante parte del turno.",
-            "debrief": "Pedir ayuda primero y conservar la zona mojada tal como está da un relato honesto de la causa."
+            "debrief": "Primero la ayuda; registrar la zona mojada da un relato honesto de la causa. Se puede asegurar la zona; en Nueva Gales del Sur, en la fecha de consulta, el lugar de un incidente notificable no se altera en lo demás."
           }
         },
         {
@@ -475,12 +591,12 @@
           "pattern": "continue_and_log",
           "benefit": "The shift keeps its output, and the record is tidy at the end of the day.",
           "cost": "The worker is not checked, the wet floor is not dealt with, and the evidence dries up.",
-          "debrief": "Delaying care and clearing the area loses evidence and leaves the hazard for the next person.",
+          "debrief": "Delaying care leaves the person unchecked, and leaving the wet floor lets evidence fade and puts the next person at risk.",
           "es": {
             "label": "Dar a la persona material de primeros auxilios, pedirle que termine el turno y registrar la lesión al final",
             "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
             "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
-            "debrief": "Retrasar la atención y limpiar la zona pierde evidencia y deja el peligro para la siguiente persona."
+            "debrief": "Retrasar la atención deja a la persona sin revisar, y dejar el suelo mojado hace que la evidencia se pierda y pone en riesgo a la siguiente persona."
           }
         }
       ],
@@ -497,19 +613,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Incident notification",
+          "url": "https://www.safework.nsw.gov.au/notify-safework/incident-notification",
+          "version": "no date shown on the page",
+          "claim": "For a notifiable incident the site is not disturbed until an inspector directs, though people may still help the injured person and make the site safe.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 29 CFR 1910.151, Medical services and first aid",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.151",
+          "version": "last amended 1998 (63 FR 33450)",
+          "claim": "Without a nearby clinic or hospital, trained first-aid people and readily available supplies are required.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of North Carolina at Chapel Hill, Environment, Health and Safety Manual - Chapter 03.03: Incident Investigation of Injuries, Illnesses, and Near Misses",
+          "url": "https://policies.unc.edu/TDClient/2833/Portal/KB/Article/132504/Environment-Health-and-Safety-Manual-Chapter-03-03-Injury-Illness-and-Near-Miss-Incident-Investigati",
+          "version": "no date shown on the page",
+          "claim": "The supervisor investigates immediately, to see the scene before it changes and take witness statements.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Calvin University, Injury & Illness Reporting Policy",
+          "url": "https://calvin.edu/policies/injury-illness-reporting-policy",
+          "version": "last updated December 16, 2021",
+          "claim": "Supervisors investigate promptly to find root causes, put corrective actions in place and get the report in within a day.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of North Carolina Asheville, Incident Prevention, Reporting & Investigation",
+          "url": "https://www.unca.edu/ehs/incident-prevention-reporting-investigation/",
+          "version": "no date shown on the page",
+          "claim": "The supervisor makes sure an injured employee gets medical treatment right away and completes an investigation report with witness statements.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {

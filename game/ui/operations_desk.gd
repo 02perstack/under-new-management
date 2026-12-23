@@ -406,7 +406,9 @@ func show_hazards() -> void:
 				show_hazards())
 	lines.append("")
 	lines.append(L.t("EVIDENCE BY MACHINE · layout, equipment, materials, work organisation and exposure. Machines marked on the floor."))
-	for row in SafetyWork.assess(model()):
+	var walking: bool=model().SafetyWalk.active(model())
+	if walking: lines.append("  "+L.t("Hidden while your safety walk is under way. Finish the walk to see it."))
+	for row in ([] if walking else SafetyWork.assess(model())):
 		lines.append("  "+L.f("%s · %s",[station_name(int(row.station)),L.t(SafetyWork.BAND_TITLES[row.band])]))
 		for entry in row.evidence: lines.append("    "+L.f(SafetyWork.T[entry.key],entry.args))
 		if not row.uncertainty.is_empty(): lines.append("    "+L.f(SafetyWork.T[row.uncertainty.key],row.uncertainty.args))
@@ -414,7 +416,10 @@ func show_hazards() -> void:
 	lines.append("")
 	lines.append(L.t("PREFLIGHT · access, egress, housekeeping and load stability"))
 	var warnings: Array=Hazards.preflight(model())
-	if warnings.is_empty(): lines.append("  "+L.t("No warnings."))
+	if walking: # A stopped machine is never hidden.
+		lines.append("  "+L.t("Hidden while your safety walk is under way. Finish the walk to see it."))
+		warnings=warnings.filter(func(warning): return warning.stop)
+	elif warnings.is_empty(): lines.append("  "+L.t("No warnings."))
 	for warning in warnings: lines.append("  "+("STOP · " if warning.stop else "")+L.dynamic(warning.text))
 	lines.append(L.f("Emergency route: %d marked tile(s)",book.get("egress",[]).size()))
 	link(L.t("Mark the emergency route along the receiving row"),func(): act(Hazards.mark_egress(model(),egress_row()),show_hazards))

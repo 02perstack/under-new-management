@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft noise-exposure and workplace hazard scenarios (#506-#510). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources are to be confirmed. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft noise-exposure and workplace hazard scenarios (#506-#510). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and read on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -33,12 +33,12 @@
           "pattern": "eliminate_source",
           "benefit": "The noise is removed at the origin, so it reaches nobody on the floor, now or later.",
           "cost": "The press is stopped for the change and the order is late.",
-          "debrief": "Removing the source cost the most time now but protects everyone near the press, not only those wearing protection.",
+          "debrief": "Removing the source cost the most time now but protects everyone near the press, not only those wearing protection. Until the change is made, the operators still need hearing protection.",
           "es": {
             "label": "Cambiar la fuente: sustituir o reajustar el accionamiento para que la prensa suene menos",
             "benefit": "El ruido se elimina en origen, así que no llega a nadie de la planta, ni ahora ni después.",
             "cost": "La prensa se para durante el cambio y el pedido llega tarde.",
-            "debrief": "Eliminar la fuente costó más tiempo ahora, pero protege a todos los que trabajan cerca de la prensa, no solo a quienes llevan protección."
+            "debrief": "Eliminar la fuente costó más tiempo ahora, pero protege a todos los que trabajan cerca de la prensa, no solo a quienes llevan protección. Hasta que se haga el cambio, los operarios siguen necesitando protección auditiva."
           }
         },
         {
@@ -48,12 +48,12 @@
           "pattern": "enclose",
           "benefit": "Exposure falls for the people nearby without waiting for a long rebuild.",
           "cost": "The enclosure takes time to design, and the press is harder to reach for adjustment.",
-          "debrief": "Enclosure reduces exposure from the source; it is defensible when the source cannot change yet.",
+          "debrief": "Enclosure reduces exposure from the source; it is defensible when the source cannot change yet. Hearing protection covers the gap while the enclosure is built.",
           "es": {
             "label": "Cerrar la prensa con una cabina y alejar a los operarios mientras funciona",
             "benefit": "La exposición baja para la gente cercana sin esperar a una reforma larga.",
             "cost": "La cabina tarda en diseñarse y la prensa es más difícil de ajustar.",
-            "debrief": "La cabina reduce la exposición desde la fuente; es defendible cuando la fuente aún no puede cambiar."
+            "debrief": "La cabina reduce la exposición desde la fuente; es defendible cuando la fuente aún no puede cambiar. La protección auditiva cubre el intervalo mientras se construye la cabina."
           }
         },
         {
@@ -85,19 +85,57 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Noise - your legal obligations",
+          "url": "https://www.safework.nsw.gov.au/resource-library/hazardous-manual-tasks/noise-your-legal-obligations",
+          "version": "no date shown on the page",
+          "claim": "The New South Wales noise standard is 85 dB(A) averaged over eight hours, with a separate peak limit, on the date checked.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "New South Wales",
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Controlling hazardous noise in the workplace",
+          "url": "https://www.safework.nsw.gov.au/resource-library/hazardous-manual-tasks/controlling-hazardous-noise-in-the-workplace",
+          "version": "no date shown on the page",
+          "claim": "Removing, isolating and engineering out noise come before administrative controls, and hearing protection is the last and least effective control.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 29 CFR 1910.95 Occupational noise exposure",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.95",
+          "version": "no date shown on the page",
+          "claim": "Feasible administrative or engineering controls come before protective equipment, and a hearing conservation program starts at an 85 dBA eight-hour average.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Arizona State University Environmental Health and Safety, Hearing Conservation Program",
+          "url": "https://www.asu.edu/ehs/documents/asu-hearing-conservation-program.pdf",
+          "version": "Revised November 2026",
+          "claim": "Engineering controls reduce noise at the source or put a permanent barrier in its way.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Chicago Environmental Health and Safety, Hearing Conservation",
+          "url": "https://safety.uchicago.edu/occupational-health-safety/occupational-health/hearing-conservation/",
+          "version": "Reviewed: June 2021",
+          "claim": "Controls at the source or path are the first step, and affected staff still get hearing protection while those controls are being put in place.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "RIT Environmental Health & Safety, Hearing Conservation & Noise Exposure",
+          "url": "https://www.rit.edu/ehs/hearing-conservation-noise-exposure",
+          "version": "no date shown on the page",
+          "claim": "A muffler or acoustic barrier tackles the noise itself, and hearing protectors are for when that is not feasible.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -136,12 +174,12 @@
           "pattern": "change_process",
           "benefit": "Less contaminant is created in the first place, so the bay stays cleaner at any output.",
           "cost": "Process changes need trials, and output may dip while the method is tested.",
-          "debrief": "Changing the process removes most of the dust at its origin, so the hood has less to catch.",
+          "debrief": "Changing the process removes most of the dust at its origin, so the hood has less to catch. Operators still need respiratory protection while the new method is being tried.",
           "es": {
             "label": "Cambiar el proceso para generar menos polvo por pieza",
             "benefit": "Se genera menos contaminante desde el principio, así que la zona se mantiene más limpia a cualquier producción.",
             "cost": "Los cambios de proceso necesitan pruebas, y la producción puede bajar mientras se prueba el método.",
-            "debrief": "Cambiar el proceso elimina la mayor parte del polvo en su origen; la campana tiene menos que captar."
+            "debrief": "Cambiar el proceso elimina la mayor parte del polvo en su origen; la campana tiene menos que captar. Los operarios siguen necesitando protección respiratoria mientras se prueba el nuevo método."
           }
         },
         {
@@ -151,12 +189,12 @@
           "pattern": "extract_at_source",
           "benefit": "The contaminant is captured where it starts, without changing the work.",
           "cost": "The hood needs upkeep and may not capture everything at the largest batch size.",
-          "debrief": "Extraction at the source is defensible when it is tested at full output, not just when it is installed.",
+          "debrief": "Extraction at the source is defensible when it is tested at full output, not just when it is installed. Test it again when the process or ventilation changes.",
           "es": {
             "label": "Instalar extracción en el origen, comprobar que capta la neblina a plena producción y mantener el proceso",
             "benefit": "El contaminante se capta donde empieza, sin cambiar el trabajo.",
             "cost": "La campana necesita mantenimiento y puede no captar todo con el lote más grande.",
-            "debrief": "La extracción en el origen es defendible cuando se prueba a plena producción, no solo cuando se instala."
+            "debrief": "La extracción en el origen es defendible cuando se prueba a plena producción, no solo cuando se instala. Vuelve a probarla cuando cambie el proceso o la ventilación."
           }
         },
         {
@@ -188,19 +226,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Airborne contaminants",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/hazardous-chemical/airborne-contaminants",
+          "version": "no date shown on the page",
+          "claim": "Workers must not be exposed above workplace exposure limits, air monitoring is needed when that is uncertain, and results are kept and shared.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 29 CFR 1910.134 Respiratory protection",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.134",
+          "version": "no date shown on the page",
+          "claim": "Engineering controls such as enclosure, ventilation and substitution come first, with respirators where those are not feasible or are still being put in.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Washington Field Research and Consultation Group, ventilation control for tool-manufacturing resharpening shops",
+          "url": "https://deohs.washington.edu/sites/default/files/images/general/Ventilation_Brochure03_1.pdf",
+          "version": "no date shown on the page",
+          "claim": "Extraction should be tested regularly and after process changes, with respirators worn until exposure is brought below the limit.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Tennessee, Knoxville, Environmental Health & Safety, Local Exhaust Ventilation (IH-001)",
+          "url": "https://ehs.utk.edu/index.php/table-of-policies-plans-procedures-guides/local-exhaust-ventilation/",
+          "version": "Last revised 07/01/2016",
+          "claim": "Local extraction traps contaminants at or near the source and needs testing at least yearly and after significant changes.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "The University of Iowa Environmental Health and Safety, Local Exhaust Ventilation (LEV)",
+          "url": "https://ehs.research.uiowa.edu/occupational/local-exhaust-ventilation-lev",
+          "version": "no date shown on the page",
+          "claim": "Extraction captures contaminants where they are made, depends on how close it is to the source, and has its airflow checked.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -254,12 +321,12 @@
           "pattern": "change_handling",
           "benefit": "The product can be used once the risks are controlled before the crew touches it.",
           "cost": "Handling changes take time and depend on the crew following them every time.",
-          "debrief": "Changing handling is defensible only when the controls are in place and checked before first use.",
+          "debrief": "Changing handling is defensible only when the controls are in place and checked before first use. That includes training the crew on each new hazard before they handle it.",
           "es": {
             "label": "Aceptar el producto, pero cambiar el almacenamiento, la ventilación y la formación antes del primer uso",
             "benefit": "El producto puede usarse si los riesgos están controlados antes de que el equipo lo toque.",
             "cost": "Los cambios de manejo llevan tiempo y dependen de que el equipo los siga siempre.",
-            "debrief": "Cambiar el manejo solo es defendible si los controles están en marcha y se comprueban antes del primer uso."
+            "debrief": "Cambiar el manejo solo es defendible si los controles están en marcha y se comprueban antes del primer uso. Eso incluye formar al equipo sobre cada peligro nuevo antes de que lo manipule."
           }
         },
         {
@@ -291,19 +358,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, General requirements (hazardous chemicals)",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/hazardous-chemical/general-requirements",
+          "version": "no date shown on the page",
+          "claim": "A current safety data sheet is needed before any hazardous chemical is used, and it goes in the chemical register.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "enforceable standard",
+          "title": "OSHA, 29 CFR 1910.1200 Hazard communication",
+          "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.1200",
+          "version": "no date shown on the page",
+          "claim": "Workers need training when a new chemical hazard enters their area, and safety data sheets must be readily available on every shift.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "Australia",
+          "type": "university",
+          "title": "UNSW, HS332 Hazardous Chemicals Procedure",
+          "url": "https://www.unsw.edu.au/content/dam/pdfs/governance/policy/2022-01-policies/HS332.pdf",
+          "version": "Version 4.1, effective 28 May 2019",
+          "claim": "The data sheet of a proposed chemical is read before purchase, to check that its precautions are available where it will be used.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Arizona State University Environmental Health and Safety, Hazard Communication Program",
+          "url": "https://www.asu.edu/ehs/documents/hazard-communication-program.pdf",
+          "version": "Revised January 2022",
+          "claim": "Supervisors make staff aware of new chemicals, and employees are trained when a new chemical hazard is introduced.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Cal Poly Pomona Environmental Health & Safety, Hazard Communication Manual",
+          "url": "https://www.cpp.edu/ehs/all-pdfs/lab-safety-forms/hazard-communication-manual-2025.pdf",
+          "version": "Revision date: December 2025",
+          "claim": "Staff review the data sheet before working with a material and are trained whenever a new hazard enters their work area.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -372,12 +468,12 @@
           "pattern": "rest_only",
           "benefit": "The target stays unchanged and the station keeps running as it does.",
           "cost": "The strain returns each shift because the job itself has not changed.",
-          "debrief": "Rest helps the person for a while but leaves the reach, force and repetition that caused the pain.",
+          "debrief": "Rest helps the person for a while but leaves the reach, force and repetition that caused the pain. Rotation and breaks can support a redesign, not replace it.",
           "es": {
             "label": "Mantener el objetivo, rotar a la gente en la línea y ofrecer un descanso más largo a quien tenga molestias",
             "benefit": "El objetivo no cambia y el puesto sigue funcionando igual.",
             "cost": "La tensión vuelve cada turno porque el trabajo en sí no ha cambiado.",
-            "debrief": "El descanso ayuda a la persona un tiempo, pero deja el alcance, la fuerza y la repetición que causan el dolor."
+            "debrief": "El descanso ayuda a la persona un tiempo, pero deja el alcance, la fuerza y la repetición que causan el dolor. La rotación y las pausas pueden apoyar un rediseño, no sustituirlo."
           }
         }
       ],
@@ -394,19 +490,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Hazardous manual tasks",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/hazardous-manual-tasks",
+          "version": "no date shown on the page",
+          "claim": "Repetitive movement and awkward postures such as reaching are risk factors, and redesign and equipment rank above rotation; lifting technique training alone does not protect.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "government",
+          "title": "OSHA, Ergonomics: Frequently Asked Questions",
+          "url": "https://www.osha.gov/ergonomics/faqs",
+          "version": "no date shown on the page",
+          "claim": "OSHA has no ergonomics standard and can act on recognized serious ergonomic hazards under the General Duty Clause.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "Canada",
+          "type": "university",
+          "title": "Kayla M. Fewster and Clark R. Dickerson, Overhead Work - Reduce the Injury Risk (CRE-MSD, University of Waterloo)",
+          "url": "https://uwaterloo.ca/centre-of-research-expertise-for-the-prevention-of-musculoskeletal-disorders/sites/default/files/uploads/documents/4214-1_cre-msd_position_paper_2021_fewster_and_dickerson_overhead_work.pdf",
+          "version": "2021",
+          "claim": "Work above shoulder height is strongly linked to shoulder injury and should be removed where possible, with careful job design and rest where it remains.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Drexel University Department of Environmental Health & Radiation Safety, Standard Operating Procedures for Ergonomics (SOP 0043)",
+          "url": "https://drexel.edu/facilities/~/media/Drexel/Treasurer-Group/Facilities/Documents/pdf/SOP-0043---Ergonomics.pdf",
+          "version": "no date shown on the page",
+          "claim": "Engineering controls that limit reach are preferred, with rotation and extra breaks as administrative measures.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "NJIT Environmental Health and Safety, Principles of Ergonomics",
+          "url": "https://www.njit.edu/environmentalsafety/sites/njit.edu.environmentalsafety/files/NJIT%20Ergonomics%20Training%2003.2021.pdf",
+          "version": "no date shown on the page",
+          "claim": "Most work is best done at about elbow height, and rotation only helps when the jobs use different muscle groups.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {
@@ -455,17 +580,17 @@
         },
         {
           "id": "cool-and-rotate",
-          "label": "Cool the shed with fans and water, rotate breaks, and keep the order with a smaller daily target",
+          "label": "Cool the shed with cooling equipment and water, rotate breaks, and keep the order with a smaller daily target",
           "defensible": true,
           "pattern": "cool_and_rotate",
           "benefit": "The crew keeps the order while cooling and breaks are in place.",
           "cost": "Cooling works only if it is maintained, and a smaller daily target pushes the finish later.",
-          "debrief": "Cooling with rotated breaks is defensible if the crew can rest and the work is still paced to the heat.",
+          "debrief": "Cooling with rotated breaks is defensible if the crew can rest and the work is still paced to the heat. Fans alone are not enough: above about 35 degrees Celsius, moving more air stops helping.",
           "es": {
-            "label": "Refrescar la nave con ventiladores y agua, rotar las pausas y mantener el pedido con un objetivo diario menor",
+            "label": "Refrescar la nave con equipos de refrigeración y agua, rotar las pausas y mantener el pedido con un objetivo diario menor",
             "benefit": "El equipo cumple el pedido mientras el enfriamiento y las pausas están en marcha.",
             "cost": "El enfriamiento solo funciona si se mantiene, y un objetivo diario menor retrasa la entrega.",
-            "debrief": "Enfriar con pausas rotadas es defendible si el equipo puede descansar y el trabajo sigue el ritmo del calor."
+            "debrief": "Enfriar con pausas rotadas es defendible si el equipo puede descansar y el trabajo sigue el ritmo del calor. Los ventiladores solos no bastan: por encima de unos 35 grados Celsius, mover más aire deja de ayudar."
           }
         },
         {
@@ -497,19 +622,48 @@
       "sources": [
         {
           "jurisdiction": "New South Wales",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "regulator guidance",
+          "title": "SafeWork NSW, Managing extreme heat at your workplace",
+          "url": "https://www.safework.nsw.gov.au/hazards-a-z/working-in-extreme-heat/content-page-blocks/managing-extreme-heat-at-your-workplace",
+          "version": "no date shown on the page",
+          "claim": "Scheduling work for cooler times, cooling, shielding, acclimatisation and rest breaks are all listed, with higher controls before administrative ones.",
+          "checked": "2026-12-21"
         },
         {
           "jurisdiction": "federal OSHA (general industry)",
-          "type": "to be confirmed",
-          "title": "to be confirmed",
-          "url": "to be confirmed",
-          "version": "to be confirmed",
-          "claim": "to be confirmed"
+          "type": "government",
+          "title": "OSHA, Heat: Standards",
+          "url": "https://www.osha.gov/heat-exposure/standards",
+          "version": "no date shown on the page",
+          "claim": "On the date checked OSHA had no specific heat standard, used the General Duty Clause, and had recordkeeping rules that can cover heat illness.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Connecticut Environmental Health and Safety, Heat Stress Training Guide",
+          "url": "https://ehs.media.uconn.edu/wp-content/uploads/sites/3238/2026/02/heat-stress-2026-web.pdf",
+          "version": "no date shown on the page",
+          "claim": "Above 95 degrees Fahrenheit (35 Celsius), moving more air stops helping to cool people.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "University of Arizona Environmental Health & Safety, Heat Illness Prevention Program (L-OS-GU-004)",
+          "url": "https://ehs.arizona.edu/sites/default/files/2026-07/L-OS-GU-004-Rev-1-Heat-Illness-Prevention-Program.pdf",
+          "version": "Effective Date: 7/30/2026",
+          "claim": "Strenuous work is scheduled for cooler hours, with reduced pace, work and rest schedules and acclimatization.",
+          "checked": "2026-12-21"
+        },
+        {
+          "jurisdiction": "United States",
+          "type": "university",
+          "title": "Cal Poly Environmental Health and Safety, Heat Illness Fact Sheet",
+          "url": "https://afd.calpoly.edu/ehs/docs/heat-illness/heat-illness-fact-sheet.pdf",
+          "version": "Rev. 4/2025",
+          "claim": "Fainting is a form of heat illness, and supervisors monitor staff, provide cool-down areas and allow for acclimatization.",
+          "checked": "2026-12-21"
         }
       ],
       "es": {

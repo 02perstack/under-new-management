@@ -34,6 +34,7 @@ const PLANS=["Release order","Group by family","Protect due dates","Split longes
 const DEFAULT_LEAD=120
 const Ledger=preload("res://game/sim/ledger.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const Diagram=preload("res://game/sim/diagram.gd")
 const Resources=preload("res://game/sim/route_resources.gd")
 
 var main
@@ -191,6 +192,7 @@ func revision_difference(item: Dictionary, newer: Dictionary, older: Dictionary)
 		var now: int=int(op.get("time",{}).get("cycle",-1))
 		if was<0 and not old_route.is_empty(): changes.append(L.f("adds %s",op.name))
 		elif was!=now and now>=0: changes.append(L.f("%s cycle %dm (was %dm)",[op.name,now,was]))
+	if not old_route.is_empty() and Diagram.meaning_of(route_task(new_route),Routes.links(new_route))!=Diagram.meaning_of(route_task(old_route),Routes.links(old_route)): changes.append(L.t("operations run in a new order"))
 	if changes.is_empty(): return ""
 	return L.f("Rev %d vs rev %d: %s",[int(newer.revision),int(older.revision),"; ".join(changes)])
 
@@ -810,7 +812,7 @@ func add_placed_machines(list: Array) -> void:
 
 ## A new revision copied from the default one with `fields` changed. Made the default through change_default,
 ## so its first release is readiness-checked like any other engineering change.
-## shortcut: routes are chosen from the existing ones; add an operation editor when a revision needs new steps.
+## shortcut: a revision picks an existing route or redraws the order of its operations; add new operations here when a product needs steps it never had.
 func new_revision(item_id: String, fields: Dictionary, make_default: bool) -> String:
 	var item: Dictionary=Items.find(definition().get("items",[]),item_id)
 	if item.is_empty(): return L.t("Unknown item.")
@@ -822,6 +824,86 @@ func new_revision(item_id: String, fields: Dictionary, make_default: bool) -> St
 	if not make_default: return L.f("Saved %s rev %d. New work orders still use rev %d.",[item.name,number,int(item.default_revision)])
 	issue=Routes.change_default(definition(),item_id,number,minute())
 	return L.dynamic(issue) if not issue.is_empty() else L.f("Saved %s rev %d. New work orders will be built to it.",[item.name,number])
+
+## A route's operations as boxes for the diagram builder; a repeated name is numbered.
+func route_task(route: Dictionary) -> Dictionary:
+	var seen: Dictionary={}
+	var nodes: Array=[]
+	for op in route.get("ops",[]):
+		seen[op.name]=int(seen.get(op.name,0))+1
+		nodes.append({"id":op.id,"label":L.t(op.name)+(" %d" % seen[op.name] if seen[op.name]>1 else "")})
+	return {"nodes":nodes,"meaning":"order"}
+
+## Saves the drawn order of operations as a new route and a revision built to it (#989). "" or why it was refused.
+func save_drawn_route(item_id: String, drawn: Array, make_default: bool) -> String:
+	var item: Dictionary=Items.find(definition().get("items",[]),item_id)
+	var current: Dictionary=Routes.find_route(definition(),str(Items.revision(item,int(item.default_revision)).route))
+	var task: Dictionary=route_task(current)
+	if Diagram.meaning_of(task,drawn)==Diagram.meaning_of(task,Routes.links(current)): return L.t("That is the order you already use.")
+	var route: Dictionary=Routes.redrawn(current,drawn)
+	var index: Dictionary=Routes.op_index(route)
+	for op in route.ops:
+		if op.has("rework_to") and op.rework_to!=op.id and op.rework_to not in Routes.ancestors(route,op.id):
+			return L.f("%s checks the work of %s, so it has to come after it.",[L.t(op.name),L.t(index[op.rework_to].name)])
+	if definition().routes.size()>=Routes.MAX_ROUTES: return L.f("This site already has %d routes.",Routes.MAX_ROUTES)
+	var number: int=1
+	while not Routes.find_route(definition(),"drawn-%d" % number).is_empty(): number+=1
+	route.id="drawn-%d" % number
+	var issue: String=Routes.route_issue(route)
+	if not issue.is_empty(): return L.dynamic(issue)
+	var revisions: int=item.revisions.size()
+	definition().routes.append(route)
+	var result: String=new_revision(item_id,{"route":route.id},make_default)
+	if item.revisions.size()==revisions:
+		definition().routes.pop_back()
+		return result
+	main.set_status(result)
+	return ""
+
+func open_route_builder(item_id: String, focus_station: int) -> void:
+	var item: Dictionary=Items.find(definition().items,item_id)
+	var current: Dictionary=Routes.find_route(definition(),str(Items.revision(item,int(item.default_revision)).route))
+	var dialog=ConfirmationDialog.new()
+	dialog.title=L.f("Operations of %s",item.name)
+	dialog.ok_button_text=L.t("Save revision")
+	dialog.dialog_hide_on_ok=false # A refused drawing stays open to be put right.
+	var body=VBoxContainer.new()
+	dialog.add_child(body)
+	var effect=Label.new()
+	effect.name="Effect"
+	effect.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var intro=Label.new()
+	intro.text=L.t("Link what must finish before what. Operations with no link between them can run at the same time on different machines.")
+	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(intro)
+	body.add_child(effect)
+	var scroll=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.follow_focus=true
+	scroll.custom_minimum_size=Vector2(620,260) # Without a height of its own the drawing collapses to nothing.
+	body.add_child(scroll)
+	var builder=preload("res://game/ui/diagram_builder.gd").new()
+	builder.name="Operations"
+	builder.links=Routes.links(current)
+	builder.changed.connect(func():
+		var now: Dictionary=Routes.span(current)
+		var next: Dictionary=Routes.span(Routes.redrawn(current,builder.links))
+		effect.text=L.f("One piece: %dm of work, finished in %dm at the soonest (%dm the way you build it now).",[next.work,next.earliest,now.earliest]))
+	scroll.add_child(builder)
+	builder.setup(route_task(current))
+	var default_box=CheckBox.new()
+	default_box.name="make_default"
+	default_box.text=L.t("Build new work orders to it")
+	default_box.button_pressed=true
+	body.add_child(default_box)
+	dialog.confirmed.connect(func():
+		var refused: String=save_drawn_route(item_id,builder.links,default_box.button_pressed)
+		if not refused.is_empty():
+			effect.text=refused
+			return
+		dialog.queue_free()
+		show_page(focus_station))
+	Dialogs.present(main,dialog,Vector2i(760,520))
 
 func open_revision(item_id: String, focus_station: int) -> void:
 	var item: Dictionary=Items.find(definition().items,item_id)
@@ -949,6 +1031,7 @@ func show_page(focus_station: int=-1) -> void:
 					main.report_dialogs.report_link(L.f("Make %s rev %d the default for future orders",[item.name,number]),func(): main.set_status(set_default(id,number)); show_page(focus_station))
 			main.report_dialogs.report_link(L.f("Release a work order for %s (rev %d)",[item.name,int(item.default_revision)]),func(): open_release(id,focus_station))
 			main.report_dialogs.report_link(L.f("New revision of %s…",item.name),func(): open_revision(id,focus_station))
+			main.report_dialogs.report_link(L.f("Draw the operations of %s…",item.name),func(): open_route_builder(id,focus_station))
 			if item.revisions.size()>1: main.report_dialogs.report_navigation_link(L.f("Compare waste and resources for %s",item.name),reopen,func(): show_resources(id))
 	lines.append("")
 	lines.append(L.t("MACHINES"))

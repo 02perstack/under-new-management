@@ -161,6 +161,21 @@ static func run_control_challenge(model, id: int, control: String, budget: int, 
 		"per_worked_minute_lower":per_work_lower,"recognition_evidence":observable and delta>0.0 and per_work_lower,
 		"limits":["simulated_exposure_only","baseline_not_permission","no_injury_prediction","no_automatic_reward"]}
 
+## #538: what a control already fitted is preventing. Two copies run the same minutes, one as the floor is
+## and one with only this control taken away. `recognised` needs comparable work and less exposure for it.
+static func kept_control_effect(model, id: int, control: String, minutes: int) -> Dictionary:
+	var area: Dictionary=Hazards.find_area(model,id)
+	if area.is_empty() or control not in area.controls or minutes<1 or minutes>CHALLENGE_MAX_MINUTES: return {}
+	var bare=model.copy_model()
+	Hazards.find_area(bare,id).controls.erase(control)
+	var station: Dictionary=bare.s.stations[int(area.station)]
+	var added: int=int(Hazards.KINDS[area.kind].controls[control].minutes)
+	if added>0: station.control_minutes=maxi(0,int(station.get("control_minutes",0))-added)
+	var kept: Dictionary=Hazards.measure(model.copy_model(),id,"",minutes)
+	var without: Dictionary=Hazards.measure(bare,id,"",minutes)
+	return {"with":kept,"without":without,"avoided":maxf(0.0,float(without.exposure)-float(kept.exposure)),
+		"recognised":int(kept.worked_minutes)>0 and int(without.worked_minutes)>0 and float(kept.exposure)<float(without.exposure) and float(kept.per_worked_minute)<float(without.per_worked_minute)}
+
 # ------------------------------------------------------------------ Incident investigation (#446)
 
 static func incident(model, index: int) -> Dictionary:

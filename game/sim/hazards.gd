@@ -127,29 +127,30 @@ static func exposure_lines(model) -> Array:
 			", ".join(controls) if not controls.is_empty() else "none",sector_example(model,area.kind)])
 	return lines
 
+## Run `sample` (a copy) for `minutes`. A named control goes in at the first idle minute of the machine.
+static func measure(sample, id: int, control: String, minutes: int) -> Dictionary:
+	var area: Dictionary=find_area(sample,id)
+	var start: int=int(area.exposure)
+	var cash: float=float(sample.s.cash)
+	var completed: int=int(sample.s.completed)
+	var worked: int=int(sample.s.stations[int(area.station)].worked)
+	for minute in minutes:
+		if sample.shift_ended(): break
+		if control!="" and control not in find_area(sample,id).controls: apply_control(sample,id,control)
+		sample.tick()
+	area=find_area(sample,id)
+	var minutes_worked: int=int(sample.s.stations[int(area.station)].worked)-worked
+	var dose: float=float(int(area.exposure)-start)/100.0
+	return {"exposure":dose,"completed":int(sample.s.completed)-completed,"worked_minutes":minutes_worked,
+		"per_worked_minute":snappedf(dose/minutes_worked,0.01) if minutes_worked>0 else 0.0,"cash":float(sample.s.cash)-cash}
+
 ## Run the same orders with and without the control. Exposure is the index accrued over `minutes`.
 static func compare_control(model, id: int, control: String, minutes: int) -> Dictionary:
 	if find_area(model,id).is_empty() or not KINDS[find_area(model,id).kind].controls.has(control): return {"error":"Choose a recorded hazard area and one of its controls."}
 	var first=model.copy_model()
 	var second=model.copy_model()
-	## The control goes in at the first idle minute of the machine; both copies run the same minutes.
-	var measure=func(sample, fit: bool) -> Dictionary:
-		var area: Dictionary=find_area(sample,id)
-		var start: int=int(area.exposure)
-		var cash: float=float(sample.s.cash)
-		var completed: int=int(sample.s.completed)
-		var worked: int=int(sample.s.stations[int(area.station)].worked)
-		for minute in minutes:
-			if sample.shift_ended(): break
-			if fit and control not in find_area(sample,id).controls: apply_control(sample,id,control)
-			sample.tick()
-		area=find_area(sample,id)
-		var minutes_worked: int=int(sample.s.stations[int(area.station)].worked)-worked
-		var dose: float=float(int(area.exposure)-start)/100.0
-		return {"exposure":dose,"completed":int(sample.s.completed)-completed,"worked_minutes":minutes_worked,
-			"per_worked_minute":snappedf(dose/minutes_worked,0.01) if minutes_worked>0 else 0.0,"cash":float(sample.s.cash)-cash}
-	var a: Dictionary=measure.call(first,false)
-	var b: Dictionary=measure.call(second,true)
+	var a: Dictionary=measure(first,id,"",minutes)
+	var b: Dictionary=measure(second,id,control,minutes)
 	if control not in find_area(second,id).controls: return {"error":"The machine never stood idle long enough to fit the control."}
 	var before: float=a.exposure
 	var change: int=roundi(100.0*(b.exposure-before)/before) if before>0.0 else 0

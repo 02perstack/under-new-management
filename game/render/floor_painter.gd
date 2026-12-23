@@ -266,7 +266,8 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		for slope in [-1,1]:
 			var arm=Vector2(10,5*slope)*main.zoom
 			Batched.line(canvas,point-arm,point+arm,exclusion,2.0,true)
-	var marks: Dictionary=Model.SafetyWork.floor_marks(main.model)
+	# A safety walk (#533) hides the marks: they would give its findings away.
+	var marks: Dictionary={} if Model.SafetyWalk.active(main.model) else Model.SafetyWork.floor_marks(main.model)
 	for tile in marks:
 		var tone=Color("c9892c") if marks[tile]=="medium" else Color("b3342b")
 		diamond(main.floor_camera.iso(Vector2(tile)),Color(tone,0.22),tone,canvas)

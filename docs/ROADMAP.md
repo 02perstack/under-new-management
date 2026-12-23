@@ -10,7 +10,7 @@ Planned work, not promises and not dates. The owner's V1 scope decision is recor
 
 ## Then: training for workers
 
-- Workplace hazard situations and safety games (drafts exist; expert review pending).
+- Workplace hazard situations and safety games (24 sourced lessons and the safety games are playable as drafts; expert review pending).
 - Job roles on the floor, then team leaders and supervisors.
 - Post-release expert review of the safety material, per docs/REVIEW_POLICY.md ([#992](https://github.com/02perstack/under-new-management/issues/992)).
 

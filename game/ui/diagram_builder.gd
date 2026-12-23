@@ -1,11 +1,14 @@
 extends VBoxContainer
-## GRAPH screen (#989): the player picks two boxes and adds a link, removes links, and sees the diagram drawn left to
+## GRAPH screen (#989), used for the operations of the player's own product (production_surface.gd) and by method modules: the player picks two boxes and adds a link, removes links, and sees the diagram drawn left to
 ## right. The list of links is the text equivalent of the drawing; every control is an ordinary focusable control, so
 ## keyboard and controller work. Boxes are placed by how many links lead to them; position is never scored.
 const L=preload("res://game/ui/localization.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const TARGET=44
+
+## The links changed, or were first shown.
+signal changed
 
 var task: Dictionary={}
 var links: Array=[]
@@ -83,6 +86,7 @@ func refresh() -> void:
 	var ends: Array=boxes().values().map(func(r): return r.end)
 	drawing.custom_minimum_size=Vector2(ends.map(func(e): return e.x).max(),ends.map(func(e): return e.y).max())+Vector2(8,8) # a long chain widens the drawing so it scrolls
 	drawing.queue_redraw()
+	changed.emit()
 
 ## {id: Rect2}: a column per step along the longest chain of links into the box, stacked within the column.
 func boxes() -> Dictionary:

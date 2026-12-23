@@ -481,6 +481,13 @@ func batches_and_outside(game, surface):
 	var due_back: int=int(surface.task(task_id).outside.return_due)
 	check(due_back==game.model.s.minute+480 and page(game).contains("sent outside · due back at %dm" % due_back),"its send status and 480m lead time are shown")
 	check(surface.act(task_id,"receive").contains(str(due_back)),"it cannot return before its lead time")
+	# #1268: the same work back on its due minute is on time; due a minute earlier, it is late.
+	for case in [[due_back,false],[due_back-1,true]]:
+		var out: Dictionary=surface.task(task_id).duplicate(true)
+		out.outside.due=case[0]
+		check(surface.outside_text(out).contains("misses the due time")==case[1],"before it returns, only the late one misses its due time: "+surface.outside_text(out))
+		check(Routes.receive_outside(out,due_back).is_empty() and out.outside.status=="returned","the work returns at %dm" % due_back)
+		check(surface.outside_text(out)==("returned late at %dm, due %dm" % [due_back,due_back-1] if case[1] else "returned from outside processing"),"an on-time and a late return read apart: "+surface.outside_text(out))
 	game.model.s.minute=due_back
 	check(surface.act(task_id,"receive").is_empty() and surface.orders()[4].status=="complete" and int(surface.definition().staging.controls)==2,"it returns, completes the controls and stages them")
 	var returned_text: String=surface.outside_text(surface.task(task_id))

@@ -18,6 +18,7 @@ extends RefCounted
 ## tolerance_class, qualification, orientation ("any"|"fixed"), outside {lead_minutes}, consumes [{item, qty}].
 
 const Items=preload("res://game/sim/item_master.gd")
+const Diagram=preload("res://game/sim/diagram.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="production_definition"
 const MAX_ROUTES=64
@@ -120,6 +121,35 @@ static func order(route: Dictionary) -> Array:
 				progress=true
 				break
 	return placed
+
+## The operations and "comes before" links of a route, as the diagram builder draws them (#989).
+static func links(route: Dictionary) -> Array:
+	var out: Array=[]
+	for op in route.get("ops",[]):
+		for before in op.get("predecessors",[]): out.append([str(before),str(op.id)])
+	return out
+
+## The route with its operations put in the drawn order. Everything else about each operation is kept.
+static func redrawn(route: Dictionary, drawn: Array) -> Dictionary:
+	var out: Dictionary=route.duplicate(true)
+	var kept: Array=Diagram.reduced(drawn)
+	for op in out.ops: op.predecessors=kept.filter(func(l): return l[1]==op.id).map(func(l): return l[0])
+	return out
+
+## Minutes for one piece with nothing else in the way: all the work, and the longest chain of operations that must
+## follow each other, which is the soonest it can finish.
+static func span(route: Dictionary) -> Dictionary:
+	var index: Dictionary=op_index(route)
+	var done: Dictionary={}
+	var work: int=0
+	for id in order(route):
+		var op: Dictionary=index[id]
+		var minutes: int=int(op.get("outside",{}).get("lead_minutes",0))
+		for field in ["setup","first_piece","load","cycle","unload","cleanup"]: minutes+=int(op.get("time",{}).get(field,0))
+		minutes*=int(op.get("repeat",1))
+		work+=minutes
+		done[id]=minutes+int(op.get("predecessors",[]).map(func(p): return done[p]).reduce(func(a,b): return maxi(a,b),0))
+	return {"work":work,"earliest":int(done.values().reduce(func(a,b): return maxi(a,b),0))}
 
 static func ancestors(route: Dictionary, op_id: String) -> Array:
 	var index: Dictionary=op_index(route)

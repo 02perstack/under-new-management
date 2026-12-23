@@ -15895,7 +15895,7 @@
       "tests/safety_drills_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+    "next_action": "Opens from the Safety tabs (ACC-3662). Draft, not reviewed: a qualified person must check the content and wording. Not played by a person."
   },
   {
     "id": "ACC-2504",
@@ -15946,7 +15946,7 @@
       "tests/safety_walk_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No screen opens it yet. Draft, not reviewed: a qualified person must check the content and wording."
+    "next_action": "Opens from the Safety tabs (ACC-3663). Draft, not reviewed: a qualified person must check the content and wording. Not played by a person."
   },
   {
     "id": "ACC-1860",
@@ -17580,7 +17580,7 @@
       "tests/plant_hazard_lesson_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "No lesson qualifies today, so all are hidden. Sourcing stays with each lesson's issue (#497-#531)."
+    "next_action": "24 lessons qualify (ACC-3669). The first eight cases (#497-#504) stay hidden here because full method modules teach them."
   },
   {
     "id": "ACC-2652",
@@ -19422,7 +19422,7 @@
       "tests/quality_costs_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Sorting losses, return credits and mistake-proofing devices are classified but not exercised by the test. Not driven or reviewed by a person."
+    "next_action": "Sorting losses and mistake-proofing devices are classified but not exercised by the test. Not driven or reviewed by a person."
   },
   {
     "id": "ACC-3542",
@@ -21000,5 +21000,194 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks only. Not played or reviewed by a person. The cause of the original playtest stall is not proven."
+  },
+  {
+    "id": "ACC-3662",
+    "description": "A safety manager runs an emergency drill from the Safety tabs: pick a scenario, name wardens, run it against the crew on shift and read the gaps and fixes (#448)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite opens the tab, names a warden once, runs a drill and reads its result.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/drills.gd",
+      "game/sim/safety_drills.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_drills_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3663",
+    "description": "A manager walks the floor for hazards from the Safety tabs: what the game already knows is hidden on the floor and the hazard page during the walk, urgent stop warnings stay, and the debrief shows found and missed (#533)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite starts a walk, records a finding at the machine selected on the floor, checks the hidden evidence and reads the debrief.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/walk.gd",
+      "game/sim/safety_walk.gd",
+      "game/render/floor_painter.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_walk_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3664",
+    "description": "A manager rebuilds an event from its own records with the times hidden, then sees the real order, what stays uncertain and that order is not cause (#534)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite builds two reports at one machine, orders the cards, and reads the comparison and the listed uncertainty.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/event_chain.gd",
+      "game/sim/safety_evidence_exercises.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_evidence_exercises_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3665",
+    "description": "Players compare two safety controls on the same sample by trying each one, seeing the exposure with and without it before choosing (#535, #536)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite plans and runs a control trial, reads the comparison and checks the money and floor rules it promises.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/control_trial.gd",
+      "game/sim/safety_work.gd",
+      "game/sim/hazards.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3666",
+    "description": "Several people take different roles in one incident, each seeing only their own records, then agree a plan; the exercise changes nothing on the floor (#537)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite plays the roles, checks that each sees only its own records and compares the saved state before and after.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/team_exercise.gd",
+      "game/sim/safety_evidence_exercises.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_evidence_exercises_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3667",
+    "description": "A manager sees what a kept control has avoided, measured with and without it on the same sample, in place of a points reward (#538)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite keeps a control after a trial and reads its measured effect.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/control_trial.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3668",
+    "description": "A worker's safety idea is asked for, tried and fitted from the Safety tabs, and the worker is credited by name at the machine (#539)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "safety_play_screen_tests.gd: The suite asks a worker, tries the idea, fits it, and checks the credit and that it saves.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/safety_tabs/worker_ideas.gd",
+      "game/sim/safety_work.gd"
+    ],
+    "tests": [
+      "tests/safety_play_screen_tests.gd",
+      "tests/safety_work_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-3669",
+    "description": "24 workplace hazard lessons open to players, each with three university or institute sources plus New South Wales and federal OSHA guidance, labelled as not reviewed by a qualified person (#506-#513, #515-#522, #524-#531)",
+    "release": "v1",
+    "owner": "Safety management",
+    "acceptance": "plant_hazard_lesson_tests.gd: The lesson suite pins which lessons are sourced, checks each one's dated links and both jurisdictions, and checks the label in English and Spanish.",
+    "status": "implemented",
+    "sources": [
+      "Training/plant-hazards/draft-cases-506-510.json",
+      "Training/plant-hazards/draft-cases-511-516.json",
+      "Training/plant-hazards/draft-cases-517-521.json",
+      "Training/plant-hazards/draft-cases-522-527.json",
+      "Training/plant-hazards/draft-cases-528-531.json"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd",
+      "tests/plant_hazard_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Research-based, not reviewed by a qualified person, which each lesson's issue still needs. Not played by a person."
+  },
+  {
+    "id": "ACC-3670",
+    "description": "A workforce manager names a successor for each delegated duty, sees how ready they are from recorded practice, spends 20 minutes of both people's time on the handover, and sees each duty's covered and uncovered minutes next shift if a named person is away (#1288)",
+    "release": "v1",
+    "owner": "People and continuity",
+    "acceptance": "delegation_tests.gd: readiness follows practice, sign-off and handover; the handover takes both people off production; a ready successor acts when holder and backup are away; one backup named for two duties at once counts for one. people_surface_tests.gd drives the page by mouse in English and opens it in Spanish.",
+    "status": "implemented",
+    "sources": [
+      "game/sim/delegation.gd",
+      "game/ui/succession_page.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/delegation_tests.gd",
+      "tests/people_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. The 20 minutes is an invented teaching value."
+  },
+  {
+    "id": "ACC-3671",
+    "description": "A manufacturing manager draws the order of operations for their own product, sees the soonest a piece can finish against today's order, and new work orders run the drawing while released ones keep theirs (#989)",
+    "release": "v1",
+    "owner": "Production and routing",
+    "acceptance": "revision_editor_tests.gd: the drawing opens on the route in use; an unchanged drawing and an inspection placed before the work it checks are refused and stay open; two operations drawn side by side keep the same work and finish sooner; the saved revision, its first order, the old route and the save are checked.",
+    "status": "implemented",
+    "sources": [
+      "game/ui/diagram_builder.gd",
+      "game/sim/diagram.gd",
+      "game/sim/route_model.gd",
+      "game/ui/production_surface.gd"
+    ],
+    "tests": [
+      "tests/revision_editor_tests.gd",
+      "tests/diagram_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks only. Not played or reviewed by a person. Operations can be re-ordered but not added or removed yet."
   }
 ]

@@ -8,7 +8,7 @@ Each item below is in the source; none has been accepted by a person on a releas
 - **Learn:** Guided First Shift and a field guide.
 - **Play:** Casual Factory, Campaign, Industry Circuit, a daily seeded challenge, Sandbox practice and a market against three computer rivals.
 - **Train others:** a workshop scenario library and a timed workshop session for one case.
-- **Case files:** method cases and draft method modules, opened from the Learn menu (not reviewed by a subject expert). Draft plant hazard lessons are hidden until their sources are recorded.
+- **Case files:** method cases and draft method modules, opened from the Learn menu (not reviewed by a subject expert). Twenty-four draft hazard lessons are open; a lesson stays hidden until its three sources are recorded.
 - **Instructor screens,** reached from the shift report: learner record, cohort view and a certificate at a pass level; a draft 75-minute introductory session plan ([INTRO_SESSION.md](INTRO_SESSION.md)).
 - **Building:** build from the floor with a picture shelf, drag-drawn rooms and a mail-order catalogue.
 - **Create:** the site designer and data-only scenario packs.
@@ -16,7 +16,9 @@ Each item below is in the source; none has been accepted by a person on a releas
 - Three save slots, an autosave, a backup copy, portable save export and import, and a problem report file.
 - English and a Spanish pilot. Keyboard and mouse.
 - **Role days:** the production-operator day is playable under Learn; 39 more role days run as data but are not yet interactive player days. All remain draft, not reviewed.
-- **Safety management:** the Safety and quality desk now has authorised work, resource recovery, work design and ergonomics tabs. Emergency drills and the safety walk are still data/logic without screens (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
+- **Safety management:** ten tabs on the Safety and quality desk: authorised work, resource recovery, work design, ergonomics, emergency drills, a safety walk, rebuilding an event, a team exercise, trying a control and worker ideas (see [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)).
+- **Production routing:** draw which operations of your product must finish before which, and build new work orders that way.
+- **Succession plan:** name and prepare a successor for each delegated duty, and see which minutes of the next shift are uncovered if someone is away.
 
 ## Saves from earlier versions
 Promise approved by the owner on 19 December 2026 (#1023): every save ever made keeps loading in later versions. Current behaviour, tested in source:

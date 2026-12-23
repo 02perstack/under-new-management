@@ -38,11 +38,11 @@ You solve the problem first. Then the game tells you that what you did has a nam
 | Area | In the preview (draft lessons, not reviewed) |
 | --- | --- |
 | Improvement and problem solving | Lean, Kaizen, PDCA, Gemba walks, the eight wastes, 5S, standard work, DMAIC, A3, 8D, poka-yoke |
-| Flow and quality | Theory of Constraints, value stream mapping, SMED, heijunka, kanban, takt time, OEE, statistical process control |
+| Flow and quality | Drawing your own order of operations, Theory of Constraints, value stream mapping, SMED, heijunka, kanban, takt time, OEE, statistical process control |
 | Maintenance | TPM, asset criticality, RCM, FMECA, MTBF and MTTR, condition and risk based maintenance |
-| Safety | Stop work, hazards and controls, incident investigation, risk matrix, job safety analysis |
+| Safety | Stop work, hazards and controls, incident investigation, risk matrix, job safety analysis, emergency drills, hazard walks |
 | Supply and finance | Reorder points, ABC and XYZ, forecasting, full double-entry ledger, break-even, payback, NPV, IRR |
-| People | Cross-training, skills matrix, delegation, coaching, difficult conversations, huddles, Hoshin Kanri |
+| People | Cross-training, skills matrix, delegation, succession, coaching, difficult conversations, huddles, Hoshin Kanri |
 
 ![The Asset Criticality lesson: five machines scored for safety, output, quality and repair cost, then ranked](docs/media/method-lesson.png)
 
@@ -54,6 +54,8 @@ Most of these methods appear as decisions in the simulation. The deeper method l
 
 A worker reports a guard fault. That machine stops, the rest of the floor keeps working, and it restarts only after the control has been checked.
 
+You can also run an emergency drill, walk the floor for hazards, rebuild an event from its records, try a control on a copy of your floor, and put a worker's idea to the test. Twenty-four short hazard lessons, from noise and heat to lone work and damaged racking, cite university and regulator sources. None has been reviewed by a qualified person.
+
 ## For trainers
 
 Run a timed workshop, build your own sites and scenarios, package a case for a learning platform, or host a class market where teams compete. [See the training tools](docs/TRAINING.md)
@@ -63,7 +65,7 @@ Run a timed workshop, build your own sites and scenarios, package a case for a l
 The aim is affordable management training that reaches a college-level standard. That standard is still a draft, and no lesson meets it yet.
 
 1. **Next:** a browser version, so nobody has to install anything.
-2. **Then:** workplace hazard situations, and job roles from operator and apprentice to storeperson.
+2. **Then:** expert review of the hazard lessons, and job roles from operator and apprentice to storeperson.
 3. **Later:** more job roles, a wider catalogue of management methods, regional workplace law and more languages.
 
 [Full roadmap](docs/ROADMAP.md) · [Roadmap board](https://github.com/users/02perstack/projects/1) · [Start here](https://github.com/02perstack/under-new-management/issues/1185)
