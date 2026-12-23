@@ -240,5 +240,13 @@ func door() -> void:
 		signals.update_notice()
 		var bar: Dictionary=game.hud.caption_rows.filter(func(row): return row.cue=="late")[0]
 		check(int(bar.shown)>=0 and not signals.notice.get_global_rect().intersects(bar.panel.get_global_rect()),"%s: the notice does not cover the caption (%s, %s)" % [window,signals.notice.get_global_rect(),bar.panel.get_global_rect()])
+	# ACC-4982: the line lay over the orange button of the purchase page.
+	for panel in game.session_panels.panels():
+		panel.show()
+		signals.update_notice()
+		check(not signals.notice.visible,"no notice over an open page: "+str(panel.name))
+		panel.hide()
+	signals.update_notice()
+	check(signals.notice.visible,"back on the floor it shows again")
 	root.size=Vector2i(1440,900)
 	signals.now_ms=-1

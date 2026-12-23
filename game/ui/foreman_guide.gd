@@ -215,10 +215,10 @@ func draw_bubble(aim: Dictionary) -> void:
 	if aim.has("card"): spot=Vector2(aim.card.position.x-box_size.x-24.0 if anchor.x>view.x*0.5 else aim.card.end.x+24.0,anchor.y-box_size.y*0.5)
 	spot=Vector2(clampf(spot.x,8.0,view.x-box_size.x-8.0),clampf(spot.y,8.0,view.y-box_size.y-8.0))
 	var box: Rect2=Rect2(spot,box_size)
-	# The machine card opens over that spot, so then the bubble hangs below the machine and its name.
+	# The machine card opens over that spot, so then the bubble hangs below the machine and its name, or below the tile.
 	var card: Control=main.hud.worker_card
-	if aim.kind=="station" and card.visible and card.get_global_rect().intersects(box):
-		aim={"kind":"button","rect":aim.rect.grow_side(SIDE_BOTTOM,36.0)}
+	if aim.kind in ["station","tile"] and card.visible and card.get_global_rect().intersects(box):
+		aim={"kind":"button","rect":aim.rect.grow_side(SIDE_BOTTOM,36.0 if aim.kind=="station" else 0.0)}
 		box.position=Vector2(clampf(anchor.x-box_size.x*0.5,8.0,view.x-box_size.x-8.0),aim.rect.end.y+30.0)
 	# The tail points from the bubble at the marked target.
 	if aim.has("card"):

@@ -477,6 +477,7 @@ func foreman_move(foreman) -> void:
 	await settle()
 	check(game.moving and foreman.target().kind=="tile" and foreman.target().tile==foreman.move_tile() and button.theme_type_variation=="IconButton","then the taped tile: "+str(foreman.target()))
 	check(foreman.speech()==L.t("Now click the taped tile, closer to Cutting."),foreman.speech())
+	check(foreman.bubble.has_area() and not foreman.bubble.intersects(game.hud.worker_card.get_global_rect()),"nor does the machine card cover it then")
 	game.placement_tool.cancel_tool()
 	game.shell.guide_step=3
 	game.running=true
