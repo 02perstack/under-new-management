@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and read on 2026-12-21. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft control, storage and racking scenarios (#522, #524, #525, #526, #527). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and read on 2026-12-21. Issue #523 is a parent tracker for #524-#531 and has no case of its own. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -290,7 +290,7 @@
       "issue": 525,
       "title": "Gloves that do not suit the task",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Sharp edge",
       "situation": "Operators on the cleaning line wear thick gloves that slow their grip and tear on the sharp edge of the cutting tray. The supervisor says the gloves are the problem, and purchasing is looking at a cheaper pair.",
       "evidence_trail": [
         "Three gloves have torn at the tray edge in a fortnight, and the cuts reported were minor.",
@@ -311,7 +311,15 @@
             "benefit": "El riesgo de corte se elimina en la bandeja, y la elección de guantes se basa en la tarea real.",
             "cost": "La bandeja hay que cambiarla o repasarla, y la línea se para.",
             "debrief": "Quitar primero el peligro deja un trabajo menor para los guantes, que se eligen después según la tarea."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              17
+            ]
+          ]
         },
         {
           "id": "trial-and-review",
@@ -326,7 +334,15 @@
             "benefit": "La experiencia de los operarios guía la elección, y el borde de la bandeja se revisa durante la prueba.",
             "cost": "El riesgo de corte continúa durante la semana de prueba, y la prueba necesita un registro cuidadoso.",
             "debrief": "Una prueba es defendible cuando se hace junto a la corrección del peligro, no en lugar de ella. El ajuste y la destreza deben formar parte de la prueba, porque los guantes más gruesos pueden restar agarre."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              30
+            ]
+          ]
         },
         {
           "id": "cheaper-and-care",
@@ -341,7 +357,15 @@
             "benefit": "El coste baja y se cumple el objetivo de compras.",
             "cost": "El peligro de la bandeja sigue, y se pide a los operarios que controlen un riesgo de corte con su atención.",
             "debrief": "Pedir más cuidado deja el borde como está. Los guantes son la última barrera y no eliminan el peligro."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -428,6 +452,18 @@
       "basis": {
         "version": 1,
         "digest": "93f5a310b400d723"
+      },
+      "sim": {
+        "run_to": 45,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The week of the glove trial is played as 25 minutes. The model does not count cuts or dropped parts.",
+        "es": {
+          "note": "La semana de prueba de los guantes se representa en 25 minutos. El modelo no cuenta cortes ni piezas caídas."
+        }
       }
     },
     {
@@ -435,7 +471,7 @@
       "issue": 526,
       "title": "Containers collecting by the work",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Flammable liquid",
       "situation": "Solvent containers have started collecting by the assembly benches, some left open between jobs. The team says it is quicker to keep them close, and the storage cage is on the far side of the building.",
       "evidence_trail": [
         "Four solvent containers were found open at the benches on a walk round, two of them within reach of a heater.",
@@ -456,7 +492,15 @@
             "benefit": "La cantidad en cada mesa queda limitada, y las fuentes de ignición se mantienen alejadas.",
             "cost": "Los viajes al almacén cuestan tiempo, y el equipo tiene que planificar el disolvente del día.",
             "debrief": "Fijar límites de almacenamiento y cantidad por zona hace visible el riesgo y lo mantiene pequeño."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              12
+            ]
+          ]
         },
         {
           "id": "separate-and-limit",
@@ -471,7 +515,15 @@
             "benefit": "La ignición queda separada del disolvente mientras se organiza un almacén adecuado.",
             "cost": "La distribución de las mesas cambia, y el equipo pierde espacio durante un tiempo.",
             "debrief": "Separar y limitar cantidades es defendible como puente hacia un almacén adecuado, no como estado final."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              30
+            ]
+          ]
         },
         {
           "id": "leave-as-is",
@@ -486,7 +538,15 @@
             "benefit": "El trabajo es más rápido, y nadie tiene que cambiar cómo almacena nada.",
             "cost": "Los envases abiertos cerca de una fuente de calor pueden encenderse, y el equipo no tiene plan para ese caso.",
             "debrief": "Haber estado bien hasta ahora no es un plan de almacenamiento. La cantidad y el control de ignición deciden el riesgo."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -573,6 +633,18 @@
       "basis": {
         "version": 1,
         "digest": "bcc02f91521b6312"
+      },
+      "sim": {
+        "run_to": 45,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The walks to the storage cage and the amount of solvent are not in the model.",
+        "es": {
+          "note": "Los viajes al almacén de disolventes y la cantidad de disolvente no están en el modelo."
+        }
       }
     },
     {
@@ -580,7 +652,7 @@
       "issue": 527,
       "title": "A forklift clips the racking",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Racking",
       "situation": "A forklift clips an upright on a high rack, and the top beam sags. Pallets are still on the rack above the damaged bay, and the site is due to resume picking at seven.",
       "evidence_trail": [
         "The upright has a visible bend, and the beam is out of its clip on one side.",
@@ -601,7 +673,15 @@
             "benefit": "La carga se retira con seguridad, y el bastidor se juzga antes de volver a usarlo.",
             "cost": "La preparación se retrasa, y el equipo pasa a descargar con mucho cuidado.",
             "debrief": "Descargar bajo dirección y evaluar antes de reutilizar evita cargar el bastidor más allá de su estado. Mover paletas antes de valorar el daño puede ser en sí mismo peligroso."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              25
+            ]
+          ]
         },
         {
           "id": "cordon-and-specialist",
@@ -616,7 +696,15 @@
             "benefit": "El bastidor queda fuera de uso hasta que un especialista lo juzgue.",
             "cost": "El bastidor está fuera más tiempo, y las órdenes pasan a otra zona.",
             "debrief": "Mantener el bastidor fuera de uso hasta que un especialista lo juzgue es defendible cuando la descarga tampoco es claramente segura."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "reopen-and-avoid",
@@ -631,7 +719,15 @@
             "benefit": "La preparación empieza a tiempo y se cumple el calendario.",
             "cost": "Las paletas sobre la zona dañada se quedan, y la viga puede fallar mientras la gente trabaja debajo.",
             "debrief": "Pedir a la gente que evite una zona no hace seguro un bastidor dañado mientras sigue cargado."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -718,6 +814,18 @@
       "basis": {
         "version": 1,
         "digest": "de4698951644b1b5"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "Picking at the rack is played as one work place. The strength of the rack is not simulated.",
+        "es": {
+          "note": "La preparación de pedidos en la estantería se representa como un puesto de trabajo. La resistencia de la estantería no se simula."
+        }
       }
     }
   ]

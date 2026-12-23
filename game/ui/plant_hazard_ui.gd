@@ -6,6 +6,7 @@ const Module=preload("res://game/sim/method_module.gd")
 
 const L=preload("res://game/ui/localization.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const Lesson=preload("res://game/sim/hazard_lesson.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const DIR="res://Training/plant-hazards/"
 ## Lesson id -> the 3D model of the machine, thing or place it is about. Only here, not in the case files, and only where
@@ -24,7 +25,9 @@ static func cases() -> Array:
 		var doc=JSON.parse_string(FileAccess.get_file_as_string(DIR+file))
 		if doc is Dictionary and doc.get("cases") is Array:
 			for entry in doc.cases:
-				if entry is Dictionary and entry.has("id") and entry.get("responses") is Array: out.append(entry)
+				if entry is Dictionary and entry.has("id") and entry.get("responses") is Array:
+					entry.run=doc.get("run",{})
+					out.append(entry)
 	return out
 
 ## docs/REVIEW_POLICY.md tier 2: a player sees a lesson only once it records three different sources from a university or
@@ -79,6 +82,19 @@ static func remember(game, entry: Dictionary) -> void:
 	game.shell.campaign_progress.set_value("lesson_basis",str(entry.id),LegalBasis.version(entry))
 	if game.shell.campaign_progress.save(game.shell.CAMPAIGN_PROGRESS_PATH)!=OK: game.set_status(L.t("Could not save which version of this lesson you answered."))
 
+## What the chosen response did on a fresh floor, next to the other two; [] when the lesson is not played.
+static func measured_lines(entry: Dictionary, chosen: int) -> Array[String]:
+	if not Lesson.playable(entry): return []
+	var results: Array=entry.responses.map(func(response): return Lesson.play(entry,response))
+	var others: Array=range(results.size()).filter(func(index): return index!=chosen)
+	var lines: Array[String]=[L.t("Measured in the simulation")]
+	for fact in Lesson.shown(entry):
+		var value:=func(index: int) -> String: return L.money(results[index][fact]) if fact=="wages" else str(results[index][fact])
+		lines.append(L.f("- %s: %s (the other two responses: %s and %s)",[L.t(Lesson.FACTS[fact]),value.call(chosen),value.call(others[0]),value.call(others[1])]))
+	lines.append(L.t("The lesson sets when each step happens. The game counts the rest, on a separate workshop with four people."))
+	if entry.has("sim"): lines.append(str(text(entry.sim,"note")))
+	return lines
+
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
 	var entry: Dictionary=find_case(id,from)
 	if entry.is_empty(): return show_list(game,from)
@@ -98,6 +114,8 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		remember(game,entry)
 		lines.append("%s\n%s" % [str(text(response,"label")),L.t("A defensible response" if response.defensible else "Not a defensible response")])
 		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
+		var measured: Array[String]=measured_lines(entry,chosen)
+		if not measured.is_empty(): lines.append("\n".join(measured))
 		var follow: Dictionary=entry.get("follow_up",{})
 		if not follow.is_empty():
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])

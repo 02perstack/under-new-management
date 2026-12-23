@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened on 2026-12-21. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened on 2026-12-21. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -290,7 +290,7 @@
       "issue": 513,
       "title": "A cleaning task turns up a risk",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Biological",
       "situation": "A routine clean of a drain area uncovers a substance the team did not expect. A cleaner has a small graze on one hand and wants to finish before the shift ends.",
       "evidence_trail": [
         "The site hazard register does not list the drain area as a biological risk.",
@@ -311,7 +311,15 @@
             "benefit": "La exposición se detiene de inmediato, y el riesgo lo evalúan personas formadas para ello.",
             "cost": "El desagüe queda fuera de uso más tiempo y cambia el plan del turno.",
             "debrief": "Aislar primero protege a todos y deja que los especialistas juzguen el riesgo, no el equipo del momento. El rasguño de la persona de limpieza aún necesita lavado y una revisión médica."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              40
+            ]
+          ]
         },
         {
           "id": "support-and-contain",
@@ -326,7 +334,23 @@
             "benefit": "La persona recibe atención y el área queda contenida mientras se evalúa.",
             "cost": "El desagüe sigue cerrado y se pierde el calendario del lunes.",
             "debrief": "Atender a la persona y mantener el área cerrada es defendible porque se gestionan a la vez la persona y el peligro."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              50
+            ],
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              25
+            ]
+          ]
         },
         {
           "id": "finish-as-usual",
@@ -341,7 +365,15 @@
             "benefit": "El desagüe queda libre para el lunes y el calendario se cumple.",
             "cost": "Una sustancia que nadie ha identificado la manejan personas que quizá ya están expuestas.",
             "debrief": "Terminar como siempre trata una exposición desconocida como rutina e ignora a la persona que puede estar afectada."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -419,6 +451,19 @@
       "basis": {
         "version": 1,
         "digest": "8ab4c3ff8f35d27e"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The drain area is played as one work place. The model does not say what the substance is or what it does.",
+        "es": {
+          "note": "La zona del desagüe se representa como un puesto de trabajo. El modelo no dice qué es la sustancia ni qué efecto tiene."
+        }
       }
     },
     {

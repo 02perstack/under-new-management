@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and recorded on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and recorded on 2026-12-21. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -18,7 +18,7 @@
       "issue": 528,
       "title": "A controlled source in an inspection tool",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Radiation",
       "situation": "An inspection crew wants to use a portable gauge with a controlled radioactive source on a weld job next week. The gauge belongs to a contractor, and the crew lead has not seen a licence.",
       "evidence_trail": [
         "The gauge's label shows a licence number, but the licence itself has not been provided to the site.",
@@ -39,7 +39,15 @@
             "benefit": "El trabajo solo avanza con operadores con licencia, acceso controlado y registros completos.",
             "cost": "El trabajo se retrasa hasta que se completan las comprobaciones de licencia y acceso.",
             "debrief": "Confirmar primero licencias, acceso y registros es lo que mantiene controlada una fuente controlada. En Nueva Gales del Sur, la Autoridad de Protección Ambiental expide las licencias de radiación; en Estados Unidos, el material radiactivo con licencia corresponde a la Comisión Reguladora Nuclear o a un estado con acuerdo, no a OSHA (en la fecha de consulta)."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              25
+            ]
+          ]
         },
         {
           "id": "hold-and-secure",
@@ -54,7 +62,15 @@
             "benefit": "La planta obtiene un almacén seguro y una persona designada antes de usar la fuente.",
             "cost": "El calendario del contratista se retrasa y el coste sube.",
             "debrief": "Aplazar el trabajo hasta que existan un almacén seguro y una persona responsable es defendible cuando la planta aún no está preparada. Un almacén seguro significa cerrado con llave, con acceso limitado a personas autorizadas y un registro de quién saca el medidor."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "trust-contractor",
@@ -69,7 +85,15 @@
             "benefit": "El trabajo de soldadura mantiene la fecha, y el equipo no tiene que perseguir papeles.",
             "cost": "Una fuente controlada se usa sin comprobación de licencias ni almacenamiento seguro, y nadie en la planta puede demostrar quién es responsable.",
             "debrief": "La palabra de un contratista no es un registro de licencia. La planta debe ver la evidencia por sí misma."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -156,6 +180,18 @@
       "basis": {
         "version": 1,
         "digest": "29f49663b631bc94"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The weld job is played as one work place that waits for the checks. Dose is not simulated.",
+        "es": {
+          "note": "El trabajo de soldadura se representa como un puesto que espera las comprobaciones. La dosis no se simula."
+        }
       }
     },
     {

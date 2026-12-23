@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Draft site-emergency, change and contractor scenarios (#517-#521). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and checked on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+ "note": "Draft site-emergency, change and contractor scenarios (#517-#521). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and checked on 2026-12-21. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
  "jurisdiction_profiles": [
   "New South Wales",
   "federal OSHA (general industry)"
@@ -290,7 +290,7 @@
    "issue": 519,
    "title": "A storm warning and a full delivery day",
    "station": 0,
-   "sim_hazard": null,
+   "sim_hazard": "Severe weather",
    "situation": "A storm warning arrives mid-morning with deliveries due all afternoon. Trucks are loading in an open yard that has loose pallets and a tall stack of empty crates.",
    "evidence_trail": [
     "The warning gives a window of four hours from mid-afternoon, with gusts above the safe limit for the yard.",
@@ -311,7 +311,26 @@
       "benefit": "El patio queda seguro, la gente llega a casa antes del riesgo y las entregas se reprograman.",
       "cost": "Algunas entregas pasan al día siguiente.",
       "debrief": "Asegurar la planta y adelantar el turno protege a la gente donde el riesgo es mayor y dice la verdad a los clientes."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "report",
+       true,
+       12
+      ],
+      [
+       20,
+       "away",
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       41
+      ]
+     ]
     },
     {
      "id": "close-and-hold",
@@ -326,7 +345,15 @@
       "benefit": "El patio queda fuera de la ventana de riesgo y los clientes conocen la hora revisada.",
       "cost": "El patio está parado durante la ventana y los clientes no están contentos.",
       "debrief": "Cerrar durante la ventana es defendible cuando el peligro no puede gestionarse en la planta en ese tiempo."
-     }
+     },
+     "sim": [
+      [
+       20,
+       "report",
+       true,
+       50
+      ]
+     ]
     },
     {
      "id": "run-as-planned",
@@ -341,7 +368,15 @@
       "benefit": "Se cumple la promesa de entrega y el cliente queda satisfecho.",
       "cost": "Camiones y personas trabajan con rachas por encima del límite en un patio sin asegurar.",
       "debrief": "La seguridad del conductor no es un control. Mandan el patio y la ventana de riesgo. El nivel de viento que detiene el trabajo conviene acordarlo antes de ese día."
-     }
+     },
+     "sim": [
+      [
+       20,
+       "report",
+       false,
+       0
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -428,6 +463,19 @@
    "basis": {
     "version": 1,
     "digest": "679fce35825fad74"
+   },
+   "sim": {
+    "run_to": 60,
+    "facts": [
+     "exposed",
+     "held",
+     "away",
+     "output"
+    ],
+    "note": "The storm window runs from minute 20 to minute 50. The yard is played as one work place, and the wind is not simulated.",
+    "es": {
+     "note": "La tormenta dura del minuto 20 al 50. El patio se representa como un puesto de trabajo y el viento no se simula."
+    }
    }
   },
   {

@@ -101,7 +101,8 @@ static func restricted_tiles(state: Dictionary) -> Dictionary:
 
 const REPORTS="safety_reports"
 const REPORT_KINDS=["concern","near_miss"]
-const REPORT_HAZARDS=["Blocked access","Near miss","Guard fault","Spill","Lifting","Noise","Dust","Hot work","Stored energy","Vehicle crossing","Obstruction"]
+const REPORT_HAZARDS=["Blocked access","Near miss","Guard fault","Spill","Lifting","Noise","Dust","Hot work","Stored energy","Vehicle crossing","Obstruction",
+	"Chemical","Biological","Heat","Severe weather","Sharp edge","Flammable liquid","Racking","Radiation"]
 const ESCALATE_MINUTES=10
 const ESCALATION=["floor","gm","owner"]
 const LEVEL_TITLES=["Floor lead","General manager","Owner"]
