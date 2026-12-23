@@ -46,4 +46,10 @@ func run() -> void:
 	check(policy.counts.exposed_minutes>0 and not "\n".join(policy.log).contains("guard") and policy.debrief.contains("Sam had seen it"),"the loose guard stays out of the papers when the board asks about the policy")
 	check(bad_news.counts.exposed_minutes==0 and "\n".join(bad_news.log).contains("guard"),"asking for bad news brings the loose guard to the board")
 	check(RoleDay.play("board_director",[0,2,0,1,2]).counts.low_cash<1000 and RoleDay.play("board_director",[2,2,0,1,2]).counts.low_cash>=1000,"the same purchase breaks the reserve in the morning and keeps it in the evening")
+	# #466: the shorter way, not the faster people, brings the orders out; one-way traffic needs two ways.
+	var cleared: Dictionary=RoleDay.play("warehouse_manager",[0,0,1,1,1])
+	var blocked: Dictionary=RoleDay.play("warehouse_manager",[0,1,1,1,1])
+	check(cleared.counts.steps<blocked.counts.steps and cleared.counts.on_time>blocked.counts.on_time,"warehouse: with the opening free %d steps and %d orders on time, blocked %d and %d" % [cleared.counts.steps,cleared.counts.on_time,blocked.counts.steps,blocked.counts.on_time])
+	var one_way: Dictionary=RoleDay.play("warehouse_manager",[0,1,1,0,1])
+	check(one_way.log.any(func(line): return line.contains("Only the south opening is free")) and one_way.counts.nobody_hurt==0,"warehouse: one-way traffic is refused while only one opening is free, and the danger stays")
 	finish("management")
