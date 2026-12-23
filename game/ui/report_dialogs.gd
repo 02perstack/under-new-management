@@ -1799,6 +1799,7 @@ func show_report() -> void:
 	var traded: String=Insights.trade_off(main.model,main.ghost,main.shell.previous_attempt(main.model))
 	if not traded.is_empty(): head.append(traded)
 	if not main.session_ended(): head.append(Insights.suggestion(main.model))
+	load("res://game/ui/lesson_list.gd").add_report_link(main)
 	ReplayQuestion.add_link(main)
 	# A next shift without materials ships nothing on time, so then ordering is the big button and Continue the first link.
 	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)

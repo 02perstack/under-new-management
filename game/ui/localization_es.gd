@@ -10315,6 +10315,7 @@ const CLASSROOM={
 	"%s: %d lessons":"%s: %d módulos",
 	"Start here: %s":"Empieza aquí: %s",
 	"Continue: %s":"Continuar: %s",
+	"Lesson on this cause: %s":"Módulo sobre esta causa: %s",
 	"Your job":"Tu puesto","Your job: %s":"Tu puesto: %s",
 	"Folded":"Plegado","Unfolded":"Desplegado",
 	"Flow and waste":"Flujo y desperdicio",

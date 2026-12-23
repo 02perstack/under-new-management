@@ -12,6 +12,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const Player=preload("res://game/ui/module_player.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
 const PASSED="passed" # the journal keeps this day beside the days of the scenarios, so a new factory still knows it
 
 ## Each topic with its method ids or whole families of them (docs/planning/method-tiers.md). A full id wins over its family.
@@ -40,6 +41,12 @@ const FIRST={
 	"quality_manager":"qu1-control-charts","plant_manager":"hp11-safety-quality-cost-tradeoff","operations_director":"hp12-target-gaming",
 	"chief_people_officer":"hp8-bad-news-up","chief_commercial_officer":"cm5-service-level","chief_technology_officer":"le16-oee",
 	"chief_financial_officer":"fi4-break-even","chief_executive_officer":"hp8-bad-news-up","board_director":"sa4-human-performance-learning"}
+
+## The lessons that match a cause the shift report names (report_insights.gd cause_kind), the first to learn first. A cause without
+## a fitting lesson is left out: a missing machine is placed, not studied. A lesson that is not installed is passed over.
+const FOR_CAUSE={
+	"breakdown":["ma12-mtbf-mttr","hp9-operator-early-fault-finding"],"material":["su1-reorder-eoq","su3-demand-forecasting"],
+	"capacity":["le13-takt-line-balancing"],"wait":["le2-eight-wastes","le13-takt-line-balancing"],"wip":["pr11-wip-limits"]}
 
 static var open_topics: Dictionary={} # the topics the player unfolded, until the game closes
 
@@ -113,6 +120,26 @@ static func mark(kind: String, side: int) -> Texture2D:
 	if kind=="passed": ring+=line % "M27 11 L30 14 L35 8"
 	return UiTheme.picture(ring,Vector2i(side*2,side),Vector2(44,22))
 
+## The one lesson for a cause, {} when there is none.
+static func for_cause(model, kind: String) -> Dictionary: return first_open(model,FOR_CAUSE.get(kind,[]))
+
+## The first of these lessons that is installed and that the player has not passed, {} when there is none.
+static func first_open(model, ids: Array) -> Dictionary:
+	var practised: Dictionary=Journal.read().practised
+	for id in ids:
+		var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
+		if not loaded.has("error") and not progress(model,loaded.module,practised).passed: return loaded.module
+	return {}
+
+## A finished shift offers the lesson for its cause, first among its links.
+static func add_report_link(game) -> void:
+	var m: Dictionary=for_cause(game.model,Insights.cause_kind(game.model)) if game.session_ended() else {}
+	if m.is_empty(): return
+	var link: Button=game.report_link(L.f("Lesson on this cause: %s",[short_title(m)]),func(): Player.open(game,str(m.id)))
+	link.name="CauseLesson"
+	link.set_meta("navigates",true)
+	game.report_links.move_child(link,0)
+
 static func show(game) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("METHOD MODULES")
@@ -144,8 +171,12 @@ static func show(game) -> void:
 	for link in game.report_links.get_children():
 		link.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		link.custom_minimum_size.y=finger
+	# The rows of the list of jobs are as tall as the others: text plus the space around it.
+	var words: float=UiTheme.body_size(UiTheme.window_pixels(game.get_window()))*1.4
+	game.report_links.get_node("JobPicker").get_popup().add_theme_constant_override("v_separation",ceili(finger-words))
 	fill(ctx)
 	game.open_detail_report()
+	if game.session_panels.primary_action.visible: game.session_panels.primary_action.grab_focus()
 
 ## The words, marks and folds of every row, from what the player has done now.
 static func fill(ctx: Dictionary) -> void:

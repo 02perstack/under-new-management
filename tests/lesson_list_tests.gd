@@ -9,6 +9,9 @@ const Modules=preload("res://game/sim/method_modules.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const SAFETY=3
 
 var game
@@ -41,6 +44,8 @@ func run() -> void:
 	await new_player(all)
 	await player_with_work(all)
 	await passed_is_kept()
+	await jobs_on_a_phone()
+	await report_offer()
 	if failures.is_empty(): print("PASS: lesson list %d checks: ACC-4820 ACC-4821 ACC-4822 ACC-4823 ACC-4824" % checks)
 	game.queue_free()
 	await settle()
@@ -118,7 +123,7 @@ func player_with_work(all: Array) -> void:
 	await settle()
 	var dialog: AcceptDialog=game.find_child("ModulePlayer",true,false)
 	check(dialog!=null and " ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text)).contains(Module.DRAFT_LABEL.en),"the label stands on the lesson's own page")
-	set_practised({"sa2-risk-matrix/passed":Journal.today()})
+	set_practised({"sa2-risk-matrix/passed":Journal.today(),"ma1-asset-criticality/passed":"2026-01-04"})
 	dialog.queue_free()
 	await settle()
 	check(link("Lesson_sa2-risk-matrix").text=="Risk matrix and risk assessment · passed · Last practised today","the row is up to date after the lesson closes: "+link("Lesson_sa2-risk-matrix").text)
@@ -145,6 +150,72 @@ func passed_is_kept() -> void:
 		check(Journal.read().practised.has(id+"/passed")==(value=="900"),"only a passed lesson is kept as passed: "+value)
 	dialog.queue_free()
 	await settle()
+
+## The list of jobs scrolls at any size, so on a phone it keeps the text and the row height of the page around it.
+func jobs_on_a_phone() -> void:
+	root.size=Vector2i(844,390)
+	Player.show_list(game)
+	await settle()
+	var jobs: PopupMenu=link("JobPicker").get_popup()
+	link("JobPicker").show_popup()
+	await settle()
+	var pixels: Vector2i=UiTheme.window_pixels(root)
+	var words: int=jobs.get_theme_font_size("font_size")
+	check(words==UiTheme.body_size(pixels) and words>UiTheme.BODY_SIZE,"the jobs are as large as other text: %d" % words)
+	check(jobs.get_theme_font("font").get_height(words)+jobs.get_theme_constant("v_separation")>=UiTheme.on_screen(UiTheme.TARGET,pixels)-2,"a job is as tall as a finger")
+	jobs.hide()
+	# A menu that can show all its rows still shrinks its text to do so.
+	var short:=PopupMenu.new()
+	for i in 24: short.add_item(str(i))
+	game.add_child(short)
+	short.popup()
+	await settle()
+	check(short.get_theme_font_size("font_size")<words,"24 rows fit the screen: %d" % short.get_theme_font_size("font_size"))
+	short.queue_free()
+	root.size=Vector2i(1440,900)
+	await settle()
+
+## The report offers one lesson, and it is the lesson for the cause the report names.
+func report_offer() -> void:
+	set_practised({})
+	for kind in List.FOR_CAUSE: for id in List.FOR_CAUSE[kind]:
+		check(id=="pr11-wip-limits" or id in Module.list(),"an offered lesson exists: "+id) # pr11 comes with its own branch
+	check(List.first_open(game.model,["no-such-lesson"]).is_empty() and List.first_open(game.model,["no-such-lesson","le2-eight-wastes"]).id=="le2-eight-wastes","a lesson that is not installed is passed over")
+	check(List.for_cause(game.model,"").is_empty() and List.for_cause(game.model,"missing").is_empty(),"no lesson is made up for a cause without one")
+	var model=game.model
+	var job: Dictionary=model.s.jobs[0]
+	var kind: int=Model.ASSEMBLY
+	job.status="Waiting"
+	job.stage=kind
+	job.due=10
+	var stations: Array=model.s.stations.filter(func(station): return station.kind==kind)
+	game.show_report()
+	check(link("CauseLesson")==null,"nothing is offered while the shift runs")
+	model.s.minute=model.shift_limit()
+	game.ghost=null
+	for station in stations: station.broken=true
+	model.s.supply.spares=0
+	check(Insights.cause_kind(model)=="breakdown" and Insights.cause(model).contains("broken down"),"the word and the report name the same cause: "+Insights.cause_kind(model))
+	game.show_report()
+	await settle()
+	check(link("CauseLesson").text=="Lesson on this cause: MTBF, MTTR and failure rate","a breakdown offers the breakdown lesson")
+	link("CauseLesson").pressed.emit()
+	await settle()
+	var dialog: AcceptDialog=game.find_child("ModulePlayer",true,false)
+	check(dialog!=null and game.report_panel.visible,"it opens over the report, which stays")
+	dialog.queue_free()
+	await settle()
+	set_practised({"ma12-mtbf-mttr/passed":"2026-12-01"})
+	check(List.for_cause(model,"breakdown").id=="hp9-operator-early-fault-finding","a passed lesson makes way for the next")
+	set_practised({"ma12-mtbf-mttr/passed":"2026-12-01","hp9-operator-early-fault-finding/passed":"2026-12-01"})
+	check(List.for_cause(model,"breakdown").is_empty(),"nothing is offered when all are passed")
+	for station in stations: station.broken=false
+	job.status="Backlog"
+	job.stage=0
+	model.s.supply.stock=[0,0,0]
+	check(Insights.cause_kind(model)=="material" and List.for_cause(model,"material").id=="su1-reorder-eoq","missing material offers the reorder point: "+Insights.cause_kind(model))
+	for other in model.s.jobs: other.due=99999
+	check(Insights.cause_kind(model)=="" and Insights.cause(model)=="","no late order, no lesson")
 
 func set_practised(days: Dictionary) -> void:
 	Journal.store({"version":1,"notes":[],"practised":days})
