@@ -145,6 +145,7 @@ func human_performance() -> void:
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
 		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		for plan in cases[id].good: check(Rubric.misconceptions(m,book_of(m,{"a1":careful(m,Module.scenario(m,"a1"),plan)}),"en").is_empty(),id+": a sound plan names no misconception")
 		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),cases[id].good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
 		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
@@ -274,6 +275,7 @@ func people_modules() -> void:
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
 		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		for plan in c.good: check(Rubric.misconceptions(m,book_of(m,{"a1":plan_for.call(plan)}),"en").is_empty(),id+": a sound plan names no misconception")
 		var other: Dictionary=Module.check_task(m,"a1",plan_for.call(c.good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]) and c.good[0]!=c.good[1],id+": a second, different plan passes too "+str(other))
 		for criterion in c.bad:
