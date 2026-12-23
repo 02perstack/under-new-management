@@ -101,6 +101,7 @@ func engine() -> void:
 	check(Conversation.play(task,["z"]).lost and not Conversation.check(task,["z"],"en").metrics.complete,"a line that is not on offer ends nothing")
 	var twice: Dictionary=task.duplicate(true)
 	twice.turns[0]["times"]=2
+	twice.best=["b","a"]
 	check(Conversation.play(twice,["b"]).time==2 and Conversation.play(twice,["b"]).options.map(func(o): return o.id)==["a"],"a turn that comes twice offers each line once")
 	check(Conversation.play(twice,["b","b"]).lost and Conversation.play(twice,["b","a"]).done and Conversation.issue(twice)=="","and then the talk goes on")
 	check(not Conversation.check(task,[],"en").metrics["ok.g"] and Conversation.check(task,[],"en").metrics.keys().all(func(k): return not k.begins_with("misconception.")),"an empty talk meets nothing and names nothing")

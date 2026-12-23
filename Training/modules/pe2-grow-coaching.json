@@ -285,7 +285,7 @@
 								"replies": [
 									{
 										"text": {
-											"en": "Why. I don't do this sort of thing.",
+											"en": "Why it happened. This isn't like me.",
 											"es": "El porqué. A mí esto no me pasa."
 										}
 									}
@@ -1759,8 +1759,8 @@
 					{
 						"id": "fair",
 						"text": {
-							"en": "Theo did not have to guess what nobody had shown him.",
-							"es": "Theo no tuvo que adivinar lo que nadie le había enseñado."
+							"en": "You asked Theo nothing that he could not know.",
+							"es": "No le preguntaste a Theo nada que no pudiera saber."
 						},
 						"if": {
 							"not": [
@@ -1768,8 +1768,8 @@
 							]
 						},
 						"why": {
-							"en": "Ask about what he has seen. Do not ask about what he cannot know.",
-							"es": "Pregunta por lo que ha visto. No preguntes por lo que no puede saber."
+							"en": "He had to guess. Ask about what he has seen, and show him the rest.",
+							"es": "Tuvo que adivinar. Pregunta por lo que ha visto y enséñale lo demás."
 						}
 					},
 					{
