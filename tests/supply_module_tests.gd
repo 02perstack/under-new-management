@@ -215,7 +215,8 @@ func run() -> void:
 		for key in spec.answer.cells:
 			var acc=spec.answer.cells[key].accept[0]
 			cells[key]=(float(acc.min)+float(acc.max))/2.0 if acc is Dictionary else acc
-			bad[key]=0.0 if acc is Dictionary else "Z"
+			# any option the answer does not accept, as a player would pick it
+			bad[key]=0.0 if acc is Dictionary else spec.columns.filter(func(c): return c.id==key.get_slice(".",1))[0].choices.filter(func(o): return not o.id in spec.answer.cells[key].accept)[0].id
 		var order: Array=spec.rows.map(func(r): return r.id)
 		if spec.has("rank"): order=spec.answer.rank.accept[0].duplicate()
 		var reverse: Array=order.duplicate()
@@ -249,6 +250,19 @@ func run() -> void:
 	for v in values:
 		run_sum+=v
 		classes.append("A" if run_sum/total<=0.80+1e-9 else ("B" if run_sum/total<=0.95+1e-9 else "C"))
+	# Published example: University of Kentucky course notes, five items of $80,000, $10,000, $5,000, $3,000 and $2,000: classes A B B C C.
+	var uky: Array=[]
+	var uky_sum: float=0.0
+	for v in [80000.0,10000.0,5000.0,3000.0,2000.0]:
+		uky_sum+=v
+		uky.append("A" if uky_sum/100000.0<=0.80+1e-9 else ("B" if uky_sum/100000.0<=0.95+1e-9 else "C"))
+	check(uky==["A","B","B","C","C"],"SU2 published: the same limits give the printed classes A B B C C")
+	# Each row label states the units and price that make its value, so the learner can work it out.
+	var figures:=RegEx.create_from_string("([0-9,]+) (?:rolls |boxes )?a year at \\$([0-9.,]+)")
+	for r in m2.registers.abc.rows:
+		var f: RegExMatch=figures.search(r.label.en)
+		var v: Dictionary=m2.registers.abc.answer.cells[r.id+".value"].accept[0]
+		check(f!=null and near(float(f.get_string(1).replace(",",""))*float(f.get_string(2).replace(",","")),(v.min+v.max)/2.0,0.01),"SU2 s1: units times price gives the value of "+r.label.en)
 	check(near(total,100000.0,0.01) and classes==["A","A","B","B","C","C","C","C"],"SU2 s1: running shares 50, 80, 90, 95, ... give A A B B C C C C")
 	# Published figures: Stojanovic and Regodic, Acta Polytechnica Hungarica 14(5), 2017, table 6: mean, standard deviation, variation coefficient.
 	var printed: Dictionary={"i38":0.25,"i19":0.34,"i44":0.65,"i16":1.13}

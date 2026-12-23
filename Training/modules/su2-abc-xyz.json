@@ -75,6 +75,14 @@
 			"url": "https://acta.uni-obuda.hu/Stojanovic_Regodic_76.pdf",
 			"jurisdiction": "Serbia",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "University of Kentucky, 'Inventory Management Definition', course notes page (no author or date shown)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.uky.edu/~dsianita/300/inventory.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -111,8 +119,8 @@
 				"es": "Clasificar ocho artículos por valor"
 			},
 			"brief": {
-				"en": "Work out each item's yearly value (units x price) for the eight stock items. Rank them from largest to smallest. Then class them: A = items up to a running total of 80% of all value, B = up to 95%, C = the rest (exactly 80% or 95% belongs to the lower class).",
-				"es": "Calcula el valor anual (unidades x precio) de ocho artículos. Ordénalos de mayor a menor. Luego clasifícalos: A = artículos hasta un acumulado de 80% del valor total, B = hasta 95%, C = el resto (exactamente 80% o 95% pertenece a la clase menor)."
+				"en": "Work out each item's yearly value (units x price) for the eight stock items. Rank them from largest to smallest. Then class them: A = items up to a running total of 80% of all value, B = up to 95%, C = the rest (an item that lands exactly on 80% is still A, and one exactly on 95% is still B).",
+				"es": "Calcula el valor anual (unidades x precio) de ocho artículos. Ordénalos de mayor a menor. Luego clasifícalos: A = artículos hasta un acumulado de 80% del valor total, B = hasta 95%, C = el resto (un artículo que cae justo en 80% sigue siendo A, y uno justo en 95% sigue siendo B)."
 			},
 			"data": {
 				"total_value": 100000
@@ -227,8 +235,8 @@
 				}
 			},
 			"imperfect": {
-				"en": "Twelve months include one year-end stock-out for motor starters. A rule that is wrong ties up cash in the A items or stops a line.",
-				"es": "Los doce meses incluyen un faltante de fin de año en arranques de motor. Una regla equivocada inmoviliza efectivo en los A o detiene una línea."
+				"en": "Twelve months include one year-end stock-out for motor starters. A rule that is wrong ties up cash in the A items or stops a line. The months come from a different year than the yearly totals in the first task.",
+				"es": "Los doce meses incluyen un faltante de fin de año en arranques de motor. Una regla equivocada inmoviliza efectivo en los A o detiene una línea. Los meses son de un año distinto al de los totales anuales de la primera tarea."
 			},
 			"task": {
 				"type": "register",
@@ -505,29 +513,29 @@
 				{
 					"id": "h",
 					"label": {
-						"en": "Labels: 2,000 a year at $0.2",
-						"es": "Etiquetas: 2,000 al año a $0.2"
+						"en": "Labels: 100 rolls a year at $4",
+						"es": "Etiquetas: 100 rollos al año a $4"
 					}
 				},
 				{
 					"id": "c",
 					"label": {
-						"en": "Hydraulic seals: 2,500 a year at $4",
-						"es": "Sellos hidráulicos: 2,500 al año a $4"
+						"en": "Hydraulic seals: 800 a year at $12.50",
+						"es": "Sellos hidráulicos: 800 al año a $12.50"
 					}
 				},
 				{
 					"id": "a",
 					"label": {
-						"en": "Pump kits: 400 a year at $125",
-						"es": "Kits de bomba: 400 al año a $125"
+						"en": "Pump kits: 1,250 a year at $40",
+						"es": "Kits de bomba: 1,250 al año a $40"
 					}
 				},
 				{
 					"id": "e",
 					"label": {
-						"en": "Gloves: 5,000 a year at $0.5",
-						"es": "Guantes: 5,000 al año a $0.5"
+						"en": "Gloves: 250 boxes a year at $10",
+						"es": "Guantes: 250 cajas al año a $10"
 					}
 				},
 				{
@@ -540,22 +548,22 @@
 				{
 					"id": "g",
 					"label": {
-						"en": "Bolts: 6,000 a year at $0.1",
-						"es": "Tornillos: 6,000 al año a $0.1"
+						"en": "Bolts: 6,000 a year at $0.10",
+						"es": "Tornillos: 6,000 al año a $0.10"
 					}
 				},
 				{
 					"id": "d",
 					"label": {
-						"en": "Filters: 2,000 a year at $2.5",
-						"es": "Filtros: 2,000 al año a $2.5"
+						"en": "Filters: 625 a year at $8",
+						"es": "Filtros: 625 al año a $8"
 					}
 				},
 				{
 					"id": "f",
 					"label": {
-						"en": "Fuses: 3,000 a year at $0.5",
-						"es": "Fusibles: 3,000 al año a $0.5"
+						"en": "Spare gearbox: 1 a year at $1,500",
+						"es": "Caja reductora de repuesto: 1 al año a $1,500"
 					}
 				}
 			],
@@ -1834,8 +1842,25 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "rank_ok",
-						"eq": false
+						"metric": "pick.f.abc",
+						"in": [
+							"A",
+							"B"
+						]
+					},
+					{
+						"metric": "pick.g.abc",
+						"in": [
+							"A",
+							"B"
+						]
+					},
+					{
+						"metric": "pick.x4.abc",
+						"in": [
+							"A",
+							"B"
+						]
 					}
 				]
 			}
@@ -1857,12 +1882,23 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.b.xyz",
-						"eq": false
+						"metric": "misconception.cv_confused",
+						"eq": true
 					},
 					{
-						"metric": "ok.a.xyz",
-						"eq": false
+						"metric": "pick.a.xyz",
+						"in": [
+							"Y",
+							"Z"
+						]
+					},
+					{
+						"metric": "pick.b.xyz",
+						"eq": "X"
+					},
+					{
+						"metric": "pick.h.xyz",
+						"eq": "X"
 					}
 				]
 			}
@@ -1878,13 +1914,24 @@
 				"es": "ABC trata de dinero. Un artículo barato que detiene la atención o una línea necesita un mínimo de existencias sea cual sea su clase."
 			},
 			"exposed_by": [
+				"s4",
 				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.x4.rule",
-						"eq": false
+						"metric": "pick.x4.rule",
+						"in": [
+							"to_order",
+							"forecast_buy"
+						]
+					},
+					{
+						"metric": "pick.estop.rule",
+						"in": [
+							"to_order",
+							"forecast_buy"
+						]
 					}
 				]
 			}
@@ -1954,6 +2001,14 @@
 			{
 				"cite": "Stojanović, M. and Regodić, D. (University of Singidunum), 'The Significance of the Integrated Multicriteria ABC-XYZ Method for the Inventory Management Process', Acta Polytechnica Hungarica 14(5), 2017, section 2 and section 3, Table 6",
 				"status": "confirmed"
+			},
+			{
+				"cite": "University of Kentucky, 'Inventory Management Definition', course notes page (no author or date shown)",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://www.uky.edu/~dsianita/300/inventory.html",
+				"jurisdiction": "United States",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [
