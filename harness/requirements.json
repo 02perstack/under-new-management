@@ -28908,5 +28908,50 @@
     ],
     "dependencies": [],
     "next_action": "No person has played it yet."
+  },
+  {
+    "id": "ACC-5190",
+    "description": "#752: lesson FI12, special order at a low price, is playable in both languages",
+    "acceptance": "plan_cash_modules_tests.gd fi12(): four rising cases and an unfamiliar one; one sum gives the published results of OpenStax 10.2 (lowest price $1,850), Penn State ACCTG 211 ($500) and Saylor 7.6 ($200; $150 with room, -$450 when full) and the lesson's own answers; all 64 sets of answers to the six requests are counted, two pass, and both refuse the largest order, the hope of a later order and the dealer. misconception_exposure_tests.gd: each of the eight mistakes is named by a wrong answer. lazy_plans_tests.gd: one answer everywhere never passes.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi12-special-order.json"
+    ],
+    "tests": [
+      "tests/plan_cash_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd",
+      "tests/module_player_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A finance teacher must check the lesson; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5195",
+    "description": "#62: orders of the shipped cases have Spanish names on every page",
+    "acceptance": "localization_coverage_tests.gd order_names(): every order in Training/*.json has a Spanish name, with its number kept; a name that a player typed stays; no page puts an order's name into a sentence without L.job or L.dynamic.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/localization_es.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/delivery_request_ui.gd",
+      "game/ui/ghost_promise_review.gd",
+      "game/ui/session_debrief.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish reader must check the names."
   }
 ]

@@ -2,6 +2,10 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## A lesson on low offers, and Spanish order names (23 December)
+- New lesson FI12: a customer offers less than your cost sheet says. Find what the order really changes, see what happens when the press is full, and answer six requests so that they pay for a new filter.
+- Spanish: the orders of all shipped cases have Spanish names, on every page and in the order search.
+
 ## A fishbone lesson, and small faults a player meets (23 December)
 - New lesson QU9: Pareto, fishbone and scatter plot. Take a tall bar apart, find the costly fault behind it, and hang six causes on a fishbone diagram that shows which ones somebody has seen, which were only told and which are a guess. Then plan who confirms what.
 - Numbers you type are read the way your language writes them, in lessons, number boxes and the planner. An entry that can mean two numbers is asked about.
