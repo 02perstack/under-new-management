@@ -95,6 +95,10 @@ func run() -> void:
 	bad_order.order=["labeller","crane","press","packer","compressor"]
 	check(not Module.check_task(c,"s1",{"state":bad_order},"en").metrics.rank_consistent,"MA1: an order that ignores the player's own numbers is not consistent")
 	# The criticality numbers worked by hand: press 4x4+3x5+2x3+4 = 41, crane 36, boiler 39, furnace 46.
+	for pair in [["s3","hoist","repair",4,3],["f1","mri","output",4,5],["f1","autoclave","output",4,3]]: # $3,000, $800 an hour and $700 an hour, read on the module's own guide
+		for given in [pair[3],pair[4]]:
+			var at: Dictionary=model_state(c,pair[0],func(spec,state): Reg.set_cell(spec,state,pair[1],pair[2],given))
+			check(Module.check_task(c,pair[0],{"state":at},"en").metrics["ok.%s.%s" % [pair[1],pair[2]]]==(given==pair[3]),"MA1 %s: %s %s scored %d" % [pair[0],pair[1],pair[2],given])
 	var state1: Dictionary=model_state(c,"s1")
 	check(Reg.computed(c_spec,state1,"press","crit")==41.0 and Reg.computed(c_spec,state1,"crane","crit")==36.0,"MA1 s1: press 41 and crane 36 by hand")
 	check(Reg.computed(Module.register_spec(c,"s3"),model_state(c,"s3"),"furnace","crit")==46.0 and Reg.computed(Module.register_spec(c,"s2"),model_state(c,"s2"),"boiler","crit")==39.0,"MA1: furnace 46 and boiler 39 by hand")
@@ -160,6 +164,11 @@ func run() -> void:
 ## occurrence x severity printed as 21, 12, 8 and 14. Modes A (4,4,4) and B (10,2,3) are this module's own.
 func ma3_template(m: Dictionary) -> void:
 	check("create" in m.outcomes.map(func(o): return o.bloom) and m.disagreements.size()>=2,"MA3: a create outcome and two disagreements")
+	# PTC help, RPN Calculation Examples, Example 1, as printed: 1 x 2 x 3 = 6 and 4 x 5 x 6 = 120.
+	for row in [[1,2,3,6.0],[4,5,6,120.0]]:
+		var rated: Dictionary=model_state(m,"s1",func(spec,state):
+			for i in 3: Reg.set_cell(spec,state,"hose",["sev","occ","det"][i],row[i]))
+		check(Reg.computed(Module.register_spec(m,"s1"),rated,"hose","rpn")==row[3],"MA3: the published RPN %d" % row[3])
 	var items: Array=Module.scenario(m,"w1").task.items
 	check(items.map(func(i): return int(Module.expected_value(i)))==[21,12,8,14,64,60,10],"MA3 w1: the published 21, 12, 8, 14, then 64 against 60")
 	check(Module.check_task(m,"w1",{"values":{"first":4}},"en").metrics["misconception.rpn_alone_decides"],"MA3 w1: acting on the bigger product is named")
@@ -201,6 +210,9 @@ func ma8_template() -> void:
 	var rail: Dictionary=model_values(Module.scenario(m,"w1").task)
 	check(int(rail.safety)==750000 and int(rail.failure)==790000 and absf(float(rail.per_interval)-5.0/1.2)<0.05,"MA8 w1: the published 750,000 and 790,000, and 1.2 years into 5")
 	check(Module.check_task(m,"w1",{"values":{"per_interval":1}},"en").metrics["misconception.interval_ignored"],"MA8 w1: one check per warning period is named")
+	# Assis and Marques (2021), section 3, as printed: P-F 500 h less M-F 50 h leaves 450 h. Same step as s1: warning less repair lead time.
+	var usable: Dictionary=model_values(Module.scenario(m,"s1").task)
+	check(500-50==450 and usable.vib_usable==6-4 and usable.oil_usable==9-4,"MA8 s1: usable warning is warning less the time to act")
 	var good: Dictionary={"bearing":"oil","gear":"oil","terminal":"thermo","gland":"ultra","fan":"rtf"}
 	var other: Dictionary={"bearing":"vib","gear":"vib","terminal":"thermo","gland":"ultra","fan":"rtf"}
 	for plan in [good,other]:
@@ -242,12 +254,17 @@ func m3_common(m: Dictionary) -> void:
 func maintenance_3() -> void:
 	# MA5. Universiti Teknologi Malaysia, SMN 4842 TPM slides, Example 1, as printed: availability 87%, performance 50%,
 	# quality 98%, OEE 42.6%.
-	var a: Dictionary=Walk.walk(self,"ma5-tpm-six-losses.json",5,false) # two older slip ids differ from their misconception ids
+	var a: Dictionary=Walk.walk(self,"ma5-tpm-six-losses.json",6)
 	var m: Dictionary=a.module
 	m3_common(m)
 	var v: Dictionary=Walk.right(Module.scenario(m,"w1"))
 	check(roundi(v.availability*100)==87 and roundi(v.performance*100)==50 and roundi(v.quality*100)==98 and roundi(v.oee*1000)==426,"MA5: the printed Example 1 figures: "+str(v))
 	check(absf((920.0-120.0)/920.0*(800.0/(800.0*2.0))*((800.0-10.0-6.0)/800.0)-v.oee)<0.001,"MA5: they follow from the printed facts")
+	for minutes in [30.0,50.0]: # the log says 30 to 50 min: both ends are defensible
+		var run_min: float=480.0-minutes-30.0
+		check(Module.check_task(m,"s2",{"values":Walk.right(Module.scenario(m,"s2")).merged({"availability":run_min/480.0,"performance":360.0/run_min},true)},"en").metrics.items_pct==100.0,"MA5 s2: a breakdown of %d min is accepted" % minutes)
+	v=Walk.right(Module.scenario(m,"s4"))
+	check(absf(343.0/480.0-v.oee_before)<0.0001 and absf((430.0/480.0)*(380.0/430.0)*(372.0/380.0)-v.oee_after)<0.0001 and v.speed==(430-380)-(390-350) and v.packs==372-343 and v.net==29*60*4-120*50,"MA5 s4: losses, OEE, packs and money follow from the two records: "+str(v))
 	var one: Dictionary={"stops":"care","setup":"project","scrap":"care","press":"none","guard":"planned"}
 	var two: Dictionary={"stops":"planned","setup":"project","scrap":"none","press":"none","guard":"planned"}
 	var r: Dictionary=m3_plan(m,"c1","action",one)
@@ -336,6 +353,10 @@ func availability_modules() -> void:
 	# --- MA12 MTBF with units still running.
 	var a: Dictionary=Module.load_file(Module.DIR+"ma12-mtbf-mttr.json").get("module",{})
 	check(not a.is_empty() and Module.sourced(a) and not Module.is_reviewed(a) and Module.spanish_gaps(a).is_empty(),"MA12 loads, sourced, never reviewed, in both languages")
+	# Reliamag, "How to Calculate MTBF and MTTR" (7 December 2026), as printed: 714 h and 3.33 h give 99.54%; 1,040 scheduled
+	# hours, 5 failures and 15 h of repair give an MTBF of 205 h and an MTTR of 3 h, so 1,025 running hours expect 15 h down.
+	check(absf(Stats.availability(714.0,10.0/3.0)*100.0-99.54)<0.005 and is_equal_approx(1025.0/205.0*3.0,15.0),"MA11 and MA12: published availability and downtime")
+	check(absf(8000.0/1725.0*10.0-Walk.right(Module.scenario(a,"s2")).down_a)<0.001,"MA12 s2: downtime by the same step")
 	# Breneman, ASQ Reliability Division "Reliability Testing" slides, Example 1 prints 55.7 days, Example 2 prints 62.4 days.
 	var gyro: Dictionary={}
 	for item in Module.scenario(a,"w1").task.items: gyro[item.id]=float(Module.expected_value(item))
@@ -379,6 +400,9 @@ func full_marks(m: Dictionary, special: Dictionary) -> void:
 
 ## MA9 (#577) and HP9 (#979).
 func task_review_modules() -> void:
+	# Fiix, "Preventive maintenance compliance (PMC)" (14 July 2015), as printed: 40 of 50 jobs is 80%. MA9 s2 uses the same step.
+	var review: Dictionary=load_module("ma9-pm-optimisation")
+	check(40.0/50.0*100.0==80.0 and Walk.right(Module.scenario(review,"s2")).comp0==30.0/40.0*100.0,"MA9 s2: compliance is jobs done on time over jobs due")
 	# MA9 (#577): grouping example as printed by Wildeman, Dekker and Smit (Econometric Institute report): 13 x 15 = 195,
 	# penalty 3.76, total savings 191.24, about 4.03% of 4740. HP9 (#979): Mendes et al. (2023), Processes 11(7) 1956:
 	# 14 h of 105 h stopped = 86.7%; after, 7.6 h = 92.8%, average repair 0.8 h.
