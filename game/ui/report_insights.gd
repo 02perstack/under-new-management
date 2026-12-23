@@ -51,6 +51,9 @@ static func verdict(model, ghost) -> String:
 static func cause(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return ""
+	var starved: Array=without_material(model)
+	if not starved.is_empty():
+		return L.f("%d of %d missed orders had no material.",[starved.size(),late_orders(model).size()])+" "+L.dynamic(model.reason(starved[0]))+"\n"+L.f("Try next: %s",L.t("Save a copy, buy the missing material earlier and compare." if before_next_shift(model).is_empty() else "Order what the next shift needs"))
 	var open: String="" if worst.status=="Delivered" else suggestion(model)
 	if open.contains("\n"): return open
 	var waits: Dictionary=late_waits(model)
@@ -63,6 +66,7 @@ static func cause(model) -> String:
 static func cause_kind(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return ""
+	if not without_material(model).is_empty(): return "material"
 	var kind: String="" if worst.status=="Delivered" else holdup(model,worst)
 	return kind if kind!="" or longest_wait(late_waits(model))<0 else "wait"
 
@@ -77,8 +81,8 @@ static func longest_wait(waits: Dictionary) -> int:
 	return longest if longest>=0 and waits[longest]>=LATE_WAIT_MINUTES else -1
 
 ## Minutes the late orders took to get a place at each kind of machine, beyond the quickest order of this shift: {kind: minutes}.
-## Read from the orders' own records, so a step only one order reached counts nothing.
-static func late_waits(model) -> Dictionary:
+## Read from the orders' own records, so a step only one order reached counts nothing. `only` names one late order's id.
+static func late_waits(model, only: int=-1) -> Dictionary:
 	var quickest: Dictionary={}
 	var rows: Array=[]
 	for job in model.s.jobs:
@@ -95,7 +99,7 @@ static func late_waits(model) -> Dictionary:
 				var key: String="%s>%d" % [before,kind]
 				var minutes: int=minute-since
 				quickest[key]=mini(quickest.get(key,minutes),minutes)
-				if late: rows.append([key,kind,minutes])
+				if late and only in [-1,int(job.id)]: rows.append([key,kind,minutes])
 				since=-1
 			elif detail=="Released to production." or detail.contains(" began "):
 				before=detail.get_slice(" began ",1)
@@ -194,9 +198,15 @@ static func trade_off(model, ghost, previous: Dictionary={}) -> String:
 	return L.f("PREVIOUS ATTEMPT (minute %d): %d on time, %d missed, %s cash.",[int(previous.minute),int(previous.on_time),int(previous.late),L.money(int(previous.cash))])+" "+promises(previous)+"\n"+line
 
 ## #1217: what the next shift will run short of, said while there is still time to buy it; "" when nothing is.
-## Demand is read by opening the next shift on a copy, so it is the real order book, not an estimate.
 static func before_next_shift(model) -> String:
-	if not model.shift_ended() or not model.is_campaign() or model.is_workplace() or not model.s.has("supply"): return ""
+	var lines: Array=shortages(model).get("lines",[])
+	if lines.is_empty(): return ""
+	return "\n".join([L.t("BEFORE THE NEXT SHIFT")]+lines+[L.t("Order from Materials and purchasing before you continue.")])
+
+## The same as {lines, kinds: materials still to order}; {} outside the evening of a campaign shift.
+## Demand is read by opening the next shift on a copy, so it is the real order book, not an estimate.
+static func shortages(model) -> Dictionary:
+	if not model.shift_ended() or not model.is_campaign() or model.is_workplace() or not model.s.has("supply"): return {}
 	var supply: Dictionary=model.s.supply
 	var next=model.copy_model()
 	next.next_business_shift()
@@ -206,12 +216,15 @@ static func before_next_shift(model) -> String:
 			var bill: Array=next.order_bill(job)
 			for kind in need.size(): need[kind]+=int(bill[kind])
 	var lines: Array[String]=[]
+	var kinds: Array[int]=[]
 	for kind in need.size():
 		var coming: int=0
 		for delivery in supply.incoming:
 			if int(delivery.kind)==kind: coming+=int(delivery.units)
 		var have: int=model.usable_stock(kind)
-		if need[kind]>have+coming: lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
+		if need[kind]>have+coming:
+			kinds.append(kind)
+			lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
 	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
 		for station in model.s.stations:
 			# A repair underway has used the spare, and a service resets wear.
@@ -220,19 +233,38 @@ static func before_next_shift(model) -> String:
 			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
 			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
 				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,int(station.get("wear",0)),model.FAILURE_WEAR]))
-	if lines.is_empty(): return ""
-	lines.push_front(L.t("BEFORE THE NEXT SHIFT"))
-	lines.append(L.t("Order from Materials and purchasing before you continue."))
-	return "\n".join(lines)
+	elif int(supply.get("spare_due",0))==0:
+		# One part repairs one machine; the next one that is down needs its own.
+		var down: Array=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)
+		if down.size()>int(supply.spares): lines.append(L.f("%d machines have broken down and you have %d of the spare parts they need.",[down.size(),int(supply.spares)]))
+	return {"lines":lines,"kinds":kinds}
 
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
 static func worst_late(model) -> Dictionary:
 	var worst: Dictionary={}
-	for job in model.s.jobs:
-		if not counted(model,job): continue
-		var late: bool=job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute
-		if late and (worst.is_empty() or job.wait>worst.wait): worst=job
+	for job in late_orders(model):
+		if worst.is_empty() or job.wait>worst.wait: worst=job
 	return worst
+
+static func late_orders(model) -> Array:
+	return model.s.jobs.filter(func(job): return counted(model,job) and (job.finished>job.due if job.status=="Delivered" else job.due<model.s.minute))
+
+## The late orders that cannot start for want of material, when they are most of the late ones; else none. They have no waiting
+## time on record, so a few delivered orders would otherwise name the cause for all of them.
+static func without_material(model) -> Array:
+	var late: Array=late_orders(model)
+	var starved: Array=late.filter(func(job): return job.status!="Delivered" and holdup(model,job)=="material")
+	return starved if starved.size()*2>late.size() else []
+
+## The order that has just arrived late and the step it lost most time before; "" when none has.
+static func arrived_late(model) -> String:
+	var last: Dictionary={}
+	for job in late_orders(model):
+		if job.status=="Delivered" and (last.is_empty() or job.finished>last.finished): last=job
+	if last.is_empty(): return ""
+	var line: String=L.f("Order %02d arrived %s late.",[int(last.id)+1,L.duration(int(last.finished-last.due))])
+	var step: int=longest_wait(late_waits(model,int(last.id)))
+	return line if step<0 else line+" "+L.f("It lost most time before %s.",[L.t(model.TYPES[step])])
 
 ## #431: the missed promise traced to what its record holds, then two responses with what each keeps.
 ## Neither is presented as the only answer; the original due minute is never rewritten.

@@ -19,6 +19,7 @@ const REVEAL_MS=220 # between two machines in the debrief
 const CLOSE_ZOOM=2.0 # near enough to see a spill or an open guard
 
 var main
+var prefix: String="Hazard" # of the names of this walk's controls; claim_hunt.gd is a second walk on the same floor
 var section: VBoxContainer
 var intro: Label
 var kinds: GridContainer
@@ -48,6 +49,8 @@ var glide: Tween
 func _init(host) -> void: main=host
 
 func walking() -> bool: return Walk.active(main.model)
+## The buttons on a machine's card: short name and icon by kind.
+func sorts() -> Dictionary: return SHORT
 func debriefing() -> bool: return shown!=null and shown==main.model and main.model.s.has(Walk.KEY) and main.model.s[Walk.KEY].closed
 
 func on_floor() -> bool: return walking() or debriefing()
@@ -55,7 +58,7 @@ func on_floor() -> bool: return walking() or debriefing()
 ## The section goes under the name on the machine card; the bar stands on the HUD.
 func build(stack: VBoxContainer, root: Control) -> void:
 	section=VBoxContainer.new()
-	section.name="HazardHunt"
+	section.name=prefix+"Hunt"
 	section.add_theme_constant_override("separation",6)
 	stack.add_child(section)
 	stack.move_child(section,1)
@@ -65,29 +68,29 @@ func build(stack: VBoxContainer, root: Control) -> void:
 	kinds=GridContainer.new()
 	kinds.columns=2
 	section.add_child(kinds)
-	for kind in Work.CATEGORIES:
+	for kind in sorts():
 		var button:=Button.new()
-		button.name="Hazard"+kind.capitalize()
-		button.icon=main.hud.hud_icon(SHORT[kind][1],22)
+		button.name=prefix+kind.capitalize()
+		button.icon=main.hud.hud_icon(sorts()[kind][1],22)
 		button.alignment=HORIZONTAL_ALIGNMENT_LEFT
 		button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		button.pressed.connect(press.bind(kind))
 		kinds.add_child(button)
 		buttons[kind]=button
 	back_button=Button.new()
-	back_button.name="HazardBack"
+	back_button.name=prefix+"Back"
 	back_button.icon=main.hud.hud_icon("Close",22)
 	back_button.alignment=HORIZONTAL_ALIGNMENT_LEFT
 	back_button.pressed.connect(main.hud.close_inspector)
 	kinds.add_child(back_button)
 	reason=LineEdit.new()
-	reason.name="HazardReason"
+	reason.name=prefix+"Reason"
 	reason.max_length=40
 	reason.text_changed.connect(explain)
 	reason.text_submitted.connect(func(_text): reason.release_focus())
 	section.add_child(reason)
 	bar=PanelContainer.new()
-	bar.name="HazardHuntBar"
+	bar.name=prefix+"HuntBar"
 	bar.theme_type_variation="ChipPanel"
 	bar.minimum_size_changed.connect(bar.reset_size) # wrapped text asks for a tall box before it knows its width
 	bar.resized.connect(centre_bar)
@@ -100,19 +103,29 @@ func build(stack: VBoxContainer, root: Control) -> void:
 	bar_text.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	row.add_child(bar_text)
 	finish_button=Button.new()
-	finish_button.name="HazardHuntFinish"
+	finish_button.name=prefix+"HuntFinish"
 	finish_button.theme_type_variation="AccentButton"
 	finish_button.pressed.connect(func():
 		if walking(): finish()
 		else: start())
 	row.add_child(finish_button)
 	close_button=Button.new()
-	close_button.name="HazardHuntClose"
-	close_button.pressed.connect(close)
+	close_button.name=prefix+"HuntClose"
+	close_button.pressed.connect(func(): close())
 	row.add_child(close_button)
 	bar.hide()
 
+## One walk at a time: another one under way must end first, and its debrief makes room.
+func clear_floor() -> bool:
+	for other in main.hud.hunts:
+		if other!=self and other.walking():
+			main.refuse(L.t("Finish the walk under way first."))
+			return false
+		if other!=self: other.shown=null
+	return true
+
 func start() -> String:
+	if not clear_floor(): return ""
 	var message: String=Walk.start(main.model)
 	noted=[-1,""]
 	shown=null
@@ -133,10 +146,15 @@ func finish() -> void:
 	main.workshop_audio.play_cue("confirm")
 	main.set_status(L.t("Walk finished. Press a marked machine to see what was there."))
 	main.refresh()
+	settle()
+
+func settle() -> void:
 	if not home.is_empty(): travel(home) # the whole floor is the debrief
-	# The same button starts the next walk, which clears this debrief: a double press must not.
-	finish_button.disabled=true
-	main.get_tree().create_timer(0.6).timeout.connect(func(): finish_button.disabled=false)
+	# The same buttons start the next walk or clear this debrief: a double press must not.
+	for button in [finish_button,close_button]: button.disabled=true
+	main.get_tree().create_timer(0.6).timeout.connect(func():
+		for button in [finish_button,close_button]: button.disabled=false
+		main.hud.update_focus_chain()) # Tab passes a button that was disabled when the order was made
 
 func close() -> void:
 	shown=null
@@ -199,23 +217,29 @@ func sync() -> void:
 	var after: bool=debriefing()
 	bar.visible=(on or after) and not main.build_mode and not main.hud.desk_open() and main.active_drawer!="orders"
 	if bar.visible:
-		if on: bar_text.text=L.f("Safety walk · Notes: %d",main.model.s[Walk.KEY].notes.size())
-		else:
-			bar_text.text=L.f("You found %d of %d.",[result.found,result.total])
-			if last.has("before"): bar_text.text+=" "+L.f("The walk before: %d of %d.",[last.before,last.before_total])
-			bar_text.text+=" "+advice()
-		finish_button.text=L.t("Finish" if on else "Walk again")
-		close_button.text=L.t("Close")
-		close_button.visible=after
+		fill_bar(on)
 		place_bar()
 	approach()
+
+func fill_bar(on: bool) -> void:
+	if on: bar_text.text=L.f("Safety walk · Notes: %d",main.model.s[Walk.KEY].notes.size())
+	else:
+		bar_text.text=L.f("You found %d of %d.",[result.found,result.total])
+		if last.has("before"): bar_text.text+=" "+L.f("The walk before: %d of %d.",[last.before,last.before_total])
+		bar_text.text+=" "+advice()
+	finish_button.text=L.t("Finish" if on else "Walk again")
+	close_button.text=L.t("Close")
+	close_button.visible=not on
+
+## Whether the bar's text needs more than one line.
+func wraps() -> bool: return not walking()
 
 ## Runs inside every update of the card, which first shows all of its own parts again; so nothing hidden here stays hidden.
 func sync_card() -> void:
 	tally()
 	section.visible=main.hud.card_kind=="machine" and on_floor()
 	var close: Button=main.hud.machine_proxies.back()
-	close.custom_minimum_size=Vector2.ONE*(maxf(42.0,target()) if section.visible else 42.0)
+	close.custom_minimum_size=Vector2.ONE*(maxf(42.0,target()) if main.hud.hunts.any(func(walk): return walk.section.visible) else 42.0)
 	if not section.visible: return
 	# The walk is about looking: the card's own readouts and actions step back, only Close stays.
 	for node in main.hud.worker_section+[main.hud.ask_button,main.hud.card_hint]: node.visible=false
@@ -285,9 +309,9 @@ func place_bar() -> void:
 		control.add_theme_font_size_override("font_size",maxi(16,hud.least_text)+hud.text_extra)
 		control.custom_minimum_size.y=target()
 	intro.add_theme_font_size_override("font_size",maxi(16,hud.least_text)+hud.text_extra)
-	bar_text.autowrap_mode=TextServer.AUTOWRAP_OFF if walking() else TextServer.AUTOWRAP_WORD_SMART
+	bar_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART if wraps() else TextServer.AUTOWRAP_OFF
 	var room: Vector2=span()
-	bar.custom_minimum_size.x=0.0 if walking() else minf(room.y-room.x,900.0 if hud.compact else 620.0)
+	bar.custom_minimum_size.x=0.0 if not wraps() else minf(room.y-room.x,900.0 if hud.compact else 620.0)
 	bar.reset_size()
 	centre_bar()
 

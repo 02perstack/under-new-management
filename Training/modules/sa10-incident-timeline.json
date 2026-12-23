@@ -1,0 +1,2245 @@
+{
+	"id": "sa10-incident-timeline",
+	"kind": "method_module",
+	"method_id": "SA10",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Build a Timeline and Find System Causes (SA10)",
+		"es": "Construir una línea de tiempo y hallar causas del sistema (SA10)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Reading a clock to the minute. No law or earlier lesson is needed.",
+		"es": "Leer un reloj al minuto. No hace falta conocer leyes ni otra lección."
+	},
+	"outcomes": [
+		{
+			"id": "line",
+			"bloom": "apply",
+			"text": {
+				"en": "Build one timeline from records whose clocks disagree.",
+				"es": "Construir una sola línea de tiempo con registros cuyos relojes no coinciden."
+			}
+		},
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Separate events, earlier conditions, later judgements and open questions in a report.",
+				"es": "Separar en un informe los sucesos, las condiciones previas, los juicios posteriores y las preguntas abiertas."
+			}
+		},
+		{
+			"id": "sure",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge how sure each part of the story is, and leave open what nobody knows.",
+				"es": "Juzgar qué seguridad tiene cada parte del relato y dejar abierto lo que nadie sabe."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan that changes conditions, fits the money and the hours, and can be checked.",
+				"es": "Redactar un plan que cambie las condiciones, quepa en el dinero y las horas, y se pueda comprobar."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Leveson, N. G. (Massachusetts Institute of Technology), CAST Handbook: How to Learn More from Incidents and Accidents, 2019, pp. 14-18 and 39-41",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://psas.mit.edu/get_file4.php?name=CAST_handbook.pdf",
+			"jurisdiction": "International; written in the United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 18 March 2000, pp. 768-770",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://qi.elft.nhs.uk/wp-content/uploads/2026/02/r_03-james-reason-2000-human-error.pdf",
+			"jurisdiction": "International; written in the United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Canadian Centre for Occupational Health and Safety (CCOHS), Incident Investigation, OSH Answers fact sheet (no edition stated)",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.ccohs.ca/oshanswers/hsprograms/investig.html",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How far a timeline takes you. CCOHS asks for a step-by-step account worked back from the event, with the possible causes at each step. Leveson says a list of events is optional and can pull attention away from why they happened. Here the timeline comes first and is never the last step.",
+			"es": "Hasta dónde llega una línea de tiempo. El CCOHS pide un relato paso a paso, hacia atrás desde el suceso, con las causas posibles en cada paso. Leveson dice que la lista de sucesos es opcional y puede desviar la atención del porqué. Aquí la línea de tiempo va primero y nunca es el último paso."
+		},
+		{
+			"en": "Whether a person can be at fault. Leveson treats human error as a symptom. Reason wants an agreed line between blameless and blameworthy acts. CCOHS says a fair investigation may sometimes find a worker at fault. This lesson has no case of a deliberate act.",
+			"es": "Si una persona puede tener la culpa. Leveson trata el error humano como un síntoma. Reason pide una línea acordada entre actos sin culpa y actos culpables. El CCOHS dice que una investigación justa puede hallar a veces a una persona en falta. Esta lección no tiene ningún caso de un acto deliberado."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Putting events in order, correcting clocks, telling facts from verdicts, open questions, and actions that change conditions.",
+				"es": "Ordenar sucesos, corregir relojes, distinguir hechos de veredictos, las preguntas abiertas y las acciones que cambian condiciones."
+			},
+			{
+				"en": "Cases 1 and 3 retell events printed in Leveson's handbook. The loading bay and the mixing room are invented.",
+				"es": "Los casos 1 y 3 cuentan sucesos publicados en el manual de Leveson. El muelle y la sala de mezclas son inventados."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "ICAM, TapRooT and other proprietary methods, legal duties to report, securing a scene, interviewing people, and deliberate harm.",
+				"es": "ICAM, TapRooT y otros métodos propietarios, el deber legal de notificar, asegurar el lugar, entrevistar a personas y el daño deliberado."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "No published worked example of the clock correction was found, so those figures are the lesson's own and are only checked by subtraction.",
+				"es": "No se encontró ningún ejemplo resuelto publicado de la corrección de relojes. Esas cifras son propias de la lección y solo se comprueban con una resta."
+			},
+			{
+				"en": "Each clock is wrong by the same amount all day. A real clock can drift or be set again. Costs and hours are invented.",
+				"es": "Cada reloj se desvía lo mismo todo el día. Un reloj real puede desviarse poco a poco o ajustarse. Los costes y las horas son inventados."
+			},
+			{
+				"en": "Where the method stops working: when no record can be trusted, a timeline only looks exact. And it can never show a cause that lies years back, such as a design choice, unless you ask for it.",
+				"es": "Dónde deja de servir el método: si ningún registro es fiable, la línea de tiempo solo parece exacta. Y nunca mostrará una causa de hace años, como una decisión de diseño, si no preguntas por ella."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Published case: a reactor that was only warming up",
+				"es": "Caso publicado: un reactor que solo se estaba calentando"
+			},
+			"brief": {
+				"en": "In 2014 a reactor exploded at a chemical plant in Moerdijk, in the Netherlands. These notes are in no order. Link the seven events so that each one leads to the next.",
+				"es": "En 2014 explotó un reactor en una planta química de Moerdijk, en los Países Bajos. Estas notas están desordenadas. Une los siete sucesos para que cada uno lleve al siguiente."
+			},
+			"sheet": [
+				{
+					"en": "Two people nearby were hit by the pressure wave and by hot pellets.",
+					"es": "Dos personas que estaban cerca recibieron la onda de presión y gránulos calientes."
+				},
+				{
+					"en": "The way to the flare closed by itself to keep liquid out. That also kept the gas in. The pressure was already rising by then.",
+					"es": "El paso a la antorcha se cerró solo para que no entrara líquido. Así el gas quedó sin salida. La presión ya estaba subiendo."
+				},
+				{
+					"en": "The gas came from a reaction between the warming liquid and the new catalyst pellets.",
+					"es": "El gas venía de una reacción entre el líquido que se calentaba y los gránulos nuevos de catalizador."
+				},
+				{
+					"en": "Warming the reactors is a normal step of a restart. The plant had been stopped to change the pellets.",
+					"es": "Calentar los reactores es un paso normal del arranque. La planta había parado para cambiar los gránulos."
+				},
+				{
+					"en": "The relief valves could not keep up with the pressure.",
+					"es": "Las válvulas de alivio no pudieron con la presión."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The notes give no clock times, and they do not say why nobody expected the reaction. A timeline shows what came first. It does not show why.",
+				"es": "Las notas no dan horas ni dicen por qué nadie esperaba la reacción. Una línea de tiempo muestra qué pasó antes. No muestra por qué."
+			},
+			"task": {
+				"type": "diagram",
+				"meaning": "order",
+				"nodes": [
+					{
+						"id": "hit",
+						"label": {
+							"en": "People hit",
+							"es": "Heridos"
+						}
+					},
+					{
+						"id": "flare",
+						"label": {
+							"en": "Flare shut",
+							"es": "Sin salida"
+						}
+					},
+					{
+						"id": "warm",
+						"label": {
+							"en": "Warm-up",
+							"es": "Calentar"
+						}
+					},
+					{
+						"id": "burst",
+						"label": {
+							"en": "Explosion",
+							"es": "Explosión"
+						}
+					},
+					{
+						"id": "stop",
+						"label": {
+							"en": "Stop",
+							"es": "Parada"
+						}
+					},
+					{
+						"id": "gas",
+						"label": {
+							"en": "Gas",
+							"es": "Gas"
+						}
+					},
+					{
+						"id": "react",
+						"label": {
+							"en": "Reaction",
+							"es": "Reacción"
+						}
+					}
+				],
+				"accept": [
+					[
+						[
+							"stop",
+							"warm"
+						],
+						[
+							"warm",
+							"react"
+						],
+						[
+							"react",
+							"gas"
+						],
+						[
+							"gas",
+							"flare"
+						],
+						[
+							"flare",
+							"burst"
+						],
+						[
+							"burst",
+							"hit"
+						]
+					]
+				],
+				"why": {
+					"en": "Stop, warming, reaction, gas, closed flare, explosion, people hit. Each device did what it was built to do. That is why 'who failed?' is the wrong first question.",
+					"es": "Parada, calentamiento, reacción, gas, antorcha cerrada, explosión, personas alcanzadas. Cada dispositivo hizo lo que debía hacer. Por eso «¿quién falló?» es una mala primera pregunta."
+				}
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Three clocks and a near miss",
+				"es": "Tres relojes y un casi accidente"
+			},
+			"brief": {
+				"en": "On Thursday a forklift nearly hit a packer at the loading bay. Nobody was hurt. Work out when each thing really happened, in minutes after 13:00 by the gate clock, and how sure you can be.",
+				"es": "El jueves una carretilla casi atropelló a alguien de embalaje en el muelle. No hubo heridos. Averigua cuándo pasó cada cosa de verdad, en minutos después de las 13:00 según el reloj de la puerta, y con qué seguridad lo sabes."
+			},
+			"sheet": [
+				{
+					"en": "You compared the clocks. When the gate clock said 15:00, the camera said 15:04 and the forklift said 14:50. The gate clock and the mail server are right.",
+					"es": "Comparaste los relojes. Cuando el de la puerta marcaba las 15:00, la cámara marcaba las 15:04 y la carretilla las 14:50. El reloj de la puerta y el servidor de correo van bien."
+				},
+				{
+					"en": "Camera: pallet put down in the walkway 13:44. Packer steps around it 14:13.",
+					"es": "Cámara: dejan un palé en el paso a las 13:44. Alguien de embalaje lo rodea a las 14:13."
+				},
+				{
+					"en": "Forklift log: unloading starts 13:56. Hard stop 14:00.",
+					"es": "Registro de la carretilla: empieza a descargar a las 13:56. Frenazo a las 14:00."
+				},
+				{
+					"en": "Gate log: truck in at 14:02. Mail server: the supervisor's e-mail at 14:21.",
+					"es": "Registro de la puerta: entra el camión a las 14:02. Servidor de correo: el correo de supervisión a las 14:21."
+				},
+				{
+					"en": "The driver says: 'I sounded the horn.' The packer says: 'I heard no horn.' Leave its time empty.",
+					"es": "Quien conducía dice: «Toqué la bocina». La persona de embalaje dice: «No oí ninguna bocina». Deja su hora vacía."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The clocks were compared two hours later. Nobody knows whether they had the same error at the time.",
+				"es": "Los relojes se compararon dos horas después. Nadie sabe si en aquel momento tenían el mismo error."
+			},
+			"task": {
+				"type": "register",
+				"register": "clocks"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Published case: 'the operator should have noticed'",
+				"es": "Caso publicado: «debió darse cuenta»"
+			},
+			"brief": {
+				"en": "A tank at a chemical plant overflowed and let out sulphur dioxide. The report blamed the people in the control room. Sort its sentences before you believe them.",
+				"es": "Un tanque de una planta química se desbordó y dejó escapar dióxido de azufre. El informe culpó a la sala de control. Clasifica sus frases antes de creerlas."
+			},
+			"sheet": [
+				{
+					"en": "On the panel, a light said that the valve was closed and the flow meter showed no flow.",
+					"es": "En el panel, una luz decía que la válvula estaba cerrada y el caudalímetro marcaba cero."
+				},
+				{
+					"en": "The level alarm stayed silent. Another alarm did sound. It often sounded for nothing.",
+					"es": "La alarma de nivel no sonó. Otra alarma sí. A menudo sonaba sin motivo."
+				},
+				{
+					"en": "At the same time a serious alarm went off elsewhere in the plant.",
+					"es": "Al mismo tiempo saltó una alarma grave en otra parte de la planta."
+				},
+				{
+					"en": "The report never explained why the tank filled.",
+					"es": "El informe nunca explicó por qué se llenó el tanque."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You have the report, not the people. Two things that matter were never found out.",
+				"es": "Tienes el informe, no a las personas. Dos cosas importantes nunca se averiguaron."
+			},
+			"task": {
+				"type": "register",
+				"register": "tank"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "What changes before next Thursday?",
+				"es": "¿Qué cambia antes del próximo jueves?"
+			},
+			"brief": {
+				"en": "Your timeline of the near miss led to four conditions. Choose what to do about each one, who sees to it and how you will know that it worked.",
+				"es": "Tu línea de tiempo del casi accidente llevó a cuatro condiciones. Elige qué hacer con cada una, quién se ocupa y cómo sabrás que funcionó."
+			},
+			"sheet": [
+				{
+					"en": "You have $1,800, and the supervisors have 6 hours a week. The list shows what each action takes.",
+					"es": "Tienes 1.800 $, y supervisión tiene 6 horas por semana. La lista muestra lo que pide cada acción."
+				},
+				{
+					"en": "Moving bookings means that one customer's truck waits until the next morning. A supervisor cannot change bookings.",
+					"es": "Mover las citas significa que el camión de un cliente espera hasta la mañana siguiente. Supervisión no puede cambiar las citas."
+				},
+				{
+					"en": "There has been one near miss like this in about two months, and no injury.",
+					"es": "Ha habido un casi accidente así en unos dos meses, y ningún herido."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody can say how often people nearly get hurt here. Only two cases were ever reported.",
+				"es": "Nadie sabe con qué frecuencia casi hay heridos aquí. Solo se avisó de dos casos."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "root",
+						"kind": "total",
+						"column": "act",
+						"amounts": {
+							"corner": {
+								"talk": 0,
+								"memo": 0,
+								"train": 0,
+								"place": 2,
+								"plan": 0
+							},
+							"pallets": {
+								"talk": 0,
+								"memo": 0,
+								"train": 0,
+								"place": 1,
+								"plan": 1
+							},
+							"rush": {
+								"talk": 0,
+								"memo": 0,
+								"train": 0,
+								"place": 0,
+								"plan": 1
+							},
+							"reports": {
+								"talk": 0,
+								"memo": 0,
+								"train": 0,
+								"place": 0,
+								"plan": 1
+							}
+						},
+						"text": {
+							"en": "The corner and at least two more conditions really change.",
+							"es": "La esquina y al menos otras dos condiciones cambian de verdad."
+						},
+						"why": {
+							"en": "Which condition is still there next Thursday? A sign or a course leaves the corner blind. A barrier does not move a booking.",
+							"es": "¿Qué condición seguirá ahí el próximo jueves? Un cartel o un curso dejan la esquina igual de ciega. Una barrera no mueve una cita."
+						},
+						"min": 4
+					},
+					{
+						"id": "fair",
+						"kind": "total",
+						"column": "act",
+						"amounts": {
+							"corner": {
+								"talk": 1,
+								"memo": 0,
+								"train": 0,
+								"place": 0,
+								"plan": 0
+							},
+							"pallets": {
+								"talk": 1,
+								"memo": 0,
+								"train": 0,
+								"place": 0,
+								"plan": 0
+							},
+							"rush": {
+								"talk": 1,
+								"memo": 0,
+								"train": 0,
+								"place": 0,
+								"plan": 0
+							},
+							"reports": {
+								"talk": 1,
+								"memo": 0,
+								"train": 0,
+								"place": 0,
+								"plan": 0
+							}
+						},
+						"text": {
+							"en": "Nobody is warned for a condition that others left there.",
+							"es": "No se amonesta a nadie por una condición que otros dejaron ahí."
+						},
+						"why": {
+							"en": "After a warning people report less, and the corner stays as it is.",
+							"es": "Tras una amonestación la gente avisa menos, y la esquina sigue igual."
+						},
+						"max": 0
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "act",
+						"amounts": {
+							"corner": {
+								"talk": 0,
+								"memo": 50,
+								"train": 600,
+								"place": 800,
+								"plan": 100
+							},
+							"pallets": {
+								"talk": 0,
+								"memo": 50,
+								"train": 600,
+								"place": 800,
+								"plan": 100
+							},
+							"rush": {
+								"talk": 0,
+								"memo": 50,
+								"train": 600,
+								"place": 800,
+								"plan": 100
+							},
+							"reports": {
+								"talk": 0,
+								"memo": 50,
+								"train": 600,
+								"place": 800,
+								"plan": 100
+							}
+						},
+						"text": {
+							"en": "No more than $1,800.",
+							"es": "No más de 1.800 $."
+						},
+						"why": {
+							"en": "Too dear. Which condition can also go with a change of plan?",
+							"es": "Demasiado caro. ¿Qué condición se resuelve también con un cambio de plan?"
+						},
+						"max": 1800,
+						"show": true
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "act",
+						"amounts": {
+							"corner": {
+								"talk": 1,
+								"memo": 0,
+								"train": 1,
+								"place": 0,
+								"plan": 2
+							},
+							"pallets": {
+								"talk": 1,
+								"memo": 0,
+								"train": 1,
+								"place": 0,
+								"plan": 2
+							},
+							"rush": {
+								"talk": 1,
+								"memo": 0,
+								"train": 1,
+								"place": 0,
+								"plan": 2
+							},
+							"reports": {
+								"talk": 1,
+								"memo": 0,
+								"train": 1,
+								"place": 0,
+								"plan": 2
+							}
+						},
+						"text": {
+							"en": "No more than 6 hours a week.",
+							"es": "No más de 6 horas por semana."
+						},
+						"why": {
+							"en": "The supervisors cannot keep this up. What was promised will quietly stop.",
+							"es": "Supervisión no puede sostenerlo. Lo prometido se dejará de hacer sin que nadie lo diga."
+						},
+						"max": 6,
+						"show": true
+					},
+					{
+						"id": "power",
+						"kind": "total",
+						"column": "owner",
+						"amounts": {
+							"corner": {
+								"driver": 1,
+								"sup": 0,
+								"site": 0
+							},
+							"pallets": {
+								"driver": 1,
+								"sup": 0,
+								"site": 0
+							},
+							"rush": {
+								"driver": 1,
+								"sup": 1,
+								"site": 0
+							},
+							"reports": {
+								"driver": 1,
+								"sup": 0,
+								"site": 0
+							}
+						},
+						"text": {
+							"en": "Every owner can really change it.",
+							"es": "Cada responsable puede cambiarlo de verdad."
+						},
+						"why": {
+							"en": "Who can spend the money, or move the booking? Give it to that person.",
+							"es": "¿Quién puede gastar el dinero o mover la cita? Dáselo a esa persona."
+						},
+						"max": 0
+					},
+					{
+						"id": "proof",
+						"kind": "total",
+						"column": "check",
+						"amounts": {
+							"corner": {
+								"quiet": 1,
+								"signed": 1,
+								"watch": 0
+							},
+							"pallets": {
+								"quiet": 1,
+								"signed": 1,
+								"watch": 0
+							},
+							"rush": {
+								"quiet": 1,
+								"signed": 1,
+								"watch": 0
+							},
+							"reports": {
+								"quiet": 1,
+								"signed": 1,
+								"watch": 0
+							}
+						},
+						"text": {
+							"en": "Every check looks at the condition itself.",
+							"es": "Cada control mira la condición misma."
+						},
+						"why": {
+							"en": "With one near miss in two months, a quiet month proves nothing. A signature shows that somebody signed.",
+							"es": "Con un casi accidente en dos meses, un mes tranquilo no demuestra nada. Una firma muestra que alguien firmó."
+						},
+						"max": 0
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the wrong powder at night",
+			"es": "Caso nuevo: el polvo equivocado, de noche"
+		},
+		"brief": {
+			"en": "In a food plant the wrong powder almost went into a batch. Give the real time of the four things that have one, in minutes after 22:00 by the door log, and say what each line is.",
+			"es": "En una planta de alimentos casi entra el polvo equivocado en un lote. Da la hora real de las cuatro cosas que la tienen, en minutos después de las 22:00 según el registro de la puerta, y di qué es cada línea."
+		},
+		"sheet": [
+			{
+				"en": "When the door log said 02:00, the scale said 01:00 and the tablet said 02:03. The door log is right.",
+				"es": "Cuando el registro de la puerta marcaba las 02:00, la báscula marcaba la 01:00 y la tableta las 02:03. El registro de la puerta va bien."
+			},
+			{
+				"en": "Tablet: photo of the bags 22:18. Batch refused 23:27.",
+				"es": "Tableta: foto de los sacos a las 22:18. Lote rechazado a las 23:27."
+			},
+			{
+				"en": "Scale print: weighed at 22:20.",
+				"es": "Tique de la báscula: pesado a las 22:20."
+			},
+			{
+				"en": "Door log, which also watches the power: the lamp over the scale went out at 22:40.",
+				"es": "Registro de la puerta, que también vigila la corriente: la lámpara de la báscula se apagó a las 22:40."
+			},
+			{
+				"en": "The morning report says: 'The night shift was careless.' Nobody has spoken to the store.",
+				"es": "El informe de la mañana dice: «El turno de noche fue descuidado». Nadie ha hablado con el almacén."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "By the scale's own print the powder was weighed before the lamp went out. Check that before you use it.",
+			"es": "Según el tique de la báscula, el polvo se pesó antes de que se apagara la lámpara. Compruébalo antes de usarlo."
+		},
+		"task": {
+			"type": "register",
+			"register": "night"
+		}
+	},
+	"registers": {
+		"clocks": {
+			"id": "clocks",
+			"title": {
+				"en": "What happened when",
+				"es": "Qué pasó y cuándo"
+			},
+			"columns": [
+				{
+					"id": "min",
+					"kind": "number",
+					"min": 0,
+					"max": 600,
+					"width": 150,
+					"label": {
+						"en": "Minutes after 13:00",
+						"es": "Minutos después de las 13:00"
+					}
+				},
+				{
+					"id": "sure",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "How sure are you?",
+						"es": "¿Qué seguridad tienes?"
+					},
+					"choices": [
+						{
+							"id": "rec",
+							"label": {
+								"en": "A record shows it",
+								"es": "Lo muestra un registro"
+							}
+						},
+						{
+							"id": "one",
+							"label": {
+								"en": "Only one person says so",
+								"es": "Solo lo dice una persona"
+							}
+						},
+						{
+							"id": "dis",
+							"label": {
+								"en": "The accounts disagree",
+								"es": "Los relatos no coinciden"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "stop",
+					"label": {
+						"en": "The forklift stops hard",
+						"es": "La carretilla frena en seco"
+					}
+				},
+				{
+					"id": "mail",
+					"label": {
+						"en": "The supervisor's e-mail arrives",
+						"es": "Llega el correo de supervisión"
+					}
+				},
+				{
+					"id": "park",
+					"label": {
+						"en": "A pallet is put down in the walkway",
+						"es": "Se deja un palé en el paso de peatones"
+					}
+				},
+				{
+					"id": "walk",
+					"label": {
+						"en": "A packer steps around the pallet, into the lane",
+						"es": "Alguien de embalaje rodea el palé y entra en el carril"
+					}
+				},
+				{
+					"id": "truck",
+					"label": {
+						"en": "The truck comes through the gate",
+						"es": "El camión pasa por la puerta"
+					}
+				},
+				{
+					"id": "load",
+					"label": {
+						"en": "The forklift starts to unload",
+						"es": "La carretilla empieza a descargar"
+					}
+				},
+				{
+					"id": "horn",
+					"label": {
+						"en": "The driver sounds the horn",
+						"es": "Quien conduce toca la bocina"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"park.min": {
+						"accept": [
+							{
+								"min": 40,
+								"max": 40
+							}
+						],
+						"why": {
+							"en": "13:40 by the gate clock.",
+							"es": "Las 13:40 según el reloj de la puerta."
+						},
+						"errors": {
+							"44": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							},
+							"48": {
+								"en": "You moved it the wrong way. A fast clock shows too much, so take minutes off. A slow clock needs minutes added.",
+								"es": "Lo moviste al revés. Un reloj adelantado marca de más: resta minutos. A uno atrasado hay que sumarle.",
+								"misconception": "wrong_way"
+							}
+						}
+					},
+					"park.sure": {
+						"accept": [
+							"rec"
+						],
+						"why": {
+							"en": "There is a record of it.",
+							"es": "Hay un registro."
+						}
+					},
+					"truck.min": {
+						"accept": [
+							{
+								"min": 62,
+								"max": 62
+							}
+						],
+						"why": {
+							"en": "14:02 by the gate clock.",
+							"es": "Las 14:02 según el reloj de la puerta."
+						}
+					},
+					"truck.sure": {
+						"accept": [
+							"rec"
+						],
+						"why": {
+							"en": "There is a record of it.",
+							"es": "Hay un registro."
+						}
+					},
+					"load.min": {
+						"accept": [
+							{
+								"min": 66,
+								"max": 66
+							}
+						],
+						"why": {
+							"en": "14:06 by the gate clock.",
+							"es": "Las 14:06 según el reloj de la puerta."
+						},
+						"errors": {
+							"56": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							},
+							"46": {
+								"en": "You moved it the wrong way. A fast clock shows too much, so take minutes off. A slow clock needs minutes added.",
+								"es": "Lo moviste al revés. Un reloj adelantado marca de más: resta minutos. A uno atrasado hay que sumarle.",
+								"misconception": "wrong_way"
+							}
+						}
+					},
+					"load.sure": {
+						"accept": [
+							"rec"
+						],
+						"why": {
+							"en": "There is a record of it.",
+							"es": "Hay un registro."
+						}
+					},
+					"walk.min": {
+						"accept": [
+							{
+								"min": 69,
+								"max": 69
+							}
+						],
+						"why": {
+							"en": "14:09 by the gate clock.",
+							"es": "Las 14:09 según el reloj de la puerta."
+						},
+						"errors": {
+							"73": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							},
+							"77": {
+								"en": "You moved it the wrong way. A fast clock shows too much, so take minutes off. A slow clock needs minutes added.",
+								"es": "Lo moviste al revés. Un reloj adelantado marca de más: resta minutos. A uno atrasado hay que sumarle.",
+								"misconception": "wrong_way"
+							}
+						}
+					},
+					"walk.sure": {
+						"accept": [
+							"rec"
+						],
+						"why": {
+							"en": "There is a record of it.",
+							"es": "Hay un registro."
+						}
+					},
+					"stop.min": {
+						"accept": [
+							{
+								"min": 70,
+								"max": 70
+							}
+						],
+						"why": {
+							"en": "14:10 by the gate clock.",
+							"es": "Las 14:10 según el reloj de la puerta."
+						},
+						"errors": {
+							"60": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							},
+							"50": {
+								"en": "You moved it the wrong way. A fast clock shows too much, so take minutes off. A slow clock needs minutes added.",
+								"es": "Lo moviste al revés. Un reloj adelantado marca de más: resta minutos. A uno atrasado hay que sumarle.",
+								"misconception": "wrong_way"
+							}
+						}
+					},
+					"stop.sure": {
+						"accept": [
+							"rec"
+						],
+						"why": {
+							"en": "There is a record of it.",
+							"es": "Hay un registro."
+						}
+					},
+					"mail.min": {
+						"accept": [
+							{
+								"min": 81,
+								"max": 81
+							}
+						],
+						"why": {
+							"en": "14:21 by the gate clock.",
+							"es": "Las 14:21 según el reloj de la puerta."
+						}
+					},
+					"mail.sure": {
+						"accept": [
+							"rec"
+						],
+						"why": {
+							"en": "There is a record of it.",
+							"es": "Hay un registro."
+						}
+					},
+					"horn.sure": {
+						"accept": [
+							"dis"
+						],
+						"why": {
+							"en": "One says yes, one says no, and no record settles it. Write down both.",
+							"es": "Una persona dice que sí, otra que no, y ningún registro lo aclara. Anota las dos."
+						},
+						"errors": {
+							"one": {
+								"en": "Two people were asked. The other one heard no horn.",
+								"es": "Se preguntó a dos personas. La otra no oyó ninguna bocina.",
+								"misconception": "one_story"
+							},
+							"rec": {
+								"en": "No record mentions a horn. You took one person's word for a fact.",
+								"es": "Ningún registro habla de una bocina. Tomaste la palabra de una persona como un hecho.",
+								"misconception": "one_story"
+							}
+						}
+					}
+				}
+			}
+		},
+		"tank": {
+			"id": "tank",
+			"title": {
+				"en": "Sentences from the report",
+				"es": "Frases del informe"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What is this?",
+						"es": "¿Qué es esto?"
+					},
+					"choices": [
+						{
+							"id": "event",
+							"label": {
+								"en": "Something somebody or a machine did",
+								"es": "Algo que hizo alguien o una máquina"
+							}
+						},
+						{
+							"id": "cond",
+							"label": {
+								"en": "A condition that was already there",
+								"es": "Una condición que ya estaba ahí"
+							}
+						},
+						{
+							"id": "judge",
+							"label": {
+								"en": "A judgement made afterwards",
+								"es": "Un juicio hecho después"
+							}
+						},
+						{
+							"id": "gap",
+							"label": {
+								"en": "An open question",
+								"es": "Una pregunta abierta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "should",
+					"label": {
+						"en": "'The operator should have noticed the level rising.'",
+						"es": "«La persona de control debió notar que el nivel subía»."
+					}
+				},
+				{
+					"id": "alarm",
+					"label": {
+						"en": "The high-level alarm had been broken for 18 months",
+						"es": "La alarma de nivel alto llevaba 18 meses rota"
+					}
+				},
+				{
+					"id": "shut",
+					"label": {
+						"en": "The operator closed the valve from the panel",
+						"es": "La persona de control cerró la válvula desde el panel"
+					}
+				},
+				{
+					"id": "fill",
+					"label": {
+						"en": "Why did the tank keep filling when the panel showed a closed valve?",
+						"es": "¿Por qué seguía llenándose el tanque si el panel mostraba la válvula cerrada?"
+					}
+				},
+				{
+					"id": "false",
+					"label": {
+						"en": "Another alarm had gone off for nothing about once a month",
+						"es": "Otra alarma saltaba sin motivo una vez al mes, más o menos"
+					}
+				},
+				{
+					"id": "other",
+					"label": {
+						"en": "The operators went to a serious alarm in another part of the plant",
+						"es": "El equipo de control acudió a una alarma grave en otra parte de la planta"
+					}
+				},
+				{
+					"id": "prime",
+					"label": {
+						"en": "'The operators were the main cause of the release.'",
+						"es": "«El equipo de control fue la causa principal del escape»."
+					}
+				},
+				{
+					"id": "knew",
+					"label": {
+						"en": "Did the operators know that the level alarm was broken?",
+						"es": "¿Sabía el equipo de control que la alarma de nivel estaba rota?"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"should.kind": {
+						"accept": [
+							"judge"
+						],
+						"why": {
+							"en": "'Should have' is said by someone who knows the ending. Nothing on the panel showed it then.",
+							"es": "«Debió» lo dice alguien que ya conoce el final. En aquel momento nada en el panel lo mostraba."
+						},
+						"errors": {
+							"event": {
+								"en": "Nobody did this. It is what a reader wishes had happened.",
+								"es": "Nadie hizo esto. Es lo que un lector desearía que hubiera pasado.",
+								"misconception": "hindsight"
+							},
+							"cond": {
+								"en": "It was not there on the day. It was written afterwards.",
+								"es": "Ese día no estaba ahí. Se escribió después.",
+								"misconception": "hindsight"
+							}
+						}
+					},
+					"alarm.kind": {
+						"accept": [
+							"cond"
+						],
+						"why": {
+							"en": "Eighteen months is long before the shift began. Ask who knew, and why it stayed broken.",
+							"es": "Dieciocho meses es mucho antes de ese turno. Pregunta quién lo sabía y por qué siguió rota."
+						}
+					},
+					"shut.kind": {
+						"accept": [
+							"event"
+						],
+						"why": {
+							"en": "An act, told without blame.",
+							"es": "Un acto, contado sin culpar."
+						}
+					},
+					"fill.kind": {
+						"accept": [
+							"gap"
+						],
+						"why": {
+							"en": "The report could not explain it. Keep the question open instead of filling it with a guess.",
+							"es": "El informe no pudo explicarlo. Deja la pregunta abierta en vez de taparla con una suposición."
+						},
+						"errors": {
+							"judge": {
+								"en": "Nobody judges anything here. Something is still unknown.",
+								"es": "Aquí nadie juzga nada. Todavía falta saber algo.",
+								"misconception": "fill_gap"
+							},
+							"cond": {
+								"en": "You can only call it a condition once you know it. The report never found out.",
+								"es": "Solo puedes llamarlo condición cuando lo sepas. El informe nunca lo averiguó.",
+								"misconception": "fill_gap"
+							}
+						}
+					},
+					"false.kind": {
+						"accept": [
+							"cond"
+						],
+						"why": {
+							"en": "It taught people that an alarm means nothing.",
+							"es": "Enseñó a la gente que una alarma no significa nada."
+						}
+					},
+					"other.kind": {
+						"accept": [
+							"event"
+						],
+						"why": {
+							"en": "They did this, and it made sense: that alarm looked worse.",
+							"es": "Lo hicieron, y tenía sentido: aquella alarma parecía peor."
+						}
+					},
+					"prime.kind": {
+						"accept": [
+							"judge"
+						],
+						"why": {
+							"en": "It names people and stops there. The broken alarm would still be broken.",
+							"es": "Señala a personas y ahí se acaba. La alarma seguiría rota."
+						},
+						"errors": {
+							"event": {
+								"en": "This is a verdict on people, not something that happened.",
+								"es": "Es un veredicto sobre personas, no algo que pasó.",
+								"misconception": "blame"
+							},
+							"cond": {
+								"en": "People are not a fault in the plant. This is a verdict.",
+								"es": "Las personas no son una avería de la planta. Esto es un veredicto.",
+								"misconception": "blame"
+							}
+						}
+					},
+					"knew.kind": {
+						"accept": [
+							"gap"
+						],
+						"why": {
+							"en": "The report does not say. It is the next question to ask.",
+							"es": "El informe no lo dice. Es la próxima pregunta que hay que hacer."
+						},
+						"errors": {
+							"judge": {
+								"en": "It judges nobody. It is a question without an answer yet.",
+								"es": "No juzga a nadie. Es una pregunta que aún no tiene respuesta.",
+								"misconception": "fill_gap"
+							},
+							"cond": {
+								"en": "You would be guessing. The report does not say.",
+								"es": "Sería adivinar. El informe no lo dice.",
+								"misconception": "fill_gap"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Actions after the near miss",
+				"es": "Acciones tras el casi accidente"
+			},
+			"columns": [
+				{
+					"id": "act",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "Action",
+						"es": "Acción"
+					},
+					"choices": [
+						{
+							"id": "talk",
+							"label": {
+								"en": "Warn the person ($0, 1 h a week)",
+								"es": "Amonestar a la persona (0 $, 1 h por semana)"
+							}
+						},
+						{
+							"id": "memo",
+							"label": {
+								"en": "Put up a sign ($50, 0 h)",
+								"es": "Poner un cartel (50 $, 0 h)"
+							}
+						},
+						{
+							"id": "train",
+							"label": {
+								"en": "Train everybody again ($600, 1 h a week)",
+								"es": "Repetir la formación de todos (600 $, 1 h por semana)"
+							}
+						},
+						{
+							"id": "place",
+							"label": {
+								"en": "Change the place: barrier, mirror, free space ($800, 0 h)",
+								"es": "Cambiar el lugar: barrera, espejo, espacio libre (800 $, 0 h)"
+							}
+						},
+						{
+							"id": "plan",
+							"label": {
+								"en": "Change the plan: bookings, storage or who answers ($100, 2 h a week)",
+								"es": "Cambiar el plan: citas, almacén o quién responde (100 $, 2 h por semana)"
+							}
+						}
+					]
+				},
+				{
+					"id": "owner",
+					"kind": "choice",
+					"width": 200,
+					"label": {
+						"en": "Who sees to it",
+						"es": "Quién se ocupa"
+					},
+					"choices": [
+						{
+							"id": "driver",
+							"label": {
+								"en": "The forklift driver",
+								"es": "Quien conduce la carretilla"
+							}
+						},
+						{
+							"id": "sup",
+							"label": {
+								"en": "The shift supervisor",
+								"es": "Supervisión de turno"
+							}
+						},
+						{
+							"id": "site",
+							"label": {
+								"en": "The site manager",
+								"es": "Dirección de planta"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "How you will know",
+						"es": "Cómo lo sabrás"
+					},
+					"choices": [
+						{
+							"id": "quiet",
+							"label": {
+								"en": "No injury for a month",
+								"es": "Un mes sin heridos"
+							}
+						},
+						{
+							"id": "signed",
+							"label": {
+								"en": "Everybody has signed",
+								"es": "Todos han firmado"
+							}
+						},
+						{
+							"id": "watch",
+							"label": {
+								"en": "Look there in the busiest hour, four weeks later",
+								"es": "Mirar allí en la hora de más trabajo, cuatro semanas después"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "corner",
+					"label": {
+						"en": "At the rack corner nobody can see who is coming",
+						"es": "En la esquina de la estantería nadie ve quién viene"
+					}
+				},
+				{
+					"id": "pallets",
+					"label": {
+						"en": "On Thursdays the lanes are full, so pallets stand in the walkway",
+						"es": "Los jueves los carriles están llenos y los palés acaban en el paso"
+					}
+				},
+				{
+					"id": "rush",
+					"label": {
+						"en": "Four trucks are booked into the same half hour",
+						"es": "Hay cuatro camiones citados en la misma media hora"
+					}
+				},
+				{
+					"id": "reports",
+					"label": {
+						"en": "Two earlier reports about this corner had no owner",
+						"es": "Dos avisos anteriores sobre esta esquina no tenían responsable"
+					}
+				}
+			]
+		},
+		"night": {
+			"id": "night",
+			"title": {
+				"en": "The night in the mixing room",
+				"es": "La noche en la sala de mezclas"
+			},
+			"columns": [
+				{
+					"id": "min",
+					"kind": "number",
+					"min": 0,
+					"max": 600,
+					"width": 150,
+					"label": {
+						"en": "Minutes after 22:00",
+						"es": "Minutos después de las 22:00"
+					}
+				},
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What is this?",
+						"es": "¿Qué es esto?"
+					},
+					"choices": [
+						{
+							"id": "event",
+							"label": {
+								"en": "Something somebody or a machine did",
+								"es": "Algo que hizo alguien o una máquina"
+							}
+						},
+						{
+							"id": "cond",
+							"label": {
+								"en": "A condition that was already there",
+								"es": "Una condición que ya estaba ahí"
+							}
+						},
+						{
+							"id": "judge",
+							"label": {
+								"en": "A judgement made afterwards",
+								"es": "Un juicio hecho después"
+							}
+						},
+						{
+							"id": "gap",
+							"label": {
+								"en": "An open question",
+								"es": "Una pregunta abierta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "scan",
+					"label": {
+						"en": "The tablet refuses the batch",
+						"es": "La tableta rechaza el lote"
+					}
+				},
+				{
+					"id": "rude",
+					"label": {
+						"en": "'The night shift was careless.'",
+						"es": "«El turno de noche fue descuidado»."
+					}
+				},
+				{
+					"id": "lamp",
+					"label": {
+						"en": "The lamp over the scale goes out",
+						"es": "Se apaga la lámpara de la báscula"
+					}
+				},
+				{
+					"id": "weigh",
+					"label": {
+						"en": "The operator weighs the powder",
+						"es": "Una persona del equipo pesa el polvo"
+					}
+				},
+				{
+					"id": "bags",
+					"label": {
+						"en": "The bags carry two labels, an old one and a new one (seen on the tablet's photo)",
+						"es": "Los sacos llevan dos etiquetas, una vieja y una nueva (se ve en la foto de la tableta)"
+					}
+				},
+				{
+					"id": "who",
+					"label": {
+						"en": "Who put the second label on the bags?",
+						"es": "¿Quién puso la segunda etiqueta en los sacos?"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"bags.min": {
+						"accept": [
+							{
+								"min": 15,
+								"max": 15
+							}
+						],
+						"why": {
+							"en": "The tablet was 3 minutes fast: 22:18 was really 22:15.",
+							"es": "La tableta iba 3 minutos adelantada: las 22:18 eran en realidad las 22:15."
+						},
+						"errors": {
+							"18": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							},
+							"21": {
+								"en": "You moved it the wrong way. A fast clock shows too much, so take minutes off. A slow clock needs minutes added.",
+								"es": "Lo moviste al revés. Un reloj adelantado marca de más: resta minutos. A uno atrasado hay que sumarle.",
+								"misconception": "wrong_way"
+							}
+						}
+					},
+					"lamp.min": {
+						"accept": [
+							{
+								"min": 40,
+								"max": 40
+							}
+						],
+						"why": {
+							"en": "The door log is right: 22:40.",
+							"es": "El registro de la puerta va bien: las 22:40."
+						}
+					},
+					"weigh.min": {
+						"accept": [
+							{
+								"min": 80,
+								"max": 80
+							}
+						],
+						"why": {
+							"en": "The scale was an hour slow: 22:20 was really 23:20.",
+							"es": "La báscula iba una hora atrasada: las 22:20 eran en realidad las 23:20."
+						},
+						"errors": {
+							"20": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							}
+						}
+					},
+					"scan.min": {
+						"accept": [
+							{
+								"min": 84,
+								"max": 84
+							}
+						],
+						"why": {
+							"en": "The tablet was 3 minutes fast: 23:27 was really 23:24.",
+							"es": "La tableta iba 3 minutos adelantada: las 23:27 eran en realidad las 23:24."
+						},
+						"errors": {
+							"87": {
+								"en": "This is the time on that clock. The clock was wrong: compare it with the gate clock.",
+								"es": "Esa es la hora de ese reloj. El reloj iba mal: compáralo con el de la puerta.",
+								"misconception": "clocks_agree"
+							},
+							"90": {
+								"en": "You moved it the wrong way. A fast clock shows too much, so take minutes off. A slow clock needs minutes added.",
+								"es": "Lo moviste al revés. Un reloj adelantado marca de más: resta minutos. A uno atrasado hay que sumarle.",
+								"misconception": "wrong_way"
+							}
+						}
+					},
+					"bags.kind": {
+						"accept": [
+							"cond"
+						],
+						"why": {
+							"en": "They came from the store like that. Any shift could have picked the wrong label.",
+							"es": "Así salieron del almacén. Cualquier turno podía leer la etiqueta equivocada."
+						},
+						"errors": {
+							"event": {
+								"en": "Somebody stuck the label on earlier. On this night it was already there.",
+								"es": "Alguien pegó la etiqueta antes. Esa noche ya estaba ahí."
+							}
+						}
+					},
+					"lamp.kind": {
+						"accept": [
+							"event",
+							"cond"
+						],
+						"why": {
+							"en": "It happened at 22:40, and from then on it was a condition: the scale stood in the dark.",
+							"es": "Pasó a las 22:40, y desde entonces fue una condición: la báscula quedó a oscuras."
+						}
+					},
+					"weigh.kind": {
+						"accept": [
+							"event"
+						],
+						"why": {
+							"en": "An act, told without blame.",
+							"es": "Un acto, contado sin culpar."
+						}
+					},
+					"scan.kind": {
+						"accept": [
+							"event"
+						],
+						"why": {
+							"en": "The last barrier did its work.",
+							"es": "La última barrera cumplió."
+						}
+					},
+					"rude.kind": {
+						"accept": [
+							"judge"
+						],
+						"why": {
+							"en": "A verdict on people. It explains neither the labels nor the dark.",
+							"es": "Un veredicto sobre personas. No explica ni las etiquetas ni la oscuridad."
+						},
+						"errors": {
+							"event": {
+								"en": "Nobody 'did' careless. What did they do, and what could they see?",
+								"es": "Nadie «hace» descuido. ¿Qué hicieron y qué podían ver?",
+								"misconception": "hindsight"
+							},
+							"cond": {
+								"en": "This was written the next morning, by someone who knew the ending.",
+								"es": "Esto se escribió a la mañana siguiente, cuando ya se conocía el final.",
+								"misconception": "hindsight"
+							}
+						}
+					},
+					"who.kind": {
+						"accept": [
+							"gap"
+						],
+						"why": {
+							"en": "Nobody has asked the store yet.",
+							"es": "Nadie ha preguntado todavía en el almacén."
+						},
+						"errors": {
+							"cond": {
+								"en": "You do not know it yet, so it is not a condition.",
+								"es": "Todavía no lo sabes, así que no es una condición.",
+								"misconception": "fill_gap"
+							},
+							"judge": {
+								"en": "It judges nobody. It is a question to ask in the store.",
+								"es": "No juzga a nadie. Es una pregunta para el almacén.",
+								"misconception": "fill_gap"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "line",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The order of events is still wrong.",
+							"es": "El orden de los sucesos aún no es correcto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The packer and the hard stop have their real times.",
+							"es": "La persona de embalaje y el frenazo tienen su hora real."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.walk.min",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.stop.min",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Both timelines are right from start to end.",
+							"es": "Las dos líneas de tiempo están bien de principio a fin."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.diagram",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.park.min",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.truck.min",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.load.min",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.walk.min",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.stop.min",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mail.min",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Verdicts on people pass for facts.",
+							"es": "Los veredictos sobre personas pasan por hechos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Picks out the judgements made afterwards.",
+							"es": "Distingue los juicios hechos después."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.should.kind",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.prime.kind",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every sentence of the report is in its place.",
+							"es": "Cada frase del informe está en su sitio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s3:complete",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sure",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Closes a question that is still open.",
+							"es": "Cierra una pregunta que sigue abierta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Leaves two accounts standing where nothing decides between them.",
+							"es": "Deja en pie dos relatos cuando nada decide entre ellos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.horn.sure",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also names what the report never found out.",
+							"es": "Además señala lo que el informe nunca averiguó."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.horn.sure",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.fill.kind",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.knew.kind",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The conditions are still there next Thursday.",
+							"es": "Las condiciones seguirán ahí el próximo jueves."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The corner and two more conditions change, and nobody is warned.",
+							"es": "La esquina y otras dos condiciones cambian, y no se amonesta a nadie."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.root",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fair",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The plan can be paid and kept up, and each change will be looked at.",
+							"es": "El plan se puede pagar y sostener, y se mirará cada cambio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.root",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fair",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.power",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.proof",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "line",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.weigh.min",
+								"eq": true
+							},
+							{
+								"metric": "ok.scan.min",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.rude.kind",
+								"eq": true
+							},
+							{
+								"metric": "ok.bags.kind",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "sure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.who.kind",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "clocks_agree",
+			"title": {
+				"en": "All clocks show the same time",
+				"es": "Todos los relojes marcan la misma hora"
+			},
+			"explain": {
+				"en": "Compare every clock with one you trust before you put two records in one line.",
+				"es": "Compara cada reloj con uno fiable antes de poner dos registros en la misma línea."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.clocks_agree",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrong_way",
+			"title": {
+				"en": "A fast clock needs minutes added",
+				"es": "A un reloj adelantado se le suman minutos"
+			},
+			"explain": {
+				"en": "A fast clock shows a later time than it is, so take the minutes off.",
+				"es": "Un reloj adelantado marca más tarde de lo que es: hay que restar."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrong_way",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_story",
+			"title": {
+				"en": "The first story is the true one",
+				"es": "El primer relato es el verdadero"
+			},
+			"explain": {
+				"en": "Two honest people can remember it differently. Write down both and look for a record.",
+				"es": "Dos personas honradas pueden recordarlo de forma distinta. Anota las dos versiones y busca un registro."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_story",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hindsight",
+			"title": {
+				"en": "They should have seen it coming",
+				"es": "Tenían que haberlo visto venir"
+			},
+			"explain": {
+				"en": "You know the ending. They did not. Ask what they could see at that moment.",
+				"es": "Tú conoces el final. Esas personas no. Pregunta qué podían ver en aquel momento."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hindsight",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "fill_gap",
+			"title": {
+				"en": "A report must have an answer for everything",
+				"es": "Un informe debe tener respuesta para todo"
+			},
+			"explain": {
+				"en": "An open question is a result too. It tells you what to find out next.",
+				"es": "Una pregunta abierta también es un resultado. Dice qué hay que averiguar."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fill_gap",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "blame",
+			"title": {
+				"en": "Find who did it, and it is solved",
+				"es": "Si encuentras a la persona, está resuelto"
+			},
+			"explain": {
+				"en": "The next person meets the same blind corner. Reason: we cannot change people, but we can change the conditions they work in.",
+				"es": "La próxima persona encontrará la misma esquina ciega. Reason: no podemos cambiar a las personas, pero sí las condiciones en que trabajan."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.blame",
+						"eq": true
+					},
+					{
+						"metric": "pick.corner.act",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.pallets.act",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.rush.act",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.reports.act",
+						"eq": "talk"
+					}
+				]
+			}
+		},
+		{
+			"id": "quiet_is_safe",
+			"title": {
+				"en": "Nobody got hurt this month, so it worked",
+				"es": "Este mes no hubo heridos, así que funcionó"
+			},
+			"explain": {
+				"en": "Injuries were rare before the change too. Look at the condition itself.",
+				"es": "Antes del cambio también eran raros los heridos. Mira la condición misma."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.corner.check",
+						"eq": "quiet"
+					},
+					{
+						"metric": "pick.pallets.check",
+						"eq": "quiet"
+					},
+					{
+						"metric": "pick.rush.check",
+						"eq": "quiet"
+					},
+					{
+						"metric": "pick.reports.check",
+						"eq": "quiet"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Everybody writes down the time without looking at a neighbour. Compare: whose clock is the reference?",
+					"es": "Cada persona anota la hora sin mirar a nadie. Comparad: ¿qué reloj es la referencia?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Which device failed? None did what it was not built for.",
+					"es": "Caso 1 a solas. ¿Qué dispositivo falló? Todos hicieron aquello para lo que se construyeron."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in pairs. First draw the line with the raw times. What impossible thing does it show?",
+					"es": "Caso 2 en parejas. Dibujad primero la línea con las horas sin corregir. ¿Qué cosa imposible muestra?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3. Read each sentence aloud and ask: could somebody have said this before it happened?",
+					"es": "Caso 3. Leed cada frase en voz alta y preguntad: ¿podía alguien decir esto antes de que pasara?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 in threes: driver, supervisor and site manager. Each refuses one action and says why.",
+					"es": "Caso 4 en grupos de tres: conducción, supervisión y dirección. Cada persona rechaza una acción y dice por qué."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Close: which open question would you take to work tomorrow?",
+					"es": "Cierre: ¿qué pregunta abierta te llevarías mañana al trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "With raw times the forklift stops two minutes before the truck arrives. What would you have believed if only the forklift had a log?",
+				"es": "Con las horas sin corregir, la carretilla frena dos minutos antes de que llegue el camión. ¿Qué habrías creído si solo la carretilla tuviera registro?"
+			},
+			{
+				"en": "The best plan makes a customer's truck wait until morning. Who should decide that, and what do you tell the customer?",
+				"es": "El mejor plan hace esperar el camión de un cliente hasta la mañana. ¿Quién debe decidirlo y qué le dices al cliente?"
+			},
+			{
+				"en": "When would you still speak to the driver alone, and what would you ask?",
+				"es": "¿Cuándo hablarías a solas con quien conducía y qué le preguntarías?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Safety management; incident investigation; human factors",
+				"es": "Gestión de la seguridad; investigación de incidentes; factores humanos"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Leveson, N. G. (Massachusetts Institute of Technology), CAST Handbook: How to Learn More from Incidents and Accidents, 2019, pp. 14-18 and 39-41",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reason, J. (University of Manchester), 'Human error: models and management', BMJ 320, 18 March 2000, pp. 768-770",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Canadian Centre for Occupational Health and Safety (CCOHS), Incident Investigation, OSH Answers fact sheet (no edition stated)",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Open \"Menu\", then \"Safety and quality desk\", then \"Safety management\", then \"Rebuild an event\". It needs an incident, or a machine with two safety records. Put your own records in order before you look at their times.",
+		"es": "Abre «Menú», luego «Mesa de seguridad y calidad», luego «Gestión de la seguridad» y luego «Reconstruir un suceso». Hace falta un incidente o una máquina con dos registros de seguridad. Ordena tus propios registros antes de mirar sus horas."
+	}
+}

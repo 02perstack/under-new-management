@@ -1,5 +1,6 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules on records you can trust: SU14 (invoice matching), SU17 (cycle counts) and SU16 (lead times), ACC-4800 to ACC-4802.
+## Method modules on records you can trust: SU14 (invoice matching), SU17 (cycle counts), SU16 (lead times), ACC-4800 to ACC-4802,
+## and SA10 (incident timeline, #609), ACC-4964 and ACC-4965.
 ## The helpers come from the planning and warehouse suite. Published examples are asserted as printed; the module's own cases
 ## are worked out again here from the papers, not read from the answers.
 
@@ -7,8 +8,9 @@ func run() -> void:
 	su14()
 	su17()
 	su16()
-	for file in ["su14-invoice-matching","su16-lead-time-variation","su17-cycle-counting"]: spanish_numbers(file)
-	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801, ACC-4802" % checks)
+	sa10()
+	for file in ["sa10-incident-timeline","su14-invoice-matching","su16-lead-time-variation","su17-cycle-counting"]: spanish_numbers(file)
+	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801, ACC-4802, ACC-4964, ACC-4965" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 ## Spanish amounts read as the game writes them, "8.000 $": no "$8", no "8,000", no "0.4".
@@ -206,3 +208,50 @@ func su16() -> void:
 		var r: Dictionary=judge(m,"s4",plan.call([way,way,way,way,way]))
 		check(not (r["crit.cost"] and r["crit.empty"]),"SU16 create: the same way for every part (%s) fails" % way)
 	finish(m,file,p,{"s4":lean})
+
+func sa10() -> void:
+	var file:="sa10-incident-timeline.json"
+	var p: Dictionary=Walk.walk(self,file,4)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Leveson, CAST Handbook, Table 1: events 1, 2, 3, 4, 6 and 8 in the printed order; the reaction and the gas are both in event 3.
+	var printed: Array=[["stop","warm"],["warm","react"],["react","gas"],["gas","flare"],["flare","burst"],["burst","hit"]]
+	var told: Array=Module.scenario(m,"s1").task.nodes.map(func(n): return n.id)
+	var as_told: Array=range(told.size()-1).map(func(i): return [told[i],told[i+1]])
+	var line: Dictionary=Module.check_task(m,"s1",{"links":printed},"en").metrics
+	check(line["ok.diagram"] and not Module.check_task(m,"s1",{"links":as_told},"en").metrics["ok.diagram"],"SA10 s1: the printed order is right, the order the notes are told in is not")
+	Rubric.record(p.book,"s1",line,10)
+	# The clocks, from the comparison on the sheet: shown minus the right clock at the same moment.
+	var camera: int=4
+	var truck: int=-10
+	var day: Dictionary=right_cells(m,"s2")
+	for row in [["park",44-camera],["walk",73-camera],["load",56-truck],["stop",60-truck],["truck",62],["mail",81]]: check(is_equal_approx(float(day[row[0]+".min"]),row[1]),"SA10 s2: %s happened at minute %d" % row)
+	var night: Dictionary=right_cells(m,"f1")
+	for row in [["bags",18-3],["scan",87-3],["weigh",20+60],["lamp",40]]: check(is_equal_approx(float(night[row[0]+".min"]),row[1]),"SA10 f1: %s happened at minute %d" % row)
+	check(day["stop.min"]>day["truck.min"] and night["weigh.min"]>night["lamp.min"],"SA10: once corrected, the truck is there before the forklift stops, and the scale stood in the dark")
+	slips(m,"s2",{},{"horn.min":0.0})
+	slips(m,"s3")
+	slips(m,"f1",{},{"rude.min":0.0,"who.min":0.0})
+	# Every choice of actions, 625 in all. Blame, signs and courses alone never pass, and each condition has more than one way out except the corner.
+	var acts: Array=["talk","memo","train","place","plan"]
+	var rows: Array=["corner","pallets","rush","reports"]
+	var fill=func(picks: Dictionary, who: String="site", look: String="watch") -> Dictionary:
+		var cells: Dictionary={}
+		for r in rows: cells.merge({r+".act":picks[r],r+".owner":who,r+".check":look})
+		return cells
+	var fits: Array=[]
+	for i in 625:
+		var picks: Dictionary={}
+		var n: int=i
+		for r in rows:
+			picks[r]=acts[n%5]
+			n/=5
+		var got: Dictionary=judge(m,"s4",fill.call(picks))
+		if ["root","fair","money","hours"].all(func(c): return got["crit."+c]): fits.append(picks)
+	check(fits.size()==12 and fits.all(func(f): return f.corner=="place" and "talk" not in f.values() and f.values().filter(func(a): return a in ["place","plan"]).size()>=3),"SA10 create: twelve of 625 plans fit, and each changes the corner and two more conditions (%d)" % fits.size())
+	var good: Dictionary=fill.call({"corner":"place","pallets":"plan","rush":"plan","reports":"plan"})
+	var got: Dictionary=judge(m,"s4",good)
+	for c in ["root","fair","money","hours","power","proof"]: check(got["crit."+c],"SA10 create: a plan that changes every condition meets "+c)
+	var weak: Dictionary=judge(m,"s4",fill.call({"corner":"place","pallets":"plan","rush":"plan","reports":"plan"},"driver","quiet"))
+	check(not weak["crit.power"] and not weak["crit.proof"],"SA10 create: the driver cannot change it, and a quiet month proves nothing")
+	finish(m,file,p,{"s4":good})

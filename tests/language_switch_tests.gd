@@ -67,7 +67,7 @@ func run() -> void:
 	var game=await start("es")
 	var spanish: Dictionary=await collect(game)
 	check(game.business_panel.find_children("Group BUYING","Label",true,false)[0].text=="BUYING","a panel that is built once keeps its English key")
-	game.set_status("Business opened. Use Business for contracts, coaching, delegation and expansion.")
+	game.set_status("Your shop is open. Press Run to start the shift, or click a machine to see what it does.")
 	game.hud_panels.open_business()
 	await choose(game,"en")
 	check(not game.business_panel.visible and game.status.text.is_empty(),"a page and a message written in the old language close")

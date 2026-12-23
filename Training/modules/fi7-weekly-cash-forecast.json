@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Business\", then \"Finance desk\", then \"Cash forecast\". Compare what you have earned with what has been paid. If the page shows a shortage ahead, decide now which payment you can move or which customer to ask, before the shift gets there.",
+		"es": "Abre «Negocio», luego «Mesa de finanzas» y luego «Previsión de caja». Compara lo que has ganado con lo que ya te han pagado. Si la página avisa de que faltará dinero, decide ahora qué pago puedes mover o a qué cliente avisar, antes de que llegue el momento."
+	},
 	"prior_knowledge": {
 		"en": "What sales, costs and profit are. FI4 and FI5 help, but you do not need them.",
 		"es": "Qué son ventas, costes y ganancia. FI4 y FI5 ayudan, pero no son necesarias."

@@ -214,6 +214,37 @@ static func xbar_r_limits(groups: Array, a2: float, d3: float, d4: float) -> Dic
 	var r: float=mean(ranges)
 	return {"grand_mean":x,"rbar":r,"ucl_x":x+a2*r,"lcl_x":x-a2*r,"ucl_r":d4*r,"lcl_r":d3*r}
 
+# ---- run charts and run rules (DA2, DA3) ---------------------------------------------------------------------------------
+
+## Readings in time order against a centre line: how many `runs` (stretches on one side), the `longest` of them and how many
+## readings are `useful`. A reading on the line is skipped: it neither ends a run nor adds to one (Perla, Provost and Murray 2011).
+static func runs(values: Array, center: float) -> Dictionary:
+	var out: Dictionary={"runs":0,"longest":0,"useful":0}
+	var side: float=0.0
+	var length: int=0
+	for v in values:
+		var now: float=signf(float(v)-center)
+		if now==0.0: continue
+		length=length+1 if now==side else 1
+		if now!=side: out.runs+=1
+		side=now
+		out.useful+=1
+		out.longest=maxi(out.longest,length)
+	return out
+
+## [points needed, out of the last, further than this many sigma from the centre, all on one side]: the four Western Electric rules
+## as the NIST/SEMATECH e-Handbook gives them, section 6.3.2.
+const RUN_RULES=[[1,1,3.0],[2,3,2.0],[4,5,1.0],[8,8,0.0]]
+
+## The number (from 1) of the point where rule 1 to 4 first gives its signal, 0 when it never does.
+static func run_rule(values: Array, center: float, sigma: float, rule: int) -> int:
+	var need: Array=RUN_RULES[rule-1]
+	for i in values.size():
+		for side in [1.0,-1.0]:
+			var last: Array=values.slice(maxi(0,i+1-int(need[1])),i+1)
+			if last.filter(func(v): return side*(float(v)-center)>need[2]*sigma).size()>=int(need[0]): return i+1
+	return 0
+
 # ---- process capability (QU2) ----------------------------------------------------------------------------------------
 
 ## Cp, Cpu, Cpl and Cpk from a mean, a standard deviation and two specification limits. With the within-subgroup sd
@@ -298,7 +329,7 @@ static func critical_path(tasks: Dictionary) -> Dictionary:
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg","mrp","critical_path"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg","mrp","critical_path","runs","run_rule"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -367,6 +398,8 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"safety_distance": value=safety_distance(float(args[0]),float(args[1])) if args.size()==2 else NAN
 		"sling_leg": value=sling_leg(float(args[0]),float(args[1]),float(args[2])) if args.size()==3 else NAN # [load, this leg's angle, other leg's angle], degrees from horizontal
 		"takt": value=StandardWork.takt(float(args[0]),float(args[1])).get("takt",NAN) if args.size()==2 else NAN # [available time, units], in the time's unit
+		"runs": value=float(runs(args[0],float(args[1])).get(str(args[2]),NAN)) if args.size()==3 and args[0] is Array else NAN # [readings in time order, centre, key]
+		"run_rule": value=float(run_rule(args[0],float(args[1]),float(args[2]),int(args[3]))) if args.size()==4 and args[0] is Array and int(args[3]) in [1,2,3,4] and float(args[2])>0.0 else NAN # [readings, centre, sigma, rule 1 to 4]
 		"mrp": # [gross, scheduled, on hand, lead, lot, safety, key, period from 1]
 			var plan=mrp(args[0],args[1],float(args[2]),int(args[3]),float(args[4]),float(args[5])).get(str(args[6]),NAN) if args.size()==8 and args[0] is Array and args[1] is Array else NAN
 			value=plan if not plan is Array else plan[int(args[7])-1] if int(args[7])>=1 and int(args[7])<=plan.size() else NAN
