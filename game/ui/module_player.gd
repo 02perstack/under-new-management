@@ -346,6 +346,20 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 	if not result.get("rivals",{}).is_empty(): # the plan beside a plain rule: the same figures as bars and as text
 		feedback.add_child(PageChart.compare(L.t("Your plan beside other plans"),result.rivals.answers,result.rivals.rows,-1))
 		for row in result.rivals.rows: label("%s %s" % [row.name,", ".join(range(row.shown.size()).map(func(i): return "%s %s" % [result.rivals.answers[i],row.shown[i]]))],feedback)
+	if result.has("floor") and not result.floor.trips.is_empty(): # the plan on the map: drawn, and the same facts written below
+		feedback.add_child(PageChart.floor_map(L.t("Your plan on the map"),result.floor))
+		for trip in result.floor.trips:
+			label(L.f("%s: %s. %s m.",[trip.name,", ".join(trip.stops),L.num(trip.metres)]) if trip.times==1 else L.f("%s: %s. %d trips x %s m = %s m.",[trip.name,", ".join(trip.stops),trip.times,L.num(trip.metres),L.num(trip.times*trip.metres)]),feedback)
+	if result.has("refills"): # what the player's own rules did, wave by wave: drawn, and written below for everyone who does not see it
+		feedback.add_child(PageChart.refills(L.t("Your rules, round by round"),result.refills))
+		for row in result.refills:
+			var missing: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s missing in round %d.",[L.num(row.short[i]),i+1]))
+			label("%s. %s %s. %s" % [row.name,L.t("Left after each round:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(missing)],feedback)
+	if result.has("issued"): # the same for a shipping plan: what each lot holds day by day, and what passed its date
+		feedback.add_child(PageChart.issued_lots(L.t("Your plan, day by day"),result.issued))
+		for row in result.issued:
+			var gone: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s past the date on day %d.",[L.num(row.short[i]),i+1]))
+			label("%s. %s %s. %s" % [L.f("Lot %s",row.name),L.t("Left after each day:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(gone)],feedback)
 	if not result.has("register"): # a register shows its own marks
 		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
 		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "

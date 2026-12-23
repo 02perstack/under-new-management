@@ -76,6 +76,8 @@ const SOURCED=[
 	"wa1-slotting",
 	"wa11-mobile-plant-and-people",
 	"wa2-picking-methods",
+	"wa4-putaway-replenishment",
+	"wa5-stock-rotation",
 ]
 
 ## The draft label every shipped lesson earns now that all 32 record their sources (#497-#531).

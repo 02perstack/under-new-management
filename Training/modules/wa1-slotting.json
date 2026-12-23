@@ -563,7 +563,58 @@
 							"es": "Con más de 110 hay cola de carros. Los metros que ahorras se pierden esperando. Lleva un artículo muy pedido al pasillo B."
 						}
 					}
-				]
+				],
+				"floor": {
+					"column": "place",
+					"places": {
+						"A1": [
+							5,
+							5
+						],
+						"A2": [
+							5,
+							10
+						],
+						"A3": [
+							5,
+							15
+						],
+						"B1": [
+							15,
+							5
+						],
+						"B2": [
+							15,
+							10
+						],
+						"B3": [
+							15,
+							15
+						],
+						"C1": [
+							25,
+							5
+						],
+						"C2": [
+							25,
+							10
+						],
+						"C3": [
+							25,
+							15
+						]
+					},
+					"times": {
+						"gloves": 60,
+						"tape": 45,
+						"filters": 30,
+						"oil": 20,
+						"valves": 15,
+						"hoses": 10,
+						"acid": 8,
+						"signs": 4
+					}
+				}
 			}
 		},
 		{
@@ -728,7 +779,43 @@
 						"es": "Aún se anda demasiado. ¿Qué artículo con muchos viajes sigue lejos?"
 					}
 				}
-			]
+			],
+			"floor": {
+				"column": "shelf",
+				"places": {
+					"h1": [
+						5,
+						0
+					],
+					"h2": [
+						10,
+						0
+					],
+					"h3": [
+						15,
+						0
+					],
+					"h4": [
+						20,
+						0
+					],
+					"h5": [
+						25,
+						0
+					],
+					"h6": [
+						30,
+						0
+					]
+				},
+				"times": {
+					"masks": 50,
+					"syringes": 40,
+					"drip": 30,
+					"meds": 12,
+					"splints": 3
+				}
+			}
 		}
 	},
 	"registers": {
