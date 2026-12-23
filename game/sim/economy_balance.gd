@@ -100,7 +100,11 @@ static func retry_deferred(model, policy: String, result: Dictionary) -> void:
 		if not build(model,int(entry[0]),entry[1],int(entry[2]),policy,result): result.catalogue_skipped-=1
 	result.catalogue_skipped=maxi(0,result.catalogue_skipped)
 
-## `decide`, when given, takes one history's extra player actions at each shift opening, and `evening` those after its close.
+## A careful player answers the problem announced for tomorrow, always the same cheap way and without trying it on a copy.
+const CAREFUL_ANSWERS={"stop":"later","away":"early","late":"fetch","rush":"refuse"}
+
+## `decide`, when given, takes one history's extra player actions at each shift opening, and `evening` those after its close,
+## in place of the careful answers.
 ## `keep_going` plays that many shifts, also past the campaign goal.
 static func run_campaign(origin: int, difficulty: int, policy: String, corner_fallback: bool=false, decide: Callable=Callable(), evening: Callable=Callable(), keep_going: int=0, run_seed: int=0) -> Dictionary:
 	var model=Model.new()
@@ -171,6 +175,7 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 		if model.s.cash<0 and model.campaign_cash_blocker()=="bridge":
 			model.request_bridge_funding(); result.bridge=true
 		if evening.is_valid(): evening.call(model)
+		elif policy!="passive": Model.ShiftProblems.choose(model,CAREFUL_ANSWERS.get(Model.ShiftProblems.tomorrow(model).get("kind",""),""))
 		if not model.next_business_shift().begins_with("New shift"): break
 	result.end_cash=int(model.s.cash)
 	result.layout=model.s.stations.map(func(st): return {"name":str(st.get("name",Model.TYPES[int(st.kind)])),"cell":Vector2i(int(st.cell[0]),int(st.cell[1]))})
