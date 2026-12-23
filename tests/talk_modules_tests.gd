@@ -29,34 +29,57 @@ func keyed(m: Dictionary, sid: String, words: Array) -> Dictionary:
 
 func state(cells: Dictionary) -> Dictionary: return {"state":{"cells":cells,"order":[]}}
 
-## Plays every path of one talk. The model talk wins, some others do too, and few do; of all talks with a given line, none
-## wins a larger share than the talks with the model's line in that turn; a talk that shows a listed mistake never wins.
-func every_path(m: Dictionary, sid: String) -> Dictionary:
+## Plays every path of one talk. The model talk wins, some others do too, and few do; a line that is not in the model talk
+## never wins a larger share of its talks than the model lines, counted where both are on offer (a line that is only on
+## offer later, when more is known, has it easier); a talk that shows a listed mistake never wins.
+func every_path(m: Dictionary, sid: String) -> void:
 	var task: Dictionary=Module.scenario(m,sid).task
 	var at: String="%s %s: " % [m.id,sid]
 	var paths: Array=Walk.talks(task)
-	var wins: Dictionary={}
-	var times: Dictionary={}
+	var duels: Dictionary={} # other line -> model line -> [talks and wins with the model line, talks and wins with the other]
+	var offers: Dictionary={}
 	var won: int=0
 	var slipped: Dictionary={}
 	for said in paths:
 		var r: Dictionary=judge(m,sid,{"said":said})
 		var names: Array=r.keys().filter(func(k): return k.begins_with("misconception."))
 		for n in names: slipped[n]=slipped.get(n,0)+1
-		for id in said: times[id]=times.get(id,0)+1
-		if not r["ok.talk"]: continue
-		won+=1
-		check(names.is_empty(),at+"a talk with a named mistake wins: "+str(said))
-		for id in said: wins[id]=wins.get(id,0)+1
+		if r["ok.talk"]:
+			won+=1
+			check(names.is_empty(),at+"a talk with a named mistake wins: "+str(said))
+		for i in said.size():
+			var before: Array=said.slice(0,i)
+			if not offers.has(before): offers[before]=Conversation.play(task,before).options.map(func(o): return str(o.id))
+			for model in offers[before]:
+				if not model in task.best: continue
+				for other in offers[before]:
+					if other in task.best or not said[i] in [model,other]: continue
+					var duel: Array=duels.get_or_add(other,{}).get_or_add(model,[0,0,0,0])
+					var side: int=0 if said[i]==model else 2
+					duel[side]+=1
+					if r["ok.talk"]: duel[side+1]+=1
 	check(won>=2 and won*100<=paths.size()*15,at+"several talks win, and not by luck: %d of %d" % [won,paths.size()])
-	for turn in task.turns:
-		var ids: Array=turn.options.map(func(o): return str(o.id))
-		var model: Array=ids.filter(func(id): return id in task.best)
-		if model.is_empty(): continue # a turn the model talk never comes to
-		for id in ids: check(wins.get(id,0)*times[model[0]]<=wins.get(model[0],0)*times.get(id,1),at+"%s wins more often than %s" % [id,model[0]])
+	for other in duels: check(duels[other].values().any(func(d): return d[3]*d[0]<=d[1]*d[2]),at+"%s wins more often than the model line: %s" % [other,duels[other]])
 	for slip in task.slips: check(slipped.has("misconception."+str(slip.id)),at+"no talk shows "+str(slip.id))
 	print("%s%d talks, %d meet every goal" % [at,paths.size(),won])
-	return {"paths":paths,"wins":wins}
+
+## Someone who does not read, always the first, second, third or last line, or always the longest or the shortest one, in
+## either language, meets at most 60% of the goals.
+func blind(m: Dictionary, sid: String) -> void:
+	var task: Dictionary=Module.scenario(m,sid).task
+	var rules: Dictionary={"last":func(open: Array): return open.back()}
+	for n in 3: rules["line %d" % (n+1)]=func(open: Array): return open[mini(n,open.size()-1)]
+	for lang in ["en","es"]:
+		for side in [1,-1]: rules["%s %s" % [lang,"longest" if side==1 else "shortest"]]=func(open: Array):
+			return open.reduce(func(a,b): return b if side*(b.say[lang].length()-a.say[lang].length())>0 else a)
+	for rule in rules:
+		var said: Array=[]
+		var played: Dictionary=Conversation.play(task,said)
+		while not played.done:
+			said.append(str(rules[rule].call(played.options).id))
+			played=Conversation.play(task,said)
+		var met: int=Conversation.check(task,said,"en").items.filter(func(i): return i.ok).size()
+		check(met*100<=task.goals.size()*60,"%s %s: always %s meets %d of %d goals" % [m.id,sid,rule,met,task.goals.size()])
 
 func after(m: Dictionary, sid: String, said: Array) -> String:
 	return " ".join(Module.check_task(m,sid,{"said":said},"en").talk.after)
@@ -82,7 +105,9 @@ func pe3() -> void:
 	var p: Dictionary=Walk.walk(self,file,5)
 	if p.is_empty(): return
 	var m: Dictionary=p.module
-	for sid in ["s2","s3","s4","f1"]: every_path(m,sid)
+	for sid in ["s2","s3","s4","f1"]:
+		every_path(m,sid)
+		blind(m,sid)
 	# One sentence, two people: the same words, and the reason is on Milo's sheet.
 	var dana: Dictionary=Module.scenario(m,"s2").task
 	var milo: Dictionary=Module.scenario(m,"s3").task
@@ -142,7 +167,7 @@ func screen() -> void:
 		for frame in 3: await process_frame
 	var text: String=words(dialog)
 	check(game.model.s.method_modules[id].attempts.size()==1 and text.contains("Objetivos de la charla cumplidos: 5 de 5") and text.contains("Confianza en ti: 73, antes 60"),"the last line marks the talk and shows how things stand")
-	check(text.contains(task.after[0][0].text.es) and text.contains(task.turns[0].options[0].why.es),"what came of it, and why each line worked")
+	check(text.contains(task.after[0][0].text.es) and task.turns[0].options.any(func(o): return o.id==task.best[0] and text.contains(o.why.es)),"what came of it, and why each line worked")
 	check(not game.model.s.get("leadership",{}).has("trust"),"the learner's own crew is not touched")
 	talk.find_child("TalkAgain",true,false).pressed.emit()
 	for frame in 3: await process_frame

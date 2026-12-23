@@ -5,7 +5,7 @@ extends RefCounted
 ## difficult_conversation.gd, the model the crew on the floor uses, so there is one rule for trust and voice, not two.
 ## task: {who, start {trust, voice, clarity or growth}, recent, topic, open, turns [{id, ask, if, options [{id, say, if, sets,
 ## approach, change, replies [{if, text, sets, change, why}], why}]}], after [[{if, text}]], goals [{id, text, if, why}],
-## slips [{id, if}], best [option ids]}. A condition: {has: all, any: one of, not: none of these flags, at_least {figure: n}}.
+## slips [{id, if}], best [option ids], department (optional, for the clothes in the portrait)}. A condition: {has: all, any: one of, not: none of these flags, at_least {figure: n}}.
 const Text=preload("res://game/sim/module_text.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const FIGURES={"trust":"Trust in you","voice":"Tells you about problems","clarity":"Knows what to change","growth":"Can do it without you"}

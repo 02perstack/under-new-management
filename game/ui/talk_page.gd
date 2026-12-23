@@ -39,7 +39,7 @@ func bubble(text: String, mine: bool, trust: int=0) -> Control:
 	if mine: side=Control.new()
 	else:
 		side=Portrait.new()
-		side.present({"name":Text.pick(task.who),"skills":[],"wellbeing":{"morale":trust}})
+		side.present({"name":Text.pick(task.who),"skills":[],"department":task.get("department","logistics"),"wellbeing":{"morale":trust}})
 	side.custom_minimum_size=Vector2(72,0) if mine else Vector2(72,72)
 	row.add_child(side)
 	row.add_child(words)
@@ -115,6 +115,6 @@ func outcome(result: Dictionary, into: VBoxContainer) -> void:
 	for text in result.talk.after: line.call(text)
 	line.call(" · ".join(result.talk.figures.map(func(f): return L.f("%s: %d, was %d",[L.t(f.name),f.to,f.from]))))
 	head.call(L.f("Goals of the talk met: %d of %d",[result.items.filter(func(i): return i.ok).size(),result.items.size()]))
-	for i in result.items.size(): line.call("%s: %s%s" % [L.t("Met") if result.items[i].ok else L.t("Not met"),pick(task.goals[i].text),"" if result.items[i].ok else " "+result.items[i].explain])
+	for i in result.items.size(): line.call("%s: %s%s" % [L.t("Goal met") if result.items[i].ok else L.t("Goal missed"),pick(task.goals[i].text),"" if result.items[i].ok else " "+result.items[i].explain])
 	head.call(L.t("Your talk, line by line"))
 	for i in result.talk.steps.size(): line.call("%d. “%s” %s" % [i+1,result.talk.steps[i].say,result.talk.steps[i].why])

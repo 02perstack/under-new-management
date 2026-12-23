@@ -133,7 +133,11 @@
 			},
 			{
 				"en": "How people from different countries or backgrounds like to be spoken to. The lesson says nothing about that, and marks no manners or accents.",
-				"es": "Cómo prefiere que le hablen cada persona según su país o su entorno. La lección no dice nada de eso y no puntúa modales ni acentos."
+				"es": "Cómo prefiere cada persona que le hablen según su país o su entorno. La lección no dice nada de eso y no puntúa modales ni acentos."
+			},
+			{
+				"en": "The rules for a food recall. Who has to be told about bread with an undeclared allergen, your food authority says.",
+				"es": "Las normas para retirar un alimento. A quién hay que avisar cuando un pan lleva un alérgeno sin declarar, lo dice la autoridad alimentaria de tu país."
 			}
 		],
 		"simplifications": [
@@ -334,8 +338,8 @@
 									"fact"
 								],
 								"why": {
-									"en": "Dana can check every word of it: which pallets, what it caused. And then you ask, because you were not there.",
-									"es": "Dana puede comprobar cada palabra: qué palés y qué provocaron. Y luego preguntas, porque tú no estabas."
+									"en": "Dana can check every word of it: which pallets, what it caused. And then you ask, because you were not there. The sixty good pallets before would have fitted in here too.",
+									"es": "Dana puede comprobar cada palabra: qué palés y qué provocaron. Y luego preguntas, porque tú no estabas. También cabían aquí los sesenta palés buenos de antes."
 								},
 								"replies": [
 									{
@@ -367,8 +371,8 @@
 							{
 								"id": "t2_vague",
 								"say": {
-									"en": "The labels could be a bit better lately. But you're doing great, really. Just keep an eye on it, OK?",
-									"es": "Las etiquetas podrían ir un poquito mejor últimamente. Pero lo haces genial, de verdad. Tú échales un ojo, ¿vale?"
+									"en": "First of all: you're doing great, really. I just wanted to mention that the labels could be a bit better lately, here and there. Nothing dramatic. Just keep an eye on it, OK?",
+									"es": "Ante todo: lo haces genial, de verdad. Solo quería comentarte que las etiquetas podrían ir un poquito mejor últimamente, alguna que otra. Nada grave. Tú échales un ojo, ¿vale?"
 								},
 								"approach": "vague_praise",
 								"sets": [
@@ -793,8 +797,8 @@
 							{
 								"id": "t5_threat",
 								"say": {
-									"en": "If it happens again, we'll have a very different talk.",
-									"es": "Si vuelve a pasar, tendremos otra charla muy distinta."
+									"en": "If it happens again, we'll have a very different talk, and then it won't be just the two of us in the room. I hope that's clear.",
+									"es": "Si vuelve a pasar, tendremos una charla muy distinta, y entonces ya no estaremos solo tú y yo. Espero que quede claro."
 								},
 								"change": {
 									"trust": -6,
@@ -1106,8 +1110,8 @@
 							{
 								"id": "t1_praise",
 								"say": {
-									"en": "Milo! One of my best people. How are things?",
-									"es": "¡Milo! De lo mejorcito que tengo. ¿Qué tal todo?"
+									"en": "Milo! One of my best people, I tell everyone that. Don't worry, it's nothing bad. How are things? Night shift not too hard? You know you can always come to me, don't you?",
+									"es": "¡Milo! De lo mejorcito que tengo, se lo digo a todo el mundo. Tranquilo, que no es nada malo. ¿Qué tal todo? ¿Se lleva bien el turno de noche? Ya sabes que puedes contar conmigo, ¿no?"
 								},
 								"approach": "vague_praise",
 								"change": {
@@ -1157,8 +1161,8 @@
 							{
 								"id": "t1_own",
 								"say": {
-									"en": "Before anything else: two weeks ago I blamed you in front of everyone for the bent frame. It wasn't you. I was wrong, and I should have told you that same day.",
-									"es": "Antes de nada: hace dos semanas te eché la culpa delante de todos por el bastidor doblado. No fuiste tú. Me equivoqué, y te lo tenía que haber dicho ese mismo día."
+									"en": "First of all: two weeks ago I blamed you for the bent frame, in front of everyone. It wasn't you. I should have told you that same day.",
+									"es": "Antes de nada: hace dos semanas te eché la culpa del bastidor doblado delante de todos. No fuiste tú. Te lo tenía que haber dicho ese mismo día."
 								},
 								"change": {
 									"trust": 12,
@@ -1956,6 +1960,7 @@
 					"en": "Vera",
 					"es": "Vera"
 				},
+				"department": "fabrication",
 				"start": {
 					"trust": 80,
 					"voice": 70,
@@ -2351,8 +2356,8 @@
 							{
 								"id": "t4_sheet",
 								"say": {
-									"en": "From now on you sign a sheet for every frame.",
-									"es": "A partir de ahora firmas una hoja por cada bastidor."
+									"en": "From now on you fill in a sheet for every single frame, with the date, the time and your signature. And I'll collect the sheets myself every evening before you go home.",
+									"es": "A partir de ahora rellenas una hoja por cada bastidor, con fecha, hora y firma. Y yo recojo las hojas cada tarde antes de que te vayas a casa."
 								},
 								"change": {
 									"trust": -3
@@ -2809,6 +2814,7 @@
 				"en": "Sami",
 				"es": "Sami"
 			},
+			"department": "quality",
 			"start": {
 				"trust": 45,
 				"voice": 45
@@ -3051,8 +3057,8 @@
 						{
 							"id": "t3_rank",
 							"say": {
-								"en": "Thanks. Next time take it to the shift lead first, please.",
-								"es": "Gracias. La próxima vez pásaselo antes a quien lleve el turno, por favor."
+								"en": "Right, those forty stay here. But next time take it to the shift lead first, please.",
+								"es": "Bien, esos cuarenta no salen. Pero la próxima vez díselo antes a quien lleve el turno, por favor."
 							},
 							"change": {
 								"trust": -4,
@@ -3248,8 +3254,8 @@
 						{
 							"id": "t5_drive",
 							"say": {
-								"en": "You take over the oven. I'm driving to both shops with new cards and bringing the loaves back.",
-								"es": "Encárgate tú del horno. Voy a las dos tiendas con fichas nuevas y me traigo los panes."
+								"en": "You take over the oven. I'm driving to both shops: the loaves come back, and a notice goes up for everyone who bought one.",
+								"es": "Encárgate tú del horno. Voy a las dos tiendas: me traigo los panes y dejo un aviso para quien ya compró uno."
 							},
 							"change": {
 								"trust": 3,
@@ -3285,8 +3291,8 @@
 								"recall"
 							],
 							"why": {
-								"en": "Expensive and embarrassing. Someone with a nut allergy cannot see it from the bread.",
-								"es": "Caro y embarazoso. Alguien con alergia no lo ve mirando el pan."
+								"en": "Expensive and embarrassing. Someone with a nut allergy cannot see it from the bread, and some loaves are already in kitchens.",
+								"es": "Caro e incómodo. Alguien con alergia no lo ve mirando el pan, y algunos panes ya están en las cocinas."
 							},
 							"replies": [
 								{
@@ -4061,7 +4067,7 @@
 							},
 							"praise": {
 								"en": "After three telling-offs, praise sounds like a fourth.",
-								"es": "Después de tres regaños, un elogio suena al cuarto.",
+								"es": "Después de tres broncas, un elogio suena a la cuarta.",
 								"misconception": "vague_is_kind"
 							}
 						}
