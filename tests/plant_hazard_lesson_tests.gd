@@ -10,6 +10,7 @@ const PageChart=preload("res://game/ui/page_chart.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
 
 ## Modules with three university or institute sources recorded. Pinned by name, so losing a source shows up here.
+# One name a line, in order, so that two branches that each add a lesson merge cleanly.
 const SOURCED=[
 	"cm5-service-level",
 	"crm1-crew-resource-management",
