@@ -118,7 +118,7 @@ func hunt() -> void:
 	check(hunt.kinds.is_visible_in_tree() and hunt.buttons.size()==Work.CATEGORIES.size() and not game.hud.ask_button.visible,"a pressed machine offers every kind, and nothing that gives a hint")
 	var card: String=game.hud.worker_card.find_children("*","Label",true,false).filter(func(label): return label.is_visible_in_tree()).reduce(func(all,label): return all+label.text+" ","")
 	check(not card.contains("Missed") and not card.contains("Found"),"the card gives nothing away during the walk: "+card)
-	check(card.contains("You can talk normally here. Worked here so far: %d min." % int(m.s.stations[1].worked)),"it says what a walker would hear and be told: "+card)
+	check(card.contains("You can talk normally here. In use: %d min." % int(m.s.stations[1].worked)),"it says what a walker would hear and be told: "+card)
 	hunt.buttons.equipment.pressed.emit()
 	check(m.s[Walk.KEY].notes.size()==1 and hunt.bar_text.text.contains("1") and hunt.reason.visible,"one press notes it, without a reason first")
 	hunt.reason.text_changed.emit("The guard is loose")
@@ -242,6 +242,13 @@ func stepping_up() -> void:
 			L.select_locale(language)
 			for frame in 4: await process_frame
 			hunt.start()
+			select(1)
+			hunt.buttons.equipment.pressed.emit()
+			for frame in 4: await process_frame
+			var card: Rect2=game.hud.worker_card.get_global_rect()
+			check(hunt.reason.visible and not card.intersects(game.hud.ghost_button.get_global_rect()),"%s %s: the card with its reason field keeps clear of the buttons below: %s and %s" % [size,language,card,game.hud.ghost_button.get_global_rect()])
+			hunt.buttons.equipment.pressed.emit()
+			game.hud.close_inspector()
 			hunt.finish()
 			for frame in 4: await process_frame
 			var rect: Rect2=hunt.bar.get_global_rect()

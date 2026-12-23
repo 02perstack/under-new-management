@@ -230,7 +230,9 @@ func sync_card() -> void:
 	else: show_result()
 
 func show_kinds() -> void:
-	intro.text=L.t("What is wrong here? One press notes it, another takes it back.")+"\n"+heard()
+	intro.text=heard()
+	# Told until the first note, which then makes room for its reason on a phone.
+	if main.model.s[Walk.KEY].notes.is_empty(): intro.text=L.t("What is wrong here? One press notes it, another takes it back.")+"\n"+intro.text
 	var here: Array=notes_at(main.selected_station).map(func(row): return row.category)
 	for kind in buttons:
 		var button: Button=buttons[kind]
@@ -246,7 +248,7 @@ func show_kinds() -> void:
 ## What a picture cannot show and a walk would tell you. Said of every machine alike, and never which kind it is.
 func heard() -> String:
 	var loud: bool=Work.area_kinds(main.model,main.selected_station).any(func(area): return area.kind=="noise")
-	return L.t("You must raise your voice here." if loud else "You can talk normally here.")+" "+L.f("Worked here so far: %d min.",int(main.model.s.stations[main.selected_station].worked))
+	return L.t("You must raise your voice." if loud else "You can talk normally here.")+" "+L.f("In use: %d min.",int(main.model.s.stations[main.selected_station].worked))
 
 func show_result() -> void:
 	var here: Dictionary=results.get(main.selected_station,{"found":[],"unproven":[],"missed":[]})
