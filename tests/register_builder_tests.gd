@@ -115,6 +115,16 @@ func ui_checks(s: Dictionary) -> void:
 	check(find_by_name(table,"rank_down_label").disabled,"the last row cannot move down")
 	# Spanish chrome and data text.
 	L.select_locale("es")
+	var wordy: Dictionary=s.duplicate(true)
+	wordy.rows[0].label={"en":"A press with a very long story ".repeat(8)}
+	var wide: Control=RegisterTable.new()
+	root.add_child(wide)
+	wide.setup(wordy)
+	await process_frame
+	await process_frame
+	var told: Label=wide.grid.get_children().filter(func(n): return n is Label and n.text.begins_with("A press with"))[0]
+	check(told.size.x<=RegisterTable.ROW_TEXT+1.0 and told.get_line_count()>1 and wide.grid.size.x<=table.grid.size.x+RegisterTable.ROW_TEXT,"a long row text wraps, so the answer boxes stay in the window")
+	wide.queue_free()
 	var spanish_table: Control=RegisterTable.new()
 	root.add_child(spanish_table)
 	spanish_table.setup(s)
