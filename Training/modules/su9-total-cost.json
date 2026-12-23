@@ -1,0 +1,2380 @@
+{
+	"id": "su9-total-cost",
+	"kind": "method_module",
+	"method_id": "SU9",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Total Cost of Ownership (SU9)",
+		"es": "Coste total de propiedad (SU9)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. Helpful: supplier scorecards (SU7).",
+		"es": "Porcentajes. Ayuda: puntuación de proveedores (SU7)."
+	},
+	"outcomes": [
+		{
+			"id": "build",
+			"bloom": "apply",
+			"text": {
+				"en": "Add freight, duty, bad parts, stock and late orders to a price, and rank offers on total cost.",
+				"es": "Sumar a un precio el transporte, el arancel, las piezas malas, las existencias y los pedidos tarde, y ordenar ofertas por coste total."
+			}
+		},
+		{
+			"id": "trace",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find which cost turned the ranking round and at which value of a guess it turns again.",
+				"es": "Encontrar qué coste ha dado la vuelta al orden y con qué valor de una estimación vuelve a girar."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Draw up a checking plan that puts the money where a wrong figure could change the choice.",
+				"es": "Preparar un plan de comprobación que ponga el dinero donde una cifra equivocada podría cambiar la elección."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Propose an offer when the price budget and the total cost point in different directions.",
+				"es": "Proponer una oferta cuando el presupuesto de precio y el coste total apuntan en direcciones distintas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Zhao, D., A Framework for Analysing the TCO of Sourcing from China to Canada, MSc thesis, HEC Montréal, February 2019, sections 2.2 and 5.3 to 5.4, Tables 5.3 to 5.5",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://biblos.hec.ca/biblio/memoires/m2019a609858.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Arvin Kumar s/o Krishnakumar, Loh Hua Li and Tan Yan Weng (Singapore University of Social Sciences), 'Manufacturing Location Analysis for Automated Fare Collection Hardware', Proceedings of the 15th International Conference on Industrial Engineering and Operations Management, Singapore, February 2025, section 4.1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ieomsociety.org/proceedings/singapore2025/487.pdf",
+			"jurisdiction": "Singapore",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Hurkens, K., van der Valk, W. and Wynstra, F. (RSM Erasmus University), 'Total Cost of Ownership in the Services Sector: A Case Study', The Journal of Supply Chain Management, Winter 2006, pp. 27-37",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repub.eur.nl/pub/57069/57069.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "North Carolina State University, Supply Chain Resource Cooperative, 'Performance Measurements and Metrics: An Analysis of Supplier Evaluation', 24 January 2011",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://scm.ncsu.edu/?p=514",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Franklin, M., Graybeal, P. and Cooper, D., Principles of Accounting, Volume 2: Managerial Accounting, OpenStax (Rice University), 2019, section 10.1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/10-1-identify-relevant-information-for-decision-making",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which costs belong in the table. The Montréal thesis lists every cost, also the one-time cost of starting with a supplier. The Erasmus team counts only what the supplier causes. OpenStax keeps only future costs that differ between the choices. This lesson follows OpenStax.",
+			"es": "Qué costes entran en la tabla. La tesis de Montreal apunta todos, también el coste único de empezar con un proveedor. El equipo de Erasmus cuenta solo lo que causa el proveedor. OpenStax se queda solo con los costes futuros que cambian según la elección. Esta lección sigue a OpenStax."
+		},
+		{
+			"en": "What to do with a cost nobody knows. The Montréal thesis sets some risks to zero and leaves out the cost of stock for lack of data. North Carolina State warns that the cost of poor performance is hard to find. Here you write the guess down, mark it and test whether it matters.",
+			"es": "Qué hacer con un coste que nadie conoce. La tesis de Montreal pone algunos riesgos a cero y deja fuera el coste de las existencias por falta de datos. North Carolina State avisa de que cuesta encontrar el coste de un mal servicio. Aquí escribes la estimación, la marcas y pruebas si importa."
+		},
+		{
+			"en": "Total or index. North Carolina State divides price plus the cost of poor performance by the price: the closer to 1, the better the supplier. That shows who causes least trouble, not who is cheapest. This lesson ranks on the total.",
+			"es": "Total o índice. North Carolina State divide el precio más el coste del mal servicio por el precio: cuanto más cerca de 1, mejor el proveedor. Eso muestra quién da menos problemas, no quién sale más barato. Esta lección ordena por el total."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Freight, duty, bad parts, extra stock and late orders in money for one year; the cost at your door against the total; where a guess changes the choice; a short or a long horizon.",
+				"es": "Transporte, arancel, piezas malas, existencias de más y pedidos tarde en dinero para un año; el coste en tu puerta frente al total; dónde una estimación cambia la elección; un plazo corto o largo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Scoring what has no price (SU7), exchange rates, payment terms, tax law, the worth of money over time (FI5), and buying from two suppliers at once.",
+				"es": "Puntuar lo que no tiene precio (SU7), tipos de cambio, plazos de pago, normas fiscales, el valor del dinero en el tiempo (FI5) y comprar a dos proveedores a la vez."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every late order stops the line and costs the same. Real stops differ, and stock on the shelf hides some of them. A yearly average also hides a bad month.",
+				"es": "Cada pedido tarde para la línea y cuesta lo mismo. Las paradas reales son distintas, y las existencias tapan algunas. Una media anual también tapa un mes malo."
+			},
+			{
+				"en": "Where the method stops working: when safety or the law is at stake (use a must-have, see SU7), when the biggest costs are all guesses, or when the offers are closer together than the guesses are wide.",
+				"es": "Dónde deja de servir el método: cuando están en juego la seguridad o la ley (usa un requisito, ver SU7), cuando los costes más grandes son todos estimaciones o cuando las ofertas están más cerca entre sí que el margen de las estimaciones."
+			},
+			{
+				"en": "Published examples checked: the Montréal thesis (jeans from China: visible cost, extra cost of the order, share lost to bad quality) and the Singapore case with its two flips. No source we could open prints a full table for three suppliers with stock and late orders. That table is this lesson's own sum.",
+				"es": "Ejemplos publicados comprobados: la tesis de Montreal (vaqueros de China: coste visible, coste extra del pedido, parte perdida por mala calidad) y el caso de Singapur con sus dos cambios de orden. Ninguna fuente que pudimos abrir trae una tabla completa de tres proveedores con existencias y pedidos tarde. Esa tabla es cuenta propia de la lección."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "w1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Two factories and one tax",
+				"es": "Dos fábricas y un impuesto"
+			},
+			"brief": {
+				"en": "A Singapore company has ticket machines built abroad. Its researchers compared China and Malaysia, first without tax, then with it. Redo the comparison.",
+				"es": "Una empresa de Singapur encarga máquinas de billetes en el extranjero. Sus investigadores compararon China y Malasia, primero sin impuestos y luego con ellos. Repite la comparación."
+			},
+			"sheet": [
+				{
+					"en": "China: $599.03 a machine without tax and duty, $670.99 with them.",
+					"es": "China: $599,03 por máquina sin impuestos ni aranceles, $670,99 con ellos."
+				},
+				{
+					"en": "Malaysia: $647.13. A tax exemption means nothing has to be added today.",
+					"es": "Malasia: $647,13. Gracias a una exención, hoy no hay que añadir nada."
+				},
+				{
+					"en": "If Malaysia had to charge its 8% sales and service tax: $695.37.",
+					"es": "Si Malasia tuviera que cobrar su impuesto del 8% sobre ventas y servicios: $695,37."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "These are the costs of one company in 2024. The exemption is a rule, and rules change.",
+				"es": "Son los costes de una empresa en 2024. La exención es una norma, y las normas cambian."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "tax",
+						"label": {
+							"en": "China: tax and duty in the price of one machine, $",
+							"es": "China: impuestos y aranceles por máquina, $"
+						},
+						"expect": {
+							"value": 71.96
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "$670.99 - $599.03 = $71.96. Without it China is the cheaper one.",
+							"es": "$670,99 - $599,03 = $71,96. Sin ellos, China es más barata."
+						}
+					},
+					{
+						"id": "lead",
+						"label": {
+							"en": "Today: how much cheaper is a machine from Malaysia, $",
+							"es": "Hoy: cuánto más barata sale una máquina de Malasia, $"
+						},
+						"expect": {
+							"value": 23.86
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "$670.99 - $647.13 = $23.86. Tax and duty turned the ranking round. The paper prints 3.69%, which is this gap divided by Malaysia's cost.",
+							"es": "$670,99 - $647,13 = $23,86. Los impuestos y aranceles han dado la vuelta al orden. El artículo pone 3,69%, que es esta diferencia dividida por el coste de Malasia."
+						},
+						"errors": [
+							{
+								"near": 48.1,
+								"tolerance": 0.05,
+								"misconception": "unequal_footing",
+								"why": {
+									"en": "You took China without tax and duty. The company does pay them, so compare what each machine really costs.",
+									"es": "Has tomado China sin impuestos ni aranceles. La empresa sí los paga: compara lo que cuesta de verdad cada máquina."
+								}
+							}
+						]
+					},
+					{
+						"id": "back",
+						"label": {
+							"en": "If the exemption ends: how much dearer is a machine from Malaysia, $",
+							"es": "Si se acaba la exención: cuánto más cara sale una máquina de Malasia, $"
+						},
+						"expect": {
+							"value": 24.38
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "$695.37 - $670.99 = $24.38. The ranking flips again. One rule decides it, so somebody has to watch that rule.",
+							"es": "$695,37 - $670,99 = $24,38. El orden vuelve a cambiar. Lo decide una sola norma, así que alguien tiene que vigilarla."
+						},
+						"errors": [
+							{
+								"near": 96.34,
+								"tolerance": 0.05,
+								"misconception": "unequal_footing",
+								"why": {
+									"en": "You put Malaysia with tax next to China without it. Use the full cost on both sides.",
+									"es": "Has comparado Malasia con impuesto y China sin él. Usa el coste completo en los dos lados."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What the cheap one really costs",
+				"es": "Lo que cuesta de verdad el barato"
+			},
+			"brief": {
+				"en": "You buy 2,000 gearboxes a year. Elm has the lowest price: $58. Add what its offer does not say.",
+				"es": "Compras 2.000 reductores al año. Elm tiene el precio más bajo: $58. Suma lo que su oferta no dice."
+			},
+			"sheet": [
+				{
+					"en": "Price: 2,000 x $58 = $116,000 a year.",
+					"es": "Precio: 2.000 x $58 = $116.000 al año."
+				},
+				{
+					"en": "Sea freight $3.50 a gearbox. Import duty 5% of the price.",
+					"es": "Transporte por mar: $3,50 por reductor. Arancel: 5% del precio."
+				},
+				{
+					"en": "3 in 100 are bad. Elm takes them back and refunds the price. Finding, swapping and returning one still costs you $110.",
+					"es": "3 de cada 100 salen malos. Elm los recoge y devuelve su precio. Encontrar, cambiar y devolver uno te cuesta además $110."
+				},
+				{
+					"en": "The long trip means 400 more gearboxes in stock or at sea, all year. Holding stock costs 20% of its value a year.",
+					"es": "El viaje largo obliga a tener 400 reductores más en el almacén o en el mar, todo el año. Tener existencias cuesta al año el 20% de su valor."
+				},
+				{
+					"en": "12 orders a year, 1 in 4 late. A late order stops the line and costs about $4,000.",
+					"es": "12 pedidos al año, 1 de cada 4 tarde. Un pedido tarde para la línea y cuesta unos $4.000."
+				},
+				{
+					"en": "Last month's visit to Elm cost $9,000. It is paid.",
+					"es": "La visita a Elm del mes pasado costó $9.000. Ya está pagada."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has ever measured what a stop costs. $4,000 is the production manager's guess.",
+				"es": "Nadie ha medido nunca lo que cuesta una parada. Los $4.000 son un cálculo a ojo de producción."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "freight",
+						"label": {
+							"en": "Freight and duty, $ a year",
+							"es": "Transporte y arancel, $ al año"
+						},
+						"expect": {
+							"value": 12800
+						},
+						"tolerance": 20,
+						"why": {
+							"en": "$3.50 + 5% of $58 = $6.40. Times 2,000 = $12,800.",
+							"es": "$3,50 + 5% de $58 = $6,40. Por 2.000 = $12.800."
+						},
+						"errors": [
+							{
+								"near": 7000,
+								"tolerance": 20,
+								"misconception": "quote_is_all",
+								"why": {
+									"en": "That is freight alone. The duty is on nobody's offer, but customs will ask you for it: $2.90 each.",
+									"es": "Eso es solo el transporte. El arancel no sale en ninguna oferta, pero la aduana te lo cobrará: $2,90 por unidad."
+								}
+							}
+						]
+					},
+					{
+						"id": "bad",
+						"label": {
+							"en": "Bad gearboxes, $ a year",
+							"es": "Reductores malos, $ al año"
+						},
+						"expect": {
+							"value": 6600
+						},
+						"tolerance": 20,
+						"why": {
+							"en": "3% of 2,000 = 60. Times $110 = $6,600.",
+							"es": "3% de 2.000 = 60. Por $110 = $6.600."
+						},
+						"errors": [
+							{
+								"near": 10080,
+								"tolerance": 20,
+								"misconception": "charged_twice",
+								"why": {
+									"en": "You added the $58 as well. Elm refunds that, so it is not lost.",
+									"es": "Has sumado también los $58. Elm los devuelve, así que no se pierden."
+								}
+							}
+						]
+					},
+					{
+						"id": "stock",
+						"label": {
+							"en": "Extra stock, $ a year",
+							"es": "Existencias de más, $ al año"
+						},
+						"expect": {
+							"value": 4640
+						},
+						"tolerance": 20,
+						"why": {
+							"en": "400 x $58 = $23,200 lies there all year. 20% of that is $4,640.",
+							"es": "400 x $58 = $23.200 parados todo el año. El 20% son $4.640."
+						},
+						"errors": [
+							{
+								"near": 23200,
+								"tolerance": 20,
+								"misconception": "stock_is_purchases",
+								"why": {
+									"en": "$23,200 is what the stock is worth, or 20% of a whole year's purchases. You pay 20% only on the 400 that lie there.",
+									"es": "$23.200 es lo que valen las existencias, o el 20% de las compras de todo un año. Solo pagas el 20% por los 400 que están parados."
+								}
+							}
+						]
+					},
+					{
+						"id": "late",
+						"label": {
+							"en": "Late orders, $ a year",
+							"es": "Pedidos tarde, $ al año"
+						},
+						"expect": {
+							"value": 12000
+						},
+						"tolerance": 20,
+						"why": {
+							"en": "1 in 4 of 12 orders = 3 stops. Times $4,000 = $12,000.",
+							"es": "1 de cada 4 de 12 pedidos = 3 paradas. Por $4.000 = $12.000."
+						},
+						"errors": [
+							{
+								"near": 48000,
+								"tolerance": 20,
+								"misconception": "risk_is_certain",
+								"why": {
+									"en": "You counted all 12 orders as late. Only 1 in 4 is.",
+									"es": "Has contado tarde los 12 pedidos. Solo lo es 1 de cada 4."
+								}
+							}
+						]
+					},
+					{
+						"id": "total",
+						"label": {
+							"en": "Elm: total cost, $ a year",
+							"es": "Elm: coste total, $ al año"
+						},
+						"expect": {
+							"value": 152040
+						},
+						"tolerance": 60,
+						"why": {
+							"en": "116,000 + 12,800 + 6,600 + 4,640 + 12,000 = $152,040. That is $76.02 a gearbox, not $58.",
+							"es": "116.000 + 12.800 + 6.600 + 4.640 + 12.000 = $152.040. Son $76,02 por reductor, no $58."
+						},
+						"errors": [
+							{
+								"near": 161040,
+								"tolerance": 60,
+								"misconception": "sunk_counts",
+								"why": {
+									"en": "The $9,000 visit is paid whatever you choose now. Leave it out.",
+									"es": "Los $9.000 de la visita ya están pagados, elijas lo que elijas. Déjalos fuera."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Three offers, one table",
+				"es": "Tres ofertas, una tabla"
+			},
+			"brief": {
+				"en": "On price the order is Elm, Fir, Oak. Fill in the hidden costs and rank the three by total cost, lowest first. Watch the leader change on the way.",
+				"es": "Por precio, el orden es Elm, Fir, Oak. Completa los costes ocultos y ordena los tres por coste total, el más bajo primero. Fíjate en cómo cambia quién va delante."
+			},
+			"sheet": [
+				{
+					"en": "Elm, from the case before: price 116,000, freight and duty 12,800, bad ones 6,600, stock 4,640, late orders 12,000.",
+					"es": "Elm, del caso anterior: precio 116.000, transporte y arancel 12.800, malos 6.600, existencias 4.640, pedidos tarde 12.000."
+				},
+				{
+					"en": "Fir: $62, freight $1.50, no duty, 2 in 100 bad, 150 more in stock, 1 of 12 orders late a year.",
+					"es": "Fir: $62, transporte $1,50, sin arancel, 2 de cada 100 malos, 150 más en existencias, 1 de 12 pedidos tarde al año."
+				},
+				{
+					"en": "Oak: $66, freight $0.50, no duty, 5 in 1,000 bad, 50 more in stock, 1 late order in 4 years.",
+					"es": "Oak: $66, transporte $0,50, sin arancel, 5 de cada 1.000 malos, 50 más en existencias, 1 pedido tarde en 4 años."
+				},
+				{
+					"en": "For all three: 2,000 a year, $110 for a bad one, stock costs 20% of its value a year, $4,000 for a late order.",
+					"es": "Para los tres: 2.000 al año, $110 por cada malo, las existencias cuestan al año el 20% de su valor, $4.000 por pedido tarde."
+				},
+				{
+					"en": "Unloading costs the same for all three, so it is left out.",
+					"es": "Descargar cuesta igual con los tres, así que no se cuenta."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The share of bad ones comes from trial orders of 200 each. For Oak that was a single bad gearbox.",
+				"es": "El porcentaje de malos sale de pedidos de prueba de 200. En el caso de Oak fue un solo reductor."
+			},
+			"task": {
+				"type": "register",
+				"register": "cost"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which cost did it?",
+				"es": "¿Qué coste ha sido?"
+			},
+			"brief": {
+				"en": "Elm was $16,000 cheaper and now it is last. Show which costs did that, mark the guesses, and plan what to check before anybody signs.",
+				"es": "Elm era $16.000 más barato y ahora va el último. Muestra qué costes lo han hecho, marca los cálculos a ojo y planea qué comprobar antes de firmar."
+			},
+			"sheet": [
+				{
+					"en": "Elm: price 116,000, freight and duty 12,800, bad ones 6,600, stock 4,640, late orders 12,000.",
+					"es": "Elm: precio 116.000, transporte y arancel 12.800, malos 6.600, existencias 4.640, pedidos tarde 12.000."
+				},
+				{
+					"en": "Oak: price 132,000, freight and duty 1,000, bad ones 1,100, stock 660, late orders 1,000.",
+					"es": "Oak: precio 132.000, transporte y arancel 1.000, malos 1.100, existencias 660, pedidos tarde 1.000."
+				},
+				{
+					"en": "Bad ones: your own trial orders. Stock: counted by the warehouse, times Finance's 20%. Late order: $4,000, says the production manager.",
+					"es": "Malos: tus propios pedidos de prueba. Existencias: contadas por el almacén, por el 20% de Finanzas. Pedido tarde: $4.000, según producción."
+				},
+				{
+					"en": "Looking something up costs: price or freight $50, bad ones $100, stock $100, late orders $200 (the maintenance log).",
+					"es": "Consultar algo cuesta: precio o transporte $50, malos $100, existencias $100, pedidos tarde $200 (el registro de mantenimiento)."
+				},
+				{
+					"en": "A study costs: price or freight $1,000, bad ones $3,000, stock $1,500, late orders $2,500.",
+					"es": "Un estudio cuesta: precio o transporte $1.000, malos $3.000, existencias $1.500, pedidos tarde $2.500."
+				},
+				{
+					"en": "You may spend $300. Then rank the rows: where Elm loses most comes first.",
+					"es": "Puedes gastar $300. Después ordena las filas: primero, donde más pierde Elm."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "In the table a guess looks exactly like a price. Only you can show the difference.",
+				"es": "En la tabla, un cálculo a ojo se ve igual que un precio. Solo tú puedes mostrar la diferencia."
+			},
+			"task": {
+				"type": "register",
+				"register": "gaps",
+				"criteria": [
+					{
+						"id": "budget",
+						"kind": "total",
+						"column": "check",
+						"amounts": {
+							"price": {
+								"none": 0,
+								"look": 50,
+								"study": 1000
+							},
+							"freight": {
+								"none": 0,
+								"look": 50,
+								"study": 1000
+							},
+							"bad": {
+								"none": 0,
+								"look": 100,
+								"study": 3000
+							},
+							"stock": {
+								"none": 0,
+								"look": 100,
+								"study": 1500
+							},
+							"late": {
+								"none": 0,
+								"look": 200,
+								"study": 2500
+							}
+						},
+						"max": 300,
+						"show": true,
+						"text": {
+							"en": "The checks cost $300 or less.",
+							"es": "Las comprobaciones cuestan $300 o menos."
+						},
+						"why": {
+							"en": "Look things up where a wrong figure could hurt, and leave the rest.",
+							"es": "Consulta donde una cifra equivocada pueda hacer daño y deja lo demás."
+						}
+					},
+					{
+						"id": "guess",
+						"kind": "total",
+						"column": "check",
+						"amounts": {
+							"price": {
+								"none": 0,
+								"look": 0,
+								"study": 0
+							},
+							"freight": {
+								"none": 0,
+								"look": 0,
+								"study": 0
+							},
+							"bad": {
+								"none": 0,
+								"look": 0,
+								"study": 0
+							},
+							"stock": {
+								"none": 0,
+								"look": 0,
+								"study": 0
+							},
+							"late": {
+								"none": 0,
+								"look": 1,
+								"study": 1
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The biggest guess gets checked.",
+							"es": "Se comprueba el mayor cálculo a ojo."
+						},
+						"why": {
+							"en": "Find the largest amount that nobody has measured.",
+							"es": "Busca la cantidad más grande que nadie ha medido."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "why",
+						"min_length": 10,
+						"text": {
+							"en": "Every row has a reason that others can check.",
+							"es": "Cada fila tiene un motivo que otros pueden comprobar."
+						},
+						"why": {
+							"en": "Write one short reason in each row, also where you leave a figure alone.",
+							"es": "Escribe un motivo breve en cada fila, también donde no tocas la cifra."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Does the guess matter?",
+				"es": "¿Importa el cálculo a ojo?"
+			},
+			"brief": {
+				"en": "The production manager now says a late order costs 'somewhere between $1,500 and $6,000'. Find out which part of your ranking depends on that.",
+				"es": "Producción dice ahora que un pedido tarde cuesta «entre $1.500 y $6.000». Averigua qué parte de tu orden depende de eso."
+			},
+			"sheet": [
+				{
+					"en": "Without late orders: Elm $140,040, Fir $133,260, Oak $134,760 a year.",
+					"es": "Sin los pedidos tarde: Elm $140.040, Fir $133.260, Oak $134.760 al año."
+				},
+				{
+					"en": "Late orders a year: Elm 3, Fir 1, Oak a quarter (one in 4 years).",
+					"es": "Pedidos tarde al año: Elm 3, Fir 1, Oak un cuarto (uno en 4 años)."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The number of late orders is a small count too. Oak's rests on a single late truck.",
+				"es": "El número de pedidos tarde también es un recuento pequeño. El de Oak se basa en un solo camión."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "elm_zero",
+						"label": {
+							"en": "If a late order cost nothing: how much dearer is Elm than Oak, $",
+							"es": "Si un pedido tarde no costara nada: cuánto más caro es Elm que Oak, $"
+						},
+						"expect": {
+							"value": 5280
+						},
+						"tolerance": 10,
+						"why": {
+							"en": "140,040 - 134,760 = 5,280. Elm loses whatever a late order costs. You do not need the guess for that.",
+							"es": "140.040 - 134.760 = 5.280. Elm pierde cueste lo que cueste un pedido tarde. Para eso no hace falta la cifra."
+						}
+					},
+					{
+						"id": "fir_zero",
+						"label": {
+							"en": "If a late order cost nothing: how much cheaper is Fir than Oak, $",
+							"es": "Si un pedido tarde no costara nada: cuánto más barato es Fir que Oak, $"
+						},
+						"expect": {
+							"value": 1500
+						},
+						"tolerance": 10,
+						"why": {
+							"en": "134,760 - 133,260 = 1,500. So Fir would win.",
+							"es": "134.760 - 133.260 = 1.500. Entonces ganaría Fir."
+						}
+					},
+					{
+						"id": "tie",
+						"label": {
+							"en": "At what cost of one late order do Fir and Oak tie, $",
+							"es": "¿Con qué coste por pedido tarde empatan Fir y Oak, $?"
+						},
+						"expect": {
+							"value": 2000
+						},
+						"tolerance": 10,
+						"why": {
+							"en": "Oak has 0.75 late orders a year fewer. 1,500 / 0.75 = $2,000. Below that Fir wins, above it Oak. $2,000 lies inside the guess.",
+							"es": "Oak tiene 0,75 pedidos tarde menos al año. 1.500 / 0,75 = $2.000. Por debajo gana Fir; por encima, Oak. $2.000 está dentro del margen."
+						},
+						"errors": [
+							{
+								"near": 1500,
+								"tolerance": 10,
+								"misconception": "risk_is_certain",
+								"why": {
+									"en": "You divided by one whole late order. Oak has a quarter, so the difference is 0.75 a year.",
+									"es": "Has dividido por un pedido tarde entero. Oak tiene un cuarto: la diferencia es 0,75 al año."
+								}
+							}
+						]
+					},
+					{
+						"id": "high",
+						"label": {
+							"en": "At $6,000 for a late order: how much cheaper is Oak than Fir, $",
+							"es": "Con $6.000 por pedido tarde: cuánto más barato es Oak que Fir, $"
+						},
+						"expect": {
+							"value": 3000
+						},
+						"tolerance": 10,
+						"why": {
+							"en": "0.75 x 6,000 = 4,500, less the 1,500 = $3,000 a year. That is the most this question is worth.",
+							"es": "0,75 x 6.000 = 4.500, menos los 1.500 = $3.000 al año. Es lo máximo que vale esta pregunta."
+						},
+						"errors": [
+							{
+								"near": 4500,
+								"tolerance": 10,
+								"misconception": "risk_is_certain",
+								"why": {
+									"en": "You took one whole late order for Fir and none for Oak. The difference is 0.75.",
+									"es": "Has contado un pedido tarde entero para Fir y ninguno para Oak. La diferencia es 0,75."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Who gets the order?",
+				"es": "¿Quién se lleva el pedido?"
+			},
+			"brief": {
+				"en": "The maintenance log is on your desk. Your bonus counts the price you pay, and the price budget is $125,000. What do you propose?",
+				"es": "Tienes el registro de mantenimiento en la mesa. Tu prima cuenta el precio que pagas, y el presupuesto de precio es de $125.000. ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "The log: 4 stops last year, between $1,900 and $4,800, on average $3,100.",
+					"es": "El registro: 4 paradas el año pasado, entre $1.900 y $4.800, con una media de $3.100."
+				},
+				{
+					"en": "Total cost at $3,100: Oak $135,535, Fir $136,360, Elm $149,340 a year.",
+					"es": "Coste total con $3.100: Oak $135.535, Fir $136.360, Elm $149.340 al año."
+				},
+				{
+					"en": "Price alone: Elm $116,000, Fir $124,000, Oak $132,000. Finance looks at this line every month.",
+					"es": "Solo el precio: Elm $116.000, Fir $124.000, Oak $132.000. Finanzas mira esta línea todos los meses."
+				},
+				{
+					"en": "Stops hit Production. Bad gearboxes hit Assembly. Neither shows up in your budget.",
+					"es": "Las paradas las sufre Producción. Los reductores malos, Montaje. Nada de eso aparece en tu presupuesto."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Four stops are few. Oak and Fir are $825 a year apart, less than the difference between two stops.",
+				"es": "Cuatro paradas son pocas. Entre Oak y Fir hay $825 al año, menos que la diferencia entre dos paradas."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "elm",
+						"label": {
+							"en": "Elm. It is far inside the price budget, and the rest is only an estimate.",
+							"es": "Elm. Entra de sobra en el presupuesto de precio y lo demás son estimaciones."
+						},
+						"level": 0,
+						"why": {
+							"en": "The $16,000 you save costs the company about $30,000 elsewhere. Elm is dearer than Oak even if no order is ever late.",
+							"es": "Los $16.000 que ahorras le cuestan a la empresa unos $30.000 en otros sitios. Elm sale más caro que Oak aunque ningún pedido llegue tarde."
+						}
+					},
+					{
+						"id": "fir",
+						"label": {
+							"en": "Fir for one year. It fits the price budget and is almost the cheapest in total.",
+							"es": "Fir durante un año. Entra en el presupuesto de precio y es casi el más barato en total."
+						},
+						"level": 1,
+						"why": {
+							"en": "Fair: inside the budget and only $825 a year from the best. But you leave Production with one stop a year, so tell them.",
+							"es": "Razonable: entra en el presupuesto y está a solo $825 al año del mejor. Pero dejas a Producción con una parada al año: díselo."
+						}
+					},
+					{
+						"id": "wait",
+						"label": {
+							"en": "Nobody yet. First pay for a study, so that every figure is exact.",
+							"es": "De momento, nadie. Primero, pagar un estudio para que todas las cifras sean exactas."
+						},
+						"level": 0,
+						"why": {
+							"en": "The figures will never be exact. Oak and Fir are at most $3,000 a year apart, and the study alone costs $2,500.",
+							"es": "Las cifras nunca serán exactas. Entre Oak y Fir hay como mucho $3.000 al año, y solo el estudio cuesta $2.500."
+						}
+					},
+					{
+						"id": "oak",
+						"label": {
+							"en": "Oak for one year. Show Finance the table first, and count the stops from now on.",
+							"es": "Oak durante un año. Enseñar antes la tabla a Finanzas y contar las paradas desde ahora."
+						},
+						"level": 2,
+						"why": {
+							"en": "The lowest total, and it takes the stops away from Production. It costs you $7,000 over the price budget, so Finance must hear it from you first, with the table. Counting stops shows next year whether you were right.",
+							"es": "El total más bajo, y le quita las paradas a Producción. Te pasas $7.000 del presupuesto de precio, así que Finanzas tiene que saberlo antes por ti, con la tabla. Contar las paradas dirá el año que viene si acertaste."
+						}
+					},
+					{
+						"id": "stock",
+						"label": {
+							"en": "Elm, with 400 more gearboxes in stock. Then its late orders stop hurting.",
+							"es": "Elm, con 400 reductores más en existencias. Así sus retrasos dejan de doler."
+						},
+						"level": 0,
+						"why": {
+							"en": "Even with no late order at all Elm costs $5,280 more than Oak, and now you pay for more stock as well.",
+							"es": "Aunque no hubiera ningún pedido tarde, Elm cuesta $5.280 más que Oak, y ahora pagas además más existencias."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: which mould?",
+			"es": "Caso nuevo: ¿qué molde?"
+		},
+		"brief": {
+			"en": "You need a mould for a plastic cover, 20,000 covers a year. This time the question is how long you will need it.",
+			"es": "Necesitas un molde para una tapa de plástico, 20.000 tapas al año. Esta vez la pregunta es cuánto tiempo lo vas a necesitar."
+		},
+		"sheet": [
+			{
+				"en": "Aluminium mould: $8,000. A cover costs $1.10 to make, and 2 in 100 go to scrap.",
+				"es": "Molde de aluminio: $8.000. Hacer una tapa cuesta $1,10 y 2 de cada 100 van a la chatarra."
+			},
+			{
+				"en": "Steel mould: $30,000. A cover costs $0.70 to make, and 5 in 1,000 go to scrap.",
+				"es": "Molde de acero: $30.000. Hacer una tapa cuesta $0,70 y 5 de cada 1.000 van a la chatarra."
+			},
+			{
+				"en": "A scrapped cover costs $2 to sort out and make again.",
+				"es": "Una tapa desechada cuesta $2 entre apartarla y volver a hacerla."
+			},
+			{
+				"en": "The drawings cost $3,000 last year. Both moulds use them.",
+				"es": "Los planos costaron $3.000 el año pasado. Sirven para los dos moldes."
+			},
+			{
+				"en": "The customer has signed for 2 years and talks about 4.",
+				"es": "El cliente ha firmado por 2 años y habla de 4."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Two years are certain. Four are a hope.",
+			"es": "Dos años son seguros. Cuatro son una esperanza."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "alu2",
+					"label": {
+						"en": "Aluminium: total cost over 2 years, $",
+						"es": "Aluminio: coste total en 2 años, $"
+					},
+					"expect": {
+						"value": 53600
+					},
+					"tolerance": 20,
+					"why": {
+						"en": "$1.10 + 2% of $2 = $1.14. Times 40,000 = 45,600, plus 8,000 = $53,600.",
+						"es": "$1,10 + 2% de $2 = $1,14. Por 40.000 = 45.600, más 8.000 = $53.600."
+					},
+					"errors": [
+						{
+							"near": 52000,
+							"tolerance": 20,
+							"misconception": "quote_is_all",
+							"why": {
+								"en": "The scrap is missing: 800 covers at $2.",
+								"es": "Falta la chatarra: 800 tapas a $2."
+							}
+						},
+						{
+							"near": 56600,
+							"tolerance": 20,
+							"misconception": "sunk_counts",
+							"why": {
+								"en": "The drawings are paid and serve both moulds. Leave them out.",
+								"es": "Los planos ya están pagados y sirven para los dos moldes. Déjalos fuera."
+							}
+						}
+					]
+				},
+				{
+					"id": "steel2",
+					"label": {
+						"en": "Steel: total cost over 2 years, $",
+						"es": "Acero: coste total en 2 años, $"
+					},
+					"expect": {
+						"value": 58400
+					},
+					"tolerance": 20,
+					"why": {
+						"en": "$0.70 + 0.5% of $2 = $0.71. Times 40,000 = 28,400, plus 30,000 = $58,400. For the two years that are certain, the cheap mould wins.",
+						"es": "$0,70 + 0,5% de $2 = $0,71. Por 40.000 = 28.400, más 30.000 = $58.400. En los dos años seguros gana el molde barato."
+					},
+					"errors": [
+						{
+							"near": 58000,
+							"tolerance": 20,
+							"misconception": "quote_is_all",
+							"why": {
+								"en": "The scrap is missing: 200 covers at $2.",
+								"es": "Falta la chatarra: 200 tapas a $2."
+							}
+						},
+						{
+							"near": 61400,
+							"tolerance": 20,
+							"misconception": "sunk_counts",
+							"why": {
+								"en": "The drawings are paid and serve both moulds. Leave them out.",
+								"es": "Los planos ya están pagados y sirven para los dos moldes. Déjalos fuera."
+							}
+						}
+					]
+				},
+				{
+					"id": "four",
+					"label": {
+						"en": "Over 4 years: how much cheaper is steel, $",
+						"es": "En 4 años: cuánto más barato es el acero, $"
+					},
+					"expect": {
+						"value": 12400
+					},
+					"tolerance": 20,
+					"why": {
+						"en": "Aluminium 8,000 + 91,200 = 99,200. Steel 30,000 + 56,800 = 86,800. The ranking flips.",
+						"es": "Aluminio 8.000 + 91.200 = 99.200. Acero 30.000 + 56.800 = 86.800. El orden se da la vuelta."
+					},
+					"errors": [
+						{
+							"near": 10000,
+							"tolerance": 20,
+							"misconception": "quote_is_all",
+							"why": {
+								"en": "The scrap is missing on both sides.",
+								"es": "Falta la chatarra en los dos lados."
+							}
+						}
+					]
+				},
+				{
+					"id": "tie",
+					"label": {
+						"en": "After how many years do they tie? (one decimal)",
+						"es": "¿Tras cuántos años empatan? (un decimal)"
+					},
+					"expect": {
+						"value": 2.56
+					},
+					"tolerance": 0.06,
+					"why": {
+						"en": "The steel mould costs 22,000 more and saves 20,000 x $0.43 = 8,600 a year. 22,000 / 8,600 = 2.6 years. Ask the customer for a third year in writing before you buy steel.",
+						"es": "El molde de acero cuesta 22.000 más y ahorra 20.000 x $0,43 = 8.600 al año. 22.000 / 8.600 = 2,6 años. Pide al cliente un tercer año por escrito antes de comprar acero."
+					},
+					"errors": [
+						{
+							"near": 2.75,
+							"tolerance": 0.06,
+							"misconception": "quote_is_all",
+							"why": {
+								"en": "You saved $0.40 a cover. With scrap it is $0.43.",
+								"es": "Has contado un ahorro de $0,40 por tapa. Con la chatarra son $0,43."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"cost": {
+			"id": "cost",
+			"title": {
+				"en": "Total cost, $ a year",
+				"es": "Coste total, $ al año"
+			},
+			"columns": [
+				{
+					"id": "price",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 110,
+					"label": {
+						"en": "Price",
+						"es": "Precio"
+					}
+				},
+				{
+					"id": "freight",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 110,
+					"label": {
+						"en": "Freight and duty",
+						"es": "Transporte y arancel"
+					}
+				},
+				{
+					"id": "landed",
+					"kind": "computed",
+					"op": "sum",
+					"of": [
+						"price",
+						"freight"
+					],
+					"width": 120,
+					"label": {
+						"en": "At your door",
+						"es": "En tu puerta"
+					}
+				},
+				{
+					"id": "bad",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 110,
+					"label": {
+						"en": "Bad ones",
+						"es": "Malos"
+					}
+				},
+				{
+					"id": "stock",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 110,
+					"label": {
+						"en": "Extra stock",
+						"es": "Existencias"
+					}
+				},
+				{
+					"id": "late",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 110,
+					"label": {
+						"en": "Late orders",
+						"es": "Pedidos tarde"
+					}
+				},
+				{
+					"id": "total",
+					"kind": "computed",
+					"op": "sum",
+					"of": [
+						"price",
+						"freight",
+						"bad",
+						"stock",
+						"late"
+					],
+					"width": 120,
+					"label": {
+						"en": "Total cost",
+						"es": "Coste total"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "elm",
+					"label": {
+						"en": "Elm",
+						"es": "Elm"
+					}
+				},
+				{
+					"id": "fir",
+					"label": {
+						"en": "Fir",
+						"es": "Fir"
+					}
+				},
+				{
+					"id": "oak",
+					"label": {
+						"en": "Oak",
+						"es": "Oak"
+					}
+				}
+			],
+			"rank": {
+				"by": "total",
+				"order": "asc",
+				"why_inconsistent": {
+					"en": "The order must follow your own total cost, lowest first.",
+					"es": "El orden debe seguir tu propio coste total, el más bajo primero."
+				}
+			},
+			"answer": {
+				"cells": {
+					"elm.price": {
+						"accept": [
+							{
+								"min": 115990,
+								"max": 116010
+							}
+						],
+						"why": {
+							"en": "Copy Elm's figures from the page above.",
+							"es": "Copia las cifras de Elm de la hoja de arriba."
+						}
+					},
+					"elm.freight": {
+						"accept": [
+							{
+								"min": 12790,
+								"max": 12810
+							}
+						],
+						"why": {
+							"en": "Copy Elm's figures from the page above.",
+							"es": "Copia las cifras de Elm de la hoja de arriba."
+						}
+					},
+					"elm.bad": {
+						"accept": [
+							{
+								"min": 6590,
+								"max": 6610
+							}
+						],
+						"why": {
+							"en": "Copy Elm's figures from the page above.",
+							"es": "Copia las cifras de Elm de la hoja de arriba."
+						}
+					},
+					"elm.stock": {
+						"accept": [
+							{
+								"min": 4630,
+								"max": 4650
+							}
+						],
+						"why": {
+							"en": "Copy Elm's figures from the page above.",
+							"es": "Copia las cifras de Elm de la hoja de arriba."
+						}
+					},
+					"elm.late": {
+						"accept": [
+							{
+								"min": 11990,
+								"max": 12010
+							}
+						],
+						"why": {
+							"en": "Copy Elm's figures from the page above.",
+							"es": "Copia las cifras de Elm de la hoja de arriba."
+						}
+					},
+					"fir.price": {
+						"accept": [
+							{
+								"min": 123990,
+								"max": 124010
+							}
+						],
+						"why": {
+							"en": "2,000 x $62 = $124,000.",
+							"es": "2.000 x $62 = $124.000."
+						}
+					},
+					"fir.freight": {
+						"accept": [
+							{
+								"min": 2990,
+								"max": 3010
+							}
+						],
+						"why": {
+							"en": "2,000 x $1.50 = $3,000. No duty.",
+							"es": "2.000 x $1,50 = $3.000. Sin arancel."
+						}
+					},
+					"fir.bad": {
+						"accept": [
+							{
+								"min": 4390,
+								"max": 4410
+							}
+						],
+						"why": {
+							"en": "2% of 2,000 = 40. Times $110 = $4,400.",
+							"es": "2% de 2.000 = 40. Por $110 = $4.400."
+						}
+					},
+					"fir.stock": {
+						"accept": [
+							{
+								"min": 1850,
+								"max": 1870
+							}
+						],
+						"why": {
+							"en": "150 x $62 = $9,300. 20% of that is $1,860.",
+							"es": "150 x $62 = $9.300. El 20% son $1.860."
+						},
+						"errors": {
+							"9300": {
+								"en": "$9,300 is what the stock is worth. Holding it costs 20% of that.",
+								"es": "$9.300 es lo que valen las existencias. Tenerlas cuesta el 20% de eso.",
+								"misconception": "stock_is_purchases"
+							},
+							"24800": {
+								"en": "You took 20% of a whole year's purchases. Only 150 gearboxes lie there.",
+								"es": "Has tomado el 20% de las compras de todo un año. Solo hay 150 reductores parados.",
+								"misconception": "stock_is_purchases"
+							}
+						}
+					},
+					"fir.late": {
+						"accept": [
+							{
+								"min": 3990,
+								"max": 4010
+							}
+						],
+						"why": {
+							"en": "1 late order a year x $4,000.",
+							"es": "1 pedido tarde al año x $4.000."
+						},
+						"errors": {
+							"48000": {
+								"en": "You counted all 12 orders as late. It is 1 in 12.",
+								"es": "Has contado tarde los 12 pedidos. Es 1 de cada 12.",
+								"misconception": "risk_is_certain"
+							}
+						}
+					},
+					"oak.price": {
+						"accept": [
+							{
+								"min": 131990,
+								"max": 132010
+							}
+						],
+						"why": {
+							"en": "2,000 x $66 = $132,000.",
+							"es": "2.000 x $66 = $132.000."
+						}
+					},
+					"oak.freight": {
+						"accept": [
+							{
+								"min": 990,
+								"max": 1010
+							}
+						],
+						"why": {
+							"en": "2,000 x $0.50 = $1,000. No duty.",
+							"es": "2.000 x $0,50 = $1.000. Sin arancel."
+						}
+					},
+					"oak.bad": {
+						"accept": [
+							{
+								"min": 1090,
+								"max": 1110
+							}
+						],
+						"why": {
+							"en": "0.5% of 2,000 = 10. Times $110 = $1,100.",
+							"es": "0,5% de 2.000 = 10. Por $110 = $1.100."
+						}
+					},
+					"oak.stock": {
+						"accept": [
+							{
+								"min": 650,
+								"max": 670
+							}
+						],
+						"why": {
+							"en": "50 x $66 = $3,300. 20% of that is $660.",
+							"es": "50 x $66 = $3.300. El 20% son $660."
+						},
+						"errors": {
+							"3300": {
+								"en": "$3,300 is what the stock is worth. Holding it costs 20% of that.",
+								"es": "$3.300 es lo que valen las existencias. Tenerlas cuesta el 20% de eso.",
+								"misconception": "stock_is_purchases"
+							},
+							"26400": {
+								"en": "You took 20% of a whole year's purchases. Only 50 gearboxes lie there.",
+								"es": "Has tomado el 20% de las compras de todo un año. Solo hay 50 reductores parados.",
+								"misconception": "stock_is_purchases"
+							}
+						}
+					},
+					"oak.late": {
+						"accept": [
+							{
+								"min": 990,
+								"max": 1010
+							}
+						],
+						"why": {
+							"en": "One late order in 4 years is a quarter of an order a year. Times $4,000 = $1,000.",
+							"es": "Un pedido tarde en 4 años es un cuarto de pedido al año. Por $4.000 = $1.000."
+						},
+						"errors": {
+							"4000": {
+								"en": "One stop in 4 years is not one a year. Take a quarter of it.",
+								"es": "Una parada en 4 años no es una al año. Cuenta la cuarta parte.",
+								"misconception": "risk_is_certain"
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"oak",
+							"fir",
+							"elm"
+						]
+					],
+					"top": 3,
+					"match": "order",
+					"why": {
+						"en": "Oak $135,760, Fir $137,260, Elm $152,040. On price it was exactly the other way round.",
+						"es": "Oak $135.760, Fir $137.260, Elm $152.040. Por precio era justo al revés."
+					}
+				}
+			}
+		},
+		"gaps": {
+			"id": "gaps",
+			"title": {
+				"en": "What beat Elm, and how sure are we?",
+				"es": "¿Qué ha hecho perder a Elm y hasta qué punto es seguro?"
+			},
+			"columns": [
+				{
+					"id": "gap",
+					"kind": "number",
+					"min": -99999,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Elm minus Oak, $ a year",
+						"es": "Elm menos Oak, $ al año"
+					}
+				},
+				{
+					"id": "know",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "How do we know?",
+						"es": "¿Cómo lo sabemos?"
+					},
+					"choices": [
+						{
+							"id": "offer",
+							"label": {
+								"en": "Offer or official rate",
+								"es": "Oferta o tarifa oficial"
+							}
+						},
+						{
+							"id": "count",
+							"label": {
+								"en": "We counted it",
+								"es": "Lo hemos contado"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "Somebody's guess",
+								"es": "Cálculo a ojo"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Leave it",
+								"es": "Dejarlo"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Look it up",
+								"es": "Consultarlo"
+							}
+						},
+						{
+							"id": "study",
+							"label": {
+								"en": "Pay for a study",
+								"es": "Pagar un estudio"
+							}
+						}
+					]
+				},
+				{
+					"id": "why",
+					"kind": "text",
+					"width": 230,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "price",
+					"label": {
+						"en": "Price",
+						"es": "Precio"
+					}
+				},
+				{
+					"id": "freight",
+					"label": {
+						"en": "Freight and duty",
+						"es": "Transporte y arancel"
+					}
+				},
+				{
+					"id": "bad",
+					"label": {
+						"en": "Bad ones",
+						"es": "Malos"
+					}
+				},
+				{
+					"id": "stock",
+					"label": {
+						"en": "Extra stock",
+						"es": "Existencias"
+					}
+				},
+				{
+					"id": "late",
+					"label": {
+						"en": "Late orders",
+						"es": "Pedidos tarde"
+					}
+				}
+			],
+			"rank": {
+				"by": "gap",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "Put the row where Elm loses most at the top.",
+					"es": "Pon arriba la fila en la que Elm pierde más."
+				}
+			},
+			"answer": {
+				"cells": {
+					"price.gap": {
+						"accept": [
+							{
+								"min": -16010,
+								"max": -15990
+							}
+						],
+						"why": {
+							"en": "116,000 - 132,000 = -16,000. This is Elm's only advantage.",
+							"es": "116.000 - 132.000 = -16.000. Es la única ventaja de Elm."
+						}
+					},
+					"freight.gap": {
+						"accept": [
+							{
+								"min": 11790,
+								"max": 11810
+							}
+						],
+						"why": {
+							"en": "12,800 - 1,000 = 11,800.",
+							"es": "12.800 - 1.000 = 11.800."
+						}
+					},
+					"bad.gap": {
+						"accept": [
+							{
+								"min": 5490,
+								"max": 5510
+							}
+						],
+						"why": {
+							"en": "6,600 - 1,100 = 5,500. With freight and duty that is 17,300, more than the 16,000 that Elm saves.",
+							"es": "6.600 - 1.100 = 5.500. Con el transporte y el arancel son 17.300, más que los 16.000 que ahorra Elm."
+						}
+					},
+					"stock.gap": {
+						"accept": [
+							{
+								"min": 3970,
+								"max": 3990
+							}
+						],
+						"why": {
+							"en": "4,640 - 660 = 3,980.",
+							"es": "4.640 - 660 = 3.980."
+						}
+					},
+					"late.gap": {
+						"accept": [
+							{
+								"min": 10990,
+								"max": 11010
+							}
+						],
+						"why": {
+							"en": "12,000 - 1,000 = 11,000.",
+							"es": "12.000 - 1.000 = 11.000."
+						}
+					},
+					"price.know": {
+						"accept": [
+							"offer"
+						],
+						"why": {
+							"en": "The price is in the offer.",
+							"es": "El precio está en la oferta."
+						}
+					},
+					"freight.know": {
+						"accept": [
+							"offer"
+						],
+						"why": {
+							"en": "The carrier's offer and the customs rate.",
+							"es": "La oferta del transportista y la tarifa de aduanas."
+						}
+					},
+					"bad.know": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "You counted them in the trial orders. 200 is few, but it is a count.",
+							"es": "Los contaste en los pedidos de prueba. 200 son pocos, pero están contados."
+						}
+					},
+					"stock.know": {
+						"accept": [
+							"count",
+							"guess"
+						],
+						"why": {
+							"en": "The number of gearboxes is counted. The 20% is Finance's rule of thumb. Both answers fit.",
+							"es": "El número de reductores está contado. El 20% es una regla de Finanzas. Las dos respuestas valen."
+						}
+					},
+					"late.know": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "Nobody has measured the $4,000. It is the production manager's guess.",
+							"es": "Nadie ha medido los $4.000. Es un cálculo a ojo de producción."
+						},
+						"errors": {
+							"offer": {
+								"en": "Nobody offered you this figure. It is a guess, and in a table it looks just as solid as the price.",
+								"es": "Nadie te ha ofrecido esa cifra. Es un cálculo a ojo, y en una tabla parece tan firme como el precio.",
+								"misconception": "guess_is_fact"
+							},
+							"count": {
+								"en": "The late orders are counted, but nobody has measured the $4,000. In a table a guess looks as solid as a price.",
+								"es": "Los pedidos tarde están contados, pero nadie ha medido los $4.000. En una tabla, un cálculo a ojo parece tan firme como un precio.",
+								"misconception": "guess_is_fact"
+							}
+						}
+					},
+					"price.check": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The offer is binding. Leave it.",
+							"es": "La oferta obliga. Déjalo."
+						},
+						"errors": {
+							"look": {
+								"en": "This is written in the offer. Checking it again feels safe, but it cannot surprise you. Spend the money on a guess.",
+								"es": "Esto está escrito en la oferta. Volver a mirarlo da seguridad, pero no te va a sorprender. Gasta el dinero en lo que es un cálculo a ojo.",
+								"misconception": "check_the_known"
+							},
+							"study": {
+								"en": "This is written in the offer. Checking it again feels safe, but it cannot surprise you. Spend the money on a guess.",
+								"es": "Esto está escrito en la oferta. Volver a mirarlo da seguridad, pero no te va a sorprender. Gasta el dinero en lo que es un cálculo a ojo.",
+								"misconception": "check_the_known"
+							}
+						}
+					},
+					"freight.check": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The offer and the customs rate are fixed. Leave it.",
+							"es": "La oferta y la tarifa de aduanas son fijas. Déjalo."
+						},
+						"errors": {
+							"look": {
+								"en": "This is written in the offer. Checking it again feels safe, but it cannot surprise you. Spend the money on a guess.",
+								"es": "Esto está escrito en la oferta. Volver a mirarlo da seguridad, pero no te va a sorprender. Gasta el dinero en lo que es un cálculo a ojo.",
+								"misconception": "check_the_known"
+							},
+							"study": {
+								"en": "This is written in the offer. Checking it again feels safe, but it cannot surprise you. Spend the money on a guess.",
+								"es": "Esto está escrito en la oferta. Volver a mirarlo da seguridad, pero no te va a sorprender. Gasta el dinero en lo que es un cálculo a ojo.",
+								"misconception": "check_the_known"
+							}
+						}
+					},
+					"bad.check": {
+						"accept": [
+							"none",
+							"look"
+						],
+						"why": {
+							"en": "Leaving it or asking another customer both fit. A study costs more than it can tell you.",
+							"es": "Dejarlo o preguntar a otro cliente, las dos cosas valen. Un estudio cuesta más de lo que te puede decir."
+						},
+						"errors": {
+							"study": {
+								"en": "$3,000 to sharpen a gap of $5,500 that nobody disputes. It will not change the choice.",
+								"es": "$3.000 para afinar una diferencia de $5.500 que nadie discute. No cambiará la elección.",
+								"misconception": "exact_first"
+							}
+						}
+					},
+					"stock.check": {
+						"accept": [
+							"none",
+							"look"
+						],
+						"why": {
+							"en": "Leaving it or asking Finance both fit.",
+							"es": "Dejarlo o preguntar a Finanzas, las dos cosas valen."
+						},
+						"errors": {
+							"study": {
+								"en": "$1,500 for the smallest gap in the table.",
+								"es": "$1.500 por la diferencia más pequeña de la tabla.",
+								"misconception": "exact_first"
+							}
+						}
+					},
+					"late.check": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "$11,000 rests on a guess. Last year's stops are in the maintenance log: $200 to read them.",
+							"es": "$11.000 dependen de un cálculo a ojo. Las paradas del año pasado están en el registro de mantenimiento: leerlas cuesta $200."
+						},
+						"errors": {
+							"none": {
+								"en": "The biggest guess in the table stays a guess. Reading the maintenance log costs $200.",
+								"es": "El mayor cálculo a ojo de la tabla se queda como está. Leer el registro de mantenimiento cuesta $200.",
+								"misconception": "guess_is_fact"
+							},
+							"study": {
+								"en": "$2,500 for the last dollar. The log gives a good enough answer for $200.",
+								"es": "$2.500 para ajustar hasta el último dólar. El registro da una respuesta suficiente por $200.",
+								"misconception": "exact_first"
+							}
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"freight",
+							"late",
+							"bad",
+							"stock",
+							"price"
+						]
+					],
+					"top": 2,
+					"match": "order",
+					"why": {
+						"en": "Freight and duty hit Elm hardest, then late orders. Freight is certain. Late orders are a guess.",
+						"es": "Lo que más perjudica a Elm es el transporte con el arancel; después, los pedidos tarde. El transporte es seguro. Los pedidos tarde, un cálculo a ojo."
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "build",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Compares prices, or counts a cost twice.",
+							"es": "Compara precios o cuenta un coste dos veces."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out bad ones, stock and late orders for the cheap offer.",
+							"es": "Calcula los malos, las existencias y los pedidos tarde de la oferta barata."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.bad",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.stock",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.late",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The whole table is right and ranked on total cost.",
+							"es": "Toda la tabla es correcta y está ordenada por coste total."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:rank_ok",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "trace",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Cannot say why the ranking changed.",
+							"es": "No sabe decir por qué ha cambiado el orden."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows how much freight and late orders weigh against the cheap offer.",
+							"es": "Muestra cuánto pesan el transporte y los pedidos tarde contra la oferta barata."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.freight.gap",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.late.gap",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also finds the guess that decides between the two best offers.",
+							"es": "Encuentra además el cálculo a ojo que decide entre las dos mejores ofertas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.freight.gap",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.late.gap",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.elm_zero",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.tie",
+									"eq": true
+								},
+								{
+									"metric": "w1:ok.lead",
+									"eq": true
+								},
+								{
+									"metric": "w1:ok.back",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Guesses stand in the table as facts, or money goes to what is known.",
+							"es": "Los cálculos a ojo figuran como hechos, o el dinero va a lo que ya se sabe."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Checks the biggest guess within the budget.",
+							"es": "Comprueba el mayor cálculo a ojo dentro del presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.guess",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also says how each figure is known and gives reasons that others can check.",
+							"es": "Dice además cómo se sabe cada cifra y da motivos que otros pueden comprobar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.budget",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.guess",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Buys on price, or waits for exact figures.",
+							"es": "Compra por precio o espera cifras exactas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Picks an offer that is cheap in total.",
+							"es": "Elige una oferta barata en total."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Picks the lowest total and tells those who see only the price.",
+							"es": "Elige el total más bajo y avisa a quien solo ve el precio."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "build",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.alu2",
+								"eq": true
+							},
+							{
+								"metric": "ok.steel2",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "trace",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.tie",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "price_only",
+			"title": {
+				"en": "The lowest price is the cheapest",
+				"es": "El precio más bajo es lo más barato"
+			},
+			"explain": {
+				"en": "Part of the cost lands with others: customs, the warehouse, production. Add it up before you choose.",
+				"es": "Una parte del coste la pagan otros: la aduana, el almacén, producción. Súmala antes de elegir."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "elm"
+					}
+				]
+			}
+		},
+		{
+			"id": "quote_is_all",
+			"title": {
+				"en": "What is not in the offer costs nothing",
+				"es": "Lo que no está en la oferta no cuesta"
+			},
+			"explain": {
+				"en": "Duty and scrap are in nobody's offer. Walk the part from the supplier's door to your line and write down each cost.",
+				"es": "Los aranceles y la chatarra no salen en ninguna oferta. Sigue la pieza desde la puerta del proveedor hasta tu línea y apunta cada coste."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.quote_is_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "charged_twice",
+			"title": {
+				"en": "The same loss, counted twice",
+				"es": "La misma pérdida, contada dos veces"
+			},
+			"explain": {
+				"en": "If the supplier refunds the price, only your own work is lost.",
+				"es": "Si el proveedor devuelve el precio, solo pierdes tu propio trabajo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.charged_twice",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "stock_is_purchases",
+			"title": {
+				"en": "Stock costs its full value",
+				"es": "Las existencias cuestan todo su valor"
+			},
+			"explain": {
+				"en": "You still own the stock. You pay a share of its value each year, and only for what lies there.",
+				"es": "Las existencias siguen siendo tuyas. Pagas cada año una parte de su valor, y solo por lo que está parado."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.stock_is_purchases",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "risk_is_certain",
+			"title": {
+				"en": "What can happen will happen every time",
+				"es": "Lo que puede pasar pasa siempre"
+			},
+			"explain": {
+				"en": "Multiply the cost by how often it happens in a year. One time in 4 years counts as a quarter.",
+				"es": "Multiplica el coste por las veces que ocurre al año. Una vez cada 4 años cuenta como un cuarto."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.risk_is_certain",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "sunk_counts",
+			"title": {
+				"en": "Money already spent still counts",
+				"es": "El dinero ya gastado sigue contando"
+			},
+			"explain": {
+				"en": "Only costs that your choice can still change belong in the table.",
+				"es": "En la tabla solo entran los costes que tu elección aún puede cambiar."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sunk_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "unequal_footing",
+			"title": {
+				"en": "One offer with tax, the other without",
+				"es": "Una oferta con impuestos y la otra sin ellos"
+			},
+			"explain": {
+				"en": "Compare at the same point: what you have paid when the part stands at your door.",
+				"es": "Compara en el mismo punto: lo que has pagado cuando la pieza está en tu puerta."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.unequal_footing",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "guess_is_fact",
+			"title": {
+				"en": "A figure in a table is a fact",
+				"es": "Una cifra en una tabla es un hecho"
+			},
+			"explain": {
+				"en": "Write next to each figure who says so. The biggest guess gets checked first.",
+				"es": "Escribe junto a cada cifra quién la dice. El mayor cálculo a ojo se comprueba primero."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.guess_is_fact",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "check_the_known",
+			"title": {
+				"en": "Checking what is easy to check",
+				"es": "Comprobar lo que es fácil de comprobar"
+			},
+			"explain": {
+				"en": "A binding offer cannot surprise you. Spend time where a wrong figure could change the choice.",
+				"es": "Una oferta en firme no te puede sorprender. Dedica tiempo a lo que podría cambiar la elección."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.check_the_known",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "exact_first",
+			"title": {
+				"en": "First every figure must be exact",
+				"es": "Primero, todas las cifras exactas"
+			},
+			"explain": {
+				"en": "Ask what the answer is worth. A cheap look is often enough to choose.",
+				"es": "Pregúntate cuánto vale la respuesta. Muchas veces basta una consulta barata para elegir."
+			},
+			"exposed_by": [
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.exact_first",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "wait"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what does a cheap printer really cost? List everything after the price.",
+					"es": "Calentamiento: ¿cuánto cuesta de verdad una impresora barata? Apuntad todo lo que viene después del precio."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Two factories and one tax, in pairs.",
+					"es": "Dos fábricas y un impuesto, en parejas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "The cheap offer line by line. Ask who in the plant pays each line.",
+					"es": "La oferta barata, línea a línea. Pregunta quién paga cada línea en la planta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The table. Stop at 'At your door': who leads now?",
+					"es": "La tabla. Parad en «En tu puerta»: ¿quién va delante ahora?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Which cost did it, and the plan with $300. Compare two plans.",
+					"es": "Qué coste ha sido y el plan con $300. Comparad dos planes."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Does the guess matter, then the order. One plays Finance and sees only the price line.",
+					"es": "¿Importa el cálculo a ojo? Después, el pedido. Una persona hace de Finanzas y solo ve la línea del precio."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The mould alone, then close: when is the cheap one right?",
+					"es": "El molde a solas y cierre: ¿cuándo acierta el barato?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which costs of a cheap part does your plant pay without anybody adding them up?",
+				"es": "¿Qué costes de una pieza barata paga tu planta sin que nadie los sume?"
+			},
+			{
+				"en": "Who guessed the figures you use every day, and when?",
+				"es": "¿Quién calculó a ojo las cifras que usas a diario, y cuándo?"
+			},
+			{
+				"en": "What happens when a buyer is paid for a low price only?",
+				"es": "¿Qué pasa cuando a quien compra solo se le premia por un precio bajo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Purchasing and supply management; cost for decisions",
+				"es": "Compras y aprovisionamiento; costes para decidir"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Zhao, D., A Framework for Analysing the TCO of Sourcing from China to Canada, MSc thesis, HEC Montréal, February 2019, sections 2.2 and 5.3 to 5.4, Tables 5.3 to 5.5",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Arvin Kumar s/o Krishnakumar, Loh Hua Li and Tan Yan Weng (Singapore University of Social Sciences), 'Manufacturing Location Analysis for Automated Fare Collection Hardware', Proceedings of the 15th International Conference on Industrial Engineering and Operations Management, Singapore, February 2025, section 4.1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hurkens, K., van der Valk, W. and Wynstra, F. (RSM Erasmus University), 'Total Cost of Ownership in the Services Sector: A Case Study', The Journal of Supply Chain Management, Winter 2006, pp. 27-37",
+				"status": "confirmed"
+			},
+			{
+				"cite": "North Carolina State University, Supply Chain Resource Cooperative, 'Performance Measurements and Metrics: An Analysis of Supplier Evaluation', 24 January 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Franklin, M., Graybeal, P. and Cooper, D., Principles of Accounting, Volume 2: Managerial Accounting, OpenStax (Rice University), 2019, section 10.1",
+				"status": "confirmed"
+			}
+		]
+	}
+}

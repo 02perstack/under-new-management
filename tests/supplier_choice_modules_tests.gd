@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## Method module SU7 (supplier scorecards), ACC-4780. The published worked examples are
+## Method modules SU7 (supplier scorecards) and SU9 (total cost of ownership), ACC-4780 and ACC-4781. The published worked examples are
 ## asserted here as printed, and the module measures suppliers the way the game's own supplier records do.
 const Walk=preload("res://tests/module_walk.gd")
 const Rubric=preload("res://game/sim/rubric_engine.gd")
@@ -11,7 +11,8 @@ class Shop:
 
 func run() -> void:
 	su7()
-	if failures.is_empty(): print("PASS: supplier choice modules %d checks: ACC-4780" % checks)
+	su9()
+	if failures.is_empty(): print("PASS: supplier choice modules %d checks: ACC-4780 ACC-4781" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func points(scores: Array, weights: Array, top: float=100.0) -> float:
@@ -103,5 +104,70 @@ func su7() -> void:
 	Rubric.record(p.wrong,"s2",judge(m,"s2",card.merged({"dunmore.gate":1},true),["dunmore","alder","birch","cedar"]),10)
 	Rubric.record(p.wrong,"s4",set_weights.call("50","20","30"),10)
 	Rubric.record(p.wrong,"s5",Module.check_task(m,"s5",{"choice":"raise"},"en").metrics,10)
+	Walk.grade(self,file,p)
+	check(Rubric.misconceptions(m,p.book,"en").is_empty(),file+": right work shows no misconception")
+
+func su9() -> void:
+	var file:="su9-total-cost.json"
+	var p: Dictionary=Walk.walk(self,file,6)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Zhao 2019 (HEC Montreal), tables 5.3 and 5.5: jeans from China, costs as printed.
+	var purchase: float=207824.17
+	check(near(208353.15+4643.94+25731.61,238728.70),"SU9 published: visible cost")
+	check(near(purchase*0.0325,6754.29) and near(purchase*0.0125,2597.80) and near((purchase+4258.0)*0.003,636.25),"SU9 published: quality, brokerage and insurance as a share of the purchase")
+	check(near(-528.98+2597.80+636.25+2395.25+75.0+6754.29,11929.61),"SU9 published: what the visible cost left out")
+	# Singapore 2025, section 4.1: the ranking turns with the tax, and the printed 3.69%.
+	var w1: Dictionary=Walk.right(Module.scenario(m,"w1"))
+	check(near(670.99-647.13,w1.lead) and near(100.0*w1.lead/647.13,3.69) and near(695.37-670.99,w1.back) and 599.03<647.13,"SU9 w1: China leads without tax, Malaysia with it, China again if the exemption ends")
+	# One rule for every offer: price, freight and duty, bad ones, stock, late orders.
+	var cost: Callable=func(price: float, freight: float, bad: float, more: float, late: float, stop: float) -> Array:
+		return [2000*price,2000*freight,2000*bad*110,more*price*0.2,late*stop]
+	var offers: Dictionary={"elm":[58.0,3.5+0.05*58,0.03,400.0,3.0],"fir":[62.0,1.5,0.02,150.0,1.0],"oak":[66.0,0.5,0.005,50.0,0.25]}
+	var whole: Callable=func(who: String, stop: float) -> float: return cost.callv(offers[who]+[stop]).reduce(func(a,b): return a+b)
+	var table: Dictionary=keyed(m,"s2")
+	for who in offers:
+		var parts: Array=cost.callv(offers[who]+[4000.0])
+		for i in 5: check(near(table["%s.%s" % [who,["price","freight","bad","stock","late"][i]]],parts[i],0.5),"SU9 s2: %s cost %d" % [who,i])
+	var s1: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(near(s1.total,whole.call("elm",4000.0)) and near(s1.freight,table["elm.freight"],0.5) and near(s1.late,table["elm.late"],0.5),"SU9: the first case and the table agree")
+	var landed: Callable=func(who: String) -> float: return table[who+".price"]+table[who+".freight"]
+	check(landed.call("fir")<landed.call("elm") and landed.call("elm")<landed.call("oak"),"SU9 s2: Fir leads at the door")
+	var right: Dictionary=judge(m,"s2",table,["oak","fir","elm"])
+	check(right.rank_ok and right.rank_consistent and right.cells_pct==100.0 and not judge(m,"s2",table,["elm","fir","oak"]).rank_ok,"SU9 s2: Oak leads in total, the price order is wrong")
+	# s4 and s5: the tie, and Elm loses at any cost of a late order.
+	var s4: Dictionary=Walk.right(Module.scenario(m,"s4"))
+	check(near(whole.call("fir",s4.tie),whole.call("oak",s4.tie)) and whole.call("fir",1500.0)<whole.call("oak",1500.0) and near(whole.call("fir",6000.0)-whole.call("oak",6000.0),s4.high),"SU9 s4: Fir and Oak tie at 2,000")
+	for stop in [0.0,1500.0,6000.0]: check(whole.call("elm",stop)>=whole.call("oak",stop)+s4.elm_zero-0.01,"SU9 s4: Elm loses at %d" % stop)
+	var log: Array=["oak","fir","elm"].map(func(w): return roundi(whole.call(w,3100.0)))
+	check(log==[135535,136360,149340],"SU9 s5: totals with the measured stop "+str(log))
+	# s3: every checking plan; only those that look up the biggest guess within the budget pass.
+	var plan: Dictionary=keyed(m,"s3")
+	for r in ["price","freight","bad","stock","late"]: plan[r+".why"]="Offer, count or guess, and why."
+	var good: Array=[]
+	for n in 243:
+		var pick: Array=[]
+		for i in 5: pick.append(["none","look","study"][n/int(pow(3,i))%3])
+		var cells: Dictionary=plan.duplicate()
+		for i in 5: cells[["price","freight","bad","stock","late"][i]+".check"]=pick[i]
+		var r: Dictionary=judge(m,"s3",cells)
+		if r["crit.budget"] and r["crit.guess"]:
+			good.append(pick)
+			check(pick[4]=="look" and not "study" in pick,"SU9 create: no expensive or blind plan passes "+str(pick))
+	check(["none","none","none","none","look"] in good and ["none","none","look","none","look"] in good and ["none","none","none","look","look"] in good and good.size()==6,"SU9 create: several plans pass, %d in all" % good.size())
+	var order: Array=["freight","late","bad","stock","price"]
+	var best: Dictionary=judge(m,"s3",plan,order)
+	check(best.cells_pct==100.0 and best.rank_ok and best["crit.reasons"],"SU9 create: the plan with reasons is complete")
+	check(judge(m,"s3",plan.merged({"late.check":"none"},true)).get("misconception.guess_is_fact",false),"SU9 create: an unchecked guess is named")
+	# f1: the dear mould wins only when it is needed long enough.
+	var f1: Dictionary=Walk.right(m.follow_up_case)
+	var mould: Callable=func(buy: float, make: float, scrap: float, years: float) -> float: return buy+20000*years*(make+scrap*2)
+	check(near(mould.call(8000,1.1,0.02,2),f1.alu2) and near(mould.call(30000,0.7,0.005,2),f1.steel2) and near(mould.call(8000,1.1,0.02,4)-mould.call(30000,0.7,0.005,4),f1.four) and near(22000.0/8600.0,f1.tie),"SU9 f1: two years, four years and the tie")
+	Rubric.record(p.book,"s2",right,10)
+	Rubric.record(p.book,"s3",best,10)
+	Rubric.record(p.book,"s5",Module.check_task(m,"s5",{"choice":"oak"},"en").metrics,10)
+	Rubric.record(p.wrong,"s2",judge(m,"s2",table,["elm","fir","oak"]),10)
+	Rubric.record(p.wrong,"s3",judge(m,"s3",plan.merged({"late.check":"none","price.check":"study"},true)),10)
+	Rubric.record(p.wrong,"s5",Module.check_task(m,"s5",{"choice":"elm"},"en").metrics,10)
 	Walk.grade(self,file,p)
 	check(Rubric.misconceptions(m,p.book,"en").is_empty(),file+": right work shows no misconception")
