@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Orders\". The \"Dispatch\" button at the bottom switches your floor between earliest due date and highest value first. Before you press it, say which order will now wait longer. Then run the clock and see whether you were right.",
+		"es": "Abre «Pedidos». El botón «Despacho», abajo, cambia tu planta entre la entrega más próxima y el mayor valor primero. Antes de pulsarlo, di qué pedido esperará más ahora. Luego pon en marcha el reloj y mira si acertaste."
+	},
 	"prior_knowledge": {
 		"en": "Adding, dividing and averages. What a schedule is.",
 		"es": "Sumar, dividir y medias. Qué es un programa de trabajo."

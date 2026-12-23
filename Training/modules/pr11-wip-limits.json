@@ -13,6 +13,10 @@
 		"reviewer": "",
 		"date": ""
 	},
+	"floor_task": {
+		"en": "Open \"Orders\". The \"WIP limit\" button at the bottom sets how many orders may be on your floor at once. Each press raises it by two; after the highest it starts again at the lowest. Play one shift with a low limit and one with a high limit. Did you deliver more, or did the orders only wait inside?",
+		"es": "Abre «Pedidos». El botón «Límite WIP», abajo, fija cuántos pedidos puede haber a la vez en tu planta. Cada pulsación lo sube de dos en dos; después del más alto vuelve al más bajo. Juega un turno con un límite bajo y otro con uno alto. ¿Entregaste más, o los pedidos solo esperaron dentro?"
+	},
 	"prior_knowledge": {
 		"en": "The flow figures of a shift: orders on the floor, deliveries and time. How to find the slowest station.",
 		"es": "Las cifras de flujo de un turno: pedidos en la planta, entregas y tiempo. Saber encontrar la estación más lenta."

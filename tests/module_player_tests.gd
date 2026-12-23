@@ -23,6 +23,40 @@ func data_words(value) -> Array:
 		for entry in value: out.append_array(data_words(entry))
 	return out
 
+## Every caption on the pages the shipped floor tasks send the player to.
+func captions(game) -> Array:
+	var menu: PopupMenu=game.game_menu.get_popup()
+	var out: Array=range(menu.item_count).map(func(i): return menu.get_item_text(i))
+	for button in [game.game_menu,game.orders_toggle,game.optional_toolbar[0],game.cap_button,game.policy_button]+game.business_panel.find_children("*","Button",true,false): out.append(L.t(button.text))
+	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance]:
+		open_page.call()
+		for button in game.report_links.get_children(): out.append(button.text)
+	return out
+
+## ACC-4860: the names a floor task quotes: "Menu" in English, «Menú» in Spanish.
+func quoted(text: String, pattern: String) -> Array:
+	return RegEx.create_from_string(pattern).search_all(text).map(func(found): return found.get_string(1))
+
+func floor_tasks(game) -> void:
+	var told: Dictionary={} # name in English: its name in Spanish
+	for id in Module.list():
+		var m: Dictionary=Module.load_file(Module.DIR+id+".json").module
+		if not m.has("floor_task"): continue
+		var en: Array=quoted(m.floor_task.en,"\"([^\"]+)\"")
+		var es: Array=quoted(m.floor_task.es,"«([^»]+)»")
+		check(not en.is_empty() and en.size()==es.size(),"ACC-4860: %s names a button, and the same number in both languages" % id)
+		for i in mini(en.size(),es.size()): told[en[i]]=es[i]
+	check(told.size()>=8,"ACC-4860: floor tasks were found")
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/picking-shift.json")) # keeps a stock ledger
+	for pair in [["en",told.keys()],["es",told.values()]]:
+		L.select_locale(pair[0])
+		game.refresh()
+		await process_frame
+		var shown: Array=captions(game)
+		for name in pair[1]: check(shown.any(func(text): return text.begins_with(name)),"ACC-4860: no button on these pages is called \"%s\" (%s)" % [name,pair[0]])
+	L.select_locale("en")
+	game.refresh()
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -121,6 +155,39 @@ func run() -> void:
 		check(charts.size()==1 and charts[0].legend.is_empty(),"the plot does not give the limits away")
 	qu1.queue_free()
 	for frame in 2: await process_frame
+	# ACC-4860, ACC-4861: the page after the work: no "0 of 0", no empty list, a mistake named once, then the floor task once.
+	var half: Dictionary=m.duplicate(true)
+	half.floor_task={"en":"Open a panel."}
+	check(Module.module_issue(half).contains("floor_task"),"ACC-4860: a floor task in one language is refused")
+	var words:=func(page_of: Node) -> Array: return page_of.find_children("*","Label",true,false).map(func(l): return l.text)
+	var pr11: AcceptDialog=Player.open(game,"pr11-wip-limits")
+	var pr11_module: Dictionary=Module.load_file(Module.DIR+"pr11-wip-limits.json").module
+	for s in pr11_module.scenarios:
+		check(find(pr11,"FloorTask")==null,"ACC-4860: no floor task before every scenario is tried: "+s.id)
+		find(pr11,"scenario_"+s.id).pressed.emit()
+		await process_frame
+		find(pr11,"CheckButton").pressed.emit()
+		await process_frame
+	check(find(pr11,"FloorTask")!=null and find(pr11,"FloorTask").text=="Try it on your own floor: "+pr11_module.floor_task.en and pr11.find_children("FloorTask*","Label",true,false).size()==1,"ACC-4860: the floor task shows once, after the last scenario")
+	check(not words.call(pr11).any(func(line): return line.begins_with("Scenarios still to do")) and words.call(pr11).has("Result: the unfamiliar case is still to do"),"ACC-4861: only the unfamiliar case is left, and the page says so")
+	pr11.queue_free()
+	for frame in 2: await process_frame
+	var le13: AcceptDialog=Player.open(game,"le13-takt-line-balancing")
+	find(le13,"scenario_s4").pressed.emit()
+	await process_frame
+	find(le13,"Register").check_now()
+	await process_frame
+	check(not words.call(le13).any(func(line): return line.contains("0 of 0")) and words.call(le13).any(func(line): return line.begins_with("Not met: ")),"ACC-4861: a plan without an answer key shows its rules and no \"0 of 0\"")
+	for slip in [["s1","min_stations","3"],["s3","min_stations","4"]]:
+		find(le13,"scenario_"+slip[0]).pressed.emit()
+		await process_frame
+		find(le13,"item_"+slip[1]).text=slip[2]
+		find(le13,"CheckButton").pressed.emit()
+		await process_frame
+	check(words.call(find(le13,"Summary")).filter(func(line): return line.begins_with("3.75 stations means 3 will do")).size()==1,"ACC-4861: a mistake met in two cases is named once")
+	le13.queue_free()
+	for frame in 2: await process_frame
+	await floor_tasks(game)
 	L.select_locale("es")
 	var es: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
@@ -140,7 +207,7 @@ func run() -> void:
 	check(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})==(["Costo fijo: 20.000","Tasa: 0,1","Periodos en marcha:","  1. Horas 200, Averiado sí","Puntuaciones:","  H1: 12 · 15"] as Array[String]),"ACC-4284: names, numbers and yes or no are Spanish: "+str(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})))
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284" % checks)
+		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284 ACC-4860 ACC-4861" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)
