@@ -1590,13 +1590,7 @@ var stations_warned:=false
 
 ## The kinds of machine that open orders still need and the floor does not have (#1223: a newcomer who placed only a cutter ran a shift that could not finish an order).
 func missing_stations() -> Array[String]:
-	var missing: Array[String]=[]
-	for job in model.s.jobs:
-		if job.status in ["Delivered","In transit","Consumed"]: continue
-		for kind in job.route.slice(int(job.get("route_index",0))) if job.has("route") else range(int(job.stage),Model.CORE_STAGES):
-			var needed: String=L.t(Model.TYPES[int(kind)])
-			if needed not in missing and not model.s.stations.any(func(station): return int(station.kind)==int(kind)): missing.append(needed)
-	return missing
+	return report_dialogs.Insights.missing_stations(model,model.s.jobs)
 
 func toggle_run() -> void:
 	advance_until=-1

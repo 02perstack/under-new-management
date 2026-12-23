@@ -116,6 +116,10 @@
 			{
 				"en": "Each case is scored on the one best option. The rubric sees the choice, not the reasoning; the instructor judges the reasoning in discussion.",
 				"es": "Cada caso se puntúa por la mejor opción. La rúbrica ve la elección, no el razonamiento; el instructor juzga el razonamiento en el debate."
+			},
+			{
+				"en": "The method has no calculation, so nothing here is computed. It stops working when nobody with authority over money and staffing takes part.",
+				"es": "El método no tiene cálculo, así que aquí no se calcula nada. Deja de servir cuando no participa nadie con autoridad sobre el dinero y la plantilla."
 			}
 		]
 	},
@@ -528,6 +532,13 @@
 							"label": {
 								"en": "Pay rewarded cost and injury figures, not process safety",
 								"es": "La paga premiaba coste y lesiones, no la seguridad de procesos"
+							}
+						},
+						{
+							"id": "operators",
+							"label": {
+								"en": "Front-line staff did not follow the procedure",
+								"es": "El personal de primera línea no siguió el procedimiento"
 							}
 						}
 					]
@@ -1112,13 +1123,13 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Answers the executive question for the first case.",
-							"es": "Responde a la cuestión de la dirección en el primer caso."
+							"en": "Protects the person who raised the concern.",
+							"es": "Protege a la persona que planteó la preocupación."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s1:complete",
+									"metric": "s2:ok.reporter.action",
 									"eq": true
 								}
 							]
@@ -1142,6 +1153,10 @@
 								},
 								{
 									"metric": "s2:ok.step.action",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.reporter.action",
 									"eq": true
 								}
 							]
@@ -1244,8 +1259,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "choice",
+						"in": [
+							"dashboard_only",
+							"keep_bonus_drop_review"
+						]
 					}
 				]
 			}
@@ -1266,8 +1284,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.step.action",
-						"eq": false
+						"metric": "pick.step.action",
+						"in": [
+							"close",
+							"review"
+						]
 					}
 				]
 			}
@@ -1289,12 +1310,36 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.f_board.failure",
-						"eq": false
+						"metric": "pick.f_siting.failure",
+						"eq": "operators"
 					},
 					{
-						"metric": "crit.fatal",
-						"eq": false
+						"metric": "pick.f_measures.failure",
+						"eq": "operators"
+					},
+					{
+						"metric": "pick.f_fatigue.failure",
+						"eq": "operators"
+					},
+					{
+						"metric": "pick.f_board.failure",
+						"eq": "operators"
+					},
+					{
+						"metric": "pick.f_change.failure",
+						"eq": "operators"
+					},
+					{
+						"metric": "pick.f_pay.failure",
+						"eq": "operators"
+					},
+					{
+						"metric": "pick.alarm.action",
+						"eq": "remind"
+					},
+					{
+						"metric": "pick.cabin.action",
+						"eq": "remind"
 					}
 				]
 			}

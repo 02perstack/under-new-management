@@ -22,11 +22,21 @@ func run() -> void:
 	for id in Module.list(): # a module no other suite names must still open in the player
 		var any: Dictionary=Module.load_file(Module.DIR+id+".json")
 		check(any.has("module"),"%s loads: %s" % [id,any.get("error","")])
+		if any.has("module"): check(Module.spanish_gaps(any.module).is_empty(),"%s: Spanish for every text %s" % [id,Module.spanish_gaps(any.module)])
+		if any.has("module"): check(Module.without_sheet(any.module).is_empty(),"%s: each scenario with data needs a sheet with units in both languages. Without one: %s" % [id,Module.without_sheet(any.module)])
 	var loaded: Dictionary=Module.load_file(Module.DIR+"framework-example.json")
 	check(loaded.has("module"),"the framework example loads: "+str(loaded.get("error","")))
 	var m: Dictionary=loaded.module
 	check(m.kind=="framework_example" and m.method_id=="none" and m.title.en.begins_with("FRAMEWORK EXAMPLE"),"the example says it is a framework example, not a method module")
 	check(Module.load_file("res://Training/modules/missing.json").has("error") and Module.parse("[1]").has("error") and Module.parse("{").has("error"),"missing or malformed files give an error, not a crash")
+
+	var bare: Dictionary=m.duplicate(true)
+	bare.scenarios[0].erase("sheet")
+	bare.scenarios[0].task.items[0].label="MTBF (hours)"
+	check(Module.spanish_gaps(bare)==["/scenarios/0/task/items/0/label"],"a label in English only is a Spanish gap: "+str(Module.spanish_gaps(bare)))
+	bare.follow_up_case.data={"hours":[1]}
+	bare.follow_up_case.sheet=[]
+	check(Module.without_sheet(m).is_empty() and Module.without_sheet(bare)==[str(m.scenarios[0].id),str(m.follow_up_case.id)],"a scenario with data and no sheet, or an empty one, is reported: "+str(Module.without_sheet(bare)))
 
 	# The label is never "reviewed" without a reviewer and a date.
 	check(Module.review_label(m,"en")=="Draft, not reviewed by a qualified person; sources not yet recorded" and Module.review_label(m,"es")=="Borrador, no revisado por una persona cualificada; fuentes aún sin registrar" and not Module.is_reviewed(m),"a draft says draft, not reviewed")
@@ -82,6 +92,11 @@ func run() -> void:
 	check(not r.metrics.complete and r.items[0].explain=="Not answered." and r.metrics.items_pct==0.0,"no answer is wrong, not guessed")
 	r=Module.check_task(m,"s3",{"state":{"cells":{"crane.sev":4},"order":["crane","press","label"]}},"en")
 	check(r.has("register") and r.metrics["ok.crane.sev"]==true and r.metrics.complete==false and r.items.size()==2,"a register task is marked by the register builder")
+	var slipped: Dictionary=m.duplicate(true)
+	slipped.registers.risk.answer.cells["crane.sev"]["errors"]={"1":{"en":"That is the easy score.","es":"Esa es la puntuación fácil.","misconception":"easy_score"}}
+	for given in [[1,true],[1.0,true],[2,false],[4,false]]: # number columns hold floats
+		r=Module.check_task(slipped,"s3",{"state":{"cells":{"crane.sev":given[0]},"order":["crane","press","label"]}},"en")
+		check(r.metrics.get("misconception.easy_score",false)==given[1],"a register slip names its misconception only for that answer: %s" % str(given[0]))
 	# Chart and decision tasks, on a copy.
 	var copy: Dictionary=m.duplicate(true)
 	copy.scenarios[0].task={"type":"chart","items":[{"id":"bar1","label":"Bar 1","expect":{"value":4},"tolerance":0.5,"why":"Count the first bin."},{"id":"bar2","label":"Bar 2","expect":{"value":7},"tolerance_pct":10,"why":"Count the second bin."}]}
@@ -145,11 +160,17 @@ func human_performance() -> void:
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
 		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		for plan in cases[id].good: check(Rubric.misconceptions(m,book_of(m,{"a1":careful(m,Module.scenario(m,"a1"),plan)}),"en").is_empty(),id+": a sound plan names no misconception")
 		var other: Dictionary=Module.check_task(m,"a1",careful(m,Module.scenario(m,"a1"),cases[id].good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too")
 		check(cases[id].good[0]!=cases[id].good[1],id+": the second plan is a different plan, not the first one in another order")
 		responses.a1=careful(m,Module.scenario(m,"a1"),cases[id].unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# HP2: the two counts follow from the shift log the learner reads.
+	var shifts: Dictionary=Module.scenario(Module.load_file(Module.DIR+"hp27-safety-ii-resilience.json").module,"s1")
+	var minutes:=RegEx.create_from_string("(\\d+) minutes left")
+	var log_lines: Array=shifts.sheet.map(func(l): return str(l.en)).filter(func(l): return l.begins_with("Shift "))
+	check(log_lines.size()==10 and log_lines.filter(func(l): return "approved" in l).size()==Module.expected_value(shifts.task.items[0]) and log_lines.filter(func(l): return int(minutes.search(l).get_string(1))<30).size()==Module.expected_value(shifts.task.items[1]),"HP2: the log gives 7 approved changes and 3 thin shifts")
 
 ## #966, #967, #969: the US law modules. Each published case is marked as printed, the right work passes, two different
 ## plans pass the Create task and an unlawful one fails.
@@ -185,6 +206,21 @@ func us_law_modules() -> void:
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]),id+": a second plan passes too "+str(other))
 		responses.a1=careful(m,Module.scenario(m,"a1"),c.unsafe)
 		check(Rubric.evaluate(m,book_of(m,responses),"en").status=="not_passed" and not Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": the unsafe plan fails and is named")
+	# A slip is named by the answer that shows it, and by no other.
+	var slips: Array=[
+		["lr35-union-organizing-decision","s1",{"choice":"note_names"},["intent_excuses"]],["lr35-union-organizing-decision","s1",{"choice":"carry_on"},[]],
+		["lr35-union-organizing-decision","s2",{"choice":"verbal_only"},["reason_is_enough"]],["lr35-union-organizing-decision","f1",{"choice":"decide_alone"},["title_decides"]],["lr35-union-organizing-decision","f1",{"choice":"treat_as_worker"},[]],
+		["lr35-union-organizing-decision","a1",drive.merged({"late":"warn"},true),["reason_is_enough"]],["lr35-union-organizing-decision","a1",drive.merged({"talk":"ban"},true),["intent_excuses"]],
+		["us9-overtime-pay","f1",{"choice":"salary_only"},["salary_means_exempt"]],["us9-overtime-pay","f1",{"choice":"pay_all_overtime"},[]],
+		["us9-overtime-pay","a1",cover.merged({"b4":"lead"},true),["job_title_decides"]],["us9-overtime-pay","a1",cover.merged({"b4":"next"},true),["averaging_weeks"]],
+		["us11-workers-comp-two-states","s2",{"choice":"one_state"},["other_state_rule"]],["us11-workers-comp-two-states","s2",{"choice":"later"},["time_to_wait"]],
+		["us11-workers-comp-two-states","a1",claim.merged({"money":"higher"},true),["other_state_rule"]],["us11-workers-comp-two-states","a1",claim.merged({"state":"wait"},true),["time_to_wait"]],
+	]
+	for slip in slips:
+		var m: Dictionary=Module.load_file(Module.DIR+slip[0]+".json").module
+		var response: Dictionary=slip[2] if slip[2].has("choice") else careful(m,Module.scenario(m,"a1"),slip[2])
+		var named: Array=Rubric.misconceptions(m,book_of(m,{slip[1]:response}),"en").map(func(x): return x.id)
+		check(named==slip[3],"%s %s: %s names %s, got %s" % [slip[0],slip[1],str(slip[2]),str(slip[3]),str(named)])
 	# 29 CFR 778.110(a) $588 and (b) $637; 778.113 $1,560 a month is $9 an hour; 778.104 30 and 50 hours owe 10 overtime hours.
 	var overtime: Dictionary=Module.load_file(Module.DIR+"us9-overtime-pay.json").module
 	var printed_pay: Dictionary=Module.check_task(overtime,"o1",{"values":{"plain":588,"bonus":637,"salary":9,"weeks":10}},"en").metrics
@@ -236,11 +272,11 @@ func people_modules() -> void:
 			"good":[{"contain.action":"hold","interact.action":"swap","revision.action":"drawing","gauge.action":"master"},{"contain.action":"quar","interact.action":"seat","revision.action":"swap","gauge.action":"master"}],
 			"bad":{"contain":{"contain.action":"ship"},"test":{"gauge.action":"retrain"},"hours":{"interact.action":"swap","revision.action":"swap"}}},
 		# Härgestam et al. 2013, BMJ Open 3(10) e003525: 319 call-outs, 45 closed loops, 14%. Ryan et al. 2025, WestJEM 26(6): 13 of 21 blood orders, 61.9%.
-		"crm1-crew-resource-management":{"figures":["o1",{"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
+		"crm1-crew-resource-management":{"figures":["o1",{"received":45.0,"closed_share":14.1,"per_loop":7.1,"blood_closed":61.9}],
 			"good":[{"first.who":"lead","query.who":"deputy","crane.who":"sup","brief.who":"lead","first.how":"loop","query.how":"two","crane.how":"two","brief.how":"signed"},{"first.who":"sup","query.who":"lead","crane.who":"deputy","brief.who":"s2","first.how":"signed","query.how":"two","crane.how":"two","brief.how":"loop"}],
 			"bad":{"release":{"crane.who":"s2"},"check":{"crane.how":"assume"},"loop":{"brief.how":"once"},"load":{"query.who":"sup"}}},
-		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%.
-		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6}],
+		# Tucker and Edmondson 2003, California Management Review 45(2): 194 failures, 166 problems, 86%; 93% stopped at the quick fix.
+		"hp8-bad-news-up":{"figures":["o1",{"problems":166.0,"problem_share":85.6,"unreported":93.0}],
 			"good":[{"first.action":"thank","parts.action":"hold","customer.action":"tell","feedback.action":"named","follow.action":"review"},{"first.action":"facts","parts.action":"split","customer.action":"tell","feedback.action":"board","follow.action":"review"}],
 			"bad":{"reporter":{"first.action":"blame"},"contain":{"parts.action":"ship"},"customer":{"customer.action":"silent"},"heard":{"feedback.action":"close"},"cause":{"follow.action":"warn"}}},
 		# Bevan and Hamblin 2009, JRSS A 172(1), Table 3: 3 services met the 75% in 8 minutes target in 2000-01 (of 32), 26 in 2004-05 (of 31).
@@ -274,6 +310,7 @@ func people_modules() -> void:
 		var good: Dictionary=Rubric.evaluate(m,book_of(m,responses),"en")
 		check(good.status=="passed" and is_equal_approx(good.pct,100.0),id+": the right work passes at 100%: "+str(good.status)+" "+str(good.pct))
 		check(Rubric.misconceptions(m,book_of(m,responses),"en").is_empty(),id+": right work shows no misconception "+str(Rubric.misconceptions(m,book_of(m,responses),"en")))
+		for plan in c.good: check(Rubric.misconceptions(m,book_of(m,{"a1":plan_for.call(plan)}),"en").is_empty(),id+": a sound plan names no misconception")
 		var other: Dictionary=Module.check_task(m,"a1",plan_for.call(c.good[1]),"en").metrics
 		check(other.keys().filter(func(k): return k.begins_with("crit.")).all(func(k): return other[k]) and c.good[0]!=c.good[1],id+": a second, different plan passes too "+str(other))
 		for criterion in c.bad:
@@ -315,6 +352,21 @@ func free_criteria(example: Dictionary) -> void:
 	check(not judge.call({"a.cost":3,"b.cost":3,"c.cost":3})["crit.budget"],"a total under the minimum fails")
 	budget.merge({"column":"station","amounts":{"a":{"one":60,"two":10},"b":{"one":60,"two":10},"c":{"one":60,"two":10}}},true)
 	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.budget"] and not judge.call({"a.station":"one","b.station":"one","c.station":"two"})["crit.budget"],"a choice can carry its own cost per row: $80 fits, $130 does not")
+	# #683: balance walks the player's own orders: 5 in stock, orders arrive a row later, 4 and 6 go out, and each unit uses 2.
+	var stock: Dictionary={"id":"stock","kind":"balance","column":"cost","opening":5,"lead":1,"demand":[0,4,6],"max":9,"text":"Stock","why":"Someone waits."}
+	m.scenarios[2].task.criteria=[load,stock]
+	check(Module.module_issue(m)=="" and judge.call({"a.cost":3,"b.cost":2,"c.cost":0})["crit.stock"] and not judge.call({"a.cost":3,"b.cost":1,"c.cost":9})["crit.stock"] and not judge.call({"a.cost":9,"b.cost":0,"c.cost":0})["crit.stock"],"4, 4 and 0 left pass; one short, or one over the shelf, fails")
+	check(not judge.call({"a.cost":3,"b.cost":2})["crit.stock"],"a row left empty is not a plan")
+	stock.merge({"uses":{"cost":2},"demand":[0,0,0],"opening":6,"max":6},true)
+	check(judge.call({"a.cost":3,"b.cost":1,"c.cost":1})["crit.stock"] and not judge.call({"a.cost":4,"b.cost":0,"c.cost":0})["crit.stock"],"what is entered can also use stock")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].demand=[1]).contains("for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="station").contains("number columns"),"a balance without a demand per row or a number column is refused")
+	# #725: route walks the player's own rounds: a and b stand in one aisle 5 m along, c 15 m along in another.
+	var walk: Dictionary={"id":"walk","kind":"route","column":"station","stops":{"a":["A1"],"b":["A2"],"c":["B1"]},"places":{"A1":[5,5],"A2":[5,10],"B1":[15,5]},"max":60,"text":"Walk","why":"Too far."}
+	m.scenarios[2].task.criteria=[load,walk]
+	check(Module.module_issue(m)=="" and judge.call({"a.station":"one","b.station":"one","c.station":"one"})["crit.walk"] and not judge.call({"a.station":"one","b.station":"two","c.station":"two"})["crit.walk"],"one round of 2 x (15 + 10 + 5) = 60 m passes; rounds of 20 and 60 m do not")
+	check(not judge.call({"a.station":"one","b.station":"one"})["crit.walk"],"an order without a round is not a plan")
+	check(issue_of(m,func(x): x.scenarios[2].task.criteria[1].stops.c=["Z9"]).contains("known stops") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].column="cost").contains("choice column"),"a route with an unknown place or a number column is refused")
+	m.scenarios[2].task.criteria=[load,budget]
 	check(issue_of(m,func(x): x.scenarios[2].task.criteria[0].amounts.erase("b")).contains("amount for every row") and issue_of(m,func(x): x.scenarios[2].task.criteria[1].amounts.a.erase("two")).contains("every row and choice") and issue_of(m,func(x): x.scenarios[2].task.criteria[0].kind="loss_within").contains("needs a consequence"),"a criterion with missing amounts or no model is refused")
 
 ## #1227: every shipped module carries the id and tier of its row in docs/planning/method-tiers.md, and no id twice.

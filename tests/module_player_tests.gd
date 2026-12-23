@@ -70,6 +70,7 @@ func run() -> void:
 	check(find(dialog,"Compare_calc")==null,"ACC-4100: one try has nothing to compare")
 	check(find(dialog,"Weakest")!=null and find(dialog,"Practise").custom_minimum_size.y>=44,"ACC-4101: the weakest outcome has a practice button")
 	check(text.contains("Not tried yet.") and text.contains("0 of 1 correct") and text.contains("Needs another look") and text.contains("failed lives only"),"wrong work shows the explanation in words")
+	check(text.contains(Module.scenario(m,"s1").task.items[0].label.en+": Needs another look") and not text.contains("mtbf: "),"the feedback names the question, not its data name")
 	check(game.model.s[Modules.KEY]["framework-example"].attempts.size()==1,"the screen saves the attempt")
 	find(dialog,"item_mtbf").text="900"
 	find(dialog,"CheckButton").pressed.emit()
@@ -100,6 +101,14 @@ func run() -> void:
 	var ma1_text: String=" ".join(ma1.find_children("*","Label",true,false).map(func(l): return l.text))
 	check(find(ma1,"Register")!=null and ma1_text.contains("20 hours of planned service") and ma1_text.contains("Scoring guide"),"a real module shows its facts sheet and register")
 	ma1.queue_free()
+	for frame in 2: await process_frame
+	var wa1: AcceptDialog=Player.open(game,"wa1-slotting")
+	find(wa1,"scenario_s2").pressed.emit()
+	await process_frame
+	find(wa1,"Register").checked.emit({})
+	await process_frame
+	check(wa1.find_children("*","Label",true,false).any(func(l): return l.text==L.t("Your plan does not pass yet. Fix what is not met.")),"a plan without costs is not called cheap")
+	wa1.queue_free()
 	for frame in 2: await process_frame
 	var qu1: AcceptDialog=Player.open(game,"qu1-control-charts")
 	for pair in [["s1",1],["f1",2]]:

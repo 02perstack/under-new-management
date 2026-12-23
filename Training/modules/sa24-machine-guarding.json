@@ -22,8 +22,8 @@
 			"id": "evidence",
 			"bloom": "analyse",
 			"text": {
-				"en": "Tell what each piece of evidence says about a bypassed guard.",
-				"es": "Distinguir qué dice cada indicio sobre una protección anulada."
+				"en": "Tell what each piece of evidence says about a bypassed guard, and what a bypass test says about a new one.",
+				"es": "Distinguir qué dice cada indicio sobre una protección anulada, y qué dice una prueba de anulación sobre una nueva."
 			}
 		},
 		{
@@ -122,8 +122,8 @@
 	"scope": {
 		"covers": [
 			{
-				"en": "Reading the evidence that a guard is being bypassed; checking a light curtain's distance on a mechanical press against its measured stopping time; choosing a safeguard and a restart condition.",
-				"es": "Leer los indicios de que se está anulando una protección; comprobar la distancia de una cortina de luz en una prensa mecánica con su tiempo de parada medido; elegir una protección y una condición de rearranque."
+				"en": "Reading the evidence that a guard is being bypassed; checking a light curtain's distance on a mechanical press against its measured stopping time; choosing a safeguard and a restart condition; reading a bypass test of four guard designs.",
+				"es": "Leer los indicios de que se está anulando una protección; comprobar la distancia de una cortina de luz en una prensa mecánica con su tiempo de parada medido; elegir una protección y una condición de rearranque; leer una prueba de anulación de cuatro diseños de protección."
 			}
 		],
 		"not_covered": [
@@ -144,6 +144,10 @@
 			{
 				"en": "The NSW code read here cites clause numbers from before the 2025 Regulation was made. Check the current Regulation before relying on a number. Stop hours in the plan are made up for the exercise.",
 				"es": "El código de Nueva Gales del Sur leído cita números de cláusula anteriores al Reglamento de 2025. Comprueba el Reglamento vigente antes de fiarte de un número. Las horas de parada del plan son inventadas para el ejercicio."
+			},
+			{
+				"en": "The bypass test record is made up for practice. It shows how to read a result, not how to run a test or defeat a guard.",
+				"es": "El registro de la prueba de anulación es inventado para practicar. Enseña a leer un resultado, no a hacer la prueba ni a anular una protección."
 			}
 		]
 	},
@@ -328,6 +332,50 @@
 						}
 					}
 				]
+			}
+		},
+		{
+			"id": "b1",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Test it with a bypass attempt",
+				"es": "Ponla a prueba con un intento de anulación"
+			},
+			"brief": {
+				"en": "Four guard designs are offered for the press. A competent person tried to get past each one on a test rig with a dummy blade. Read the record. Did each design hold, and what do you decide?",
+				"es": "Se ofrecen cuatro diseños de protección para la prensa. Una persona competente intentó superar cada uno en un banco de pruebas con una cuchilla simulada. Lee el registro. ¿Resistió cada diseño y qué decides?"
+			},
+			"sheet": [
+				{
+					"en": "Fixed guard: could not be opened without a tool. A test finger could not reach the blade over, under or round it.",
+					"es": "Resguardo fijo: no se pudo abrir sin herramienta. Un dedo de prueba no llegó a la cuchilla por encima, por debajo ni por los lados."
+				},
+				{
+					"en": "Hinged guard, simple switch: an object from a drawer kept the switch closed. The blade ran with the guard open.",
+					"es": "Resguardo abatible, interruptor sencillo: un objeto de un cajón mantuvo cerrado el interruptor. La cuchilla funcionó con el resguardo abierto."
+				},
+				{
+					"en": "Hinged guard, coded and locking switch: the same object did nothing. The guard opened only after the blade had stopped.",
+					"es": "Resguardo abatible, interruptor codificado con bloqueo: el mismo objeto no hizo nada. El resguardo se abrió solo después de parar la cuchilla."
+				},
+				{
+					"en": "Light curtain: a rod through the front stopped the blade in time. A rod from the open left side reached it while it moved.",
+					"es": "Cortina óptica: una varilla por delante paró la cuchilla a tiempo. Una varilla por el lado izquierdo abierto llegó con la cuchilla en movimiento."
+				},
+				{
+					"en": "Parts are fed by hand, about 300 a shift.",
+					"es": "Las piezas se alimentan a mano, unas 300 por turno."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Each design was tried once, by one person who knew what to look for. Someone under pressure for a month may find another way.",
+				"es": "Cada diseño se probó una vez, por una persona que sabía qué buscar. Alguien con prisa durante un mes puede encontrar otra manera."
+			},
+			"task": {
+				"type": "register",
+				"register": "bypass"
 			}
 		},
 		{
@@ -788,6 +836,13 @@
 								"en": "Pressure to hurry, which says nothing about safety",
 								"es": "Presión para correr, que no dice nada sobre la seguridad"
 							}
+						},
+						{
+							"id": "blame",
+							"label": {
+								"en": "The operator is careless and needs correcting",
+								"es": "El operador es descuidado y hay que corregirlo"
+							}
 						}
 					]
 				},
@@ -839,6 +894,13 @@
 						"why": {
 							"en": "Output rising after the guard was loosened is a sign the work is now done with the guard defeated.",
 							"es": "Que la producción suba al aflojar la protección indica que ahora se trabaja con ella anulada."
+						},
+						"errors": {
+							"blame": {
+								"en": "Correcting the person leaves the same feed and the same pressure for the next one. Ask why the guard gets in the way.",
+								"es": "Corregir a la persona deja la misma alimentación y la misma prisa para la siguiente. Pregunta por qué estorba la protección.",
+								"misconception": "operator_fault"
+							}
 						}
 					},
 					"operator.shows": {
@@ -848,6 +910,13 @@
 						"why": {
 							"en": "The operator is describing a feed that does not work with the guard. That is a design problem to fix, not only a person to correct.",
 							"es": "El operador describe una alimentación que no funciona con la protección. Es un problema de diseño que corregir, no solo una persona."
+						},
+						"errors": {
+							"blame": {
+								"en": "Correcting the person leaves the same feed and the same pressure for the next one. Ask why the guard gets in the way.",
+								"es": "Corregir a la persona deja la misma alimentación y la misma prisa para la siguiente. Pregunta por qué estorba la protección.",
+								"misconception": "operator_fault"
+							}
 						}
 					},
 					"reports.shows": {
@@ -994,6 +1063,13 @@
 						"why": {
 							"en": "The trip history and the last check tell you whether the interlock, the guard or the work is at fault.",
 							"es": "El historial de disparos y la última comprobación dicen si falla el enclavamiento, el resguardo o el trabajo."
+						},
+						"errors": {
+							"name": {
+								"en": "A name does not tell you why it trips. The log and the last check do, and people who fear blame stop reporting.",
+								"es": "Un nombre no te dice por qué salta. El registro y la última comprobación sí, y quien teme la culpa deja de avisar.",
+								"misconception": "operator_fault"
+							}
 						}
 					},
 					"fix.do": {
@@ -1166,7 +1242,246 @@
 				}
 			],
 			"answer": {
-				"cells": {}
+				"cells": {
+					"guard.do": {
+						"accept": [
+							"fixed",
+							"interlock"
+						],
+						"why": {
+							"en": "Something physical has to stand between the hand and the blade, or stop the blade first.",
+							"es": "Algo físico tiene que estar entre la mano y la cuchilla, o parar antes la cuchilla."
+						},
+						"errors": {
+							"sign": {
+								"en": "A sign asks people to be careful. The hand can still reach the blade.",
+								"es": "Una señal pide cuidado. La mano sigue pudiendo llegar a la cuchilla.",
+								"misconception": "sign_guard"
+							}
+						}
+					},
+					"restart.do": {
+						"accept": [
+							"auth"
+						],
+						"why": {
+							"en": "Restart rests on a recorded check and the person with authority.",
+							"es": "El rearranque se apoya en una comprobación anotada y en la persona con autoridad."
+						},
+						"errors": {
+							"word": {
+								"en": "The operator's word is not a check of the guard.",
+								"es": "La palabra del operador no es una comprobación de la protección.",
+								"misconception": "word_restart"
+							}
+						}
+					}
+				}
+			}
+		},
+		"bypass": {
+			"id": "bypass",
+			"title": {
+				"en": "The bypass test record",
+				"es": "Registro de la prueba de anulación"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "result",
+					"kind": "choice",
+					"label": {
+						"en": "Did it hold?",
+						"es": "¿Resistió?"
+					},
+					"choices": [
+						{
+							"id": "held",
+							"label": {
+								"en": "Held: the attempt did not expose anyone",
+								"es": "Resistió: el intento no expuso a nadie"
+							}
+						},
+						{
+							"id": "beaten",
+							"label": {
+								"en": "Beaten: the blade could be reached while it moved",
+								"es": "Superada: se podía llegar a la cuchilla en movimiento"
+							}
+						}
+					]
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"label": {
+						"en": "Your decision for this press",
+						"es": "Tu decisión para esta prensa"
+					},
+					"choices": [
+						{
+							"id": "fit",
+							"label": {
+								"en": "Suitable for parts fed by hand all shift",
+								"es": "Sirve para alimentar piezas a mano todo el turno"
+							}
+						},
+						{
+							"id": "closed",
+							"label": {
+								"en": "Suitable only if nobody has to reach in",
+								"es": "Sirve solo si nadie tiene que meter la mano"
+							}
+						},
+						{
+							"id": "again",
+							"label": {
+								"en": "Change it and test it again",
+								"es": "Cambiarla y volver a probarla"
+							}
+						}
+					]
+				},
+				{
+					"id": "note",
+					"kind": "text",
+					"label": {
+						"en": "What you would ask the designer",
+						"es": "Qué preguntarías al diseñador"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "fixed",
+					"label": {
+						"en": "Fixed guard, held on by screws",
+						"es": "Resguardo fijo, sujeto con tornillos"
+					}
+				},
+				{
+					"id": "simple",
+					"label": {
+						"en": "Hinged guard with a simple switch",
+						"es": "Resguardo abatible con un interruptor sencillo"
+					}
+				},
+				{
+					"id": "coded",
+					"label": {
+						"en": "Hinged guard with a coded switch that locks until the blade stops",
+						"es": "Resguardo abatible con interruptor codificado que bloquea hasta que para la cuchilla"
+					}
+				},
+				{
+					"id": "stop",
+					"label": {
+						"en": "Light curtain across the front that stops the blade",
+						"es": "Cortina óptica delantera que para la cuchilla"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fixed.result": {
+						"accept": [
+							"held"
+						],
+						"why": {
+							"en": "It could not be opened by hand, and nothing reached the blade round it.",
+							"es": "No se pudo abrir a mano y nada llegó a la cuchilla rodeándolo."
+						}
+					},
+					"fixed.use": {
+						"accept": [
+							"closed"
+						],
+						"why": {
+							"en": "It held, but this press is fed by hand. A guard that has to come off for every part will be left off. It fits if the feed is redesigned.",
+							"es": "Resistió, pero esta prensa se alimenta a mano. Un resguardo que hay que quitar en cada pieza acabará quitado. Sirve si se rediseña la alimentación."
+						},
+						"errors": {
+							"fit": {
+								"en": "It stops the hand, and the part too. That is how the last guard came to be loosened.",
+								"es": "Detiene la mano y también la pieza. Así fue como se aflojó la protección anterior."
+							}
+						}
+					},
+					"simple.result": {
+						"accept": [
+							"beaten"
+						],
+						"why": {
+							"en": "The blade ran with the guard open.",
+							"es": "La cuchilla funcionó con el resguardo abierto."
+						},
+						"errors": {
+							"held": {
+								"en": "The switch believed the guard was shut. The blade ran with the guard open.",
+								"es": "El interruptor creyó que el resguardo estaba cerrado. La cuchilla funcionó con el resguardo abierto.",
+								"misconception": "any_interlock_holds"
+							}
+						}
+					},
+					"simple.use": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "The New South Wales code asks for guarding that is as hard to bypass as is reasonably practicable. This one was easy.",
+							"es": "El código de Nueva Gales del Sur pide una protección tan difícil de anular como sea razonablemente posible. Esta fue fácil."
+						},
+						"errors": {
+							"fit": {
+								"en": "Being an interlock is not enough. An object from a drawer beat it.",
+								"es": "Ser un enclavamiento no basta. Lo anuló un objeto de un cajón.",
+								"misconception": "any_interlock_holds"
+							}
+						}
+					},
+					"coded.result": {
+						"accept": [
+							"held"
+						],
+						"why": {
+							"en": "The same trick did not work, and the guard stayed locked until the blade had stopped.",
+							"es": "El mismo truco no funcionó y el resguardo siguió bloqueado hasta que paró la cuchilla."
+						}
+					},
+					"coded.use": {
+						"accept": [
+							"fit"
+						],
+						"why": {
+							"en": "It gives access for each part and only when the blade is still. Keep testing it: one passed test is not proof for ever.",
+							"es": "Da acceso en cada pieza y solo con la cuchilla parada. Sigue probándolo: una prueba superada no vale para siempre."
+						}
+					},
+					"stop.result": {
+						"accept": [
+							"beaten"
+						],
+						"why": {
+							"en": "From the front it worked. From the open side a hand reached the blade while it moved.",
+							"es": "Por delante funcionó. Por el lado abierto una mano llegó a la cuchilla en movimiento."
+						},
+						"errors": {
+							"held": {
+								"en": "It held only from the front. Read the attempt from the side.",
+								"es": "Resistió solo por delante. Lee el intento por el lado."
+							}
+						}
+					},
+					"stop.use": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "Close the open side, check the distance with the current stopping time, then test again.",
+							"es": "Cierra el lado abierto, comprueba la distancia con el tiempo de parada actual y vuelve a probar."
+						}
+					}
+				}
 			}
 		}
 	},
@@ -1217,14 +1532,18 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Reads all four pieces of evidence correctly.",
-							"es": "Lee bien los cuatro indicios."
+							"en": "Reads all four pieces of evidence and nearly all of the bypass test correctly.",
+							"es": "Interpreta bien los cuatro indicios y casi toda la prueba de anulación."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s1:cells_pct",
 									"gte": 100
+								},
+								{
+									"metric": "b1:cells_pct",
+									"gte": 80
 								}
 							]
 						}
@@ -1466,13 +1785,14 @@
 				"es": "Un atajo es un indicio sobre el diseño del trabajo. Haghighi y sus colegas agrupan los motivos para anular protecciones en ergonomía, productividad, máquina, conducta y clima de trabajo."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.operator.shows",
-						"eq": false
+						"metric": "misconception.operator_fault",
+						"eq": true
 					}
 				]
 			}
@@ -1502,21 +1822,26 @@
 		{
 			"id": "word_restart",
 			"title": {
-				"en": "Someone saying it is fine is enough to restart",
-				"es": "Basta con que alguien diga que está bien para rearrancar"
+				"en": "If it looks fine, it can restart",
+				"es": "Si parece estar bien, ya puede arrancar"
 			},
 			"explain": {
 				"en": "Restart needs recorded evidence and the person with authority.",
 				"es": "El rearranque exige prueba anotada y la persona con autoridad."
 			},
 			"exposed_by": [
-				"s3"
+				"s3",
+				"s4"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
+					},
+					{
+						"metric": "misconception.word_restart",
+						"eq": true
 					}
 				]
 			}
@@ -1537,15 +1862,37 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.guard",
-						"eq": false
+						"metric": "misconception.sign_guard",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_interlock_holds",
+			"title": {
+				"en": "Any interlock keeps people safe",
+				"es": "Cualquier enclavamiento protege"
+			},
+			"explain": {
+				"en": "Some are easy to fool. Try to get past the design before you trust it, and again after changes.",
+				"es": "Algunos son fáciles de engañar. Intenta superar el diseño antes de confiar en él, y de nuevo tras cada cambio."
+			},
+			"exposed_by": [
+				"b1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_interlock_holds",
+						"eq": true
 					}
 				]
 			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 10,
@@ -1562,10 +1909,10 @@
 				}
 			},
 			{
-				"minutes": 20,
+				"minutes": 35,
 				"activity": {
-					"en": "Restart decision and guarding plan (scenarios 3 and 4).",
-					"es": "Decisión de rearranque y plan de protección (escenarios 3 y 4)."
+					"en": "Restart decision, bypass test and guarding plan (scenarios 3 to 5).",
+					"es": "Decisión de rearranque, prueba de anulación y plan de protección (escenarios 3 a 5)."
 				}
 			},
 			{

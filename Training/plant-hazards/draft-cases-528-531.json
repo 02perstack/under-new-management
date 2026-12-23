@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and recorded on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft radiation, young-worker, lone-work and fitness-for-work scenarios (#528-#531). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and recorded on 2026-12-21. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -18,7 +18,7 @@
       "issue": 528,
       "title": "A controlled source in an inspection tool",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Radiation",
       "situation": "An inspection crew wants to use a portable gauge with a controlled radioactive source on a weld job next week. The gauge belongs to a contractor, and the crew lead has not seen a licence.",
       "evidence_trail": [
         "The gauge's label shows a licence number, but the licence itself has not been provided to the site.",
@@ -39,7 +39,15 @@
             "benefit": "El trabajo solo avanza con operadores con licencia, acceso controlado y registros completos.",
             "cost": "El trabajo se retrasa hasta que se completan las comprobaciones de licencia y acceso.",
             "debrief": "Confirmar primero licencias, acceso y registros es lo que mantiene controlada una fuente controlada. En Nueva Gales del Sur, la Autoridad de Protección Ambiental expide las licencias de radiación; en Estados Unidos, el material radiactivo con licencia corresponde a la Comisión Reguladora Nuclear o a un estado con acuerdo, no a OSHA (en la fecha de consulta)."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              25
+            ]
+          ]
         },
         {
           "id": "hold-and-secure",
@@ -54,7 +62,15 @@
             "benefit": "La planta obtiene un almacén seguro y una persona designada antes de usar la fuente.",
             "cost": "El calendario del contratista se retrasa y el coste sube.",
             "debrief": "Aplazar el trabajo hasta que existan un almacén seguro y una persona responsable es defendible cuando la planta aún no está preparada. Un almacén seguro significa cerrado con llave, con acceso limitado a personas autorizadas y un registro de quién saca el medidor."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              45
+            ]
+          ]
         },
         {
           "id": "trust-contractor",
@@ -69,7 +85,15 @@
             "benefit": "El trabajo de soldadura mantiene la fecha, y el equipo no tiene que perseguir papeles.",
             "cost": "Una fuente controlada se usa sin comprobación de licencias ni almacenamiento seguro, y nadie en la planta puede demostrar quién es responsable.",
             "debrief": "La palabra de un contratista no es un registro de licencia. La planta debe ver la evidencia por sí misma."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -156,6 +180,18 @@
       "basis": {
         "version": 1,
         "digest": "29f49663b631bc94"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "output"
+        ],
+        "note": "The weld job is played as one work place that waits for the checks. Dose is not simulated.",
+        "es": {
+          "note": "El trabajo de soldadura se representa como un puesto que espera las comprobaciones. La dosis no se simula."
+        }
       }
     },
     {
@@ -184,7 +220,13 @@
             "benefit": "La persona aprende el trabajo dentro de límites y con supervisión, y las preguntas son bienvenidas.",
             "cost": "El supervisor renuncia a parte de la ayuda extra a corto plazo.",
             "debrief": "Los límites claros y la supervisión protegen a una persona joven y hacen que su ayuda sea útil en lugar de arriesgada. Los límites deben incluir el trabajo que la ley prohíbe: en Estados Unidos, en la fecha de consulta, las normas federales de trabajo infantil en general no permiten a menores de 18 años trabajar en prensas mecánicas, salvo excepciones limitadas para aprendices y estudiantes en prácticas."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "practice"
+            ]
+          ]
         },
         {
           "id": "induct-first",
@@ -199,7 +241,8 @@
             "benefit": "La persona conoce los riesgos antes de usarlos, y el supervisor revisa el avance.",
             "cost": "El entusiasmo de la persona se frena y algunos trabajos se retrasan.",
             "debrief": "Terminar la acogida antes del trabajo en la prensa es defendible: nadie puede juzgar lo que no le han enseñado. La acogida por sí sola no autoriza el trabajo en la prensa a una persona de dieciséis años: comprueba las normas de edad de tu jurisdicción antes de que nadie diga que sí."
-          }
+          },
+          "sim": []
         },
         {
           "id": "use-eagerness",
@@ -214,7 +257,13 @@
             "benefit": "Los trabajos se hacen, y la persona se siente valorada.",
             "cost": "Una persona joven trabaja en una prensa sin acogida completa ni supervisión, y nadie ha notado con qué frecuencia.",
             "debrief": "El entusiasmo no es competencia. Usarlo para tapar huecos pone a la persona menos experimentada donde el riesgo es mayor."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "press"
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -301,6 +350,32 @@
       "basis": {
         "version": 1,
         "digest": "abf1ba2c8c2be29d"
+      },
+      "sim": {
+        "run_to": 60,
+        "setup": [
+          [
+            0,
+            "starter"
+          ],
+          [
+            0,
+            "away",
+            [
+              0
+            ],
+            61
+          ]
+        ],
+        "facts": [
+          "starter_alone",
+          "supervised",
+          "output"
+        ],
+        "note": "The press operator is away in every response. The supervised practice is at the assembly bench, not the press. The model does not know the starter's age or the law.",
+        "es": {
+          "note": "La persona que maneja la prensa falta en todas las respuestas. La práctica supervisada es en el banco de montaje, no en la prensa. El modelo no conoce la edad de la persona ni la ley."
+        }
       }
     },
     {
@@ -329,7 +404,37 @@
             "benefit": "Hay dos personas en la planta, o el trabajo se hace cuando hay una segunda persona disponible.",
             "cost": "La entrega llega más tarde, y el cliente puede quejarse.",
             "debrief": "Cambiar la hora o enviar a dos personas elimina el riesgo de trabajar solo en lugar de gestionarlo."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                1,
+                2
+              ],
+              61
+            ],
+            [
+              0,
+              "away",
+              [
+                0,
+                3
+              ],
+              15
+            ],
+            [
+              0,
+              "ready",
+              "contact_posted"
+            ],
+            [
+              20,
+              "drill",
+              "first_aid"
+            ]
+          ]
         },
         {
           "id": "lone-work-arrangements",
@@ -344,7 +449,37 @@
             "benefit": "La persona que trabaja sola tiene contacto periódico, una forma fiable de pedir ayuda y una salida.",
             "cost": "Las medidas requieren preparación y comprobación cada vez, y no pueden sustituir del todo a una segunda persona.",
             "debrief": "Las medidas de trabajo en solitario son defendibles cuando se prueban antes del trabajo y la persona acepta que son seguras. Primero confirma que la tarea tiene un riesgo lo bastante bajo para una sola persona; si el riesgo no se puede reducir, espera a que haya una segunda."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                1,
+                2,
+                3
+              ],
+              61
+            ],
+            [
+              0,
+              "away",
+              [
+                0
+              ],
+              7
+            ],
+            [
+              0,
+              "ready",
+              "contact_posted"
+            ],
+            [
+              20,
+              "drill",
+              "first_aid"
+            ]
+          ]
         },
         {
           "id": "call-if-needed",
@@ -359,7 +494,24 @@
             "benefit": "La entrega sale a tiempo y sin coste extra.",
             "cost": "Una persona en un patio oscuro con poca señal depende de una llamada que quizá no pueda hacer.",
             "debrief": "Decir a alguien que llame si lo necesita supone que la llamada se puede hacer. No es un plan para una persona aislada. En Nueva Gales del Sur, en la fecha de consulta, el trabajo remoto o aislado exige un sistema de trabajo que garantice una comunicación eficaz."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "away",
+              [
+                1,
+                2,
+                3
+              ],
+              61
+            ],
+            [
+              20,
+              "drill",
+              "first_aid"
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -437,6 +589,31 @@
       "basis": {
         "version": 1,
         "digest": "5a5753e968059121"
+      },
+      "sim": {
+        "run_to": 60,
+        "setup": [
+          [
+            0,
+            "ready",
+            "isolation_marked"
+          ],
+          [
+            0,
+            "name",
+            "first_aiders",
+            3
+          ]
+        ],
+        "facts": [
+          "alone",
+          "response",
+          "empty"
+        ],
+        "note": "The first-aid drill shows how fast help would come with what each plan put in place.",
+        "es": {
+          "note": "El simulacro de primeros auxilios muestra lo que tardaría la ayuda con lo que prevé cada plan."
+        }
       }
     },
     {
@@ -465,7 +642,17 @@
             "benefit": "El riesgo desaparece de inmediato, la persona se trata en privado y se puede ofrecer apoyo.",
             "cost": "La persona se disgusta, y el turno pierde a un conductor.",
             "debrief": "Apartar a alguien del riesgo en privado protege a todos y trata a la persona con respeto. Si puedes, cuenta con un segundo responsable sin retrasar la parada, y si la persona se va a casa, organiza el transporte en lugar de dejar que conduzca."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              41
+            ]
+          ]
         },
         {
           "id": "assess-and-support",
@@ -480,7 +667,26 @@
             "benefit": "Se hace una evaluación adecuada con apoyo, y el riesgo queda en pausa mientras tanto.",
             "cost": "El turno se altera, y la conversación es difícil.",
             "debrief": "Una conversación y una evaluación con apoyo son defendibles, siempre que el equipo esté parado mientras tanto. Anota lo observado en lugar de decidir la causa: signos parecidos pueden deberse a medicación o a un problema de salud."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              41
+            ],
+            [
+              5,
+              "away",
+              [
+                1,
+                3
+              ],
+              15
+            ]
+          ]
         },
         {
           "id": "delay-and-mention",
@@ -495,7 +701,8 @@
             "benefit": "El turno mantiene a su conductor, y la conversación puede aplazarse por ahora.",
             "cost": "La persona sigue manejando una carretilla sin estar en condiciones, y el casi accidente podría acabar en lesión.",
             "debrief": "Aplazar una preocupación de aptitud mientras el equipo está en uso deja el riesgo activo durante el resto del turno."
-          }
+          },
+          "sim": []
         }
       ],
       "follow_up": {
@@ -573,6 +780,20 @@
       "basis": {
         "version": 1,
         "digest": "7fc7aeb6cc5110f9"
+      },
+      "sim": {
+        "run_to": 45,
+        "from": 5,
+        "watch": 0,
+        "facts": [
+          "watched",
+          "away",
+          "output"
+        ],
+        "note": "Driving is played as running one machine. The model does not judge why the person seems unfit.",
+        "es": {
+          "note": "Conducir se representa como manejar una máquina. El modelo no juzga por qué la persona parece no estar en condiciones."
+        }
       }
     }
   ]

@@ -197,6 +197,7 @@ static func misconceptions(module: Dictionary, book: Dictionary, lang: String="e
 	var found: Array=[]
 	for m in module.get("misconceptions",[]):
 		for a in book.attempts:
+			if not str(a.scenario) in m.exposed_by: continue # the same metric name can mean something else in another scenario
 			var metrics: Dictionary=a.metrics
 			if holds(m.get("detect",{}),func(name: String): return metrics.get(name,null)) and not found.any(func(f): return f.id==str(m.id) and f.scenario==str(a.scenario)):
 				found.append({"id":str(m.id),"title":Text.pick(m.get("title",""),lang),"explain":Text.pick(m.get("explain",""),lang),"scenario":str(a.scenario),"attempt":int(a.n)})

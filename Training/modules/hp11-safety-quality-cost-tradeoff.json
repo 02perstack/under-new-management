@@ -110,6 +110,10 @@
 			{
 				"en": "The safety gate is given as yes or no. In practice a safety authority sets it. Costs are given, not estimated. Whether the customer accepts a later date is not known in the game; the accepted choice assumes it can be confirmed before committing. Only one choice is scored, not a full matrix.",
 				"es": "La puerta de seguridad se da como sí o no. En la práctica la fija una autoridad de seguridad. Los costos se dan, no se estiman. Si el cliente acepta una fecha posterior no se sabe en el juego; la opción aceptada supone que se puede confirmar antes de comprometerse. Solo se califica una elección, no una matriz completa."
+			},
+			{
+				"en": "Only the make-or-buy task repeats a published example. The units short, the extra cost and the contribution left are simple sums on invented figures, not checked against a published one.",
+				"es": "Solo la tarea de fabricar o comprar repite un ejemplo publicado. Las unidades que faltan, el costo adicional y la contribución restante son cuentas simples con cifras inventadas, sin comprobar con un ejemplo publicado."
 			}
 		]
 	},
@@ -287,6 +291,16 @@
 				"en": "A textbook firm can buy 120,000 lids at $1.75 each or make them. The variable cost of making one is $1.68, and $0.12 of fixed cost per lid would disappear if it bought. Work out the cost to buy, the relevant cost to make and the saving from buying.",
 				"es": "Una empresa de un libro puede comprar 120,000 tapas a $1.75 o fabricarlas. El costo variable de fabricar una es $1.68, y $0.12 de costo fijo por tapa desaparecería si las comprara. Calcula el costo de comprar, el costo relevante de fabricar y el ahorro de comprar."
 			},
+			"sheet": [
+				{
+					"en": "120,000 lids. Buy: $1.75 a lid.",
+					"es": "120,000 tapas. Comprar: $1.75 por tapa."
+				},
+				{
+					"en": "Make: $1.68 variable cost a lid, plus $0.12 of fixed cost a lid that ends if the firm buys.",
+					"es": "Fabricar: $1.68 de costo variable por tapa, más $0.12 de costo fijo por tapa que desaparece si la empresa compra."
+				}
+			],
 			"data": {
 				"units": 120000,
 				"buy_price": 1.75,
@@ -371,6 +385,16 @@
 				"en": "Decide yes or no for each action and say why. The 30 missing units must be covered, at most $300 of extra cost is approved, and the safety interlock and final check are mandatory.",
 				"es": "Decide sí o no para cada acción y di por qué. Hay que cubrir las 30 unidades que faltan, se aprueban como máximo $300 de costo extra, y el enclavamiento de seguridad y la inspección final son obligatorios."
 			},
+			"sheet": [
+				{
+					"en": "Missing: 30 units. Approved extra cost: $300 at most.",
+					"es": "Faltan: 30 unidades. Costo extra aprobado: $300 como máximo."
+				},
+				{
+					"en": "Mandatory: the safety interlock and the final check. Units and cost of each action are in the row names.",
+					"es": "Obligatorios: el enclavamiento de seguridad y la inspección final. Las unidades y el costo de cada acción están en los nombres de las filas."
+				}
+			],
 			"data": {
 				"shortfall": 30,
 				"approved_extra": 300
@@ -884,6 +908,37 @@
 					{
 						"metric": "misconception.ignores_incremental_cost",
 						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "gate_for_sale",
+			"title": {
+				"en": "Enough money can buy a safety gate",
+				"es": "Con suficiente dinero se puede comprar una puerta de seguridad"
+			},
+			"explain": {
+				"en": "A gate is yes or no. An option that fails it is out before any money is counted, whatever premium it brings.",
+				"es": "Una puerta es sí o no. La opción que no la pasa queda fuera antes de contar el dinero, traiga la prima que traiga."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "run_all_today"
+					},
+					{
+						"metric": "pick.bypass.do",
+						"eq": "yes"
+					},
+					{
+						"metric": "pick.skip.do",
+						"eq": "yes"
 					}
 				]
 			}

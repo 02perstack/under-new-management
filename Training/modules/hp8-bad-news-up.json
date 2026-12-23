@@ -85,8 +85,12 @@
 			"checked": "2026-12-21"
 		},
 		{
-			"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams, Administrative Science Quarterly 44(2), 350-383 (not opened by the author of this module)",
-			"status": "to be confirmed"
+			"cite": "Edmondson, A. (Harvard University), 'Psychological Safety and Learning Behavior in Work Teams', Administrative Science Quarterly 44(2), June 1999, pp. 350-383",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Group_Performance/Edmondson%20Psychological%20safety.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -110,6 +114,10 @@
 			{
 				"en": "Six concerns per team on the same work, fixed in advance by the scenario author. The manager sees only the reports and closure marks. A report count is never a score of safety.",
 				"es": "Seis inquietudes por equipo sobre el mismo trabajo, fijadas de antemano por el autor del escenario. El gerente ve solo los reportes y las marcas de cierre. Un conteo de reportes nunca es una puntuación de seguridad."
+			},
+			{
+				"en": "Only the hospital counts in the first task come from a published study. The closure and repeat rates are plain percentages on invented figures, not checked against a published example.",
+				"es": "Solo los recuentos del hospital de la primera tarea vienen de un estudio publicado. Las tasas de cierre y de repetición son porcentajes simples con cifras inventadas, sin comprobar con un ejemplo publicado."
 			}
 		]
 	},
@@ -177,10 +185,43 @@
 							{
 								"near": 14.4,
 								"tolerance": 0.5,
-								"misconception": "fix_is_report",
 								"why": {
 									"en": "That is the share that were errors.",
 									"es": "Esa es la parte que fueron errores."
+								}
+							}
+						]
+					},
+					{
+						"id": "unreported",
+						"label": {
+							"en": "Of every 100 responses, how many stopped at the quick fix and left the cause unreported",
+							"es": "De cada 100 respuestas, cuántas se quedaron en el arreglo rápido y dejaron la causa sin avisar"
+						},
+						"expect": {
+							"value": 93
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "100 less the 7 that went further: 93. The task got done and nobody who could change the cause heard of it.",
+							"es": "100 menos las 7 que fueron más allá: 93. La tarea salió y nadie que pudiera cambiar la causa se enteró."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "fix_is_report",
+								"why": {
+									"en": "A quick fix gets the task done. It tells nobody, so the same problem comes back.",
+									"es": "Un arreglo rápido saca la tarea. No avisa a nadie, así que el mismo problema vuelve."
+								}
+							},
+							{
+								"near": 7,
+								"tolerance": 0.5,
+								"why": {
+									"en": "7 is the share that did go further.",
+									"es": "7 es la parte que sí fue más allá."
 								}
 							}
 						]
@@ -200,6 +241,16 @@
 				"en": "Team A reported 5 concerns on the line. Four are marked closed, one is open. Team B reported 2 concerns on the same work and both are marked closed. Each team had six concerns in the scenario. The on-site check found 4 of team A's six fixed and 2 of team B's six. Work out the reported closure rate for each team, then the share of the six that were verified fixed.",
 				"es": "El equipo A reportó 5 inquietudes en la línea. Cuatro están marcadas como cerradas y una está abierta. El equipo B reportó 2 inquietudes sobre el mismo trabajo y ambas están marcadas como cerradas. Cada equipo tuvo seis inquietudes en el escenario. La revisión en sitio encontró 4 de las seis del equipo A solucionadas y 2 de las seis del equipo B. Calcula el cierre reportado de cada equipo y luego la proporción de las seis que fueron soluciones verificadas."
 			},
+			"sheet": [
+				{
+					"en": "Team A: 5 concerns reported, 4 marked closed. On-site check: 4 of 6 fixed.",
+					"es": "Equipo A: 5 inquietudes reportadas, 4 marcadas como cerradas. Revisión en sitio: 4 de 6 solucionadas."
+				},
+				{
+					"en": "Team B: 2 concerns reported, 2 marked closed. On-site check: 2 of 6 fixed.",
+					"es": "Equipo B: 2 inquietudes reportadas, 2 marcadas como cerradas. Revisión en sitio: 2 de 6 solucionadas."
+				}
+			],
 			"data": {
 				"team_a": {
 					"reported": 5,
@@ -1094,6 +1145,10 @@
 								{
 									"metric": "o1:ok.problem_share",
 									"eq": true
+								},
+								{
+									"metric": "o1:ok.unreported",
+									"eq": true
 								}
 							]
 						}
@@ -1277,6 +1332,13 @@
 					{
 						"metric": "misconception.reported_as_actual",
 						"eq": true
+					},
+					{
+						"metric": "choice",
+						"in": [
+							"rate_only",
+							"praise_quiet"
+						]
 					}
 				]
 			}
@@ -1341,12 +1403,18 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.reporter",
-						"eq": false
+						"metric": "pick.first.action",
+						"in": [
+							"blame",
+							"warn"
+						]
 					},
 					{
-						"metric": "crit.cause",
-						"eq": false
+						"metric": "pick.follow.action",
+						"in": [
+							"blame",
+							"warn"
+						]
 					}
 				]
 			}
@@ -1408,8 +1476,12 @@
 				"status": "confirmed"
 			},
 			{
-				"cite": "Edmondson, A. (1999), Psychological safety and learning behavior in work teams, Administrative Science Quarterly 44(2), 350-383 (not opened by the author of this module)",
-				"status": "to be confirmed"
+				"cite": "Edmondson, A. (Harvard University), 'Psychological Safety and Learning Behavior in Work Teams', Administrative Science Quarterly 44(2), June 1999, pp. 350-383",
+				"status": "confirmed",
+				"type": "university",
+				"url": "https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Group_Performance/Edmondson%20Psychological%20safety.pdf",
+				"jurisdiction": "United States",
+				"checked": "2026-12-23"
 			}
 		],
 		"course_topics": [

@@ -58,7 +58,7 @@
 			"type": "professional institute",
 			"url": "https://www.lean.org/lexicon-terms/takt-time/",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Ducharme, C. and Ruddick, T. (MIT students, class of 2006), student team slides, Takt Time, ESD.60 Lean/Six Sigma Systems, module 8.1, Summer 2004, MIT OpenCourseWare",
@@ -66,7 +66,7 @@
 			"type": "student work",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/2bbe680419d50f9eecc5a1d45a463399_8_1assembly_op.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Chattopadhyay, S. (Cleveland State University), Productivity Improvement Through Assembly Line Balancing, ASEE Annual Conference 2024, paper 42332, sections on formulas and the Largest Candidate Rule",
@@ -74,7 +74,7 @@
 			"type": "university",
 			"url": "https://peer.asee.org/47876.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Reginato, G., Anzanello, M. J., Kahmann, A. and Schmidt, L. (Universidade Federal do Rio Grande do Sul), 'Mixed assembly line balancing method in scenarios with different mix of products', Gestão & Produção 23(2), 2016, pp. 294-307, sections on cycle time, minimum number of stations and balancing efficiency",
@@ -82,7 +82,15 @@
 			"type": "university",
 			"url": "https://www.scielo.br/j/gp/a/6TKpNZzdy8Tnc67QgdDsPfF/?lang=en",
 			"jurisdiction": "Brazil",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "King Saud University, College of Engineering, IE 314 Operations Management II, Lecture 5, Assembly-Line Balancing, solved exercises, undated",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://faculty.ksu.edu.sa/sites/default/files/line_balancing.pdf",
+			"jurisdiction": "Saudi Arabia",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -399,6 +407,21 @@
 							"es": "4 x 55 - 210 = 10 s. La estación 4 espera 10 s en cada ciclo (55 - 45)."
 						},
 						"tolerance": 0.05
+					},
+					{
+						"id": "ksu_pct",
+						"label": {
+							"en": "Check on a King Saud University exercise: 13 min of work, 5 stations, slowest station 3 min. Balance efficiency (%)",
+							"es": "Comprobación con un ejercicio de la King Saud University: 13 min de trabajo, 5 estaciones, la más lenta 3 min. Eficiencia del balance (%)"
+						},
+						"expect": {
+							"value": 86.7
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "13 / (5 x 3) = 86.7%. The same exercise divides by its 3.33 min takt as well and gets 78%: say which you used.",
+							"es": "13 / (5 x 3) = 86,7%. El mismo ejercicio también divide por su takt de 3,33 min y obtiene 78%: di cuál usaste."
+						}
 					}
 				]
 			}
@@ -1238,6 +1261,12 @@
 				"s4"
 			],
 			"detect": {
+				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					}
+				],
 				"any": [
 					{
 						"metric": "crit.takt",
@@ -1322,6 +1351,10 @@
 			},
 			{
 				"cite": "Reginato, G., Anzanello, M. J., Kahmann, A. and Schmidt, L. (Universidade Federal do Rio Grande do Sul), 'Mixed assembly line balancing method in scenarios with different mix of products', Gestão & Produção 23(2), 2016, pp. 294-307, sections on cycle time, minimum number of stations and balancing efficiency",
+				"status": "confirmed"
+			},
+			{
+				"cite": "King Saud University, College of Engineering, IE 314 Operations Management II, Lecture 5, Assembly-Line Balancing, solved exercises, undated",
 				"status": "confirmed"
 			}
 		],

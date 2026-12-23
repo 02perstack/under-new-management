@@ -1,5 +1,6 @@
 extends Control
 const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 
 signal site_selected(index: int)
 
@@ -12,6 +13,8 @@ const MAP_INK=Color("513e30")
 var site_names: Array[String]=[]
 var hotspots: Array[Button]=[]
 var awards: Array[int]=[]
+## The site a newcomer should take; it carries a flag with words.
+var first_site: int=-1
 var hovered_site: int=-1
 var selected_site: int=0:
 	set(value):
@@ -37,6 +40,7 @@ func _ready() -> void:
 		target.button_pressed=index==selected_site
 		target.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 		target.accessibility_name=site_names[index] if index<site_names.size() else L.f("Site %d",[index+1])
+		if index==first_site: target.accessibility_name=L.t(target.accessibility_name)+". "+L.t("Start here")
 		target.tooltip_text=target.accessibility_name
 		for state in ["normal","hover","pressed","hover_pressed"]:
 			target.add_theme_stylebox_override(state,clear_style)
@@ -85,6 +89,15 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,12,MAP_INK)
 		draw_circle(Vector2.ZERO,9,Color("efc375") if selected else Color("f1e2be"))
 		draw_string(get_theme_default_font(),Vector2(-4,5),str(index+1),HORIZONTAL_ALIGNMENT_LEFT,-1,14,Color("3a3026"))
+	if first_site>=0:
+		var words: String=L.t("Start here")
+		var letters: int=int(UiTheme.on_screen(12.0,UiTheme.window_pixels(get_window())))
+		var font: Font=get_theme_default_font()
+		var sign_size: Vector2=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,letters)+Vector2(14,4)
+		var corner: Vector2=(SITES[first_site]+Vector2(46,-22))*size/BASE_SIZE
+		draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+		draw_style_box(UiTheme.panel_style(Color("efc375"),6,MAP_INK),Rect2(corner,sign_size))
+		draw_string(font,corner+Vector2(7,2+font.get_ascent(letters)),words,HORIZONTAL_ALIGNMENT_LEFT,-1,letters,Color("3a3026"))
 	draw_set_transform(Vector2.ZERO,0.0,size/BASE_SIZE)
 	draw_rect(Rect2(Vector2(1,1),BASE_SIZE-Vector2(2,2)),Color("a08866"),false,2.0)
 

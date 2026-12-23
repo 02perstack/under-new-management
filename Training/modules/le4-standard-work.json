@@ -58,7 +58,7 @@
 			"type": "student work",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/4168688e690d7438800d06b6b87f9015_6_1standard_work.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Standardized Work', undated, read December 2026",
@@ -66,7 +66,7 @@
 			"type": "professional institute",
 			"url": "https://www.lean.org/lexicon-terms/standardized-work/",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Nambiar, A. (University of Puerto Rico-Mayagüez) and Masel, D. (Ohio University), Teaching Concepts of Lean Manufacturing through a Hands-on Laboratory Course, ASEE Annual Conference 2008, AC 2008-2680",
@@ -82,7 +82,7 @@
 			"type": "student work",
 			"url": "https://ocw.mit.edu/courses/esd-60-lean-six-sigma-processes-summer-2004/2bbe680419d50f9eecc5a1d45a463399_8_1assembly_op.pdf",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Santos, D. M. C. dos, Santos, B. K. dos and Santos, C. G. dos (Universidade Federal de Santa Maria), 'Implementation of a standard work routine using Lean Manufacturing tools: A case study', Gestão & Produção 28(1), 2021, e4823, sections on takt time and standardized work",
@@ -90,7 +90,7 @@
 			"type": "university",
 			"url": "https://www.scielo.br/j/gp/a/gLtv5zDQkq6m65GxD5D97mh/?lang=en",
 			"jurisdiction": "Brazil",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -110,6 +110,10 @@
 			{
 				"en": "The game's floor widens cycle times by an authored amount per unit of non-adherence; the observed cycles here are fixed lists. A standard is a best-known method that people improve, not a fixed law.",
 				"es": "El piso del juego ensancha los ciclos en una cantidad definida por unidad de no adherencia; los ciclos observados aquí son listas fijas. Un estándar es el mejor método conocido que la gente mejora, no una ley fija."
+			},
+			{
+				"en": "Takt is checked against printed examples (MIT student slides, and a Brazilian case study with 510 minutes for 3 routes). No source prints a worked sequence with overlapping machine time, so those seconds are this module's own.",
+				"es": "El takt se comprueba con ejemplos publicados (diapositivas de estudiantes del MIT y un caso brasileño de 510 minutos para 3 rutas). Ninguna fuente publica una secuencia resuelta con tiempo de máquina solapado, así que esos segundos son propios del módulo."
 			}
 		]
 	},
@@ -698,10 +702,10 @@
 								"next": 0
 							},
 							"gauge": {
-								"before": 1,
+								"before": 0,
 								"during": 0,
 								"after": 0,
-								"next": 1
+								"next": 0
 							},
 							"walk": {
 								"before": 1,
@@ -717,12 +721,58 @@
 							}
 						},
 						"text": {
-							"en": "Load first, unload after the machine stops, and the check stays at this station after loading.",
-							"es": "Cargar primero, descargar con la máquina parada y el control en esta estación después de cargar."
+							"en": "Load first, and unload only after the machine stops.",
+							"es": "Cargar primero y descargar solo cuando la máquina se haya parado."
 						},
 						"why": {
-							"en": "The part cannot be checked before it exists, unloaded from a running machine or left unchecked here.",
-							"es": "No se puede controlar una pieza antes de que exista, descargar con la máquina en marcha ni dejarla sin controlar aquí."
+							"en": "Reaching into a running machine can injure someone, and nothing can be done to a part that is not there yet.",
+							"es": "Meter la mano en una máquina en marcha puede herir a alguien, y no se puede hacer nada con una pieza que aún no está."
+						}
+					},
+					{
+						"id": "check",
+						"kind": "total",
+						"column": "when",
+						"max": 0,
+						"amounts": {
+							"load": {
+								"before": 0,
+								"during": 0,
+								"after": 0,
+								"next": 0
+							},
+							"deburr": {
+								"before": 0,
+								"during": 0,
+								"after": 0,
+								"next": 0
+							},
+							"gauge": {
+								"before": 1,
+								"during": 0,
+								"after": 0,
+								"next": 1
+							},
+							"walk": {
+								"before": 0,
+								"during": 0,
+								"after": 0,
+								"next": 0
+							},
+							"unload": {
+								"before": 0,
+								"during": 0,
+								"after": 0,
+								"next": 0
+							}
+						},
+						"text": {
+							"en": "The gauge check stays at this station, after loading.",
+							"es": "La comprobación con calibre se queda en esta estación, después de cargar."
+						},
+						"why": {
+							"en": "Moved away, a bad part reaches the next station or the customer before anyone measures it.",
+							"es": "Si se traslada, una pieza mala llega a la siguiente estación o al cliente antes de que alguien la mida."
 						}
 					},
 					{
@@ -1132,6 +1182,10 @@
 									"eq": true
 								},
 								{
+									"metric": "s4:crit.check",
+									"eq": true
+								},
+								{
 									"metric": "s4:crit.outside",
 									"eq": true
 								},
@@ -1156,6 +1210,10 @@
 							"all": [
 								{
 									"metric": "s4:crit.safe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.check",
 									"eq": true
 								},
 								{
@@ -1282,8 +1340,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.safe",
-						"eq": false
+						"metric": "pick.gauge.when",
+						"eq": "next"
 					}
 				]
 			}

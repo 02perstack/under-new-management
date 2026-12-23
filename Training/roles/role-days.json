@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Role days (#451). A role is data over the one simulation: what it sees, what is hidden, the decisions it may make, the day's goals and the debrief. game/sim/role_day.gd plays a role's day on a fresh model; a decision outside `may` is escalated, never performed. Research is a record for reviewers (English); every player-facing string has Spanish. Source entries are cited by publisher, title and number; their wording was NOT re-read when this was written and nothing here quotes them. review.status is never advanced by code: it changes only when a person who does the job has checked the role and what they said is recorded. The portrayal is a game portrayal, not a claim that it matches any workplace. Four additional draft roles (#453 #459 #462 #485) cite public pages read on 2026-12-16; earlier roles retain their original source flags. These are scripted demonstrations, not interactive role days or qualifications.",
+  "note": "Role days (#451). A role is data over the one simulation: what it sees, what is hidden, the decisions it may make, the day's goals and the debrief. game/sim/role_day.gd plays a role's day on a fresh model; a decision outside `may` is escalated, never performed. Research is a record for reviewers (English); every player-facing string has Spanish. Source entries are cited by publisher, title and number; their wording was NOT re-read when this was written and nothing here quotes them. review.status is never advanced by code: it changes only when a person who does the job has checked the role and what they said is recorded. The portrayal is a game portrayal, not a claim that it matches any workplace. Four additional draft roles (#453 #459 #462 #485) cite public pages read on 2026-12-16. Each source entry says in read_in_this_build whether its page was opened; six of the original ten roles (#452 #461 #467 #468 #483 #488) were reread on 2026-12-23. These are scripted demonstrations, not interactive role days or qualifications.",
   "roles": {
     "production_operator": {
       "issue": 452,
@@ -158,29 +158,33 @@
       "research": {
         "duties": [
           {
-            "text": "Assembles, operates and checks parts at a workstation to a work instruction and visually inspects them.",
+            "text": "Works to specifications from work orders and blueprints, checks the quality of parts, and rotates through the tasks of a production process.",
             "source": "onet-51-2092"
           }
         ],
         "rhythm": [
           {
-            "text": "Repetitive paced work in short cycles, with a start-of-shift briefing and a handover at the end.",
+            "text": "Time pressure is common every day, and about half of the workers surveyed repeat the same motions almost all the time.",
             "source": "onet-51-2092"
           }
         ],
         "authority": [
           {
-            "text": "An operator follows the work instruction and reports problems; anyone can stop for danger. The formal stop-work action on the game's safety record is limited to the floor lead or general manager as a game setting, and restarting or overriding needs authority.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that every worker can start or ask for a temporary stop of work they believe is unsafe. The formal stop-work action on the game's safety record is limited to the floor lead or general manager as a game setting. That restarting or overriding needs authority is the game's rule too.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Machine guards must be kept in place and used; hazardous energy is controlled by lockout, done by authorised people.",
+            "text": "Machines must be guarded so that operators and people nearby are protected from the point of operation and moving parts.",
             "source": "osha-1910-212"
           },
           {
-            "text": "Workers have a right to raise safety concerns without retaliation.",
+            "text": "Lockout for servicing a machine is done only by authorised employees.",
+            "source": "osha-1910-147"
+          },
+          {
+            "text": "Nobody may be dismissed or treated worse for making a safety complaint or using a right under the Act.",
             "source": "osha-11c"
           }
         ],
@@ -188,26 +192,42 @@
           {
             "id": "onet-51-2092",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 51-2092.00, Team Assemblers",
-            "read_in_this_build": false
+            "title": "Team Assemblers, 51-2092.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/51-2092.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "osha-rp-2016",
+            "publisher": "U.S. OSHA",
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-1910-212",
             "publisher": "U.S. OSHA",
             "title": "29 CFR 1910.212 General requirements for all machines",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
+          },
+          {
+            "id": "osha-1910-147",
+            "publisher": "U.S. OSHA",
+            "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-11c",
             "publisher": "U.S. OSHA",
             "title": "Occupational Safety and Health Act of 1970, section 11(c)",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/oshact/section_11",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -373,29 +393,29 @@
       "research": {
         "duties": [
           {
-            "text": "Directs and coordinates the activities of a production crew, trains workers and still does some of the work.",
+            "text": "Directs and coordinates a production crew, trains workers or assigns the training, and may still set up and adjust machines.",
             "source": "onet-51-1011"
           },
           {
-            "text": "Job instruction in four steps: prepare the learner, present the job, have them try it, follow up.",
+            "text": "Job instruction in four steps: prepare the worker, present the operation, have them try it, follow up.",
             "source": "twi-ji"
           }
         ],
         "rhythm": [
           {
-            "text": "Start-of-shift briefing, assigning people to stations, solving problems as they arise, shift handover.",
+            "text": "Plans schedules and assignments to meet production goals, checks materials and equipment for faults, and confers with others to solve production problems.",
             "source": "onet-51-1011"
           }
         ],
         "authority": [
           {
-            "text": "Anyone can stop for danger. Authority for formal stop-work actions, spending and quality holds is set by the employer; the game models it as a per-shift limit and a list of allowed actions, not as a fact about any workplace.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that every worker can start or ask for a temporary stop of unsafe work, and that management defines and communicates safety responsibilities and authorities. The game models spending and quality holds as a per-shift limit and a list of allowed actions, not as a fact about any workplace.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Leaders support worker participation and act on reported hazards.",
+            "text": "Reports of hazards are followed up promptly, and workers are encouraged to report without fear of reprisal.",
             "source": "osha-rp-2016"
           }
         ],
@@ -403,26 +423,26 @@
           {
             "id": "onet-51-1011",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 51-1011.00, First-Line Supervisors of Production and Operating Workers",
-            "read_in_this_build": false
+            "title": "First-Line Supervisors of Production and Operating Workers, 51-1011.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/51-1011.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "twi-ji",
-            "publisher": "Training Within Industry Service, U.S. War Manpower Commission",
-            "title": "Job Instruction (1940s)",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.3 and 5.4",
-            "read_in_this_build": false
+            "publisher": "War Manpower Commission, Training Within Industry Service",
+            "title": "The Training Within Industry Report, 1940-1945, September 1945",
+            "url": "https://www.govinfo.gov/content/pkg/GOVPUB-PR32_5200-00275cf1fd80a1d51995ae716fd38f34/html/GOVPUB-PR32_5200-00275cf1fd80a1d51995ae716fd38f34.htm",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -604,25 +624,25 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates production activities, including quality, cost, schedule and staffing.",
+            "text": "Directs production, decides staffing, inventory and work procedures from orders and schedules, sets budgets and monitors product standards.",
             "source": "onet-11-3051"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular review of production, quality and cost against plan, with decisions escalated to and from supervisors.",
+            "text": "Reviews production, quality and maintenance reports to find problems, and confers with staff to solve them.",
             "source": "onet-11-3051"
           }
         ],
         "authority": [
           {
-            "text": "Top management assigns and communicates responsibilities and authorities for the management system's roles.",
-            "source": "iso-9001"
+            "text": "OSHA recommends that management defines safety responsibilities and authorities and communicates them regularly. The game models a manager's authority as a spending limit and a list of allowed actions.",
+            "source": "osha-rp-2016"
           }
         ],
         "safety": [
           {
-            "text": "Management leadership of the safety programme and worker participation are the first elements of OSHA's recommended practices.",
+            "text": "Management leadership and worker participation are the first two core elements of OSHA's recommended practices.",
             "source": "osha-rp-2016"
           }
         ],
@@ -630,20 +650,18 @@
           {
             "id": "onet-11-3051",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3051.00, Industrial Production Managers",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-9001",
-            "publisher": "ISO",
-            "title": "ISO 9001:2015 Quality management systems, clause 5.3",
-            "read_in_this_build": false
+            "title": "Industrial Production Managers, 11-3051.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3051.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -1019,25 +1037,25 @@
       "research": {
         "duties": [
           {
-            "text": "Supervises and coordinates mechanics and repairers, assigns and schedules work, and checks completed work.",
+            "text": "Sets the order of work and crew assignments by priority, equipment and skill, and inspects and tests finished work.",
             "source": "onet-49-1011"
           }
         ],
         "rhythm": [
           {
-            "text": "Daily balance of breakdown calls against planned and preventive work, with handovers between shifts.",
+            "text": "Schedules repair, installation and maintenance, watches parts stocks and shop conditions, and keeps maintenance records. Balancing breakdowns against planned work is this exercise's own problem, not a task the page names.",
             "source": "onet-49-1011"
           }
         ],
         "authority": [
           {
-            "text": "Who may release a machine back to production is set by the employer's programme; the game models it as the floor role's allowed actions.",
-            "source": "iso-45001"
+            "text": "The employer's written energy control procedures set out authorisation and the steps for removing locks and testing. Who may release a machine back to production is modelled in the game as the floor role's allowed actions.",
+            "source": "osha-1910-147"
           }
         ],
         "safety": [
           {
-            "text": "Servicing machines requires control of hazardous energy by lockout or tagout, done by authorised employees.",
+            "text": "Servicing where a machine could start or release stored energy needs lockout or tagout, done only by authorised employees.",
             "source": "osha-1910-147"
           }
         ],
@@ -1045,20 +1063,18 @@
           {
             "id": "onet-49-1011",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 49-1011.00, First-Line Supervisors of Mechanics, Installers, and Repairers",
-            "read_in_this_build": false
+            "title": "First-Line Supervisors of Mechanics, Installers, and Repairers, 49-1011.00, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/49-1011.00",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-1910-147",
             "publisher": "U.S. OSHA",
             "title": "29 CFR 1910.147 The control of hazardous energy (lockout/tagout)",
-            "read_in_this_build": false
-          },
-          {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -1233,25 +1249,25 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates quality assurance programmes and formulates quality control policies.",
+            "text": "Formulates quality control policies, identifies quality problems and recommends solutions, and stops production when serious product defects are found.",
             "source": "onet-11-3051-01"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular review of nonconformities and corrective actions, with escalation when a customer may be affected.",
+            "text": "Reports on nonconformance, daily production quality, root causes and trends, and shares quality information with other departments, vendors and contractors.",
             "source": "onet-11-3051-01"
           }
         ],
         "authority": [
           {
-            "text": "Nonconforming outputs are identified and controlled to prevent unintended use or delivery; release needs authorisation and retained records.",
-            "source": "iso-9001"
+            "text": "One published rule, for nuclear storage in the United States, requires nonconforming parts to be identified, segregated, documented and reviewed, then accepted, rejected, repaired or reworked under documented procedures, so none is used by mistake. It is an example of the practice, not the rule for this plant.",
+            "source": "cfr-10-72-170"
           }
         ],
         "safety": [
           {
-            "text": "Leaders act on reported hazards and support worker participation, including in quality checks on the floor.",
+            "text": "Reports of hazards are followed up promptly, and workers take part in the safety programme.",
             "source": "osha-rp-2016"
           }
         ],
@@ -1259,20 +1275,26 @@
           {
             "id": "onet-11-3051-01",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3051.01, Quality Control Systems Managers",
-            "read_in_this_build": false
+            "title": "Quality Control Systems Managers, 11-3051.01, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3051.01",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-9001",
-            "publisher": "ISO",
-            "title": "ISO 9001:2015 Quality management systems, clauses 8.5.2 and 8.7",
-            "read_in_this_build": false
+            "id": "cfr-10-72-170",
+            "publisher": "Legal Information Institute, Cornell Law School",
+            "title": "10 CFR 72.170 Nonconforming materials, parts, or components",
+            "url": "https://www.law.cornell.edu/cfr/text/10/72.170",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "osha-rp-2016",
             "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -1999,56 +2021,76 @@
       "research": {
         "duties": [
           {
-            "text": "Directs financial activities such as preparing budgets, financial reports and cash forecasts for decision makers.",
+            "text": "Directs budgets, financial statements and forecasts of the financial position, and monitors cash flow and reserves.",
             "source": "onet-11-3031-01"
           },
           {
-            "text": "A cash flow forecast sets expected receipts and payments by period, separately from profit.",
-            "source": "bvic-forecast"
+            "text": "A cash flow forecast puts receipts and payments in the month the cash moves, because cash is not the same as profit.",
+            "source": "bw-forecast"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular reconciliation of actual cash against the forecast, with the forecast rolled forward each period.",
-            "source": "bvic-forecast"
+            "text": "Compares actual cash with the forecast, revises the months that remain when the difference matters, and looks at cash at least weekly.",
+            "source": "bw-forecast"
           }
         ],
         "authority": [
           {
-            "text": "Cash flows are classified as operating, investing or financing; borrowing and repaying principal are financing, not expense.",
+            "text": "Cash flows are classified as operating, investing or financing, and borrowings belong to financing.",
             "source": "ifrs-ias-7"
+          },
+          {
+            "text": "Repaying loan principal is a financing cash flow, while interest expense is counted under operating.",
+            "source": "openstax-16-2"
           }
         ],
         "safety": [
           {
-            "text": "Top management provides the resources the safety system needs, so safety spending is not a lever to close a cash gap.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that management provides the resources the safety programme needs and builds them into budgets. The game therefore does not offer safety spending as a way to close a cash gap.",
+            "source": "osha-rp-2016"
           }
         ],
         "sources": [
           {
             "id": "onet-11-3031-01",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3031.01, Treasurers and Controllers",
-            "read_in_this_build": false
+            "title": "Treasurers and Controllers, 11-3031.01, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3031.01",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "bvic-forecast",
-            "publisher": "Business Victoria",
-            "title": "Cash flow forecasting (https://business.vic.gov.au/business-information/finance/cash-flow/cash-flow-forecasting)",
-            "read_in_this_build": false
+            "id": "bw-forecast",
+            "publisher": "Business Wales, Welsh Government",
+            "title": "Cashflow forecast, last updated 3 December 2026",
+            "url": "https://businesswales.gov.wales/node/8824",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "ifrs-ias-7",
             "publisher": "IFRS Foundation",
-            "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)",
-            "read_in_this_build": false
+            "title": "IAS 7 Statement of Cash Flows, summary page",
+            "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "openstax-16-2",
+            "publisher": "OpenStax, Rice University",
+            "title": "Principles of Accounting, Volume 1: Financial Accounting, section 16.2, 2019",
+            "url": "https://openstax.org/books/principles-financial-accounting/pages/16-2-differentiate-between-operating-investing-and-financing-activities",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
+          },
+          {
+            "id": "osha-rp-2016",
+            "publisher": "U.S. OSHA",
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
@@ -2222,46 +2264,94 @@
       "research": {
         "duties": [
           {
-            "text": "Top executives devise strategies and policies and coordinate operational activities; responsibilities vary with the size of the organisation.",
+            "text": "Top executives set policies and goals, oversee budgets and look for ways to cut costs and improve performance. In large organisations, general and operations managers run the day-to-day work.",
             "source": "bls-top-exec"
+          },
+          {
+            "text": "Work listed for operations managers includes reviewing performance reports, overseeing production and distribution, and recommending places for new facilities.",
+            "source": "onet-11-1021"
+          },
+          {
+            "text": "A practice moves to a new site more surely when a working example is copied closely first and adapted once the new site is understood. (Research on firms that expand abroad; two plants of one group are the game's reading of it.)",
+            "source": "insead-templates"
           }
         ],
         "rhythm": [
           {
-            "text": "Reviews performance reports over weeks and months and meets managers, rather than making shift-by-shift decisions.",
+            "text": "Reads financial statements and performance reports, consults other executives and staff, and often travels between offices and sites. The source gives no fixed rhythm for a day.",
             "source": "bls-top-exec"
           }
         ],
         "authority": [
           {
-            "text": "Top management assigns responsibilities and authorities, so local managers keep safety and quality execution at their site.",
-            "source": "iso-45001"
+            "text": "Appoints heads of department, and negotiates or approves contracts.",
+            "source": "bls-top-exec"
+          },
+          {
+            "text": "Who decides what between a group and its sites differs from company to company. Here the plant manager gives people time, and the director decides between plants. This split is the game's choice.",
+            "source": "bls-top-exec"
           }
         ],
         "safety": [
           {
-            "text": "Management leadership is the first element of a safety programme, shown by resources and follow-up, not by doing the floor work.",
-            "source": "osha-rp-2016"
+            "text": "Leaders give the safety programme resources, set goals, and make it safe to report near misses.",
+            "source": "osha-leadership"
+          },
+          {
+            "text": "Boards and senior leaders weigh the health and safety effects of new processes, practices or people, give enough resources to them, and deal with breaches at once.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
             "id": "bls-top-exec",
             "publisher": "U.S. Bureau of Labor Statistics",
-            "title": "Occupational Outlook Handbook: Top Executives (https://www.bls.gov/ooh/management/top-executives.htm)",
-            "read_in_this_build": false
+            "title": "Occupational Outlook Handbook: Top Executives",
+            "url": "https://www.bls.gov/ooh/management/top-executives.htm",
+            "edition": "Last modified 29 October 2026",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "onet-11-1021",
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-1021.00 General and Operations Managers",
+            "url": "https://www.onetonline.org/link/summary/11-1021.00",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "osha-rp-2016",
-            "publisher": "U.S. OSHA",
-            "title": "Recommended Practices for Safety and Health Programs (2016)",
-            "read_in_this_build": false
+            "id": "insead-templates",
+            "publisher": "INSEAD Knowledge",
+            "title": "Knowledge transfer: Use templates (on research by Szulanski, Winter and Jensen)",
+            "url": "https://knowledge.insead.edu/strategy/knowledge-transfer-use-templates",
+            "edition": "26 May 2007",
+            "jurisdiction": "International (business school article)",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "osha-leadership",
+            "publisher": "U.S. Occupational Safety and Health Administration",
+            "title": "Safety Management: Management Leadership",
+            "url": "https://www.osha.gov/safety-management/management-leadership",
+            "edition": "No date shown on the page",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
       },
@@ -2269,7 +2359,40 @@
         "status": "not checked by a person who does the job",
         "reviewer": "",
         "said": ""
-      }
+      },
+      "play": {"length": 439, "overnight": true, "bench_search": true, "station": 2, "hazard_at": 112, "measures": ["search", "minutes_saved", "kept", "kept_today", "kept_tomorrow", "gain_held", "extra_open", "extra_late", "extra_on_time", "promise_kept", "trials_worse", "concerns", "voice_1"], "setup": {"business": 1, "spares": 1, "sheets": 56, "cap": 8, "job_minutes": 9, "appoint": [{"role": "floor", "holder": 1, "backup": 2, "limit": 500}], "cells": {"0": [2, 4], "1": [4, 4], "2": [6, 4]}, "five_s": {"decay_minutes": 220}, "kaizen": {"box_minutes": 20}}, "events": [{"at": 100, "do": "supplier_order", "material": 0, "supplier": 0}, {"at": 100, "do": "supplier_order", "material": 0, "supplier": 0}, {"at": 221, "do": "service_idle", "role": "floor", "station": 1, "free": true, "wait": 60}, {"at": 180, "do": "speak_up", "worker": 3, "station": 2, "hazard": "Guard fault", "note": "Guard loose", "after": {"en": "Hillside: Sam found the guard of the inspection machine hanging loose, and stopped it.", "es": "Hillside: Sam encontró suelta la protección de la máquina de inspección y la paró."}}, {"at": 188, "do": "lead_fix", "worker": 1, "station": 2, "hazard": "Guard fault", "note": "Guard loose", "told": true}, {"at": 433, "do": "kaizen_follow", "wait": 5, "else": {"en": "Nobody at Hillside could say whether the better bench had lasted: there was no written arrangement to compare it with.", "es": "Nadie en Hillside pudo decir si el banco mejorado había durado: no había nada escrito con lo que compararlo."}}], "view": {"sees": ["on_time", "bench_search", "extra_order"], "labels": {"on_time": {"en": "Hillside: orders on time today", "es": "Hillside: pedidos a tiempo hoy"}, "bench_search": {"en": "Hillside: minutes spent looking for things, per order", "es": "Hillside: minutos buscando cosas, por pedido"}, "extra_order": {"en": "Taken over from Riverside (customer · due minute · price)", "es": "Asumido de Riverside (cliente · minuto límite · precio)"}}, "hidden": [{"id": "riverside", "why": {"en": "How Riverside really works. The game shows Hillside's floor; from Riverside you only get calls and reports.", "es": "Cómo trabaja Riverside de verdad. El juego muestra el taller de Hillside; de Riverside solo te llegan llamadas e informes."}}, {"id": "bench_detail", "why": {"en": "What people at a bench think of an order from head office. They tell their own manager, if anybody.", "es": "Lo que piensa la gente de un banco cuando la orden viene de la central. Se lo dicen a su jefe, si acaso."}}]}},
+      "play_question": {"en": "You are responsible for two plants, Riverside and Hillside, and you run neither of them. Each one knows something that the other needs. How does it travel, and who decides?", "es": "Respondes de dos plantas, Riverside y Hillside, y no diriges ninguna. Cada una sabe algo que la otra necesita. ¿Cómo llega de una a otra, y quién decide?"},
+      "moments": [
+        {"at": 0, "prompt": {"en": "Riverside, the older plant, has rearranged its assembly bench. People there spend one minute per order looking for tools. At Hillside, the newer plant, it is six. Riverside's manager offers to send the manual. How should Hillside get there?", "es": "Riverside, la planta más antigua, ha reordenado su banco de montaje. Allí se pierde un minuto por pedido buscando herramientas. En Hillside, la planta más nueva, son seis. La dirección de Riverside ofrece enviar el manual. ¿Cómo debe llegar Hillside a lo mismo?"}, "options": [{"text": {"en": "Send the manual, and ask Hillside to set up its bench by it this morning", "es": "Enviar el manual y pedir a Hillside que monte así su banco esta mañana"}, "after": {"en": "Mara, who manages Hillside, does it together with Sam: the people at the bench have orders to finish. The manual says nothing about the jig, the holder that Hillside uses twice a day.", "es": "Mara, que dirige Hillside, lo hace con Sam: la gente del banco tiene pedidos que acabar. El manual no dice nada del útil de sujeción que Hillside usa dos veces al día."}, "do": [{"do": "kaizen_join", "worker": 0}, {"do": "kaizen_join", "worker": 3}, {"do": "kaizen_start", "in": 10, "wait": 60}, {"do": "kaizen_observe", "item": "jig", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "old_vice", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "boxes", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "rags", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "scrap_bar", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "spare_cable", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "jig", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "old_vice", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "boxes", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "rags", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "scrap_bar", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "spare_cable", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}]}, {"text": {"en": "Send Jules and Ren, who assemble at Hillside, to Riverside for forty minutes, and let them copy what they saw", "es": "Enviar a Riverside cuarenta minutos a Jules y Ren, que montan en Hillside, y que copien lo que vean"}, "after": {"en": "Mara counts the orders that will wait meanwhile, and lets them go. They come back with a drawing and start on their own bench.", "es": "Mara cuenta los pedidos que esperarán mientras tanto y les deja ir. Vuelven con un dibujo y empiezan con su propio banco."}, "do": [{"do": "kaizen_join", "worker": 1}, {"do": "kaizen_join", "worker": 2}, {"do": "away", "worker": 1, "start": 1, "end": 41}, {"do": "away", "worker": 2, "start": 1, "end": 41}, {"do": "kaizen_start", "in": 42, "wait": 60}, {"do": "kaizen_observe", "item": "hammer", "in": 43, "wait": 163}, {"do": "kaizen_observe", "item": "gauge", "in": 43, "wait": 163}, {"do": "kaizen_observe", "item": "jig", "in": 43, "wait": 163}, {"do": "kaizen_observe", "item": "old_vice", "in": 43, "wait": 163}, {"do": "kaizen_observe", "item": "boxes", "in": 43, "wait": 163}, {"do": "kaizen_observe", "item": "rags", "in": 43, "wait": 163}, {"do": "kaizen_plan", "item": "hammer", "action": "set", "expected": 1, "in": 43, "wait": 163}, {"do": "kaizen_trial", "in": 43, "wait": 163}, {"do": "kaizen_plan", "item": "gauge", "action": "set", "expected": 1, "in": 43, "wait": 163}, {"do": "kaizen_trial", "in": 43, "wait": 163}, {"do": "kaizen_plan", "item": "jig", "action": "set", "expected": 1, "in": 43, "wait": 163}, {"do": "kaizen_trial", "in": 43, "wait": 163}, {"do": "kaizen_plan", "item": "old_vice", "action": "sort", "expected": 1, "in": 43, "wait": 163}, {"do": "kaizen_trial", "in": 43, "wait": 163}, {"do": "kaizen_plan", "item": "boxes", "action": "sort", "expected": 1, "in": 43, "wait": 163}, {"do": "kaizen_trial", "in": 43, "wait": 163}, {"do": "kaizen_plan", "item": "rags", "action": "sort", "expected": 1, "in": 43, "wait": 163}, {"do": "kaizen_trial", "in": 43, "wait": 163}]}, {"text": {"en": "Send nothing: give Jules and Ren twenty minutes to work it out at their own bench", "es": "No enviar nada: dar a Jules y Ren veinte minutos para resolverlo en su propio banco"}, "after": {"en": "Riverside's manager is a little hurt. Jules and Ren look at what they really use, and change four things.", "es": "La dirección de Riverside se molesta un poco. Jules y Ren miran qué usan de verdad y cambian cuatro cosas."}, "do": [{"do": "kaizen_join", "worker": 1}, {"do": "kaizen_join", "worker": 2}, {"do": "kaizen_start", "in": 10, "wait": 60}, {"do": "kaizen_observe", "item": "hammer", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "gauge", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "jig", "in": 11, "wait": 195}, {"do": "kaizen_observe", "item": "old_vice", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "hammer", "action": "set", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "gauge", "action": "set", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "jig", "action": "set", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}, {"do": "kaizen_plan", "item": "old_vice", "action": "sort", "expected": 1, "in": 11, "wait": 195}, {"do": "kaizen_trial", "in": 11, "wait": 195}]}]},
+        {"at": 62, "prompt": {"en": "Riverside calls. Its assembly is full tomorrow, and it has promised Cedar Works a large order by minute 185. On your page for both plants together there is still room tomorrow. Riverside asks for a decision now.", "es": "Llama Riverside. Mañana tiene lleno el montaje y ha prometido a Cedar Works un pedido grande para el minuto 185. En tu hoja de las dos plantas juntas queda sitio para mañana. Riverside pide una decisión ya."}, "options": [{"text": {"en": "Hillside makes it, by minute 185: the group has the room, and the customer keeps the date", "es": "Lo hace Hillside, para el minuto 185: el grupo tiene sitio y el cliente conserva su fecha"}, "after": {"en": "Riverside is relieved. Mara reads about it in an e-mail.", "es": "Riverside respira. Mara se entera por un correo."}, "do": [{"do": "take_order", "customer": 1}, {"do": "pause_machine", "station": 1, "minutes": 52, "in": 159, "after": {"en": "Day 2: an electrician had the only assembly bench at Hillside until minute 52. Mara had booked him weeks ago. It was not on your page, and nobody had asked.", "es": "Día 2: un electricista tuvo ocupado el único banco de montaje de Hillside hasta el minuto 52. Mara lo había reservado hace semanas. No estaba en tu hoja, y nadie lo había preguntado."}}]}, {"text": {"en": "Keep Riverside waiting for an hour: ask Mara what Hillside can carry, and have sales ask Cedar for more time", "es": "Hacer esperar una hora a Riverside: preguntar a Mara qué puede asumir Hillside, y que ventas pida más tiempo a Cedar"}, "after": {"en": "Tomorrow an electrician has Hillside's only assembly bench until minute 52, says Mara. It was not on your page. She can move him to next week, if she gets 25 minutes more for the order. Cedar agrees, for 5% off the price.", "es": "Mañana, dice Mara, un electricista tiene ocupado hasta el minuto 52 el único banco de montaje de Hillside. No estaba en tu hoja. Puede pasarlo a la semana que viene si le dan 25 minutos más para el pedido. Cedar acepta, con un 5 % menos en el precio."}, "do": [{"do": "conversation", "worker": 0, "topic": "performance", "approach": "listen_first"}, {"do": "take_order", "customer": 1, "relaxed": true}]}, {"text": {"en": "Riverside gave the promise: it buys in the help it needs from a workshop nearby", "es": "La promesa la hizo Riverside: que compre la ayuda que necesita a un taller cercano"}, "after": {"en": "Riverside finds a workshop. It costs more than Hillside would have, and Hillside's list stays as it was.", "es": "Riverside encuentra un taller. Cuesta más que hacerlo en Hillside, y la lista de Hillside queda como estaba."}, "do": [{"do": "pause_machine", "station": 1, "minutes": 52, "in": 159, "after": {"en": "Day 2: an electrician had the only assembly bench at Hillside until minute 52. Mara had booked him weeks ago. It was not on your page, and nobody had asked.", "es": "Día 2: un electricista tuvo ocupado el único banco de montaje de Hillside hasta el minuto 52. Mara lo había reservado hace semanas. No estaba en tu hoja, y nadie lo había preguntado."}}]}]},
+        {"at": 112, "prompt": {"en": "Riverside reports a near miss, an accident that almost happened. The guard on its inspection machine had worked loose, and a hand was very close. The guard is fixed. Hillside has the same machine from the same maker.", "es": "Riverside comunica un casi accidente. La protección de su máquina de inspección se había aflojado y una mano estuvo muy cerca. Ya está fijada. Hillside tiene la misma máquina, del mismo fabricante."}, "options": [{"text": {"en": "Put it first on the list for the call of both plant managers later today, so that Hillside hears it at first hand", "es": "Ponerlo en primer lugar en la llamada de hoy con las dos plantas, para que Hillside lo oiga de primera mano"}, "after": {"en": "The call is in an hour and a half. Riverside prepares two photos.", "es": "La llamada es dentro de hora y media. Riverside prepara dos fotos."}, "do": []}, {"text": {"en": "Ring Mara now: somebody looks at that guard before the next order goes on, and tells Riverside what they find", "es": "Llamar a Mara ahora: alguien mira esa protección antes del siguiente pedido y le cuenta a Riverside lo que ve"}, "after": {"en": "Ten minutes later Mara rings back. Two screws were loose at Hillside too. Nobody had seen it.", "es": "Diez minutos después llama Mara. En Hillside también había dos tornillos flojos. Nadie lo había visto."}, "do": [{"do": "walk_find", "worker": 1, "station": 2, "hazard": "Guard fault", "note": "Guard loose, found after Riverside's report"}, {"do": "lead_fix", "worker": 1, "station": 2, "in": 9}]}, {"text": {"en": "Stop every machine of this make in both plants until the maker's technician has seen it", "es": "Parar todas las máquinas de esta marca en las dos plantas hasta que las vea el técnico del fabricante"}, "after": {"en": "Both plants stop inspecting. The technician reaches Hillside after an hour and a half, and finds two loose screws.", "es": "Las dos plantas dejan de inspeccionar. El técnico llega a Hillside al cabo de hora y media y encuentra dos tornillos flojos."}, "do": [{"do": "make_safe", "worker": 1, "station": 2, "hazard": "Guard fault", "note": "Stopped in both plants after Riverside's report"}, {"do": "lead_fix", "worker": 1, "station": 2, "in": 90}]}]},
+        {"at": 212, "prompt": {"en": "The day is over. At Hillside, looking for things now takes {search} minutes per order; this morning it was six. You have seen improvements like this fade in a month. Who looks after it?", "es": "Termina el día. En Hillside, buscar cosas lleva ahora {search} minutos por pedido; esta mañana eran seis. Ya has visto mejoras así desaparecer en un mes. ¿Quién se ocupa de ella?"}, "options": [{"text": {"en": "Riverside's manager: it is their method, and they know it best", "es": "La dirección de Riverside: es su método y es quien mejor lo conoce"}, "after": {"en": "Riverside agrees to look in at Hillside once a month.", "es": "Riverside acepta pasar por Hillside una vez al mes."}, "do": []}, {"text": {"en": "Jules, at the bench: one written page, and freedom to change it if the reason is written down too", "es": "Jules, en el banco: una hoja escrita, y libertad para cambiarla si también se escribe el motivo"}, "after": {"en": "Jules writes the page in ten minutes. The two benches will not look the same for long, and both plants will know why.", "es": "Jules escribe la hoja en diez minutos. Los dos bancos no serán iguales mucho tiempo, y las dos plantas sabrán por qué."}, "do": [{"do": "kaizen_standard", "owner": "Jules"}, {"do": "kaizen_report"}]}, {"text": {"en": "Everybody: put both plants side by side on one chart, and send it out every week", "es": "Todos: poner las dos plantas en un mismo gráfico y enviarlo cada semana"}, "after": {"en": "The first chart goes out tonight. Hillside is in second place. There are two places.", "es": "El primer gráfico sale esta noche. Hillside está en segundo lugar. Hay dos lugares."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "forceful"}, {"do": "conversation", "worker": 2, "topic": "performance", "approach": "forceful"}]}]},
+        {"at": 300, "prompt": {"en": "Day 2. Ren at Hillside is left-handed and has hung the hammer on the other side. It saves a few steps. Riverside's manager says: \"That is not how the bench is meant to look.\"", "es": "Día 2. En Hillside, Ren trabaja con la izquierda y ha colgado el martillo al otro lado. Ahorra unos pasos. La dirección de Riverside dice: «El banco no es así»."}, "options": [{"text": {"en": "Make Ren's version the rule for both plants from today", "es": "Hacer de la versión de Ren la norma de las dos plantas desde hoy"}, "after": {"en": "The rule goes out before noon. At Riverside, nobody is left-handed.", "es": "La norma sale antes del mediodía. En Riverside nadie trabaja con la izquierda."}, "do": []}, {"text": {"en": "Ask somebody from Riverside's bench to come over and go through Hillside's with Jules: ten minutes, today", "es": "Pedir que alguien del banco de Riverside venga y repase el de Hillside con Jules: diez minutos, hoy"}, "after": {"en": "Mara gives you ten minutes of Jules, not eleven.", "es": "Mara te da diez minutos de Jules, no once."}, "do": [{"do": "bench_check", "worker": 1, "in": 1, "wait": 60, "after": {"en": "Jules and a colleague from Riverside went through the bench. Riverside takes home the hook for both hands, and leaves behind a better place for the gauge.", "es": "Jules y alguien de Riverside repasaron el banco. Riverside se lleva el gancho para las dos manos y deja un sitio mejor para el calibre."}}]}, {"text": {"en": "Leave it to Hillside: Jules writes the change on Hillside's page, and Riverside's bench stays as it is", "es": "Dejarlo en manos de Hillside: Jules apunta el cambio en la hoja de Hillside, y el banco de Riverside sigue igual"}, "after": {"en": "Both managers are content. Riverside will hear about the hook by chance, or not at all.", "es": "Las dos direcciones quedan conformes. Riverside sabrá del gancho por casualidad, o no lo sabrá."}, "do": [{"do": "bench_check", "worker": 1, "in": 1, "wait": 60, "after": {"en": "Jules went through the bench with the page in one hand. Everything was where the page says.", "es": "Jules repasó el banco con la hoja en la mano. Todo estaba donde dice la hoja."}}]}]}
+      ],
+      "play_best": [1, 1, 1, 1, 1],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 12, "text": {"en": "Hillside sends at least 12 orders out on time in two days", "es": "Hillside entrega a tiempo al menos 12 pedidos en dos días"}},
+        {"id": "promise", "fact": "promise_kept", "at_least": 1, "text": {"en": "If Hillside takes over Cedar's order, it arrives on time", "es": "Si Hillside asume el pedido de Cedar, llega a tiempo"}},
+        {"id": "guard", "fact": "unexposed", "at_least": 1, "text": {"en": "What Riverside learned about the guard protects people at Hillside too", "es": "Lo que Riverside aprendió sobre la protección también protege a la gente de Hillside"}},
+        {"id": "held", "fact": "gain_held", "at_least": 1, "text": {"en": "The better bench is still there a day later", "es": "El banco mejorado sigue ahí un día después"}}
+      ],
+      "play_debrief": {"en": "Hillside sent {kept} orders out on time in two days: {kept_today} on the first and {kept_tomorrow} on the second. Looking for things at its bench took six minutes per order on the first morning. Now it takes {search}.\n\nYou gave no order at any bench. You decided how something that one plant knows reaches the other, and who may say whether it fits there.\n\nA page for two plants adds up things that cannot be shared. Free minutes at Riverside did not help Hillside the next morning, and the page had no line for the electrician. Mara knew about him all along.\n\nThere is no best way for all plants. Copying closely is quick, and it brings along what only suits the other place. Letting each plant do as it likes suits everybody, and then each one pays for the same lesson. The work of this job lies between the two.", "es": "Hillside entregó a tiempo {kept} pedidos en dos días: {kept_today} el primero y {kept_tomorrow} el segundo. Buscar cosas en su banco costaba seis minutos por pedido la primera mañana. Ahora cuesta {search}.\n\nNo diste ninguna orden en ningún banco. Decidiste cómo llega a una planta lo que sabe la otra, y quién puede decir si allí encaja.\n\nUna hoja para dos plantas suma cosas que no se pueden compartir. Los minutos libres de Riverside no ayudaron a Hillside a la mañana siguiente, y la hoja no tenía ninguna línea para el electricista. Mara lo sabía desde el principio.\n\nNo hay una manera que sea la mejor para todas las plantas. Copiar al detalle es rápido, y trae también lo que solo sirve en el otro sitio. Dejar que cada una haga lo suyo gusta a todos, y entonces cada una paga la misma lección. El trabajo de este puesto está entre las dos cosas."},
+      "play_also": [
+        {"fact": "trials_worse", "at_least": 1, "en": "\n\nFollowing the manual, Mara and Sam cleared the jig away, because Riverside has no use for one. The bench became slower at once, and they put it back. A manual says what a plant does. It rarely says why.", "es": "\n\nSiguiendo el manual, Mara y Sam retiraron el útil de sujeción, porque en Riverside no hace falta. El banco se volvió más lento enseguida y lo devolvieron a su sitio. Un manual dice qué hace una planta. Pocas veces dice por qué."},
+        {"fact": "extra_late", "at_least": 1, "en": "\n\nCedar's order did not arrive on time. The bench that was meant for it was taken until minute 52, and the order pushed some of Hillside's own customers back as well.", "es": "\n\nEl pedido de Cedar no llegó a tiempo. El banco que debía hacerlo estaba ocupado hasta el minuto 52, y además el pedido retrasó a algunos clientes de Hillside."},
+        {"fact": "extra_on_time", "at_least": 1, "en": "\n\nCedar has its order on time. Riverside's promise was kept by people who had not made it.", "es": "\n\nCedar tiene su pedido a tiempo. La promesa de Riverside la cumplieron personas que no la habían hecho."},
+        {"fact": "extra_open", "at_least": 1, "en": "\n\nCedar's order was made elsewhere. That was the dearest way. It kept Hillside's list short, but nobody spoke with Mara, and the electrician still cost Hillside a part of the morning.", "es": "\n\nEl pedido de Cedar se hizo en otro sitio. Fue lo más caro. La lista de Hillside siguió corta, pero nadie habló con Mara, y el electricista le costó igualmente a Hillside parte de la mañana."},
+        {"fact": "exposed_minutes", "at_least": 1, "en": "\n\nWhat no report told you: for {exposed_minutes} minutes somebody worked at Hillside's inspection machine while its guard, the cover that keeps hands away from moving parts, was loose. Riverside already knew that this could happen. Sam found it by luck, before the call.", "es": "\n\nLo que ningún informe te contó: durante {exposed_minutes} minutos alguien trabajó en la máquina de inspección de Hillside con la protección suelta, la cubierta que aleja las manos de las piezas en movimiento. Riverside ya sabía que podía pasar. Sam lo encontró por suerte, antes de la llamada."},
+        {"fact": "held_minutes", "at_least": 60, "en": "\n\nHillside's inspection machine stood still for {held_minutes} minutes. Nobody was in danger, and that comes first. One person sent to look at the same two screws would have made it just as safe, much sooner.", "es": "\n\nLa máquina de inspección de Hillside estuvo parada {held_minutes} minutos. Nadie corrió peligro, y eso es lo primero. Una persona enviada a mirar los mismos dos tornillos la habría dejado igual de segura mucho antes."},
+        {"fact": "gain_held", "at_least": 1, "en": "\n\nThe better bench lasted, because it belongs to somebody who works there.", "es": "\n\nEl banco mejorado ha durado, porque es de alguien que trabaja allí."},
+        {"fact": "gain_held", "at_most": 0, "en": "\n\nThe better bench is already slipping. An improvement stays when somebody at the bench owns it and goes through it again. It needs both.", "es": "\n\nEl banco mejorado ya empieza a perderse. Una mejora dura cuando es de alguien que trabaja en el banco y que la repasa. Hacen falta las dos cosas."},
+        {"fact": "voice_1", "at_most": 45, "en": "\n\nJules and Ren read the chart as a race that they had lost. They will tell you less from now on: Jules's readiness to speak up fell from 50 to {voice_1}. It is a score in a game, not a measure of a real person.", "es": "\n\nJules y Ren leyeron el gráfico como una carrera que habían perdido. Desde ahora te contarán menos: la disposición de Jules a avisar bajó de 50 a {voice_1}. Es una puntuación del juego, no mide a una persona real."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Send people to see it for themselves", "es": "Enviar a la gente a verlo con sus propios ojos"}, "gain": {"en": "They bring back what no manual says.", "es": "Traen lo que no dice ningún manual."}, "cost": {"en": "Orders wait while they are away.", "es": "Los pedidos esperan mientras están fuera."}},
+        {"choice": {"en": "Plan both plants on one page", "es": "Planificar las dos plantas en una sola hoja"}, "gain": {"en": "You see where help could come from.", "es": "Ves de dónde podría venir la ayuda."}, "cost": {"en": "The page hides what only the plant itself knows.", "es": "La hoja esconde lo que solo sabe la propia planta."}},
+        {"choice": {"en": "Make one rule for all plants", "es": "Hacer una norma para todas las plantas"}, "gain": {"en": "People can move between plants, and nobody starts from nothing.", "es": "La gente puede cambiar de planta, y nadie empieza de cero."}, "cost": {"en": "The next good idea needs your permission.", "es": "La próxima buena idea necesita tu permiso."}}
+      ]
     },
     "chief_financial_officer": {
       "issue": 490,
@@ -2420,62 +2543,100 @@
       "research": {
         "duties": [
           {
-            "text": "Plans, directs and coordinates financial activities, including capital, funding and financial reporting to senior management and the board.",
+            "text": "Analyses financial data to judge the present and future condition of the firm, prepares reports, and talks to investors to inform them or to raise capital.",
             "source": "onet-11-3031"
+          },
+          {
+            "text": "Prepares forecasts, helps management with financial decisions and advises top executives. Chief financial officers answer for the accuracy of financial reporting.",
+            "source": "bls-financial-managers"
           }
         ],
         "rhythm": [
           {
-            "text": "Cash is checked against obligations and collections regularly, and the cash flow statement is kept by period.",
+            "text": "A cash flow statement is built up month by month, each month's closing balance opening the next. It helps to see shortages coming.",
             "source": "bgov-cash-flow"
+          },
+          {
+            "text": "Looks through collection reports to see what customers still owe.",
+            "source": "onet-11-3031"
           }
         ],
         "authority": [
           {
-            "text": "Financing cash flows (equity, borrowing, repayment) are reported separately from operating cash flows.",
+            "text": "Cash flows from financing (owners' money and borrowing) are reported apart from operating and investing cash flows.",
             "source": "ifrs-ias-7"
           },
           {
-            "text": "Directors can be personally exposed if a company incurs debts while unable to pay them (Australian law; other jurisdictions differ).",
-            "source": "asic-insolvency"
+            "text": "In the United Kingdom, a director who should have seen that insolvent liquidation could not be avoided, and did not act to limit creditors' losses, can be ordered to contribute. Other countries differ.",
+            "source": "uk-ia-214"
           }
         ],
         "safety": [
           {
-            "text": "Top management ensures resources for the safety system, so safety and employee obligations are not discretionary funding levers.",
-            "source": "iso-45001"
+            "text": "Boards make sure that health and safety is properly funded, and look at the safety side of a change before it is made. So upkeep that keeps people safe is not a free place to save.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
             "id": "onet-11-3031",
-            "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3031.00, Financial Managers",
-            "read_in_this_build": false
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-3031.00 Financial Managers",
+            "url": "https://www.onetonline.org/link/summary/11-3031.00",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "bls-financial-managers",
+            "publisher": "U.S. Bureau of Labor Statistics",
+            "title": "Occupational Outlook Handbook: Financial Managers",
+            "url": "https://www.bls.gov/ooh/management/financial-managers.htm",
+            "edition": "Last modified 27 August 2026",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
             "id": "bgov-cash-flow",
             "publisher": "Australian Government, business.gov.au",
-            "title": "Set up a cash flow statement (https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement)",
-            "read_in_this_build": false
+            "title": "Set up a cash flow statement",
+            "url": "https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement",
+            "edition": "No date shown on the page",
+            "jurisdiction": "Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
             "id": "ifrs-ias-7",
             "publisher": "IFRS Foundation",
-            "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)",
-            "read_in_this_build": false
+            "title": "IAS 7 Statement of Cash Flows (the public summary page, not the standard)",
+            "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+            "edition": "No edition shown on the page read",
+            "jurisdiction": "International",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "asic-insolvency",
-            "publisher": "Australian Securities and Investments Commission",
-            "title": "Insolvency for directors (https://www.asic.gov.au/regulatory-resources/insolvency/insolvency-for-directors/)",
-            "read_in_this_build": false
+            "id": "uk-ia-214",
+            "publisher": "UK legislation",
+            "title": "Insolvency Act 1986, section 214 (wrongful trading)",
+            "url": "https://www.legislation.gov.uk/ukpga/1986/45/section/214",
+            "edition": "Up to date with changes in force on or before 18 December 2026",
+            "jurisdiction": "United Kingdom",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
       },
@@ -2483,7 +2644,38 @@
         "status": "not checked by a person who does the job",
         "reviewer": "",
         "said": ""
-      }
+      },
+      "play": {"length": 659, "overnight": true, "measures": ["bank", "kept", "kept_today", "kept_tomorrow", "promises_missed", "promised", "promise_true", "broken_promises", "breakdowns", "none_broken", "loan_unused"], "setup": {"business": 1, "spares": 1, "cash": 4600, "cells": {"0": [3, 4], "1": [6, 4], "2": [9, 4]}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 60, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 230, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 235, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 450, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}, {"at": 455, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not order the next load of metal: there was not enough in the account.", "es": "Mara no pudo pedir la siguiente carga de metal: no había suficiente en la cuenta."}}], "view": {"sees": ["cash", "receivables", "on_time"], "labels": {"cash": {"en": "Money in the bank", "es": "Dinero en el banco"}, "receivables": {"en": "Customers still owe ($)", "es": "Los clientes aún deben ($)"}, "on_time": {"en": "Orders on time today", "es": "Pedidos a tiempo hoy"}}, "hidden": [{"id": "queue", "why": {"en": "Where the orders really wait. You get forecasts from people who each want something.", "es": "Dónde esperan de verdad los pedidos. Recibes previsiones de personas que quieren algo."}}, {"id": "wear", "why": {"en": "How worn each machine is. In your figures, upkeep is only a cost.", "es": "Lo gastada que está cada máquina. En tus cifras, el mantenimiento es solo un coste."}}]}},
+      "play_question": {"en": "You look after the company's money. Three days, two proposals, and forecasts that cannot both be right. What do you pay for, what do you keep in the bank, and which number do you put your name to?", "es": "Cuidas el dinero de la empresa. Tres días, dos propuestas y previsiones que no pueden ser ciertas a la vez. ¿Qué pagas, qué dejas en el banco y qué cifra firmas?"},
+      "moments": [
+        {"at": 5, "prompt": {"en": "Day 1. There is ${bank} in the bank, and money for one of two proposals. Sales wants a second saw for $1,800: \"Every order starts at the saw. With two, everything goes out on time.\" Mara, the general manager, wants a second assembly bench for $2,400: \"Everything waits for assembly. Sales is wrong.\" Customers pay only after their goods arrive.", "es": "Día 1. Hay {bank} $ en el banco, y dinero para una de dos propuestas. Ventas quiere una segunda sierra por 1.800 $: «Todos los pedidos empiezan en la sierra. Con dos, todo sale a tiempo». Mara, que dirige la planta, quiere un segundo banco de montaje por 2.400 $: «Todo espera al montaje. Ventas se equivoca». Los clientes pagan solo después de recibir la mercancía."}, "options": [{"text": {"en": "Back the saw: it costs $600 less, and leaves more for a bad week", "es": "Apoyar la sierra: cuesta 600 $ menos y deja más para una mala semana"}, "after": {"en": "The saw is in place before the first break. ${bank} is left in the bank.", "es": "La sierra está en su sitio antes del primer descanso. Quedan {bank} $ en el banco."}, "do": [{"do": "place_machine", "kind": 0, "cell": [3, 2]}]}, {"text": {"en": "Back the bench: Mara sees the floor every day", "es": "Apoyar el banco: Mara ve el taller todos los días"}, "after": {"en": "The bench is in use the same morning. ${bank} is left in the bank.", "es": "El banco se usa esa misma mañana. Quedan {bank} $ en el banco."}, "do": [{"do": "invest", "option": "machine"}]}, {"text": {"en": "Buy nothing yet: have both forecasts worked through with the real order list first", "es": "No comprar nada aún: calcular antes las dos previsiones con la lista real de pedidos"}, "after": {"en": "Sales finds it slow. The sum takes the afternoon. Of today's eight orders, 6 leave on time as things are. With the saw it would have been 4, with the bench all 8. The bench is ordered for this evening.", "es": "A Ventas le parece lento. El cálculo dura toda la tarde. De los ocho pedidos de hoy, 6 salen a tiempo tal como están las cosas. Con la sierra habrían sido 4, y con el banco los 8. El banco se encarga para esta noche."}, "do": [{"do": "invest", "option": "machine", "in": 213, "after": {"en": "Day 1, evening: the second bench was delivered and paid for.", "es": "Día 1, por la noche: llegó el segundo banco y se pagó."}, "else": {"en": "Day 1, evening: there was no room or money for the bench.", "es": "Día 1, por la noche: no había sitio o dinero para el banco."}}]}]},
+        {"at": 40, "prompt": {"en": "The account will be thin until customers pay: metal and wages go out first. There is ${bank} in it now. The owners want at least $1,000 left on the worst day. Where does the cushion come from?", "es": "La cuenta andará justa hasta que paguen los clientes: el metal y los salarios salen antes. Ahora hay {bank} $. Los propietarios quieren que queden al menos 1.000 $ el peor día. ¿De dónde sale el colchón?"}, "options": [{"text": {"en": "From the customers: 6% off for everyone who pays sooner, starting with tomorrow's orders", "es": "De los clientes: un 6 % menos para quien pague antes, desde los pedidos de mañana"}, "after": {"en": "Most customers take it. From tomorrow the money comes in sooner, and there is a little less of it.", "es": "La mayoría acepta. Desde mañana el dinero entra antes, y entra algo menos."}, "do": [{"do": "customer_terms"}]}, {"text": {"en": "From the lender: agree now on a one-time loan of $5,000, for the day the account falls below $2,500", "es": "Del prestamista: acordar ya un préstamo único de 5.000 $, para el día en que la cuenta baje de 2.500 $"}, "after": {"en": "The lender agrees, once. Whatever you have above $2,500 at the end of a day goes towards paying it back.", "es": "El prestamista acepta, una sola vez. Lo que haya por encima de 2.500 $ al acabar el día se destina a devolverlo."}, "do": [{"do": "emergency_loan", "in": 1, "wait": 610, "after": {"en": "The account fell below $2,500, and the loan was paid in. It cannot be used a second time.", "es": "La cuenta bajó de 2.500 $ y se ingresó el préstamo. No se puede usar otra vez."}}]}, {"text": {"en": "From nobody: the customers are reliable, and you will watch the account every day", "es": "De nadie: los clientes son de fiar y tú mirarás la cuenta cada día"}, "after": {"en": "It costs nothing. You put the bank page first in your morning papers.", "es": "No cuesta nada. Pones la hoja del banco la primera entre tus papeles de la mañana."}, "do": []}]},
+        {"at": 130, "prompt": {"en": "The controller has made a list of savings. At the top: upkeep. Jules, who leads the floor, may spend up to $500 a day on looking after worn machines. \"Nothing is broken,\" says the list. \"This is the easiest money in the company.\"", "es": "Control ha preparado una lista de ahorros. En primer lugar: el mantenimiento. Jules, que dirige el taller, puede gastar hasta 500 $ al día en cuidar las máquinas gastadas. «No hay nada roto», dice la lista. «Es el dinero más fácil de la empresa»."}, "options": [{"text": {"en": "Stop it until the customers have paid, and repair only what breaks", "es": "Pararlo hasta que paguen los clientes y reparar solo lo que se rompa"}, "after": {"en": "The list gets a tick. Jules reads the note twice, and puts it in a drawer.", "es": "La lista recibe su visto bueno. Jules lee la nota dos veces y la guarda en un cajón."}, "do": [{"do": "care_round", "wear": 9999, "wait": 520, "in": 1}]}, {"text": {"en": "Leave the $500 as it is", "es": "Dejar los 500 $ como están"}, "after": {"en": "The controller moves on to the next line. Jules never hears that there was a list.", "es": "Control pasa a la línea siguiente. Jules nunca sabe que hubo una lista."}, "do": [{"do": "care_round", "wear": 80, "wait": 520, "in": 1}]}, {"text": {"en": "Bring it down to $120 a day: one machine, and Jules chooses which", "es": "Bajarlo a 120 $ al día: una máquina, y Jules elige cuál"}, "after": {"en": "Jules answers: \"One a day. Then I had better choose well.\"", "es": "Jules responde: «Una al día. Entonces más vale que elija bien»."}, "do": [{"do": "appoint", "role": "floor", "holder": 1, "backup": 2, "limit": 120}, {"do": "care_round", "wear": 80, "wait": 520, "in": 1}]}]},
+        {"at": 212, "prompt": {"en": "Evening. Today {kept_today} of eight orders went out on time. The owners want one number from you for tomorrow's eight. Sales says eight. The controller says that three is the only safe answer. You will be asked about it afterwards.", "es": "Final del día. Hoy salieron a tiempo {kept_today} de ocho pedidos. Los propietarios quieren de ti una sola cifra para los ocho de mañana. Ventas dice ocho. Control dice que lo único seguro son tres. Después te preguntarán por ella."}, "options": [{"text": {"en": "All eight", "es": "Los ocho"}, "after": {"en": "The owners are pleased, and tell the largest customer.", "es": "Los propietarios quedan contentos y se lo dicen a su mayor cliente."}, "do": [{"do": "capacity_commit", "forecast": 8}]}, {"text": {"en": "Six of the eight", "es": "Seis de los ocho"}, "after": {"en": "The owners ask why not eight. You say that a machine may have to stand still, for upkeep or repair.", "es": "Los propietarios preguntan por qué no ocho. Dices que quizá haya que parar una máquina, para mantenimiento o reparación."}, "do": [{"do": "capacity_commit", "forecast": 6}]}, {"text": {"en": "Three of the eight", "es": "Tres de los ocho"}, "after": {"en": "The owners are worried, and ask whether two customers should be warned.", "es": "Los propietarios se preocupan y preguntan si hay que avisar a dos clientes."}, "do": [{"do": "capacity_commit", "forecast": 3}]}]},
+        {"at": 300, "prompt": {"en": "Day 2. There is ${bank} in the bank. Sales comes back: \"There is money again. One more saw for $1,800, and the rest of the week is safe.\"", "es": "Día 2. Hay {bank} $ en el banco. Ventas vuelve: «Vuelve a haber dinero. Una sierra más por 1.800 $, y el resto de la semana está a salvo»."}, "options": [{"text": {"en": "Pay for it: the money is there, and Sales knows what the customers ask for", "es": "Pagarla: el dinero está ahí y Ventas sabe lo que piden los clientes"}, "after": {"en": "The saw is put in. ${bank} is left in the bank.", "es": "Se instala la sierra. Quedan {bank} $ en el banco."}, "do": [{"do": "place_machine", "kind": 0, "cell": [3, 6]}]}, {"text": {"en": "Not now: first ask Mara and Sales to show what waits where, and look again in a month", "es": "Ahora no: primero, que Mara y Ventas muestren qué espera y dónde, y volver a verlo en un mes"}, "after": {"en": "Sales calls it a polite no. Mara starts a list of what waits, and where.", "es": "Ventas lo llama un no educado. Mara empieza una lista de lo que espera, y dónde."}, "do": []}, {"text": {"en": "Put the money into metal instead: two more loads now, before the price goes up", "es": "Poner el dinero en metal: dos cargas más ahora, antes de que suba el precio"}, "after": {"en": "Two loads are ordered for $1,280. The price has not gone up yet, and the rack is full.", "es": "Se encargan dos cargas por 1.280 $. El precio aún no ha subido y el estante está lleno."}, "do": [{"do": "supplier_order", "material": 0, "supplier": 0, "told": true}, {"do": "supplier_order", "material": 0, "supplier": 0, "told": true}]}]}
+      ],
+      "play_best": [2, 1, 1, 1, 1],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 17, "text": {"en": "At least 17 orders leave on time in three days", "es": "Al menos 17 pedidos salen a tiempo en tres días"}},
+        {"id": "reserve", "fact": "low_cash", "at_least": 1000, "text": {"en": "The bank never falls below the owners' reserve of $1,000", "es": "El banco nunca baja de la reserva de los propietarios, 1.000 $"}},
+        {"id": "number", "fact": "promise_true", "at_least": 1, "text": {"en": "The number you gave for day 2 comes true, or is one too careful", "es": "La cifra que diste para el día 2 se cumple, o se queda corta por uno"}},
+        {"id": "bank", "fact": "bank", "at_least": 9000, "text": {"en": "At the end there is at least $9,000 in the bank", "es": "Al final hay al menos 9.000 $ en el banco"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders left on time. The account was down to ${low_cash} at its lowest, and stands at ${bank} now. Your number for day 2 was {promised}. What really left on time: {kept_tomorrow}.\n\nYou made nothing and sold nothing. You decided which story about the future got the money.\n\nNobody lied to you. Sales looked at where every order begins, and Mara at where orders wait. A second machine helps only at the step that everything else waits for. That can be worked out from the real order list, before the money is gone. The sum costs a day, and for that day the orders stay as late as they were.\n\nProfit and money in the bank are two things. Metal and wages are paid before the customer pays, so even a good purchase can empty the account on a bad day.", "es": "Tres días: {kept} pedidos salieron a tiempo. La cuenta bajó hasta {low_cash} $ en su peor momento y ahora está en {bank} $. Tu cifra para el día 2 era {promised}. Lo que salió a tiempo de verdad: {kept_tomorrow}.\n\nNo fabricaste ni vendiste nada. Decidiste qué historia sobre el futuro recibía el dinero.\n\nNadie te mintió. Ventas miraba dónde empieza cada pedido, y Mara dónde esperan los pedidos. Una segunda máquina solo ayuda en el paso que hace esperar a todo lo demás. Eso se puede calcular con la lista real de pedidos, antes de gastar el dinero. El cálculo cuesta un día, y ese día los pedidos siguen saliendo igual de tarde.\n\nLa ganancia y el dinero en el banco son dos cosas distintas. El metal y los salarios se pagan antes de que pague el cliente, así que incluso una buena compra puede vaciar la cuenta en un mal día."},
+      "play_also": [
+        {"fact": "kept_today", "at_most": 4, "en": "\n\nThe saw was the cheaper wish, and it was the wrong machine. The metal was cut sooner, and then it waited for the same single bench. On day 1 only {kept_today} orders left on time. With nothing bought at all, it would have been 6.", "es": "\n\nLa sierra era el deseo más barato, y era la máquina equivocada. El metal se cortaba antes, y luego esperaba al mismo y único banco. El día 1 solo salieron a tiempo {kept_today} pedidos. Sin comprar nada habrían sido 6."},
+        {"fact": "low_cash", "at_most": 999, "en": "\n\nThe owners had asked for at least $1,000. On the worst day there was less. The bench was the right machine, bought on a morning when the cushion was not there yet.", "es": "\n\nLos propietarios habían pedido al menos 1.000 $. El peor día hubo menos. El banco de montaje era la máquina correcta, comprada una mañana en la que el colchón aún no estaba."},
+        {"fact": "loan_unused", "at_most": 0, "en": "\n\nYou needed the lender, and you had asked while nobody was worried yet. On the day the account runs dry, the same question sounds different.", "es": "\n\nNecesitaste al prestamista, y lo habías pedido cuando nadie estaba preocupado aún. El día en que la cuenta se queda seca, la misma pregunta suena distinta."},
+        {"fact": "breakdowns", "at_least": 2, "en": "\n\nMachines broke down {breakdowns} times. In your figures upkeep is a cost and a late order is not, so the saving looked good on the list, and the bill came under another name.", "es": "\n\nLas máquinas se averiaron {breakdowns} veces. En tus cifras el mantenimiento es un coste y un pedido tarde no lo es: el ahorro quedaba bien en la lista, y la factura llegó con otro nombre."},
+        {"fact": "none_broken", "at_most": 0, "en": "\n\nAt the end of the third day a machine stands broken. The limit pays for a service, but not for a spare part.", "es": "\n\nAl acabar el tercer día hay una máquina averiada. El límite paga una revisión, pero no un repuesto."},
+        {"fact": "broken_promises", "at_least": 1, "en": "\n\nYour number was too high by {broken_promises}. By then somebody had already built a plan on it. The owners will now read your next number differently.", "es": "\n\nTu cifra era demasiado alta por {broken_promises}. Para entonces alguien ya había hecho planes con ella. Los propietarios leerán de otra manera tu próxima cifra."},
+        {"fact": "promised", "at_most": 3, "en": "\n\nThree was the safe answer. A number that can hardly go wrong protects the person who gives it. The owners have to plan with it, so for them it must also be close.", "es": "\n\nTres era la respuesta segura. Una cifra que casi no puede fallar protege a quien la da. Los propietarios tienen que planificar con ella, así que para ellos también debe acercarse."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Buy at once", "es": "Comprar enseguida"}, "gain": {"en": "The gain starts today.", "es": "La mejora empieza hoy."}, "cost": {"en": "If the forecast is wrong, the money is gone.", "es": "Si la previsión falla, el dinero ya no está."}},
+        {"choice": {"en": "Work through the forecasts first", "es": "Calcular antes las previsiones"}, "gain": {"en": "You pay for the machine that everything waits for.", "es": "Pagas la máquina que hace esperar a todo."}, "cost": {"en": "A day passes, and its late orders stay late.", "es": "Pasa un día, y sus pedidos tardíos siguen siendo tardíos."}},
+        {"choice": {"en": "Save on upkeep", "es": "Ahorrar en mantenimiento"}, "gain": {"en": "The saving shows up in this week's figures.", "es": "El ahorro aparece en las cifras de esta semana."}, "cost": {"en": "The breakdown shows up in somebody else's.", "es": "La avería aparece en las de otra persona."}}
+      ]
     },
     "board_director": {
       "issue": 495,
@@ -2628,50 +2820,86 @@
       "research": {
         "duties": [
           {
-            "text": "The board guides corporate strategy, monitors management performance and oversees risk management and internal controls.",
-            "source": "oecd-g20-2023"
+            "text": "The board sets purpose and strategy and answers for the health of the company. Challenge in the boardroom is expected, and an inability to challenge is a risk to good decisions.",
+            "source": "frc-code-guidance"
           }
         ],
         "rhythm": [
           {
-            "text": "The board meets periodically, reviews papers from management and follows up its conditions at the next meeting.",
-            "source": "oecd-g20-2023"
+            "text": "The board meets regularly on papers that should be accurate, clear and sent well in advance. Poor papers and short notice are named as risks to good decisions.",
+            "source": "frc-code-guidance"
           }
         ],
         "authority": [
           {
-            "text": "Directors oversee and may set conditions; management implements. Legal duties and board structures vary by jurisdiction.",
-            "source": "oecd-g20-2023"
+            "text": "Under the UK model articles the directors manage the company's business and may delegate their powers, on terms they set and can take back. Structures and duties differ between countries.",
+            "source": "uk-model-articles"
           },
           {
-            "text": "Directors can be personally exposed if a company incurs debts while unable to pay them (Australian law; other jurisdictions differ).",
-            "source": "asic-insolvency"
+            "text": "In the United Kingdom, a director who should have seen that insolvent liquidation could not be avoided, and did not act to limit creditors' losses, can be ordered to contribute. Other countries differ.",
+            "source": "uk-ia-214"
           }
         ],
         "safety": [
           {
-            "text": "Top management takes overall accountability for health and safety and ensures resources are available.",
-            "source": "iso-45001"
+            "text": "Boards ask how well they know what happens on the ground, what they are told regularly, and whether workers' concerns reach them.",
+            "source": "hse-checklist"
+          },
+          {
+            "text": "Boards watch preventive work such as maintenance and training, not only accident figures, and want to hear early about major changes and failures.",
+            "source": "hse-board-check"
           }
         ],
         "sources": [
           {
-            "id": "oecd-g20-2023",
-            "publisher": "OECD",
-            "title": "G20/OECD Principles of Corporate Governance 2023, chapter V (https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-8.html)",
-            "read_in_this_build": false
+            "id": "frc-code-guidance",
+            "publisher": "Financial Reporting Council",
+            "title": "Corporate Governance Code Guidance (read in part: the first sections, on board leadership and the division of responsibilities)",
+            "url": "https://www.frc.org.uk/library/standards-codes-policy/corporate-governance/corporate-governance-code-guidance/",
+            "edition": "Published 29 January 2024, updated 2 December 2026",
+            "jurisdiction": "United Kingdom (listed companies)",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "asic-insolvency",
-            "publisher": "Australian Securities and Investments Commission",
-            "title": "Insolvency for directors (https://www.asic.gov.au/regulatory-resources/insolvency/insolvency-for-directors/)",
-            "read_in_this_build": false
+            "id": "uk-model-articles",
+            "publisher": "UK legislation",
+            "title": "The Companies (Model Articles) Regulations 2008, Schedule 3, Part 2",
+            "url": "https://www.legislation.gov.uk/uksi/2008/3229/schedule/3/part/2/made",
+            "edition": "As made, 2008",
+            "jurisdiction": "United Kingdom",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "uk-ia-214",
+            "publisher": "UK legislation",
+            "title": "Insolvency Act 1986, section 214 (wrongful trading)",
+            "url": "https://www.legislation.gov.uk/ukpga/1986/45/section/214",
+            "edition": "Up to date with changes in force on or before 18 December 2026",
+            "jurisdiction": "United Kingdom",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-checklist",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership checklist",
+            "url": "https://www.hse.gov.uk/leadership/checklist.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-check",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 3. Check: monitor and report your performance",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/check.htm",
+            "edition": "Updated 20 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
       },
@@ -2679,7 +2907,39 @@
         "status": "not checked by a person who does the job",
         "reviewer": "",
         "said": ""
-      }
+      },
+      "play": {"length": 659, "overnight": true, "station": 0, "hazard_at": 112, "measures": ["bank", "kept", "kept_share", "promises_missed", "mara_voice", "voice_1", "voice_3", "none_broken", "breakdowns", "board_target", "target_met", "loan_unused"], "setup": {"business": 1, "spares": 1, "cash": 4600, "cells": {"0": [3, 4], "1": [6, 4], "2": [9, 4]}, "wear": {"0": 60, "1": 40, "2": 90}, "voice": {"1": 35, "2": 35, "3": 35}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 60, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 230, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 235, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 450, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 455, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 112, "do": "speak_up", "worker": 3, "station": 0, "hazard": "Guard fault", "note": "Guard loose", "wait": 520, "after": {"en": "Sam stopped the saw and told Mara that its guard was hanging loose. Mara put it in her next note to the board.", "es": "Sam paró la sierra y avisó a Mara de que la protección estaba suelta. Mara lo puso en su siguiente nota al consejo."}}, {"at": 112, "do": "lead_fix", "worker": 1, "station": 0, "wait": 530, "told": true}], "view": {"sees": ["cash", "kept", "concerns", "board_number"], "labels": {"cash": {"en": "Money in the bank", "es": "Dinero en el banco"}, "kept": {"en": "Orders on time so far", "es": "Pedidos a tiempo hasta ahora"}, "concerns": {"en": "Concerns reported", "es": "Avisos de peligro"}, "board_number": {"en": "On time out of 100: the number the board has set", "es": "A tiempo de cada 100: la cifra fijada por el consejo"}}, "hidden": [{"id": "floor", "why": {"en": "The floor itself. You see what management puts in the papers.", "es": "El taller mismo. Ves lo que la dirección pone en los papeles."}}, {"id": "left_out", "why": {"en": "What was left out of the papers. Nobody lies to you, and nobody mentions it.", "es": "Lo que no está en los papeles. Nadie te miente, y nadie lo menciona."}}]}},
+      "play_question": {"en": "You sit on the board. You run nothing and give no orders on the floor. For each paper there is time for one question. Which one shows what the paper leaves out?", "es": "Formas parte del consejo. No diriges nada ni das órdenes en el taller. Para cada informe hay tiempo para una sola pregunta. ¿Cuál muestra lo que el informe no dice?"},
+      "moments": [
+        {"at": 4, "prompt": {"en": "First meeting. Paper 1: Mara, the general manager, asks for $2,400 for a second assembly bench. \"Orders wait there. It pays for itself quickly.\" There is ${bank} in the bank. The board wants at least $1,000 to stay there. You have one question, and then the board votes.", "es": "Primera reunión. Informe 1: Mara, que dirige la empresa, pide 2.400 $ para un segundo banco de montaje. «Los pedidos esperan ahí. Se paga solo enseguida». Hay {bank} $ en el banco. El consejo quiere que queden siempre al menos 1.000 $. Tienes una pregunta, y después el consejo vota."}, "options": [{"text": {"en": "\"How many more orders will go out on time?\"", "es": "«¿Cuántos pedidos más saldrán a tiempo?»"}, "after": {"en": "\"Two more on the first day alone,\" says Mara, and has the sum with her. The board approves. The bench is in use the same day, and ${bank} is left.", "es": "«Dos más ya el primer día», dice Mara, y trae el cálculo. El consejo lo aprueba. El banco se usa ese mismo día y quedan {bank} $."}, "do": [{"do": "invest", "option": "machine"}]}, {"text": {"en": "\"What happens if the customers pay late?\"", "es": "«¿Qué pasa si los clientes pagan tarde?»"}, "after": {"en": "Mara had not asked the lender. She does so before the vote, and gets a yes in writing: $5,000, once, if the account falls below $2,500. The board approves.", "es": "Mara no había hablado con el prestamista. Lo hace antes de la votación y consigue un sí por escrito: 5.000 $, una vez, si la cuenta baja de 2.500 $. El consejo lo aprueba."}, "do": [{"do": "invest", "option": "machine"}, {"do": "emergency_loan", "in": 1, "wait": 640, "after": {"en": "The account fell below $2,500, and the lender paid in the $5,000 as agreed.", "es": "La cuenta bajó de 2.500 $ y el prestamista ingresó los 5.000 $ acordados."}}]}, {"text": {"en": "\"Does it have to be today?\"", "es": "«¿Tiene que ser hoy?»"}, "after": {"en": "Mara thinks aloud: metal and wages go out before the first customer pays. \"Tonight would be safer.\" The board approves it for tonight.", "es": "Mara piensa en voz alta: el metal y los salarios salen antes de que pague el primer cliente. «Esta noche sería más seguro». El consejo lo aprueba para esta noche."}, "do": [{"do": "invest", "option": "machine", "in": 214, "after": {"en": "In the evening the second bench was delivered and paid for.", "es": "Por la noche llegó el segundo banco y se pagó."}, "else": {"en": "In the evening there was no room or money for the bench.", "es": "Por la noche no había sitio o dinero para el banco."}}]}]},
+        {"at": 60, "prompt": {"en": "Paper 2 has one line: \"Safety: no concerns reported this quarter.\" The others nod and turn the page. You raise your hand.", "es": "El informe 2 tiene una sola línea: «Seguridad: ningún aviso de peligro este trimestre». Los demás asienten y pasan la página. Levantas la mano."}, "options": [{"text": {"en": "\"How do other companies like ours compare?\"", "es": "«¿Cómo están otras empresas como la nuestra?»"}, "after": {"en": "\"Worse,\" says Mara, and it is true: they report about one concern a month.", "es": "«Peor», dice Mara, y es verdad: comunican más o menos un aviso al mes."}, "do": []}, {"text": {"en": "\"Is our safety policy signed and up to date?\"", "es": "«¿Está firmada y al día nuestra política de seguridad?»"}, "after": {"en": "It is. Mara passes it round, and the board notes the date.", "es": "Lo está. Mara la hace circular y el consejo anota la fecha."}, "do": []}, {"text": {"en": "\"When did somebody last bring you bad news, and what happened then?\"", "es": "«¿Cuándo te trajo alguien la última mala noticia, y qué pasó después?»"}, "after": {"en": "Mara cannot remember one. After the meeting she sits down with the crew for ten minutes, and mostly listens.", "es": "Mara no recuerda ninguna. Después de la reunión se sienta diez minutos con el equipo, y sobre todo escucha."}, "do": [{"do": "huddle", "participants": [1, 2, 3], "minutes": 10, "listen": true}]}]},
+        {"at": 150, "prompt": {"en": "Paper 3 says: \"All machines are running. Upkeep was $360 under budget.\" The chair calls it good housekeeping, and looks at the clock.", "es": "El informe 3 dice: «Todas las máquinas funcionan. El mantenimiento gastó 360 $ menos de lo previsto». Quien preside lo llama buena gestión y mira el reloj."}, "options": [{"text": {"en": "\"What was put off to save the $360?\"", "es": "«¿Qué se aplazó para ahorrar esos 360 $?»"}, "after": {"en": "Three services, says Mara after a while. She tells Jules, who leads the floor, to do them one after the other from today.", "es": "Tres revisiones, dice Mara al cabo de un momento. Encarga a Jules, que dirige el taller, hacerlas una tras otra desde hoy."}, "do": [{"do": "care_round", "wear": 70, "wait": 500, "in": 1}]}, {"text": {"en": "\"Can it stay that low next quarter?\"", "es": "«¿Puede seguir así de bajo el próximo trimestre?»"}, "after": {"en": "Mara says it can. Jules learns that $360 is now the normal saving.", "es": "Mara dice que sí. Jules se entera de que ahorrar 360 $ es ahora lo normal."}, "do": [{"do": "care_round", "wear": 9999, "wait": 500, "in": 1}]}, {"text": {"en": "\"Which machine is the oldest?\"", "es": "«¿Cuál es la máquina más vieja?»"}, "after": {"en": "The saw. Mara has it looked after the same afternoon. Nobody asks about the others.", "es": "La sierra. Mara manda revisarla esa misma tarde. Nadie pregunta por las demás."}, "do": [{"do": "service_idle", "role": "gm", "station": 0, "in": 1, "wait": 60, "told": true}, {"do": "care_round", "wear": 9999, "wait": 500, "in": 2}]}]},
+        {"at": 235, "prompt": {"en": "Second meeting. {kept} orders have gone out on time so far, {promises_missed} have not. One member of the board says: \"We need a number they can feel.\"", "es": "Segunda reunión. Hasta ahora salieron a tiempo {kept} pedidos; {promises_missed}, no. Alguien del consejo dice: «Necesitamos una cifra que se note»."}, "options": [{"text": {"en": "Set it at 90 out of 100, and ask for a report every day", "es": "Fijarla en 90 de cada 100 y pedir un informe diario"}, "after": {"en": "Mara writes the number down. The next report is shorter, and has no bad news in it.", "es": "Mara apunta la cifra. El siguiente informe es más corto y no trae malas noticias."}, "do": [{"do": "board_commit", "quarter": 0, "revenue": 5000, "on_time_percent": 90}, {"do": "conversation", "worker": 0, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Ask Mara which number she would sign, and what could stop her from reaching it", "es": "Preguntar a Mara qué cifra firmaría y qué podría impedirle alcanzarla"}, "after": {"en": "\"Sixty out of a hundred. And if the inspection machine stops, not even that.\" It is the first time you hear about the inspection machine.", "es": "«Sesenta de cada cien. Y si se para la máquina de inspección, ni eso». Es la primera vez que oyes hablar de la máquina de inspección."}, "do": [{"do": "board_commit", "quarter": 0, "revenue": 5000, "on_time_percent": 60}, {"do": "conversation", "worker": 0, "topic": "performance", "approach": "listen_first"}]}, {"text": {"en": "Set no number: it is Mara's job to run the company", "es": "No fijar ninguna cifra: dirigir la empresa es tarea de Mara"}, "after": {"en": "Mara is relieved. The board has nothing to hold her to next time.", "es": "Mara respira. La próxima vez el consejo no tendrá nada que exigirle."}, "do": []}]},
+        {"at": 340, "prompt": {"en": "A letter reaches you at home. Jules, who leads the floor, has written past Mara: \"Somebody from the board should come and look at how we work.\"", "es": "Te llega una carta a casa. Jules, que dirige el taller, ha escrito sin pasar por Mara: «Alguien del consejo debería venir a ver cómo trabajamos»."}, "options": [{"text": {"en": "Go there tomorrow and tell Jules what to change first", "es": "Ir mañana y decirle a Jules qué cambiar primero"}, "after": {"en": "Jules changes it. Mara hears from the crew that the board now runs the floor.", "es": "Jules lo cambia. Mara se entera por el equipo de que ahora el consejo dirige el taller."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "specific_firm"}, {"do": "conversation", "worker": 0, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Send the letter on to Mara: staff are her responsibility", "es": "Reenviar la carta a Mara: el personal es responsabilidad suya"}, "after": {"en": "Mara asks Jules about it in front of the others. There will be no second letter.", "es": "Mara le pregunta a Jules delante de los demás. No habrá una segunda carta."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Tell Mara that you would like to visit, and ask her to walk round with you and Jules", "es": "Decir a Mara que te gustaría hacer una visita, y pedirle que la haga contigo y con Jules"}, "after": {"en": "The three of you walk round for half an hour. You give no orders. You ask Jules to explain, and Mara takes the notes.", "es": "Recorréis el taller los tres durante media hora. No das órdenes. Le pides a Jules que explique, y Mara toma notas."}, "do": [{"do": "walk_find", "worker": 1, "station": 0, "hazard": "Guard fault", "note": "Guard loose, seen on the visit"}, {"do": "lead_fix", "worker": 1, "station": 0, "in": 10}, {"do": "conversation", "worker": 1, "topic": "performance", "approach": "listen_first"}]}]}
+      ],
+      "play_best": [1, 2, 0, 1, 2],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 14, "text": {"en": "At least 14 orders leave on time in three days", "es": "Al menos 14 pedidos salen a tiempo en tres días"}},
+        {"id": "reserve", "fact": "low_cash", "at_least": 1000, "text": {"en": "The bank never falls below the board's reserve of $1,000", "es": "El banco nunca baja de la reserva del consejo, 1.000 $"}},
+        {"id": "guard", "fact": "unexposed", "at_least": 1, "text": {"en": "Nobody has to work beside a danger that the papers do not mention", "es": "Nadie tiene que trabajar junto a un peligro que los informes no mencionan"}},
+        {"id": "voice", "fact": "mara_voice", "at_least": 50, "text": {"en": "Mara stays at least as ready to bring you bad news as she was (50 or more)", "es": "Mara sigue al menos tan dispuesta como antes a traerte malas noticias (50 o más)"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders left on time, and {promises_missed} did not. The account was down to ${low_cash} at its lowest, and holds ${bank} now.\n\nYou ran nothing and gave no orders. You had one question for each paper. The answer told you something, and the question told Mara what this board wants to hear about.\n\nNo paper was false. \"No concerns reported\" was true. \"All machines are running\" was true. A paper says what management knows and thinks important. What nobody has dared to say is missing, and the paper does not tell you that it is missing.\n\nQuestions about results have good answers ready. Questions about what was put off, what could go wrong and who last brought bad news take longer. They are about the part that is not on paper.", "es": "Tres días: {kept} pedidos salieron a tiempo, y {promises_missed} no. La cuenta bajó hasta {low_cash} $ en su peor momento y ahora tiene {bank} $.\n\nNo dirigiste nada ni diste órdenes. Tenías una pregunta para cada informe. La respuesta te decía algo a ti, y la pregunta le decía a Mara de qué quiere oír hablar este consejo.\n\nNingún informe era falso. «Ningún aviso de peligro» era verdad. «Todas las máquinas funcionan» era verdad. Un informe dice lo que la dirección sabe y cree importante. Lo que nadie se ha atrevido a decir falta, y el informe no te avisa de que falta.\n\nLas preguntas sobre resultados tienen buenas respuestas preparadas. Las preguntas sobre qué se aplazó, qué podría salir mal y quién trajo la última mala noticia tardan más. Tratan de la parte que no está en el papel."},
+      "play_also": [
+        {"fact": "low_cash", "at_most": 999, "en": "\n\nThe board had wanted at least $1,000 in the bank. On the worst day there was less. The question about the benefit got a true answer, and nobody had asked what pays the wages until the customers pay.", "es": "\n\nEl consejo quería al menos 1.000 $ en el banco. El peor día hubo menos. La pregunta sobre la ventaja recibió una respuesta verdadera, y nadie había preguntado con qué se pagan los salarios hasta que paguen los clientes."},
+        {"fact": "loan_unused", "at_most": 0, "en": "\n\nThe lender's yes was needed. It was there because you had asked about a bad day before the vote.", "es": "\n\nHizo falta el sí del prestamista. Estaba ahí porque habías preguntado por un mal día antes de la votación."},
+        {"fact": "exposed_minutes", "at_least": 1, "en": "\n\nWhat no paper said: for {exposed_minutes} minutes people worked at the saw while its guard, the cover that keeps hands away from the blade, was loose. Sam had seen it and told nobody. Nothing had shown Sam so far that saying it helps.", "es": "\n\nLo que no decía ningún informe: durante {exposed_minutes} minutos se trabajó en la sierra con la protección suelta, la cubierta que aleja las manos de la hoja. Sam lo había visto y no se lo dijo a nadie. Hasta entonces nada le había mostrado que decirlo sirviera de algo."},
+        {"fact": "unexposed", "at_least": 1, "en": "\n\nThe loose guard on the saw was reported as soon as it was seen. Your question about bad news had sent Mara to the crew, and ten minutes of listening had made it worth saying.", "es": "\n\nLa protección suelta de la sierra se comunicó en cuanto se vio. Tu pregunta por las malas noticias había llevado a Mara hasta el equipo, y diez minutos de escucha hicieron que valiera la pena decirlo."},
+        {"fact": "breakdowns", "at_least": 2, "en": "\n\nMachines broke down {breakdowns} times. The $360 that looked like a saving were three services that had not been done.", "es": "\n\nLas máquinas se averiaron {breakdowns} veces. Los 360 $ que parecían un ahorro eran tres revisiones sin hacer."},
+        {"fact": "board_target", "at_least": 90, "en": "\n\nYou asked for 90 out of 100, and it came to {kept_share}. The number moved no machine. Mara's reports have become shorter since.", "es": "\n\nPediste 90 de cada 100, y fueron {kept_share}. La cifra no movió ninguna máquina. Desde entonces, los informes de Mara son más cortos."},
+        {"fact": "board_target", "at_least": 60, "at_most": 60, "en": "\n\nThe number was 60 out of 100, and it came to {kept_share}. Mara had named it herself, together with the machine that could spoil it.", "es": "\n\nLa cifra era 60 de cada 100, y fueron {kept_share}. La había dicho la propia Mara, junto con la máquina que podía estropearla."},
+        {"fact": "voice_1", "at_most": 31, "en": "\n\nNo goal of this day counts it: Jules wrote to you once, and will not do it again. Jules's readiness to speak up went from 35 to {voice_1} out of 100. It is a score in a game, not a measure of a real person.", "es": "\n\nNingún objetivo de este día lo cuenta: Jules te escribió una vez y no volverá a hacerlo. Su disposición a avisar pasó de 35 a {voice_1} sobre 100. Es una puntuación del juego, no mide a una persona real."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Ask about the benefit", "es": "Preguntar por la ventaja"}, "gain": {"en": "You hear quickly whether the plan is worth its money.", "es": "Sabes pronto si el plan vale lo que cuesta."}, "cost": {"en": "You hear what management has already worked out.", "es": "Oyes lo que la dirección ya tiene calculado."}},
+        {"choice": {"en": "Ask what was left out", "es": "Preguntar qué falta"}, "gain": {"en": "The part nobody wrote down comes to the table.", "es": "Llega a la mesa la parte que nadie escribió."}, "cost": {"en": "It takes longer, and it can feel like distrust.", "es": "Lleva más tiempo y puede parecer desconfianza."}},
+        {"choice": {"en": "Go to the floor yourself", "es": "Ir tú al taller"}, "gain": {"en": "You see what no paper shows.", "es": "Ves lo que no muestra ningún informe."}, "cost": {"en": "Give one order there, and nobody knows any more who leads.", "es": "Da allí una sola orden, y ya nadie sabe quién dirige."}}
+      ]
     },
     "new_starter": {
       "issue": 453,
@@ -15950,39 +16210,121 @@
       "research": {
         "duties": [
           {
-            "source": "onet-11-2021",
-            "text": "Review demand, pricing and commercial opportunities."
+            "text": "Marketing managers develop pricing strategies that weigh the firm's aims against customer satisfaction, and use sales forecasts to keep products and services profitable. No separate O*NET page for a chief commercial officer was used.",
+            "source": "onet-11-2021"
+          },
+          {
+            "text": "Marketing managers estimate demand, find possible markets, and develop prices and ways to win and keep customers, together with sales and product development.",
+            "source": "bls-marketing-managers"
           }
         ],
         "rhythm": [
           {
-            "source": "onet-11-2021",
-            "text": "Assess market conditions and coordinate strategy."
+            "text": "Works mostly full time, some over 40 hours a week, sometimes travelling to customers. The source gives no fixed rhythm for a day.",
+            "source": "bls-marketing-managers"
           }
         ],
         "authority": [
           {
-            "source": "onet-11-2021",
-            "text": "This case changes future terms only."
+            "text": "Payment terms say how and when customers pay. A firm sets credit limits, checks whether a customer can pay, and may offer a discount for early payment.",
+            "source": "qld-payment-terms"
+          },
+          {
+            "text": "Giving credit raises the risk of late or unpaid invoices. In Australia, payment terms are part of the sales contract. So the game changes terms only for orders from the next day on.",
+            "source": "wa-credit"
           }
         ],
         "safety": [
           {
-            "source": "onet-11-2021",
-            "text": "Do not make promises dependent on unsafe work."
+            "text": "Senior leaders look at the health and safety side of new products, processes and working practices before they are introduced. Made-to-size cabinets are such a change for the floor.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
             "id": "onet-11-2021",
-            "title": "Marketing Managers",
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-2021.00 Marketing Managers",
             "url": "https://www.onetonline.org/link/details/11-2021.00",
-            "publisher": "US Department of Labor, O*NET",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
             "read_in_this_build": true,
-            "accessed": "2026-12-16"
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "bls-marketing-managers",
+            "publisher": "U.S. Bureau of Labor Statistics",
+            "title": "Occupational Outlook Handbook: Advertising, Promotions, and Marketing Managers",
+            "url": "https://www.bls.gov/ooh/management/advertising-promotions-and-marketing-managers.htm",
+            "edition": "Last modified 30 November 2026",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "qld-payment-terms",
+            "publisher": "Queensland Government, Business Queensland",
+            "title": "Payment terms",
+            "url": "https://www.business.qld.gov.au/running-business/finances-cash-flow/managing-money/managing-debtors/payment-terms",
+            "edition": "Updated 27 February 2024",
+            "jurisdiction": "Queensland, Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "wa-credit",
+            "publisher": "Small Business Development Corporation",
+            "title": "Providing credit to customers",
+            "url": "https://www.smallbusiness.wa.gov.au/finance/providing-credit-to-customers",
+            "edition": "No date shown on the page",
+            "jurisdiction": "Western Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
-      }
+      },
+      "play": {"length": 659, "overnight": true, "measures": ["money_in_hand", "customers_owe", "kept", "kept_today", "kept_tomorrow", "promises_missed", "custom_mix", "extra_open", "extra_northline", "extra_cedar", "extra_late", "extra_on_time", "promise_kept", "late_untold", "late_told", "terms", "voice_1"], "setup": {"business": 1, "difficulty": 0, "spares": 1, "sheets": 56, "cap": 8, "job_minutes": 7, "wear": {"0": 0}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 12, "do": "care_round", "wear": 80, "wait": 645}, {"at": 300, "do": "act", "role": "gm", "action": "purchase", "target": 0, "told": true}], "view": {"sees": ["receivables", "kept", "extra_order"], "labels": {"receivables": {"en": "Customers owe you ($)", "es": "Los clientes te deben ($)"}, "kept": {"en": "Orders on time so far", "es": "Pedidos a tiempo hasta ahora"}, "extra_order": {"en": "The extra customer (due minute · price)", "es": "El cliente adicional (minuto límite · precio)"}}, "hidden": [{"id": "floor", "why": {"en": "How full the floor is. Jules, who leads it, knows, and tells you if you ask.", "es": "Lo lleno que está el taller. Jules, que lo dirige, lo sabe, y te lo dice si preguntas."}}, {"id": "mind", "why": {"en": "Whether a customer who says nothing is content or already looking elsewhere.", "es": "Si un cliente que no dice nada está contento o ya busca en otra parte."}}]}},
+      "play_question": {"en": "You decide whom the company works for, at what price and on what terms. There is not enough room for everybody. Whom do you turn away, and who may pay later?", "es": "Tú decides para quién trabaja la empresa, a qué precio y con qué condiciones. No hay sitio para todos. ¿A quién dices que no, y quién puede pagar más tarde?"},
+      "moments": [
+        {"at": 20, "prompt": {"en": "Day 1. Eight regular customers order every day. Two others want to come in tomorrow, and there is room for one at most. Northline needs its goods early, by minute 120, pays $1,550 and pays fast. Cedar Works can wait until minute 185, pays $1,750, and takes its time to pay.", "es": "Día 1. Ocho clientes fijos piden cada día. Otros dos quieren entrar mañana, y como mucho hay sitio para uno. Northline necesita la mercancía pronto, en el minuto 120, paga 1.550 $ y paga rápido. Cedar Works puede esperar hasta el minuto 185, paga 1.750 $ y tarda en pagar."}, "options": [{"text": {"en": "Take Northline, and turn Cedar away", "es": "Aceptar a Northline y decir que no a Cedar"}, "after": {"en": "Northline signs. Cedar's buyer says: \"Call me when you have grown.\"", "es": "Northline firma. Quien compra en Cedar dice: «Llámame cuando hayáis crecido»."}, "do": [{"do": "take_order", "customer": 0}]}, {"text": {"en": "Take Cedar, and turn Northline away", "es": "Aceptar a Cedar y decir que no a Northline"}, "after": {"en": "Cedar signs. Northline rings the next workshop on its list.", "es": "Cedar firma. Northline llama al siguiente taller de su lista."}, "do": [{"do": "take_order", "customer": 1}]}, {"text": {"en": "Turn both away: the eight you have come first", "es": "Decir que no a los dos: primero, los ocho que ya tienes"}, "after": {"en": "Both are surprised. Sales asks you twice whether you are sure.", "es": "Los dos se sorprenden. Ventas te pregunta dos veces si lo has pensado bien."}, "do": []}]},
+        {"at": 75, "prompt": {"en": "Sales wants a better offer for the eight regular customers from tomorrow. Today they pay the list price, 25 minutes after delivery. The head of finance would like less money out on credit.", "es": "Ventas quiere una oferta mejor para los ocho clientes fijos desde mañana. Hoy pagan el precio de lista, 25 minutos después de la entrega. Finanzas querría menos dinero pendiente de cobro."}, "options": [{"text": {"en": "Let them pay after 45 minutes, for 8% more", "es": "Dejar que paguen a los 45 minutos, por un 8 % más"}, "after": {"en": "They like it. On paper, tomorrow is your best day ever.", "es": "Les gusta. Sobre el papel, mañana es tu mejor día."}, "do": [{"do": "customer_terms"}, {"do": "customer_terms"}]}, {"text": {"en": "Give 6% off to whoever pays within 10 minutes", "es": "Dar un 6 % de descuento a quien pague en 10 minutos"}, "after": {"en": "They take it. The money comes in sooner, and there is less of it.", "es": "Lo aceptan. El dinero entra antes, y es menos."}, "do": [{"do": "customer_terms"}]}, {"text": {"en": "Leave the terms alone: price is not why they stay", "es": "No tocar las condiciones: no se quedan por el precio"}, "after": {"en": "Sales had hoped for something to talk about. The customers notice nothing.", "es": "Ventas esperaba tener algo que contar. Los clientes no notan nada."}, "do": []}]},
+        {"at": 100, "prompt": {"en": "Some of today's orders will be late; nobody can say yet which. Sales asks for your rule. \"Do we tell customers, or do we wait until they ask?\"", "es": "Algunos pedidos de hoy llegarán tarde; aún nadie sabe cuáles. Ventas te pide una norma. «¿Avisamos a los clientes o esperamos a que pregunten?»"}, "options": [{"text": {"en": "Wait: most orders will arrive in time, and a warning makes people nervous", "es": "Esperar: la mayoría llegará a tiempo, y un aviso pone nerviosa a la gente"}, "after": {"en": "The phones stay quiet all day.", "es": "Los teléfonos están tranquilos todo el día."}, "do": []}, {"text": {"en": "Ring every customer who is still waiting, today and every day at this time", "es": "Llamar cada día a esta hora a todos los clientes que aún esperan, empezando hoy"}, "after": {"en": "It takes sales an hour. Two customers ask for something in return and get 10% off.", "es": "A ventas le lleva una hora. Dos clientes piden algo a cambio y reciben un 10 % de descuento."}, "do": [{"do": "tell_customers", "about": "late"}, {"do": "discount", "order": 6, "percent": 10, "told": true}, {"do": "discount", "order": 7, "percent": 10, "told": true}, {"do": "tell_customers", "about": "late", "in": 220}, {"do": "tell_customers", "about": "late", "in": 440}]}, {"text": {"en": "Ring the two customers at the end of today's list, and answer the others when they call", "es": "Llamar a los dos clientes del final de la lista de hoy y contestar a los demás cuando llamen"}, "after": {"en": "The two are grateful. The others find out in their own way.", "es": "Los dos lo agradecen. Los demás se enteran a su manera."}, "do": [{"do": "tell_customers", "about": "late", "order": 6}, {"do": "tell_customers", "about": "late", "order": 7}]}]},
+        {"at": 140, "prompt": {"en": "Several of your eight regular customers would like cabinets made to their own size. Sales wants to put them on the price list: up to $260 more per order than the plain ones. \"The same customers, a better price, and no advertising,\" says sales.", "es": "Varios de tus ocho clientes fijos querrían armarios hechos a su medida. Ventas quiere ponerlos en la lista de precios: hasta 260 $ más por pedido que los normales. «Los mismos clientes, mejor precio y sin publicidad», dice ventas."}, "options": [{"text": {"en": "Put them on the list from tomorrow", "es": "Ponerlos en la lista desde mañana"}, "after": {"en": "The orders for tomorrow change the same afternoon.", "es": "Los pedidos de mañana cambian esa misma tarde."}, "do": [{"do": "custom_orders"}]}, {"text": {"en": "Put them on the list one day later: Jules wants to try the new setup first", "es": "Ponerlos en la lista un día después: Jules quiere probar antes el nuevo ajuste"}, "after": {"en": "\"One day is short,\" says Jules, and starts at once.", "es": "«Un día es poco», dice Jules, y empieza enseguida."}, "do": [{"do": "conversation", "worker": 1, "topic": "performance", "approach": "listen_first"}, {"do": "coach_setup", "in": 2, "wait": 60, "free": [1], "told": true}, {"do": "custom_orders", "in": 230, "after": {"en": "Day 2: from tomorrow, customers can order cabinets made to size.", "es": "Día 2: desde mañana, los clientes pueden encargar armarios a medida."}}]}, {"text": {"en": "Leave them off the list, and give those who ask the name of a workshop that does it well", "es": "Dejarlos fuera de la lista, y dar a quien pregunte el nombre de un taller que lo hace bien"}, "after": {"en": "Sales does not speak to you for the rest of the day. The workshop sends you a box of pears.", "es": "Ventas no te habla en el resto del día. El taller te manda una caja de peras."}, "do": []}]},
+        {"at": 235, "prompt": {"en": "Day 2. {kept_today} of yesterday's eight orders were on time. Cedar and Northline now each want a standing agreement: one order a day from tomorrow, and a credit of 10% whenever it is late. Your regular customers were not asked.", "es": "Día 2. Ayer llegaron a tiempo {kept_today} de ocho pedidos. Ahora Cedar y Northline quieren cada uno un acuerdo fijo: un pedido al día desde mañana, y un abono del 10 % cada vez que llegue tarde. A tus clientes fijos nadie les ha preguntado."}, "options": [{"text": {"en": "Sign with Cedar: the larger order, and the later hour", "es": "Firmar con Cedar: el pedido más grande y la hora más tardía"}, "after": {"en": "Cedar signs: minute 185, $1,750. Northline is out.", "es": "Cedar firma: minuto 185, 1.750 $. Northline se queda fuera."}, "do": [{"do": "agree_terms", "customer": 1, "lead": 185, "percent": 0}]}, {"text": {"en": "Sign with Northline, twenty minutes later for 4% less", "es": "Firmar con Northline, veinte minutos más tarde por un 4 % menos"}, "after": {"en": "Northline signs: minute 140, $1,488. Cedar is out.", "es": "Northline firma: minuto 140, 1.488 $. Cedar se queda fuera."}, "do": [{"do": "agree_terms", "customer": 0, "lead": 140, "percent": -4}]}, {"text": {"en": "Sign with neither, and tell both why", "es": "No firmar con ninguno, y decir a los dos por qué"}, "after": {"en": "\"You are the first one who tells us that,\" says Cedar's buyer. Both look elsewhere.", "es": "«Eres la primera persona que nos lo dice», responde quien compra en Cedar. Los dos buscan en otra parte."}, "do": []}]}
+      ],
+      "play_best": [1, 2, 1, 2, 2],
+      "play_goals": [
+        {"id": "money", "fact": "money_in_hand", "at_least": 26000, "text": {"en": "After three days there is at least $26,000 in the bank and in bills that customers still have to pay", "es": "Tras tres días hay al menos 26.000 $ en el banco y en facturas por cobrar"}},
+        {"id": "orders", "fact": "kept", "at_least": 18, "text": {"en": "At least 18 orders arrive on time in three days", "es": "Al menos 18 pedidos llegan a tiempo en tres días"}},
+        {"id": "told", "fact": "late_told", "at_least": 1, "text": {"en": "Every customer whose order is late has heard it from you first", "es": "Todos los clientes con un pedido tarde lo han sabido antes por ti"}},
+        {"id": "promise", "fact": "promise_kept", "at_least": 1, "text": {"en": "If you let a new customer in, its first order arrives on time", "es": "Si aceptas a un cliente nuevo, su primer pedido llega a tiempo"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders arrived on time, and {promises_missed} did not. In the bank and in unpaid bills there is ${money_in_hand}; ${customers_owe} of that is still with your customers.\n\nYou moved no machine and made nothing. You decided who gets a promise, at what price and on what terms. Other people had to keep it.\n\nA price has a second half: the hour at which the goods must be there. An early hour puts one customer in front of all the others, and none of them is asked. That is why the price alone does not tell you which order to take.\n\nEvery yes in this job is a no to somebody who is not in the room. Saying no openly is part of the work, and the person who hears it can plan.", "es": "Tres días: {kept} pedidos llegaron a tiempo, y {promises_missed} no. En el banco y en facturas sin cobrar hay {money_in_hand} $; de ellos, {customers_owe} $ siguen en manos de tus clientes.\n\nNo moviste ninguna máquina ni fabricaste nada. Decidiste a quién se le hace una promesa, a qué precio y con qué condiciones. Otras personas tenían que cumplirla.\n\nUn precio tiene una segunda mitad: la hora a la que debe llegar la mercancía. Una hora temprana pone a un cliente por delante de todos los demás, y a ellos nadie les pregunta. Por eso el precio solo no dice qué pedido aceptar.\n\nEn este trabajo, cada sí es un no para alguien que no está en la sala. Decir que no con claridad es parte del trabajo, y quien lo oye puede organizarse."},
+      "play_also": [
+        {"fact": "kept_tomorrow", "at_most": 3, "en": "\n\nCabinets made to size went on the list before the workshop had set up for them once. On day 2 only {kept_tomorrow} orders arrived on time. The better price was real. So was the time that every new setup took.", "es": "\n\nLos armarios a medida entraron en la lista antes de que el taller los hubiera preparado una sola vez. El día 2 solo llegaron a tiempo {kept_tomorrow} pedidos. El mejor precio era real. También lo era el tiempo que llevó cada nuevo ajuste."},
+        {"fact": "kept_tomorrow", "at_least": 4, "at_most": 5, "en": "\n\nNorthline came in on day 2, and {kept_tomorrow} orders arrived on time. With nobody new it would have been 8. Its early hour pushed the regular customers back, and it was late all the same.", "es": "\n\nNorthline entró el día 2, y llegaron a tiempo {kept_tomorrow} pedidos. Sin nadie nuevo habrían sido 8. Su hora temprana retrasó a los clientes fijos, y aun así llegó tarde."},
+        {"fact": "kept_tomorrow", "at_least": 6, "at_most": 7, "en": "\n\nCedar came in on day 2 and had its order on time. In all, {kept_tomorrow} orders arrived on time that day; with nobody new it would have been 8. The new customer was paid for by regular ones, who do not know it.", "es": "\n\nCedar entró el día 2 y tuvo su pedido a tiempo. En total llegaron a tiempo {kept_tomorrow} pedidos ese día; sin nadie nuevo habrían sido 8. Al cliente nuevo lo pagaron los fijos, que no lo saben."},
+        {"fact": "terms", "at_least": 1, "at_most": 1, "en": "\n\nYour customers pay less, and sooner. Finance sleeps better, and every order brings in 6% less.", "es": "\n\nTus clientes pagan menos, y antes. Finanzas duerme mejor, y cada pedido trae un 6 % menos."},
+        {"fact": "terms", "at_least": 2, "en": "\n\nYour customers pay 8% more, and later. In this game everybody pays in the end. Outside it, somebody does not, and the longer you wait for the money, the later you find out who.", "es": "\n\nTus clientes pagan un 8 % más, y más tarde. En este juego todos acaban pagando. Fuera de él, alguien no paga, y cuanto más esperas el dinero, más tarde descubres quién."},
+        {"fact": "late_untold", "at_least": 1, "en": "\n\nOrders that were late without a word from you: {late_untold}. A quiet phone looked like content customers.", "es": "\n\nPedidos que llegaron tarde sin una palabra tuya: {late_untold}. Un teléfono callado parecía un cliente contento."},
+        {"fact": "late_told", "at_least": 1, "en": "\n\nEverybody whose order was late heard it from you. That does not make an order faster. It lets the customer plan.", "es": "\n\nTodos los que recibieron tarde su pedido lo supieron por ti. Eso no acelera ningún pedido. Le permite al cliente organizarse."},
+        {"fact": "extra_late", "at_least": 1, "en": "\n\nThe first order of a new customer arrived late. It is the only thing that this customer knows about you so far.", "es": "\n\nEl primer pedido de un cliente nuevo llegó tarde. Es lo único que ese cliente sabe de ti hasta ahora."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Let a new customer in", "es": "Aceptar a un cliente nuevo"}, "gain": {"en": "More money, and one customer more to count on.", "es": "Más dinero, y un cliente más con quien contar."}, "cost": {"en": "Orders that you already had lose their place in the queue.", "es": "Los pedidos que ya tenías pierden su sitio en la cola."}},
+        {"choice": {"en": "Let customers pay later", "es": "Dejar que los clientes paguen más tarde"}, "gain": {"en": "They accept a higher price.", "es": "Aceptan un precio más alto."}, "cost": {"en": "You lend them your money, and carry the risk.", "es": "Les prestas tu dinero y cargas con el riesgo."}},
+        {"choice": {"en": "Tell customers that an order will be late", "es": "Avisar a los clientes de que un pedido llegará tarde"}, "gain": {"en": "They hear it from you, and can plan.", "es": "Lo saben por ti y pueden organizarse."}, "cost": {"en": "Some of them ask for something in return.", "es": "Algunos piden algo a cambio."}}
+      ]
     },
     "chief_technology_officer": {
       "epic": 451,
@@ -16107,39 +16449,114 @@
       "research": {
         "duties": [
           {
-            "source": "onet-11-1011",
-            "text": "Set technology-related direction and allocate resources."
+            "text": "Sets the technical direction, judges present and needed technologies, and brings in new ones that add value within acceptable risk. (Profile of a public service role, mainly digital technology.)",
+            "source": "uk-gov-cto"
+          },
+          {
+            "text": "Matches technology to the needs of the business, sets out the options without favouring a seller, and documents the match so that senior leaders can decide. (Profile of a public service role.)",
+            "source": "qld-sfia-cto"
+          },
+          {
+            "text": "Chief executives direct financial and budget activities to fund operations and make the most of investments. A technology case is one of the things that such a budget pays for.",
+            "source": "onet-11-1011"
           }
         ],
         "rhythm": [
           {
-            "source": "onet-11-1011",
-            "text": "Review investment proposals and performance with leaders."
+            "text": "Works closely with other senior leaders, and explains the full cost of technology decisions to finance, risk and commercial colleagues. The source gives no fixed rhythm for a day.",
+            "source": "uk-gov-cto"
           }
         ],
         "authority": [
           {
-            "source": "onet-11-1011",
-            "text": "This scenario plans an equipment capability, not an automatic purchase."
+            "text": "Advises and develops business cases; the decision to adopt lies with the senior leadership team. How much a technology officer may decide alone differs from company to company.",
+            "source": "qld-sfia-cto"
           }
         ],
         "safety": [
           {
-            "source": "onet-11-1011",
-            "text": "Require readiness and qualified people before operational use."
+            "text": "Makes sure that staff have the tools, skills and working environment they need.",
+            "source": "uk-gov-cto"
+          },
+          {
+            "text": "Before new processes or practices come in, their health and safety side is considered, resourced and, where needed, discussed with an adviser. Workers take part in decisions that affect their safety.",
+            "source": "hse-board-do"
           }
         ],
         "sources": [
           {
-            "id": "onet-11-1011",
-            "title": "Chief Executives",
-            "url": "https://www.onetonline.org/link/details/11-1011.00",
-            "publisher": "US Department of Labor, O*NET",
+            "id": "uk-gov-cto",
+            "publisher": "UK Government Digital and Data",
+            "title": "Chief technology officer (role profile)",
+            "url": "https://understand-digital-data-roles-skills.service.gov.uk/role/chief-technology-officer",
+            "edition": "Updated 29 August 2025",
+            "jurisdiction": "United Kingdom (public service)",
             "read_in_this_build": true,
-            "accessed": "2026-12-16"
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "qld-sfia-cto",
+            "publisher": "Queensland Government, For government",
+            "title": "SFIA role profile: Chief Technology Officer",
+            "url": "https://www.forgov.qld.gov.au/recruitment-performance-and-career/career-development/develop-digital-and-ict-capabilities/skills-framework-for-the-information-age-sfia-role-profiles/chief-technology-officer",
+            "edition": "Updated 5 September 2025",
+            "jurisdiction": "Queensland, Australia",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "onet-11-1011",
+            "publisher": "U.S. Department of Labor, O*NET OnLine",
+            "title": "11-1011.00 Chief Executives",
+            "url": "https://www.onetonline.org/link/details/11-1011.00",
+            "edition": "Updated 2026 (site updated 15 December 2026)",
+            "jurisdiction": "United States",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
+          },
+          {
+            "id": "hse-board-do",
+            "publisher": "Health and Safety Executive",
+            "title": "Leadership: 2. Do: deliver effective management systems",
+            "url": "https://www.hse.gov.uk/leadership/plan-do-check-act/do.htm",
+            "edition": "Updated 15 January 2026",
+            "jurisdiction": "Great Britain",
+            "read_in_this_build": true,
+            "accessed": "2026-12-22"
           }
         ]
-      }
+      },
+      "play": {"length": 659, "overnight": true, "station": 1, "hazard_at": 112, "measures": ["bank", "kept", "kept_today", "kept_tomorrow", "promises_missed", "assemblers", "breakdowns", "faster_machine", "voice_2"], "setup": {"business": 1, "spares": 1, "cash": 6000, "cells": {"0": [3, 4], "1": [6, 4], "2": [9, 4]}, "appoint": [{"role": "gm", "holder": 0, "backup": 3, "limit": 5000}, {"role": "floor", "holder": 1, "backup": 2, "limit": 500}]}, "events": [{"at": 60, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 230, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 235, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 450, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}, {"at": 455, "do": "act", "role": "gm", "action": "purchase", "target": 0, "else": {"en": "Mara could not pay for the next load of metal.", "es": "Mara no pudo pagar la siguiente carga de metal."}}], "view": {"sees": ["cash", "on_time", "new_machine", "assembly_people", "broken"], "labels": {"cash": {"en": "Money in the bank", "es": "Dinero en el banco"}, "on_time": {"en": "Orders on time today", "es": "Pedidos a tiempo hoy"}, "new_machine": {"en": "Minutes an added machine has worked", "es": "Minutos que ha trabajado una máquina añadida"}, "assembly_people": {"en": "People who are trained to assemble", "es": "Personas formadas para montar"}, "broken": {"en": "Machines broken down", "es": "Máquinas averiadas"}}, "hidden": [{"id": "tape", "why": {"en": "What people do to a machine that gets in their way. No report has a line for it.", "es": "Lo que hace la gente con una máquina que le estorba. Ningún informe tiene una línea para eso."}}, {"id": "seller", "why": {"en": "What the seller leaves out. You only see what other customers were pleased about.", "es": "Lo que calla quien vende. Solo ves lo que gustó a otros clientes."}}]}},
+      "play_question": {"en": "You decide which technology the company bets on. Buying it is the short part. Who can work with it, who looks after it, and what does it change that nobody ordered?", "es": "Tú decides por qué tecnología apuesta la empresa. Comprarla es la parte corta. ¿Quién sabe usarla, quién la cuida y qué cambia que nadie había encargado?"},
+      "moments": [
+        {"at": 3, "prompt": {"en": "Day 1. Too many orders leave late, and most of them wait for assembly. You have ${bank} and three offers. Each one includes a hand sensor for the assembly press: it stops the press when a hand comes near.", "es": "Día 1. Demasiados pedidos salen tarde, y la mayoría esperan al montaje. Tienes {bank} $ y tres ofertas. Todas incluyen un sensor para la prensa de montaje: la para cuando se acerca una mano."}, "options": [{"text": {"en": "The saw that loads itself, $1,800: the only one of the three that is really new", "es": "La sierra que se carga sola, 1.800 $: la única de las tres que es de verdad nueva"}, "after": {"en": "Visitors will want to see it. Mara fits it this morning, and does not cut meanwhile.", "es": "Las visitas querrán verla. Mara la monta esta mañana, y mientras tanto no corta."}, "do": [{"do": "commission_plan", "option": "buy", "owner": "Jules", "stage": 0}, {"do": "book_installer", "project": "CP-001", "worker": 0, "start": 6}, {"do": "install_machine", "project": "CP-001", "cells": [[3, 2]], "in": 2, "wait": 90, "else": {"en": "The new machine could not be put in today.", "es": "Hoy no se pudo instalar la máquina nueva."}}, {"do": "commission_launch", "project": "CP-001", "in": 22, "wait": 90, "told": true}, {"do": "answer_variation", "project": "CP-001", "choice": "accept", "approver": "Jules", "reason": "Fittings and an added guard", "in": 30, "wait": 600, "told": true, "after": {"en": "The supplier sent a second bill for the new machine: dearer fittings, and one more guard. You paid it, and wrote the full price into the file.", "es": "El proveedor envió una segunda factura por la máquina nueva: piezas más caras y una protección más. La pagaste y anotaste el precio completo en el expediente."}}]}, {"text": {"en": "A second assembly bench, $2,400: the same as the old one, so nobody has to learn anything", "es": "Un segundo banco de montaje, 2.400 $: igual que el viejo, así nadie tiene que aprender nada"}, "after": {"en": "It is dull and it is known. Ren fits it this morning, and does not assemble meanwhile.", "es": "Es aburrido y es conocido. Ren lo monta esta mañana, y mientras tanto no monta pedidos."}, "do": [{"do": "commission_plan", "option": "buy", "owner": "Jules", "stage": 1}, {"do": "book_installer", "project": "CP-001", "worker": 2, "start": 6}, {"do": "install_machine", "project": "CP-001", "cells": [[6, 6]], "in": 2, "wait": 90, "else": {"en": "The new machine could not be put in today.", "es": "Hoy no se pudo instalar la máquina nueva."}}, {"do": "commission_launch", "project": "CP-001", "in": 22, "wait": 90, "told": true}, {"do": "answer_variation", "project": "CP-001", "choice": "accept", "approver": "Jules", "reason": "Fittings and an added guard", "in": 30, "wait": 600, "told": true, "after": {"en": "The supplier sent a second bill for the new machine: dearer fittings, and one more guard. You paid it, and wrote the full price into the file.", "es": "El proveedor envió una segunda factura por la máquina nueva: piezas más caras y una protección más. La pagaste y anotaste el precio completo en el expediente."}}]}, {"text": {"en": "New controls for the bench you have, $500: about 15% faster, says the seller", "es": "Un control nuevo para el banco que ya tienes, 500 $: un 15 % más rápido, según el vendedor"}, "after": {"en": "The bench will stand still for a quarter of an hour as soon as it is free. A small bet, on one machine.", "es": "El banco se parará un cuarto de hora en cuanto quede libre. Una apuesta pequeña, en una sola máquina."}, "do": [{"do": "upgrade", "station": 1, "free": true, "in": 1, "wait": 60}]}]},
+        {"at": 32, "prompt": {"en": "Only two people can assemble: Jules, who leads the floor, and Ren. The technology is new to both. If one of them is ill, half of what you bought stands still.", "es": "Solo dos personas saben montar: Jules, que dirige el taller, y Ren. La tecnología es nueva para ambos. Si falta uno de los dos, la mitad de lo que has comprado se queda parada."}, "options": [{"text": {"en": "Rely on Jules and Ren, and keep the handbook at the machine", "es": "Confiar en Jules y Ren, y dejar el manual junto a la máquina"}, "after": {"en": "The handbook has 140 pages. It is in very good condition.", "es": "El manual tiene 140 páginas. Está en muy buen estado."}, "do": []}, {"text": {"en": "Teach Mara as well, starting now ($300)", "es": "Formar también a Mara, desde ahora (300 $)"}, "after": {"en": "Mara also does most of the cutting. For a while, the saw waits.", "es": "Mara hace también casi todo el corte. Durante un rato, la sierra espera."}, "do": [{"do": "learn", "worker": 0, "kind": 1, "in": 1, "wait": 400, "after": {"en": "Mara has passed the course and assembles the first orders.", "es": "Mara ha aprobado el curso y monta sus primeros pedidos."}}]}, {"text": {"en": "Teach Mara tomorrow, when the first day's faults are known ($300)", "es": "Formar a Mara mañana, cuando se conozcan los fallos del primer día (300 $)"}, "after": {"en": "Jules starts a list of faults. It will be the first page of the course.", "es": "Jules empieza una lista de fallos. Será la primera página del curso."}, "do": [{"do": "learn", "worker": 0, "kind": 1, "in": 195, "wait": 400, "after": {"en": "Mara has passed the course and assembles the first orders.", "es": "Mara ha aprobado el curso y monta sus primeros pedidos."}}]}]},
+        {"at": 75, "prompt": {"en": "The seller's people pack up. From now on the machines are yours. Who looks after them?", "es": "El equipo del vendedor recoge sus cosas. Desde ahora las máquinas son vuestras. ¿Quién las cuida?"}, "options": [{"text": {"en": "Nobody yet: they are new, and there is a guarantee", "es": "De momento nadie: son nuevas y hay garantía"}, "after": {"en": "The guarantee pays for parts. It does not pay for the orders that wait.", "es": "La garantía paga las piezas. No paga los pedidos que esperan."}, "do": [{"do": "care_round", "wear": 9999, "wait": 580, "in": 1}]}, {"text": {"en": "Jules: up to $500 a day, and any worn machine may be stopped for a service", "es": "Jules: hasta 500 $ al día, y puede parar cualquier máquina gastada para revisarla"}, "after": {"en": "Jules wants to know what counts as worn. You agree on a number of working minutes.", "es": "Jules quiere saber qué es «gastada». Acordáis un número de minutos de trabajo."}, "do": [{"do": "care_round", "wear": 80, "wait": 580, "in": 1}]}, {"text": {"en": "The seller's technician: one visit for all machines, tomorrow morning", "es": "El técnico del vendedor: una visita para todas las máquinas, mañana por la mañana"}, "after": {"en": "The visit is booked. The technician will do the machines one after another, whether they need it or not.", "es": "La visita queda reservada. El técnico hará las máquinas una tras otra, lo necesiten o no."}, "do": [{"do": "care_round", "wear": 9999, "wait": 580, "in": 1}, {"do": "service_idle", "role": "gm", "station": 0, "free": true, "in": 150, "wait": 60, "told": true}, {"do": "service_idle", "role": "gm", "station": 1, "free": true, "in": 155, "wait": 60, "told": true}, {"do": "service_idle", "role": "gm", "station": 2, "free": true, "in": 160, "wait": 60, "told": true}]}]},
+        {"at": 112, "prompt": {"en": "On your round you see a strip of tape on the hand sensor of the assembly press. The sensor no longer sees anything. \"It stopped the press eleven times this morning,\" says Ren, \"and there was never a hand near it.\"", "es": "En tu ronda ves una tira de cinta sobre el sensor de la prensa de montaje. El sensor ya no ve nada. «Esta mañana paró la prensa once veces», dice Ren, «y nunca había una mano cerca»."}, "options": [{"text": {"en": "Write to everybody today: the sensor stays on, and taping it over will have consequences", "es": "Escribir hoy a todos: el sensor se queda encendido, y taparlo tendrá consecuencias"}, "after": {"en": "The message is clear. It says nothing about the eleven stops, and the press runs on.", "es": "El mensaje es claro. No dice nada de las once paradas, y la prensa sigue en marcha."}, "do": [{"do": "report", "worker": 1, "station": 1, "hazard": "Guard fault", "note": "Hand sensor taped over, written rule sent"}, {"do": "conversation", "worker": 2, "topic": "performance", "approach": "forceful"}]}, {"text": {"en": "Stop the press until the seller has sent a better sensor: that takes an hour and a half", "es": "Parar la prensa hasta que el vendedor mande un sensor mejor: hora y media"}, "after": {"en": "The press stands still. The seller is surprised that anybody noticed.", "es": "La prensa se queda parada. Al vendedor le sorprende que alguien se haya dado cuenta."}, "do": [{"do": "make_safe", "worker": 1, "station": 1, "hazard": "Guard fault", "note": "Hand sensor taped over"}, {"do": "lead_fix", "worker": 1, "station": 1, "in": 90}]}, {"text": {"en": "Stop the press, and have Ren show Jules when it trips; it starts again once the sensor works", "es": "Parar la prensa y que Ren muestre a Jules cuándo salta; arranca de nuevo cuando el sensor funcione"}, "after": {"en": "It was the light from the window. Jules turns the sensor a little and tests it with a stick. That takes twenty minutes.", "es": "Era la luz de la ventana. Jules gira un poco el sensor y lo prueba con un palo. Lleva veinte minutos."}, "do": [{"do": "make_safe", "worker": 1, "station": 1, "hazard": "Guard fault", "note": "Hand sensor taped over"}, {"do": "conversation", "worker": 2, "topic": "performance", "approach": "listen_first"}, {"do": "lead_fix", "worker": 1, "station": 1, "in": 20}]}]},
+        {"at": 226, "prompt": {"en": "Day 2. Yesterday {kept_today} of eight orders left on time. The seller is back with new controls for the saw and for the inspection machine, $500 each, at this price only today. The chief executive has heard good things.", "es": "Día 2. Ayer salieron a tiempo {kept_today} de ocho pedidos. Vuelve el vendedor con controles nuevos para la sierra y para la máquina de inspección, 500 $ cada uno, a este precio solo hoy. La dirección general ha oído cosas buenas."}, "options": [{"text": {"en": "Take both: one kind of controls everywhere is easier to run", "es": "Quedarse los dos: un solo tipo de control en todas partes es más fácil de llevar"}, "after": {"en": "Each machine will stand still for a quarter of an hour, as soon as it is free.", "es": "Cada máquina se parará un cuarto de hora, en cuanto quede libre."}, "do": [{"do": "upgrade", "station": 0, "free": true, "in": 1, "wait": 90}, {"do": "upgrade", "station": 2, "free": true, "in": 1, "wait": 90}]}, {"text": {"en": "Take one, for the inspection machine, and compare it with the saw for a month", "es": "Quedarse uno, para la máquina de inspección, y compararla un mes con la sierra"}, "after": {"en": "The seller would rather have sold two. You will know more in a month than the seller does now.", "es": "El vendedor habría preferido vender dos. Dentro de un mes sabrás más de lo que sabe hoy el vendedor."}, "do": [{"do": "upgrade", "station": 2, "free": true, "in": 1, "wait": 90}]}, {"text": {"en": "Take none: one day proves nothing, and first you write down what would make you stop", "es": "Ninguno: un día no demuestra nada, y antes escribes qué te haría parar"}, "after": {"en": "The price goes up tomorrow. On one page there are now three figures, and what you will do if they are not reached.", "es": "Mañana sube el precio. En una hoja hay ahora tres cifras, y lo que harás si no se alcanzan."}, "do": []}]}
+      ],
+      "play_best": [1, 2, 1, 2, 2],
+      "play_goals": [
+        {"id": "orders", "fact": "kept", "at_least": 15, "text": {"en": "At least 15 orders leave on time in three days", "es": "Al menos 15 pedidos salen a tiempo en tres días"}},
+        {"id": "bank", "fact": "bank", "at_least": 12000, "text": {"en": "At the end there is at least $12,000 in the bank", "es": "Al final hay al menos 12.000 $ en el banco"}},
+        {"id": "skills", "fact": "assemblers", "at_least": 3, "text": {"en": "At least three people can work where the new technology is", "es": "Al menos tres personas saben trabajar donde está la nueva tecnología"}},
+        {"id": "sensor", "fact": "unexposed", "at_least": 1, "text": {"en": "Nobody works at the press while its sensor is taped over", "es": "Nadie trabaja en la prensa mientras su sensor está tapado"}}
+      ],
+      "play_debrief": {"en": "Three days: {kept} orders left on time, and ${bank} is in the bank. People who can assemble: {assemblers}.\n\nChoosing the technology took you a minute. Everything after that was about what it changes: who can work with it, who looks after it, and what people do when it gets in their way. No price list has a line for these things.\n\nTape over a sensor is a message. It says that the device and the work do not fit together. It is dangerous all the same, so the machine has to stop first, and the question of who did it can wait. The person who put the tape there knows best what is wrong.\n\nA bet needs two things on paper before it starts: the figure you hope for, and the figure at which you stop. Later on, the money already spent will argue for going on.", "es": "Tres días: {kept} pedidos salieron a tiempo, y hay {bank} $ en el banco. Personas que saben montar: {assemblers}.\n\nElegir la tecnología te llevó un minuto. Todo lo demás trataba de lo que cambia: quién sabe usarla, quién la cuida y qué hace la gente cuando le estorba. Ninguna lista de precios tiene una línea para eso.\n\nUna cinta sobre un sensor es un mensaje. Dice que el aparato y el trabajo no encajan. Aun así es peligrosa, de modo que primero hay que parar la máquina, y la pregunta de quién fue puede esperar. Quien puso la cinta es quien mejor sabe qué falla.\n\nUna apuesta necesita dos cosas por escrito antes de empezar: la cifra que esperas y la cifra con la que paras. Más tarde, el dinero ya gastado pedirá seguir."},
+      "play_also": [
+        {"fact": "kept_today", "at_most": 1, "en": "\n\nThe saw is the newest thing in the hall, and it stands at a step that nobody was waiting for. Orders waited for assembly before, and they still do. Left on time on day 1: {kept_today}.", "es": "\n\nLa sierra es lo más nuevo de la nave, y está en un paso al que nadie esperaba. Los pedidos esperaban al montaje, y siguen esperando. Salidos a tiempo el día 1: {kept_today}."},
+        {"fact": "faster_machine", "at_least": 1, "en": "\n\nThe new controls were the small bet: $500, and a quarter of an hour of standstill. The bench is faster now. It is still the only one, and when it stops, everything stops.", "es": "\n\nEl control nuevo fue la apuesta pequeña: 500 $ y un cuarto de hora de parada. Ahora el banco va más rápido. Sigue siendo el único, y cuando se para, se para todo."},
+        {"fact": "exposed_minutes", "at_least": 1, "en": "\n\nFor {exposed_minutes} minutes people worked at the press with a sensor that saw nothing. Your message was clear, and the tape stayed where it was. It kept the orders moving, and so nobody mentioned it again.", "es": "\n\nDurante {exposed_minutes} minutos se trabajó en la prensa con un sensor que no veía nada. Tu mensaje era claro, y la cinta siguió en su sitio. Así los pedidos seguían avanzando, y por eso nadie volvió a mencionarlo."},
+        {"fact": "held_minutes", "at_least": 60, "en": "\n\nThe press stood still for {held_minutes} minutes, and nobody was in danger. The reason was the light from the window. Ren could have shown it to you while you waited for the seller.", "es": "\n\nLa prensa estuvo parada {held_minutes} minutos, y nadie corrió peligro. La causa era la luz de la ventana. Ren podría habértela mostrado mientras esperabas al vendedor."},
+        {"fact": "voice_2", "at_most": 40, "en": "\n\nRen had told you openly about the tape, and got a warning in writing. Ren's readiness to speak up went from 50 to {voice_2} out of 100. It is a score in a game, not a measure of a real person.", "es": "\n\nRen te había hablado abiertamente de la cinta y recibió un aviso por escrito. Su disposición a hablar pasó de 50 a {voice_2} sobre 100. Es una puntuación del juego, no mide a una persona real."},
+        {"fact": "assemblers", "at_most": 2, "en": "\n\nStill only two people can assemble. The handbook is in very good condition, because nobody has had time to open it.", "es": "\n\nSiguen siendo solo dos las personas que saben montar. El manual está en muy buen estado, porque nadie ha tenido tiempo de abrirlo."},
+        {"fact": "breakdowns", "at_least": 2, "en": "\n\nMachines broke down {breakdowns} times. A guarantee answers the question of who pays. It does not say who looks after the machine before it stops.", "es": "\n\nLas máquinas se averiaron {breakdowns} veces. Una garantía responde a quién paga. No dice quién cuida la máquina antes de que se pare."}
+      ],
+      "play_tradeoffs": [
+        {"choice": {"en": "Buy what is really new", "es": "Comprar lo que es de verdad nuevo"}, "gain": {"en": "You are ahead of the others, if it works out.", "es": "Vas por delante de los demás, si sale bien."}, "cost": {"en": "You are the first to find out what it cannot do.", "es": "Eres quien descubre primero lo que no sabe hacer."}},
+        {"choice": {"en": "Buy more of what people know", "es": "Comprar más de lo que la gente conoce"}, "gain": {"en": "It works from the first day.", "es": "Funciona desde el primer día."}, "cost": {"en": "You stay where you are, only with more of it.", "es": "Te quedas donde estás, solo que con más."}},
+        {"choice": {"en": "Teach a third person", "es": "Formar a una tercera persona"}, "gain": {"en": "The new technology no longer hangs on two people.", "es": "La nueva tecnología ya no depende de dos personas."}, "cost": {"en": "During the course, that person's own work waits.", "es": "Durante el curso, el trabajo propio de esa persona espera."}}
+      ]
     },
     "chief_executive_officer": {
       "epic": 451,

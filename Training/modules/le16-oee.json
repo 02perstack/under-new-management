@@ -58,7 +58,7 @@
 			"type": "professional institute",
 			"url": "https://www.lean.org/lexicon-terms/overall-equipment-effectiveness/",
 			"jurisdiction": "United States",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Ng Corrales, L. del C., Lambán, M. P., Hernandez Korner, M. E. and Royo, J. (University of Zaragoza and Technological University of Panama), 'Overall Equipment Effectiveness: Systematic Literature Review and Overview of Different Approaches', Applied Sciences 10(18), 2020, article 6469, section 1",
@@ -66,7 +66,7 @@
 			"type": "university",
 			"url": "https://www.mdpi.com/2076-3417/10/18/6469",
 			"jurisdiction": "Spain",
-			"checked": "2026-12-21"
+			"checked": "2026-12-23"
 		},
 		{
 			"cite": "Almashaqbeh, S. and Munive Hernandez, E. (The Hashemite University and University of Bradford), 'Evaluation and Improvement of a Plastic Production System Using Integrated OEE Methodology: A Case Study', Management Systems in Production Engineering 32(3), 2024, pp. 450-463",
@@ -99,6 +99,14 @@
 			"url": "https://www.diva-portal.org/smash/get/diva2:1797378/FULLTEXT01.pdf",
 			"jurisdiction": "Sweden",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Vorne Industries, OEE.com, 'OEE Calculation: Definitions, Formulas, and Examples', web page, undated, read December 2026, worked example",
+			"status": "confirmed",
+			"type": "industry",
+			"url": "https://www.oee.com/calculating-oee/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -1089,6 +1097,10 @@
 								"eq": true
 							},
 							{
+								"metric": "ok.qual_pct",
+								"eq": true
+							},
+							{
 								"metric": "ok.oee_pct",
 								"eq": true
 							}
@@ -1172,17 +1184,17 @@
 				"es": "Arreglar lo que todos notan"
 			},
 			"explain": {
-				"en": "Money goes where the recoverable minutes per dollar are, not where the noise is.",
-				"es": "El dinero va donde hay más minutos recuperables por dólar, no donde hay más ruido."
+				"en": "Everyone sees a breakdown, but fixing them takes half the budget and wins back 12 minutes. Money goes where it wins back the most minutes per dollar.",
+				"es": "Una avería la ve todo el mundo, pero arreglarlas se lleva la mitad del presupuesto y recupera 12 minutos. El dinero va donde recupera más minutos por dólar."
 			},
 			"exposed_by": [
 				"s4"
 			],
 			"detect": {
-				"any": [
+				"all": [
 					{
-						"metric": "crit.demand",
-						"eq": false
+						"metric": "pick.l1.action",
+						"eq": "fix"
 					}
 				]
 			}
@@ -1254,6 +1266,10 @@
 				"status": "confirmed"
 			},
 			{
+				"cite": "Almashaqbeh, S. and Munive Hernandez, E. (The Hashemite University and University of Bradford), 'Evaluation and Improvement of a Plastic Production System Using Integrated OEE Methodology: A Case Study', Management Systems in Production Engineering 32(3), 2024, pp. 450-463",
+				"status": "confirmed"
+			},
+			{
 				"cite": "Ylipää, T., Skoogh, A., Bokrantz, J. and Gopalakrishnan, M. (Chalmers University of Technology), 'Identification of maintenance improvement potential using OEE assessment', International Journal of Productivity and Performance Management 66(1), 2017, pp. 126-143, abstract (repository record)",
 				"status": "confirmed"
 			},
@@ -1263,6 +1279,10 @@
 			},
 			{
 				"cite": "Kumar, A. and Sahu, A. (Uppsala University), Calculation and Analysis of Overall Equipment Effectiveness (OEE), master's thesis, September 2023, section 2 on OEE and the six big losses",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Vorne Industries, OEE.com, 'OEE Calculation: Definitions, Formulas, and Examples', web page, undated, read December 2026, worked example",
 				"status": "confirmed"
 			}
 		],

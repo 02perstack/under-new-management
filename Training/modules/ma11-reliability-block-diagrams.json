@@ -91,6 +91,14 @@
       "url": "https://www.ntnu.edu/documents/624876/1277591044/ccf.pdf",
       "jurisdiction": "Norway",
       "checked": "2026-12-21"
+    },
+    {
+      "cite": "Reliable Media and Ramsey, M., 'How to Calculate MTBF and MTTR', Reliamag, last updated 7 December 2026: 714 h and 3.33 h give an inherent availability of 99.54%; 1,040 scheduled hours with 5 failures give 205 h, 3 h and 15 h down",
+      "status": "confirmed",
+      "type": "trade article",
+      "url": "https://reliamag.com/topics/guides/how-to-calculate-mtbf-mttr",
+      "jurisdiction": "United States",
+      "checked": "2026-12-23"
     }
   ],
   "disagreements": [
@@ -120,6 +128,10 @@
       {
         "en": "Units are independent unless a common cause is named, a standby switches perfectly and repairs do not wait for a crew. The beta factor splits each pump's chance of failure into an independent part and a part that stops both. Mission reliability and availability are different quantities and are not mixed. In the standby plan the gains of separate standbys are added, which slightly understates two together.",
         "es": "Las unidades son independientes salvo que se indique una causa común, la reserva conmuta perfectamente y las reparaciones no esperan a un equipo. El factor beta divide la probabilidad de fallo de cada bomba en una parte independiente y otra que detiene las dos. La fiabilidad de misión y la disponibilidad son magnitudes distintas y no se mezclan. En el plan de reservas se suman las ganancias de cada reserva, lo que se queda algo corto cuando hay dos."
+      },
+      {
+        "en": "Published examples checked: both reliability examples and the availability of one unit (Reliamag, 99.54%). The yearly value of a standby is this module's own sum.",
+        "es": "Ejemplos publicados comprobados: los dos de fiabilidad y la disponibilidad de una unidad (Reliamag, 99,54 %). El valor anual de una reserva es una suma propia del módulo."
       }
     ]
   },

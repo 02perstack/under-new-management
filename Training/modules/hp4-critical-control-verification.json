@@ -46,8 +46,8 @@
 			"id": "create",
 			"bloom": "create",
 			"text": {
-				"en": "Write a verification record and hold list for a job the player has not seen, from the supervisor's account.",
-				"es": "Escribir un registro de verificación y una lista de retenciones para un trabajo que el jugador no ha visto, a partir del relato del supervisor."
+				"en": "Write a control plan for a second site: the critical control for each hazard that can kill, how it is checked in the field and who owns it.",
+				"es": "Escribir un plan de controles para otro sitio: el control crítico de cada peligro que puede matar, cómo se comprueba en campo y quién responde de él."
 			}
 		}
 	],
@@ -112,6 +112,10 @@
 			{
 				"en": "Selleck and colleagues define implementation and effectiveness ratios from incident reports; this module does not compute them.",
 				"es": "Selleck y sus colegas definen ratios de implantación y eficacia a partir de informes de incidentes; este módulo no los calcula."
+			},
+			{
+				"en": "The method as taught here has no calculation: records are marked, not computed. The check intervals in the first case are an invented site rule.",
+				"es": "El método, tal como se enseña aquí, no tiene cálculo: los registros se marcan, no se calculan. Los intervalos de comprobación del primer caso son una regla inventada del sitio."
 			}
 		]
 	},
@@ -136,7 +140,21 @@
 			"task": {
 				"type": "register",
 				"register": "controls"
-			}
+			},
+			"sheet": [
+				{
+					"en": "Site rule: lock checked every shift, gas daily, anchor every six months, interlock monthly, valve weekly.",
+					"es": "Regla del sitio: bloqueo cada turno, gas cada día, anclaje cada seis meses, enclavamiento cada mes, válvula cada semana."
+				},
+				{
+					"en": "Isolation lock: tried and signed this shift. Gas test: reading written down today.",
+					"es": "Bloqueo: probado y firmado en este turno. Prueba de gas: lectura anotada hoy."
+				},
+				{
+					"en": "Anchor check: last record is eight months old. Interlock: passed its test this month. Relief valve: check recorded this week.",
+					"es": "Anclaje: el último registro tiene ocho meses. Enclavamiento: superó su prueba este mes. Válvula de alivio: comprobación anotada esta semana."
+				}
+			]
 		},
 		{
 			"id": "o1",
@@ -179,8 +197,8 @@
 				"es": "Dos retenciones independientes"
 			},
 			"brief": {
-				"en": "A tank entry has three checks. The gas reading is not recorded. The crane inspection tag is out of date. The fire extinguisher is checked. Mark each check's evidence state and whether it holds work. Then say what happens if the gas reading is recorded but the crane tag stays out of date.",
-				"es": "Una entrada a un tanque tiene tres comprobaciones. La lectura de gas no está registrada. La etiqueta de inspección de la grúa está caducada. El extintor está comprobado. Marca el estado de evidencia de cada comprobación y si retiene el trabajo. Luego di qué pasa si la lectura de gas se registra pero la etiqueta de la grúa sigue caducada."
+				"en": "A tank entry has three checks. Mark each check's evidence state and whether it holds work. Then decide the entry itself for later today, when the gas reading has been recorded but the crane tag is still out of date.",
+				"es": "Una entrada a un tanque tiene tres comprobaciones. Marca el estado de evidencia de cada una y si retiene el trabajo. Luego decide sobre la entrada misma para más tarde hoy, cuando la lectura de gas ya esté anotada pero la etiqueta de la grúa siga caducada."
 			},
 			"data": {},
 			"imperfect": {
@@ -190,7 +208,21 @@
 			"task": {
 				"type": "register",
 				"register": "holds"
-			}
+			},
+			"sheet": [
+				{
+					"en": "Gas reading: the reading sheet is blank.",
+					"es": "Lectura de gas: la hoja de lectura está en blanco."
+				},
+				{
+					"en": "Crane inspection tag: ran out last month.",
+					"es": "Etiqueta de inspección de la grúa: caducó el mes pasado."
+				},
+				{
+					"en": "Fire extinguisher: checked and signed this week.",
+					"es": "Extintor: comprobado y firmado esta semana."
+				}
+			]
 		},
 		{
 			"id": "a1",
@@ -371,7 +403,21 @@
 		"task": {
 			"type": "register",
 			"register": "ladder"
-		}
+		},
+		"sheet": [
+			{
+				"en": "Ladder: the inspection tag on it is dated this month.",
+				"es": "Escalera: su etiqueta de inspección tiene fecha de este mes."
+			},
+			{
+				"en": "Anchor: the supervisor says it was load tested; no record can be found.",
+				"es": "Anclaje: el supervisor dice que se probó con carga; no aparece ningún registro."
+			},
+			{
+				"en": "Rescue plan: posted at the gate, drawn for the layout before the new roof plant was built.",
+				"es": "Plan de rescate: publicado en la entrada, hecho para la distribución anterior a los equipos nuevos de la cubierta."
+			}
+		]
 	},
 	"registers": {
 		"controls": {
@@ -653,6 +699,13 @@
 						"en": "Fire extinguisher check",
 						"es": "Comprobación del extintor"
 					}
+				},
+				{
+					"id": "h4",
+					"label": {
+						"en": "The entry, once the gas reading is recorded and the crane tag is still out of date",
+						"es": "La entrada, con la lectura de gas ya anotada y la etiqueta de la grúa aún caducada"
+					}
 				}
 			],
 			"answer": {
@@ -709,6 +762,24 @@
 						"why": {
 							"en": "Verified with current evidence.",
 							"es": "Verificado con evidencia vigente."
+						}
+					},
+					"h4.evidence": {
+						"accept": [
+							"stale"
+						],
+						"why": {
+							"en": "The crane tag is still out of date, so the evidence for the entry as a whole is too.",
+							"es": "La etiqueta de la grúa sigue caducada, así que la evidencia de la entrada completa también lo está."
+						}
+					},
+					"h4.hold": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Clearing the gas hold leaves the crane hold standing. The entry waits for both.",
+							"es": "Resolver la retención del gas deja en pie la de la grúa. La entrada espera a las dos."
 						}
 					}
 				}
@@ -1491,8 +1562,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.c3.hold",
-						"eq": false
+						"metric": "pick.c3.hold",
+						"eq": "no"
 					}
 				]
 			}
@@ -1513,8 +1584,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.h2.hold",
-						"eq": false
+						"metric": "pick.h4.hold",
+						"eq": "no"
 					}
 				]
 			}
@@ -1535,8 +1606,11 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.l2.evidence",
-						"eq": false
+						"metric": "pick.l2.evidence",
+						"in": [
+							"current",
+							"stale"
+						]
 					}
 				]
 			}
@@ -1558,12 +1632,37 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.fatal",
-						"eq": false
+						"metric": "pick.train.direct",
+						"eq": "yes"
 					},
 					{
-						"metric": "ok.train.direct",
-						"eq": false
+						"metric": "pick.sign.direct",
+						"eq": "yes"
+					},
+					{
+						"metric": "pick.rules.direct",
+						"eq": "yes"
+					},
+					{
+						"metric": "pick.roof.action",
+						"in": [
+							"training",
+							"sign"
+						]
+					},
+					{
+						"metric": "pick.shredder.action",
+						"in": [
+							"training",
+							"sign"
+						]
+					},
+					{
+						"metric": "pick.truck.action",
+						"in": [
+							"training",
+							"sign"
+						]
 					}
 				]
 			}

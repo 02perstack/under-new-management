@@ -1178,12 +1178,25 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 		outcome_line(L.t("Ghost rerun" if kind=="rerun" else "Ghost snapshot"),ghost.on_time(),scale,Color("785f93"))
 
 	var s: Dictionary=host.model.s
-	var pairs: Array=[[str(on_time),L.t("On time")],[str(late),L.t("Late") if ghost==null else L.f("Late · Ghost %d",ghost.s.late)],[str(open_orders),L.t("Open")]]
+	var pairs: Array=[[str(on_time),L.t("On time")],[str(late),L.t("Delivered late") if ghost==null else L.f("Delivered late · Ghost %d",ghost.s.late)],[str(open_orders),L.t("Open")]]
 	if ghost!=null:
 		pairs.append([str(s.completed),L.f("Shipped · Ghost %d",ghost.s.completed)])
 		pairs.append([L.signed_money(int(s.cash-ghost.s.cash)),L.t("Cash vs Ghost")])
 	host.hud.set_figures(report_totals,pairs)
 
+
+## The first thing to read on a finished shift: the result in one sentence, then its cause and one thing to try.
+func shift_verdict(result: String, cause: String) -> void:
+	if result.is_empty(): return
+	var line=note(comparison,result,UiTheme.BUTTER_TINT)
+	line.name="ShiftVerdict"
+	line.add_theme_font_override("font",UiTheme.heading_font())
+	line.add_theme_font_size_override("font_size",host.hud.figure_body+LEAD_SIZE)
+	comparison.move_child(line,0)
+	if cause.is_empty(): return
+	var why=note(comparison,cause,UiTheme.WARN_TINT)
+	why.name="ShiftCause"
+	comparison.move_child(why,1)
 
 func district_award() -> void:
 	var win=cell(comparison,L.t("DISTRICT CONTRACT FULFILLED")+"    /    "+L.money(int(host.model.s.cash)),"ffce78","392912")

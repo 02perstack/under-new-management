@@ -16,8 +16,10 @@ As of 20 December 2026, the production-operator day has interactive moments and 
 
 * **No one who does the job has checked any role.** `review.status` is `not checked by a person who does the job`; the test
   rejects any other value, and code never changes it. Issue criterion 5 of each role stays open.
-* The original ten roles cite sources by publisher, title and number with `read_in_this_build: false`; their wording was
-  not re-read and is not quoted. The thirty draft roles also cite public guidance read on 16 December 2026
+* Six of the original ten roles (production operator, team leader, plant manager, maintenance manager, quality manager and
+  finance controller) had their sources read on 23 December 2026. ISO standards that could not be opened were replaced by
+  public pages, and wording the sources did not support was corrected. The other four still cite sources with
+  `read_in_this_build: false`. The thirty draft roles also cite public guidance read on 16 December 2026
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
@@ -111,4 +113,16 @@ Three scripted role days reuse the environment rollup (ACC-317), difficult conve
 
 ### Executive and engineering role drafts (#486, #492–494, #471, #475)
 
-Six scripted exercises reuse existing delegation (ACC-250), commercial quote economics (ACC-220/226), capital comparison and commissioning (ACC-222/223), quarterly board pack (ACC-316), paired ledger strategy comparison (ACC-1542) and revisioned product configuration. Owner delegation has a bounded spend; CCO compares bids and rotates future payment terms; CTO compares capital options and records a planned capability; CEO freezes targets, reads an incomplete quarter and compares copied strategies; product engineer saves a compatible future revision without mutating existing orders; systems manager uses equipment commissioning as a limited readiness analogy. Market exits, long-term business survival, digital access/security/software migration, detailed customer acceptance, and multi-year strategy effects are not yet simulated by these exercises. O*NET occupational descriptions consulted 16 December 2026; authority and safety statements are exercise constraints, not jurisdiction-specific advice. No practitioner review or interactive role UI claimed. Local Cairn and Godot checks unavailable; CI and independent review remain required. Added on 22 December 2026: the small business owner (three days: a machine bought before customers pay, a spending limit for someone else, a customer to turn down) and the chief executive (one quarter in four parts: a number for the board, an upkeep limit, and a danger nobody may mention) can also be played on screen. So can the product design engineer (see above). The other three stay scripts.
+Six scripted exercises reuse existing delegation (ACC-250), commercial quote economics (ACC-220/226), capital comparison and commissioning (ACC-222/223), quarterly board pack (ACC-316), paired ledger strategy comparison (ACC-1542) and revisioned product configuration. Owner delegation has a bounded spend; CCO compares bids and rotates future payment terms; CTO compares capital options and records a planned capability; CEO freezes targets, reads an incomplete quarter and compares copied strategies; product engineer saves a compatible future revision without mutating existing orders; systems manager uses equipment commissioning as a limited readiness analogy. Market exits, long-term business survival, digital access/security/software migration, detailed customer acceptance, and multi-year strategy effects are not yet simulated by these exercises. O*NET occupational descriptions consulted 16 December 2026; authority and safety statements are exercise constraints, not jurisdiction-specific advice. No practitioner review or interactive role UI claimed. Local Cairn and Godot checks unavailable; CI and independent review remain required. Added on 22 December 2026: the small business owner (three days: a machine bought before customers pay, a spending limit for someone else, a customer to turn down) and the chief executive (one quarter in four parts: a number for the board, an upkeep limit, and a danger nobody may mention) can also be played on screen. So can the product design engineer (see above), and since the same day the chief commercial officer and the chief technology officer (see below).
+
+### Directors' days to play (#489, #490, #492, #493, #495)
+
+Added on 22 December 2026, as drafts that no one who does these jobs has checked. Each has five decisions, four goals and two or more ways to meet them all; the simulation decides, and the debrief tells what the player could not see.
+
+* **Operations director** (two days): a better bench, a promise and a near miss each start in one plant and concern the other. Only Hillside runs in the simulation; Riverside reaches the player as calls and reports.
+* **Chief financial officer** (three days): two investment proposals, a cushion, a cut in upkeep and one number for the owners.
+* **Chief commercial officer** (three days): prices, terms and which customer gets a promise. Entering and leaving markets is not simulated (owner's decision on #492).
+* **Chief technology officer** (three days): a choice between three machines, then training, upkeep, a sensor somebody taped over, and a second offer. The sensor is told in words; in the simulation it is a guard fault at the assembly machine.
+* **Board director** (three days): one question for each paper.
+
+In all of them customers pay in the end, because the simulation has no bad debts, and the scores for readiness to speak up are game values.
