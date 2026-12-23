@@ -173,6 +173,7 @@ static func open_shift(model) -> void:
 	var cost: int=price(model,problem,problem.answer)
 	if cost>0 and model.s.cash<cost:
 		problem.answer=""
+		cost=0
 		model.log_event("There was no cash left for what you prepared. Today's problem stands as announced.")
 	if cost>0 and problem.answer!="other": model.spend(cost,"upkeep") # bought material pays for itself in buy_material
 	problem.paid=cost
