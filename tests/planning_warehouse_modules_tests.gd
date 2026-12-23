@@ -313,5 +313,8 @@ func wa2() -> void:
 	check(fails.call("f1",[2,1,3,2,3,1,1]).is_empty() and fails.call("f1",[3,1,2,3,2,1,1]).is_empty() and fails.call("f1",[2,1,2,3,2,1,1]).is_empty(),"WA2 f1: different rounds pass")
 	check(fails.call("f1",[1,1,2,2,3,1,3])==["crit.walk"],"WA2 f1: trays as they came walk too far "+str(fails.call("f1",[1,1,2,2,3,1,3])))
 	check(Module.check_task(m,"s2",{"state":{"cells":plans.s2,"order":[]}},"es").criteria[2].text.ends_with("= 240."),"WA2 create: the player sees the metres of each round")
+	var one: Dictionary={}
+	for i in 8: one["o%d.round" % (i+1)]="r1"
+	check(Module.check_task(m,"s2",{"state":{"cells":one,"order":[]}},"en").criteria[2].text.ends_with("Yours: 140."),"WA2 create: one round is not shown as a sum")
 	slips(m,"s4")
 	finish(m,file,p,plans)
