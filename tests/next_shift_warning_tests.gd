@@ -101,6 +101,12 @@ func run() -> void:
 	for frame in 20:
 		if int(model.s.supply.spares)==0: game._process(0.31)
 	assert(int(model.s.supply.spares)==1 and game.selected_station==0 and game.status.text.contains("Press Repair… on its card"),"%d %s" % [game.selected_station,game.status.text])
+	# A page the player has open stays open: only the status line speaks then.
+	game.selected_station=1
+	game.inventory_panel.show()
+	game.set_status("")
+	game.point_at_repair(false)
+	assert(game.inventory_panel.visible and game.selected_station==1 and game.status.text.contains("Press Repair… on its card"),"%d %s" % [game.selected_station,game.status.text])
 	game.running=false
 	for key in ["%d machines have broken down and you have %d of the spare parts they need.","%s has broken down and your spare part is here. Press Repair… on its card.","BEFORE THE NEXT SHIFT","%s: next shift's orders need %d. You have %d and %d on order.","%s has broken down and you have no spare part. It stays stopped until you order one and repair it.","%s has run %d of the %d minutes after which it can break down, and you have no spare part.","Order from Materials and purchasing before you continue.","The next shift has what it needs. Go back and continue."]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)

@@ -1173,14 +1173,16 @@ func business_action(method: String) -> void:
 
 ## A broken machine stays down until somebody presses Repair, so a new shift and the arrival of a spare part open its card.
 ## At a new shift this comes after refresh(), which announces the goal on the same line.
-func point_at_repair() -> void:
+## `interrupt` false: an open page or tool stays as it is, and only the status line says so.
+func point_at_repair(interrupt: bool=true) -> void:
 	if int(model.s.get("supply",{}).get("spares",0))==0 or model.s.has(Model.Maintenance.KEY): return # a technician has work orders
 	for index in model.s.stations.size():
 		var station: Dictionary=model.s.stations[index]
 		if not station.get("broken",false) or int(station.get("service_left",0))>0: continue
-		selected_station=index
-		set_floor_drawer("machine",false)
-		refresh()
+		if interrupt or not (moving or build_kind>=0 or placement_tool.site_tool_active() or session_panels.panels().any(func(panel): return panel.visible)):
+			selected_station=index
+			set_floor_drawer("machine",false)
+			refresh()
 		set_status(L.f("%s has broken down and your spare part is here. Press Repair… on its card.",L.dynamic(model.station_name(station))))
 		return
 
@@ -2319,7 +2321,7 @@ func _process(delta) -> void:
 			model.tick()
 			if ghost!=null: ghost.tick()
 			inventory_surface.after_tick()
-			if int(model.s.get("supply",{}).get("spares",0))>parts: point_at_repair()
+			if int(model.s.get("supply",{}).get("spares",0))>parts: point_at_repair(false)
 			var adoption: Dictionary=model.s.get("plan_adoption",{})
 			if not adoption.is_empty() and model.s.minute==adoption.review_at:
 				adoption.observed_on_time=model.on_time()
