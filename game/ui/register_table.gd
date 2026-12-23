@@ -17,6 +17,7 @@ var spec: Dictionary={}
 var state: Dictionary={}
 var lang: String="en"
 var last_result: Dictionary={}
+var refused: String="" ## why the last entry was not taken; the check says it once instead of marking the old value
 var grid: GridContainer
 var feedback: VBoxContainer
 var controls: Dictionary={}
@@ -126,8 +127,7 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 			control=picker
 		"number":
 			var box:=LineEdit.new()
-			# typed_number reads this back when the box loses focus.
-			box.text="" if current==null else str(current).trim_suffix(".0").replace(".",L.decimal_mark())
+			box.text="" if current==null else L.typed_text(current)
 			box.placeholder_text="—"
 			box.text_submitted.connect(func(text: String): enter_number(row,col_id,text,box))
 			box.focus_exited.connect(func(): enter_number(row,col_id,box.text,box))
@@ -165,8 +165,8 @@ func rank_buttons(row: String, position: int, row_text: String) -> Control:
 
 ## Enters a value; refused entries are shown in the feedback area and the cell keeps its old value.
 func enter(row: String, col_id: String, value) -> void:
-	var refusal: String=Reg.set_cell(spec,state,row,col_id,value)
-	if refusal!="": show_message(L.t(refusal))
+	refused=L.t(Reg.set_cell(spec,state,row,col_id,value))
+	if refused!="": show_message(refused)
 	else:
 		clear_message()
 		refresh_computed()
@@ -175,10 +175,12 @@ func enter(row: String, col_id: String, value) -> void:
 func enter_number(row: String, col_id: String, text: String, box: LineEdit) -> void:
 	var value: Variant=L.typed_number(text)
 	if text.strip_edges()!="" and value==null:
-		show_message(L.t("Enter a number."))
+		refused=L.number_help(text)
+		show_message(refused)
 		box.text=""
 		Reg.set_cell(spec,state,row,col_id,null)
 		return
+	if value!=null: box.text=L.typed_text(value) # the player sees what was read
 	if state.cells.get(Reg.key(row,col_id),null)==value: return
 	enter(row,col_id,value)
 
@@ -200,7 +202,15 @@ func sort_rows() -> void:
 	rebuild()
 	changed.emit()
 
+## The refusal to show, once.
+func take_refusal() -> String:
+	var told: String=refused
+	refused=""
+	return told
+
 func check_now() -> void:
+	var told: String=take_refusal()
+	if told!="": return show_message(told)
 	last_result=Reg.check(spec,state,lang)
 	show_result(last_result)
 	checked.emit(last_result)

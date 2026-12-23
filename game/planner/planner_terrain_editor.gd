@@ -5,7 +5,6 @@ const LengthBox=preload("res://game/ui/length_box.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Terrain=preload("res://game/sim/planner_terrain.gd")
 const Vehicles=preload("res://game/sim/vehicles.gd")
-const Units=preload("res://game/sim/units.gd")
 const L=preload("res://game/ui/localization.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 var editor
@@ -168,7 +167,7 @@ func button_for(parent: Control, key: String, caption: String, action: Callable)
 func record_from_form() -> Dictionary:
 	var record={"name":region_name.text.strip_edges(),"kind":"yard" if kind.selected==0 else "ramp","bounds":[int(fields.x.value),int(fields.y.value),int(fields.w.value),int(fields.h.value)],"surface":"paved" if surface.selected==0 else "gravel"}
 	if kind.selected==1:
-		var parsed=Units.parse_length(rise.text)
+		var parsed=LengthBox.typed(rise.text)
 		if parsed.has("error"): return {"error":L.t("Enter a ramp rise with a length unit, for example 20 cm or 8 in.")}
 		record.rise_cm=roundi(float(parsed.mm)/10.0)
 		record.direction=["east","west","north","south"][direction.selected]

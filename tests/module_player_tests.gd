@@ -100,6 +100,14 @@ func run() -> void:
 	var page: Node=box.get_parent().get_parent()
 	check(find(dialog,"TaskRibbon").get_index()<find(dialog,"TaskCard").get_index() and find(dialog,"TaskCard").get_index()<find(dialog,"CheckButton").get_index(),"ACC-3746: the task leads, then its facts, then the work")
 	check(find(dialog,"InstructorPack").get_index()==page.get_child_count()-1,"ACC-3746: the answers come last")
+	for unread in ["8.000","three hundred"]: # refused with the right form; the attempt is not used up
+		box.text=unread
+		find(dialog,"CheckButton").pressed.emit()
+		await process_frame
+		check(find(dialog,"Refused")!=null and find(dialog,"Refused").text.contains("8,000" if unread=="8.000" else "12,345.5") and game.model.s.get(Modules.KEY,{}).get("framework-example",{}).get("attempts",[]).is_empty(),"an entry that cannot be read is not marked: "+unread)
+	box.text="8,000"
+	box.focus_exited.emit()
+	check(box.text=="8000","the box shows what was read: "+box.text)
 	box.text="300"
 	find(dialog,"CheckButton").pressed.emit()
 	await process_frame

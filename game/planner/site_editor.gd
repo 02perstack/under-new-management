@@ -369,7 +369,7 @@ func calibrate_underlay(text: String) -> String:
 	var draft=read_draft()
 	if not draft.is_empty() and draft.site.get("locked",false): return Sound.refused(self,LOCKED)
 	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
-	var parsed: Dictionary=Units.parse_length(text)
+	var parsed: Dictionary=LengthBox.typed(text)
 	if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
 	if tile<=0 or underlay==null or int(parsed.tenths)<=0: return Sound.refused(self,"Load an image and set the tile size first.")
 	var across: float=float(parsed.tenths)/tile
@@ -395,7 +395,7 @@ func set_floor_size(width_text: String, depth_text: String) -> String:
 	var tiles: Array=[]
 	var over: Array=[]
 	for text in [width_text,depth_text]:
-		var parsed: Dictionary=Units.parse_length(text)
+		var parsed: Dictionary=LengthBox.typed(text)
 		if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
 		var count: int=ceili(float(parsed.tenths)/tile)
 		if count<Scenario.Model.MIN_SITE_SIZE or count>Scenario.Model.MAX_SITE_SIZE:
@@ -405,7 +405,7 @@ func set_floor_size(width_text: String, depth_text: String) -> String:
 	width_input.value=tiles[0]
 	height_input.value=tiles[1]
 	resize_site()
-	return L.f("Floor set to %d × %d tiles. Rounded up by %s across and %s deep.",[tiles[0],tiles[1],Units.format_mm(over[0]),Units.format_mm(over[1])])
+	return L.f("Floor set to %d × %d tiles. Rounded up by %s across and %s deep.",[tiles[0],tiles[1],LengthBox.shown(over[0]),LengthBox.shown(over[1])])
 
 func store_underlay() -> void:
 	var draft=read_draft()
@@ -435,11 +435,11 @@ func restore_underlay(site: Dictionary) -> void:
 func check_underlay(text: String) -> String:
 	var draft=read_draft()
 	var tile: int=0 if draft.is_empty() else site_tile_tenths(draft.site)
-	var parsed: Dictionary=Units.parse_length(text)
+	var parsed: Dictionary=LengthBox.typed(text)
 	if parsed.has("error"): return Sound.refused(self,Localization.t(parsed.error))
 	if tile<=0 or underlay==null or int(parsed.tenths)<=0: return Sound.refused(self,"Load an image and set the tile size first.")
 	var apart: float=absf(underlay_span.y*tile-int(parsed.tenths))*100.0/int(parsed.tenths)
-	var verdict: String=L.f("The image reads %s deep; you measured %s (%.1f%% apart).",[Units.format_mm(roundi(underlay_span.y*tile)),Units.format_mm(int(parsed.tenths)),apart])
+	var verdict: String=L.f("The image reads %s deep; you measured %s (%.1f%% apart).",[LengthBox.shown(roundi(underlay_span.y*tile)),LengthBox.shown(int(parsed.tenths)),apart])
 	return verdict+" "+Localization.t("The calibration holds." if apart<=2.0 else "Check the width again, or the picture is stretched or skewed.")
 
 ## A tool dialog that stays open on OK until its action succeeds; its first child is the content column.
@@ -1893,7 +1893,7 @@ func change_tile_units(index: int) -> void:
 
 ## Typed lengths in any unit ("10 ft 6 in", "3.2 m") set the tile size and keep the exact value.
 func type_tile_length(text: String) -> void:
-	var parsed: Dictionary=Units.parse_length(text)
+	var parsed: Dictionary=LengthBox.typed(text)
 	if parsed.has("error"):
 		feedback.text=Sound.refused(self,Localization.t(parsed.error))
 		return
@@ -1901,7 +1901,7 @@ func type_tile_length(text: String) -> void:
 		feedback.text=Sound.refused(self,Localization.t("Enter a tile from 25 to 500 cm (0.82 to 16.41 ft)."))
 		return
 	show_tile_scale(roundi(float(parsed.tenths)/100.0),int(parsed.tenths))
-	feedback.text=Localization.f("Tile size %s. Apply the site size to keep it.",Units.format_mm(int(parsed.tenths)))
+	feedback.text=Localization.f("Tile size %s. Apply the site size to keep it.",LengthBox.shown(int(parsed.tenths)))
 
 func show_tile_scale(tile_cm: int, tenths: int=0) -> void:
 	typed_tenths=tenths if tenths>0 and roundi(float(tenths)/100.0)==tile_cm else 0
@@ -1909,7 +1909,7 @@ func show_tile_scale(tile_cm: int, tenths: int=0) -> void:
 	tile_size_input.max_value=16.41 if imperial_tiles else 500.0
 	var exact_cm: float=typed_tenths/100.0 if typed_tenths>0 else float(tile_cm)
 	tile_size_input.set_value_no_signal(exact_cm/CM_PER_FOOT if imperial_tiles else float(tile_cm))
-	if tile_length_input!=null: tile_length_input.text=Units.format_mm(typed_tenths) if typed_tenths>0 else ""
+	if tile_length_input!=null: tile_length_input.text=LengthBox.shown(typed_tenths) if typed_tenths>0 else ""
 	tile_size_input.get_line_edit().accessibility_name="Tile size in feet" if imperial_tiles else "Tile size in centimetres"
 	tile_size_input.tooltip_text=(
 		"Use 0.82-16.41 ft per tile, or zero for an unscaled plan. The saved scale rounds to the nearest centimetre."

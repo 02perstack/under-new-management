@@ -4,6 +4,7 @@ extends RefCounted
 ## laid out at its real width this shrinks it to its contents, caps it at the screen and recentres it.
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
+const NumberBox=preload("res://game/ui/length_box.gd")
 const MARGIN=16
 
 ## Shows a dialog that removes itself when cancelled or closed: the usual end of a short confirmation.
@@ -19,6 +20,9 @@ static func watch(tree: SceneTree) -> void:
 	tree.node_added.connect(added)
 
 static func added(node: Node) -> void:
+	if node is SpinBox and not node.has_meta("typing_watched"):
+		node.set_meta("typing_watched",true)
+		NumberBox.watch_typing(node)
 	if node is Popup: grow(node)
 	if not (node is AcceptDialog or node is Popup) or node is FileDialog: return
 	var ref: WeakRef=weakref(node)

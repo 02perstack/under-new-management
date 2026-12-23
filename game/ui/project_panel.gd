@@ -83,7 +83,7 @@ static func parse(kind: String, text: String):
 	text=text.strip_edges()
 	if kind=="optional": return text
 	if text.is_empty(): return null
-	if kind=="int": return text.to_int() if text.is_valid_int() else null
+	if kind=="int": return L.typed_whole(text)
 	if kind=="number": return L.typed_number(text)
 	if kind=="list": return Array(text.split(",",false)).map(func(s): return s.strip_edges())
 	if kind=="evidence" or kind=="strata":
@@ -93,8 +93,9 @@ static func parse(kind: String, text: String):
 			if words.size()<(3 if kind=="strata" else 2): return null
 			if kind=="evidence": rows.append([words[0]," ".join(words.slice(1))])
 			else:
-				if not words[-2].is_valid_int() or not words[-1].is_valid_int(): return null
-				rows.append([" ".join(words.slice(0,-2)),words[-2].to_int(),words[-1].to_int()])
+				var counts: Array=[L.typed_whole(words[-2]),L.typed_whole(words[-1])]
+				if null in counts: return null
+				rows.append([" ".join(words.slice(0,-2)),counts[0],counts[1]])
 		return rows
 	return text
 
@@ -160,6 +161,7 @@ static func show_project(dialogs, main, id: int) -> void:
 				var value=f[3] if f[2]=="fixed" else (inputs[f[0]].get_selected_metadata() if f[2]=="choice" else parse(f[2],inputs[f[0]].text))
 				if value==null:
 					error="Fill in: %s" % f[1]
+					if f[2]=="number" and inputs[f[0]].text.strip_edges()!="": error+="\n"+L.number_help(inputs[f[0]].text)
 					break
 				data[f[0]]=value
 			if error.is_empty(): error=R.step(main.model,id,step_name,data)

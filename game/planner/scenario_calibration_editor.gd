@@ -66,10 +66,11 @@ func saved_note() -> String:
 
 func apply() -> void:
 	var limit: String=tolerance.text.strip_edges()
-	if not limit.is_empty() and not (limit.is_valid_float() and float(limit)>=0):
+	var most: Variant=L.typed_number(limit)
+	if not limit.is_empty() and (most==null or most<0):
 		feedback.text=Sound.refused(self,"The error limit is a number of zero or more.")
 		return
-	var result: Dictionary=Fit.calibrate(editor.source.text,rows.text,metric.get_item_metadata(metric.selected),float(limit) if not limit.is_empty() else -1.0)
+	var result: Dictionary=Fit.calibrate(editor.source.text,rows.text,metric.get_item_metadata(metric.selected),most if most!=null else -1.0)
 	if result.has("error"):
 		feedback.text=Sound.refused(self,result.error)
 		return

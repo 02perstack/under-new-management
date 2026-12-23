@@ -2934,6 +2934,8 @@ const UI={
 	"That column is worked out for you.":"Esa columna se calcula sola.",
 	"That text is too long.":"Ese texto es demasiado largo.",
 	"Enter a number.":"Escribe un número.",
+	"Enter a number like %s.":"Escribe un número como %s.",
+	"%s can mean two numbers. Write %s or %s.":"%s puede ser dos números. Escribe %s o bien %s.",
 	"Enter a number within the allowed range.":"Escribe un número dentro del rango permitido.",
 	"Choose one of the listed options.":"Elige una de las opciones de la lista.",
 	"Choose one of the listed scores.":"Elige una de las puntuaciones de la lista.",
