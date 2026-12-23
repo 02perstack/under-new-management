@@ -1,11 +1,12 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules on records you can trust: SU14 (invoice matching), ACC-4800.
+## Method modules on records you can trust: SU14 (invoice matching) and SU17 (cycle counts), ACC-4800 and ACC-4801.
 ## The helpers come from the planning and warehouse suite. Published examples are asserted as printed; the module's own cases
 ## are worked out again here from the papers, not read from the answers.
 
 func run() -> void:
 	su14()
-	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800" % checks)
+	su17()
+	if failures.is_empty(): print("PASS: stock records modules %d checks: ACC-4800, ACC-4801" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func su14() -> void:
@@ -61,4 +62,60 @@ func su14() -> void:
 	var loose: Dictionary=judge(m,"s4",plan.call({"rent":"two","small":"two","parts":"two","repair":"two","new":"two"}))
 	var strict: Dictionary=judge(m,"s4",plan.call({"rent":"three","small":"three","parts":"three","repair":"three","new":"three"}))
 	check(not loose["crit.loss"] and loose["crit.time"] and strict["crit.loss"] and not strict["crit.time"],"SU14 create: the same check for every bill fails, light or full")
+	finish(m,file,p,{"s4":lean})
+
+func su17() -> void:
+	var file:="su17-cycle-counting.json"
+	var p: Dictionary=Walk.walk(self,file,4,false)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Trusted Institute prints 2,000 x 12 + 3,000 x 4 + 5,000 x 2 = 46,000 counts a year and 184 a day over 250 days.
+	var work: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(work.year==2000*12+3000*4+5000*2 and work.year==46000 and work.day==184 and work.day==work.year/250 and work.light==(2000*4+3000*2+5000)/250.0 and work.people==ceilf(work.day*5/400),"SU17 s1: the published workload "+str(work))
+	# GAO-02-447G, key factor 12: accurate records x 100 / records counted. [limit, price, record, count]
+	var shelves: Array=[[0,0,40,40],[0,30,30,29],[0.03,0,200,195],[0.03,8,100,96],[0.03,20,50,54],[0.05,0,250,241],[0.05,0,100,100],[0.05,0,6000,5760],[0.05,3,60,54],[0.05,0,900,900]]
+	var bad: Array=shelves.filter(func(s): return absf(s[3]-s[2])>s[0]*s[2])
+	var worth: Array=bad.map(func(s): return (s[3]-s[2])*s[1])
+	var seen: Dictionary=Walk.right(Module.scenario(m,"s2"))
+	check(seen.acc==100.0*(10-bad.size())/10 and seen.strict==10.0*shelves.filter(func(s): return s[2]==s[3]).size() and worth.reduce(func(a,b): return a+b)==0 and seen.gross==worth.reduce(func(a,b): return a+absf(b),0.0) and is_equal_approx(seen.three,pow(seen.acc/100,3)*100),"SU17 s2: ten shelves, no net difference, "+str(seen))
+	# What the record must change by now: what stands in the building, in the unit of the record, less what the record says by now.
+	for pair in [["s3",{"bear":[52,40+12],"glove":[20*12,240],"s10":[76,80],"s12":[54,50],"filt":[18+12,30],"hose":[452,500],"gear":[6,6],"drill":[51,60]}],["f1",{"band":[15*10,150],"oxy":[4+2,6],"adren":[9,12],"mask":[250,200+50],"g7":[90,100],"g8":[110,100],"torch":[6,8]}]]:
+		var cells: Dictionary=right_cells(m,pair[0])
+		check(cells.size()==pair[1].size()*2,"SU17 %s: every shelf is marked" % pair[0])
+		for r in pair[1]: check(cells[r+".fix"]==pair[1][r][0]-pair[1][r][1],"SU17 %s %s: the record changes by %s" % [pair[0],r,cells[r+".fix"]])
+		slips(m,pair[0])
+	# s4: 43 of the 3,125 plans fit both limits. Every one removes at least one cause; none leaves the machine stoppers for a year.
+	var names: Array=["year","quarter","month","yearfix","quarterfix"]
+	var groups: Array=["dear","alike","small","stop","cut"]
+	var rules: Array=Module.scenario(m,"s4").task.criteria
+	var fit: int=0
+	var sound: bool=true
+	for i in 3125:
+		var picks: Array=[]
+		var n: int=i
+		for g in groups:
+			picks.append(names[n%5])
+			n/=5
+		var hours: float=0
+		var loss: float=0
+		for j in 5:
+			hours+=rules[0].amounts[groups[j]][picks[j]]
+			loss+=rules[1].amounts[groups[j]][picks[j]]
+		if hours<=rules[0].max and loss<=rules[1].max:
+			fit+=1
+			sound=sound and picks.any(func(x): return x.ends_with("fix")) and picks[3]!="year" and picks[1]!="month" and picks[2]!="month"
+	check(fit==43 and sound,"SU17 create: %d plans fit, and no wrong idea is among them" % fit)
+	var plan=func(picks: Array) -> Dictionary:
+		var cells: Dictionary={}
+		for j in 5:
+			cells[groups[j]+".do"]=picks[j]
+			cells[groups[j]+".reason"]="It saves more than another count."
+		return cells
+	var lean: Dictionary=plan.call(["yearfix","yearfix","year","quarterfix","yearfix"])
+	for cells in [lean,plan.call(["quarter","quarterfix","year","quarterfix","quarterfix"])]:
+		var r: Dictionary=judge(m,"s4",cells)
+		check(r["crit.hours"] and r["crit.loss"] and r["crit.why"],"SU17 create: two different plans pass")
+	var count_only: Dictionary=judge(m,"s4",plan.call(["month","month","month","month","month"]))
+	var once: Dictionary=judge(m,"s4",plan.call(["year","year","year","year","year"]))
+	check(not count_only["crit.hours"] and not once["crit.loss"] and once["crit.hours"],"SU17 create: counting everything every month, or once a year, fails")
 	finish(m,file,p,{"s4":lean})
