@@ -37,6 +37,12 @@ const GOOD={
 	"su14-invoice-matching":{"s4":{"check":{"rent":"two","small":"inv","parts":"three","repair":"three","new":"three"}}},
 	"su16-lead-time-variation":{"s4":{"way":{"bearing":"steady","motor":"steady","film":"b95","seal":"b95","pump":"promise"}}},
 	"su17-cycle-counting":{"s4":{"do":{"dear":"yearfix","alike":"yearfix","small":"year","stop":"quarterfix","cut":"yearfix"}}},
+	"pj1-critical-path":{
+		"s3":{"cut":{"off":0,"out":2,"floor":1,"crate":0,"cable":0,"panel":1,"place":0,"wire":1,"test":0}},
+		"s4":{"start":{"cool":0,"old":3,"duct":3,"roof":11,"new":7,"panel":3,"join":11,"fan":14,"burn":16}}},
+	"fi7-weekly-cash-forecast":{
+		"s3":{"do":{"norte":"leave","sur":"agree","lease":"agree","loan":"leave","guard":"leave"}},
+		"s4":{"how":{"deposit":"some","split":"none","loan":"lot","stock":"none"}}},
 	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
@@ -53,6 +59,10 @@ const WRONG={
 	"ma1-asset-criticality":{"c1":[{"palletiser.task":"none","filler.task":"service"}]},
 	"le16-oee":{"s4":[{"l1.action":"fix","l2.action":"leave","l4.action":"leave"}]},
 	"wa4-putaway-replenishment":{"s3":[{"gloves.max":80}],"f1":[{"water.max":84}]},
+	"pj1-critical-path":{
+		"s3":[{"cable.cut":4},{"floor.cut":4,"out.cut":0,"panel.cut":0,"wire.cut":0}],
+		"s4":[{"new.start":5},{"roof.start":3,"fan.start":9}]},
+	"fi7-weekly-cash-forecast":{"s4":[{"deposit.how":"lot","loan.how":"none"}]},
 	"wa5-stock-rotation":{
 		"s5":[{"d2.B":0,"d2.A":30,"d4.A":10,"d6.R":0,"d6.B":20},{"d4.R":30,"d4.A":10,"d6.R":0,"d6.A":20},{"d9.D":0,"d9.C":30}],
 		"f1":[{"d2.S":0,"d2.Q":5,"d3.Q":1,"d3.S":4},{"d4.U":0,"d4.Q":1,"d4.S":3}]},

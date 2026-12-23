@@ -47,6 +47,13 @@ static func spans(heading: String, rows: Array, waits: Array, now: int):
 	if not waits.is_empty(): chart.legend.append([2,2,L.t("Waiting")])
 	return chart
 
+## A plan's jobs on one clock that starts at 0, `rows` as method_module.gd:_bars gives them: filled bars have no spare time.
+static func network(heading: String, rows: Array):
+	var ends: float=rows.reduce(func(most,row): return maxf(most,row.to),0.0)
+	var chart=new("spans",heading,{"rows":rows,"waits":[],"now":ceili(ends),"start":0,"across":"Hours from the start","bar":"hour %d to %d"})
+	chart.legend=[[0,1,L.t("No spare time")],[1,5,L.t("Has spare time")]]
+	return chart
+
 ## One total split into its parts: [name, minutes].
 static func parts(heading: String, split: Array):
 	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)
@@ -248,7 +255,7 @@ func remember(at: Vector2, text: String) -> void:
 
 func draw_spans() -> void:
 	var rows: Array=data.rows
-	var start: int=rows.reduce(func(least,row): return mini(least,row.from),data.now)
+	var start: int=rows.reduce(func(least,row): return mini(least,row.from),data.get("start",data.now))
 	for minute in data.waits: start=mini(start,minute)
 	var span: float=maxf(1.0,data.now-start)
 	var names: float=minf(size.x*0.36,rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)
@@ -258,7 +265,7 @@ func draw_spans() -> void:
 		var minute: int=roundi(start+span*step/4.0)
 		draw_line(Vector2(x.call(minute),area.position.y),Vector2(x.call(minute),area.end.y),GRID,1.0)
 		write(str(minute),Vector2(x.call(minute)-words*3.0,area.end.y+line_height()*0.9),words*6.0,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
-	write(L.t("Simulated minute"),Vector2(area.position.x,area.end.y+line_height()*1.8),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	write(L.t(data.get("across","Simulated minute")),Vector2(area.position.x,area.end.y+line_height()*1.8),area.size.x,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
 	for i in rows.size():
 		var row: Dictionary=rows[i]
 		var y: float=area.position.y+line_height()*(i+0.5)
@@ -266,7 +273,7 @@ func draw_spans() -> void:
 		var bar:=Rect2(x.call(row.from),y-words*0.45,maxf(3.0,x.call(row.to)-x.call(row.from)),words*0.9)
 		if row.open: draw_rect(bar.grow(-1.0),INKS[1],false,2.0)
 		else: draw_rect(bar,INKS[0])
-		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.f("minute %d to %d",[row.from,row.to])]])
+		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.f(data.get("bar","minute %d to %d"),[row.from,row.to])]])
 	for minute in data.waits: mark(2,Vector2(x.call(minute),area.end.y),INKS[2])
 
 func draw_parts() -> void:

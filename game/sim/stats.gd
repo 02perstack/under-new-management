@@ -271,10 +271,34 @@ static func mrp(gross: Array, scheduled: Array, on_hand: float, lead: int, lot: 
 		else: out.past_due+=planned
 	return out
 
+## Critical path of `tasks` {id: {time, after: [ids that must finish first]}} (Hendrickson, Project Management for Construction,
+## 10.3; Beasley, OR-Notes). Every task starts at 0 or when the last one before it is done; nothing limits people or tools.
+## {finish, critical: [ids without spare time, by start], tasks: {id: {early, end, late, float}}} or {"error"}: `early` and
+## `late` are the starts that keep the finish, `float` the total float between them.
+static func critical_path(tasks: Dictionary) -> Dictionary:
+	var out: Dictionary={"finish":0.0,"critical":[],"tasks":{}}
+	var order: Array=[]
+	while order.size()<tasks.size():
+		var ready: Array=tasks.keys().filter(func(id): return not id in order and tasks[id].get("after",[]).all(func(before): return before in order))
+		if ready.is_empty(): return {"error":"A task waits for itself or for a task that is not in the plan."}
+		for id in ready:
+			var early: float=tasks[id].get("after",[]).reduce(func(most,before): return maxf(most,out.tasks[before].end),0.0)
+			out.tasks[id]={"early":early,"end":early+float(tasks[id].time)}
+			out.finish=maxf(out.finish,out.tasks[id].end)
+		order.append_array(ready)
+	for id in order: out.tasks[id].late=out.finish-float(tasks[id].time)
+	order.reverse()
+	for id in order:
+		for before in tasks[id].get("after",[]): out.tasks[before].late=minf(out.tasks[before].late,out.tasks[id].late-float(tasks[before].time))
+	for id in order: out.tasks[id].float=out.tasks[id].late-out.tasks[id].early
+	out.critical=tasks.keys().filter(func(id): return out.tasks[id].float<0.000001)
+	out.critical.sort_custom(func(a,b): return out.tasks[a].early<out.tasks[b].early)
+	return out
+
 # ---- by name, so module data can name its reference answer -----------------------------------------------------------
 
 ## Functions a module's data may call by name. Each takes one array of arguments.
-const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg","mrp"]
+const NAMED=["mtbf","mean","stdev","percentile","mttr","availability","eoq","npv","life_cycle_cost","z_for_service","normal_cdf","ahp_weight","failure_cost","imr","age_interval","xbar_r","capability","pooled_sd","gauge_rr","takt","percent","safety_distance","sling_leg","mrp","critical_path"]
 
 ## {"value": float} or {"error": text}. Only scalar functions are reachable by name; use the typed functions for records.
 ## Analytic Hierarchy Process weights from a pairwise comparison matrix (geometric mean of each row, normalised), with
@@ -346,5 +370,8 @@ static func call_named(name: String, args: Array) -> Dictionary:
 		"mrp": # [gross, scheduled, on hand, lead, lot, safety, key, period from 1]
 			var plan=mrp(args[0],args[1],float(args[2]),int(args[3]),float(args[4]),float(args[5])).get(str(args[6]),NAN) if args.size()==8 and args[0] is Array and args[1] is Array else NAN
 			value=plan if not plan is Array else plan[int(args[7])-1] if int(args[7])>=1 and int(args[7])<=plan.size() else NAN
+		"critical_path": # [tasks, "finish"] or [tasks, "early", "end", "late" or "float", task]
+			var net: Dictionary=critical_path(args[0]) if args.size() in [2,3] and args[0] is Dictionary else {}
+			value=net.get("tasks",{}).get(str(args[2]),{}).get(str(args[1]),NAN) if args.size()==3 else (net.get("finish",NAN) if args.size()==2 and str(args[1])=="finish" else NAN)
 	if not ok(value): return {"error":"Those inputs do not fit %s." % name}
 	return {"value":float(value)}
