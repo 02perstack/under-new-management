@@ -2002,56 +2002,76 @@
       "research": {
         "duties": [
           {
-            "text": "Directs financial activities such as preparing budgets, financial reports and cash forecasts for decision makers.",
+            "text": "Directs budgets, financial statements and forecasts of the financial position, and monitors cash flow and reserves.",
             "source": "onet-11-3031-01"
           },
           {
-            "text": "A cash flow forecast sets expected receipts and payments by period, separately from profit.",
-            "source": "bvic-forecast"
+            "text": "A cash flow forecast puts receipts and payments in the month the cash moves, because cash is not the same as profit.",
+            "source": "bw-forecast"
           }
         ],
         "rhythm": [
           {
-            "text": "Regular reconciliation of actual cash against the forecast, with the forecast rolled forward each period.",
-            "source": "bvic-forecast"
+            "text": "Compares actual cash with the forecast, revises the months that remain when the difference matters, and looks at cash at least weekly.",
+            "source": "bw-forecast"
           }
         ],
         "authority": [
           {
-            "text": "Cash flows are classified as operating, investing or financing; borrowing and repaying principal are financing, not expense.",
+            "text": "Cash flows are classified as operating, investing or financing, and borrowings belong to financing.",
             "source": "ifrs-ias-7"
+          },
+          {
+            "text": "Repaying loan principal is a financing cash flow, while interest expense is counted under operating.",
+            "source": "openstax-16-2"
           }
         ],
         "safety": [
           {
-            "text": "Top management provides the resources the safety system needs, so safety spending is not a lever to close a cash gap.",
-            "source": "iso-45001"
+            "text": "OSHA recommends that management provides the resources the safety programme needs and builds them into budgets. The game therefore does not offer safety spending as a way to close a cash gap.",
+            "source": "osha-rp-2016"
           }
         ],
         "sources": [
           {
             "id": "onet-11-3031-01",
             "publisher": "U.S. Department of Labor, O*NET",
-            "title": "Summary report for 11-3031.01, Treasurers and Controllers",
-            "read_in_this_build": false
+            "title": "Treasurers and Controllers, 11-3031.01, updated 2026",
+            "url": "https://www.onetonline.org/link/summary/11-3031.01",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "bvic-forecast",
-            "publisher": "Business Victoria",
-            "title": "Cash flow forecasting (https://business.vic.gov.au/business-information/finance/cash-flow/cash-flow-forecasting)",
-            "read_in_this_build": false
+            "id": "bw-forecast",
+            "publisher": "Business Wales, Welsh Government",
+            "title": "Cashflow forecast, last updated 3 December 2026",
+            "url": "https://businesswales.gov.wales/node/8824",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
             "id": "ifrs-ias-7",
             "publisher": "IFRS Foundation",
-            "title": "IAS 7 Statement of Cash Flows (https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/)",
-            "read_in_this_build": false
+            "title": "IAS 7 Statement of Cash Flows, summary page",
+            "url": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           },
           {
-            "id": "iso-45001",
-            "publisher": "ISO",
-            "title": "ISO 45001:2018 Occupational health and safety management systems, clauses 5.1, 5.3 and 5.4",
-            "read_in_this_build": false
+            "id": "openstax-16-2",
+            "publisher": "OpenStax, Rice University",
+            "title": "Principles of Accounting, Volume 1: Financial Accounting, section 16.2, 2019",
+            "url": "https://openstax.org/books/principles-financial-accounting/pages/16-2-differentiate-between-operating-investing-and-financing-activities",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
+          },
+          {
+            "id": "osha-rp-2016",
+            "publisher": "U.S. OSHA",
+            "title": "Recommended Practices for Safety and Health Programs, OSHA 3885, October 2016",
+            "url": "https://www.osha.gov/sites/default/files/publications/OSHA3885.pdf",
+            "read_in_this_build": true,
+            "accessed": "2026-12-23"
           }
         ]
       },
