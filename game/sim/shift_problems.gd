@@ -7,15 +7,21 @@ const Draws=preload("res://game/sim/draws.gd")
 const Units=preload("res://game/sim/units.gd")
 const KEY="shift_problem"
 const FIRST_SHIFT=4
-const KINDS=["stop","away"]
+const KINDS=["stop","away","late"]
 ## What the player can choose in the evening, with its price in dollars. Paid when the shift opens, so a choice is free to change.
-const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360}}
+const ANSWERS={"stop":{"later":60,"tonight":360},"away":{"early":90,"teach":360},"late":{"fetch":0,"other":0}}
 ## Minutes the planned stop takes, by difficulty.
 const STOP_MINUTES=[45,60,75]
 ## Minutes from the opening until the person who is away is back, by difficulty; with "early" they are back after a third of it.
 const AWAY_MINUTES=[75,90,120]
+## Minutes every delivery of the late supplier comes later that shift, by difficulty.
+const LATE_MINUTES=[45,60,75]
+## Material a shift of regular orders uses; with this much in stock, a late lorry is no problem.
+const SHIFT_UNITS=16
+## Minutes the person who collects the material is away from the floor.
+const FETCH_MINUTES=60
 ## The whole numbers each kind keeps beside from and minutes.
-const FIELDS={"stop":["station","step"],"away":["worker","step","pupil"]}
+const FIELDS={"stop":["station","step"],"away":["worker","step","pupil"],"late":["supplier","material","lots","worker"]}
 ## A step counts as busy enough to hurt when each of its machines runs at least this share of the busiest step's minutes.
 const BUSY_PERCENT=60
 
@@ -83,6 +89,16 @@ static func draw(model, kind: String, pick: Callable) -> Dictionary:
 					if step not in model.s.workers[other].skills and (pupil<0 or int(model.s.workers[other].worked)<int(model.s.workers[pupil].worked)): pupil=other
 				if pupil>=0: people.append({"kind":kind,"worker":index,"step":step,"pupil":pupil,"name":worker.name,"from":0,"minutes":AWAY_MINUTES[difficulty(model)]})
 			if not people.is_empty(): return people[pick.call("person",people.size())]
+		"late":
+			# The supplier the player buys this shop's material from, on an evening when the stock does not cover a shift.
+			if not model.s.has("supply"): return {}
+			var material: int=int(model.s.business.sector)
+			var short: int=SHIFT_UNITS-model.usable_stock(material)
+			var crew: Array=range(model.s.workers.size()).filter(func(index): return not model.s.workers[index].has("departed"))
+			if short<=0 or crew.is_empty(): return {}
+			var supplier: int=model.supplier_for(material)
+			var driver: int=crew.reduce(func(least,index): return index if int(model.s.workers[index].worked)<int(model.s.workers[least].worked) else least,crew[0])
+			return {"kind":kind,"supplier":supplier,"material":material,"lots":ceili(float(short)/model.SUPPLY_LOT),"worker":driver,"name":model.SUPPLIERS[supplier].name,"from":model.SUPPLY_LEAD+2,"minutes":LATE_MINUTES[difficulty(model)]}
 	return {}
 
 ## The problem announced for the coming shift; {} while a shift runs, and for a finale or a replayed chapter, which have their own.
@@ -92,14 +108,21 @@ static func tomorrow(model) -> Dictionary:
 	if (progress.finale_ready and not progress.finished) or progress.has("replay_next"): return {}
 	return record(model).get("next",{})
 
-static func price(problem: Dictionary) -> int: return int(ANSWERS[problem.kind].get(problem.answer,0))
+## The supplier who is not late.
+static func other_supplier(problem: Dictionary) -> int: return 0 if int(problem.supplier)==1 else 1
+
+## What this answer costs. Bought material is priced by the supplier; the rest has a fixed price.
+static func price(model, problem: Dictionary, answer: String) -> int:
+	if answer=="other": return int(problem.lots)*model.material_quote(int(problem.material),other_supplier(problem))
+	return int(ANSWERS[problem.kind].get(answer,0))
 
 ## The player's evening choice; "" leaves the problem as it is.
 static func choose(model, answer: String) -> String:
 	var problem: Dictionary=tomorrow(model)
 	if problem.is_empty(): return "No problem is announced for the next shift."
 	if answer!="" and not ANSWERS[problem.kind].has(answer): return "Choose one of the answers on the card."
-	if answer!="" and model.s.cash<int(ANSWERS[problem.kind][answer]): return "You do not have the cash for this."
+	var cost: int=price(model,problem,answer)
+	if cost>0 and model.s.cash<cost: return "You do not have the cash for this."
 	problem.answer=answer
 	return "You leave tomorrow's problem as it is." if answer=="" else "Prepared for tomorrow. You pay when the next shift starts."
 
@@ -116,7 +139,14 @@ static func advance(model) -> void:
 static func watch(model, now: Dictionary) -> void:
 	if int(now.minutes)==0 or int(model.s.minute)-model.shift_start()!=int(now.from): return
 	for job in model.s.jobs:
-		if job.status not in ["Delivered","Consumed","In transit"] and int(now.step) in model.remaining_operations(job): now.hit.append(int(job.id))
+		if job.status in ["Delivered","Consumed","In transit"]: continue
+		var needs: bool=int(now.step) in model.remaining_operations(job) if now.has("step") else job.status=="Backlog" and not model.material_shortage(job).is_empty()
+		if needs: now.hit.append(int(job.id))
+
+## Minutes a purchase from this supplier takes longer today.
+static func extra_lead(model, supplier: int) -> int:
+	var now: Dictionary=record(model).get("now",{})
+	return int(now.minutes) if now.get("kind","")=="late" and int(now.supplier)==supplier else 0
 
 ## Called as a shift opens, after its orders are on the book.
 static func open_shift(model) -> void:
@@ -128,10 +158,12 @@ static func open_shift(model) -> void:
 	kept.erase("next")
 	var current: Dictionary=model.s.business.chapters.current
 	if int(problem.shift)!=int(model.s.business.shift) or current.kind==model.Chapters.FINALE or current.has("replay"): return
-	if problem.answer!="" and model.s.cash<price(problem):
+	var cost: int=price(model,problem,problem.answer)
+	if cost>0 and model.s.cash<cost:
 		problem.answer=""
 		model.log_event("There was no cash left for what you prepared. Today's problem stands as announced.")
-	if price(problem)>0: model.spend(price(problem),"upkeep")
+	if cost>0 and problem.answer!="other": model.spend(cost,"upkeep") # bought material pays for itself in buy_material
+	problem.paid=cost
 	problem.hit=[]
 	kept.now=problem
 	apply(model,problem)
@@ -139,6 +171,7 @@ static func open_shift(model) -> void:
 	if int(problem.minutes)>0: match problem.kind:
 		"stop": model.log_f("Today's known problem: %s stops from minute %d to minute %d.",[problem.name,problem.from,int(problem.from)+int(problem.minutes)])
 		"away": model.log_f("Today's known problem: %s is away until minute %d.",[problem.name,problem.minutes])
+		"late": model.log_f("Today's known problem: deliveries from %s come %d minutes late.",[problem.name,problem.minutes])
 
 static func apply(model, problem: Dictionary) -> void:
 	match problem.kind:
@@ -171,6 +204,17 @@ static func apply(model, problem: Dictionary) -> void:
 			var leave: Array=worker.get_or_add("personal_leave",[])
 			leave.append([model.shift_start(),model.shift_start()+int(problem.minutes)])
 
+		"late":
+			if problem.answer=="fetch":
+				problem.minutes=0
+				model.s.workers[int(problem.worker)].get_or_add("personal_leave",[]).append([model.shift_start(),model.shift_start()+FETCH_MINUTES])
+				return
+			for delivery in model.s.supply.incoming:
+				if delivery.get("supplier","")==problem.name: delivery.arrival+=int(problem.minutes)
+			if problem.answer=="other":
+				for lot in int(problem.lots): model.buy_material(int(problem.material),other_supplier(problem))
+			model.s.supply.incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
+
 ## What today's problem did, read from the orders themselves: how many still needed the step when it began, how many of
 ## those are late by no more than the problem lasted, and the money those lost. {} when the shift has no problem.
 static func result(model) -> Dictionary:
@@ -185,7 +229,7 @@ static func result(model) -> Dictionary:
 		if over<=0 or over>int(now.minutes): continue
 		late+=1
 		lost+=roundi(job.price*(100-model.MARKET_LATE_PERCENT)/(float(model.MARKET_LATE_PERCENT) if job.status=="Delivered" else 100.0))
-	return {"problem":now,"hit":now.hit.size(),"late":late,"lost":lost,"paid":price(now)}
+	return {"problem":now,"hit":now.hit.size(),"late":late,"lost":lost,"paid":int(now.paid)}
 
 ## Orders on time tomorrow with this answer, on a copy that gets the material its orders need and is then left alone.
 static func trial(model, answer: String) -> int:
@@ -221,5 +265,7 @@ static func valid_problem(state: Dictionary, problem, shift: int, open: bool) ->
 	if not problem.get("name") is String or problem.name.length()>80: return false
 	if not Units.whole(problem.get("from"),0,220) or not Units.whole(problem.get("minutes"),0,220): return false
 	if not FIELDS[problem.kind].all(func(field): return Units.whole(problem.get(field),0,100000)): return false
-	if problem.kind=="away" and maxi(int(problem.worker),int(problem.pupil))>=state.workers.size(): return false
+	if maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size(): return false
+	if problem.kind=="late" and (int(problem.supplier)>2 or int(problem.material)>2 or int(problem.lots)>2 or not state.has("supply")): return false
+	if open and not Units.whole(problem.get("paid"),0,1000000): return false
 	return not open or (problem.get("hit") is Array and problem.hit.all(func(id): return Units.whole(id,0,state.jobs.size()-1)))

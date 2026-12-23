@@ -37,6 +37,7 @@ func run() -> void:
 	saving(nights)
 	stop(nights[2])
 	away(nights[2])
+	late(nights[2])
 	for kind in Problems.KINDS: worth_it(nights[2],kind)
 	await card(nights[2])
 	for kind in Problems.KINDS:
@@ -148,6 +149,29 @@ func away(evening) -> void:
 	gone.s.workers[int(Problems.tomorrow(gone).worker)].departed={"minute":1,"shift":3,"cause":"test"}
 	gone.next_business_shift()
 	check(int(Problems.record(gone).now.minutes)==0,"somebody who has left the company cannot be away")
+
+func late(evening) -> void:
+	var arrivals: Dictionary={}
+	for answer in ["","fetch","other"]:
+		var model=with_kind(evening,"late")
+		var problem: Dictionary=Problems.tomorrow(model)
+		model.buy_material(int(problem.material),int(problem.supplier)) # ordered this evening
+		var cash: float=model.s.cash
+		var price: int=Problems.price(model,problem,answer)
+		Problems.choose(model,answer)
+		model.next_business_shift()
+		check(cash-model.s.cash==price and (price>0)==(answer=="other"),"the other supplier is paid as the shift opens: "+answer)
+		model.buy_material(int(problem.material),int(problem.supplier)) # and one more as the shift opens
+		arrivals[answer]=model.s.supply.incoming.map(func(delivery): return int(delivery.arrival)-model.shift_start())
+		check(model.s.supply.incoming.any(func(delivery): return delivery.supplier!=problem.name)==(answer=="other"),"only that answer buys elsewhere")
+		var driver: Dictionary=model.s.workers[int(problem.worker)]
+		check(model.within_worker_calendar(driver)==(answer!="fetch"),"who collects the material is off the floor")
+		check(model.state_problem().is_empty(),model.state_problem())
+	var delay: int=Problems.LATE_MINUTES[1]
+	check(arrivals[""]==arrivals.fetch.map(func(at): return at+delay),"both deliveries come later by the announced time: "+str(arrivals))
+	var stocked=evening.copy_model()
+	stocked.s.supply.stock[int(stocked.s.business.sector)]=Problems.SHIFT_UNITS
+	check(Problems.draw(stocked,"late",func(_purpose,_size): return 0).is_empty(),"a shop with a shift of stock has no problem with a late lorry")
 
 ## On the third evening of an ordinary run, the best answer must keep more promises than leaving the problem alone.
 func worth_it(evening, kind: String) -> void:

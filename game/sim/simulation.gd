@@ -1207,7 +1207,7 @@ func material_quote(kind: int, supplier: int) -> int:
 	return int(MATERIAL_PRICES[kind]*SUPPLY_LOT*int(agreed.get("percent",SUPPLIERS[supplier].percent))/100)
 
 func supplier_lead(supplier: int) -> int:
-	return int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))
+	return int(SupplierPerformance.agreed(self,supplier).get("lead",SUPPLIERS[supplier].lead))+ShiftProblems.extra_lead(self,supplier)
 
 ## The supplier the player set for this material from the comparison; Standard until then.
 func supplier_for(kind: int) -> int:

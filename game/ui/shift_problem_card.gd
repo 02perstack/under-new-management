@@ -17,6 +17,11 @@ const ANSWERS={
 		"early":["Pay for a taxi back","A taxi brings them back after a third of the time."],
 		"teach":["Teach %s tonight","An evening course. From tomorrow on, one more person can run this step."],
 	},
+	"late":{
+		"":["Leave it","It costs nothing tonight. Work starts when the material comes."],
+		"fetch":["Send %s to collect it","The material comes at the usual time, but this person is off the floor for the first hour."],
+		"other":["Buy from %s tonight","This supplier has its own price and is not late. What you already ordered still comes late."],
+	},
 }
 
 static func name_of(problem: Dictionary) -> String: return L.dynamic(str(problem.name))
@@ -35,6 +40,9 @@ static func announcement(model, problem: Dictionary) -> Array[String]:
 			var others: Array=model.s.workers.filter(func(worker): return worker.name!=problem.name and not worker.has("departed") and int(problem.step) in worker.skills)
 			return [L.f("%s is away for the first %s of the shift.",[problem.name,L.duration(int(problem.minutes))]),
 				L.f("Nobody else can run %s.",[step]) if others.is_empty() else L.f("Then only %s can run %s.",[others[0].name,step])]
+		"late":
+			return [L.f("Everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)]),
+				L.f("You have %d %s. A shift needs about %d.",[model.usable_stock(int(problem.material)),L.t(model.MATERIALS[int(problem.material)]),Problems.SHIFT_UNITS])]
 	return ["",""]
 
 ## The time on the wall clock this many minutes into the running shift.
@@ -53,6 +61,9 @@ static func today(model) -> String:
 		"away":
 			var line: String=L.f("Today: %s is away until %s.",[problem.name,clock(model,int(problem.minutes))])
 			return line+(" "+L.f("%s learned %s last night.",[model.s.workers[int(problem.pupil)].name,step_of(model,problem)]) if problem.answer=="teach" else "")
+		"late":
+			if problem.answer=="fetch": return L.f("Today: %s collects the material and is back at minute %d.",[model.s.workers[int(problem.worker)].name,Problems.FETCH_MINUTES])
+			return L.f("Today: everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)])
 	return ""
 
 ## The evening after: what the problem did to the orders and what the preparation cost.
@@ -66,6 +77,9 @@ static func outcome(model) -> String:
 			about=L.f("Today's stop of %s",[name_of(problem)])
 			if int(problem.minutes)==0: return L.f("%s did not happen: the machine was serviced last night, for %s.",[about,L.money(found.paid)])
 		"away": about=L.f("Today's absence of %s",[problem.name])
+		"late":
+			about=L.f("Today's late lorry of %s",[name_of(problem)])
+			if problem.answer=="fetch": return L.f("%s held nothing up: %s collected the material.",[about,model.s.workers[int(problem.worker)].name])
 	var line: String=L.f("%s: no late order can be traced to it.",[about])
 	# An order late by more than the problem lasted would have been late anyway.
 	if found.late>0: line=L.f("%s may have made %d orders late, by less than the problem lasted. Lost: %s.",[about,found.late,L.money(found.lost)])
@@ -74,7 +88,8 @@ static func outcome(model) -> String:
 ## The words of one answer's button.
 static func label_of(model, problem: Dictionary, answer: String) -> String:
 	var text: String=L.t(ANSWERS[problem.kind][answer][0])
-	return text % model.s.workers[int(problem.pupil)].name if text.contains("%s") else text
+	if not text.contains("%s"): return text
+	return text % (L.dynamic(model.SUPPLIERS[Problems.other_supplier(problem)].name) if answer=="other" else model.s.workers[int(problem.pupil if answer=="teach" else problem.worker)].name)
 
 ## Tomorrow tried on copies: answer -> orders on time. Forgotten when anything but the choice changes in the shop.
 static var tried: Dictionary={}
@@ -134,7 +149,7 @@ static func show(main) -> void:
 		button.name="Answer_"+(answer if answer!="" else "none")
 		button.toggle_mode=true
 		button.button_pressed=problem.answer==answer
-		var cost: int=int(Problems.ANSWERS[problem.kind].get(answer,0))
+		var cost: int=Problems.price(main.model,problem,answer)
 		button.text=label_of(main.model,problem,answer)+(" · "+L.money(cost) if cost>0 else "")
 		if tried.has(answer): button.text+="\n"+L.f("On a copy: %d on time",[int(tried[answer])])
 		button.tooltip_text=L.t(ANSWERS[problem.kind][answer][1])
