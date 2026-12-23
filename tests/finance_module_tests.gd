@@ -138,6 +138,9 @@ func run() -> void:
 	check(near(Stats.payback(pub5.flows_1).uniform_years,5.33,0.005) and near(expect_of(m5,"s4","payback"),5.33,0.001),"FI5 published: payback 5.33 years")
 	check(near(Stats.npv(pub5.flows_2,0.10),16640,10.0) and near(expect_of(m5,"s4","npv"),Stats.npv(pub5.flows_2,0.10),1.0),"FI5 published: NPV 16,640 (16,631 exactly)")
 	check(near(Stats.irr(pub5.flows_3).rate*100.0,8.0,0.001) and expect_of(m5,"s4","irr")==8.0,"FI5 published: IRR 8%")
+	# Published two rates: Penn State EME 801: -10, 21, -11 has an IRR at 0% and at 10%.
+	var twice: Array=[-10,21,-11]
+	check(near(Stats.npv(twice,0.0),0.0,0.0001) and near(Stats.npv(twice,0.10),0.0,0.0001) and Stats.irr(twice).status=="ambiguous","FI5 published: two IRRs, 0% and 10%")
 	for pair in [[[-30000,8000,8000,8000,8000],-4641],[[-100000,20000,30000,40000,80000],27669],[[-60000,25000,25000,25000],2171],[[-80000,30000,30000,30000,30000],15096]]:
 		check(near(Stats.npv(pair[0],0.10),pair[1],1.0),"FI5 s5: the plan's NPV %d matches the engine" % pair[1])
 	var cplan=func(picks: Array, reason: String) -> Dictionary:
