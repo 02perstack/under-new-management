@@ -494,6 +494,7 @@ var crew_home: Control
 var report_home: Control
 var short_message=false
 var directory=false
+var other_floor=false # the page plays a business of its own, so the clock, cash and orders of the player's floor are hidden
 var selected_person: Dictionary={}
 
 func note(parent: Control,message: String,tint: Color=UiTheme.PAPER) -> Label:
@@ -1000,6 +1001,7 @@ func set_report_style(kind: String, desk: String="") -> void:
 	report_header.text=kind
 	var paper: bool=kind=="SHIFT REPORT"
 	short_message=false
+	other_floor=false
 	directory=kind in ["FINANCE DESK","PEOPLE DESK","SAFETY AND QUALITY DESK","OUTBOUND DESK","PRODUCTION DESK"]
 	report_totals.visible=paper
 	comparison.visible=paper
@@ -1396,6 +1398,7 @@ func visibility_changed(panel: PanelContainer) -> void:
 		layout_panel(panel)
 		focus_panel.call_deferred(panel,true)
 	else:
+		if panel==host.report_panel and other_floor and host.hud!=null: host.hud.sync()
 		restore_floor_focus.call_deferred()
 
 func loop_focus(panel: PanelContainer, enter: bool) -> void:
