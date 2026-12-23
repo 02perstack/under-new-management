@@ -102,6 +102,10 @@
 			{
 				"en": "A constant failure rate, a fixed share of failures removed by service, and one year of costs. An expected safety cost is used to show the size of a loss; it is never a price at which a safety failure is accepted, and the cost method stops working there. The first scenario and the policy record are computed on the module's own numbers. The follow-up case runs on the same expected-loss calculation as the other maintenance modules (game/sim/module_consequence.gd), which is not the factory simulation: the game's planned-against-breakdown comparison (maintenance.gd) has no cost-of-failure or criticality input yet, so it is not connected.",
 				"es": "Una tasa de fallos constante, una parte fija de fallos eliminada por el servicio y un año de costes. El coste esperado de seguridad sirve para mostrar el tamaño de una pérdida; nunca es un precio al que se acepte un fallo de seguridad, y ahí el método de costes deja de servir. El primer escenario y el registro de políticas se calculan con los números del propio módulo. El caso de seguimiento usa el mismo cálculo de pérdida esperada que los otros módulos de mantenimiento (game/sim/module_consequence.gd), que no es la simulación de la fábrica: la comparación planificado frente a avería del juego (maintenance.gd) aún no tiene coste de fallo ni criticidad, así que no está conectada."
+			},
+			{
+				"en": "Published example checked: the yearly downtime cost and the share saved (Afefy). No published example was found for comparing run to failure with service per asset; it is failures times the cost of one, plus the service.",
+				"es": "Ejemplo publicado comprobado: el coste anual de parada y la parte ahorrada (Afefy). No se encontró ejemplo publicado para comparar por activo el funcionamiento hasta el fallo con el servicio; son los fallos por el coste de uno, más el servicio."
 			}
 		]
 	},
@@ -818,6 +822,13 @@
 						"why": {
 							"en": "Planned service costs $600 a year to save about $460 of failures: run to failure.",
 							"es": "El servicio planificado cuesta 600 $ al año para ahorrar unos 460 $ de fallos: funcionar hasta el fallo."
+						},
+						"errors": {
+							"service": {
+								"en": "Planned service costs $600 a year to save about $460 of failures: run to failure.",
+								"es": "El servicio planificado cuesta 600 $ al año para ahorrar unos 460 $ de fallos: funcionar hasta el fallo.",
+								"misconception": "always_plan"
+							}
 						}
 					},
 					"guard.task": {
@@ -948,7 +959,53 @@
 						"es": "Impresora de etiquetas (detiene la expedición 1 hora)"
 					}
 				}
-			]
+			],
+			"answer": {
+				"cells": {
+					"pump_b.policy": {
+						"accept": [
+							"test",
+							"both"
+						],
+						"why": {
+							"en": "It is the only supply to the eyewash and it fails silently. Test it on a schedule.",
+							"es": "Es el único suministro del lavaojos y falla en silencio. Pruébala con un calendario."
+						},
+						"errors": {
+							"rtf": {
+								"en": "It costs little to replace, but its failure can leave an injured person without water.",
+								"es": "Cuesta poco cambiarla, pero su fallo puede dejar sin agua a una persona herida.",
+								"misconception": "cheap_so_let_fail"
+							},
+							"service": {
+								"en": "Service does not show that the pump works today. Only running it does.",
+								"es": "El servicio no demuestra que la bomba funcione hoy. Solo ponerla en marcha lo demuestra."
+							}
+						}
+					},
+					"standby.policy": {
+						"accept": [
+							"test",
+							"both"
+						],
+						"why": {
+							"en": "An idle pump shows nothing when it fails. Test it on a schedule.",
+							"es": "Una bomba parada no muestra nada cuando falla. Pruébala con un calendario."
+						},
+						"errors": {
+							"rtf": {
+								"en": "Nobody sees a failed standby until pump A fails too, and then there is no pump.",
+								"es": "Nadie ve una reserva averiada hasta que falla también la bomba A, y entonces no queda bomba.",
+								"misconception": "standby_looks_after_itself"
+							},
+							"service": {
+								"en": "Service does not show that the pump works today. Only running it does.",
+								"es": "El servicio no demuestra que la bomba funcione hoy. Solo ponerla en marcha lo demuestra."
+							}
+						}
+					}
+				}
+			}
 		}
 	},
 	"rubric": {
@@ -1359,10 +1416,6 @@
 					{
 						"metric": "misconception.always_plan",
 						"eq": true
-					},
-					{
-						"metric": "ok.lamp.task",
-						"eq": false
 					}
 				]
 			}
@@ -1381,10 +1434,10 @@
 				"s2"
 			],
 			"detect": {
-				"all": [
+				"any": [
 					{
-						"metric": "crit.safety",
-						"eq": false
+						"metric": "misconception.cheap_so_let_fail",
+						"eq": true
 					}
 				]
 			}
@@ -1403,10 +1456,10 @@
 				"s2"
 			],
 			"detect": {
-				"all": [
+				"any": [
 					{
-						"metric": "crit.hidden",
-						"eq": false
+						"metric": "misconception.standby_looks_after_itself",
+						"eq": true
 					}
 				]
 			}

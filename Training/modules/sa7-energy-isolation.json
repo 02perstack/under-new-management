@@ -3,7 +3,7 @@
 	"kind": "method_module",
 	"method_id": "SA7",
 	"tier": "B",
-	"wave": 3,
+	"wave": 2,
 	"title": {
 		"en": "Energy isolation and lock-out (draft, not reviewed)",
 		"es": "Aislamiento de energías y bloqueo (borrador, sin revisar)"
@@ -22,8 +22,8 @@
 			"id": "evidence",
 			"bloom": "apply",
 			"text": {
-				"en": "Tell which claims show that energy is controlled.",
-				"es": "Distinguir qué afirmaciones demuestran que la energía está controlada."
+				"en": "Tell which claims show that energy is controlled. Find every energy source on a machine.",
+				"es": "Distinguir qué afirmaciones demuestran que la energía está controlada. Encontrar todas las fuentes de energía de una máquina."
 			}
 		},
 		{
@@ -128,6 +128,10 @@
 			{
 				"en": "The NSW code read here was written before the 2025 Regulation was made. Hours in the plan are made up for the exercise.",
 				"es": "El código de Nueva Gales del Sur leído es anterior al Reglamento de 2025. Las horas del plan son inventadas para el ejercicio."
+			},
+			{
+				"en": "The press and its six energy sources are made up. A real machine needs its own list, made by people who know it.",
+				"es": "La prensa y sus seis fuentes de energía son inventadas. Una máquina real necesita su propia lista, hecha por quienes la conocen."
 			}
 		]
 	},
@@ -152,6 +156,42 @@
 			"task": {
 				"type": "register",
 				"register": "claims"
+			}
+		},
+		{
+			"id": "e1",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Find every energy source",
+				"es": "Encuentra todas las fuentes de energía"
+			},
+			"brief": {
+				"en": "Before anyone plans the repair, walk round the press on paper. Suppose only the main switch is locked off. For each item, say what is left and what the plan must do about it. The check shows you the energy you missed.",
+				"es": "Antes de planificar la reparación, recorre la prensa sobre el papel. Supón que solo está bloqueado el interruptor principal. Para cada elemento, di qué queda y qué debe hacer el plan. La corrección te muestra la energía que se te escapó."
+			},
+			"sheet": [
+				{
+					"en": "The main switch feeds the pump motor and nothing else.",
+					"es": "El interruptor principal alimenta el motor de la bomba y nada más."
+				},
+				{
+					"en": "The fitter's note: the ram stopped at the top, the clamp is closed on its spring, and the ejector still hisses.",
+					"es": "Nota del técnico: el pistón quedó arriba, la mordaza está cerrada sobre su muelle y el expulsor aún silba."
+				},
+				{
+					"en": "OSHA counts electrical, mechanical, hydraulic, pneumatic, chemical, thermal and other energy as sources.",
+					"es": "OSHA cuenta como fuentes la energía eléctrica, mecánica, hidráulica, neumática, química, térmica y otras."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The drawing of the press is older than the ejector, so the list may still not be complete.",
+				"es": "El plano de la prensa es anterior al expulsor, así que la lista puede seguir incompleta."
+			},
+			"task": {
+				"type": "register",
+				"register": "sources"
 			}
 		},
 		{
@@ -942,6 +982,23 @@
 						"why": {
 							"en": "A paused line can start again. Paused is not isolated.",
 							"es": "Una línea en pausa puede volver a arrancar. En pausa no es aislada."
+						},
+						"errors": {
+							"isolation": {
+								"en": "A paused line can start again at any moment. Nothing holds the energy off, and nobody has checked.",
+								"es": "Una línea en pausa puede arrancar en cualquier momento. Nada retiene la energía y nadie lo ha comprobado.",
+								"misconception": "paused_is_isolated"
+							},
+							"stored": {
+								"en": "A paused line can start again at any moment. Nothing holds the energy off, and nobody has checked.",
+								"es": "Una línea en pausa puede arrancar en cualquier momento. Nada retiene la energía y nadie lo ha comprobado.",
+								"misconception": "paused_is_isolated"
+							},
+							"verified": {
+								"en": "A paused line can start again at any moment. Nothing holds the energy off, and nobody has checked.",
+								"es": "Una línea en pausa puede arrancar en cualquier momento. Nada retiene la energía y nadie lo ha comprobado.",
+								"misconception": "paused_is_isolated"
+							}
 						}
 					},
 					"tag.shows": {
@@ -951,6 +1008,23 @@
 						"why": {
 							"en": "A tag informs people. It holds nothing.",
 							"es": "Una etiqueta informa. No retiene nada."
+						},
+						"errors": {
+							"isolation": {
+								"en": "The tag tells people something. Anyone can still turn the isolator on.",
+								"es": "La etiqueta informa. Cualquiera puede volver a conectar el seccionador.",
+								"misconception": "tag_holds"
+							},
+							"stored": {
+								"en": "The tag tells people something. Anyone can still turn the isolator on.",
+								"es": "La etiqueta informa. Cualquiera puede volver a conectar el seccionador.",
+								"misconception": "tag_holds"
+							},
+							"verified": {
+								"en": "The tag tells people something. Anyone can still turn the isolator on.",
+								"es": "La etiqueta informa. Cualquiera puede volver a conectar el seccionador.",
+								"misconception": "tag_holds"
+							}
 						}
 					},
 					"lock.shows": {
@@ -1294,7 +1368,365 @@
 				}
 			],
 			"answer": {
-				"cells": {}
+				"cells": {
+					"who.do": {
+						"accept": [
+							"own",
+							"borrow"
+						],
+						"why": {
+							"en": "Someone named and authorised for this press does the repair.",
+							"es": "La reparación la hace alguien nombrado y autorizado para esta prensa."
+						},
+						"errors": {
+							"helper": {
+								"en": "The helper is not named as authorised, and a hand in the press is exposed to pressure and a raised ram.",
+								"es": "El ayudante no figura como autorizado, y una mano en la prensa queda expuesta a la presión y a un pistón elevado.",
+								"misconception": "informal_fix"
+							}
+						}
+					},
+					"hold.do": {
+						"accept": [
+							"locks",
+							"box"
+						],
+						"why": {
+							"en": "Locks hold the sources off, and what is stored is released or restrained.",
+							"es": "Los candados retienen las fuentes y lo almacenado se libera o se sujeta."
+						},
+						"errors": {
+							"tag": {
+								"en": "A tag alone holds nothing off.",
+								"es": "Una etiqueta sola no retiene nada.",
+								"misconception": "tag_holds"
+							},
+							"paused": {
+								"en": "A paused line can start, and the ram can still fall.",
+								"es": "Una línea en pausa puede arrancar y el pistón aún puede caer.",
+								"misconception": "paused_is_isolated"
+							}
+						}
+					}
+				}
+			}
+		},
+		"sources": {
+			"id": "sources",
+			"title": {
+				"en": "Energy on the press",
+				"es": "Energía en la prensa"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "left",
+					"kind": "choice",
+					"label": {
+						"en": "With only the main switch locked off",
+						"es": "Con solo el interruptor principal bloqueado"
+					},
+					"choices": [
+						{
+							"id": "held",
+							"label": {
+								"en": "Held off by that lock",
+								"es": "Retenida por ese candado"
+							}
+						},
+						{
+							"id": "supply",
+							"label": {
+								"en": "Still fed from another supply",
+								"es": "Sigue alimentada por otra fuente"
+							}
+						},
+						{
+							"id": "stored",
+							"label": {
+								"en": "Still stored in the machine",
+								"es": "Sigue almacenada en la máquina"
+							}
+						}
+					]
+				},
+				{
+					"id": "control",
+					"kind": "choice",
+					"label": {
+						"en": "What the plan must do about it",
+						"es": "Qué debe hacer el plan"
+					},
+					"choices": [
+						{
+							"id": "lock",
+							"label": {
+								"en": "Lock its isolation point",
+								"es": "Bloquear su punto de aislamiento"
+							}
+						},
+						{
+							"id": "release",
+							"label": {
+								"en": "Release it, then check",
+								"es": "Liberarla y comprobar"
+							}
+						},
+						{
+							"id": "block",
+							"label": {
+								"en": "Block or restrain the part",
+								"es": "Calzar o sujetar la pieza"
+							}
+						},
+						{
+							"id": "cool",
+							"label": {
+								"en": "Let it cool or keep people off it",
+								"es": "Dejar enfriar o impedir el contacto"
+							}
+						},
+						{
+							"id": "nothing",
+							"label": {
+								"en": "Nothing more",
+								"es": "Nada más"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "motor",
+					"label": {
+						"en": "Pump motor, fed through the main switch",
+						"es": "Motor de la bomba, alimentado por el interruptor principal"
+					}
+				},
+				{
+					"id": "oil",
+					"label": {
+						"en": "Pressure vessel that keeps the hydraulic oil under pressure",
+						"es": "Depósito que mantiene el aceite hidráulico a presión"
+					}
+				},
+				{
+					"id": "ram",
+					"label": {
+						"en": "Ram stopped at the top",
+						"es": "Pistón parado arriba"
+					}
+				},
+				{
+					"id": "air",
+					"label": {
+						"en": "Air line from the plant compressor to the ejector",
+						"es": "Línea de aire del compresor de planta al expulsor"
+					}
+				},
+				{
+					"id": "spring",
+					"label": {
+						"en": "Compressed spring in the clamp",
+						"es": "Muelle comprimido en la mordaza"
+					}
+				},
+				{
+					"id": "die",
+					"label": {
+						"en": "Die at 180 °C",
+						"es": "Matriz a 180 °C"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"motor.left": {
+						"accept": [
+							"held"
+						],
+						"why": {
+							"en": "The switch feeds the motor, so its lock holds this source off.",
+							"es": "El interruptor alimenta el motor, así que su candado retiene esta fuente."
+						}
+					},
+					"motor.control": {
+						"accept": [
+							"lock"
+						],
+						"why": {
+							"en": "Lock the switch. It is the isolation point for this source.",
+							"es": "Bloquea el interruptor. Es el punto de aislamiento de esta fuente."
+						}
+					},
+					"oil.left": {
+						"accept": [
+							"stored"
+						],
+						"why": {
+							"en": "The vessel keeps the oil under pressure after the pump stops.",
+							"es": "El depósito mantiene el aceite a presión después de parar la bomba."
+						},
+						"errors": {
+							"held": {
+								"en": "You missed this one. The vessel keeps the oil under pressure after the pump stops.",
+								"es": "Esta se te escapó. El depósito mantiene el aceite a presión después de parar la bomba.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"oil.control": {
+						"accept": [
+							"release"
+						],
+						"why": {
+							"en": "Release the pressure and check that it has gone. If it can build up again, keep checking until the work ends.",
+							"es": "Libera la presión y comprueba que ha desaparecido. Si puede volver a subir, sigue comprobando hasta terminar el trabajo."
+						},
+						"errors": {
+							"nothing": {
+								"en": "Release the pressure and check that it has gone. If it can build up again, keep checking until the work ends.",
+								"es": "Libera la presión y comprueba que ha desaparecido. Si puede volver a subir, sigue comprobando hasta terminar el trabajo.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"ram.left": {
+						"accept": [
+							"stored"
+						],
+						"why": {
+							"en": "Gravity needs no switch. A raised ram can fall.",
+							"es": "La gravedad no necesita interruptor. Un pistón elevado puede caer."
+						},
+						"errors": {
+							"held": {
+								"en": "You missed this one. Gravity needs no switch. A raised ram can fall.",
+								"es": "Esta se te escapó. La gravedad no necesita interruptor. Un pistón elevado puede caer.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"ram.control": {
+						"accept": [
+							"block",
+							"release"
+						],
+						"why": {
+							"en": "Block the ram, or have it lowered so that it has nowhere to fall.",
+							"es": "Calza el pistón, o haz que se baje para que no pueda caer."
+						},
+						"errors": {
+							"nothing": {
+								"en": "Block the ram, or have it lowered so that it has nowhere to fall.",
+								"es": "Calza el pistón, o haz que se baje para que no pueda caer.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"air.left": {
+						"accept": [
+							"supply"
+						],
+						"why": {
+							"en": "The air comes from the plant compressor, not through the press switch.",
+							"es": "El aire viene del compresor de planta, no pasa por el interruptor de la prensa."
+						},
+						"errors": {
+							"held": {
+								"en": "You missed this one. The air comes from the plant compressor, not through the press switch.",
+								"es": "Esta se te escapó. El aire viene del compresor de planta, no pasa por el interruptor de la prensa.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"air.control": {
+						"accept": [
+							"lock"
+						],
+						"why": {
+							"en": "Its own valve has to be locked. Air left in the line is then released.",
+							"es": "Hay que bloquear su propia válvula. Después se libera el aire que queda en la línea."
+						},
+						"errors": {
+							"nothing": {
+								"en": "Its own valve has to be locked. Air left in the line is then released.",
+								"es": "Hay que bloquear su propia válvula. Después se libera el aire que queda en la línea.",
+								"misconception": "main_switch_is_all"
+							},
+							"release": {
+								"en": "The compressor fills the line again. Lock its valve first, then release what is left.",
+								"es": "El compresor vuelve a llenar la línea. Bloquea primero su válvula y después libera lo que queda."
+							}
+						}
+					},
+					"spring.left": {
+						"accept": [
+							"stored"
+						],
+						"why": {
+							"en": "A compressed spring keeps its force with the power off.",
+							"es": "Un muelle comprimido conserva su fuerza sin corriente."
+						},
+						"errors": {
+							"held": {
+								"en": "You missed this one. A compressed spring keeps its force with the power off.",
+								"es": "Esta se te escapó. Un muelle comprimido conserva su fuerza sin corriente.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"spring.control": {
+						"accept": [
+							"release",
+							"block"
+						],
+						"why": {
+							"en": "Release the spring or restrain it before a hand goes near the clamp.",
+							"es": "Libera el muelle o sujétalo antes de acercar una mano a la mordaza."
+						},
+						"errors": {
+							"nothing": {
+								"en": "Release the spring or restrain it before a hand goes near the clamp.",
+								"es": "Libera el muelle o sujétalo antes de acercar una mano a la mordaza.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"die.left": {
+						"accept": [
+							"stored"
+						],
+						"why": {
+							"en": "Heat is energy too. The die stays hot for a long time after the switch is off.",
+							"es": "El calor también es energía. La matriz sigue caliente mucho tiempo después de cortar."
+						},
+						"errors": {
+							"held": {
+								"en": "You missed this one. Heat is energy too. The die stays hot for a long time after the switch is off.",
+								"es": "Esta se te escapó. El calor también es energía. La matriz sigue caliente mucho tiempo después de cortar.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					},
+					"die.control": {
+						"accept": [
+							"cool"
+						],
+						"why": {
+							"en": "No lock removes heat. Let it cool, or keep people off it.",
+							"es": "Ningún candado quita el calor. Deja enfriar o impide el contacto."
+						},
+						"errors": {
+							"nothing": {
+								"en": "No lock removes heat. Let it cool, or keep people off it.",
+								"es": "Ningún candado quita el calor. Deja enfriar o impide el contacto.",
+								"misconception": "main_switch_is_all"
+							}
+						}
+					}
+				}
 			}
 		}
 	},
@@ -1345,14 +1777,18 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Reads all six claims correctly.",
-							"es": "Lee bien las seis afirmaciones."
+							"en": "Reads all six claims correctly and finds nearly every energy source.",
+							"es": "Interpreta bien las seis afirmaciones y encuentra casi todas las fuentes de energía."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s1:cells_pct",
 									"gte": 100
+								},
+								{
+									"metric": "e1:cells_pct",
+									"gte": 80
 								}
 							]
 						}
@@ -1598,13 +2034,14 @@
 				"es": "Una máquina en pausa puede arrancar. El aislamiento retiene la energía donde nadie más pueda soltarla."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"s4"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.paused.shows",
-						"eq": false
+						"metric": "misconception.paused_is_isolated",
+						"eq": true
 					}
 				]
 			}
@@ -1620,13 +2057,14 @@
 				"es": "Una etiqueta avisa. No impide que se accione un interruptor."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"s4"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.tag.shows",
-						"eq": false
+						"metric": "misconception.tag_holds",
+						"eq": true
 					}
 				]
 			}
@@ -1669,8 +2107,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
 					}
 				]
 			}
@@ -1691,15 +2129,37 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.authorised",
-						"eq": false
+						"metric": "misconception.informal_fix",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "main_switch_is_all",
+			"title": {
+				"en": "One lock on the main switch controls all the energy",
+				"es": "Un candado en el interruptor principal controla toda la energía"
+			},
+			"explain": {
+				"en": "Air, pressure, raised parts, springs and heat can all remain. Each needs its own lock, release or restraint.",
+				"es": "Pueden quedar aire, presión, piezas elevadas, muelles y calor. Cada uno necesita su propio candado, liberación o sujeción."
+			},
+			"exposed_by": [
+				"e1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.main_switch_is_all",
+						"eq": true
 					}
 				]
 			}
 		}
 	],
 	"instructor": {
-		"session_minutes": 60,
+		"session_minutes": 75,
 		"plan": [
 			{
 				"minutes": 15,
@@ -1709,17 +2169,24 @@
 				}
 			},
 			{
+				"minutes": 15,
+				"activity": {
+					"en": "Find every energy source (scenario 2): who missed what, and why.",
+					"es": "Encontrar todas las fuentes de energía (escenario 2): a quién se le escapó qué y por qué."
+				}
+			},
+			{
 				"minutes": 10,
 				"activity": {
-					"en": "The published record (scenario 2).",
-					"es": "El registro publicado (escenario 2)."
+					"en": "The published record (scenario 3).",
+					"es": "El registro publicado (escenario 3)."
 				}
 			},
 			{
 				"minutes": 20,
 				"activity": {
-					"en": "The lock left on, then the stop plan (scenarios 3 and 4).",
-					"es": "El candado puesto y el plan de parada (escenarios 3 y 4)."
+					"en": "The lock left on, then the stop plan (scenarios 4 and 5).",
+					"es": "El candado puesto y el plan de parada (escenarios 4 y 5)."
 				}
 			},
 			{

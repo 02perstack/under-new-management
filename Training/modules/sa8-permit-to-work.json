@@ -3,7 +3,7 @@
 	"kind": "method_module",
 	"method_id": "SA8",
 	"tier": "B",
-	"wave": 1,
+	"wave": 3,
 	"title": {
 		"en": "Permit to work: hot work (draft, not reviewed)",
 		"es": "Permiso de trabajo: trabajo en caliente (borrador, sin revisar)"
@@ -1028,6 +1028,13 @@
 						"why": {
 							"en": "AIChE's example of conflicting work is draining flammables beside welding. OSHA bars welding in explosive atmospheres.",
 							"es": "El ejemplo de AIChE de trabajos en conflicto es drenar inflamables junto a soldar. OSHA prohíbe soldar en atmósferas explosivas."
+						},
+						"errors": {
+							"free": {
+								"en": "The transfer has its own permit, but its vapour can reach the welding 6 m away. Judged together, they cannot share the area.",
+								"es": "El trasvase tiene su propio permiso, pero su vapor puede llegar a la soldadura a 6 m. Vistos juntos, no pueden compartir la zona.",
+								"misconception": "one_permit_at_a_time"
+							}
 						}
 					},
 					"spray.verdict": {
@@ -1037,6 +1044,13 @@
 						"why": {
 							"en": "Spray and vapour can drift to the ignition source.",
 							"es": "El aerosol y el vapor pueden llegar a la fuente de ignición."
+						},
+						"errors": {
+							"free": {
+								"en": "With the door open, spray and vapour drift to the welding. Look at both jobs together.",
+								"es": "Con la puerta abierta, la pintura y el vapor llegan a la soldadura. Mira los dos trabajos juntos.",
+								"misconception": "one_permit_at_a_time"
+							}
 						}
 					},
 					"below.verdict": {
@@ -1047,6 +1061,13 @@
 						"why": {
 							"en": "Sparks pass through openings. Cover the opening and review both permits, or separate the jobs.",
 							"es": "Las chispas pasan por los huecos. Tapa el hueco y revisa ambos permisos, o separa los trabajos."
+						},
+						"errors": {
+							"free": {
+								"en": "Sparks fall through the opening onto the people below. Look at both jobs together.",
+								"es": "Las chispas caen por el hueco sobre las personas de abajo. Mira los dos trabajos juntos.",
+								"misconception": "one_permit_at_a_time"
+							}
 						}
 					},
 					"lamps.verdict": {
@@ -1056,6 +1077,13 @@
 						"why": {
 							"en": "Work that does not conflict can still share an exit or need other protection. The issuers look before saying yes.",
 							"es": "Un trabajo sin conflicto puede compartir salida o exigir otra protección. Los emisores lo miran antes de aceptar."
+						},
+						"errors": {
+							"free": {
+								"en": "The two jobs share an exit route. The issuers should look before saying yes.",
+								"es": "Los dos trabajos comparten una salida. Quienes emiten los permisos deben mirarlo antes de aceptar.",
+								"misconception": "one_permit_at_a_time"
+							}
 						}
 					}
 				}
@@ -1203,7 +1231,72 @@
 				}
 			],
 			"answer": {
-				"cells": {}
+				"cells": {
+					"handover.use": {
+						"accept": [
+							"in"
+						],
+						"why": {
+							"en": "The people on the next shift have not seen the area. Without a handover and a check, the work stops.",
+							"es": "Las personas del turno siguiente no han visto la zona. Sin relevo y comprobación, el trabajo se detiene."
+						},
+						"errors": {
+							"out": {
+								"en": "The people on the next shift have not seen the area. Without a handover and a check, the work stops.",
+								"es": "Las personas del turno siguiente no han visto la zona. Sin relevo y comprobación, el trabajo se detiene.",
+								"misconception": "permit_is_paper"
+							}
+						}
+					},
+					"close.use": {
+						"accept": [
+							"in"
+						],
+						"why": {
+							"en": "Someone has to confirm that the watch has ended and the area is cold. A signature in the morning does not.",
+							"es": "Alguien tiene que confirmar que la vigilancia ha terminado y que la zona está fría. Una firma de la mañana no lo hace."
+						},
+						"errors": {
+							"out": {
+								"en": "Someone has to confirm that the watch has ended and the area is cold. A signature in the morning does not.",
+								"es": "Alguien tiene que confirmar que la vigilancia ha terminado y que la zona está fría. Una firma de la mañana no lo hace.",
+								"misconception": "permit_is_paper"
+							}
+						}
+					},
+					"rollover.use": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "A permit that rolls into the next shift covers people who never saw the area.",
+							"es": "Un permiso que pasa solo al turno siguiente cubre a personas que nunca vieron la zona."
+						},
+						"errors": {
+							"in": {
+								"en": "A permit that rolls into the next shift covers people who never saw the area.",
+								"es": "Un permiso que pasa solo al turno siguiente cubre a personas que nunca vieron la zona.",
+								"misconception": "permit_is_paper"
+							}
+						}
+					},
+					"closeearly.use": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "The fire watch runs on after the arc stops. Closing now ends it too soon.",
+							"es": "La vigilancia sigue después de apagar el arco. Cerrar ahora la termina demasiado pronto."
+						},
+						"errors": {
+							"in": {
+								"en": "The fire watch runs on after the arc stops. Closing now ends it too soon.",
+								"es": "La vigilancia sigue después de apagar el arco. Cerrar ahora la termina demasiado pronto.",
+								"misconception": "permit_is_paper"
+							}
+						}
+					}
+				}
 			}
 		},
 		"dock": {
@@ -1649,8 +1742,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "decision_level",
+						"eq": 0
 					}
 				]
 			}
@@ -1715,8 +1808,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.decant.verdict",
-						"eq": false
+						"metric": "misconception.one_permit_at_a_time",
+						"eq": true
 					}
 				]
 			}
@@ -1737,8 +1830,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.weak",
-						"eq": false
+						"metric": "misconception.permit_is_paper",
+						"eq": true
 					}
 				]
 			}

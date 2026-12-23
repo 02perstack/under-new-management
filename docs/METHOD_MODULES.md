@@ -112,6 +112,7 @@ answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {
 
 - Computed columns: `product`, `sum`, `weighted_sum`, `max`.
 - `accept` lists every answer you will accept. Add alternatives where experts differ (for example severity 4 or 5).
+- An `errors` entry may also name a misconception, as calculation errors do: `errors: {"none": {"en": "...", "es": "...", "misconception": "rare_means_ignore"}}`. That exact answer then records `misconception.rare_means_ignore`. Use this instead of `ok.<row>.<col>` = false, which any wrong or empty answer sets.
 - Cells not listed in `answer.cells` are not scored (free notes, judgement calls).
 - The ranking has two separate checks. **Consistent**: the order follows the player's own scores (they applied the method). **Matches**: the order is one of your accepted orders. A wrong score ranked correctly from itself is consistent but not matching.
 - Register limits: 40 rows, 12 columns. Rows are given by the module; the player does not add rows yet.
@@ -155,7 +156,7 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 ## What exists and what does not
 
 - Done and tested: the four pieces above and the framework example.
-- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
+- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 14 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
 - A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
 - The attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
