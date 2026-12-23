@@ -28271,5 +28271,60 @@
     ],
     "dependencies": [],
     "next_action": "A person who has never played must play the first hour; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5000",
+    "description": "#451: a wrong idea no longer wins a playable role day as often as the best one, and a guard keeps it so",
+    "acceptance": "harness/tests/test_role_days.py: all 40 playable days were measured with every set of choices (harness/role-day-sets.json); the measurement matches the rules of each day; 1 to 25 percent of the sets win; an option beside play_best that wins as often as the best one is a fault unless play_equal says why. tests/role_day_case.gd compares the days it plays with that record.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "harness/role_days.py",
+      "harness/role-day-sets.json",
+      "game/sim/role_day.gd",
+      "docs/ROLE_DAYS.md"
+    ],
+    "tests": [
+      "harness/tests/test_role_days.py",
+      "tests/role_day_case.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who does each job must judge whether the best course and the reasons in play_equal are right; a changed day must be measured again."
+  },
+  {
+    "id": "ACC-5002",
+    "description": "#990: a lesson file is written from a short script with shared helpers",
+    "acceptance": "harness/tests/test_lesson_builder.py: the helpers write a bilingual lesson file in the layout the game reads.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "harness/lesson_builder.py",
+      "docs/METHOD_MODULES.md",
+      "docs/TRAINING.md"
+    ],
+    "tests": [
+      "harness/tests/test_lesson_builder.py"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
+  },
+  {
+    "id": "ACC-5003",
+    "description": "#1228: the issue status tool lets an issue whose lesson is built wait for a person, and names open pull requests in its note",
+    "acceptance": "harness/tests/test_issue_status.py: an issue with a built lesson is waiting-person, not to-build; the note names open pull requests.",
+    "release": "v1",
+    "owner": "Harness",
+    "status": "implemented",
+    "sources": [
+      "harness/issue_status.py"
+    ],
+    "tests": [
+      "harness/tests/test_issue_status.py"
+    ],
+    "dependencies": [],
+    "next_action": "None planned."
   }
 ]

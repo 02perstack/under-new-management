@@ -57,14 +57,15 @@ class PackageContentTests(unittest.TestCase):
 
     def test_a_clean_package_passes(self):
         self.check({'UnderNewManagement.pck': pck('res://game/main.gdc', 'Training/rush-order.json'),
-                    'fixtures/format2-sandbox-save.json': '{"current":{},"ghost":null}'})
+                    'fixtures/format2-sandbox-save.json': '{"current":{},"ghost":null}',
+                    'lesson.json': 'https://www.example.edu/staff/home/images/model.pdf'})
 
     def test_saves_credentials_logs_and_home_paths_fail(self):
         token = 'ghp_' + 'a' * 36
         home = 'C:' + '\\Users\\someone\\x'
         for name, data in (('first_shift.json', '{}'), ('save_2.backup.json', '{}'), ('a/shell_settings.cfg', ''),
                            ('market/market.save', ''), ('market/market.save.backup', ''), ('learner-3.save', ''),
-                           ('.env', ''), ('godot.log', ''), ('notes.md', token), ('notes.md', home),
+                           ('.env', ''), ('godot.log', ''), ('notes.md', token), ('notes.md', home), ('notes.md', 'see /home/' + 'someone/x'),
                            ('copy.json', '{"current":{},"ghost":null}'),
                            ('index.pck', pck('fixtures/format2-sandbox-save.json')), ('index.pck', pck('docs/a.json'))):
             with self.subTest(name=name, data=data[:20]), self.assertRaisesRegex(ValueError, 'Private data'):

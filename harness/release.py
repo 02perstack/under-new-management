@@ -38,7 +38,7 @@ PRIVATE = re.compile(r"""(^|/)(
     \.env[^/]* | [^/]*\.(log|pem|key|pfx|p12) | settings\.local\.json |
     (saves|user-data|class_results|cohort|ghost_experiments|ghost_variants|underlays|\.claude)/.* )$""", re.X)
 SECRETS = re.compile(rb'BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}|github_pat_\w{40}|AKIA[0-9A-Z]{16}|sk-ant-[\w-]{32}')
-HOME_PATH = re.compile(rb'[A-Za-z]:[\\/]{1,2}Users[\\/]{1,2}\w|/home/[a-z]\w*/|/Users/[A-Z]\w*/')
+HOME_PATH = re.compile(rb'[A-Za-z]:[\\/]{1,2}Users[\\/]{1,2}\w|(?<!\w)/home/[a-z]\w*/|/Users/[A-Z]\w*/')
 NOT_IN_PACK = ('docs/', 'fixtures/', 'harness/', 'tests/')
 
 
