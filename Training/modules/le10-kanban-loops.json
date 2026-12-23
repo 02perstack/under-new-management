@@ -1,0 +1,2086 @@
+{
+	"id": "le10-kanban-loops",
+	"kind": "method_module",
+	"method_id": "LE10",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Kanban Card Loops (LE10)",
+		"es": "Circuitos de tarjetas kanban (LE10)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Reorder point and safety stock (SU1), takt time (LE13).",
+		"es": "Punto de reorden y existencias de seguridad (SU1), takt (LE13)."
+	},
+	"outcomes": [
+		{
+			"id": "size",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the number of cards from use, time on the way and bin size.",
+				"es": "Calcular el número de tarjetas a partir del gasto, el tiempo de espera y el tamaño de la caja."
+			}
+		},
+		{
+			"id": "play",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find, day by day, why a loop runs dry or stays too full.",
+				"es": "Descubrir, día a día, por qué un circuito se vacía o se queda demasiado lleno."
+			}
+		},
+		{
+			"id": "tune",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what a running loop needs: more cards, fewer, or something else.",
+				"es": "Juzgar qué necesita un circuito en marcha: más tarjetas, menos u otra cosa."
+			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Design the loops of a line within limits of money and trips.",
+				"es": "Diseñar los circuitos de una línea con límites de dinero y de viajes."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "King Saud University, College of Engineering, Operations of Manufacturing Systems, sheet 1, 'Just-in-time (JIT)', problems 1 and 3 with solutions, file dated 29 November 2011",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://faculty.ksu.edu.sa/sites/default/files/JIT%20Problems%20and%20Solutions.pdf",
+			"jurisdiction": "Saudi Arabia",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Akturk, M. S. and Erhun, F. (Bilkent University), 'An overview of design and operational issues of kanban systems', International Journal of Production Research 37(17), 1999, pp. 3859-3881, section 3 and the discussion of results",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repository.bilkent.edu.tr/bitstream/11693/25185/1/Overview%20of%20design%20and%20operational%20issues%20of%20kanban%20systems.pdf",
+			"jurisdiction": "Turkey",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Standridge, C. R. (Grand Valley State University), Beyond Lean: Simulation in Practice, chapter 10, 'Inventory Control using Kanbans', sections 10.2 and 10.3, Engineering LibreTexts, read December 2026",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://eng.libretexts.org/Bookshelves/Industrial_and_Systems_Engineering/Beyond_Lean_-_Simulation_in_Practice_(Standridge)/10%3A_Inventory_Control_using_Kanbans/10.03%3A_Section_3-",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Kanban', undated, read December 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.lean.org/lexicon-terms/kanban/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Roser, C., 'How Many Kanbans? The Kanban Formula', parts 1 and 2, AllAboutLean.com, May 2014, page dated 13 December 2025",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://www.allaboutlean.com/kanban-formula-part2/",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How much extra. The Saudi exercises add 15% in one case and 0 in another. The Turkish study adds 5%. The German practitioner says his own steps are already careful, and still advises a few cards more for peace on the floor.",
+			"es": "Cuánto añadir. Los ejercicios saudíes añaden 15% en un caso y 0 en otro. El estudio turco añade 5%. El especialista alemán dice que sus propios pasos ya son prudentes, y aun así aconseja unas tarjetas más para que haya paz en la planta."
+		},
+		{
+			"en": "How to round. The Saudi solutions always round up. The German practitioner rounds 61.2 down and 61.9 up, because the figure is a rough estimate anyway.",
+			"es": "Cómo redondear. Las soluciones saudíes redondean siempre hacia arriba. El especialista alemán redondea 61,2 hacia abajo y 61,9 hacia arriba, porque la cifra es de todos modos una estimación aproximada."
+		},
+		{
+			"en": "Formula or trial. The exercises trust the formula. The American textbook plays a month many times on a computer and picks the stock that serves 99 of 100 customers. Its first estimate served 97.",
+			"es": "Fórmula o prueba. Los ejercicios confían en la fórmula. El manual estadounidense simula un mes muchas veces y elige las existencias que atienden a 99 de cada 100 clientes. Su primera estimación atendía a 97."
+		},
+		{
+			"en": "The Saudi sheet prints 17.42 for its last exercise and then 15 cards. Its own figures give 14.72, which rounds up to 15. This lesson uses 14.72.",
+			"es": "La hoja saudí imprime 17,42 en su último ejercicio y luego 15 tarjetas. Sus propias cifras dan 14,72, que se redondea a 15. Esta lección usa 14,72."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Number of cards, bin size, the most in stock, stock-outs day by day, uneven use, a late delivery, and looking after a loop.",
+				"es": "Número de tarjetas, tamaño de la caja, máximo en existencias, faltas día a día, gasto irregular, una entrega tardía y el cuidado de un circuito."
+			},
+			{
+				"en": "Case 1 uses the figures of a King Saud University exercise sheet: 17.25 and 18 cards, 50 cards, 15 cards. All other cases are the module's own.",
+				"es": "El caso 1 usa las cifras de una hoja de ejercicios de la Universidad Rey Saud: 17,25 y 18 tarjetas, 50 tarjetas, 15 tarjetas. Los demás casos son propios del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "The reorder point and the best order size (see SU1), limits for work in process on the floor (PR11), cards that start large batches, loops with two kinds of card, and electronic cards.",
+				"es": "El punto de reorden y el mejor tamaño de pedido (mira SU1), los límites del trabajo en curso (PR11), las tarjetas que lanzan lotes grandes, los circuitos con dos tipos de tarjeta y las tarjetas electrónicas."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Cards go back once a day, in the evening, and a missing piece is lost for that day. In a real plant cards travel all day and missing work is made up later.",
+				"es": "Las tarjetas vuelven una vez al día, por la tarde, y la pieza que falta se pierde ese día. En una planta real circulan todo el día y el trabajo perdido se recupera después."
+			},
+			{
+				"en": "The ten days are always the same ten. Your cards fit these days, not every possible month.",
+				"es": "Los diez días son siempre los mismos. Tus tarjetas sirven para estos días, no para cualquier mes."
+			},
+			{
+				"en": "Where the method stops working: parts used once a year, orders that are all different, and use that jumps from nothing to a thousand.",
+				"es": "Dónde deja de servir el método: piezas que se usan una vez al año, pedidos todos distintos y un gasto que salta de cero a mil."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "How many cards?",
+				"es": "¿Cuántas tarjetas?"
+			},
+			"brief": {
+				"en": "Every full bin has a card. When a bin is empty, its card goes back and brings a full one. So the cards must cover what is used while a new bin is on its way: cards = use a day x days on the way x (1 + extra) / pieces in a bin. Work out these published exercises.",
+				"es": "Cada caja llena lleva una tarjeta. Cuando se vacía, la tarjeta vuelve y trae otra llena. Así que las tarjetas deben cubrir lo que se gasta mientras llega la caja nueva: tarjetas = gasto al día x días de espera x (1 + margen) / piezas por caja. Calcula estos ejercicios publicados."
+			},
+			"sheet": [
+				{
+					"en": "The factory works 5 days a week.",
+					"es": "La fábrica trabaja 5 días a la semana."
+				},
+				{
+					"en": "Product 1: 300 used a week. A new bin takes 1 week. 20 in a bin, 15% extra.",
+					"es": "Producto 1: se gastan 300 a la semana. Una caja nueva tarda 1 semana. 20 por caja, 15% de margen."
+				},
+				{
+					"en": "Product 2: 150 used a day. A new bin takes 2 weeks. 30 in a bin, no extra.",
+					"es": "Producto 2: se gastan 150 al día. Una caja nueva tarda 2 semanas. 30 por caja, sin margen."
+				},
+				{
+					"en": "Component A: 80 machines are built a day, each needs 2 of it. A new bin takes 2 days. 25 in a bin, 15% extra.",
+					"es": "Componente A: se montan 80 máquinas al día y cada una lleva 2. Una caja nueva tarda 2 días. 25 por caja, 15% de margen."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Use a day is an average. No exercise says how far a day can be from it.",
+				"es": "El gasto al día es una media. Ningún ejercicio dice cuánto puede variar un día."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "exact",
+						"label": {
+							"en": "Product 1: cards before rounding",
+							"es": "Producto 1: tarjetas antes de redondear"
+						},
+						"expect": {
+							"value": 17.25
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "300 a week is 60 a day. 60 x 5 x 1.15 / 20 = 17.25.",
+							"es": "300 a la semana son 60 al día. 60 x 5 x 1,15 / 20 = 17,25."
+						},
+						"errors": [
+							{
+								"near": 3.45,
+								"tolerance": 0.01,
+								"misconception": "mixed_units",
+								"why": {
+									"en": "You multiplied use a day by 1 week. One week is 5 working days.",
+									"es": "Has multiplicado el gasto al día por 1 semana. Una semana son 5 días de trabajo."
+								}
+							},
+							{
+								"near": 86.25,
+								"tolerance": 0.01,
+								"misconception": "mixed_units",
+								"why": {
+									"en": "You multiplied use a week by 5 days. Use 60 a day x 5 days, or 300 a week x 1 week.",
+									"es": "Has multiplicado el gasto a la semana por 5 días. Usa 60 al día x 5 días, o 300 a la semana x 1 semana."
+								}
+							}
+						]
+					},
+					{
+						"id": "cards",
+						"label": {
+							"en": "Product 1: cards",
+							"es": "Producto 1: tarjetas"
+						},
+						"expect": {
+							"value": 18
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "17.25 is more than 17 bins. So 18.",
+							"es": "17,25 es más que 17 cajas. Así que 18."
+						},
+						"errors": [
+							{
+								"near": 17,
+								"tolerance": 0,
+								"misconception": "round_down",
+								"why": {
+									"en": "17 bins hold 340. You need 345 until the next bin is there.",
+									"es": "En 17 cajas caben 340. Necesitas 345 hasta que llegue la siguiente."
+								}
+							}
+						]
+					},
+					{
+						"id": "most",
+						"label": {
+							"en": "Product 1: the most that can ever lie there (pieces)",
+							"es": "Producto 1: lo máximo que puede haber (piezas)"
+						},
+						"expect": {
+							"value": 360
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "18 cards x 20 = 360. No card, no bin: that is the limit of the loop.",
+							"es": "18 tarjetas x 20 = 360. Sin tarjeta no hay caja: ese es el límite del circuito."
+						}
+					},
+					{
+						"id": "second",
+						"label": {
+							"en": "Product 2: cards",
+							"es": "Producto 2: tarjetas"
+						},
+						"expect": {
+							"value": 50
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "150 x 10 / 30 = 50.",
+							"es": "150 x 10 / 30 = 50."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0,
+								"misconception": "mixed_units",
+								"why": {
+									"en": "You used 2 days. It is 2 weeks: 10 working days.",
+									"es": "Has usado 2 días. Son 2 semanas: 10 días de trabajo."
+								}
+							}
+						]
+					},
+					{
+						"id": "comp",
+						"label": {
+							"en": "Component A: cards",
+							"es": "Componente A: tarjetas"
+						},
+						"expect": {
+							"value": 15
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "80 x 2 = 160 a day. 160 x 2 x 1.15 / 25 = 14.72, so 15.",
+							"es": "80 x 2 = 160 al día. 160 x 2 x 1,15 / 25 = 14,72, así que 15."
+						},
+						"errors": [
+							{
+								"near": 14,
+								"tolerance": 0,
+								"misconception": "round_down",
+								"why": {
+									"en": "14 bins hold 350. You need 368.",
+									"es": "En 14 cajas caben 350. Necesitas 368."
+								}
+							},
+							{
+								"near": 8,
+								"tolerance": 0,
+								"why": {
+									"en": "You counted one for each machine. Every machine needs two.",
+									"es": "Has contado uno por máquina. Cada máquina lleva dos."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Set the cards and watch ten days",
+				"es": "Pon las tarjetas y mira diez días"
+			},
+			"brief": {
+				"en": "Three parts feed one assembly bench. You decide how many cards each loop gets. Then ten days run on your cards, and you see day by day where a shelf runs dry or stays full. Try again as often as you like.",
+				"es": "Tres piezas alimentan un banco de montaje. Tú decides cuántas tarjetas lleva cada circuito. Después pasan diez días con tus tarjetas y ves, día a día, dónde se vacía un estante o se queda lleno. Prueba las veces que quieras."
+			},
+			"sheet": [
+				{
+					"en": "Every loop starts with all its bins full. In the evening the cards of the bins emptied that day go back.",
+					"es": "Cada circuito empieza con todas sus cajas llenas. Por la tarde vuelven las tarjetas de las cajas vaciadas ese día."
+				},
+				{
+					"en": "Such a card misses the next day. Its full bin is there on the day after that.",
+					"es": "Esa tarjeta se pierde el día siguiente. Su caja llena está ahí un día después."
+				},
+				{
+					"en": "The rack has room for 18 bins. All bins take the same room.",
+					"es": "En la estantería caben 18 cajas. Todas ocupan lo mismo."
+				},
+				{
+					"en": "If a part is missing, the bench waits and the pieces are lost for that day.",
+					"es": "Si falta una pieza, el banco espera y esas piezas se pierden ese día."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You know the average and the busiest day of last month. Nobody can tell you which days will be busy now.",
+				"es": "Conoces la media y el día más fuerte del mes pasado. Nadie puede decirte qué días serán fuertes ahora."
+			},
+			"task": {
+				"type": "register",
+				"register": "three",
+				"faces": {
+					"lead": 1,
+					"items": {
+						"bracket": {
+							"pack": 20,
+							"demand": [
+								40,
+								30,
+								60,
+								60,
+								20,
+								40,
+								60,
+								30,
+								20,
+								40
+							]
+						},
+						"hinge": {
+							"pack": 30,
+							"demand": [
+								30,
+								30,
+								30,
+								20,
+								40,
+								30,
+								30,
+								30,
+								40,
+								20
+							]
+						},
+						"cover": {
+							"pack": 10,
+							"demand": [
+								10,
+								10,
+								30,
+								30,
+								5,
+								5,
+								10,
+								30,
+								10,
+								10
+							]
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "dry",
+						"kind": "refill",
+						"measure": "short",
+						"max": 0,
+						"text": {
+							"en": "No piece is missing in ten days.",
+							"es": "No falta ninguna pieza en diez días."
+						},
+						"why": {
+							"en": "Look at the days with a missing piece. What was used in the two days before?",
+							"es": "Mira los días en que falta algo. ¿Cuánto se gastó en los dos días anteriores?"
+						}
+					},
+					{
+						"id": "rack",
+						"kind": "total",
+						"column": "cards",
+						"max": 18,
+						"show": true,
+						"text": {
+							"en": "No more than 18 bins on the rack.",
+							"es": "No más de 18 cajas en la estantería."
+						},
+						"why": {
+							"en": "The rest stands in the aisle. Which loop never comes near its last bin?",
+							"es": "El resto acaba en el pasillo. ¿Qué circuito no llega nunca a su última caja?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Six loops, two months later",
+				"es": "Seis circuitos, dos meses después"
+			},
+			"brief": {
+				"en": "The cards have been going round for two months. You walk along the shelves with the list. Say for each loop what you do, and how many cards it has afterwards. Adding cards is only one of the answers.",
+				"es": "Las tarjetas llevan dos meses girando. Recorres los estantes con la lista. Di para cada circuito qué haces y cuántas tarjetas tiene después. Añadir tarjetas es solo una de las respuestas."
+			},
+			"sheet": [
+				{
+					"en": "The rule here: use a day x 2 days x 1.15 / pieces in a bin, rounded up.",
+					"es": "La regla aquí: gasto al día x 2 días x 1,15 / piezas por caja, redondeado hacia arriba."
+				},
+				{
+					"en": "Hoses: since the new contract 60 a day are used, before it was 40. The contract runs for three years.",
+					"es": "Mangueras: desde el contrato nuevo se gastan 60 al día; antes, 40. El contrato dura tres años."
+				},
+				{
+					"en": "Motors cost $300 each, one in a bin.",
+					"es": "Los motores cuestan 300 $ cada uno, uno por caja."
+				},
+				{
+					"en": "Plates: the person at the press fills bins when there is nothing else to do.",
+					"es": "Placas: la persona de la prensa llena cajas cuando no hay otra cosa que hacer."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two months are short. A loop that was never dry may still meet a busier week.",
+				"es": "Dos meses son poco. Un circuito que nunca se vació puede encontrarse aún con una semana más fuerte."
+			},
+			"task": {
+				"type": "register",
+				"register": "sick"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Set up the loops of a new line",
+				"es": "Monta los circuitos de una línea nueva"
+			},
+			"brief": {
+				"en": "Four parts, and this time you also choose the bins. Big bins save trips and tie up money. Then ten days run, with one late lorry. Many answers work.",
+				"es": "Cuatro piezas, y esta vez también eliges las cajas. Las cajas grandes ahorran viajes e inmovilizan dinero. Después pasan diez días, con un camión que llega tarde. Hay muchas respuestas válidas."
+			},
+			"sheet": [
+				{
+					"en": "Cards and bins run as in case 2: a card sent in the evening misses the next day.",
+					"es": "Tarjetas y cajas funcionan como en el caso 2: una tarjeta enviada por la tarde se pierde el día siguiente."
+				},
+				{
+					"en": "One person fetches the bins. Fetching one part on one day is one trip, however many bins. There is time for 32 trips in ten days.",
+					"es": "Una persona va a por las cajas. Traer una pieza un día es un viaje, sean cuantas sean las cajas. Hay tiempo para 32 viajes en diez días."
+				},
+				{
+					"en": "The plates come by lorry. In the last ten weeks it was one day late once.",
+					"es": "Las placas vienen en camión. En las últimas diez semanas llegó una vez con un día de retraso."
+				},
+				{
+					"en": "The bank allows $3,800 in stock: the most that can lie there, times the price.",
+					"es": "El banco permite 3.800 $ en existencias: lo máximo que puede haber, por el precio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The line is new. The averages come from a similar line, and nobody knows on which day the lorry will be late.",
+				"es": "La línea es nueva. Las medias vienen de una línea parecida y nadie sabe qué día llegará tarde el camión."
+			},
+			"task": {
+				"type": "register",
+				"register": "own",
+				"faces": {
+					"lead": 1,
+					"items": {
+						"cast": {
+							"pack": 1,
+							"demand": [
+								20,
+								15,
+								25,
+								20,
+								30,
+								20,
+								10,
+								20,
+								25,
+								15
+							]
+						},
+						"plate": {
+							"pack": 1,
+							"demand": [
+								60,
+								40,
+								80,
+								60,
+								60,
+								80,
+								80,
+								40,
+								40,
+								60
+							],
+							"late": {
+								"5": 1
+							}
+						},
+						"screw": {
+							"pack": 1,
+							"demand": [
+								200,
+								200,
+								150,
+								250,
+								200,
+								200,
+								250,
+								150,
+								200,
+								200
+							]
+						},
+						"motor": {
+							"pack": 1,
+							"demand": [
+								8,
+								6,
+								10,
+								8,
+								8,
+								12,
+								8,
+								4,
+								8,
+								8
+							]
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "dry",
+						"kind": "refill",
+						"measure": "short",
+						"max": 0,
+						"text": {
+							"en": "No piece is missing in ten days.",
+							"es": "No falta ninguna pieza en diez días."
+						},
+						"why": {
+							"en": "Look at the day it runs dry. Two busy days, a bin still open, or the late lorry?",
+							"es": "Mira el día en que se vacía. ¿Dos días fuertes, una caja aún abierta o el camión tarde?"
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "stock",
+						"each": {
+							"cast": 15,
+							"plate": 4,
+							"screw": 0.1,
+							"motor": 60
+						},
+						"max": 3800,
+						"show": true,
+						"text": {
+							"en": "No more than $3,800 in stock at the most.",
+							"es": "No más de 3.800 $ en existencias como máximo."
+						},
+						"why": {
+							"en": "Which part is dear? Small bins keep little of it on the shelf.",
+							"es": "¿Qué pieza es cara? Con cajas pequeñas hay poca en el estante."
+						}
+					},
+					{
+						"id": "trips",
+						"kind": "refill",
+						"measure": "calls",
+						"max": 32,
+						"text": {
+							"en": "No more than 32 trips in ten days.",
+							"es": "No más de 32 viajes en diez días."
+						},
+						"why": {
+							"en": "Which part is cheap and small? Give it a bin that lasts several days.",
+							"es": "¿Qué pieza es barata y pequeña? Dale una caja que dure varios días."
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every loop.",
+							"es": "Un motivo para cada circuito."
+						},
+						"why": {
+							"en": "Write a short reason. Whoever fills the bins will ask.",
+							"es": "Escribe un motivo breve. Quien llena las cajas preguntará."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "Averages plus 15%",
+							"es": "Medias más 15%"
+						},
+						"cells": {
+							"cast.cards": 5,
+							"cast.size": 10,
+							"plate.cards": 7,
+							"plate.size": 20,
+							"screw.cards": 5,
+							"screw.size": 100,
+							"motor.cards": 4,
+							"motor.size": 5
+						}
+					},
+					{
+						"label": {
+							"en": "Twice as many cards",
+							"es": "El doble de tarjetas"
+						},
+						"cells": {
+							"cast.cards": 10,
+							"cast.size": 10,
+							"plate.cards": 14,
+							"plate.size": 20,
+							"screw.cards": 10,
+							"screw.size": 100,
+							"motor.cards": 8,
+							"motor.size": 5
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: a hospital ward",
+			"es": "Caso nuevo: una planta de hospital"
+		},
+		"brief": {
+			"en": "The ward cupboard works with cards too. A missing drip set is no late order here: a patient waits. But what lies too long passes its date. Set the cards. Day 1 is a Monday.",
+			"es": "El armario de la planta también funciona con tarjetas. Aquí, si falta un equipo de goteo, no se retrasa un pedido: espera un paciente. Pero lo que está demasiado tiempo caduca. Pon las tarjetas. El día 1 es lunes."
+		},
+		"sheet": [
+			{
+				"en": "In the evening the cards of the empty boxes go to the hospital store. The full boxes are there the day after tomorrow.",
+				"es": "Por la tarde, las tarjetas de las cajas vacías van al almacén del hospital. Las cajas llenas están ahí pasado mañana."
+			},
+			{
+				"en": "On Sunday the store is closed. What goes down on Saturday evening comes one day later.",
+				"es": "El domingo el almacén está cerrado. Lo que se envía el sábado por la tarde llega un día más tarde."
+			},
+			{
+				"en": "The ward is as busy at the weekend as in the week.",
+				"es": "La planta tiene tanto trabajo el fin de semana como entre semana."
+			},
+			{
+				"en": "The cupboard holds 18 boxes.",
+				"es": "En el armario caben 18 cajas."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Use was counted for one month in summer. In winter it can be higher.",
+			"es": "El gasto se contó durante un mes de verano. En invierno puede ser mayor."
+		},
+		"task": {
+			"type": "register",
+			"register": "ward",
+			"faces": {
+				"lead": 1,
+				"items": {
+					"dress": {
+						"pack": 10,
+						"demand": [
+							20,
+							20,
+							30,
+							20,
+							20,
+							20,
+							30,
+							20,
+							20,
+							20
+						],
+						"late": {
+							"6": 1
+						}
+					},
+					"drip": {
+						"pack": 25,
+						"demand": [
+							25,
+							30,
+							25,
+							25,
+							25,
+							40,
+							40,
+							35,
+							25,
+							30
+						],
+						"late": {
+							"6": 1
+						}
+					},
+					"glove": {
+						"pack": 50,
+						"demand": [
+							60,
+							60,
+							60,
+							60,
+							60,
+							60,
+							80,
+							60,
+							60,
+							60
+						],
+						"late": {
+							"6": 1
+						}
+					}
+				}
+			},
+			"criteria": [
+				{
+					"id": "dry",
+					"kind": "refill",
+					"measure": "short",
+					"max": 0,
+					"text": {
+						"en": "Nothing is missing in ten days.",
+						"es": "No falta nada en diez días."
+					},
+					"why": {
+						"en": "Look at Monday and Tuesday after the weekend. How many days must the shelf last then?",
+						"es": "Mira el lunes y el martes después del fin de semana. ¿Cuántos días tiene que durar entonces el armario?"
+					}
+				},
+				{
+					"id": "rack",
+					"kind": "total",
+					"column": "cards",
+					"max": 18,
+					"show": true,
+					"text": {
+						"en": "No more than 18 boxes in the cupboard.",
+						"es": "No más de 18 cajas en el armario."
+					},
+					"why": {
+						"en": "They do not fit, and the ones at the back pass their date.",
+						"es": "No caben, y las del fondo caducan."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"three": {
+			"id": "three",
+			"title": {
+				"en": "Your three loops",
+				"es": "Tus tres circuitos"
+			},
+			"columns": [
+				{
+					"id": "cards",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 180,
+					"label": {
+						"en": "Cards in the loop",
+						"es": "Tarjetas del circuito"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bracket",
+					"label": {
+						"en": "Brackets: bins of 20, average 40 a day, busiest day 60",
+						"es": "Soportes: cajas de 20, media 40 al día, día más fuerte 60"
+					}
+				},
+				{
+					"id": "hinge",
+					"label": {
+						"en": "Hinges: bins of 30, average 30 a day, busiest day 40",
+						"es": "Bisagras: cajas de 30, media 30 al día, día más fuerte 40"
+					}
+				},
+				{
+					"id": "cover",
+					"label": {
+						"en": "Covers: bins of 10, average 15 a day, busiest day 30",
+						"es": "Tapas: cajas de 10, media 15 al día, día más fuerte 30"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"bracket.cards": {
+						"accept": [
+							{
+								"min": 6,
+								"max": 99
+							}
+						],
+						"why": {
+							"en": "Two busy days take 120, that is 6 bins. And the bin that is open has not sent its card back yet.",
+							"es": "Dos días fuertes gastan 120, es decir, 6 cajas. Y la caja abierta aún no ha devuelto su tarjeta."
+						},
+						"errors": {
+							"5": {
+								"en": "5 x 20 = 100. Two average days take 80, two busy ones 120. An extra of 15% does not cover that.",
+								"es": "5 x 20 = 100. Dos días normales gastan 80; dos fuertes, 120. Un margen del 15% no cubre eso.",
+								"misconception": "average_is_enough"
+							},
+							"4": {
+								"en": "4 x 20 = 80. Two average days take 80, two busy ones 120. An extra of 15% does not cover that.",
+								"es": "4 x 20 = 80. Dos días normales gastan 80; dos fuertes, 120. Un margen del 15% no cubre eso.",
+								"misconception": "average_is_enough"
+							},
+							"3": {
+								"en": "60 is enough for one day. A card sent today brings its bin only the day after tomorrow: cover two.",
+								"es": "60 alcanzan para un día. Una tarjeta enviada hoy no trae su caja hasta pasado mañana: cubre dos.",
+								"misconception": "one_day_only"
+							},
+							"2": {
+								"en": "40 is enough for one day. A card sent today brings its bin only the day after tomorrow: cover two.",
+								"es": "40 alcanzan para un día. Una tarjeta enviada hoy no trae su caja hasta pasado mañana: cubre dos.",
+								"misconception": "one_day_only"
+							}
+						}
+					},
+					"hinge.cards": {
+						"accept": [
+							{
+								"min": 3,
+								"max": 99
+							}
+						],
+						"why": {
+							"en": "Two busy days take 80, that is 3 bins.",
+							"es": "Dos días fuertes gastan 80, es decir, 3 cajas."
+						},
+						"errors": {
+							"2": {
+								"en": "2 x 30 = 60. Two average days take 60, two busy ones 80. An extra of 15% does not cover that.",
+								"es": "2 x 30 = 60. Dos días normales gastan 60; dos fuertes, 80. Un margen del 15% no cubre eso.",
+								"misconception": "average_is_enough"
+							},
+							"1": {
+								"en": "30 is enough for one day. A card sent today brings its bin only the day after tomorrow: cover two.",
+								"es": "30 alcanzan para un día. Una tarjeta enviada hoy no trae su caja hasta pasado mañana: cubre dos.",
+								"misconception": "one_day_only"
+							}
+						}
+					},
+					"cover.cards": {
+						"accept": [
+							{
+								"min": 5,
+								"max": 99
+							}
+						],
+						"why": {
+							"en": "Covers jump between 5 and 30. Two busy days take 60. The average hides that.",
+							"es": "Las tapas saltan entre 5 y 30. Dos días fuertes gastan 60. La media lo esconde."
+						},
+						"errors": {
+							"4": {
+								"en": "4 x 10 = 40. Two average days take 30, two busy ones 60. An extra of 15% does not cover that.",
+								"es": "4 x 10 = 40. Dos días normales gastan 30; dos fuertes, 60. Un margen del 15% no cubre eso.",
+								"misconception": "average_is_enough"
+							},
+							"3": {
+								"en": "3 x 10 = 30. Two average days take 30, two busy ones 60. An extra of 15% does not cover that.",
+								"es": "3 x 10 = 30. Dos días normales gastan 30; dos fuertes, 60. Un margen del 15% no cubre eso.",
+								"misconception": "average_is_enough"
+							},
+							"2": {
+								"en": "20 is enough for one day. A card sent today brings its bin only the day after tomorrow: cover two.",
+								"es": "20 alcanzan para un día. Una tarjeta enviada hoy no trae su caja hasta pasado mañana: cubre dos.",
+								"misconception": "one_day_only"
+							}
+						}
+					}
+				}
+			}
+		},
+		"sick": {
+			"id": "sick",
+			"title": {
+				"en": "Six loops after two months",
+				"es": "Seis circuitos tras dos meses"
+			},
+			"columns": [
+				{
+					"id": "act",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "add",
+							"label": {
+								"en": "Work it out again and add cards",
+								"es": "Calcular de nuevo y añadir tarjetas"
+							}
+						},
+						{
+							"id": "remove",
+							"label": {
+								"en": "Take cards out",
+								"es": "Quitar tarjetas"
+							}
+						},
+						{
+							"id": "find",
+							"label": {
+								"en": "Replace the lost card",
+								"es": "Reponer la tarjeta perdida"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Keep the cards, fix the supply",
+								"es": "Dejar las tarjetas y arreglar el suministro"
+							}
+						},
+						{
+							"id": "nocard",
+							"label": {
+								"en": "Clear away bins without a card",
+								"es": "Retirar las cajas sin tarjeta"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarlo como está"
+							}
+						}
+					]
+				},
+				{
+					"id": "cards",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 230,
+					"label": {
+						"en": "Cards in the loop afterwards",
+						"es": "Tarjetas del circuito después"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seals: 6 cards on the list, 5 counted. Dry twice this month",
+						"es": "Sellos: 6 tarjetas en la lista, 5 contadas. Vacío dos veces este mes"
+					}
+				},
+				{
+					"id": "cap",
+					"label": {
+						"en": "Caps: 10 cards. In eight weeks never fewer than 5 full bins",
+						"es": "Tapones: 10 tarjetas. En ocho semanas nunca menos de 5 cajas llenas"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motors: 4 cards. Dry three times, each time the supplier needed 5 days, not 2",
+						"es": "Motores: 4 tarjetas. Vacío tres veces; cada vez el proveedor tardó 5 días, no 2"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hoses: 5 cards, bins of 20. Dry every week since the new contract",
+						"es": "Mangueras: 5 tarjetas, cajas de 20. Vacío cada semana desde el contrato nuevo"
+					}
+				},
+				{
+					"id": "plate",
+					"label": {
+						"en": "Plates: 6 cards, but 9 full bins on the shelf",
+						"es": "Placas: 6 tarjetas, pero 9 cajas llenas en el estante"
+					}
+				},
+				{
+					"id": "clip",
+					"label": {
+						"en": "Clips: 3 cards. Down to the last full bin twice, never dry",
+						"es": "Clips: 3 tarjetas. Dos veces quedó una sola caja llena, nunca vacío"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"seal.act": {
+						"accept": [
+							"find"
+						],
+						"why": {
+							"en": "The loop worked with 6. Write one new card, cross out the old number and look where cards get lost.",
+							"es": "El circuito iba bien con 6. Haz una tarjeta nueva, anula el número viejo y mira dónde se pierden las tarjetas."
+						},
+						"errors": {
+							"add": {
+								"en": "The plan of 6 was right. If you now make it 7 and the lost card turns up, you have 8.",
+								"es": "El plan de 6 era correcto. Si ahora pones 7 y aparece la perdida, tendrás 8.",
+								"misconception": "more_cards"
+							}
+						}
+					},
+					"seal.cards": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The loop worked with 6. Write one new card, cross out the old number and look where cards get lost.",
+							"es": "El circuito iba bien con 6. Haz una tarjeta nueva, anula el número viejo y mira dónde se pierden las tarjetas."
+						},
+						"errors": {
+							"7": {
+								"en": "6 was enough while all six went round.",
+								"es": "Con 6 bastaba mientras giraban las seis.",
+								"misconception": "more_cards"
+							},
+							"5": {
+								"en": "5 is what is left. That is why it ran dry.",
+								"es": "5 son las que quedan. Por eso se vació."
+							}
+						}
+					},
+					"cap.act": {
+						"accept": [
+							"remove"
+						],
+						"why": {
+							"en": "Five bins never moved. Take cards out one or two at a time and watch. Anything from 6 to 9 is defensible.",
+							"es": "Cinco cajas no se han movido nunca. Quita tarjetas de una en una o de dos en dos y observa. Entre 6 y 9, todo es defendible."
+						},
+						"errors": {
+							"leave": {
+								"en": "It never runs dry because half of it is never touched. That is money and room.",
+								"es": "No se vacía nunca porque la mitad no se toca. Eso es dinero y sitio.",
+								"misconception": "never_empty"
+							}
+						}
+					},
+					"cap.cards": {
+						"accept": [
+							{
+								"min": 6,
+								"max": 9
+							}
+						],
+						"why": {
+							"en": "Five bins never moved. Take cards out one or two at a time and watch. Anything from 6 to 9 is defensible.",
+							"es": "Cinco cajas no se han movido nunca. Quita tarjetas de una en una o de dos en dos y observa. Entre 6 y 9, todo es defendible."
+						},
+						"errors": {
+							"10": {
+								"en": "Five of these ten never did anything.",
+								"es": "Cinco de estas diez no han hecho nada nunca.",
+								"misconception": "never_empty"
+							},
+							"5": {
+								"en": "With 5 the worst week ends with an empty shelf. Go down in steps.",
+								"es": "Con 5, la peor semana acaba con el estante vacío. Baja poco a poco."
+							}
+						}
+					},
+					"motor.act": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "The cards are right for 2 days. Find out what goes wrong at the supplier. If that takes months, add cards for that time and write down when they come out.",
+							"es": "Las tarjetas son correctas para 2 días. Averigua qué falla en el proveedor. Si va a durar meses, añade tarjetas para ese tiempo y apunta cuándo se quitan."
+						},
+						"errors": {
+							"add": {
+								"en": "More cards hide the late supplier, and motors cost $300 each. The Turkish study quotes research in which extra cards did not help while a bottleneck remained.",
+								"es": "Más tarjetas esconden al proveedor que falla, y cada motor cuesta 300 $. El estudio turco cita una investigación en la que añadir tarjetas no ayudó mientras hubo un cuello de botella.",
+								"misconception": "more_cards"
+							}
+						}
+					},
+					"motor.cards": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The cards are right for 2 days. Find out what goes wrong at the supplier. If that takes months, add cards for that time and write down when they come out.",
+							"es": "Las tarjetas son correctas para 2 días. Averigua qué falla en el proveedor. Si va a durar meses, añade tarjetas para ese tiempo y apunta cuándo se quitan."
+						},
+						"errors": {
+							"10": {
+								"en": "4 x 5 / 2 = 10 pays for the supplier's problem with your money.",
+								"es": "4 x 5 / 2 = 10 paga con tu dinero el problema del proveedor.",
+								"misconception": "more_cards"
+							}
+						}
+					},
+					"hose.act": {
+						"accept": [
+							"add"
+						],
+						"why": {
+							"en": "60 x 2 x 1.15 / 20 = 6.9, so 7. The use has changed for good, so the loop must change too.",
+							"es": "60 x 2 x 1,15 / 20 = 6,9, así que 7. El gasto ha cambiado para siempre, así que el circuito también debe cambiar."
+						},
+						"errors": {
+							"cause": {
+								"en": "The supply is on time. What changed is the use: 60 a day, not 40.",
+								"es": "El suministro llega a tiempo. Lo que ha cambiado es el gasto: 60 al día, no 40."
+							}
+						}
+					},
+					"hose.cards": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "60 x 2 x 1.15 / 20 = 6.9, so 7. The use has changed for good, so the loop must change too.",
+							"es": "60 x 2 x 1,15 / 20 = 6,9, así que 7. El gasto ha cambiado para siempre, así que el circuito también debe cambiar."
+						},
+						"errors": {
+							"6": {
+								"en": "6.9 is more than 6 bins.",
+								"es": "6,9 es más que 6 cajas.",
+								"misconception": "round_down"
+							},
+							"5": {
+								"en": "5 was right for 40 a day: 40 x 2 x 1.15 / 20 = 4.6. Now it is 60.",
+								"es": "5 era correcto para 40 al día: 40 x 2 x 1,15 / 20 = 4,6. Ahora son 60."
+							}
+						}
+					},
+					"plate.act": {
+						"accept": [
+							"nocard"
+						],
+						"why": {
+							"en": "Somebody made three bins ahead because the machine was free. Use them up first, and agree: no card, no bin. What else could that person do when no card is there?",
+							"es": "Alguien hizo tres cajas por adelantado porque la máquina estaba libre. Gástalas primero y acordad: sin tarjeta, no hay caja. ¿Qué otra cosa puede hacer esa persona cuando no hay tarjeta?"
+						},
+						"errors": {
+							"add": {
+								"en": "Three more cards would make the extra bins official.",
+								"es": "Tres tarjetas más harían oficiales las cajas de sobra.",
+								"misconception": "make_ahead"
+							},
+							"leave": {
+								"en": "Without the rule, tomorrow there are 12. Then the cards no longer limit anything.",
+								"es": "Sin la regla, mañana habrá 12. Entonces las tarjetas ya no limitan nada.",
+								"misconception": "make_ahead"
+							}
+						}
+					},
+					"plate.cards": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "Somebody made three bins ahead because the machine was free. Use them up first, and agree: no card, no bin. What else could that person do when no card is there?",
+							"es": "Alguien hizo tres cajas por adelantado porque la máquina estaba libre. Gástalas primero y acordad: sin tarjeta, no hay caja. ¿Qué otra cosa puede hacer esa persona cuando no hay tarjeta?"
+						},
+						"errors": {
+							"9": {
+								"en": "Three more cards would make the extra bins official.",
+								"es": "Tres tarjetas más harían oficiales las cajas de sobra.",
+								"misconception": "make_ahead"
+							}
+						}
+					},
+					"clip.act": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "This is a loop that works. A shelf that is almost empty now and then is no alarm.",
+							"es": "Este circuito funciona. Un estante casi vacío de vez en cuando no es una alarma."
+						},
+						"errors": {
+							"add": {
+								"en": "Nothing was ever missing. A nearly empty shelf looks bad and is good.",
+								"es": "Nunca faltó nada. Un estante casi vacío parece malo y es bueno.",
+								"misconception": "never_empty"
+							}
+						}
+					},
+					"clip.cards": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "This is a loop that works. A shelf that is almost empty now and then is no alarm.",
+							"es": "Este circuito funciona. Un estante casi vacío de vez en cuando no es una alarma."
+						},
+						"errors": {
+							"4": {
+								"en": "Nothing was ever missing with 3.",
+								"es": "Con 3 no faltó nunca nada.",
+								"misconception": "never_empty"
+							}
+						}
+					}
+				}
+			}
+		},
+		"own": {
+			"id": "own",
+			"title": {
+				"en": "Your four loops",
+				"es": "Tus cuatro circuitos"
+			},
+			"columns": [
+				{
+					"id": "cards",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 180,
+					"label": {
+						"en": "Cards in the loop",
+						"es": "Tarjetas del circuito"
+					}
+				},
+				{
+					"id": "size",
+					"kind": "number",
+					"min": 0,
+					"max": 1000,
+					"width": 170,
+					"label": {
+						"en": "Pieces in a bin",
+						"es": "Piezas por caja"
+					}
+				},
+				{
+					"id": "stock",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"cards",
+						"size"
+					],
+					"width": 120,
+					"label": {
+						"en": "Most in stock",
+						"es": "Máximo en existencias"
+					}
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cast",
+					"label": {
+						"en": "Castings: average 20 a day, busiest 30, $15.00 each, no more than 12 in a bin",
+						"es": "Fundición: media 20 al día, día más fuerte 30, 15,00 $ cada una, no más de 12 por caja"
+					}
+				},
+				{
+					"id": "plate",
+					"label": {
+						"en": "Plates: average 60 a day, busiest 80, $4.00 each, no more than 50 in a bin",
+						"es": "Placas: media 60 al día, día más fuerte 80, 4,00 $ cada una, no más de 50 por caja"
+					}
+				},
+				{
+					"id": "screw",
+					"label": {
+						"en": "Screws: average 200 a day, busiest 250, $0.10 each, no more than 1,000 in a bin",
+						"es": "Tornillos: media 200 al día, día más fuerte 250, 0,10 $ cada uno, no más de 1.000 por caja"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motors: average 8 a day, busiest 12, $60.00 each, no more than 20 in a bin",
+						"es": "Motores: media 8 al día, día más fuerte 12, 60,00 $ cada uno, no más de 20 por caja"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cast.size": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 12
+							}
+						],
+						"why": {
+							"en": "A bin holds 1 to 12 of these. More is too heavy or does not fit.",
+							"es": "En una caja caben de 1 a 12. Más pesa demasiado o no cabe."
+						}
+					},
+					"plate.size": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 50
+							}
+						],
+						"why": {
+							"en": "A bin holds 1 to 50 of these. More is too heavy or does not fit.",
+							"es": "En una caja caben de 1 a 50. Más pesa demasiado o no cabe."
+						}
+					},
+					"screw.size": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 1000
+							}
+						],
+						"why": {
+							"en": "A bin holds 1 to 1,000 of these. More is too heavy or does not fit.",
+							"es": "En una caja caben de 1 a 1.000. Más pesa demasiado o no cabe."
+						}
+					},
+					"motor.size": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "A bin holds 1 to 20 of these. More is too heavy or does not fit.",
+							"es": "En una caja caben de 1 a 20. Más pesa demasiado o no cabe."
+						}
+					}
+				}
+			}
+		},
+		"ward": {
+			"id": "ward",
+			"title": {
+				"en": "The loops of the ward",
+				"es": "Los circuitos de la planta"
+			},
+			"columns": [
+				{
+					"id": "cards",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 180,
+					"label": {
+						"en": "Cards in the loop",
+						"es": "Tarjetas del circuito"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "dress",
+					"label": {
+						"en": "Dressings: boxes of 10, average 22 a day, busiest day 30",
+						"es": "Apósitos: cajas de 10, media 22 al día, día más fuerte 30"
+					}
+				},
+				{
+					"id": "drip",
+					"label": {
+						"en": "Drip sets: boxes of 25, average 30 a day, busiest day 40",
+						"es": "Equipos de goteo: cajas de 25, media 30 al día, día más fuerte 40"
+					}
+				},
+				{
+					"id": "glove",
+					"label": {
+						"en": "Gloves: boxes of 50, average 62 a day, busiest day 80",
+						"es": "Guantes: cajas de 50, media 62 al día, día más fuerte 80"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"dress.cards": {
+						"accept": [
+							{
+								"min": 7,
+								"max": 99
+							}
+						],
+						"why": {
+							"en": "Three days at 22 are 66 already, so 7 boxes.",
+							"es": "Tres días a 22 ya son 66, así que 7 cajas."
+						},
+						"errors": {
+							"6": {
+								"en": "6 x 10 = 60. That covers two ordinary days with a little extra (44). The weekend needs three days, and one of them may take 30.",
+								"es": "6 x 10 = 60. Cubre dos días normales con un poco de margen (44). El fin de semana pide tres días, y uno puede gastar 30.",
+								"misconception": "average_is_enough"
+							},
+							"5": {
+								"en": "5 x 10 = 50. That covers two ordinary days with a little extra (44). The weekend needs three days, and one of them may take 30.",
+								"es": "5 x 10 = 50. Cubre dos días normales con un poco de margen (44). El fin de semana pide tres días, y uno puede gastar 30.",
+								"misconception": "average_is_enough"
+							}
+						}
+					},
+					"drip.cards": {
+						"accept": [
+							{
+								"min": 4,
+								"max": 99
+							}
+						],
+						"why": {
+							"en": "Three days at 30 are 90, so 4 boxes at least. Busy days need more.",
+							"es": "Tres días a 30 son 90: 4 cajas como mínimo. Los días fuertes piden más."
+						},
+						"errors": {
+							"3": {
+								"en": "3 x 25 = 75. That covers two ordinary days with a little extra (60). The weekend needs three days, and one of them may take 40.",
+								"es": "3 x 25 = 75. Cubre dos días normales con un poco de margen (60). El fin de semana pide tres días, y uno puede gastar 40.",
+								"misconception": "average_is_enough"
+							},
+							"2": {
+								"en": "50 is enough for one day. A card sent today brings its bin only the day after tomorrow: cover two.",
+								"es": "50 alcanzan para un día. Una tarjeta enviada hoy no trae su caja hasta pasado mañana: cubre dos.",
+								"misconception": "one_day_only"
+							}
+						}
+					},
+					"glove.cards": {
+						"accept": [
+							{
+								"min": 4,
+								"max": 99
+							}
+						],
+						"why": {
+							"en": "Three days at 62 are 186, so 4 boxes.",
+							"es": "Tres días a 62 son 186, así que 4 cajas."
+						},
+						"errors": {
+							"3": {
+								"en": "3 x 50 = 150. That covers two ordinary days with a little extra (124). The weekend needs three days, and one of them may take 80.",
+								"es": "3 x 50 = 150. Cubre dos días normales con un poco de margen (124). El fin de semana pide tres días, y uno puede gastar 80.",
+								"misconception": "average_is_enough"
+							},
+							"2": {
+								"en": "100 is enough for one day. A card sent today brings its bin only the day after tomorrow: cover two.",
+								"es": "100 alcanzan para un día. Una tarjeta enviada hoy no trae su caja hasta pasado mañana: cubre dos.",
+								"misconception": "one_day_only"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "size",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The number of cards does not follow from the use.",
+							"es": "El número de tarjetas no sale del gasto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out the cards of a loop and rounds up.",
+							"es": "Calcula las tarjetas de un circuito y redondea hacia arriba."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.exact",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cards",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also handles weeks, parts per product and the most in stock.",
+							"es": "Además maneja semanas, piezas por producto y el máximo en existencias."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "play",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A shelf still runs dry.",
+							"es": "Aún se vacía un estante."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds cards that keep every shelf supplied.",
+							"es": "Encuentra tarjetas que mantienen surtidos todos los estantes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.dry",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Does it within the room there is.",
+							"es": "Lo hace dentro del sitio que hay."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:crit.dry",
+									"eq": true
+								},
+								{
+									"metric": "s2:crit.rack",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "tune",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Answers every problem with the same step.",
+							"es": "Responde a todo con la misma medida."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Tells a lost card, a late supplier and a healthy loop apart.",
+							"es": "Distingue una tarjeta perdida, un proveedor que tarda y un circuito sano."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.seal.act",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.motor.act",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.clip.act",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Treats all six loops well, with the right number of cards.",
+							"es": "Trata bien los seis circuitos, con el número correcto de tarjetas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The new line stops for want of parts.",
+							"es": "La línea nueva se para por falta de piezas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps the line supplied with bins people can carry.",
+							"es": "Mantiene surtida la línea con cajas que se pueden llevar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.dry",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also fits the money and the trips, with reasons.",
+							"es": "Además cabe en el dinero y en los viajes, con motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:crit.dry",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.trips",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "play",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.dry",
+								"eq": true
+							},
+							{
+								"metric": "crit.rack",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "mixed_units",
+			"title": {
+				"en": "Weeks times use a day",
+				"es": "Semanas por gasto al día"
+			},
+			"explain": {
+				"en": "Put both in days, or both in weeks.",
+				"es": "Pon las dos cosas en días, o las dos en semanas."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.mixed_units",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "round_down",
+			"title": {
+				"en": "17.25 is as good as 17",
+				"es": "17,25 es casi 17"
+			},
+			"explain": {
+				"en": "There is no quarter of a bin. Rounding down eats the extra you just added.",
+				"es": "No hay un cuarto de caja. Redondear hacia abajo se come el margen que acabas de añadir."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.round_down",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_is_enough",
+			"title": {
+				"en": "The average plus a little is enough",
+				"es": "Basta la media y un poco más"
+			},
+			"explain": {
+				"en": "A shelf does not run dry on an average day. Look at the busiest days and at how long the card is away.",
+				"es": "Un estante no se vacía un día normal. Mira los días más fuertes y cuánto tarda la tarjeta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_day_only",
+			"title": {
+				"en": "Enough for today is enough",
+				"es": "Lo de hoy basta"
+			},
+			"explain": {
+				"en": "The bin must last until the new one is there, not until the card is sent.",
+				"es": "La caja tiene que durar hasta que llegue la nueva, no hasta que salga la tarjeta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_day_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_cards",
+			"title": {
+				"en": "A dry shelf always needs more cards",
+				"es": "Un estante vacío pide siempre más tarjetas"
+			},
+			"explain": {
+				"en": "First ask why it ran dry. A lost card and a late supplier are not cured by more stock.",
+				"es": "Pregunta antes por qué se vació. Una tarjeta perdida o un proveedor que tarda no se curan con más existencias."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_cards",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "never_empty",
+			"title": {
+				"en": "A shelf that is always full works well",
+				"es": "Un estante siempre lleno funciona bien"
+			},
+			"explain": {
+				"en": "What never moves is money and room that help nobody.",
+				"es": "Lo que nunca se mueve es dinero y sitio que no ayudan a nadie."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.never_empty",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "make_ahead",
+			"title": {
+				"en": "If the machine is free, fill another bin",
+				"es": "Si la máquina está libre, llena otra caja"
+			},
+			"explain": {
+				"en": "Without a card nobody has asked for it. Then the cards no longer limit the stock.",
+				"es": "Sin tarjeta nadie lo ha pedido. Entonces las tarjetas ya no limitan las existencias."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.make_ahead",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up: play a loop with paper cards and cups of clips. One person uses, one refills, one takes a card away.",
+					"es": "Calentamiento: jueguen un circuito con tarjetas de papel y vasos de clips. Una persona gasta, otra repone y otra quita una tarjeta."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone, then compare the units.",
+					"es": "Caso 1 a solas; luego comparen las unidades."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in pairs. Before each run, say which shelf will run dry first.",
+					"es": "Caso 2 en parejas. Antes de cada intento, digan qué estante se vaciará primero."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in groups: one person speaks for the supplier, one for the press, one for finance.",
+					"es": "Caso 3 en grupos: una persona habla por el proveedor, otra por la prensa y otra por finanzas."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 in pairs, then two pairs compare their plans.",
+					"es": "Caso 4 en parejas; luego dos parejas comparan sus planes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which card would you take out first at work?",
+					"es": "Cierre: ¿qué tarjeta quitarías primero en tu trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Why is a shelf that is nearly empty now and then a good sign? Who will not believe you?",
+				"es": "¿Por qué es buena señal un estante casi vacío de vez en cuando? ¿Quién no te creerá?"
+			},
+			{
+				"en": "When may you add cards although the cause lies elsewhere? How do you make sure they come out again?",
+				"es": "¿Cuándo puedes añadir tarjetas aunque la causa esté en otro sitio? ¿Cómo te aseguras de que se quiten después?"
+			},
+			{
+				"en": "A limit on work in process (PR11) and a kanban loop both use cards. What does each one hold back?",
+				"es": "Un límite del trabajo en curso (PR11) y un circuito kanban usan tarjetas. ¿Qué frena cada uno?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production; inventory control; health service management",
+				"es": "Dirección de operaciones; producción lean; control de inventarios; gestión sanitaria"
+			}
+		],
+		"reading": [
+			{
+				"cite": "King Saud University, College of Engineering, Operations of Manufacturing Systems, sheet 1, 'Just-in-time (JIT)', problems 1 and 3 with solutions, file dated 29 November 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Akturk, M. S. and Erhun, F. (Bilkent University), 'An overview of design and operational issues of kanban systems', International Journal of Production Research 37(17), 1999, pp. 3859-3881, section 3 and the discussion of results",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Standridge, C. R. (Grand Valley State University), Beyond Lean: Simulation in Practice, chapter 10, 'Inventory Control using Kanbans', sections 10.2 and 10.3, Engineering LibreTexts, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Kanban', undated, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roser, C., 'How Many Kanbans? The Kanban Formula', parts 1 and 2, AllAboutLean.com, May 2014, page dated 13 December 2025",
+				"status": "confirmed"
+			}
+		]
+	}
+}

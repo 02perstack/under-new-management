@@ -83,8 +83,24 @@ static func short(answer: String) -> String:
 	var comma: int=start.rfind(",")
 	return start.left(comma if comma*2>=COMPARE_NAME else start.rfind(" "))+"…"
 
+## The player's value stream map, as method_module.gd:stream_map gives it: the stock before each step, the step, and below them
+## the whole time to scale. The legend adds up what is filled in so far.
+static func stream(heading: String, map: Dictionary):
+	var chart=new("stream",heading,map)
+	var days: float=map.steps.reduce(func(sum,step): return sum+(0.0 if step.days==null else step.days),0.0)
+	var work: float=map.steps.reduce(func(sum,step): return sum+(0.0 if step.work==null else step.work),0.0)
+	var share: String="" if days<=0.0 else L.f(" = %s%% of that time",L.num(snappedf(100.0*work/(days*map.day),0.01)))
+	chart.legend=[[1,2,L.f("Waiting: %s days in all",L.num(snappedf(days,0.01)))],[0,1,L.f("Work: %s %s in all",[L.num(snappedf(work,0.01)),map.unit])+share]]
+	return chart
+
 ## What the player's own refill rules leave at each pick place, wave by wave: `rows` as method_module.gd:refills gives them.
+## Card loops have no minimum and run by the day.
 static func refills(heading: String, rows: Array):
+	if not rows[0].has("min"):
+		var loops=new("refills",heading,{"rows":rows,"bar":"%s, day %d: %s left","mark":"%s missing"})
+		loops.legend=[[0,1,L.t("Left after each day")]]
+		if rows.any(func(row): return row.short.max()>0): loops.legend.append([1,2,L.t("Missing")])
+		return loops
 	var chart=new("refills",heading,{"rows":rows,"bar":"%s, round %d: %s left","mark":"%s missing"})
 	chart.legend=[[0,1,L.t("Left after each round")],[2,4,L.t("Minimum")]]
 	if rows.any(func(row): return row.short.max()>0): chart.legend.append([1,2,L.t("Missing")])
@@ -141,6 +157,7 @@ func fit() -> void:
 		"parts": body=line_height()*1.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
 		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
+		"stream": body=line_height()*5.4
 		"floor": body=line_height()*(9.0 if data.places.values().any(func(at): return at[1]>0) else 6.0)
 		"compare": body=line_height()*(data.rows.size()*2.1+0.4)
 	var tall: float=ceilf(top()+body)
@@ -184,6 +201,7 @@ func _draw() -> void:
 		"compare": draw_compare()
 		"refills": draw_refills()
 		"floor": draw_floor()
+		"stream": draw_stream()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -351,6 +369,40 @@ func draw_floor() -> void:
 			write(place,at-Vector2(words*5.0,wide),words*10.0,HORIZONTAL_ALIGNMENT_CENTER)
 			write(names,at-Vector2(words*9.0,wide+line_height()*(1+data.places.keys().find(place)%2)),words*18.0,HORIZONTAL_ALIGNMENT_CENTER)
 		hits.append([Rect2(at-Vector2(wide,wide)*0.6,Vector2(wide,wide)*1.2),place+(": "+names if not names.is_empty() else "")])
+
+func draw_stream() -> void:
+	var slot: float=(size.x-24.0)/data.steps.size()
+	var days: float=0.0
+	var work: float=0.0
+	for i in data.steps.size():
+		var step: Dictionary=data.steps[i]
+		var x: float=12.0+slot*i
+		var y: float=top()+line_height()
+		var stock: String="?" if step.days==null else L.num(snappedf(step.days,0.01))
+		var effort: String="?" if step.work==null else "%s %s" % [L.num(snappedf(step.work,0.01)),data.unit]
+		mark(2,Vector2(x+words*1.2,y-words*0.2),INKS[1])
+		write(stock,Vector2(x,y+line_height()),words*2.4,HORIZONTAL_ALIGNMENT_CENTER,INKS[1],UiTheme.heading_font())
+		var box:=Rect2(x+words*2.6,top()+2.0,slot-words*3.0,line_height()*2.4)
+		draw_rect(box,INKS[0],false,2.0)
+		write(step.name,box.position+Vector2(4.0,line_height()*0.9),box.size.x-8.0)
+		write(effort,box.position+Vector2(4.0,line_height()*1.9),box.size.x-8.0,HORIZONTAL_ALIGNMENT_LEFT,INKS[0],UiTheme.heading_font())
+		hits.append([Rect2(x,top(),slot,line_height()*2.4),L.f("%s: waits %s days, work %s",[step.name,stock,effort])])
+		days+=0.0 if step.days==null else step.days
+		work+=0.0 if step.work==null else step.work
+	if days<=0.0: return
+	# The same time as one line to scale. Work comes last and at least two pixels wide, so that it can be seen at all.
+	var whole: float=days+work/data.day
+	var line: float=top()+line_height()*3.1
+	var at: float=12.0
+	var slivers: Array=[]
+	for step in data.steps:
+		var wait: float=(size.x-24.0)*(0.0 if step.days==null else step.days)/whole
+		var busy: float=(size.x-24.0)*(0.0 if step.work==null else step.work/data.day)/whole
+		draw_rect(Rect2(at,line,wait,line_height()*0.8),INKS[1])
+		if busy>0.0: slivers.append(Rect2(at+wait,line-3.0,maxf(2.0,busy),line_height()*0.8+6.0))
+		at+=wait+busy
+	for bar in slivers: draw_rect(bar,INKS[0])
+	write(L.t("The whole time, to scale"),Vector2(12.0,line+line_height()*1.8),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.MUTED)
 
 func draw_refills() -> void:
 	var names: float=minf(size.x*0.3,data.rows.reduce(func(most,row): return maxf(most,text_width(row.name)),0.0)+24.0)

@@ -26,6 +26,8 @@ const SOURCED=[
 	"hp5-demand-driven-buffers",
 	"hp8-bad-news-up",
 	"hp9-operator-early-fault-finding",
+	"le1-value-stream-mapping",
+	"le10-kanban-loops",
 	"le13-takt-line-balancing",
 	"le16-oee",
 	"le2-eight-wastes",
