@@ -1627,8 +1627,8 @@
 				{
 					"id": "web",
 					"label": {
-						"en": "Web pages: 10 open a month ago, 40 today; 8 a day in, 5 a day out",
-						"es": "Páginas web: 10 abiertos hace un mes, 40 hoy; 8 al día entran, 5 salen"
+						"en": "Web pages: 10 open two weeks ago, 40 today; 8 a day in, 5 a day out",
+						"es": "Páginas web: 10 abiertos hace dos semanas, 40 hoy; 8 al día entran, 5 salen"
 					}
 				}
 			],
