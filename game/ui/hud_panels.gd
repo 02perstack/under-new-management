@@ -33,6 +33,8 @@ const DevelopmentChoice=preload("res://game/sim/development_choice.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const Teaching=preload("res://game/sim/teaching.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
+const FloorTalk=preload("res://game/ui/floor_talk.gd")
+const TalkPage=preload("res://game/ui/talk_page.gd")
 const Leadership=preload("res://game/sim/leadership_cases.gd")
 
 var main
@@ -373,7 +375,7 @@ func talk_to_worker(index: int) -> void:
 		elif aim=="mentor" or aim=="priorities":
 			main.report_dialogs.report_navigation_link(L.t("Roster board"),from_worker,func(): main.people_surface.show_roster())
 		main.report_dialogs.report_link(L.t("Teach a job (four steps)"),func(): open_teaching(index))
-		main.report_dialogs.report_link(L.t("Have a difficult conversation"),func(): open_conversation(index))
+		main.report_dialogs.report_navigation_link(L.t("Have a difficult conversation"),from_worker,func(): start_conversation(index))
 		for case_id in Leadership.short_cases().get("cases",{}):
 			var id: String=case_id
 			main.report_dialogs.report_link(L.t("Rehearse (13 min): ")+L.t(Leadership.short_cases().cases[id].title),func(): rehearse_case(index,id))
@@ -1123,27 +1125,69 @@ func open_teaching(index: int, message: String="") -> void:
 %s" % [L.t("Process: ")+a.process,L.t("Outcome: ")+a.outcome,a.achievement,a.competency]
 
 
-## #106 screen: pick a topic and an approach; each choice is logged with its effect on trust and voice safety.
+## #106 screen: a talk in sentences on the lesson's talk page. A talk left half way goes on where it was: what is said is said.
 var conversation_topic: String=Talk.TOPICS[0]
+var talks: Dictionary={} # crew index: {state, name, task, said, and result once it is over}
+
+func start_conversation(index: int) -> void:
+	if talks.get(index,{}).has("result"): talks.erase(index)
+	open_conversation(index)
 
 func open_conversation(index: int, message: String="") -> void:
 	var model=main.model
-	talk_to_worker(index)
-	for approach in Talk.APPROACHES:
-		var chosen: String=approach
-		main.report_dialogs.report_link(L.t(Talk.LABEL[approach]),func(): open_conversation(index,Talk.hold(model,index,conversation_topic,chosen).text))
-	main.report_dialogs.report_link(L.f("Topic: %s (change)",[conversation_topic]),func():
-		conversation_topic=Talk.TOPICS[(Talk.TOPICS.find(conversation_topic)+1)%Talk.TOPICS.size()]
-		open_conversation(index))
-	if not Talk.state_for(model,index).get("commitment",{}).is_empty() and int(Talk.state_for(model,index).commitment.kept)==-1:
-		main.report_dialogs.report_link(L.t("Record: commitment kept"),func(): open_conversation(index,Talk.follow_through(model,index,true).text))
-		main.report_dialogs.report_link(L.t("Record: commitment not kept"),func(): open_conversation(index,Talk.follow_through(model,index,false).text))
+	var worker: Dictionary=model.s.workers[index]
+	var talk: Dictionary=talks.get(index,{})
+	if talk.is_empty() or not is_same(talk.state,model.s) or talk.name!=worker.name:
+		var topics: Array=FloorTalk.topics(model,index)
+		talk={"state":model.s,"name":worker.name,"task":FloorTalk.task(model,index,conversation_topic if conversation_topic in topics else topics[0]),"said":[]}
+		talks[index]=talk
+	main.report_dialogs.clear_report_links()
+	main.session_panels.set_report_style("CREW CLIPBOARD")
+	var briefing: VBoxContainer=main.session_panels.briefing
+	var page:=TalkPage.new()
+	page.name="Talk"
+	briefing.add_child(page)
+	page.setup(talk.task,talk.said,true)
+	briefing.show()
+	if talk.has("result"):
+		var came:=VBoxContainer.new()
+		came.name="CameOfIt"
+		briefing.add_child(came)
+		page.outcome(talk.result,came)
+		for line in came.get_children(): line.custom_minimum_size.x=0 # the page is as wide as the panel
+		main.report_dialogs.report_link(L.f("Talk to %s",[worker.name]),func(): start_conversation(index))
+	elif talk.said.is_empty():
+		var others: Array=[]
+		for topic in FloorTalk.topics(model,index):
+			if topic==talk.task.topic: continue
+			var chosen: String=topic
+			others.append(main.report_dialogs.report_link(L.f("Talk about something else: %s",[FloorTalk.say(FloorTalk.SUBJECT[topic],FloorTalk.facts(model,index,topic))]),func():
+				conversation_topic=chosen
+				talks.erase(index)
+				open_conversation(index)))
+		page.spoken.connect(func(): for link in others: link.hide())
+	page.spoken.connect(func(): main.session_panels.layout_panel(main.report_panel)) # the new lines get the panel's text size
+	page.finished.connect(func():
+		talk.result=FloorTalk.hold(model,index,talk.task,talk.said)
+		if talk.result.has("refused"):
+			talks.erase(index)
+			talk_to_worker(index)
+			main.session_panels.show_result(L.dynamic(talk.result.refused))
+			return
+		open_conversation(index)
+		var ended: Control=main.session_panels.briefing.get_node("Talk")
+		ended.show_latest(ended.get_node("Latest"),null))
+	var promised: int=FloorTalk.promised(model,index)
+	if promised>=0 and int(model.s.minute)>promised: # a promise made this minute has nothing to show yet
+		for kept in [true,false]:
+			main.report_dialogs.report_link(L.t("Your promise: “I said I would come back to you, and here I am.”" if kept else "Your promise: “I did not get round to it. I'm sorry.”"),func():
+				open_conversation(index,L.t("“You came back. I won't forget that.”" if kept else "“You did say you would.”")+"\n"+L.dynamic(Talk.follow_through(model,index,kept).text)))
 	var a: Dictionary=Talk.assessment(model,index)
-	main.report_text.text=(message+"
-
-" if not message.is_empty() else "")+"%s
-%s
-%s" % [L.t("Outcome: ")+a.outcome,a.achievement,a.competency]
+	main.report_text.text=(message+"\n\n" if not message.is_empty() else "")+("\n".join([L.t("Outcome: ")+a.outcome,a.achievement,a.competency]) if talk.has("result")
+		else L.f("You are talking to %s about: %s. You cannot take a sentence back. If you leave, the talk goes on here later.",[worker.name,FloorTalk.say(FloorTalk.SUBJECT[talk.task.topic],FloorTalk.facts(model,index,talk.task.topic))]))
+	main.session_panels.open_report()
+	main.session_panels.show_result(message)
+	main.refresh()
 
 
 ## #111: plays a short case on a separate practice model (the live shift is untouched) and shows its debrief.

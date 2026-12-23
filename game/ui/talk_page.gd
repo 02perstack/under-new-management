@@ -11,12 +11,17 @@ const Portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait
 ## The last line was said.
 signal finished
 signal restarted
+signal spoken
 
 var task: Dictionary={}
 var said: Array=[]
+## On the player's own floor what is said is said: the talk cannot be started again.
+var binding: bool=false
 
-func setup(talk: Dictionary) -> void:
+func setup(talk: Dictionary, so_far: Array=[], own_floor: bool=false) -> void:
 	task=talk
+	said=so_far
+	binding=own_floor
 	add_theme_constant_override("separation",10)
 	refresh()
 
@@ -39,7 +44,7 @@ func bubble(text: String, mine: bool, trust: int=0) -> Control:
 	if mine: side=Control.new()
 	else:
 		side=Portrait.new()
-		side.present({"name":Text.pick(task.who),"skills":[],"department":task.get("department","logistics"),"wellbeing":{"morale":trust}})
+		side.present(task.get("person",{"name":Text.pick(task.who),"skills":[],"department":task.get("department","logistics")}).merged({"wellbeing":{"morale":trust}},true))
 	side.custom_minimum_size=Vector2(72,0) if mine else Vector2(72,72)
 	row.add_child(side)
 	row.add_child(words)
@@ -72,7 +77,7 @@ func refresh(focus: bool=false) -> void:
 		button.pressed.connect(say.bind(str(option.id)))
 		add_child(button)
 		if first==null: first=button
-	if not said.is_empty():
+	if not said.is_empty() and not binding:
 		var again:=Button.new()
 		again.name="TalkAgain"
 		again.theme_type_variation="ChipButton"
@@ -85,16 +90,17 @@ func refresh(focus: bool=false) -> void:
 			restarted.emit())
 		add_child(again)
 		if first==null: first=again
-	if focus and first!=null: show_latest(latest,first)
+	if focus: show_latest(latest,first)
 
 func say(id: String) -> void:
 	said.append(id)
 	refresh(true)
+	spoken.emit()
 	if Conversation.play(task,said).done: finished.emit()
 
 ## The keyboard goes to the first choice, and the page to the last thing the other person said.
 func show_latest(latest: Control, first: Button) -> void:
-	first.grab_focus()
+	if first!=null: first.grab_focus()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var page: Node=get_parent()
