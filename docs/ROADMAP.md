@@ -16,13 +16,13 @@ The detail is in the [open issues](https://github.com/02perstack/under-new-manag
 
 - Job roles on the floor. All 40 can be played as drafts under **Learn → Role days**. Every role still needs a check by someone who does the job ([#451](https://github.com/02perstack/under-new-management/issues/451)).
 - Hazard lessons and safety activities. Drafts can be played now; more work and expert review remain ([#496](https://github.com/02perstack/under-new-management/issues/496), [#532](https://github.com/02perstack/under-new-management/issues/532)).
-- Method lessons in maintenance, safety, lean, quality, stock and finance. 53 drafts can be played now ([#559](https://github.com/02perstack/under-new-management/issues/559)).
+- Method lessons in maintenance, safety, lean, quality, stock and finance. Drafts can be played now ([#559](https://github.com/02perstack/under-new-management/issues/559)).
 - Assessing a cohort across a programme ([#102](https://github.com/02perstack/under-new-management/issues/102)).
 - Review of lessons by outside experts ([#992](https://github.com/02perstack/under-new-management/issues/992)). The [review policy](REVIEW_POLICY.md) explains why this comes after release.
 
 ## Later: the whole business
 
-- **More job roles,** from specialists to plant manager, chief executive and board director ([#469](https://github.com/02perstack/under-new-management/issues/469), [#478](https://github.com/02perstack/under-new-management/issues/478)).
+- **Deeper job roles,** from specialists to plant manager, chief executive and board director ([#469](https://github.com/02perstack/under-new-management/issues/469), [#478](https://github.com/02perstack/under-new-management/issues/478)).
 - **A wider catalogue of management methods,** aiming at a [college-level standard](planning/college-level-standard.md). The standard is a draft and no lesson meets it yet.
 - **Workplace law by region** for Australia, Canada and the United States ([#561](https://github.com/02perstack/under-new-management/issues/561)).
 - **More languages,** including Indonesian, Vietnamese, Brazilian Portuguese, Hindi and Bengali, and right-to-left languages ([#562](https://github.com/02perstack/under-new-management/issues/562)).

@@ -30,6 +30,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Market against computer rivals: the saved market and its backup | `user://market` |
 | Class market session (instructor only) | `user://market_session` |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
+| The last comparison report you exported | `user://factory_comparison.html`, `.json` and `.csv` |
 | Log | `user://logs/godot.log` |
 
 The learner record is a private local file. It keeps a random id and the name you type. It does not match records by name, and it is not a certificate. Delete the files, or clear site data in the browser, to remove everything.

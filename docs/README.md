@@ -82,7 +82,7 @@ Issues, documents and code comments use short IDs to trace work. They are bookke
 | `#123` | A GitHub issue or pull request |
 | `HC-`, `HF-`, `PX-`, `ACC-`, `HAR-` | Rows in the requirement list `harness/requirements.json` (core requirements, human factors, player experience, acceptance checks, harness) |
 | `AUD-`, `MF-`, `WIM-` | Findings from earlier audits and research, kept in `docs/programme`, `docs/research` and `docs/archive` |
-| `MA`, `SA`, `QU`, `SU`, `LE`, `FI`, `PE`, `DA`, `HP` plus a number | A method in the methods catalogue (maintenance, safety, quality, supply, lean, finance, people, data, human performance) |
+| `MA`, `SA`, `QU`, `SU`, `LE`, `FI`, `PE`, `DA`, `HP`, `PR`, `WA`, `CM` and other letters plus a number | A method in the [methods catalogue](planning/methods-catalogue.md) (maintenance, safety, quality, supply, lean, finance, people, data, human performance, production planning, warehouse, customers) |
 | `US`, `CA`, `AU` plus a number | A regional compliance method (United States, Canada, Australia) |
 | Review tier 1, 2, 3 | Review classes in the [review policy](REVIEW_POLICY.md): mechanics, legal and safety, other languages |
 | Module size A, B, C | How large a method module is (labels `tier-a/b/c`). Unrelated to review tiers |

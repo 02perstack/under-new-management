@@ -73,7 +73,7 @@ The aim is affordable management training that reaches a college-level standard.
 
 1. **Next:** a browser version, so nobody has to install anything.
 2. **Then:** expert review of the hazard lessons and of the job roles that can already be played as drafts.
-3. **Later:** more job roles, a wider catalogue of management methods, regional workplace law and more languages.
+3. **Later:** a wider catalogue of management methods, regional workplace law and more languages.
 
 [Full roadmap](docs/ROADMAP.md) · [Roadmap board](https://github.com/users/02perstack/projects/1) · [Start here](https://github.com/02perstack/under-new-management/issues/1185)
 
