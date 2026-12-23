@@ -4,17 +4,28 @@ extends "res://tests/test_case.gd"
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Ui=preload("res://game/ui/role_day_ui.gd")
 ## tests/role_day_<suite>_tests.gd -> the areas of the business (Ui.AREAS) whose days it plays. role_day_screen_tests.gd
-## checks that no area is left out, so a new playable day needs nothing here.
+## checks that no day is left out, so a new playable day needs nothing here.
 const SUITES={
 	"floor":["On the shop floor"],
 	"planning":["Planning and engineering"],
 	"customers":["Customers and suppliers"],
 	"office":["Money, people and environment"],
-	"management":["Running the business"]}
+	"management":["Running the business"],
+	"chiefs":["Running the business"],
+	"directors":["Running the business"]}
+## The longest days, which run in suites of their own; `management` plays the rest of that area.
+const APART={
+	"chiefs":["chief_people_officer","chief_executive_officer","chief_financial_officer"],
+	"directors":["operations_director","chief_commercial_officer","chief_technology_officer","board_director"]}
+
+## The playable days of one suite.
+static func days(suite: String) -> Array:
+	var ids: Array=[]
+	for area in Ui.AREAS: if area[0] in SUITES[suite]: ids.append_array(Ui.playable(RoleDay.roles(),area))
+	return ids.filter(func(id): return id in APART[suite] if APART.has(suite) else not APART.values().any(func(apart): return id in apart))
 
 func play_areas(suite: String) -> void:
-	var roles: Dictionary=RoleDay.roles()
-	for area in Ui.AREAS: if area[0] in SUITES[suite]: for id in Ui.playable(roles,area): playable(id,roles[id])
+	for id in days(suite): playable(id,RoleDay.roles()[id])
 
 func finish(suite: String) -> void:
 	if failures.is_empty(): print("PASS: role day %s %d checks: every playable day of this area is played to the end." % [suite,checks])

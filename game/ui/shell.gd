@@ -377,6 +377,19 @@ func continue_card(data: Dictionary) -> Control:
 	shift.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-3))
 	shift.add_theme_color_override("font_color",UiTheme.CREAM)
 	bookmark.add_child(shift)
+	var words=VBoxContainer.new()
+	words.add_theme_constant_override("separation",0)
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	row.add_child(words)
+	var left_open: String=unfinished(state)
+	if not left_open.is_empty():
+		var goal=Label.new()
+		goal.name="SaveUnfinished"
+		goal.text=left_open
+		goal.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		goal.add_theme_color_override("font_color",UiTheme.BUTTER)
+		words.add_child(goal)
 	var note=Label.new()
 	note.name="SaveSummary"
 	note.text=describe_save(data,false)
@@ -391,11 +404,15 @@ func continue_card(data: Dictionary) -> Control:
 		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING)
 	note.tooltip_text=note.text
 	note.mouse_filter=Control.MOUSE_FILTER_PASS
-	note.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	note.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	note.add_theme_color_override("font_color",UiTheme.CREAM)
-	row.add_child(note)
+	words.add_child(note)
 	return card
+
+## What the player left undone in this save, as a fact and not a reproach (PF-23); "" when no order is open.
+static func unfinished(state: Dictionary) -> String:
+	var open: int=state.get("jobs",[]).filter(func(job): return not job.has("component_for") and job.get("status","")!="Delivered").size()
+	if open==0: return ""
+	return L.f("%d promises kept, %d orders still open.",[int(state.get("completed",0))-int(state.get("late",0)),open])
 
 const DOORS=[
 	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
@@ -430,8 +447,16 @@ func open_door(id: String) -> void:
 			add_mode("Method modules (draft, not reviewed)","A scenario, the work itself, then feedback. No subject expert has reviewed these yet.",func(): open_learning(ModulePlayer.show_list))
 			add_mode("Role days (draft, not reviewed)","One working day in one job. You choose, and see what your choices caused.",func(): open_learning(RoleDayUi.show_list))
 		"Play":
+			var next: String=recommended()
+			match next:
+				"Guided First Shift": add_mode(next,"Learn to change a layout and compare the result.",start_guide)
+				"The Rush Order": add_mode(next,RUSH_BRIEF,func():
+					campaign_selection=3
+					launch_campaign_selection())
+				_: add_mode("Campaign","Grow a business across shifts.",open_campaign)
+			recommend(menu_box.get_child(-1))
 			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
-			add_mode("Campaign","Grow a business across shifts.",open_campaign)
+			if next!="Campaign": add_mode("Campaign","Grow a business across shifts.",open_campaign)
 			add_mode("Industry Circuit","Run one case in each industry.",func(): IndustryCampaign.start(game))
 			var today: Dictionary=Time.get_date_dict_from_system()
 			add_mode("Today's challenge",L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d" % [today.year,today.month,today.day],func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
@@ -445,6 +470,21 @@ func open_door(id: String) -> void:
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
+
+## The next step this player has not taken: a first shift with a promise kept, then The Rush Order, then the campaign.
+func recommended() -> String:
+	if not bool(settings.get_value("player","first_promise_seen",false)): return "Guided First Shift"
+	if campaign_progress.get_value("rush_order","last",[]).is_empty() and campaign_progress.get_value("rush_order","on_time",false)!=true: return "The Rush Order"
+	return "Campaign"
+
+## One card stands out, so a player need not choose between seven names they do not know yet.
+func recommend(card: Button) -> void:
+	card.name="Recommended"
+	card.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.TANGERINE,"normal",12))
+	card.add_theme_stylebox_override("hover",UiTheme.button_style(UiTheme.TANGERINE,"hover",12))
+	card.add_theme_font_size_override("font_size",theme.default_font_size+3)
+	card.custom_minimum_size.y=theme.default_font_size*4+18
+	add_start_here(card)
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
 func open_learning(show: Callable) -> void:

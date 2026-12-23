@@ -8,6 +8,7 @@ extends RefCounted
 ## colour alone.
 
 const L=preload("res://game/ui/localization.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
 const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
@@ -288,6 +289,8 @@ static func risk(model, job: Dictionary) -> String:
 static func blocked_reason(model, job: Dictionary) -> String:
 	if job.status=="Blocked output": return "Output blocked"
 	if job.status in ["Delivered","Scheduled","Consumed","In transit","Component ready"]: return ""
+	var missing: Array[String]=Insights.missing_stations(model,[job])
+	if not missing.is_empty(): return L.f("No machine for %s",[missing[0]])
 	if not model.held_material_lots(job).is_empty(): return "Material held"
 	if job.status=="Backlog" and not model.material_ready(job): return "Waiting for materials"
 	return ""

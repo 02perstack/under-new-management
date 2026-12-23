@@ -1699,6 +1699,7 @@ func sync() -> void:
 	host.compare.visible=false
 	sync_figures()
 	covered=[desk_open(),crowded()]
+	for chip in chips.slice(1): chip.visible=not (host.report_panel.visible and host.session_panels.other_floor)
 	if caption_box!=null: caption_box.visible=not host.report_panel.visible and caption_rows.any(func(row): return int(row.shown)>=0)
 	var floor_cards: bool=not host.build_mode and not drawer_open and not desk_open()
 	# Decided here, so a drawer that opens or closes between two refreshes hides or returns it at once.
@@ -1943,8 +1944,7 @@ func shift_complete_message() -> String:
 		if host.shell.guide_step>=3: return "Shift complete. Close the report, then open Business and Review to compare the two plans."
 		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."
 	if host.model.is_campaign() and not host.report_dialogs.is_rush_workshop() and host.model.campaign_cash_blocker().is_empty():
-		if not host.missing_stations().is_empty(): return "Shift complete. The orange button in the report is your next step."
-		return "Shift complete. Open Business, then Review, and press Continue to next shift."
+		return "Shift complete. The orange button in the report is your next step."
 	return "Shift complete. Close the report and press Restart to try another plan."
 
 

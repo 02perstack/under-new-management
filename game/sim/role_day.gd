@@ -317,6 +317,9 @@ static func measures() -> Dictionary:
 		"gift_told":func(m): return _noted(m,"gift told"),
 		"file_true":func(m): return _noted(m,"supplier file"),
 		"may_sign":func(m): return int(int(m.s.delegation.roles.dock.limit)>0),
+		"needs_known":func(m): return _noted(m,"needs"),
+		"ren_free":func(m): return int(m.s.workers[2].has("personal_leave")),
+		"time_open":func(m): return int(m.s.workers[1].get("personal_leave",[]).any(func(row): return int(row[1])>int(m.s.minute))),
 		"mills_known":func(m): return _noted(m,"mills"),
 		"waited":func(m): return m.s.jobs.filter(func(j): return _late(m,j) and not _told_by_due(j)).size(),
 		"nobody_waited":func(m): return int(measures()["waited"].call(m)==0),
@@ -563,7 +566,7 @@ static func problems(id: String, role: Dictionary) -> Array:
 	for goal in role.goals: if not _both(goal.get("text")): bad.append(id+" goal lacks a Spanish string")
 	for key in role.labels: if not _both(role.labels[key]): bad.append(id+" label lacks Spanish: "+key)
 	for hidden in role.hidden: if not _both(hidden.get("why")): bad.append(id+" hidden reason lacks Spanish")
-	var known: Array=["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","low_cash"]+role.get("play",{}).get("measures",[])
+	var known: Array=["exposed_minutes","held_minutes","on_time","restarts","told_at_once","unexposed","fixed","fixed_properly","low_cash"]+role.get("play",{}).get("measures",[])
 	for key in role.get("play",{}).get("measures",[]): if not measures().has(key): bad.append("%s uses unknown measure %s" % [id,key])
 	var also: Array=role.get("play_also",[]).duplicate()
 	for goal in role.get("play_goals",[]): if goal.fact not in known: bad.append("%s play goal names unknown measure %s" % [id,goal.fact])
@@ -1241,6 +1244,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 		_setup(model,role.play.setup)
 	var station: int=int(role.play.get("station",-1))
 	var log: Array[String]=[]
+	var marks: Array[int]=[] # for each pick, how many lines the log held before it
 	var next: int=0
 	var exposed: int=0
 	var held: int=0
@@ -1254,7 +1258,8 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 		while next<role.moments.size() and int(role.moments[next].at)==minute:
 			if next>=picks.size():
 				return {"done":false,"moment":next,"prompt":say(role.moments[next].prompt,role.moments[next].get("also",[]),measured(model,role),spanish),"minute":minute,
-					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"view":view(model,id,spanish,true),"valid":model.validate_state()}
+					"options":role.moments[next].options.map(func(o): return text(o.text,spanish)),"log":log,"marks":marks,"view":view(model,id,spanish,true),"valid":model.validate_state()}
+			marks.append(log.size())
 			var option: Dictionary=role.moments[next].options[int(picks[next])]
 			if option.has("when") and int(measured(model,role).get(option.when.fact,0))<int(option.when.at_least):
 				log.append(say(option["else"],[],measured(model,role),spanish)) # being told no is part of the day
@@ -1293,10 +1298,10 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 			if bool(role.play.get("overnight",false)) and model.shift_ended(): model.next_business_shift()
 	var restarts: int=Safety.reports(model.s).filter(func(r): return r.has("restart")).size()
 	var counts: Dictionary={"exposed_minutes":exposed,"held_minutes":held,"on_time":model.on_time(),"restarts":restarts,
-		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"low_cash":floori(low_cash)}
+		"told_at_once":told_at_once,"unexposed":int(exposed==0),"fixed":int(restarts>0),"fixed_properly":int(restarts>0 and refusals.is_empty()),"low_cash":floori(low_cash)}
 	counts.merge(measured(model,role),true)
 	var debrief: String=say(role.play_debrief,role.get("play_also",[]),counts,spanish)
-	return {"done":true,"counts":counts,"log":log,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
+	return {"done":true,"counts":counts,"log":log,"marks":marks,"bare":bare,"refusals":refusals,"debrief":debrief,"view":view(model,id,spanish,true),"valid":model.validate_state(),
 		"goals":role.play_goals.map(func(g): return {"text":text(g.text,spanish),"met":int(counts.get(g.fact,0))>=int(g.at_least)}),
 		"tradeoffs":role.get("play_tradeoffs",role.tradeoffs).map(func(t): return {"choice":text(t.choice,spanish),"gain":text(t.gain,spanish),"cost":text(t.cost,spanish)})}
 

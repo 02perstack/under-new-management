@@ -1,0 +1,3337 @@
+{
+	"id": "wa4-putaway-replenishment",
+	"kind": "method_module",
+	"method_id": "WA4",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Putaway and Replenishment Rules (WA4)",
+		"es": "Reglas de ubicación y reposición (WA4)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Slotting and pick places (WA1). Averages and percentages. Reorder points (SU1) help but are not needed.",
+		"es": "Ubicación y sitios de picking (WA1). Medias y porcentajes. Los puntos de pedido (SU1) ayudan, pero no hacen falta."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out refills a year, a minimum with a margin, and whole cartons to bring.",
+				"es": "Calcular reposiciones al año, un mínimo con margen y los cartones enteros que hay que traer."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read a stock screen before a wave: tell what is there from what is on its way, on hold or only on paper.",
+				"es": "Leer una pantalla de existencias antes de una oleada: distinguir lo que hay de lo que viene, está retenido o solo existe en papel."
+			}
+		},
+		{
+			"id": "rules",
+			"bloom": "create",
+			"text": {
+				"en": "Set a minimum and a maximum for each pick place, so that nothing runs empty within the room and the hands you have.",
+				"es": "Poner un mínimo y un máximo a cada sitio de picking para que nada se vacíe con el espacio y las manos que hay."
+			}
+		},
+		{
+			"id": "first",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which refills come first when there is no time for all, and who must be told.",
+				"es": "Juzgar qué reposiciones van primero cuando no hay tiempo para todas y a quién hay que avisar."
+			}
+		},
+		{
+			"id": "put",
+			"bloom": "create",
+			"text": {
+				"en": "Give arriving goods a place that respects weight, danger and holds, and keeps later refills short.",
+				"es": "Dar a lo que llega un sitio que respete peso, peligro y retenciones y acorte las reposiciones."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "De Vries, H., Carrasco-Gallego, R., Farenhorst-Yuan, T. and Dekker, R. (Erasmus University Rotterdam and Universidad Politécnica de Madrid), Prioritizing Replenishments of the Forward Reserve Area, Econometric Institute Report EI2012-06, 9 May 2012",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repub.eur.nl/pub/32399/EI2012-06.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Aerts, B., Cornelissens, T. and Sörensen, K. (University of Antwerp), The internal warehouse replenishment problem: the importance of storage and replenishment policies, Research Paper 2022-007, September 2022",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repository.uantwerpen.be/docstore/d:irua:14077",
+			"jurisdiction": "Belgium",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 3.2, 7.1, 8.2, 8.3 and A.2",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.warehouse-science.com/book/editions/wh-sci-0.98.1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "When to call. De Vries and others refill when stock drops below the minimum; Bartholdi and Hackman when it falls to that level. This module and the game call only below it.",
+			"es": "Cuándo pedir. De Vries y otros reponen cuando las existencias bajan del mínimo; Bartholdi y Hackman, cuando llegan a ese nivel. Este módulo y el juego piden solo por debajo."
+		},
+		{
+			"en": "What to aim for. Bartholdi and Hackman cut the number of refills. The Rotterdam and Antwerp papers cut the number of empty places. One aim can cost you the other.",
+			"es": "Qué buscar. Bartholdi y Hackman reducen el número de reposiciones. Los trabajos de Róterdam y Amberes reducen los huecos vacíos. Un objetivo puede costarte el otro."
+		},
+		{
+			"en": "When to refill. In the cosmetics warehouse that De Vries and others studied, people pick and refill at the same time, so the order of refills matters. Antwerp refills between waves, so that nobody is in the way.",
+			"es": "Cuándo reponer. En el almacén de cosméticos que estudiaron De Vries y otros se recoge y se repone a la vez, y por eso importa el orden. En Amberes se repone entre oleadas, para que nadie estorbe."
+		},
+		{
+			"en": "More hands. A bigger refill crew sounds like the cure. Antwerp found that it stops helping once the shelf itself is too small.",
+			"es": "Más manos. Parece que un equipo mayor lo arregla. En Amberes vieron que deja de ayudar cuando lo que falta es sitio en la estantería."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Minimum and maximum of a pick place, the shortage a late refill causes, which refill goes first, and where arriving goods go.",
+				"es": "Mínimo y máximo de un sitio de picking, la falta que causa una reposición tardía, qué reposición va primero y adónde va lo que llega."
+			},
+			{
+				"en": "Case 1 uses printed figures: the two items from Georgia Tech, the margin from Rotterdam and the cartons from Antwerp. All other figures are the module's own.",
+				"es": "El caso 1 usa cifras publicadas: los dos artículos, de Georgia Tech; el margen, de Róterdam; los cartones, de Amberes. Las demás cifras son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How much to order from suppliers (SU1), where each pick place should be (WA1), which lot goes first (WA5), choosing racks and trucks (WA10) and traffic (WA11).",
+				"es": "Cuánto pedir a proveedores (SU1), dónde va cada sitio de picking (WA1), qué lote sale primero (WA5), elegir estanterías y carretillas (WA10) y tráfico (WA11)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every refill takes the same time and never fails. All boxes are the same size. The ten waves of case 3 and the twelve days of the new case are fixed, so the same rules always give the same result.",
+				"es": "Todas las reposiciones tardan lo mismo y nunca fallan. Todas las cajas son iguales. Las diez oleadas del caso 3 y los doce días del caso nuevo son fijos: las mismas reglas dan siempre el mismo resultado."
+			},
+			{
+				"en": "Where the method stops working: when one order is larger than the place, when demand jumps for a sale, or when the stock on the screen is wrong. Then no minimum helps; look at the orders and count.",
+				"es": "Dónde deja de servir el método: si un pedido es mayor que el sitio, si la demanda salta por una campaña o si las existencias de la pantalla son falsas. Entonces ningún mínimo ayuda: mira los pedidos y cuenta."
+			},
+			{
+				"en": "Two busy waves in a row is a careful margin, not the only right one. A cheaper margin means a few empty places more.",
+				"es": "Cubrir dos oleadas fuertes seguidas es un margen prudente, no el único correcto. Con menos margen habrá algún sitio vacío más."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What a refill costs, and when to call it",
+				"es": "Qué cuesta reponer y cuándo pedirlo"
+			},
+			"brief": {
+				"en": "Pickers take goods from low shelves near the packing table. Someone else refills those shelves from the reserve. Work out how often, how early and how much.",
+				"es": "Quien prepara pedidos coge de estantes bajos junto a la mesa de embalaje. Otra persona repone esos estantes desde la reserva. Calcula cada cuánto, con cuánta antelación y cuánto."
+			},
+			"sheet": [
+				{
+					"en": "Two items share one shelf. In a year customers buy 16 shelf-loads of item A and 1 shelf-load of item B.",
+					"es": "Dos artículos comparten un estante. En un año se venden 16 estantes llenos del artículo A y 1 del artículo B."
+				},
+				{
+					"en": "Refills a year = shelf-loads sold / the part of the shelf that the item has.",
+					"es": "Reposiciones al año = estantes vendidos / la parte del estante que tiene el artículo."
+				},
+				{
+					"en": "Item C is picked in waves: groups of orders that go out together. A wave takes 30.25 units on average, with a spread (standard deviation) of 17.17. The manager wants the average plus 1.5 times the spread on the shelf when a wave starts.",
+					"es": "El artículo C se recoge por oleadas: grupos de pedidos que salen juntos. Cada oleada se lleva 30,25 unidades de media, con una dispersión (desviación típica) de 17,17. La encargada quiere en el estante la media más 1,5 veces la dispersión al empezar una oleada."
+				},
+				{
+					"en": "The place of item D is empty, and a wave needs 22 units. In the reserve they come in cartons of 10.",
+					"es": "El sitio del artículo D está vacío y una oleada necesita 22 unidades. En la reserva vienen en cartones de 10."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The yearly sales are last year's. The spread comes from a few weeks of waves, without the Christmas rush.",
+				"es": "Las ventas son del año pasado. La dispersión sale de unas pocas semanas, sin la campaña de Navidad."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "equal",
+						"label": {
+							"en": "Refills a year, A and B together, when each has half the shelf",
+							"es": "Reposiciones al año, A y B juntos, si cada uno tiene medio estante"
+						},
+						"expect": {
+							"value": 34
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "A: 16 / 0.5 = 32. B: 1 / 0.5 = 2. Together 34.",
+							"es": "A: 16 / 0,5 = 32. B: 1 / 0,5 = 2. En total, 34."
+						},
+						"errors": [
+							{
+								"near": 17,
+								"tolerance": 0.1,
+								"misconception": "space_is_free",
+								"why": {
+									"en": "17 is what you would need if each item had the whole shelf. Divide by the half that it really has.",
+									"es": "17 sería si cada artículo tuviera todo el estante. Divide por la mitad que tiene de verdad."
+								}
+							}
+						]
+					},
+					{
+						"id": "fair",
+						"label": {
+							"en": "Refills a year when A has 4/5 of the shelf and B has 1/5",
+							"es": "Reposiciones al año si A tiene 4/5 del estante y B tiene 1/5"
+						},
+						"expect": {
+							"value": 25
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "A: 16 / 0.8 = 20. B: 1 / 0.2 = 5. Together 25: nine trips fewer, with the same shelf.",
+							"es": "A: 16 / 0,8 = 20. B: 1 / 0,2 = 5. En total, 25: nueve viajes menos con el mismo estante."
+						},
+						"errors": [
+							{
+								"near": 17,
+								"tolerance": 0.1,
+								"misconception": "space_is_free",
+								"why": {
+									"en": "17 is what you would need if each item had the whole shelf. Divide by 4/5 and by 1/5.",
+									"es": "17 sería si cada artículo tuviera todo el estante. Divide por 4/5 y por 1/5."
+								}
+							}
+						]
+					},
+					{
+						"id": "low",
+						"label": {
+							"en": "Units of item C that must be there when a wave starts",
+							"es": "Unidades de C que debe haber al empezar una oleada"
+						},
+						"expect": {
+							"value": 56.005
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "30.25 + 1.5 x 17.17 = 56, rounded.",
+							"es": "30,25 + 1,5 x 17,17 = 56, redondeado."
+						},
+						"errors": [
+							{
+								"near": 30.25,
+								"tolerance": 0.5,
+								"misconception": "average_is_enough",
+								"why": {
+									"en": "That is the average. About half of all waves ask for more, and then the place runs empty.",
+									"es": "Eso es la media. Más o menos la mitad de las oleadas pide más, y entonces el sitio se vacía."
+								}
+							}
+						]
+					},
+					{
+						"id": "cartons",
+						"label": {
+							"en": "Cartons of item D to fetch",
+							"es": "Cartones de D que hay que traer"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "22 / 10 = 2.2, and cartons come whole: 3.",
+							"es": "22 / 10 = 2,2, y los cartones van enteros: 3."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0,
+								"misconception": "part_cartons",
+								"why": {
+									"en": "Two cartons are 20 units. Two customers would still wait.",
+									"es": "Dos cartones son 20 unidades. Aún faltarían dos."
+								}
+							},
+							{
+								"near": 2.2,
+								"tolerance": 0.01,
+								"misconception": "part_cartons",
+								"why": {
+									"en": "Nobody can lift 0.2 of a carton from the reserve. Bring 3.",
+									"es": "Nadie trae 0,2 cartones de la reserva. Trae 3."
+								}
+							}
+						]
+					},
+					{
+						"id": "rest",
+						"label": {
+							"en": "Units of item D left after the wave",
+							"es": "Unidades de D que sobran tras la oleada"
+						},
+						"expect": {
+							"value": 8
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "30 - 22 = 8. They need a place too, or they end up on the floor.",
+							"es": "30 - 22 = 8. También necesitan sitio, o acaban en el suelo."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "part_cartons",
+								"why": {
+									"en": "You bring 30 and need 22. An opened carton with 8 is left over.",
+									"es": "Traes 30 y necesitas 22. Sobra un cartón abierto con 8."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Ten minutes before the wave",
+				"es": "Diez minutos antes de la oleada"
+			},
+			"brief": {
+				"en": "It is 9:50. The 10:00 wave takes goods from six places. The screen shows this. Say for each place what is missing and what you do.",
+				"es": "Son las 9:50. La oleada de las 10:00 coge género de seis sitios. Esto muestra la pantalla. Di qué falta en cada sitio y qué haces."
+			},
+			"sheet": [
+				{
+					"en": "The rule: after each wave, look at what is there plus what is on its way. Is it below the minimum? Then call as many whole cartons as fit under the maximum.",
+					"es": "La regla: tras cada oleada, mira lo que hay más lo que viene. ¿Está por debajo del mínimo? Pide todos los cartones enteros que quepan hasta el máximo."
+				},
+				{
+					"en": "Read a line like this: units there + units on their way, minimum to maximum, units the 10:00 wave takes. Cartons hold 10 units, valves 5.",
+					"es": "Así se lee cada línea: unidades que hay + unidades en camino, mínimo a máximo, unidades que se lleva la oleada de las 10:00. Los cartones traen 10 unidades; los de válvulas, 5."
+				},
+				{
+					"en": "A refill, called or on its way, arrives after the 10:00 wave.",
+					"es": "Una reposición, pedida o en camino, llega después de la oleada de las 10:00."
+				},
+				{
+					"en": "Valves: at 8:00 a picker reported the place empty. The screen did not change.",
+					"es": "Válvulas: a las 8:00 alguien avisó de que el sitio estaba vacío. La pantalla no cambió."
+				},
+				{
+					"en": "Cleaner: 40 units in the reserve, all on hold by quality after a leak.",
+					"es": "Limpiador: 40 unidades en la reserva, todas retenidas por calidad tras una fuga."
+				},
+				{
+					"en": "Party lights: the 90 are one order from one customer.",
+					"es": "Luces de fiesta: las 90 son un solo pedido de un cliente."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The screen shows what was booked, not what lies on the shelf. Two of the six lines hide something.",
+				"es": "La pantalla muestra lo anotado, no lo que hay en el estante. Dos de las seis líneas esconden algo."
+			},
+			"task": {
+				"type": "register",
+				"register": "screen"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Set the rules",
+				"es": "Pon las reglas"
+			},
+			"brief": {
+				"en": "Five items share one shelf. You set a minimum and a maximum for each. Then ten waves run on your rules, and you see where a place runs empty. Many settings work.",
+				"es": "Cinco artículos comparten un estante. Tú pones un mínimo y un máximo a cada uno. Después pasan diez oleadas con tus reglas y ves dónde se vacía un sitio. Hay muchas respuestas válidas."
+			},
+			"sheet": [
+				{
+					"en": "The rule: after each wave, look at what is there plus what is on its way. Is it below the minimum? Then call as many whole cartons as fit under the maximum.",
+					"es": "La regla: tras cada oleada, mira lo que hay más lo que viene. ¿Está por debajo del mínimo? Pide todos los cartones enteros que quepan hasta el máximo."
+				},
+				{
+					"en": "A refill that is called after a wave misses the next wave and is there for the one after. A place just at its minimum is called one wave later. So the minimum must last two waves.",
+					"es": "Una reposición pedida tras una oleada no llega a la siguiente, sino a la otra. Un sitio justo en su mínimo se pide una oleada después. Así que el mínimo tiene que durar dos oleadas."
+				},
+				{
+					"en": "All boxes are the same size, and the shelf holds 300. Every place is full in the morning.",
+					"es": "Todas las cajas son iguales y en el estante caben 300. Por la mañana todos los sitios están llenos."
+				},
+				{
+					"en": "One person refills, and can do 16 refills in these ten waves.",
+					"es": "Repone una sola persona, que puede hacer 16 reposiciones en estas diez oleadas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You know last month's average and busiest wave, not what these ten waves will ask.",
+				"es": "Conoces la media y la oleada más fuerte del mes pasado, no lo que pedirán estas diez."
+			},
+			"task": {
+				"type": "register",
+				"register": "rules",
+				"faces": {
+					"lead": 1,
+					"items": {
+						"gloves": {
+							"pack": 20,
+							"demand": [
+								30,
+								15,
+								15,
+								25,
+								30,
+								30,
+								30,
+								30,
+								20,
+								20
+							]
+						},
+						"tape": {
+							"pack": 10,
+							"demand": [
+								20,
+								15,
+								15,
+								20,
+								20,
+								15,
+								10,
+								10,
+								20,
+								20
+							]
+						},
+						"filters": {
+							"pack": 10,
+							"demand": [
+								5,
+								10,
+								5,
+								5,
+								10,
+								10,
+								15,
+								15,
+								15,
+								15
+							]
+						},
+						"valves": {
+							"pack": 5,
+							"demand": [
+								5,
+								8,
+								2,
+								2,
+								6,
+								7,
+								8,
+								8,
+								5,
+								6
+							]
+						},
+						"signs": {
+							"pack": 5,
+							"demand": [
+								0,
+								4,
+								4,
+								3,
+								3,
+								0,
+								4,
+								4,
+								4,
+								0
+							]
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "short",
+						"kind": "refill",
+						"measure": "short",
+						"max": 0,
+						"text": {
+							"en": "No unit is missing in ten waves.",
+							"es": "No falta ninguna unidad en diez oleadas."
+						},
+						"why": {
+							"en": "An empty place means a customer who waits and a picker who walks for nothing. Raise that minimum, or give the item more room.",
+							"es": "Un sitio vacío es un cliente que espera y un paseo en balde. Sube ese mínimo o dale más sitio al artículo."
+						}
+					},
+					{
+						"id": "calls",
+						"kind": "refill",
+						"measure": "calls",
+						"max": 16,
+						"text": {
+							"en": "16 refills or fewer.",
+							"es": "16 reposiciones o menos."
+						},
+						"why": {
+							"en": "Too many small refills. Widen the gap between minimum and maximum where most goods go out, and take the room from slow items.",
+							"es": "Demasiadas reposiciones pequeñas. Separa más el mínimo y el máximo donde sale más género, y quita sitio a lo que sale poco."
+						}
+					},
+					{
+						"id": "space",
+						"kind": "total",
+						"column": "max",
+						"max": 300,
+						"show": true,
+						"text": {
+							"en": "The maximums need 300 places or fewer together.",
+							"es": "Los máximos ocupan 300 sitios o menos en total."
+						},
+						"why": {
+							"en": "The boxes do not fit on the shelf. What does not fit stands in the aisle.",
+							"es": "Las cajas no caben en el estante. Lo que no cabe acaba en el pasillo."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which refill first?",
+				"es": "¿Qué reposición va primero?"
+			},
+			"brief": {
+				"en": "The night refill crew went home with two people ill. Five refills are open and the wave starts in 15 minutes. You cannot do them all, so somebody will be disappointed.",
+				"es": "El equipo de noche se fue con dos bajas. Quedan cinco reposiciones abiertas y la oleada empieza en 15 minutos. No puedes hacerlas todas, así que alguien se llevará un disgusto."
+			},
+			"sheet": [
+				{
+					"en": "Work out how much of the demand each place can cover: what is there / what is wanted.",
+					"es": "Calcula qué parte de lo que se pide cubre cada sitio: lo que hay / lo que se pide."
+				},
+				{
+					"en": "\"Orders fail\" is the number of orders that go out short if the refill comes too late.",
+					"es": "«Fallan» es el número de pedidos que salen incompletos si la reposición llega tarde."
+				},
+				{
+					"en": "One study put the lowest share first. It is quick to work out, but it does not look at how many orders are behind it.",
+					"es": "Un estudio ponía primero el porcentaje más bajo. Se calcula rápido, pero no mira cuántos pedidos hay detrás."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are the usual ones. With a stranger's pallet truck in the way they can double.",
+				"es": "Los minutos son los habituales. Con una transpaleta en medio pueden ser el doble."
+			},
+			"task": {
+				"type": "register",
+				"register": "first",
+				"criteria": [
+					{
+						"id": "minutes",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"belts": {
+								"now": 6,
+								"after": 0,
+								"no": 0
+							},
+							"bolts": {
+								"now": 8,
+								"after": 0,
+								"no": 0
+							},
+							"seals": {
+								"now": 4,
+								"after": 0,
+								"no": 0
+							},
+							"lamps": {
+								"now": 5,
+								"after": 0,
+								"no": 0
+							},
+							"fans": {
+								"now": 6,
+								"after": 0,
+								"no": 0
+							}
+						},
+						"max": 15,
+						"show": true,
+						"text": {
+							"en": "Before the wave you work 15 minutes or less.",
+							"es": "Antes de la oleada trabajas 15 minutos o menos."
+						},
+						"why": {
+							"en": "The wave starts before you are done. The last refill then blocks the pickers.",
+							"es": "La oleada empieza antes de que acabes. La última reposición estorba a quien recoge."
+						}
+					},
+					{
+						"id": "orders",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"belts": {
+								"now": 0,
+								"after": 9,
+								"no": 9
+							},
+							"bolts": {
+								"now": 0,
+								"after": 2,
+								"no": 2
+							},
+							"seals": {
+								"now": 0,
+								"after": 5,
+								"no": 5
+							},
+							"lamps": {
+								"now": 0,
+								"after": 1,
+								"no": 1
+							},
+							"fans": {
+								"now": 0,
+								"after": 0,
+								"no": 0
+							}
+						},
+						"max": 3,
+						"show": true,
+						"text": {
+							"en": "Three orders or fewer go out short.",
+							"es": "Salen incompletos tres pedidos o menos."
+						},
+						"why": {
+							"en": "Too many customers get half a parcel. Compare the orders that each refill saves with the minutes it takes.",
+							"es": "Demasiados clientes reciben medio paquete. Compara los pedidos que salva cada reposición con los minutos que cuesta."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Where does it go?",
+				"es": "¿Adónde va?"
+			},
+			"brief": {
+				"en": "Eight loads stand at the dock. Give each one a place. Think of the refills that will come from it, not only of the first trip.",
+				"es": "Hay ocho cargas en el muelle. Da un sitio a cada una. Piensa en las reposiciones que saldrán de ahí, no solo en el primer viaje."
+			},
+			"sheet": [
+				{
+					"en": "All metres are there and back. One pallet or load is one trip from the dock. Each refill is one trip from the row to the pick shelf.",
+					"es": "Todos los metros son de ida y vuelta. Cada palé o carga es un viaje desde el muelle. Cada reposición es un viaje de la fila al estante."
+				},
+				{
+					"en": "Near row: 80 m from the dock, 10 m to the shelf, 3 places, 500 kg a place.",
+					"es": "Fila cercana: 80 m al muelle, 10 m al estante, 3 sitios, 500 kg por sitio."
+				},
+				{
+					"en": "Middle row: 50 m from the dock, 40 m to the shelf, 3 places. Dock row: 20 m and 70 m, 6 places.",
+					"es": "Fila central: 50 m al muelle, 40 m al estante, 3 sitios. Fila del muelle: 20 m y 70 m, 6 sitios."
+				},
+				{
+					"en": "Labels: their pick place holds 60 boxes. 12 are there and 20 are on their way. The pick places of the other goods are full.",
+					"es": "Etiquetas: en su sitio de picking caben 60 cajas. Hay 12 y vienen 20. Los sitios de picking de las demás cargas están llenos."
+				},
+				{
+					"en": "The chemical store has a spill tray. The hold area is for goods that quality has not checked.",
+					"es": "El almacén químico tiene bandeja para derrames. La zona de retenidos es para género que calidad no ha revisado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The number of refills to come is a forecast. For the motors it rests on one large customer.",
+				"es": "El número de reposiciones es una previsión. La de los motores depende de un solo cliente grande."
+			},
+			"task": {
+				"type": "register",
+				"register": "put",
+				"criteria": [
+					{
+						"id": "near",
+						"kind": "total",
+						"column": "place",
+						"amounts": {
+							"gloves": {
+								"shelf": 0,
+								"near": 2,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"tape": {
+								"shelf": 0,
+								"near": 1,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"filters": {
+								"shelf": 0,
+								"near": 1,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"valves": {
+								"shelf": 0,
+								"near": 1,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"motors": {
+								"shelf": 0,
+								"near": 1,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"loose": {
+								"shelf": 0,
+								"near": 1,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"cleaner": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"returns": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							}
+						},
+						"max": 3,
+						"show": true,
+						"text": {
+							"en": "Near row: 3 loads or fewer.",
+							"es": "Fila cercana: 3 cargas o menos."
+						},
+						"why": {
+							"en": "The row is full. The last pallet waits in the aisle, in front of an emergency exit.",
+							"es": "La fila está llena. El último palé espera en el pasillo, delante de una salida de emergencia."
+						}
+					},
+					{
+						"id": "mid",
+						"kind": "total",
+						"column": "place",
+						"amounts": {
+							"gloves": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 2,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"tape": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 1,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"filters": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 1,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"valves": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 1,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"motors": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 1,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"loose": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 1,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"cleaner": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"returns": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							}
+						},
+						"max": 3,
+						"show": true,
+						"text": {
+							"en": "Middle row: 3 loads or fewer.",
+							"es": "Fila central: 3 cargas o menos."
+						},
+						"why": {
+							"en": "The row is full. The last pallet waits in the aisle, in front of an emergency exit.",
+							"es": "La fila está llena. El último palé espera en el pasillo, delante de una salida de emergencia."
+						}
+					},
+					{
+						"id": "walk",
+						"kind": "total",
+						"column": "place",
+						"amounts": {
+							"gloves": {
+								"shelf": 0,
+								"near": 280,
+								"mid": 580,
+								"dock": 880,
+								"chem": 0,
+								"hold": 0
+							},
+							"tape": {
+								"shelf": 0,
+								"near": 170,
+								"mid": 410,
+								"dock": 650,
+								"chem": 0,
+								"hold": 0
+							},
+							"filters": {
+								"shelf": 0,
+								"near": 140,
+								"mid": 290,
+								"dock": 440,
+								"chem": 0,
+								"hold": 0
+							},
+							"valves": {
+								"shelf": 0,
+								"near": 110,
+								"mid": 170,
+								"dock": 230,
+								"chem": 0,
+								"hold": 0
+							},
+							"motors": {
+								"shelf": 0,
+								"near": 120,
+								"mid": 210,
+								"dock": 300,
+								"chem": 0,
+								"hold": 0
+							},
+							"loose": {
+								"shelf": 0,
+								"near": 100,
+								"mid": 130,
+								"dock": 160,
+								"chem": 0,
+								"hold": 0
+							},
+							"cleaner": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							},
+							"returns": {
+								"shelf": 0,
+								"near": 0,
+								"mid": 0,
+								"dock": 0,
+								"chem": 0,
+								"hold": 0
+							}
+						},
+						"max": 1400,
+						"show": true,
+						"text": {
+							"en": "Putting away and refilling take 1,400 m or less.",
+							"es": "Guardar y reponer cuesta 1.400 m o menos."
+						},
+						"why": {
+							"en": "Too far. The loads with the most refills to come belong nearest to the shelf, although the first trip is longer.",
+							"es": "Demasiado lejos. Las cargas con más reposiciones por venir van lo más cerca posible del estante, aunque el primer viaje sea más largo."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the night ward's machine",
+			"es": "Caso nuevo: la máquina de la planta de noche"
+		},
+		"brief": {
+			"en": "A drinks machine is the only place to eat and drink at night in a hospital. A van fills it. Set the rules for four products, and twelve days run on them.",
+			"es": "De noche, en un hospital, lo único que hay para tomar es una máquina de bebidas. Una furgoneta la rellena. Pon las reglas de cuatro productos y pasarán doce días con ellas."
+		},
+		"sheet": [
+			{
+				"en": "Each evening the machine adds what is inside and what has been ordered. Below the minimum, it asks for as many whole crates of 12 as fit under the maximum.",
+				"es": "Cada noche la máquina suma lo que hay dentro y lo que ya ha pedido. Por debajo del mínimo, pide todas las cajas enteras de 12 que quepan hasta el máximo."
+			},
+			{
+				"en": "What is asked for on Monday evening arrives on Thursday morning, before the first customer.",
+				"es": "Lo que se pide el lunes por la noche llega el jueves por la mañana, antes del primer cliente."
+			},
+			{
+				"en": "If the machine is just at its minimum on Monday evening, it asks one evening later and the crates come on Friday. So the minimum must last three days.",
+				"es": "Si el lunes por la noche está justo en el mínimo, pide una noche después y las cajas llegan el viernes. Así que el mínimo tiene que durar tres días."
+			},
+			{
+				"en": "The machine holds 288 products of any kind. It starts full.",
+				"es": "En la máquina caben 288 productos de cualquier tipo. Empieza llena."
+			},
+			{
+				"en": "The driver can bring 13 deliveries of one product in these twelve days.",
+				"es": "El conductor puede traer 13 entregas de un producto en estos doce días."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The averages come from summer. In the flu season more visitors stay at night.",
+			"es": "Las medias son de verano. En época de gripe hay más visitas de noche."
+		},
+		"task": {
+			"type": "register",
+			"register": "machine",
+			"faces": {
+				"lead": 2,
+				"items": {
+					"water": {
+						"pack": 12,
+						"demand": [
+							18,
+							11,
+							14,
+							17,
+							15,
+							10,
+							22,
+							22,
+							17,
+							24,
+							24,
+							24
+						]
+					},
+					"juice": {
+						"pack": 12,
+						"demand": [
+							5,
+							6,
+							7,
+							13,
+							12,
+							5,
+							10,
+							14,
+							13,
+							14,
+							13,
+							7
+						]
+					},
+					"milk": {
+						"pack": 12,
+						"demand": [
+							6,
+							3,
+							6,
+							8,
+							4,
+							6,
+							5,
+							4,
+							7,
+							8,
+							8,
+							8
+						]
+					},
+					"soup": {
+						"pack": 12,
+						"demand": [
+							4,
+							2,
+							2,
+							4,
+							3,
+							2,
+							3,
+							1,
+							4,
+							4,
+							4,
+							4
+						]
+					}
+				}
+			},
+			"criteria": [
+				{
+					"id": "short",
+					"kind": "refill",
+					"measure": "short",
+					"max": 0,
+					"text": {
+						"en": "Nobody finds an empty slot in twelve days.",
+						"es": "Nadie encuentra un hueco vacío en doce días."
+					},
+					"why": {
+						"en": "An empty place means a customer who waits and a picker who walks for nothing. Raise that minimum, or give the item more room.",
+						"es": "Un sitio vacío es un cliente que espera y un paseo en balde. Sube ese mínimo o dale más sitio al artículo."
+					}
+				},
+				{
+					"id": "calls",
+					"kind": "refill",
+					"measure": "calls",
+					"max": 13,
+					"text": {
+						"en": "13 deliveries or fewer.",
+						"es": "13 entregas o menos."
+					},
+					"why": {
+						"en": "Too many small refills. Widen the gap between minimum and maximum where most goods go out, and take the room from slow items.",
+						"es": "Demasiadas reposiciones pequeñas. Separa más el mínimo y el máximo donde sale más género, y quita sitio a lo que sale poco."
+					}
+				},
+				{
+					"id": "space",
+					"kind": "total",
+					"column": "max",
+					"max": 288,
+					"show": true,
+					"text": {
+						"en": "The maximums need 288 places or fewer together.",
+						"es": "Los máximos ocupan 288 sitios o menos en total."
+					},
+					"why": {
+						"en": "The machine does not hold that many.",
+						"es": "En la máquina no caben tantos."
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"screen": {
+			"id": "screen",
+			"title": {
+				"en": "The screen at 9:50",
+				"es": "La pantalla a las 9:50"
+			},
+			"columns": [
+				{
+					"id": "short",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Missing at 10:00",
+						"es": "Faltan a las 10:00"
+					}
+				},
+				{
+					"id": "bring",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Bring by the rule",
+						"es": "Traer según la regla"
+					}
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "call",
+							"label": {
+								"en": "Call a refill",
+								"es": "Pedir reposición"
+							}
+						},
+						{
+							"id": "hurry",
+							"label": {
+								"en": "Speed up the refill on its way",
+								"es": "Acelerar la que ya viene"
+							}
+						},
+						{
+							"id": "reserve",
+							"label": {
+								"en": "Pick this order straight from the reserve",
+								"es": "Coger este pedido de la reserva"
+							}
+						},
+						{
+							"id": "count",
+							"label": {
+								"en": "Count the place first",
+								"es": "Contar antes el sitio"
+							}
+						},
+						{
+							"id": "warn",
+							"label": {
+								"en": "Warn customer service, ask quality",
+								"es": "Avisar a clientes, preguntar a calidad"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing now",
+								"es": "Nada por ahora"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Gloves: 12 there + 20 coming, 20 to 50, wave 25",
+						"es": "Guantes: 12 + 20, 20 a 50, oleada 25"
+					}
+				},
+				{
+					"id": "tape",
+					"label": {
+						"en": "Tape: 35 there + 0 coming, 40 to 80, wave 20",
+						"es": "Cinta: 35 + 0, 40 a 80, oleada 20"
+					}
+				},
+				{
+					"id": "filters",
+					"label": {
+						"en": "Filters: 30 there + 0 coming, 30 to 60, wave 20",
+						"es": "Filtros: 30 + 0, 30 a 60, oleada 20"
+					}
+				},
+				{
+					"id": "valves",
+					"label": {
+						"en": "Valves: 18 there + 0 coming, 10 to 25, wave 6",
+						"es": "Válvulas: 18 + 0, 10 a 25, oleada 6"
+					}
+				},
+				{
+					"id": "acid",
+					"label": {
+						"en": "Cleaner: 6 there + 0 coming, 15 to 40, wave 10",
+						"es": "Limpiador: 6 + 0, 15 a 40, oleada 10"
+					}
+				},
+				{
+					"id": "lights",
+					"label": {
+						"en": "Party lights: 20 there + 0 coming, 15 to 40, wave 90",
+						"es": "Luces de fiesta: 20 + 0, 15 a 40, oleada 90"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gloves.short": {
+						"accept": [
+							13
+						],
+						"why": {
+							"en": "25 are needed and 12 are there: 13 short. The 20 on their way arrive after the wave.",
+							"es": "Hacen falta 25 y hay 12: faltan 13. Las 20 que vienen llegan después de la oleada."
+						},
+						"errors": {
+							"0": {
+								"en": "The 20 on their way arrive after the wave. The pickers find only 12.",
+								"es": "Las 20 que vienen llegan después de la oleada. Solo encontrarán 12.",
+								"misconception": "on_paper_is_enough"
+							},
+							"25": {
+								"en": "12 are on the shelf. Only the rest is missing.",
+								"es": "Hay 12 en el estante. Solo falta el resto."
+							}
+						}
+					},
+					"gloves.bring": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "12 + 20 = 32, and the minimum is 20. No new refill: a second one would not fit when both arrive.",
+							"es": "12 + 20 = 32, y el mínimo es 20. No se pide otra: al llegar las dos, no cabrían."
+						},
+						"errors": {
+							"30": {
+								"en": "20 are already on their way. With 30 more there would be 62 units in a place for 50.",
+								"es": "Ya vienen 20. Con 30 más habría 62 unidades en un sitio para 50.",
+								"misconception": "forget_on_the_way"
+							},
+							"38": {
+								"en": "20 are already on their way, and cartons hold 10.",
+								"es": "Ya vienen 20, y los cartones son de 10.",
+								"misconception": "forget_on_the_way"
+							}
+						}
+					},
+					"gloves.do": {
+						"accept": [
+							"hurry",
+							"reserve"
+						],
+						"why": {
+							"en": "The refill has been called already; it is late. Speed it up, or fetch the missing 13 from the reserve.",
+							"es": "La reposición ya está pedida; lo que pasa es que llega tarde. Acelérala o trae de la reserva las 13 que faltan."
+						},
+						"errors": {
+							"none": {
+								"en": "On paper 32 is plenty. At 10:00 there are 12, and 25 are wanted.",
+								"es": "En papel, 32 bastan. A las 10:00 hay 12 y se piden 25.",
+								"misconception": "on_paper_is_enough"
+							},
+							"call": {
+								"en": "20 are already on their way. A second refill comes just as late and does not fit.",
+								"es": "Ya vienen 20. Otra reposición llega igual de tarde y no cabe.",
+								"misconception": "forget_on_the_way"
+							}
+						}
+					},
+					"tape.short": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "20 are needed and 35 are there.",
+							"es": "Hacen falta 20 y hay 35."
+						},
+						"errors": {}
+					},
+					"tape.bring": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "35 is below 40, so call. 80 - 35 = 45, and cartons hold 10: four cartons, 40.",
+							"es": "35 está por debajo de 40: se pide. 80 - 35 = 45, y los cartones son de 10: cuatro cartones, 40."
+						},
+						"errors": {
+							"45": {
+								"en": "Cartons hold 10. You can bring 40 or 50, and 50 does not fit.",
+								"es": "Los cartones son de 10. Puedes traer 40 o 50, y 50 no caben.",
+								"misconception": "part_cartons"
+							},
+							"50": {
+								"en": "35 + 50 = 85, and the place holds 80. The last carton ends up in the aisle.",
+								"es": "35 + 50 = 85, y en el sitio caben 80. El último cartón acaba en el pasillo.",
+								"misconception": "part_cartons"
+							}
+						}
+					},
+					"tape.do": {
+						"accept": [
+							"call"
+						],
+						"why": {
+							"en": "35 is below the minimum of 40. Call now, and it is there for the wave after next.",
+							"es": "35 está por debajo del mínimo, 40. Pide ahora y estará para la oleada siguiente a la próxima."
+						},
+						"errors": {
+							"none": {
+								"en": "This wave is safe. The next one is not: 35 is below the minimum.",
+								"es": "Esta oleada está cubierta. La siguiente no: 35 está por debajo del mínimo."
+							}
+						}
+					},
+					"filters.short": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "20 are needed and 30 are there.",
+							"es": "Hacen falta 20 y hay 30."
+						},
+						"errors": {}
+					},
+					"filters.bring": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The rule says below 30. At exactly 30 nothing is called yet.",
+							"es": "La regla dice por debajo de 30. Con 30 justos aún no se pide."
+						},
+						"errors": {
+							"30": {
+								"en": "30 is the minimum, not below it. Stay with one rule, or two people will act on two rules.",
+								"es": "30 es el mínimo, no está por debajo. Sigue una sola regla, o cada persona aplicará la suya.",
+								"misconception": "below_every_minimum"
+							}
+						}
+					},
+					"filters.do": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "30 is not below 30. The next look, after the wave, will call it.",
+							"es": "30 no está por debajo de 30. Se pedirá al mirar tras la oleada."
+						},
+						"errors": {
+							"call": {
+								"en": "30 is the minimum, not below it. Stay with one rule, or two people will act on two rules.",
+								"es": "30 es el mínimo, no está por debajo. Sigue una sola regla, o cada persona aplicará la suya.",
+								"misconception": "below_every_minimum"
+							}
+						}
+					},
+					"valves.short": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The picker found the place empty. If that is right, all 6 are missing.",
+							"es": "Quien recogía encontró el sitio vacío. Si es así, faltan las 6."
+						},
+						"errors": {
+							"0": {
+								"en": "The screen says 18, but the picker stood in front of an empty place at 8:00.",
+								"es": "La pantalla dice 18, pero a las 8:00 alguien vio el sitio vacío.",
+								"misconception": "trust_the_screen"
+							}
+						}
+					},
+					"valves.bring": {
+						"accept": [
+							0,
+							25
+						],
+						"why": {
+							"en": "Until someone has counted, either answer can be right: 0 by the screen, 25 if the place is empty.",
+							"es": "Mientras nadie cuente, las dos respuestas pueden valer: 0 según la pantalla, 25 si el sitio está vacío."
+						},
+						"errors": {}
+					},
+					"valves.do": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "The screen and the picker disagree. A count takes two minutes and decides it.",
+							"es": "La pantalla y la persona no coinciden. Contar lleva dos minutos y lo aclara."
+						},
+						"errors": {
+							"none": {
+								"en": "You trust the 18 on the screen. The picker saw an empty place.",
+								"es": "Te fías de los 18 de la pantalla. Quien recogía vio el sitio vacío.",
+								"misconception": "trust_the_screen"
+							},
+							"call": {
+								"en": "Perhaps, but if the 18 are there, 25 more do not fit. Count first.",
+								"es": "Quizá, pero si las 18 están, no caben 25 más. Cuenta antes."
+							}
+						}
+					},
+					"acid.short": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "10 are needed and 6 are there: 4 short.",
+							"es": "Hacen falta 10 y hay 6: faltan 4."
+						},
+						"errors": {}
+					},
+					"acid.bring": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "6 is below 15, but the reserve is on hold. Nothing may be brought.",
+							"es": "6 está por debajo de 15, pero la reserva está retenida. No se puede traer nada."
+						},
+						"errors": {
+							"30": {
+								"en": "Those 40 units are on hold. Stock on hold does not count, however full the reserve looks.",
+								"es": "Esas 40 unidades están retenidas. Lo retenido no cuenta, por llena que parezca la reserva.",
+								"misconception": "held_counts"
+							}
+						}
+					},
+					"acid.do": {
+						"accept": [
+							"warn"
+						],
+						"why": {
+							"en": "Only quality can release the stock. Until then a customer is 4 short and should hear it from you.",
+							"es": "Solo calidad puede liberar ese género. Mientras tanto, a un cliente le faltan 4 y debe saberlo por ti."
+						},
+						"errors": {
+							"call": {
+								"en": "The reserve is on hold by quality. A refill would put suspect goods in front of customers.",
+								"es": "Calidad ha retenido la reserva. Reponer pondría género dudoso delante de clientes.",
+								"misconception": "held_counts"
+							},
+							"reserve": {
+								"en": "The reserve is on hold by quality. It may not be picked either.",
+								"es": "Calidad ha retenido la reserva. Tampoco se puede coger de ahí.",
+								"misconception": "held_counts"
+							}
+						}
+					},
+					"lights.short": {
+						"accept": [
+							70
+						],
+						"why": {
+							"en": "90 are wanted and 20 are there: 70 short.",
+							"es": "Se piden 90 y hay 20: faltan 70."
+						},
+						"errors": {}
+					},
+					"lights.bring": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "20 is not below 15. And 40 is all that fits, so no refill can serve an order of 90.",
+							"es": "20 no está por debajo de 15. Y solo caben 40: ninguna reposición cubre un pedido de 90."
+						},
+						"errors": {
+							"20": {
+								"en": "20 is not below the minimum of 15. And one order of 90 will not fit anyway.",
+								"es": "20 no está por debajo del mínimo, 15. Y un pedido de 90 no cabe de todos modos."
+							}
+						}
+					},
+					"lights.do": {
+						"accept": [
+							"reserve"
+						],
+						"why": {
+							"en": "One customer wants 90, more than the place holds. Such an order goes straight from the reserve, and the shelf stays for everyone else.",
+							"es": "Un solo cliente quiere 90, más de lo que cabe. Ese pedido sale directo de la reserva y el estante queda para el resto."
+						},
+						"errors": {
+							"call": {
+								"en": "The place holds 40. No refill can turn it into 90.",
+								"es": "En el sitio caben 40. Ninguna reposición lo convierte en 90.",
+								"misconception": "place_limits"
+							},
+							"none": {
+								"en": "Then one customer gets 20 of 90, and the next ones get nothing.",
+								"es": "Entonces un cliente recibe 20 de 90 y los demás, nada."
+							}
+						}
+					}
+				}
+			}
+		},
+		"rules": {
+			"id": "rules",
+			"title": {
+				"en": "Your rules",
+				"es": "Tus reglas"
+			},
+			"columns": [
+				{
+					"id": "min",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 200,
+					"label": {
+						"en": "Minimum: call below this",
+						"es": "Mínimo: pedir por debajo"
+					}
+				},
+				{
+					"id": "max",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 200,
+					"label": {
+						"en": "Maximum: fill up to this",
+						"es": "Máximo: llenar hasta"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Gloves: average 23, busiest 30 a wave, cartons of 20",
+						"es": "Guantes: media 23, máximo 30 por oleada, cartones de 20"
+					}
+				},
+				{
+					"id": "tape",
+					"label": {
+						"en": "Tape: average 15, busiest 20 a wave, cartons of 10",
+						"es": "Cinta: media 15, máximo 20 por oleada, cartones de 10"
+					}
+				},
+				{
+					"id": "filters",
+					"label": {
+						"en": "Filters: average 10, busiest 15 a wave, cartons of 10",
+						"es": "Filtros: media 10, máximo 15 por oleada, cartones de 10"
+					}
+				},
+				{
+					"id": "valves",
+					"label": {
+						"en": "Valves: average 5, busiest 8 a wave, cartons of 5",
+						"es": "Válvulas: media 5, máximo 8 por oleada, cartones de 5"
+					}
+				},
+				{
+					"id": "signs",
+					"label": {
+						"en": "Signs: average 2, busiest 4 a wave, cartons of 5",
+						"es": "Carteles: media 2, máximo 4 por oleada, cartones de 5"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gloves.min": {
+						"accept": [
+							{
+								"min": 47,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 2 busiest waves take 60 together. More than 46, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Las dos oleadas que más piden se llevan 60 en total. Lo mínimo razonable es más de 46, la media."
+						},
+						"errors": {
+							"46": {
+								"en": "46 is 2 average waves. About half the time customers ask for more. The busiest take 30 each: 60.",
+								"es": "46 son 2 oleadas medias. Más o menos la mitad de las veces piden más. Con las que más piden, 30 cada vez, son 60.",
+								"misconception": "average_is_enough"
+							},
+							"30": {
+								"en": "30 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "30 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							},
+							"23": {
+								"en": "23 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "23 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"tape.min": {
+						"accept": [
+							{
+								"min": 31,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 2 busiest waves take 40 together. More than 30, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Las dos oleadas que más piden se llevan 40 en total. Lo mínimo razonable es más de 30, la media."
+						},
+						"errors": {
+							"30": {
+								"en": "30 is 2 average waves. About half the time customers ask for more. The busiest take 20 each: 40.",
+								"es": "30 son 2 oleadas medias. Más o menos la mitad de las veces piden más. Con las que más piden, 20 cada vez, son 40.",
+								"misconception": "average_is_enough"
+							},
+							"20": {
+								"en": "20 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "20 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							},
+							"15": {
+								"en": "15 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "15 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"filters.min": {
+						"accept": [
+							{
+								"min": 21,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 2 busiest waves take 30 together. More than 20, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Las dos oleadas que más piden se llevan 30 en total. Lo mínimo razonable es más de 20, la media."
+						},
+						"errors": {
+							"20": {
+								"en": "20 is 2 average waves. About half the time customers ask for more. The busiest take 15 each: 30.",
+								"es": "20 son 2 oleadas medias. Más o menos la mitad de las veces piden más. Con las que más piden, 15 cada vez, son 30.",
+								"misconception": "average_is_enough"
+							},
+							"15": {
+								"en": "15 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "15 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							},
+							"10": {
+								"en": "10 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "10 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"valves.min": {
+						"accept": [
+							{
+								"min": 11,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 2 busiest waves take 16 together. More than 10, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Las dos oleadas que más piden se llevan 16 en total. Lo mínimo razonable es más de 10, la media."
+						},
+						"errors": {
+							"10": {
+								"en": "10 is 2 average waves. About half the time customers ask for more. The busiest take 8 each: 16.",
+								"es": "10 son 2 oleadas medias. Más o menos la mitad de las veces piden más. Con las que más piden, 8 cada vez, son 16.",
+								"misconception": "average_is_enough"
+							},
+							"8": {
+								"en": "8 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "8 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							},
+							"5": {
+								"en": "5 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "5 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"signs.min": {
+						"accept": [
+							{
+								"min": 5,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 2 busiest waves take 8 together. More than 4, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Las dos oleadas que más piden se llevan 8 en total. Lo mínimo razonable es más de 4, la media."
+						},
+						"errors": {
+							"4": {
+								"en": "4 is 2 average waves. About half the time customers ask for more. The busiest take 4 each: 8.",
+								"es": "4 son 2 oleadas medias. Más o menos la mitad de las veces piden más. Con las que más piden, 4 cada vez, son 8.",
+								"misconception": "average_is_enough"
+							},
+							"2": {
+								"en": "2 covers one wave. The refill takes longer than that: cover 2.",
+								"es": "2 cubre una oleada. La reposición tarda más: cubre 2.",
+								"misconception": "one_wave_only"
+							}
+						}
+					}
+				}
+			}
+		},
+		"first": {
+			"id": "first",
+			"title": {
+				"en": "Fifteen minutes, five refills",
+				"es": "Quince minutos, cinco reposiciones"
+			},
+			"columns": [
+				{
+					"id": "share",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 210,
+					"label": {
+						"en": "There / wanted, in %",
+						"es": "Lo que hay / lo que se pide, en %"
+					}
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "Your decision",
+						"es": "Tu decisión"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Refill before the wave",
+								"es": "Reponer antes de la oleada"
+							}
+						},
+						{
+							"id": "after",
+							"label": {
+								"en": "After it, and warn the customers",
+								"es": "Después, y avisar a los clientes"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not needed for this wave",
+								"es": "No hace falta para esta oleada"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "belts",
+					"label": {
+						"en": "Belts: 10 there, 25 wanted, 9 orders fail, 6 min to refill",
+						"es": "Correas: hay 10, se piden 25, fallan 9 pedidos, 6 min para reponer"
+					}
+				},
+				{
+					"id": "bolts",
+					"label": {
+						"en": "Bolts: 5 there, 40 wanted, 2 orders fail, 8 min to refill",
+						"es": "Tornillos: hay 5, se piden 40, fallan 2 pedidos, 8 min para reponer"
+					}
+				},
+				{
+					"id": "seals",
+					"label": {
+						"en": "Seals: 12 there, 20 wanted, 5 orders fail, 4 min to refill",
+						"es": "Juntas: hay 12, se piden 20, fallan 5 pedidos, 4 min para reponer"
+					}
+				},
+				{
+					"id": "lamps",
+					"label": {
+						"en": "Lamps: 0 there, 8 wanted, 1 order fails, 5 min to refill",
+						"es": "Lámparas: hay 0, se piden 8, falla 1 pedido, 5 min para reponer"
+					}
+				},
+				{
+					"id": "fans",
+					"label": {
+						"en": "Fans: 30 there, 24 wanted, minimum 40, 6 min to refill",
+						"es": "Ventiladores: hay 30, se piden 24, mínimo 40, 6 min para reponer"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"belts.share": {
+						"accept": [
+							{
+								"min": 39.0,
+								"max": 41.0
+							}
+						],
+						"why": {
+							"en": "10 there / 25 wanted = 40%.",
+							"es": "10 que hay / 25 que se piden = 40 %."
+						},
+						"errors": {
+							"250": {
+								"en": "Turned around. Divide what is there by what is wanted.",
+								"es": "Al revés. Divide lo que hay entre lo que se pide."
+							}
+						}
+					},
+					"bolts.share": {
+						"accept": [
+							{
+								"min": 11.5,
+								"max": 13.5
+							}
+						],
+						"why": {
+							"en": "5 there / 40 wanted = 12.5%.",
+							"es": "5 que hay / 40 que se piden = 12,5 %."
+						},
+						"errors": {
+							"800": {
+								"en": "Turned around. Divide what is there by what is wanted.",
+								"es": "Al revés. Divide lo que hay entre lo que se pide."
+							}
+						}
+					},
+					"seals.share": {
+						"accept": [
+							{
+								"min": 59.0,
+								"max": 61.0
+							}
+						],
+						"why": {
+							"en": "12 there / 20 wanted = 60%.",
+							"es": "12 que hay / 20 que se piden = 60 %."
+						},
+						"errors": {
+							"166.667": {
+								"en": "Turned around. Divide what is there by what is wanted.",
+								"es": "Al revés. Divide lo que hay entre lo que se pide."
+							}
+						}
+					},
+					"lamps.share": {
+						"accept": [
+							{
+								"min": -1.0,
+								"max": 1.0
+							}
+						],
+						"why": {
+							"en": "0 there / 8 wanted = 0%.",
+							"es": "0 que hay / 8 que se piden = 0 %."
+						}
+					},
+					"fans.share": {
+						"accept": [
+							{
+								"min": 124.0,
+								"max": 126.0
+							}
+						],
+						"why": {
+							"en": "30 there / 24 wanted = 125%.",
+							"es": "30 que hay / 24 que se piden = 125 %."
+						},
+						"errors": {
+							"80": {
+								"en": "Turned around. Divide what is there by what is wanted.",
+								"es": "Al revés. Divide lo que hay entre lo que se pide."
+							}
+						}
+					},
+					"belts.do": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Nine orders fail without belts, for six minutes of work. No other refill saves as much.",
+							"es": "Sin correas fallan nueve pedidos, y son seis minutos de trabajo. Ninguna otra reposición salva tanto."
+						}
+					},
+					"seals.do": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Five orders for four minutes. The share looks comfortable at 60%, yet five customers would wait.",
+							"es": "Cinco pedidos por cuatro minutos. El 60 % parece cómodo, pero esperarían cinco clientes."
+						}
+					},
+					"lamps.do": {
+						"accept": [
+							"now",
+							"after"
+						],
+						"why": {
+							"en": "Both are fine: one order, five minutes. It fits beside belts and seals.",
+							"es": "Las dos valen: un pedido, cinco minutos. Cabe junto con correas y juntas."
+						},
+						"errors": {
+							"no": {
+								"en": "One order wants 8 and there are none.",
+								"es": "Un pedido quiere 8 y no hay."
+							}
+						}
+					},
+					"bolts.do": {
+						"accept": [
+							"after"
+						],
+						"why": {
+							"en": "Only two orders want bolts, and they take 8 of your 15 minutes. It hurts: those two go out short, so warn them now.",
+							"es": "Solo dos pedidos llevan tornillos, y cuestan 8 de tus 15 minutos. Duele: esos dos salen incompletos, así que avísalos ya."
+						},
+						"errors": {
+							"now": {
+								"en": "The share is low, but only two orders ask for bolts. Those 8 minutes cost you the nine orders with belts or the five with seals.",
+								"es": "El porcentaje es bajo, pero solo dos pedidos llevan tornillos. Esos 8 minutos te cuestan los nueve de correas o los cinco de juntas.",
+								"misconception": "lowest_share_first"
+							},
+							"no": {
+								"en": "Two orders go out short. That is a choice you may make, but not in silence.",
+								"es": "Dos pedidos salen incompletos. Puedes decidirlo, pero no en silencio."
+							}
+						}
+					},
+					"fans.do": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "30 are there and 24 are wanted. It is below its minimum, but this wave is safe.",
+							"es": "Hay 30 y se piden 24. Está por debajo de su mínimo, pero esta oleada está cubierta."
+						},
+						"errors": {
+							"now": {
+								"en": "The list calls it because 30 is below the minimum of 40. This wave needs only 24. The minutes belong to a place that runs empty.",
+								"es": "La lista lo pide porque 30 está por debajo del mínimo de 40. Esta oleada solo necesita 24. Esos minutos son para un sitio que se vacía.",
+								"misconception": "below_every_minimum"
+							}
+						}
+					}
+				}
+			}
+		},
+		"put": {
+			"id": "put",
+			"title": {
+				"en": "Eight loads at the dock",
+				"es": "Ocho cargas en el muelle"
+			},
+			"columns": [
+				{
+					"id": "place",
+					"kind": "choice",
+					"width": 380,
+					"label": {
+						"en": "Where it goes",
+						"es": "Adónde va"
+					},
+					"choices": [
+						{
+							"id": "shelf",
+							"label": {
+								"en": "Straight to its pick place",
+								"es": "Directo a su sitio de picking"
+							}
+						},
+						{
+							"id": "near",
+							"label": {
+								"en": "Near row: 80 m from the dock, 10 m to the shelf",
+								"es": "Fila cercana: 80 m al muelle, 10 m al estante"
+							}
+						},
+						{
+							"id": "mid",
+							"label": {
+								"en": "Middle row: 50 m and 40 m",
+								"es": "Fila central: 50 m y 40 m"
+							}
+						},
+						{
+							"id": "dock",
+							"label": {
+								"en": "Dock row: 20 m and 70 m",
+								"es": "Fila del muelle: 20 m y 70 m"
+							}
+						},
+						{
+							"id": "chem",
+							"label": {
+								"en": "Chemical store",
+								"es": "Almacén químico"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Hold area",
+								"es": "Zona de retenidos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Gloves, 2 pallets, 12 refills to come",
+						"es": "Guantes, 2 palés, 12 reposiciones por venir"
+					}
+				},
+				{
+					"id": "tape",
+					"label": {
+						"en": "Tape, 1 pallet, 9 refills to come",
+						"es": "Cinta, 1 palé, 9 reposiciones por venir"
+					}
+				},
+				{
+					"id": "filters",
+					"label": {
+						"en": "Filters, 1 pallet, 6 refills to come",
+						"es": "Filtros, 1 palé, 6 reposiciones por venir"
+					}
+				},
+				{
+					"id": "valves",
+					"label": {
+						"en": "Valves, 1 pallet, 3 refills to come",
+						"es": "Válvulas, 1 palé, 3 reposiciones por venir"
+					}
+				},
+				{
+					"id": "motors",
+					"label": {
+						"en": "Motors, 900 kg, 1 pallet, 4 refills to come",
+						"es": "Motores, 900 kg, 1 palé, 4 reposiciones por venir"
+					}
+				},
+				{
+					"id": "loose",
+					"label": {
+						"en": "Labels: 30 loose boxes, 2 refills to come",
+						"es": "Etiquetas: 30 cajas sueltas, 2 reposiciones por venir"
+					}
+				},
+				{
+					"id": "cleaner",
+					"label": {
+						"en": "Cleaner, 1 drum, corrosive",
+						"es": "Limpiador, 1 bidón, corrosivo"
+					}
+				},
+				{
+					"id": "returns",
+					"label": {
+						"en": "Lamps sent back by a customer",
+						"es": "Lámparas devueltas por un cliente"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gloves.place": {
+						"accept": [
+							"near",
+							"mid"
+						],
+						"why": {
+							"en": "12 refills will come from this place. Metres saved at the dock are walked twelve times later.",
+							"es": "De este sitio saldrán 12 reposiciones. Lo que ahorras en el muelle lo andas luego doce veces."
+						},
+						"errors": {
+							"dock": {
+								"en": "Quick to put away: 40 m. Then 12 refills of 70 m: 840 m. Near the shelf it is 280 m in all.",
+								"es": "Se guarda rápido: 40 m. Luego, 12 reposiciones de 70 m: 840 m. Cerca del estante son 280 m en total.",
+								"misconception": "nearest_the_dock"
+							}
+						}
+					},
+					"tape.place": {
+						"accept": [
+							"near",
+							"mid"
+						],
+						"why": {
+							"en": "Nine refills will come from this place. It belongs close to the shelf.",
+							"es": "De este sitio saldrán nueve reposiciones. Debe estar cerca del estante."
+						},
+						"errors": {
+							"dock": {
+								"en": "20 m to put away, then 9 x 70 = 630 m of refills. Near the shelf it is 170 m in all.",
+								"es": "20 m para guardarla y luego 9 x 70 = 630 m de reposiciones. Cerca del estante son 170 m en total.",
+								"misconception": "nearest_the_dock"
+							}
+						}
+					},
+					"filters.place": {
+						"accept": [
+							"near",
+							"mid",
+							"dock"
+						],
+						"why": {
+							"en": "Any row that has room is allowed. The metres decide.",
+							"es": "Vale cualquier fila con sitio. Deciden los metros."
+						}
+					},
+					"valves.place": {
+						"accept": [
+							"near",
+							"mid",
+							"dock"
+						],
+						"why": {
+							"en": "Any row that has room is allowed. The metres decide.",
+							"es": "Vale cualquier fila con sitio. Deciden los metros."
+						}
+					},
+					"motors.place": {
+						"accept": [
+							"mid",
+							"dock"
+						],
+						"why": {
+							"en": "900 kg may not go into the near row, which carries 500 kg a place.",
+							"es": "900 kg no pueden ir a la fila cercana, que aguanta 500 kg por sitio."
+						},
+						"errors": {
+							"near": {
+								"en": "The near row carries 500 kg a place. A pallet of 900 kg can bring it down on somebody.",
+								"es": "La fila cercana aguanta 500 kg por sitio. Un palé de 900 kg puede derribarla encima de alguien.",
+								"misconception": "place_limits"
+							}
+						}
+					},
+					"loose.place": {
+						"accept": [
+							"near",
+							"mid",
+							"dock"
+						],
+						"why": {
+							"en": "The pick place holds 60. 12 are there and 20 on their way: 28 free. 30 boxes do not fit, so they go to the reserve.",
+							"es": "En el sitio de picking caben 60. Hay 12 y vienen 20: quedan 28 libres. 30 cajas no caben, así que van a la reserva."
+						},
+						"errors": {
+							"shelf": {
+								"en": "There seems to be room for 48. But 20 are on their way: 28 free, and you bring 30.",
+								"es": "Parece que hay sitio para 48. Pero vienen 20: quedan 28 libres y traes 30.",
+								"misconception": "forget_on_the_way"
+							}
+						}
+					},
+					"cleaner.place": {
+						"accept": [
+							"chem"
+						],
+						"why": {
+							"en": "Only the chemical store has a spill tray.",
+							"es": "Solo el almacén químico tiene bandeja para derrames."
+						},
+						"errors": {
+							"near": {
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
+								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
+								"misconception": "place_limits"
+							},
+							"mid": {
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
+								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
+								"misconception": "place_limits"
+							},
+							"dock": {
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
+								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
+								"misconception": "place_limits"
+							},
+							"shelf": {
+								"en": "A leak there runs across the floor where people work. Only the chemical store has a tray.",
+								"es": "Ahí una fuga corre por el suelo donde se trabaja. Solo el almacén químico tiene bandeja.",
+								"misconception": "place_limits"
+							}
+						}
+					},
+					"returns.place": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "Nobody has checked them. On hold they cannot be picked by mistake.",
+							"es": "Nadie las ha revisado. Retenidas no se pueden coger por error."
+						},
+						"errors": {
+							"near": {
+								"en": "Nobody has checked these lamps yet. In a normal place they count as stock, and the next refill brings them to a customer.",
+								"es": "Nadie ha revisado aún estas lámparas. En un sitio normal cuentan como existencias y la próxima reposición las lleva a un cliente.",
+								"misconception": "held_counts"
+							},
+							"mid": {
+								"en": "Nobody has checked these lamps yet. In a normal place they count as stock, and the next refill brings them to a customer.",
+								"es": "Nadie ha revisado aún estas lámparas. En un sitio normal cuentan como existencias y la próxima reposición las lleva a un cliente.",
+								"misconception": "held_counts"
+							},
+							"dock": {
+								"en": "Nobody has checked these lamps yet. In a normal place they count as stock, and the next refill brings them to a customer.",
+								"es": "Nadie ha revisado aún estas lámparas. En un sitio normal cuentan como existencias y la próxima reposición las lleva a un cliente.",
+								"misconception": "held_counts"
+							},
+							"shelf": {
+								"en": "Nobody has checked these lamps yet. In a normal place they count as stock, and the next refill brings them to a customer.",
+								"es": "Nadie ha revisado aún estas lámparas. En un sitio normal cuentan como existencias y la próxima reposición las lleva a un cliente.",
+								"misconception": "held_counts"
+							}
+						}
+					}
+				}
+			}
+		},
+		"machine": {
+			"id": "machine",
+			"title": {
+				"en": "The machine's rules",
+				"es": "Las reglas de la máquina"
+			},
+			"columns": [
+				{
+					"id": "need",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Taken on three busy days",
+						"es": "Lo que sale en tres días fuertes"
+					}
+				},
+				{
+					"id": "min",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Minimum: ask below this",
+						"es": "Mínimo: pedir por debajo"
+					}
+				},
+				{
+					"id": "max",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Maximum: fill up to this",
+						"es": "Máximo: llenar hasta"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "water",
+					"label": {
+						"en": "Water: average 18, busiest 24 a day",
+						"es": "Agua: media 18, máximo 24 al día"
+					}
+				},
+				{
+					"id": "juice",
+					"label": {
+						"en": "Juice: average 10, busiest 14 a day",
+						"es": "Zumo: media 10, máximo 14 al día"
+					}
+				},
+				{
+					"id": "milk",
+					"label": {
+						"en": "Milk: average 6, busiest 8 a day",
+						"es": "Leche: media 6, máximo 8 al día"
+					}
+				},
+				{
+					"id": "soup",
+					"label": {
+						"en": "Soup: average 3, busiest 4 a day",
+						"es": "Sopa: media 3, máximo 4 al día"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"water.min": {
+						"accept": [
+							{
+								"min": 55,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 3 busiest days take 72 together. More than 54, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Los tres días que más piden se llevan 72 en total. Lo mínimo razonable es más de 54, la media."
+						},
+						"errors": {
+							"54": {
+								"en": "54 is 3 average days. About half the time customers ask for more. The busiest take 24 each: 72.",
+								"es": "54 son 3 días medios. Más o menos la mitad de las veces piden más. Con las que más piden, 24 cada vez, son 72.",
+								"misconception": "average_is_enough"
+							},
+							"24": {
+								"en": "24 covers one day. The refill takes longer than that: cover 3.",
+								"es": "24 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							},
+							"18": {
+								"en": "18 covers one day. The refill takes longer than that: cover 3.",
+								"es": "18 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"juice.min": {
+						"accept": [
+							{
+								"min": 31,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 3 busiest days take 42 together. More than 30, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Los tres días que más piden se llevan 42 en total. Lo mínimo razonable es más de 30, la media."
+						},
+						"errors": {
+							"30": {
+								"en": "30 is 3 average days. About half the time customers ask for more. The busiest take 14 each: 42.",
+								"es": "30 son 3 días medios. Más o menos la mitad de las veces piden más. Con las que más piden, 14 cada vez, son 42.",
+								"misconception": "average_is_enough"
+							},
+							"14": {
+								"en": "14 covers one day. The refill takes longer than that: cover 3.",
+								"es": "14 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							},
+							"10": {
+								"en": "10 covers one day. The refill takes longer than that: cover 3.",
+								"es": "10 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"milk.min": {
+						"accept": [
+							{
+								"min": 19,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 3 busiest days take 24 together. More than 18, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Los tres días que más piden se llevan 24 en total. Lo mínimo razonable es más de 18, la media."
+						},
+						"errors": {
+							"18": {
+								"en": "18 is 3 average days. About half the time customers ask for more. The busiest take 8 each: 24.",
+								"es": "18 son 3 días medios. Más o menos la mitad de las veces piden más. Con las que más piden, 8 cada vez, son 24.",
+								"misconception": "average_is_enough"
+							},
+							"8": {
+								"en": "8 covers one day. The refill takes longer than that: cover 3.",
+								"es": "8 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							},
+							"6": {
+								"en": "6 covers one day. The refill takes longer than that: cover 3.",
+								"es": "6 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"soup.min": {
+						"accept": [
+							{
+								"min": 10,
+								"max": 999
+							}
+						],
+						"why": {
+							"en": "What must last until the refill is there? The 3 busiest days take 12 together. More than 9, the average, is the least that makes sense.",
+							"es": "¿Qué tiene que durar hasta que llegue? Los tres días que más piden se llevan 12 en total. Lo mínimo razonable es más de 9, la media."
+						},
+						"errors": {
+							"9": {
+								"en": "9 is 3 average days. About half the time customers ask for more. The busiest take 4 each: 12.",
+								"es": "9 son 3 días medios. Más o menos la mitad de las veces piden más. Con las que más piden, 4 cada vez, son 12.",
+								"misconception": "average_is_enough"
+							},
+							"4": {
+								"en": "4 covers one day. The refill takes longer than that: cover 3.",
+								"es": "4 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							},
+							"3": {
+								"en": "3 covers one day. The refill takes longer than that: cover 3.",
+								"es": "3 cubre un día. La reposición tarda más: cubre 3.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"water.need": {
+						"accept": [
+							72
+						],
+						"why": {
+							"en": "Three busy days: 3 x 24 = 72.",
+							"es": "Tres días fuertes: 3 x 24 = 72."
+						},
+						"errors": {
+							"54": {
+								"en": "That is three average days. Three busy ones take 72.",
+								"es": "Eso son tres días medios. Tres días fuertes se llevan 72.",
+								"misconception": "average_is_enough"
+							},
+							"24": {
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
+								"misconception": "one_wave_only"
+							},
+							"48": {
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"juice.need": {
+						"accept": [
+							42
+						],
+						"why": {
+							"en": "Three busy days: 3 x 14 = 42.",
+							"es": "Tres días fuertes: 3 x 14 = 42."
+						},
+						"errors": {
+							"30": {
+								"en": "That is three average days. Three busy ones take 42.",
+								"es": "Eso son tres días medios. Tres días fuertes se llevan 42.",
+								"misconception": "average_is_enough"
+							},
+							"14": {
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
+								"misconception": "one_wave_only"
+							},
+							"28": {
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"milk.need": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "Three busy days: 3 x 8 = 24.",
+							"es": "Tres días fuertes: 3 x 8 = 24."
+						},
+						"errors": {
+							"18": {
+								"en": "That is three average days. Three busy ones take 24.",
+								"es": "Eso son tres días medios. Tres días fuertes se llevan 24.",
+								"misconception": "average_is_enough"
+							},
+							"8": {
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
+								"misconception": "one_wave_only"
+							},
+							"16": {
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
+								"misconception": "one_wave_only"
+							}
+						}
+					},
+					"soup.need": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "Three busy days: 3 x 4 = 12.",
+							"es": "Tres días fuertes: 3 x 4 = 12."
+						},
+						"errors": {
+							"9": {
+								"en": "That is three average days. Three busy ones take 12.",
+								"es": "Eso son tres días medios. Tres días fuertes se llevan 12.",
+								"misconception": "average_is_enough"
+							},
+							"4": {
+								"en": "That is one day. Cover three: one until the machine asks, and two while the van is on its way.",
+								"es": "Eso es un día. Cubre tres: uno hasta que la máquina pide y dos mientras llega la furgoneta.",
+								"misconception": "one_wave_only"
+							},
+							"8": {
+								"en": "Two days pass before the van comes. But just at its minimum the machine does not ask until the next evening. That is a third day.",
+								"es": "Pasan dos días hasta que llega la furgoneta. Pero justo en el mínimo la máquina no pide hasta la noche siguiente. Es un tercer día.",
+								"misconception": "one_wave_only"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Refills or the minimum are wrong.",
+							"es": "Las reposiciones o el mínimo están mal."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts the refills of both shelves and the minimum with a margin.",
+							"es": "Calcula las reposiciones de los dos repartos y el mínimo con margen."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.equal",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.fair",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.low",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also brings whole cartons and knows what is left.",
+							"es": "Además trae cartones enteros y sabe cuánto sobra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Trusts the total on the screen.",
+							"es": "Se fía del total de la pantalla."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Sees that a refill on its way does not help this wave.",
+							"es": "Ve que lo que viene en camino no ayuda a esta oleada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.gloves.short",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.gloves.bring",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.tape.bring",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every place gets the right number and the right action.",
+							"es": "Cada sitio recibe la cifra y la medida correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rules",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Places run empty, or the boxes do not fit.",
+							"es": "Se vacían sitios o no caben las cajas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Nothing runs empty and everything fits.",
+							"es": "Nada se vacía y todo cabe."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.short",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.space",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "One person can also do all the refills.",
+							"es": "Además, una persona puede con todas las reposiciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.short",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.space",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.calls",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "first",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The refills do not fit the time, or too many orders go short.",
+							"es": "Las reposiciones no caben en el tiempo o salen incompletos demasiados pedidos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Saves the most orders in 15 minutes.",
+							"es": "Salva la mayoría de los pedidos en 15 minutos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.minutes",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.orders",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also warns the right customers and leaves the full place alone.",
+							"es": "Además avisa a los clientes que toca y no toca el sitio que tiene de sobra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.minutes",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.orders",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "put",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "A load stands where it may not stand.",
+							"es": "Una carga está donde no puede estar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every load has an allowed place with room for it.",
+							"es": "Cada carga tiene un sitio permitido y con hueco."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s5:crit.near",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.mid",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "The later refills are short too.",
+							"es": "Las reposiciones posteriores también son cortas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s5:crit.near",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.mid",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.walk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "calc",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.water.need",
+								"eq": true
+							},
+							{
+								"metric": "ok.juice.need",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "rules",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.short",
+								"eq": true
+							},
+							{
+								"metric": "crit.space",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "space_is_free",
+			"title": {
+				"en": "Refills depend only on sales",
+				"es": "Las reposiciones dependen solo de las ventas"
+			},
+			"explain": {
+				"en": "They depend on sales and on the room the item has. Half the room means twice the trips.",
+				"es": "Dependen de las ventas y del sitio que tiene el artículo. La mitad de sitio son el doble de viajes."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.space_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_is_enough",
+			"title": {
+				"en": "The average is enough",
+				"es": "Con la media basta"
+			},
+			"explain": {
+				"en": "About half of all waves ask for more than the average. Add a margin.",
+				"es": "Más o menos la mitad de las oleadas pide más que la media. Añade un margen."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_wave_only",
+			"title": {
+				"en": "The minimum covers one wave",
+				"es": "El mínimo cubre una oleada"
+			},
+			"explain": {
+				"en": "It must last until the refill is really there. Count the waves that pass before that.",
+				"es": "Tiene que durar hasta que la reposición esté de verdad. Cuenta las oleadas que pasan antes."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_wave_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "on_paper_is_enough",
+			"title": {
+				"en": "On its way is as good as there",
+				"es": "Lo que viene ya cuenta como si estuviera"
+			},
+			"explain": {
+				"en": "It stops a second refill. It does not fill a picker's cart. Look at both numbers.",
+				"es": "Evita pedir otra vez, pero no llena el carro de nadie. Mira las dos cifras."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.on_paper_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "forget_on_the_way",
+			"title": {
+				"en": "Ordering twice",
+				"es": "Pedir dos veces"
+			},
+			"explain": {
+				"en": "Add what is on its way before you call a refill or fill a place.",
+				"es": "Suma lo que viene antes de pedir o de llenar un sitio."
+			},
+			"exposed_by": [
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forget_on_the_way",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "part_cartons",
+			"title": {
+				"en": "Part of a carton",
+				"es": "Medio cartón"
+			},
+			"explain": {
+				"en": "Cartons come whole. Round up to serve a wave, and down to fit a place.",
+				"es": "Los cartones van enteros. Redondea hacia arriba para cubrir una oleada y hacia abajo para que quepan."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.part_cartons",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "held_counts",
+			"title": {
+				"en": "Stock on hold counts",
+				"es": "Lo retenido cuenta"
+			},
+			"explain": {
+				"en": "Goods that quality has not released are not stock. Keep them apart and do not promise them.",
+				"es": "Lo que calidad no ha liberado no son existencias. Tenlo aparte y no lo prometas."
+			},
+			"exposed_by": [
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.held_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "trust_the_screen",
+			"title": {
+				"en": "The screen is always right",
+				"es": "La pantalla siempre tiene razón"
+			},
+			"explain": {
+				"en": "It shows what was booked. When a person saw something else, count.",
+				"es": "Muestra lo anotado. Si alguien ha visto otra cosa, cuenta."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.trust_the_screen",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "below_every_minimum",
+			"title": {
+				"en": "On the list means urgent",
+				"es": "Si está en la lista, es urgente"
+			},
+			"explain": {
+				"en": "A minimum looks far ahead. For the next wave, compare what is there with what is wanted.",
+				"es": "El mínimo mira lejos. Para la próxima oleada, compara lo que hay con lo que se pide."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.below_every_minimum",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lowest_share_first",
+			"title": {
+				"en": "The emptiest place always goes first",
+				"es": "El sitio más vacío va siempre primero"
+			},
+			"explain": {
+				"en": "Also look at how many orders wait for it and how long the refill takes.",
+				"es": "Mira también cuántos pedidos dependen de él y cuánto se tarda."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lowest_share_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "nearest_the_dock",
+			"title": {
+				"en": "Put it away at the nearest free place",
+				"es": "Guardar en el primer sitio libre"
+			},
+			"explain": {
+				"en": "The first trip is short and every refill is long. Count both.",
+				"es": "El primer viaje es corto y cada reposición, larga. Cuenta los dos."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.nearest_the_dock",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "place_limits",
+			"title": {
+				"en": "If it fits, it may stand there",
+				"es": "Si cabe, puede estar ahí"
+			},
+			"explain": {
+				"en": "Weight, danger and the size of the place come first. Then the metres.",
+				"es": "Primero el peso, el peligro y el tamaño del sitio. Después, los metros."
+			},
+			"exposed_by": [
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.place_limits",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "small_sips",
+			"title": {
+				"en": "Refill often, a little at a time",
+				"es": "Reponer a menudo y poco cada vez"
+			},
+			"explain": {
+				"en": "Every refill is a walk, however small the load. Leave a wide gap between minimum and maximum for what sells fast.",
+				"es": "Cada reposición es un viaje, por pequeña que sea. Deja mucha distancia entre mínimo y máximo en lo que más sale."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"all": [
+					{
+						"metric": "crit.calls",
+						"eq": false
+					},
+					{
+						"metric": "complete",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: one person takes cards from a box, one refills it with a delay of two turns. When does it run empty?",
+					"es": "Calentamiento: una persona saca cartas de una caja y otra la rellena con dos turnos de retraso. ¿Cuándo se vacía?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Compare the 34 and the 25 trips.",
+					"es": "Caso 1 a solas. Comparad los 34 y los 25 viajes."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs: one reads the screen, one is the picker who finds the shelf.",
+					"es": "Caso 2 en parejas: una persona lee la pantalla y otra es quien llega al estante."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3 in pairs. Write down your rules before you run them. Which place ran empty, and why?",
+					"es": "Caso 3 en parejas. Apuntad las reglas antes de probarlas. ¿Qué sitio se vació y por qué?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4: decide, then phone one of the customers who will wait.",
+					"es": "Caso 4: decidid y llamad a uno de los clientes que van a esperar."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 5: draw the three rows on the floor and walk one refill from each.",
+					"es": "Caso 5: dibujad las tres filas en el suelo y andad una reposición desde cada una."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one place at work that is often empty.",
+					"es": "Cierre: nombra un sitio de tu trabajo que se vacía a menudo."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Would you rather have a few more refills or a few more empty places? Who pays for each?",
+				"es": "¿Prefieres unas reposiciones más o unos huecos vacíos más? ¿Quién paga cada cosa?"
+			},
+			{
+				"en": "Pickers often keep a secret box of fast items. What does that tell you about your rules?",
+				"es": "A veces quien recoge guarda una caja a escondidas. ¿Qué te dice eso de tus reglas?"
+			},
+			{
+				"en": "In one Dutch and Spanish study, looking at the orders of the next wave cut empty places from 14 to under 3 in 1,000 lines. What would you need to do the same?",
+				"es": "En un estudio neerlandés y español, mirar los pedidos de la oleada siguiente bajó los huecos vacíos de 14 a menos de 3 por cada 1.000 líneas. ¿Qué te haría falta para hacer lo mismo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Warehouse management; inventory control; logistics operations",
+				"es": "Gestión de almacenes; control de existencias; operaciones logísticas"
+			}
+		],
+		"reading": [
+			{
+				"cite": "De Vries, H., Carrasco-Gallego, R., Farenhorst-Yuan, T. and Dekker, R. (Erasmus University Rotterdam and Universidad Politécnica de Madrid), Prioritizing Replenishments of the Forward Reserve Area, Econometric Institute Report EI2012-06, 9 May 2012",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Aerts, B., Cornelissens, T. and Sörensen, K. (University of Antwerp), The internal warehouse replenishment problem: the importance of storage and replenishment policies, Research Paper 2022-007, September 2022",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 3.2, 7.1, 8.2, 8.3 and A.2",
+				"status": "confirmed"
+			}
+		]
+	}
+}

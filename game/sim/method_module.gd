@@ -11,9 +11,12 @@ const Rubric=preload("res://game/sim/rubric_engine.gd")
 const Stats=preload("res://game/sim/stats.gd")
 const Consequence=preload("res://game/sim/module_consequence.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
-const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route"]
-const FREE_CRITERIA=["filled","total","group_total","balance","route"] # judged from the register alone, with no consequence model
+const Lesson=preload("res://game/sim/hazard_lesson.gd")
+const Plan=preload("res://game/sim/capacity_plan.gd")
+const CRITERIA=["within_hours","mandatory","loss_within","filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots"]
+const FREE_CRITERIA=["filled","total","group_total","balance","route","load","sequence","lots","refill","issue_lots"] # judged from the register alone, with no consequence model
 const DIR="res://Training/modules/"
+const LINE_FACTS={"wait":"Minutes waiting in queues, for each order","through":"Minutes to pass the whole line","wip":"Orders in the line, on average"}
 const KINDS=["method_module","framework_example"]
 const TIERS={"A":3,"B":2,"C":1} # fewest scenarios (the follow-up case is extra)
 const BLOOM=["apply","analyse","evaluate","create"]
@@ -128,27 +131,85 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 		out.metrics["service_loss_ok"]=out.consequence.ok
 		out.metrics["service_loss"]=out.consequence.mine
 	if list.is_empty(): return
+	if task.has("floor") and not cells.is_empty(): out["floor"]=_places_on_floor(task.floor,register,response.state,lang)
 	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.get("consequence",{}))
 	out["criteria"]=[]
+	var figure: Callable=_figure.bind(lang)
 	for i in list.size():
 		var ok: bool=met[i].ok
 		var shown: String=""
+		var value=null # one figure for the whole plan, to set beside the rivals'
+		var parts: Array=[] # the figures it is the sum of
 		match str(list[i].kind):
 			"total","group_total":
 				ok=_totals_ok(list[i],register,response.state)
 				var sums: Dictionary=_sums(list[i],register,response.state)
-				if list[i].get("show",false) and sums.has("all"): shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(sums.all)]
+				if list[i].get("show",false) and sums.has("all"):
+					value=sums.all
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(sums.all)]
 			"balance":
 				var left: Array=_balance(list[i],register,response.state)
 				ok=not left.is_empty() and left.min()>=float(list[i].get("min",0.0))-0.000001 and left.max()<=float(list[i].get("max",INF))+0.000001
-				if not left.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(left.map(_num))]
+				if not left.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(left.map(figure))]
 			"route":
 				var trips: Dictionary=_trips(list[i],register,response.state)
 				var length: float=trips.values().reduce(func(a,b): return a+b,0.0)
 				ok=not trips.is_empty() and length<=float(list[i].max)+0.000001
-				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(_num)),_num(length)] if trips.size()>1 else " %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),_num(length)]
+				if not trips.is_empty(): out["floor"]=_rounds_on_floor(list[i],register,response.state,trips,lang)
+				if not trips.is_empty(): shown=" %s %s = %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang)," + ".join(trips.values().map(figure)),figure.call(length)] if trips.size()>1 else " %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(length)]
+			"load":
+				var hours: Array=_loads(list[i],register,response.state)
+				var limits=list[i].max
+				ok=not hours.is_empty() and range(hours.size()).all(func(n): return hours[n]<=float(limits[n] if limits is Array else limits)+0.000001)
+				if not hours.is_empty(): shown=" %s %s." % [Text.pick({"en":"Yours, row by row:","es":"Los tuyos, fila a fila:"},lang),", ".join(hours.map(figure))]
+			"sequence":
+				var done: Dictionary=_sequence(list[i],register,response.state)
+				if not done.is_empty():
+					value=_measure(list[i],done)
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(value)]
+					if str(list[i].of)=="mean_flow": shown+=" %s %s." % [Text.pick({"en":"Done one after another at","es":"Terminados uno tras otro en"},lang),", ".join(done.values().map(figure))]
+				ok=value!=null and value<=float(list[i].max)+0.000001
+			"lots":
+				var costs: Array=_lots(list[i],register,response.state)
+				if not costs.is_empty():
+					value=costs[0]+costs[1]
+					parts=[{"name":Text.pick(list[i].parts[0],lang),"value":costs[0]},{"name":Text.pick(list[i].parts[1],lang),"value":costs[1]}]
+					shown=" %s %s + %s = %s." % [Text.pick({"en":"Yours:","es":"Tu resultado:"},lang),figure.call(costs[0]),figure.call(costs[1]),figure.call(value)]
+				ok=value!=null and value<=float(list[i].max)+0.000001
+			"refill":
+				var played: Array=refills(task.faces,register,response.state)
+				var total: float=played.reduce(func(sum,p): return sum+(p.calls if str(list[i].measure)=="calls" else p.short.reduce(func(a,b): return a+b,0.0)),0.0)
+				ok=not played.is_empty() and total<=float(list[i].max)+0.000001
+				if not played.is_empty():
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(total)]
+					out["refills"]=played.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
+			"issue_lots":
+				var issued: Dictionary=issue_lots(task.stock,register,response.state)
+				ok=float(issued[str(list[i].measure)])<=float(list[i].max)+0.000001
+				if cells.is_empty(): ok=false
+				else:
+					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(issued[str(list[i].measure)])]
+					out["issued"]=issued.rows.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
+					for slip in list[i].get("slips",{}):
+						if not ok and issued[slip]: out.metrics["misconception."+str(list[i].slips[slip])]=true
 		out.metrics["crit."+str(list[i].id)]=ok
-		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang)})
+		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
+
+## The player's plan beside the task's `rivals` (what a plain rule would do), each measured by the same criteria:
+## {answers: [names], rows: [{name, values, shown}]}, or {} when the task has no rivals or the plan is not complete.
+static func compared(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Dictionary:
+	var rivals: Array=scenario(module,scenario_id).task.get("rivals",[])
+	if rivals.is_empty(): return {}
+	var results: Array=[check_task(module,scenario_id,response,lang)]
+	for plan in rivals: results.append(check_task(module,scenario_id,{"state":{"cells":plan.cells,"order":[]}},lang))
+	var rows: Array=[]
+	var figure: Callable=_figure.bind(lang)
+	for i in results[0].criteria.size():
+		if results.any(func(result): return result.criteria[i].parts.size()!=results[0].criteria[i].parts.size()): continue
+		for k in results[0].criteria[i].parts.size():
+			var values: Array=results.map(func(result): return result.criteria[i].parts[k].value)
+			if not values.has(null): rows.append({"name":results[0].criteria[i].parts[k].name,"values":values,"shown":values.map(figure)})
+	return {} if rows.is_empty() else {"answers":[Text.pick({"en":"Your plan","es":"Tu plan"},lang)]+rivals.map(func(plan): return Text.pick(plan.label,lang)),"rows":rows}
 
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
 ## column) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
@@ -204,6 +265,77 @@ static func _balance_issue(c: Dictionary, register: Dictionary) -> String:
 	if c.get("demand",[]).is_empty() and c.get("uses",{}).is_empty(): return "needs demand or uses"
 	return "" if ["demand","receipts"].all(func(k): return not c.has(k) or c[k].size()==n) and int(c.get("lead",0))>=0 else "needs one demand and one receipt for every row"
 
+## load: each row is a period and must fit its own hours, because hours left over cannot be used later. `uses` {column: hours
+## per unit entered there}, `max` one number or one per row. Returns the hours of each row; [] while a cell is empty.
+static func _loads(c: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var out: Array=[]
+	for r in Reg.rows(register):
+		var hours: float=0.0
+		for used in c.uses:
+			var given=Reg.value_of(register,state,str(r.id),str(used))
+			if given==null: return []
+			hours+=float(given)*float(c.uses[used])
+			if float(given)>0.0: hours+=float(c.get("setup",{}).get(used,0.0))
+		out.append(hours)
+	return out
+
+static func _loads_issue(c: Dictionary, register: Dictionary) -> String:
+	if c.get("uses",{}).is_empty() or not c.uses.keys().all(func(x): return str(Reg.column(register,str(x)).get("kind","")) in ["number","computed"]): return "needs hours per unit for number columns"
+	if not c.get("setup",{}).keys().all(func(x): return c.uses.has(x)): return "has set-up hours for a column without hours per unit"
+	return "" if c.has("max") and (not c.max is Array or c.max.size()==Reg.rows(register).size()) else "needs a max, or one for every row"
+
+## lots: rows are periods. For each of `items` ({column, demand, opening (0), setup, hold}) a quantity above 0 costs one
+## `setup`, and every piece left at the end of a period costs `hold`. Returns [set-up cost, stock cost], [] while a row is empty.
+static func _lots(c: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var out: Array=[0.0,0.0]
+	var periods: Array=Reg.rows(register)
+	for x in c.items:
+		var stock: float=float(x.get("opening",0))
+		for i in periods.size():
+			var given=Reg.value_of(register,state,str(periods[i].id),str(x.column))
+			if given==null: return []
+			if float(given)>0.0: out[0]+=float(x.setup)
+			stock+=float(given)-float(x.demand[i])
+			out[1]+=maxf(0.0,stock)*float(x.hold)
+	return out
+
+static func _lots_issue(c: Dictionary, register: Dictionary) -> String:
+	if not c.has("max") or c.get("items",[]).is_empty() or c.get("parts",[]).size()!=2: return "needs items, a max and two named parts"
+	return "" if c.items.all(func(x): return str(Reg.column(register,str(x.get("column",""))).get("kind","")) in ["number","computed"] and x.get("demand",[]).size()==Reg.rows(register).size() and x.has("setup") and x.has("hold")) else "needs a number column, demand for every row, setup and hold"
+
+## sequence: one machine runs the rows in the order of the numbers in `column`, each number used once. `jobs` {row: {work, due,
+## ready (0)}} on one clock that starts at `start` (0); the machine waits for a job that is not ready. Returns {row: finish} in
+## running order; {} while a row is empty or two rows share a turn.
+static func _sequence(c: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var turns: Dictionary={}
+	for r in Reg.rows(register):
+		var given=Reg.value_of(register,state,str(r.id),str(c.column))
+		if given==null or turns.has(float(given)): return {}
+		turns[float(given)]=str(r.id)
+	var order: Array=turns.keys()
+	order.sort()
+	var clock: float=float(c.get("start",0))
+	var out: Dictionary={}
+	for turn in order:
+		var job: Dictionary=c.jobs[turns[turn]]
+		clock=maxf(clock,float(job.get("ready",0)))+float(job.work)
+		out[turns[turn]]=clock
+	return out
+
+## `of`: mean_flow (average time from ready to finished), worst_late (longest delay after a due time, 0 when all are on time)
+## or finish (when `row` is done).
+static func _measure(c: Dictionary, done: Dictionary) -> float:
+	match str(c.of):
+		"mean_flow": return Stats.mean(done.keys().map(func(id): return done[id]-float(c.jobs[id].get("ready",0))))
+		"worst_late": return maxf(0.0,done.keys().map(func(id): return done[id]-float(c.jobs[id].due)).max())
+	return done[str(c.row)]
+
+static func _sequence_issue(c: Dictionary, register: Dictionary) -> String:
+	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="number" or not c.has("max"): return "needs a number column and a max"
+	var jobs: Dictionary=c.get("jobs",{})
+	if not Reg.rows(register).all(func(r): return jobs.get(str(r.id)) is Dictionary and float(jobs[str(r.id)].get("work",0))>0.0 and jobs[str(r.id)].has("due")): return "needs work and a due time for every row"
+	return "" if str(c.get("of","")) in ["mean_flow","worst_late"] or (str(c.get("of",""))=="finish" and jobs.has(str(c.get("row","")))) else "needs a known measure"
+
 ## route: rows given the same choice in `column` share one trip. `stops` {row: [places]} and `places` {place: [along the
 ## front, into the aisle]}. A trip goes along the front to its furthest aisle, into each aisle as far as its furthest stop,
 ## and back the same way (the return method). Length per trip in the column's order of choices; {} while a row is empty.
@@ -222,9 +354,140 @@ static func _trips(c: Dictionary, register: Dictionary, state: Dictionary) -> Di
 		if not aisles[step].is_empty(): out[step]=2.0*(aisles[step].keys().max()+aisles[step].values().reduce(func(a,b): return a+b,0.0))
 	return out
 
+## What the page draws of a plan on the map: {places {name: [along the front, into the aisle]}, trips [{name, stops, metres, times}]}.
+## A route criterion gives one trip per round. A task with `floor` {column, places {choice: [along, into]}, times {row: trips}}
+## gives one per row: the trips a day from the start to the place chosen for it, and back.
+static func _rounds_on_floor(c: Dictionary, register: Dictionary, state: Dictionary, trips: Dictionary, lang: String) -> Dictionary:
+	var out: Dictionary={"places":c.places,"trips":[]}
+	for step in Reg.column(register,str(c.column)).choices:
+		if not trips.has(str(step.id)): continue
+		var stops: Array=[]
+		for r in Reg.rows(register):
+			if str(Reg.value_of(register,state,str(r.id),str(c.column)))==str(step.id):
+				for stop in c.stops[str(r.id)]:
+					if not stop in stops: stops.append(stop)
+		stops.sort()
+		out.trips.append({"name":Text.pick(step.label,lang).get_slice(" (",0),"stops":stops,"metres":trips[str(step.id)],"times":1})
+	return out
+
+static func _places_on_floor(floor_map: Dictionary, register: Dictionary, state: Dictionary, lang: String) -> Dictionary:
+	var out: Dictionary={"places":{},"trips":[]}
+	var names: Dictionary={}
+	for step in Reg.column(register,str(floor_map.column)).choices:
+		names[str(step.id)]=Text.pick(step.label,lang).get_slice(":",0)
+		out.places[names[str(step.id)]]=floor_map.places[str(step.id)]
+	for r in Reg.rows(register):
+		var chosen=Reg.value_of(register,state,str(r.id),str(floor_map.column))
+		if chosen==null: continue
+		var at: Array=floor_map.places[str(chosen)]
+		out.trips.append({"name":Text.pick(r.label,lang).get_slice(":",0),"stops":[names[str(chosen)]],"metres":2.0*(float(at[0])+float(at[1])),"times":int(floor_map.times[str(r.id)])})
+	return out
+
+static func _floor_issue(floor_map: Dictionary, register: Dictionary) -> String:
+	var column: Dictionary=Reg.column(register,str(floor_map.get("column","")))
+	return "" if not column.get("choices",[]).is_empty() and column.choices.all(func(x): return floor_map.get("places",{}).get(str(x.id),[]).size()==2) and Reg.rows(register).all(func(r): return floor_map.get("times",{}).has(str(r.id))) else "floor needs a choice column, a place for every choice and times for every row"
+
 static func _route_issue(c: Dictionary, register: Dictionary) -> String:
 	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="choice" or not c.has("max"): return "needs a choice column and a max"
 	return "" if Reg.rows(register).all(func(r): return not c.get("stops",{}).get(str(r.id),[]).is_empty() and c.stops[str(r.id)].all(func(x): return c.get("places",{}).get(x,[]).size()==2)) else "needs known stops for every row"
+
+## refill: the player's own rule for each row, played on `faces` {lead, items {row: {pack, demand: [per wave], opening}}}. A place
+## starts at its opening stock (else full to `max`). After each wave a refill is called when the stock there plus what is on
+## its way is below the `min` column, as inventory_policy.reorder_due does; it brings as many whole packs as fit under the
+## `max` column, and it arrives after `lead` more waves. `measure` is "short" (units missing) or "calls" (refills), at most
+## `max` in all. Returns [{name, min, max, left: [per wave], short: [per wave], calls}]; [] while a cell is empty.
+static func refills(faces: Dictionary, register: Dictionary, state: Dictionary) -> Array:
+	var out: Array=[]
+	for r in Reg.rows(register):
+		var id: String=str(r.id)
+		var low=Reg.value_of(register,state,id,"min")
+		var high=Reg.value_of(register,state,id,"max")
+		if low==null or high==null: return []
+		var item: Dictionary=faces.items[id]
+		var here: float=float(item.get("opening",high))
+		var coming: Array=[]
+		coming.resize(item.demand.size()+int(faces.lead)+1)
+		coming.fill(0.0)
+		var row: Dictionary={"name":r.label,"min":float(low),"max":float(high),"left":[],"short":[],"calls":0}
+		for wave in item.demand.size():
+			here+=coming[wave]
+			coming[wave]=0.0
+			row.short.append(maxf(0.0,float(item.demand[wave])-here))
+			here=maxf(0.0,here-float(item.demand[wave]))
+			row.left.append(here)
+			var position: float=here+coming.reduce(func(a,b): return a+b,0.0)
+			var bring: float=floorf((float(high)-position)/float(item.pack))*float(item.pack)
+			if position<float(low) and bring>0.0:
+				row.calls+=1
+				coming[wave+1+int(faces.lead)]+=bring
+		out.append(row)
+	return out
+
+static func _refill_issue(c: Dictionary, register: Dictionary, faces: Dictionary) -> String:
+	if not ["min","max"].all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, a measure (short or calls) and a max"
+	return "" if int(faces.get("lead",-1))>=0 and Reg.rows(register).all(func(r): return float(faces.get("items",{}).get(str(r.id),{}).get("pack",0))>0.0 and not faces.items[str(r.id)].get("demand",[]).is_empty()) else "needs task.faces with a lead, and a pack and a demand for every row"
+
+## issue_lots: the player's own shipping plan, played day by day on `stock` {end, lots {column: {units, from, until}}, orders {row:
+## {day, units, life, back}}}. A lot can leave from day `from` up to and including its last good day `until`; the next morning
+## what is left has expired (inventory_policy.pick_order skips it then too). An order takes only units with `life` days left; what
+## it gets returns `back` days later if that is set. Rows are in order of day. Measures, in units: short (ordered, not sent),
+## over (not there, or not ordered), late (too few days left, so refused) and expired. The slips say how a plan went wrong:
+## past (too few days left), sticker (the lot's own `shown` date, a new sticker, hid the true one), arrival (took a lot while one
+## that came later and ends sooner stayed behind until its date) and lent (sent an older lot to an order
+## that comes back, with a younger one there). `rows` is what each lot holds after each day, and what expired.
+static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
+	var out: Dictionary={"short":0.0,"over":0.0,"late":0.0,"expired":0.0,"past":false,"sticker":false,"arrival":false,"lent":false,"rows":[]}
+	var lots: Dictionary=stock.lots
+	var here: Dictionary={}
+	var rows: Dictionary={}
+	var back: Array=[]
+	var behind: Array=[] # [lot that should have gone first, slip that would explain it]
+	for k in lots:
+		here[k]=0.0
+		rows[k]={"name":Reg.column(register,k).label,"max":float(lots[k].units),"left":[],"short":[]}
+	for day in range(1,int(stock.end)+1):
+		for k in lots:
+			if int(lots[k].from)==day: here[k]+=float(lots[k].units)
+			for b in back:
+				if b[0]==day and b[1]==k: here[k]+=b[2]
+			var gone: float=here[k] if day>int(lots[k].until) else 0.0
+			out.expired+=gone
+			here[k]-=gone
+			rows[k].short.append(gone)
+		for id in stock.orders:
+			var order: Dictionary=stock.orders[id]
+			if int(order.day)!=day: continue
+			var sent: Dictionary={}
+			for k in lots:
+				var want=Reg.value_of(register,state,id,k)
+				if want==null or float(want)<=0.0: continue
+				if day>=int(lots[k].from) and int(lots[k].until)-day<int(order.life):
+					out.late+=float(want)
+					var slip: String="sticker" if int(lots[k].get("shown",0))-day>=int(order.life) else "past"
+					out[slip]=true
+					continue
+				var take: float=minf(float(want),here[k])
+				out.over+=float(want)-take
+				if take>0.0: sent[k]=take
+				here[k]-=take
+			var got: float=sent.values().reduce(func(a,b): return a+b,0.0)
+			out.short+=maxf(0.0,float(order.units)-got)
+			out.over+=maxf(0.0,got-float(order.units))
+			for k in sent:
+				if order.has("back"): back.append([day+int(order.back),k,sent[k]])
+				for other in lots:
+					if here[other]<=0.0: continue
+					if order.has("back"): out.lent=out.lent or int(lots[other].until)>int(lots[k].until)
+					elif int(lots[other].until)-day>=int(order.life) and int(lots[other].until)<int(lots[k].until) and int(lots[other].from)>int(lots[k].from): behind.append([other,"sticker" if int(lots[other].get("shown",0))>int(lots[k].until) else "arrival"])
+		for k in lots: rows[k].left.append(here[k])
+	for b in behind: out[b[1]]=out[b[1]] or rows[b[0]].short.max()>0.0 # no harm done if that lot still went in time
+	out.rows=rows.values()
+	return out
+
+static func _issue_lots_issue(c: Dictionary, register: Dictionary, stock: Dictionary) -> String:
+	if not str(c.get("measure","")) in ["short","over","late","expired"] or not c.has("max") or c.get("slips",{}).keys().any(func(x): return not x in ["past","sticker","arrival","lent"]): return "needs a measure (short, over, late or expired), a max and known slips"
+	if stock.get("lots",{}).is_empty() or not stock.lots.keys().all(func(k): return str(Reg.column(register,k).get("kind",""))=="number" and stock.lots[k].has_all(["units","from","until"])): return "needs task.stock with units, from and until for a number column of each lot"
+	return "" if stock.has("end") and Reg.rows(register).all(func(r): return stock.get("orders",{}).get(str(r.id),{}).has_all(["day","units","life"])) else "needs an end, and a day, units and life for every row"
 
 ## "" when a total or group_total criterion names a real column and an amount for every row (and choice).
 static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
@@ -285,6 +548,27 @@ static func _check_numbers(task: Dictionary, values: Dictionary, lang: String) -
 
 # ---- checking the data ------------------------------------------------------------------------------------------------------
 
+## PR11: a scenario may let the player try settings before answering. A trial is written like a played hazard lesson
+## (`run`, `sim`, `responses`; hazard_lesson.gd) and played on a fresh workshop. With `line` {stations, minutes} in place
+## of `sim` it is worked out with the game's own waiting-time formula, and each response has a `load` in percent.
+static func _trial_issue(trial: Dictionary) -> String:
+	if trial.is_empty(): return ""
+	var responses: Array=trial.get("responses",[])
+	if trial.has("line")==trial.has("sim"): return "a trial has either a line or a sim"
+	if responses.size() not in [2,3,4] or not responses.all(func(r): return r.has("label") and r.has("load" if trial.has("line") else "sim")): return "a trial needs two to four settings, each with a label and a load or sim"
+	if trial.has("sim") and not trial.sim.get("facts",[]).all(func(fact): return Lesson.FACTS.has(fact)): return "a trial shows a fact the game does not measure"
+	return "" if trial.has("leaves_out") else "a trial says what it leaves out"
+
+## {shown name: figure} for one setting. No random numbers; the player's own workshop is not touched.
+static func try_setting(trial: Dictionary, index: int) -> Dictionary:
+	var response: Dictionary=trial.responses[index]
+	var line: Dictionary=trial.get("line",{})
+	var names: Dictionary=Lesson.FACTS if line.is_empty() else LINE_FACTS
+	var got: Dictionary=Lesson.play(trial,response,0) if line.is_empty() else Plan.line_load(response.load/100.0,int(line.stations),float(line.minutes))
+	var out: Dictionary={}
+	for fact in (Lesson.shown(trial) if line.is_empty() else LINE_FACTS.keys()): out[names[fact]]=float(got[fact])
+	return out
+
 ## "" when the module is usable, else the first problem found, naming where.
 static func module_issue(m: Dictionary) -> String:
 	var id: String=str(m.get("id",""))
@@ -328,6 +612,8 @@ static func module_issue(m: Dictionary) -> String:
 			if s.get("follow_up",false): return "%s/%s: the follow-up case goes in follow_up_case" % [id,sid]
 			last_difficulty=d
 		elif not s.get("follow_up",false): return "%s: follow_up_case must set follow_up true" % id
+		var trial_issue: String=_trial_issue(s.get("trial",{}))
+		if trial_issue!="": return "%s/%s: %s" % [id,sid,trial_issue]
 		var task_issue: String=_task_issue(m,s,id+"/"+sid)
 		if task_issue!="": return task_issue
 	if scenarios.size()>1 and int(scenarios[scenarios.size()-1].difficulty)<=int(scenarios[0].difficulty): return "%s: scenarios must rise in difficulty" % id
@@ -353,10 +639,14 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 			for c in task.get("criteria",[]):
 				if not str(c.get("kind","")) in CRITERIA or not str(c.get("id","")).is_valid_identifier() or not Text.has_english(c.get("text","")) or not Text.has_english(c.get("why","")): return "%s: each criterion needs an id, a known kind, text and why" % where
 				if task.get("consequence",{}).is_empty() and not str(c.kind) in FREE_CRITERIA: return "%s: a %s criterion needs a consequence to check against" % [where,c.kind]
-				if str(c.kind) in ["total","group_total","balance","route"]:
-					var checker: Callable={"balance":_balance_issue,"route":_route_issue}.get(str(c.kind),_totals_issue)
+				if str(c.kind) in ["total","group_total","balance","route","load","sequence","lots","refill","issue_lots"]:
+					var checker: Callable={"balance":_balance_issue,"route":_route_issue,"load":_loads_issue,"sequence":_sequence_issue,"lots":_lots_issue,"refill":_refill_issue.bind(task.get("faces",{})),"issue_lots":_issue_lots_issue.bind(task.get("stock",{}))}.get(str(c.kind),_totals_issue)
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
+			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where
+			if task.has("floor"):
+				var bad_floor: String=_floor_issue(task.floor,m.registers[task.register])
+				if bad_floor!="": return "%s: %s" % [where,bad_floor]
 		"calculation","chart":
 			if task.get("items",[]).is_empty(): return "%s: a %s task needs items" % [where,type]
 			for item in task.items:
@@ -390,6 +680,11 @@ static func without_sheet(m: Dictionary) -> Array:
 
 static func _num(v) -> String:
 	return "—" if v==null else (str(int(v)) if is_equal_approx(float(v),roundf(float(v))) else String.num(float(v),3))
+
+## A figure of the player's own plan: two decimals at most, with a comma in Spanish, where 18.571 reads as thousands.
+static func _figure(v: float, lang: String) -> String:
+	var text: String=_num(snappedf(v,0.01))
+	return text.replace(".",",") if lang=="es" else text
 
 ## The instructor pack as markdown: label, outcomes, prior knowledge, sources, scope, session plan, scenarios with answer keys,
 ## rubric, misconceptions and discussion questions.

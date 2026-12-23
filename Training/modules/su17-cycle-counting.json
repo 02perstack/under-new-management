@@ -1,0 +1,2229 @@
+{
+	"id": "su17-cycle-counting",
+	"kind": "method_module",
+	"method_id": "SU17",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Cycle Counts and the Causes of Record Errors (SU17)",
+		"es": "Conteos cíclicos y las causas de los errores de registro (SU17)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "ABC classes (SU2). Percentages and simple chances.",
+		"es": "Clases ABC (SU2). Porcentajes y probabilidades sencillas."
+	},
+	"outcomes": [
+		{
+			"id": "load",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the daily counting work from item classes.",
+				"es": "Calcular el trabajo diario de conteo a partir de las clases de artículos."
+			}
+		},
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Measure how many stock records are right and what that means for a job.",
+				"es": "Medir cuántos registros de existencias están bien y qué supone para un trabajo."
+			}
+		},
+		{
+			"id": "cause",
+			"bloom": "analyse",
+			"text": {
+				"en": "Trace a difference to its most likely cause with the papers at hand.",
+				"es": "Seguir una diferencia hasta su causa más probable con los papeles disponibles."
+			}
+		},
+		{
+			"id": "correct",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which records to change, which to leave and what stays open.",
+				"es": "Juzgar qué registros cambiar, cuáles dejar y qué queda abierto."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a yearly plan that divides limited hours between counting and removing causes.",
+				"es": "Redactar un plan anual que reparta unas horas limitadas entre contar y quitar causas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Rossetti, M. D., Collins, T. and Kurgund, R. (University of Arkansas), 'Inventory Cycle Counting - A Review', Proceedings of the 2001 Industrial Engineering Research Conference, sections 2 to 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://bpb-us-e1.wpmucdn.com/wordpressua.uark.edu/dist/7/795/files/2016/08/ierc_2001_a_kurgand.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Rossetti, M. D., Buyurgan, N., Bhonsle, A., Gumrukcu, S. and Chittoori, K. (University of Arkansas), 'An Analysis of the Effect of Inventory Record Inaccuracy in a Two-Echelon Supply Chain', authors' manuscript, no date printed, section 3.3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://rossetti.uark.edu/files/2016/08/An-Analysis-of-the-Effect-of-Inventory-Record-Inaccuracy-in-a-Two-Echelon-Supply-Chain.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "DeHoratius, N. and Raman, A., 'Inventory Record Inaccuracy: An Empirical Analysis', Management Science 54(4), 2008, pp. 627-641 (abstract read, not the article)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ideas.repec.org/a/inm/ormnsc/v54y2008i4p627-641.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Chicago Booth School of Business, Chicago Booth Review, 'First Measure, Then Manage', 1 June 2002",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.chicagobooth.edu/review/first-measure-then-manage",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "US General Accounting Office, GAO-02-447G, 'Executive Guide: Best Practices in Achieving Consistent, Accurate Physical Counts of Inventory and Related Property', March 2002, key factors 8, 11 and 12",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-02-447G/html/GAOREPORTS-GAO-02-447G.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Trusted Institute, 'Inventory Accuracy and Cycle Counting' (exam training company, example calculation), web page, no date printed",
+			"status": "confirmed",
+			"type": "training company",
+			"url": "https://trustedinstitute.com/concept/cpim/inventory-management/inventory-accuracy-cycle-counting/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How often to count. The Arkansas review calls 4, 2 and 1 counts a year typical for A, B and C. The training company's example uses 12, 4 and 2. That is more than double the work. Case 1 lets you see it.",
+			"es": "Cada cuánto contar. La revisión de Arkansas llama típicos 4, 2 y 1 conteos al año para A, B y C. El ejemplo de la empresa de formación usa 12, 4 y 2. Es más del doble de trabajo. El caso 1 lo muestra."
+		},
+		{
+			"en": "How big a difference still counts as right. The US audit office found sites with 0% for all items and others with up to 5%. The Arkansas review quotes 0.5%, 1% and 5% for A, B and C. This module uses 0%, 3% and 5%.",
+			"es": "Qué diferencia se acepta aún como correcta. La oficina de auditoría de EE. UU. vio sitios con 0% para todo y otros con hasta el 5%. La revisión de Arkansas cita 0,5%, 1% y 5% para A, B y C. Este módulo usa 0%, 3% y 5%."
+		},
+		{
+			"en": "Whether the counter may see the record. The audit office calls counting without it one of the strongest controls. Two authors quoted in the Arkansas review show the number, because it is faster and finds the places that look wrong.",
+			"es": "Si quien cuenta puede ver el registro. La oficina de auditoría considera que contar sin verlo es uno de los controles más fuertes. Dos autores citados en la revisión de Arkansas muestran el número, porque es más rápido y encuentra los sitios que parecen mal."
+		},
+		{
+			"en": "Whether value should decide who gets counted. One author in the review says that only items that moved can go wrong. A field test in the same review did not find more errors where there were more movements.",
+			"es": "Si el valor debe decidir qué se cuenta. Un autor de la revisión dice que solo puede fallar lo que se ha movido. Una prueba de campo en la misma revisión no halló más errores donde había más movimientos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Counts a day, record accuracy with limits, net and gross differences, eight kinds of cause, and a plan for counting and repair.",
+				"es": "Conteos al día, exactitud de los registros con límites, diferencias netas y brutas, ocho tipos de causa y un plan para contar y reparar."
+			},
+			{
+				"en": "In case 1 the item numbers, 46,000 counts and 184 a day are printed in a training company's example. The percentage in case 2 follows the audit office's printed formula. All other figures are the module's own.",
+				"es": "En el caso 1, el número de artículos, los 46.000 conteos y los 184 al día están impresos en el ejemplo de una empresa de formación. El porcentaje del caso 2 sigue la fórmula impresa de la oficina de auditoría. Las demás cifras son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How the classes are made: see the ABC and XYZ lesson. Sampling statistics for auditors, tax and accounting rules for corrections, theft investigations, and scanners or radio tags.",
+				"es": "Cómo se forman las clases: mira la lección de ABC y XYZ. Estadística de muestreo para auditores, normas fiscales y contables de las correcciones, investigación de robos, y escáneres o etiquetas de radio."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each difference has one cause, and the papers name it. In real stores two causes often meet on one shelf, and many stay open.",
+				"es": "Cada diferencia tiene una causa y los papeles la señalan. En un almacén real suelen coincidir dos causas en un estante, y muchas quedan abiertas."
+			},
+			{
+				"en": "The three records of a job are taken as independent. If one bad habit spoils all three, the chance is different.",
+				"es": "Los tres registros de un trabajo se toman como independientes. Si una mala costumbre estropea los tres, la probabilidad cambia."
+			},
+			{
+				"en": "Where the method stops working: counting while goods move, without a cut-off time, makes new errors. Things that evaporate, or lie in heaps, need measuring and a limit, not a count.",
+				"es": "Dónde deja de servir el método: contar mientras la mercancía se mueve, sin una hora de corte, crea errores nuevos. Lo que se evapora o está a granel necesita una medición y un límite, no un conteo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "How many counts a day?",
+				"es": "¿Cuántos conteos al día?"
+			},
+			"brief": {
+				"en": "Counting a few items every day, all year, is called cycle counting. A warehouse has 10,000 items, already sorted into A, B and C by yearly value. Work out how much counting a plan means.",
+				"es": "Contar unos pocos artículos cada día, todo el año, se llama conteo cíclico. Un almacén tiene 10.000 artículos, ya clasificados en A, B y C por valor anual. Calcula cuánto trabajo supone un plan."
+			},
+			"sheet": [
+				{
+					"en": "Plan 1 (a published example): 2,000 A items 12 times a year, 3,000 B items 4 times, 5,000 C items 2 times.",
+					"es": "Plan 1 (un ejemplo publicado): 2.000 artículos A 12 veces al año, 3.000 B 4 veces, 5.000 C 2 veces."
+				},
+				{
+					"en": "Plan 2 (counts a university review calls typical): A 4 times, B 2 times, C once.",
+					"es": "Plan 2 (frecuencias que una revisión universitaria llama típicas): A 4 veces, B 2 veces, C una vez."
+				},
+				{
+					"en": "250 working days a year. One count takes 5 minutes. One person has 400 minutes a day for counting.",
+					"es": "250 días de trabajo al año. Un conteo dura 5 minutos. Una persona tiene 400 minutos al día para contar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 5 minutes are an average. A shelf of motors takes one minute, a bin of screws half an hour.",
+				"es": "Los 5 minutos son una media. Un estante de motores lleva un minuto; una caja de tornillos, media hora."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "year",
+						"label": {
+							"en": "Plan 1: counts a year",
+							"es": "Plan 1: conteos al año"
+						},
+						"expect": {
+							"value": 46000
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "2,000 x 12 + 3,000 x 4 + 5,000 x 2 = 46,000.",
+							"es": "2.000 x 12 + 3.000 x 4 + 5.000 x 2 = 46.000."
+						},
+						"errors": [
+							{
+								"near": 10000,
+								"tolerance": 0.5,
+								"misconception": "same_for_all",
+								"why": {
+									"en": "That is every item once. A items are counted 12 times here, B 4 times and C 2 times.",
+									"es": "Eso es cada artículo una vez. Aquí los A se cuentan 12 veces, los B 4 y los C 2."
+								}
+							}
+						]
+					},
+					{
+						"id": "day",
+						"label": {
+							"en": "Plan 1: counts a day",
+							"es": "Plan 1: conteos al día"
+						},
+						"expect": {
+							"value": 184
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "46,000 / 250 = 184.",
+							"es": "46.000 / 250 = 184."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.5,
+								"misconception": "same_for_all",
+								"why": {
+									"en": "40 a day is every item once a year.",
+									"es": "40 al día es cada artículo una vez al año."
+								}
+							}
+						]
+					},
+					{
+						"id": "people",
+						"label": {
+							"en": "Plan 1: people needed for counting",
+							"es": "Plan 1: personas necesarias para contar"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "184 x 5 = 920 minutes a day. 920 / 400 = 2.3, so three people.",
+							"es": "184 x 5 = 920 minutos al día. 920 / 400 = 2,3, así que tres personas."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.4,
+								"misconception": "count_more",
+								"why": {
+									"en": "Two people do 160 counts a day. 24 are left over every day, and the plan quietly dies.",
+									"es": "Dos personas hacen 160 conteos al día. Quedan 24 cada día y el plan se va muriendo sin que nadie lo diga."
+								}
+							}
+						]
+					},
+					{
+						"id": "light",
+						"label": {
+							"en": "Plan 2: counts a day",
+							"es": "Plan 2: conteos al día"
+						},
+						"expect": {
+							"value": 76
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "(2,000 x 4 + 3,000 x 2 + 5,000 x 1) / 250 = 19,000 / 250 = 76. One person can do it.",
+							"es": "(2.000 x 4 + 3.000 x 2 + 5.000 x 1) / 250 = 19.000 / 250 = 76. Una persona puede hacerlo."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.5,
+								"misconception": "same_for_all",
+								"why": {
+									"en": "40 a day is every item once a year.",
+									"es": "40 al día es cada artículo una vez al año."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The report says: difference $0",
+				"es": "El informe dice: diferencia 0 $"
+			},
+			"brief": {
+				"en": "Ten shelves were counted by someone who could not see the record. Finance is happy: the differences outside the limits add up to $0. Find out how good the records really are.",
+				"es": "Alguien que no veía el registro contó diez estantes. Finanzas está contenta: las diferencias fuera de los límites suman 0 $. Averigua cómo de buenos son de verdad los registros."
+			},
+			"sheet": [
+				{
+					"en": "Limits: A items 0%, B items 3%, C items 5% of the record. Outside the limit, the record is wrong.",
+					"es": "Límites: artículos A 0%, B 3%, C 5% del registro. Fuera del límite, el registro está mal."
+				},
+				{
+					"en": "A, record / count: pump kits 40 / 40. Motor starters ($30 each) 30 / 29.",
+					"es": "A, registro / conteo: kits de bomba 40 / 40. Arranques de motor (30 $ cada uno) 30 / 29."
+				},
+				{
+					"en": "B, record / count: hydraulic seals 200 / 195. Filters ($8) 100 / 96. Couplings ($20) 50 / 54.",
+					"es": "B, registro / conteo: sellos hidráulicos 200 / 195. Filtros (8 $) 100 / 96. Acoplamientos (20 $) 50 / 54."
+				},
+				{
+					"en": "C, record / count: gloves 250 / 241. Labels 100 / 100. Bolts 6,000 / 5,760. Tape ($3) 60 / 54. Washers 900 / 900.",
+					"es": "C, registro / conteo: guantes 250 / 241. Etiquetas 100 / 100. Tornillos 6.000 / 5.760. Cinta (3 $) 60 / 54. Arandelas 900 / 900."
+				},
+				{
+					"en": "Production plans jobs from the records. A normal job needs three different parts.",
+					"es": "Producción planifica con los registros. Un trabajo normal necesita tres piezas distintas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Ten shelves are a small sample. Ten others could give 40% or 80%.",
+				"es": "Diez estantes son una muestra pequeña. Otros diez podrían dar 40% u 80%."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "acc",
+						"label": {
+							"en": "Records that are right, with the limits (%)",
+							"es": "Registros correctos, con los límites (%)"
+						},
+						"expect": {
+							"value": 60
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Wrong: motor starters, filters (4%), couplings (8%) and tape (10%). 6 of 10 are right: 60%.",
+							"es": "Mal: arranques, filtros (4%), acoplamientos (8%) y cinta (10%). 6 de 10 están bien: 60%."
+						},
+						"errors": [
+							{
+								"near": 100,
+								"tolerance": 0.5,
+								"misconception": "net_zero",
+								"why": {
+									"en": "Plus and minus cancel in money. Four shelves are still wrong.",
+									"es": "Lo que sobra y lo que falta se anulan en dinero. Cuatro estantes siguen mal."
+								}
+							}
+						]
+					},
+					{
+						"id": "strict",
+						"label": {
+							"en": "Records that match exactly (%)",
+							"es": "Registros que coinciden exactamente (%)"
+						},
+						"expect": {
+							"value": 30
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Only pump kits, labels and washers match: 3 of 10. So always say which limit a figure uses.",
+							"es": "Solo coinciden kits, etiquetas y arandelas: 3 de 10. Di siempre qué límite usa una cifra."
+						}
+					},
+					{
+						"id": "gross",
+						"label": {
+							"en": "The four wrong shelves: difference in all, plus and minus both counted ($)",
+							"es": "Los cuatro estantes mal: diferencia total, sumando lo que sobra y lo que falta ($)"
+						},
+						"expect": {
+							"value": 160
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "30 + 32 + 80 + 18 = 160.",
+							"es": "30 + 32 + 80 + 18 = 160."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "net_zero",
+								"why": {
+									"en": "That is the net sum: -30 - 32 + 80 - 18 = 0. It hides every error.",
+									"es": "Eso es la suma neta: -30 - 32 + 80 - 18 = 0. Esconde todos los errores."
+								}
+							}
+						]
+					},
+					{
+						"id": "three",
+						"label": {
+							"en": "Chance that all three records of a job are right (%)",
+							"es": "Probabilidad de que los tres registros de un trabajo estén bien (%)"
+						},
+						"expect": {
+							"value": 21.6
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "0.6 x 0.6 x 0.6 = 0.216. About four jobs in five meet a wrong record. At 95% it would be one in seven.",
+							"es": "0,6 x 0,6 x 0,6 = 0,216. Unos cuatro de cada cinco trabajos topan con un registro malo. Con el 95% sería uno de cada siete."
+						},
+						"errors": [
+							{
+								"near": 60,
+								"tolerance": 0.5,
+								"misconception": "parts_multiply",
+								"why": {
+									"en": "60% is the chance for one part. The job needs all three.",
+									"es": "El 60% es la probabilidad de una pieza. El trabajo necesita las tres."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Eight differences, find the cause",
+				"es": "Ocho diferencias: busca la causa"
+			},
+			"brief": {
+				"en": "The count was at 10:00. It is now 14:00. For each shelf, read the papers, say what most likely happened, and by how much the record must change now. Plus adds, minus takes off, 0 leaves it.",
+				"es": "El conteo fue a las 10:00. Ahora son las 14:00. Para cada estante, lee los papeles, di qué pasó más probablemente y cuánto hay que cambiar el registro ahora. Más suma, menos resta, 0 lo deja igual."
+			},
+			"sheet": [
+				{
+					"en": "Goods in, today: 12 bearings arrived 9:40, on the shelf 9:50, typed in 11:15.",
+					"es": "Entradas de hoy: 12 rodamientos llegaron 9:40, en el estante 9:50, anotados 11:15."
+				},
+				{
+					"en": "Item list: gloves are kept in pairs. One box holds 12 pairs.",
+					"es": "Lista de artículos: los guantes se llevan en pares. Una caja tiene 12 pares."
+				},
+				{
+					"en": "Order 311, yesterday: four S12 seals booked out. The picker's note says 'took them from the left bin'. The left bin is S10.",
+					"es": "Pedido 311, ayer: cuatro sellos S12 dados de baja. La nota de quien preparó el pedido dice «los cogí de la caja izquierda». La izquierda es S10."
+				},
+				{
+					"en": "Rack D1 (spare places): 12 filters in a carton. Filters have one record for all places together, and it names only C3.",
+					"es": "Estantería D1 (sitios de reserva): 12 filtros en un cartón. Los filtros tienen un solo registro para todos los sitios, y solo nombra C3."
+				},
+				{
+					"en": "List on the wall by the saw: offcuts of hose thrown away this month, 48 m in all.",
+					"es": "Lista en la pared junto a la sierra: recortes de manguera tirados este mes, 48 m en total."
+				},
+				{
+					"en": "Second count by another person: gearboxes 6, drill bits 51.",
+					"es": "Segundo conteo por otra persona: reductoras 6, brocas 51."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The wall list has no names and one line is hard to read. Nobody has checked the shelves around the drill bits.",
+				"es": "La lista de la pared no tiene nombres y una línea apenas se lee. Nadie ha mirado los estantes de alrededor de las brocas."
+			},
+			"task": {
+				"type": "register",
+				"register": "causes"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Plan the year",
+				"es": "Planifica el año"
+			},
+			"brief": {
+				"en": "Counting finds an error. Removing the cause stops the next one. You have 110 hours this year for both. Choose for each group and give your reason. Several plans work, most do not.",
+				"es": "Contar encuentra un error. Quitar la causa evita el siguiente. Este año tienes 110 horas para ambas cosas. Elige para cada grupo y di por qué. Varios planes sirven, la mayoría no."
+			},
+			"sheet": [
+				{
+					"en": "Five figures for each group, in this order: once a year / every quarter / every month / once a year + remove the cause / every quarter + remove the cause.",
+					"es": "Cinco cifras para cada grupo, en este orden: una vez al año / cada trimestre / cada mes / una vez al año + quitar la causa / cada trimestre + quitar la causa."
+				},
+				{
+					"en": "20 A items: motors, pump kits. Cause: typed in hours after they reach the shelf. Hours 2 / 8 / 24 / 12 / 18. Loss $3,000 / 1,500 / 900 / 900 / 450.",
+					"es": "20 artículos A: motores, kits de bomba. Causa: se anotan horas después de llegar al estante. Horas 2 / 8 / 24 / 12 / 18. Pérdida 3.000 / 1.500 / 900 / 900 / 450 $."
+				},
+				{
+					"en": "60 B items: seals, couplings. Cause: look-alikes in neighbouring bins. Hours 6 / 24 / 72 / 26 / 44. Loss $2,400 / 1,200 / 720 / 720 / 360.",
+					"es": "60 artículos B: sellos, acoplamientos. Causa: artículos parecidos en cajas vecinas. Horas 6 / 24 / 72 / 26 / 44. Pérdida 2.400 / 1.200 / 720 / 720 / 360 $."
+				},
+				{
+					"en": "200 C items: screws, tape, labels. Cause: handfuls taken without a slip. Hours 20 / 80 / 240 / 60 / 120. Loss $800 / 400 / 240 / 240 / 120.",
+					"es": "200 artículos C: tornillos, cinta, etiquetas. Causa: se cogen puñados sin vale. Horas 20 / 80 / 240 / 60 / 120. Pérdida 800 / 400 / 240 / 240 / 120 $."
+				},
+				{
+					"en": "10 cheap C items that stop a machine. Cause: kept in two places, one of them unwritten. Hours 1 / 4 / 12 / 7 / 10. Loss $4,000 / 2,000 / 1,200 / 1,200 / 600.",
+					"es": "10 artículos C baratos que paran una máquina. Causa: están en dos sitios y uno no consta. Horas 1 / 4 / 12 / 7 / 10. Pérdida 4.000 / 2.000 / 1.200 / 1.200 / 600 $."
+				},
+				{
+					"en": "30 items cut to length: hose, cable. Cause: offcuts are never booked. Hours 3 / 12 / 36 / 15 / 24. Loss $3,600 / 1,800 / 1,080 / 1,080 / 540.",
+					"es": "30 artículos que se cortan: manguera, cable. Causa: los recortes nunca se anotan. Horas 3 / 12 / 36 / 15 / 24. Pérdida 3.600 / 1.800 / 1.080 / 1.080 / 540 $."
+				},
+				{
+					"en": "Loss is what wrong records cost in a year: stopped machines, rushed orders, wrong parts sent.",
+					"es": "La pérdida es lo que cuestan los registros malos en un año: máquinas paradas, pedidos urgentes, piezas equivocadas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The losses are estimates from one year. Nobody has tried to remove these causes here before.",
+				"es": "Las pérdidas son estimaciones de un año. Aquí nadie ha intentado antes quitar estas causas."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"dear": {
+								"year": 2,
+								"quarter": 8,
+								"month": 24,
+								"yearfix": 12,
+								"quarterfix": 18
+							},
+							"alike": {
+								"year": 6,
+								"quarter": 24,
+								"month": 72,
+								"yearfix": 26,
+								"quarterfix": 44
+							},
+							"small": {
+								"year": 20,
+								"quarter": 80,
+								"month": 240,
+								"yearfix": 60,
+								"quarterfix": 120
+							},
+							"stop": {
+								"year": 1,
+								"quarter": 4,
+								"month": 12,
+								"yearfix": 7,
+								"quarterfix": 10
+							},
+							"cut": {
+								"year": 3,
+								"quarter": 12,
+								"month": 36,
+								"yearfix": 15,
+								"quarterfix": 24
+							}
+						},
+						"max": 110,
+						"show": true,
+						"text": {
+							"en": "No more than 110 hours a year.",
+							"es": "No más de 110 horas al año."
+						},
+						"why": {
+							"en": "Nobody has those hours. Which group costs many hours and loses little?",
+							"es": "Nadie tiene esas horas. ¿Qué grupo cuesta muchas horas y pierde poco?"
+						}
+					},
+					{
+						"id": "loss",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"dear": {
+								"year": 3000,
+								"quarter": 1500,
+								"month": 900,
+								"yearfix": 900,
+								"quarterfix": 450
+							},
+							"alike": {
+								"year": 2400,
+								"quarter": 1200,
+								"month": 720,
+								"yearfix": 720,
+								"quarterfix": 360
+							},
+							"small": {
+								"year": 800,
+								"quarter": 400,
+								"month": 240,
+								"yearfix": 240,
+								"quarterfix": 120
+							},
+							"stop": {
+								"year": 4000,
+								"quarter": 2000,
+								"month": 1200,
+								"yearfix": 1200,
+								"quarterfix": 600
+							},
+							"cut": {
+								"year": 3600,
+								"quarter": 1800,
+								"month": 1080,
+								"yearfix": 1080,
+								"quarterfix": 540
+							}
+						},
+						"max": 4500,
+						"show": true,
+						"text": {
+							"en": "No more than $4,500 lost a year.",
+							"es": "No más de 4.500 $ perdidos al año."
+						},
+						"why": {
+							"en": "Too much still goes wrong. Where does removing the cause save more than another count?",
+							"es": "Todavía fallan demasiadas cosas. ¿Dónde ahorra más quitar la causa que contar otra vez?"
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every line.",
+							"es": "Un motivo en cada línea."
+						},
+						"why": {
+							"en": "Write a short reason. The night shift will ask.",
+							"es": "Escribe un motivo breve. El turno de noche preguntará."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the ambulance station",
+			"es": "Caso nuevo: la base de ambulancias"
+		},
+		"brief": {
+			"en": "The station's store was counted at 7:00. It is now noon. Say what most likely happened to each item and by how much its record must change now.",
+			"es": "El almacén de la base se contó a las 7:00. Ahora es mediodía. Di qué pasó más probablemente con cada artículo y cuánto hay que cambiar ahora su registro."
+		},
+		"sheet": [
+			{
+				"en": "Item list: bandages are kept as single pieces. A pack holds 10.",
+				"es": "Lista de artículos: las vendas se llevan por unidades. Un paquete tiene 10."
+			},
+			{
+				"en": "Delivery: 50 masks, signed for at 6:30, typed in at 8:10.",
+				"es": "Entrega: 50 mascarillas, firmadas a las 6:30, anotadas a las 8:10."
+			},
+			{
+				"en": "Bin for expired medicine, monthly sheet: 'pens, 3'.",
+				"es": "Contenedor de medicinas caducadas, hoja del mes: «plumas, 3»."
+			},
+			{
+				"en": "Night crew's bag: one packet of 10 gloves, booked as size 8. The empty packet in the bin says size 7.",
+				"es": "Bolsa del equipo de noche: un paquete de 10 guantes, anotado como talla 8. El paquete vacío de la papelera dice talla 7."
+			},
+			{
+				"en": "Spare bottles lent to an ambulance stay in this store's record. Ambulance 3 has two oxygen bottles on loan.",
+				"es": "Las botellas de reserva prestadas a una ambulancia siguen en el registro de este almacén. La ambulancia 3 tiene prestadas dos de oxígeno."
+			},
+			{
+				"en": "Second count by another person: pens 9, torches 6.",
+				"es": "Segundo conteo por otra persona: plumas 9, linternas 6."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Ambulances 1 and 2 are out on calls, so nobody could look inside them.",
+			"es": "Las ambulancias 1 y 2 están en servicio, así que nadie ha podido mirar dentro."
+		},
+		"task": {
+			"type": "register",
+			"register": "station"
+		}
+	},
+	"registers": {
+		"causes": {
+			"id": "causes",
+			"title": {
+				"en": "Differences and their causes",
+				"es": "Las diferencias y sus causas"
+			},
+			"columns": [
+				{
+					"id": "cause",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Most likely cause",
+						"es": "Causa más probable"
+					},
+					"choices": [
+						{
+							"id": "late",
+							"label": {
+								"en": "Moved, but typed in later",
+								"es": "Se movió, pero se anotó después"
+							}
+						},
+						{
+							"id": "never",
+							"label": {
+								"en": "Used or scrapped, never written down",
+								"es": "Usado o desechado, nunca anotado"
+							}
+						},
+						{
+							"id": "unit",
+							"label": {
+								"en": "Boxes counted as single pieces",
+								"es": "Cajas contadas como piezas"
+							}
+						},
+						{
+							"id": "place",
+							"label": {
+								"en": "Part of it stands somewhere else",
+								"es": "Una parte está en otro sitio"
+							}
+						},
+						{
+							"id": "swap",
+							"label": {
+								"en": "A similar item was picked instead",
+								"es": "Se cogió otro artículo parecido"
+							}
+						},
+						{
+							"id": "count",
+							"label": {
+								"en": "The first count was wrong",
+								"es": "El primer conteo estaba mal"
+							}
+						},
+						{
+							"id": "theft",
+							"label": {
+								"en": "Somebody stole it",
+								"es": "Alguien lo robó"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "No cause found yet",
+								"es": "Causa aún sin encontrar"
+							}
+						}
+					]
+				},
+				{
+					"id": "fix",
+					"kind": "number",
+					"min": -9999,
+					"max": 9999,
+					"width": 150,
+					"label": {
+						"en": "Change the record now by",
+						"es": "Cambiar ahora el registro en"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bear",
+					"label": {
+						"en": "Bearings: record 40, count 52",
+						"es": "Rodamientos: registro 40, conteo 52"
+					}
+				},
+				{
+					"id": "glove",
+					"label": {
+						"en": "Gloves: record 240 pairs, count 20",
+						"es": "Guantes: registro 240 pares, conteo 20"
+					}
+				},
+				{
+					"id": "s10",
+					"label": {
+						"en": "Seals S10: record 80, count 76",
+						"es": "Sellos S10: registro 80, conteo 76"
+					}
+				},
+				{
+					"id": "s12",
+					"label": {
+						"en": "Seals S12: record 50, count 54",
+						"es": "Sellos S12: registro 50, conteo 54"
+					}
+				},
+				{
+					"id": "filt",
+					"label": {
+						"en": "Filters: record 30, count at C3 18",
+						"es": "Filtros: registro 30, conteo en C3 18"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hose: record 500 m, count 452 m",
+						"es": "Manguera: registro 500 m, conteo 452 m"
+					}
+				},
+				{
+					"id": "gear",
+					"label": {
+						"en": "Gearboxes ($1,500): record 6, first count 5",
+						"es": "Reductoras (1.500 $): registro 6, primer conteo 5"
+					}
+				},
+				{
+					"id": "drill",
+					"label": {
+						"en": "Drill bits: record 60, count 51",
+						"es": "Brocas: registro 60, conteo 51"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"bear.cause": {
+						"accept": [
+							"late"
+						],
+						"why": {
+							"en": "The 12 came at 9:40 and were typed in at 11:15. The count at 10:00 fell in between. The record says 52 by now: nothing to change.",
+							"es": "Los 12 llegaron a las 9:40 y se anotaron a las 11:15. El conteo de las 10:00 cayó en medio. El registro ya dice 52: no hay nada que cambiar."
+						}
+					},
+					"bear.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The 12 came at 9:40 and were typed in at 11:15. The count at 10:00 fell in between. The record says 52 by now: nothing to change.",
+							"es": "Los 12 llegaron a las 9:40 y se anotaron a las 11:15. El conteo de las 10:00 cayó en medio. El registro ya dice 52: no hay nada que cambiar."
+						},
+						"errors": {
+							"12": {
+								"en": "The receipt adds these 12 by itself. Now the record says 64.",
+								"es": "La recepción ya suma esos 12. Ahora el registro dice 64.",
+								"misconception": "adjust_first"
+							}
+						}
+					},
+					"glove.cause": {
+						"accept": [
+							"unit",
+							"count"
+						],
+						"why": {
+							"en": "20 boxes x 12 pairs = 240. The record is right. Print the unit on the count sheet.",
+							"es": "20 cajas x 12 pares = 240. El registro está bien. Imprime la unidad en la hoja de conteo."
+						}
+					},
+					"glove.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "20 boxes x 12 pairs = 240. The record is right. Print the unit on the count sheet.",
+							"es": "20 cajas x 12 pares = 240. El registro está bien. Imprime la unidad en la hoja de conteo."
+						},
+						"errors": {
+							"-220": {
+								"en": "You wiped out 220 pairs that are on the shelf. Look at the unit first.",
+								"es": "Has borrado 220 pares que están en el estante. Mira antes la unidad.",
+								"misconception": "adjust_first"
+							}
+						}
+					},
+					"s10.cause": {
+						"accept": [
+							"swap"
+						],
+						"why": {
+							"en": "Order 311 asked for four S12, and four S10 left. Take 4 off S10. The customer has the wrong seals: tell customer service today.",
+							"es": "El pedido 311 pedía cuatro S12 y salieron cuatro S10. Resta 4 a S10. El cliente tiene los sellos equivocados: avisa hoy a atención al cliente."
+						}
+					},
+					"s10.fix": {
+						"accept": [
+							-4
+						],
+						"why": {
+							"en": "Order 311 asked for four S12, and four S10 left. Take 4 off S10. The customer has the wrong seals: tell customer service today.",
+							"es": "El pedido 311 pedía cuatro S12 y salieron cuatro S10. Resta 4 a S10. El cliente tiene los sellos equivocados: avisa hoy a atención al cliente."
+						},
+						"errors": {
+							"0": {
+								"en": "The two seals add up to zero, but both records are wrong and a customer has the wrong part.",
+								"es": "Los dos sellos suman cero, pero ambos registros están mal y un cliente tiene la pieza equivocada.",
+								"misconception": "net_zero"
+							}
+						}
+					},
+					"s12.cause": {
+						"accept": [
+							"swap"
+						],
+						"why": {
+							"en": "The other half of the same mistake. Four S12 were booked out and never left: add 4. Two bins side by side, two labels alike: move one.",
+							"es": "La otra mitad del mismo fallo. Se dieron de baja cuatro S12 que nunca salieron: suma 4. Dos cajas juntas con etiquetas parecidas: mueve una."
+						}
+					},
+					"s12.fix": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "The other half of the same mistake. Four S12 were booked out and never left: add 4. Two bins side by side, two labels alike: move one.",
+							"es": "La otra mitad del mismo fallo. Se dieron de baja cuatro S12 que nunca salieron: suma 4. Dos cajas juntas con etiquetas parecidas: mueve una."
+						},
+						"errors": {
+							"0": {
+								"en": "The two seals add up to zero, but both records are wrong and a customer has the wrong part.",
+								"es": "Los dos sellos suman cero, pero ambos registros están mal y un cliente tiene la pieza equivocada.",
+								"misconception": "net_zero"
+							}
+						}
+					},
+					"filt.cause": {
+						"accept": [
+							"place"
+						],
+						"why": {
+							"en": "18 at C3 and 12 at D1 make 30. The total is right. Write the second place into the record, or someone will buy 12 for nothing.",
+							"es": "18 en C3 y 12 en D1 son 30. El total está bien. Anota el segundo sitio en el registro, o alguien comprará 12 sin necesidad."
+						}
+					},
+					"filt.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "18 at C3 and 12 at D1 make 30. The total is right. Write the second place into the record, or someone will buy 12 for nothing.",
+							"es": "18 en C3 y 12 en D1 son 30. El total está bien. Anota el segundo sitio en el registro, o alguien comprará 12 sin necesidad."
+						},
+						"errors": {
+							"-12": {
+								"en": "The 12 are at D1. The buyer will now order filters you already have.",
+								"es": "Los 12 están en D1. Ahora compras pedirá filtros que ya tienes.",
+								"misconception": "adjust_first"
+							}
+						}
+					},
+					"hose.cause": {
+						"accept": [
+							"never"
+						],
+						"why": {
+							"en": "The offcut list on the wall says 48 m. Nobody typed it in. Take 48 off, and let the cutter book each offcut.",
+							"es": "La lista de recortes de la pared dice 48 m. Nadie la pasó al registro. Resta 48 y que quien corta anote cada recorte."
+						}
+					},
+					"hose.fix": {
+						"accept": [
+							-48
+						],
+						"why": {
+							"en": "The offcut list on the wall says 48 m. Nobody typed it in. Take 48 off, and let the cutter book each offcut.",
+							"es": "La lista de recortes de la pared dice 48 m. Nadie la pasó al registro. Resta 48 y que quien corta anote cada recorte."
+						},
+						"errors": {
+							"0": {
+								"en": "The 48 m are gone for good. The record must say 452.",
+								"es": "Los 48 m ya no están. El registro debe decir 452."
+							}
+						}
+					},
+					"gear.cause": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "The second person found 6: one stood behind the pallet. Never change a record for a dear item after one count.",
+							"es": "La segunda persona encontró 6: una estaba detrás del palé. Nunca cambies el registro de un artículo caro tras un solo conteo."
+						},
+						"errors": {
+							"theft": {
+								"en": "One count is not proof of anything. Read what the second person found.",
+								"es": "Un conteo no demuestra nada. Lee lo que encontró la segunda persona.",
+								"misconception": "blame"
+							}
+						}
+					},
+					"gear.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The second person found 6: one stood behind the pallet. Never change a record for a dear item after one count.",
+							"es": "La segunda persona encontró 6: una estaba detrás del palé. Nunca cambies el registro de un artículo caro tras un solo conteo."
+						},
+						"errors": {
+							"-1": {
+								"en": "One quick count against a dear item. The second count found all 6.",
+								"es": "Un solo conteo rápido de un artículo caro. El segundo encontró las 6.",
+								"misconception": "first_count"
+							}
+						}
+					},
+					"drill.cause": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Two counts agree on 51, and no paper explains it. Correct the record, have it signed, and write 'cause open'. If it happens again, you have a pattern.",
+							"es": "Dos conteos coinciden en 51 y ningún papel lo explica. Corrige el registro, que alguien lo firme, y anota «causa abierta». Si se repite, tendrás un patrón."
+						},
+						"errors": {
+							"theft": {
+								"en": "Nothing here points to a person. A wrong accusation costs more than nine drill bits.",
+								"es": "Nada aquí señala a una persona. Una acusación falsa cuesta más que nueve brocas.",
+								"misconception": "blame"
+							}
+						}
+					},
+					"drill.fix": {
+						"accept": [
+							-9
+						],
+						"why": {
+							"en": "Two counts agree on 51, and no paper explains it. Correct the record, have it signed, and write 'cause open'. If it happens again, you have a pattern.",
+							"es": "Dos conteos coinciden en 51 y ningún papel lo explica. Corrige el registro, que alguien lo firme, y anota «causa abierta». Si se repite, tendrás un patrón."
+						},
+						"errors": {
+							"0": {
+								"en": "Two counts agree. A record you know is wrong makes others plan wrong.",
+								"es": "Dos conteos coinciden. Un registro que sabes que está mal hace que otros planifiquen mal."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Counting plan for the year",
+				"es": "Plan de conteo del año"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What you do",
+						"es": "Qué haces"
+					},
+					"choices": [
+						{
+							"id": "year",
+							"label": {
+								"en": "Count once a year",
+								"es": "Contar una vez al año"
+							}
+						},
+						{
+							"id": "quarter",
+							"label": {
+								"en": "Count every quarter",
+								"es": "Contar cada trimestre"
+							}
+						},
+						{
+							"id": "month",
+							"label": {
+								"en": "Count every month",
+								"es": "Contar cada mes"
+							}
+						},
+						{
+							"id": "yearfix",
+							"label": {
+								"en": "Once a year, and remove the cause",
+								"es": "Una vez al año y quitar la causa"
+							}
+						},
+						{
+							"id": "quarterfix",
+							"label": {
+								"en": "Every quarter, and remove the cause",
+								"es": "Cada trimestre y quitar la causa"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "dear",
+					"label": {
+						"en": "20 A items: motors, pump kits",
+						"es": "20 artículos A: motores, kits de bomba"
+					}
+				},
+				{
+					"id": "alike",
+					"label": {
+						"en": "60 B items: seals, couplings",
+						"es": "60 artículos B: sellos, acoplamientos"
+					}
+				},
+				{
+					"id": "small",
+					"label": {
+						"en": "200 C items: screws, tape, labels",
+						"es": "200 artículos C: tornillos, cinta, etiquetas"
+					}
+				},
+				{
+					"id": "stop",
+					"label": {
+						"en": "10 cheap C items that stop a machine",
+						"es": "10 artículos C baratos que paran una máquina"
+					}
+				},
+				{
+					"id": "cut",
+					"label": {
+						"en": "30 items cut to length: hose, cable",
+						"es": "30 artículos que se cortan: manguera, cable"
+					}
+				}
+			]
+		},
+		"station": {
+			"id": "station",
+			"title": {
+				"en": "Differences at the station",
+				"es": "Diferencias en la base"
+			},
+			"columns": [
+				{
+					"id": "cause",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Most likely cause",
+						"es": "Causa más probable"
+					},
+					"choices": [
+						{
+							"id": "late",
+							"label": {
+								"en": "Moved, but typed in later",
+								"es": "Se movió, pero se anotó después"
+							}
+						},
+						{
+							"id": "never",
+							"label": {
+								"en": "Used or scrapped, never written down",
+								"es": "Usado o desechado, nunca anotado"
+							}
+						},
+						{
+							"id": "unit",
+							"label": {
+								"en": "Boxes counted as single pieces",
+								"es": "Cajas contadas como piezas"
+							}
+						},
+						{
+							"id": "place",
+							"label": {
+								"en": "Part of it stands somewhere else",
+								"es": "Una parte está en otro sitio"
+							}
+						},
+						{
+							"id": "swap",
+							"label": {
+								"en": "A similar item was picked instead",
+								"es": "Se cogió otro artículo parecido"
+							}
+						},
+						{
+							"id": "count",
+							"label": {
+								"en": "The first count was wrong",
+								"es": "El primer conteo estaba mal"
+							}
+						},
+						{
+							"id": "theft",
+							"label": {
+								"en": "Somebody stole it",
+								"es": "Alguien lo robó"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "No cause found yet",
+								"es": "Causa aún sin encontrar"
+							}
+						}
+					]
+				},
+				{
+					"id": "fix",
+					"kind": "number",
+					"min": -9999,
+					"max": 9999,
+					"width": 150,
+					"label": {
+						"en": "Change the record now by",
+						"es": "Cambiar ahora el registro en"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "band",
+					"label": {
+						"en": "Bandages: record 150, count 15",
+						"es": "Vendas: registro 150, conteo 15"
+					}
+				},
+				{
+					"id": "oxy",
+					"label": {
+						"en": "Oxygen bottles: record 6, count 4",
+						"es": "Botellas de oxígeno: registro 6, conteo 4"
+					}
+				},
+				{
+					"id": "adren",
+					"label": {
+						"en": "Adrenaline pens: record 12, count 9",
+						"es": "Plumas de adrenalina: registro 12, conteo 9"
+					}
+				},
+				{
+					"id": "mask",
+					"label": {
+						"en": "Masks: record 200, count 250",
+						"es": "Mascarillas: registro 200, conteo 250"
+					}
+				},
+				{
+					"id": "g7",
+					"label": {
+						"en": "Gloves size 7: record 100, count 90",
+						"es": "Guantes talla 7: registro 100, conteo 90"
+					}
+				},
+				{
+					"id": "g8",
+					"label": {
+						"en": "Gloves size 8: record 100, count 110",
+						"es": "Guantes talla 8: registro 100, conteo 110"
+					}
+				},
+				{
+					"id": "torch",
+					"label": {
+						"en": "Torches: record 8, count 6",
+						"es": "Linternas: registro 8, conteo 6"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"band.cause": {
+						"accept": [
+							"unit",
+							"count"
+						],
+						"why": {
+							"en": "15 packs x 10 bandages = 150. The record is right.",
+							"es": "15 paquetes x 10 vendas = 150. El registro está bien."
+						}
+					},
+					"band.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "15 packs x 10 bandages = 150. The record is right.",
+							"es": "15 paquetes x 10 vendas = 150. El registro está bien."
+						},
+						"errors": {
+							"-135": {
+								"en": "You wiped out 135 bandages that are on the shelf.",
+								"es": "Has borrado 135 vendas que están en el estante.",
+								"misconception": "adjust_first"
+							}
+						}
+					},
+					"oxy.cause": {
+						"accept": [
+							"place"
+						],
+						"why": {
+							"en": "4 in the store and 2 on ambulance 3 make 6. Write 'ambulance 3' into the record, so that the crew can find them.",
+							"es": "4 en el almacén y 2 en la ambulancia 3 son 6. Anota «ambulancia 3» en el registro, para que el equipo las encuentre."
+						}
+					},
+					"oxy.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "4 in the store and 2 on ambulance 3 make 6. Write 'ambulance 3' into the record, so that the crew can find them.",
+							"es": "4 en el almacén y 2 en la ambulancia 3 son 6. Anota «ambulancia 3» en el registro, para que el equipo las encuentre."
+						},
+						"errors": {
+							"-2": {
+								"en": "The two bottles are on loan to ambulance 3 and stay in this record. Now nobody will look for them.",
+								"es": "Las dos botellas están prestadas a la ambulancia 3 y siguen en este registro. Ahora nadie las buscará.",
+								"misconception": "adjust_first"
+							}
+						}
+					},
+					"adren.cause": {
+						"accept": [
+							"never"
+						],
+						"why": {
+							"en": "Three pens had passed their date and were thrown away correctly, but nobody wrote it down. Take off 3 and order today: this one saves lives.",
+							"es": "Tres plumas caducadas se desecharon bien, pero nadie lo anotó. Resta 3 y pide hoy: esto salva vidas."
+						}
+					},
+					"adren.fix": {
+						"accept": [
+							-3
+						],
+						"why": {
+							"en": "Three pens had passed their date and were thrown away correctly, but nobody wrote it down. Take off 3 and order today: this one saves lives.",
+							"es": "Tres plumas caducadas se desecharon bien, pero nadie lo anotó. Resta 3 y pide hoy: esto salva vidas."
+						},
+						"errors": {
+							"0": {
+								"en": "Those three are gone. The crew would count on pens that do not exist.",
+								"es": "Esas tres ya no están. El equipo contaría con plumas que no existen."
+							}
+						}
+					},
+					"mask.cause": {
+						"accept": [
+							"late"
+						],
+						"why": {
+							"en": "The 50 arrived before the count and were typed in after it. The record is right by now.",
+							"es": "Las 50 llegaron antes del conteo y se anotaron después. El registro ya está bien."
+						}
+					},
+					"mask.fix": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The 50 arrived before the count and were typed in after it. The record is right by now.",
+							"es": "Las 50 llegaron antes del conteo y se anotaron después. El registro ya está bien."
+						},
+						"errors": {
+							"50": {
+								"en": "The delivery is already typed in. Now the record has 50 too many.",
+								"es": "La entrega ya está anotada. Ahora el registro tiene 50 de más.",
+								"misconception": "adjust_first"
+							}
+						}
+					},
+					"g7.cause": {
+						"accept": [
+							"swap"
+						],
+						"why": {
+							"en": "The bag was booked as size 8, and size 7 was taken. Take 10 off size 7.",
+							"es": "La bolsa se anotó como talla 8 y se cogió la talla 7. Resta 10 a la talla 7."
+						}
+					},
+					"g7.fix": {
+						"accept": [
+							-10
+						],
+						"why": {
+							"en": "The bag was booked as size 8, and size 7 was taken. Take 10 off size 7.",
+							"es": "La bolsa se anotó como talla 8 y se cogió la talla 7. Resta 10 a la talla 7."
+						},
+						"errors": {
+							"0": {
+								"en": "The two sizes cancel out, but both records are wrong. A crew will reach for size 7 and find none.",
+								"es": "Las dos tallas se compensan, pero ambos registros están mal. Un equipo buscará la talla 7 y no habrá.",
+								"misconception": "net_zero"
+							}
+						}
+					},
+					"g8.cause": {
+						"accept": [
+							"swap"
+						],
+						"why": {
+							"en": "Size 8 was booked out and never left. Add 10.",
+							"es": "La talla 8 se dio de baja y nunca salió. Suma 10."
+						}
+					},
+					"g8.fix": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "Size 8 was booked out and never left. Add 10.",
+							"es": "La talla 8 se dio de baja y nunca salió. Suma 10."
+						},
+						"errors": {
+							"0": {
+								"en": "The two sizes cancel out, but both records are wrong. A crew will reach for size 7 and find none.",
+								"es": "Las dos tallas se compensan, pero ambos registros están mal. Un equipo buscará la talla 7 y no habrá.",
+								"misconception": "net_zero"
+							}
+						}
+					},
+					"torch.cause": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Two counts say 6, and nothing explains it. Correct it, have it signed and leave the cause open.",
+							"es": "Dos conteos dicen 6 y nada lo explica. Corrígelo, que alguien lo firme y deja la causa abierta."
+						},
+						"errors": {
+							"theft": {
+								"en": "No paper points to a person. They may lie in an ambulance.",
+								"es": "Ningún papel señala a una persona. Quizá estén en una ambulancia.",
+								"misconception": "blame"
+							}
+						}
+					},
+					"torch.fix": {
+						"accept": [
+							-2
+						],
+						"why": {
+							"en": "Two counts say 6, and nothing explains it. Correct it, have it signed and leave the cause open.",
+							"es": "Dos conteos dicen 6 y nada lo explica. Corrígelo, que alguien lo firme y deja la causa abierta."
+						},
+						"errors": {
+							"0": {
+								"en": "Two counts agree on 6.",
+								"es": "Dos conteos coinciden en 6."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "load",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The plan has no workload.",
+							"es": "El plan no tiene carga de trabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out counts a day from the classes.",
+							"es": "Calcula los conteos al día a partir de las clases."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.day",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also turns them into people and compares two plans.",
+							"es": "Además los convierte en personas y compara dos planes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "measure",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Trusts the sum of the differences.",
+							"es": "Se fía de la suma de las diferencias."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Measures how many records are right.",
+							"es": "Mide cuántos registros están bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.acc",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also shows what it means for production and in money.",
+							"es": "Además muestra lo que significa para producción y en dinero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "cause",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Changes numbers without a cause.",
+							"es": "Cambia números sin causa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Finds three clear causes and accuses nobody.",
+							"es": "Encuentra tres causas claras y no acusa a nadie."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.bear.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s10.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.filt.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.drill.cause",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Finds all eight.",
+							"es": "Encuentra las ocho."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.bear.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glove.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s10.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s12.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.filt.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.hose.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gear.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.drill.cause",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "correct",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Corrects records that were right.",
+							"es": "Corrige registros que estaban bien."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Leaves the right records alone and corrects the seals.",
+							"es": "Deja los registros buenos y corrige los sellos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.bear.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glove.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.filt.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gear.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s10.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s12.fix",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every correction is right.",
+							"es": "Todas las correcciones son exactas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.bear.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glove.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s10.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.s12.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.filt.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.hose.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gear.fix",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.drill.fix",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Too many errors stay.",
+							"es": "Quedan demasiados errores."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps the loss low.",
+							"es": "Mantiene baja la pérdida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.loss",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also fits the hours, with a reason on every line.",
+							"es": "Además cabe en las horas y cada línea tiene su motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.loss",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "cause",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.oxy.cause",
+								"eq": true
+							},
+							{
+								"metric": "ok.adren.cause",
+								"eq": true
+							},
+							{
+								"metric": "ok.g7.cause",
+								"eq": true
+							},
+							{
+								"metric": "ok.torch.cause",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "correct",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.band.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.oxy.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.adren.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.mask.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.g7.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.g8.fix",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "same_for_all",
+			"title": {
+				"en": "Count everything equally often",
+				"es": "Contar todo con la misma frecuencia"
+			},
+			"explain": {
+				"en": "Then the dear and the risky items are checked as rarely as the labels.",
+				"es": "Así lo caro y lo arriesgado se revisa tan poco como las etiquetas."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_for_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "net_zero",
+			"title": {
+				"en": "The differences add up to zero, so all is well",
+				"es": "Las diferencias suman cero, así que todo va bien"
+			},
+			"explain": {
+				"en": "Too many here and too few there are two errors, not none.",
+				"es": "De más aquí y de menos allí son dos errores, no ninguno."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.net_zero",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "parts_multiply",
+			"title": {
+				"en": "60% right records is good enough",
+				"es": "Con el 60% de registros buenos basta"
+			},
+			"explain": {
+				"en": "A job needs all its parts. The chances multiply.",
+				"es": "Un trabajo necesita todas sus piezas. Las probabilidades se multiplican."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.parts_multiply",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "adjust_first",
+			"title": {
+				"en": "Type the count into the record at once",
+				"es": "Pasar el conteo al registro de inmediato"
+			},
+			"explain": {
+				"en": "First ask about time, unit and place. Otherwise you break a record that was right.",
+				"es": "Pregunta antes por la hora, la unidad y el sitio. Si no, estropeas un registro que estaba bien."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.adjust_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "first_count",
+			"title": {
+				"en": "The first count is the truth",
+				"es": "El primer conteo es la verdad"
+			},
+			"explain": {
+				"en": "People miscount. Let another person count again before you change anything dear.",
+				"es": "La gente se equivoca al contar. Que otra persona cuente otra vez antes de cambiar algo caro."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.first_count",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "blame",
+			"title": {
+				"en": "If something is missing, someone took it",
+				"es": "Si falta algo, alguien se lo llevó"
+			},
+			"explain": {
+				"en": "It can be theft. But late papers, wrong units and wrong places explain most cases here. Look there first, and accuse nobody without evidence.",
+				"es": "Puede ser un robo. Pero los papeles tardíos, las unidades y los sitios equivocados explican aquí casi todo. Mira ahí primero y no acuses a nadie sin pruebas."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.blame",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "count_more",
+			"title": {
+				"en": "More counting makes the records right",
+				"es": "Contar más arregla los registros"
+			},
+			"explain": {
+				"en": "A count repairs one record. The same cause breaks it again next week.",
+				"es": "Un conteo repara un registro. La misma causa lo estropea otra vez la semana siguiente."
+			},
+			"exposed_by": [
+				"s1",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.count_more",
+						"eq": true
+					},
+					{
+						"metric": "pick.small.do",
+						"eq": "month"
+					},
+					{
+						"metric": "pick.alike.do",
+						"eq": "month"
+					}
+				]
+			}
+		},
+		{
+			"id": "cheap_is_minor",
+			"title": {
+				"en": "Cheap items can wait a year",
+				"es": "Lo barato puede esperar un año"
+			},
+			"explain": {
+				"en": "A $2 fuse can stop a machine. Value alone does not say what matters.",
+				"es": "Un fusible de 2 $ puede parar una máquina. El valor solo no dice qué importa."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.stop.do",
+						"eq": "year"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 95,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: everybody counts the same box of mixed clips. Compare the results.",
+					"es": "Calentamiento: todos cuentan la misma caja de clips variados. Comparen los resultados."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone. How many people would plan 1 need where you work?",
+					"es": "Caso 1 a solas. ¿Cuántas personas pediría el plan 1 en tu trabajo?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Explain to finance why $0 is bad news.",
+					"es": "Caso 2 en parejas. Explica a finanzas por qué 0 $ es mala noticia."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in pairs: one holds the papers, one the table. Say the cause before the number.",
+					"es": "Caso 3 en parejas: una persona tiene los papeles y otra la tabla. Di la causa antes que el número."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 in threes. Each group defends its plan to the others.",
+					"es": "Caso 4 en grupos de tres. Cada grupo defiende su plan ante los demás."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which cause would you remove first on Monday?",
+					"es": "Cierre: ¿qué causa quitarías primero el lunes?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who should count: the people who work with the stock, or others? What speaks for each?",
+				"es": "¿Quién debe contar: quienes trabajan con las existencias u otras personas? ¿Qué habla a favor de cada opción?"
+			},
+			{
+				"en": "A picker is often named in the error list. How do you find the cause without making people hide mistakes?",
+				"es": "Una persona que prepara pedidos sale a menudo en la lista de errores. ¿Cómo buscas la causa sin que la gente empiece a ocultar fallos?"
+			},
+			{
+				"en": "A chain of 37 stores found 65% of its records wrong. What would you check first in your own?",
+				"es": "Una cadena de 37 tiendas halló mal el 65% de sus registros. ¿Qué mirarías primero en los tuyos?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Warehouse management; inventory control; operations management",
+				"es": "Gestión de almacenes; control de inventarios; dirección de operaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Rossetti, M. D., Collins, T. and Kurgund, R. (University of Arkansas), 'Inventory Cycle Counting - A Review', Proceedings of the 2001 Industrial Engineering Research Conference, sections 2 to 4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Rossetti, M. D., Buyurgan, N., Bhonsle, A., Gumrukcu, S. and Chittoori, K. (University of Arkansas), 'An Analysis of the Effect of Inventory Record Inaccuracy in a Two-Echelon Supply Chain', authors' manuscript, no date printed, section 3.3",
+				"status": "confirmed"
+			},
+			{
+				"cite": "DeHoratius, N. and Raman, A., 'Inventory Record Inaccuracy: An Empirical Analysis', Management Science 54(4), 2008, pp. 627-641 (abstract read, not the article)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Chicago Booth School of Business, Chicago Booth Review, 'First Measure, Then Manage', 1 June 2002",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US General Accounting Office, GAO-02-447G, 'Executive Guide: Best Practices in Achieving Consistent, Accurate Physical Counts of Inventory and Related Property', March 2002, key factors 8, 11 and 12",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Trusted Institute, 'Inventory Accuracy and Cycle Counting' (exam training company, example calculation), web page, no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

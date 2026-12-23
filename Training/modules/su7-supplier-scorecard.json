@@ -1,0 +1,2269 @@
+{
+	"id": "su7-supplier-scorecard",
+	"kind": "method_module",
+	"method_id": "SU7",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Supplier Selection and Scorecards (SU7)",
+		"es": "Selección y puntuación de proveedores (SU7)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and averages. Comparing options on several points at once.",
+		"es": "Porcentajes y medias. Comparar opciones en varios aspectos a la vez."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out share on time, share good and cost of a good part from delivery records, and score suppliers with a guide.",
+				"es": "Calcular pedidos a tiempo, piezas buenas y coste por pieza buena a partir de los registros, y puntuar proveedores con una guía."
+			}
+		},
+		{
+			"id": "flip",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the weight at which the winner changes and say what one delivery can do to a small lead.",
+				"es": "Encontrar el peso en el que cambia el ganador y decir qué hace una sola entrega con una ventaja pequeña."
+			}
+		},
+		{
+			"id": "weigh",
+			"bloom": "create",
+			"text": {
+				"en": "Set weights from what each gap is worth to the plant, and give reasons that others can check.",
+				"es": "Fijar pesos según lo que vale cada diferencia para la planta y dar motivos que otros puedan comprobar."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Propose who gets the contract when a must-have, a favourite and a small lead pull in different directions.",
+				"es": "Proponer a quién se da el contrato cuando un requisito, un favorito y una ventaja pequeña tiran en direcciones distintas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Dodgson, J., Spackman, M., Pearman, A. and Phillips, L., Multi-criteria analysis: a manual, Department for Communities and Local Government, January 2009, sections 6.2.8 to 6.2.14 and Table 6.4 (London School of Economics research repository)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://researchonline.lse.ac.uk/id/eprint/12761/1/Multi-criteria_Analysis.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "North Carolina State University, Supply Chain Resource Cooperative, 'Performance Measurements and Metrics: An Analysis of Supplier Evaluation', 24 January 2011",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://scm.ncsu.edu/?p=514",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Hurkens, K., van der Valk, W. and Wynstra, F. (RSM Erasmus University), 'Total Cost of Ownership in the Services Sector: A Case Study', The Journal of Supply Chain Management, Winter 2006, pp. 27-37",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://repub.eur.nl/pub/57069/57069.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "United Nations Procurement Division, Evaluation Methods, 2009",
+			"status": "confirmed",
+			"type": "international organisation",
+			"url": "https://elearning.un.org/CONT/GEN/CS/The_Fundamental_of_Procurement/m05downloads/resources/Evaluation_Methods.pdf",
+			"jurisdiction": "International",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Where weights come from. The British manual weighs the gap between the options on the list. The United Nations guide sets the weights before any offer is opened and usually gives price 15 to 50 in 100. North Carolina State has the firm agree on them. Weigh the gap you expect, before you open the offers.",
+			"es": "De dónde salen los pesos. El manual británico pesa la diferencia entre las opciones de la lista. La guía de Naciones Unidas fija los pesos antes de abrir ninguna oferta y suele dar al precio de 15 a 50 de cada 100. North Carolina State pide que la empresa los acuerde. Pesa la diferencia que esperas, antes de abrir las ofertas."
+		},
+		{
+			"en": "Points or money. North Carolina State calls the cost method the least subjective but the hardest to feed with data. The Erasmus team chose money for the firm's most important purchase. Points are quicker. Lesson SU9 uses money.",
+			"es": "Puntos o dinero. North Carolina State llama al método de costes el menos subjetivo, pero el que pide más datos. El equipo de Erasmus eligió dinero para la compra más importante de la empresa. Los puntos son más rápidos. La lección SU9 usa dinero."
+		},
+		{
+			"en": "What to do with a very bad score. The manual and the United Nations guide both allow a minimum that throws an offer out. Plain weighted points do not: a strong price can hide it.",
+			"es": "Qué hacer con una nota muy mala. El manual y la guía de Naciones Unidas admiten un mínimo que deja fuera una oferta. Los puntos ponderados solos no: un buen precio puede taparla."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Measuring delivery, quality and cost of a good part; must-haves; weighted points; the weight where the choice flips; weights from what a gap is worth.",
+				"es": "Medir entregas, calidad y coste por pieza buena; requisitos; puntos ponderados; el peso en el que cambia la elección; pesos según lo que vale una diferencia."
+			},
+			{
+				"en": "On time and cost of a good part are counted as in the game's own supplier records: orders on the way and housings that wait for inspection stay out.",
+				"es": "Los pedidos a tiempo y el coste por pieza buena se cuentan igual que en los registros de proveedores del juego: no entran los pedidos en camino ni las piezas que esperan inspección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Adding freight, stock and risk in money (SU9), negotiating, contracts and tender law, and audits at the supplier.",
+				"es": "Sumar transporte, existencias y riesgo en dinero (SU9), negociación, contratos y normas de licitación, y auditorías en el proveedor."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Steps from 1 to 5 hide small differences and jump at the edges: 94% scores 4 and 93.9% scores 3. A few orders say little about next year.",
+				"es": "Los escalones del 1 al 5 tapan diferencias pequeñas y saltan en los bordes: 94% da un 4 y 93,9% un 3. Unos pocos pedidos dicen poco del año que viene."
+			},
+			{
+				"en": "Where the method stops working: when one bad score cannot be made up for (use a must-have), when two rows measure the same thing twice, or when nobody will say what a gap is worth.",
+				"es": "Dónde deja de servir el método: cuando una mala nota no se puede compensar (usa un requisito), cuando dos filas miden lo mismo dos veces o cuando nadie dice cuánto vale una diferencia."
+			},
+			{
+				"en": "Published examples checked: the toaster points in the British manual, with its change of one weight. The price rule in the new case is the United Nations rule, which is printed without an example. The delivery figures, the tie points and the weights from money are this module's own sums.",
+				"es": "Ejemplos publicados comprobados: los puntos de las tostadoras del manual británico, con su cambio de un peso. La regla del precio del caso nuevo es la de Naciones Unidas, que aparece sin ejemplo. Las cifras de entregas, los empates y los pesos según el dinero son cuentas propias del módulo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What the delivery record says",
+				"es": "Lo que dice el registro de entregas"
+			},
+			"brief": {
+				"en": "You buy pump housings. Before anybody scores a supplier, work out how each one really performed.",
+				"es": "Compras carcasas de bomba. Antes de puntuar a nadie, calcula cómo ha cumplido de verdad cada proveedor."
+			},
+			"sheet": [
+				{
+					"en": "Birch, 26 orders. 25 have arrived, 3 of them after the promised day. The last one is due next week.",
+					"es": "Birch, 26 pedidos. Han llegado 25, 3 de ellos después del día prometido. El último llega la semana que viene."
+				},
+				{
+					"en": "Birch, 24 orders already checked: 2,400 housings ordered, 2,350 delivered, 47 rejected. We paid $46,060 for the 2,350.",
+					"es": "Birch, 24 pedidos ya revisados: 2.400 carcasas pedidas, 2.350 entregadas, 47 rechazadas. Pagamos $46.060 por las 2.350."
+				},
+				{
+					"en": "Birch, the other order that arrived: 100 delivered, 60 passed, 40 still wait for the inspector.",
+					"es": "Birch, el otro pedido recibido: 100 entregadas, 60 aprobadas y 40 a la espera de inspección."
+				},
+				{
+					"en": "Cedar, 21 orders arrived: 19 on time, 1 late, 1 with no promised day written down.",
+					"es": "Cedar, 21 pedidos recibidos: 19 a tiempo, 1 tarde y 1 sin día prometido por escrito."
+				},
+				{
+					"en": "On time = orders on time / orders that arrived and had a promised day.",
+					"es": "A tiempo = pedidos a tiempo / pedidos recibidos que tenían día prometido."
+				},
+				{
+					"en": "Good = good housings / housings checked. Use only orders that are fully checked.",
+					"es": "Buenas = carcasas buenas / carcasas revisadas. Usa solo pedidos revisados por completo."
+				},
+				{
+					"en": "Cost of a good housing = money paid / good housings, for the same orders.",
+					"es": "Coste por carcasa buena = dinero pagado / carcasas buenas, de los mismos pedidos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One order is on its way, one is half checked and one has no promised day. What is not known yet is neither good nor bad.",
+				"es": "Un pedido está de camino, otro está a medio revisar y otro no tiene día prometido. Lo que aún no se sabe no es ni bueno ni malo."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "birch_time",
+						"label": {
+							"en": "Birch: orders on time, %",
+							"es": "Birch: pedidos a tiempo, %"
+						},
+						"expect": {
+							"value": 88
+						},
+						"tolerance": 0.2,
+						"why": {
+							"en": "22 of the 25 that arrived: 88%.",
+							"es": "22 de los 25 recibidos: 88%."
+						},
+						"errors": [
+							{
+								"near": 84.6,
+								"tolerance": 0.1,
+								"misconception": "unknown_is_bad",
+								"why": {
+									"en": "You counted the order that is not due yet as late. Leave it out.",
+									"es": "Has contado como tarde el pedido que aún no toca. Déjalo fuera."
+								}
+							}
+						]
+					},
+					{
+						"id": "birch_good",
+						"label": {
+							"en": "Birch: good housings, %",
+							"es": "Birch: carcasas buenas, %"
+						},
+						"expect": {
+							"value": 98
+						},
+						"tolerance": 0.2,
+						"why": {
+							"en": "2,350 - 47 = 2,303 good. 2,303 / 2,350 = 98%.",
+							"es": "2.350 - 47 = 2.303 buenas. 2.303 / 2.350 = 98%."
+						},
+						"errors": [
+							{
+								"near": 96.4,
+								"tolerance": 0.1,
+								"misconception": "unknown_is_bad",
+								"why": {
+									"en": "You counted the 40 that wait for the inspector as bad. Leave that order out until they are checked.",
+									"es": "Has contado como malas las 40 que esperan inspección. Deja ese pedido fuera hasta que se revisen."
+								}
+							},
+							{
+								"near": 96,
+								"tolerance": 0.1,
+								"misconception": "short_is_quality",
+								"why": {
+									"en": "You divided by the 2,400 ordered. The 50 that never came are a delivery problem, not bad housings.",
+									"es": "Has dividido por las 2.400 pedidas. Las 50 que no llegaron son un fallo de entrega, no carcasas malas."
+								}
+							}
+						]
+					},
+					{
+						"id": "birch_cost",
+						"label": {
+							"en": "Birch: cost of a good housing, $",
+							"es": "Birch: coste por carcasa buena, $"
+						},
+						"expect": {
+							"value": 20
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "$46,060 / 2,303 good housings = $20.00.",
+							"es": "$46.060 / 2.303 carcasas buenas = $20,00."
+						},
+						"errors": [
+							{
+								"near": 19.6,
+								"tolerance": 0.05,
+								"misconception": "price_is_cost",
+								"why": {
+									"en": "$19.60 is the price of every housing, bad ones too. Divide by the good ones.",
+									"es": "$19,60 es el precio de cada carcasa, también de las malas. Divide por las buenas."
+								}
+							}
+						]
+					},
+					{
+						"id": "cedar_time",
+						"label": {
+							"en": "Cedar: orders on time, %",
+							"es": "Cedar: pedidos a tiempo, %"
+						},
+						"expect": {
+							"value": 95
+						},
+						"tolerance": 0.15,
+						"why": {
+							"en": "19 of the 20 with a promised day: 95%. One order more or less moves this by 5 points.",
+							"es": "19 de los 20 que tenían día prometido: 95%. Un solo pedido mueve esto 5 puntos."
+						},
+						"errors": [
+							{
+								"near": 90.5,
+								"tolerance": 0.1,
+								"misconception": "unknown_is_bad",
+								"why": {
+									"en": "You counted the order with no promised day as late. Nobody can say, so leave it out and write the day down next time.",
+									"es": "Has contado como tarde el pedido sin día prometido. No se puede saber: déjalo fuera y apunta el día la próxima vez."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "w1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Seven toasters, one family",
+				"es": "Siete tostadoras, una familia"
+			},
+			"brief": {
+				"en": "A British government manual shows weighted scoring with a family that buys a toaster. Do its sums for three of the seven, then change one weight.",
+				"es": "Un manual del gobierno británico enseña la puntuación ponderada con una familia que compra una tostadora. Haz sus cuentas con tres de las siete y luego cambia un peso."
+			},
+			"sheet": [
+				{
+					"en": "Weights: price 30, reheat 5, warming rack 15, wide slot 25, even toasting 15, few drawbacks 10. Together 100.",
+					"es": "Pesos: precio 30, recalentar 5, rejilla 15, ranura ancha 25, tostado uniforme 15, pocas pegas 10. En total, 100."
+				},
+				{
+					"en": "Scores run from 0 (worst on the list) to 100 (best on the list), in that same order.",
+					"es": "Las notas van de 0 (la peor de la lista) a 100 (la mejor de la lista), en ese mismo orden."
+				},
+				{
+					"en": "Tefal: 84, 100, 0, 100, 100, 0",
+					"es": "Tefal: 84, 100, 0, 100, 100, 0"
+				},
+				{
+					"en": "Kenwood: 25, 100, 100, 100, 0, 80",
+					"es": "Kenwood: 25, 100, 100, 100, 0, 80"
+				},
+				{
+					"en": "Philips: 67, 100, 0, 0, 100, 90",
+					"es": "Philips: 67, 100, 0, 0, 100, 90"
+				},
+				{
+					"en": "Points = each score x its weight / 100, all added up.",
+					"es": "Puntos = cada nota x su peso / 100, todo sumado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The scores for drawbacks are the family's own feeling. Another family would score them differently.",
+				"es": "Las notas de las pegas son la impresión de esta familia. Otra pondría otras."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "tefal",
+						"label": {
+							"en": "Tefal: points",
+							"es": "Tefal: puntos"
+						},
+						"expect": {
+							"value": 70.2
+						},
+						"tolerance": 0.3,
+						"why": {
+							"en": "25.2 + 5 + 0 + 25 + 15 + 0 = 70.2. The manual prints 70.",
+							"es": "25,2 + 5 + 0 + 25 + 15 + 0 = 70,2. El manual pone 70."
+						}
+					},
+					{
+						"id": "kenwood",
+						"label": {
+							"en": "Kenwood: points",
+							"es": "Kenwood: puntos"
+						},
+						"expect": {
+							"value": 60.5
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "7.5 + 5 + 15 + 25 + 0 + 8 = 60.5. The manual prints 61.",
+							"es": "7,5 + 5 + 15 + 25 + 0 + 8 = 60,5. El manual pone 61."
+						}
+					},
+					{
+						"id": "lead",
+						"label": {
+							"en": "The father wants the Philips, so even toasting now counts 30 and the rest stays. Tefal's points minus Philips's points",
+							"es": "El padre quiere la Philips, así que el tostado uniforme pasa a contar 30 y lo demás no cambia. Puntos de la Tefal menos puntos de la Philips"
+						},
+						"expect": {
+							"value": 21.1
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "Before: 70.2 - 49.1 = 21.1. Both score 100 for even toasting, so both gain 15 and the lead stays 21.1. A weight can only change the winner where the scores differ. (The weights now add up to 115. Scaled back to 100 the lead is 18.3, and the order stays the same.)",
+							"es": "Antes: 70,2 - 49,1 = 21,1. Las dos tienen un 100 en tostado, así que las dos ganan 15 y la ventaja sigue en 21,1. Un peso solo cambia al ganador donde las notas son distintas. (Los pesos suman ahora 115. Pasados otra vez a 100, la ventaja es de 18,3 y el orden no cambia.)"
+						},
+						"errors": [
+							{
+								"near": 6.1,
+								"tolerance": 0.6,
+								"misconception": "any_weight_flips",
+								"why": {
+									"en": "You gave the 15 extra points only to the Philips. The Tefal also scores 100 for even toasting.",
+									"es": "Has dado los 15 puntos de más solo a la Philips. La Tefal también tiene un 100 en tostado."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Four suppliers, two sets of weights",
+				"es": "Cuatro proveedores, dos juegos de pesos"
+			},
+			"brief": {
+				"en": "Score the four suppliers with the guide and rank them on valid points with cost at 50. Then look at the last column: the winner changes when cost counts 40.",
+				"es": "Puntúa a los cuatro con la guía y ordénalos por puntos válidos con el coste a 50. Luego mira la última columna: el ganador cambia si el coste pesa 40."
+			},
+			"sheet": [
+				{
+					"en": "Alder: $17.40 a good housing, 86% on time, 96.5% good. Pressure test certificate valid until next year.",
+					"es": "Alder: $17,40 por carcasa buena, 86% a tiempo, 96,5% buenas. Certificado de prueba de presión válido hasta el año que viene."
+				},
+				{
+					"en": "Birch: $20.00, 88% on time, 98.0% good. Certificate valid.",
+					"es": "Birch: $20,00, 88% a tiempo, 98,0% buenas. Certificado válido."
+				},
+				{
+					"en": "Cedar: $23.10, 95% on time, 99.6% good. Certificate valid.",
+					"es": "Cedar: $23,10, 95% a tiempo, 99,6% buenas. Certificado válido."
+				},
+				{
+					"en": "Dunmore: $17.90, 97.5% on time, 99.2% good. No certificate: 'We will apply for it if we win.'",
+					"es": "Dunmore: $17,90, 97,5% a tiempo, 99,2% buenas. Sin certificado: «Lo pediremos si ganamos»."
+				},
+				{
+					"en": "Must-have: the housings hold 10 bar next to people. No certificate, no order.",
+					"es": "Requisito: las carcasas aguantan 10 bar junto a personas. Sin certificado no hay pedido."
+				},
+				{
+					"en": "Cost of a good housing: 5 up to $18, 4 up to $20, 3 up to $22, 2 up to $24, 1 above.",
+					"es": "Coste por carcasa buena: 5 hasta $18, 4 hasta $20, 3 hasta $22, 2 hasta $24, 1 si es más."
+				},
+				{
+					"en": "On time: 5 from 97%, 4 from 94%, 3 from 90%, 2 from 85%, 1 below.",
+					"es": "A tiempo: 5 desde 97%, 4 desde 94%, 3 desde 90%, 2 desde 85%, 1 por debajo."
+				},
+				{
+					"en": "Good housings: 5 from 99.5%, 4 from 99%, 3 from 98%, 2 from 96%, 1 below.",
+					"es": "Carcasas buenas: 5 desde 99,5%, 4 desde 99%, 3 desde 98%, 2 desde 96%, 1 por debajo."
+				},
+				{
+					"en": "The table adds the points, out of 100. Points 50: cost counts 50 and the others 25 each. Points 40: cost 40, the others 30 each. Valid = points, or 0 without the certificate.",
+					"es": "La tabla suma los puntos, sobre 100. Puntos 50: el coste pesa 50 y los otros 25 cada uno. Puntos 40: el coste 40, los otros 30 cada uno. Válidos = los puntos, o 0 sin certificado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Alder, Birch and Cedar were measured at your own gate. Dunmore's figures come from its own brochure.",
+				"es": "A Alder, Birch y Cedar los has medido en tu propia puerta. Las cifras de Dunmore salen de su folleto."
+			},
+			"task": {
+				"type": "register",
+				"register": "card"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "One point flips it",
+				"es": "Un punto lo cambia todo"
+			},
+			"brief": {
+				"en": "The buyer wants cost at 46, the plant manager at 44. It sounds like nothing. Find out who wins each time.",
+				"es": "Compras quiere el coste a 46; la dirección de planta, a 44. Parece que da igual. Averigua quién gana en cada caso."
+			},
+			"sheet": [
+				{
+					"en": "Scores: Alder cost 5, on time 2, good 2. Cedar cost 2, on time 4, good 5.",
+					"es": "Notas: Alder coste 5, a tiempo 2, buenas 2. Cedar coste 2, a tiempo 4, buenas 5."
+				},
+				{
+					"en": "Weights always add up to 100. What cost does not take is shared equally by the other two: 46, 27 and 27.",
+					"es": "Los pesos suman siempre 100. Lo que no se lleva el coste se reparte por igual entre los otros dos: 46, 27 y 27."
+				},
+				{
+					"en": "Points = score x weight / 5, added up. The most possible is 100.",
+					"es": "Puntos = nota x peso / 5, todo sumado. Lo máximo es 100."
+				},
+				{
+					"en": "Cedar was on time in 19 of 20 orders. On time: 4 from 94%, 3 from 90%.",
+					"es": "Cedar llegó a tiempo en 19 de 20 pedidos. A tiempo: 4 desde 94%, 3 desde 90%."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Twenty orders are few. A single late truck changes the score.",
+				"es": "Veinte pedidos son pocos. Un solo camión con retraso cambia la nota."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "alder46",
+						"label": {
+							"en": "Cost at 46: Alder's points",
+							"es": "Coste a 46: puntos de Alder"
+						},
+						"expect": {
+							"value": 67.6
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "5 x 46 / 5 = 46, and 2 x 27 / 5 = 10.8 twice. Together 67.6.",
+							"es": "5 x 46 / 5 = 46, y 2 x 27 / 5 = 10,8 dos veces. En total, 67,6."
+						},
+						"errors": [
+							{
+								"near": 66,
+								"tolerance": 0.1,
+								"misconception": "weights_need_not_add",
+								"why": {
+									"en": "You left the other two at 25. Then the weights add up to 96, not 100.",
+									"es": "Has dejado los otros dos en 25. Entonces los pesos suman 96 y no 100."
+								}
+							}
+						]
+					},
+					{
+						"id": "cedar46",
+						"label": {
+							"en": "Cost at 46: Cedar's points",
+							"es": "Coste a 46: puntos de Cedar"
+						},
+						"expect": {
+							"value": 67
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "2 x 46 / 5 = 18.4; 4 x 27 / 5 = 21.6; 5 x 27 / 5 = 27. Together 67.0. Alder wins by 0.6.",
+							"es": "2 x 46 / 5 = 18,4; 4 x 27 / 5 = 21,6; 5 x 27 / 5 = 27. En total, 67,0. Alder gana por 0,6."
+						},
+						"errors": [
+							{
+								"near": 63.4,
+								"tolerance": 0.1,
+								"misconception": "weights_need_not_add",
+								"why": {
+									"en": "You left the other two at 25. Then the weights add up to 96, not 100.",
+									"es": "Has dejado los otros dos en 25. Entonces los pesos suman 96 y no 100."
+								}
+							}
+						]
+					},
+					{
+						"id": "tie",
+						"label": {
+							"en": "At which weight for cost do Alder and Cedar tie? (one decimal)",
+							"es": "¿Con qué peso del coste empatan Alder y Cedar? (un decimal)"
+						},
+						"expect": {
+							"value": 45.45
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Alder has 40 + 0.6 x weight; Cedar has 90 - 0.5 x weight. They meet at 50 / 1.1 = 45.5. Above it Alder wins, below it Cedar.",
+							"es": "Alder tiene 40 + 0,6 x peso; Cedar tiene 90 - 0,5 x peso. Coinciden en 50 / 1,1 = 45,5. Por encima gana Alder; por debajo, Cedar."
+						},
+						"errors": [
+							{
+								"near": 41.67,
+								"tolerance": 0.1,
+								"misconception": "weights_need_not_add",
+								"why": {
+									"en": "You kept the other two at 25 while cost changed. What cost gives up goes to the other two.",
+									"es": "Has dejado los otros dos en 25 mientras cambiaba el coste. Lo que cede el coste pasa a los otros dos."
+								}
+							}
+						]
+					},
+					{
+						"id": "cedar_late",
+						"label": {
+							"en": "Cost at 44, Cedar has 68.0 and Alder 66.4. One more of Cedar's 20 orders had been late: Cedar's points",
+							"es": "Coste a 44: Cedar tiene 68,0 y Alder 66,4. Si otro de los 20 pedidos de Cedar hubiera llegado tarde: puntos de Cedar"
+						},
+						"expect": {
+							"value": 62.4
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "18 of 20 is 90%: score 3, not 4. That costs 28 / 5 = 5.6 points, so 62.4. Alder would win. The lead was one truck wide.",
+							"es": "18 de 20 es el 90%: nota 3, no 4. Eso cuesta 28 / 5 = 5,6 puntos: 62,4. Ganaría Alder. La ventaja era de un camión."
+						},
+						"errors": [
+							{
+								"near": 68,
+								"tolerance": 0.1,
+								"misconception": "small_lead_is_proof",
+								"why": {
+									"en": "90% on time scores 3, not 4. One late truck takes 5.6 points and the lead with it.",
+									"es": "Un 90% a tiempo da un 3, no un 4. Un camión con retraso se lleva 5,6 puntos y la ventaja."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Set the weights yourself",
+				"es": "Pon tú los pesos"
+			},
+			"brief": {
+				"en": "Nobody agrees on the weights. First work out what the gap between the worst and the best supplier is worth on each row. Then set weights that fit, and say why.",
+				"es": "Nadie se pone de acuerdo en los pesos. Calcula primero cuánto vale en cada fila la diferencia entre el peor y el mejor proveedor. Después pon pesos que encajen y di por qué."
+			},
+			"sheet": [
+				{
+					"en": "You buy 5,000 housings a year in 50 orders.",
+					"es": "Compras 5.000 carcasas al año en 50 pedidos."
+				},
+				{
+					"en": "Cost of a good housing: Alder $17.40 (best), Cedar $23.10 (worst).",
+					"es": "Coste por carcasa buena: Alder $17,40 (el mejor), Cedar $23,10 (el peor)."
+				},
+				{
+					"en": "On time: Cedar 95% (best), Alder 86% (worst). A late order stops the line and costs about $4,000.",
+					"es": "A tiempo: Cedar 95% (el mejor), Alder 86% (el peor). Un pedido tarde para la línea y cuesta unos $4.000."
+				},
+				{
+					"en": "Good housings: Cedar 99.6% (best), Alder 96.5% (worst). A bad one found after assembly costs $300 in work, on top of its price.",
+					"es": "Carcasas buenas: Cedar 99,6% (el mejor), Alder 96,5% (el peor). Una mala que aparece tras el montaje cuesta $300 de trabajo, además de su precio."
+				},
+				{
+					"en": "A weight is that row's share of the three amounts, rounded to 5. On each row the best scores 100 and the worst 0.",
+					"es": "El peso es la parte de esa fila en las tres cantidades, redondeada a 5. En cada fila, el mejor tiene 100 y el peor 0."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Production guesses that a late order costs between $2,000 and $6,000. Nobody has measured it.",
+				"es": "Producción calcula a ojo que un pedido tarde cuesta entre $2.000 y $6.000. Nadie lo ha medido."
+			},
+			"task": {
+				"type": "register",
+				"register": "weigh",
+				"criteria": [
+					{
+						"id": "hundred",
+						"kind": "total",
+						"column": "weight",
+						"amounts": {
+							"cost": {
+								"10": 10,
+								"15": 15,
+								"20": 20,
+								"25": 25,
+								"30": 30,
+								"35": 35,
+								"40": 40,
+								"45": 45,
+								"50": 50,
+								"55": 55,
+								"60": 60
+							},
+							"time": {
+								"10": 10,
+								"15": 15,
+								"20": 20,
+								"25": 25,
+								"30": 30,
+								"35": 35,
+								"40": 40,
+								"45": 45,
+								"50": 50,
+								"55": 55,
+								"60": 60
+							},
+							"good": {
+								"10": 10,
+								"15": 15,
+								"20": 20,
+								"25": 25,
+								"30": 30,
+								"35": 35,
+								"40": 40,
+								"45": 45,
+								"50": 50,
+								"55": 55,
+								"60": 60
+							}
+						},
+						"min": 100,
+						"max": 100,
+						"show": true,
+						"text": {
+							"en": "The weights add up to 100.",
+							"es": "Los pesos suman 100."
+						},
+						"why": {
+							"en": "What one gains, another has to give up. Make them add up to 100.",
+							"es": "Lo que gana uno lo cede otro. Haz que sumen 100."
+						}
+					},
+					{
+						"id": "lead",
+						"kind": "total",
+						"column": "weight",
+						"amounts": {
+							"cost": {
+								"10": -10,
+								"15": -15,
+								"20": -20,
+								"25": -25,
+								"30": -30,
+								"35": -35,
+								"40": -40,
+								"45": -45,
+								"50": -50,
+								"55": -55,
+								"60": -60
+							},
+							"time": {
+								"10": 10,
+								"15": 15,
+								"20": 20,
+								"25": 25,
+								"30": 30,
+								"35": 35,
+								"40": 40,
+								"45": 45,
+								"50": 50,
+								"55": 55,
+								"60": 60
+							},
+							"good": {
+								"10": 10,
+								"15": 15,
+								"20": 20,
+								"25": 25,
+								"30": 30,
+								"35": 35,
+								"40": 40,
+								"45": 45,
+								"50": 50,
+								"55": 55,
+								"60": 60
+							}
+						},
+						"min": 10,
+						"show": true,
+						"text": {
+							"en": "Cedar leads Alder by 10 points or more, so a small change does not flip it.",
+							"es": "Cedar saca a Alder 10 puntos o más, así que un cambio pequeño no lo invierte."
+						},
+						"why": {
+							"en": "Cedar's 0 to 100 score is best on two rows and worst on cost. With cost at 50 the two tie. Go back to what each gap is worth.",
+							"es": "Cedar es el mejor en dos filas y el peor en coste. Con el coste a 50 empatan. Vuelve a lo que vale cada diferencia."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "why",
+						"min_length": 10,
+						"text": {
+							"en": "Every weight has a reason that others can check.",
+							"es": "Cada peso tiene un motivo que otros pueden comprobar."
+						},
+						"why": {
+							"en": "Write one short reason for each weight. Without it the next person will just change the number.",
+							"es": "Escribe un motivo breve para cada peso. Sin él, la próxima persona cambiará el número sin más."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Who gets the contract?",
+				"es": "¿Quién se lleva el contrato?"
+			},
+			"brief": {
+				"en": "Last month the team agreed on 44, 28 and 28, before anybody had worked out the money. The purchasing manager likes Alder and asks you to 'look at the weights again'. What do you propose?",
+				"es": "El mes pasado el equipo acordó 44, 28 y 28, antes de que nadie calculara el dinero. A la jefa de compras le gusta Alder y te pide que «revises los pesos». ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "Points: Dunmore 94.4 (no certificate), Cedar 68.0, Alder 66.4.",
+					"es": "Puntos: Dunmore 94,4 (sin certificado), Cedar 68,0, Alder 66,4."
+				},
+				{
+					"en": "Cedar costs $28,500 a year more than Alder. Finance sees that. Production sees the late trucks, and assembly sees the bad housings.",
+					"es": "Cedar cuesta $28.500 al año más que Alder. Eso lo ve Finanzas. Producción ve los camiones que llegan tarde y montaje ve las carcasas malas."
+				},
+				{
+					"en": "Splitting the order costs about $1,500 a year in extra paperwork and a smaller discount.",
+					"es": "Repartir el pedido cuesta unos $1.500 al año en papeleo y en un descuento menor."
+				},
+				{
+					"en": "Nobody has asked where Alder and Cedar buy their raw castings. The supply chain manager's day shows why that question matters.",
+					"es": "Nadie ha preguntado dónde compran Alder y Cedar las piezas en bruto. La jornada de la responsable de la cadena de suministro muestra por qué importa."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Cedar's lead is 1.6 points on 20 orders. One late truck would have turned it round.",
+				"es": "La ventaja de Cedar es de 1,6 puntos con 20 pedidos. Un camión con retraso la habría invertido."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "raise",
+						"label": {
+							"en": "Raise the weight of cost to 50. Then Alder wins and everyone is happy.",
+							"es": "Subir el peso del coste a 50. Así gana Alder y todos contentos."
+						},
+						"level": 0,
+						"why": {
+							"en": "You would be choosing the winner first and the weights after. Set weights before you see who wins, and change them only for a reason about the work. The money you worked out points the other way.",
+							"es": "Sería elegir primero al ganador y luego los pesos. Fija los pesos antes de ver quién gana y cámbialos solo por un motivo del trabajo. El dinero que has calculado apunta en la otra dirección."
+						}
+					},
+					{
+						"id": "three",
+						"label": {
+							"en": "Give Cedar everything for three years. It has more points.",
+							"es": "Dar todo a Cedar durante tres años. Tiene más puntos."
+						},
+						"level": 0,
+						"why": {
+							"en": "1.6 points is one late truck. That is too little to tie the plant to one supplier for three years.",
+							"es": "1,6 puntos es un camión con retraso. Es muy poco para atar la planta tres años a un solo proveedor."
+						}
+					},
+					{
+						"id": "split",
+						"label": {
+							"en": "One year: most to Cedar, a small share to Alder, targets in writing. Ask both where their castings come from.",
+							"es": "Un año: la mayor parte a Cedar, una parte pequeña a Alder y objetivos por escrito. Preguntar a los dos de dónde salen sus piezas."
+						},
+						"level": 2,
+						"why": {
+							"en": "Cedar earns the main share, and the small share keeps a second source and gives you more data. It costs $1,500 and some of Cedar's higher price. If both use the same foundry, the second source is worth little, so ask first.",
+							"es": "Cedar se gana la parte principal; la parte pequeña mantiene una segunda fuente y te da más datos. Cuesta $1.500 y parte del mayor precio de Cedar. Si los dos usan la misma fundición, la segunda fuente vale poco: pregunta antes."
+						}
+					},
+					{
+						"id": "dunmore",
+						"label": {
+							"en": "Take Dunmore. It has by far the most points and will get the certificate soon.",
+							"es": "Elegir a Dunmore. Tiene muchos más puntos y pronto tendrá el certificado."
+						},
+						"level": 0,
+						"why": {
+							"en": "Points cannot replace a pressure test. Dunmore may come back when it has the certificate.",
+							"es": "Los puntos no sustituyen a una prueba de presión. Dunmore puede volver cuando tenga el certificado."
+						}
+					},
+					{
+						"id": "review",
+						"label": {
+							"en": "Give Cedar everything for one year and look again after 20 orders.",
+							"es": "Dar todo a Cedar durante un año y revisarlo tras 20 pedidos."
+						},
+						"level": 1,
+						"why": {
+							"en": "Fair: it follows the agreed weights, and the review catches a wrong start. But one supplier alone leaves you with nothing if it stops.",
+							"es": "Razonable: respeta los pesos acordados y la revisión corrige un mal comienzo. Pero con un solo proveedor te quedas sin nada si se para."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: who repairs the forklifts?",
+			"es": "Caso nuevo: ¿quién repara las carretillas?"
+		},
+		"brief": {
+			"en": "You choose a repair firm for a year. This time price turns into points with a rule, not with a table.",
+			"es": "Eliges un taller para un año. Esta vez el precio se convierte en puntos con una regla, no con una tabla."
+		},
+		"sheet": [
+			{
+				"en": "Price for the year: Quick $20,000, Prime $24,000, Quest $30,000.",
+				"es": "Precio por el año: Quick $20.000, Prime $24.000, Quest $30.000."
+			},
+			{
+				"en": "Quick's staff have no licence to work on forklifts. The contract requires it.",
+				"es": "El personal de Quick no tiene permiso para trabajar en carretillas. El contrato lo exige."
+			},
+			{
+				"en": "Comes within 4 hours: Prime 70%, Quest 95%. Repaired on the first visit: Prime 75%, Quest 90%.",
+				"es": "Llega en 4 horas: Prime 70%, Quest 95%. Reparado en la primera visita: Prime 75%, Quest 90%."
+			},
+			{
+				"en": "Weights: price 40, arrival 30, first visit 30. A share turns into points: 70% of 30 is 21.",
+				"es": "Pesos: precio 40, llegada 30, primera visita 30. Un porcentaje se convierte en puntos: el 70% de 30 es 21."
+			},
+			{
+				"en": "Price points = weight x lowest price among the firms that qualify / this firm's price.",
+				"es": "Puntos de precio = peso x precio más bajo de los talleres que cumplen / precio de este taller."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Quest's figures come from another customer with newer forklifts.",
+			"es": "Las cifras de Quest son de otro cliente con carretillas más nuevas."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "quest_price",
+					"label": {
+						"en": "Quest: price points",
+						"es": "Quest: puntos de precio"
+					},
+					"expect": {
+						"value": 32
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "Lowest price that qualifies is $24,000. 40 x 24,000 / 30,000 = 32.",
+						"es": "El precio más bajo que cumple es $24.000. 40 x 24.000 / 30.000 = 32."
+					},
+					"errors": [
+						{
+							"near": 26.7,
+							"tolerance": 0.1,
+							"misconception": "points_buy_must_have",
+							"why": {
+								"en": "You measured against Quick's $20,000. Quick does not qualify, so its price may not set the yardstick either.",
+								"es": "Has comparado con los $20.000 de Quick. Quick no cumple, así que su precio tampoco puede ser la referencia."
+							}
+						}
+					]
+				},
+				{
+					"id": "quest",
+					"label": {
+						"en": "Quest: all points",
+						"es": "Quest: todos los puntos"
+					},
+					"expect": {
+						"value": 87.5
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "32 + 28.5 + 27 = 87.5.",
+						"es": "32 + 28,5 + 27 = 87,5."
+					},
+					"errors": [
+						{
+							"near": 82.2,
+							"tolerance": 0.1,
+							"misconception": "points_buy_must_have",
+							"why": {
+								"en": "Quick's price is still your yardstick. Quick does not qualify.",
+								"es": "El precio de Quick sigue siendo tu referencia. Quick no cumple."
+							}
+						}
+					]
+				},
+				{
+					"id": "prime",
+					"label": {
+						"en": "Prime: all points",
+						"es": "Prime: todos los puntos"
+					},
+					"expect": {
+						"value": 83.5
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "40 + 21 + 22.5 = 83.5. Quest wins, although it is $6,000 dearer.",
+						"es": "40 + 21 + 22,5 = 83,5. Gana Quest, aunque cuesta $6.000 más."
+					},
+					"errors": [
+						{
+							"near": 76.8,
+							"tolerance": 0.1,
+							"misconception": "points_buy_must_have",
+							"why": {
+								"en": "Prime is the cheapest firm that qualifies, so it gets all 40 price points.",
+								"es": "Prime es el taller más barato de los que cumplen: se lleva los 40 puntos de precio."
+							}
+						}
+					]
+				},
+				{
+					"id": "tie",
+					"label": {
+						"en": "At which weight for price do they tie? The other two share the rest equally.",
+						"es": "¿Con qué peso del precio empatan? Los otros dos se reparten el resto por igual."
+					},
+					"expect": {
+						"value": 50
+					},
+					"tolerance": 0.3,
+					"why": {
+						"en": "For each 100 of price weight Prime gains 20. For each 100 of the rest Quest gains 20. They tie at 50 and 50.",
+						"es": "Por cada 100 de peso del precio, Prime gana 20. Por cada 100 del resto, Quest gana 20. Empatan a 50 y 50."
+					},
+					"errors": [
+						{
+							"near": 60,
+							"tolerance": 0.3,
+							"misconception": "weights_need_not_add",
+							"why": {
+								"en": "You kept the other two at 30 each. With price at 60 they would be 20 each.",
+								"es": "Has dejado los otros dos en 30. Con el precio a 60 serían 20 cada uno."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"card": {
+			"id": "card",
+			"title": {
+				"en": "Supplier scorecard",
+				"es": "Tabla de proveedores"
+			},
+			"scales": {
+				"s5": {
+					"min": 1,
+					"max": 5
+				},
+				"yn": {
+					"min": 0,
+					"max": 1,
+					"labels": {
+						"0": {
+							"en": "0 no",
+							"es": "0 no"
+						},
+						"1": {
+							"en": "1 yes",
+							"es": "1 sí"
+						}
+					}
+				}
+			},
+			"columns": [
+				{
+					"id": "gate",
+					"kind": "score",
+					"scale": "yn",
+					"width": 120,
+					"label": {
+						"en": "Certificate",
+						"es": "Certificado"
+					}
+				},
+				{
+					"id": "cost",
+					"kind": "score",
+					"scale": "s5",
+					"width": 110,
+					"label": {
+						"en": "Cost",
+						"es": "Coste"
+					}
+				},
+				{
+					"id": "time",
+					"kind": "score",
+					"scale": "s5",
+					"width": 110,
+					"label": {
+						"en": "On time",
+						"es": "A tiempo"
+					}
+				},
+				{
+					"id": "good",
+					"kind": "score",
+					"scale": "s5",
+					"width": 110,
+					"label": {
+						"en": "Good ones",
+						"es": "Buenas"
+					}
+				},
+				{
+					"id": "p50",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"cost",
+						"time",
+						"good"
+					],
+					"weights": [
+						10,
+						5,
+						5
+					],
+					"width": 100,
+					"label": {
+						"en": "Points 50",
+						"es": "Puntos 50"
+					}
+				},
+				{
+					"id": "v50",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"gate",
+						"p50"
+					],
+					"width": 100,
+					"label": {
+						"en": "Valid 50",
+						"es": "Válidos 50"
+					}
+				},
+				{
+					"id": "p40",
+					"kind": "computed",
+					"op": "weighted_sum",
+					"of": [
+						"cost",
+						"time",
+						"good"
+					],
+					"weights": [
+						8,
+						6,
+						6
+					],
+					"width": 100,
+					"label": {
+						"en": "Points 40",
+						"es": "Puntos 40"
+					}
+				},
+				{
+					"id": "v40",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"gate",
+						"p40"
+					],
+					"width": 100,
+					"label": {
+						"en": "Valid 40",
+						"es": "Válidos 40"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "alder",
+					"label": {
+						"en": "Alder",
+						"es": "Alder"
+					}
+				},
+				{
+					"id": "birch",
+					"label": {
+						"en": "Birch",
+						"es": "Birch"
+					}
+				},
+				{
+					"id": "cedar",
+					"label": {
+						"en": "Cedar",
+						"es": "Cedar"
+					}
+				},
+				{
+					"id": "dunmore",
+					"label": {
+						"en": "Dunmore",
+						"es": "Dunmore"
+					}
+				}
+			],
+			"rank": {
+				"by": "v50",
+				"order": "desc",
+				"why_inconsistent": {
+					"en": "The order must follow the valid points with cost at 50.",
+					"es": "El orden debe seguir los puntos válidos con el coste a 50."
+				}
+			},
+			"answer": {
+				"cells": {
+					"alder.gate": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Alder's certificate is valid until next year.",
+							"es": "El certificado de Alder vale hasta el año que viene."
+						}
+					},
+					"birch.gate": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Birch's certificate is valid.",
+							"es": "El certificado de Birch es válido."
+						}
+					},
+					"cedar.gate": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Cedar's certificate is valid.",
+							"es": "El certificado de Cedar es válido."
+						}
+					},
+					"dunmore.gate": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Dunmore has no pressure test certificate, so it is out, however many points it has.",
+							"es": "Dunmore no tiene certificado de prueba de presión: queda fuera, tenga los puntos que tenga."
+						},
+						"errors": {
+							"1": {
+								"en": "Dunmore has no pressure test certificate. A housing that bursts can kill. No price or speed makes up for that.",
+								"es": "Dunmore no tiene certificado de prueba de presión. Una carcasa que revienta puede matar. Ni el precio ni la rapidez lo compensan.",
+								"misconception": "points_buy_must_have"
+							}
+						}
+					},
+					"alder.cost": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "$17.40 is $18 or less: 5.",
+							"es": "$17,40 es $18 o menos: 5."
+						}
+					},
+					"alder.time": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "86% is between 85 and 90: 2.",
+							"es": "86% está entre 85 y 90: 2."
+						}
+					},
+					"alder.good": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "96.5% is between 96 and 98: 2.",
+							"es": "96,5% está entre 96 y 98: 2."
+						}
+					},
+					"birch.cost": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "$20.00 is $20 or less: 4.",
+							"es": "$20,00 es $20 o menos: 4."
+						}
+					},
+					"birch.time": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "88% is between 85 and 90: 2.",
+							"es": "88% está entre 85 y 90: 2."
+						}
+					},
+					"birch.good": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "98% reaches 98 but not 99: 3.",
+							"es": "98% llega a 98 pero no a 99: 3."
+						}
+					},
+					"cedar.cost": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "$23.10 is $24 or less, but more than $22: 2.",
+							"es": "$23,10 es $24 o menos, pero más de $22: 2."
+						}
+					},
+					"cedar.time": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "95% reaches 94 but not 97: 4.",
+							"es": "95% llega a 94 pero no a 97: 4."
+						}
+					},
+					"cedar.good": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "99.6% reaches 99.5: 5.",
+							"es": "99,6% llega a 99,5: 5."
+						}
+					},
+					"dunmore.cost": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "$17.90 is $18 or less: 5.",
+							"es": "$17,90 es $18 o menos: 5."
+						}
+					},
+					"dunmore.time": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "97.5% reaches 97: 5.",
+							"es": "97,5% llega a 97: 5."
+						}
+					},
+					"dunmore.good": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "99.2% reaches 99 but not 99.5: 4.",
+							"es": "99,2% llega a 99 pero no a 99,5: 4."
+						}
+					}
+				},
+				"rank": {
+					"accept": [
+						[
+							"alder",
+							"birch",
+							"cedar",
+							"dunmore"
+						],
+						[
+							"alder",
+							"cedar",
+							"birch",
+							"dunmore"
+						]
+					],
+					"top": 1,
+					"match": "order",
+					"why": {
+						"en": "With cost at 50, Alder leads with 70 valid points. Dunmore has 0.",
+						"es": "Con el coste a 50, Alder va primero con 70 puntos válidos. Dunmore tiene 0."
+					}
+				}
+			}
+		},
+		"weigh": {
+			"id": "weigh",
+			"title": {
+				"en": "Your weights",
+				"es": "Tus pesos"
+			},
+			"columns": [
+				{
+					"id": "gap",
+					"kind": "number",
+					"min": 0,
+					"max": 999999,
+					"width": 170,
+					"label": {
+						"en": "Gap between worst and best, $ a year",
+						"es": "Diferencia entre el peor y el mejor, $ al año"
+					}
+				},
+				{
+					"id": "weight",
+					"kind": "choice",
+					"width": 120,
+					"label": {
+						"en": "Weight",
+						"es": "Peso"
+					},
+					"choices": [
+						{
+							"id": "10",
+							"label": {
+								"en": "10",
+								"es": "10"
+							}
+						},
+						{
+							"id": "15",
+							"label": {
+								"en": "15",
+								"es": "15"
+							}
+						},
+						{
+							"id": "20",
+							"label": {
+								"en": "20",
+								"es": "20"
+							}
+						},
+						{
+							"id": "25",
+							"label": {
+								"en": "25",
+								"es": "25"
+							}
+						},
+						{
+							"id": "30",
+							"label": {
+								"en": "30",
+								"es": "30"
+							}
+						},
+						{
+							"id": "35",
+							"label": {
+								"en": "35",
+								"es": "35"
+							}
+						},
+						{
+							"id": "40",
+							"label": {
+								"en": "40",
+								"es": "40"
+							}
+						},
+						{
+							"id": "45",
+							"label": {
+								"en": "45",
+								"es": "45"
+							}
+						},
+						{
+							"id": "50",
+							"label": {
+								"en": "50",
+								"es": "50"
+							}
+						},
+						{
+							"id": "55",
+							"label": {
+								"en": "55",
+								"es": "55"
+							}
+						},
+						{
+							"id": "60",
+							"label": {
+								"en": "60",
+								"es": "60"
+							}
+						}
+					]
+				},
+				{
+					"id": "why",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason, for the others",
+						"es": "Tu motivo, para los demás"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cost",
+					"label": {
+						"en": "Cost",
+						"es": "Coste"
+					}
+				},
+				{
+					"id": "time",
+					"label": {
+						"en": "On time",
+						"es": "A tiempo"
+					}
+				},
+				{
+					"id": "good",
+					"label": {
+						"en": "Good housings",
+						"es": "Carcasas buenas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cost.gap": {
+						"accept": [
+							{
+								"min": 28400,
+								"max": 28600
+							}
+						],
+						"why": {
+							"en": "$23.10 - $17.40 = $5.70. Times 5,000 housings: $28,500.",
+							"es": "$23,10 - $17,40 = $5,70. Por 5.000 carcasas: $28.500."
+						}
+					},
+					"time.gap": {
+						"accept": [
+							{
+								"min": 17900,
+								"max": 18100
+							}
+						],
+						"why": {
+							"en": "86% to 95% is 9 fewer late orders in 100, so 4.5 in 50. Times $4,000: $18,000.",
+							"es": "De 86% a 95% son 9 pedidos tarde menos de cada 100: 4,5 de cada 50. Por $4.000: $18.000."
+						}
+					},
+					"good.gap": {
+						"accept": [
+							{
+								"min": 46400,
+								"max": 46600
+							}
+						],
+						"why": {
+							"en": "99.6% - 96.5% = 3.1%. Of 5,000 that is 155 bad housings. Times $300: $46,500.",
+							"es": "99,6% - 96,5% = 3,1%. De 5.000 son 155 carcasas malas. Por $300: $46.500."
+						}
+					},
+					"cost.weight": {
+						"accept": [
+							"30",
+							"25",
+							"35"
+						],
+						"why": {
+							"en": "$28,500 of $93,000 is 31%. Between 25 and 35 fits, because the cost of a late order is a guess.",
+							"es": "$28.500 de $93.000 es el 31%. Entre 25 y 35 encaja, porque el coste de un retraso es una estimación."
+						},
+						"errors": {
+							"50": {
+								"en": "The price gap is worth $28,500 a year. Bad housings are worth $46,500. A weight says how much the gap matters here, not how important price sounds.",
+								"es": "La diferencia de precio vale $28.500 al año. Las carcasas malas, $46.500. Un peso dice cuánto importa aquí la diferencia, no lo importante que suena el precio.",
+								"misconception": "price_weighs_most"
+							},
+							"55": {
+								"en": "The price gap is worth $28,500 a year. Bad housings are worth $46,500. A weight says how much the gap matters here, not how important price sounds.",
+								"es": "La diferencia de precio vale $28.500 al año. Las carcasas malas, $46.500. Un peso dice cuánto importa aquí la diferencia, no lo importante que suena el precio.",
+								"misconception": "price_weighs_most"
+							},
+							"60": {
+								"en": "The price gap is worth $28,500 a year. Bad housings are worth $46,500. A weight says how much the gap matters here, not how important price sounds.",
+								"es": "La diferencia de precio vale $28.500 al año. Las carcasas malas, $46.500. Un peso dice cuánto importa aquí la diferencia, no lo importante que suena el precio.",
+								"misconception": "price_weighs_most"
+							}
+						}
+					},
+					"time.weight": {
+						"accept": [
+							"20",
+							"10",
+							"15",
+							"25"
+						],
+						"why": {
+							"en": "$18,000 of $93,000 is 19%. Between 10 and 25 fits.",
+							"es": "$18.000 de $93.000 es el 19%. Entre 10 y 25 encaja."
+						},
+						"errors": {
+							"35": {
+								"en": "Equal weights are also a choice: they say that late trucks matter as much as bad housings. The money says less than half as much.",
+								"es": "Pesar todo igual también es elegir: dice que un retraso importa tanto como una carcasa mala. El dinero dice que menos de la mitad.",
+								"misconception": "equal_is_neutral"
+							}
+						}
+					},
+					"good.weight": {
+						"accept": [
+							"50",
+							"45",
+							"55"
+						],
+						"why": {
+							"en": "$46,500 of $93,000 is 50%. Between 45 and 55 fits.",
+							"es": "$46.500 de $93.000 es el 50%. Entre 45 y 55 encaja."
+						},
+						"errors": {
+							"30": {
+								"en": "Equal weights are also a choice. Here half of the money hangs on bad housings.",
+								"es": "Pesar todo igual también es elegir. Aquí la mitad del dinero depende de las carcasas malas.",
+								"misconception": "equal_is_neutral"
+							},
+							"35": {
+								"en": "Equal weights are also a choice. Here half of the money hangs on bad housings.",
+								"es": "Pesar todo igual también es elegir. Aquí la mitad del dinero depende de las carcasas malas.",
+								"misconception": "equal_is_neutral"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Orders that nobody has finished checking are counted as good or bad.",
+							"es": "Se cuentan como buenos o malos pedidos que nadie ha terminado de revisar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Gets Birch's share on time and share of good housings right.",
+							"es": "Acierta los pedidos a tiempo y las carcasas buenas de Birch."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.birch_time",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.birch_good",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "All four figures are right, and all four suppliers are scored with the guide.",
+							"es": "Acierta las cuatro cifras y puntúa a los cuatro proveedores con la guía."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "flip",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Takes the winner as given.",
+							"es": "Da por hecho al ganador."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out both totals at a new set of weights.",
+							"es": "Calcula los dos totales con otros pesos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.alder46",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.cedar46",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Finds the weight where the winner changes, and what one late truck does.",
+							"es": "Encuentra el peso en el que cambia el ganador y lo que hace un camión con retraso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:items_pct",
+									"gte": 100
+								},
+								{
+									"metric": "w1:ok.lead",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "weigh",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The weights have no link to the plant, or do not add up.",
+							"es": "Los pesos no tienen relación con la planta o no suman 100."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The weights add up to 100 and fit what each gap is worth.",
+							"es": "Los pesos suman 100 y encajan con lo que vale cada diferencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.cost.weight",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.time.weight",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.good.weight",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hundred",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also shows the money behind each weight and a reason that others can check.",
+							"es": "Muestra además el dinero detrás de cada peso y un motivo que otros pueden comprobar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:crit.hundred",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.reasons",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Buys on points alone, or moves the weights to suit a favourite.",
+							"es": "Compra solo por puntos o mueve los pesos para favorecer a alguien."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps the must-have and the agreed weights.",
+							"es": "Respeta el requisito y los pesos acordados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.dunmore.gate",
+									"eq": true
+								},
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also protects the plant while the lead is too small to trust.",
+							"es": "Además protege la planta mientras la ventaja es demasiado pequeña para fiarse."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.dunmore.gate",
+									"eq": true
+								},
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.quest_price",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "flip",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.quest",
+								"eq": true
+							},
+							{
+								"metric": "ok.prime",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "unknown_is_bad",
+			"title": {
+				"en": "What is not known counts as a failure",
+				"es": "Lo que no se sabe cuenta como fallo"
+			},
+			"explain": {
+				"en": "An order that is not due, not checked or has no promised day says nothing yet. Leave it out and say so.",
+				"es": "Un pedido que aún no toca, sin revisar o sin día prometido no dice nada todavía. Déjalo fuera y dilo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.unknown_is_bad",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "short_is_quality",
+			"title": {
+				"en": "Missing housings are bad housings",
+				"es": "Las carcasas que faltan son carcasas malas"
+			},
+			"explain": {
+				"en": "What never came is a delivery problem. Counted as quality too, it is punished twice.",
+				"es": "Lo que no llegó es un fallo de entrega. Si también cuenta como calidad, se castiga dos veces."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.short_is_quality",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "price_is_cost",
+			"title": {
+				"en": "The price is the cost",
+				"es": "El precio es el coste"
+			},
+			"explain": {
+				"en": "You also pay for the bad ones. Divide by the good ones.",
+				"es": "También pagas las malas. Divide por las buenas."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.price_is_cost",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "points_buy_must_have",
+			"title": {
+				"en": "Enough points make up for a must-have",
+				"es": "Con bastantes puntos se compensa un requisito"
+			},
+			"explain": {
+				"en": "Check the must-haves first. Whoever fails one is out, and its price does not count as a yardstick either.",
+				"es": "Comprueba primero los requisitos. Quien falla uno queda fuera, y su precio tampoco sirve de referencia."
+			},
+			"exposed_by": [
+				"s2",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.points_buy_must_have",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "dunmore"
+					}
+				]
+			}
+		},
+		{
+			"id": "any_weight_flips",
+			"title": {
+				"en": "More weight on my favourite's strong point makes it win",
+				"es": "Dar más peso al punto fuerte de mi favorito lo hace ganar"
+			},
+			"explain": {
+				"en": "If the rival is just as strong there, both gain the same. Only a gap in the scores can flip the result.",
+				"es": "Si el rival es igual de fuerte ahí, los dos ganan lo mismo. Solo una diferencia en las notas puede cambiar el resultado."
+			},
+			"exposed_by": [
+				"w1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_weight_flips",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "weights_need_not_add",
+			"title": {
+				"en": "One weight can move alone",
+				"es": "Un peso puede moverse solo"
+			},
+			"explain": {
+				"en": "Weights are shares of 100. When one goes down, the others go up.",
+				"es": "Los pesos son partes de 100. Si uno baja, los otros suben."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.weights_need_not_add",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "small_lead_is_proof",
+			"title": {
+				"en": "More points means better",
+				"es": "Más puntos significa mejor"
+			},
+			"explain": {
+				"en": "A lead of one or two points can be a single late truck. Say how sure you are.",
+				"es": "Una ventaja de uno o dos puntos puede ser un solo camión con retraso. Di hasta qué punto estás seguro."
+			},
+			"exposed_by": [
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.small_lead_is_proof",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "three"
+					}
+				]
+			}
+		},
+		{
+			"id": "price_weighs_most",
+			"title": {
+				"en": "Price always weighs most",
+				"es": "El precio siempre es lo que más pesa"
+			},
+			"explain": {
+				"en": "Weigh the gap between these suppliers, not the word 'price'. A small gap deserves a small weight.",
+				"es": "Pesa la diferencia entre estos proveedores, no la palabra «precio». Una diferencia pequeña merece un peso pequeño."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.price_weighs_most",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "equal_is_neutral",
+			"title": {
+				"en": "Equal weights are neutral",
+				"es": "Pesar todo igual es neutral"
+			},
+			"explain": {
+				"en": "They are a choice like any other. Say what each gap is worth.",
+				"es": "Es una elección como otra cualquiera. Di cuánto vale cada diferencia."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.equal_is_neutral",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "weights_after_winner",
+			"title": {
+				"en": "Adjusting the weights until the right one wins",
+				"es": "Ajustar los pesos hasta que gane el que toca"
+			},
+			"explain": {
+				"en": "Then the scorecard only decorates a decision already made. Agree the weights first and write down the reason.",
+				"es": "Entonces la tabla solo adorna una decisión ya tomada. Acuerda antes los pesos y escribe el motivo."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "raise"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person writes three weights for choosing a phone. Compare. Nobody is wrong yet.",
+					"es": "Calentamiento: cada persona escribe tres pesos para elegir un teléfono. Comparad. Nadie se equivoca todavía."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Ask what to do with the 40 housings that wait.",
+					"es": "Caso 1 a solas. Pregunta qué hacer con las 40 carcasas que esperan."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The toasters in pairs.",
+					"es": "Las tostadoras, en parejas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The scorecard and the flip. Stop when the last column shows a new winner.",
+					"es": "La tabla y el cambio de ganador. Parad cuando la última columna muestre otro ganador."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Own weights. Two pairs swap reasons and try to pull them apart.",
+					"es": "Pesos propios. Dos parejas intercambian motivos e intentan rebatirlos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "The contract: one plays the purchasing manager who wants Alder.",
+					"es": "El contrato: una persona hace de jefa de compras que quiere a Alder."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone, then close: who in your plant pays for a cheap part?",
+					"es": "Caso nuevo a solas y cierre: ¿quién paga en tu planta una pieza barata?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who should set the weights, and when should the others see them?",
+				"es": "¿Quién debe fijar los pesos y cuándo deben verlos los demás?"
+			},
+			{
+				"en": "Which must-have in your plant has been traded for a good price before? What happened?",
+				"es": "¿Qué requisito de tu planta se ha cambiado alguna vez por un buen precio? ¿Qué pasó?"
+			},
+			{
+				"en": "How many deliveries would you want to see before you trust a lead of two points?",
+				"es": "¿Cuántas entregas querrías ver antes de fiarte de una ventaja de dos puntos?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Purchasing and supply management; decisions with several criteria",
+				"es": "Compras y aprovisionamiento; decisiones con varios criterios"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Dodgson, J., Spackman, M., Pearman, A. and Phillips, L., Multi-criteria analysis: a manual, Department for Communities and Local Government, January 2009, sections 6.2.8 to 6.2.14 and Table 6.4 (London School of Economics research repository)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "North Carolina State University, Supply Chain Resource Cooperative, 'Performance Measurements and Metrics: An Analysis of Supplier Evaluation', 24 January 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hurkens, K., van der Valk, W. and Wynstra, F. (RSM Erasmus University), 'Total Cost of Ownership in the Services Sector: A Case Study', The Journal of Supply Chain Management, Winter 2006, pp. 27-37",
+				"status": "confirmed"
+			},
+			{
+				"cite": "United Nations Procurement Division, Evaluation Methods, 2009",
+				"status": "confirmed"
+			}
+		]
+	}
+}

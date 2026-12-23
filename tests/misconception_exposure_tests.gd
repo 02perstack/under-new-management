@@ -13,6 +13,11 @@ const Walk=preload("res://tests/module_walk.gd")
 const SKIP=[]
 ## A passing plan for a register that has no single key: {module: {scenario: {column: {row: choice}}}}.
 const GOOD={
+	"pr2-master-schedule":{"s2":{"make":{"w1":40.0,"w2":20.0,"w3":60.0,"w4":20.0,"w5":60.0,"w6":40.0}},"f1":{"make":{"d1":40.0,"d2":80.0,"d3":80.0,"d4":40.0,"d5":80.0}}},
+	"pr3-bill-of-materials":{"s5":{"bench":{"w1":0.0,"w2":20.0,"w3":30.0,"w4":30.0,"w5":30.0,"w6":0.0},"frame":{"w1":20.0,"w2":30.0,"w3":30.0,"w4":0.0,"w5":0.0,"w6":0.0},"slat":{"w1":30.0,"w2":180.0,"w3":180.0,"w4":180.0,"w5":0.0,"w6":0.0}}},
+	"pr4-rough-cut-capacity":{"s3":{"tables":{"w1":28.0,"w2":32.0,"w3":40.0,"w4":24.0,"w5":40.0,"w6":32.0},"benches":{"w1":62.0,"w2":66.0,"w3":60.0,"w4":32.0,"w5":64.0,"w6":48.0},"extra":{"w1":0.0,"w2":0.0,"w3":0.0,"w4":0.0,"w5":0.0,"w6":0.0}},"f1":{"hips":{"d1":5.0,"d2":4.0,"d3":3.0,"d4":6.0,"d5":4.0},"hands":{"d1":5.0,"d2":6.0,"d3":3.0,"d4":2.0,"d5":6.0}}},
+	"pr6-dispatch-rules":{"s4":{"turn":{"clinic":1.0,"school":2.0,"bakery":3.0,"cinema":4.0,"brewery":5.0,"port":6.0,"farm":7.0}},"f1":{"turn":{"emergency":1.0,"study":2.0,"surgery":3.0,"dialysis":4.0,"wards":5.0,"clinic":6.0}}},
+	"pr7-lot-sizes":{"s3":{"brackets":{"w1":40.0,"w2":80.0,"w3":0.0,"w4":80.0,"w5":50.0,"w6":50.0},"covers":{"w1":40.0,"w2":0.0,"w3":70.0,"w4":0.0,"w5":40.0,"w6":30.0}},"f1":{"order":{"w1":130.0,"w2":0.0,"w3":150.0,"w4":0.0,"w5":100.0,"w6":0.0}}},
 	"ma1-asset-criticality":{"c1":{"task":{"retort":"service","palletiser":"service","compressor":"service","filler":"none","pump":"none","labeller":"none"}}},
 	"ma2-rcm":{"c1":{"task":{"divert":"test","interlock":"test","switch":"restrict","seal":"none","belt":"cbm","board":"none"}}},
 	"ma3-fmeca":{"c1":{"task":{"lid":"replace","motor":"replace","oil":"replace","belt":"cbm","lift":"test","timer":"none"}}},
@@ -29,16 +34,28 @@ const GOOD={
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
 	"sa24-machine-guarding":{"s4":{"do":{"feed":"method","guard":"interlock","restart":"auth","reports":"reopen","order":"date"}}},
 	"sa28-lifting-operations":{"s2":{"weight":{"plan":"plate"},"hoist":{"plan":"loan_checked"},"sling":{"plan":"a60_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}},"f1":{"weight":{"plan":"plate"},"hoist":{"plan":"own_checked"},"sling":{"plan":"a45_750"},"area":{"plan":"after"},"lead":{"plan":"competent"}}},
+	"su14-invoice-matching":{"s4":{"check":{"rent":"two","small":"inv","parts":"three","repair":"three","new":"three"}}},
+	"su16-lead-time-variation":{"s4":{"way":{"bearing":"steady","motor":"steady","film":"b95","seal":"b95","pump":"promise"}}},
+	"su17-cycle-counting":{"s4":{"do":{"dear":"yearfix","alike":"yearfix","small":"year","stop":"quarterfix","cut":"yearfix"}}},
 	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
 	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
 	"le2-eight-wastes":{"s2":{"action":{"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"fix"}}},
+	"wa4-putaway-replenishment":{
+		"s3":{"min":{"gloves":60,"tape":40,"filters":30,"valves":16,"signs":8},"max":{"gloves":120,"tape":70,"filters":50,"valves":35,"signs":25}},
+		"s5":{"place":{"filters":"mid","valves":"mid","motors":"mid","loose":"dock"}},
+		"f1":{"min":{"water":72,"juice":42,"milk":24,"soup":12},"max":{"water":108,"juice":84,"milk":60,"soup":36}}},
+	"wa5-stock-rotation":{"s5":{"A":{"d4":40},"B":{"d2":30},"R":{"d6":20},"C":{"d7":30,"d10":20},"D":{"d9":30,"d10":10}},"f1":{"P":{"d1":4},"Q":{"d3":5},"S":{"d2":5,"d5":5,"d6":1},"U":{"d4":4,"d6":2}}},
 }
 ## Mistakes that take more than one change: {module: {scenario: [{cell: value}, ...]}}, laid over the right answer.
 const WRONG={
 	"ma1-asset-criticality":{"c1":[{"palletiser.task":"none","filler.task":"service"}]},
 	"le16-oee":{"s4":[{"l1.action":"fix","l2.action":"leave","l4.action":"leave"}]},
+	"wa4-putaway-replenishment":{"s3":[{"gloves.max":80}],"f1":[{"water.max":84}]},
+	"wa5-stock-rotation":{
+		"s5":[{"d2.B":0,"d2.A":30,"d4.A":10,"d6.R":0,"d6.B":20},{"d4.R":30,"d4.A":10,"d6.R":0,"d6.A":20},{"d9.D":0,"d9.C":30}],
+		"f1":[{"d2.S":0,"d2.Q":5,"d3.Q":1,"d3.S":4},{"d4.U":0,"d4.Q":1,"d4.S":3}]},
 }
 
 var at: String="" # the module being judged, so that each message says where to look

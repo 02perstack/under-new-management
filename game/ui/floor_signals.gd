@@ -305,7 +305,9 @@ func news_alpha(event: Dictionary) -> float:
 
 ## Good news at the bottom centre: deliveries and payments. Problems stay on the floor.
 func update_notice() -> void:
-	var good: Array=effects.filter(func(event): return event.kind in ["delivered","paid"])
+	# An on-time delivery on credit is told by its caption and the stamp at the door; a third line said nothing new.
+	var credit: bool=main.model.s.has("finance")
+	var good: Array=effects.filter(func(event): return event.kind=="paid" or (event.kind=="delivered" and not (credit and event.on_time)))
 	if notice==null:
 		if good.is_empty() or main.ui==null: return
 		notice=Label.new()
@@ -323,7 +325,11 @@ func update_notice() -> void:
 	if good.is_empty(): return
 	# A small window enlarges the shortcut row, so the notice stands on that row and keeps letters of 12 pixels.
 	notice.add_theme_font_size_override("font_size",maxi(20,int(UiTheme.on_screen(12.0,UiTheme.window_pixels(main.get_window())))))
-	notice.position=Vector2(470.0+main.extra_width*0.5,main.hud.happening_button.position.y-14.0-notice.size.y)
+	# Captions rise from the shortcut row too, so the line stands above them.
+	var floor_y: float=main.hud.happening_button.position.y-14.0
+	for caption in main.hud.caption_rows:
+		if int(caption.shown)>=0 and caption.panel.is_visible_in_tree(): floor_y=minf(floor_y,caption.panel.get_global_rect().position.y-6.0)
+	notice.position=Vector2(470.0+main.extra_width*0.5,floor_y-notice.size.y)
 	notice.text="\n".join(good.slice(-2).map(func(event): return event.text))
 	notice.modulate.a=news_alpha(good.back())
 
@@ -340,13 +346,13 @@ func floor_news() -> Array:
 				if int(event.job)<model.s.jobs.size() and model.s.jobs[int(event.job)].status in ["In transit","Delivered"]: continue
 				for w in model.s.workers:
 					if int(w.job)==int(event.job) and int(w.station)>=0: station=int(w.station)
-			var group: Dictionary=groups.get_or_add([kind,station],{"kind":kind,"station":station,"count":0,"amount":0,"text":event.text,"since":event.since})
+			var group: Dictionary=groups.get_or_add([kind,station],{"kind":kind,"station":station,"count":0,"amount":0,"text":event.text,"since":event.since,"order":int(event.job)+1})
 			group.count+=1
 			group.amount+=int(event.amount)
 			group.since=maxi(int(group.since),int(event.since))
 	for group in groups.values():
 		match group.kind:
-			"delivered": group.text=L.t("ON TIME")+(" ×%d" % group.count if group.count>1 else "")
+			"delivered": group.text=L.t("ON TIME")+(" ×%d" % group.count if group.count>1 else " · #%02d" % group.order)
 			"paid": group.text="+"+L.money(int(group.amount))
 			"risk": if group.count>1: group.text=L.f("%d orders at risk",group.count)
 	return groups.values()

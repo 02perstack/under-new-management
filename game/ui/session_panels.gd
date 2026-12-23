@@ -494,6 +494,7 @@ var crew_home: Control
 var report_home: Control
 var short_message=false
 var directory=false
+var other_floor=false # the page plays a business of its own, so the clock, cash and orders of the player's floor are hidden
 var selected_person: Dictionary={}
 
 func note(parent: Control,message: String,tint: Color=UiTheme.PAPER) -> Label:
@@ -993,12 +994,14 @@ func set_report_style(kind: String, desk: String="") -> void:
 	clear_primary_action()
 	report_lead=""
 	host.report_text.set_meta("story",false)
+	host.report_text.set_meta("links_first",false)
 	host.report_text.lines_skipped=0
 	empty_panel(briefing)
 	briefing.hide()
 	report_header.text=kind
 	var paper: bool=kind=="SHIFT REPORT"
 	short_message=false
+	other_floor=false
 	directory=kind in ["FINANCE DESK","PEOPLE DESK","SAFETY AND QUALITY DESK","OUTBOUND DESK","PRODUCTION DESK"]
 	report_totals.visible=paper
 	comparison.visible=paper
@@ -1055,6 +1058,9 @@ func set_report_style(kind: String, desk: String="") -> void:
 	for action in report_actions.get_children():
 		if action==host.report_replay or action==host.report_back: continue
 		action.visible=can_export
+		# Offered only where they work: a trial needs time left in the shift, a decision needs a trial.
+		if action.name=="RunExperiment": action.visible=can_export and not host.session_ended() and host.ghost!=null and host.model.s.has("supply")
+		if action.name=="RecordExperiment": action.visible=can_export and host.ghost!=null and not host.experiment_result.is_empty()
 	var terminal: bool=kind in ["STOCK TERMINAL","DOCK TERMINAL","SHIPPING TERMINAL"]
 	if kind=="MAINTENANCE WORK ORDERS":
 		var maintenance=preload("res://game/sim/maintenance.gd")
@@ -1106,6 +1112,7 @@ func pin_report_action(source: Button) -> void:
 	host.report_replay.theme_type_variation=""
 	primary_action.text=source.text
 	primary_action.tooltip_text=source.tooltip_text
+	primary_action.custom_minimum_size=source.custom_minimum_size
 	primary_action.pressed.connect(source.pressed.emit)
 	source.hide()
 	primary_action.show()
@@ -1391,6 +1398,7 @@ func visibility_changed(panel: PanelContainer) -> void:
 		layout_panel(panel)
 		focus_panel.call_deferred(panel,true)
 	else:
+		if panel==host.report_panel and other_floor and host.hud!=null: host.hud.sync()
 		restore_floor_focus.call_deferred()
 
 func loop_focus(panel: PanelContainer, enter: bool) -> void:

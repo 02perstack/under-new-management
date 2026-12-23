@@ -16,6 +16,8 @@ func run() -> void:
 	assert(focused is Button and focused.text.begins_with("Play"),str(focused))
 	await tap(JOY_BUTTON_A)
 	assert(game.shell.screen=="door_Play")
+	# ACC-4669: the recommended card comes first, then Casual Factory.
+	await tap(JOY_BUTTON_DPAD_DOWN)
 	await tap(JOY_BUTTON_A)
 	assert(game.shell.screen=="casual_start")
 	await tap(JOY_BUTTON_B)

@@ -74,6 +74,16 @@ func toasts() -> Array[Dictionary]:
 	return shown
 
 
+## The pop-ups to draw: promises with the same trouble share one, so four orders at risk do not fill the stack.
+func grouped(shown: Array[Dictionary]) -> Array:
+	var groups: Array=[]
+	for entry in shown:
+		var at: int=groups.find_custom(func(group): return entry.category=="Delivery" and group[0].category=="Delivery" and group[0].issue==entry.issue)
+		if at>=0: groups[at].append(entry)
+		else: groups.append([entry])
+	return groups
+
+
 func label(entry: Dictionary) -> String:
 	var text: String=Investigation.alert_label(entry)
 	return text+(" ×%d" % int(entry.count) if int(entry.count)>1 else "")
@@ -82,7 +92,10 @@ func label(entry: Dictionary) -> String:
 func rebuild() -> void:
 	var shown: Array[Dictionary]=toasts()
 	var wanted: bool=not shown.is_empty() and not main.build_mode and main.hud!=null and not main.hud.desk_open() and not beside_card()
-	var sig: String=str(wanted)+"|"+"|".join(shown.slice(0,MAX_TOASTS).map(func(entry): return label(entry)))+"|%d|%s" % [shown.size(),TranslationServer.get_locale()]
+	var groups: Array=grouped(shown)
+	var told: Array=[]
+	for group in groups.slice(0,MAX_TOASTS): told.append_array(group)
+	var sig: String=str(wanted)+"|"+"|".join(told.map(func(entry): return label(entry)))+"|%d|%s" % [shown.size(),TranslationServer.get_locale()]
 	if sig==signature: return
 	signature=sig
 	if stack==null:
@@ -98,10 +111,10 @@ func rebuild() -> void:
 	stack.position=Vector2(STACK_RECT.position.x+main.extra_width,main.hud.strip_under+68.0)
 	stack.custom_minimum_size.x=STACK_RECT.size.x
 	if not wanted: return
-	for entry in shown.slice(0,MAX_TOASTS): stack.add_child(toast_row(entry))
-	if shown.size()>MAX_TOASTS:
+	for group in groups.slice(0,MAX_TOASTS): stack.add_child(toast_row(group))
+	if groups.size()>MAX_TOASTS:
 		var more=Button.new()
-		more.text=L.f("+%d more · open the alert inbox",shown.size()-MAX_TOASTS)
+		more.text=L.f("+%d more · open the alert inbox",shown.size()-told.size())
 		more.theme_type_variation="ChipButton"
 		more.pressed.connect(open_inbox)
 		stack.add_child(more)
@@ -131,7 +144,8 @@ func place() -> void:
 	if main.hud.speed_box.visible: y=maxf(y,main.hud.speed_box.get_global_rect().end.y+8.0)
 	if stack.position.y!=y: stack.position.y=y
 
-func toast_row(entry: Dictionary) -> Control:
+func toast_row(group: Array) -> Control:
+	var entry: Dictionary=group[0]
 	var panel=PanelContainer.new()
 	var face: StyleBoxFlat=UiTheme.panel_style(UiTheme.INK,10,UiTheme.INK,2,0)
 	face.set_content_margin_all(2)
@@ -149,14 +163,21 @@ func toast_row(entry: Dictionary) -> Control:
 	jump_link.add_theme_color_override("font_color",UiTheme.CREAM)
 	jump_link.add_theme_color_override("font_hover_color",UiTheme.FLOOR_GOLD)
 	jump_link.tooltip_text=label(entry)+"\n"+L.t("Go to the cause: opens the investigation card and centres the floor on it.")
-	jump_link.pressed.connect(func(): jump(entry))
+	if group.size()>1:
+		jump_link.text="! %s ×%d\n%s" % [L.t(entry.issue),group.size()," · ".join(group.map(func(item): return "#%02d" % (int(item.index)+1)))]
+		jump_link.tooltip_text="\n".join(group.map(label))
+	jump_link.pressed.connect(func():
+		if group.size()>1: open_inbox()
+		else: jump(entry))
 	row.add_child(jump_link)
 	var close=Button.new()
 	close.text="×"
 	close.flat=true
 	close.add_theme_color_override("font_color",UiTheme.CREAM)
 	close.tooltip_text=L.t("Dismiss this notification. It stays in the alert inbox.")
-	close.pressed.connect(func(): dismiss(entry))
+	close.pressed.connect(func():
+		for item in group: item.toast=false
+		rebuild())
 	row.add_child(close)
 	return panel
 

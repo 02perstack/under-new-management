@@ -290,6 +290,15 @@ static func num(value) -> String:
 		return text.replace(".",decimal_mark())
 	return str(value)
 
+## A number typed by a player, or null when it is none. Thousands marks count only in the language's own style and in whole
+## groups of three ("8,000", in Spanish "8.000"); any other comma or full stop is the decimal mark.
+static func typed_number(text: String) -> Variant:
+	var clean: String=text.strip_edges()
+	var mark: String="." if decimal_mark()=="," else ","
+	if RegEx.create_from_string("^-?[1-9]\\d{0,2}(\\%s\\d{3})+(\\%s\\d+)?$" % [mark,decimal_mark()]).search(clean)!=null: clean=clean.replace(mark,"")
+	clean=clean.replace(",",".")
+	return float(clean) if clean.is_valid_float() else null
+
 ## Dollar amount for display (ACC-031). English keeps the existing "$12,000" form. Spanish puts the
 ## symbol after the amount with a non-breaking space, as Spanish style guides and CLDR "es" do for
 ## every currency: "12.000 $", "-1500 $". Saves and simulation text keep plain numbers.

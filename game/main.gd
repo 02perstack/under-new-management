@@ -151,6 +151,7 @@ const Practice = preload("res://game/sim/supervised_practice.gd")
 const L = preload("res://game/ui/localization.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
+const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const WorkshopGuide=preload("res://game/ui/workshop_guide.gd")
 const InspectorHistory=preload("res://game/ui/inspector_history.gd")
@@ -898,10 +899,12 @@ func make_report_panel() -> void:
 	report_replay.hide()
 	# #327: the comparison exports moved to Menu > Debug menu.
 	var decision_button=Button.new()
+	decision_button.name="RecordExperiment"
 	decision_button.text="Record experiment decision"
 	decision_button.pressed.connect(experiment_ui.record_experiment_decision)
 	content.add_child(decision_button)
 	var trials_button=Button.new()
+	trials_button.name="RunExperiment"
 	trials_button.text="Run Ghost experiment"
 	trials_button.pressed.connect(experiment_ui.open_experiment)
 	content.add_child(trials_button)
@@ -1130,8 +1133,10 @@ func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	else:
 		model.start_business(origin_cell,next_difficulty,true)
 		Company.set_company(model.s,next_company,next_sign)
+		model.s.business[Model.ShiftProblems.KEY]={"seed":randi()} # each run meets its own problems
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
+	floor_camera.fit_site_camera()
 	business_panel.hide()
 	set_status(EMPTY_FLOOR_PROMPT if model.s.stations.is_empty() else "Business opened. Use Business for contracts, coaching, delegation and expansion.")
 	refresh()
@@ -1156,6 +1161,8 @@ func business_action(method: String) -> void:
 		placement_tool.cancel_tool()
 		business_panel.hide()
 		save_game(3)
+		var known: String=ShiftProblemCard.today(model)
+		if not known.is_empty(): set_status(known)
 		if not shift_rituals.pending().is_empty(): shift_rituals.show_handover()
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
@@ -1317,6 +1324,8 @@ func refresh() -> void:
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,chapter_commitment(chapter)])
+			var known: String=ShiftProblemCard.today(model)
+			if not known.is_empty(): mission.text+="\n"+known
 		if model.is_sandbox():
 			mission.text=L.f("Practice sandbox   •   Shift %d\nThe shift closes when all orders are delivered.",b.shift)
 		# #311: a workshop case names its own workplace.

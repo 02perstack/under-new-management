@@ -12,6 +12,7 @@ const SitePlacement = preload("res://game/sim/site_placement.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
+const MAX_ZOOM = 1.5
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -719,24 +720,18 @@ func rotate_camera(step: int) -> void:
 func zoom_camera(amount: float, anchor: Vector2=middle(ZOOM_ANCHOR)) -> void:
 	# B5: keep the exact point under the cursor still, not the centre of its tile.
 	var cell: Vector2=floor_point(anchor)
-	main.zoom=clampf(main.zoom+amount,0.7,1.5)
+	main.zoom=clampf(main.zoom+amount,0.7,MAX_ZOOM)
 	main.pan+=anchor-iso(cell)
 	main.queue_redraw()
 
 
 func fit_site_camera() -> void:
-	if not main.model.s.has("site"):
-		main.zoom=DEFAULT_ZOOM
-		main.pan=Vector2.ZERO
-		main.owner_pos=Vector2(4,7)
-		main.owner_path=[]
-		return
 	var width: float=main.model.site_width()
 	var height: float=main.model.site_height()
-	main.zoom=minf(DEFAULT_ZOOM,minf(1170.0/((width+height)*31.0),520.0/((width+height)*15.5)))
+	main.zoom=minf(MAX_ZOOM,minf(1170.0/((width+height)*31.0),520.0/((width+height)*15.5)))
 	main.pan=middle(Vector2(720,490))-main.origin-Vector2((width-height)*15.5,(width+height-2.0)*7.75)*main.zoom
 	if main.wall_view.turn!=0:
 		main.wall_view.set_site(main.model.site_width(),main.model.site_height())
 		main.pan+=middle(Vector2(720,490))-iso(Vector2(width-1,height-1)*0.5)
-	main.owner_pos=Vector2(main.model.receiving_cell())
+	main.owner_pos=Vector2(main.model.receiving_cell()) if main.model.s.has("site") else Vector2(4,7)
 	main.owner_path=[]

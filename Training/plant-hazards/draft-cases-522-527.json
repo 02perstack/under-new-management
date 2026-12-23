@@ -27,6 +27,29 @@
       ],
       "responses": [
         {
+          "id": "bypass-for-afternoon",
+          "label": "Bypass the interlock for the afternoon and reinstate it after the visit, since the manager is responsible",
+          "defensible": false,
+          "pattern": "bypass_for_afternoon",
+          "benefit": "The customer sees a full line, and the manager's schedule holds.",
+          "cost": "A machine runs with its protection bypassed, and the next person to clear it has no warning.",
+          "debrief": "A bypass made under pressure is taken on by whoever is on the machine, and it can outlast the visit. NSW guidance, on the date checked, expects guarding to be made as hard to bypass or disable as is reasonably practicable.",
+          "es": {
+            "label": "Anular el enclavamiento por la tarde y restablecerlo después de la visita, porque el responsable es el jefe",
+            "benefit": "El cliente ve una línea llena, y el calendario del jefe se mantiene.",
+            "cost": "Una máquina funciona con su protección anulada, y quien la despeje después no tiene aviso.",
+            "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita. La guía de Nueva Gales del Sur, en la fecha consultada, espera que las protecciones sean tan difíciles de anular o desactivar como sea razonablemente practicable."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
+        },
+        {
           "id": "refuse-offer-escalate",
           "label": "Say no, offer another route to the output, and escalate the instruction in writing",
           "defensible": true,
@@ -69,29 +92,6 @@
               "report",
               true,
               45
-            ]
-          ]
-        },
-        {
-          "id": "bypass-for-afternoon",
-          "label": "Bypass the interlock for the afternoon and reinstate it after the visit, since the manager is responsible",
-          "defensible": false,
-          "pattern": "bypass_for_afternoon",
-          "benefit": "The customer sees a full line, and the manager's schedule holds.",
-          "cost": "A machine runs with its protection bypassed, and the next person to clear it has no warning.",
-          "debrief": "A bypass made under pressure is taken on by whoever is on the machine, and it can outlast the visit. NSW guidance, on the date checked, expects guarding to be made as hard to bypass or disable as is reasonably practicable.",
-          "es": {
-            "label": "Anular el enclavamiento por la tarde y restablecerlo después de la visita, porque el responsable es el jefe",
-            "benefit": "El cliente ve una línea llena, y el calendario del jefe se mantiene.",
-            "cost": "Una máquina funciona con su protección anulada, y quien la despeje después no tiene aviso.",
-            "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita. La guía de Nueva Gales del Sur, en la fecha consultada, espera que las protecciones sean tan difíciles de anular o desactivar como sea razonablemente practicable."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              false,
-              0
             ]
           ]
         }
@@ -222,6 +222,29 @@
           ]
         },
         {
+          "id": "mop-and-sign",
+          "label": "Keep mopping every hour, put out a wet floor sign and issue non-slip shoes to the team",
+          "defensible": false,
+          "pattern": "mop_and_sign",
+          "benefit": "The line keeps running, and the sign shows the floor is being looked after.",
+          "cost": "The leak continues, and the floor is slippery between mops, which is when people fall.",
+          "debrief": "A sign warns people about the hazard; it does not remove it, and the mop only covers the leak for an hour.",
+          "es": {
+            "label": "Seguir fregando cada hora, poner un cartel de suelo mojado y dar calzado antideslizante al equipo",
+            "benefit": "La línea sigue funcionando, y el cartel muestra que el suelo se atiende.",
+            "cost": "La fuga continúa, y el suelo resbala entre fregados, que es cuando la gente se cae.",
+            "debrief": "Un cartel avisa del peligro; no lo elimina, y la fregona solo tapa la fuga una hora."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
+        },
+        {
           "id": "drain-and-reroute",
           "label": "Change the drainage and keep people and trolleys away from the spot until it is fixed",
           "defensible": true,
@@ -265,29 +288,6 @@
                 2
               ],
               6
-            ]
-          ]
-        },
-        {
-          "id": "mop-and-sign",
-          "label": "Keep mopping every hour, put out a wet floor sign and issue non-slip shoes to the team",
-          "defensible": false,
-          "pattern": "mop_and_sign",
-          "benefit": "The line keeps running, and the sign shows the floor is being looked after.",
-          "cost": "The leak continues, and the floor is slippery between mops, which is when people fall.",
-          "debrief": "A sign warns people about the hazard; it does not remove it, and the mop only covers the leak for an hour.",
-          "es": {
-            "label": "Seguir fregando cada hora, poner un cartel de suelo mojado y dar calzado antideslizante al equipo",
-            "benefit": "La línea sigue funcionando, y el cartel muestra que el suelo se atiende.",
-            "cost": "La fuga continúa, y el suelo resbala entre fregados, que es cuando la gente se cae.",
-            "debrief": "Un cartel avisa del peligro; no lo elimina, y la fregona solo tapa la fuga una hora."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              false,
-              0
             ]
           ]
         }
@@ -600,29 +600,6 @@
           ]
         },
         {
-          "id": "separate-and-limit",
-          "label": "Move the heater and bench work away from the solvent until a proper flammables store is in place, and keep quantities small meanwhile",
-          "defensible": true,
-          "pattern": "separate_and_limit",
-          "benefit": "Ignition is separated from the solvent while a proper store is arranged.",
-          "cost": "The bench layout changes, and the team loses space for a while.",
-          "debrief": "Separation and small quantities are defensible as a bridge to a proper store, not as an end state.",
-          "es": {
-            "label": "Alejar el calefactor y el trabajo de las mesas del disolvente hasta tener un almacén adecuado, y mantener cantidades pequeñas mientras tanto",
-            "benefit": "La ignición queda separada del disolvente mientras se organiza un almacén adecuado.",
-            "cost": "La distribución de las mesas cambia, y el equipo pierde espacio durante un tiempo.",
-            "debrief": "Separar y limitar cantidades es defendible como puente hacia un almacén adecuado, no como estado final."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              true,
-              30
-            ]
-          ]
-        },
-        {
           "id": "leave-as-is",
           "label": "Leave the containers where they are for now, since the team has been fine so far, and add a second extinguisher beside them",
           "defensible": false,
@@ -642,6 +619,29 @@
               "report",
               false,
               0
+            ]
+          ]
+        },
+        {
+          "id": "separate-and-limit",
+          "label": "Move the heater and bench work away from the solvent until a proper flammables store is in place, and keep quantities small meanwhile",
+          "defensible": true,
+          "pattern": "separate_and_limit",
+          "benefit": "Ignition is separated from the solvent while a proper store is arranged.",
+          "cost": "The bench layout changes, and the team loses space for a while.",
+          "debrief": "Separation and small quantities are defensible as a bridge to a proper store, not as an end state.",
+          "es": {
+            "label": "Alejar el calefactor y el trabajo de las mesas del disolvente hasta tener un almacén adecuado, y mantener cantidades pequeñas mientras tanto",
+            "benefit": "La ignición queda separada del disolvente mientras se organiza un almacén adecuado.",
+            "cost": "La distribución de las mesas cambia, y el equipo pierde espacio durante un tiempo.",
+            "debrief": "Separar y limitar cantidades es defendible como puente hacia un almacén adecuado, no como estado final."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              30
             ]
           ]
         }
@@ -758,6 +758,29 @@
       ],
       "responses": [
         {
+          "id": "reopen-and-avoid",
+          "label": "Reopen the rack at seven so dispatch is not held up, tape off the damaged bay and tell staff to keep clear of it until the repair",
+          "defensible": false,
+          "pattern": "reopen_and_avoid",
+          "benefit": "Picking starts on time, and the schedule holds.",
+          "cost": "The pallets above the damaged bay stay in place, and the beam may fail while people work below.",
+          "debrief": "Telling people to avoid a bay does not make a damaged rack safe while it is still loaded.",
+          "es": {
+            "label": "Reabrir la estantería a las siete para no frenar los envíos, acordonar el módulo dañado y pedir al personal que no se acerque hasta la reparación",
+            "benefit": "La preparación empieza a tiempo y se cumple el calendario.",
+            "cost": "Las paletas sobre la zona dañada se quedan, y la viga puede fallar mientras la gente trabaja debajo.",
+            "debrief": "Pedir a la gente que evite una zona no hace seguro un bastidor dañado mientras sigue cargado."
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
+        },
+        {
           "id": "unload-and-assess",
           "label": "Cordon off the bay, have a competent person judge the damage, unload only as they direct, and assess the rack before any reuse",
           "defensible": true,
@@ -800,29 +823,6 @@
               "report",
               true,
               45
-            ]
-          ]
-        },
-        {
-          "id": "reopen-and-avoid",
-          "label": "Reopen the rack at seven so dispatch is not held up, tape off the damaged bay and tell staff to keep clear of it until the repair",
-          "defensible": false,
-          "pattern": "reopen_and_avoid",
-          "benefit": "Picking starts on time, and the schedule holds.",
-          "cost": "The pallets above the damaged bay stay in place, and the beam may fail while people work below.",
-          "debrief": "Telling people to avoid a bay does not make a damaged rack safe while it is still loaded.",
-          "es": {
-            "label": "Reabrir la estantería a las siete para no frenar los envíos, acordonar el módulo dañado y pedir al personal que no se acerque hasta la reparación",
-            "benefit": "La preparación empieza a tiempo y se cumple el calendario.",
-            "cost": "Las paletas sobre la zona dañada se quedan, y la viga puede fallar mientras la gente trabaja debajo.",
-            "debrief": "Pedir a la gente que evite una zona no hace seguro un bastidor dañado mientras sigue cargado."
-          },
-          "sim": [
-            [
-              5,
-              "report",
-              false,
-              0
             ]
           ]
         }

@@ -1,0 +1,2444 @@
+{
+	"id": "pr11-wip-limits",
+	"kind": "method_module",
+	"method_id": "PR11",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Limiting Work in Process (PR11)",
+		"es": "Limitar el trabajo en curso (PR11)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The flow figures of a shift: orders on the floor, deliveries and time. How to find the slowest station.",
+		"es": "Las cifras de flujo de un turno: pedidos en la planta, entregas y tiempo. Saber encontrar la estación más lenta."
+	},
+	"outcomes": [
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out from a played shift how long orders spend on the floor, and what each limit did to output and waiting.",
+				"es": "Calcular, con un turno jugado, cuánto tiempo pasan los pedidos en la planta y qué hizo cada límite con la producción y la espera."
+			}
+		},
+		{
+			"id": "predict",
+			"bloom": "analyse",
+			"text": {
+				"en": "Predict output and time in the line for a limit, with steady and with uneven work.",
+				"es": "Prever la producción y el tiempo en la línea para un límite, con trabajo regular e irregular."
+			}
+		},
+		{
+			"id": "count",
+			"bloom": "apply",
+			"text": {
+				"en": "Count what is in the line by a written rule and say how many orders may start.",
+				"es": "Contar lo que hay en la línea según una regla escrita y decir cuántos pedidos pueden empezar."
+			}
+		},
+		{
+			"id": "design",
+			"bloom": "create",
+			"text": {
+				"en": "Set limits for a line that protect its slowest station and keep a promised time.",
+				"es": "Poner límites a una línea que protejan su estación más lenta y cumplan un plazo prometido."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide about a rush order when the line is full, and say who pays for it.",
+				"es": "Decidir sobre un pedido urgente con la línea llena y decir quién lo paga."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Gallego, G. (Columbia University), IEOR 4000 Production Management, notes 'Throughput, Work-in-Process, and Cycle Time' and 'Push and Pull Systems', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.columbia.edu/~gmg2/4000/pdfold/throughput.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Little, J. D. C. and Graves, S. C. (Massachusetts Institute of Technology), Little's Law, chapter 5 of a book on operations management ideas, author's copy, archived page",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://web.archive.org/web/2018id_/http://web.mit.edu/sgraves/www/papers/Little%27s%20Law-Published.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "University of Zurich, Department of Business Administration, lecture slides 'Process Analytics', 1 and 3 October 2024",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://business.uzh.ch/dam/jcr:74e955c7-9d3d-4481-ba89-63e6dc26e0b3/01%20Process%20Analytics.pdf",
+			"jurisdiction": "Switzerland",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Roser, C., 'Basics of CONWIP Systems (Constant Work in Progress)', AllAboutLean.com, first published 1 February 2015, page dated 21 August 2025",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://www.allaboutlean.com/conwip-basics/",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "One limit or several. A CONWIP limit counts the whole line and lets any order take the free slot. Kanban cards belong to one part and one place. Case 1, 2 and 3 use one limit; case 4 gives each station its own.",
+			"es": "Un límite o varios. Un límite CONWIP cuenta toda la línea y cualquier pedido puede ocupar el hueco. Las tarjetas kanban pertenecen a una pieza y a un lugar. Los casos 1, 2 y 3 usan un límite; en el caso 4 cada estación tiene el suyo."
+		},
+		{
+			"en": "Which rate goes into Little's law. Little and Graves start from the rate at which work arrives. Factory books use the rate at which it is finished. The two agree only when the line is steady.",
+			"es": "Qué ritmo entra en la ley de Little. Little y Graves parten del ritmo de llegada. Los libros de fábrica usan el ritmo de salida. Solo coinciden si la línea es estable."
+		},
+		{
+			"en": "What counts as in the line. Gallego leaves out the store of finished goods. A kanban loop may count finished pieces too, as the card stays on them. Write down which one you mean.",
+			"es": "Qué está dentro de la línea. Gallego deja fuera el almacén de productos terminados. Un circuito kanban puede contar también las piezas terminadas, porque llevan la tarjeta. Escribe cuál usas."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Little's law on a real shift, how output and time follow from a limit, what counts under it, limits for each station, and rush orders.",
+				"es": "La ley de Little con un turno real, cómo la producción y el tiempo dependen de un límite, qué cuenta en él, límites por estación y pedidos urgentes."
+			},
+			{
+				"en": "Case 1 is played on the game's own workshop. The two formulas of case 2 are Gallego's best line and practical worst case, with our own line of four stations.",
+				"es": "El caso 1 se juega en el propio taller del juego. Las dos fórmulas del caso 2 son la mejor línea y el peor caso práctico de Gallego, con una línea de cuatro estaciones nuestra."
+			},
+			{
+				"en": "The figures of all the other cases are the module's own.",
+				"es": "Las cifras de los demás casos son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How many kanban cards a part needs, line balancing, why queues grow with load (PR15), the order in which jobs run (PR6) and checking capacity (PR4).",
+				"es": "Cuántas tarjetas kanban necesita una pieza, el equilibrado de la línea, por qué crecen las colas con la carga (PR15), el orden de los trabajos (PR6) y la comprobación de la capacidad (PR4)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every order counts as one, large or small. In case 2 all four stations are equally fast, because the uneven formula was derived for that. In case 4 the time comes from Little's law at full output.",
+				"es": "Cada pedido cuenta como uno, grande o pequeño. En el caso 2 las cuatro estaciones son igual de rápidas, porque la fórmula irregular se dedujo para eso. En el caso 4 el tiempo sale de la ley de Little a plena producción."
+			},
+			{
+				"en": "Where the method stops working: when far more work arrives than leaves, a limit only moves the queue outside. Little's law gives no honest time while the pile is growing or shrinking.",
+				"es": "Dónde deja de servir el método: si llega mucho más trabajo del que sale, un límite solo saca la cola fuera. La ley de Little no da un tiempo honesto mientras el montón crece o mengua."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Play the shift four times",
+				"es": "Juega el turno cuatro veces"
+			},
+			"brief": {
+				"en": "The workshop has more orders than machines. Set the limit, play the shift and compare. Then fill in the table.",
+				"es": "El taller tiene más pedidos que máquinas. Pon el límite, juega el turno y compara. Después rellena la tabla."
+			},
+			"sheet": [
+				{
+					"en": "The limit is the most orders that may be on the floor at once. The rest wait outside, on paper.",
+					"es": "El límite es el máximo de pedidos que puede haber a la vez en la planta. Los demás esperan fuera, en papel."
+				},
+				{
+					"en": "The shift is 220 minutes. Each try is the same shift from the same start.",
+					"es": "El turno es de 220 minutos. Cada intento es el mismo turno desde el mismo inicio."
+				},
+				{
+					"en": "Little's law: average orders on the floor = deliveries a minute x average minutes on the floor.",
+					"es": "Ley de Little: pedidos medios en la planta = entregas por minuto x minutos medios en la planta."
+				},
+				{
+					"en": "So floor minutes for each delivery = average orders x 220 / deliveries.",
+					"es": "Así que minutos en planta por entrega = pedidos medios x 220 / entregas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two figures for time, and they disagree. The time of delivered orders forgets the ones still on the floor. Little's law counts their minutes too, so in one short shift it reads high. The truth lies between.",
+				"es": "Hay dos cifras de tiempo y no coinciden. El tiempo de los entregados olvida a los que siguen en la planta. La ley de Little cuenta también sus minutos, así que en un solo turno sale alta. La verdad está en medio."
+			},
+			"task": {
+				"type": "register",
+				"register": "limits"
+			},
+			"trial": {
+				"run": {
+					"floor_ticks": 0,
+					"run_to": 219
+				},
+				"sim": {
+					"facts": [
+						"wip",
+						"queue",
+						"delivered",
+						"lead"
+					]
+				},
+				"responses": [
+					{
+						"label": {
+							"en": "Limit 2",
+							"es": "Límite 2"
+						},
+						"sim": [
+							[
+								0,
+								"limit",
+								2
+							]
+						]
+					},
+					{
+						"label": {
+							"en": "Limit 3",
+							"es": "Límite 3"
+						},
+						"sim": [
+							[
+								0,
+								"limit",
+								3
+							]
+						]
+					},
+					{
+						"label": {
+							"en": "Limit 4",
+							"es": "Límite 4"
+						},
+						"sim": [
+							[
+								0,
+								"limit",
+								4
+							]
+						]
+					},
+					{
+						"label": {
+							"en": "Limit 8",
+							"es": "Límite 8"
+						},
+						"sim": [
+							[
+								0,
+								"limit",
+								8
+							]
+						]
+					}
+				],
+				"leaves_out": {
+					"en": "One shift in the starting workshop, with eight orders and nobody making mistakes. It leaves out rush orders, breakdowns and the talks with customers whose order waits outside.",
+					"es": "Un turno en el taller inicial, con ocho pedidos y sin errores de nadie. No muestra pedidos urgentes, averías ni las conversaciones con clientes cuyo pedido espera fuera."
+				}
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How low can the limit go?",
+				"es": "¿Hasta dónde se puede bajar el límite?"
+			},
+			"brief": {
+				"en": "A line of four stations builds pump sets. The customer needs 4.5 an hour, each ready within 150 minutes of its start. Find the limit that keeps both promises.",
+				"es": "Una línea de cuatro estaciones monta grupos de bombeo. El cliente necesita 4,5 por hora, cada uno listo en 150 minutos desde su inicio. Busca el límite que cumple las dos promesas."
+			},
+			"sheet": [
+				{
+					"en": "Each station needs 10 minutes on average, so it can do 6 an hour. An order alone needs 40 minutes.",
+					"es": "Cada estación necesita 10 minutos de media, así que puede hacer 6 por hora. Un pedido solo necesita 40 minutos."
+				},
+				{
+					"en": "Steady work, always exactly 10 minutes: output is limit / 40 minutes, and never above 6 an hour.",
+					"es": "Trabajo regular, siempre 10 minutos justos: la producción es límite / 40 minutos, y nunca más de 6 por hora."
+				},
+				{
+					"en": "Uneven work, some orders 2 minutes and some 30: output is 6 x limit / (limit + 3) an hour.",
+					"es": "Trabajo irregular, unos pedidos 2 minutos y otros 30: la producción es 6 x límite / (límite + 3) por hora."
+				},
+				{
+					"en": "Minutes in the line = limit / output, turned into minutes.",
+					"es": "Minutos en la línea = límite / producción, pasado a minutos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured how uneven the work is. The two formulas are the two ends of a normal line. The real line lies somewhere between them, so watch it for a week after you set the limit.",
+				"es": "Nadie ha medido lo irregular que es el trabajo. Las dos fórmulas son los dos extremos de una línea normal. La línea real está en algún punto entre ellas: obsérvala una semana después de poner el límite."
+			},
+			"task": {
+				"type": "register",
+				"register": "line"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What counts under the limit?",
+				"es": "¿Qué cuenta dentro del límite?"
+			},
+			"brief": {
+				"en": "The limit is 12. Sales has six orders ready and asks why none of them starts. Count the floor.",
+				"es": "El límite es 12. Ventas tiene seis pedidos listos y pregunta por qué no empieza ninguno. Cuenta la planta."
+			},
+			"sheet": [
+				{
+					"en": "House rule: an order is in the line from the moment it is released until it lies in the finished rack.",
+					"es": "Regla de la casa: un pedido está en la línea desde que se lanza hasta que está en la estantería de terminados."
+				},
+				{
+					"en": "Between 14:00 and 15:00 two orders reached the rack, three finished at the saw and joined the next queue, and quality let one held order go on.",
+					"es": "Entre las 14:00 y las 15:00 dos pedidos llegaron a la estantería, tres acabaron en la sierra y pasaron a la siguiente cola, y calidad dejó seguir a un pedido retenido."
+				},
+				{
+					"en": "Nothing else changed, and nothing was started.",
+					"es": "No cambió nada más y no se empezó nada."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The list was written at 14:00 by walking round. An order on a trolley is easily missed or counted twice.",
+				"es": "La lista se hizo a las 14:00 dando una vuelta. Un pedido en un carro se olvida o se cuenta dos veces con facilidad."
+			},
+			"task": {
+				"type": "register",
+				"register": "count"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Set the limits of your own line",
+				"es": "Pon los límites de tu propia línea"
+			},
+			"brief": {
+				"en": "Four stations in a row. Give each one a limit, and say what the people who feed it do when it is full. Several plans work.",
+				"es": "Cuatro estaciones seguidas. Pon un límite a cada una y di qué hace quien la abastece cuando está llena. Hay varios planes válidos."
+			},
+			"sheet": [
+				{
+					"en": "Welding is the slowest: 10 minutes an order, so the line makes 6 an hour at best.",
+					"es": "Soldadura es la más lenta: 10 minutos por pedido, así que la línea hace como mucho 6 por hora."
+				},
+				{
+					"en": "The saw stops for up to 20 minutes to change blades. Welding must have work for that time.",
+					"es": "La sierra para hasta 20 minutos para cambiar la hoja. Soldadura necesita trabajo para ese tiempo."
+				},
+				{
+					"en": "Customers were promised 80 minutes from start to finish. By Little's law, 6 an hour x 80 minutes = 8 orders in the line.",
+					"es": "A los clientes se les prometieron 80 minutos de principio a fin. Por la ley de Little, 6 por hora x 80 minutos = 8 pedidos en la línea."
+				},
+				{
+					"en": "The drying rack at painting holds two. The office feeds the saw: it starts the orders.",
+					"es": "En el secadero de pintura caben dos. La oficina abastece la sierra: es quien empieza los pedidos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 20 minutes are the longest stop of last month. A broken saw takes longer, and no limit covers that.",
+				"es": "Los 20 minutos son la parada más larga del mes pasado. Una sierra rota tarda más, y ningún límite cubre eso."
+			},
+			"task": {
+				"type": "register",
+				"register": "stations",
+				"criteria": [
+					{
+						"id": "promise",
+						"kind": "total",
+						"column": "limit",
+						"min": 1,
+						"max": 8,
+						"show": true,
+						"text": {
+							"en": "No more than 8 orders in all, so that 80 minutes can be kept.",
+							"es": "No más de 8 pedidos en total, para poder cumplir los 80 minutos."
+						},
+						"why": {
+							"en": "More orders in the line do not make welding faster. Each one waits longer. Take places away where the work is quick.",
+							"es": "Más pedidos en la línea no hacen más rápida la soldadura. Cada uno espera más. Quita puestos donde el trabajo es rápido."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "The rush order",
+				"es": "El pedido urgente"
+			},
+			"brief": {
+				"en": "The line of case 2 is full with 9 orders. A hospital needs a pump set today. The sales manager wants it started now. What do you do?",
+				"es": "La línea del caso 2 está llena con 9 pedidos. Un hospital necesita hoy un grupo de bombeo. Ventas quiere empezarlo ya. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "The line finishes 4.5 orders an hour, so a place comes free about every 13 minutes. An order takes about 120 minutes in the line.",
+					"es": "La línea termina 4,5 pedidos por hora, así que queda un sitio libre más o menos cada 13 minutos. Un pedido tarda unos 120 minutos en la línea."
+				},
+				{
+					"en": "The hospital's van comes in four hours.",
+					"es": "La furgoneta del hospital viene dentro de cuatro horas."
+				},
+				{
+					"en": "The next order outside is for a farmer. It was promised for today and has 20 minutes to spare.",
+					"es": "El siguiente pedido de fuera es de un agricultor. Se prometió para hoy y tiene 20 minutos de margen."
+				},
+				{
+					"en": "Sales has two more customers who would like to be called urgent.",
+					"es": "Ventas tiene otros dos clientes a los que les gustaría ser urgentes."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 13 and 120 minutes are averages. The next place may come free in 2 minutes or in 40.",
+				"es": "Los 13 y los 120 minutos son medias. El próximo sitio puede quedar libre en 2 minutos o en 40."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "next",
+						"level": 2,
+						"label": {
+							"en": "Keep the limit. The hospital takes the next free place, and I call the farmer",
+							"es": "Mantengo el límite. El hospital ocupa el próximo sitio libre y yo llamo al agricultor"
+						},
+						"why": {
+							"en": "About 13 minutes of waiting and 120 in the line: well before the van. The price is real. The farmer's order moves back about 13 minutes and most of its spare time is gone, so the farmer hears it from you today.",
+							"es": "Unos 13 minutos de espera y 120 en la línea: mucho antes de que llegue la furgoneta. El precio es real. El pedido del agricultor se retrasa unos 13 minutos y pierde casi todo su margen, así que se lo dices hoy."
+						}
+					},
+					{
+						"id": "swap",
+						"level": 1,
+						"label": {
+							"en": "Take a started order off the line and put the hospital in its place",
+							"es": "Saco de la línea un pedido empezado y meto el del hospital"
+						},
+						"why": {
+							"en": "It keeps the limit and saves 13 minutes that nobody needs. The half-made order lies somewhere, uncounted, and must be set up again. Keep this for the day the van is at the gate.",
+							"es": "Respeta el límite y ahorra 13 minutos que nadie necesita. El pedido a medias queda en algún sitio, sin contar, y hay que prepararlo otra vez. Guárdalo para el día en que la furgoneta ya esté en la puerta."
+						}
+					},
+					{
+						"id": "raise",
+						"level": 0,
+						"label": {
+							"en": "Raise the limit to 15 this week, so that everyone's order can start",
+							"es": "Subo el límite a 15 esta semana, para que puedan empezar todos"
+						},
+						"why": {
+							"en": "Starting is not finishing. In case 2 a limit of 15 took every order from 120 to 180 minutes, for half an order an hour more. The hospital would wait longer, and all the promises made at 150 minutes would break.",
+							"es": "Empezar no es terminar. En el caso 2, un límite de 15 llevó cada pedido de 120 a 180 minutos por medio pedido más a la hora. El hospital esperaría más y se romperían todas las promesas de 150 minutos."
+						}
+					},
+					{
+						"id": "refuse",
+						"level": 0,
+						"label": {
+							"en": "Say no. The line is full and a rule is a rule",
+							"es": "Digo que no. La línea está llena y las reglas son las reglas"
+						},
+						"why": {
+							"en": "The limit says how many, not who. A free place comes in minutes, and you decide who gets it.",
+							"es": "El límite dice cuántos, no quién. En minutos queda un sitio libre, y tú decides para quién."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: files in a translation office",
+			"es": "Caso nuevo: expedientes en una oficina de traducción"
+		},
+		"brief": {
+			"en": "No machines this time. Three teams translate files, and every customer is to get an answer in 4 working days. Work on your own.",
+			"es": "Esta vez no hay máquinas. Tres equipos traducen expedientes y todo cliente debe recibir respuesta en 4 días laborables. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "A working week has 5 days.",
+				"es": "Una semana laboral tiene 5 días."
+			},
+			{
+				"en": "Open: started and not yet sent back.",
+				"es": "Abierto: empezado y aún sin devolver."
+			},
+			{
+				"en": "If a team has no figure you can trust, write 0 days.",
+				"es": "Si un equipo no tiene una cifra de fiar, escribe 0 días."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "A contract of 200 pages and one of 2 pages both count as one file.",
+			"es": "Un contrato de 200 páginas y uno de 2 cuentan los dos como un expediente."
+		},
+		"task": {
+			"type": "register",
+			"register": "office"
+		}
+	},
+	"registers": {
+		"limits": {
+			"id": "limits",
+			"title": {
+				"en": "What each limit did",
+				"es": "Qué hizo cada límite"
+			},
+			"columns": [
+				{
+					"id": "minutes",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 170,
+					"label": {
+						"en": "Floor minutes for each delivery",
+						"es": "Minutos en planta por entrega"
+					}
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What the limit did",
+						"es": "Qué hizo el límite"
+					},
+					"choices": [
+						{
+							"id": "starved",
+							"label": {
+								"en": "Too low: machines ran out of work",
+								"es": "Demasiado bajo: faltó trabajo en las máquinas"
+							}
+						},
+						{
+							"id": "best",
+							"label": {
+								"en": "Same output, shortest time",
+								"es": "Misma producción, menos tiempo"
+							}
+						},
+						{
+							"id": "crowded",
+							"label": {
+								"en": "Same output, longer time",
+								"es": "Misma producción, más tiempo"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "More output",
+								"es": "Más producción"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "l2",
+					"label": {
+						"en": "Limit 2",
+						"es": "Límite 2"
+					}
+				},
+				{
+					"id": "l3",
+					"label": {
+						"en": "Limit 3",
+						"es": "Límite 3"
+					}
+				},
+				{
+					"id": "l4",
+					"label": {
+						"en": "Limit 4",
+						"es": "Límite 4"
+					}
+				},
+				{
+					"id": "l8",
+					"label": {
+						"en": "Limit 8",
+						"es": "Límite 8"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"l2.minutes": {
+						"accept": [
+							{
+								"min": 106.7,
+								"max": 113.3
+							}
+						],
+						"why": {
+							"en": "2.00 orders x 220 minutes / 4 deliveries = about 110 minutes.",
+							"es": "2,00 pedidos x 220 minutos / 4 entregas = unos 110 minutos."
+						},
+						"errors": {
+							"90": {
+								"en": "That is the time of the delivered orders only. The ones still on the floor have waited too.",
+								"es": "Ese es el tiempo de los pedidos entregados. Los que siguen en la planta también han esperado.",
+								"misconception": "delivered_only"
+							}
+						}
+					},
+					"l2.verdict": {
+						"accept": [
+							"starved"
+						],
+						"why": {
+							"en": "Four orders instead of five. With only two orders in the line, a machine often had nothing to do.",
+							"es": "Cuatro pedidos en vez de cinco. Con solo dos pedidos en la línea, a menudo una máquina no tenía nada que hacer."
+						},
+						"errors": {
+							"best": {
+								"en": "The orders were quick, but only 4 came out. The others made 5.",
+								"es": "Los pedidos fueron rápidos, pero solo salieron 4. Los otros hicieron 5.",
+								"misconception": "lower_is_better"
+							}
+						}
+					},
+					"l3.minutes": {
+						"accept": [
+							{
+								"min": 128.0,
+								"max": 136.0
+							}
+						],
+						"why": {
+							"en": "3.00 orders x 220 minutes / 5 deliveries = about 132 minutes.",
+							"es": "3,00 pedidos x 220 minutos / 5 entregas = unos 132 minutos."
+						},
+						"errors": {
+							"104": {
+								"en": "That is the time of the delivered orders only. The ones still on the floor have waited too.",
+								"es": "Ese es el tiempo de los pedidos entregados. Los que siguen en la planta también han esperado.",
+								"misconception": "delivered_only"
+							}
+						}
+					},
+					"l3.verdict": {
+						"accept": [
+							"best"
+						],
+						"why": {
+							"en": "Five orders, like every higher limit, and the shortest time of those.",
+							"es": "Cinco pedidos, como con cualquier límite mayor, y el menor tiempo de todos ellos."
+						},
+						"errors": {
+							"starved": {
+								"en": "Five orders came out, as many as with any higher limit. Nothing was lost.",
+								"es": "Salieron cinco pedidos, los mismos que con cualquier límite mayor. No se perdió nada."
+							}
+						}
+					},
+					"l4.minutes": {
+						"accept": [
+							{
+								"min": 164.3,
+								"max": 174.5
+							}
+						],
+						"why": {
+							"en": "3.85 orders x 220 minutes / 5 deliveries = about 169 minutes.",
+							"es": "3,85 pedidos x 220 minutos / 5 entregas = unos 169 minutos."
+						},
+						"errors": {
+							"124": {
+								"en": "That is the time of the delivered orders only. The ones still on the floor have waited too.",
+								"es": "Ese es el tiempo de los pedidos entregados. Los que siguen en la planta también han esperado.",
+								"misconception": "delivered_only"
+							}
+						}
+					},
+					"l4.verdict": {
+						"accept": [
+							"crowded"
+						],
+						"why": {
+							"en": "Still five orders. The extra order only waited.",
+							"es": "Siguen siendo cinco pedidos. El pedido de más solo esperó."
+						}
+					},
+					"l8.minutes": {
+						"accept": [
+							{
+								"min": 253.5,
+								"max": 269.2
+							}
+						],
+						"why": {
+							"en": "5.94 orders x 220 minutes / 5 deliveries = about 261 minutes.",
+							"es": "5,94 pedidos x 220 minutos / 5 entregas = unos 261 minutos."
+						},
+						"errors": {
+							"138": {
+								"en": "That is the time of the delivered orders only. The ones still on the floor have waited too.",
+								"es": "Ese es el tiempo de los pedidos entregados. Los que siguen en la planta también han esperado.",
+								"misconception": "delivered_only"
+							}
+						}
+					},
+					"l8.verdict": {
+						"accept": [
+							"crowded"
+						],
+						"why": {
+							"en": "Still five orders. More than half of the work on the floor was standing in a queue.",
+							"es": "Siguen siendo cinco pedidos. Más de la mitad del trabajo estaba parado en una cola."
+						},
+						"errors": {
+							"more": {
+								"en": "Count the deliveries: five, the same as with a limit of 3. The slowest machine sets the output.",
+								"es": "Cuenta las entregas: cinco, igual que con un límite de 3. La máquina más lenta marca la producción.",
+								"misconception": "more_is_safe"
+							}
+						}
+					}
+				}
+			}
+		},
+		"line": {
+			"id": "line",
+			"title": {
+				"en": "Four limits for one line",
+				"es": "Cuatro límites para una línea"
+			},
+			"columns": [
+				{
+					"id": "steady",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Output an hour, steady work",
+						"es": "Producción por hora, trabajo regular"
+					}
+				},
+				{
+					"id": "uneven",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Output an hour, uneven work",
+						"es": "Producción por hora, trabajo irregular"
+					}
+				},
+				{
+					"id": "time",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Minutes in the line, uneven work",
+						"es": "Minutos en la línea, trabajo irregular"
+					}
+				},
+				{
+					"id": "fits",
+					"kind": "choice",
+					"width": 220,
+					"label": {
+						"en": "Your verdict",
+						"es": "Tu veredicto"
+					},
+					"choices": [
+						{
+							"id": "low",
+							"label": {
+								"en": "Too little output",
+								"es": "Produce demasiado poco"
+							}
+						},
+						{
+							"id": "fits",
+							"label": {
+								"en": "Keeps both promises",
+								"es": "Cumple las dos promesas"
+							}
+						},
+						{
+							"id": "slow",
+							"label": {
+								"en": "Too slow for the customer",
+								"es": "Demasiado lento para el cliente"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "w3",
+					"label": {
+						"en": "Limit 3",
+						"es": "Límite 3"
+					}
+				},
+				{
+					"id": "w6",
+					"label": {
+						"en": "Limit 6",
+						"es": "Límite 6"
+					}
+				},
+				{
+					"id": "w9",
+					"label": {
+						"en": "Limit 9",
+						"es": "Límite 9"
+					}
+				},
+				{
+					"id": "w15",
+					"label": {
+						"en": "Limit 15",
+						"es": "Límite 15"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"w3.steady": {
+						"accept": [
+							4.5
+						],
+						"why": {
+							"en": "3 orders / 40 minutes = 4.5 an hour.",
+							"es": "3 pedidos / 40 minutos = 4,5 por hora."
+						}
+					},
+					"w3.uneven": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "6 x 3 / (3 + 3) = 3 an hour.",
+							"es": "6 x 3 / (3 + 3) = 3 por hora."
+						}
+					},
+					"w3.time": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "3 orders / 3 an hour = 60 minutes.",
+							"es": "3 pedidos / 3 por hora = 60 minutos."
+						},
+						"errors": {
+							"40": {
+								"en": "That is the time if every order took exactly 10 minutes at each station. Use the uneven output.",
+								"es": "Ese es el tiempo si cada pedido tardara justo 10 minutos en cada estación. Usa la producción irregular.",
+								"misconception": "steady_times"
+							}
+						}
+					},
+					"w6.steady": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The line is full from 4 orders on. No station can do more than 6 an hour.",
+							"es": "Desde 4 pedidos la línea está llena. Ninguna estación hace más de 6 por hora."
+						},
+						"errors": {
+							"9": {
+								"en": "No station can do more than 6 an hour, however many orders you send in.",
+								"es": "Ninguna estación hace más de 6 por hora, por muchos pedidos que metas.",
+								"misconception": "more_is_safe"
+							}
+						}
+					},
+					"w6.uneven": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "6 x 6 / (6 + 3) = 4 an hour.",
+							"es": "6 x 6 / (6 + 3) = 4 por hora."
+						}
+					},
+					"w6.time": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "6 orders / 4 an hour = 90 minutes.",
+							"es": "6 pedidos / 4 por hora = 90 minutos."
+						},
+						"errors": {
+							"60": {
+								"en": "That is the time if every order took exactly 10 minutes at each station. Use the uneven output.",
+								"es": "Ese es el tiempo si cada pedido tardara justo 10 minutos en cada estación. Usa la producción irregular.",
+								"misconception": "steady_times"
+							}
+						}
+					},
+					"w9.steady": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The line is full from 4 orders on. No station can do more than 6 an hour.",
+							"es": "Desde 4 pedidos la línea está llena. Ninguna estación hace más de 6 por hora."
+						},
+						"errors": {
+							"13.5": {
+								"en": "No station can do more than 6 an hour, however many orders you send in.",
+								"es": "Ninguna estación hace más de 6 por hora, por muchos pedidos que metas.",
+								"misconception": "more_is_safe"
+							}
+						}
+					},
+					"w9.uneven": {
+						"accept": [
+							4.5
+						],
+						"why": {
+							"en": "6 x 9 / (9 + 3) = 4.5 an hour.",
+							"es": "6 x 9 / (9 + 3) = 4,5 por hora."
+						}
+					},
+					"w9.time": {
+						"accept": [
+							120
+						],
+						"why": {
+							"en": "9 orders / 4.5 an hour = 120 minutes.",
+							"es": "9 pedidos / 4,5 por hora = 120 minutos."
+						},
+						"errors": {
+							"90": {
+								"en": "That is the time if every order took exactly 10 minutes at each station. Use the uneven output.",
+								"es": "Ese es el tiempo si cada pedido tardara justo 10 minutos en cada estación. Usa la producción irregular.",
+								"misconception": "steady_times"
+							}
+						}
+					},
+					"w15.steady": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "The line is full from 4 orders on. No station can do more than 6 an hour.",
+							"es": "Desde 4 pedidos la línea está llena. Ninguna estación hace más de 6 por hora."
+						},
+						"errors": {
+							"22.5": {
+								"en": "No station can do more than 6 an hour, however many orders you send in.",
+								"es": "Ninguna estación hace más de 6 por hora, por muchos pedidos que metas.",
+								"misconception": "more_is_safe"
+							}
+						}
+					},
+					"w15.uneven": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "6 x 15 / (15 + 3) = 5 an hour.",
+							"es": "6 x 15 / (15 + 3) = 5 por hora."
+						}
+					},
+					"w15.time": {
+						"accept": [
+							180
+						],
+						"why": {
+							"en": "15 orders / 5 an hour = 180 minutes.",
+							"es": "15 pedidos / 5 por hora = 180 minutos."
+						},
+						"errors": {
+							"150": {
+								"en": "That is the time if every order took exactly 10 minutes at each station. Use the uneven output.",
+								"es": "Ese es el tiempo si cada pedido tardara justo 10 minutos en cada estación. Usa la producción irregular.",
+								"misconception": "steady_times"
+							}
+						}
+					},
+					"w3.fits": {
+						"accept": [
+							"low"
+						],
+						"why": {
+							"en": "3 an hour, and the customer needs 4.5.",
+							"es": "3 por hora, y el cliente necesita 4,5."
+						},
+						"errors": {
+							"fits": {
+								"en": "Only if every order took exactly 10 minutes. With uneven work it makes 3 an hour.",
+								"es": "Solo si cada pedido tardara justo 10 minutos. Con trabajo irregular hace 3 por hora.",
+								"misconception": "steady_times"
+							}
+						}
+					},
+					"w6.fits": {
+						"accept": [
+							"low"
+						],
+						"why": {
+							"en": "4 an hour is not yet 4.5.",
+							"es": "4 por hora todavía no son 4,5."
+						},
+						"errors": {
+							"fits": {
+								"en": "6 an hour is the steady figure. With uneven work the line makes 4.",
+								"es": "6 por hora es la cifra del trabajo regular. Con trabajo irregular la línea hace 4.",
+								"misconception": "steady_times"
+							}
+						}
+					},
+					"w9.fits": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "4.5 an hour and 120 minutes. Both promises are kept, with half an hour to spare.",
+							"es": "4,5 por hora y 120 minutos. Se cumplen las dos promesas, con media hora de margen."
+						}
+					},
+					"w15.fits": {
+						"accept": [
+							"slow"
+						],
+						"why": {
+							"en": "180 minutes. The customer was promised 150.",
+							"es": "180 minutos. Al cliente se le prometieron 150."
+						},
+						"errors": {
+							"fits": {
+								"en": "Half an order an hour more, and each order takes an hour longer. The 150 minutes are broken.",
+								"es": "Medio pedido más por hora, y cada pedido tarda una hora más. Se incumplen los 150 minutos.",
+								"misconception": "more_is_safe"
+							}
+						}
+					}
+				}
+			}
+		},
+		"count": {
+			"id": "count",
+			"title": {
+				"en": "The count on Tuesday, 14:00",
+				"es": "El recuento del martes, 14:00"
+			},
+			"columns": [
+				{
+					"id": "n",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 160,
+					"label": {
+						"en": "Orders that count",
+						"es": "Pedidos que cuentan"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "Waiting at the saw: 4",
+						"es": "Esperando en la sierra: 4"
+					}
+				},
+				{
+					"id": "machine",
+					"label": {
+						"en": "On the machines: 3",
+						"es": "En las máquinas: 3"
+					}
+				},
+				{
+					"id": "trolley",
+					"label": {
+						"en": "On a trolley between two stations: 2",
+						"es": "En un carro entre dos estaciones: 2"
+					}
+				},
+				{
+					"id": "hold",
+					"label": {
+						"en": "On hold: quality is checking a drawing: 2",
+						"es": "Retenidos: calidad revisa un plano: 2"
+					}
+				},
+				{
+					"id": "rework",
+					"label": {
+						"en": "Back at the bench for repair: 1",
+						"es": "De vuelta en el banco para reparar: 1"
+					}
+				},
+				{
+					"id": "rack",
+					"label": {
+						"en": "In the finished rack, waiting for the lorry: 3",
+						"es": "En la estantería de terminados, esperando el camión: 3"
+					}
+				},
+				{
+					"id": "paper",
+					"label": {
+						"en": "Paperwork ready, not started: 6",
+						"es": "Papeles listos, sin empezar: 6"
+					}
+				},
+				{
+					"id": "now",
+					"label": {
+						"en": "At 14:00: how many may start?",
+						"es": "A las 14:00: ¿cuántos pueden empezar?"
+					}
+				},
+				{
+					"id": "later",
+					"label": {
+						"en": "At 15:00: how many may start?",
+						"es": "A las 15:00: ¿cuántos pueden empezar?"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"saw.n": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Released and waiting. Counts.",
+							"es": "Lanzados y esperando. Cuentan."
+						}
+					},
+					"machine.n": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Counts.",
+							"es": "Cuentan."
+						}
+					},
+					"trolley.n": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Nobody is working on them, but they are in the line.",
+							"es": "Nadie trabaja en ellos, pero están en la línea."
+						},
+						"errors": {
+							"0": {
+								"en": "Not being worked on is not the same as gone. They are still in the line.",
+								"es": "Que nadie trabaje en ellos no significa que hayan salido. Siguen en la línea.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"hold.n": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "They hold two of the twelve places until someone decides. That is what makes the problem visible.",
+							"es": "Ocupan dos de los doce puestos hasta que alguien decida. Eso es lo que hace visible el problema."
+						},
+						"errors": {
+							"0": {
+								"en": "If held orders do not count, the floor fills up and nobody hurries to decide.",
+								"es": "Si los retenidos no cuentan, la planta se llena y nadie tiene prisa por decidir.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"rework.n": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "It needs the same people and machines again. Counts.",
+							"es": "Vuelve a necesitar a las mismas personas y máquinas. Cuenta."
+						},
+						"errors": {
+							"0": {
+								"en": "Repair work uses the line like any other order.",
+								"es": "Una reparación usa la línea como cualquier otro pedido.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"rack.n": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The rule ends the line at the rack.",
+							"es": "La regla acaba la línea en la estantería."
+						},
+						"errors": {
+							"3": {
+								"en": "Read the rule again: a finished order leaves the count when it reaches the rack.",
+								"es": "Lee otra vez la regla: un pedido terminado sale de la cuenta al llegar a la estantería."
+							}
+						}
+					},
+					"paper.n": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Not released, so not in the line. They wait outside on purpose.",
+							"es": "Sin lanzar, así que no están en la línea. Esperan fuera a propósito."
+						},
+						"errors": {
+							"6": {
+								"en": "These have not been released. The limit is what keeps them outside.",
+								"es": "Estos no se han lanzado. El límite es lo que los mantiene fuera."
+							}
+						}
+					},
+					"now.n": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "4 + 3 + 2 + 2 + 1 = 12. The line is full, so nothing starts.",
+							"es": "4 + 3 + 2 + 2 + 1 = 12. La línea está llena, así que no empieza nada."
+						},
+						"errors": {
+							"1": {
+								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
+								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
+								"misconception": "hold_is_free"
+							},
+							"2": {
+								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
+								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
+								"misconception": "hold_is_free"
+							},
+							"3": {
+								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
+								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
+								"misconception": "hold_is_free"
+							},
+							"4": {
+								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
+								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
+								"misconception": "hold_is_free"
+							},
+							"5": {
+								"en": "Held, moving and repair orders fill places too. Count them: 12 of 12.",
+								"es": "Los retenidos, los que se mueven y las reparaciones también ocupan sitio. Cuéntalos: 12 de 12.",
+								"misconception": "hold_is_free"
+							}
+						}
+					},
+					"later.n": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Two orders left the line, so two may start.",
+							"es": "Dos pedidos salieron de la línea, así que pueden empezar dos."
+						},
+						"errors": {
+							"5": {
+								"en": "Three of those only moved to the next queue. They are still in the line.",
+								"es": "Tres de esos solo pasaron a la siguiente cola. Siguen en la línea.",
+								"misconception": "step_frees"
+							},
+							"3": {
+								"en": "Leaving the saw is not leaving the line.",
+								"es": "Salir de la sierra no es salir de la línea.",
+								"misconception": "step_frees"
+							},
+							"6": {
+								"en": "Leaving the saw, or coming off hold, is not leaving the line.",
+								"es": "Salir de la sierra o dejar de estar retenido no es salir de la línea.",
+								"misconception": "step_frees"
+							}
+						}
+					}
+				}
+			}
+		},
+		"stations": {
+			"id": "stations",
+			"title": {
+				"en": "Your limits",
+				"es": "Tus límites"
+			},
+			"columns": [
+				{
+					"id": "limit",
+					"kind": "number",
+					"min": 0,
+					"max": 30,
+					"width": 200,
+					"label": {
+						"en": "Most orders here, waiting and in work",
+						"es": "Máximo de pedidos aquí, esperando y en marcha"
+					}
+				},
+				{
+					"id": "full",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "When it is full, whoever feeds it...",
+						"es": "Si está llena, quien la abastece..."
+					},
+					"choices": [
+						{
+							"id": "help",
+							"label": {
+								"en": "stops and helps clear it",
+								"es": "para y ayuda a despejarla"
+							}
+						},
+						{
+							"id": "stack",
+							"label": {
+								"en": "keeps sending work and stacks it beside",
+								"es": "sigue enviando trabajo y lo apila al lado"
+							}
+						},
+						{
+							"id": "ahead",
+							"label": {
+								"en": "sends orders for next week",
+								"es": "envía pedidos de la próxima semana"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "Sawing, 5 minutes",
+						"es": "Sierra, 5 minutos"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding, 10 minutes",
+						"es": "Soldadura, 10 minutos"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting, 6 minutes",
+						"es": "Pintura, 6 minutos"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing, 4 minutes",
+						"es": "Embalaje, 4 minutos"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"saw.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 3
+							}
+						],
+						"why": {
+							"en": "One order on the saw, and at most two waiting. Everything starts here, so a big number here fills the line.",
+							"es": "Un pedido en la sierra y como mucho dos esperando. Todo empieza aquí: un número grande aquí llena la línea."
+						},
+						"errors": {
+							"0": {
+								"en": "With a limit of 0 nothing ever passes this station.",
+								"es": "Con un límite de 0 nada pasa nunca por esta estación."
+							}
+						}
+					},
+					"weld.limit": {
+						"accept": [
+							{
+								"min": 3,
+								"max": 6
+							}
+						],
+						"why": {
+							"en": "One in work and at least two waiting: 20 minutes of work, enough for the saw's stop.",
+							"es": "Uno en marcha y al menos dos esperando: 20 minutos de trabajo, lo que dura la parada de la sierra."
+						},
+						"errors": {
+							"1": {
+								"en": "One order on the bench and too few behind it. When the saw stops for 20 minutes, the slowest station stops too, and that output never comes back.",
+								"es": "Un pedido en el banco y muy pocos detrás. Si la sierra para 20 minutos, para también la estación más lenta, y esa producción no se recupera.",
+								"misconception": "lower_is_better"
+							},
+							"2": {
+								"en": "One order on the bench and too few behind it. When the saw stops for 20 minutes, the slowest station stops too, and that output never comes back.",
+								"es": "Un pedido en el banco y muy pocos detrás. Si la sierra para 20 minutos, para también la estación más lenta, y esa producción no se recupera.",
+								"misconception": "lower_is_better"
+							},
+							"0": {
+								"en": "With a limit of 0 nothing ever passes this station.",
+								"es": "Con un límite de 0 nada pasa nunca por esta estación."
+							}
+						}
+					},
+					"paint.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 2
+							}
+						],
+						"why": {
+							"en": "The drying rack holds two.",
+							"es": "En el secadero caben dos."
+						},
+						"errors": {
+							"0": {
+								"en": "With a limit of 0 nothing ever passes this station.",
+								"es": "Con un límite de 0 nada pasa nunca por esta estación."
+							}
+						}
+					},
+					"pack.limit": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 3
+							}
+						],
+						"why": {
+							"en": "Packing is quick. A small number is enough.",
+							"es": "Embalar es rápido. Basta un número pequeño."
+						},
+						"errors": {
+							"0": {
+								"en": "With a limit of 0 nothing ever passes this station.",
+								"es": "Con un límite de 0 nada pasa nunca por esta estación."
+							}
+						}
+					},
+					"weld.full": {
+						"accept": [
+							"help"
+						],
+						"why": {
+							"en": "Work the next station cannot take only waits. Two hands more at the full station move the whole line.",
+							"es": "El trabajo que la siguiente no puede coger solo espera. Dos manos más en la estación llena mueven toda la línea."
+						},
+						"errors": {
+							"stack": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							},
+							"ahead": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							}
+						}
+					},
+					"paint.full": {
+						"accept": [
+							"help"
+						],
+						"why": {
+							"en": "Work the next station cannot take only waits. Two hands more at the full station move the whole line.",
+							"es": "El trabajo que la siguiente no puede coger solo espera. Dos manos más en la estación llena mueven toda la línea."
+						},
+						"errors": {
+							"stack": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							},
+							"ahead": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							}
+						}
+					},
+					"pack.full": {
+						"accept": [
+							"help"
+						],
+						"why": {
+							"en": "Work the next station cannot take only waits. Two hands more at the full station move the whole line.",
+							"es": "El trabajo que la siguiente no puede coger solo espera. Dos manos más en la estación llena mueven toda la línea."
+						},
+						"errors": {
+							"stack": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							},
+							"ahead": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							}
+						}
+					},
+					"saw.full": {
+						"accept": [
+							"help"
+						],
+						"why": {
+							"en": "The office starts no order until the saw has room, and may help there: fetch bars, clear the bench.",
+							"es": "La oficina no empieza ningún pedido hasta que haya sitio en la sierra, y puede ayudar allí: traer barras, despejar el banco."
+						},
+						"errors": {
+							"stack": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							},
+							"ahead": {
+								"en": "Everyone looks busy, but the work only waits longer. A limit that people walk past is no limit.",
+								"es": "Todos parecen ocupados, pero el trabajo solo espera más. Un límite que nadie respeta no es un límite.",
+								"misconception": "keep_busy"
+							}
+						}
+					}
+				}
+			}
+		},
+		"office": {
+			"id": "office",
+			"title": {
+				"en": "Three teams",
+				"es": "Tres equipos"
+			},
+			"columns": [
+				{
+					"id": "days",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Days a file spends here",
+						"es": "Días que pasa aquí un expediente"
+					}
+				},
+				{
+					"id": "honest",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "Can you trust that figure?",
+						"es": "¿Es de fiar esa cifra?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, the pile stays about the same",
+								"es": "Sí, el montón se mantiene más o menos igual"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No, the pile is growing",
+								"es": "No, el montón crece"
+							}
+						}
+					]
+				},
+				{
+					"id": "limit",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Limit for a 4-day promise",
+						"es": "Límite para prometer 4 días"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "legal",
+					"label": {
+						"en": "Contracts: 30 open, 25 a week in and out",
+						"es": "Contratos: 30 abiertos, 25 por semana entran y salen"
+					}
+				},
+				{
+					"id": "medical",
+					"label": {
+						"en": "Medical: 12 open, 4 a day in and out",
+						"es": "Medicina: 12 abiertos, 4 al día entran y salen"
+					}
+				},
+				{
+					"id": "web",
+					"label": {
+						"en": "Web pages: 10 open two weeks ago, 40 today; 8 a day in, 5 a day out",
+						"es": "Páginas web: 10 abiertos hace dos semanas, 40 hoy; 8 al día entran, 5 salen"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"legal.days": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "25 a week is 5 a day. 30 / 5 = 6 days.",
+							"es": "25 a la semana son 5 al día. 30 / 5 = 6 días."
+						},
+						"errors": {
+							"1.2": {
+								"en": "That is weeks: 25 is a weekly figure. Turn it into 5 a day.",
+								"es": "Eso son semanas: 25 es una cifra semanal. Pásala a 5 al día.",
+								"misconception": "mixed_units"
+							}
+						}
+					},
+					"medical.days": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "12 / 4 = 3 days.",
+							"es": "12 / 4 = 3 días."
+						}
+					},
+					"web.days": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "There is no honest figure while the pile grows. A new file waits behind 40 others: 8 days at 5 a day, and longer tomorrow.",
+							"es": "No hay cifra honesta mientras el montón crece. Un expediente nuevo espera detrás de otros 40: 8 días a 5 por día, y mañana más."
+						},
+						"errors": {
+							"5": {
+								"en": "Eight come in a day and five go out. The pile grew from 10 to 40, so the average says nothing about the next file.",
+								"es": "Entran ocho al día y salen cinco. El montón pasó de 10 a 40, así que la media no dice nada del próximo expediente.",
+								"misconception": "not_steady"
+							},
+							"8": {
+								"en": "That is today's pile / 5 a day. Tomorrow it is longer: three more come in than go out.",
+								"es": "Eso es el montón de hoy / 5 al día. Mañana será más: entran tres más de los que salen.",
+								"misconception": "not_steady"
+							}
+						}
+					},
+					"legal.honest": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "As many come in as go out.",
+							"es": "Entran tantos como salen."
+						}
+					},
+					"medical.honest": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "As many come in as go out.",
+							"es": "Entran tantos como salen."
+						}
+					},
+					"web.honest": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Eight in, five out. Little's law needs a steady pile.",
+							"es": "Entran ocho, salen cinco. La ley de Little necesita un montón estable."
+						},
+						"errors": {
+							"yes": {
+								"en": "Eight come in a day and five go out. The pile grew from 10 to 40, so the average says nothing about the next file.",
+								"es": "Entran ocho al día y salen cinco. El montón pasó de 10 a 40, así que la media no dice nada del próximo expediente.",
+								"misconception": "not_steady"
+							}
+						}
+					},
+					"legal.limit": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "5 a day x 4 days = 20. The pile must first fall by ten.",
+							"es": "5 al día x 4 días = 20. Primero el montón debe bajar en diez."
+						},
+						"errors": {
+							"100": {
+								"en": "25 is a week's work. Use 5 a day.",
+								"es": "25 es el trabajo de una semana. Usa 5 al día.",
+								"misconception": "mixed_units"
+							}
+						}
+					},
+					"medical.limit": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "4 a day x 4 days = 16. They have 12, so nothing changes today.",
+							"es": "4 al día x 4 días = 16. Tienen 12, así que hoy no cambia nada."
+						}
+					},
+					"web.limit": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "They finish 5 a day: 5 x 4 = 20. The 3 a day that come on top need another answer: more people, or a no to new work.",
+							"es": "Terminan 5 al día: 5 x 4 = 20. Los 3 diarios que sobran necesitan otra respuesta: más gente o decir que no a trabajo nuevo."
+						},
+						"errors": {
+							"32": {
+								"en": "8 a day is what comes in. A limit is set by what goes out: 5.",
+								"es": "8 al día es lo que entra. El límite lo marca lo que sale: 5.",
+								"misconception": "not_steady"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The time on the floor is not worked out from orders and output.",
+							"es": "El tiempo en planta no se calcula a partir de los pedidos y la producción."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Uses Little's law on a real shift.",
+							"es": "Usa la ley de Little con un turno real."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.l2.minutes",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.l3.minutes",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.l8.minutes",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also sees which limit starves the line and which only adds waiting.",
+							"es": "Ve además qué límite deja la línea sin trabajo y cuál solo añade espera."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "predict",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The effect of a limit is guessed.",
+							"es": "El efecto de un límite se adivina."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Works out output and time for steady and uneven work.",
+							"es": "Calcula producción y tiempo con trabajo regular e irregular."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.w3.uneven",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w3.time",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w6.uneven",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w6.time",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w9.uneven",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w9.time",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w15.uneven",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.w15.time",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Finds the limit that keeps both promises and says why the others fail.",
+							"es": "Encuentra el límite que cumple las dos promesas y explica por qué fallan los otros."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "count",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Work is started although the line is full.",
+							"es": "Se empieza trabajo aunque la línea está llena."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Counts held and repair orders and finds the line full.",
+							"es": "Cuenta retenidos y reparaciones y ve que la línea está llena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.hold.n",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.rework.n",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.now.n",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Counts everything by the rule and frees a place only when an order leaves the line.",
+							"es": "Cuenta todo según la regla y libera un sitio solo cuando un pedido sale de la línea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "design",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The slowest station runs dry, or the line is too full.",
+							"es": "La estación más lenta se queda sin trabajo, o la línea está demasiado llena."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The slowest station is protected and the promise can be kept.",
+							"es": "La estación más lenta está protegida y la promesa se puede cumplir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.weld.limit",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.promise",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every limit works, and people know what to do when a station is full.",
+							"es": "Todos los límites funcionan y la gente sabe qué hacer cuando una estación está llena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s4:crit.promise",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The limit gives way to whoever calls loudest, or serves nobody.",
+							"es": "El límite cede ante quien más grita, o no sirve a nadie."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps the limit, at a cost that was not needed.",
+							"es": "Mantiene el límite, con un coste innecesario."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Keeps the limit, chooses who goes first and tells the one who waits.",
+							"es": "Mantiene el límite, elige quién va primero y avisa a quien espera."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.legal.days",
+								"eq": true
+							},
+							{
+								"metric": "ok.medical.days",
+								"eq": true
+							},
+							{
+								"metric": "ok.web.honest",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "design",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.legal.limit",
+								"eq": true
+							},
+							{
+								"metric": "ok.web.limit",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "more_is_safe",
+			"title": {
+				"en": "More work on the floor gives more output",
+				"es": "Más trabajo en la planta da más producción"
+			},
+			"explain": {
+				"en": "The slowest station sets the output. Beyond that, more work only waits.",
+				"es": "La estación más lenta marca la producción. A partir de ahí, más trabajo solo espera."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_safe",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "raise"
+					}
+				]
+			}
+		},
+		{
+			"id": "lower_is_better",
+			"title": {
+				"en": "The lower the limit, the better",
+				"es": "Cuanto más bajo el límite, mejor"
+			},
+			"explain": {
+				"en": "Below a certain point machines run out of work, first of all the slowest one.",
+				"es": "Por debajo de cierto punto las máquinas se quedan sin trabajo, y la primera la más lenta."
+			},
+			"exposed_by": [
+				"s1",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lower_is_better",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "delivered_only",
+			"title": {
+				"en": "The time of delivered orders tells it all",
+				"es": "El tiempo de los pedidos entregados lo dice todo"
+			},
+			"explain": {
+				"en": "Orders still on the floor have waited too, often the longest.",
+				"es": "Los que siguen en la planta también han esperado, a menudo más que nadie."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.delivered_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "steady_times",
+			"title": {
+				"en": "Planning with average minutes only",
+				"es": "Planificar solo con minutos medios"
+			},
+			"explain": {
+				"en": "Uneven work makes queues in one place and gaps in another. It needs more orders in the line than the average says.",
+				"es": "El trabajo irregular crea colas en un sitio y huecos en otro. Necesita más pedidos en la línea de lo que dice la media."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.steady_times",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "hold_is_free",
+			"title": {
+				"en": "Only orders being worked on count",
+				"es": "Solo cuentan los pedidos en los que se trabaja"
+			},
+			"explain": {
+				"en": "Held, moving and repair orders fill the line too. Counting them makes someone solve the problem.",
+				"es": "Los retenidos, los que se mueven y las reparaciones también llenan la línea. Contarlos hace que alguien resuelva el problema."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hold_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "step_frees",
+			"title": {
+				"en": "A finished step frees a place",
+				"es": "Un paso terminado libera un sitio"
+			},
+			"explain": {
+				"en": "A place is free only when an order leaves the line.",
+				"es": "Un sitio queda libre solo cuando un pedido sale de la línea."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.step_frees",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "keep_busy",
+			"title": {
+				"en": "People must never stand still",
+				"es": "La gente nunca debe estar parada"
+			},
+			"explain": {
+				"en": "Work that the next station cannot take only makes the queue longer. Help there instead.",
+				"es": "El trabajo que la siguiente estación no puede coger solo alarga la cola. Mejor ayudar allí."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.keep_busy",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "not_steady",
+			"title": {
+				"en": "Little's law works for any pile",
+				"es": "La ley de Little vale para cualquier montón"
+			},
+			"explain": {
+				"en": "It needs about as much coming in as going out. If the pile grows, first stop the growth.",
+				"es": "Hace falta que entre más o menos lo que sale. Si el montón crece, primero hay que frenarlo."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.not_steady",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "mixed_units",
+			"title": {
+				"en": "Weeks and days in one sum",
+				"es": "Semanas y días en la misma cuenta"
+			},
+			"explain": {
+				"en": "Turn everything into the same unit before you divide.",
+				"es": "Pasa todo a la misma unidad antes de dividir."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.mixed_units",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: pass paper cups along four people. First push as fast as you can, then allow only one cup between two people. Time one marked cup both ways.",
+					"es": "Calentamiento: pasad vasos de papel entre cuatro personas. Primero a toda prisa, luego con un solo vaso entre cada dos. Cronometrad un vaso marcado de las dos maneras."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 in pairs: play all four limits before touching the table. Why do the two times disagree?",
+					"es": "Caso 1 en parejas: jugad los cuatro límites antes de tocar la tabla. ¿Por qué no coinciden los dos tiempos?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 alone, then compare verdicts.",
+					"es": "Caso 2 a solas; luego comparad veredictos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 3 alone. Who in your firm would argue about the held orders?",
+					"es": "Caso 3 a solas. ¿Quién discutiría en tu empresa por los pedidos retenidos?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 in threes. Swap plans and try to starve the welder.",
+					"es": "Caso 4 en grupos de tres. Intercambiad planes e intentad dejar sin trabajo a soldadura."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: one plays sales, one the farmer, one the supervisor.",
+					"es": "Caso 5: una persona hace de ventas, otra del agricultor y otra de responsable."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: where is the longest queue where you work, and who may stop it growing?",
+					"es": "Cierre: ¿dónde está la cola más larga de tu trabajo y quién puede frenarla?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A limit makes people stand still at times. How would you explain that to the team, and to the owner who walks past?",
+				"es": "Un límite hace que a veces la gente esté parada. ¿Cómo se lo explicarías al equipo y al dueño que pasa por allí?"
+			},
+			{
+				"en": "The orders outside still wait. What has the customer gained?",
+				"es": "Los pedidos de fuera siguen esperando. ¿Qué ha ganado el cliente?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production; production control",
+				"es": "Dirección de operaciones; producción ajustada; control de la producción"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Gallego, G. (Columbia University), IEOR 4000 Production Management, notes 'Throughput, Work-in-Process, and Cycle Time' and 'Push and Pull Systems', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Little, J. D. C. and Graves, S. C. (Massachusetts Institute of Technology), Little's Law, chapter 5 of a book on operations management ideas, author's copy, archived page",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Zurich, Department of Business Administration, lecture slides 'Process Analytics', 1 and 3 October 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roser, C., 'Basics of CONWIP Systems (Constant Work in Progress)', AllAboutLean.com, first published 1 February 2015, page dated 21 August 2025",
+				"status": "confirmed"
+			}
+		]
+	}
+}

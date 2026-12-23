@@ -1,0 +1,2713 @@
+{
+	"id": "wa5-stock-rotation",
+	"kind": "method_module",
+	"method_id": "WA5",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Rotating Stock by Date (WA5)",
+		"es": "Rotación de existencias por fecha (WA5)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Stock counts you can trust (SU17). Adding and subtracting over several days. Pick places (WA1) help but are not needed.",
+		"es": "Recuentos fiables (SU17). Sumar y restar durante varios días. Los sitios de picking (WA1) ayudan, pero no hacen falta."
+	},
+	"outcomes": [
+		{
+			"id": "calc",
+			"bloom": "apply",
+			"text": {
+				"en": "Follow lots over time and work out how much reaches its date unsold.",
+				"es": "Seguir lotes en el tiempo y calcular cuánto caduca sin vender."
+			}
+		},
+		{
+			"id": "rules",
+			"bloom": "analyse",
+			"text": {
+				"en": "Pick one order by arrival and by date, and show what each rule loses.",
+				"es": "Coger un pedido por llegada y por fecha, y mostrar qué pierde cada regla."
+			}
+		},
+		{
+			"id": "place",
+			"bloom": "apply",
+			"text": {
+				"en": "Put goods away so that the earliest date can go out first.",
+				"es": "Guardar el género de modo que la fecha más cercana pueda salir primero."
+			}
+		},
+		{
+			"id": "ahead",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find today what will not be sold in time, with the days the customer wants.",
+				"es": "Encontrar hoy lo que no se venderá a tiempo, contando los días que pide el cliente."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan which lot goes to which customer, so that orders are complete and as little as possible is lost.",
+				"es": "Planificar qué lote va a qué cliente para que los pedidos vayan completos y se pierda lo menos posible."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what to do with goods near their date, and defend the cost.",
+				"es": "Decidir qué hacer con lo que está a punto de caducar y defender su coste."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Pauls-Worm, K. G. J. (Wageningen University), Inventory control for a perishable product with non-stationary demand, PhD thesis, 2016, ISBN 978-94-6257-850-0, section 2.5 and tables 2.3 and 2.4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://edepot.wur.nl/385217",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Hertog, M. L. A. T. M., Uysal, I., McCarthy, U., Verlinden, B. M. and Nicolaï, B. M. (KU Leuven and others), Shelf life modelling for first-expired-first-out warehouse management, Philosophical Transactions of the Royal Society A 372, 20130306, 2014",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4006170/",
+			"jurisdiction": "Belgium",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Jedermann, R., Nicometo, M., Uysal, I. and Lang, W. (University of Bremen and others), Reducing food losses by intelligent food logistics, Philosophical Transactions of the Royal Society A 372, 20130302, 2014",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4006167/",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Farrington, J. M. (University College London), Machine learning and GPU-accelerated computing applied to platelet inventory management in a hospital blood bank, PhD thesis, 22 December 2024, chapter 5",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://discovery.ucl.ac.uk/id/eprint/10204427/1/Farrington_thesis.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 1.2, 5.1.1 and 6.4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.warehouse-science.com/book/editions/wh-sci-0.98.1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Hamilton, A. (University of New Hampshire Extension), The Importance of Stock Rotation, 12 August 2025",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://extension.unh.edu/node/22504",
+			"jurisdiction": "United States",
+			"checked": "2026-12-22"
+		},
+		{
+			"cite": "Food Safety Authority of Ireland, Shelf-life: Best before and Use by Dates, web page",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.fsai.ie/Business-Advice/Running-a-Food-Business/Food-Safety-and-Hygiene/Shelf-life/Shelf-life-Best-before-and-Use-by-Dates",
+			"jurisdiction": "Ireland",
+			"checked": "2026-12-22"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "One name, two rules. The New Hampshire page calls it FIFO and tells you to use the closest date first. Hertog and others keep the names apart: FIFO goes by arrival, FEFO by the date. This module and the game keep them apart too.",
+			"es": "Un nombre, dos reglas. La página de New Hampshire lo llama FIFO y pide usar primero la fecha más cercana. Hertog y otros separan los nombres: FIFO va por llegada y FEFO, por fecha. Este módulo y el juego también."
+		},
+		{
+			"en": "Is the oldest always first? Farrington shows that oldest first can waste blood platelets when some come back unused. Jedermann and others add that customers may want different quality, so one rule for all may not be the best.",
+			"es": "¿Siempre primero lo más viejo? Farrington muestra que así se pueden perder plaquetas cuando algunas vuelven sin usar. Jedermann y otros añaden que cada cliente puede querer otra calidad, así que una regla para todos quizá no sea la mejor."
+		},
+		{
+			"en": "Must the oldest go out first at any price? When Pauls-Worm lets her model mix the ages, the plan costs a little less (45,968 against 46,358), with the same waste. She still prefers one clear rule, because people have to work with it.",
+			"es": "¿Tiene que salir primero lo más viejo a cualquier precio? Cuando Pauls-Worm deja que su modelo mezcle edades, el plan cuesta algo menos (45.968 frente a 46.358) y se tira lo mismo. Aun así prefiere una regla clara, porque la gente tiene que trabajar con ella."
+		},
+		{
+			"en": "Is the printed date enough? The food safety authority goes by the printed date. Hertog and others say that goods which arrive together can differ, because one stood warmer than the other.",
+			"es": "¿Basta la fecha impresa? La autoridad alimentaria se guía por la fecha impresa. Hertog y otros dicen que lo que llega a la vez puede ser distinto, porque uno pasó más calor que otro."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Taking goods by arrival and by date, putting them away, looking ahead, planning lots for customers, and goods near their date.",
+				"es": "Coger por llegada y por fecha, guardar, mirar adelante, planificar lotes para clientes y tratar lo que está a punto de caducar."
+			},
+			{
+				"en": "The first three answers of case 1 are printed in table 2.3 of the Wageningen thesis. All other figures are the module's own.",
+				"es": "Las tres primeras respuestas del caso 1 están impresas en la tabla 2.3 de la tesis de Wageningen. Las demás cifras son propias del módulo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Counting stock (SU17), how much to buy (SU1), recalls, food law beyond the two kinds of date, and medical rules for blood.",
+				"es": "Contar existencias (SU17), cuánto comprar (SU1), retiradas de producto, las leyes de alimentos más allá de los dos tipos de fecha y las normas médicas de la sangre."
+			},
+			{
+				"en": "FIFO in the accounts. That is a rule for the value of stock in the books. Which box goes out of the door is a different question.",
+				"es": "El FIFO de la contabilidad. Es una regla para el valor de las existencias en los libros. Qué caja sale por la puerta es otra cuestión."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Goods are good until the last day and worthless after it. Really, quality falls little by little, and faster in the heat.",
+				"es": "El género vale hasta el último día y nada después. En realidad la calidad baja poco a poco, y más deprisa con calor."
+			},
+			{
+				"en": "Orders and sales are fixed, so the same plan always gives the same result. A lot keeps one date for all its boxes.",
+				"es": "Los pedidos y las ventas son fijos: el mismo plan da siempre el mismo resultado. Todas las cajas de un lote tienen la misma fecha."
+			},
+			{
+				"en": "Where the method stops working: when too much comes in. No order of picking can sell what nobody wants. Then buy or make less.",
+				"es": "Dónde deja de servir el método: cuando entra demasiado. Ningún orden de salida vende lo que nadie quiere. Entonces hay que comprar o fabricar menos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What is left when the date comes",
+				"es": "Qué queda cuando llega la fecha"
+			},
+			"brief": {
+				"en": "A plant makes a fresh sauce. It can be sold in the period in which it is made and in the two after that. Then the rest is thrown away. The oldest always goes out first. Follow the stock.",
+				"es": "Una planta hace una salsa fresca. Se puede vender en el periodo en que se hace y en los dos siguientes. Después se tira lo que quede. Siempre sale primero la más vieja. Sigue las existencias."
+			},
+			"sheet": [
+				{
+					"en": "Period 1: 2,941 boxes are made and 1,900 are sold.",
+					"es": "Periodo 1: se hacen 2.941 cajas y se venden 1.900."
+				},
+				{
+					"en": "Period 2: 470 more are made and 950 are sold.",
+					"es": "Periodo 2: se hacen 470 más y se venden 950."
+				},
+				{
+					"en": "Period 3: nothing is made and 40 are sold.",
+					"es": "Periodo 3: no se hace nada y se venden 40."
+				},
+				{
+					"en": "Period 4: 275 are made and 80 are sold.",
+					"es": "Periodo 4: se hacen 275 y se venden 80."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The sales are forecasts. Real sales can easily be a third higher or lower.",
+				"es": "Las ventas son previsiones. Las reales pueden ser fácilmente un tercio mayores o menores."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "left",
+						"label": {
+							"en": "Boxes of period 1 left after period 2",
+							"es": "Cajas del periodo 1 que quedan tras el periodo 2"
+						},
+						"expect": {
+							"value": 91
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "2,941 - 1,900 - 950 = 91. The oldest went first, so the 470 new ones are untouched.",
+							"es": "2.941 - 1.900 - 950 = 91. Salió primero lo más viejo, así que las 470 nuevas siguen enteras."
+						},
+						"errors": [
+							{
+								"near": 561,
+								"tolerance": 0,
+								"misconception": "all_one_pile",
+								"why": {
+									"en": "That is all stock, 91 old and 470 new. Keep the batches apart: they do not end on the same day.",
+									"es": "Eso son todas las existencias: 91 viejas y 470 nuevas. Separa los lotes: no caducan el mismo día."
+								}
+							}
+						]
+					},
+					{
+						"id": "waste3",
+						"label": {
+							"en": "Boxes thrown away after period 3",
+							"es": "Cajas que se tiran tras el periodo 3"
+						},
+						"expect": {
+							"value": 51
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "91 - 40 = 51. After period 3 nobody may buy them.",
+							"es": "91 - 40 = 51. Tras el periodo 3 ya no se pueden vender."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "all_one_pile",
+								"why": {
+									"en": "The 91 boxes of period 1 end now, and only 40 are sold.",
+									"es": "Las 91 cajas del periodo 1 caducan ahora y solo se venden 40."
+								}
+							}
+						]
+					},
+					{
+						"id": "waste4",
+						"label": {
+							"en": "Boxes thrown away after period 4",
+							"es": "Cajas que se tiran tras el periodo 4"
+						},
+						"expect": {
+							"value": 390
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "The 470 boxes of period 2 end after period 4. 470 - 80 = 390.",
+							"es": "Las 470 cajas del periodo 2 caducan tras el periodo 4. 470 - 80 = 390."
+						},
+						"errors": [
+							{
+								"near": 350,
+								"tolerance": 0,
+								"misconception": "all_one_pile",
+								"why": {
+									"en": "You took 40 from the 470 in period 3. Those 40 came from the older 91.",
+									"es": "Has quitado 40 de las 470 en el periodo 3. Esas 40 salieron de las 91 más viejas."
+								}
+							}
+						]
+					},
+					{
+						"id": "share",
+						"label": {
+							"en": "Part of the 470 boxes that is thrown away, in %",
+							"es": "Parte de las 470 cajas que se tira, en %"
+						},
+						"expect": {
+							"value": 82.979
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "390 / 470 = 83%. Going out in the right order was not enough: too much was made.",
+							"es": "390 / 470 = 83 %. Salir en buen orden no bastó: se hizo demasiado."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "One order, two rules",
+				"es": "Un pedido, dos reglas"
+			},
+			"brief": {
+				"en": "It is day 5. A customer wants 50 boxes. Pick them once in the order of arrival and once in the order of the dates. Then see what is lost.",
+				"es": "Es el día 5. Un cliente quiere 50 cajas. Cógelas una vez por orden de llegada y otra por orden de fecha. Después mira qué se pierde."
+			},
+			"sheet": [
+				{
+					"en": "A lot is goods made together, with one date.",
+					"es": "Un lote es género hecho a la vez, con una sola fecha."
+				},
+				{
+					"en": "\"Good to day 12\" means that day 12 is the last good day.",
+					"es": "«Vale hasta 12» quiere decir que el día 12 es el último día bueno."
+				},
+				{
+					"en": "By arrival, first in goes out first: FIFO. By date, first to end goes out first: FEFO.",
+					"es": "Por llegada, lo primero que entra sale primero: FIFO. Por fecha, lo primero que caduca sale primero: FEFO."
+				},
+				{
+					"en": "Lost, by arrival: suppose you pick by arrival and sell nothing more. How many boxes of each lot have passed their date on day 13?",
+					"es": "Perdidas por llegada: imagina que coges por llegada y no vendes nada más. ¿Cuántas cajas de cada lote habrán pasado su fecha el día 13?"
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody can say when quality will decide about lot C. Do not count on it.",
+				"es": "Nadie sabe cuándo decidirá calidad sobre el lote C. No cuentes con él."
+			},
+			"task": {
+				"type": "register",
+				"register": "two"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Five loads at the door",
+				"es": "Cinco cargas en la puerta"
+			},
+			"brief": {
+				"en": "Pickers always take the box in front. So the person who puts goods away decides what goes out first. Today that is you.",
+				"es": "Quien recoge coge siempre la caja de delante. Así que decide qué sale primero quien guarda el género. Hoy eres tú."
+			},
+			"sheet": [
+				{
+					"en": "The numbers are dates. \"Old 18, new 21\": the boxes there are good to day 18, the new ones to day 21.",
+					"es": "Los números son fechas. «Viejas 18, nuevas 21»: las que hay valen hasta el día 18; las nuevas, hasta el 21."
+				},
+				{
+					"en": "Rolling lane: you fill it from behind and it rolls to the front. Drive-in lane: one opening, for in and out. Open shelf: you can reach every box.",
+					"es": "Carril de rodillos: se llena por detrás y rueda hacia delante. Carril de una boca: se entra y se sale por el mismo lado. Estante abierto: llegas a todas las cajas."
+				},
+				{
+					"en": "Two lanes are free. If one product stands in two lanes, a red card shows which lane goes first.",
+					"es": "Hay dos carriles libres. Si un producto está en dos carriles, una tarjeta roja dice cuál va primero."
+				},
+				{
+					"en": "Cheese: the logger in the truck shows 14 °C for five hours. It must stay under 5 °C.",
+					"es": "Queso: el registrador del camión marca 14 °C durante cinco horas. No debe pasar de 5 °C."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The screen shows the date of the newest delivery only. The older dates are on the boxes.",
+				"es": "La pantalla solo muestra la fecha de la última entrega. Las anteriores están en las cajas."
+			},
+			"task": {
+				"type": "register",
+				"register": "racks"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which cans will not make it?",
+				"es": "¿Qué botes no llegarán?"
+			},
+			"brief": {
+				"en": "Glue has a last good day too. It is the evening of day 20. Find today what would end up in the skip in a few weeks, while something can still be done.",
+				"es": "La cola también tiene un último día bueno. Es la noche del día 20. Encuentra hoy lo que acabaría en la basura dentro de unas semanas, mientras aún hay remedio."
+			},
+			"sheet": [
+				{
+					"en": "Customers want ten days left on the day you ship. So the last day to ship is ten days before the last good day.",
+					"es": "Los clientes piden que queden diez días buenos el día del envío. Así que el último día de envío es diez días antes del último día bueno."
+				},
+				{
+					"en": "From day 21 on, 12 cans go out every day. The lot that ends first goes first. Cans that can no longer be shipped are set aside.",
+					"es": "Desde el día 21 salen 12 botes al día. Sale primero el lote que antes caduca. Los botes que ya no se pueden enviar se apartan."
+				},
+				{
+					"en": "Lot R was repacked yesterday, from lot A, because the cartons were wet. The new carton shows the packing day plus 60: day 79. If two lots end on the same day, ship lot A first.",
+					"es": "El lote R se reenvasó ayer, con botes del lote A, porque los cartones se mojaron. El cartón nuevo lleva el día de envasado más 60: día 79. Si dos lotes caducan a la vez, envía antes el lote A."
+				},
+				{
+					"en": "Lot N: leave the two numbers empty.",
+					"es": "Lote N: deja vacíos los dos números."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "12 a day is last month's average. If sales are slower, more stays behind than you work out here.",
+				"es": "12 al día es la media del mes pasado. Si se vende menos, quedará más de lo que calculas."
+			},
+			"task": {
+				"type": "register",
+				"register": "ahead"
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Six orders, five lots",
+				"es": "Seis pedidos, cinco lotes"
+			},
+			"brief": {
+				"en": "Plan ten days of chilled soup. Say for each order how many boxes come from which lot. Then the days run on your plan, and you see what reaches its date on your shelf. More than one plan works.",
+				"es": "Planifica diez días de sopa fría. Di cuántas cajas de cada lote van a cada pedido. Después pasan los días con tu plan y ves qué caduca en tu estante. Vale más de un plan."
+			},
+			"sheet": [
+				{
+					"en": "Lot A (40 boxes) is here on day 1. B (30) arrives on day 2, C (50) on day 3 and D (50) on day 5. You can ship a lot on the day it arrives.",
+					"es": "El lote A (40 cajas) está aquí el día 1. B (30) llega el día 2; C (50), el día 3, y D (50), el día 5. Un lote se puede enviar el mismo día que llega."
+				},
+				{
+					"en": "Lot R: 30 boxes come back from the packer on day 4. They were packed again from lot B. The new sticker says day 23.",
+					"es": "Lote R: 30 cajas vuelven del envasador el día 4. Se reenvasaron del lote B. La etiqueta nueva dice día 23."
+				},
+				{
+					"en": "\"10 days left\": on the day you ship, last good day minus today must be 10 or more. The canteen takes anything with 1 day left.",
+					"es": "«10 días»: el día del envío, último día bueno menos hoy tiene que dar 10 o más. Al comedor le basta 1 día."
+				},
+				{
+					"en": "Leave a field empty if nothing comes from that lot.",
+					"es": "Deja vacío el campo si no sale nada de ese lote."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The orders of days 9 and 10 are forecasts. And one sticker in this list is not true.",
+				"es": "Los pedidos de los días 9 y 10 son previsiones. Y una etiqueta de esta lista no dice la verdad."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"stock": {
+					"end": 14,
+					"lots": {
+						"A": {
+							"units": 40,
+							"from": 1,
+							"until": 20
+						},
+						"B": {
+							"units": 30,
+							"from": 2,
+							"until": 8
+						},
+						"R": {
+							"units": 30,
+							"from": 4,
+							"until": 8,
+							"shown": 23
+						},
+						"C": {
+							"units": 50,
+							"from": 3,
+							"until": 12
+						},
+						"D": {
+							"units": 50,
+							"from": 5,
+							"until": 24
+						}
+					},
+					"orders": {
+						"d2": {
+							"day": 2,
+							"units": 30,
+							"life": 1
+						},
+						"d4": {
+							"day": 4,
+							"units": 40,
+							"life": 10
+						},
+						"d6": {
+							"day": 6,
+							"units": 20,
+							"life": 1
+						},
+						"d7": {
+							"day": 7,
+							"units": 30,
+							"life": 5
+						},
+						"d9": {
+							"day": 9,
+							"units": 30,
+							"life": 10
+						},
+						"d10": {
+							"day": 10,
+							"units": 30,
+							"life": 1
+						}
+					}
+				},
+				"criteria": [
+					{
+						"id": "short",
+						"kind": "issue_lots",
+						"measure": "short",
+						"max": 0,
+						"text": {
+							"en": "Every order is complete.",
+							"es": "Todos los pedidos van completos."
+						},
+						"why": {
+							"en": "Somebody gets too little. Look which lot can still cover that order.",
+							"es": "A alguien le falta. Mira qué lote puede cubrir aún ese pedido."
+						}
+					},
+					{
+						"id": "over",
+						"kind": "issue_lots",
+						"measure": "over",
+						"max": 0,
+						"text": {
+							"en": "You only ship what is there, and no more than was ordered.",
+							"es": "Solo envías lo que hay, y no más de lo pedido."
+						},
+						"why": {
+							"en": "Some boxes are not there on that day, or nobody ordered them.",
+							"es": "Algunas cajas no están ese día, o nadie las pidió."
+						}
+					},
+					{
+						"id": "life",
+						"kind": "issue_lots",
+						"measure": "late",
+						"max": 0,
+						"slips": {
+							"past": "any_life_will_do",
+							"sticker": "new_label_new_date"
+						},
+						"text": {
+							"en": "Every box has the days left that the customer asks for.",
+							"es": "A cada caja le quedan los días que pide el cliente."
+						},
+						"why": {
+							"en": "These boxes come back: too few days are left. A new sticker does not add days. Give this customer a lot with a later date.",
+							"es": "Estas cajas vuelven: les quedan pocos días. Una etiqueta nueva no añade días. Da a este cliente un lote con fecha posterior."
+						}
+					},
+					{
+						"id": "expired",
+						"kind": "issue_lots",
+						"measure": "expired",
+						"max": 10,
+						"slips": {
+							"arrival": "arrival_is_date",
+							"sticker": "new_label_new_date"
+						},
+						"text": {
+							"en": "10 boxes or fewer reach their date on the shelf.",
+							"es": "10 cajas o menos caducan en el estante."
+						},
+						"why": {
+							"en": "Too much reaches its date. Which lot ends first, and which customer still takes it? Ten boxes were lost before you began: too much came in.",
+							"es": "Caduca demasiado. ¿Qué lote caduca antes y qué cliente aún lo acepta? Diez cajas estaban perdidas desde el principio: entró demasiado."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s6",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Twenty boxes, one day",
+				"es": "Veinte cajas, un día"
+			},
+			"brief": {
+				"en": "Twenty boxes of chilled soup are good until tomorrow, and nobody ordered them. They cost $30 each. What do you do?",
+				"es": "Veinte cajas de sopa fría valen hasta mañana y nadie las ha pedido. Costaron 30 $ cada una. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "The soup carries a \"use by\" date. After it, food law in the European Union treats the soup as unsafe. (A \"best before\" date is about quality.)",
+					"es": "La sopa lleva fecha de caducidad. Pasada esa fecha, la ley alimentaria de la Unión Europea la considera insegura. (La fecha de consumo preferente habla de calidad.)"
+				},
+				{
+					"en": "The canteen next door cooks today. It takes 12 boxes for half of what they cost.",
+					"es": "El comedor de al lado cocina hoy. Se queda 12 cajas por la mitad de lo que costaron."
+				},
+				{
+					"en": "The food bank cooks tomorrow. It takes 8 boxes and pays nothing. A driver is free.",
+					"es": "El banco de alimentos cocina mañana. Se queda 8 cajas y no paga. Hay un conductor libre."
+				},
+				{
+					"en": "The shops want ten days left. They seldom look at the dates.",
+					"es": "Las tiendas piden diez días. Casi nunca miran las fechas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The food bank said yes on the phone. Nobody has it in writing yet.",
+				"es": "El banco de alimentos dijo que sí por teléfono. Aún no lo tiene nadie por escrito."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "wait",
+						"label": {
+							"en": "Wait. An order may still come. Loss today: $0.",
+							"es": "Esperar. Aún puede llegar un pedido. Pérdida hoy: 0 $."
+						},
+						"level": 0,
+						"why": {
+							"en": "After tomorrow all 20 boxes are waste, and both kitchens have cooked something else.",
+							"es": "Pasado mañana las 20 cajas son basura, y las dos cocinas habrán cocinado otra cosa."
+						}
+					},
+					{
+						"id": "shops",
+						"label": {
+							"en": "Hide them in the order for the shops. Loss: $0.",
+							"es": "Meterlas en el pedido de las tiendas. Pérdida: 0 $."
+						},
+						"level": 0,
+						"why": {
+							"en": "The shops asked for ten days and get one. Either they notice and stop buying, or a family eats it too late.",
+							"es": "Las tiendas pidieron diez días y reciben uno. O lo notan y dejan de comprar, o una familia se la come tarde."
+						}
+					},
+					{
+						"id": "share",
+						"label": {
+							"en": "12 to the canteen, 8 to the food bank, and tell both the date. Loss: $420.",
+							"es": "12 al comedor, 8 al banco de alimentos, y decir la fecha a los dos. Pérdida: 420 $."
+						},
+						"level": 2,
+						"why": {
+							"en": "It hurts: 12 x $15 + 8 x $30 = $420. But people eat the soup while it is good, everybody knows the date, and the loss is in the books, where the buyer can see it.",
+							"es": "Duele: 12 x 15 + 8 x 30 = 420 $. Pero la sopa se come mientras vale, todos saben la fecha y la pérdida queda anotada, donde quien compra puede verla."
+						}
+					},
+					{
+						"id": "sticker",
+						"label": {
+							"en": "Print a new date, three days later. Loss: $0.",
+							"es": "Imprimir otra fecha, tres días después. Pérdida: 0 $."
+						},
+						"level": 0,
+						"why": {
+							"en": "A new sticker does not make soup safe. Somebody can get ill, and the lot number leads straight back to you.",
+							"es": "Una etiqueta nueva no hace segura la sopa. Alguien puede enfermar, y el número de lote lleva directo hasta ti."
+						}
+					},
+					{
+						"id": "bin",
+						"label": {
+							"en": "Throw all 20 away today. Loss: $600.",
+							"es": "Tirar hoy las 20. Pérdida: 600 $."
+						},
+						"level": 1,
+						"why": {
+							"en": "Safe and honest. But the soup is still good today, and you lose $180 more to feed nobody.",
+							"es": "Es seguro y honrado. Pero hoy la sopa aún vale, y pierdes 180 $ más para que no coma nadie."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the blood bank",
+			"es": "Caso nuevo: el banco de sangre"
+		},
+		"brief": {
+			"en": "Platelets stop bleeding, and they last only a few days. You share out the bags in a hospital, and some bags come back. Say which bags go where.",
+			"es": "Las plaquetas detienen hemorragias y duran pocos días. Repartes las bolsas en un hospital, y algunas vuelven. Di qué bolsas van a cada sitio."
+		},
+		"sheet": [
+			{
+				"en": "P (4 bags) and Q (6) are here on day 1. S (6) arrives on day 2 and U (6) on day 4.",
+				"es": "P (4 bolsas) y Q (6) están aquí el día 1. S (6) llega el día 2 y U (6), el día 4."
+			},
+			{
+				"en": "The theatre books 5 bags on day 2 for a long operation, just in case. They come back unused on day 4, still good, and you may give them out again from that day.",
+				"es": "El quirófano reserva 5 bolsas el día 2 para una operación larga, por si acaso. Vuelven sin usar el día 4, en buen estado, y desde ese día se pueden repartir otra vez."
+			},
+			{
+				"en": "The cancer ward needs bags with 3 days left. The others use them the same day, so the last good day is fine.",
+				"es": "Oncología necesita bolsas a las que les queden 3 días. Los demás las usan el mismo día, así que vale el último día bueno."
+			},
+			{
+				"en": "Leave a field empty if nothing comes from that donation.",
+				"es": "Deja vacío el campo si no sale nada de esa donación."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Nobody can promise that the theatre sends the bags back. For this operation it nearly always does. A real blood bank also looks at blood groups.",
+			"es": "Nadie puede prometer que el quirófano devuelva las bolsas. En esta operación casi siempre las devuelve. Un banco de sangre real mira también los grupos sanguíneos."
+		},
+		"task": {
+			"type": "register",
+			"register": "bank",
+			"stock": {
+				"end": 9,
+				"lots": {
+					"P": {
+						"units": 4,
+						"from": 1,
+						"until": 3
+					},
+					"Q": {
+						"units": 6,
+						"from": 1,
+						"until": 4
+					},
+					"S": {
+						"units": 6,
+						"from": 2,
+						"until": 6
+					},
+					"U": {
+						"units": 6,
+						"from": 4,
+						"until": 8
+					}
+				},
+				"orders": {
+					"d1": {
+						"day": 1,
+						"units": 4,
+						"life": 0
+					},
+					"d2": {
+						"day": 2,
+						"units": 5,
+						"life": 0,
+						"back": 2
+					},
+					"d3": {
+						"day": 3,
+						"units": 5,
+						"life": 0
+					},
+					"d4": {
+						"day": 4,
+						"units": 4,
+						"life": 3
+					},
+					"d5": {
+						"day": 5,
+						"units": 5,
+						"life": 0
+					},
+					"d6": {
+						"day": 6,
+						"units": 3,
+						"life": 0
+					}
+				}
+			},
+			"criteria": [
+				{
+					"id": "short",
+					"kind": "issue_lots",
+					"measure": "short",
+					"max": 0,
+					"text": {
+						"en": "Every ward gets its bags.",
+						"es": "Cada planta recibe sus bolsas."
+					},
+					"why": {
+						"en": "A patient waits. Look which donation can still cover that day.",
+						"es": "Un paciente espera. Mira qué donación puede cubrir aún ese día."
+					}
+				},
+				{
+					"id": "over",
+					"kind": "issue_lots",
+					"measure": "over",
+					"max": 0,
+					"text": {
+						"en": "You only give out bags that are there, and no more than was asked for.",
+						"es": "Solo repartes bolsas que hay, y no más de las pedidas."
+					},
+					"why": {
+						"en": "Some bags are not there on that day. Bags in the theatre are away until day 4.",
+						"es": "Algunas bolsas no están ese día. Las del quirófano no vuelven hasta el día 4."
+					}
+				},
+				{
+					"id": "life",
+					"kind": "issue_lots",
+					"measure": "late",
+					"max": 0,
+					"slips": {
+						"past": "any_life_will_do"
+					},
+					"text": {
+						"en": "Every bag has the days left that the ward asks for.",
+						"es": "A cada bolsa le quedan los días que pide la planta."
+					},
+					"why": {
+						"en": "These bags have too few days left for that ward, or their date has passed.",
+						"es": "A estas bolsas les quedan pocos días para esa planta, o su fecha ya pasó."
+					}
+				},
+				{
+					"id": "expired",
+					"kind": "issue_lots",
+					"measure": "expired",
+					"max": 1,
+					"slips": {
+						"lent": "oldest_to_standby"
+					},
+					"text": {
+						"en": "1 bag or none reaches its date.",
+						"es": "Caduca 1 bolsa o ninguna."
+					},
+					"why": {
+						"en": "Donors gave these bags for nothing. What happens to the oldest bags while they lie in the theatre for two days?",
+						"es": "Los donantes dieron estas bolsas para nada. ¿Qué les pasa a las más viejas durante los dos días que están en el quirófano?"
+					}
+				}
+			]
+		}
+	},
+	"registers": {
+		"two": {
+			"id": "two",
+			"title": {
+				"en": "Three lots",
+				"es": "Tres lotes"
+			},
+			"columns": [
+				{
+					"id": "left",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Days left",
+						"es": "Días que quedan"
+					}
+				},
+				{
+					"id": "fifo",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Take, by arrival",
+						"es": "Coger por llegada"
+					}
+				},
+				{
+					"id": "fefo",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 140,
+					"label": {
+						"en": "Take, by date",
+						"es": "Coger por fecha"
+					}
+				},
+				{
+					"id": "lost",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 160,
+					"label": {
+						"en": "Lost, by arrival",
+						"es": "Perdidas por llegada"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "A",
+					"label": {
+						"en": "A: 40 boxes, came day 1, good to day 20",
+						"es": "A: 40 cajas, llegó día 1, vale hasta 20"
+					}
+				},
+				{
+					"id": "B",
+					"label": {
+						"en": "B: 30 boxes, came day 2, good to day 12",
+						"es": "B: 30 cajas, llegó día 2, vale hasta 12"
+					}
+				},
+				{
+					"id": "C",
+					"label": {
+						"en": "C: 20 boxes, came day 3, good to day 10, on hold",
+						"es": "C: 20 cajas, llegó día 3, vale hasta 10, retenido"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"A.left": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "20 - 5 = 15 days.",
+							"es": "20 - 5 = 15 días."
+						}
+					},
+					"B.left": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "12 - 5 = 7 days.",
+							"es": "12 - 5 = 7 días."
+						}
+					},
+					"C.left": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "10 - 5 = 5 days. It is on hold, but its date runs on.",
+							"es": "10 - 5 = 5 días. Está retenido, pero su fecha sigue corriendo."
+						}
+					},
+					"A.fifo": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "A came first, so all 40 go.",
+							"es": "A llegó primero: salen las 40."
+						}
+					},
+					"B.fifo": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "A gives 40. The last 10 come from B.",
+							"es": "A da 40. Las 10 que faltan salen de B."
+						}
+					},
+					"A.fefo": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "B ends first and gives 30. The last 20 come from A.",
+							"es": "B caduca antes y da 30. Las 20 que faltan salen de A."
+						},
+						"errors": {
+							"40": {
+								"en": "A came first, but B ends eight days earlier. By date, B goes first.",
+								"es": "A llegó primero, pero B caduca ocho días antes. Por fecha, B va primero.",
+								"misconception": "arrival_is_date"
+							}
+						}
+					},
+					"B.fefo": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "Of the lots you may ship, B ends first: all 30 go.",
+							"es": "De los lotes que puedes enviar, B caduca antes: salen las 30."
+						},
+						"errors": {
+							"10": {
+								"en": "That is the order of arrival. By date, B goes first.",
+								"es": "Ese es el orden de llegada. Por fecha, B va primero.",
+								"misconception": "arrival_is_date"
+							}
+						}
+					},
+					"C.fifo": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "C is on hold. Only quality can release it.",
+							"es": "C está retenido. Solo calidad puede liberarlo."
+						},
+						"errors": {
+							"20": {
+								"en": "C has the earliest date, but quality has not released it. No rule may ship it.",
+								"es": "C tiene la fecha más cercana, pero calidad no lo ha liberado. Ninguna regla puede enviarlo.",
+								"misconception": "held_counts"
+							},
+							"10": {
+								"en": "C has the earliest date, but quality has not released it. No rule may ship it.",
+								"es": "C tiene la fecha más cercana, pero calidad no lo ha liberado. Ninguna regla puede enviarlo.",
+								"misconception": "held_counts"
+							}
+						}
+					},
+					"C.fefo": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "C is on hold. Only quality can release it.",
+							"es": "C está retenido. Solo calidad puede liberarlo."
+						},
+						"errors": {
+							"20": {
+								"en": "C has the earliest date, but quality has not released it. No rule may ship it.",
+								"es": "C tiene la fecha más cercana, pero calidad no lo ha liberado. Ninguna regla puede enviarlo.",
+								"misconception": "held_counts"
+							},
+							"10": {
+								"en": "C has the earliest date, but quality has not released it. No rule may ship it.",
+								"es": "C tiene la fecha más cercana, pero calidad no lo ha liberado. Ninguna regla puede enviarlo.",
+								"misconception": "held_counts"
+							}
+						}
+					},
+					"A.lost": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "A is good until day 20.",
+							"es": "A vale hasta el día 20."
+						}
+					},
+					"B.lost": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "30 - 10 = 20 boxes stay behind, and day 12 passes.",
+							"es": "30 - 10 = 20 cajas se quedan y pasa el día 12."
+						},
+						"errors": {
+							"0": {
+								"en": "Picking by arrival leaves 20 boxes of B. On day 13 their date has passed.",
+								"es": "Por llegada se quedan 20 cajas de B. El día 13 su fecha ha pasado.",
+								"misconception": "arrival_is_date"
+							}
+						}
+					},
+					"C.lost": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "C is still on hold when day 10 passes. All 20 are lost, whatever rule you use.",
+							"es": "C sigue retenido cuando pasa el día 10. Se pierden las 20 con cualquier regla."
+						},
+						"errors": {
+							"0": {
+								"en": "Nobody released C, and day 10 has passed.",
+								"es": "Nadie liberó C y el día 10 ya pasó."
+							}
+						}
+					}
+				}
+			}
+		},
+		"racks": {
+			"id": "racks",
+			"title": {
+				"en": "What stands at the door",
+				"es": "Lo que hay en la puerta"
+			},
+			"columns": [
+				{
+					"id": "place",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "Where the new boxes go",
+						"es": "Adónde van las nuevas"
+					},
+					"choices": [
+						{
+							"id": "behind",
+							"label": {
+								"en": "Same place, behind the old boxes",
+								"es": "Mismo sitio, detrás de las viejas"
+							}
+						},
+						{
+							"id": "front",
+							"label": {
+								"en": "Same place, in front of the old boxes",
+								"es": "Mismo sitio, delante de las viejas"
+							}
+						},
+						{
+							"id": "own",
+							"label": {
+								"en": "One of the two free lanes",
+								"es": "Uno de los dos carriles libres"
+							}
+						},
+						{
+							"id": "cage",
+							"label": {
+								"en": "Hold area",
+								"es": "Zona de retenidos"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Date that goes out next",
+						"es": "Fecha que sale primero"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "soup",
+					"label": {
+						"en": "Soup, rolling lane: old 18, new 21",
+						"es": "Sopa, carril de rodillos: viejas 18, nuevas 21"
+					}
+				},
+				{
+					"id": "sauce",
+					"label": {
+						"en": "Sauce, open shelf: old 30, new 24",
+						"es": "Salsa, estante abierto: viejas 30, nuevas 24"
+					}
+				},
+				{
+					"id": "juice",
+					"label": {
+						"en": "Juice, drive-in lane: old 16, new 25",
+						"es": "Zumo, carril de una boca: viejas 16, nuevas 25"
+					}
+				},
+				{
+					"id": "cheese",
+					"label": {
+						"en": "Cheese, rolling lane: old 17, new 19",
+						"es": "Queso, carril de rodillos: viejas 17, nuevas 19"
+					}
+				},
+				{
+					"id": "bread",
+					"label": {
+						"en": "Crackers, rolling lane: old 40, new 33",
+						"es": "Galletas, carril de rodillos: viejas 40, nuevas 33"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"soup.next": {
+						"accept": [
+							18
+						],
+						"why": {
+							"en": "The old boxes, good to day 18, still stand in front.",
+							"es": "Las viejas, que valen hasta el día 18, siguen delante."
+						},
+						"errors": {
+							"21": {
+								"en": "The new boxes end three days later. Put them behind, and 18 goes first.",
+								"es": "Las nuevas caducan tres días después. Ponlas detrás y saldrá primero 18."
+							}
+						}
+					},
+					"soup.place": {
+						"accept": [
+							"behind"
+						],
+						"why": {
+							"en": "The new boxes end later, so they stand behind. The lane rolls the old ones forward.",
+							"es": "Las nuevas caducan después, así que van detrás. El carril acerca las viejas."
+						},
+						"errors": {
+							"front": {
+								"en": "A rolling lane is filled from behind. And the new boxes end later.",
+								"es": "Un carril de rodillos se llena por detrás. Y las nuevas caducan después.",
+								"misconception": "lane_forgets"
+							},
+							"own": {
+								"en": "That works, but only two lanes are free, and two other loads need them.",
+								"es": "Funciona, pero solo hay dos carriles libres y otras dos cargas los necesitan."
+							}
+						}
+					},
+					"sauce.next": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "The new boxes end on day 24, before the old ones on day 30.",
+							"es": "Las nuevas valen hasta el día 24; las viejas, hasta el 30."
+						},
+						"errors": {
+							"30": {
+								"en": "The boxes that came last have the earlier date: day 24.",
+								"es": "Las que llegaron las últimas tienen la fecha más cercana: día 24.",
+								"misconception": "newest_behind"
+							}
+						}
+					},
+					"sauce.place": {
+						"accept": [
+							"front"
+						],
+						"why": {
+							"en": "They came last and end first. On an open shelf you can put them in front.",
+							"es": "Han llegado las últimas y caducan antes. En un estante abierto se pueden poner delante."
+						},
+						"errors": {
+							"behind": {
+								"en": "New does not mean fresh. These boxes end six days before the old ones, and someone would find them too late.",
+								"es": "Nuevo no es lo mismo que fresco. Estas cajas caducan seis días antes que las viejas y alguien las encontraría tarde.",
+								"misconception": "newest_behind"
+							},
+							"own": {
+								"en": "That works, but only two lanes are free, and two other loads need them.",
+								"es": "Funciona, pero solo hay dos carriles libres y otras dos cargas los necesitan."
+							}
+						}
+					},
+					"juice.next": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "The old boxes, good to day 16, must stay within reach.",
+							"es": "Las viejas, que valen hasta el día 16, tienen que quedar a mano."
+						},
+						"errors": {
+							"25": {
+								"en": "Then the boxes of day 16 stand shut in behind them until it is too late.",
+								"es": "Entonces las cajas del día 16 quedan encerradas detrás hasta que es tarde.",
+								"misconception": "lane_forgets"
+							}
+						}
+					},
+					"juice.place": {
+						"accept": [
+							"own"
+						],
+						"why": {
+							"en": "This lane has one opening. What goes in last comes out first, so the new boxes would shut the old ones in.",
+							"es": "Este carril tiene una sola boca. Lo último que entra es lo primero que sale, así que las nuevas encerrarían a las viejas."
+						},
+						"errors": {
+							"behind": {
+								"en": "One opening: whatever you add stands in the way, and the old boxes reach day 16 at the back.",
+								"es": "Una sola boca: lo que añadas estorba, y las viejas llegan al día 16 al fondo.",
+								"misconception": "lane_forgets"
+							},
+							"front": {
+								"en": "One opening: whatever you add stands in the way, and the old boxes reach day 16 at the back.",
+								"es": "Una sola boca: lo que añadas estorba, y las viejas llegan al día 16 al fondo.",
+								"misconception": "lane_forgets"
+							}
+						}
+					},
+					"cheese.next": {
+						"accept": [
+							17
+						],
+						"why": {
+							"en": "Until quality decides, only the old boxes go out: day 17.",
+							"es": "Mientras calidad no decida, solo salen las viejas: día 17."
+						},
+						"errors": {
+							"19": {
+								"en": "That is the date on the new boxes, and it may no longer be true.",
+								"es": "Esa es la fecha de las nuevas, y puede que ya no sea cierta."
+							}
+						}
+					},
+					"cheese.place": {
+						"accept": [
+							"cage"
+						],
+						"why": {
+							"en": "The logger shows 14 °C for five hours. The printed date holds only for goods that stayed cold. Quality decides.",
+							"es": "El registrador marca 14 °C durante cinco horas. La fecha impresa solo vale si no se rompió el frío. Decide calidad."
+						},
+						"errors": {
+							"behind": {
+								"en": "It stood warm for five hours. In a normal lane it counts as good stock, and somebody ships it.",
+								"es": "Pasó cinco horas caliente. En un carril normal cuenta como género bueno y alguien lo envía.",
+								"misconception": "held_counts"
+							},
+							"front": {
+								"en": "It stood warm for five hours. In a normal lane it counts as good stock, and somebody ships it.",
+								"es": "Pasó cinco horas caliente. En un carril normal cuenta como género bueno y alguien lo envía.",
+								"misconception": "held_counts"
+							},
+							"own": {
+								"en": "It stood warm for five hours. In a normal lane it counts as good stock, and somebody ships it.",
+								"es": "Pasó cinco horas caliente. En un carril normal cuenta como género bueno y alguien lo envía.",
+								"misconception": "held_counts"
+							}
+						}
+					},
+					"bread.next": {
+						"accept": [
+							33
+						],
+						"why": {
+							"en": "In a lane of their own the new boxes can go first: day 33.",
+							"es": "En un carril aparte pueden salir primero las nuevas: día 33."
+						},
+						"errors": {
+							"40": {
+								"en": "The boxes that came last end first: day 33.",
+								"es": "Las que llegaron las últimas caducan antes: día 33.",
+								"misconception": "newest_behind"
+							}
+						}
+					},
+					"bread.place": {
+						"accept": [
+							"own"
+						],
+						"why": {
+							"en": "The new boxes end first, but a rolling lane is filled from behind. They need their own lane, with the red card.",
+							"es": "Las nuevas caducan antes, pero el carril se llena por detrás. Necesitan uno propio, con la tarjeta roja."
+						},
+						"errors": {
+							"behind": {
+								"en": "They would roll out after the boxes of day 40, although they end seven days earlier.",
+								"es": "Saldrían después de las cajas del día 40, aunque caducan siete días antes.",
+								"misconception": "newest_behind"
+							},
+							"front": {
+								"en": "A rolling lane is filled from behind. You cannot reach the front.",
+								"es": "Un carril de rodillos se llena por detrás. No llegas al frente.",
+								"misconception": "lane_forgets"
+							}
+						}
+					}
+				}
+			}
+		},
+		"ahead": {
+			"id": "ahead",
+			"title": {
+				"en": "The glue list on the evening of day 20",
+				"es": "La lista de cola, noche del día 20"
+			},
+			"columns": [
+				{
+					"id": "last",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Last day to ship",
+						"es": "Último día de envío"
+					}
+				},
+				{
+					"id": "over",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 140,
+					"label": {
+						"en": "Cans left then",
+						"es": "Botes que quedan"
+					}
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What you do today",
+						"es": "Qué haces hoy"
+					},
+					"choices": [
+						{
+							"id": "turn",
+							"label": {
+								"en": "Ship it in its turn",
+								"es": "Enviar cuando le toque"
+							}
+						},
+						{
+							"id": "offer",
+							"label": {
+								"en": "Find another buyer now",
+								"es": "Buscar ya otro comprador"
+							}
+						},
+						{
+							"id": "stop",
+							"label": {
+								"en": "Stop it, find its date",
+								"es": "Pararlo y buscar su fecha"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "A: 60 cans, good to day 36",
+						"es": "A: 60 botes, hasta día 36"
+					}
+				},
+				{
+					"id": "r",
+					"label": {
+						"en": "R: 30 cans, new carton, day 79",
+						"es": "R: 30 botes, cartón nuevo, día 79"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "B: 80 cans, good to day 40",
+						"es": "B: 80 botes, hasta día 40"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "D: 100 cans, good to day 60",
+						"es": "D: 100 botes, hasta día 60"
+					}
+				},
+				{
+					"id": "n",
+					"label": {
+						"en": "N: 24 cans, no date to read",
+						"es": "N: 24 botes, fecha ilegible"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"a.last": {
+						"accept": [
+							26
+						],
+						"why": {
+							"en": "36 - 10 = 26.",
+							"es": "36 - 10 = 26."
+						},
+						"errors": {
+							"36": {
+								"en": "On that day the glue is still good, but the customer wants ten days left. He sends it back.",
+								"es": "Ese día la cola aún vale, pero el cliente pide diez días. La devolverá.",
+								"misconception": "any_life_will_do"
+							}
+						}
+					},
+					"r.last": {
+						"accept": [
+							26
+						],
+						"why": {
+							"en": "The glue is from lot A, good to day 36. A new carton does not make it younger: 36 - 10 = 26.",
+							"es": "La cola es del lote A, que vale hasta el día 36. Un cartón nuevo no la rejuvenece: 36 - 10 = 26."
+						},
+						"errors": {
+							"36": {
+								"en": "On that day the glue is still good, but the customer wants ten days left. He sends it back.",
+								"es": "Ese día la cola aún vale, pero el cliente pide diez días. La devolverá.",
+								"misconception": "any_life_will_do"
+							},
+							"69": {
+								"en": "Day 79 is on the new carton. The glue inside is from lot A and ends on day 36.",
+								"es": "El día 79 está en el cartón nuevo. La cola de dentro es del lote A y caduca el día 36.",
+								"misconception": "new_label_new_date"
+							},
+							"79": {
+								"en": "Day 79 is on the new carton. The glue inside is from lot A and ends on day 36.",
+								"es": "El día 79 está en el cartón nuevo. La cola de dentro es del lote A y caduca el día 36.",
+								"misconception": "new_label_new_date"
+							}
+						}
+					},
+					"b.last": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "40 - 10 = 30.",
+							"es": "40 - 10 = 30."
+						},
+						"errors": {
+							"40": {
+								"en": "On that day the glue is still good, but the customer wants ten days left. He sends it back.",
+								"es": "Ese día la cola aún vale, pero el cliente pide diez días. La devolverá.",
+								"misconception": "any_life_will_do"
+							}
+						}
+					},
+					"d.last": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "60 - 10 = 50.",
+							"es": "60 - 10 = 50."
+						},
+						"errors": {
+							"60": {
+								"en": "On that day the glue is still good, but the customer wants ten days left. He sends it back.",
+								"es": "Ese día la cola aún vale, pero el cliente pide diez días. La devolverá.",
+								"misconception": "any_life_will_do"
+							}
+						}
+					},
+					"a.over": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Days 21 to 26 sell 6 x 12 = 72. All 60 go.",
+							"es": "Del día 21 al 26 se venden 6 x 12 = 72. Salen los 60."
+						}
+					},
+					"r.over": {
+						"accept": [
+							18
+						],
+						"why": {
+							"en": "72 can go by day 26, and lot A takes 60. Of the 30, 12 go and 18 stay.",
+							"es": "Hasta el día 26 salen 72, y el lote A se lleva 60. De los 30 salen 12 y quedan 18."
+						},
+						"errors": {
+							"0": {
+								"en": "With day 79 they would all go. The glue inside ends on day 36, and only 12 more can go by day 26.",
+								"es": "Con el día 79 saldrían todos. La cola de dentro caduca el día 36, y hasta el 26 solo salen 12 más.",
+								"misconception": "new_label_new_date"
+							}
+						}
+					},
+					"b.over": {
+						"accept": [
+							32
+						],
+						"why": {
+							"en": "Lots A and R take all sales up to day 26. Days 27 to 30 sell 4 x 12 = 48. 80 - 48 = 32.",
+							"es": "Los lotes A y R se llevan las ventas hasta el día 26. Del 27 al 30 se venden 4 x 12 = 48. 80 - 48 = 32."
+						},
+						"errors": {
+							"0": {
+								"en": "10 days x 12 = 120 looks like plenty for 80. But the older lots go first and take the sales of the first six days.",
+								"es": "10 días x 12 = 120 parecen de sobra para 80. Pero antes salen los lotes más viejos, que se llevan seis días de ventas.",
+								"misconception": "lost_stock_counts"
+							},
+							"50": {
+								"en": "60 + 30 + 80 - 120 = 50 counts the 18 that stay behind from lot R once more.",
+								"es": "60 + 30 + 80 - 120 = 50 cuenta otra vez los 18 que ya se quedaron del lote R.",
+								"misconception": "lost_stock_counts"
+							},
+							"20": {
+								"en": "60 + 80 - 120 = 20 leaves out the 30 repacked cans. They end first.",
+								"es": "60 + 80 - 120 = 20 se olvida de los 30 reenvasados. Caducan antes.",
+								"misconception": "new_label_new_date"
+							}
+						}
+					},
+					"d.over": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "From day 31 to day 50, 20 x 12 = 240 can go. There are 100.",
+							"es": "Del día 31 al 50 pueden salir 20 x 12 = 240. Hay 100."
+						}
+					},
+					"a.do": {
+						"accept": [
+							"turn"
+						],
+						"why": {
+							"en": "It all goes in time. Just ship it first.",
+							"es": "Sale todo a tiempo. Basta con enviarlo primero."
+						}
+					},
+					"r.do": {
+						"accept": [
+							"offer"
+						],
+						"why": {
+							"en": "A few days before the end nobody wants them. Today there is time to find a buyer who uses them at once.",
+							"es": "A pocos días del final no los quiere nadie. Hoy aún hay tiempo de buscar a quien los gaste enseguida."
+						},
+						"errors": {
+							"turn": {
+								"en": "In their turn 18 cans stay behind. The date of the glue is day 36, not day 79.",
+								"es": "Por su turno se quedan 18 botes. La cola vale hasta el día 36, no hasta el 79.",
+								"misconception": "new_label_new_date"
+							}
+						}
+					},
+					"b.do": {
+						"accept": [
+							"offer"
+						],
+						"why": {
+							"en": "A few days before the end nobody wants them. Today there is time to find a buyer who uses them at once.",
+							"es": "A pocos días del final no los quiere nadie. Hoy aún hay tiempo de buscar a quien los gaste enseguida."
+						},
+						"errors": {
+							"turn": {
+								"en": "In their turn 32 cans stay behind. Waiting makes them harder to sell.",
+								"es": "Por su turno se quedan 32 botes. Cuanto más esperes, más cuesta venderlos.",
+								"misconception": "lost_stock_counts"
+							}
+						}
+					},
+					"d.do": {
+						"accept": [
+							"turn"
+						],
+						"why": {
+							"en": "It all goes in time.",
+							"es": "Sale todo a tiempo."
+						}
+					},
+					"n.do": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "Without a date nobody can promise ten days. The lot number leads to the maker's papers. Then decide.",
+							"es": "Sin fecha nadie puede prometer diez días. Con el número de lote se llega a los papeles del fabricante. Después se decide."
+						},
+						"errors": {
+							"turn": {
+								"en": "You do not know if this glue still holds. Find out first.",
+								"es": "No sabes si esta cola aún pega. Averígualo antes.",
+								"misconception": "no_date_no_problem"
+							},
+							"offer": {
+								"en": "A cheap buyer also needs to know the date. Find it first.",
+								"es": "Quien compra barato también necesita saber la fecha. Búscala antes.",
+								"misconception": "no_date_no_problem"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Boxes from each lot",
+				"es": "Cajas de cada lote"
+			},
+			"columns": [
+				{
+					"id": "A",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "A: to 20",
+						"es": "A: hasta 20"
+					}
+				},
+				{
+					"id": "B",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "B: to 8",
+						"es": "B: hasta 8"
+					}
+				},
+				{
+					"id": "R",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "R: to 23",
+						"es": "R: hasta 23"
+					}
+				},
+				{
+					"id": "C",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "C: to 12",
+						"es": "C: hasta 12"
+					}
+				},
+				{
+					"id": "D",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "D: to 24",
+						"es": "D: hasta 24"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "d2",
+					"label": {
+						"en": "Day 2, canteen: 30 boxes",
+						"es": "Día 2, comedor: 30 cajas"
+					}
+				},
+				{
+					"id": "d4",
+					"label": {
+						"en": "Day 4, shops: 40 boxes, 10 days left",
+						"es": "Día 4, tiendas: 40 cajas, 10 días"
+					}
+				},
+				{
+					"id": "d6",
+					"label": {
+						"en": "Day 6, canteen: 20 boxes",
+						"es": "Día 6, comedor: 20 cajas"
+					}
+				},
+				{
+					"id": "d7",
+					"label": {
+						"en": "Day 7, hospital: 30 boxes, 5 days left",
+						"es": "Día 7, hospital: 30 cajas, 5 días"
+					}
+				},
+				{
+					"id": "d9",
+					"label": {
+						"en": "Day 9, shops: 30 boxes, 10 days left",
+						"es": "Día 9, tiendas: 30 cajas, 10 días"
+					}
+				},
+				{
+					"id": "d10",
+					"label": {
+						"en": "Day 10, canteen: 30 boxes",
+						"es": "Día 10, comedor: 30 cajas"
+					}
+				}
+			]
+		},
+		"bank": {
+			"id": "bank",
+			"title": {
+				"en": "Bags from each donation",
+				"es": "Bolsas de cada donación"
+			},
+			"columns": [
+				{
+					"id": "P",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "P: to 3",
+						"es": "P: hasta 3"
+					}
+				},
+				{
+					"id": "Q",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "Q: to 4",
+						"es": "Q: hasta 4"
+					}
+				},
+				{
+					"id": "S",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "S: to 6",
+						"es": "S: hasta 6"
+					}
+				},
+				{
+					"id": "U",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 105,
+					"label": {
+						"en": "U: to 8",
+						"es": "U: hasta 8"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "d1",
+					"label": {
+						"en": "Day 1, ward: 4 bags",
+						"es": "Día 1, planta: 4 bolsas"
+					}
+				},
+				{
+					"id": "d2",
+					"label": {
+						"en": "Day 2, theatre: 5 bags",
+						"es": "Día 2, quirófano: 5 bolsas"
+					}
+				},
+				{
+					"id": "d3",
+					"label": {
+						"en": "Day 3, ward: 5 bags",
+						"es": "Día 3, planta: 5 bolsas"
+					}
+				},
+				{
+					"id": "d4",
+					"label": {
+						"en": "Day 4, cancer ward: 4 bags, 3 days left",
+						"es": "Día 4, oncología: 4 bolsas, 3 días"
+					}
+				},
+				{
+					"id": "d5",
+					"label": {
+						"en": "Day 5, ward: 5 bags",
+						"es": "Día 5, planta: 5 bolsas"
+					}
+				},
+				{
+					"id": "d6",
+					"label": {
+						"en": "Day 6, ward: 3 bags",
+						"es": "Día 6, planta: 3 bolsas"
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "calc",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Old and new batches are mixed up.",
+							"es": "Mezcla lotes viejos y nuevos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Follows one batch to its last day.",
+							"es": "Sigue un lote hasta su último día."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.left",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.waste3",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Follows every batch and sees which part is lost.",
+							"es": "Sigue todos los lotes y ve qué parte se pierde."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rules",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Picks by arrival, or ships goods on hold.",
+							"es": "Coge por llegada o envía género retenido."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Picks by date and leaves the held lot alone.",
+							"es": "Coge por fecha y no toca el lote retenido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.A.fefo",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.B.fefo",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.C.fefo",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also shows what the other rule would lose.",
+							"es": "Además muestra qué se perdería con la otra regla."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "place",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "New boxes hide earlier dates.",
+							"es": "Las cajas nuevas tapan fechas más cercanas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "The earliest date stays within reach.",
+							"es": "La fecha más cercana queda a mano."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.soup.place",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.sauce.place",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.juice.place",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.bread.place",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also keeps doubtful goods apart and names the next date.",
+							"es": "Además aparta el género dudoso y dice qué fecha sale primero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "ahead",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Sees the problem only when the date has come.",
+							"es": "Solo ve el problema cuando ya ha llegado la fecha."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Knows the last day to ship and which lots need action today.",
+							"es": "Sabe el último día de envío y qué lotes piden actuar hoy."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.a.last",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.r.last",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.b.last",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.r.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.b.do",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.n.do",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also works out how many cans stay behind.",
+							"es": "Además calcula cuántos botes se quedan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Customers get too little, or boxes they do not accept.",
+							"es": "A los clientes les falta género o reciben cajas que no aceptan."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Every order is complete, with enough days left.",
+							"es": "Todos los pedidos van completos y con días suficientes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.short",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.over",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.life",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Nothing is lost that somebody could still use.",
+							"es": "No se pierde nada que alguien aún pudiera usar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.short",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.over",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.life",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.expired",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Hides the date or waits.",
+							"es": "Oculta la fecha o espera."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Safe, but wastes good food.",
+							"es": "Seguro, pero tira comida buena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s6:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Takes the loss, tells the date and uses the food.",
+							"es": "Asume la pérdida, dice la fecha y aprovecha la comida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s6:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "plan",
+					"when": {
+						"all": [
+							{
+								"metric": "crit.short",
+								"eq": true
+							},
+							{
+								"metric": "crit.over",
+								"eq": true
+							},
+							{
+								"metric": "crit.life",
+								"eq": true
+							},
+							{
+								"metric": "crit.expired",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "all_one_pile",
+			"title": {
+				"en": "Stock is one number",
+				"es": "Las existencias son un solo número"
+			},
+			"explain": {
+				"en": "Two lots with two dates are two stocks. Follow each to its last day.",
+				"es": "Dos lotes con dos fechas son dos existencias. Sigue cada uno hasta su último día."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_one_pile",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "arrival_is_date",
+			"title": {
+				"en": "First in is first to end",
+				"es": "Lo primero que entra es lo primero que caduca"
+			},
+			"explain": {
+				"en": "Only when every delivery has a later date than the one before. Read the dates.",
+				"es": "Solo si cada entrega trae una fecha posterior a la anterior. Lee las fechas."
+			},
+			"exposed_by": [
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.arrival_is_date",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "held_counts",
+			"title": {
+				"en": "Goods on hold may help out",
+				"es": "Lo retenido puede sacar de un apuro"
+			},
+			"explain": {
+				"en": "No rule for the order of picking releases a lot. Only quality does.",
+				"es": "Ninguna regla de salida libera un lote. Solo calidad."
+			},
+			"exposed_by": [
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.held_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "newest_behind",
+			"title": {
+				"en": "New goods always go behind",
+				"es": "Lo nuevo va siempre detrás"
+			},
+			"explain": {
+				"en": "What came today can end before what came last week. Compare the dates, then put away.",
+				"es": "Lo que llega hoy puede caducar antes que lo de la semana pasada. Compara las fechas y luego guarda."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.newest_behind",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lane_forgets",
+			"title": {
+				"en": "Every lane lets the old boxes out",
+				"es": "De cualquier carril salen primero las viejas"
+			},
+			"explain": {
+				"en": "In a lane with one opening the last box in comes out first. The rack must allow the rule.",
+				"es": "En un carril de una boca sale primero lo último que entró. La estantería tiene que permitir la regla."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lane_forgets",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "new_label_new_date",
+			"title": {
+				"en": "Packed again, so fresh again",
+				"es": "Reenvasado, luego fresco"
+			},
+			"explain": {
+				"en": "The date belongs to the goods. A lot that is split or packed again keeps the date of the first lot.",
+				"es": "La fecha es del género. Un lote que se divide o se reenvasa conserva la fecha del primero."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.new_label_new_date",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_life_will_do",
+			"title": {
+				"en": "Good today is good enough",
+				"es": "Si hoy vale, basta"
+			},
+			"explain": {
+				"en": "The customer needs days too. Take what he asks for off the last good day.",
+				"es": "El cliente también necesita días. Réstalos del último día bueno."
+			},
+			"exposed_by": [
+				"s4",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_life_will_do",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lost_stock_counts",
+			"title": {
+				"en": "Each lot has all the sales to itself",
+				"es": "Cada lote tiene todas las ventas para él"
+			},
+			"explain": {
+				"en": "Older lots go first and use up the days. Work down the list, from the earliest date.",
+				"es": "Los lotes más viejos salen antes y gastan los días. Baja por la lista desde la fecha más cercana."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lost_stock_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_date_no_problem",
+			"title": {
+				"en": "No date, no problem",
+				"es": "Sin fecha no hay problema"
+			},
+			"explain": {
+				"en": "Goods without a date cannot be rotated. Stop them and ask the maker, with the lot number.",
+				"es": "Lo que no tiene fecha no se puede rotar. Páralo y pregunta al fabricante con el número de lote."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_date_no_problem",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "print_a_new_date",
+			"title": {
+				"en": "The date is only a sticker",
+				"es": "La fecha es solo una etiqueta"
+			},
+			"explain": {
+				"en": "The goods inside do not change. Tell the date and let the buyer decide.",
+				"es": "Lo de dentro no cambia. Di la fecha y deja que decida quien compra."
+			},
+			"exposed_by": [
+				"s6"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "sticker"
+					},
+					{
+						"metric": "choice",
+						"eq": "shops"
+					}
+				]
+			}
+		},
+		{
+			"id": "oldest_to_standby",
+			"title": {
+				"en": "The oldest goes first, always",
+				"es": "Lo más viejo primero, siempre"
+			},
+			"explain": {
+				"en": "Goods that will come back need days for a second trip. Lend the youngest and use up the oldest.",
+				"es": "Lo que va a volver necesita días para un segundo viaje. Presta lo más joven y gasta lo más viejo."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.oldest_to_standby",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: bring ten packs from a kitchen and line them up twice, by the day you bought them and by date.",
+					"es": "Calentamiento: traed diez paquetes de una cocina y ponedlos en fila dos veces, por día de compra y por fecha."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Why was so much thrown away although the order was right?",
+					"es": "Caso 1 a solas. ¿Por qué se tiró tanto si el orden era correcto?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. One picks by arrival, one by date. Compare on day 13.",
+					"es": "Caso 2 en parejas. Una persona coge por llegada y otra por fecha. Comparad el día 13."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 with real boxes and a table as the lane.",
+					"es": "Caso 3 con cajas de verdad y una mesa como carril."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4. Then phone a buyer for the 32 cans.",
+					"es": "Caso 4. Después, llamad a un comprador para los 32 botes."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 5 in pairs. Write the plan down before you run it. One plan that works: day 2 from B, day 4 from A, day 6 from R, day 7 from C, day 9 from D, day 10 the last 20 of C and 10 of D.",
+					"es": "Caso 5 en parejas. Apuntad el plan antes de probarlo. Un plan que funciona: día 2 de B, día 4 de A, día 6 de R, día 7 de C, día 9 de D, día 10 las últimas 20 de C y 10 de D."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 6: one plays the buyer who has to explain the $420.",
+					"es": "Caso 6: alguien hace de comprador y explica los 420 $."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone. One plan that works: day 1 from P, theatre from S, day 3 from Q, day 4 from U, day 5 from S, day 6 the last of S and 2 of U.",
+					"es": "Caso nuevo a solas. Un plan que funciona: día 1 de P, quirófano de S, día 3 de Q, día 4 de U, día 5 de S, día 6 la última de S y 2 de U."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: look at three dates in your own kitchen tonight.",
+					"es": "Cierre: mira esta noche tres fechas en tu cocina."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "In one study 57% of the blackberries reached the packing house with too little life for the longest trips. Would you find that out in your warehouse? How?",
+				"es": "En un estudio, el 57 % de las moras llegó al centro de envasado con poca vida para los viajes más largos. ¿Te enterarías en tu almacén? ¿Cómo?"
+			},
+			{
+				"en": "Shops ask for ten days, a canteen for one. Is it fair to give each what it asks for? Should the price differ?",
+				"es": "Las tiendas piden diez días y un comedor, uno. ¿Es justo dar a cada uno lo que pide? ¿Debe cambiar el precio?"
+			},
+			{
+				"en": "Who in your company sees the cost of goods that reach their date: the buyer, the seller or the warehouse?",
+				"es": "¿Quién ve en tu empresa el coste de lo que caduca: compras, ventas o el almacén?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Warehouse management; inventory control; food and health logistics",
+				"es": "Gestión de almacenes; control de existencias; logística de alimentos y de salud"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Pauls-Worm, K. G. J. (Wageningen University), Inventory control for a perishable product with non-stationary demand, PhD thesis, 2016, ISBN 978-94-6257-850-0, section 2.5 and tables 2.3 and 2.4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hertog, M. L. A. T. M., Uysal, I., McCarthy, U., Verlinden, B. M. and Nicolaï, B. M. (KU Leuven and others), Shelf life modelling for first-expired-first-out warehouse management, Philosophical Transactions of the Royal Society A 372, 20130306, 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Jedermann, R., Nicometo, M., Uysal, I. and Lang, W. (University of Bremen and others), Reducing food losses by intelligent food logistics, Philosophical Transactions of the Royal Society A 372, 20130302, 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Farrington, J. M. (University College London), Machine learning and GPU-accelerated computing applied to platelet inventory management in a hospital blood bank, PhD thesis, 22 December 2024, chapter 5",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bartholdi, J. J. and Hackman, S. T. (Georgia Institute of Technology), Warehouse & Distribution Science, release 0.98.1, revised 16 August 2019, sections 1.2, 5.1.1 and 6.4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hamilton, A. (University of New Hampshire Extension), The Importance of Stock Rotation, 12 August 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Food Safety Authority of Ireland, Shelf-life: Best before and Use by Dates, web page",
+				"status": "confirmed"
+			}
+		]
+	}
+}

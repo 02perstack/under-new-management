@@ -8,12 +8,15 @@ extends RefCounted
 ##
 ## Statements: what was said outside about an event the save holds. The answer is the facts, what is not known with a
 ## promised update, a claim that goes further than the records, or nothing. A claim is compared with the records at
-## check_at; a wrong claim or a missed update comes back as an alert until it is followed up. No score, no draw, no penalty.
+## check_at; a wrong claim or a missed update comes back as an alert until it is followed up. No score and no draw. Two wrong
+## claims reach people who saw it: neighbours who were promised quiet nights get the gate shut at night until they hear the facts,
+## and the crew speak up less after a machine was called safe that nobody had checked.
 
 const Recall=preload("res://game/sim/recall_notice.gd")
 const Inventory=preload("res://game/sim/inventory_policy.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const Units=preload("res://game/sim/units.gd")
+const Talk=preload("res://game/sim/difficult_conversation.gd")
 const KEY="public_crisis"
 const SLIP_MINUTES=4
 const CHECK_MINUTES=30
@@ -22,6 +25,8 @@ const LATE_NEWS=30
 const MAX_STATEMENTS=64
 const QUIET_FROM=22*60
 const QUIET_UNTIL=6*60
+const GATE_SHUT=-1 # the gate is shut at night until the neighbours have heard the facts
+const UNTRUE_VOICE=10 # fictional balance: readiness to speak up that a false word about safety costs each of the crew
 const ANSWERS=["facts","unknown","claim","decline"]
 const STATES={"facts":["said"],"decline":["said"],"unknown":["open","due","closed"],"claim":["open","held","contradicted","closed"]}
 const FACTS={"lot":["held","checked","failures","shipped","out"],"recall":["held","checked","failures","shipped","out"],
@@ -124,6 +129,14 @@ static func night_loads(state: Dictionary, after: int=-1) -> int:
 static func quiet_hours(state: Dictionary) -> bool:
 	return state.get(KEY,{}).get("quiet_hours",false)
 
+## The landlord keeps the gate shut at night after a broken promise of quiet: until the facts are told, and that night after them.
+static func gate_shut(state: Dictionary) -> bool:
+	if not state.get(KEY,{}).has("gate"): return false
+	return int(state[KEY].gate)==GATE_SHUT or int(state.minute)<int(state[KEY].gate)
+
+static func next_morning(minute: int) -> int:
+	return minute+1440-posmod(minute+8*60-QUIET_UNTIL,1440)
+
 ## The owner's rule for the floor's own dispatch. shortcut: booked carriers keep their pickup times; hold them too when a night run can have them.
 static func set_quiet_hours(model, on: bool) -> String:
 	if quiet_hours(model.s)==on: return "That rule is already set."
@@ -137,7 +150,7 @@ static func dispatch_issue(state: Dictionary, job: Dictionary) -> String:
 	if on_slip(state,job): return "Passed inspection. It ships once its paper slip is in the records."
 	if state.has("shipping"): return ""
 	if outages(state).any(func(event): return event.state=="active" and event.response!="manual_fallback"): return "Passed inspection. It ships when the records system is back."
-	return "Passed inspection. Loads wait until 06:00." if quiet_hours(state) and quiet(int(state.minute)) else ""
+	return "Passed inspection. Loads wait until 06:00." if (quiet_hours(state) or gate_shut(state)) and quiet(int(state.minute)) else ""
 
 static func dispatch_waits(state: Dictionary, job: Dictionary) -> bool:
 	return not dispatch_issue(state,job).is_empty()
@@ -243,6 +256,7 @@ static func speak(model, kind: String, ref: int, answer: String) -> String:
 	section(model).statements.append({"kind":kind,"ref":ref,"answer":answer,"minute":minute,"check_at":check_minute(kind,answer,minute),
 		"state":STATES[answer][0],"facts":facts(model,kind,ref)})
 	var name: String=subject(model,kind,ref)
+	if kind=="night" and answer=="facts" and gate_shut(model.s) and int(model.s[KEY].gate)==GATE_SHUT: model.s[KEY].gate=next_morning(minute)
 	match answer:
 		"facts": model.log_event("Asked in public about %s: said what the records show." % name)
 		"unknown": model.log_event("Asked in public about %s: said what is not known and promised an update by minute %d." % [name,minute+UPDATE_MINUTES])
@@ -274,6 +288,16 @@ static func advance(model) -> void:
 		elif not claim_true(model,entry):
 			entry.state="contradicted"
 			model.log_event("The records contradict what was said in public about %s." % subject(model,entry.kind,int(entry.ref)))
+			if entry.kind=="night":
+				section(model).gate=GATE_SHUT
+				model.log_event("The neighbours were promised quiet nights. The landlord now shuts the gate from 22:00 to 06:00.")
+			elif entry.kind=="incident":
+				for index in model.s.workers.size():
+					if model.s.workers[index].has("departed"): continue
+					var trust: Dictionary=Talk.state_for(model,index)
+					trust.voice=maxi(0,int(trust.voice)-UNTRUE_VOICE)
+					Talk.trust_map(model)[str(index)]=trust
+				model.log_event("The crew know that nobody had checked the machine. They will speak up less readily.")
 		elif entry.kind!="night": entry.state="held"
 
 # ---------------------------------------------------------------- alerts and recovery
@@ -314,6 +338,7 @@ static func recovery(model) -> Array:
 				add.call("Incident at minute %d: the controls are checked",[int(incident.minute)],known.controlled)
 				add.call("Incident at minute %d: the machine is working again",[int(incident.minute)],incident.has("recovered_at"))
 			"late": add.call("Order %02d: the customer has the goods",[topic.ref+1],known.delivered)
+	if model.s.get(KEY,{}).has("gate"): add.call("The gate is open at night again",[],not gate_shut(model.s))
 	var open: int=statements(model.s).filter(func(entry): return entry.state in ["contradicted","due"]).size()
 	if not statements(model.s).is_empty(): add.call("Public statements to correct or update: %d",[open],open==0)
 	return steps
@@ -323,7 +348,7 @@ static func recovery(model) -> Array:
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var record=state[KEY]
-	if not record is Dictionary or record.size()!=2 or not record.get("quiet_hours") is bool or not record.get("statements") is Array or record.statements.size()>MAX_STATEMENTS: return false
+	if not record is Dictionary or record.size()!=(3 if record.has("gate") else 2) or (record.has("gate") and not Units.whole(record.gate,GATE_SHUT,2147483647)) or not record.get("quiet_hours") is bool or not record.get("statements") is Array or record.statements.size()>MAX_STATEMENTS: return false
 	var previous: int=0
 	for entry in record.statements:
 		if not entry is Dictionary or entry.size()!=7 or not entry.get("kind") is String or not FACTS.has(entry.kind) or entry.get("answer") not in ANSWERS or entry.get("state") not in STATES[entry.answer]: return false
