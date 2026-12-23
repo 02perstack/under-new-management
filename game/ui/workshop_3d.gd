@@ -1,0 +1,275 @@
+extends Control
+## 3D view: the player's own floor, crew, batches and trucks as models, live from the simulation. It changes nothing;
+## every decision stays on the normal floor. The library shows any single model with its movements.
+
+const Scene=preload("res://game/render/workshop_3d_scene.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const L=preload("res://game/ui/localization.gd")
+const FLOOR_NOTE="Live 3D picture of your floor · drag to turn · wheel to zoom · arrows or W A S D to move. Buildings and plants outside are scenery."
+const LIBRARY_NOTE="Pick a model · drag to turn · wheel to zoom. Drafts: nobody has reviewed their technical accuracy."
+
+var main
+var holder: SubViewportContainer
+var view: SubViewport
+var camera: Camera3D
+var scene: Node3D
+var bar: HFlowContainer
+var note: Label
+var labels: Control
+var run_button: Button
+var library_button: Button
+var eye_button: Button
+var names_button: Button
+var picker: OptionButton
+var movement: OptionButton
+var showing: Dictionary={}   # the library's one model, as a scene figure
+var yaw: float=PI*0.25
+var tilt: float=0.62
+var span: float=24.0
+var aim:=Vector3.ZERO
+var eye_level: bool=false
+var names_on: bool=true
+
+static func open(host) -> Control:
+	if is_instance_valid(host.view_3d): return host.view_3d
+	var made=new()
+	made.main=host
+	host.view_3d=made
+	host.ui.add_child(made)
+	made.home()
+	return made
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	z_index=60
+	mouse_filter=Control.MOUSE_FILTER_STOP
+	holder=SubViewportContainer.new()
+	holder.stretch=true
+	holder.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(holder)
+	view=SubViewport.new()
+	view.own_world_3d=true
+	view.msaa_3d=Viewport.MSAA_2X
+	view.positional_shadow_atlas_size=0
+	holder.add_child(view)
+	scene=Scene.new()
+	view.add_child(scene)
+	camera=Camera3D.new()
+	camera.far=400.0
+	view.add_child(camera)
+	labels=Control.new()
+	labels.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	labels.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	labels.draw.connect(draw_labels)
+	add_child(labels)
+	make_bar()
+	refresh()
+	run_button.grab_focus.call_deferred()
+
+func make_bar() -> void:
+	var panel:=PanelContainer.new()
+	panel.theme=UiTheme.text_theme(UiTheme.body_size(UiTheme.window_pixels(main.get_window())))
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	add_child(panel)
+	var column:=VBoxContainer.new()
+	panel.add_child(column)
+	bar=HFlowContainer.new()
+	column.add_child(bar)
+	add_button("Back to floor",close)
+	run_button=add_button("Run",func(): main.toggle_run())
+	add_button("Turn left",func(): turn(-PI*0.25))
+	add_button("Turn right",func(): turn(PI*0.25))
+	add_button("Zoom in",func(): zoom(0.8))
+	add_button("Zoom out",func(): zoom(1.25))
+	add_button("Whole floor",home)
+	eye_button=add_button("Eye level",func(): set_eye_level(not eye_level))
+	names_button=add_button("Names",func(): names_on=names_button.button_pressed; labels.queue_redraw())
+	eye_button.toggle_mode=true
+	names_button.toggle_mode=true
+	names_button.button_pressed=true
+	library_button=add_button("Model library",func(): show_library(showing.is_empty()))
+	picker=OptionButton.new()
+	picker.accessibility_name=L.t("Model library")
+	picker.fit_to_longest_item=false
+	picker.custom_minimum_size.x=320
+	for id in Scene.records(): picker.add_item("%s · %s" % [id,L.catalogue(id+".name",L.t(Scene.records()[id].name))])
+	picker.item_selected.connect(func(_index): show_model())
+	bar.add_child(picker)
+	movement=OptionButton.new()
+	movement.accessibility_name=L.t("Movement")
+	movement.item_selected.connect(func(index): showing.row.clip="" if index==0 else str(Scene.records()[showing.id].clips[index-1]))
+	bar.add_child(movement)
+	picker.hide()
+	movement.hide()
+	note=Label.new()
+	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	note.text=L.t(FLOOR_NOTE)
+	column.add_child(note)
+
+func add_button(caption: String, action: Callable) -> Button:
+	var button:=Button.new()
+	button.text=L.t(caption)
+	button.pressed.connect(action)
+	bar.add_child(button)
+	return button
+
+func close() -> void:
+	main.view_3d=null
+	hide()
+	queue_free()
+	if not main.floor_3d.wanted: Scene.unload.call_deferred()
+	main.queue_redraw()
+	main.hud.rail_button("Lenses").grab_focus()
+
+# ------------------------------------------------------------------ the camera
+
+func home() -> void:
+	var size: float=Scene.tile_m(main.model)
+	eye_level=false
+	eye_button.set_pressed_no_signal(false)
+	tilt=0.62
+	if showing.is_empty():
+		aim=Vector3((main.model.site_width()-1)*size*0.5,0.8,(main.model.site_height()-1)*size*0.5)
+		span=maxf(10.0,(main.model.site_width()+main.model.site_height())*size*0.56)
+	else:
+		var bulk: Vector3=Scene.size_of(showing.id)
+		aim=Vector3(0,bulk.y*0.5,0)
+		span=maxf(0.35,bulk.length()*1.25)
+	place_camera()
+
+func turn(by: float) -> void:
+	yaw=wrapf(yaw+by,-PI,PI)
+	place_camera()
+
+func zoom(by: float) -> void:
+	span=clampf(span*by,0.3,160.0)
+	place_camera()
+
+func set_eye_level(on: bool) -> void:
+	eye_level=on
+	eye_button.set_pressed_no_signal(on)
+	tilt=0.12 if on else 0.62
+	if on: span=minf(span,12.0)
+	else: span=maxf(span,10.0)
+	place_camera()
+
+func place_camera() -> void:
+	var towards:=Vector3(sin(yaw)*cos(tilt),sin(tilt),cos(yaw)*cos(tilt))
+	if eye_level:
+		camera.projection=Camera3D.PROJECTION_PERSPECTIVE
+		camera.fov=60.0
+		camera.near=0.05
+		camera.position=aim+towards*span*0.8+Vector3(0,0.8,0)
+	else:
+		camera.projection=Camera3D.PROJECTION_ORTHOGONAL
+		camera.size=span
+		camera.near=0.1
+		camera.position=aim+towards*maxf(8.0,span*1.4)
+	camera.look_at(aim)
+	scene.set_shadow_reach(maxf(16.0,span*3.4))
+	scene.hide_near_walls(Vector2(sin(yaw),cos(yaw)))
+	labels.queue_redraw()
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and event.button_mask&(MOUSE_BUTTON_MASK_LEFT|MOUSE_BUTTON_MASK_RIGHT):
+		yaw=wrapf(yaw-event.relative.x*0.006,-PI,PI)
+		tilt=clampf(tilt+event.relative.y*0.005,0.05,1.5)
+		place_camera()
+	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		zoom(0.88 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/0.88)
+	accept_event()
+
+## The normal floor's shortcuts stay off while this view covers it; Space still runs and pauses.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.pressed: return
+	match event.keycode:
+		KEY_ESCAPE: close()
+		KEY_Q: turn(-PI*0.25)
+		KEY_E: turn(PI*0.25)
+		KEY_EQUAL,KEY_KP_ADD: zoom(0.8)
+		KEY_MINUS,KEY_KP_SUBTRACT: zoom(1.25)
+		KEY_HOME: home()
+		KEY_SPACE: if not event.echo: main.toggle_run()
+	if is_inside_tree(): get_viewport().set_input_as_handled()
+
+func slide(delta: float) -> void:
+	if get_viewport().gui_get_focus_owner() is OptionButton: return
+	var x: float=float(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT))-float(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
+	var y: float=float(Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN))-float(Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP))
+	if x==0.0 and y==0.0: return
+	aim+=Vector3(x,0,y).normalized().rotated(Vector3.UP,yaw)*span*0.6*delta
+	place_camera()
+
+# ------------------------------------------------------------------ following the simulation
+
+func _process(delta: float) -> void:
+	if get_window().has_focus(): slide(delta)
+	run_button.text=L.t("Pause" if main.running else "Run")
+	refresh()
+	if showing.is_empty():
+		if scene.animate_for(main): labels.queue_redraw()
+	else: Scene.run_clip(showing,str(showing.row.clip),not main.reduced_motion)
+
+func refresh() -> void:
+	if not showing.is_empty() or not scene.follow(main): return
+	scene.hide_near_walls(Vector2(sin(yaw),cos(yaw)))
+	labels.queue_redraw()
+
+func draw_labels() -> void:
+	if not names_on or not showing.is_empty(): return
+	var size: int=maxi(14,main.hud.least_text)
+	var taken: Array[Rect2]=[]
+	var keys: Array=scene.figures.keys()
+	keys.sort_custom(func(a,b): return str(a)>str(b))  # machines before people
+	for key in keys:
+		var station: bool=str(key).begins_with("station:")
+		if not station and not str(key).begins_with("crew:"): continue
+		var index: int=int(str(key).get_slice(":",1))
+		var text: String=main.floor_painter.station_title(main.model.s.stations[index]) if station else str(main.model.s.workers[index].name)
+		if not station and span>30.0 and not eye_level: continue  # names of people would cover a large floor
+		var top: Vector3=scene.figures[key].node.position+Vector3(0,Scene.size_of(scene.figures[key].id).y*float(scene.figures[key].row.scale)+0.25,0)
+		if camera.is_position_behind(top): continue
+		var extent: Vector2=main.font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
+		var plate:=Rect2(camera.unproject_position(top)*labels.size/Vector2(view.size)-Vector2(extent.x*0.5+6,extent.y+4),extent+Vector2(12,4))
+		if taken.any(func(other: Rect2): return other.intersects(plate)): plate.position.y-=plate.size.y+3.0
+		if plate.position.y<bar.get_parent().size.y or taken.any(func(other: Rect2): return other.intersects(plate)): continue  # zooming in makes room
+		taken.append(plate)
+		labels.draw_rect(plate,UiTheme.CREAM if station else Color("e4f1ea"))
+		labels.draw_rect(plate,UiTheme.INK,false,1.0)
+		labels.draw_string(main.font,plate.position+Vector2(6,2+main.font.get_ascent(size)),text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
+
+# ------------------------------------------------------------------ the library
+
+func show_library(on: bool) -> void:
+	picker.visible=on
+	library_button.text=L.t("Back to live floor" if on else "Model library")
+	note.text=L.t(LIBRARY_NOTE if on else FLOOR_NOTE)
+	if on: show_model()
+	else:
+		movement.hide()
+		showing.node.queue_free()
+		showing={}
+		for child in scene.get_children(): if child is Node3D and not child is Light3D: child.show()
+		scene.seen=[]
+		refresh()
+		home()
+
+func show_model() -> void:
+	if not showing.is_empty(): showing.node.queue_free()
+	for child in scene.get_children(): if child is Node3D and not child is Light3D: child.hide()
+	var id: String=str(Scene.records().keys()[maxi(0,picker.selected)])
+	var node: Node3D=Scene.make(id)
+	if node==null: node=Node3D.new()
+	scene.add_child(node)
+	var clips: Array=Scene.records()[id].clips
+	showing={"id":id,"node":node,"player":node.find_child("AnimationPlayer",true,false),"clip":"","row":{"clip":str(clips[0]) if not clips.is_empty() else ""}}
+	if showing.player==null: showing.row.clip=""
+	movement.clear()
+	movement.add_item(L.t("Still"))
+	for clip in clips: movement.add_item(L.t(MOVEMENTS.get(clip,"Moving part")))
+	if not clips.is_empty(): movement.select(1)
+	movement.visible=not clips.is_empty()
+	home()
+
+const MOVEMENTS={"Walk":"Walking","Carry":"Carrying","Reach":"Reaching","Look":"Looking around","WheelRoll":"Wheels","CarriageLift":"Lifting"}

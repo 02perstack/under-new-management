@@ -55,6 +55,7 @@ var selected_station = -1
 var selected_worker: int=-1
 var wall_view=WallView.new()
 var hud
+var view_3d: Control  ## the open 3D view, null on the normal floor
 var build_catalogue
 var build_footprint: Vector2i=Vector2i.ONE
 var pending_template: Array=[]
@@ -117,6 +118,7 @@ var strong_grid: bool=false
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 var pan = Vector2.ZERO
 var floor_backdrop
+var floor_3d  ## the same floor in 3D models, behind everything the painter draws
 ## A paused floor is redrawn when what it shows changes, and at least this often as a backstop.
 const PAUSED_REDRAW_MS=3000
 var paused_floor_key: int=0
@@ -172,6 +174,7 @@ const DebriefBoardUi=preload("res://game/ui/debrief_board.gd")
 const FinanceSurface=preload("res://game/ui/finance_surface.gd")
 const PipelinePage=preload("res://game/ui/pipeline_page.gd")
 const DialogFit=preload("res://game/ui/dialog_fit.gd")
+const Floor3D=preload("res://game/ui/floor_3d.gd")
 const FloorBackdrop=preload("res://game/render/floor_backdrop.gd")
 const ShiftPlanUi=preload("res://game/ui/shift_plan_ui.gd")
 const SessionPanels=preload("res://game/ui/session_panels.gd")
@@ -363,6 +366,9 @@ func _ready() -> void:
 	floor_backdrop=FloorBackdrop.new(self)
 	add_child(floor_backdrop)
 	move_child(floor_backdrop,0)
+	floor_3d=Floor3D.new(self)
+	add_child(floor_3d)
+	move_child(floor_3d,0)
 	make_ui()
 	product_panel=ProductUI.new()
 	ui.add_child(product_panel)
@@ -755,6 +761,8 @@ func make_toolbar() -> void:
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
 		strong_grid=view_settings.get_value("view","strong_grid",false)==true
+	# Without a screen (tests, servers) there is nothing to draw it on; tests switch it on themselves.
+	floor_3d.set_on(view_settings.get_value("view","floor_3d",true)==true and DisplayServer.get_name()!="headless")
 	floor_camera.update_view_labels()
 	orders_toggle=button_at("Orders",Rect2(18,108,125,32),func(): open_floor_drawer("orders"))
 	station_toggle=button_at("Machines",Rect2(1297,108,125,32),hud_panels.open_machine_overview)
@@ -2381,6 +2389,7 @@ func _process(delta) -> void:
 			var c=owner_path.pop_front()
 			owner_pos=Vector2(c[0],c[1])
 	floor_backdrop.sync()
+	floor_3d.sync(delta)
 	var key: int=floor_painter.paused_key() if not running else 0
 	# At 12x and faster a walking worker crosses tiles between frames, so a few pictures a second show as much.
 	var moving_floor: bool=running and (not paced or speed<12 or Time.get_ticks_msec()-floor_drawn_ms>=FAST_REDRAW_MS)
@@ -2503,7 +2512,9 @@ func toggle_grid_contrast() -> void: floor_camera.toggle_grid_contrast()
 
 func from_screen(point: Vector2) -> Vector2i: return floor_camera.from_screen(point)
 
-func _gui_input(event) -> void: floor_camera._gui_input(event)
+func _gui_input(event) -> void:
+	if floor_3d.eyes: floor_3d.look_input(event)
+	else: floor_camera._gui_input(event)
 
 func activate_floor_tile(cell: Vector2i) -> void: floor_camera.activate_floor_tile(cell)
 
@@ -2511,13 +2522,16 @@ func _input(event) -> void: floor_camera._input(event)
 
 func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void: floor_camera.set_keyboard_floor(enabled,restore_focus)
 
-func _unhandled_key_input(event) -> void: floor_camera._unhandled_key_input(event)
+func _unhandled_key_input(event) -> void:
+	if floor_3d.key_input(event): get_viewport().set_input_as_handled()
+	else: floor_camera._unhandled_key_input(event)
 
 func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT) -> void: floor_painter.diamond(p,color,outline)
 
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void: floor_painter.block(p,height,color,scale_value)
 
 func _draw() -> void:
+	if view_3d!=null or floor_3d.eyes: return  # nothing of the flat floor shows
 	floor_signals.reset_frame()
 	floor_camera.index_crowds()
 	floor_painter._draw()

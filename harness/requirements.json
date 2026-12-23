@@ -24107,5 +24107,194 @@
       "ACC-4080"
     ],
     "next_action": "Not tried on a real phone."
+  },
+  {
+    "id": "ACC-4325",
+    "description": "3D view: every one of the 296 Foundry models and 80 movements opens in the game",
+    "acceptance": "workshop_3d_tests.gd: each model listed in Art/Foundry/models.json opens with a mesh and the movements its record names, all ten floor and wall finishes load, and the model library offers all 296.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd",
+      "Art/Foundry/models.json"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody has reviewed the models' technical accuracy."
+  },
+  {
+    "id": "ACC-4326",
+    "description": "3D view: machines, people and batches stand where the simulation has them",
+    "acceptance": "workshop_3d_tests.gd: in the large workshop every machine is its own model in the middle of its tiles, inside them and facing its operator; employed people are shown; batches stand on their tile or go with the person carrying them; every shipped case can be drawn.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Machines larger than their tiles are drawn smaller. Tall machines and rooms are not checked against each other."
+  },
+  {
+    "id": "ACC-4327",
+    "description": "3D view: looking changes nothing",
+    "acceptance": "workshop_3d_tests.gd: building the picture leaves the saved state identical, and a 40-minute shift ends the same with the view open as without it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4328",
+    "description": "3D view: opened from Lenses, closed with Escape, run with Space",
+    "acceptance": "workshop_3d_tests.gd: Lenses opens the view, Space runs and pauses, the floor's own shortcuts wait while it is open, figures follow the clock, and Escape returns to the floor and lets go of the models.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/workshop_3d.gd",
+      "game/ui/floor_hud.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd",
+      "tests/hud_strip_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Read only: use the 3D floor to select and change things. Not tried with a screen reader."
+  },
+  {
+    "id": "ACC-4329",
+    "description": "3D view: Spanish names for every model",
+    "acceptance": "workshop_3d_tests.gd: all 296 model names have a Spanish name.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/workshop_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No Spanish speaker has reviewed the names."
+  },
+  {
+    "id": "ACC-4330",
+    "description": "The 3D models ship in the Windows and browser versions as one compressed file",
+    "acceptance": "test_foundry_models.py: every model file matches the checksum in its list, the pack the game reads holds exactly those files, and both export presets include the pack and leave the raw models out.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "export_presets.cfg",
+      "Art/Foundry/models.json",
+      "Art/Foundry/source/pack.py"
+    ],
+    "tests": [
+      "harness/tests/test_foundry_models.py"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4331",
+    "description": "The isometric floor is played on the 3D models",
+    "acceptance": "floor_3d_tests.gd: at every turn and at three zooms each tile's model is drawn within 1.5 pixels of where the floor's clicks and labels put it; a click on a machine's tile opens that machine; the flat floor stays while the models load; Lenses switches between the two.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/render/floor_painter.gd",
+      "game/main.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "Sector decoration is not modelled in 3D. Not tried on a phone."
+  },
+  {
+    "id": "ACC-4332",
+    "description": "Playing in 3D does not change the result",
+    "acceptance": "floor_3d_tests.gd: 40 minutes of the large workshop end in the same state on the flat floor and on the 3D floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-4333",
+    "description": "First person: walk the same floor at eye level",
+    "acceptance": "floor_3d_tests.gd: Lenses opens first person; machines and walls stop you; the game knows which tile you stand on; Enter opens the machine you look at; Space runs and pauses; Escape returns to the isometric floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "No jump, crouch or gamepad. On a touch screen you can look and pick but not walk."
+  },
+  {
+    "id": "ACC-4334",
+    "description": "3D training: take the safety walk in first person",
+    "acceptance": "floor_3d_tests.gd: during a safety walk, first person says how to note a hazard, and N opens the walk's note with the machine you look at filled in.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/ui/safety_tabs/walk.gd",
+      "game/ui/safety_management.gd"
+    ],
+    "tests": [
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-4326"
+    ],
+    "next_action": "The safety walk is a draft: no qualified person has reviewed it. The hazards themselves are not modelled in 3D."
   }
 ]

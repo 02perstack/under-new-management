@@ -223,6 +223,7 @@ func diamond(p: Vector2, color: Color, outline: Color = Color.TRANSPARENT, canva
 
 # Low-profile mounting shoe with a brass tag and recessed ventilation.
 func machine_mount(center: Vector2,kind: int) -> void:
+	if main.floor_3d.on: return
 	var z: float=main.zoom
 	var enamel: Color=Color(["e57832","269884","468cca","b05837","547098","9567af","67a788","cca035"][kind%8])
 	block(center,5,enamel,1.16)
@@ -236,6 +237,7 @@ func machine_mount(center: Vector2,kind: int) -> void:
 		Batched.line(main,v,v+Vector2(0,2.5)*z,Color("162e34"),2*z,true)
 
 func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) -> void:
+	if main.floor_3d.on: return
 	var sx=25*main.zoom*scale_value
 	var sy=12.5*main.zoom*scale_value
 	var h=height*main.zoom
@@ -247,19 +249,21 @@ func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) ->
 
 ## The still part of the floor, drawn on the backdrop layer (floor_backdrop.gd) behind everything below.
 func draw_backdrop(canvas: CanvasItem) -> void:
-	canvas.draw_rect(Rect2(Vector2.ZERO,main.size),UiTheme.GROUND)
+	var solid: bool=main.floor_3d.on  # the 3D models stand behind this layer, so only its marks are drawn
+	if main.floor_3d.eyes: return
+	if not solid: canvas.draw_rect(Rect2(Vector2.ZERO,main.size),UiTheme.GROUND)
 	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
 	main.floor_geometry.prepare(main.model.site_width(),main.model.site_height(),main.model.s.get("site",{}).get("mask",[]),main.wall_view.turn,int(main.model.s.get("factory_finish",0)))
-	draw_yard(canvas)
+	if not solid: draw_yard(canvas)
 	canvas.draw_set_transform(main.origin+main.pan,0.0,Vector2.ONE*main.zoom)
-	canvas.draw_mesh(main.floor_geometry.mesh,null)
-	canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
+	if not solid: canvas.draw_mesh(main.floor_geometry.mesh,null)
+	if not solid or main.build_mode or main.strong_grid: canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
 	canvas.draw_set_transform(Vector2.ZERO)
-	FloorArt.draw_floors(canvas,main.model,main.zoom)
+	if not solid: FloorArt.draw_floors(canvas,main.model,main.zoom)
 	if LENS_WASH.has(main.floor_view):
 		canvas.draw_mesh(main.floor_geometry.mesh,null,Transform2D(0.0,Vector2.ONE*main.zoom,0.0,main.origin+main.pan),LENS_WASH[main.floor_view])
 	# Window light falls only on occupied floor tiles. Cache with the static floor.
-	if not main.build_mode and not main.strong_grid:
+	if not solid and not main.build_mode and not main.strong_grid:
 		for x in range(main.model.site_width()):
 			for y in range(mini(5,main.model.site_height())):
 				if not main.model.floor_has(Vector2i(x,y)): continue
@@ -289,9 +293,9 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		diamond(main.floor_camera.iso(Vector2(tile)),Color(tone,0.22),tone,canvas)
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
-	main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus)
+	if not solid: main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus)
 	# Storage stands against the back walls, so it draws after them and the walls never cut it off.
-	SectorArt.draw_dressing(canvas,main.model,main.zoom)
+	if not solid: SectorArt.draw_dressing(canvas,main.model,main.zoom)
 	for structure in main.model.s.get("site",{}).get("structure",[]):
 		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(structure.tile)))
 		match structure.kind:
@@ -512,7 +516,8 @@ func draw_receiving_and_docks(walls: Array, wall_focus) -> void:
 	dock_signs.clear()
 	plate_requests.clear()
 	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
-	diamond(receiving,Color("737853"),FLOOR_GOLD)
+	var clear: float=0.0 if main.floor_3d.on else 1.0
+	diamond(receiving,Color(Color("737853"),clear),FLOOR_GOLD)
 	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
 	var dock_size: int=maxi(11+floor_text_extra(),main.hud.figure_body)
 	var receiving_text: String=L.t("Receiving").to_upper()
@@ -530,7 +535,7 @@ func draw_receiving_and_docks(walls: Array, wall_focus) -> void:
 			{"label":label,"loads":0,"inbound":true})
 	if main.model.s.get("site",{}).has("dispatch"):
 		var dispatch=main.floor_camera.iso(Vector2(main.model.dispatch_cell()))
-		diamond(dispatch,Color("78958d"),Color("32594f"))
+		diamond(dispatch,Color(Color("78958d"),clear),Color("32594f"))
 		var dispatch_text: String=L.t("Dispatch").to_upper()
 		var dispatch_width=main.font.get_string_size(dispatch_text,HORIZONTAL_ALIGNMENT_LEFT,-1,dock_size).x
 		dock_label(dispatch+Vector2(-dispatch_width/2,31),dispatch_text,dock_size,LABEL_INK)
@@ -568,6 +573,7 @@ func draw_links_and_batches() -> void:
 			for tile_index in range(1,route.size()):
 				var a=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index-1])))
 				var b=main.floor_camera.iso(Vector2(main.model.cell_vec(route[tile_index])))
+				if main.floor_3d.on: continue
 				Batched.line(main,a,b,Color("303a3a"),12*main.zoom,true)
 				Batched.line(main,a,b,stripe,7*main.zoom,true)
 				main.draw_dashed_line(a,b,Color("455456"),3*main.zoom,4*main.zoom)
@@ -632,20 +638,22 @@ func draw_floor_objects() -> void:
 			var st=main.model.s.stations[obj.index]
 			var p=main.floor_camera.iso(Vector2(st.cell[0],st.cell[1]))
 			var c=COLORS[st.kind]
-			diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
+			var solid: bool=main.floor_3d.on
+			if not solid: diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
 			for tile in main.model.station_cells(st):
-				diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
+				if solid and obj.index==main.selected_station: diamond(main.floor_camera.iso(Vector2(tile)),Color(FLOOR_GOLD,0.18),FLOOR_GOLD)
+				if not solid: diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
 				if not st.has("shape"): machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
 			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
-			SectorArt.draw_mat(main,main.model,st,main.zoom)
+			if not solid: SectorArt.draw_mat(main,main.model,st,main.zoom)
 			if st.has("shape"):
 				# HC-11: the catalogue sprite fills the whole box, so a shaped machine is built from its own tiles.
 				var tiles: Array=main.model.station_cells(st)
 				tiles.sort_custom(func(a,b): return main.wall_view.depth(Vector2(a))<main.wall_view.depth(Vector2(b)))
 				for tile in tiles: block(main.floor_camera.iso(Vector2(tile)),24.0,c)
 			elif not draw_catalogue_machine(st): draw_machine(p,st.kind,c,main.model.station_level(st))
-			SectorArt.draw_topper(main,main.model,st,main.zoom)
-			if main.model.s.has("supply") and not st.has("shape"):
+			if not solid: SectorArt.draw_topper(main,main.model,st,main.zoom)
+			if not solid and main.model.s.has("supply") and not st.has("shape"):
 				var wear_fraction=clampf(float(st.get("wear",0))/main.model.SERVICE_INTERVAL,0,1)
 				for i in range(int(6*wear_fraction)):
 					var start: Vector2=p+Vector2(-12+4*i,-8+posmod(i*7,5))*main.zoom
@@ -668,7 +676,7 @@ func draw_floor_objects() -> void:
 				bar_rects.append(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom))
 				main.draw_rect(bar_rects.back(),PROGRESS_TRACK)
 				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46*amount,4)*main.zoom),c)
-				if state=="working" and activity=="Working":
+				if not solid and state=="working" and activity=="Working":
 					var ms: int=Time.get_ticks_msec()
 					MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(ms)/1000.0,main.running and not main.reduced_motion,ms/120)
 					# Follow the live batch along the feed bed. The stock stays still when paused.
@@ -680,12 +688,12 @@ func draw_floor_objects() -> void:
 		else:
 			var w=main.model.s.workers[obj.index]
 			var p=main.floor_camera.worker_screen_position(w)
-			Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
+			if not main.floor_3d.on: Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
 			var taking_steps: bool=main.running and not main.reduced_motion and (not w.path.is_empty() or Model.IdleDuties.walking(w)) and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			if w.task in ["Training","Mentoring"] and not taking_steps:
 				step=floori(Time.get_ticks_msec()/340.0)
-			CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
+			if not main.floor_3d.on: CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion and (w.task not in ["Training","Mentoring"] or Practice.present(main.model,w))))
 			# #73: a carried batch shows the same product label as one standing on the floor.
 			if w.task=="Carrying" and int(w.job)>=0:
@@ -698,11 +706,11 @@ func draw_floor_objects() -> void:
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
 func draw_overlays(walls: Array, wall_focus) -> void:
 	var op=main.floor_camera.iso(main.owner_pos)
-	Batched.circle(main,op,8*main.zoom,Color("17272d"))
+	if not main.floor_3d.on: Batched.circle(main,op,8*main.zoom,Color("17272d"))
 	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
 	if names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
-	main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)
+	if not main.floor_3d.on: main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)
 	draw_daylight()
 	draw_ghost_layer()
 	draw_selected_worker()
@@ -778,6 +786,7 @@ func draw_daylight() -> void:
 
 
 func draw_outbound_cart(point: Vector2) -> void:
+	if main.floor_3d.on: return
 	Batched.line(main,point+Vector2(-18,5)*main.zoom,point+Vector2(16,5)*main.zoom,Color("607a7b"),maxf(2,5*main.zoom),true)
 	for offset in [-10,10]: Batched.circle(main,point+Vector2(offset,9)*main.zoom,3*main.zoom,Color("172b2e"))
 	Batched.line(main,point+Vector2(15,4)*main.zoom,point+Vector2(21,-11)*main.zoom,FLOOR_GOLD,maxf(1,2*main.zoom),true)
@@ -834,6 +843,7 @@ static func stock_profile(kind: int, amount: float) -> Vector2:
 
 
 func draw_stock(part: Vector2, kind: int, amount: float, job: Dictionary) -> void:
+	if main.floor_3d.on: return
 	var z: float=main.zoom
 	var size:=stock_profile(kind,amount)
 	var origin:=part-Vector2(0,size.y-5)*z
@@ -868,7 +878,7 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 		Batched.arc(main,point,radius,0,TAU,24,FLOOR_GOLD,2.5*main.zoom,true)
 	var look: Dictionary=product_look(job)
 	var texture: Texture2D=main.workshop_art.crate
-	if texture!=null:
+	if texture!=null and not main.floor_3d.on:
 		main.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false,look.get("tint",Color.WHITE))
 	if not look.is_empty(): draw_marker_shape(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look.shape,look.colour)
 	match material_state(main.model,job):
@@ -947,6 +957,7 @@ func draw_ghost_layer() -> void:
 
 ## Real-scale catalogue machine sprite on the station footprint (rotation and camera turn aware).
 func draw_catalogue_machine(st: Dictionary) -> bool:
+	if main.floor_3d.on: return true
 	var size: Vector2i=main.model.footprint_size(st)
 	var a: Vector2=Vector2(st.cell[0],st.cell[1])-Vector2(0.5,0.5)
 	var corners: Array=[main.floor_camera.iso(a),main.floor_camera.iso(a+Vector2(size.x,0)),main.floor_camera.iso(a+Vector2(size)),main.floor_camera.iso(a+Vector2(0,size.y))]
@@ -955,12 +966,14 @@ func draw_catalogue_machine(st: Dictionary) -> bool:
 
 
 func draw_workshop_sprite(texture: Texture2D, p: Vector2, size: float) -> void:
+	if main.floor_3d.on: return
 	if texture!=null:
 		main.draw_texture_rect(texture,Rect2(p-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false)
 
 
 func station_title(station: Dictionary) -> String:
-	return L.t(main.model.station_name(station)).to_upper()
+	var name: String=main.model.station_name(station)
+	return (L.t(name) if L.has_spanish(name) else L.site_name(name)).to_upper()
 
 ## Everything on screen that a floor label must stay off: the HUD and the placed machine callouts.
 func label_obstacles() -> Array:
@@ -1006,6 +1019,7 @@ func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 
 
 func draw_machine(p: Vector2, kind: int, color: Color, level: int) -> void:
+	if main.floor_3d.on: return
 	var texture: Texture2D=main.workshop_art.station_texture(kind,level)
 	if texture!=null:
 		draw_workshop_sprite(texture,p,122.0)

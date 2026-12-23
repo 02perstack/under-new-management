@@ -22,6 +22,7 @@ Rules for this file:
 | `Art/Catalogue/` | picture | Project licence | `harness/art_source/catalogue.py` (Pillow, NumPy, fixed seed) | None |
 | `Art/Floor/` | picture (SVG) | Project licence | `harness/art_source/render_floor.py` from `floor_models.py` and `people.py` | None |
 | `Art/Machines/` | picture (SVG) | Project licence | `harness/art_source/render_sprites.py` from `models.py` | None |
+| `Art/Foundry/` | 3D model (GLB) and picture (PNG) | Project licence | Scripts in `Art/Foundry/source/`, written with AI assistance | None |
 | `Art/Sprites/` | picture (PNG) | Project licence | `Art/bake_workshop.gd` from `Art/workshop_sprite_source.gd`, Godot 4.7.2 | None |
 | `docs/media/` | picture (PNG, GIF) | Project licence | Captured from this game; source package only | None |
 | `Audio/*.wav` | sound | Project licence (`Audio/CREDITS.md`) | `Audio/render_score.py`, original score loops (menu, pressure, results, shift, shift_b, shift_c) | None |

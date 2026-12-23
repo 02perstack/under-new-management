@@ -2,6 +2,16 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Play your workshop in 3D and walk it (22 December)
+- The isometric floor is now played on the 3D models. Clicking, building, lenses and labels work as before. Lenses, 3D floor switches back to the flat pictures.
+- First person: Lenses, First person lets you walk your own workshop at eye level, open the machine in front of you and talk to your crew.
+- 3D training: the safety walk can be taken in first person. Look at a machine and press N to note a hazard.
+- The 3D models are in the browser version too, as one 9.6 MB file.
+
+## Your workshop in 3D (22 December)
+- 3D view: Lenses now opens a live 3D picture of your own floor, with your machines, crew, batches, racks, vehicles and trucks where the simulation has them. Drag to turn, use the wheel to zoom, or stand at eye level. It is a view only; decisions stay on the normal floor.
+- Model library: any of the 296 new models can be looked at from every side, with its movements. They are drafts made with AI assistance, and nobody has reviewed their technical accuracy.
+
 ## Customers in a recall, four more dilemmas, and your own campaign (22 December)
 - On a site with an inventory ledger, the outbound desk packs customer orders from named finished lots, and only of the revision the order asks for.
 - The outbound desk now has links to pack an order, book a truck and record a delivery.

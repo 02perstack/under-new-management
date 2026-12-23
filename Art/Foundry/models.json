@@ -1,0 +1,11163 @@
+[
+ {
+  "id": "E-01",
+  "name": "Terminal block",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-01.glb",
+  "sha256": "722319f3314e41f9a72a55f5a837e08f0c1bccb87f504f2bc9d1a55f6c7a0bf0",
+  "bytes": 200892,
+  "dimensions_source": "cm_reference",
+  "nominal": 15,
+  "flags": [],
+  "triangles": 3348,
+  "primitives": 43,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.075,
+   0.0,
+   -0.03675
+  ],
+  "xyz_max": [
+   0.075,
+   0.0558,
+   0.03675
+  ],
+  "metres_WDH": [
+   0.15,
+   0.0735,
+   0.0558
+  ]
+ },
+ {
+  "id": "E-02",
+  "name": "Fuse carrier",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-02.glb",
+  "sha256": "afb5737fa608b6308678f2e9a048ef9e641cdc93026db2856f7b94f846fa41be",
+  "bytes": 91244,
+  "dimensions_source": "cm_reference",
+  "nominal": 12,
+  "flags": [],
+  "triangles": 1460,
+  "primitives": 19,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.06,
+   0.0,
+   -0.0294
+  ],
+  "xyz_max": [
+   0.06,
+   0.04464,
+   0.0294
+  ],
+  "metres_WDH": [
+   0.12,
+   0.0588,
+   0.04464
+  ]
+ },
+ {
+  "id": "E-03",
+  "name": "Relay pack",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-03.glb",
+  "sha256": "c2ad9a288838599b464de12c2945f3f15a0d9a666d41dd9562a50db842a7f4d4",
+  "bytes": 118660,
+  "dimensions_source": "cm_reference",
+  "nominal": 13,
+  "flags": [],
+  "triangles": 1932,
+  "primitives": 25,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.065,
+   0.0,
+   -0.03185
+  ],
+  "xyz_max": [
+   0.065,
+   0.04836,
+   0.03185
+  ],
+  "metres_WDH": [
+   0.13,
+   0.0637,
+   0.04836
+  ]
+ },
+ {
+  "id": "E-04",
+  "name": "Wire loom",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-04.glb",
+  "sha256": "5764fddfce9a9ac78c6cfedae853e69b9b58cdd3675dbefd2533f21767c20f09",
+  "bytes": 209200,
+  "dimensions_source": "cm_reference",
+  "nominal": 32,
+  "flags": [],
+  "triangles": 3496,
+  "primitives": 86,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.1608,
+   0.0,
+   -0.048585
+  ],
+  "xyz_max": [
+   0.1608,
+   0.03648,
+   0.048585
+  ],
+  "metres_WDH": [
+   0.3216,
+   0.09717,
+   0.03648
+  ]
+ },
+ {
+  "id": "E-05",
+  "name": "Shielded cable",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-05.glb",
+  "sha256": "d3145075e1e514c0f6f492d9ba0c3f73353cab8e77cef4dd395a3984587b97c6",
+  "bytes": 42864,
+  "dimensions_source": "cm_reference",
+  "nominal": 55,
+  "flags": [],
+  "triangles": 656,
+  "primitives": 16,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.276375,
+   0.0,
+   -0.049705
+  ],
+  "xyz_max": [
+   0.276375,
+   0.0627,
+   0.049705
+  ],
+  "metres_WDH": [
+   0.55275,
+   0.09941,
+   0.0627
+  ]
+ },
+ {
+  "id": "E-06",
+  "name": "Sensor socket",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-06.glb",
+  "sha256": "d77619bf82704d9679329272a46b1f48a445905e6d75df5ad2cf20fce5548713",
+  "bytes": 79828,
+  "dimensions_source": "cm_reference",
+  "nominal": 12,
+  "flags": [],
+  "triangles": 1776,
+  "primitives": 12,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.0504,
+   0.0,
+   -0.049634
+  ],
+  "xyz_max": [
+   0.0504,
+   0.0588,
+   0.049634
+  ],
+  "metres_WDH": [
+   0.1008,
+   0.09927,
+   0.0588
+  ]
+ },
+ {
+  "id": "E-07",
+  "name": "Control harness",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-07.glb",
+  "sha256": "1fca2216495cfeeba006284e88cff3900867e718d82d1dbf3af5f0f59b4d9844",
+  "bytes": 177720,
+  "dimensions_source": "cm_reference",
+  "nominal": 55,
+  "flags": [],
+  "triangles": 2928,
+  "primitives": 72,
+  "surfaces": 7,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.276375,
+   0.0,
+   -0.07498
+  ],
+  "xyz_max": [
+   0.276375,
+   0.0627,
+   0.07498
+  ],
+  "metres_WDH": [
+   0.55275,
+   0.14996,
+   0.0627
+  ]
+ },
+ {
+  "id": "E-08",
+  "name": "Link connector",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-08.glb",
+  "sha256": "cb50afd0ca77bdf5cb721063196d6a5bfb1903a60f4a18bde4053956b305d001",
+  "bytes": 146080,
+  "dimensions_source": "cm_reference",
+  "nominal": 14,
+  "flags": [],
+  "triangles": 2404,
+  "primitives": 31,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.07,
+   0.0,
+   -0.0343
+  ],
+  "xyz_max": [
+   0.07,
+   0.05208,
+   0.0343
+  ],
+  "metres_WDH": [
+   0.14,
+   0.0686,
+   0.05208
+  ]
+ },
+ {
+  "id": "E-09",
+  "name": "Cable gland kit",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-09.glb",
+  "sha256": "34a5d037d15b783eb6690de533a07d54bd1f02bae0a919e2cff608672b439b91",
+  "bytes": 94800,
+  "dimensions_source": "cm_reference",
+  "nominal": 16,
+  "flags": [],
+  "triangles": 2400,
+  "primitives": 14,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.072,
+   0.0,
+   -0.027713
+  ],
+  "xyz_max": [
+   0.072,
+   0.0784,
+   0.027713
+  ],
+  "metres_WDH": [
+   0.144,
+   0.05543,
+   0.0784
+  ]
+ },
+ {
+  "id": "E-10",
+  "name": "Breaker module",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-10.glb",
+  "sha256": "239ef6b2a714b457321d99910eb0d8390288478583f819b80d54ab3f4db9fff5",
+  "bytes": 26888,
+  "dimensions_source": "cm_reference",
+  "nominal": 22,
+  "flags": [],
+  "triangles": 308,
+  "primitives": 7,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.11,
+   0.0,
+   -0.0539
+  ],
+  "xyz_max": [
+   0.11,
+   0.09229,
+   0.0539
+  ],
+  "metres_WDH": [
+   0.22,
+   0.1078,
+   0.09229
+  ]
+ },
+ {
+  "id": "E-11",
+  "name": "Busbar set",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-11.glb",
+  "sha256": "71d9c78d3fd1e59faabfec79c15627a1a5a76c616ebe86d10d2befaee328e4c5",
+  "bytes": 43608,
+  "dimensions_source": "cm_reference",
+  "nominal": 35,
+  "flags": [],
+  "triangles": 708,
+  "primitives": 9,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.175,
+   0.0,
+   -0.10325
+  ],
+  "xyz_max": [
+   0.175,
+   0.015575,
+   0.10325
+  ],
+  "metres_WDH": [
+   0.35,
+   0.2065,
+   0.01557
+  ]
+ },
+ {
+  "id": "E-12",
+  "name": "DIN rail",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-12.glb",
+  "sha256": "26a60dbe1dbc0166e1a78f79be6e433edf2b1a0636d15677e8afd06588dfc2d3",
+  "bytes": 23920,
+  "dimensions_source": "cm_reference",
+  "nominal": 42,
+  "flags": [],
+  "triangles": 324,
+  "primitives": 5,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.21,
+   0.0,
+   -0.03297
+  ],
+  "xyz_max": [
+   0.21,
+   0.04578,
+   0.03297
+  ],
+  "metres_WDH": [
+   0.42,
+   0.06594,
+   0.04578
+  ]
+ },
+ {
+  "id": "E-13",
+  "name": "Control board",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-13.glb",
+  "sha256": "d90a73233c26a9cc325f0f94247458ae1adf33fdf2128cfb10402c17f805d13c",
+  "bytes": 199084,
+  "dimensions_source": "cm_reference",
+  "nominal": 25,
+  "flags": [],
+  "triangles": 2552,
+  "primitives": 58,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.125,
+   0.0,
+   -0.08
+  ],
+  "xyz_max": [
+   0.125,
+   0.03125,
+   0.08
+  ],
+  "metres_WDH": [
+   0.25,
+   0.16,
+   0.03125
+  ]
+ },
+ {
+  "id": "E-14",
+  "name": "Indicator bank",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-14.glb",
+  "sha256": "215c40a3d9543038a2a94686c11e8c6819fbd43933d371d7cb241635b57735e9",
+  "bytes": 36748,
+  "dimensions_source": "cm_reference",
+  "nominal": 19,
+  "flags": [],
+  "triangles": 396,
+  "primitives": 9,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.095,
+   0.0,
+   -0.04655
+  ],
+  "xyz_max": [
+   0.095,
+   0.079705,
+   0.04655
+  ],
+  "metres_WDH": [
+   0.19,
+   0.0931,
+   0.0797
+  ]
+ },
+ {
+  "id": "E-15",
+  "name": "Power supply",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-15.glb",
+  "sha256": "93c189c90e682cc9ac68478323f7895ea6df4d98c9b2a75b5d683826e72211c5",
+  "bytes": 54640,
+  "dimensions_source": "cm_reference",
+  "nominal": 29,
+  "flags": [],
+  "triangles": 660,
+  "primitives": 15,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.145,
+   0.0,
+   -0.07105
+  ],
+  "xyz_max": [
+   0.145,
+   0.10585,
+   0.07105
+  ],
+  "metres_WDH": [
+   0.29,
+   0.1421,
+   0.10585
+  ]
+ },
+ {
+  "id": "E-16",
+  "name": "Motor controller",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-16.glb",
+  "sha256": "9d310a8ae1beae7b5379385408067c2d943794cbb8fdda74b2d8a5c302ea5d6a",
+  "bytes": 54636,
+  "dimensions_source": "cm_reference",
+  "nominal": 35,
+  "flags": [],
+  "triangles": 660,
+  "primitives": 15,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.175,
+   0.0,
+   -0.08575
+  ],
+  "xyz_max": [
+   0.175,
+   0.12775,
+   0.08575
+  ],
+  "metres_WDH": [
+   0.35,
+   0.1715,
+   0.12775
+  ]
+ },
+ {
+  "id": "E-17",
+  "name": "Enclosure shell",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-17.glb",
+  "sha256": "76dc72539cbd9e8dea2a7bd1b0419a4c801bda6ddf1f5cdea3a0a9d0f5ce56aa",
+  "bytes": 40920,
+  "dimensions_source": "cm_reference",
+  "nominal": 53,
+  "flags": [],
+  "triangles": 604,
+  "primitives": 9,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.265,
+   0.0,
+   -0.1802
+  ],
+  "xyz_max": [
+   0.265,
+   0.1696,
+   0.1802
+  ],
+  "metres_WDH": [
+   0.53,
+   0.3604,
+   0.1696
+  ]
+ },
+ {
+  "id": "E-18",
+  "name": "Insulation panel",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-18.glb",
+  "sha256": "0d04e128ad570796334db36dfead22a3a6925dd1ed36c4166860431bd86453ba",
+  "bytes": 26564,
+  "dimensions_source": "cm_reference",
+  "nominal": 33,
+  "flags": [],
+  "triangles": 428,
+  "primitives": 5,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.165,
+   0.0,
+   -0.1122
+  ],
+  "xyz_max": [
+   0.165,
+   0.015345,
+   0.1122
+  ],
+  "metres_WDH": [
+   0.33,
+   0.2244,
+   0.01534
+  ]
+ },
+ {
+  "id": "E-19",
+  "name": "Strain relief",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-19.glb",
+  "sha256": "c296184fc3bee3cf9d10bb6a7cb51e4b160f1662ddfa0c545e1c30de7905d07b",
+  "bytes": 52848,
+  "dimensions_source": "cm_reference",
+  "nominal": 13,
+  "flags": [],
+  "triangles": 1296,
+  "primitives": 7,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.0546,
+   0.0,
+   -0.053771
+  ],
+  "xyz_max": [
+   0.0546,
+   0.0637,
+   0.053771
+  ],
+  "metres_WDH": [
+   0.1092,
+   0.10754,
+   0.0637
+  ]
+ },
+ {
+  "id": "E-20",
+  "name": "Bonding strap",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-20.glb",
+  "sha256": "cd1d87db802992778495e817f8fa40bdf84dc49b98773c158f619038163726f7",
+  "bytes": 16196,
+  "dimensions_source": "cm_reference",
+  "nominal": 22,
+  "flags": [],
+  "triangles": 236,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.11,
+   0.0,
+   -0.0165
+  ],
+  "xyz_max": [
+   0.11,
+   0.00979,
+   0.0165
+  ],
+  "metres_WDH": [
+   0.22,
+   0.033,
+   0.00979
+  ]
+ },
+ {
+  "id": "E-21",
+  "name": "Patch lead set",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/E-21.glb",
+  "sha256": "8aa87e85d3610a86626f7ddbe22ed9e1e2e6f6c32132de49ce69c19142ab703e",
+  "bytes": 124000,
+  "dimensions_source": "cm_reference",
+  "nominal": 25,
+  "flags": [],
+  "triangles": 2104,
+  "primitives": 58,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.125625,
+   0.0,
+   -0.030207
+  ],
+  "xyz_max": [
+   0.125625,
+   0.0285,
+   0.030207
+  ],
+  "metres_WDH": [
+   0.25125,
+   0.06041,
+   0.0285
+  ]
+ },
+ {
+  "id": "ER-01",
+  "name": "Drive cabinet",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-01.glb",
+  "sha256": "821c6df502538ad165d8ee396ec80101b3a1f21ff156ede51589c793673ea246",
+  "bytes": 227628,
+  "dimensions_source": "cm_reference",
+  "nominal": 90,
+  "flags": [],
+  "triangles": 3500,
+  "primitives": 57,
+  "surfaces": 17,
+  "parts": [
+   "Body",
+   "Fascia",
+   "Hinge",
+   "Window",
+   "Board",
+   "Handle"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.32895,
+   0.0,
+   -0.1584
+  ],
+  "xyz_max": [
+   0.32895,
+   0.9,
+   0.26775
+  ],
+  "metres_WDH": [
+   0.6579,
+   0.42615,
+   0.9
+  ]
+ },
+ {
+  "id": "ER-02",
+  "name": "Sensor harness",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-02.glb",
+  "sha256": "9d68b9279083c34ea3a0ff410bcc83fc877649cabdd093025dee04e64d789b13",
+  "bytes": 188656,
+  "dimensions_source": "cm_reference",
+  "nominal": 52,
+  "flags": [],
+  "triangles": 3160,
+  "primitives": 48,
+  "surfaces": 23,
+  "parts": [
+   "Loom",
+   "Splitter",
+   "Body",
+   "Socket_1",
+   "Socket_2",
+   "Socket_3"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.2535,
+   0.0,
+   -0.11388
+  ],
+  "xyz_max": [
+   0.25168,
+   0.08632,
+   0.11388
+  ],
+  "metres_WDH": [
+   0.50518,
+   0.22776,
+   0.08632
+  ]
+ },
+ {
+  "id": "ER-03",
+  "name": "Terminal module",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-03.glb",
+  "sha256": "ce7c55b9f10c0363970b518e0e3296a628c94af1928128173fabf53b60d62804",
+  "bytes": 479248,
+  "dimensions_source": "cm_reference",
+  "nominal": 38,
+  "flags": [],
+  "triangles": 7888,
+  "primitives": 106,
+  "surfaces": 10,
+  "parts": [
+   "Body",
+   "Block",
+   "Link"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.19,
+   0.0,
+   -0.07372
+  ],
+  "xyz_max": [
+   0.19,
+   0.09823,
+   0.07372
+  ],
+  "metres_WDH": [
+   0.38,
+   0.14744,
+   0.09823
+  ]
+ },
+ {
+  "id": "ER-04",
+  "name": "Motor starter",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-04.glb",
+  "sha256": "f8e5614844170a702a2f081f926a28b033b8b5c6567092b6fae6ddf3f5901d72",
+  "bytes": 166168,
+  "dimensions_source": "cm_reference",
+  "nominal": 62,
+  "flags": [],
+  "triangles": 2660,
+  "primitives": 48,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Fascia",
+   "Controller"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.19313,
+   0.0,
+   -0.09889
+  ],
+  "xyz_max": [
+   0.19313,
+   0.62,
+   0.24769
+  ],
+  "metres_WDH": [
+   0.38626,
+   0.34658,
+   0.62
+  ]
+ },
+ {
+  "id": "ER-05",
+  "name": "Power distribution panel",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-05.glb",
+  "sha256": "61923b7aa43f51925b4236ea49b8d54fbbadd4fd32ae00df36929b7b3c211e4e",
+  "bytes": 330640,
+  "dimensions_source": "cm_reference",
+  "nominal": 73,
+  "flags": [],
+  "triangles": 5160,
+  "primitives": 96,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Fascia",
+   "Insulator",
+   "Board",
+   "Bar"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.30806,
+   0.0,
+   -0.078475
+  ],
+  "xyz_max": [
+   0.30806,
+   0.73,
+   0.224475
+  ],
+  "metres_WDH": [
+   0.61612,
+   0.30295,
+   0.73
+  ]
+ },
+ {
+  "id": "ER-06",
+  "name": "Alarm indicator bank",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-06.glb",
+  "sha256": "8b7c0e815ba3f8853fc8f11ed34f32faf44b59ac400126c989bd053163dce1c9",
+  "bytes": 190236,
+  "dimensions_source": "cm_reference",
+  "nominal": 42,
+  "flags": [],
+  "triangles": 3048,
+  "primitives": 42,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Face",
+   "Lenses"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.21,
+   0.0,
+   -0.11004
+  ],
+  "xyz_max": [
+   0.21,
+   0.0966,
+   0.07413
+  ],
+  "metres_WDH": [
+   0.42,
+   0.18417,
+   0.0966
+  ]
+ },
+ {
+  "id": "ER-07",
+  "name": "Service cable kit",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-07.glb",
+  "sha256": "f3dffaff2b44a2d64c012827b944b6ae437f77c97eeff733a6e0648e0f17baba",
+  "bytes": 186712,
+  "dimensions_source": "cm_reference",
+  "nominal": 58,
+  "flags": [],
+  "triangles": 3792,
+  "primitives": 31,
+  "surfaces": 11,
+  "parts": [
+   "Coil",
+   "Ties",
+   "Lead",
+   "Patch"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.2842,
+   0.0,
+   -0.2233
+  ],
+  "xyz_max": [
+   0.2842,
+   0.111357,
+   0.2233
+  ],
+  "metres_WDH": [
+   0.5684,
+   0.4466,
+   0.11136
+  ]
+ },
+ {
+  "id": "ER-08",
+  "name": "Control interface",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/ER-08.glb",
+  "sha256": "2ced91ed3a6af0a3f48c912724ea46cb2d7f527c4e40a262ee184b3a9c8acfb4",
+  "bytes": 175120,
+  "dimensions_source": "cm_reference",
+  "nominal": 51,
+  "flags": [],
+  "triangles": 2396,
+  "primitives": 45,
+  "surfaces": 17,
+  "parts": [
+   "Body",
+   "Fascia",
+   "Display",
+   "Dial"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.255,
+   0.0,
+   -0.06324
+  ],
+  "xyz_max": [
+   0.255,
+   0.32844,
+   0.145605
+  ],
+  "metres_WDH": [
+   0.51,
+   0.20884,
+   0.32844
+  ]
+ },
+ {
+  "id": "F-01",
+  "name": "Sheet blank",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-01.glb",
+  "sha256": "a04420c6f36c73bf6b0a0a3ceacd6080457200ac87a4691ab69b8482c2b209f4",
+  "bytes": 4776,
+  "dimensions_source": "cm_reference",
+  "nominal": 90,
+  "flags": [],
+  "triangles": 44,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.45,
+   0.0,
+   -0.279
+  ],
+  "xyz_max": [
+   0.45,
+   0.0117,
+   0.279
+  ],
+  "metres_WDH": [
+   0.9,
+   0.558,
+   0.0117
+  ]
+ },
+ {
+  "id": "F-02",
+  "name": "Angle stock",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-02.glb",
+  "sha256": "73bf6861ecd66c1ddf1f774c7e1689c949ed17ac622e7977e4d30a70b41db465",
+  "bytes": 8120,
+  "dimensions_source": "cm_reference",
+  "nominal": 85,
+  "flags": [],
+  "triangles": 88,
+  "primitives": 2,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.425,
+   0.0,
+   -0.051
+  ],
+  "xyz_max": [
+   0.425,
+   0.09265,
+   0.051
+  ],
+  "metres_WDH": [
+   0.85,
+   0.102,
+   0.09265
+  ]
+ },
+ {
+  "id": "F-03",
+  "name": "Channel stock",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-03.glb",
+  "sha256": "bff40a00baddb233f901f196cc0d1526c234c1e47e0f2249660251fcf405d2cf",
+  "bytes": 11452,
+  "dimensions_source": "cm_reference",
+  "nominal": 95,
+  "flags": [],
+  "triangles": 132,
+  "primitives": 3,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.475,
+   0.0,
+   -0.0665
+  ],
+  "xyz_max": [
+   0.475,
+   0.11875,
+   0.0665
+  ],
+  "metres_WDH": [
+   0.95,
+   0.133,
+   0.11875
+  ]
+ },
+ {
+  "id": "F-04",
+  "name": "Steel plate",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-04.glb",
+  "sha256": "4404116c4ae149575addfa118f40ad73468661418a5e908b24071357699fd0c4",
+  "bytes": 4772,
+  "dimensions_source": "cm_reference",
+  "nominal": 105,
+  "flags": [],
+  "triangles": 44,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.525,
+   0.0,
+   -0.28875
+  ],
+  "xyz_max": [
+   0.525,
+   0.01365,
+   0.28875
+  ],
+  "metres_WDH": [
+   1.05,
+   0.5775,
+   0.01365
+  ]
+ },
+ {
+  "id": "F-05",
+  "name": "Round bar",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-05.glb",
+  "sha256": "7c9fa4383db6d3a17597a673c301dbe078981aed4e6b0bf5e5ebbb14cfbb21ea",
+  "bytes": 6624,
+  "dimensions_source": "cm_reference",
+  "nominal": 76,
+  "flags": [],
+  "triangles": 96,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.38,
+   0.0,
+   -0.0494
+  ],
+  "xyz_max": [
+   0.38,
+   0.0988,
+   0.0494
+  ],
+  "metres_WDH": [
+   0.76,
+   0.0988,
+   0.0988
+  ]
+ },
+ {
+  "id": "F-06",
+  "name": "Weld tab",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-06.glb",
+  "sha256": "98b2d924780f8ef581f49755bb37d4be8bd4b51d10cfe877c8167f0508a80eb9",
+  "bytes": 16200,
+  "dimensions_source": "cm_reference",
+  "nominal": 12,
+  "flags": [],
+  "triangles": 236,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.06,
+   0.0,
+   -0.0228
+  ],
+  "xyz_max": [
+   0.06,
+   0.0063,
+   0.0228
+  ],
+  "metres_WDH": [
+   0.12,
+   0.0456,
+   0.0063
+  ]
+ },
+ {
+  "id": "F-07",
+  "name": "Gusset",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-07.glb",
+  "sha256": "028eaab0a356e1c16ef6d8ea9b8aef1492f51779b72c811032b7553f9f4d5e2b",
+  "bytes": 77000,
+  "dimensions_source": "cm_reference",
+  "nominal": 24,
+  "flags": [],
+  "triangles": 1008,
+  "primitives": 23,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.22188,
+   0.0,
+   -0.075463
+  ],
+  "xyz_max": [
+   0.115011,
+   0.00912,
+   0.075463
+  ],
+  "metres_WDH": [
+   0.33689,
+   0.15093,
+   0.00912
+  ]
+ },
+ {
+  "id": "F-08",
+  "name": "Hinge leaf",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-08.glb",
+  "sha256": "6dfdd14be99b86c0cfc6306276fa9b02b18be7f3d9ab7199b2129d1da3d4bb36",
+  "bytes": 39120,
+  "dimensions_source": "cm_reference",
+  "nominal": 18,
+  "flags": [],
+  "triangles": 812,
+  "primitives": 6,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.09,
+   0.0,
+   -0.06228
+  ],
+  "xyz_max": [
+   0.09,
+   0.02736,
+   0.0477
+  ],
+  "metres_WDH": [
+   0.18,
+   0.10998,
+   0.02736
+  ]
+ },
+ {
+  "id": "F-09",
+  "name": "Fastener set",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-09.glb",
+  "sha256": "52d7a168297f391d19cb20d037e1cabc73930be556385686276471037fc1ca5f",
+  "bytes": 153972,
+  "dimensions_source": "cm_reference",
+  "nominal": 10,
+  "flags": [],
+  "triangles": 2784,
+  "primitives": 32,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.0456,
+   0.001186,
+   -0.03
+  ],
+  "xyz_max": [
+   0.0456,
+   0.017814,
+   0.0345
+  ],
+  "metres_WDH": [
+   0.0912,
+   0.0645,
+   0.01663
+  ]
+ },
+ {
+  "id": "F-10",
+  "name": "Rivet kit",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-10.glb",
+  "sha256": "495f8d955842122c3b5212ebfcb51abf64a4e9b176bd42af759af8324c903be0",
+  "bytes": 58860,
+  "dimensions_source": "cm_reference",
+  "nominal": 12,
+  "flags": [],
+  "triangles": 1024,
+  "primitives": 12,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.0546,
+   0.0,
+   -0.036
+  ],
+  "xyz_max": [
+   0.0546,
+   0.0228,
+   0.0435
+  ],
+  "metres_WDH": [
+   0.1092,
+   0.0795,
+   0.0228
+  ]
+ },
+ {
+  "id": "F-11",
+  "name": "Mesh panel",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-11.glb",
+  "sha256": "90e23343f590e0871d47445f7d7a0aac61a2112ff5bd3a71d4abf5072a18944b",
+  "bytes": 56068,
+  "dimensions_source": "cm_reference",
+  "nominal": 92,
+  "flags": [],
+  "triangles": 992,
+  "primitives": 31,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.4554,
+   0.0,
+   -0.2852
+  ],
+  "xyz_max": [
+   0.4554,
+   0.01748,
+   0.2852
+  ],
+  "metres_WDH": [
+   0.9108,
+   0.5704,
+   0.01748
+  ]
+ },
+ {
+  "id": "F-12",
+  "name": "Grip plate",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-12.glb",
+  "sha256": "9e250f73816a36afab6ea8ba4bc13da8ada58b4bcbd1f63e73b453789efc27ac",
+  "bytes": 75020,
+  "dimensions_source": "cm_reference",
+  "nominal": 45,
+  "flags": [],
+  "triangles": 1324,
+  "primitives": 33,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.225,
+   0.0,
+   -0.126
+  ],
+  "xyz_max": [
+   0.225,
+   0.01035,
+   0.126
+  ],
+  "metres_WDH": [
+   0.45,
+   0.252,
+   0.01035
+  ]
+ },
+ {
+  "id": "F-13",
+  "name": "Extruded trim",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-13.glb",
+  "sha256": "63124feddb862f80a22ea545140a1fb94537baca674efcbec571d4157c95307c",
+  "bytes": 11456,
+  "dimensions_source": "cm_reference",
+  "nominal": 60,
+  "flags": [],
+  "triangles": 132,
+  "primitives": 3,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.3,
+   0.0,
+   -0.0285
+  ],
+  "xyz_max": [
+   0.3,
+   0.0534,
+   0.0285
+  ],
+  "metres_WDH": [
+   0.6,
+   0.057,
+   0.0534
+  ]
+ },
+ {
+  "id": "F-14",
+  "name": "Steel tube",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-14.glb",
+  "sha256": "554f49b07154bcc9960caa67ed7719e4015f580b99daad6270589687089af4e1",
+  "bytes": 8728,
+  "dimensions_source": "cm_reference",
+  "nominal": 110,
+  "flags": [],
+  "triangles": 192,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.55,
+   0.0,
+   -0.1023
+  ],
+  "xyz_max": [
+   0.55,
+   0.2046,
+   0.1023
+  ],
+  "metres_WDH": [
+   1.1,
+   0.2046,
+   0.2046
+  ]
+ },
+ {
+  "id": "F-15",
+  "name": "Flange blank",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-15.glb",
+  "sha256": "2622b853a959607a04bcb924808b0cdd09844c01786cd863a93456145ff0cae0",
+  "bytes": 51256,
+  "dimensions_source": "cm_reference",
+  "nominal": 31,
+  "flags": [],
+  "triangles": 960,
+  "primitives": 9,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.155,
+   0.0,
+   -0.155
+  ],
+  "xyz_max": [
+   0.155,
+   0.03503,
+   0.155
+  ],
+  "metres_WDH": [
+   0.31,
+   0.31,
+   0.03503
+  ]
+ },
+ {
+  "id": "F-16",
+  "name": "Bracket blank",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-16.glb",
+  "sha256": "d63574611a09b12acec5fd21df66109e0bd2e60ef6a23045ba5ca41b27bc50b5",
+  "bytes": 19540,
+  "dimensions_source": "cm_reference",
+  "nominal": 28,
+  "flags": [],
+  "triangles": 280,
+  "primitives": 4,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.14,
+   0.0,
+   -0.0924
+  ],
+  "xyz_max": [
+   0.14,
+   0.16212,
+   0.0924
+  ],
+  "metres_WDH": [
+   0.28,
+   0.1848,
+   0.16212
+  ]
+ },
+ {
+  "id": "F-17",
+  "name": "Corner strap",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-17.glb",
+  "sha256": "020adbb8cc1b132672f3e0d3e9ea2c2d66af85abc03f22e5120fbda4d5c6701f",
+  "bytes": 19544,
+  "dimensions_source": "cm_reference",
+  "nominal": 19,
+  "flags": [],
+  "triangles": 280,
+  "primitives": 4,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.095,
+   0.0,
+   -0.01805
+  ],
+  "xyz_max": [
+   0.095,
+   0.03857,
+   0.01805
+  ],
+  "metres_WDH": [
+   0.19,
+   0.0361,
+   0.03857
+  ]
+ },
+ {
+  "id": "F-18",
+  "name": "Edge guard",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-18.glb",
+  "sha256": "81346e460da167e0d952bc08b22b38a9cade0630573695e70cf989e5f2c07fb6",
+  "bytes": 11452,
+  "dimensions_source": "cm_reference",
+  "nominal": 34,
+  "flags": [],
+  "triangles": 132,
+  "primitives": 3,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.17,
+   0.0,
+   -0.0255
+  ],
+  "xyz_max": [
+   0.17,
+   0.04522,
+   0.0255
+  ],
+  "metres_WDH": [
+   0.34,
+   0.051,
+   0.04522
+  ]
+ },
+ {
+  "id": "F-19",
+  "name": "Slide rail",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-19.glb",
+  "sha256": "c353d4b336bc8cd28dd3e4a9d1ed3a71fca0e3dd16929981b4167d85059fd8e5",
+  "bytes": 22864,
+  "dimensions_source": "cm_reference",
+  "nominal": 62,
+  "flags": [],
+  "triangles": 324,
+  "primitives": 5,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.31,
+   0.0,
+   -0.0434
+  ],
+  "xyz_max": [
+   0.31,
+   0.0775,
+   0.0434
+  ],
+  "metres_WDH": [
+   0.62,
+   0.0868,
+   0.0775
+  ]
+ },
+ {
+  "id": "F-20",
+  "name": "Top cap",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-20.glb",
+  "sha256": "ceae5ff4486ba6db63b5ddfdaedc9fd828a54c2df87121a6314352198d0257c2",
+  "bytes": 11452,
+  "dimensions_source": "cm_reference",
+  "nominal": 22,
+  "flags": [],
+  "triangles": 132,
+  "primitives": 3,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.11,
+   0.0,
+   -0.0539
+  ],
+  "xyz_max": [
+   0.11,
+   0.09746,
+   0.0539
+  ],
+  "metres_WDH": [
+   0.22,
+   0.1078,
+   0.09746
+  ]
+ },
+ {
+  "id": "F-21",
+  "name": "Steel pin",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-21.glb",
+  "sha256": "9f170386e6a63090c87a38cdf12ced029147d863f483504da236856250b5bbe0",
+  "bytes": 18032,
+  "dimensions_source": "cm_reference",
+  "nominal": 16,
+  "flags": [],
+  "triangles": 288,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.08,
+   0.0,
+   -0.0248
+  ],
+  "xyz_max": [
+   0.08,
+   0.0496,
+   0.0248
+  ],
+  "metres_WDH": [
+   0.16,
+   0.0496,
+   0.0496
+  ]
+ },
+ {
+  "id": "F-22",
+  "name": "Base strip",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/F-22.glb",
+  "sha256": "4ee648a6210f6539e96b65d09c746eeda101a5d349913826b30eee496df5e476",
+  "bytes": 4780,
+  "dimensions_source": "cm_reference",
+  "nominal": 45,
+  "flags": [],
+  "triangles": 44,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.225,
+   0.0,
+   -0.02025
+  ],
+  "xyz_max": [
+   0.225,
+   0.00585,
+   0.02025
+  ],
+  "metres_WDH": [
+   0.45,
+   0.0405,
+   0.00585
+  ]
+ },
+ {
+  "id": "FR-01",
+  "name": "Mounting bracket",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-01.glb",
+  "sha256": "8edab4ea67dce69924b18157a30c87e001265a854f7290df3dd546158bb3db11",
+  "bytes": 108104,
+  "dimensions_source": "cm_reference",
+  "nominal": 34,
+  "flags": [],
+  "triangles": 2092,
+  "primitives": 25,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.17,
+   0.0,
+   -0.08296
+  ],
+  "xyz_max": [
+   0.17,
+   0.16031,
+   0.08296
+  ],
+  "metres_WDH": [
+   0.34,
+   0.16592,
+   0.16031
+  ]
+ },
+ {
+  "id": "FR-02",
+  "name": "Guard panel",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-02.glb",
+  "sha256": "8f6287d0d634fc0c434d46acf935df0cc0f8929b2ed9bba95b99806bbbb4d473",
+  "bytes": 146540,
+  "dimensions_source": "cm_reference",
+  "nominal": 90,
+  "flags": [],
+  "triangles": 2300,
+  "primitives": 64,
+  "surfaces": 9,
+  "parts": [
+   "Body",
+   "Mesh"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.45,
+   0.0,
+   -0.02745
+  ],
+  "xyz_max": [
+   0.45,
+   0.612,
+   0.038264
+  ],
+  "metres_WDH": [
+   0.9,
+   0.06571,
+   0.612
+  ]
+ },
+ {
+  "id": "FR-03",
+  "name": "Machine enclosure",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-03.glb",
+  "sha256": "9876adb90e1868a9def4fe73206e6a76edeed439bfba9f107d4c39d1b17ed471",
+  "bytes": 317056,
+  "dimensions_source": "cm_reference",
+  "nominal": 115,
+  "flags": [],
+  "triangles": 5448,
+  "primitives": 74,
+  "surfaces": 15,
+  "parts": [
+   "Body",
+   "Door",
+   "Hinge",
+   "Latch"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.575,
+   0.0,
+   -0.3289
+  ],
+  "xyz_max": [
+   0.575,
+   1.0166,
+   0.45425
+  ],
+  "metres_WDH": [
+   1.15,
+   0.78315,
+   1.0166
+  ]
+ },
+ {
+  "id": "FR-04",
+  "name": "Reinforced angle",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-04.glb",
+  "sha256": "a0bde60c5dee2140ef5cf4833414aa9571ad4b7a0f387ffd4ab1dde926273724",
+  "bytes": 138188,
+  "dimensions_source": "cm_reference",
+  "nominal": 92,
+  "flags": [],
+  "triangles": 2040,
+  "primitives": 92,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.46,
+   0.0,
+   -0.12236
+  ],
+  "xyz_max": [
+   0.46,
+   0.25944,
+   0.12236
+  ],
+  "metres_WDH": [
+   0.92,
+   0.24472,
+   0.25944
+  ]
+ },
+ {
+  "id": "FR-05",
+  "name": "Welded frame",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-05.glb",
+  "sha256": "5397b853b74678c48ba069e2e98329e3b6d48614da349ca1450234f53cdf2b4d",
+  "bytes": 142832,
+  "dimensions_source": "cm_reference",
+  "nominal": 138,
+  "flags": [],
+  "triangles": 2432,
+  "primitives": 34,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.69,
+   0.0,
+   -0.3864
+  ],
+  "xyz_max": [
+   0.69,
+   0.74451,
+   0.3864
+  ],
+  "metres_WDH": [
+   1.38,
+   0.7728,
+   0.74451
+  ]
+ },
+ {
+  "id": "FR-06",
+  "name": "Access hatch",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-06.glb",
+  "sha256": "be54e4739aae73a0ea3cd501620068be62f4375724e93096156fbd4d483b80fe",
+  "bytes": 211496,
+  "dimensions_source": "cm_reference",
+  "nominal": 82,
+  "flags": [],
+  "triangles": 3784,
+  "primitives": 57,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Lid",
+   "Hinge",
+   "Catch",
+   "Grip"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.41,
+   0.0,
+   -0.28413
+  ],
+  "xyz_max": [
+   0.41,
+   0.13612,
+   0.28413
+  ],
+  "metres_WDH": [
+   0.82,
+   0.56826,
+   0.13612
+  ]
+ },
+ {
+  "id": "FR-07",
+  "name": "Rivet rail kit",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-07.glb",
+  "sha256": "2b1994e91c3ad4d72a75ac488eec4bafa8372a50bf15f3aad9861d36a2320063",
+  "bytes": 202752,
+  "dimensions_source": "cm_reference",
+  "nominal": 69,
+  "flags": [],
+  "triangles": 3400,
+  "primitives": 72,
+  "surfaces": 5,
+  "parts": [
+   "Body",
+   "InnerRail",
+   "Band"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.345,
+   0.0,
+   -0.13179
+  ],
+  "xyz_max": [
+   0.345,
+   0.075555,
+   0.13179
+  ],
+  "metres_WDH": [
+   0.69,
+   0.26358,
+   0.07556
+  ]
+ },
+ {
+  "id": "FR-08",
+  "name": "Base plate",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/FR-08.glb",
+  "sha256": "2403033392334b86b379f932d7f0ac9e76d349aa7a92b4bf48a9a6a4d4742cac",
+  "bytes": 197460,
+  "dimensions_source": "cm_reference",
+  "nominal": 118,
+  "flags": [],
+  "triangles": 4068,
+  "primitives": 41,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.59,
+   0.0,
+   -0.34043
+  ],
+  "xyz_max": [
+   0.59,
+   0.06549,
+   0.34043
+  ],
+  "metres_WDH": [
+   1.18,
+   0.68086,
+   0.06549
+  ]
+ },
+ {
+  "id": "H-01",
+  "name": "Pump casing",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-01.glb",
+  "sha256": "ee6779368aed169e7972d8ca50f658f6afdd0ae7396fd20f9991ceaed849fd9a",
+  "bytes": 48716,
+  "dimensions_source": "cm_reference",
+  "nominal": 52,
+  "flags": [],
+  "triangles": 952,
+  "primitives": 17,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.26,
+   0.0,
+   -0.156
+  ],
+  "xyz_max": [
+   0.26,
+   0.48048,
+   0.156
+  ],
+  "metres_WDH": [
+   0.52,
+   0.312,
+   0.48048
+  ]
+ },
+ {
+  "id": "H-02",
+  "name": "Skid section",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-02.glb",
+  "sha256": "0ae79cce97d0910746b4ed6973c4595b721c155ea166f33a1f438157aea1cce6",
+  "bytes": 25820,
+  "dimensions_source": "cm_reference",
+  "nominal": 114,
+  "flags": [],
+  "triangles": 308,
+  "primitives": 7,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.57,
+   0.0,
+   -0.28728
+  ],
+  "xyz_max": [
+   0.57,
+   0.17328,
+   0.28728
+  ],
+  "metres_WDH": [
+   1.14,
+   0.57456,
+   0.17328
+  ]
+ },
+ {
+  "id": "H-03",
+  "name": "Drive block",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-03.glb",
+  "sha256": "eceaeee23d57447d7724f371bae13b4b9dc731bd2cac11d193c8ada8b1f275b8",
+  "bytes": 28756,
+  "dimensions_source": "cm_reference",
+  "nominal": 64,
+  "flags": [],
+  "triangles": 360,
+  "primitives": 10,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.32,
+   0.0,
+   -0.192
+  ],
+  "xyz_max": [
+   0.32,
+   0.36576,
+   0.192
+  ],
+  "metres_WDH": [
+   0.64,
+   0.384,
+   0.36576
+  ]
+ },
+ {
+  "id": "H-04",
+  "name": "Shaft blank",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-04.glb",
+  "sha256": "83d962780d1730ad7787e1ace8865965b40ef5c290284b3cd1e8c916dc31d46f",
+  "bytes": 18052,
+  "dimensions_source": "cm_reference",
+  "nominal": 59,
+  "flags": [],
+  "triangles": 288,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.295,
+   0.0,
+   -0.07788
+  ],
+  "xyz_max": [
+   0.295,
+   0.15576,
+   0.07788
+  ],
+  "metres_WDH": [
+   0.59,
+   0.15576,
+   0.15576
+  ]
+ },
+ {
+  "id": "H-05",
+  "name": "Journal bearing",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-05.glb",
+  "sha256": "c9b34c491975385e8ca88baafc8a4cf585f84f873a3102014bb3f8481131adb7",
+  "bytes": 122904,
+  "dimensions_source": "cm_reference",
+  "nominal": 23,
+  "flags": [],
+  "triangles": 2304,
+  "primitives": 22,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.115,
+   0.0,
+   -0.115
+  ],
+  "xyz_max": [
+   0.115,
+   0.050255,
+   0.115
+  ],
+  "metres_WDH": [
+   0.23,
+   0.23,
+   0.05025
+  ]
+ },
+ {
+  "id": "H-06",
+  "name": "Seal kit",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-06.glb",
+  "sha256": "a3748efe1fba0bc82d4ddacea1aae7f333c35a51fd66e06d273c64aa60afd61c",
+  "bytes": 16048,
+  "dimensions_source": "cm_reference",
+  "nominal": 15,
+  "flags": [],
+  "triangles": 384,
+  "primitives": 2,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.0723,
+   7.5e-05,
+   -0.0348
+  ],
+  "xyz_max": [
+   0.0723,
+   0.006825,
+   0.0348
+  ],
+  "metres_WDH": [
+   0.1446,
+   0.0696,
+   0.00675
+  ]
+ },
+ {
+  "id": "H-07",
+  "name": "Coupling half",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-07.glb",
+  "sha256": "d5b01cc57ca96c94208638811015f1796c1cedc619bf80e14c1844a88e868637",
+  "bytes": 67980,
+  "dimensions_source": "cm_reference",
+  "nominal": 35,
+  "flags": [],
+  "triangles": 1344,
+  "primitives": 11,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.175,
+   0.0,
+   -0.175
+  ],
+  "xyz_max": [
+   0.175,
+   0.158375,
+   0.175
+  ],
+  "metres_WDH": [
+   0.35,
+   0.35,
+   0.15837
+  ]
+ },
+ {
+  "id": "H-08",
+  "name": "Flange pair",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-08.glb",
+  "sha256": "35942781318807db77d44a1664450eb40dda50c17e9a896aafe2c7ab1c164927",
+  "bytes": 100040,
+  "dimensions_source": "cm_reference",
+  "nominal": 46,
+  "flags": [],
+  "triangles": 1920,
+  "primitives": 18,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.2208,
+   0.0,
+   -0.1058
+  ],
+  "xyz_max": [
+   0.2208,
+   0.05934,
+   0.1058
+  ],
+  "metres_WDH": [
+   0.4416,
+   0.2116,
+   0.05934
+  ]
+ },
+ {
+  "id": "H-09",
+  "name": "Valve body",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-09.glb",
+  "sha256": "e91de022f13c00b78346ab65e3663162222ea7df1bccf58dcae80cd24f58e281",
+  "bytes": 88156,
+  "dimensions_source": "cm_reference",
+  "nominal": 35,
+  "flags": [],
+  "triangles": 1604,
+  "primitives": 20,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.175,
+   0.0,
+   -0.1204
+  ],
+  "xyz_max": [
+   0.175,
+   0.32095,
+   0.1204
+  ],
+  "metres_WDH": [
+   0.35,
+   0.2408,
+   0.32095
+  ]
+ },
+ {
+  "id": "H-10",
+  "name": "Lift eye",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-10.glb",
+  "sha256": "ef98bfc30a35346bce9d4166590422dbfafe91ae9751e442faeffb02dfd14edb",
+  "bytes": 14972,
+  "dimensions_source": "cm_reference",
+  "nominal": 18,
+  "flags": [],
+  "triangles": 288,
+  "primitives": 2,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.072,
+   0.0,
+   -0.02718
+  ],
+  "xyz_max": [
+   0.072,
+   0.17532,
+   0.02718
+  ],
+  "metres_WDH": [
+   0.144,
+   0.05436,
+   0.17532
+  ]
+ },
+ {
+  "id": "H-11",
+  "name": "Hydraulic manifold",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-11.glb",
+  "sha256": "82cc375b1270602b4a885950d1865a1a4cc890d062edfc78567e0051cdcdde07",
+  "bytes": 45652,
+  "dimensions_source": "cm_reference",
+  "nominal": 51,
+  "flags": [],
+  "triangles": 952,
+  "primitives": 10,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.255,
+   0.0,
+   -0.153
+  ],
+  "xyz_max": [
+   0.255,
+   0.266475,
+   0.153
+  ],
+  "metres_WDH": [
+   0.51,
+   0.306,
+   0.26648
+  ]
+ },
+ {
+  "id": "H-12",
+  "name": "Guide shoe",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-12.glb",
+  "sha256": "69e49a70ccbc1a86c34a7f60119123e1d14c02521fa2295d6e4536a0e80bc728",
+  "bytes": 27692,
+  "dimensions_source": "cm_reference",
+  "nominal": 22,
+  "flags": [],
+  "triangles": 360,
+  "primitives": 10,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.11,
+   0.0,
+   -0.066
+  ],
+  "xyz_max": [
+   0.11,
+   0.11748,
+   0.066
+  ],
+  "metres_WDH": [
+   0.22,
+   0.132,
+   0.11748
+  ]
+ },
+ {
+  "id": "H-13",
+  "name": "Bearing housing",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-13.glb",
+  "sha256": "27538641eff62ef9c583cf90dc7224103ed7f57d99aee2af14e94e1153964e8d",
+  "bytes": 41420,
+  "dimensions_source": "cm_reference",
+  "nominal": 42,
+  "flags": [],
+  "triangles": 760,
+  "primitives": 16,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.21,
+   0.0,
+   -0.126
+  ],
+  "xyz_max": [
+   0.21,
+   0.3402,
+   0.126
+  ],
+  "metres_WDH": [
+   0.42,
+   0.252,
+   0.3402
+  ]
+ },
+ {
+  "id": "H-14",
+  "name": "Isolation foot",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-14.glb",
+  "sha256": "6a023e358bedeb172b393276c49b23feb72439770cae30c5a3fccd4cae20fb03",
+  "bytes": 68172,
+  "dimensions_source": "cm_reference",
+  "nominal": 30,
+  "flags": [],
+  "triangles": 1196,
+  "primitives": 15,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.15,
+   0.0,
+   -0.09
+  ],
+  "xyz_max": [
+   0.15,
+   0.18285,
+   0.09
+  ],
+  "metres_WDH": [
+   0.3,
+   0.18,
+   0.18285
+  ]
+ },
+ {
+  "id": "H-15",
+  "name": "Tension arm",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-15.glb",
+  "sha256": "de61e8b02d274b14a98a02ed08df37441f7386925f15bca9e6f64c8803eccdaf",
+  "bytes": 20428,
+  "dimensions_source": "cm_reference",
+  "nominal": 50,
+  "flags": [],
+  "triangles": 428,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.2495,
+   0.0,
+   -0.0695
+  ],
+  "xyz_max": [
+   0.2495,
+   0.09275,
+   0.0695
+  ],
+  "metres_WDH": [
+   0.499,
+   0.139,
+   0.09275
+  ]
+ },
+ {
+  "id": "H-16",
+  "name": "Bracket plate",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-16.glb",
+  "sha256": "6dd44c6027e53e470e4684303bdd1cac3f2d7f5d59801a256fc5781b9faa7c5f",
+  "bytes": 19160,
+  "dimensions_source": "cm_reference",
+  "nominal": 60,
+  "flags": [],
+  "triangles": 220,
+  "primitives": 5,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.3,
+   0.0,
+   -0.1512
+  ],
+  "xyz_max": [
+   0.3,
+   0.0912,
+   0.1512
+  ],
+  "metres_WDH": [
+   0.6,
+   0.3024,
+   0.0912
+  ]
+ },
+ {
+  "id": "H-17",
+  "name": "Guard frame",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-17.glb",
+  "sha256": "aa357596e047d54f24acdff9908470553bff296651ce232ff11301e2f80902f1",
+  "bytes": 56912,
+  "dimensions_source": "cm_reference",
+  "nominal": 78,
+  "flags": [],
+  "triangles": 704,
+  "primitives": 16,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.39,
+   0.0,
+   -0.19656
+  ],
+  "xyz_max": [
+   0.39,
+   0.11856,
+   0.19656
+  ],
+  "metres_WDH": [
+   0.78,
+   0.39312,
+   0.11856
+  ]
+ },
+ {
+  "id": "H-18",
+  "name": "Spacer ring",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-18.glb",
+  "sha256": "8e4e6dc90f3b0a7b4a4e7046775b2023686da1282e29dcec07b0de23d2f3d259",
+  "bytes": 58564,
+  "dimensions_source": "cm_reference",
+  "nominal": 22,
+  "flags": [],
+  "triangles": 1152,
+  "primitives": 10,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.11,
+   0.0,
+   -0.11
+  ],
+  "xyz_max": [
+   0.11,
+   0.04719,
+   0.11
+  ],
+  "metres_WDH": [
+   0.22,
+   0.22,
+   0.04719
+  ]
+ },
+ {
+  "id": "H-19",
+  "name": "Filter body",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-19.glb",
+  "sha256": "d7dd0dc6f17bae7feff25244a69a47cdfdf85c9c58e302096fbf297314536cf2",
+  "bytes": 114836,
+  "dimensions_source": "cm_reference",
+  "nominal": 34,
+  "flags": [],
+  "triangles": 2060,
+  "primitives": 24,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.17,
+   0.0,
+   -0.102
+  ],
+  "xyz_max": [
+   0.17,
+   0.20723,
+   0.102
+  ],
+  "metres_WDH": [
+   0.34,
+   0.204,
+   0.20723
+  ]
+ },
+ {
+  "id": "H-20",
+  "name": "Foot rail",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-20.glb",
+  "sha256": "0a1f2cad43d6e96238fbc9c4d6031e7da9997e32f62b135a648bfe7ef039ada2",
+  "bytes": 8104,
+  "dimensions_source": "cm_reference",
+  "nominal": 80,
+  "flags": [],
+  "triangles": 88,
+  "primitives": 2,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.4,
+   0.0,
+   -0.2016
+  ],
+  "xyz_max": [
+   0.4,
+   0.1216,
+   0.2016
+  ],
+  "metres_WDH": [
+   0.8,
+   0.4032,
+   0.1216
+  ]
+ },
+ {
+  "id": "H-21",
+  "name": "Mounting clamp",
+  "family": "goods",
+  "recipe": "goods",
+  "file": "models/H-21.glb",
+  "sha256": "85e5897883f10ec7c2b40b8fb4180be43d782a376e08597bbaa0421a9042b08d",
+  "bytes": 23772,
+  "dimensions_source": "cm_reference",
+  "nominal": 28,
+  "flags": [],
+  "triangles": 472,
+  "primitives": 4,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.13972,
+   0.0,
+   -0.03892
+  ],
+  "xyz_max": [
+   0.13972,
+   0.06146,
+   0.03892
+  ],
+  "metres_WDH": [
+   0.27944,
+   0.07784,
+   0.06146
+  ]
+ },
+ {
+  "id": "HR-01",
+  "name": "Pump skid",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-01.glb",
+  "sha256": "75f71b39de746f466f5bc55fb3714f73cfb840c00d8a472e49bc6123e126a2b2",
+  "bytes": 284724,
+  "dimensions_source": "cm_reference",
+  "nominal": 160,
+  "flags": [],
+  "triangles": 5008,
+  "primitives": 79,
+  "surfaces": 19,
+  "parts": [
+   "Body",
+   "Pump",
+   "Outlet",
+   "Shaft",
+   "Shroud",
+   "Motor"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.8,
+   0.0,
+   -0.5104
+  ],
+  "xyz_max": [
+   0.8,
+   0.991264,
+   0.5104
+  ],
+  "metres_WDH": [
+   1.6,
+   1.0208,
+   0.99126
+  ]
+ },
+ {
+  "id": "HR-02",
+  "name": "Drive mount",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-02.glb",
+  "sha256": "8e92ae65be406335ec5ae18232556dbe46fe88d2c65b1b5663503a5d9b932b21",
+  "bytes": 243532,
+  "dimensions_source": "cm_reference",
+  "nominal": 95,
+  "flags": [],
+  "triangles": 3936,
+  "primitives": 67,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Drive"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.475,
+   0.0,
+   -0.3078
+  ],
+  "xyz_max": [
+   0.475,
+   0.5548,
+   0.3078
+  ],
+  "metres_WDH": [
+   0.95,
+   0.6156,
+   0.5548
+  ]
+ },
+ {
+  "id": "HR-03",
+  "name": "Bearing assembly",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-03.glb",
+  "sha256": "55e48ffc79e6d5e1a1adbdeeb060823b361663722ea8b7b87ce039ed178bdfee",
+  "bytes": 200912,
+  "dimensions_source": "cm_reference",
+  "nominal": 60,
+  "flags": [],
+  "triangles": 4024,
+  "primitives": 48,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Housing",
+   "Bearing",
+   "Shaft"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.3,
+   0.0,
+   -0.2313
+  ],
+  "xyz_max": [
+   0.3,
+   0.3663,
+   0.2313
+  ],
+  "metres_WDH": [
+   0.6,
+   0.4626,
+   0.3663
+  ]
+ },
+ {
+  "id": "HR-04",
+  "name": "Valve station",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-04.glb",
+  "sha256": "0e1fb48996c99bd127e5834d3671a2cfc4f10506f8751e58eff799f300f9923c",
+  "bytes": 203404,
+  "dimensions_source": "cm_reference",
+  "nominal": 80,
+  "flags": [],
+  "triangles": 4048,
+  "primitives": 56,
+  "surfaces": 12,
+  "parts": [
+   "Pipe",
+   "Body",
+   "Valve",
+   "Handwheel"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.4,
+   0.0,
+   -0.2088
+  ],
+  "xyz_max": [
+   0.4,
+   0.584556,
+   0.2088
+  ],
+  "metres_WDH": [
+   0.8,
+   0.4176,
+   0.58456
+  ]
+ },
+ {
+  "id": "HR-05",
+  "name": "Hydraulic manifold skid",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-05.glb",
+  "sha256": "2fceac62ffe0229a66411210e4aead36cef81f76981d1565a711c85fc12c5f63",
+  "bytes": 287908,
+  "dimensions_source": "cm_reference",
+  "nominal": 141,
+  "flags": [],
+  "triangles": 5040,
+  "primitives": 76,
+  "surfaces": 15,
+  "parts": [
+   "Body",
+   "ValveBank",
+   "Harness"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.705,
+   0.0,
+   -0.44979
+  ],
+  "xyz_max": [
+   0.705,
+   0.80793,
+   0.44979
+  ],
+  "metres_WDH": [
+   1.41,
+   0.89958,
+   0.80793
+  ]
+ },
+ {
+  "id": "HR-06",
+  "name": "Protective guard frame",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-06.glb",
+  "sha256": "f47cf6949c1587119be47e86032b0fb8a7194bb23b216b0636892c9e28658e5b",
+  "bytes": 262160,
+  "dimensions_source": "cm_reference",
+  "nominal": 111,
+  "flags": [],
+  "triangles": 4344,
+  "primitives": 113,
+  "surfaces": 8,
+  "parts": [
+   "Body",
+   "Mesh"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.555,
+   0.0,
+   -0.27972
+  ],
+  "xyz_max": [
+   0.555,
+   0.866155,
+   0.27972
+  ],
+  "metres_WDH": [
+   1.11,
+   0.55944,
+   0.86616
+  ]
+ },
+ {
+  "id": "HR-07",
+  "name": "Isolation pedestal",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-07.glb",
+  "sha256": "b3f6381549a626f222f4a418379b5a39ceef10ea23923dc0ff7e3b9fad9b19d3",
+  "bytes": 238236,
+  "dimensions_source": "cm_reference",
+  "nominal": 113,
+  "flags": [],
+  "triangles": 4020,
+  "primitives": 61,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.565,
+   0.0,
+   -0.36612
+  ],
+  "xyz_max": [
+   0.565,
+   0.62489,
+   0.36612
+  ],
+  "metres_WDH": [
+   1.13,
+   0.73224,
+   0.62489
+  ]
+ },
+ {
+  "id": "HR-08",
+  "name": "Clamping guide",
+  "family": "products",
+  "recipe": "products",
+  "file": "models/HR-08.glb",
+  "sha256": "05f8e84a82cbdebd3b77ec3dc5807027f9f2e5c924812f6fcec96e4f92217564",
+  "bytes": 209996,
+  "dimensions_source": "cm_reference",
+  "nominal": 72,
+  "flags": [],
+  "triangles": 3668,
+  "primitives": 46,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Guide",
+   "Shoe",
+   "Clamp"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.36,
+   0.0,
+   -0.15516
+  ],
+  "xyz_max": [
+   0.36,
+   0.32256,
+   0.15516
+  ],
+  "metres_WDH": [
+   0.72,
+   0.31032,
+   0.32256
+  ]
+ },
+ {
+  "id": "crew_assembly",
+  "name": "Assembly",
+  "family": "crew",
+  "recipe": "kit",
+  "file": "models/crew_assembly.glb",
+  "sha256": "eb91e6199fccc0d100adfd5b2cfcaffb33d6df60c2735b9c4159b4ec0a9b62c1",
+  "bytes": 283152,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6060,
+  "primitives": 51,
+  "surfaces": 35,
+  "parts": [
+   "Body",
+   "Head",
+   "ArmL",
+   "ForearmL",
+   "LegL",
+   "ShinL",
+   "ArmR",
+   "ForearmR",
+   "LegR",
+   "ShinR"
+  ],
+  "clips": [
+   "Walk",
+   "Carry",
+   "Reach",
+   "Look"
+  ],
+  "xyz_min": [
+   -0.338,
+   0.0,
+   -0.23
+  ],
+  "xyz_max": [
+   0.338,
+   1.857,
+   0.204
+  ],
+  "metres_WDH": [
+   0.676,
+   0.434,
+   1.857
+  ]
+ },
+ {
+  "id": "crew_fabrication",
+  "name": "Fabrication",
+  "family": "crew",
+  "recipe": "kit",
+  "file": "models/crew_fabrication.glb",
+  "sha256": "38bdbd248ec716cec5c1fa654fa4e3000089951fefd5a313357951c93b6c0b74",
+  "bytes": 356400,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6840,
+  "primitives": 75,
+  "surfaces": 42,
+  "parts": [
+   "Body",
+   "Head",
+   "ArmL",
+   "ForearmL",
+   "LegL",
+   "ShinL",
+   "ArmR",
+   "ForearmR",
+   "LegR",
+   "ShinR"
+  ],
+  "clips": [
+   "Walk",
+   "Carry",
+   "Reach",
+   "Look"
+  ],
+  "xyz_min": [
+   -0.338,
+   0.0,
+   -0.155
+  ],
+  "xyz_max": [
+   0.338,
+   1.857,
+   0.204
+  ],
+  "metres_WDH": [
+   0.676,
+   0.359,
+   1.857
+  ]
+ },
+ {
+  "id": "crew_logistics",
+  "name": "Logistics",
+  "family": "crew",
+  "recipe": "kit",
+  "file": "models/crew_logistics.glb",
+  "sha256": "6cf42518166804663ec5a44c04253e6eaa2382791bac30aad7f7103ec34c0c2b",
+  "bytes": 331084,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6532,
+  "primitives": 68,
+  "surfaces": 40,
+  "parts": [
+   "Body",
+   "Head",
+   "ArmL",
+   "ForearmL",
+   "LegL",
+   "ShinL",
+   "ArmR",
+   "ForearmR",
+   "LegR",
+   "ShinR"
+  ],
+  "clips": [
+   "Walk",
+   "Carry",
+   "Reach",
+   "Look"
+  ],
+  "xyz_min": [
+   -0.338,
+   0.0,
+   -0.155
+  ],
+  "xyz_max": [
+   0.338,
+   1.857,
+   0.204
+  ],
+  "metres_WDH": [
+   0.676,
+   0.359,
+   1.857
+  ]
+ },
+ {
+  "id": "crew_maintenance",
+  "name": "Maintenance",
+  "family": "crew",
+  "recipe": "kit",
+  "file": "models/crew_maintenance.glb",
+  "sha256": "5937df71a78e4a4bf60689c67050c6e610ccb73f448dc4c6486f7c775f7afc95",
+  "bytes": 372788,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 7056,
+  "primitives": 79,
+  "surfaces": 45,
+  "parts": [
+   "Body",
+   "Head",
+   "ArmL",
+   "ForearmL",
+   "LegL",
+   "ShinL",
+   "ArmR",
+   "ForearmR",
+   "LegR",
+   "ShinR"
+  ],
+  "clips": [
+   "Walk",
+   "Carry",
+   "Reach",
+   "Look"
+  ],
+  "xyz_min": [
+   -0.338,
+   0.0,
+   -0.155
+  ],
+  "xyz_max": [
+   0.338,
+   1.857,
+   0.204
+  ],
+  "metres_WDH": [
+   0.676,
+   0.359,
+   1.857
+  ]
+ },
+ {
+  "id": "crew_office",
+  "name": "Office and leads",
+  "family": "crew",
+  "recipe": "kit",
+  "file": "models/crew_office.glb",
+  "sha256": "61675d1746de510246814a37cd8bd7b85b331de3245a687c1a36f4e21177d516",
+  "bytes": 270688,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5712,
+  "primitives": 50,
+  "surfaces": 34,
+  "parts": [
+   "Body",
+   "Head",
+   "ArmL",
+   "ForearmL",
+   "LegL",
+   "ShinL",
+   "ArmR",
+   "ForearmR",
+   "LegR",
+   "ShinR"
+  ],
+  "clips": [
+   "Walk",
+   "Carry",
+   "Reach",
+   "Look"
+  ],
+  "xyz_min": [
+   -0.338,
+   0.0,
+   -0.23
+  ],
+  "xyz_max": [
+   0.338,
+   1.826,
+   0.1795
+  ],
+  "metres_WDH": [
+   0.676,
+   0.4095,
+   1.826
+  ]
+ },
+ {
+  "id": "crew_quality",
+  "name": "Quality",
+  "family": "crew",
+  "recipe": "kit",
+  "file": "models/crew_quality.glb",
+  "sha256": "e59513149a3dcc5330e474c960d15ddb1c28e5fdca178597539b2261b56678dd",
+  "bytes": 282868,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5608,
+  "primitives": 53,
+  "surfaces": 38,
+  "parts": [
+   "Body",
+   "Head",
+   "ArmL",
+   "ForearmL",
+   "LegL",
+   "ShinL",
+   "ArmR",
+   "ForearmR",
+   "LegR",
+   "ShinR"
+  ],
+  "clips": [
+   "Walk",
+   "Carry",
+   "Reach",
+   "Look"
+  ],
+  "xyz_min": [
+   -0.338,
+   0.0,
+   -0.155
+  ],
+  "xyz_max": [
+   0.338,
+   1.826,
+   0.1795
+  ],
+  "metres_WDH": [
+   0.676,
+   0.3345,
+   1.826
+  ]
+ },
+ {
+  "id": "h00",
+  "name": "Hand cart",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h00.glb",
+  "sha256": "426f9c2fe23668002ce613f972ed1a46176578572faa16ca02102f28f39ef07a",
+  "bytes": 136300,
+  "dimensions_source": "width_only",
+  "nominal": 60,
+  "flags": [],
+  "triangles": 2088,
+  "primitives": 41,
+  "surfaces": 20,
+  "parts": [
+   "Wheel_-34_L",
+   "Wheel_-34_R",
+   "Wheel_34_L",
+   "Wheel_34_R",
+   "Body"
+  ],
+  "clips": [
+   "WheelRoll"
+  ],
+  "xyz_min": [
+   -0.3,
+   0.0,
+   -0.47
+  ],
+  "xyz_max": [
+   0.3,
+   0.986,
+   0.47
+  ],
+  "metres_WDH": [
+   0.6,
+   0.94,
+   0.986
+  ]
+ },
+ {
+  "id": "h01",
+  "name": "Pallet jack",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h01.glb",
+  "sha256": "ecb1df8d3e92130a408a433b373a55d279ca6f930698601cbcfd54eec8d2fc07",
+  "bytes": 114004,
+  "dimensions_source": "width_only",
+  "nominal": 80,
+  "flags": [],
+  "triangles": 1720,
+  "primitives": 34,
+  "surfaces": 16,
+  "parts": [
+   "Lift",
+   "LoadWheel",
+   "Wheel_48_L",
+   "Wheel_48_R",
+   "Body",
+   "Tiller"
+  ],
+  "clips": [
+   "WheelRoll"
+  ],
+  "xyz_min": [
+   -0.4,
+   0.0,
+   -0.9015
+  ],
+  "xyz_max": [
+   0.4,
+   1.207,
+   0.9015
+  ],
+  "metres_WDH": [
+   0.8,
+   1.803,
+   1.207
+  ]
+ },
+ {
+  "id": "h02",
+  "name": "Electric pallet truck",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h02.glb",
+  "sha256": "228b30ba2520d81e510f5b451dc47fbb1dd3e2b084db1c9df47aacf557d8e6be",
+  "bytes": 123076,
+  "dimensions_source": "width_only",
+  "nominal": 80,
+  "flags": [],
+  "triangles": 1796,
+  "primitives": 36,
+  "surfaces": 16,
+  "parts": [
+   "Lift",
+   "LoadWheel",
+   "Wheel_48_L",
+   "Wheel_48_R",
+   "Body",
+   "Tiller"
+  ],
+  "clips": [
+   "WheelRoll"
+  ],
+  "xyz_min": [
+   -0.4,
+   0.0,
+   -0.9725
+  ],
+  "xyz_max": [
+   0.4,
+   1.207,
+   0.9725
+  ],
+  "metres_WDH": [
+   0.8,
+   1.945,
+   1.207
+  ]
+ },
+ {
+  "id": "h03",
+  "name": "Counterbalance forklift",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h03.glb",
+  "sha256": "8c8632caae4ca34451f35f4fae83e32f11b6e6bdbe5cf5eca6d2a3c607333934",
+  "bytes": 376644,
+  "dimensions_source": "width_only",
+  "nominal": 115,
+  "flags": [],
+  "triangles": 5408,
+  "primitives": 115,
+  "surfaces": 29,
+  "parts": [
+   "Wheel_67_L",
+   "Wheel_67_R",
+   "Wheel_-60_L",
+   "Wheel_-60_R",
+   "Body",
+   "Mast",
+   "Carriage"
+  ],
+  "clips": [
+   "WheelRoll",
+   "CarriageLift"
+  ],
+  "xyz_min": [
+   -0.575,
+   0.0,
+   -1.5905
+  ],
+  "xyz_max": [
+   0.575,
+   2.3245,
+   1.5905
+  ],
+  "metres_WDH": [
+   1.15,
+   3.181,
+   2.3245
+  ]
+ },
+ {
+  "id": "h04",
+  "name": "Reach truck",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h04.glb",
+  "sha256": "b84dac4536784ab04c5fca29a3a0a06585f93aa0141fe8050a80b6569619d283",
+  "bytes": 358148,
+  "dimensions_source": "width_only",
+  "nominal": 120,
+  "flags": [],
+  "triangles": 5112,
+  "primitives": 109,
+  "surfaces": 25,
+  "parts": [
+   "Wheel_67_L",
+   "Wheel_67_R",
+   "Body",
+   "FrontRoller",
+   "Mast",
+   "Carriage",
+   "Pantograph"
+  ],
+  "clips": [
+   "WheelRoll",
+   "CarriageLift"
+  ],
+  "xyz_min": [
+   -0.6,
+   0.0,
+   -1.516
+  ],
+  "xyz_max": [
+   0.6,
+   2.3245,
+   1.516
+  ],
+  "metres_WDH": [
+   1.2,
+   3.032,
+   2.3245
+  ]
+ },
+ {
+  "id": "h05",
+  "name": "Order picker",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h05.glb",
+  "sha256": "b40c279f4dd7d99985c027e8cb056eaf3cc014aa6a3e4ef080dfcd284561f6d5",
+  "bytes": 307432,
+  "dimensions_source": "width_only",
+  "nominal": 100,
+  "flags": [],
+  "triangles": 4200,
+  "primitives": 88,
+  "surfaces": 30,
+  "parts": [
+   "Wheel_67_L",
+   "Wheel_67_R",
+   "Body",
+   "FrontRoller",
+   "Platform",
+   "Control",
+   "Mast",
+   "Carriage"
+  ],
+  "clips": [
+   "WheelRoll"
+  ],
+  "xyz_min": [
+   -0.5,
+   0.0,
+   -1.516
+  ],
+  "xyz_max": [
+   0.5,
+   2.3245,
+   1.516
+  ],
+  "metres_WDH": [
+   1.0,
+   3.032,
+   2.3245
+  ]
+ },
+ {
+  "id": "h06",
+  "name": "Tugger train",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h06.glb",
+  "sha256": "2fb84de6fec0b6043abe8f542fb71e040aae65e5503aa23fe317f9e5aeb43908",
+  "bytes": 429320,
+  "dimensions_source": "width_only",
+  "nominal": 100,
+  "flags": [],
+  "triangles": 6416,
+  "primitives": 134,
+  "surfaces": 44,
+  "parts": [
+   "Wheel_67_L",
+   "Wheel_67_R",
+   "Wheel_-44_L",
+   "Wheel_-44_R",
+   "Body",
+   "Hitch",
+   "Wheel_189_L",
+   "Wheel_189_R",
+   "Wheel_325_L",
+   "Wheel_325_R",
+   "Trailer"
+  ],
+  "clips": [
+   "WheelRoll"
+  ],
+  "xyz_min": [
+   -0.5,
+   0.0,
+   -2.127
+  ],
+  "xyz_max": [
+   0.5,
+   2.1895,
+   2.127
+  ],
+  "metres_WDH": [
+   1.0,
+   4.254,
+   2.1895
+  ]
+ },
+ {
+  "id": "h07",
+  "name": "Overhead crane",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h07.glb",
+  "sha256": "00e9ffef53667f17aa131dac4b61072bea617d0f870482684525fcd883eecb71",
+  "bytes": 175500,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2388,
+  "primitives": 52,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Bridge",
+   "Trolley",
+   "Cable",
+   "Hook"
+  ],
+  "clips": [
+   "TravellingHoist"
+  ],
+  "xyz_min": [
+   -9.0,
+   5.559362,
+   -1.329
+  ],
+  "xyz_max": [
+   9.0,
+   8.64,
+   1.329
+  ],
+  "metres_WDH": [
+   18.0,
+   2.658,
+   3.08064
+  ]
+ },
+ {
+  "id": "h08",
+  "name": "Jib crane",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h08.glb",
+  "sha256": "02972eb0dd023599c740edde91bc0d6df49d571bfd9da2c17380d8f566ed745a",
+  "bytes": 71092,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1020,
+  "primitives": 26,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Boom",
+   "Trolley",
+   "Cable",
+   "Hook"
+  ],
+  "clips": [
+   "TravellingHoist"
+  ],
+  "xyz_min": [
+   -2.1145,
+   0.0,
+   -0.33
+  ],
+  "xyz_max": [
+   2.1145,
+   4.28,
+   0.33
+  ],
+  "metres_WDH": [
+   4.229,
+   0.66,
+   4.28
+  ]
+ },
+ {
+  "id": "h09",
+  "name": "Roller conveyor",
+  "family": "handling",
+  "recipe": "facility",
+  "file": "models/h09.glb",
+  "sha256": "8fa3d1c1205bfb7ebf7cc049b5c6406961fd9184cae497360237847a25f3a7ae",
+  "bytes": 125236,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1996,
+  "primitives": 34,
+  "surfaces": 8,
+  "parts": [
+   "Frame",
+   "Rollers",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.5575,
+   0.0,
+   -1.06
+  ],
+  "xyz_max": [
+   0.5575,
+   0.881,
+   1.06
+  ],
+  "metres_WDH": [
+   1.115,
+   2.12,
+   0.881
+  ]
+ },
+ {
+  "id": "kit_barrier",
+  "name": "Twin rail barrier · 2 m",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_barrier.glb",
+  "sha256": "6d79d18c266b103df6af991a7a3141f73ecba9921bd55f96d55dc5c13049b28a",
+  "bytes": 23200,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 384,
+  "primitives": 6,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.011,
+   0.0,
+   -0.121
+  ],
+  "xyz_max": [
+   1.011,
+   1.0,
+   0.121
+  ],
+  "metres_WDH": [
+   2.022,
+   0.242,
+   1.0
+  ]
+ },
+ {
+  "id": "kit_belt",
+  "name": "Belt module · 2 m",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_belt.glb",
+  "sha256": "60c15c055cce9c298f71f8129a9daded26fb46a0dd2eb1b1ef2d21049133d614",
+  "bytes": 82716,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1252,
+  "primitives": 35,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   0.0,
+   -0.402
+  ],
+  "xyz_max": [
+   1.0,
+   0.7575,
+   0.402
+  ],
+  "metres_WDH": [
+   2.0,
+   0.804,
+   0.7575
+  ]
+ },
+ {
+  "id": "kit_bin",
+  "name": "Open pick bin",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_bin.glb",
+  "sha256": "5f2f2878a040477d03ca30a64a79a826b8523291f32802b5281c5aa1f839db85",
+  "bytes": 21464,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 264,
+  "primitives": 6,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.308,
+   0.0,
+   -0.206
+  ],
+  "xyz_max": [
+   0.308,
+   0.148,
+   0.206
+  ],
+  "metres_WDH": [
+   0.616,
+   0.412,
+   0.148
+  ]
+ },
+ {
+  "id": "kit_board",
+  "name": "Shift board",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_board.glb",
+  "sha256": "3e7a72474e41fedc3777f41b022dd077306c5bb7892516924fb1dae4588ff8b9",
+  "bytes": 91592,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1180,
+  "primitives": 25,
+  "surfaces": 7,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.011,
+   0.0,
+   -0.121
+  ],
+  "xyz_max": [
+   1.011,
+   1.93,
+   0.121
+  ],
+  "metres_WDH": [
+   2.022,
+   0.242,
+   1.93
+  ]
+ },
+ {
+  "id": "kit_cabinet",
+  "name": "Emergency cabinet",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_cabinet.glb",
+  "sha256": "6170d73c05c2035c10695c94ff3cc5b22af74f3d3a9aa71000531a06f71f4fd4",
+  "bytes": 12500,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 132,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.39,
+   0.0,
+   -0.2
+  ],
+  "xyz_max": [
+   0.39,
+   0.9,
+   0.225
+  ],
+  "metres_WDH": [
+   0.78,
+   0.425,
+   0.9
+  ]
+ },
+ {
+  "id": "kit_cage",
+  "name": "Roll cage",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_cage.glb",
+  "sha256": "01146cbe1437e6a8cdb52864e77a82d3f1f12f46c11539c3df6f68b15f7f6604",
+  "bytes": 159804,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2148,
+  "primitives": 47,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.425,
+   0.001,
+   -0.36
+  ],
+  "xyz_max": [
+   0.425,
+   1.453,
+   0.36
+  ],
+  "metres_WDH": [
+   0.85,
+   0.72,
+   1.452
+  ]
+ },
+ {
+  "id": "kit_carton",
+  "name": "Sealed carton",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_carton.glb",
+  "sha256": "822277f89f0dbd6a113d9a07d563615f5adb0604a06b8f35faaec7dcef10daa6",
+  "bytes": 28796,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 332,
+  "primitives": 17,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.27,
+   0.0,
+   -0.188
+  ],
+  "xyz_max": [
+   0.27,
+   0.33,
+   0.191
+  ],
+  "metres_WDH": [
+   0.54,
+   0.379,
+   0.33
+  ]
+ },
+ {
+  "id": "kit_clock",
+  "name": "Wall clock",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_clock.glb",
+  "sha256": "f29e48bdb82de289ccee5ad555d4a77288f7c4a25209c86ce4d2ee36a5131de9",
+  "bytes": 71224,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1232,
+  "primitives": 16,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.245,
+   0.0,
+   -0.0325
+  ],
+  "xyz_max": [
+   0.245,
+   0.49,
+   0.05256
+  ],
+  "metres_WDH": [
+   0.49,
+   0.08506,
+   0.49
+  ]
+ },
+ {
+  "id": "kit_coil",
+  "name": "Steel coil and cradle",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_coil.glb",
+  "sha256": "0cffb3439cd81698714ef730f7bb0dc84289cd8e2ead5756d09ae9ff5e59d849",
+  "bytes": 133772,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2252,
+  "primitives": 28,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.6,
+   0.0,
+   -0.5
+  ],
+  "xyz_max": [
+   0.6,
+   1.001,
+   0.5
+  ],
+  "metres_WDH": [
+   1.2,
+   1.0,
+   1.001
+  ]
+ },
+ {
+  "id": "kit_crate",
+  "name": "Banded transit crate",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_crate.glb",
+  "sha256": "9e07046b9f8936c8763fbe069891dfaf6bc2a6497b3010f894d28128f3775074",
+  "bytes": 90968,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1124,
+  "primitives": 35,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.554,
+   0.0,
+   -0.4865
+  ],
+  "xyz_max": [
+   0.554,
+   0.81,
+   0.4865
+  ],
+  "metres_WDH": [
+   1.108,
+   0.973,
+   0.81
+  ]
+ },
+ {
+  "id": "kit_drum",
+  "name": "Bung-top drum",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_drum.glb",
+  "sha256": "51a870072460632244820d6ebe419de956535628bc1666de537d089b78d539d7",
+  "bytes": 56320,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 940,
+  "primitives": 8,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.298,
+   0.0,
+   -0.298
+  ],
+  "xyz_max": [
+   0.298,
+   0.9165,
+   0.298
+  ],
+  "metres_WDH": [
+   0.596,
+   0.596,
+   0.9165
+  ]
+ },
+ {
+  "id": "kit_fan",
+  "name": "Portable extractor",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_fan.glb",
+  "sha256": "969c168df0ad522ddab95553f78b22b61b37ea33e47497de10595452839f2d50",
+  "bytes": 100252,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2268,
+  "primitives": 16,
+  "surfaces": 5,
+  "parts": [
+   "Body",
+   "Rotor"
+  ],
+  "clips": [
+   "Spin"
+  ],
+  "xyz_min": [
+   -0.34,
+   0.0,
+   -0.19
+  ],
+  "xyz_max": [
+   0.34,
+   0.98,
+   0.19
+  ],
+  "metres_WDH": [
+   0.68,
+   0.38,
+   0.98
+  ]
+ },
+ {
+  "id": "kit_floor_apron",
+  "name": "Apron · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_apron.glb",
+  "sha256": "c976c332751a041fe8f6c14db06cef87586161081874adcea8a6419502f5d126",
+  "bytes": 31768,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 492,
+  "primitives": 12,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.029,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.11
+  ]
+ },
+ {
+  "id": "kit_floor_asphalt",
+  "name": "Asphalt · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_asphalt.glb",
+  "sha256": "232e6448dff9e5df22c9902aba37125b18a3de19ba38ecf3d4c064920216610a",
+  "bytes": 4708,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 44,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   -0.001,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.08
+  ]
+ },
+ {
+  "id": "kit_floor_cleanroom",
+  "name": "Cleanroom · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_cleanroom.glb",
+  "sha256": "1087e5a9d25611b93e926860c1477978ae0e57f7dbb7f719e96db098b01d07e5",
+  "bytes": 33352,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 396,
+  "primitives": 9,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.005,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.086
+  ]
+ },
+ {
+  "id": "kit_floor_concrete",
+  "name": "Concrete · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_concrete.glb",
+  "sha256": "129d3bb161e61444272e137803fe758d1cc442600b2588985029648d8c6efb8d",
+  "bytes": 4712,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 44,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   -0.001,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.08
+  ]
+ },
+ {
+  "id": "kit_floor_crossing",
+  "name": "Crossing · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_crossing.glb",
+  "sha256": "b5d4a636ab7a9f0c6bee30e718a464c207c00194c5ef4d46f07053ac6178f83d",
+  "bytes": 30032,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 352,
+  "primitives": 8,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.003,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.084
+  ]
+ },
+ {
+  "id": "kit_floor_epoxy",
+  "name": "Epoxy · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_epoxy.glb",
+  "sha256": "c997e2880b2397154ad10a01c3a5363e87b176a2038a1fab069b4f6341a26e1d",
+  "bytes": 4700,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 44,
+  "primitives": 1,
+  "surfaces": 1,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   -0.001,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.08
+  ]
+ },
+ {
+  "id": "kit_floor_grate",
+  "name": "Grate · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_grate.glb",
+  "sha256": "5524f5faf8d5e605816e39bf83db73296396ad4040b53abfa6f6fb88d7a740d0",
+  "bytes": 285872,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3740,
+  "primitives": 85,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.005,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.086
+  ]
+ },
+ {
+  "id": "kit_floor_office",
+  "name": "Office · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_office.glb",
+  "sha256": "ae7bdee1fa94c5a5a3adfd3759ee28558d1c334270a3d76a5e31ed3d29a24414",
+  "bytes": 33344,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 396,
+  "primitives": 9,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.005,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.086
+  ]
+ },
+ {
+  "id": "kit_floor_parking",
+  "name": "Parking · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_parking.glb",
+  "sha256": "186a4fc4df6ab13c74f959507975e20297973b4aff2649589e331cc884e5cfd3",
+  "bytes": 12332,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 132,
+  "primitives": 3,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.003,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.084
+  ]
+ },
+ {
+  "id": "kit_floor_pedestrian",
+  "name": "Pedestrian · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_pedestrian.glb",
+  "sha256": "16e2e102fe44584588a09f043dce9958a46c7892d6e182da06a2ad601851eaa8",
+  "bytes": 15676,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 176,
+  "primitives": 4,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.003,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.084
+  ]
+ },
+ {
+  "id": "kit_floor_plywood",
+  "name": "Plywood · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_plywood.glb",
+  "sha256": "093ca1be0670f19245b5302c895ff2308472da03b99a270c06274ca1652d5a41",
+  "bytes": 39024,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 484,
+  "primitives": 11,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.005,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.086
+  ]
+ },
+ {
+  "id": "kit_floor_rubber",
+  "name": "Rubber · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_rubber.glb",
+  "sha256": "5310d9ec964278e98e55920a559f4297d808751b2cda04b2a073b243c4f05363",
+  "bytes": 105748,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1364,
+  "primitives": 31,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.005,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.086
+  ]
+ },
+ {
+  "id": "kit_floor_tactile",
+  "name": "Tactile · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_tactile.glb",
+  "sha256": "efbfb38a51fa754c953a677959b4dc0c19c108dcf74d76123dcaab5c24c8a8c4",
+  "bytes": 316836,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5804,
+  "primitives": 145,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.011,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.092
+  ]
+ },
+ {
+  "id": "kit_floor_tile",
+  "name": "Tile · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_tile.glb",
+  "sha256": "4993dd92e9e72f6c35c62e55384874d32bae99e4eebaec7a3b4bfa9fe6f951a4",
+  "bytes": 33336,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 396,
+  "primitives": 9,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.005,
+   1.0
+  ],
+  "metres_WDH": [
+   2.0,
+   2.0,
+   0.086
+  ]
+ },
+ {
+  "id": "kit_floor_worn",
+  "name": "Worn · 2 m floor tile",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_floor_worn.glb",
+  "sha256": "759927c7c877ff326413fb0762d942a7700e833a7f5e9591b207c50912f32e2d",
+  "bytes": 69136,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 880,
+  "primitives": 20,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   -0.081,
+   -1.0
+  ],
+  "xyz_max": [
+   1.0,
+   0.001,
+   1.04822
+  ],
+  "metres_WDH": [
+   2.0,
+   2.04822,
+   0.082
+  ]
+ },
+ {
+  "id": "kit_gate",
+  "name": "Stop and sensor gate",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_gate.glb",
+  "sha256": "01719e9c2ac7d8d8db32d740b6bb3c6666c4bddba5bb679d8c7962a0307738b4",
+  "bytes": 145648,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2240,
+  "primitives": 52,
+  "surfaces": 8,
+  "parts": [
+   "Body",
+   "Rollers",
+   "Stop"
+  ],
+  "clips": [
+   "Retract"
+  ],
+  "xyz_min": [
+   -1.0,
+   0.0,
+   -0.402
+  ],
+  "xyz_max": [
+   1.0,
+   1.3625,
+   0.402
+  ],
+  "metres_WDH": [
+   2.0,
+   0.804,
+   1.3625
+  ]
+ },
+ {
+  "id": "kit_light",
+  "name": "Stack lamp",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_light.glb",
+  "sha256": "4779ee80108b6d63f88ecfa2bf4740bfaffd1ea8460cb0979d66da240117997f",
+  "bytes": 23180,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 320,
+  "primitives": 5,
+  "surfaces": 5,
+  "parts": [
+   "Body",
+   "Lens0",
+   "Lens1",
+   "Lens2"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.121,
+   0.0,
+   -0.121
+  ],
+  "xyz_max": [
+   0.121,
+   0.6495,
+   0.121
+  ],
+  "metres_WDH": [
+   0.242,
+   0.242,
+   0.6495
+  ]
+ },
+ {
+  "id": "kit_locker",
+  "name": "Tool chest",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_locker.glb",
+  "sha256": "9c92f0480761e3fa26a20dae6b4e98c406e8e08058fe4cef143f7505d2afc21b",
+  "bytes": 46908,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 572,
+  "primitives": 13,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.39,
+   0.0,
+   -0.2
+  ],
+  "xyz_max": [
+   0.39,
+   0.9,
+   0.242
+  ],
+  "metres_WDH": [
+   0.78,
+   0.442,
+   0.9
+  ]
+ },
+ {
+  "id": "kit_pallet",
+  "name": "Four-way timber pallet",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_pallet.glb",
+  "sha256": "d770050c6c2183eea81588cb1b84746dbeeca432ea9ecb8f6ea8ea879ee003c5",
+  "bytes": 123740,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1780,
+  "primitives": 47,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.6,
+   0.0,
+   -0.5
+  ],
+  "xyz_max": [
+   0.6,
+   0.1455,
+   0.5
+  ],
+  "metres_WDH": [
+   1.2,
+   1.0,
+   0.1455
+  ]
+ },
+ {
+  "id": "kit_pillar",
+  "name": "Bollard",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_pillar.glb",
+  "sha256": "001857270c70492089d095dccb2673ce1dc2e4932d7bf02178822cefca90f72c",
+  "bytes": 17332,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 256,
+  "primitives": 4,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.121,
+   0.0,
+   -0.121
+  ],
+  "xyz_max": [
+   0.121,
+   0.97,
+   0.121
+  ],
+  "metres_WDH": [
+   0.242,
+   0.242,
+   0.97
+  ]
+ },
+ {
+  "id": "kit_pot",
+  "name": "Plant pot",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_pot.glb",
+  "sha256": "e5d956b059a906e870040912d4a7e78d99013c77e235f6d50c864ae02d976c7f",
+  "bytes": 38600,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 648,
+  "primitives": 15,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.267735,
+   0.0,
+   -0.264491
+  ],
+  "xyz_max": [
+   0.274167,
+   0.88959,
+   0.270091
+  ],
+  "metres_WDH": [
+   0.5419,
+   0.53458,
+   0.88959
+  ]
+ },
+ {
+  "id": "kit_rackload",
+  "name": "Palletised cartons",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_rackload.glb",
+  "sha256": "5c89ae2c92398be208eb2f49e2f2a0d6671b77abdbd38c340bbcad1f59df7812",
+  "bytes": 272264,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3476,
+  "primitives": 79,
+  "surfaces": 8,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.6,
+   0.0,
+   -0.5
+  ],
+  "xyz_max": [
+   0.6,
+   1.181,
+   0.5
+  ],
+  "metres_WDH": [
+   1.2,
+   1.0,
+   1.181
+  ]
+ },
+ {
+  "id": "kit_reel",
+  "name": "Spool of cable",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_reel.glb",
+  "sha256": "205134392d1412ea06fbca36dfb55f7c4bb1dd931004e3d7ae7ed16d4ac0aed3",
+  "bytes": 149640,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3872,
+  "primitives": 17,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.2725,
+   0.0,
+   -0.4
+  ],
+  "xyz_max": [
+   0.2725,
+   0.8,
+   0.4
+  ],
+  "metres_WDH": [
+   0.545,
+   0.8,
+   0.8
+  ]
+ },
+ {
+  "id": "kit_roller",
+  "name": "Powered roller transfer · 2 m",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_roller.glb",
+  "sha256": "ecbb081675d2e18993a9d1b1643c263a05a0e11d5a055d3233e9685ce92d1904",
+  "bytes": 121856,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1976,
+  "primitives": 46,
+  "surfaces": 5,
+  "parts": [
+   "Body",
+   "Rollers"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   0.0,
+   -0.402
+  ],
+  "xyz_max": [
+   1.0,
+   0.764,
+   0.402
+  ],
+  "metres_WDH": [
+   2.0,
+   0.804,
+   0.764
+  ]
+ },
+ {
+  "id": "kit_sign",
+  "name": "Area identification post",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_sign.glb",
+  "sha256": "43fa64eb3accbcc48a738b16ac80815621a3b1e5e8bb1e0627792789e32f9d68",
+  "bytes": 18164,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 216,
+  "primitives": 4,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.307,
+   0.0,
+   -0.121
+  ],
+  "xyz_max": [
+   0.307,
+   1.89,
+   0.121
+  ],
+  "metres_WDH": [
+   0.614,
+   0.242,
+   1.89
+  ]
+ },
+ {
+  "id": "kit_tote",
+  "name": "Returnable parts tote",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_tote.glb",
+  "sha256": "4d16fa1140fc43dc6148d453abd7c15c3292e5a803dc1f0aafa7b283d706acc1",
+  "bytes": 65892,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 836,
+  "primitives": 19,
+  "surfaces": 2,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.308,
+   0.0,
+   -0.207
+  ],
+  "xyz_max": [
+   0.308,
+   0.296,
+   0.2205
+  ],
+  "metres_WDH": [
+   0.616,
+   0.4275,
+   0.296
+  ]
+ },
+ {
+  "id": "kit_tray",
+  "name": "Two-unit process traveller",
+  "family": "kit",
+  "recipe": "kit",
+  "file": "models/kit_tray.glb",
+  "sha256": "3f1e5cbf75312f88e4f4e4b89f786339e086abb30c2d61f69c71e7afa03e9ae2",
+  "bytes": 53064,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 908,
+  "primitives": 13,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.308,
+   0.0,
+   -0.207
+  ],
+  "xyz_max": [
+   0.308,
+   0.14,
+   0.207
+  ],
+  "metres_WDH": [
+   0.616,
+   0.414,
+   0.14
+  ]
+ },
+ {
+  "id": "m00",
+  "name": "Horizontal band saw",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m00.glb",
+  "sha256": "fe2c145201839f56e459bc610c1c687ee82da3d590a78de994d418b296b1ca74",
+  "bytes": 375496,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.2,
+   1.1,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 5424,
+  "primitives": 110,
+  "surfaces": 27,
+  "parts": [
+   "Body",
+   "Idlers",
+   "Vise",
+   "SawFrame",
+   "Band",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.5648,
+   0.0,
+   -0.451853
+  ],
+  "xyz_max": [
+   1.5648,
+   1.5648,
+   0.4912
+  ],
+  "metres_WDH": [
+   3.1296,
+   0.94305,
+   1.5648
+  ]
+ },
+ {
+  "id": "m01",
+  "name": "Cold saw",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m01.glb",
+  "sha256": "c62df5f29044dc3e6f34d0941be36b222bfa52d8e9c4eeb7a65e0c6ca4a144b1",
+  "bytes": 353788,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.0,
+   1.7
+  ],
+  "flags": [],
+  "triangles": 4964,
+  "primitives": 106,
+  "surfaces": 29,
+  "parts": [
+   "Body",
+   "Idlers",
+   "Vise",
+   "Head",
+   "Blade",
+   "Adjust",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.978,
+   0.0,
+   -0.410775
+  ],
+  "xyz_max": [
+   0.978,
+   1.6314,
+   0.43124
+  ],
+  "metres_WDH": [
+   1.956,
+   0.84202,
+   1.6314
+  ]
+ },
+ {
+  "id": "m02",
+  "name": "Panel saw",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m02.glb",
+  "sha256": "9ffbbfd7e1f34000c011a8618f05aba2d7311b87305d23e0398494c3ad05571c",
+  "bytes": 273400,
+  "dimensions_source": "size_m",
+  "nominal": [
+   5.5,
+   3.0,
+   1.2
+  ],
+  "flags": [],
+  "triangles": 3456,
+  "primitives": 75,
+  "surfaces": 21,
+  "parts": [
+   "Body",
+   "Slide",
+   "Fence",
+   "Blade",
+   "Hood",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.695,
+   0.0,
+   -1.125
+  ],
+  "xyz_max": [
+   2.41175,
+   1.1914,
+   1.428
+  ],
+  "metres_WDH": [
+   5.10675,
+   2.553,
+   1.1914
+  ]
+ },
+ {
+  "id": "m03",
+  "name": "Bench shear",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m03.glb",
+  "sha256": "3abac33b17d8f91a69ba1555fecd758b0712a09491ff5ef2255a520ccf556b0d",
+  "bytes": 141640,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.0,
+   0.8,
+   1.1
+  ],
+  "flags": [],
+  "triangles": 1880,
+  "primitives": 42,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Shear"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.496,
+   0.0,
+   -0.3548
+  ],
+  "xyz_max": [
+   0.496,
+   1.096236,
+   0.3688
+  ],
+  "metres_WDH": [
+   0.992,
+   0.7236,
+   1.09624
+  ]
+ },
+ {
+  "id": "m04",
+  "name": "Hydraulic guillotine",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m04.glb",
+  "sha256": "bdfbc77f2af902088bebfe2eb42a7b2b541964af36eac48a4b639b2b72f9f4a9",
+  "bytes": 519488,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.6,
+   2.2,
+   1.8
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 7456,
+  "primitives": 149,
+  "surfaces": 22,
+  "parts": [
+   "Body",
+   "Ram",
+   "Clamps",
+   "Console"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -1.7856,
+   0.0,
+   -0.9757
+  ],
+  "xyz_max": [
+   1.7856,
+   1.8,
+   1.089
+  ],
+  "metres_WDH": [
+   3.5712,
+   2.0647,
+   1.8
+  ]
+ },
+ {
+  "id": "m05",
+  "name": "Fibre laser cutter",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m05.glb",
+  "sha256": "27eeeb081d81b38e1961e0aae7fc6af06c0f008797b67f67b0129e551cf20364",
+  "bytes": 598388,
+  "dimensions_source": "size_m",
+  "nominal": [
+   9.5,
+   3.4,
+   2.2
+  ],
+  "flags": [],
+  "triangles": 7688,
+  "primitives": 168,
+  "surfaces": 30,
+  "parts": [
+   "Body",
+   "Pallet",
+   "DoorL",
+   "DoorR",
+   "Console"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -4.607928,
+   0.0,
+   -1.4042
+  ],
+  "xyz_max": [
+   4.584653,
+   2.2,
+   1.52672
+  ],
+  "metres_WDH": [
+   9.19258,
+   2.93092,
+   2.2
+  ]
+ },
+ {
+  "id": "m06",
+  "name": "Plasma table",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m06.glb",
+  "sha256": "be3df9c463bc7dd9536e8e889ae51d935c42560410baa3a1424f64c177f879bd",
+  "bytes": 497024,
+  "dimensions_source": "size_m",
+  "nominal": [
+   7.0,
+   3.5,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 6428,
+  "primitives": 144,
+  "surfaces": 29,
+  "parts": [
+   "Body",
+   "Gantry",
+   "Carriage",
+   "Quill",
+   "CableChain",
+   "Console"
+  ],
+  "clips": [
+   "Traverse"
+  ],
+  "xyz_min": [
+   -3.325735,
+   0.0,
+   -1.52775
+  ],
+  "xyz_max": [
+   3.248,
+   1.761953,
+   1.59075
+  ],
+  "metres_WDH": [
+   6.57374,
+   3.1185,
+   1.76195
+  ]
+ },
+ {
+  "id": "m07",
+  "name": "Waterjet cutter",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m07.glb",
+  "sha256": "01c68180a79e8c9f9e7a9fbf6f5b06e437b4ba12eb15008824be08c9f2298370",
+  "bytes": 449468,
+  "dimensions_source": "size_m",
+  "nominal": [
+   5.0,
+   3.5,
+   2.4
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5936,
+  "primitives": 128,
+  "surfaces": 30,
+  "parts": [
+   "Body",
+   "Gantry",
+   "Carriage",
+   "Quill",
+   "Console"
+  ],
+  "clips": [
+   "Traverse"
+  ],
+  "xyz_min": [
+   -2.375525,
+   0.0,
+   -1.52775
+  ],
+  "xyz_max": [
+   2.32,
+   2.319,
+   1.59075
+  ],
+  "metres_WDH": [
+   4.69552,
+   3.1185,
+   2.319
+  ]
+ },
+ {
+  "id": "m08",
+  "name": "CNC router",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m08.glb",
+  "sha256": "efb07eca588acad48a192f93bcf58c83e5362e42865b7abea8c94d6b2500fb3a",
+  "bytes": 389500,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.2,
+   2.6,
+   2.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5136,
+  "primitives": 110,
+  "surfaces": 32,
+  "parts": [
+   "Body",
+   "Gantry",
+   "Carriage",
+   "Quill",
+   "BrushSkirt",
+   "Extraction",
+   "Console"
+  ],
+  "clips": [
+   "Traverse"
+  ],
+  "xyz_min": [
+   -1.995441,
+   0.0,
+   -1.1349
+  ],
+  "xyz_max": [
+   1.9488,
+   1.984937,
+   1.1817
+  ],
+  "metres_WDH": [
+   3.94424,
+   2.3166,
+   1.98494
+  ]
+ },
+ {
+  "id": "m09",
+  "name": "Tube laser",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m09.glb",
+  "sha256": "01c929f96eccfd6a635d022f79b9e6e0ea0b2bea74b3b86a996a335ce8a43499",
+  "bytes": 583472,
+  "dimensions_source": "size_m",
+  "nominal": [
+   11.0,
+   2.8,
+   2.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 8340,
+  "primitives": 149,
+  "surfaces": 30,
+  "parts": [
+   "Body",
+   "ChuckSlide",
+   "Chuck",
+   "Loader",
+   "Door",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -5.347045,
+   0.0,
+   -1.281
+  ],
+  "xyz_max": [
+   5.347045,
+   2.0,
+   1.3356
+  ],
+  "metres_WDH": [
+   10.69409,
+   2.6166,
+   2.0
+  ]
+ },
+ {
+  "id": "m10",
+  "name": "Press brake",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m10.glb",
+  "sha256": "dbe836149ad212a61af5a7213efac142d975073031c975e6c98945a6fef3ff9c",
+  "bytes": 441936,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.6,
+   2.2,
+   3.1
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 6076,
+  "primitives": 150,
+  "surfaces": 22,
+  "parts": [
+   "Body",
+   "Ram",
+   "Console"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -2.2816,
+   0.0,
+   -0.9757
+  ],
+  "xyz_max": [
+   2.2816,
+   3.1,
+   1.089
+  ],
+  "metres_WDH": [
+   4.5632,
+   2.0647,
+   3.1
+  ]
+ },
+ {
+  "id": "m11",
+  "name": "Folding machine",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m11.glb",
+  "sha256": "a2584e344e846d723179f61078e79e9889cbc8e30c72ee6dc84cbae7c3410861",
+  "bytes": 352552,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   2.0,
+   2.0
+  ],
+  "flags": [],
+  "triangles": 4788,
+  "primitives": 112,
+  "surfaces": 24,
+  "parts": [
+   "Body",
+   "Ram",
+   "FoldingApron",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.984,
+   0.0,
+   -0.887
+  ],
+  "xyz_max": [
+   1.984,
+   2.0,
+   0.99
+  ],
+  "metres_WDH": [
+   3.968,
+   1.877,
+   2.0
+  ]
+ },
+ {
+  "id": "m12",
+  "name": "Turret punch press",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m12.glb",
+  "sha256": "0f6e6c7145f04775af98710de92819c882842b8f48d9360815d6a8e4a730ecd8",
+  "bytes": 549900,
+  "dimensions_source": "size_m",
+  "nominal": [
+   5.0,
+   4.0,
+   2.3
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 8168,
+  "primitives": 190,
+  "surfaces": 28,
+  "parts": [
+   "Body",
+   "Turret",
+   "Punch",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.365,
+   0.0,
+   -1.79861
+  ],
+  "xyz_max": [
+   2.365,
+   2.3,
+   1.61872
+  ],
+  "metres_WDH": [
+   4.73,
+   3.41733,
+   2.3
+  ]
+ },
+ {
+  "id": "m13",
+  "name": "Punch press",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m13.glb",
+  "sha256": "5f0f829ff207f7e0ac38485f327ab3ff8d944c6d5e4fdb3fb08f6efbd51489d9",
+  "bytes": 301080,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.8,
+   1.6,
+   2.6
+  ],
+  "flags": [],
+  "triangles": 4116,
+  "primitives": 93,
+  "surfaces": 25,
+  "parts": [
+   "Body",
+   "Flywheel",
+   "Ram",
+   "Punch",
+   "Console"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.7911,
+   0.0,
+   -0.656
+  ],
+  "xyz_max": [
+   0.7911,
+   2.5155,
+   0.7944
+  ],
+  "metres_WDH": [
+   1.5822,
+   1.4504,
+   2.5155
+  ]
+ },
+ {
+  "id": "m14",
+  "name": "Stamping press",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m14.glb",
+  "sha256": "6f957b54c642583f5a79825299ed43244862639bb6b6d773d1fe280638c0077f",
+  "bytes": 357084,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.0,
+   2.4,
+   4.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 4792,
+  "primitives": 107,
+  "surfaces": 22,
+  "parts": [
+   "Body",
+   "Ram",
+   "Punch",
+   "Console"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -1.3275,
+   0.0,
+   -0.939432
+  ],
+  "xyz_max": [
+   1.3275,
+   3.98,
+   1.1916
+  ],
+  "metres_WDH": [
+   2.655,
+   2.13103,
+   3.98
+  ]
+ },
+ {
+  "id": "m15",
+  "name": "Roll former",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m15.glb",
+  "sha256": "b6ca6a09199940b9a39c273265c7c9ea3ceb0cd00fb4de763f9dcf805467783e",
+  "bytes": 821988,
+  "dimensions_source": "size_m",
+  "nominal": [
+   8.0,
+   1.2,
+   1.5
+  ],
+  "flags": [],
+  "triangles": 13156,
+  "primitives": 208,
+  "surfaces": 20,
+  "parts": [
+   "Body",
+   "Rolls",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -3.831752,
+   0.0,
+   -0.489
+  ],
+  "xyz_max": [
+   3.831752,
+   1.48425,
+   0.58608
+  ],
+  "metres_WDH": [
+   7.6635,
+   1.07508,
+   1.48425
+  ]
+ },
+ {
+  "id": "m16",
+  "name": "Tube bender",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m16.glb",
+  "sha256": "f0a9aec2eba741a455cb1ad5ec773e463975b08846a228793d84a944bb3b0d39",
+  "bytes": 245068,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.5,
+   1.2,
+   1.5
+  ],
+  "flags": [],
+  "triangles": 3184,
+  "primitives": 67,
+  "surfaces": 27,
+  "parts": [
+   "Body",
+   "Feeder",
+   "Chuck",
+   "BendArm",
+   "Die",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.526746,
+   0.0,
+   -0.481518
+  ],
+  "xyz_max": [
+   1.526746,
+   1.2865,
+   0.438
+  ],
+  "metres_WDH": [
+   3.05349,
+   0.91952,
+   1.2865
+  ]
+ },
+ {
+  "id": "m17",
+  "name": "Section bender",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m17.glb",
+  "sha256": "534e7e06296a40dd3a49ce1ae623a40f1e8942b3961b8f7de731d179e9523f38",
+  "bytes": 320360,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.6,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 4724,
+  "primitives": 87,
+  "surfaces": 24,
+  "parts": [
+   "Body",
+   "BottomRolls",
+   "TopRoll",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.904,
+   0.0,
+   -0.642024
+  ],
+  "xyz_max": [
+   0.904,
+   1.5688,
+   0.7024
+  ],
+  "metres_WDH": [
+   1.808,
+   1.34442,
+   1.5688
+  ]
+ },
+ {
+  "id": "m18",
+  "name": "Hydraulic press",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m18.glb",
+  "sha256": "919ae321c515c4bc465114bef84703eb02ec77b093a4771bc089d2c2db8e55ef",
+  "bytes": 235120,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.4,
+   2.8
+  ],
+  "flags": [],
+  "triangles": 3840,
+  "primitives": 66,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Ram"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.879,
+   0.0,
+   -0.6153
+  ],
+  "xyz_max": [
+   0.943,
+   2.7664,
+   0.6153
+  ],
+  "metres_WDH": [
+   1.822,
+   1.2306,
+   2.7664
+  ]
+ },
+ {
+  "id": "m19",
+  "name": "Swaging machine",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m19.glb",
+  "sha256": "064168a918e34e0515dca30711c9cec673db3ded6b768d1b1d8ab4aca118f9c2",
+  "bytes": 264812,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   0.9,
+   1.4
+  ],
+  "flags": [],
+  "triangles": 3668,
+  "primitives": 76,
+  "surfaces": 21,
+  "parts": [
+   "Body",
+   "DieHousing",
+   "Jaws",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.697941,
+   0.0,
+   -0.361138
+  ],
+  "xyz_max": [
+   0.697941,
+   1.3162,
+   0.35686
+  ],
+  "metres_WDH": [
+   1.39588,
+   0.718,
+   1.3162
+  ]
+ },
+ {
+  "id": "m20",
+  "name": "Vertical CNC mill",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m20.glb",
+  "sha256": "fe607f1bfa3b7fc05607d9d421c261775f02c589ed401d96b01c71318a79c496",
+  "bytes": 512136,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.2,
+   2.4,
+   2.8
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 6752,
+  "primitives": 151,
+  "surfaces": 35,
+  "parts": [
+   "Body",
+   "Access_0",
+   "Access_1",
+   "Console",
+   "ToolCarousel"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -1.5392,
+   0.0,
+   -1.0596
+  ],
+  "xyz_max": [
+   1.5392,
+   2.7958,
+   1.18176
+  ],
+  "metres_WDH": [
+   3.0784,
+   2.24136,
+   2.7958
+  ]
+ },
+ {
+  "id": "m21",
+  "name": "Horizontal machining centre",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m21.glb",
+  "sha256": "e2c212dd6238824884c05dfeef185623a63293b9cacc8477935f44b7983f0a05",
+  "bytes": 509920,
+  "dimensions_source": "size_m",
+  "nominal": [
+   5.0,
+   3.5,
+   3.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 6768,
+  "primitives": 148,
+  "surfaces": 36,
+  "parts": [
+   "Body",
+   "Access_0",
+   "Access_1",
+   "Console",
+   "PalletIndex"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -2.405,
+   0.0,
+   -1.54525
+  ],
+  "xyz_max": [
+   2.405,
+   2.955,
+   1.64816
+  ],
+  "metres_WDH": [
+   4.81,
+   3.19341,
+   2.955
+  ]
+ },
+ {
+  "id": "m22",
+  "name": "5-axis machining centre",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m22.glb",
+  "sha256": "d021cd7b30ea4f9629db5e0d28946fe2ca5eeb061504d30a8be6699f017924e2",
+  "bytes": 548040,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   3.2,
+   3.0
+  ],
+  "flags": [],
+  "triangles": 7196,
+  "primitives": 162,
+  "surfaces": 42,
+  "parts": [
+   "Body",
+   "Access_0",
+   "Access_1",
+   "Access_2",
+   "Console",
+   "TiltHead"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.924,
+   0.0,
+   -1.4128
+  ],
+  "xyz_max": [
+   1.924,
+   2.982,
+   1.52096
+  ],
+  "metres_WDH": [
+   3.848,
+   2.93376,
+   2.982
+  ]
+ },
+ {
+  "id": "m23",
+  "name": "CNC lathe",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m23.glb",
+  "sha256": "847cc934a46ef423165609c33f81165586b969617fd46ad5e20688d4f002b5ce",
+  "bytes": 448436,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.8,
+   1.9,
+   2.1
+  ],
+  "flags": [],
+  "triangles": 5856,
+  "primitives": 127,
+  "surfaces": 26,
+  "parts": [
+   "Body",
+   "Access_0",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.8278,
+   0.0,
+   -0.83885
+  ],
+  "xyz_max": [
+   1.8278,
+   2.1,
+   0.937
+  ],
+  "metres_WDH": [
+   3.6556,
+   1.77585,
+   2.1
+  ]
+ },
+ {
+  "id": "m24",
+  "name": "Manual lathe",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m24.glb",
+  "sha256": "6df3cde0b933eb921cd622ce5929f9caabfdd73f4de66b55eb75f8cbe8988100",
+  "bytes": 370880,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.6,
+   0.9,
+   1.4
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5308,
+  "primitives": 106,
+  "surfaces": 32,
+  "parts": [
+   "Body",
+   "Gears",
+   "Chuck",
+   "Tailstock",
+   "Feed",
+   "Saddle",
+   "Slide",
+   "Post"
+  ],
+  "clips": [
+   "SpindleTurn",
+   "FeedTravel"
+  ],
+  "xyz_min": [
+   -1.2155,
+   0.0,
+   -0.32715
+  ],
+  "xyz_max": [
+   1.2155,
+   1.2579,
+   0.4149
+  ],
+  "metres_WDH": [
+   2.431,
+   0.74205,
+   1.2579
+  ]
+ },
+ {
+  "id": "m25",
+  "name": "Radial drill",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m25.glb",
+  "sha256": "ae33a93be3c3a5fc3bab3f4e347dc3b56757a63e8b6f5a37406631d266a50778",
+  "bytes": 358576,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   1.2,
+   2.6
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5012,
+  "primitives": 99,
+  "surfaces": 31,
+  "parts": [
+   "Body",
+   "Table",
+   "Swing",
+   "Head",
+   "Quill",
+   "Feed",
+   "Console"
+  ],
+  "clips": [
+   "DrillFeed"
+  ],
+  "xyz_min": [
+   -1.10677,
+   0.0,
+   -0.558378
+  ],
+  "xyz_max": [
+   1.10677,
+   2.5259,
+   0.467178
+  ],
+  "metres_WDH": [
+   2.21354,
+   1.02556,
+   2.5259
+  ]
+ },
+ {
+  "id": "m26",
+  "name": "Drill and tap station",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m26.glb",
+  "sha256": "0c894b04bed68d787bed94e100595ed5ad98d781eb4cdf210fd39a057a10b22c",
+  "bytes": 302240,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.0,
+   0.8,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 4020,
+  "primitives": 78,
+  "surfaces": 32,
+  "parts": [
+   "Body",
+   "Table",
+   "Vise",
+   "Head",
+   "Quill",
+   "Feed",
+   "Console",
+   "Guard"
+  ],
+  "clips": [
+   "DrillFeed"
+  ],
+  "xyz_min": [
+   -0.415853,
+   0.0,
+   -0.343594
+  ],
+  "xyz_max": [
+   0.415853,
+   1.7487,
+   0.321
+  ],
+  "metres_WDH": [
+   0.83171,
+   0.66459,
+   1.7487
+  ]
+ },
+ {
+  "id": "m27",
+  "name": "Surface grinder",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m27.glb",
+  "sha256": "eb521800fe66f61fdd1108124c608b6576313e846a224970d1fe0ddc893f40c5",
+  "bytes": 381052,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   1.8,
+   2.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5336,
+  "primitives": 113,
+  "surfaces": 33,
+  "parts": [
+   "Body",
+   "Table",
+   "Head",
+   "Wheel",
+   "Traverse",
+   "Infeed",
+   "Console"
+  ],
+  "clips": [
+   "TableTravel"
+  ],
+  "xyz_min": [
+   -1.0689,
+   0.0,
+   -0.7542
+  ],
+  "xyz_max": [
+   1.0689,
+   1.882,
+   0.6858
+  ],
+  "metres_WDH": [
+   2.1378,
+   1.44,
+   1.882
+  ]
+ },
+ {
+  "id": "m28",
+  "name": "Wire EDM",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m28.glb",
+  "sha256": "607acb4c2947e50175943f2b56fdf381fce7028d874fb4fdd2feb028df4fd1dd",
+  "bytes": 321336,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.6,
+   2.4,
+   2.2
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 4356,
+  "primitives": 83,
+  "surfaces": 33,
+  "parts": [
+   "Body",
+   "UpperArm",
+   "WireGuide",
+   "Wire",
+   "Tank",
+   "TankDoor",
+   "WireSpool",
+   "Console"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.157975,
+   0.0,
+   -1.0056
+  ],
+  "xyz_max": [
+   1.157975,
+   2.2,
+   0.8568
+  ],
+  "metres_WDH": [
+   2.31595,
+   1.8624,
+   2.2
+  ]
+ },
+ {
+  "id": "m29",
+  "name": "Boring mill",
+  "family": "machines",
+  "recipe": "heavy",
+  "file": "models/m29.glb",
+  "sha256": "ab0bea93f69049e22701ea3792c0ae71a27baddc30f5eb56cb3d0661daaf45f8",
+  "bytes": 496304,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   4.0,
+   3.5
+  ],
+  "flags": [],
+  "triangles": 6988,
+  "primitives": 150,
+  "surfaces": 35,
+  "parts": [
+   "Body",
+   "Slide",
+   "Rotary",
+   "Table",
+   "Head",
+   "FacingHead",
+   "Quill",
+   "Steady",
+   "Console"
+  ],
+  "clips": [
+   "BoringFeed"
+  ],
+  "xyz_min": [
+   -2.87076,
+   0.0,
+   -1.57474
+  ],
+  "xyz_max": [
+   2.87076,
+   3.5,
+   1.722
+  ],
+  "metres_WDH": [
+   5.74152,
+   3.29674,
+   3.5
+  ]
+ },
+ {
+  "id": "m30",
+  "name": "MIG weld booth",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m30.glb",
+  "sha256": "977af29ab085826625b0552149f72471371ce1b41be1de87afd5e97b2ccf101e",
+  "bytes": 414524,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   3.4,
+   2.1
+  ],
+  "flags": [],
+  "triangles": 5980,
+  "primitives": 134,
+  "surfaces": 20,
+  "parts": [
+   "Body",
+   "WireSpool",
+   "Torch",
+   "Extractor"
+  ],
+  "clips": [
+   "ReelTurn"
+  ],
+  "xyz_min": [
+   -1.988,
+   0.0,
+   -1.683
+  ],
+  "xyz_max": [
+   1.988,
+   2.0664,
+   1.683
+  ],
+  "metres_WDH": [
+   3.976,
+   3.366,
+   2.0664
+  ]
+ },
+ {
+  "id": "m31",
+  "name": "TIG weld booth",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m31.glb",
+  "sha256": "037f552f0c37a75a25fba1dbdd724ca02ff71f9307711a16e981d53b9a743bb1",
+  "bytes": 420144,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   3.4,
+   2.1
+  ],
+  "flags": [],
+  "triangles": 6068,
+  "primitives": 136,
+  "surfaces": 19,
+  "parts": [
+   "Body",
+   "WireSpool",
+   "Torch",
+   "Extractor"
+  ],
+  "clips": [
+   "ReelTurn"
+  ],
+  "xyz_min": [
+   -1.988,
+   0.0,
+   -1.683
+  ],
+  "xyz_max": [
+   1.988,
+   2.0664,
+   1.683
+  ],
+  "metres_WDH": [
+   3.976,
+   3.366,
+   2.0664
+  ]
+ },
+ {
+  "id": "m32",
+  "name": "Robot weld cell",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m32.glb",
+  "sha256": "d7fe7b41a93af16d1fc53d6f9cb99fd521e0e69e32805c9b38597c594927017a",
+  "bytes": 421032,
+  "dimensions_source": "size_m",
+  "nominal": [
+   5.0,
+   4.4,
+   2.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5700,
+  "primitives": 120,
+  "surfaces": 24,
+  "parts": [
+   "Body",
+   "Chuck",
+   "Turret",
+   "UpperArm",
+   "Forearm",
+   "Tool",
+   "DressPack"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.475,
+   0.0,
+   -2.156
+  ],
+  "xyz_max": [
+   2.475,
+   1.998,
+   2.156
+  ],
+  "metres_WDH": [
+   4.95,
+   4.312,
+   1.998
+  ]
+ },
+ {
+  "id": "m33",
+  "name": "Spot welder",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m33.glb",
+  "sha256": "9de1da356d1b2a07962822201f9b17b3e27368cbf0dd09f64c06e775381b6dd8",
+  "bytes": 128968,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   0.9,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 1676,
+  "primitives": 35,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Ram",
+   "Anvil"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.6312,
+   0.0,
+   -0.33345
+  ],
+  "xyz_max": [
+   0.6752,
+   1.7892,
+   0.3591
+  ],
+  "metres_WDH": [
+   1.3064,
+   0.69255,
+   1.7892
+  ]
+ },
+ {
+  "id": "m34",
+  "name": "Seam welder",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m34.glb",
+  "sha256": "75cb5b330daa5dfce8c33832b331907541701537a7e3cd64645bf3acd255f81c",
+  "bytes": 170608,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.2,
+   1.2,
+   1.9
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 2404,
+  "primitives": 47,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Ram",
+   "Roller",
+   "Feed"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0582,
+   0.0,
+   -0.4446
+  ],
+  "xyz_max": [
+   1.0582,
+   1.8886,
+   0.4788
+  ],
+  "metres_WDH": [
+   2.1164,
+   0.9234,
+   1.8886
+  ]
+ },
+ {
+  "id": "m35",
+  "name": "Stud welder",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m35.glb",
+  "sha256": "f1a31d7091c00627e5b6c76644ff7ba51be487244d445208d18b2cf4b089475f",
+  "bytes": 228276,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.2,
+   0.8,
+   1.5
+  ],
+  "flags": [],
+  "triangles": 3344,
+  "primitives": 70,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Gun"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.5784,
+   0.0,
+   -0.3352
+  ],
+  "xyz_max": [
+   0.5784,
+   1.4655,
+   0.3352
+  ],
+  "metres_WDH": [
+   1.1568,
+   0.6704,
+   1.4655
+  ]
+ },
+ {
+  "id": "m36",
+  "name": "Laser welder",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m36.glb",
+  "sha256": "812d735b2e1306a16ddbd2af7ae9ebaeb523819adfb74c11361183e246881ce5",
+  "bytes": 211960,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.0,
+   2.5,
+   2.2
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 2692,
+  "primitives": 58,
+  "surfaces": 16,
+  "parts": [
+   "Body",
+   "SlideL",
+   "SlideR"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -1.4745,
+   0.0,
+   -1.095
+  ],
+  "xyz_max": [
+   1.4745,
+   2.1978,
+   1.2275
+  ],
+  "metres_WDH": [
+   2.949,
+   2.3225,
+   2.1978
+  ]
+ },
+ {
+  "id": "m37",
+  "name": "Brazing station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m37.glb",
+  "sha256": "16de755f9fbe546981dc51cfdd73934dc5f312cd7dac17cda03567b85cfb817b",
+  "bytes": 207164,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   1.0,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 2932,
+  "primitives": 62,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Torch"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.7712,
+   0.0,
+   -0.419
+  ],
+  "xyz_max": [
+   0.7712,
+   1.7586,
+   0.419
+  ],
+  "metres_WDH": [
+   1.5424,
+   0.838,
+   1.7586
+  ]
+ },
+ {
+  "id": "m38",
+  "name": "Riveting station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m38.glb",
+  "sha256": "d7fea7dbc2d6ea27bc3262782d3da04ec84cf32495f9a29e66d821bf165f2d53",
+  "bytes": 139176,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.4,
+   1.0,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 1884,
+  "primitives": 39,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Ram",
+   "Anvil"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.5776,
+   0.0,
+   -0.3705
+  ],
+  "xyz_max": [
+   0.5908,
+   1.7892,
+   0.399
+  ],
+  "metres_WDH": [
+   1.1684,
+   0.7695,
+   1.7892
+  ]
+ },
+ {
+  "id": "m39",
+  "name": "Adhesive bonding bench",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m39.glb",
+  "sha256": "c04f9770e0baf79ba621ef507e3aca02bce04ffb3f011a7b53ad3a9d91e67c43",
+  "bytes": 267448,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.0,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 3836,
+  "primitives": 81,
+  "surfaces": 16,
+  "parts": [
+   "Body",
+   "Meter",
+   "Nozzle"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.964,
+   0.0,
+   -0.419
+  ],
+  "xyz_max": [
+   0.964,
+   1.5632,
+   0.419
+  ],
+  "metres_WDH": [
+   1.928,
+   0.838,
+   1.5632
+  ]
+ },
+ {
+  "id": "m40",
+  "name": "Deburr station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m40.glb",
+  "sha256": "6d99624fd0f8f8e49c914ab79089fa22e27c0e12abdcd035b331772c3cc72c55",
+  "bytes": 156296,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   1.0,
+   1.9
+  ],
+  "flags": [],
+  "triangles": 2144,
+  "primitives": 40,
+  "surfaces": 16,
+  "parts": [
+   "Body",
+   "Spindle",
+   "Wheel"
+  ],
+  "clips": [
+   "WheelTurn"
+  ],
+  "xyz_min": [
+   -0.6704,
+   0.0,
+   -0.417
+  ],
+  "xyz_max": [
+   0.6704,
+   1.89905,
+   0.356
+  ],
+  "metres_WDH": [
+   1.3408,
+   0.773,
+   1.89905
+  ]
+ },
+ {
+  "id": "m41",
+  "name": "Vibratory finisher",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m41.glb",
+  "sha256": "43f3c52ea6aa919d2ea8f8efdb24f6142c5691ca7d31762310c1a230cac14abf",
+  "bytes": 270088,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.8,
+   1.6,
+   1.4
+  ],
+  "flags": [],
+  "triangles": 4628,
+  "primitives": 78,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Drum"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.7443,
+   0.0,
+   -0.6944
+  ],
+  "xyz_max": [
+   0.7704,
+   1.3979,
+   0.7936
+  ],
+  "metres_WDH": [
+   1.5147,
+   1.488,
+   1.3979
+  ]
+ },
+ {
+  "id": "m42",
+  "name": "Parts washer",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m42.glb",
+  "sha256": "b418d1b3373f59b20f96f1bd9b027bae26df4d721e58494fce863877184c3062",
+  "bytes": 132740,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   1.2,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 1636,
+  "primitives": 37,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Lid"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.7648,
+   0.0,
+   -0.5172
+  ],
+  "xyz_max": [
+   0.7648,
+   1.5664,
+   0.5916
+  ],
+  "metres_WDH": [
+   1.5296,
+   1.1088,
+   1.5664
+  ]
+ },
+ {
+  "id": "m43",
+  "name": "Shot-blast cabinet",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m43.glb",
+  "sha256": "b424afc7e6bc9c04459d100631fc6ed9ffa5aa006a8144879afee2e9254da11d",
+  "bytes": 106632,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.6,
+   2.4
+  ],
+  "flags": [],
+  "triangles": 1472,
+  "primitives": 28,
+  "surfaces": 9,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.918,
+   0.0,
+   -0.6568
+  ],
+  "xyz_max": [
+   0.918,
+   2.3952,
+   0.754965
+  ],
+  "metres_WDH": [
+   1.836,
+   1.41177,
+   2.3952
+  ]
+ },
+ {
+  "id": "m44",
+  "name": "Masking bench",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m44.glb",
+  "sha256": "5f2cad79a75033dfc6e1acf5ca40fe062af37a0132e191352d6a6072898077ff",
+  "bytes": 201080,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.0,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 2720,
+  "primitives": 59,
+  "surfaces": 15,
+  "parts": [
+   "Body",
+   "Tape"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.964,
+   0.0,
+   -0.419
+  ],
+  "xyz_max": [
+   0.964,
+   1.5632,
+   0.419
+  ],
+  "metres_WDH": [
+   1.928,
+   0.838,
+   1.5632
+  ]
+ },
+ {
+  "id": "m45",
+  "name": "Powder-coat booth",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m45.glb",
+  "sha256": "bcdbcd27113baf60696353584542f206c39611e2a1435ad52904d0bbb3b4f9c9",
+  "bytes": 436432,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   4.0,
+   3.4
+  ],
+  "flags": [],
+  "triangles": 5856,
+  "primitives": 127,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Hanger"
+  ],
+  "clips": [
+   "HangerTravel"
+  ],
+  "xyz_min": [
+   -2.955,
+   0.0,
+   -1.856
+  ],
+  "xyz_max": [
+   2.955,
+   3.3966,
+   1.964
+  ],
+  "metres_WDH": [
+   5.91,
+   3.82,
+   3.3966
+  ]
+ },
+ {
+  "id": "m46",
+  "name": "Cure oven",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m46.glb",
+  "sha256": "b61a898975ab0a047ce0dfe004e634c2aeb580e5559b4739d2fe0e0a82b90dfc",
+  "bytes": 257404,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   3.0,
+   3.1
+  ],
+  "flags": [],
+  "triangles": 3344,
+  "primitives": 71,
+  "surfaces": 18,
+  "parts": [
+   "Body",
+   "LeftDoor",
+   "RightDoor"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -2.955,
+   0.0,
+   -1.392
+  ],
+  "xyz_max": [
+   2.955,
+   3.0969,
+   1.473
+  ],
+  "metres_WDH": [
+   5.91,
+   2.865,
+   3.0969
+  ]
+ },
+ {
+  "id": "m47",
+  "name": "Wet-paint booth",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m47.glb",
+  "sha256": "70036b273a5fe28a9859c0e9aa972ed7144bdfb1aa810051330dccf404b1ebe4",
+  "bytes": 465732,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   4.0,
+   3.4
+  ],
+  "flags": [],
+  "triangles": 6132,
+  "primitives": 136,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Hanger"
+  ],
+  "clips": [
+   "HangerTravel"
+  ],
+  "xyz_min": [
+   -2.955,
+   0.0,
+   -1.856
+  ],
+  "xyz_max": [
+   2.955,
+   3.3966,
+   1.964
+  ],
+  "metres_WDH": [
+   5.91,
+   3.82,
+   3.3966
+  ]
+ },
+ {
+  "id": "m48",
+  "name": "Polishing station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m48.glb",
+  "sha256": "27dcac47821a48c9b86b3ea7072295287d3a5c4366478d11b7e735c68c7787aa",
+  "bytes": 136124,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   1.0,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 1892,
+  "primitives": 35,
+  "surfaces": 16,
+  "parts": [
+   "Body",
+   "Spindle",
+   "Wheel"
+  ],
+  "clips": [
+   "WheelTurn"
+  ],
+  "xyz_min": [
+   -0.6704,
+   0.0,
+   -0.436814
+  ],
+  "xyz_max": [
+   0.6704,
+   1.731711,
+   0.356
+  ],
+  "metres_WDH": [
+   1.3408,
+   0.79281,
+   1.73171
+  ]
+ },
+ {
+  "id": "m49",
+  "name": "Drying rack",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m49.glb",
+  "sha256": "33531df6e354508047580ff04cca1adf101515c33793905868aff1bdf673814d",
+  "bytes": 394196,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   1.2,
+   2.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5220,
+  "primitives": 117,
+  "surfaces": 5,
+  "parts": [
+   "Caster",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.1076,
+   0.0088,
+   -0.5676
+  ],
+  "xyz_max": [
+   1.1076,
+   1.978,
+   0.5676
+  ],
+  "metres_WDH": [
+   2.2152,
+   1.1352,
+   1.9692
+  ]
+ },
+ {
+  "id": "m50",
+  "name": "Assembly bench",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m50.glb",
+  "sha256": "62ce93b568830ebaaf397f84d17974d6eff728cee9e5ae3cfc56833aae5ec859",
+  "bytes": 426376,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   0.9,
+   2.0
+  ],
+  "flags": [],
+  "triangles": 6804,
+  "primitives": 170,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Vise"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.964,
+   0.0,
+   -0.3771
+  ],
+  "xyz_max": [
+   0.964,
+   1.954,
+   0.4041
+  ],
+  "metres_WDH": [
+   1.928,
+   0.7812,
+   1.954
+  ]
+ },
+ {
+  "id": "m51",
+  "name": "Kitting station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m51.glb",
+  "sha256": "71fe69537953328cb321694d2de760067d25bafca2878eda32a71420a6768eb6",
+  "bytes": 425584,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   1.2,
+   2.0
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 5616,
+  "primitives": 128,
+  "surfaces": 10,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.1568,
+   0.0,
+   -0.5028
+  ],
+  "xyz_max": [
+   1.1568,
+   1.954,
+   0.5028
+  ],
+  "metres_WDH": [
+   2.3136,
+   1.0056,
+   1.954
+  ]
+ },
+ {
+  "id": "m52",
+  "name": "Torque-tool station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m52.glb",
+  "sha256": "c4b01bcab86029ff4198c8056d11addce5ac98f7aacb10715183d67326c4eded",
+  "bytes": 198632,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.0,
+   2.2
+  ],
+  "flags": [],
+  "triangles": 2652,
+  "primitives": 60,
+  "surfaces": 17,
+  "parts": [
+   "Body",
+   "Reel",
+   "Driver"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.964,
+   0.0,
+   -0.419
+  ],
+  "xyz_max": [
+   0.964,
+   2.1494,
+   0.419
+  ],
+  "metres_WDH": [
+   1.928,
+   0.838,
+   2.1494
+  ]
+ },
+ {
+  "id": "m53",
+  "name": "Press-fit station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m53.glb",
+  "sha256": "f5d3cfb28b71c9807592abaa9576a330c67b696d87e59c707125f20c4adeda43",
+  "bytes": 145988,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   1.0,
+   2.2
+  ],
+  "flags": [],
+  "triangles": 1936,
+  "primitives": 40,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Ram"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.6312,
+   0.0,
+   -0.3705
+  ],
+  "xyz_max": [
+   0.6752,
+   2.1868,
+   0.399
+  ],
+  "metres_WDH": [
+   1.3064,
+   0.7695,
+   2.1868
+  ]
+ },
+ {
+  "id": "m54",
+  "name": "Bearing heater",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m54.glb",
+  "sha256": "b1c4281b7617e9fa46b7862694258fa55edcf1293211cbae3992d0c14ba726aa",
+  "bytes": 136336,
+  "dimensions_source": "size_m",
+  "nominal": [
+   0.8,
+   0.6,
+   0.9
+  ],
+  "flags": [],
+  "triangles": 1648,
+  "primitives": 37,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Yoke"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.368,
+   0.0,
+   -0.2304
+  ],
+  "xyz_max": [
+   0.368,
+   0.8973,
+   0.2484
+  ],
+  "metres_WDH": [
+   0.736,
+   0.4788,
+   0.8973
+  ]
+ },
+ {
+  "id": "m55",
+  "name": "Lift-assist station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m55.glb",
+  "sha256": "a800d495c1ee5c83ab67483e3d0315a240036ec2ae135845867762dd85700ef0",
+  "bytes": 82412,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   2.0,
+   3.2
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 1100,
+  "primitives": 25,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Slew",
+   "Trolley",
+   "Cable",
+   "Hook"
+  ],
+  "clips": [
+   "TrolleyTravel"
+  ],
+  "xyz_min": [
+   -1.188,
+   0.0,
+   -0.971
+  ],
+  "xyz_max": [
+   1.188,
+   3.0528,
+   0.971
+  ],
+  "metres_WDH": [
+   2.376,
+   1.942,
+   3.0528
+  ]
+ },
+ {
+  "id": "m56",
+  "name": "Gearbox assembly cell",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m56.glb",
+  "sha256": "9ecaa7e8576979104f1d687c599f988b15f726b3f85c5086203c9ed204187814",
+  "bytes": 341168,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   3.0,
+   2.2
+  ],
+  "flags": [],
+  "triangles": 4664,
+  "primitives": 105,
+  "surfaces": 17,
+  "parts": [
+   "Body",
+   "Turntable"
+  ],
+  "clips": [
+   "IndexTable"
+  ],
+  "xyz_min": [
+   -1.928,
+   0.0,
+   -1.257
+  ],
+  "xyz_max": [
+   1.928,
+   2.1494,
+   1.257
+  ],
+  "metres_WDH": [
+   3.856,
+   2.514,
+   2.1494
+  ]
+ },
+ {
+  "id": "m57",
+  "name": "Paced assembly line",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m57.glb",
+  "sha256": "299739dd0eb30d03d237639065d03ae131cdc14aff7436c1ff083b85a08e81cd",
+  "bytes": 484044,
+  "dimensions_source": "size_m",
+  "nominal": [
+   10.0,
+   1.6,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 6344,
+  "primitives": 141,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Belt",
+   "Roller"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -4.945,
+   0.0,
+   -0.6368
+  ],
+  "xyz_max": [
+   4.945,
+   1.7757,
+   0.74
+  ],
+  "metres_WDH": [
+   9.89,
+   1.3768,
+   1.7757
+  ]
+ },
+ {
+  "id": "m58",
+  "name": "Fastening robot",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m58.glb",
+  "sha256": "4db846618782221d40b8fb42dcb56836317fe86812a7c7876ef515d8fd6614df",
+  "bytes": 529736,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   2.0,
+   2.2
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 7408,
+  "primitives": 154,
+  "surfaces": 24,
+  "parts": [
+   "Body",
+   "Turret",
+   "UpperArm",
+   "Forearm",
+   "Tool",
+   "DressPack",
+   "Bowl"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.1628,
+   0.0,
+   -0.924
+  ],
+  "xyz_max": [
+   1.1628,
+   2.1978,
+   0.984
+  ],
+  "metres_WDH": [
+   2.3256,
+   1.908,
+   2.1978
+  ]
+ },
+ {
+  "id": "m59",
+  "name": "Final assembly bay",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m59.glb",
+  "sha256": "e75e75e91762eee28cfca786a287bfbd6def85cdae0f17bfca1b848101cff070",
+  "bytes": 156328,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.5,
+   3.5,
+   3.6
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 2004,
+  "primitives": 46,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Bridge",
+   "Trolley",
+   "Cable",
+   "Hook"
+  ],
+  "clips": [
+   "TrolleyTravel"
+  ],
+  "xyz_min": [
+   -2.2275,
+   0.0,
+   -1.69925
+  ],
+  "xyz_max": [
+   2.2275,
+   3.4362,
+   1.69925
+  ],
+  "metres_WDH": [
+   4.455,
+   3.3985,
+   3.4362
+  ]
+ },
+ {
+  "id": "m60",
+  "name": "Wire cut, strip and crimp",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m60.glb",
+  "sha256": "4fd1e43c2d518853e4cf46f7de01fa6b658548738a38b341882cbf29f516909a",
+  "bytes": 228096,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.8,
+   0.9,
+   1.5
+  ],
+  "flags": [],
+  "triangles": 3264,
+  "primitives": 66,
+  "surfaces": 18,
+  "parts": [
+   "Body",
+   "WireReel",
+   "Feed",
+   "Wire"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.8676,
+   0.0,
+   -0.3771
+  ],
+  "xyz_max": [
+   0.8676,
+   1.42425,
+   0.3771
+  ],
+  "metres_WDH": [
+   1.7352,
+   0.7542,
+   1.42425
+  ]
+ },
+ {
+  "id": "m61",
+  "name": "Harness board",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m61.glb",
+  "sha256": "8e86e04d41d476dad4ea9dbff360ace21ea861d1ac25dc3b94dc69f29b3e3dfd",
+  "bytes": 250340,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.0,
+   0.6,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 3828,
+  "primitives": 82,
+  "surfaces": 8,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.443,
+   0.0171,
+   -0.2691
+  ],
+  "xyz_max": [
+   1.443,
+   1.7919,
+   0.2691
+  ],
+  "metres_WDH": [
+   2.886,
+   0.5382,
+   1.7748
+  ]
+ },
+ {
+  "id": "m62",
+  "name": "ESD bench",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m62.glb",
+  "sha256": "719ecd158179b0420cdfed4d66b9ae4cc7a4108303235df776a02dd8cfcc26e4",
+  "bytes": 217692,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.8,
+   0.8,
+   1.3
+  ],
+  "flags": [],
+  "triangles": 2956,
+  "primitives": 66,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Spool"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.8676,
+   0.0,
+   -0.3352
+  ],
+  "xyz_max": [
+   0.8676,
+   1.25905,
+   0.3352
+  ],
+  "metres_WDH": [
+   1.7352,
+   0.6704,
+   1.25905
+  ]
+ },
+ {
+  "id": "m63",
+  "name": "Soldering station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m63.glb",
+  "sha256": "cfad8bec72eece5552d98b4349f49bb776242a31f9f98fd773dbc195f1aa96b4",
+  "bytes": 187452,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.4,
+   0.8,
+   1.3
+  ],
+  "flags": [],
+  "triangles": 2532,
+  "primitives": 57,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Iron",
+   "Solder"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.6748,
+   0.0,
+   -0.3352
+  ],
+  "xyz_max": [
+   0.6748,
+   1.23305,
+   0.3352
+  ],
+  "metres_WDH": [
+   1.3496,
+   0.6704,
+   1.23305
+  ]
+ },
+ {
+  "id": "m64",
+  "name": "Connector insertion fixture",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m64.glb",
+  "sha256": "502b07d1a5bceff22d13f08cdcd0f77cd318bfc0c12b426c41f59adc9ab54bb6",
+  "bytes": 199808,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.2,
+   0.8,
+   1.3
+  ],
+  "flags": [],
+  "triangles": 2856,
+  "primitives": 62,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "Ram",
+   "Lever"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.5784,
+   0.0,
+   -0.3352
+  ],
+  "xyz_max": [
+   0.5784,
+   1.2805,
+   0.3352
+  ],
+  "metres_WDH": [
+   1.1568,
+   0.6704,
+   1.2805
+  ]
+ },
+ {
+  "id": "m65",
+  "name": "Cable labeller",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m65.glb",
+  "sha256": "51a47977adb9163a4288bb3f663916fc3904468f2e5b4ab75d011b0810dca29a",
+  "bytes": 194140,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.0,
+   0.6,
+   1.2
+  ],
+  "flags": [],
+  "triangles": 2564,
+  "primitives": 59,
+  "surfaces": 16,
+  "parts": [
+   "Body",
+   "Lid",
+   "Label",
+   "Reel"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.482,
+   0.0,
+   -0.2514
+  ],
+  "xyz_max": [
+   0.482,
+   1.176,
+   0.2514
+  ],
+  "metres_WDH": [
+   0.964,
+   0.5028,
+   1.176
+  ]
+ },
+ {
+  "id": "m66",
+  "name": "Panel wiring bay",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m66.glb",
+  "sha256": "e3b071d796ede79c505d713c00a6a242c5ec804bab38179870a74305206355c2",
+  "bytes": 380312,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.0,
+   2.0,
+   2.4
+  ],
+  "flags": [],
+  "triangles": 5396,
+  "primitives": 132,
+  "surfaces": 12,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.281,
+   0.0,
+   -0.77
+  ],
+  "xyz_max": [
+   1.281,
+   2.3928,
+   0.77
+  ],
+  "metres_WDH": [
+   2.562,
+   1.54,
+   2.3928
+  ]
+ },
+ {
+  "id": "m67",
+  "name": "Pick-and-place machine",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m67.glb",
+  "sha256": "d840bfe02768634bad4fca497cff6a2a48932af151218d7b7ef92624860df528",
+  "bytes": 328716,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.2,
+   1.6,
+   1.5
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 4388,
+  "primitives": 92,
+  "surfaces": 18,
+  "parts": [
+   "Body",
+   "SlideL",
+   "SlideR",
+   "Feeder"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -1.0813,
+   0.0,
+   -0.7008
+  ],
+  "xyz_max": [
+   1.0813,
+   1.4985,
+   0.7856
+  ],
+  "metres_WDH": [
+   2.1626,
+   1.4864,
+   1.4985
+  ]
+ },
+ {
+  "id": "m68",
+  "name": "Reflow oven",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m68.glb",
+  "sha256": "13cdffd0a04357e707a91bb57182b6f2c7ccbe0b8466fe73267f80c9ca525e4b",
+  "bytes": 314276,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   1.4,
+   1.4
+  ],
+  "flags": [],
+  "triangles": 4140,
+  "primitives": 90,
+  "surfaces": 12,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.976,
+   0.0,
+   -0.6132
+  ],
+  "xyz_max": [
+   1.976,
+   1.3993,
+   0.6874
+  ],
+  "metres_WDH": [
+   3.952,
+   1.3006,
+   1.3993
+  ]
+ },
+ {
+  "id": "m69",
+  "name": "Potting station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m69.glb",
+  "sha256": "0a14b411ec6fc4ca5ad325ca513ae4d8b56d6287cdad264a614cbc404ed5b0a8",
+  "bytes": 235392,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   1.0,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 3436,
+  "primitives": 71,
+  "surfaces": 17,
+  "parts": [
+   "Body",
+   "Meter",
+   "Nozzle"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.7712,
+   0.0,
+   -0.419
+  ],
+  "xyz_max": [
+   0.7712,
+   1.7586,
+   0.419
+  ],
+  "metres_WDH": [
+   1.5424,
+   0.838,
+   1.7586
+  ]
+ },
+ {
+  "id": "m70",
+  "name": "Gauge bench",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m70.glb",
+  "sha256": "2ef2b60f5f0765dc910fad774062c0df8abb1fa86218f14ca245cf37bd27233b",
+  "bytes": 191232,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   0.8,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 2784,
+  "primitives": 56,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Probe"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.7712,
+   0.0,
+   -0.3352
+  ],
+  "xyz_max": [
+   0.7712,
+   1.5128,
+   0.3352
+  ],
+  "metres_WDH": [
+   1.5424,
+   0.6704,
+   1.5128
+  ]
+ },
+ {
+  "id": "m71",
+  "name": "Coordinate measuring machine",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m71.glb",
+  "sha256": "72815b4c6a899949d7ec1d6c940c3c377e95435eb0458f8245ba38ff1faad9f3",
+  "bytes": 197488,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.6,
+   1.6,
+   2.3
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 2856,
+  "primitives": 75,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Bridge",
+   "Carriage",
+   "Probe"
+  ],
+  "clips": [
+   "Measure",
+   "BridgeTravel"
+  ],
+  "xyz_min": [
+   -1.2337,
+   0.0,
+   -0.6952
+  ],
+  "xyz_max": [
+   1.2337,
+   2.3,
+   0.7136
+  ],
+  "metres_WDH": [
+   2.4674,
+   1.4088,
+   2.3
+  ]
+ },
+ {
+  "id": "m72",
+  "name": "Vision inspection station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m72.glb",
+  "sha256": "d53e8659be84df587f802dd5c6f1d75bef449afbb914e050fc605b395606bc48",
+  "bytes": 170152,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.4,
+   1.0,
+   2.0
+  ],
+  "flags": [],
+  "triangles": 2104,
+  "primitives": 46,
+  "surfaces": 15,
+  "parts": [
+   "Body",
+   "Belt",
+   "Camera"
+  ],
+  "clips": [
+   "FocusTravel"
+  ],
+  "xyz_min": [
+   -0.6867,
+   0.0,
+   -0.416
+  ],
+  "xyz_max": [
+   0.6867,
+   1.909,
+   0.487
+  ],
+  "metres_WDH": [
+   1.3734,
+   0.903,
+   1.909
+  ]
+ },
+ {
+  "id": "m73",
+  "name": "Surface roughness tester",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m73.glb",
+  "sha256": "34667e552ec131e413d23167f785bd0301342baa2274c85b0b48332ba3ee564b",
+  "bytes": 154112,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.0,
+   0.8,
+   1.4
+  ],
+  "flags": [],
+  "triangles": 2024,
+  "primitives": 45,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Slide",
+   "Stylus"
+  ],
+  "clips": [
+   "Trace"
+  ],
+  "xyz_min": [
+   -0.482,
+   0.0,
+   -0.3352
+  ],
+  "xyz_max": [
+   0.482,
+   1.3839,
+   0.3352
+  ],
+  "metres_WDH": [
+   0.964,
+   0.6704,
+   1.3839
+  ]
+ },
+ {
+  "id": "m74",
+  "name": "Hardness tester",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m74.glb",
+  "sha256": "c5e2cab0e09e8279bdd6660d3785859518fea63f6d39cd6bdd83287d185cbf1f",
+  "bytes": 146524,
+  "dimensions_source": "size_m",
+  "nominal": [
+   0.8,
+   0.6,
+   1.5
+  ],
+  "flags": [],
+  "triangles": 1972,
+  "primitives": 39,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Ram",
+   "Indenter",
+   "Wheel"
+  ],
+  "clips": [
+   "Stroke"
+  ],
+  "xyz_min": [
+   -0.3156,
+   0.0,
+   -0.2223
+  ],
+  "xyz_max": [
+   0.3376,
+   1.491,
+   0.250712
+  ],
+  "metres_WDH": [
+   0.6532,
+   0.47301,
+   1.491
+  ]
+ },
+ {
+  "id": "m75",
+  "name": "Leak test rig",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m75.glb",
+  "sha256": "d06bdd92aceeea85971dfb0d37ef7542b2128b9ded63d1c719798bd86b2e4f36",
+  "bytes": 189592,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.8,
+   1.2,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 2816,
+  "primitives": 52,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Clamp",
+   "Shield"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.8325,
+   0.0,
+   -0.4992
+  ],
+  "xyz_max": [
+   0.8325,
+   1.7262,
+   0.5352
+  ],
+  "metres_WDH": [
+   1.665,
+   1.0344,
+   1.7262
+  ]
+ },
+ {
+  "id": "m76",
+  "name": "Pressure test bay",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m76.glb",
+  "sha256": "1c2120c8cfe70238904f4eb65970b40aa1a07bbfcaceb9ea1f3deadc300358ab",
+  "bytes": 258796,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.0,
+   2.5,
+   2.2
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 3436,
+  "primitives": 69,
+  "surfaces": 19,
+  "parts": [
+   "Body",
+   "LeftDoor",
+   "RightDoor"
+  ],
+  "clips": [
+   "PanelTravel"
+  ],
+  "xyz_min": [
+   -1.4775,
+   0.0,
+   -1.16
+  ],
+  "xyz_max": [
+   1.4775,
+   2.1978,
+   1.2275
+  ],
+  "metres_WDH": [
+   2.955,
+   2.3875,
+   2.1978
+  ]
+ },
+ {
+  "id": "m77",
+  "name": "Electrical test station",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m77.glb",
+  "sha256": "227e90475c3122db58016c315a71178ffba1ab49aed98a9afb743f33f7526ab6",
+  "bytes": 222768,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.6,
+   0.9,
+   1.6
+  ],
+  "flags": [],
+  "triangles": 3116,
+  "primitives": 69,
+  "surfaces": 14,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.7712,
+   0.0,
+   -0.3771
+  ],
+  "xyz_max": [
+   0.7712,
+   1.5632,
+   0.3771
+  ],
+  "metres_WDH": [
+   1.5424,
+   0.7542,
+   1.5632
+  ]
+ },
+ {
+  "id": "m78",
+  "name": "Run-in test stand",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m78.glb",
+  "sha256": "f0bba15146400b5f41ced8b499f140c7bf4b4d1a99a0282f73b5cf744f151d00",
+  "bytes": 245968,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   2.5,
+   1.2
+  ],
+  "flags": [
+   "grid conflict"
+  ],
+  "triangles": 3612,
+  "primitives": 59,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Dynamo",
+   "Spindle",
+   "Shaft"
+  ],
+  "clips": [
+   "ShaftTurn"
+  ],
+  "xyz_min": [
+   -1.964,
+   0.0,
+   -1.065
+  ],
+  "xyz_max": [
+   1.964,
+   1.1778,
+   1.2025
+  ],
+  "metres_WDH": [
+   3.928,
+   2.2675,
+   1.1778
+  ]
+ },
+ {
+  "id": "m79",
+  "name": "Final audit table",
+  "family": "machines",
+  "recipe": "cells",
+  "file": "models/m79.glb",
+  "sha256": "a26075b54e64cd4d2595948205dbdcf99932a117469569e3cc4dc4b102895027",
+  "bytes": 185952,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.0,
+   1.2,
+   1.0
+  ],
+  "flags": [],
+  "triangles": 2548,
+  "primitives": 56,
+  "surfaces": 10,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.964,
+   0.0,
+   -0.5028
+  ],
+  "xyz_max": [
+   0.964,
+   0.997,
+   0.5028
+  ],
+  "metres_WDH": [
+   1.928,
+   1.0056,
+   0.997
+  ]
+ },
+ {
+  "id": "p00",
+  "name": "Packing bench",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p00.glb",
+  "sha256": "a9b389c77a58aeeb7236b5501b1e76b5e17d5f6061739429874e44517311ac43",
+  "bytes": 78552,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 972,
+  "primitives": 20,
+  "surfaces": 9,
+  "parts": [
+   "Body",
+   "Roll"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.93,
+   0.0,
+   -0.459
+  ],
+  "xyz_max": [
+   0.93,
+   1.855,
+   0.459
+  ],
+  "metres_WDH": [
+   1.86,
+   0.918,
+   1.855
+  ]
+ },
+ {
+  "id": "p01",
+  "name": "Crating station",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p01.glb",
+  "sha256": "cd2a7ca37989926f4d382df17cff3bc72e94a0ec26a322ef9afce859617d6b66",
+  "bytes": 147988,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2048,
+  "primitives": 42,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.9685,
+   0.0,
+   -0.828
+  ],
+  "xyz_max": [
+   1.9685,
+   2.0805,
+   0.828
+  ],
+  "metres_WDH": [
+   3.937,
+   1.656,
+   2.0805
+  ]
+ },
+ {
+  "id": "p02",
+  "name": "Pallet wrapper",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p02.glb",
+  "sha256": "8639a1baeb2e786409c2a6d6b1d3f6d18c19d1b0bb1befa0d2767c628ed95005",
+  "bytes": 82396,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1072,
+  "primitives": 17,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Table",
+   "Carriage",
+   "Film",
+   "Control"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.35125,
+   0.0,
+   -1.021
+  ],
+  "xyz_max": [
+   1.35125,
+   2.8015,
+   1.021
+  ],
+  "metres_WDH": [
+   2.7025,
+   2.042,
+   2.8015
+  ]
+ },
+ {
+  "id": "p03",
+  "name": "Weigh and label station",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p03.glb",
+  "sha256": "5eb1c5e2151c2ab48721062ddc35fe60643016b68b42f0bbd0a5c342567c635a",
+  "bytes": 51680,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 560,
+  "primitives": 13,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Scale",
+   "Control"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.08275,
+   0.0,
+   -0.911
+  ],
+  "xyz_max": [
+   1.08275,
+   1.504,
+   0.911
+  ],
+  "metres_WDH": [
+   2.1655,
+   1.822,
+   1.504
+  ]
+ },
+ {
+  "id": "p04",
+  "name": "Strapping station",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p04.glb",
+  "sha256": "5e8931a9e8244b802f9da4e39e417d1a82819dc595099de2086ecdcc68cdee3d",
+  "bytes": 141696,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2096,
+  "primitives": 37,
+  "surfaces": 14,
+  "parts": [
+   "Frame",
+   "Rollers",
+   "Body",
+   "Control",
+   "Spool"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.11725,
+   0.0,
+   -1.105
+  ],
+  "xyz_max": [
+   1.11725,
+   2.1835,
+   1.105
+  ],
+  "metres_WDH": [
+   2.2345,
+   2.21,
+   2.1835
+  ]
+ },
+ {
+  "id": "p05",
+  "name": "Outbound staging lane",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p05.glb",
+  "sha256": "7655bf1937506fd2c935fe1f609868992609f07bd7ebde6bb1c1f8e83a7b16a4",
+  "bytes": 44740,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 608,
+  "primitives": 28,
+  "surfaces": 5,
+  "parts": [
+   "Pad",
+   "Paint",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.09,
+   0.0,
+   -2.98
+  ],
+  "xyz_max": [
+   1.09,
+   0.8775,
+   2.98
+  ],
+  "metres_WDH": [
+   2.18,
+   5.96,
+   0.8775
+  ]
+ },
+ {
+  "id": "p06",
+  "name": "Box truck",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p06.glb",
+  "sha256": "8d8ae7cbc39c660557b946de435cf031bb8d85cbc5665ef08e40111859f27321",
+  "bytes": 333656,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 4584,
+  "primitives": 98,
+  "surfaces": 27,
+  "parts": [
+   "BodyShell",
+   "Body",
+   "Door",
+   "Wheel_-417_L",
+   "Wheel_-417_R",
+   "Wheel_189_L",
+   "Wheel_189_R"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.404776,
+   0.0,
+   -4.2285
+  ],
+  "xyz_max": [
+   1.404776,
+   3.757,
+   4.2285
+  ],
+  "metres_WDH": [
+   2.80955,
+   8.457,
+   3.757
+  ]
+ },
+ {
+  "id": "p07",
+  "name": "Articulated trailer",
+  "family": "packing",
+  "recipe": "facility",
+  "file": "models/p07.glb",
+  "sha256": "e8b098e47cb8b80984b8286b617d9d6ebec344bdafe53ef66b623e349310ea1b",
+  "bytes": 475424,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6616,
+  "primitives": 142,
+  "surfaces": 33,
+  "parts": [
+   "BodyShell",
+   "Body",
+   "Door",
+   "Wheel_353_L",
+   "Wheel_353_R",
+   "Wheel_476_L",
+   "Wheel_476_R",
+   "Wheel_599_L",
+   "Wheel_599_R"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.2565,
+   0.0,
+   -6.8585
+  ],
+  "xyz_max": [
+   1.2565,
+   3.757,
+   6.8605
+  ],
+  "metres_WDH": [
+   2.513,
+   13.719,
+   3.757
+  ]
+ },
+ {
+  "id": "r00",
+  "name": "Break room",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r00.glb",
+  "sha256": "c9b89bca55ade381a618ac6fc6f04007686340c88acc4699782be76200a33375",
+  "bytes": 230952,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3040,
+  "primitives": 60,
+  "surfaces": 25,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r01",
+  "name": "Locker room",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r01.glb",
+  "sha256": "b4482ac8533b3eb4ed5a7d9947c47228a1f60f8e28b8d68b36004a59ca9534ff",
+  "bytes": 392024,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5016,
+  "primitives": 114,
+  "surfaces": 11,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r02",
+  "name": "Time clock entrance",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r02.glb",
+  "sha256": "13070c1b8497233c3214e39933f8b1cd0dcb5769c072439407898b17aaee7e62",
+  "bytes": 134168,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1752,
+  "primitives": 40,
+  "surfaces": 14,
+  "parts": [
+   "Body",
+   "Control"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r03",
+  "name": "First-aid room",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r03.glb",
+  "sha256": "cc31874421b0caf2d6c55da91822b14045ef34f232d0ae9221228c62bcdc0190",
+  "bytes": 195752,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2384,
+  "primitives": 51,
+  "surfaces": 25,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r04",
+  "name": "Planning office",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r04.glb",
+  "sha256": "18a28ec582f4ad753147bfc3629b0f2764f6a22f42c43f5b3bd6d7426fc27266",
+  "bytes": 302500,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3868,
+  "primitives": 97,
+  "surfaces": 15,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r05",
+  "name": "Manager office",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r05.glb",
+  "sha256": "8e3b6feb46d862056b7bc9ea039182ef5cba2466d586fd4f20f14f862fef9610",
+  "bytes": 274712,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3436,
+  "primitives": 81,
+  "surfaces": 26,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r06",
+  "name": "Training room",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r06.glb",
+  "sha256": "c13309d1c347b994b7d910fbec6a69d0a50576c9c4262edf15a5418ec879dc87",
+  "bytes": 349872,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 4908,
+  "primitives": 105,
+  "surfaces": 11,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r07",
+  "name": "Briefing point",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r07.glb",
+  "sha256": "80ca10d5ba8ead8cbeae832266251a22e249d5716d309c13826fa1495d4ad7b5",
+  "bytes": 133824,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1624,
+  "primitives": 43,
+  "surfaces": 12,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r08",
+  "name": "QC lab",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r08.glb",
+  "sha256": "538094804daacb3799afb12c99fa411f1b8f347a5818f86a4109e88d9afaa550",
+  "bytes": 245076,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2932,
+  "primitives": 67,
+  "surfaces": 29,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04",
+   "Probe"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r09",
+  "name": "Rework area",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r09.glb",
+  "sha256": "d626c14a29913acde5ee55db7968fb4ca7b692ef78d0fce4b02895b2d9b6eae3",
+  "bytes": 289836,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 4108,
+  "primitives": 78,
+  "surfaces": 27,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r10",
+  "name": "Maintenance bay",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r10.glb",
+  "sha256": "6431bbbb6d5c6e7758863d138027d85d06a4159097d16f57a450c876ce49af24",
+  "bytes": 307404,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 4360,
+  "primitives": 84,
+  "surfaces": 28,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04",
+   "LiftArms"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r11",
+  "name": "Tool crib",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r11.glb",
+  "sha256": "08b011e2b5766ea26355c19818a19cb10a5ea937fc4ec61512d1a5240b710570",
+  "bytes": 386064,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5520,
+  "primitives": 105,
+  "surfaces": 31,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r12",
+  "name": "Receiving check area",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r12.glb",
+  "sha256": "c5d959b001a14005f8c6f1a3e7cd2347271d18cec2460b9d0a5b5aa370922682",
+  "bytes": 205808,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2336,
+  "primitives": 57,
+  "surfaces": 32,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04",
+   "Control"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r13",
+  "name": "Kitting area",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r13.glb",
+  "sha256": "a60bd5fdc3b9382dd33b75452d70d4b0bb9b128fcc4ec6243a6994742fff5223",
+  "bytes": 569484,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 7172,
+  "primitives": 163,
+  "surfaces": 26,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r14",
+  "name": "Scrap and waste area",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r14.glb",
+  "sha256": "33d67ead02fceb87d4cccb2c9679a097c4c425ae4992ee1cf4577575fcc51bf7",
+  "bytes": 168892,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2308,
+  "primitives": 47,
+  "surfaces": 10,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "r15",
+  "name": "Cleanroom / ESD zone",
+  "family": "rooms",
+  "recipe": "facility",
+  "file": "models/r15.glb",
+  "sha256": "01179f3ba36a47a1adf32737c93a0f7b6cb98775c7ec8987200c34b50e846e90",
+  "bytes": 260144,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3192,
+  "primitives": 72,
+  "surfaces": 27,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.5,
+   2.714,
+   2.0
+  ],
+  "metres_WDH": [
+   5.0,
+   4.0,
+   2.714
+  ]
+ },
+ {
+  "id": "s00",
+  "name": "Selective pallet rack",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s00.glb",
+  "sha256": "e3f850dfa0a8dc1abf34630b7251254083761c56510b24818cc72f73e7a664d7",
+  "bytes": 138388,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.7,
+   1.1,
+   6.0
+  ],
+  "flags": [],
+  "triangles": 1816,
+  "primitives": 42,
+  "surfaces": 7,
+  "parts": [
+   "Frame",
+   "Brace",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.35,
+   0.0,
+   -0.55
+  ],
+  "xyz_max": [
+   1.35,
+   6.0,
+   0.55
+  ],
+  "metres_WDH": [
+   2.7,
+   1.1,
+   6.0
+  ]
+ },
+ {
+  "id": "s01",
+  "name": "Drive-in rack",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s01.glb",
+  "sha256": "d18c59ab12ebd9aa78c1ec52ebdae2eea475c256237e52587e74eac3b258f732",
+  "bytes": 292320,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   2.8,
+   6.0
+  ],
+  "flags": [],
+  "triangles": 3820,
+  "primitives": 87,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -3.0,
+   0.0,
+   -1.4
+  ],
+  "xyz_max": [
+   3.0,
+   6.0,
+   1.4
+  ],
+  "metres_WDH": [
+   6.0,
+   2.8,
+   6.0
+  ]
+ },
+ {
+  "id": "s02",
+  "name": "Cantilever rack",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s02.glb",
+  "sha256": "b675e5c7a4c0385c71a15b929a844664d331793ee96eba2c55a329983fa19ebf",
+  "bytes": 182224,
+  "dimensions_source": "size_m",
+  "nominal": [
+   5.0,
+   1.3,
+   3.0
+  ],
+  "flags": [],
+  "triangles": 2560,
+  "primitives": 60,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.5,
+   0.0,
+   -0.65
+  ],
+  "xyz_max": [
+   2.5,
+   3.0,
+   0.65
+  ],
+  "metres_WDH": [
+   5.0,
+   1.3,
+   3.0
+  ]
+ },
+ {
+  "id": "s03",
+  "name": "Sheet rack",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s03.glb",
+  "sha256": "d9c9beda3d3392dd6d618eb6cf261692370121d283c8c3c7bf871e2be162f057",
+  "bytes": 343428,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.2,
+   1.6,
+   2.0
+  ],
+  "flags": [],
+  "triangles": 4192,
+  "primitives": 96,
+  "surfaces": 34,
+  "parts": [
+   "Frame",
+   "Brace",
+   "Body",
+   "Tray_00",
+   "Tray_01",
+   "Tray_02",
+   "Tray_03",
+   "Tray_04",
+   "Tray_05",
+   "Tray_06",
+   "Tray_07",
+   "Tray_08",
+   "Tray_09"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.6,
+   0.0,
+   -0.8
+  ],
+  "xyz_max": [
+   1.6,
+   2.0,
+   0.8
+  ],
+  "metres_WDH": [
+   3.2,
+   1.6,
+   2.0
+  ]
+ },
+ {
+  "id": "s04",
+  "name": "Bin shelving",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s04.glb",
+  "sha256": "c46ee27156fe6a07cad284d23282dbe20d58bb9e19764b32662f3db1fd6d0fac",
+  "bytes": 290112,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.0,
+   0.5,
+   2.0
+  ],
+  "flags": [],
+  "triangles": 3740,
+  "primitives": 85,
+  "surfaces": 6,
+  "parts": [
+   "Frame",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.5,
+   0.0,
+   -0.25
+  ],
+  "xyz_max": [
+   0.5,
+   2.0,
+   0.25
+  ],
+  "metres_WDH": [
+   1.0,
+   0.5,
+   2.0
+  ]
+ },
+ {
+  "id": "s05",
+  "name": "Carton flow rack",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s05.glb",
+  "sha256": "8c0ee282194ce22896f6d95dad00a1cf43f7b9475ebae7214c3affee01bf5bbe",
+  "bytes": 261264,
+  "dimensions_source": "size_m",
+  "nominal": [
+   2.4,
+   1.2,
+   2.0
+  ],
+  "flags": [],
+  "triangles": 4336,
+  "primitives": 112,
+  "surfaces": 7,
+  "parts": [
+   "Frame",
+   "Brace",
+   "Body",
+   "Rollers"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.2,
+   0.0,
+   -0.6
+  ],
+  "xyz_max": [
+   1.2,
+   2.0,
+   0.6
+  ],
+  "metres_WDH": [
+   2.4,
+   1.2,
+   2.0
+  ]
+ },
+ {
+  "id": "s06",
+  "name": "Mezzanine shelving",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s06.glb",
+  "sha256": "3753949ed1966bccffc81eaf5858e471aaf5ad77511feef3f272a6e382a9ca47",
+  "bytes": 342056,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   4.0,
+   5.0
+  ],
+  "flags": [],
+  "triangles": 4808,
+  "primitives": 104,
+  "surfaces": 7,
+  "parts": [
+   "Body",
+   "Railing"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -3.0,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   3.0,
+   5.0,
+   2.0
+  ],
+  "metres_WDH": [
+   6.0,
+   4.0,
+   5.0
+  ]
+ },
+ {
+  "id": "s07",
+  "name": "Floor stack lane",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s07.glb",
+  "sha256": "b065ff22a3c0771c689e625901d351ae26e86e5e3a336307df0f150a6a34dbb7",
+  "bytes": 14472,
+  "dimensions_source": "size_m",
+  "nominal": [
+   6.0,
+   1.2,
+   0.0
+  ],
+  "flags": [],
+  "triangles": 156,
+  "primitives": 13,
+  "surfaces": 3,
+  "parts": [
+   "Pad",
+   "Paint"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -3.0,
+   0.0,
+   -0.6
+  ],
+  "xyz_max": [
+   3.0,
+   0.004,
+   0.6
+  ],
+  "metres_WDH": [
+   6.0,
+   1.2,
+   0.004
+  ]
+ },
+ {
+  "id": "s08",
+  "name": "Tool cabinet",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s08.glb",
+  "sha256": "d64eb447d70b50813478abfeec9480cef3573f81f59e2b64fb13c956b7f607df",
+  "bytes": 89740,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.2,
+   0.6,
+   1.3
+  ],
+  "flags": [],
+  "triangles": 944,
+  "primitives": 21,
+  "surfaces": 20,
+  "parts": [
+   "Body",
+   "Drawer_00",
+   "Drawer_01",
+   "Drawer_02",
+   "Drawer_03",
+   "Drawer_04",
+   "Drawer_05"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.599,
+   0.0,
+   -0.29325
+  ],
+  "xyz_max": [
+   0.599,
+   1.3,
+   0.29325
+  ],
+  "metres_WDH": [
+   1.198,
+   0.5865,
+   1.3
+  ]
+ },
+ {
+  "id": "s09",
+  "name": "Quarantine cage",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s09.glb",
+  "sha256": "85769b31b13953ee95fe5598e3a647fa075649e55d0989c55d09ea8179791d8d",
+  "bytes": 388232,
+  "dimensions_source": "size_m",
+  "nominal": [
+   3.0,
+   2.0,
+   2.2
+  ],
+  "flags": [],
+  "triangles": 5060,
+  "primitives": 115,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.496,
+   0.0,
+   -0.9975
+  ],
+  "xyz_max": [
+   1.496,
+   2.2,
+   0.9975
+  ],
+  "metres_WDH": [
+   2.992,
+   1.995,
+   2.2
+  ]
+ },
+ {
+  "id": "s10",
+  "name": "Hazmat cabinet",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s10.glb",
+  "sha256": "595063b8345c432fb81685fc7496e7da70abaa45b374fb2fce8cf24f21196ce4",
+  "bytes": 80828,
+  "dimensions_source": "size_m",
+  "nominal": [
+   1.2,
+   0.6,
+   1.8
+  ],
+  "flags": [],
+  "triangles": 924,
+  "primitives": 21,
+  "surfaces": 11,
+  "parts": [
+   "Body",
+   "Door_0",
+   "Door_1"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.6,
+   0.0,
+   -0.299
+  ],
+  "xyz_max": [
+   0.6,
+   1.8,
+   0.299
+  ],
+  "metres_WDH": [
+   1.2,
+   0.598,
+   1.8
+  ]
+ },
+ {
+  "id": "s11",
+  "name": "Finished-goods bay",
+  "family": "storage",
+  "recipe": "facility",
+  "file": "models/s11.glb",
+  "sha256": "d39b2b2a290184819f021cdcdc1bc1e2687afb5c48c4b741327bc612ef3c5592",
+  "bytes": 27032,
+  "dimensions_source": "size_m",
+  "nominal": [
+   4.0,
+   3.0,
+   0.0
+  ],
+  "flags": [],
+  "triangles": 336,
+  "primitives": 28,
+  "surfaces": 3,
+  "parts": [
+   "Pad",
+   "Paint"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -1.5
+  ],
+  "xyz_max": [
+   2.0,
+   0.004,
+   1.5
+  ],
+  "metres_WDH": [
+   4.0,
+   3.0,
+   0.004
+  ]
+ },
+ {
+  "id": "world_air",
+  "name": "Twin filter compressor skid",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_air.glb",
+  "sha256": "5bf732657bbdce0de60087c9bde44d0456b83758f0204727871771eccd6e6836",
+  "bytes": 176388,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2636,
+  "primitives": 50,
+  "surfaces": 11,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.3195,
+   0.0,
+   -0.5775
+  ],
+  "xyz_max": [
+   1.3195,
+   1.87598,
+   0.691
+  ],
+  "metres_WDH": [
+   2.639,
+   1.2685,
+   1.87598
+  ]
+ },
+ {
+  "id": "world_clad",
+  "name": "Ribbed insulated wall • 4 × 6 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_clad.glb",
+  "sha256": "f4952d0d8711c1ae21b5fbfde569ce3f98a04a2f0773b2baccc9e721b52ac22d",
+  "bytes": 95944,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1196,
+  "primitives": 29,
+  "surfaces": 7,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -0.2365
+  ],
+  "xyz_max": [
+   2.0,
+   6.0,
+   0.202
+  ],
+  "metres_WDH": [
+   4.0,
+   0.4385,
+   6.0
+  ]
+ },
+ {
+  "id": "world_clerestory",
+  "name": "High window wall • 4 × 6 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_clerestory.glb",
+  "sha256": "0707350625234bc0dbe3563be388850a303ac5e2eda43ac4314c0942409e4bd7",
+  "bytes": 235848,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3000,
+  "primitives": 70,
+  "surfaces": 10,
+  "parts": [
+   "Body",
+   "Glazing"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -0.2365
+  ],
+  "xyz_max": [
+   2.0,
+   6.0,
+   0.2035
+  ],
+  "metres_WDH": [
+   4.0,
+   0.44,
+   6.0
+  ]
+ },
+ {
+  "id": "world_curb",
+  "name": "Pavement kerb and catch basin • 2 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_curb.glb",
+  "sha256": "ca25a3cdf0cf089cef63005de03012374bd8828764a794ca27cb51a8a3c41266",
+  "bytes": 72300,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 880,
+  "primitives": 20,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   0.0,
+   -0.165
+  ],
+  "xyz_max": [
+   1.0,
+   0.252,
+   0.606
+  ],
+  "metres_WDH": [
+   2.0,
+   0.771,
+   0.252
+  ]
+ },
+ {
+  "id": "world_cycle",
+  "name": "Covered bicycle stands",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_cycle.glb",
+  "sha256": "e7bb663a02da9bd988a2105b54455189e756b1ee67af62587320841c5f06e93b",
+  "bytes": 231476,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3576,
+  "primitives": 68,
+  "surfaces": 5,
+  "parts": [
+   "Body",
+   "Glazing"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0615,
+   0.0,
+   -1.1535
+  ],
+  "xyz_max": [
+   2.0615,
+   2.481,
+   1.1535
+  ],
+  "metres_WDH": [
+   4.123,
+   2.307,
+   2.481
+  ]
+ },
+ {
+  "id": "world_duct",
+  "name": "Flanged supply duct • 4 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_duct.glb",
+  "sha256": "2df9daab9564adc06aa6412f1175bbd0015a1d777fd27d8825e06995890d5918",
+  "bytes": 95804,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1568,
+  "primitives": 48,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -0.556
+  ],
+  "xyz_max": [
+   2.0,
+   0.8075,
+   0.556
+  ],
+  "metres_WDH": [
+   4.0,
+   1.112,
+   0.8075
+  ]
+ },
+ {
+  "id": "world_fan",
+  "name": "Upblast exhaust ventilator",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_fan.glb",
+  "sha256": "28da18456cdcf0d2b17e18b086735a42e7b1cb277a97a9b9e35af263fad8e70d",
+  "bytes": 126784,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2580,
+  "primitives": 99,
+  "surfaces": 6,
+  "parts": [
+   "Body",
+   "Impeller"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.6765,
+   0.0,
+   -0.6765
+  ],
+  "xyz_max": [
+   0.6765,
+   0.9055,
+   0.6765
+  ],
+  "metres_WDH": [
+   1.353,
+   1.353,
+   0.9055
+  ]
+ },
+ {
+  "id": "world_fence",
+  "name": "Yard boundary panel • 4 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_fence.glb",
+  "sha256": "596bc27c0be82db1772c7603935b1b913cc21e689028ad747270e41ce8ad204f",
+  "bytes": 181096,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2964,
+  "primitives": 51,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -0.1165
+  ],
+  "xyz_max": [
+   2.0,
+   2.3065,
+   0.1165
+  ],
+  "metres_WDH": [
+   4.0,
+   0.233,
+   2.3065
+  ]
+ },
+ {
+  "id": "world_hvac",
+  "name": "Packaged rooftop air handler",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_hvac.glb",
+  "sha256": "67e6ef26ee020626ce39941909610bdabe6973c11e1cbbcdffa76c85d77fde72",
+  "bytes": 371404,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6608,
+  "primitives": 98,
+  "surfaces": 9,
+  "parts": [
+   "Body",
+   "Impeller"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.952,
+   0.0,
+   -1.051
+  ],
+  "xyz_max": [
+   2.056,
+   1.6985,
+   1.1175
+  ],
+  "metres_WDH": [
+   4.008,
+   2.1685,
+   1.6985
+  ]
+ },
+ {
+  "id": "world_lamp",
+  "name": "Suspended twin high-bay luminaire",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_lamp.glb",
+  "sha256": "25fb869bb8b6c3f4ecfee55fc4fc457978f3443a8a4ac15a08be62a9b7ef289a",
+  "bytes": 108408,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1552,
+  "primitives": 32,
+  "surfaces": 5,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.989,
+   0.0,
+   -0.276
+  ],
+  "xyz_max": [
+   0.989,
+   0.96,
+   0.276
+  ],
+  "metres_WDH": [
+   1.978,
+   0.552,
+   0.96
+  ]
+ },
+ {
+  "id": "world_lantern",
+  "name": "Raised rooflight • 4 × 4 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_lantern.glb",
+  "sha256": "2a9c14fa9fce061eef0ba43a532e43f4623021c9614e24655bbbc9a59b1abe60",
+  "bytes": 170756,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2414,
+  "primitives": 69,
+  "surfaces": 6,
+  "parts": [
+   "Body",
+   "Glazing"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.0,
+   0.8385,
+   2.0
+  ],
+  "metres_WDH": [
+   4.0,
+   4.0,
+   0.8385
+  ]
+ },
+ {
+  "id": "world_mast",
+  "name": "Twin yard floodlight mast",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_mast.glb",
+  "sha256": "56bed32da05120603fce48a088dae903e7af42ba4bbad7646299483f3fd7f977",
+  "bytes": 147620,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1984,
+  "primitives": 59,
+  "surfaces": 6,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.336,
+   0.0,
+   -0.419
+  ],
+  "xyz_max": [
+   1.336,
+   8.373,
+   0.419
+  ],
+  "metres_WDH": [
+   2.672,
+   0.838,
+   8.373
+  ]
+ },
+ {
+  "id": "world_meter",
+  "name": "Site distribution kiosk",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_meter.glb",
+  "sha256": "dd29bf8dbcc8f903cf97d3531c6dbda168dda6f5c0ed31b900da059442addd46",
+  "bytes": 133900,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1824,
+  "primitives": 34,
+  "surfaces": 12,
+  "parts": [
+   "Body",
+   "LeafL",
+   "LeafR"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0915,
+   0.0,
+   -0.552
+  ],
+  "xyz_max": [
+   1.0915,
+   2.0445,
+   0.565
+  ],
+  "metres_WDH": [
+   2.183,
+   1.117,
+   2.0445
+  ]
+ },
+ {
+  "id": "world_mill",
+  "name": "South Cut • brick mill exterior",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_mill.glb",
+  "sha256": "580f47130961bbd43aaa2f025d3784cf1ff5c1f13ffdb245dd99a5e549b40e4e",
+  "bytes": 593568,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 7884,
+  "primitives": 192,
+  "surfaces": 25,
+  "parts": [
+   "Body",
+   "Glazing",
+   "Entry-1",
+   "Entry1"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -8.24,
+   0.0,
+   -6.1685
+  ],
+  "xyz_max": [
+   8.24,
+   14.1015,
+   7.59
+  ],
+  "metres_WDH": [
+   16.48,
+   13.7585,
+   14.1015
+  ]
+ },
+ {
+  "id": "world_office",
+  "name": "South Cut • accounts office exterior",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_office.glb",
+  "sha256": "769ff723781505a740ea527fecba364dd2118a9c21af9465c361c20ff836c4bd",
+  "bytes": 540740,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 8564,
+  "primitives": 141,
+  "surfaces": 25,
+  "parts": [
+   "Body",
+   "Glazing",
+   "Entry-1",
+   "Entry1",
+   "Impeller"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -6.24,
+   0.0,
+   -4.1685
+  ],
+  "xyz_max": [
+   6.24,
+   8.1415,
+   5.59
+  ],
+  "metres_WDH": [
+   12.48,
+   9.7585,
+   8.1415
+  ]
+ },
+ {
+  "id": "world_personnel",
+  "name": "Staff entrance wall • 4 × 6 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_personnel.glb",
+  "sha256": "c873ed6da7068aaf02bf10fdce98fbf0d8c287635557a572e5977da3e26688d9",
+  "bytes": 262776,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 3360,
+  "primitives": 77,
+  "surfaces": 16,
+  "parts": [
+   "Body",
+   "Door"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -0.2365
+  ],
+  "xyz_max": [
+   2.0,
+   6.0,
+   1.123
+  ],
+  "metres_WDH": [
+   4.0,
+   1.3595,
+   6.0
+  ]
+ },
+ {
+  "id": "world_pier",
+  "name": "Bolted steel stanchion • 6 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_pier.glb",
+  "sha256": "9f1f7af15db881f59bf829b92a755dff0066905ece5755f4e442ccd4362f54d7",
+  "bytes": 64872,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 956,
+  "primitives": 31,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.2835,
+   0.0,
+   -0.3205
+  ],
+  "xyz_max": [
+   0.2835,
+   6.0,
+   0.3205
+  ],
+  "metres_WDH": [
+   0.567,
+   0.641,
+   6.0
+  ]
+ },
+ {
+  "id": "world_planter",
+  "name": "Courtyard maple and seating planter",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_planter.glb",
+  "sha256": "5f239a391e274c927658e1aa4c4b48e0420553f912926eafe8beba892c074d8b",
+  "bytes": 132932,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1440,
+  "primitives": 72,
+  "surfaces": 15,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.073426,
+   0.0,
+   -1.973281
+  ],
+  "xyz_max": [
+   2.161527,
+   6.167258,
+   2.037363
+  ],
+  "metres_WDH": [
+   4.23495,
+   4.01064,
+   6.16726
+  ]
+ },
+ {
+  "id": "world_power",
+  "name": "Finned yard transformer",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_power.glb",
+  "sha256": "58978620b9fc7fa85a1bd52fcb59d3543e76749ab725561f6c0d7c69844ef934",
+  "bytes": 314908,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 4744,
+  "primitives": 102,
+  "surfaces": 8,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.3105,
+   0.0,
+   -0.9455
+  ],
+  "xyz_max": [
+   1.3105,
+   2.3615,
+   0.974217
+  ],
+  "metres_WDH": [
+   2.621,
+   1.91972,
+   2.3615
+  ]
+ },
+ {
+  "id": "world_roof",
+  "name": "Standing seam roof • 4 × 4 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_roof.glb",
+  "sha256": "cf6a607fa5ffb657a258caaddaabd5cd401b5a402cda6235de1bfda84c16c758",
+  "bytes": 88420,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1220,
+  "primitives": 35,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   2.0,
+   0.2085,
+   2.0
+  ],
+  "metres_WDH": [
+   4.0,
+   4.0,
+   0.2085
+  ]
+ },
+ {
+  "id": "world_service",
+  "name": "Maintenance service truck",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_service.glb",
+  "sha256": "1184696528f8ded79e0607618495e49f81415063d5286122d6937f5927995deb",
+  "bytes": 447636,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6144,
+  "primitives": 134,
+  "surfaces": 32,
+  "parts": [
+   "Body",
+   "Wheel_0_L",
+   "Wheel_0_R",
+   "Wheel_1_L",
+   "Wheel_1_R"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.4215,
+   0.0,
+   -2.987
+  ],
+  "xyz_max": [
+   1.4215,
+   3.006,
+   3.05
+  ],
+  "metres_WDH": [
+   2.843,
+   6.037,
+   3.006
+  ]
+ },
+ {
+  "id": "world_silo",
+  "name": "Bulk storage silos and fill station",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_silo.glb",
+  "sha256": "c1c3733675d826058357bb6e70edb7825873f57030e2989f83e8d6eb331cbc5e",
+  "bytes": 351056,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5968,
+  "primitives": 219,
+  "surfaces": 8,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.521,
+   0.0,
+   -1.121
+  ],
+  "xyz_max": [
+   2.521,
+   9.045,
+   1.38064
+  ],
+  "metres_WDH": [
+   5.042,
+   2.50164,
+   9.045
+  ]
+ },
+ {
+  "id": "world_stair",
+  "name": "Exterior maintenance stair • 3 m rise",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_stair.glb",
+  "sha256": "20b1a1fe57a9ae918d511dfd01e4eb4ae8b84b3499f6d9ed7e5931942a36b4d1",
+  "bytes": 377856,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 5296,
+  "primitives": 116,
+  "surfaces": 3,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.9895,
+   0.0,
+   -0.611
+  ],
+  "xyz_max": [
+   2.94,
+   4.041762,
+   0.611
+  ],
+  "metres_WDH": [
+   5.9295,
+   1.222,
+   4.04176
+  ]
+ },
+ {
+  "id": "world_tanker",
+  "name": "Bulk delivery tanker",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_tanker.glb",
+  "sha256": "d86dc38b1f8378a77e24baba3904953a2c8e5475a365cde21f066a556e3acd43",
+  "bytes": 480836,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 7524,
+  "primitives": 135,
+  "surfaces": 41,
+  "parts": [
+   "Body",
+   "Wheel_0_L",
+   "Wheel_0_R",
+   "Wheel_1_L",
+   "Wheel_1_R",
+   "Wheel_2_L",
+   "Wheel_2_R"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.4215,
+   0.0,
+   -4.18
+  ],
+  "xyz_max": [
+   1.4215,
+   3.2695,
+   4.232
+  ],
+  "metres_WDH": [
+   2.843,
+   8.412,
+   3.2695
+  ]
+ },
+ {
+  "id": "world_truss",
+  "name": "Workshop lattice truss • 8 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_truss.glb",
+  "sha256": "cafd4ed7340ef47f256811d2b596a9304642e7786c0ea284e7136b74cf9109be",
+  "bytes": 187284,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2796,
+  "primitives": 73,
+  "surfaces": 4,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -4.0,
+   0.0,
+   -0.1595
+  ],
+  "xyz_max": [
+   4.0,
+   0.85,
+   0.1595
+  ],
+  "metres_WDH": [
+   8.0,
+   0.319,
+   0.85
+  ]
+ },
+ {
+  "id": "world_utilities",
+  "name": "Overhead services rack • 4 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_utilities.glb",
+  "sha256": "3f206e6d0d73d49e26526a96e1fb5e3c87b124d814062a75e235d64ed53ce999",
+  "bytes": 238008,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 4128,
+  "primitives": 64,
+  "surfaces": 8,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -2.0,
+   0.0,
+   -0.7305
+  ],
+  "xyz_max": [
+   2.0,
+   0.956,
+   0.7305
+  ],
+  "metres_WDH": [
+   4.0,
+   1.461,
+   0.956
+  ]
+ },
+ {
+  "id": "world_verge",
+  "name": "Low grasses and shrub planter • 2 m",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_verge.glb",
+  "sha256": "2b230597e576d335c5a44966e42c8b229477c5a25b8deb32894e46f109f37b3c",
+  "bytes": 133432,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1784,
+  "primitives": 61,
+  "surfaces": 14,
+  "parts": [
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.0,
+   0.0,
+   -0.365
+  ],
+  "xyz_max": [
+   1.0,
+   0.899579,
+   0.365
+  ],
+  "metres_WDH": [
+   2.0,
+   0.73,
+   0.89958
+  ]
+ },
+ {
+  "id": "world_works",
+  "name": "South Cut • engine works exterior",
+  "family": "world",
+  "recipe": "world",
+  "file": "models/world_works.glb",
+  "sha256": "906c4557e0f530788de89cce66b5c3f62b5ddb1b3d98cbcf495dbbeb00a935ea",
+  "bytes": 496632,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 6404,
+  "primitives": 143,
+  "surfaces": 22,
+  "parts": [
+   "Body",
+   "Glazing",
+   "Entry-1",
+   "Entry1"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -10.24,
+   0.0,
+   -8.1685
+  ],
+  "xyz_max": [
+   10.24,
+   7.1245,
+   9.59
+  ],
+  "metres_WDH": [
+   20.48,
+   17.7585,
+   7.1245
+  ]
+ },
+ {
+  "id": "y00",
+  "name": "Inbound dock door",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y00.glb",
+  "sha256": "ec49ac27a1a1ac6df3484334103a6862c0ed8ad5626c70a4c9d704617db1ca91",
+  "bytes": 143432,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1908,
+  "primitives": 39,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Shutter"
+  ],
+  "clips": [
+   "ShutterTest"
+  ],
+  "xyz_min": [
+   -1.9465,
+   0.0,
+   -0.4695
+  ],
+  "xyz_max": [
+   1.9465,
+   4.2415,
+   0.4695
+  ],
+  "metres_WDH": [
+   3.893,
+   0.939,
+   4.2415
+  ]
+ },
+ {
+  "id": "y01",
+  "name": "Outbound dock door",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y01.glb",
+  "sha256": "af8187a8aa7f218e5cc4af075b79e7ee5a0a31a2fc7e17f38f5cca67562039a6",
+  "bytes": 147744,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1988,
+  "primitives": 41,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Shutter"
+  ],
+  "clips": [
+   "ShutterTest"
+  ],
+  "xyz_min": [
+   -1.9465,
+   0.0,
+   -0.4695
+  ],
+  "xyz_max": [
+   1.9465,
+   4.2415,
+   0.4695
+  ],
+  "metres_WDH": [
+   3.893,
+   0.939,
+   4.2415
+  ]
+ },
+ {
+  "id": "y02",
+  "name": "Shared dock door",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y02.glb",
+  "sha256": "174a5327e514821b78c3faae022f8645d6204c69baff18b3f3277d3332f56427",
+  "bytes": 152068,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 2068,
+  "primitives": 43,
+  "surfaces": 13,
+  "parts": [
+   "Body",
+   "Shutter"
+  ],
+  "clips": [
+   "ShutterTest"
+  ],
+  "xyz_min": [
+   -1.9465,
+   0.0,
+   -0.4695
+  ],
+  "xyz_max": [
+   1.9465,
+   4.2415,
+   0.4695
+  ],
+  "metres_WDH": [
+   3.893,
+   0.939,
+   4.2415
+  ]
+ },
+ {
+  "id": "y03",
+  "name": "Dock leveller",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y03.glb",
+  "sha256": "ce29e65a698afb3a24e2c03e5756161677344f857c55ff159b1a596203062dce",
+  "bytes": 134140,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1824,
+  "primitives": 39,
+  "surfaces": 6,
+  "parts": [
+   "Body",
+   "Deck",
+   "Lip",
+   "Hinge"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.098,
+   0.0,
+   -1.40025
+  ],
+  "xyz_max": [
+   1.098,
+   0.357,
+   1.40025
+  ],
+  "metres_WDH": [
+   2.196,
+   2.8005,
+   0.357
+  ]
+ },
+ {
+  "id": "y04",
+  "name": "Truck waiting lane",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y04.glb",
+  "sha256": "a36479111b4dbc422af5bc1bb360e5d1347421d52dc7711ecb37e9b210786316",
+  "bytes": 65720,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1032,
+  "primitives": 34,
+  "surfaces": 5,
+  "parts": [
+   "Pad",
+   "Paint",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.815,
+   0.0,
+   -8.4
+  ],
+  "xyz_max": [
+   1.815,
+   0.7145,
+   8.4
+  ],
+  "metres_WDH": [
+   3.63,
+   16.8,
+   0.7145
+  ]
+ },
+ {
+  "id": "y05",
+  "name": "Gatehouse",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y05.glb",
+  "sha256": "e81f35c5c91eb6e06d5faec037a9af7bb2d8c903bbe96483d6e43ee4bd7cdfc1",
+  "bytes": 91068,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 1096,
+  "primitives": 24,
+  "surfaces": 10,
+  "parts": [
+   "Body",
+   "Barrier"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -3.7445,
+   0.0,
+   -1.464
+  ],
+  "xyz_max": [
+   3.7445,
+   2.6225,
+   1.464
+  ],
+  "metres_WDH": [
+   7.489,
+   2.928,
+   2.6225
+  ]
+ },
+ {
+  "id": "y06",
+  "name": "Walls, doors and windows",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y06.glb",
+  "sha256": "eddb33e39c1cce5cd997490cc1dbb1683882c2d237e881e30c2fc7dbcb2d0652",
+  "bytes": 68768,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 812,
+  "primitives": 18,
+  "surfaces": 8,
+  "parts": [
+   "Body",
+   "Door"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -3.0,
+   0.0,
+   -0.1455
+  ],
+  "xyz_max": [
+   3.0,
+   3.356,
+   0.1455
+  ],
+  "metres_WDH": [
+   6.0,
+   0.291,
+   3.356
+  ]
+ },
+ {
+  "id": "y07",
+  "name": "Pedestrian walkway",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y07.glb",
+  "sha256": "5ef046da05d59930d57806fc9882cf795873eaf4af2ef00d852e97b07515f7f9",
+  "bytes": 44416,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 680,
+  "primitives": 30,
+  "surfaces": 3,
+  "parts": [
+   "Pad",
+   "Paint",
+   "Railing"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -0.89,
+   0.0,
+   -2.0
+  ],
+  "xyz_max": [
+   0.89,
+   1.023972,
+   2.0
+  ],
+  "metres_WDH": [
+   1.78,
+   4.0,
+   1.02397
+  ]
+ },
+ {
+  "id": "y08",
+  "name": "Vehicle lane and crossing",
+  "family": "site",
+  "recipe": "facility",
+  "file": "models/y08.glb",
+  "sha256": "c11af8c35911f80dee96674a09c5d0cb761c292c6886b9521bb6ff00cc2a5338",
+  "bytes": 20744,
+  "dimensions_source": "illustrative",
+  "nominal": null,
+  "flags": [],
+  "triangles": 216,
+  "primitives": 18,
+  "surfaces": 5,
+  "parts": [
+   "Pad",
+   "Paint",
+   "Body"
+  ],
+  "clips": [],
+  "xyz_min": [
+   -1.89,
+   0.0,
+   -3.27
+  ],
+  "xyz_max": [
+   1.89,
+   0.004,
+   3.27
+  ],
+  "metres_WDH": [
+   3.78,
+   6.54,
+   0.004
+  ]
+ }
+]
