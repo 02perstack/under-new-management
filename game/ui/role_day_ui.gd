@@ -21,6 +21,7 @@ static func show_list(game) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
+	game.session_panels.other_floor=true
 	var roles: Dictionary=RoleDay.roles()
 	for area in AREAS:
 		var ids: Array=playable(roles,area)
@@ -43,6 +44,7 @@ static func show_area(game, area: Array) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
+	game.session_panels.other_floor=true
 	var roles: Dictionary=RoleDay.roles()
 	for id in playable(roles,area):
 		var role: Dictionary=roles[id]
@@ -68,6 +70,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 	var day: Dictionary=RoleDay.play(id,picks,spanish)
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
+	game.session_panels.other_floor=true
 	var told=func(title: String, entries: Array) -> String: return "" if entries.is_empty() else L.t(title)+"\n"+"\n".join(entries.map(func(line): return "• "+L.dynamic(str(line))))
 	var lines: Array=[]
 	var before: int=0 if day.marks.is_empty() else int(day.marks[-1])

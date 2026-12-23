@@ -1692,6 +1692,7 @@ func sync() -> void:
 	host.compare.visible=false
 	sync_figures()
 	covered=[desk_open(),crowded()]
+	for chip in chips.slice(1): chip.visible=not (host.report_panel.visible and host.session_panels.other_floor)
 	if caption_box!=null: caption_box.visible=not host.report_panel.visible and caption_rows.any(func(row): return int(row.shown)>=0)
 	var floor_cards: bool=not host.build_mode and not drawer_open and not desk_open()
 	# Decided here, so a drawer that opens or closes between two refreshes hides or returns it at once.

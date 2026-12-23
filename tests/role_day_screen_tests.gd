@@ -150,16 +150,23 @@ func run() -> void:
 			Ui.show_list(game)
 			for i in 4: await process_frame
 			check(game.report_links.get_children().all(func(link): return link.get_global_rect().end.y<=game.report_scroll.get_global_rect().end.y+2),"ACC-4507: all five areas show without scrolling at %s in %s" % [small,locale])
-			Ui.show_day(game,"operations_director",[1,1])
-			for i in 4: await process_frame
-			var first: Button=game.report_links.get_child(0)
-			check(first.get_global_rect().position.y<game.report_scroll.get_global_rect().end.y,"ACC-4506: the first choice shows below the news at %s in %s" % [small,locale])
+			for id in ["operations_director","accounts_officer"]:
+				var course: Array=RoleDay.roles()[id].play_best.map(func(pick): return int(pick))
+				for moment in course.size():
+					Ui.show_day(game,id,course.slice(0,moment))
+					for i in 4: await process_frame
+					var first: Button=game.report_links.get_child(0)
+					check(first.get_global_rect().end.y<=game.report_scroll.get_global_rect().end.y+2,"ACC-4506: %s, decision %d: the first choice is in view with its question at %s in %s" % [id,moment+1,small,locale])
+			check(game.hud.chips.slice(1).all(func(chip): return not chip.visible),"ACC-4509: the player's own clock, cash and orders are not shown above another business")
 			game.show_report()
 			for i in 4: await process_frame
+			check(game.hud.chips.slice(1).all(func(chip): return chip.visible),"ACC-4509: the shift report has them again")
 			check(fold.visible,"the shift report still folds its details at %s in %s" % [small,locale])
 		root.size=window
 		for i in 4: await process_frame
+		Ui.show_day(game,ID,[])
 		game.report_panel.hide()
+		check(game.hud.chips.slice(1).all(func(chip): return chip.visible),"ACC-4509: back on the floor its clock, cash and orders return")
 	game.queue_free()
 	await process_frame
 	if failures.is_empty():
