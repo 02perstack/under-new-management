@@ -1520,8 +1520,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.stored.lik",
-						"eq": false
+						"metric": "pick.stored.lik",
+						"eq": 1
 					}
 				]
 			}
