@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## Design review 2026-12. ACC-4642 the report opens with result, true cause and one action, ACC-4643 the late line is true in a campaign,
+## Design review 2026-12. ACC-4640 a kept First Shift leads on, ACC-4641 the Rush Order leads to the player's own shop,
+## ACC-4642 the report opens with result, true cause and one action, ACC-4643 the late line is true in a campaign,
 ## ACC-4644 tools fold away.
 const L=preload("res://game/ui/localization.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
@@ -14,6 +15,21 @@ func link(text: String) -> Button:
 		if node is Button and node.text==L.t(text): return node
 	return null
 
+func dialogs() -> Array: return game.shell.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())
+
+func finish(on_time: bool) -> void:
+	for plan in [game.model,game.ghost]:
+		plan.s.minute=plan.shift_limit()
+		plan.s.completed=plan.s.jobs.size()
+		plan.s.late=0
+		for job in plan.s.jobs:
+			job.status="Delivered"
+			job.finished=int(job.due)
+	var last: Dictionary=game.model.s.jobs.back()
+	if not on_time:
+		last.finished=int(last.due)+5
+		game.model.s.late=1
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -21,15 +37,65 @@ func run() -> void:
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await settle()
+	await first_shift()
+	await rush()
 	await empty_campaign()
 	await working_shop()
 	await tools()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","More tools (%d)","Fewer tools","Place the missing machines","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Place the missing machines","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
 		for failure in failures: print("FAIL: "+failure)
 	quit(0 if failures.is_empty() else 1)
+
+func first_shift() -> void:
+	game.shell.start_guide()
+	game.fork_baseline()
+	await settle()
+	check(game.report_dialogs.onward().is_empty(),"a running shift has no next step")
+	finish(false)
+	game.show_report()
+	await settle()
+	var panels=game.session_panels
+	check(link("Next: The Rush Order")!=null and link("Next: The Rush Order").visible and not panels.primary_action.visible,"a missed promise offers the next shift but does not push it")
+	check(game.report_replay.visible and game.report_replay.theme_type_variation=="AccentButton","and Replay stays the main action")
+	var total: int=game.model.s.jobs.size()
+	check(panels.comparison.get_node("ShiftVerdict").text=="You kept %d of %d promises. The saved copy (Ghost) kept %d." % [total-1,total,total],"the result is one sentence: "+panels.comparison.get_node("ShiftVerdict").text)
+	check(not panels.comparison.has_node("ShiftCause"),"no cause is invented for an order that has been delivered")
+	check(not game.hud.shift_complete_message().contains("orange button"),"the status line does not promise a next step")
+	finish(true)
+	game.show_report()
+	await settle()
+	check(panels.primary_action.visible and panels.primary_action.text=="Next: The Rush Order","every promise kept: the main action leads on, not "+panels.primary_action.text)
+	check(game.report_replay.visible and game.report_replay.theme_type_variation!="AccentButton","Replay is still there, quieter")
+	check(panels.comparison.get_child(0).name=="ShiftVerdict" and panels.comparison.get_child(0).text.begins_with("You kept all %d promises." % total),"the result is the first line")
+	check(game.hud.shift_complete_message().contains("orange button"),"the status line points at the next step")
+	game.shell.guide_step=5
+	game.report_panel.hide()
+	game.shell.update_guide()
+	check(game.shell.guide_text.text.contains("You kept %d promises" % total) and game.foreman.speech().contains("next step"),"the guide answers its own question: "+game.shell.guide_text.text)
+	game.show_report()
+	panels.primary_action.pressed.emit()
+	check(dialogs().size()==1 and dialogs()[0].dialog_text.contains("minute 190") and game.model.s.jobs.size()==total,"it says what the next shift asks and changes nothing yet")
+	dialogs()[0].confirmed.emit()
+	await settle()
+	check(game.report_dialogs.is_rush_workshop() and not game.report_panel.visible and not game.shell.is_open(),"agreeing opens The Rush Order on the floor")
+
+func rush() -> void:
+	game.model.s.minute=game.model.shift_limit()
+	game.ghost.s.minute=game.ghost.shift_limit()
+	game.show_report()
+	await settle()
+	check(game.session_ended() and not game.session_panels.primary_action.visible and link("Next: run your own shop")!=null,"a missed rush order keeps Replay first")
+	game.model.s.jobs[0].status="Delivered"
+	game.model.s.jobs[0].finished=int(game.model.s.jobs[0].due)
+	game.show_report()
+	await settle()
+	check(game.session_panels.primary_action.text=="Next: run your own shop","a rush order kept leads to the player's own shop")
+	game.session_panels.primary_action.pressed.emit()
+	await settle()
+	check(game.shell.screen=="campaign" and game.shell.campaign_selection==1,"on the page where the working shop is chosen")
 
 func empty_campaign() -> void:
 	game.shell.launch(0,false)

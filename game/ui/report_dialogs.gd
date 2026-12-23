@@ -1615,6 +1615,22 @@ func fold_tools() -> void:
 		tool.pressed.connect(func(): report_tools_open=true) # so Back returns to a tool that is still on the page
 	show_tools.call()
 
+## Where a finished teaching shift leads: First Shift, The Rush Order, then the player's own shop. {} when there is no next step.
+## `earned` is true once the shift's own goal is met, so a missed goal still puts Replay first.
+func onward() -> Dictionary:
+	if not main.session_ended() or main.has_node("WorkshopSession"): return {}
+	if is_rush_workshop():
+		var rush: Dictionary=main.model.s.jobs[0]
+		return {"label":"Next: run your own shop","earned":rush.finished>=0 and rush.finished<=rush.due,"go":func():
+			main.shell.campaign_selection=1
+			main.shell.open_campaign()}
+	if main.model.s.get("workshop_guide",{}).get("kind","")!="first_shift" or main.model.s.has("business"): return {}
+	return {"label":"Next: The Rush Order","earned":main.model.on_time()>0 and int(Insights.attempt(main.model).late)==0 and main.model.open_orders()==0,"go":func():
+		main.shell.confirm_discard(L.t("Start The Rush Order?"),func():
+			main.shell.campaign_selection=3
+			main.shell.launch_campaign_selection(),
+			L.t(main.shell.RUSH_BRIEF)+"\n\n"+L.t("It replaces the shift on screen. This result stays in your learner record."))}
+
 ## "Continue to next shift" on the report being built, or null when the campaign cannot go on.
 var next_shift_link: Button
 
@@ -1792,6 +1808,11 @@ func show_report() -> void:
 			main.report_panel.hide()
 			main.open_build_catalogue())
 	if next_shift_link!=null: main.session_panels.pin_report_action(build_link if build_link!=null else (order_link if order_link!=null else next_shift_link))
+	var step: Dictionary=onward()
+	if not step.is_empty() and not main.session_panels.primary_action.visible:
+		var step_link: Button=report_link(step.label,step.go)
+		main.report_links.move_child(step_link,0)
+		if step.earned: main.session_panels.pin_report_action(step_link)
 	if main.session_ended(): main.session_panels.shift_verdict(Insights.verdict(main.model,main.ghost),Insights.cause(main.model))
 	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)

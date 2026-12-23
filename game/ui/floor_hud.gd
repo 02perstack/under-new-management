@@ -1930,6 +1930,7 @@ func layout_floor_shortcuts() -> void:
 
 ## #1211: names a button the player can press now. The guide disables Restart, and a campaign shift goes on from its report.
 func shift_complete_message() -> String:
+	if host.report_dialogs.onward().get("earned",false): return "Shift complete. The orange button in the report is your next step."
 	if host.shell.guiding():
 		if host.shell.guide_step>=3: return "Shift complete. Close the report, then open Business and Review to compare the two plans."
 		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."

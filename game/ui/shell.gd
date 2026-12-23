@@ -947,6 +947,10 @@ func record_ghost_review() -> void:
 	guide_step=5
 	update_guide()
 
+## The lesson's question answered with this shift's own two results.
+func shift_answer(template: String) -> String:
+	return L.f(template,[game.model.on_time(),game.ghost.on_time() if game.ghost!=null else 0])
+
 func update_guide() -> void:
 	var instructions=[
 		"1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
@@ -954,7 +958,8 @@ func update_guide() -> void:
 		"3 / 5   Move a machine\nClick Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.",
 		"4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
 		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly: at minute %d in your plan and minute %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[assembly_minute(game.model),assembly_minute(game.ghost)]),
-		"First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes." if game.session_ended()
+		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the saved copy kept %d. Press Review for the next step.") if game.report_dialogs.onward().get("earned",false)
+			else "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.") if game.session_ended()
 			else "First Shift complete\nPress Run to finish the shift and see how many orders each plan delivers on time."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
@@ -972,13 +977,15 @@ func update_guide() -> void:
 	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
 	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
 
+const RUSH_BRIEF="Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch, due at minute 217?"
+
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")
 	var choices=[
 		["Empty site","Plan the first production cell and protect your starting cash."],
 		["Functioning shop","Improve a working line while keeping orders moving."],
 		["Turnaround","Recover work already underway with a tighter cash position."],
-		["The Rush Order","Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch, due at minute 217?"]
+		["The Rush Order",RUSH_BRIEF]
 	]
 	var map=CampaignMapArt.new()
 	map.name="District"
