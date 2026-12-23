@@ -15,7 +15,7 @@ var game
 
 func press(text: String) -> bool:
 	for found in game.report_panel.find_children("*","Button",true,false):
-		if found.is_visible_in_tree() and found.text==text:
+		if found.is_visible_in_tree() and (found.text==text or found.text.begins_with(text+"\n") or found.text.begins_with(text+" · ")): # a card names the job first
 			found.pressed.emit()
 			return true
 	check(false,"the player sees the choice: "+text+" in "+game.report_text.text.left(200))
@@ -80,13 +80,16 @@ func run() -> void:
 		var floor_before: Dictionary=game.model.s.duplicate(true)
 		press(L.t("On the shop floor"))
 		for i in 4: await process_frame
-		press(RoleDay.text(RoleDay.roles()[ID].title,spanish))
+		press(RoleDay.text(RoleDay.roles()[ID].title,spanish).to_upper())
 		for moment in SAFE.size():
 			await process_frame
 			press(RoleDay.text(RoleDay.roles()[ID].moments[moment].options[SAFE[moment]].text,spanish))
 		for i in 4: await process_frame
 		var shown: String=game.report_text.text
 		check(shown.contains(RoleDay.play(ID,SAFE,spanish).debrief) and shown.contains(L.f("Goals met: %d of %d. Your best: %d.",[3,3,3])),"the result is on screen in %s: %s" % [locale,shown.left(400)])
+		var told: Dictionary=RoleDay.play(ID,SAFE,spanish)
+		for index in SAFE.size(): # ACC-4506: cause beside effect
+			check(shown.contains("%d. %s\n   → %s" % [index+1,RoleDay.text(RoleDay.roles()[ID].moments[index].options[SAFE[index]].text,spanish),L.dynamic(told.log[told.marks[index]])]),"each choice stands with what followed it, in %s: %d" % [locale,index+1])
 		check(shown.contains(L.t("No person who does this job has checked this day.")),"the screen says it is unchecked, in "+locale)
 		check(game.model.s==floor_before,"the player's own floor is untouched")
 		if spanish: check(not shown.contains("Goals met") and not shown.contains("What happened"),"no English left: "+shown.left(400))
@@ -98,12 +101,43 @@ func run() -> void:
 		for i in 4: await process_frame
 		press(L.t("All role days"))
 		for i in 4: await process_frame
-		check(game.report_text.text.contains(L.f("%s: %d played of %d",[L.t("On the shop floor"),1,Ui.playable(RoleDay.roles(),Ui.AREAS[0]).size()])),"ACC-3860: the first page counts the jobs already played: "+game.report_text.text)
+		var card=func(start: String) -> String: return "".join(game.report_links.get_children().filter(func(link): return link is Button and (link.text.begins_with(start+"\n") or link.text.begins_with(start+" · "))).map(func(link): return link.text))
+		check(card.call(L.t("On the shop floor")).ends_with(L.f("%d played of %d",[1,Ui.playable(RoleDay.roles(),Ui.AREAS[0]).size()])),"ACC-3860: the first page counts the jobs already played: "+card.call(L.t("On the shop floor")))
 		press(L.t("On the shop floor"))
 		for i in 4: await process_frame
-		check(game.report_text.text.contains(L.f("Your best: %d of %d goals.",[3,3])),"ACC-3860: the area shows the best result of each job")
-		# ACC-4320: in a small window the story stays on the page, once and in full; an ordinary page still folds its details.
+		check(card.call(RoleDay.text(RoleDay.roles()[ID].title,spanish).to_upper()).ends_with(L.f("Your best: %d of %d goals.",[3,3])),"ACC-3860: the area shows the best result of each job")
+		# ACC-4507: the card tells what the playable day is about, not the question of the older scripted case.
+		check(card.call(RoleDay.text(RoleDay.roles().chief_commercial_officer.title,spanish).to_upper()).is_empty(),"a card stands in its own area")
+		for area in Ui.AREAS:
+			Ui.show_area(game,area)
+			for id in Ui.playable(RoleDay.roles(),area):
+				var role: Dictionary=RoleDay.roles()[id]
+				var about: String=Ui.hook(RoleDay.text(role.get("play_question",role.question),spanish))
+				check(about.length()>=20 and card.call(RoleDay.text(role.title,spanish).to_upper()).contains(about),"%s says what its day is about, in %s: %s" % [id,locale,about])
+		# ACC-4506: the last choice and the choices of now stand first; what can wait stands at the foot of the page.
 		var window: Vector2i=root.size
+		root.size=Vector2i(1440,900)
+		for id in ["chief_commercial_officer","plant_manager"]:
+			var best: Array=RoleDay.roles()[id].get("play_best",[0,0,0,0]).map(func(pick): return int(pick))
+			var day: Dictionary=RoleDay.play(id,best.slice(0,best.size()-1),spanish)
+			Ui.show_day(game,id,best.slice(0,best.size()-1))
+			for i in 4: await process_frame
+			var foot: String=game.session_panels.story.get_child(0).text
+			var before: int=day.marks[-1]
+			check(before>0 and before<day.log.size(),"%s has news and older news" % id)
+			for line in day.log.size():
+				var told: String=L.dynamic(day.log[line])
+				check(game.report_text.text.contains(told)==(line>=before) and foot.contains(told)==(line<before),"%s: only the news since the last choice stands above, in %s: %s" % [id,locale,told])
+			check(foot.contains(L.t("No person who does this job has checked this day.")),"%s says it is unchecked while it is played, in %s" % [id,locale])
+			check(game.session_panels.report_header.text.contains(str(best.size())) and game.session_panels.report_header.text.contains(RoleDay.text(RoleDay.roles()[id].title,spanish).to_upper()),"the header names the job and the decision: "+game.session_panels.report_header.text)
+			for option in day.options:
+				var choice: Button=game.report_links.get_children().filter(func(link): return link is Button and link.text==option)[0]
+				check(game.report_scroll.get_global_rect().grow(2).encloses(choice.get_global_rect()),"%s: every choice is on the page before scrolling, in %s: %s" % [id,locale,option])
+		Ui.show_list(game)
+		for i in 4: await process_frame
+		check(game.report_links.get_children().all(func(link): return game.report_scroll.get_global_rect().grow(2).encloses(link.get_global_rect())),"ACC-4507: all five areas are on the first page, in "+locale)
+		check(not game.session_panels.story.is_visible_in_tree(),"the next page does not keep the foot of the day")
+		# ACC-4320: in a small window the story stays on the page, once and in full; an ordinary page still folds its details.
 		for small in [Vector2i(960,600),Vector2i(844,390)]:
 			root.size=small
 			for i in 4: await process_frame
@@ -113,6 +147,13 @@ func run() -> void:
 			var story: String=RoleDay.play(ID,[],spanish).prompt
 			check(game.report_text.is_visible_in_tree() and not fold.visible and game.report_text.text.contains(story),"the whole story is on the page at %s in %s" % [small,locale])
 			check(not game.session_panels.briefing.get_children().any(func(part): return part is Label and part.text.ends_with("…")),"no cut copy of the story stands above it at %s in %s" % [small,locale])
+			Ui.show_list(game)
+			for i in 4: await process_frame
+			check(game.report_links.get_children().all(func(link): return link.get_global_rect().end.y<=game.report_scroll.get_global_rect().end.y+2),"ACC-4507: all five areas show without scrolling at %s in %s" % [small,locale])
+			Ui.show_day(game,"operations_director",[1,1])
+			for i in 4: await process_frame
+			var first: Button=game.report_links.get_child(0)
+			check(first.get_global_rect().position.y<game.report_scroll.get_global_rect().end.y,"ACC-4506: the first choice shows below the news at %s in %s" % [small,locale])
 			game.show_report()
 			for i in 4: await process_frame
 			check(fold.visible,"the shift report still folds its details at %s in %s" % [small,locale])

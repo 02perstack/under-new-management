@@ -20,29 +20,37 @@ static func playable(roles: Dictionary, area: Array) -> Array:
 static func show_list(game) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
+	game.session_panels.directory=true
 	var roles: Dictionary=RoleDay.roles()
-	var lines: Array[String]=[L.t("Role days (draft, not reviewed)")+"\n\n"+L.t("One working day in one job, on the same business simulation. You choose, and see what your choices caused.")]
 	for area in AREAS:
 		var ids: Array=playable(roles,area)
 		if ids.is_empty(): continue
-		game.report_link(L.t(area[0]),func(): show_area(game,area))
-		lines.append(L.f("%s: %d played of %d",[L.t(area[0]),ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]))
-	game.report_text.text="\n\n".join(lines)
+		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): show_area(game,area))
+	game.report_text.text=L.t("Role days (draft, not reviewed)")+"\n\n"+L.t("One working day in one job, on the same business simulation. You choose, and see what your choices caused.")
 	game.open_detail_report()
+
+## What the day is about, in the card of a job: the end of its question, as many whole sentences as fit three lines.
+static func hook(question: String) -> String:
+	var parts: PackedStringArray=question.split(". ")
+	var short: String=parts[-1]
+	for index in range(parts.size()-2,-1,-1):
+		if parts[index].length()+short.length()>105: break
+		short=parts[index]+". "+short
+	return short
 
 static func show_area(game, area: Array) -> void:
 	var spanish: bool=L.spanish()
 	game.clear_report_links()
 	game.session_panels.set_report_style("ROLE DAYS")
+	game.session_panels.directory=true
 	var roles: Dictionary=RoleDay.roles()
-	var lines: Array[String]=[L.t(area[0])]
 	for id in playable(roles,area):
 		var role: Dictionary=roles[id]
-		game.report_link(RoleDay.text(role.title,spanish),func(): show_day(game,id,[]))
-		var best: String=L.f("Your best: %d of %d goals.",[int(game.shell.settings.get_value(SECTION,id,0)),role.play_goals.size()]) if game.shell.settings.has_section_key(SECTION,id) else L.t("Not played yet.")
-		lines.append("%s. %s %s" % [RoleDay.text(role.title,spanish),RoleDay.text(role.question,spanish),best])
+		var card: String=RoleDay.text(role.title,spanish).to_upper()+"\n"+hook(RoleDay.text(role.get("play_question",role.question),spanish))
+		if game.shell.settings.has_section_key(SECTION,id): card+="\n"+L.f("Your best: %d of %d goals.",[int(game.shell.settings.get_value(SECTION,id,0)),role.play_goals.size()])
+		game.report_link(card,func(): show_day(game,id,[]))
 	game.report_link(L.t("All role days"),func(): show_list(game))
-	game.report_text.text="\n\n".join(lines)
+	game.report_text.text=L.t(area[0])
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
 
@@ -60,21 +68,23 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 	var day: Dictionary=RoleDay.play(id,picks,spanish)
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
-	var happened: String="" if day.log.is_empty() else L.t("What happened")+"\n"+"\n".join(day.log.map(func(line): return "• "+L.dynamic(line)))
-	var sees: String="\n".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))]))
-	var lines: Array[String]=[]
+	var told=func(title: String, entries: Array) -> String: return "" if entries.is_empty() else L.t(title)+"\n"+"\n".join(entries.map(func(line): return "• "+L.dynamic(str(line))))
+	var lines: Array=[]
+	var before: int=0 if day.marks.is_empty() else int(day.marks[-1])
+	var latest: String=told.call("What happened",day.log.slice(before))
+	var below: Array=[told.call("Earlier",day.log.slice(0,before))] # what can wait stands under the choices, so a small window reaches them sooner
+	if dilemma: lines.append(L.t("This dilemma is a draft. Nobody has reviewed it."))
 	if not day.done:
-		# The question comes first: a compact window shows the first lines until Details is opened.
-		lines=[day.prompt]
+		game.session_panels.report_header.text=L.f("%s · decision %d of %d",[RoleDay.text(role.title,spanish),picks.size()+1,role.moments.size()]).to_upper()
 		if picks.is_empty(): lines.append(RoleDay.text(role.get("play_question",role.question),spanish))
-		if not happened.is_empty(): lines.append(happened)
-		lines.append(L.t("What you can see")+"\n"+sees)
-		lines.append(L.t("Not yours to see")+"\n"+"\n".join(day.view.hidden.map(func(row): return "• "+str(row.why))))
+		lines.append(latest)
+		lines.append(day.prompt)
+		lines.append("  |  ".join(day.view.sees.map(func(row): return "%s: %s" % [row.label,seen(str(row.value))])))
+		below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 		for index in day.options.size():
 			var choice: int=index
 			game.report_link(day.options[index],func(): show_day(game,id,picks+[choice],back))
-	elif dilemma: lines.append(day.debrief)
-	else:
+	elif not dilemma:
 		var met: int=day.goals.filter(func(goal): return goal.met).size()
 		var settings: ConfigFile=game.shell.settings
 		var best: int=maxi(met,int(settings.get_value(SECTION,id,0)))
@@ -82,18 +92,26 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 		game.shell.store_settings()
 		lines.append(L.f("Goals met: %d of %d. Your best: %d.",[met,day.goals.size(),best]))
 		lines.append("\n".join(day.goals.map(func(goal): return ("[x] " if goal.met else "[ ] ")+str(goal.text))))
-		lines.append(day.debrief)
 	if day.done:
-		lines.append(happened)
+		game.session_panels.report_header.text=RoleDay.text(role.title,spanish).to_upper()
+		var course: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line)))] # each choice with what followed it: cause beside effect
+		for index in picks.size():
+			var news: Array=day.log.slice(day.marks[index],day.marks[index+1] if index+1<picks.size() else day.log.size())
+			course.append("\n".join([str(index+1)+". "+RoleDay.text(role.moments[index].options[picks[index]].text,spanish)]+news.map(func(line): return "   → "+L.dynamic(line))))
+		lines.append("\n".join([L.t("Your choices, and what followed")]+course.filter(func(part): return not part.is_empty())))
+		lines.append(day.debrief)
 		lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
 		game.report_link(L.t("Play the day again"),func(): show_day(game,id,[],back))
-	if dilemma:
-		lines.insert(1,L.t("This dilemma is a draft. Nobody has reviewed it."))
-		game.report_link(L.t("All case files"),back)
+	if dilemma: game.report_link(L.t("All case files"),back)
 	else:
-		lines.append(L.t("No person who does this job has checked this day."))
+		(lines if day.done else below).append(L.t("No person who does this job has checked this day."))
 		game.report_link(L.t("All role days"),func(): show_list(game))
-	game.report_text.text="\n\n".join(lines)
+	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
+	game.report_text.text=page.call(lines)
+	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
+	game.session_panels.empty_panel(under)
+	if not page.call(below).is_empty(): game.session_panels.note(under,page.call(below))
+	under.show()
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
