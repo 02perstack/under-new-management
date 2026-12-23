@@ -283,14 +283,16 @@ static func _refill_issue(c: Dictionary, register: Dictionary, faces: Dictionary
 ## what is left has expired (inventory_policy.pick_order skips it then too). An order takes only units with `life` days left; what
 ## it gets returns `back` days later if that is set. Rows are in order of day. Measures, in units: short (ordered, not sent),
 ## over (not there, or not ordered), late (too few days left, so refused) and expired. The slips say how a plan went wrong:
-## past (too few days left), label (the same, but the lot's own `shown` date, a new sticker, hid it), arrival (took a lot while one that came later and ends sooner stayed behind) and lent (sent an older lot to an order
+## past (too few days left), sticker (the lot's own `shown` date, a new sticker, hid the true one), arrival (took a lot while one
+## that came later and ends sooner stayed behind until its date) and lent (sent an older lot to an order
 ## that comes back, with a younger one there). `rows` is what each lot holds after each day, and what expired.
 static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
-	var out: Dictionary={"short":0.0,"over":0.0,"late":0.0,"expired":0.0,"past":false,"label":false,"arrival":false,"lent":false,"rows":[]}
+	var out: Dictionary={"short":0.0,"over":0.0,"late":0.0,"expired":0.0,"past":false,"sticker":false,"arrival":false,"lent":false,"rows":[]}
 	var lots: Dictionary=stock.lots
 	var here: Dictionary={}
 	var rows: Dictionary={}
 	var back: Array=[]
+	var behind: Array=[] # [lot that should have gone first, slip that would explain it]
 	for k in lots:
 		here[k]=0.0
 		rows[k]={"name":Reg.column(register,k).label,"max":float(lots[k].units),"left":[],"short":[]}
@@ -312,7 +314,7 @@ static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionar
 				if want==null or float(want)<=0.0: continue
 				if day>=int(lots[k].from) and int(lots[k].until)-day<int(order.life):
 					out.late+=float(want)
-					var slip: String="label" if int(lots[k].get("shown",0))-day>=int(order.life) else "past"
+					var slip: String="sticker" if int(lots[k].get("shown",0))-day>=int(order.life) else "past"
 					out[slip]=true
 					continue
 				var take: float=minf(float(want),here[k])
@@ -327,13 +329,14 @@ static func issue_lots(stock: Dictionary, register: Dictionary, state: Dictionar
 				for other in lots:
 					if here[other]<=0.0: continue
 					if order.has("back"): out.lent=out.lent or int(lots[other].until)>int(lots[k].until)
-					elif int(lots[other].until)-day>=int(order.life) and int(lots[other].until)<int(lots[k].until) and int(lots[other].from)>int(lots[k].from): out["label" if int(lots[other].get("shown",0))>int(lots[k].until) else "arrival"]=true
+					elif int(lots[other].until)-day>=int(order.life) and int(lots[other].until)<int(lots[k].until) and int(lots[other].from)>int(lots[k].from): behind.append([other,"sticker" if int(lots[other].get("shown",0))>int(lots[k].until) else "arrival"])
 		for k in lots: rows[k].left.append(here[k])
+	for b in behind: out[b[1]]=out[b[1]] or rows[b[0]].short.max()>0.0 # no harm done if that lot still went in time
 	out.rows=rows.values()
 	return out
 
 static func _issue_lots_issue(c: Dictionary, register: Dictionary, stock: Dictionary) -> String:
-	if not str(c.get("measure","")) in ["short","over","late","expired"] or not c.has("max") or c.get("slips",{}).keys().any(func(x): return not x in ["past","label","arrival","lent"]): return "needs a measure (short, over, late or expired), a max and known slips"
+	if not str(c.get("measure","")) in ["short","over","late","expired"] or not c.has("max") or c.get("slips",{}).keys().any(func(x): return not x in ["past","sticker","arrival","lent"]): return "needs a measure (short, over, late or expired), a max and known slips"
 	if stock.get("lots",{}).is_empty() or not stock.lots.keys().all(func(k): return str(Reg.column(register,k).get("kind",""))=="number" and stock.lots[k].has_all(["units","from","until"])): return "needs task.stock with units, from and until for a number column of each lot"
 	return "" if stock.has("end") and Reg.rows(register).all(func(r): return stock.get("orders",{}).get(str(r.id),{}).has_all(["day","units","life"])) else "needs an end, and a day, units and life for every row"
 

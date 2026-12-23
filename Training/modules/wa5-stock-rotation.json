@@ -571,7 +571,7 @@
 						"max": 0,
 						"slips": {
 							"past": "any_life_will_do",
-							"label": "new_label_new_date"
+							"sticker": "new_label_new_date"
 						},
 						"text": {
 							"en": "Every box has the days left that the customer asks for.",
@@ -589,7 +589,7 @@
 						"max": 10,
 						"slips": {
 							"arrival": "arrival_is_date",
-							"label": "new_label_new_date"
+							"sticker": "new_label_new_date"
 						},
 						"text": {
 							"en": "10 boxes or fewer reach their date on the shelf.",

@@ -32,11 +32,12 @@ func right_cells(m: Dictionary, sid: String) -> Dictionary:
 func judge(m: Dictionary, sid: String, cells: Dictionary) -> Dictionary:
 	return Module.check_task(m,sid,{"state":{"cells":cells,"order":[]}},"en").metrics
 
-## One cell changed from the right answer must name this misconception, and only then. `plan` fills the cells left free.
-func slips(m: Dictionary, sid: String, plan: Dictionary={}) -> void:
+## One cell changed from the right answer must name this misconception, and only then. `plan` fills the cells left free;
+## `empty` are the fields that the sheet tells the player to leave empty.
+func slips(m: Dictionary, sid: String, plan: Dictionary={}, empty: Dictionary={}) -> void:
 	var good: Dictionary=right_cells(m,sid).merged(plan,true)
 	var clean: Dictionary=judge(m,sid,good)
-	check(clean.cells_pct==100.0 and clean.complete and not clean.keys().any(func(k): return k.begins_with("misconception.")),"%s %s: the right table is accepted and names no slip" % [m.id,sid])
+	check(clean.cells_pct==100.0 and judge(m,sid,good.merged(empty)).complete and not clean.keys().any(func(k): return k.begins_with("misconception.")),"%s %s: the right table is accepted and names no slip" % [m.id,sid])
 	var answers: Dictionary=Module.register_spec(m,sid).answer.cells
 	for k in answers:
 		for given in answers[k].get("errors",{}):
@@ -64,6 +65,9 @@ func all_slips_named(m: Dictionary) -> void:
 func finish(m: Dictionary, file: String, played: Dictionary, plans: Dictionary) -> void:
 	for s in Walk.scenarios_of(m):
 		if s.task.type=="calculation": continue
+		if s.task.type=="decision":
+			var top: Dictionary=s.task.options.reduce(func(a,b): return a if int(a.level)>=int(b.level) else b)
+			Rubric.record(played.book,s.id,Module.check_task(m,s.id,{"choice":top.id},"en").metrics,10)
 		var cells: Dictionary=plans.get(s.id,right_cells(m,s.id))
 		if s.task.type=="register": Rubric.record(played.book,s.id,judge(m,s.id,cells),10)
 		var empty: Dictionary=Module.check_task(m,s.id,{"state":{"cells":{},"order":[]}},"en").metrics
@@ -465,5 +469,6 @@ func wa5() -> void:
 	check(tried.has("S") and not tried.has("Q"),"WA5 f1: of 288 plans %d pass, and none lends the older bags" % tried.size())
 	var lent: Dictionary=bags.merged({"d2.S":0.0,"d2.Q":5.0,"d3.Q":1.0,"d3.S":4.0,"d5.S":2.0,"d5.U":2.0,"d6.S":0.0,"d6.U":0.0},true)
 	check(named.call("f1",lent)==["misconception.oldest_to_standby"],"WA5 f1: the oldest bags wait in the theatre "+str(named.call("f1",lent)))
-	for sid in ["s2","s3","s4"]: slips(m,sid)
+	for sid in ["s2","s3"]: slips(m,sid)
+	slips(m,"s4",{},{"n.last":0.0,"n.over":0.0})
 	finish(m,file,p,{"s5":soup,"f1":bags})
