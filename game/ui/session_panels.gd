@@ -993,6 +993,7 @@ func set_report_style(kind: String, desk: String="") -> void:
 	clear_primary_action()
 	report_lead=""
 	host.report_text.set_meta("story",false)
+	host.report_text.set_meta("links_first",false)
 	host.report_text.lines_skipped=0
 	empty_panel(briefing)
 	briefing.hide()

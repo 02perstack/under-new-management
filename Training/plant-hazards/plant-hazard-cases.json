@@ -37,7 +37,7 @@
      "es": {
       "label": "Parar la máquina y rediseñar cómo se alimentan las piezas",
       "debrief": "Rediseñar el acceso costó más tiempo ahora y eliminó el motivo del atajo.",
-      "benefit": "Se elimina la causa: el trabajo ya no obliga a nadie a pasar la mano más allá del resguardo.",
+      "benefit": "Se elimina la causa: el trabajo ya no obliga a nadie a pasar la mano más allá de la protección.",
       "cost": "La máquina está parada más tiempo y el pedido urgente espera."
      }
     },
@@ -52,7 +52,7 @@
      "es": {
       "label": "Parar un momento y cambiar el método para mantener la protección",
       "debrief": "Una parada corta es defendible solo si la evidencia muestra que la protección funciona y el método es realista.",
-      "benefit": "La máquina vuelve antes, con el resguardo en funcionamiento y otra forma de alimentarla.",
+      "benefit": "La máquina vuelve antes, con la protección en funcionamiento y otra forma de alimentarla.",
       "cost": "Parte de la pérdida de velocidad sigue hasta que se practica el nuevo método."
      }
     },
@@ -78,7 +78,7 @@
     "principle": "A workaround is evidence about the design of the work, not only about the person.",
     "es": {
      "title": "Otra máquina, la misma presión",
-     "situation": "Un enclavamiento de una línea de empaque está anulado con cinta porque salta a menudo. ¿Qué evidencia pedirías antes de decidir?",
+     "situation": "Un enclavamiento de una línea de empaquetado está anulado con cinta porque salta a menudo. ¿Qué evidencia pedirías antes de decidir?",
      "principle": "Un atajo es evidencia sobre el diseño del trabajo, no solo sobre la persona."
     }
    },
@@ -287,9 +287,9 @@
     "title": "Producción quiere la máquina de vuelta",
     "situation": "Una prensa necesita atención. Producción pide a un ayudante de mantenimiento que 'la libere' mientras la línea está en pausa y quiere la prensa en una hora.",
     "evidence_trail": [
-     "La orden de trabajo nombra una falla pero no un plan de aislamiento.",
-     "Quien ha hecho esta reparación está de licencia; el ayudante no figura como autorizado.",
-     "La prensa se ha detenido tres veces este mes por la misma falla."
+     "La orden de trabajo nombra una avería, pero no un plan de aislamiento.",
+     "Quien ha hecho esta reparación está de permiso; el ayudante no figura como autorizado.",
+     "La prensa se ha detenido tres veces este mes por la misma avería."
     ]
    },
    "review": {
@@ -328,7 +328,7 @@
      "es": {
       "label": "Retirarla y entregar hoy un repuesto revisado",
       "debrief": "Es defendible como primer paso; falta revisar el registro.",
-      "benefit": "El banco vuelve pronto, con un equipo que tiene registro de inspección.",
+      "benefit": "El puesto vuelve a funcionar pronto, con un equipo que tiene registro de inspección.",
       "cost": "Todavía no se sabe por qué se pasó por alto."
      }
     },
@@ -369,7 +369,7 @@
     "principle": "Ask why damaged equipment stayed in service: the inspection and reporting system, not just the item.",
     "es": {
      "title": "Un alargador dañado",
-     "situation": "Un limpiador avisa de un cable pelado en la estación de empaque. ¿Dónde buscas por qué seguía en uso?",
+     "situation": "Un limpiador avisa de un cable pelado en la estación de empaquetado. ¿Dónde buscas por qué seguía en uso?",
      "principle": "Pregunta por qué el equipo dañado siguió en servicio: el sistema de inspección y aviso, no solo el objeto."
     }
    },
@@ -495,7 +495,7 @@
      "cost": "The layout work takes time and the crossing is restricted meanwhile.",
      "debrief": "Layout changes remove the meeting point; they need the longest lead time.",
      "es": {
-      "label": "Cambiar la distribución para que personas y montacargas no compartan el cruce",
+      "label": "Cambiar la distribución para que personas y carretillas no compartan el cruce",
       "debrief": "Cambiar la distribución elimina el punto de encuentro; es lo que más tarda.",
       "benefit": "El conflicto se elimina desde el diseño.",
       "cost": "Cambiar la distribución lleva tiempo y, mientras tanto, el cruce está restringido."
@@ -585,7 +585,7 @@
    ],
    "es": {
     "title": "El cruce donde casi pasa una y otra vez",
-    "situation": "Una ruta de montacargas y un pasillo peatonal se cruzan en un punto muy transitado. Este mes se informa un tercer casi accidente, siempre cuando llegan entregas a la vez.",
+    "situation": "Una ruta de carretillas y un pasillo peatonal se cruzan en un punto muy transitado. Este mes se informa un tercer casi accidente, siempre cuando llegan entregas a la vez.",
     "evidence_trail": [
      "Los avisos de casi accidente se concentran en los mismos 20 minutos de cada mañana.",
      "Hay dos entregas citadas en la misma ventana.",
@@ -668,8 +668,8 @@
     "situation": "Maintenance asks to clear a roof gutter before rain. What decisions come before the method?",
     "principle": "Ask whether the work can be removed, then plan access, before asking how to do it.",
     "es": {
-     "title": "Limpieza de canaleta",
-     "situation": "Mantenimiento pide limpiar una canaleta del techo antes de la lluvia. ¿Qué decisiones van antes del método?",
+     "title": "Limpieza de canalón",
+     "situation": "Mantenimiento pide limpiar un canalón del tejado antes de la lluvia. ¿Qué decisiones van antes del método?",
      "principle": "Pregunta si se puede eliminar el trabajo, luego planifica el acceso, antes de preguntar cómo hacerlo."
     }
    },
@@ -1004,9 +1004,9 @@
    ],
    "es": {
     "title": "Soldadura cerca de material almacenado",
-    "situation": "Una reparación exige soldar junto a un estante de embalaje y un palé de solvente. El soldador dice que es un trabajo rápido.",
+    "situation": "Una reparación exige soldar junto a un estante de embalaje y un palé de disolvente. El soldador dice que es un trabajo rápido.",
     "evidence_trail": [
-     "El embalaje y el solvente están a pocos metros de la reparación.",
+     "El embalaje y el disolvente están a pocos metros de la reparación.",
      "La reparación podría hacerse en el taller.",
      "No hay permiso de trabajo en caliente ni vigilante de incendios."
     ]
@@ -1044,7 +1044,7 @@
      "cost": "The machine waits and the driver returns.",
      "debrief": "Another time removes the exposure but does not replace planning the lift.",
      "es": {
-      "label": "Moverla después del turno con el piso despejado",
+      "label": "Moverla después del turno con el suelo despejado",
       "debrief": "Otro horario elimina la exposición pero no reemplaza la planificación.",
       "benefit": "No hay nadie en el recorrido.",
       "cost": "La máquina espera y el conductor tiene que volver."
@@ -1059,7 +1059,7 @@
      "cost": "The load and route are unchecked while people work nearby.",
      "debrief": "Saving a fee is not a reason to skip the check.",
      "es": {
-      "label": "Moverla ahora, despacio, para ahorrar el costo de otra entrega",
+      "label": "Moverla ahora para no tener que pagar una segunda entrega",
       "debrief": "Ahorrar una tarifa no justifica omitir la comprobación.",
       "benefit": "Se ahorra el coste de la entrega.",
       "cost": "Nadie ha comprobado la carga ni el recorrido, y hay personas trabajando cerca."
@@ -1148,8 +1148,8 @@
     }
    ],
    "es": {
-    "title": "Una máquina nueva cruza el piso de trabajo",
-    "situation": "Llega una máquina nueva sobre una transpaleta y un polipasto prestado. La ruta cruza el piso principal a media mañana.",
+    "title": "Una máquina nueva cruza la zona de trabajo",
+    "situation": "Llega una máquina nueva sobre una transpaleta y un polipasto prestado. La ruta cruza la zona principal a media mañana.",
     "evidence_trail": [
      "Nadie ha comparado el peso de la máquina con la capacidad del polipasto.",
      "La ruta pasa por dos puestos en uso.",

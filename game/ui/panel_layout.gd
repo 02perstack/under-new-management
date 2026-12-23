@@ -89,7 +89,9 @@ static func fit(row: BoxContainer, width: float, large_text: bool) -> void:
 	disclosure.visible=stacked and (has_cards or list.visible) and not answer
 	disclosure.text=("- " if disclosure.button_pressed else "+ ")+L.t("DETAILS")
 	row.get_node("SelectedItem").visible=not disclosure.visible or disclosure.button_pressed
-	row.move_child(row.get_node("Categories"),3 if stacked else 0)
+	# A page whose answer already stands above its long text keeps its next steps above that text too.
+	var links_first: bool=detail.get_child_count()>0 and detail.get_child(0).get_meta("links_first",false)
+	row.move_child(row.get_node("Categories"),3 if stacked and not links_first else 0)
 	row.move_child(disclosure,1 if stacked else 3)
 	row.get_node("CardsColumn/Cards").columns=2 if stacked else 1
 	row.get_node("Categories").custom_minimum_size.x=0.0 if stacked else LIST_WIDTH
