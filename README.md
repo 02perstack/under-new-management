@@ -61,7 +61,7 @@ Most of these methods appear as decisions in the simulation. The deeper method l
 
 A worker reports a guard fault. That machine stops, the rest of the floor keeps working, and it restarts only after the control has been checked.
 
-You can also run an emergency drill, walk the floor for hazards, rebuild an event from its records, try a control on a copy of your floor, and put a worker's idea to the test. Twenty-four short hazard lessons, from noise and heat to lone work and damaged racking, cite university and regulator sources. None has been reviewed by a qualified person.
+You can also run an emergency drill, walk the floor for hazards, rebuild an event from its records, try a control on a copy of your floor, and put a worker's idea to the test. Thirty-two short hazard lessons, from noise and heat to lone work and damaged racking, cite university and regulator sources. None has been reviewed by a qualified person.
 
 ## For trainers
 

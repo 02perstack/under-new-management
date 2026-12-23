@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened on 2026-12-21. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+  "note": "Draft workplace scenarios (#511, #512, #513, #515, #516). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened on 2026-12-21. Issue #514 is a parent tracker for #515-#522 and has no case of its own. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
   "jurisdiction_profiles": [
     "New South Wales",
     "federal OSHA (general industry)"
@@ -39,7 +39,25 @@
             "benefit": "La carga de fatiga baja para todos en la plantilla, no solo para los más cansados.",
             "cost": "Algunos pedidos se retrasan y el cliente tiene que saberlo.",
             "debrief": "Repartir la plantilla elimina la causa; un límite hace que el cambio dure más allá del mes."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              40
+            ],
+            [
+              45,
+              "away",
+              [
+                1
+              ],
+              40
+            ]
+          ]
         },
         {
           "id": "add-capability",
@@ -54,7 +72,29 @@
             "benefit": "El hueco lo cubren personas formadas para el trabajo, y el límite protege al equipo.",
             "cost": "El personal de la empresa temporal necesita acogida y el coste es mayor.",
             "debrief": "Añadir capacidad es defendible cuando las nuevas personas están formadas y se mantiene el límite."
-          }
+          },
+          "sim": [
+            [
+              0,
+              "temp"
+            ],
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              40
+            ],
+            [
+              45,
+              "away",
+              [
+                1
+              ],
+              40
+            ]
+          ]
         },
         {
           "id": "self-report-rest",
@@ -69,7 +109,8 @@
             "benefit": "El pedido se cumple sin cambiar la plantilla ni la promesa al cliente.",
             "cost": "Las personas juzgan su propio cansancio estando cansadas, y el hueco sigue todo el mes.",
             "debrief": "Pedir a personas cansadas que juzguen su propio cansancio deja intacta la plantilla que lo causa."
-          }
+          },
+          "sim": []
         }
       ],
       "follow_up": {
@@ -147,6 +188,30 @@
       "basis": {
         "version": 1,
         "digest": "41a12160dc2e5c03"
+      },
+      "sim": {
+        "run_to": 90,
+        "setup": [
+          [
+            0,
+            "tired",
+            [
+              0,
+              1
+            ],
+            590
+          ]
+        ],
+        "facts": [
+          "tired",
+          "peak_fatigue",
+          "wages",
+          "output"
+        ],
+        "note": "Two people start the shift almost tired. The overtime weeks before it are not played.",
+        "es": {
+          "note": "Dos personas empiezan el turno casi cansadas. Las semanas anteriores de horas extra no se simulan."
+        }
       }
     },
     {
@@ -175,7 +240,27 @@
             "benefit": "Quienes informaron están a salvo, el proceso es justo y también se examina la presión del relevo.",
             "cost": "La persona que rinde se siente incómoda, y el jefe pierde tiempo que quería para la producción.",
             "debrief": "Un proceso justo protege a quienes informaron y da a la persona que rinde una explicación real de la queja."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              41
+            ],
+            [
+              5,
+              "control",
+              "check_ins"
+            ],
+            [
+              10,
+              "control",
+              "role_cards"
+            ]
+          ]
         },
         {
           "id": "independent-review",
@@ -190,7 +275,22 @@
             "benefit": "La revisión no la lleva el jefe cuyos resultados están en juego, y las personas denunciantes quedan protegidas mientras tanto.",
             "cost": "Lleva más tiempo, y el equipo ve un proceso formal que puede resultar pesado.",
             "debrief": "Una revisión independiente es defendible cuando quien decide no es quien tiene en juego los resultados."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              41
+            ],
+            [
+              5,
+              "control",
+              "check_ins"
+            ]
+          ]
         },
         {
           "id": "quiet-fix",
@@ -205,7 +305,8 @@
             "benefit": "El asunto se cierra sin ruido y la producción no se altera.",
             "cost": "Quienes denunciaron no quedan protegidos, las condiciones siguen igual y el registro queda incompleto.",
             "debrief": "Un arreglo en silencio deja expuestas a quienes denunciaron y quita la evidencia que hace falta para cambiar las condiciones."
-          }
+          },
+          "sim": []
         }
       ],
       "follow_up": {
@@ -283,6 +384,24 @@
       "basis": {
         "version": 1,
         "digest": "51fdbb5bbd0edb18"
+      },
+      "sim": {
+        "run_to": 45,
+        "from": 5,
+        "together": [
+          0,
+          1,
+          2
+        ],
+        "facts": [
+          "together",
+          "pressure",
+          "output"
+        ],
+        "note": "Different hours are a protective step while the facts are checked, not a finding against anyone. The pressure figure starts at 50. It is about the team's work and rates no person.",
+        "es": {
+          "note": "Los horarios distintos protegen mientras se comprueban los hechos; no son una conclusión contra nadie. La cifra de presión empieza en 50. Trata del trabajo del equipo y no valora a ninguna persona."
+        }
       }
     },
     {
@@ -290,7 +409,7 @@
       "issue": 513,
       "title": "A cleaning task turns up a risk",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Biological",
       "situation": "A routine clean of a drain area uncovers a substance the team did not expect. A cleaner has a small graze on one hand and wants to finish before the shift ends.",
       "evidence_trail": [
         "The site hazard register does not list the drain area as a biological risk.",
@@ -311,7 +430,15 @@
             "benefit": "La exposición se detiene de inmediato, y el riesgo lo evalúan personas formadas para ello.",
             "cost": "El desagüe queda fuera de uso más tiempo y cambia el plan del turno.",
             "debrief": "Aislar primero protege a todos y deja que los especialistas juzguen el riesgo, no el equipo del momento. El rasguño de la persona de limpieza aún necesita lavado y una revisión médica."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              40
+            ]
+          ]
         },
         {
           "id": "support-and-contain",
@@ -326,7 +453,23 @@
             "benefit": "La persona recibe atención y el área queda contenida mientras se evalúa.",
             "cost": "El desagüe sigue cerrado y se pierde el calendario del lunes.",
             "debrief": "Atender a la persona y mantener el área cerrada es defendible porque se gestionan a la vez la persona y el peligro."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              50
+            ],
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              25
+            ]
+          ]
         },
         {
           "id": "finish-as-usual",
@@ -341,7 +484,15 @@
             "benefit": "El desagüe queda libre para el lunes y el calendario se cumple.",
             "cost": "Una sustancia que nadie ha identificado la manejan personas que quizá ya están expuestas.",
             "debrief": "Terminar como siempre trata una exposición desconocida como rutina e ignora a la persona que puede estar afectada."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -419,6 +570,19 @@
       "basis": {
         "version": 1,
         "digest": "8ab4c3ff8f35d27e"
+      },
+      "sim": {
+        "run_to": 60,
+        "facts": [
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The drain area is played as one work place. The model does not say what the substance is or what it does.",
+        "es": {
+          "note": "La zona del desagüe se representa como un puesto de trabajo. El modelo no dice qué es la sustancia ni qué efecto tiene."
+        }
       }
     },
     {
@@ -562,7 +726,7 @@
       "issue": 516,
       "title": "Someone is hurt on a busy shift",
       "station": 0,
-      "sim_hazard": null,
+      "sim_hazard": "Spill",
       "situation": "A worker is hurt during a busy shift and is sitting on the floor, talking but in pain. The line is running, and the supervisor asks whether the shift can keep going.",
       "evidence_trail": [
         "The worker says they slipped on a wet floor near the dock door, and a co-worker saw it happen.",
@@ -583,7 +747,23 @@
             "benefit": "La persona recibe atención, otros quedan protegidos y se puede encontrar la causa.",
             "cost": "La línea se para durante parte del turno.",
             "debrief": "Primero la ayuda; registrar la zona mojada da un relato honesto de la causa. Se puede asegurar la zona; en Nueva Gales del Sur, en la fecha de consulta, el lugar de un incidente notificable no se altera en lo demás."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              30
+            ],
+            [
+              5,
+              "away",
+              [
+                0
+              ],
+              56
+            ]
+          ]
         },
         {
           "id": "transfer-and-record",
@@ -598,7 +778,24 @@
             "benefit": "La persona recibe atención adecuada y la línea la dirige alguien responsable.",
             "cost": "Dos personas se apartan del trabajo y el turno se reorganiza.",
             "debrief": "Enviar a la persona a recibir atención con un relevo claro es defendible si se hace bien y se registra por completo."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              true,
+              12
+            ],
+            [
+              5,
+              "away",
+              [
+                0,
+                3
+              ],
+              56
+            ]
+          ]
         },
         {
           "id": "finish-and-log",
@@ -613,7 +810,15 @@
             "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
             "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
             "debrief": "Retrasar la atención deja a la persona sin revisar, y dejar el suelo mojado hace que la evidencia se pierda y pone en riesgo a la siguiente persona."
-          }
+          },
+          "sim": [
+            [
+              5,
+              "report",
+              false,
+              0
+            ]
+          ]
         }
       ],
       "follow_up": {
@@ -691,6 +896,22 @@
       "basis": {
         "version": 1,
         "digest": "9e84d800fc417b96"
+      },
+      "sim": {
+        "run_to": 60,
+        "from": 5,
+        "watch": 0,
+        "facts": [
+          "watched",
+          "exposed",
+          "held",
+          "away",
+          "output"
+        ],
+        "note": "The wet floor is played as a hazard at one work place. The injury itself is not simulated.",
+        "es": {
+          "note": "El suelo mojado se representa como un peligro en un puesto de trabajo. La lesión no se simula."
+        }
       }
     }
   ]

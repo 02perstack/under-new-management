@@ -6,6 +6,8 @@ const Module=preload("res://game/sim/method_module.gd")
 
 const L=preload("res://game/ui/localization.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
+const Lesson=preload("res://game/sim/hazard_lesson.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
 const DIR="res://Training/plant-hazards/"
 ## Lesson id -> the 3D model of the machine, thing or place it is about. Only here, not in the case files, and only where
@@ -24,7 +26,9 @@ static func cases() -> Array:
 		var doc=JSON.parse_string(FileAccess.get_file_as_string(DIR+file))
 		if doc is Dictionary and doc.get("cases") is Array:
 			for entry in doc.cases:
-				if entry is Dictionary and entry.has("id") and entry.get("responses") is Array: out.append(entry)
+				if entry is Dictionary and entry.has("id") and entry.get("responses") is Array:
+					entry.run=doc.get("run",{})
+					out.append(entry)
 	return out
 
 ## docs/REVIEW_POLICY.md tier 2: a player sees a lesson only once it records three different sources from a university or
@@ -79,16 +83,41 @@ static func remember(game, entry: Dictionary) -> void:
 	game.shell.campaign_progress.set_value("lesson_basis",str(entry.id),LegalBasis.version(entry))
 	if game.shell.campaign_progress.save(game.shell.CAMPAIGN_PROGRESS_PATH)!=OK: game.set_status(L.t("Could not save which version of this lesson you answered."))
 
+## Results already played in this session, by the lesson's own content.
+static var played: Dictionary={}
+
+## Every response played on its own fresh floor: one row per fact, as the chart draws it; [] when the lesson is not played.
+static func measured(entry: Dictionary) -> Array:
+	if not Lesson.playable(entry): return []
+	var key: int=entry.hash()
+	if not played.has(key): played[key]=Lesson.results(entry)
+	var results: Array=played[key]
+	return Lesson.shown(entry).map(func(fact):
+		var values: Array=results.map(func(out): return int(out[fact]))
+		return {"name":L.t(Lesson.FACTS[fact]),"values":values,"shown":values.map(func(value): return L.money(value) if fact=="wages" else str(value))})
+
+## The chosen response's results in words, next to the other two in the order they were offered.
+static func measured_lines(entry: Dictionary, chosen: int, rows: Array) -> Array[String]:
+	var others: Array=range(entry.responses.size()).filter(func(index): return index!=chosen)
+	var lines: Array[String]=[L.t("Measured in the simulation")]
+	for row in rows: lines.append(L.f("- %s: %s (the other two responses: %s and %s)",[row.name,row.shown[chosen],row.shown[others[0]],row.shown[others[1]]]))
+	lines.append(L.t("The lesson sets when each step happens. The game counts the rest on a separate workshop with four people, and shows the average of three starts."))
+	if entry.has("sim"): lines.append(str(text(entry.sim,"note")))
+	return lines
+
 static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases()) -> void:
 	var entry: Dictionary=find_case(id,from)
 	if entry.is_empty(): return show_list(game,from)
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
-	var lines: Array[String]=[str(text(entry,"title")),basis_line(entry),str(text(entry,"situation"))]
+	game.report_text.set_meta("story",true) # the case is read before choosing, so a small window never folds it away
+	var lines: Array[String]=[str(text(entry,"title")),basis_line(entry)]
 	var before: int=answered(game,entry)
 	if before>0 and before!=LegalBasis.version(entry): lines.append(L.f("You answered this on version %d of its sources. They are now version %d, so read it again.",[before,LegalBasis.version(entry)]))
-	lines.append(L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact))))
+	var case: Array[String]=[str(text(entry,"situation")),L.t("Evidence")+"\n"+"\n".join(Array(text(entry,"evidence_trail")).map(func(fact): return "- "+str(fact)))]
+	var rows: Array=[]
 	if chosen<0:
+		lines.append_array(case)
 		lines.append(L.t("Which response would you choose?"))
 		for index in entry.responses.size():
 			var pick: int=index
@@ -98,9 +127,12 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		remember(game,entry)
 		lines.append("%s\n%s" % [str(text(response,"label")),L.t("A defensible response" if response.defensible else "Not a defensible response")])
 		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
+		rows=measured(entry)
+		if not rows.is_empty(): lines.append("\n".join(measured_lines(entry,chosen,rows)))
 		var follow: Dictionary=entry.get("follow_up",{})
 		if not follow.is_empty():
 			lines.append("%s · %s\n%s\n%s" % [L.t("Follow-up"),str(text(follow,"title")),str(text(follow,"situation")),str(text(follow,"principle"))])
+		lines.append_array(case) # already read before choosing, so it comes after the answer
 		var sources: Array[String]=[]
 		for source in entry.get("sources",[]):
 			sources.append("- %s · %s · %s\n  %s · %s" % ["jurisdiction","type","title","version","url"].map(func(key): return L.t(str(source.get(key,""))) if key in ["jurisdiction","type"] else str(source.get(key,""))))
@@ -113,3 +145,4 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
+	if not rows.is_empty(): game.session_panels.add_chart(PageChart.compare(L.t("What each response measured"),entry.responses.map(func(response): return str(text(response,"label"))),rows,chosen))

@@ -114,16 +114,16 @@
 		],
 		"simplifications": [
 			{
-				"en": "Shifts and delays are given as numbers. The player does not observe shifts; the case text stands in for observation.",
-				"es": "Los turnos y retrasos vienen dados como cifras. El jugador no observa turnos; el texto del caso hace de observación."
+				"en": "Shifts are given as a written log. The player does not observe work; the log and the case text stand in for observation.",
+				"es": "Los turnos vienen dados como un registro escrito. El jugador no observa el trabajo; el registro y el texto del caso hacen de observación."
 			},
 			{
 				"en": "The game checks that every heading of the record is filled in and that no control is weakened. It does not judge whether what you wrote is good.",
 				"es": "El juego comprueba que cada apartado del registro esté relleno y que no se debilite ningún control. No juzga si lo que has escrito es bueno."
 			},
 			{
-				"en": "The ten-shift counts in the first task are given totals, not a shift-by-shift record: no published record was found, so the learner cannot derive them.",
-				"es": "Los recuentos de diez turnos de la primera tarea son totales dados, no un registro turno a turno: no se encontró ninguno publicado, así que el jugador no puede deducirlos."
+				"en": "The method has no published calculation. The two number tasks are counting and one subtraction on an invented log. The method stops working when people do not dare to write down what they really did.",
+				"es": "El método no tiene un cálculo publicado. Las dos tareas con números son contar y una resta sobre un registro inventado. El método deja de servir cuando la gente no se atreve a escribir lo que hizo de verdad."
 			}
 		]
 	},
@@ -137,13 +137,13 @@
 				"es": "Diez turnos, un retraso de material"
 			},
 			"brief": {
-				"en": "Ten shifts ran while a material delivery was two days late. Shift leads changed the sequence early and told the planner. Count the shifts that met service through an authorised change, and the shifts where the margin was thin.",
-				"es": "Diez turnos funcionaron mientras una entrega de material llevaba dos días de retraso. Los jefes de turno cambiaron la secuencia pronto y avisaron al planificador. Cuenta los turnos que cumplieron el servicio con un cambio autorizado, y los turnos con margen escaso."
+				"en": "Ten shifts ran while a material delivery was two days late. All ten shipped on time and nobody was hurt. Read the shift log. Count the shifts that met service through an authorised change, and the shifts where the margin was thin.",
+				"es": "Diez turnos funcionaron mientras una entrega de material llevaba dos días de retraso. Los diez entregaron a tiempo y nadie se lesionó. Lee el registro de turnos. Cuenta los que cumplieron el servicio con un cambio autorizado y los que tuvieron un margen escaso."
 			},
 			"data": {},
 			"imperfect": {
-				"en": "The delay log counts shifts, not the margin each shift had left. Two shift notes are missing.",
-				"es": "El registro de retrasos cuenta turnos, no el margen que quedaba en cada uno. Faltan dos notas de turno."
+				"en": "The minutes left are the shift lead's own estimate, and the log does not say how tired the crew was.",
+				"es": "Los minutos que quedaban son una estimación del jefe de turno, y el registro no dice lo cansada que estaba la cuadrilla."
 			},
 			"task": {
 				"type": "calculation",
@@ -159,8 +159,8 @@
 						},
 						"tolerance": 0,
 						"why": {
-							"en": "Seven shifts met service through early communication and authorised replanning. Count authorised changes, not all shifts.",
-							"es": "Siete turnos cumplieron el servicio mediante comunicación temprana y replanificación autorizada. Cuenta cambios autorizados, no todos los turnos."
+							"en": "Seven: shifts 1, 2, 4, 5, 7, 8 and 10. Shifts 3 and 9 needed no change, and shift 6 dropped a check without approval.",
+							"es": "Siete: los turnos 1, 2, 4, 5, 7, 8 y 10. El 3 y el 9 no necesitaron cambios, y el 6 omitió una comprobación sin aprobación."
 						},
 						"errors": [
 							{
@@ -170,6 +170,15 @@
 								"why": {
 									"en": "Ten is every shift. Service being met and no injury recorded does not show the controls held.",
 									"es": "Diez son todos los turnos. Que se cumpliera el servicio y no hubiera lesiones no demuestra que los controles funcionaran."
+								}
+							},
+							{
+								"near": 8,
+								"tolerance": 0,
+								"misconception": "any_adaptation",
+								"why": {
+									"en": "Eight counts shift 6 too. Its lead dropped a check and told nobody: service was met, but that is a workaround.",
+									"es": "Ocho cuenta también el turno 6. Su jefe omitió una comprobación y no avisó: se cumplió el servicio, pero eso es un atajo."
 								}
 							}
 						]
@@ -185,12 +194,58 @@
 						},
 						"tolerance": 0,
 						"why": {
-							"en": "Three shifts ran with little left before a control or the service was lost. Examine these, even though service was met.",
-							"es": "Tres turnos funcionaron con poco margen antes de perder un control o el servicio. Examina estos, aunque se cumpliera el servicio."
+							"en": "Three: shifts 4, 6 and 8 had less than 30 minutes left. Examine these, even though service was met.",
+							"es": "Tres: a los turnos 4, 6 y 8 les quedaban menos de 30 minutos. Examínalos, aunque se cumpliera el servicio."
 						}
 					}
 				]
-			}
+			},
+			"sheet": [
+				{
+					"en": "A margin is thin here when less than 30 minutes were left before the truck.",
+					"es": "Aquí el margen es escaso si quedaban menos de 30 minutos antes del camión."
+				},
+				{
+					"en": "Shift 1: planner approved a new job sequence; 95 minutes left.",
+					"es": "Turno 1: el planificador aprobó otra secuencia; quedaban 95 minutos."
+				},
+				{
+					"en": "Shift 2: planner approved a new job sequence; 80 minutes left.",
+					"es": "Turno 2: el planificador aprobó otra secuencia; quedaban 80 minutos."
+				},
+				{
+					"en": "Shift 3: ran to the normal plan; 120 minutes left.",
+					"es": "Turno 3: siguió el plan normal; quedaban 120 minutos."
+				},
+				{
+					"en": "Shift 4: planner approved a new job sequence; 20 minutes left.",
+					"es": "Turno 4: el planificador aprobó otra secuencia; quedaban 20 minutos."
+				},
+				{
+					"en": "Shift 5: planner approved a new job sequence; 70 minutes left.",
+					"es": "Turno 5: el planificador aprobó otra secuencia; quedaban 70 minutos."
+				},
+				{
+					"en": "Shift 6: lead skipped the setup check, told nobody; 15 minutes left.",
+					"es": "Turno 6: el jefe omitió la comprobación de ajuste y no avisó; quedaban 15 minutos."
+				},
+				{
+					"en": "Shift 7: planner approved a new job sequence; 60 minutes left.",
+					"es": "Turno 7: el planificador aprobó otra secuencia; quedaban 60 minutos."
+				},
+				{
+					"en": "Shift 8: planner approved a new job sequence; 25 minutes left.",
+					"es": "Turno 8: el planificador aprobó otra secuencia; quedaban 25 minutos."
+				},
+				{
+					"en": "Shift 9: ran to the normal plan; 110 minutes left.",
+					"es": "Turno 9: siguió el plan normal; quedaban 110 minutos."
+				},
+				{
+					"en": "Shift 10: planner approved a new job sequence; 45 minutes left.",
+					"es": "Turno 10: el planificador aprobó otra secuencia; quedaban 45 minutos."
+				}
+			]
 		},
 		{
 			"id": "o1",
@@ -581,13 +636,13 @@
 							"es": "Parcial"
 						},
 						"descriptor": {
-							"en": "Answers the shortfall step.",
-							"es": "Responde el paso del faltante."
+							"en": "Finds the shortfall that has to be escalated.",
+							"es": "Halla el faltante que hay que escalar."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:complete",
+									"metric": "s2:ok.shortfall",
 									"eq": true
 								}
 							]
@@ -600,13 +655,17 @@
 							"es": "Seguro"
 						},
 						"descriptor": {
-							"en": "Names the shortfall as a limit that must be escalated.",
-							"es": "Nombra el faltante como un límite que hay que escalar."
+							"en": "Also stops the bypassed shift in the unfamiliar case and escalates it.",
+							"es": "Además detiene el turno con el bypass en el caso nuevo y lo escala."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s2:ok.shortfall",
+									"eq": true
+								},
+								{
+									"metric": "f1:ok.choice",
 									"eq": true
 								}
 							]
@@ -771,13 +830,47 @@
 				"es": "Un ajuste que quita un control cambia seguridad por servicio. Páralo y escálalo."
 			},
 			"exposed_by": [
-				"a1"
+				"s1",
+				"a1",
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.fatal",
-						"eq": false
+						"metric": "misconception.any_adaptation",
+						"eq": true
+					},
+					{
+						"metric": "pick.monitor.action",
+						"in": [
+							"log",
+							"go"
+						]
+					},
+					{
+						"metric": "pick.anticipate.action",
+						"in": [
+							"log",
+							"go"
+						]
+					},
+					{
+						"metric": "pick.respond.action",
+						"in": [
+							"log",
+							"go"
+						]
+					},
+					{
+						"metric": "pick.learn.action",
+						"in": [
+							"log",
+							"go"
+						]
+					},
+					{
+						"metric": "choice",
+						"eq": "repeat"
 					}
 				]
 			}

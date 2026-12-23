@@ -106,6 +106,10 @@
 			{
 				"en": "Each case uses a few fixed numbers and one revised commitment. Real targets rarely have one clean cause, and the game does not model how people change their behaviour over several quarters.",
 				"es": "Cada caso usa pocas cifras fijas y un compromiso revisado. Las metas reales rara vez tienen una sola causa clara, y el juego no modela cómo cambia la conducta de las personas a lo largo de varios trimestres."
+			},
+			{
+				"en": "Only the ambulance figures come from a published table. The fall in near misses and the three on-time shares are plain percentages on invented figures, not checked against a published example.",
+				"es": "Solo las cifras de las ambulancias vienen de una tabla publicada. La caída de los casi accidentes y los tres porcentajes de puntualidad son cálculos simples con cifras inventadas, sin comprobar con un ejemplo publicado."
 			}
 		]
 	},
@@ -939,12 +943,44 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.measure",
-						"eq": false
+						"metric": "pick.safety.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
 					},
 					{
-						"metric": "decision_level",
-						"eq": 0
+						"metric": "pick.delivery.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
+					},
+					{
+						"metric": "pick.packing.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
+					},
+					{
+						"metric": "pick.press.measure",
+						"in": [
+							"count_down",
+							"delivered",
+							"shipped",
+							"busy"
+						]
+					},
+					{
+						"metric": "choice",
+						"eq": "keep_shipped"
 					}
 				]
 			}

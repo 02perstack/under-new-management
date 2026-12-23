@@ -94,6 +94,10 @@
 			{
 				"en": "A month is 720 hours and each failure mode fails independently at a constant rate. Each task cuts the expected failures by a fixed share (set in the module, and different for a random failure, where calendar work does nothing). Expected loss = failures x (repair hours x lost output + repair cost + safety cost). It is computed on the module's own numbers, not on the factory simulation: the game's maintenance planner does not yet take a criticality or a cost of failure.",
 				"es": "Un mes son 720 horas y cada modo de fallo falla de forma independiente con tasa constante. Cada tarea reduce los fallos esperados en una parte fija (fijada en el módulo, y distinta para un fallo aleatorio, donde el trabajo por calendario no hace nada). Pérdida esperada = fallos x (horas de reparación x producción perdida + coste de reparación + coste de seguridad). Se calcula con los números del propio módulo, no con la simulación de la fábrica: el planificador de mantenimiento del juego aún no recibe criticidad ni coste de fallo."
+			},
+			{
+				"en": "Published example checked: the cost of one failure and the replacement interval. No published example was found for the expected monthly loss with a task on each failure mode; it is this module's own sum.",
+				"es": "Ejemplo publicado comprobado: el coste de un fallo y el intervalo de sustitución. No se encontró ejemplo publicado para la pérdida mensual esperada con una tarea en cada modo de fallo; es una suma propia del módulo."
 			}
 		]
 	},
@@ -308,8 +312,8 @@
 						},
 						"tolerance": 0.05,
 						"why": {
-							"en": "5 / 0.893 x (15,000 / (66,000 x 2)) ^ (1/3) = 2.7 years.",
-							"es": "5 / 0,893 x (15.000 / (66.000 x 2)) ^ (1/3) = 2,7 años."
+							"en": "5 / 0.893 x (15,000 / (66,000 x 2)) ^ (1/3) = 2.7 years. The compendium's working prints 4 and 3 here, but its own data and formula give 5 and 2, and only those give its answer of 2.7.",
+							"es": "5 / 0,893 x (15.000 / (66.000 x 2)) ^ (1/3) = 2,7 años. El desarrollo del compendio imprime 4 y 3 aquí, pero sus propios datos y su fórmula dan 5 y 2, y solo esos dan su respuesta de 2,7."
 						},
 						"errors": [
 							{
@@ -801,7 +805,7 @@
 					},
 					{
 						"id": "mandatory",
-						"kind": "mandatory",
+						"kind": "total",
 						"text": {
 							"en": "Each protective function is tested, or the equipment it protects is out of use.",
 							"es": "Cada función de protección se prueba, o el equipo que protege queda fuera de servicio."
@@ -810,11 +814,52 @@
 							"en": "A safety device that is not tested must not be relied on. Test it, or stop using what it protects, whatever that costs.",
 							"es": "No se puede confiar en un dispositivo de seguridad sin probar. Pruébalo o deja de usar lo que protege, cueste lo que cueste."
 						},
-						"rows": [
-							"divert",
-							"interlock",
-							"switch"
-						]
+						"column": "task",
+						"max": 0,
+						"amounts": {
+							"divert": {
+								"none": 1,
+								"test": 0,
+								"cbm": 1,
+								"replace": 1,
+								"restrict": 0
+							},
+							"interlock": {
+								"none": 1,
+								"test": 0,
+								"cbm": 1,
+								"replace": 1,
+								"restrict": 0
+							},
+							"switch": {
+								"none": 1,
+								"test": 1,
+								"cbm": 1,
+								"replace": 1,
+								"restrict": 0
+							},
+							"seal": {
+								"none": 0,
+								"test": 0,
+								"cbm": 0,
+								"replace": 0,
+								"restrict": 0
+							},
+							"belt": {
+								"none": 0,
+								"test": 0,
+								"cbm": 0,
+								"replace": 0,
+								"restrict": 0
+							},
+							"board": {
+								"none": 0,
+								"test": 0,
+								"cbm": 0,
+								"replace": 0,
+								"restrict": 0
+							}
+						}
 					},
 					{
 						"id": "value",
@@ -1166,7 +1211,8 @@
 						"errors": {
 							"none": {
 								"en": "A silent protective device that is never tested may already be broken when a hand is in the press.",
-								"es": "Un dispositivo de protección silencioso que nunca se prueba puede estar ya roto cuando haya una mano en la prensa."
+								"es": "Un dispositivo de protección silencioso que nunca se prueba puede estar ya roto cuando haya una mano en la prensa.",
+								"misconception": "rare_means_ignore"
 							}
 						}
 					},
@@ -1385,7 +1431,8 @@
 						"errors": {
 							"replace": {
 								"en": "Its lives run from 40 to 2,200 h with no pattern. A new one is as likely to fail as the old one.",
-								"es": "Sus vidas van de 40 a 2.200 h sin patrón. Uno nuevo tiene la misma probabilidad de fallar que el viejo."
+								"es": "Sus vidas van de 40 a 2.200 h sin patrón. Uno nuevo tiene la misma probabilidad de fallar que el viejo.",
+								"misconception": "calendar_for_random"
 							}
 						}
 					},
@@ -1431,6 +1478,11 @@
 							"cbm": {
 								"en": "There is no condition to read on a silent circuit. Press it and see that it stops: a function test.",
 								"es": "No hay condición que leer en un circuito silencioso. Púlsalo y comprueba que para: una prueba de función."
+							},
+							"none": {
+								"en": "The stop circuit fails silently. If nobody presses it on a schedule, you find out on the day someone needs it.",
+								"es": "El circuito de paro falla en silencio. Si nadie lo pulsa con un calendario, lo descubres el día que alguien lo necesita.",
+								"misconception": "rare_means_ignore"
 							}
 						}
 					},
@@ -1626,7 +1678,8 @@
 						"errors": {
 							"none": {
 								"en": "Rare does not mean safe to ignore: severity decides for a hidden protective failure.",
-								"es": "Raro no significa que se pueda ignorar: en un fallo oculto de protección decide la gravedad."
+								"es": "Raro no significa que se pueda ignorar: en un fallo oculto de protección decide la gravedad.",
+								"misconception": "rare_means_ignore"
 							}
 						}
 					},
@@ -1650,7 +1703,8 @@
 						"errors": {
 							"replace": {
 								"en": "Lives of 30, 1,400 and 90 h show no wear-out age. Replacement spends hours and changes nothing.",
-								"es": "Vidas de 30, 1.400 y 90 h no muestran edad de desgaste. Sustituir gasta horas y no cambia nada."
+								"es": "Vidas de 30, 1.400 y 90 h no muestran edad de desgaste. Sustituir gasta horas y no cambia nada.",
+								"misconception": "calendar_for_random"
 							}
 						}
 					},
@@ -1859,7 +1913,8 @@
 						"errors": {
 							"none": {
 								"en": "The door guard fails silently. Without a test nobody knows the door is unprotected.",
-								"es": "El resguardo de la puerta falla en silencio. Sin prueba nadie sabe que la puerta está desprotegida."
+								"es": "El resguardo de la puerta falla en silencio. Sin prueba nadie sabe que la puerta está desprotegida.",
+								"misconception": "rare_means_ignore"
 							}
 						}
 					},
@@ -1879,6 +1934,13 @@
 						"why": {
 							"en": "A fuse is as likely to go new as old: run to failure and keep spares.",
 							"es": "Un fusible falla igual nuevo que viejo: funcionar hasta el fallo y tener repuestos."
+						},
+						"errors": {
+							"replace": {
+								"en": "Lives of 12, 900 and 60 h show no wear-out age. A new fuse is as likely to go as the old one.",
+								"es": "Vidas de 12, 900 y 60 h no muestran edad de desgaste. Un fusible nuevo tiene la misma probabilidad de fundirse que el viejo.",
+								"misconception": "calendar_for_random"
+							}
 						}
 					},
 					"belt.cons": {
@@ -2551,17 +2613,14 @@
 			},
 			"exposed_by": [
 				"s2",
-				"s3"
+				"s3",
+				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.contactor.task",
-						"eq": false
-					},
-					{
-						"metric": "ok.sensor.task",
-						"eq": false
+						"metric": "misconception.calendar_for_random",
+						"eq": true
 					}
 				]
 			}
@@ -2578,18 +2637,15 @@
 			},
 			"exposed_by": [
 				"s1",
+				"s2",
 				"s3",
 				"f1"
 			],
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.guard.task",
-						"eq": false
-					},
-					{
-						"metric": "ok.interlock.task",
-						"eq": false
+						"metric": "misconception.rare_means_ignore",
+						"eq": true
 					}
 				]
 			}
@@ -2766,8 +2822,8 @@
 			"es": "Qué tan malo es funcionar hasta el fallo. Las diapositivas de Rausand dicen que en general es la opción más cara, solo para piezas baratas, fáciles de cambiar y no críticas. Vatn la describe como una decisión deliberada cuando las otras tareas no son posibles o compensan menos, sin esa advertencia."
 		},
 		{
-			"en": "When planned replacement applies. Vatn's list, after Nowlan and Heap, asks for a failure with major economic but not safety consequences and test data showing no failures below the life limit. Rausand's slides ask only for major potential consequences.",
-			"es": "Cuándo se aplica la sustitución planificada. La lista de Vatn, según Nowlan y Heap, pide un fallo con consecuencias económicas graves pero no de seguridad y datos de ensayo sin fallos antes del límite de vida. Las diapositivas de Rausand solo piden consecuencias potenciales graves."
+			"en": "When planned replacement applies. Vatn's list, after Nowlan and Heap, asks for major economic but not safety consequences and for test data showing no failures below the life limit. Rausand's slides also ask for a known wear-out age that most units reach, but accept any major potential consequence and do not ask for test data.",
+			"es": "Cuándo se aplica la sustitución planificada. La lista de Vatn, según Nowlan y Heap, pide consecuencias económicas graves pero no de seguridad y datos de ensayo sin fallos antes del límite de vida. Las diapositivas de Rausand también piden una edad de desgaste conocida a la que llegue la mayoría de unidades, pero aceptan cualquier consecuencia potencial grave y no piden datos de ensayo."
 		},
 		{
 			"en": "How much analysis each asset deserves. Vatn sets out a decision logic applied to each dominant failure mode. The Institute of Asset Management says a full review is costly and should be kept for the most critical assets.",

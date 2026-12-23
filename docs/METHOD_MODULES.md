@@ -14,7 +14,7 @@ The format example is `Training/modules/framework-example.json`. It is marked **
 
 1. Sources you have fetched and read, each with `type`, `url`, `jurisdiction`, `checked`; `disagreements` where they differ.
 2. A published worked example the module computes (`expect.stat`), asserted in its test against the printed figures.
-3. Facts in `sheet`, both languages (`data` shows raw English keys).
+3. Facts in `sheet`, both languages, with units. A test fails when a scenario has `data` and no `sheet`.
 4. A written reason for every accepted answer.
 5. A Create task: a register with `consequence` and `criteria`, and a test that two different plans pass and an unsafe one fails.
 
@@ -113,6 +113,7 @@ answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {
 
 - Computed columns: `product`, `sum`, `weighted_sum`, `max`.
 - `accept` lists every answer you will accept. Add alternatives where experts differ (for example severity 4 or 5).
+- An `errors` entry may also name a misconception, as calculation errors do: `errors: {"none": {"en": "...", "es": "...", "misconception": "rare_means_ignore"}}`. That exact answer then records `misconception.rare_means_ignore`. Use this instead of `ok.<row>.<col>` = false, which any wrong or empty answer sets.
 - Cells not listed in `answer.cells` are not scored (free notes, judgement calls).
 - The ranking has two separate checks. **Consistent**: the order follows the player's own scores (they applied the method). **Matches**: the order is one of your accepted orders. A wrong score ranked correctly from itself is consistent but not matching.
 - Register limits: 40 rows, 12 columns. Rows are given by the module; the player does not add rows yet.
@@ -130,11 +131,11 @@ For each outcome, list levels from 0. Each level above 0 has a `when` condition 
 ```
 
 - Metrics are written `scenario:metric` and read from the **latest** attempt of that scenario.
-- Metrics that marking produces: `ok.<item id>`, `items_pct`, `complete`, `misconception.<id>`; for registers `cells_pct`, `complete`, `rank_consistent`, `rank_ok`, `ok.<row>.<col>`; for decisions `decision_level`, `ok.choice`.
+- Metrics that marking produces: `ok.<item id>`, `items_pct`, `complete`, `misconception.<id>`; for registers `cells_pct`, `complete`, `rank_consistent`, `rank_ok`, `ok.<row>.<col>`, `pick.<row>.<col>` (the option or score the player entered, absent while blank); for decisions `decision_level`, `ok.choice`, `choice` (the option chosen). `ok.…` is false for a blank answer too, so a misconception's `detect` should read `pick.…`, `choice` or `misconception.<id>`, which only a real wrong answer sets.
 - Operators: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in`. `all` and `any` combine them. No evidence means false.
 - `pass`: `{min_pct, min_each_level}`. A zero on one outcome fails the module even if the total is high.
 - `follow_up`: `{scenario, required, outcomes: [{id, when}]}`. Its conditions use plain metric names from the follow-up case. When `required`, the module is "pending" until the follow-up is attempted and "not passed" if a tested outcome does not transfer.
-- Misconceptions: `{id, title, explain, exposed_by: [scenario ids], detect: {any: [{metric: "misconception.<id>", eq: true}]}}`. Each must be exposed by at least one scenario.
+- Misconceptions: `{id, title, explain, exposed_by: [scenario ids], detect: {any: [{metric: "misconception.<id>", eq: true}]}}`. Each must be exposed by at least one scenario. It is named only in the cases `exposed_by` lists. `tests/misconception_exposure_tests.gd` reads every module and checks each one: some wrong answer in each listed case must bring it up, and a blank page or an accepted answer must not.
 
 ### Instructor pack
 
@@ -156,8 +157,8 @@ var slips = Rubric.misconceptions(m, book, "en")    # to show in the debrief
 ## What exists and what does not
 
 - Done and tested: the four pieces above and the framework example.
-- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 12 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
-- A scenario may carry `sheet` (the facts to show, both languages) and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
+- Module player: `game/ui/module_player.gd` opens any module from **Learn → Method modules**. It shows the scenario data, takes numbers, a register or a decision, marks it and shows the rubric result and misconceptions. Attempts are saved in the optional section `method_modules` (`game/sim/method_modules.gd`): only the metrics the rubric reads, 14 attempts per module at most (the first and latest of each scenario are always kept), validated on load. From the second try the page sets the first saved try against the latest, and it names the weakest tried outcome with a button that opens the scenario holding it back. Old saves load unchanged.
+- A scenario carries `sheet` (the facts to show, both languages) whenever it has `data`, and a register task may carry `consequence` (`game/sim/module_consequence.gd`: the expected loss that follows from where planned service goes, on the module's own machines).
 - The attempt book is not linked to the learner record. It keeps the metrics a rubric reads, not the learner's words; a plan is kept only if the learner saves it to a file.
 - The register table is placed in the module player; it has not been tried with a screen reader or a physical controller (it uses ordinary focus, so it should work).
 - A chart task is a list of numbers to enter, not a drawing surface.

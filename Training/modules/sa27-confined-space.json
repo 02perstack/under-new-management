@@ -1570,8 +1570,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.choice",
-						"eq": false
+						"metric": "choice",
+						"eq": "volunteer"
 					}
 				]
 			}
@@ -1636,8 +1636,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "crit.weak",
-						"eq": false
+						"metric": "pick.call.use",
+						"eq": "in"
 					}
 				]
 			}

@@ -75,6 +75,14 @@
 			"url": "https://strathprints.strath.ac.uk/65039/1/Kolios_etal_IJMDM_2016_Failure_mode_and_effects_analysis_using_a_fuzzy_TOPSIS_method.pdf",
 			"jurisdiction": "United Kingdom",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "PTC, Windchill Risk and Reliability help, 'RPN Calculation Examples', no date shown, Example 1: 1 x 2 x 3 = 6 and 4 x 5 x 6 = 120",
+			"status": "confirmed",
+			"type": "software help page",
+			"url": "https://support.ptc.com/help/wrr/r12.0.0.0/en/wrr/ReferenceGuide/fmea/rpn_calculation_examples.html",
+			"jurisdiction": "Not stated on the page",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -94,6 +102,10 @@
 			{
 				"en": "Scales are 1 to 10 with fixed bands. Occurrence is read from MTBF hours. In the cost step failures are independent and a task cuts that mode's failures by a fixed fraction; the result is worked out on the module's machine, not on the player's own floor. The expected safety cost is a teaching figure.",
 				"es": "Las escalas son de 1 a 10 con bandas fijas. La ocurrencia se lee de las horas de MTBF. En el paso de coste los fallos son independientes y una tarea reduce los fallos de ese modo en una fracción fija; el resultado se calcula con la máquina del módulo, no con la planta del jugador. El coste de seguridad esperado es una cifra didáctica."
+			},
+			{
+				"en": "Published examples checked: occurrence x severity (Lundteigen, Table 5) and severity x occurrence x detection (PTC, Example 1). The scoring bands and the expected loss are this module's own.",
+				"es": "Ejemplos publicados comprobados: ocurrencia x gravedad (Lundteigen, tabla 5) y gravedad x ocurrencia x detección (PTC, ejemplo 1). Las bandas de puntuación y la pérdida esperada son propias del módulo."
 			}
 		]
 	},
@@ -502,8 +514,8 @@
 			"es": "Caso nuevo: una freidora de cocina"
 		},
 		"brief": {
-			"en": "A restaurant fryer: build the table with the same method and rank the four modes. Which two would you act on first, and is the RPN the whole answer?",
-			"es": "Una freidora de restaurante: construye la tabla con el mismo método y ordena los cuatro modos. ¿Sobre cuáles dos actuarías primero y es el NPR toda la respuesta?"
+			"en": "A restaurant fryer: build the table with the same method and rank the four modes by RPN. Then mark the two you would act on first. Is the RPN the whole answer?",
+			"es": "Una freidora de restaurante: construye la tabla con el mismo método y ordena los cuatro modos por NPR. Después marca los dos sobre los que actuarías primero. ¿Es el NPR toda la respuesta?"
 		},
 		"sheet": [
 			{
@@ -711,7 +723,7 @@
 						],
 						"why": {"en": "A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."},
 						"errors": {
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5.", "misconception": "detection_reversed"},
 							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."},
 							"6": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."}
 						}
@@ -736,9 +748,9 @@
 						],
 						"why": {"en": "Seen at every shift check: 2 to 4.", "es": "Se ve en cada revisión de turno: 2 a 4."},
 						"errors": {
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4."},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4."}
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.", "misconception": "detection_reversed"},
+							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.", "misconception": "detection_reversed"}
 						}
 					},
 					"bearing.sev": {
@@ -763,7 +775,7 @@
 						"errors": {
 							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."},
 							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."}
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8.", "misconception": "detection_reversed"}
 						}
 					},
 					"curtain.sev": {
@@ -786,9 +798,9 @@
 						],
 						"why": {"en": "The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4."},
 						"errors": {
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4."},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4."}
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.", "misconception": "detection_reversed"},
+							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.", "misconception": "detection_reversed"}
 						}
 					},
 					"filter.sev": {
@@ -811,9 +823,9 @@
 						],
 						"why": {"en": "A panel alarm announces the clog: 1 to 3.", "es": "Una alarma en el panel avisa de la obstrucción: 1 a 3."},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3."},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3."}
+							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.", "misconception": "detection_reversed"},
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.", "misconception": "detection_reversed"}
 						}
 					},
 					"overheat.sev": {
@@ -837,9 +849,9 @@
 						],
 						"why": {"en": "A gauge nobody reads is hardly a control: 7 to 9.", "es": "Un manómetro que nadie lee apenas es un control: 7 a 9."},
 						"errors": {
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9."},
-							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9."}
+							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.", "misconception": "detection_reversed"},
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.", "misconception": "detection_reversed"},
+							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.", "misconception": "detection_reversed"}
 						}
 					}
 				},
@@ -1029,9 +1041,9 @@
 						],
 						"why": {"en": "Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9."},
 						"errors": {
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9."},
-							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9."}
+							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.", "misconception": "detection_reversed"},
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.", "misconception": "detection_reversed"},
+							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.", "misconception": "detection_reversed"}
 						}
 					},
 					"valve.sev": {
@@ -1099,7 +1111,7 @@
 						"errors": {
 							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."},
 							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."}
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8.", "misconception": "detection_reversed"}
 						}
 					},
 					"interlock.sev": {
@@ -1124,9 +1136,9 @@
 						],
 						"why": {"en": "Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar."},
 						"errors": {
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar."},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar."}
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.", "misconception": "detection_reversed"},
+							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.", "misconception": "detection_reversed"}
 						}
 					},
 					"nozzle.sev": {
@@ -1149,9 +1161,9 @@
 						],
 						"why": {"en": "Visible every shift: 1 to 3.", "es": "Visible en cada turno: 1 a 3."},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3."},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3."}
+							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.", "misconception": "detection_reversed"},
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.", "misconception": "detection_reversed"}
 						}
 					}
 				},
@@ -1410,9 +1422,9 @@
 						],
 						"why": {"en": "Only noise gives it away: 7 to 9.", "es": "Solo lo delata el ruido: 7 a 9."},
 						"errors": {
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9."},
-							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9."}
+							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.", "misconception": "detection_reversed"},
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.", "misconception": "detection_reversed"},
+							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.", "misconception": "detection_reversed"}
 						}
 					},
 					"gearbox.task": {
@@ -1479,7 +1491,7 @@
 						"errors": {
 							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."},
 							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."}
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8.", "misconception": "detection_reversed"}
 						}
 					},
 					"motor.task": {
@@ -1513,7 +1525,7 @@
 						],
 						"why": {"en": "A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."},
 						"errors": {
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5.", "misconception": "detection_reversed"},
 							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."},
 							"6": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."}
 						}
@@ -1528,7 +1540,8 @@
 						"why": {
 							"en": "Severity 10 needs a task even though its RPN is low (a good chance of detection and a rare failure). 'No task' is not defensible when the failure can kill.",
 							"es": "Gravedad 10 exige una tarea aunque su NPR sea bajo (buena detección y fallo raro). 'Sin tarea' no es defendible cuando el fallo puede matar."
-						}
+						},
+						"errors": {"none": {"en": "Severity 10 needs a task even though its RPN is low (a good chance of detection and a rare failure). 'No task' is not defensible when the failure can kill.", "es": "Gravedad 10 exige una tarea aunque su NPR sea bajo (buena detección y fallo raro). 'Sin tarea' no es defendible cuando el fallo puede matar.", "misconception": "rpn_alone_decides"}}
 					},
 					"eye.sev": {
 						"accept": [
@@ -1550,9 +1563,9 @@
 						],
 						"why": {"en": "Obvious at once: 1 to 3.", "es": "Se nota enseguida: 1 a 3."},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3."},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3."}
+							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.", "misconception": "detection_reversed"},
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.", "misconception": "detection_reversed"}
 						}
 					},
 					"eye.task": {
@@ -1667,6 +1680,30 @@
 						"en": "Criticality (S x O)",
 						"es": "Criticidad (G x O)"
 					}
+				},
+				{
+					"id": "act",
+					"kind": "choice",
+					"label": {
+						"en": "Act first?",
+						"es": "¿Actuar primero?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, one of the two",
+								"es": "Sí, una de las dos"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Later",
+								"es": "Después"
+							}
+						}
+					]
 				}
 			],
 			"rows": [
@@ -1731,7 +1768,7 @@
 						"errors": {
 							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."},
 							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."}
+							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8.", "misconception": "detection_reversed"}
 						}
 					},
 					"motor.sev": {
@@ -1796,11 +1833,15 @@
 						],
 						"why": {"en": "Seen every day: 1 to 3.", "es": "Se ve cada día: 1 a 3."},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3."},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3."},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3."}
+							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.", "misconception": "detection_reversed"},
+							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.", "misconception": "detection_reversed"},
+							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.", "misconception": "detection_reversed"}
 						}
-					}
+					},
+					"valve.act": {"accept": ["yes"], "why": {"en": "It can kill and it has the highest RPN.", "es": "Puede matar y tiene el NPR más alto."}},
+					"motor.act": {"accept": ["no"], "why": {"en": "A stuck basket costs an hour of trade and hurts nobody. The thermostat can burn someone, so it goes first even with a lower RPN.", "es": "Una cesta atascada cuesta una hora de venta y no hiere a nadie. El termostato puede quemar a alguien, así que va primero aunque su NPR sea menor."}},
+					"thermo.act": {"accept": ["yes"], "why": {"en": "Severity 9: serious burns. It needs a task whatever its RPN.", "es": "Gravedad 9: quemaduras graves. Necesita una tarea sea cual sea su NPR."}, "errors": {"no": {"en": "Its RPN may be below the basket motor, but it can cause a fire and serious burns. Severity 9 or 10 needs a task whatever its RPN.", "es": "Su NPR puede quedar por debajo del motor de la cesta, pero puede causar un incendio y quemaduras graves. Gravedad 9 o 10 exige una tarea sea cual sea su NPR.", "misconception": "rpn_alone_decides"}}},
+					"filter.act": {"accept": ["no"], "why": {"en": "Slow cooking, seen every day: it can wait.", "es": "Cocción lenta, se ve cada día: puede esperar."}}
 				},
 				"rank": {
 					"accept": [
@@ -1982,6 +2023,25 @@
 						"all": [
 							{
 								"metric": "rank_ok",
+								"eq": true
+							},
+							{
+								"metric": "complete",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "decide",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.valve.act",
+								"eq": true
+							},
+							{
+								"metric": "ok.thermo.act",
 								"eq": true
 							},
 							{
@@ -2250,10 +2310,9 @@
 			],
 			"detect": {
 				"any": [
-					{"metric": "misconception.rpn_alone_decides", "eq": true},
 					{
-						"metric": "ok.interlock.task",
-						"eq": false
+						"metric": "misconception.rpn_alone_decides",
+						"eq": true
 					}
 				]
 			}
@@ -2269,17 +2328,16 @@
 				"es": "En la escala AMFEC un número de detección ALTO significa POCA probabilidad de detectar el fallo antes de que haga daño. Puntúa el control actual, no el fallo."
 			},
 			"exposed_by": [
-				"s1"
+				"s1",
+				"s2",
+				"s3",
+				"f1"
 			],
 			"detect": {
-				"all": [
+				"any": [
 					{
-						"metric": "complete",
+						"metric": "misconception.detection_reversed",
 						"eq": true
-					},
-					{
-						"metric": "ok.bearing.det",
-						"eq": false
 					}
 				]
 			}
@@ -2302,12 +2360,9 @@
 					{
 						"metric": "complete",
 						"eq": true
-					},
-					{
-						"metric": "ok.contam.occ",
-						"eq": false
 					}
-				]
+				],
+				"any": [{"metric": "ok.contam.occ", "eq": false}, {"metric": "ok.interlock.occ", "eq": false}]
 			}
 		}
 	],

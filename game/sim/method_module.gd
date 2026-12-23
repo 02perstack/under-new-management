@@ -110,7 +110,7 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 			for o in task.get("options",[]):
 				if str(o.id)==chosen:
 					var top: int=task.options.map(func(x): return int(x.level)).max()
-					return {"metrics":{"decision_level":int(o.level),"ok.choice":int(o.level)==top,"complete":true},"items":[{"id":"choice","ok":int(o.level)==top,"explain":Text.pick(o.get("why",""),lang)}]}
+					return {"metrics":{"choice":chosen,"decision_level":int(o.level),"ok.choice":int(o.level)==top,"complete":true},"items":[{"id":"choice","ok":int(o.level)==top,"explain":Text.pick(o.get("why",""),lang)}]}
 			return {"metrics":{"complete":false,"ok.choice":false},"items":[{"id":"choice","ok":false,"explain":Text.pick({"en":"Not answered.","es":"Sin responder."},lang)}]}
 	return {"metrics":{},"items":[]}
 
@@ -375,10 +375,16 @@ static func spanish_gaps(node, path: String="") -> Array:
 	var gaps: Array=[]
 	if node is Dictionary:
 		if node.has("en") and node.size()<=2 and node.en is String and not node.has("es"): return [path]
-		for k in node: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
+		for k in node:
+			if str(k)=="label" and node[k] is String: gaps.append(path+"/label") # a bare label is English on a Spanish page
+			else: gaps.append_array(spanish_gaps(node[k],path+"/"+str(k)))
 	elif node is Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps
+
+## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet`.
+static func without_sheet(m: Dictionary) -> Array:
+	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",[]).is_empty()).map(func(s): return str(s.id))
 
 # ---- instructor export ---------------------------------------------------------------------------------------------------------
 

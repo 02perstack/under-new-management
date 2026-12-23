@@ -99,6 +99,14 @@
       "url": "https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm",
       "jurisdiction": "Great Britain",
       "checked": "2026-12-21"
+    },
+    {
+      "cite": "Goncalves, T., 'Preventive maintenance compliance (PMC)', Fiix, 14 July 2015: 40 of 50 jobs done is 80%",
+      "status": "confirmed",
+      "type": "software help page",
+      "url": "https://fiixsoftware.com/maintenance-metrics/preventive-maintenance-compliance",
+      "jurisdiction": "Not stated on the page",
+      "checked": "2026-12-23"
     }
   ],
   "disagreements": [
@@ -109,6 +117,10 @@
     {
       "en": "What limits moving a date to share a visit. Viveros and co-authors allow a set tolerance around each date and leave the acceptable risk to expert judgement. Wildeman and co-authors put a money penalty on every shift and group only when the set-up saving is larger.",
       "es": "Qué limita mover una fecha para compartir una visita. Viveros y sus coautores permiten una tolerancia fija alrededor de cada fecha y dejan el riesgo aceptable al juicio experto. Wildeman y sus coautores ponen una penalización en dinero a cada cambio y solo agrupan si el ahorro de preparación es mayor."
+    },
+    {
+      "en": "What counts as compliance. Fiix divides finished jobs by scheduled jobs and does not say how late a job may be. This module counts a late job as missed, so its figure can be lower.",
+      "es": "Qué cuenta como cumplimiento. Fiix divide los trabajos terminados entre los programados y no dice cuánto puede retrasarse uno. Este módulo cuenta un trabajo tardío como no hecho, así que su cifra puede ser menor."
     }
   ],
   "scope": {
@@ -128,6 +140,10 @@
       {
         "en": "The list cases are invented. Merging is taken to remove only the duplicated preparation and to leave the failure rate unchanged. A task done every two weeks counts as half its minutes per week. Compliance counts only work done inside its due window. The grouping example has one shared set-up cost for every task.",
         "es": "Los casos de lista son inventados. Unir solo elimina la preparación duplicada y no cambia la tasa de fallos. Una tarea quincenal cuenta como la mitad de sus minutos por semana. El cumplimiento solo cuenta el trabajo hecho dentro de su ventana. El ejemplo de agrupación tiene un único coste de preparación común a todas las tareas."
+      },
+      {
+        "en": "Published examples checked: the grouping saving (Wildeman and others) and compliance (Fiix, 40 of 50 is 80%). No published example was found for breakdowns per 1,000 hours or labour hours saved; they are a plain rate and a plain difference.",
+        "es": "Ejemplos publicados comprobados: el ahorro por agrupar (Wildeman y otros) y el cumplimiento (Fiix, 40 de 50 es el 80 %). No se encontró ejemplo publicado para las averías por 1.000 horas ni para las horas ahorradas; son una tasa y una resta simples."
       }
     ]
   },
@@ -1080,6 +1096,18 @@
             "why": {
               "en": "No failures in only 4 weeks says very little. Keep it and gather evidence.",
               "es": "Cero fallos en solo 4 semanas dice muy poco. Mantenerla y reunir datos."
+            },
+            "errors": {
+              "drop": {
+                "en": "Four quiet weeks prove very little. Task C found one fault in 20 weeks; at that rate, four weeks would usually show nothing.",
+                "es": "Cuatro semanas tranquilas prueban muy poco. La tarea C encontró un fallo en 20 semanas; a ese ritmo, lo normal es no ver nada en cuatro semanas.",
+                "misconception": "no_failures_no_need"
+              },
+              "stretch": {
+                "en": "Four quiet weeks prove very little. Task C found one fault in 20 weeks; at that rate, four weeks would usually show nothing.",
+                "es": "Cuatro semanas tranquilas prueban muy poco. La tarea C encontró un fallo en 20 semanas; a ese ritmo, lo normal es no ver nada en cuatro semanas.",
+                "misconception": "no_failures_no_need"
+              }
             }
           },
           "d.minutes": {
@@ -1256,6 +1284,23 @@
             "why": {
               "en": "It is scheduled under the work equipment law and recorded. Saving minutes is no reason to change it.",
               "es": "Está fijada según la ley de equipos de trabajo y se registra. Ahorrar minutos no es motivo para cambiarla."
+            },
+            "errors": {
+              "join": {
+                "en": "It is scheduled under the work equipment law and recorded. Saving minutes is no reason to change it.",
+                "es": "Está fijada según la ley de equipos de trabajo y se registra. Ahorrar minutos no es motivo para cambiarla.",
+                "misconception": "cut_required"
+              },
+              "fortnight": {
+                "en": "It is scheduled under the work equipment law and recorded. Saving minutes is no reason to change it.",
+                "es": "Está fijada según la ley de equipos de trabajo y se registra. Ahorrar minutos no es motivo para cambiarla.",
+                "misconception": "cut_required"
+              },
+              "drop": {
+                "en": "It is scheduled under the work equipment law and recorded. Saving minutes is no reason to change it.",
+                "es": "Está fijada según la ley de equipos de trabajo y se registra. Ahorrar minutos no es motivo para cambiarla.",
+                "misconception": "cut_required"
+              }
             }
           },
           "e.do": {
@@ -1265,6 +1310,44 @@
             "why": {
               "en": "It protects life. Saving minutes is no reason to change it.",
               "es": "Protege vidas. Ahorrar minutos no es motivo para cambiarla."
+            },
+            "errors": {
+              "join": {
+                "en": "It protects life. Saving minutes is no reason to change it.",
+                "es": "Protege vidas. Ahorrar minutos no es motivo para cambiarla.",
+                "misconception": "cut_required"
+              },
+              "fortnight": {
+                "en": "It protects life. Saving minutes is no reason to change it.",
+                "es": "Protege vidas. Ahorrar minutos no es motivo para cambiarla.",
+                "misconception": "cut_required"
+              },
+              "drop": {
+                "en": "It protects life. Saving minutes is no reason to change it.",
+                "es": "Protege vidas. Ahorrar minutos no es motivo para cambiarla.",
+                "misconception": "cut_required"
+              }
+            }
+          },
+          "f.do": {
+            "accept": [
+              "keep"
+            ],
+            "why": {
+              "en": "The seals are 5 weeks old. Keep the weekly check until there is a record to judge by.",
+              "es": "Los sellos tienen 5 semanas. Mantén la revisión semanal hasta tener un registro con el que juzgar."
+            },
+            "errors": {
+              "drop": {
+                "en": "Five quiet weeks on new seals prove very little. Keep the check and gather evidence.",
+                "es": "Cinco semanas tranquilas con sellos nuevos prueban muy poco. Mantén la revisión y reúne evidencia.",
+                "misconception": "no_failures_no_need"
+              },
+              "fortnight": {
+                "en": "Five quiet weeks on new seals prove very little. Keep the check and gather evidence.",
+                "es": "Cinco semanas tranquilas con sellos nuevos prueban muy poco. Mantén la revisión y reúne evidencia.",
+                "misconception": "no_failures_no_need"
+              }
             }
           }
         }
@@ -1645,14 +1728,6 @@
           {
             "metric": "misconception.cut_required",
             "eq": true
-          },
-          {
-            "metric": "crit.law",
-            "eq": false
-          },
-          {
-            "metric": "crit.safety",
-            "eq": false
           }
         ]
       }
@@ -1668,13 +1743,14 @@
         "es": "Una exposición corta puede dar cero fallos por azar."
       },
       "exposed_by": [
-        "s1"
+        "s1",
+        "c1"
       ],
       "detect": {
         "any": [
           {
-            "metric": "ok.d.action",
-            "eq": false
+            "metric": "misconception.no_failures_no_need",
+            "eq": true
           }
         ]
       }

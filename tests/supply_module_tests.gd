@@ -39,6 +39,9 @@ func cm5() -> void:
 	var p: Dictionary=Walk.walk(self,"cm5-service-level.json",5)
 	var m: Dictionary=p.module
 	check(near(expect_of(m,"s4","cost95"),423*250*0.1,0.1) and near(expect_of(m,"s4","extra99"),(601-423)*250*0.1,0.1) and near(Stats.reorder_policy(250,1316.0/sqrt(52.0),2,0,0.99).safety_stock,601,2.0),"CM5 published: $10,575 at 95% and $4,450 more for 99%")
+	# Published share on time: Goncalves, Fiix, 2023: 250 of 300 orders is 83.3%. The same sum gives this module's desk figures.
+	var on_time=func(met: float, due: float) -> float: return 100.0*met/due
+	check(near(on_time.call(250,300),83.3,0.05) and near(on_time.call(18,20),expect_of(m,"s1","response_pct"),0.01) and near(on_time.call(15,20),expect_of(m,"s1","resolution_pct"),0.01),"CM5 published: 83.3% on time, and the case's own 90% and 75%")
 	var plan=func(targets: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 3:
@@ -105,6 +108,11 @@ func run() -> void:
 	for pair in [[0.80,217],[0.90,330],[0.95,423],[0.99,601]]:
 		var mit: Dictionary=Stats.reorder_policy(13000.0/52.0,1316.0/sqrt(52.0),2,0,pair[0])
 		check(near(mit.safety_stock,pair[1],2.0),"SU1 published: safety stock %d at %.2f" % [pair[1],pair[0]])
+	# Published yearly costs: BYU-Idaho, Inventory Management chapter: D 3,600, S $70, H $2.20 give EOQ 479, $526 to order and $526 to hold.
+	var byu: float=Stats.eoq(3600,70,2.2)
+	check(near(byu,479,0.5) and near(3600.0/byu*70.0,526,0.75) and near(byu/2.0*2.2,526,0.75),"SU1 published: EOQ 479, ordering $526, holding $526")
+	# Published variable lead time: King 2011, p. 35: 50 a week (sd 10), 8 days (sd 0.07 weeks), z 1.65: 19 rolls, against 18 with a steady lead time.
+	check(near(Stats.reorder_policy(50,10,8.0/7.0,0.07,0.95).safety_stock,19,0.5) and near(Stats.reorder_policy(50,10,8.0/7.0,0,0.95).safety_stock,18,0.5),"SU1 published: safety stock 19 with a variable lead time, 18 without")
 	check(near(expect_of(m1,"s4","safety95"),423,0.1) and near(expect_of(m1,"s4","safety99"),601,0.1) and near(expect_of(m1,"s4","rop95"),500+423,0.1),"SU1 s4 asks for the printed figures")
 	check(near(expect_of(m1,"f1","rop"),Stats.reorder_policy(5000.0/52.0,20,2,0,0.95).reorder_point,0.1),"SU1 follow-up reorder point 238.8")
 	var plan=func(levels: Array, reason: String) -> Dictionary:
@@ -144,6 +152,8 @@ func run() -> void:
 	var fpp: Dictionary=Stats.exponential_smoothing(scenario_of(m3,"s4").data.actuals,0.84,39.54)
 	check(near(fpp.forecasts[1],39.12,0.01) and near(fpp.forecasts[2],45.10,0.01) and near(fpp.forecasts[3],23.84,0.01) and near(fpp.forecasts[4],24.55,0.01) and near(fpp.next,25.00,0.01),"SU3 published: the printed forecasts 39.12, 45.10, 23.84, 24.55, 25.00")
 	check(near(expect_of(m3,"s4","f1961"),39.12,0.001) and near(expect_of(m3,"s4","f1962"),45.10,0.001) and near(expect_of(m3,"s4","f1965"),25.00,0.001),"SU3 s4 asks for the printed figures")
+	# Published moving average: Drane and Faramarzi, section 3.6: demand 42, 37, 34, 40 gives 37 for period 5 (n = 3) and 38.985 smoothed at 0.3.
+	check(near(Stats.moving_average([42,37,34,40],3).next,37,0.001) and near(Stats.exponential_smoothing([42,37,34,40],0.3).next,38.985,0.001),"SU3 published: 3-period average 37 and smoothing 38.985")
 	var fplan=func(methods: Array, data: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 3:
@@ -181,6 +191,12 @@ func run() -> void:
 	var eo: Dictionary=Stats.forecast_error(pub4.actuals,pub4.forecasts)
 	check(near(eo.mad,453.52,0.01) and near(eo.mape,0.127,0.001),"SU4 published: MAE 453.52 and MAPE 12.7%")
 	check(near(expect_of(m4,"s3","mae"),453.52,0.001) and near(expect_of(m4,"s3","mape"),eo.mape*100.0,0.1) and near(expect_of(m4,"s3","bias"),eo.bias,0.1),"SU4 s3 figures come from the printed data")
+	# Published bias: NC State tutorial, 2011, periods 3 to 8: mean error -0.33 and MAD 2.33, taken there as actual minus forecast.
+	var nc: Dictionary=Stats.forecast_error([11,9,10,8,14,12],[13.5,13,10,9.5,9,11])
+	check(near(nc.bias,0.33,0.005) and near(nc.mad,2.33,0.005),"SU4 published: bias 0.33 (our sign) and MAD 2.33")
+	# Published tracking signal: TrustEd Institute: actuals 110, 115, 105, 120, 108 against 100: 58 / 11.6 = 5.0, there as actual minus forecast.
+	var ts: Dictionary=Stats.forecast_error([110,115,105,120,108],[100,100,100,100,100])
+	check(near(ts.mad,11.6,0.001) and near(ts.tracking_signal,-5.0,0.001),"SU4 published: MAD 11.6 and tracking signal 5.0 (minus 5.0 in our sign)")
 	var rplan=func(actions: Array, reason: String) -> Dictionary:
 		var cells: Dictionary={}
 		for i in 4:
@@ -210,7 +226,8 @@ func run() -> void:
 		for key in spec.answer.cells:
 			var acc=spec.answer.cells[key].accept[0]
 			cells[key]=(float(acc.min)+float(acc.max))/2.0 if acc is Dictionary else acc
-			bad[key]=0.0 if acc is Dictionary else "Z"
+			# any option the answer does not accept, as a player would pick it
+			bad[key]=0.0 if acc is Dictionary else spec.columns.filter(func(c): return c.id==key.get_slice(".",1))[0].choices.filter(func(o): return not o.id in spec.answer.cells[key].accept)[0].id
 		var order: Array=spec.rows.map(func(r): return r.id)
 		if spec.has("rank"): order=spec.answer.rank.accept[0].duplicate()
 		var reverse: Array=order.duplicate()
@@ -244,6 +261,19 @@ func run() -> void:
 	for v in values:
 		run_sum+=v
 		classes.append("A" if run_sum/total<=0.80+1e-9 else ("B" if run_sum/total<=0.95+1e-9 else "C"))
+	# Published example: University of Kentucky course notes, five items of $80,000, $10,000, $5,000, $3,000 and $2,000: classes A B B C C.
+	var uky: Array=[]
+	var uky_sum: float=0.0
+	for v in [80000.0,10000.0,5000.0,3000.0,2000.0]:
+		uky_sum+=v
+		uky.append("A" if uky_sum/100000.0<=0.80+1e-9 else ("B" if uky_sum/100000.0<=0.95+1e-9 else "C"))
+	check(uky==["A","B","B","C","C"],"SU2 published: the same limits give the printed classes A B B C C")
+	# Each row label states the units and price that make its value, so the learner can work it out.
+	var figures:=RegEx.create_from_string("([0-9,]+) (?:rolls |boxes )?a year at \\$([0-9.,]+)")
+	for r in m2.registers.abc.rows:
+		var f: RegExMatch=figures.search(r.label.en)
+		var v: Dictionary=m2.registers.abc.answer.cells[r.id+".value"].accept[0]
+		check(f!=null and near(float(f.get_string(1).replace(",",""))*float(f.get_string(2).replace(",","")),(v.min+v.max)/2.0,0.01),"SU2 s1: units times price gives the value of "+r.label.en)
 	check(near(total,100000.0,0.01) and classes==["A","A","B","B","C","C","C","C"],"SU2 s1: running shares 50, 80, 90, 95, ... give A A B B C C C C")
 	# Published figures: Stojanovic and Regodic, Acta Polytechnica Hungarica 14(5), 2017, table 6: mean, standard deviation, variation coefficient.
 	var printed: Dictionary={"i38":0.25,"i19":0.34,"i44":0.65,"i16":1.13}

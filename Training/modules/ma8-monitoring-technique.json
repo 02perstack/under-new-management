@@ -75,6 +75,14 @@
 			"url": "https://www.mdpi.com/2072-666X/13/10/1644",
 			"jurisdiction": "China",
 			"checked": "2026-12-21"
+		},
+		{
+			"cite": "Assis, R. and Marques, P. C. (Lusófona University and Polytechnic Institute of Lisbon), A Dynamic Methodology for Setting Up Inspection Time Intervals in Conditional Preventive Maintenance, Applied Sciences 11(18), article 8715, 2021, sections 2.1, 2.2 and 3",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.mdpi.com/2076-3417/11/18/8715",
+			"jurisdiction": "Portugal",
+			"checked": "2026-12-23"
 		}
 	],
 	"scope": {
@@ -98,6 +106,10 @@
 			{
 				"en": "Each failure counts once with the same cost whenever it is missed, and each technique's warning time is treated as fixed for the whole machine.",
 				"es": "Cada fallo cuenta una vez con el mismo coste cuando no se detecta, y el tiempo de aviso de cada técnica se trata como fijo para toda la máquina."
+			},
+			{
+				"en": "Published examples checked: the rail inspection costs (Vatn) and usable warning, 500 h less 50 h to act is 450 h (Assis and Marques). No published example was found for the yearly cost of each technique; it is this module's own sum.",
+				"es": "Ejemplos publicados comprobados: los costes de inspección de carril (Vatn) y el aviso útil, 500 h menos 50 h para actuar son 450 h (Assis y Marques). No se encontró ejemplo publicado para el coste anual de cada técnica; es una suma propia del módulo."
 			}
 		]
 	},
@@ -526,7 +538,7 @@
 			"id": "raw_warning_not_usable",
 			"title": {"en": "Warning time is usable time", "es": "El tiempo de aviso es tiempo útil"},
 			"explain": {"en": "The repair needs its own lead time. A technique that warns 3 or 6 weeks ahead may leave no usable warning at all.", "es": "La reparación necesita su propio tiempo de anticipación. Una técnica que avisa con 3 o 6 semanas puede no dejar ningún aviso útil."},
-			"exposed_by": ["s1"],
+			"exposed_by": ["s1", "f1"],
 			"detect": {"any": [{"metric": "misconception.raw_warning_not_usable", "eq": true}]}
 		},
 		{
@@ -552,9 +564,10 @@
 			],
 			"detect": {
 				"any": [
-					{"metric": "misconception.interval_ignored", "eq": true},
-					{"metric": "crit.safety", "eq": false},
-					{"metric": "crit.output", "eq": false}
+					{
+						"metric": "misconception.interval_ignored",
+						"eq": true
+					}
 				]
 			}
 		}
@@ -642,7 +655,8 @@
 				{"id": "terminal", "label": {"en": "Loose power terminal overheating (fire)", "es": "Borne de potencia flojo que se calienta (incendio)"}},
 				{"id": "gland", "label": {"en": "Hot water seal starting to leak (scald)", "es": "Junta de agua caliente que empieza a fugar (quemadura)"}},
 				{"id": "fan", "label": {"en": "Small cooling fan, spare on the shelf", "es": "Ventilador pequeño, con repuesto en almacén"}}
-			]
+			],
+			"answer": {"cells": {"bearing.method": {"accept": ["oil", "vib", "online"], "why": {"en": "The parts take 4 weeks. An oil sample leaves 6 weeks after the gap, a vibration round 6 and the online sensor 6. The others leave less than 4.", "es": "Los repuestos tardan 4 semanas. La muestra de aceite deja 6 semanas tras el hueco, la ronda de vibración 6 y el sensor en línea 6. Las demás dejan menos de 4."}, "errors": {"ultra": {"en": "5 weeks of warning less the 2 between checks leaves 3. That is less than the repair needs.", "es": "5 semanas de aviso menos las 2 entre revisiones dejan 3. Es menos de lo que necesita la reparación.", "misconception": "interval_ignored"}}}, "gear.method": {"accept": ["oil", "vib", "online"], "why": {"en": "The parts take 3 weeks. An oil sample leaves 4 weeks after the gap, a vibration round 3 and the online sensor 5. The others leave less than 3.", "es": "Los repuestos tardan 3 semanas. La muestra de aceite deja 4 semanas tras el hueco, la ronda de vibración 3 y el sensor en línea 5. Las demás dejan menos de 3."}, "errors": {"ultra": {"en": "4 weeks of warning less the 2 between checks leaves 2. That is less than the repair needs.", "es": "4 semanas de aviso menos las 2 entre revisiones dejan 2. Es menos de lo que necesita la reparación.", "misconception": "interval_ignored"}}}, "terminal.method": {"accept": ["thermo"], "why": {"en": "It can start a fire and the repair takes 1 week. Weekly thermography leaves 3 weeks after the gap.", "es": "Puede causar un incendio y la reparación tarda 1 semana. La termografía semanal deja 3 semanas tras el hueco."}, "errors": {"ultra": {"en": "2 weeks of warning less the 2 between checks leaves 0. That is less than the repair needs.", "es": "2 semanas de aviso menos las 2 entre revisiones dejan 0. Es menos de lo que necesita la reparación.", "misconception": "interval_ignored"}}}, "gland.method": {"accept": ["ultra"], "why": {"en": "It can scald someone and the repair takes 1 week. The ultrasound round leaves 2 weeks after the gap.", "es": "Puede escaldar a alguien y la reparación tarda 1 semana. La ronda de ultrasonidos deja 2 semanas tras el hueco."}, "errors": {"thermo": {"en": "1.5 weeks of warning less 1 week between checks leaves 0.5. That is less than the repair needs.", "es": "1,5 semanas de aviso menos 1 semana entre revisiones dejan 0,5. Es menos de lo que necesita la reparación.", "misconception": "interval_ignored"}}}}}
 		}
 	}
 }

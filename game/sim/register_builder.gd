@@ -144,6 +144,7 @@ static func check(spec: Dictionary, state: Dictionary, lang: String="en") -> Dic
 	for r in rows(spec):
 		for c in columns(spec):
 			var k: String=key(str(r.id),str(c.id))
+			if str(c.kind) in ["choice","score"] and state.cells.get(k,null)!=null: metrics["pick."+k]=state.cells[k]
 			if not answers.has(k): continue
 			var rule: Dictionary=answers[k]
 			var given=state.cells.get(k,null)

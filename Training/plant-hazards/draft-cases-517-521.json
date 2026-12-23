@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Draft site-emergency, change and contractor scenarios (#517-#521). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and checked on 2026-12-21. sim_hazard null means no report-book hazard label fits, so the scenario is not measured on the floor.",
+ "note": "Draft site-emergency, change and contractor scenarios (#517-#521). Not reviewed by a qualified person. Teaches management judgement, not a task procedure. Sources were opened and checked on 2026-12-21. sim gives the timed steps each response plays on a fresh model (game/sim/hazard_lesson.gd); the timings are the lesson's own.",
  "jurisdiction_profiles": [
   "New South Wales",
   "federal OSHA (general industry)"
@@ -39,7 +39,24 @@
       "benefit": "Todos quedan a salvo y los equipos de emergencia tienen un recuento claro de quién puede seguir dentro.",
       "cost": "El turno se detiene y los visitantes ven el proceso completo.",
       "debrief": "Contar a las personas es lo primero que necesitan los equipos de emergencia; un recuento conocido importa más que la causa de la alarma. La lista de visitantes está desactualizada, así que los anfitriones deben comprobar quién estaba con ellos e informar de cualquier ausencia."
-     }
+     },
+     "sim": [
+      [
+       0,
+       "name",
+       "wardens",
+       1
+      ],
+      [
+       5,
+       "alarm"
+      ],
+      [
+       5,
+       "evacuate",
+       20
+      ]
+     ]
     },
     {
      "id": "reroute-and-check",
@@ -54,7 +71,24 @@
       "benefit": "Todos llegan a un lugar seguro por una ruta clara, y una persona designada comprueba el recuento.",
       "cost": "El segundo punto tarda unos minutos más en llegar, y la comprobación añade tiempo.",
       "debrief": "Cambiar de punto cuando el habitual está bloqueado es defendible si una persona designada responde del recuento."
-     }
+     },
+     "sim": [
+      [
+       0,
+       "name",
+       "wardens",
+       1
+      ],
+      [
+       5,
+       "alarm"
+      ],
+      [
+       5,
+       "evacuate",
+       25
+      ]
+     ]
     },
     {
      "id": "wait-for-confirmation",
@@ -69,7 +103,18 @@
       "benefit": "Los visitantes no se molestan y la tarde mantiene su horario.",
       "cost": "Si la alarma es real, la gente sigue dentro cuando el fuego crece.",
       "debrief": "Esperar la confirmación antes de mover a la gente apuesta con el tiempo que necesita una evacuación. Nunca hay que dar por hecho que una alarma es falsa."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "alarm"
+      ],
+      [
+       15,
+       "evacuate",
+       20
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -147,6 +192,30 @@
    "basis": {
     "version": 1,
     "digest": "45c3d3f11d2d0773"
+   },
+   "sim": {
+    "run_to": 60,
+    "setup": [
+     [
+      0,
+      "route"
+     ],
+     [
+      0,
+      "ready",
+      "alarm_tested"
+     ]
+    ],
+    "facts": [
+     "inside",
+     "evacuation",
+     "away",
+     "output"
+    ],
+    "note": "Only the four crew members are in the model, not the twelve visitors. Checking the panel is played as ten minutes.",
+    "es": {
+     "note": "El modelo incluye solo a las cuatro personas del equipo, no a los doce visitantes. La comprobación del panel dura diez minutos."
+    }
    }
   },
   {
@@ -290,7 +359,7 @@
    "issue": 519,
    "title": "A storm warning and a full delivery day",
    "station": 0,
-   "sim_hazard": null,
+   "sim_hazard": "Severe weather",
    "situation": "A storm warning arrives mid-morning with deliveries due all afternoon. Trucks are loading in an open yard that has loose pallets and a tall stack of empty crates.",
    "evidence_trail": [
     "The warning gives a window of four hours from mid-afternoon, with gusts above the safe limit for the yard.",
@@ -311,7 +380,26 @@
       "benefit": "El patio queda seguro, la gente llega a casa antes del riesgo y las entregas se reprograman.",
       "cost": "Algunas entregas pasan al día siguiente.",
       "debrief": "Asegurar la planta y adelantar el turno protege a la gente donde el riesgo es mayor y dice la verdad a los clientes."
-     }
+     },
+     "sim": [
+      [
+       5,
+       "report",
+       true,
+       12
+      ],
+      [
+       20,
+       "away",
+       [
+        0,
+        1,
+        2,
+        3
+       ],
+       41
+      ]
+     ]
     },
     {
      "id": "close-and-hold",
@@ -326,7 +414,15 @@
       "benefit": "El patio queda fuera de la ventana de riesgo y los clientes conocen la hora revisada.",
       "cost": "El patio está parado durante la ventana y los clientes no están contentos.",
       "debrief": "Cerrar durante la ventana es defendible cuando el peligro no puede gestionarse en la planta en ese tiempo."
-     }
+     },
+     "sim": [
+      [
+       20,
+       "report",
+       true,
+       50
+      ]
+     ]
     },
     {
      "id": "run-as-planned",
@@ -341,7 +437,15 @@
       "benefit": "Se cumple la promesa de entrega y el cliente queda satisfecho.",
       "cost": "Camiones y personas trabajan con rachas por encima del límite en un patio sin asegurar.",
       "debrief": "La seguridad del conductor no es un control. Mandan el patio y la ventana de riesgo. El nivel de viento que detiene el trabajo conviene acordarlo antes de ese día."
-     }
+     },
+     "sim": [
+      [
+       20,
+       "report",
+       false,
+       0
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -428,6 +532,19 @@
    "basis": {
     "version": 1,
     "digest": "679fce35825fad74"
+   },
+   "sim": {
+    "run_to": 60,
+    "facts": [
+     "exposed",
+     "held",
+     "away",
+     "output"
+    ],
+    "note": "The storm window runs from minute 20 to minute 50. The yard is played as one work place, and the wind is not simulated.",
+    "es": {
+     "note": "La tormenta dura del minuto 20 al 50. El patio se representa como un puesto de trabajo y el viento no se simula."
+    }
    }
   },
   {
@@ -435,7 +552,7 @@
    "issue": 520,
    "title": "A contractor arrives with little notice",
    "station": 0,
-   "sim_hazard": null,
+   "sim_hazard": "Stored energy",
    "situation": "A maintenance contractor arrives at seven in the morning to replace a motor in the packing area. The planned job was a week away, and nobody has checked the contractor's induction or insurance.",
    "evidence_trail": [
     "A manager booked the job by phone, and no hazard information was sent in advance.",
@@ -456,7 +573,19 @@
       "benefit": "El contratista queda informado, la zona está controlada y el trabajo empieza con buen pie.",
       "cost": "El trabajo espera mientras se hacen las comprobaciones, y el contratista pierde una mañana.",
       "debrief": "Compartir los peligros y acordar el control primero evita que el contratista tenga que descubrir los riesgos durante el trabajo. En un cambio de motor, esto incluye que cada parte explique cómo se aísla y bloquea el equipo; en los lugares de trabajo bajo OSHA federal, la norma de bloqueo lo exige cuando es aplicable (en la fecha consultada)."
-     }
+     },
+     "sim": [
+      [
+       20,
+       "authorise"
+      ],
+      [
+       22,
+       "report",
+       true,
+       37
+      ]
+     ]
     },
     {
      "id": "limit-and-check",
@@ -471,7 +600,19 @@
       "benefit": "La acogida y la planificación avanzan mientras se terminan las comprobaciones.",
       "cost": "La línea funciona alrededor de un contratista al que todavía se le están haciendo las comprobaciones.",
       "debrief": "Preparar el trabajo mientras se terminan las comprobaciones es defendible solo si el contratista permanece en la parte controlada y no trabaja en el motor hasta confirmar la acogida y el seguro."
-     }
+     },
+     "sim": [
+      [
+       10,
+       "authorise"
+      ],
+      [
+       12,
+       "report",
+       true,
+       27
+      ]
+     ]
     },
     {
      "id": "trust-experience",
@@ -486,7 +627,15 @@
       "benefit": "El trabajo empieza enseguida y el motor se cambia antes de que la línea lo necesite.",
       "cost": "El contratista trabaja en una línea en marcha sin conocer los peligros ni los controles de la planta.",
       "debrief": "La experiencia en otro sitio no es una acogida. Los peligros de la planta y el control de la zona siguen por compartir."
-     }
+     },
+     "sim": [
+      [
+       2,
+       "report",
+       false,
+       17
+      ]
+     ]
     }
    ],
    "follow_up": {
@@ -506,8 +655,8 @@
      "title": "SafeWork NSW, Contractors and labour hire",
      "url": "https://www.safework.nsw.gov.au/legal-obligations/contractors-and-labour-hire",
      "version": "no date shown on the page",
-     "claim": "Site and task induction is expected, and consultation between duty holders is a legal requirement.",
-     "checked": "2026-12-21"
+     "claim": "Consultation between duty holders is a legal requirement, and the page asks for induction and site and task training for labour hire workers.",
+     "checked": "2026-12-23"
     },
     {
      "jurisdiction": "federal OSHA (general industry)",
@@ -562,8 +711,28 @@
     "stage": "draft"
    },
    "basis": {
-    "version": 1,
-    "digest": "35f983870734845c"
+    "version": 2,
+    "digest": "7f8148812b9b34aa"
+   },
+   "sim": {
+    "run_to": 45,
+    "setup": [
+     [
+      2,
+      "contractor"
+     ]
+    ],
+    "facts": [
+     "unauthorised",
+     "waited",
+     "exposed",
+     "held",
+     "output"
+    ],
+    "note": "The motor work takes 15 minutes in every response. Insurance is not in the model; the signed authorisation stands for the finished checks.",
+    "es": {
+     "note": "El trabajo del motor dura 15 minutos en todas las respuestas. El seguro no está en el modelo; la autorización firmada representa las comprobaciones terminadas."
+    }
    }
   },
   {
@@ -571,7 +740,7 @@
    "issue": 521,
    "title": "A layout moved over the weekend",
    "station": 0,
-   "sim_hazard": null,
+   "sim_hazard": "Vehicle crossing",
    "situation": "A forklift route and a pedestrian walkway were moved over the weekend by the night crew to speed up picking. No review was held before the change went live.",
    "evidence_trail": [
     "The change log has a note from the night crew but no risk assessment or sign-off.",

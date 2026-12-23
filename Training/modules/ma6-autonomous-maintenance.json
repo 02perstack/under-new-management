@@ -94,6 +94,10 @@
 			{
 				"en": "Apart from the published example, the facts are invented for teaching. Before and after periods are treated as equally busy, so their minutes can be compared. Check time is taken to cost no line time unless the case says so. In the plan task a weekly check is counted as an average share of a shift. The game's operator-care action is instant and does not reserve five minutes of a worker.",
 				"es": "Salvo el ejemplo publicado, los datos son inventados para enseñar. Los periodos antes y después se consideran igual de cargados. El tiempo de comprobación no resta tiempo de línea salvo que el caso lo diga. En la tarea del plan una comprobación semanal cuenta como una parte media de cada turno. La acción de cuidado del operario del juego es instantánea y no reserva cinco minutos de un trabajador."
+			},
+			{
+				"en": "Published example checked: the loss minutes and the four percentages. No published example was found for the net minutes saved, the share found early or the share of effective checks; they are plain differences and shares.",
+				"es": "Ejemplo publicado comprobado: los minutos perdidos y los cuatro porcentajes. No se encontró ejemplo publicado para los minutos netos ahorrados, la parte detectada pronto ni la parte de revisiones eficaces; son restas y proporciones."
 			}
 		]
 	},
@@ -943,6 +947,13 @@
 						"why": {
 							"en": "It needs a guard removed with isolation, or an electrician. It stays with a qualified technician even if it is costly.",
 							"es": "Requiere retirar un resguardo con bloqueo de energía, o un electricista. Sigue en manos de un técnico cualificado aunque salga caro."
+						},
+						"errors": {
+							"operator": {
+								"en": "The minutes lost do not decide this. The guard must come off and the drive must be isolated, so it stays with a qualified technician.",
+								"es": "Los minutos perdidos no deciden esto. Hay que quitar el resguardo y aislar el accionamiento, así que queda para un técnico cualificado.",
+								"misconception": "costly_means_operator"
+							}
 						}
 					},
 					"belt.lost": {
@@ -979,6 +990,13 @@
 						"why": {
 							"en": "It needs a guard removed with isolation, or an electrician. It stays with a qualified technician even if it is costly.",
 							"es": "Requiere retirar un resguardo con bloqueo de energía, o un electricista. Sigue en manos de un técnico cualificado aunque salga caro."
+						},
+						"errors": {
+							"operator": {
+								"en": "The minutes lost do not decide this. Only an electrician may open the cabinet.",
+								"es": "Los minutos perdidos no deciden esto. Solo un electricista puede abrir el armario.",
+								"misconception": "costly_means_operator"
+							}
 						}
 					},
 					"terminal.lost": {
@@ -1105,7 +1123,53 @@
 						"es": "Ruido nuevo: escuchar desde el puesto del operario"
 					}
 				}
-			]
+			],
+			"answer": {
+				"cells": {
+					"chain.owner": {
+						"accept": [
+							"tech"
+						],
+						"why": {
+							"en": "The guard comes off and the drive is isolated: a qualified technician, on a planned visit.",
+							"es": "Se quita el resguardo y se aísla el accionamiento: un técnico cualificado, en una visita planificada."
+						},
+						"errors": {
+							"op_shift": {
+								"en": "The minutes lost do not decide this. The guard must come off and the drive must be isolated, so it stays with a qualified technician.",
+								"es": "Los minutos perdidos no deciden esto. Hay que quitar el resguardo y aislar el accionamiento, así que queda para un técnico cualificado.",
+								"misconception": "costly_means_operator"
+							},
+							"op_week": {
+								"en": "The minutes lost do not decide this. The guard must come off and the drive must be isolated, so it stays with a qualified technician.",
+								"es": "Los minutos perdidos no deciden esto. Hay que quitar el resguardo y aislar el accionamiento, así que queda para un técnico cualificado.",
+								"misconception": "costly_means_operator"
+							}
+						}
+					},
+					"motor.owner": {
+						"accept": [
+							"tech"
+						],
+						"why": {
+							"en": "Only an electrician opens the terminal box: a qualified technician, on a planned visit.",
+							"es": "Solo un electricista abre la caja de bornes: un técnico cualificado, en una visita planificada."
+						},
+						"errors": {
+							"op_shift": {
+								"en": "The minutes lost do not decide this. Only an electrician may open the terminal box.",
+								"es": "Los minutos perdidos no deciden esto. Solo un electricista puede abrir la caja de bornes.",
+								"misconception": "costly_means_operator"
+							},
+							"op_week": {
+								"en": "The minutes lost do not decide this. Only an electrician may open the terminal box.",
+								"es": "Los minutos perdidos no deciden esto. Solo un electricista puede abrir la caja de bornes.",
+								"misconception": "costly_means_operator"
+							}
+						}
+					}
+				}
+			}
 		}
 	},
 	"rubric": {
@@ -1519,16 +1583,8 @@
 			"detect": {
 				"any": [
 					{
-						"metric": "ok.belt.owner",
-						"eq": false
-					},
-					{
-						"metric": "ok.terminal.owner",
-						"eq": false
-					},
-					{
-						"metric": "crit.safety",
-						"eq": false
+						"metric": "misconception.costly_means_operator",
+						"eq": true
 					}
 				]
 			}

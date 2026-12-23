@@ -102,6 +102,10 @@
 			{
 				"en": "Healthy readings are treated as independent and roughly normal. A late catch means the first reading over the limit leaves less than the warning time needed. Only a handful of failures are used, so the counts are rough, and a limit chosen on past failures has not been tested on new ones. An expected false alarm is a signal to check, not always a stop; the cases price each one as a stop. The warning time of each fault in the plan is given as known; in a plant it is an estimate. Everything is computed on the module's own numbers, not on the factory simulation, which has wear but no sensor readings.",
 				"es": "Las lecturas sanas se tratan como independientes y aproximadamente normales. Una detección tardía significa que la primera lectura sobre el límite deja menos del tiempo de aviso necesario. Solo se usan unos pocos fallos, así que los recuentos son aproximados, y un límite elegido con fallos pasados no se ha probado con fallos nuevos. Una falsa alarma esperada es una señal que hay que comprobar, no siempre una parada; los casos cuentan cada una como una parada. El tiempo de aviso de cada fallo del plan se da por conocido; en una planta es una estimación. Todo se calcula con los números del propio módulo, no con la simulación de la fábrica, que tiene desgaste pero no lecturas de sensores."
+			},
+			{
+				"en": "Published example checked: the 3-sigma limits and the 370 readings between false alarms. No published example was found for pricing false alarms against late catches; it is a count times a cost on this module's own numbers.",
+				"es": "Ejemplo publicado comprobado: los límites de 3 sigma y las 370 lecturas entre falsas alarmas. No se encontró ejemplo publicado para comparar el coste de falsas alarmas y detecciones tardías; es un recuento por un coste con los números del propio módulo."
 			}
 		]
 	},
@@ -1484,6 +1488,10 @@
 			"detect": {
 				"all": [
 					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
 						"metric": "crit.warning",
 						"eq": false
 					}
@@ -1506,6 +1514,10 @@
 			"detect": {
 				"all": [
 					{
+						"metric": "complete",
+						"eq": true
+					},
+					{
 						"metric": "crit.interlock",
 						"eq": false
 					}
@@ -1527,6 +1539,10 @@
 			],
 			"detect": {
 				"all": [
+					{
+						"metric": "complete",
+						"eq": true
+					},
 					{
 						"metric": "crit.suspect",
 						"eq": false

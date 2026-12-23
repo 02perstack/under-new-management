@@ -85,7 +85,7 @@ const PLANS={
 	"sa1-hierarchy-of-controls":{"sid":"s4","column":"control","text":["check","reason"],"good":[{"crossing":"engineer","lifting":"engineer","noise":"engineer","wet":"admin"},{"crossing":"eliminate","lifting":"admin","noise":"engineer","wet":"engineer"}],"unsafe":{"crossing":"admin","lifting":"engineer","noise":"engineer","wet":"engineer"}},
 	"sa2-risk-matrix":{"sid":"s4","column":"control","text":["evidence"],"score":{"mixer.sev":5,"dock.sev":5,"fumes.sev":3,"cuts.sev":2,"mixer.lik":2,"dock.lik":3,"fumes.lik":3,"cuts.lik":4},"good":[{"mixer":"engineer","dock":"engineer","fumes":"eliminate","cuts":"engineer"},{"mixer":"eliminate","dock":"engineer","fumes":"admin","cuts":"engineer"}],"unsafe":{"mixer":"admin","dock":"engineer","fumes":"eliminate","cuts":"engineer"}},
 	"sa4-human-performance-learning":{"sid":"a1","column":"action","text":["proof","owner"],"good":[{"alarm":"fix","cabin":"remove","board":"indicator","cut":"assess"},{"alarm":"fix","cabin":"close","board":"indicator","cut":"assess"}],"unsafe":{"alarm":"remind","cabin":"remove","board":"indicator","cut":"assess"}},
-	"sa3-job-safety-analysis":{"sid":"s4","column":"control","text":["step","check"],"good":[{"meet":"separate","lift":"trolley","stack":"trolley"},{"meet":"retime","lift":"deliver","stack":"rule"}],"unsafe":{"meet":"rule","lift":"trolley","stack":"trolley"}},
+	"sa3-job-safety-analysis":{"sid":"s4","column":"control","text":["step","check"],"score":{"meet.basis":"watched","lift.basis":"asked","stack.basis":"asked"},"good":[{"meet":"separate","lift":"trolley","stack":"trolley"},{"meet":"retime","lift":"deliver","stack":"rule"}],"unsafe":{"meet":"rule","lift":"trolley","stack":"trolley"}},
 }
 
 func plan_response(m: Dictionary, id: String, controls: Dictionary) -> Dictionary:
@@ -251,7 +251,7 @@ func run() -> void:
 		check(Module.module_issue(m)=="" and m.kind=="method_module" and not Module.is_reviewed(m),id+": valid and still a draft")
 		check(Module.review_label(m,"en")==Walk.label_of(m) and m.title.en.contains("draft, not reviewed"),id+": says draft, not reviewed")
 		check(Module.spanish_gaps(m).is_empty(),id+": Spanish for every text "+str(Module.spanish_gaps(m).slice(0,3)))
-		check(Module.sourced(m) and m.sources.all(func(s): return s.status=="confirmed" and str(s.url).begins_with("https://") and s.checked=="2026-12-21") and m.disagreements.size()>=2,id+": three or more recorded sources and where they disagree")
+		check(Module.sourced(m) and m.sources.all(func(s): return s.status=="confirmed" and str(s.url).begins_with("https://") and s.checked>="2026-12-21") and m.disagreements.size()>=2,id+": three or more recorded sources and where they disagree")
 		check(id.begins_with("sa4") or (JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not in scope")),id+": legal basis not reviewed, law out of scope")
 		check(m.scenarios.size()>=(3 if m.tier=="A" else 2 if m.tier=="B" else 1),id+": scenarios for its tier")
 		check(m.outcomes.map(func(o): return o.bloom).has("create") and m.outcomes.map(func(o): return o.bloom).has("evaluate"),id+": outcomes reach evaluate and create")
@@ -292,18 +292,23 @@ func run() -> void:
 	var report: Dictionary=Module.scenario(sa4,"r1")
 	check(report.brief.en.contains("15 people") and report.brief.en.contains("180") and JSON.stringify(report.sheet).contains("39 consecutive days"),"SA4: the report's printed figures")
 	var traced: Dictionary=right_response(sa4,"r1")
-	traced.state.cells["f_board.failure"]="fatigue"
-	check(Rubric.misconceptions(sa4,play(sa4,{"r1":traced}),"en").any(func(x): return x.id=="frontline_cause"),"SA4: a finding traced to the wrong failure is named")
+	traced.state.cells["f_board.failure"]="operators"
+	check(Rubric.misconceptions(sa4,play(sa4,{"r1":traced}),"en").any(func(x): return x.id=="frontline_cause"),"SA4: a finding blamed on the front line is named")
 	# SA1: the module's numbers are the hazard model's own.
 	var g: Dictionary=Hazards.KINDS.guarding.controls
 	check(int(g.interlock.reduction)==85 and int(g.guard_check.reduction)==35 and int(g.interlock.cost)==1500,"SA1 s1 uses the sim's guarding controls")
 	check(Hazards.residual({"kind":"guarding","controls":["interlock"]})==15 and Hazards.residual({"kind":"guarding","controls":["guard_check"]})==65,"SA1 s1 residuals equal hazards.residual")
 	check(Hazards.residual({"kind":"noise","controls":["enclosure","quiet_rota"]})==28 and int(Hazards.KINDS.noise.controls.enclosure.cost)==2200,"SA1 s2 combined residual 28 equals hazards.residual (controls multiply)")
 	check(Hazards.residual({"kind":"dust","controls":["extraction","wet_method"]})==18,"SA1 follow-up combined residual 18 equals hazards.residual")
+	# Published: University of Waterloo, Chapter 6 slides (28 Oct 2014), slide 11: two filters of 85% in series stop 97.75%.
+	var filters: float=Hazards.residual({"kind":"guarding","controls":["interlock"]})/100.0
+	check(is_equal_approx(snappedf(100.0*(1.0-filters*filters),0.01),97.75),"SA1: remaining shares multiply, as in the printed two-filter example")
+	check(JSON.stringify(sa1.scenarios[0].sheet).contains("85%") and JSON.stringify(sa1.scenarios[0].sheet).contains("35%"),"SA1 s1 shows the two reductions it asks the player to use")
 	check(4*Hazards.residual({"kind":"guarding","controls":["interlock"]})*480/100==288 and 3*40*2400/100==2880 and 5*18*1440/100==1296,"SA1 exposure index arithmetic matches the sim's dose formula")
 	# Wrong answers get their own explanation and are named.
 	var slip: Dictionary=Module.check_task(sa1,"s2",{"values":{"residual_both":10}},"en")
 	check(slip.metrics["misconception.reductions_add"] and slip.items[0].explain.contains("40% x 70% = 28%"),"SA1: adding percentages is named")
+	for wrong in [-10,0]: check(Module.check_task(sa1,"f1",{"values":{"residual_both":wrong}},"en").metrics["misconception.reductions_add"],"SA1 f1: adding 70 and 40 is named at %d" % wrong)
 	slip=Module.check_task(sa1,"s1",{"values":{"exposure_check":288}},"en")
 	check(slip.metrics["misconception.admin_as_good_as_design"],"SA1: a check scored like a guard is named")
 	var ppe: Dictionary=right_response(sa1,"s3")
@@ -331,6 +336,7 @@ func run() -> void:
 	check(ranges.filter(func(r): return r>=int(Module.scenario(sa2,"s3").data.threshold)).size()==2,"SA2 s3 data: exactly two hazards with a range of 8 or more")
 	slip=Module.check_task(sa2,"s3",{"values":{"range_h2":0}},"en")
 	check(slip.metrics["misconception.average_hides_disagreement"],"SA2: trusting the mean is named")
+	for wrong in [{"range_h2":13.33},{"count_discuss":5}]: check(Module.check_task(sa2,"s3",{"values":wrong},"en").metrics["misconception.average_hides_disagreement"],"SA2: judging by the mean is named "+str(wrong))
 	slip=Module.check_task(sa2,"s1",{"values":{"first_severity":1}},"en")
 	check(slip.metrics["misconception.one_number"],"SA2: equal scores treated as equal risks is named")
 	var stored: Dictionary=right_response(sa2,"s2")
@@ -366,6 +372,12 @@ func run() -> void:
 	hidden=right_response(sa3,"s2")
 	hidden.state.cells["refill.level"]=5
 	check(Rubric.misconceptions(sa3,play(sa3,{"s2":hidden}),"en").any(func(x): return x.id=="ppe_only"),"SA3: PPE-only controls are named")
+	hidden=right_response(sa3,"s1")
+	hidden.state.cells["lift.level"]=1
+	check(Module.check_task(sa3,"s1",hidden,"en").metrics["ok.lift.level"] and Rubric.misconceptions(sa3,play(sa3,{"s1":hidden}),"en").is_empty(),"SA3: removing the lift is accepted, not called PPE-only")
+	var signed: Dictionary=right_response(sa3,"s4")
+	signed.state.cells["stack.basis"]="old"
+	check(Module.check_task(sa3,"s4",signed,"en").metrics["crit.fatal"] and Rubric.misconceptions(sa3,play(sa3,{"s4":signed}),"en").map(func(x): return x.id)==["old_form"],"SA3: a step copied from the old signed analysis is named, whatever the controls")
 	# Real consequence: the stored-energy hazard injures through the sim's exposure when no control is fitted.
 	var game3=Model.new()
 	game3.start_business(1)
@@ -406,7 +418,7 @@ func plant_hazards_2() -> void:
 		var plan: Dictionary=PLANS_2[id]
 		check(Module.sourced(m) and Module.review_label(m,"en")==Walk.label_of(m) and not Module.is_reviewed(m),id+": three sources, research-based and not reviewed")
 		check(m.title.en.ends_with("(draft, not reviewed)") and m.title.es.ends_with("(borrador, sin revisar)") and Module.spanish_gaps(m).is_empty(),id+": titled a draft, every text in Spanish "+str(Module.spanish_gaps(m).slice(0,3)))
-		check(m.sources.any(func(s): return s.jurisdiction=="New South Wales") and m.sources.any(func(s): return s.type=="law" and s.jurisdiction=="United States (federal OSHA)") and m.sources.all(func(s): return s.checked=="2026-12-21") and not m.disagreements.is_empty(),id+": New South Wales and federal OSHA texts, dated, with disagreements")
+		check(m.sources.any(func(s): return s.jurisdiction=="New South Wales") and m.sources.any(func(s): return s.type=="law" and s.jurisdiction=="United States (federal OSHA)") and m.sources.all(func(s): return s.checked=="2026-12-21" or (id.begins_with("wa11") and s.checked=="2026-12-23")) and not m.disagreements.is_empty(),id+": New South Wales and federal OSHA texts, dated, with disagreements")
 		check(JSON.stringify(m.scope).contains("Not reviewed by a qualified person") and JSON.stringify(m.scope).contains("not a work"),id+": not reviewed, not a work procedure")
 		var all: Dictionary={}
 		for s in m.scenarios+[m.follow_up_case]:
@@ -429,6 +441,23 @@ func plant_hazards_2() -> void:
 	var wa: Dictionary=load_module("wa11-mobile-plant-and-people")
 	check(Module.check_task(wa,"s2",{"values":{"low":66,"high":72,"over":6}},"en").items.all(func(i): return i.ok),"WA11: the report's printed heights")
 	check(Module.check_task(wa,"s2",{"values":{"low":59.5}},"en").metrics.get("misconception.forgets_lift",false),"WA11: leaving out the carry height is explained")
+	# SafeWork NSW pallet racking guide, as printed: a brace at most 10 mm out over 1 m, formal inspections at most 12 months apart.
+	# University of Queensland guideline, clause 14: no stock is taken off until a competent person has assessed the damage.
+	var walk: Dictionary=Module.scenario(wa,"r1")
+	check(JSON.stringify(walk.sheet).contains("10 mm out over a 1 m") and walk.imperfect.en.contains("at least every 12") and 4*1150>4000 and 3*1150<=4000,"WA11: the racking limits, and four pallets overload the bay where three do not")
+	for given in [["bent.act","unload",false],["bent.act","stop",true],["brace.act","use",false],["slight.act","use",true]]:
+		var seen: Dictionary=right_response(wa,"r1")
+		seen.state.cells[given[0]]=given[1]
+		check(Module.check_task(wa,"r1",seen,"en").metrics["ok."+given[0]]==given[2],"WA11 racking: %s %s" % [given[0],given[1]])
+	# SA7: 29 CFR 1910.147(b) and (d)(5): energy left behind one locked switch is found, and each kind is named when missed.
+	var press: Dictionary=load_module("sa7-energy-isolation")
+	for source in ["oil","ram","air","spring","die"]:
+		var walked: Dictionary=right_response(press,"e1")
+		walked.state.cells[source+".left"]="held"
+		check(Module.check_task(press,"e1",walked,"en").metrics.get("misconception.main_switch_is_all",false),"SA7: the missed energy is shown: "+source)
+	# SA24: NSW plant code 4.1: guarding is as hard to bypass as is reasonably practicable. A beaten design is never accepted.
+	var guards: Dictionary=Module.register_spec(load_module("sa24-machine-guarding"),"b1").answer.cells
+	for design in ["fixed","simple","coded","stop"]: check((guards[design+".result"].accept==["beaten"])==(guards[design+".use"].accept==["again"]),"SA24: a design that was beaten is changed and tested again: "+design)
 	# SA26 published sum: Yale fall clearance sample, 6 + 3 1/2 + 6 + 3 = 18 1/2 ft, and 14 1/2 ft with a retractable line.
 	var ht: Dictionary=load_module("sa26-work-at-height")
 	check(Module.check_task(ht,"s2",{"values":{"lanyard":18.5,"retract":14.5,"short":2.5}},"en").items.all(func(i): return i.ok),"SA26: the printed clearance figures")
