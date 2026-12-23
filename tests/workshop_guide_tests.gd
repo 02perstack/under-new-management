@@ -26,6 +26,7 @@ func verify() -> void:
 	assert(game.opening_shift.workshop_guide.notes.is_empty() and game.ghost.s.workshop_guide.notes.is_empty())
 	await process_frame
 	assert(guide.visible and guide.note_button.text=="Record prediction")
+	await spanish_card(guide,"No hay kits eléctricos disponibles.","Registrar la predicción")
 	guide.note_button.pressed.emit()
 	var dialog=find_dialog(game,"Prediction")
 	assert(dialog!=null)
@@ -51,6 +52,7 @@ func verify() -> void:
 	assert(game.model.s.minute==72 and game.ghost.s.minute==72 and not game.running,"Outage pause fires even during fast-forward.")
 	await process_frame
 	assert(guide.heading.text=="Assembly outage" and guide.note_button.text=="Record recovery")
+	await spanish_card(guide,"El montaje está parado hasta el minuto 92.","Registrar la recuperación")
 	guide.note_button.pressed.emit()
 	dialog=find_dialog(game,"Recovery")
 	dialog.get_child(0).get_child(1).text="Watch the Assembly queue and keep kit purchasing delegated."
@@ -322,3 +324,12 @@ func verify_changeover_practice(game) -> void:
 		library.canceled.emit()
 		await process_frame
 	L.select_locale("en")
+
+## The card is written by the game, not read from the case, so it needs its own Spanish (17B).
+func spanish_card(guide, start: String, button: String) -> void:
+	L.select_locale("es")
+	await process_frame
+	assert(guide.instruction.text.begins_with(start) and guide.note_button.text==button,guide.instruction.text+" | "+guide.note_button.text)
+	for english in ["Predict","kits are","is due","Inspect","offline"]: assert(not guide.instruction.text.contains(english),guide.instruction.text)
+	L.select_locale("en")
+	await process_frame

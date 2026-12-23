@@ -229,7 +229,11 @@ static func render(ctx: Dictionary) -> void:
 		show_result(ctx,feedback,result)
 	var add_check:=func(answer: Callable):
 		var last_question: bool=checking and ctx.check.at+1==m.scenarios.size()
-		var check: Button=button(L.t("Check my answer" if not checking else ("See what I can already do" if last_question else "Next question")),"CheckButton",body,func(): submit.call(answer.call()))
+		var check: Button=button(L.t("Check my answer" if not checking else ("See what I can already do" if last_question else "Next question")),"CheckButton",body,func():
+			var response: Dictionary=answer.call()
+			if response.get("refused","")=="": return submit.call(response)
+			clear(feedback)
+			label(response.refused,feedback).name="Refused")
 		check.size_flags_horizontal=Control.SIZE_FILL
 	var plots: Array=[] # above the answer, so that the work and the chart are seen together
 	var draw_plots:=func(response: Dictionary):
@@ -258,8 +262,14 @@ static func render(ctx: Dictionary) -> void:
 				box.accessibility_name=Text.pick(item.label,lang())
 				row.add_child(box)
 				boxes[str(item.id)]=box
+				box.focus_exited.connect(func(): # the player sees what was read
+					var read: Variant=L.typed_number(box.text)
+					if read!=null: box.text=L.typed_text(read))
 				if not plots.is_empty(): box.text_changed.connect(func(_text): draw_plots.call(typed_now.call()))
-			add_check.call(typed_now)
+			add_check.call(func():
+				for box in boxes.values():
+					if box.text.strip_edges()!="" and L.typed_number(box.text)==null: return {"refused":"%s: %s" % [box.accessibility_name,L.number_help(box.text)]}
+				return typed_now.call())
 		"register":
 			if task.has("criteria"):
 				label(L.t("How your plan is scored"),body,false)
@@ -272,7 +282,9 @@ static func render(ctx: Dictionary) -> void:
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
 			if task.has("stream"): show_stream(ctx,task.stream,table)
 			if not plots.is_empty(): table.changed.connect(func(): draw_plots.call({"state":table.state}))
-			if checking: add_check.call(func(): return {"state":table.state})
+			if checking: add_check.call(func():
+				var told: String=table.take_refusal()
+				return {"state":table.state} if told=="" else {"refused":told})
 			elif task.has("criteria"):
 				var keep:=Button.new()
 				keep.name="SaveWork"

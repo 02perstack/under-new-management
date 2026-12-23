@@ -17,6 +17,7 @@ func run() -> void:
 		quit(1)
 		return
 	words()
+	missing_material()
 	held_for_the_player()
 	holding_has_limits()
 	await from_a_new_game()
@@ -64,6 +65,21 @@ func words() -> void:
 	for english in ["promise","asked for","Cutting","Assembly","Inspection","Customer","cuts the","arrived"]:
 		check(not text.contains(english),"Spanish has no \"%s\": %s" % [english,text])
 	L.select_locale("en")
+
+## A route may start at Assembly. Its material is still missing until it is there.
+func missing_material() -> void:
+	var m=Model.new()
+	var job: Dictionary=m.s.jobs[0]
+	job.merge({"route":[1,2],"route_index":0,"stage":1,"status":"Backlog"},true)
+	m.s.cash=0 # without a supply record, cash buys the material
+	var short: String=OrderPath.text(m,job)
+	check(not m.material_ready(job) and short.contains("[>] Material") and short.contains("[ ] Assembly") and not short.contains("[x]"),"missing material is not ticked on a route that starts at Assembly: "+short)
+	m.s.cash=99999
+	var ready: String=OrderPath.text(m,job)
+	check(ready.contains("[x] Material") and ready.contains("[>] Assembly"),"with its material the order stands at Assembly: "+ready)
+	job.merge({"route_index":1,"stage":2,"status":"Waiting"},true)
+	m.s.cash=0 # without a supply record, cash buys the material
+	check(OrderPath.text(m,job).contains("[x] Assembly"),"an order on its way keeps its ticks when the stock runs out")
 
 func held_for_the_player() -> void:
 	var auto=Model.new()

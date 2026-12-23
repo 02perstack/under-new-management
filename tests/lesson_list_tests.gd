@@ -209,6 +209,9 @@ func report_offer() -> void:
 	check(List.for_cause(model,"breakdown").id=="hp9-operator-early-fault-finding","a passed lesson makes way for the next")
 	set_practised({"ma12-mtbf-mttr/passed":"2026-12-01","hp9-operator-early-fault-finding/passed":"2026-12-01"})
 	check(List.for_cause(model,"breakdown").is_empty(),"nothing is offered when all are passed")
+	check(List.for_cause(model,"wait").id=="le2-eight-wastes","a wait offers the wastes first")
+	set_practised({"le2-eight-wastes/passed":"2026-12-01","le13-takt-line-balancing/passed":"2026-12-01"})
+	check(List.for_cause(model,"wait").id=="le19-go-and-see","and then the walk to the waiting order")
 	for station in stations: station.broken=false
 	job.status="Backlog"
 	job.stage=0

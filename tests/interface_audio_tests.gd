@@ -154,6 +154,21 @@ func order_events() -> void:
 	check(kinds(signals.watch())==["risk"],"an order that cannot make its promise is flagged")
 	model.s.minute+=1
 	check(signals.watch().is_empty(),"the risk is flagged once")
+	# Without credit too: two places, and the stamp names the cash the third line used to name.
+	signals.effects=[]
+	signals.told={}
+	var terms: Dictionary=model.s.finance
+	model.s.erase("finance")
+	signals.watch()
+	model.s.finance=terms
+	var stamped: Array=signals.floor_news().filter(func(item): return item.kind=="delivered")
+	check(stamped.size()==1 and stamped[0].text.begins_with("ON TIME") and stamped[0].text.contains(" · +$"),"the door stamp names order and cash: "+str(stamped))
+	signals.effects=signals.effects.filter(func(item): return item.kind=="delivered")
+	signals.update_notice()
+	check(signals.effects.size()>0 and not signals.notice.visible,"no third line says it again")
+	signals.effects=[]
+	signals.told={}
+	signals.watch()
 	game.reduced_motion=true
 	var event: Dictionary=signals.effects.back()
 	signals.now_ms=int(event.since)+2900

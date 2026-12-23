@@ -51,6 +51,26 @@ func run() -> void:
 		for failure in failures: print("FAIL: "+failure)
 	quit(0 if failures.is_empty() else 1)
 
+## #62: at 844x390 the words under the key figures are on the first screen, and so is the result; a larger window keeps its order.
+func phone_figures(which: String) -> void:
+	var panels=game.session_panels
+	for lang in ["en","es"]:
+		L.select_locale(lang)
+		root.size=Vector2i(844,390)
+		await settle()
+		game.show_report()
+		for frame in 6: await process_frame
+		var fold: float=game.report_scroll.get_global_rect().end.y
+		var words: Array=panels.report_totals.find_children("Caption","Label",true,false)
+		check(words.size()>=3 and words.all(func(word): return word.is_visible_in_tree() and word.get_global_rect().end.y<=fold),"%s, %s: the words under the figures are above the fold (%s): %s" % [which,lang,fold,words.map(func(word): return [word.text,word.get_global_rect().end.y])])
+		check(panels.comparison.get_node("ShiftVerdict").get_global_rect().end.y<=fold,"%s, %s: and so is the result (%s): %s" % [which,lang,fold,panels.comparison.get_node("ShiftVerdict").get_global_rect().end.y])
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	await settle()
+	game.show_report()
+	await settle()
+	check(panels.comparison.get_parent()==game.report_scroll.get_child(0) and panels.comparison.get_global_rect().end.y<=panels.report_totals.get_global_rect().position.y,which+": a full window keeps the result above the figures")
+
 func first_shift() -> void:
 	game.shell.start_guide()
 	game.fork_baseline()
@@ -68,9 +88,11 @@ func first_shift() -> void:
 	var again: String="Play it again with a different question"
 	check(link(again)!=null and not link(again).visible and not game.find_child("TryDifferentDecision",true,false).visible,"a missed promise offers one way to play again, not three")
 	check(not game.hud.shift_complete_message().contains("orange button"),"the status line does not promise a next step")
+	await phone_figures("a missed promise")
 	finish(true)
 	game.show_report()
 	await settle()
+	await phone_figures("every promise kept")
 	check(panels.primary_action.visible and panels.primary_action.text=="Next: The Rush Order","every promise kept: the main action leads on, not "+panels.primary_action.text)
 	check(game.report_replay.visible and game.report_replay.theme_type_variation!="AccentButton","Replay is still there, quieter")
 	check(link(again).visible,"every promise kept: another question is the replay worth having")

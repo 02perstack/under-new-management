@@ -132,7 +132,8 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	shell.menu_box.add_child(supplier)
 	# Read the controls when a button is pressed, not now.
 	var choices=func() -> Dictionary:
-		var chosen: Dictionary={"price":price.text.to_int() if price.text.is_valid_int() else price.text,"quality_spend":Model.FIXTURE_COST if fixture.button_pressed else 0,
+		var asked: Variant=L.typed_whole(price.text)
+		var chosen: Dictionary={"price":price.text if asked==null else asked,"quality_spend":Model.FIXTURE_COST if fixture.button_pressed else 0,
 			"capacity_change":[],"markets":range(boxes.size()).filter(func(m): return boxes[m].button_pressed)}
 		if upgrade.selected>0: chosen.capacity_change.append({"action":"upgrade","station":upgrade.get_selected_metadata()})
 		return chosen
@@ -160,8 +161,10 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	seed_field.text=str(market.class_seed)
 	shell.menu_box.add_child(seed_field)
 	shell.add_action(L.t("Restart from the same opening"),func():
-		if market.step==0: open(shell,true,"",seed_field.text.to_int())
-		else: start_over(shell,seed_field.text.to_int()),busy)
+		var asked: Variant=L.typed_whole(seed_field.text)
+		var wanted: int=0 if asked==null else asked
+		if market.step==0: open(shell,true,"",wanted)
+		else: start_over(shell,wanted),busy)
 
 ## Nothing on disk changes until the new market runs, so closing the game first still offers the old one.
 static func start_over(shell, class_seed: int=0) -> void:
