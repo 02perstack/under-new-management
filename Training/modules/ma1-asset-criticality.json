@@ -102,6 +102,10 @@
 			{
 				"en": "Where the method stops working: a weighted sum can bury a rare fatal failure, ignores standby machines, spare-part lead time and knock-on stops, and goes out of date when the line changes. Legal inspections and mandatory safety work are not ranked; they are done.",
 				"es": "Dónde deja de servir el método: una suma ponderada puede enterrar un fallo mortal poco frecuente, ignora máquinas de reserva, plazos de repuestos y paradas encadenadas, y caduca cuando cambia la línea. Las inspecciones legales y el trabajo de seguridad obligatorio no se ordenan: se hacen."
+			},
+			{
+				"en": "Published examples checked: the pairwise weights and the 66,000 NOK cost of one failure. No published example was found for the 4-3-2-1 score or for the loss from where service hours go; they are plain products and sums on this module's own numbers.",
+				"es": "Ejemplos publicados comprobados: los pesos por pares y el coste de un fallo de 66.000 NOK. No se encontró ejemplo publicado para la puntuación 4-3-2-1 ni para la pérdida según adónde van las horas de servicio; son productos y sumas con los números del propio módulo."
 			}
 		]
 	},
@@ -1869,11 +1873,11 @@
 					},
 					"hoist.repair": {
 						"accept": [
-							3
+							4
 						],
 						"why": {
-							"en": "Chain hoist, repair cost: the sheet's facts fit 3 ($1,000-2,999).",
-							"es": "Polipasto de cadena, coste de reparación: los datos de la ficha corresponden a 3 ($1.000-2.999)."
+							"en": "Chain hoist, repair cost: the sheet's facts fit 4 ($3,000-9,999).",
+							"es": "Polipasto de cadena, coste de reparación: los datos de la ficha corresponden a 4 ($3.000-9.999)."
 						}
 					},
 					"mixer.safety": {
@@ -1896,11 +1900,12 @@
 					},
 					"mixer.quality": {
 						"accept": [
-							5
+							5,
+							4
 						],
 						"why": {
-							"en": "Mixer, quality: the sheet's facts fit 5 (a defect could hurt the customer).",
-							"es": "Mezcladora, calidad: los datos de la ficha corresponden a 5 (un defecto podría dañar al cliente)."
+							"en": "Mixer, quality: a bad lot could reach a customer, which fits 4. Score 5 if you judge that a wrong mix could hurt that customer.",
+							"es": "Mezcladora, calidad: un lote malo podría llegar al cliente, lo que corresponde a 4. Pon 5 si juzgas que una mezcla errónea podría dañar a ese cliente."
 						}
 					},
 					"mixer.repair": {
@@ -1962,14 +1967,6 @@
 						[
 							"furnace",
 							"robot",
-							"lathe",
-							"mixer",
-							"hoist",
-							"printer"
-						],
-						[
-							"furnace",
-							"robot",
 							"hoist",
 							"lathe",
 							"mixer",
@@ -1981,14 +1978,6 @@
 							"robot",
 							"hoist",
 							"mixer",
-							"printer"
-						],
-						[
-							"furnace",
-							"lathe",
-							"robot",
-							"mixer",
-							"hoist",
 							"printer"
 						],
 						[
@@ -2019,8 +2008,8 @@
 					"top": 4,
 					"match": "order",
 					"why": {
-						"en": "Furnace 46, robot 33, lathe 32, hoist 31, mixer 29, printer 12. Robot, lathe and hoist are within 2 points, so any order of the middle three is defensible, but the hours they get differ.",
-						"es": "Horno 46, robot 33, torno 32, polipasto 31, mezcladora 29, impresora 12. Robot, torno y polipasto difieren en 2 puntos, así que cualquier orden de los tres centrales es defendible, pero las horas que reciben difieren."
+						"en": "Furnace 46, robot 32 or 33, lathe 30 to 32, hoist 32, mixer 27 to 29, printer 12. Robot, lathe and hoist are within 3 points, so any order of the middle three is defensible, but the hours they get differ.",
+						"es": "Horno 46, robot 32 o 33, torno 30 a 32, polipasto 32, mezcladora 27 a 29, impresora 12. Robot, torno y polipasto difieren en 3 puntos como mucho, así que cualquier orden de los tres centrales es defendible, pero las horas que reciben difieren."
 					}
 				}
 			}
@@ -2161,21 +2150,21 @@
 					},
 					"autoclave.output": {
 						"accept": [
-							3,
 							4
 						],
 						"why": {
-							"en": "Autoclave, output: the sheet's facts fit 3 ($300-599 an hour) or 4 ($600-999 an hour).",
-							"es": "Autoclave, producción: los datos de la ficha corresponden a 3 ($300-599 por hora) o 4 ($600-999 por hora)."
+							"en": "Autoclave, output: $700 an hour fits 4 ($600-999 an hour).",
+							"es": "Autoclave, producción: $700 por hora corresponde a 4 ($600-999 por hora)."
 						}
 					},
 					"autoclave.quality": {
 						"accept": [
-							4
+							4,
+							5
 						],
 						"why": {
-							"en": "Autoclave, quality: the sheet's facts fit 4 (bad product could reach a customer).",
-							"es": "Autoclave, calidad: los datos de la ficha corresponden a 4 (un producto malo podría llegar al cliente)."
+							"en": "Autoclave, quality: a bad result could reach a patient, which fits 4. Score 5 if you judge that it could hurt them.",
+							"es": "Autoclave, calidad: un mal resultado podría llegar a un paciente, lo que corresponde a 4. Pon 5 si juzgas que podría dañarlo."
 						}
 					},
 					"autoclave.repair": {
@@ -2207,11 +2196,12 @@
 					},
 					"fridge.quality": {
 						"accept": [
-							5
+							5,
+							4
 						],
 						"why": {
-							"en": "Vaccine fridge, quality: the sheet's facts fit 5 (a defect could hurt the customer).",
-							"es": "Nevera de vacunas, calidad: los datos de la ficha corresponden a 5 (un defecto podría dañar al cliente)."
+							"en": "Vaccine fridge, quality: patients could receive spoiled doses. Score 4 for a bad product that reaches a patient, or 5 for one that could hurt them.",
+							"es": "Nevera de vacunas, calidad: los pacientes podrían recibir dosis estropeadas. Pon 4 por un producto malo que llega al paciente o 5 por uno que podría dañarlo."
 						}
 					},
 					"fridge.repair": {
@@ -2225,30 +2215,31 @@
 					},
 					"mri.safety": {
 						"accept": [
-							2
+							2,
+							1
 						],
 						"why": {
-							"en": "MRI scanner, safety: the sheet's facts fit 2 (first aid).",
-							"es": "Resonancia magnética, seguridad: los datos de la ficha corresponden a 2 (primeros auxilios)."
+							"en": "MRI scanner, safety: no injury is likely, and any would be minor. Score 1 or 2.",
+							"es": "Resonancia magnética, seguridad: es improbable una lesión y, si la hay, sería leve. Pon 1 o 2."
 						}
 					},
 					"mri.output": {
 						"accept": [
-							4,
-							5
+							4
 						],
 						"why": {
-							"en": "MRI scanner, output: the sheet's facts fit 4 ($600-999 an hour) or 5 ($1,000 an hour or more).",
-							"es": "Resonancia magnética, producción: los datos de la ficha corresponden a 4 ($600-999 por hora) o 5 ($1.000 por hora o más)."
+							"en": "MRI scanner, output: $800 an hour fits 4 ($600-999 an hour).",
+							"es": "Resonancia magnética, producción: $800 por hora corresponde a 4 ($600-999 por hora)."
 						}
 					},
 					"mri.quality": {
 						"accept": [
+							2,
 							3
 						],
 						"why": {
-							"en": "MRI scanner, quality: the sheet's facts fit 3 (scrap of a lot).",
-							"es": "Resonancia magnética, calidad: los datos de la ficha corresponden a 3 (desecho de un lote)."
+							"en": "MRI scanner, quality: a repeat scan is rework, which fits 2. Score 3 if you count the whole scan as lost.",
+							"es": "Resonancia magnética, calidad: repetir la prueba es retrabajo, lo que corresponde a 2. Pon 3 si cuentas toda la prueba como perdida."
 						}
 					},
 					"mri.repair": {
@@ -2315,8 +2306,8 @@
 					"top": 2,
 					"match": "set",
 					"why": {
-						"en": "Autoclave 39 and vaccine fridge 37 lead. The scanner scores 31 because it costs money, not people.",
-						"es": "Autoclave 39 y nevera de vacunas 37 van primero. El escáner puntúa 31 porque cuesta dinero, no personas."
+						"en": "Autoclave 39 to 41 and vaccine fridge 35 to 37 lead. The scanner scores 25 to 31 because it costs money, not people.",
+						"es": "Autoclave 39 a 41 y nevera de vacunas 35 a 37 van primero. El escáner puntúa 25 a 31 porque cuesta dinero, no personas."
 					}
 				}
 			}
@@ -2835,9 +2826,19 @@
 					{
 						"metric": "complete",
 						"eq": true
+					}
+				],
+				"any": [
+					{
+						"metric": "ok.printer.safety",
+						"eq": false
 					},
 					{
 						"metric": "ok.printer.output",
+						"eq": false
+					},
+					{
+						"metric": "ok.printer.repair",
 						"eq": false
 					}
 				]
@@ -3003,8 +3004,8 @@
 				"es": "Dos evaluadores puntúan la producción de la fresadora CNC con 3 y 4. ¿Cambia el orden? ¿Importa y qué harías para resolverlo?"
 			},
 			{
-				"en": "The hoist ranks fourth but could kill. Should a rule override the sum? Who decides?",
-				"es": "El polipasto queda cuarto pero podría matar. ¿Debería una regla anular la suma? ¿Quién decide?"
+				"en": "The hoist can end second, third or fourth, but it could kill. Should a rule override the sum? Who decides?",
+				"es": "El polipasto puede quedar segundo, tercero o cuarto, pero podría matar. ¿Debería una regla anular la suma? ¿Quién decide?"
 			},
 			{
 				"en": "Why would the weights (4, 3, 2, 1) be different in a hospital?",
