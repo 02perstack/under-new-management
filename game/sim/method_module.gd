@@ -190,6 +190,7 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 				var total: float=played.reduce(func(sum,p): return sum+(p.calls if str(list[i].measure)=="calls" else p.short.reduce(func(a,b): return a+b,0.0)),0.0)
 				ok=not played.is_empty() and total<=float(list[i].max)+0.000001
 				if not played.is_empty():
+					value=total
 					shown=" %s %s." % [Text.pick({"en":"Yours:","es":"Tu total:"},lang),figure.call(total)]
 					out["refills"]=played.map(func(p): return p.merged({"name":Text.pick(p.name,lang).get_slice(":",0)},true))
 			"issue_lots":
@@ -239,7 +240,7 @@ static func compared(module: Dictionary, scenario_id: String, response: Dictiona
 	return {} if rows.is_empty() else {"answers":[Text.pick({"en":"Your plan","es":"Tu plan"},lang)]+rivals.map(func(plan): return Text.pick(plan.label,lang)),"rows":rows}
 
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
-## column) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
+## column, or `each` {row: price} for a number) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
 ## (`amounts` {row: n}: a station's work, a person's hours), and each `before` pair [a, b] puts a no later than b in the
 ## column's own order of choices. A row left empty never passes. `show` prints the player's own total beside a total.
 static func _totals_ok(c: Dictionary, register: Dictionary, state: Dictionary) -> bool:
@@ -261,7 +262,7 @@ static func _sums(c: Dictionary, register: Dictionary, state: Dictionary) -> Dic
 		var given=Reg.value_of(register,state,str(r.id),col)
 		if given==null: return {}
 		if str(c.kind)=="group_total": sums[str(given)]=float(sums.get(str(given),0.0))+float(amounts[str(r.id)])
-		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else given)
+		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else float(given)*float(c.get("each",{}).get(str(r.id),1.0)))
 	return sums
 
 ## balance: the rows are periods in order. Each entry in `column` arrives `lead` rows later, on top of `opening` and
@@ -418,24 +419,54 @@ static func _route_issue(c: Dictionary, register: Dictionary) -> String:
 	if str(Reg.column(register,str(c.get("column",""))).get("kind",""))!="choice" or not c.has("max"): return "needs a choice column and a max"
 	return "" if Reg.rows(register).all(func(r): return not c.get("stops",{}).get(str(r.id),[]).is_empty() and c.stops[str(r.id)].all(func(x): return c.get("places",{}).get(x,[]).size()==2)) else "needs known stops for every row"
 
+## A value stream map of the player's own figures: `stream` {days, work: {column, amounts (as in total)}, unit: the time unit of
+## `work`, day: how many of it a working day has}. Rows are the steps in order. Returns {steps: [{name, days, work}], unit, day};
+## a figure not given yet is null.
+static func stream_map(stream: Dictionary, register: Dictionary, cells: Dictionary, lang: String) -> Dictionary:
+	var out: Dictionary={"steps":[],"unit":Text.pick(stream.unit,lang),"day":float(stream.day)}
+	for r in Reg.rows(register):
+		var step: Dictionary={"name":Text.pick(r.label,lang).get_slice(":",0)}
+		for part in ["days","work"]:
+			var given=Reg.value_of(register,{"cells":cells},str(r.id),str(stream[part].column))
+			if given!=null and stream[part].has("amounts"): given=stream[part].amounts[str(r.id)].get(str(given))
+			step[part]=null if given==null else float(given)
+		out.steps.append(step)
+	return out
+
+static func _stream_issue(stream: Dictionary, register: Dictionary) -> String:
+	if not Text.has_english(stream.get("unit","")) or float(stream.get("day",0))<=0.0: return "stream needs a unit and a working day"
+	for part in ["days","work"]:
+		var bad: String=_totals_issue({"kind":"total","max":0}.merged(stream.get(part,{})),register)
+		if bad!="": return "stream %s %s" % [part,bad]
+	return ""
+
 ## refill: the player's own rule for each row, played on `faces` {lead, items {row: {pack, demand: [per wave], opening}}}. A place
 ## starts at its opening stock (else full to `max`). After each wave a refill is called when the stock there plus what is on
 ## its way is below the `min` column, as inventory_policy.reorder_due does; it brings as many whole packs as fit under the
 ## `max` column, and it arrives after `lead` more waves. `measure` is "short" (units missing) or "calls" (refills), at most
 ## `max` in all. Returns [{name, min, max, left: [per wave], short: [per wave], calls}]; [] while a cell is empty.
+## A register with a `cards` column plays card loops instead: a bin of `size` (that column, else the item's `pack`) has one card,
+## and the card of an emptied bin brings a full one. So the most is cards x size, and any emptied bin calls. An item's `late`
+## {period: periods more} holds back what is called after that period. A loop's row has no `min`.
 static func refills(faces: Dictionary, register: Dictionary, state: Dictionary) -> Array:
 	var out: Array=[]
+	var loops: bool=not Reg.column(register,"cards").is_empty()
 	for r in Reg.rows(register):
 		var id: String=str(r.id)
-		var low=Reg.value_of(register,state,id,"min")
-		var high=Reg.value_of(register,state,id,"max")
-		if low==null or high==null: return []
 		var item: Dictionary=faces.items[id]
+		var pack=Reg.value_of(register,state,id,"size") if loops and not Reg.column(register,"size").is_empty() else item.pack
+		var low=Reg.value_of(register,state,id,"cards" if loops else "min")
+		if low==null or pack==null or float(pack)<=0.0: return []
+		if loops: low=float(low)*float(pack)
+		var high=low if loops else Reg.value_of(register,state,id,"max")
+		if high==null: return []
 		var here: float=float(item.get("opening",high))
 		var coming: Array=[]
-		coming.resize(item.demand.size()+int(faces.lead)+1)
+		var late: Dictionary=item.get("late",{})
+		coming.resize(item.demand.size()+int(faces.lead)+1+int(late.values().max() if not late.is_empty() else 0))
 		coming.fill(0.0)
 		var row: Dictionary={"name":r.label,"min":float(low),"max":float(high),"left":[],"short":[],"calls":0}
+		if loops: row.erase("min")
 		for wave in item.demand.size():
 			here+=coming[wave]
 			coming[wave]=0.0
@@ -443,15 +474,16 @@ static func refills(faces: Dictionary, register: Dictionary, state: Dictionary) 
 			here=maxf(0.0,here-float(item.demand[wave]))
 			row.left.append(here)
 			var position: float=here+coming.reduce(func(a,b): return a+b,0.0)
-			var bring: float=floorf((float(high)-position)/float(item.pack))*float(item.pack)
+			var bring: float=floorf((float(high)-position)/float(pack))*float(pack)
 			if position<float(low) and bring>0.0:
 				row.calls+=1
-				coming[wave+1+int(faces.lead)]+=bring
+				coming[wave+1+int(faces.lead)+int(late.get(str(wave+1),0))]+=bring
 		out.append(row)
 	return out
 
 static func _refill_issue(c: Dictionary, register: Dictionary, faces: Dictionary) -> String:
-	if not ["min","max"].all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, a measure (short or calls) and a max"
+	var columns: Array=["cards"] if not Reg.column(register,"cards").is_empty() else ["min","max"]
+	if not columns.all(func(x): return str(Reg.column(register,x).get("kind",""))=="number") or not c.has("max") or not str(c.get("measure","")) in ["short","calls"]: return "needs number columns min and max, or cards, a measure (short or calls) and a max"
 	return "" if int(faces.get("lead",-1))>=0 and Reg.rows(register).all(func(r): return float(faces.get("items",{}).get(str(r.id),{}).get("pack",0))>0.0 and not faces.items[str(r.id)].get("demand",[]).is_empty()) else "needs task.faces with a lead, and a pack and a demand for every row"
 
 ## issue_lots: the player's own shipping plan, played day by day on `stock` {end, lots {column: {units, from, until}}, orders {row:
@@ -611,6 +643,7 @@ static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
 		if kind!="choice" or not c.has("max") or not rows.all(func(id): return amounts.has(id)): return "needs a choice column, a max and an amount for every row"
 		return "" if c.get("before",[]).all(func(p): return p.size()==2 and str(p[0]) in rows and str(p[1]) in rows) else "before must name pairs of rows"
 	if kind=="choice": return "" if rows.all(func(id): return amounts.get(id) is Dictionary and col.choices.all(func(x): return amounts[id].has(str(x.id)))) else "needs an amount for every row and choice"
+	if c.has("each") and not rows.all(func(id): return c.each.has(id)): return "each needs a price for every row"
 	return "" if kind in ["number","score","computed"] and amounts.is_empty() else "needs a number, score, computed or choice column"
 
 static func _links(task: Dictionary, links: Array, lang: String) -> String:
@@ -756,6 +789,9 @@ static func _task_issue(m: Dictionary, s: Dictionary, where: String) -> String:
 					var bad_total: String=checker.call(c,m.registers[task.register])
 					if bad_total!="": return "%s: criterion %s %s" % [where,c.id,bad_total]
 			if not task.get("rivals",[]).all(func(plan): return plan is Dictionary and Text.has_english(plan.get("label","")) and plan.get("cells") is Dictionary): return "%s: each rival plan needs a label and cells" % where
+			if task.has("stream"):
+				var bad_stream: String=_stream_issue(task.stream,m.registers[task.register])
+				if bad_stream!="": return "%s: %s" % [where,bad_stream]
 			if task.has("floor"):
 				var bad_floor: String=_floor_issue(task.floor,m.registers[task.register])
 				if bad_floor!="": return "%s: %s" % [where,bad_floor]

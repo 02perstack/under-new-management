@@ -260,6 +260,7 @@ static func render(ctx: Dictionary) -> void:
 			table.marks=not checking
 			table.setup(Module.register_spec(m,str(s.id)))
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
+			if task.has("stream"): show_stream(ctx,task.stream,table)
 			if checking: add_check.call(func(): return {"state":table.state})
 			elif task.has("criteria"):
 				var keep:=Button.new()
@@ -332,6 +333,25 @@ static func show_trial(ctx: Dictionary, trial: Dictionary) -> void:
 			for row in rows: label("%s: %s" % [row.name,"; ".join(range(names.size()).map(func(k): return "%s: %s" % [names[k],row.shown[k]]))],shown)
 			label("%s: %s" % [L.t("What this leaves out"),Text.pick(trial.leaves_out,lang())],shown))
 
+## The value stream map: it is drawn from the player's own figures and grows with every one of them. `now` holds the cells of today's
+## line, for a map to compare with.
+static func show_stream(ctx: Dictionary, stream: Dictionary, table: RegisterTable) -> void:
+	if stream.has("now"): stream_page(ctx.body,L.t("The line today"),Module.stream_map(stream,table.spec,stream.now,lang()))
+	var mine:=VBoxContainer.new()
+	mine.name="StreamMap"
+	ctx.body.add_child(mine)
+	var redraw:=func():
+		clear(mine)
+		stream_page(mine,L.t("Your map"),Module.stream_map(stream,table.spec,table.state.cells,lang()))
+	table.changed.connect(redraw)
+	redraw.call()
+
+static func stream_page(parent: Control, title: String, map: Dictionary) -> void:
+	var chart=PageChart.stream(title,map)
+	parent.add_child(chart)
+	var shown:=func(v) -> String: return "?" if v==null else L.num(snappedf(v,0.01))
+	label("%s. %s. %s." % [title,"; ".join(map.steps.map(func(step): return L.f("%s: waits %s days, work %s",[step.name,shown.call(step.days),shown.call(step.work)+" "+map.unit]))),". ".join(chart.legend.map(func(entry): return entry[2]))],parent)
+
 static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictionary) -> void:
 	clear(feedback)
 	if result.has("error"):
@@ -357,10 +377,11 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		for trip in result.floor.trips:
 			label(L.f("%s: %s. %s m.",[trip.name,", ".join(trip.stops),L.num(trip.metres)]) if trip.times==1 else L.f("%s: %s. %d trips x %s m = %s m.",[trip.name,", ".join(trip.stops),trip.times,L.num(trip.metres),L.num(trip.times*trip.metres)]),feedback)
 	if result.has("refills"): # what the player's own rules did, wave by wave: drawn, and written below for everyone who does not see it
-		feedback.add_child(PageChart.refills(L.t("Your rules, round by round"),result.refills))
+		var loops: bool=not result.refills[0].has("min")
+		feedback.add_child(PageChart.refills(L.t("Your loops, day by day" if loops else "Your rules, round by round"),result.refills))
 		for row in result.refills:
-			var missing: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s missing in round %d.",[L.num(row.short[i]),i+1]))
-			label("%s. %s %s. %s" % [row.name,L.t("Left after each round:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(missing)],feedback)
+			var missing: Array=range(row.short.size()).filter(func(i): return row.short[i]>0).map(func(i): return L.f("%s missing on day %d." if loops else "%s missing in round %d.",[L.num(row.short[i]),i+1]))
+			label("%s. %s %s. %s" % [row.name,L.t("Left after each day:" if loops else "Left after each round:"),", ".join(row.left.map(func(n): return L.num(n)))," ".join(missing)],feedback)
 	if result.has("issued"): # the same for a shipping plan: what each lot holds day by day, and what passed its date
 		feedback.add_child(PageChart.issued_lots(L.t("Your plan, day by day"),result.issued))
 		for row in result.issued:

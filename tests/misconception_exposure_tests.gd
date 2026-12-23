@@ -45,6 +45,8 @@ const GOOD={
 		"s4":{"how":{"deposit":"some","split":"none","loan":"lot","stock":"none"}}},
 	"wa1-slotting":{"s2":{"place":{"gloves":"A1","tape":"A2","filters":"B1","oil":"C1","valves":"B2","hoses":"B3","acid":"C2","signs":"A3"}}},
 	"wa11-mobile-plant-and-people":{"a1":{"action":{"meet":"reroute","stack":"rebook","cut":"fence","sight":"trail"}}},
+	"le1-value-stream-mapping":{"s4":{"do":{"sheet":"flow","weld":"shelf","paint":"keep","assy":"flow","done":"shelf"}}},
+	"le10-kanban-loops":{"s2":{"cards":{"bracket":8.0,"hinge":3.0,"cover":7.0}},"s4":{"cards":{"cast":5.0,"plate":11.0,"screw":2.0,"motor":3.0},"size":{"cast":10.0,"plate":20.0,"screw":500.0,"motor":10.0}},"f1":{"cards":{"dress":7.0,"drip":5.0,"glove":5.0}}},
 	"le13-takt-line-balancing":{"s4":{"station":{"a":"1","c":"1","e":"1","b":"2","g":"2","d":"3","f":"4","h":"4"}}},
 	"le16-oee":{"s4":{"action":{"l1":"leave","l2":"fix","l3":"fix","l4":"fix","l5":"leave","l6":"leave"}}},
 	"le2-eight-wastes":{"s2":{"action":{"r1":"leave","r2":"fix","r3":"fix","r4":"fix","r5":"leave","r6":"fix"}}},

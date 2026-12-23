@@ -1,0 +1,2239 @@
+{
+	"id": "le1-value-stream-mapping",
+	"kind": "method_module",
+	"method_id": "LE1",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Value Stream Mapping (LE1)",
+		"es": "El mapa de la cadena de valor (LE1)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The eight wastes (LE2). Dividing and percentages.",
+		"es": "Los ocho desperdicios (LE2). Divisiones y porcentajes."
+	},
+	"outcomes": [
+		{
+			"id": "days",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn piles of stock into days, and find lead time and share of work.",
+				"es": "Convertir montones de existencias en días y hallar el tiempo de entrega y la parte que es trabajo."
+			}
+		},
+		{
+			"id": "map",
+			"bloom": "analyse",
+			"text": {
+				"en": "Draw the present map of a line from the notes of a walk.",
+				"es": "Dibujar el mapa actual de una línea con las notas de un recorrido."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge which idea really shortens the line and which only looks fast.",
+				"es": "Juzgar qué idea acorta de verdad la línea y cuál solo parece rápida."
+			}
+		},
+		{
+			"id": "future",
+			"bloom": "create",
+			"text": {
+				"en": "Design a future line within limits of days, money and late orders.",
+				"es": "Diseñar una línea futura con límites de días, dinero y pedidos tarde."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Sousa, R. M. and Dinis-Carvalho, J. (University of Minho) and Hines, P. (South East Technological University), 'Value Stream Mapping: some Pragmatic Aspects', Production Engineering Archives 32(1), 2026, pp. 112-122, sections 4.2 to 4.6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://reference-global.com/download/article/10.30657/pea.2026.32.10.pdf",
+			"jurisdiction": "Portugal",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Massachusetts Institute of Technology, 16.660J Introduction to Lean Six Sigma Methods, lecture 1-6, 'Value Stream Mapping Basics', slides V7.6, January 2012",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/16-660j-introduction-to-lean-six-sigma-methods-january-iap-2012/254d5fa6fe7849a112144f16282954de_MIT16_660JIAP12_1-6.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Patil, A. S. and Pisal, M. V. (Rajarambapu Institute of Technology) and Suryavanshi, C. T., 'Application of value stream mapping to enhance productivity by reducing manufacturing lead time in a manufacturing company: A case study', Journal of Applied Research and Technology 19(1), 2021, pp. 11-22, sections 3.2 to 3.6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.redalyc.org/journal/474/47471683002/47471683002.pdf",
+			"jurisdiction": "India",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Value-Stream Mapping', undated, read December 2026",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.lean.org/lexicon-terms/value-stream-mapping/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "US Environmental Protection Agency, Lean and Environment Toolkit, chapter 3, 'Value Stream Mapping', page updated 13 July 2026",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.epa.gov/sustainability/lean-environment-toolkit-chapter-3",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Is checking work or waste? The Portuguese and Irish authors would write 0 for inspection, unless the customer pays for it. The Indian case adds inspection and packing to its 408 minutes of processing. This lesson counts the time as work, and leaves the question open.",
+			"es": "¿Comprobar es trabajo o desperdicio? Los autores de Portugal e Irlanda pondrían 0 a la inspección, salvo que la pague el cliente. El caso de la India suma inspección y embalaje a sus 408 minutos de proceso. Esta lección cuenta ese tiempo como trabajo y deja la pregunta abierta."
+		},
+		{
+			"en": "What a map measures. The MIT class follows one order at a hot dog stand and adds up seconds. The Indian case and the 2026 paper count stock and divide it by what customers take each day. In a factory with piles, only the second way shows the waiting.",
+			"es": "Qué mide un mapa. La clase del MIT sigue un pedido en un puesto de perritos calientes y suma segundos. El caso de la India y el artículo de 2026 cuentan existencias y las dividen por lo que piden los clientes al día. En una fábrica con montones, solo la segunda forma muestra la espera."
+		},
+		{
+			"en": "Which path to draw when several parts meet. The 2026 paper reports that the best-known handbook follows the main part. Its own authors would rather follow the path with the longest time.",
+			"es": "Qué camino dibujar cuando se juntan varias piezas. El artículo de 2026 cuenta que el manual más conocido sigue la pieza principal. Sus autores prefieren seguir el camino que más tarda."
+		},
+		{
+			"en": "Even one paper can differ from itself. The Indian case gives its future line 3.4 days in the text and 3.3 in the conclusion. Write down where each figure comes from.",
+			"es": "Hasta un mismo artículo puede no cuadrar. El caso de la India da a su línea futura 3,4 días en el texto y 3,3 en la conclusión. Anota de dónde sale cada cifra."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Stock in days, lead time, work time, share of work, the present map, choosing where to start and the future map.",
+				"es": "Existencias en días, tiempo de entrega, tiempo de trabajo, parte que es trabajo, mapa actual, elegir por dónde empezar y mapa futuro."
+			},
+			{
+				"en": "Case 1 uses figures printed in the 2026 paper of the University of Minho: 5.4 and 3.1 days, 4 days, 73 seconds. The share of work is worked out by this module. All other cases are its own.",
+				"es": "El caso 1 usa cifras impresas en el artículo de 2026 de la Universidad de Minho: 5,4 y 3,1 días, 4 días, 73 segundos. La parte que es trabajo la calcula este módulo. Los demás casos son propios."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "The flow of information: who plans what, and when. Lines where several paths meet. Counting cards (see LE10), limits for work on the floor (PR11), pace and stations (LE13).",
+				"es": "El flujo de información: quién planifica qué y cuándo. Líneas donde se juntan varios caminos. El número de tarjetas (mira LE10), los límites del trabajo en curso (PR11), el ritmo y los puestos (LE13)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every pile is counted once and customers take the same every day. Real maps need several walks.",
+				"es": "Cada montón se cuenta una vez y los clientes piden lo mismo cada día. Un mapa real pide varios recorridos."
+			},
+			{
+				"en": "In case 4 the effects of the steps simply add up. In a real line one change moves the next pile.",
+				"es": "En el caso 4 los efectos de los pasos simplemente se suman. En una línea real, un cambio mueve el montón siguiente."
+			},
+			{
+				"en": "Where the method stops working: workshops where every order takes another path, and work that comes back again and again. One map cannot show those.",
+				"es": "Dónde deja de servir el método: talleres donde cada pedido sigue otro camino y trabajos que vuelven una y otra vez. Un solo mapa no puede mostrarlo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Turn a pile into days",
+				"es": "Convierte un montón en días"
+			},
+			"brief": {
+				"en": "A pile says little until you know how long it lasts. Customers empty it, not the machine behind it. So: days = pieces in the pile / pieces customers take a day. Work out these published examples.",
+				"es": "Un montón dice poco hasta que sabes cuánto dura. Lo vacían los clientes, no la máquina que tiene detrás. Por eso: días = piezas del montón / piezas que piden los clientes al día. Calcula estos ejemplos publicados."
+			},
+			"sheet": [
+				{
+					"en": "Line 1: customers take 350 parts a day. 1,900 parts wait before a machine. It needs 45 seconds a part and runs 460 minutes a day.",
+					"es": "Línea 1: los clientes piden 350 piezas al día. Ante una máquina esperan 1.900 piezas. Tarda 45 segundos por pieza y trabaja 460 minutos al día."
+				},
+				{
+					"en": "Line 2: 100 subassemblies wait before a bench. Every product takes 2 of them.",
+					"es": "Línea 2: 100 subconjuntos esperan ante un banco. Cada producto lleva 2."
+				},
+				{
+					"en": "Line 3: customers take 960 parts a day. In front of process 1 lie 960 parts, before process 2 another 960, before shipping 1,920. Process 1 works 25 seconds on a part, process 2 works 48. A shift has 27,600 seconds.",
+					"es": "Línea 3: los clientes piden 960 piezas al día. Ante el proceso 1 hay 960 piezas, ante el proceso 2 otras 960 y ante la expedición 1.920. El proceso 1 trabaja 25 segundos en cada pieza y el proceso 2, 48. Un turno tiene 27.600 segundos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The parts were counted once, on one day. Tomorrow the piles are different.",
+				"es": "Las piezas se contaron una sola vez, un solo día. Mañana los montones serán otros."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "days",
+						"label": {
+							"en": "Line 1: how long the pile lasts (days)",
+							"es": "Línea 1: cuánto dura el montón (días)"
+						},
+						"expect": {
+							"value": 5.428571428571429
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "1,900 / 350 = 5.4 days.",
+							"es": "1.900 / 350 = 5,4 días."
+						},
+						"errors": [
+							{
+								"near": 3.1,
+								"tolerance": 0.05,
+								"misconception": "machine_pace",
+								"why": {
+									"en": "You emptied the pile at the pace of the machine: 460 x 60 / 45 = 613 a day. But customers take only 350, so the last part waits 5.4 days.",
+									"es": "Has vaciado el montón al ritmo de la máquina: 460 x 60 / 45 = 613 al día. Pero los clientes solo piden 350, así que la última pieza espera 5,4 días."
+								}
+							}
+						]
+					},
+					{
+						"id": "units",
+						"label": {
+							"en": "Line 2: for how many products the pile is enough",
+							"es": "Línea 2: para cuántos productos alcanza el montón"
+						},
+						"expect": {
+							"value": 50
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "100 / 2 = 50. The whole map counts in products.",
+							"es": "100 / 2 = 50. Todo el mapa se cuenta en productos."
+						},
+						"errors": [
+							{
+								"near": 100,
+								"tolerance": 0,
+								"misconception": "parts_are_products",
+								"why": {
+									"en": "That is parts. Every product takes two, so the pile is gone twice as fast.",
+									"es": "Eso son piezas. Cada producto lleva dos, así que el montón se acaba el doble de rápido."
+								}
+							}
+						]
+					},
+					{
+						"id": "lead",
+						"label": {
+							"en": "Line 3: days a part spends in the line, piles added up",
+							"es": "Línea 3: días que una pieza pasa en la línea, sumando los montones"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "960 / 960 + 960 / 960 + 1,920 / 960 = 1 + 1 + 2 = 4 days. This is the lead time.",
+							"es": "960 / 960 + 960 / 960 + 1.920 / 960 = 1 + 1 + 2 = 4 días. Es el tiempo de entrega de la línea."
+						}
+					},
+					{
+						"id": "work",
+						"label": {
+							"en": "Line 3: time somebody works on the part (seconds)",
+							"es": "Línea 3: tiempo en que alguien trabaja en la pieza (segundos)"
+						},
+						"expect": {
+							"value": 73
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "25 + 48 = 73 seconds.",
+							"es": "25 + 48 = 73 segundos."
+						}
+					},
+					{
+						"id": "share",
+						"label": {
+							"en": "Line 3: work as a share of the 4 days (%)",
+							"es": "Línea 3: parte de los 4 días que es trabajo (%)"
+						},
+						"expect": {
+							"value": 0.0661
+						},
+						"tolerance": 0.005,
+						"why": {
+							"en": "73 / (4 x 27,600) = 0.00066, so 0.066%. The rest is waiting.",
+							"es": "73 / (4 x 27.600) = 0,00066, es decir, 0,066%. El resto es espera."
+						},
+						"errors": [
+							{
+								"near": 0.00066,
+								"tolerance": 0.0001,
+								"why": {
+									"en": "That is the share as a fraction. Times 100 it is 0.066%.",
+									"es": "Esa es la parte en tanto por uno. Por 100 da 0,066%."
+								}
+							},
+							{
+								"near": 0.021,
+								"tolerance": 0.002,
+								"why": {
+									"en": "You used days of 24 hours. The line works 27,600 seconds a day.",
+									"es": "Has usado días de 24 horas. La línea trabaja 27.600 segundos al día."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Walk the line and draw it",
+				"es": "Recorre la línea y dibújala"
+			},
+			"brief": {
+				"en": "You walked the bracket line from the end to the start and wrote down what you saw. Fill in the table. Your map grows below it with every figure.",
+				"es": "Has recorrido la línea de soportes desde el final hasta el principio y has anotado lo que has visto. Rellena la tabla. Debajo, tu mapa crece con cada cifra."
+			},
+			"sheet": [
+				{
+					"en": "Customers take 200 brackets a day. The line works 27,000 seconds a day.",
+					"es": "Los clientes piden 200 soportes al día. La línea trabaja 27.000 segundos al día."
+				},
+				{
+					"en": "Cutting: 300 sheets in front of it, four brackets from each. Stopwatch: 38, 41, 40, 160, 39, 42 seconds a bracket. At 160 the sheet jammed.",
+					"es": "Corte: 300 chapas delante, cuatro soportes de cada una. Cronómetro: 38, 41, 40, 160, 39, 42 segundos por soporte. En el de 160 se atascó la chapa."
+				},
+				{
+					"en": "Welding: 500 brackets in front of it. Two people, each with a bracket of their own for 70 seconds. One is ready every 35 seconds.",
+					"es": "Soldadura: 500 soportes delante. Dos personas, cada una con su soporte durante 70 segundos. Sale uno cada 35 segundos."
+				},
+				{
+					"en": "Painting: 600 pieces on hooks, 240 of them for another customer. The oven takes 50 at a time, for 20 minutes.",
+					"es": "Pintura: 600 piezas en ganchos, 240 de ellas para otro cliente. En el horno caben 50 a la vez, durante 20 minutos."
+				},
+				{
+					"en": "Packing: 640 brackets in front of it, 25 seconds each. Shipping: 900 packed brackets wait for the lorry, which is loaded in pallets.",
+					"es": "Embalaje: 640 soportes delante, 25 segundos cada uno. Expedición: 900 soportes embalados esperan al camión, que se carga por palés."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You counted on a Friday at three, just after a lorry had left. On Monday the figures would be different. A second walk would tell.",
+				"es": "Contaste un viernes a las tres, justo después de salir un camión. El lunes las cifras serían otras. Un segundo recorrido lo diría."
+			},
+			"task": {
+				"type": "register",
+				"register": "walk",
+				"stream": {
+					"days": {
+						"column": "days"
+					},
+					"work": {
+						"column": "work"
+					},
+					"unit": {
+						"en": "s",
+						"es": "s"
+					},
+					"day": 27000
+				}
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Where would you start?",
+				"es": "¿Por dónde empezarías?"
+			},
+			"brief": {
+				"en": "The pump line needs 16 days for 40 minutes of work. Five people bring five ideas. For each one, work out how many days the line has left with this idea alone. Then decide. You have $7,000 this year.",
+				"es": "La línea de bombas necesita 16 días para 40 minutos de trabajo. Cinco personas traen cinco ideas. Para cada una, calcula cuántos días le quedan a la línea solo con esa idea. Luego decide. Este año tienes 7.000 $."
+			},
+			"sheet": [
+				{
+					"en": "Customers take 50 pumps a day on average, 20 on some days and 140 on others. The line works 450 minutes a day.",
+					"es": "Los clientes piden de media 50 bombas al día: unos días 20 y otros 140. La línea trabaja 450 minutos al día."
+				},
+				{
+					"en": "Piles: 400 castings before machining (8 days), 150 before assembly (3), 50 before testing (1), 200 finished (4). Together 16 days.",
+					"es": "Montones: 400 piezas de fundición antes de mecanizado (8 días), 150 antes de montaje (3), 50 antes de pruebas (1), 200 terminadas (4). En total, 16 días."
+				},
+				{
+					"en": "Work on one pump: machining 12 minutes, assembly 20, testing 8. Every station keeps up with 50 a day.",
+					"es": "Trabajo en una bomba: mecanizado 12 minutos, montaje 20, pruebas 8. Todos los puestos dan abasto para 50 al día."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The new piles are guesses by the people who had the ideas. Check them after a month.",
+				"es": "Los montones nuevos son estimaciones de quienes proponen las ideas. Compruébalos al cabo de un mes."
+			},
+			"task": {
+				"type": "register",
+				"register": "ideas"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Draw the line of next year",
+				"es": "Dibuja la línea del año que viene"
+			},
+			"brief": {
+				"en": "A line for door frames needs 22 days. Sales has promised 11. Choose for each step what happens to the pile before it, and say why. Your map changes as you choose. Several plans work.",
+				"es": "Una línea de marcos de puerta necesita 22 días. Ventas ha prometido 11. Elige para cada paso qué pasa con el montón que tiene delante y di por qué. Tu mapa cambia según eliges. Hay varios planes que sirven."
+			},
+			"sheet": [
+				{
+					"en": "Limits: 11 days, $24,000, and no more than 8 late orders a year.",
+					"es": "Límites: 11 días, 24.000 $ y no más de 8 pedidos tarde al año."
+				},
+				{
+					"en": "Cutting. Leave: 8 days. Faster: 8 days, $25,000. Cut: 3 days, 9 late. Shelf: 4 days, $4,000, 1 late. Join: 1 days, $10,000, 3 late.",
+					"es": "Corte. Dejar: 8 días. Más rápida: 8 días, 25.000 $. Recortar: 3 días, 9 tarde. Estante: 4 días, 4.000 $, 1 tarde. Unir: 1 días, 10.000 $, 3 tarde."
+				},
+				{
+					"en": "Welding. Leave: 3 days. Faster: 3 days, $40,000. Cut: 1 days, 6 late. Shelf: 1.5 days, $3,000, 1 late. Join: 0.2 days, $8,000, 1 late.",
+					"es": "Soldadura. Dejar: 3 días. Más rápida: 3 días, 40.000 $. Recortar: 1 días, 6 tarde. Estante: 1,5 días, 3.000 $, 1 tarde. Unir: 0,2 días, 8.000 $, 1 tarde."
+				},
+				{
+					"en": "Painting. Leave: 4 days. Faster: 4 days, $30,000. Cut: 1 days, 14 late. Shelf: 2 days, $6,000, 2 late. Join: 0.5 days, $45,000, 3 late.",
+					"es": "Pintura. Dejar: 4 días. Más rápida: 4 días, 30.000 $. Recortar: 1 días, 14 tarde. Estante: 2 días, 6.000 $, 2 tarde. Unir: 0,5 días, 45.000 $, 3 tarde."
+				},
+				{
+					"en": "Assembly. Leave: 2 days. Faster: 2 days, $12,000. Cut: 0.5 days, 8 late. Shelf: 1.8 days, $6,000, 1 late. Join: 0.2 days, $5,000, 1 late.",
+					"es": "Montaje. Dejar: 2 días. Más rápida: 2 días, 12.000 $. Recortar: 0,5 días, 8 tarde. Estante: 1,8 días, 6.000 $, 1 tarde. Unir: 0,2 días, 5.000 $, 1 tarde."
+				},
+				{
+					"en": "Shipping. Leave: 5 days. Faster: 5 days, $9,000. Cut: 1 days, 20 late. Shelf: 2.5 days, $2,000, 2 late. Join: 0.5 days, $3,000, 12 late.",
+					"es": "Expedición. Dejar: 5 días. Más rápida: 5 días, 9.000 $. Recortar: 1 días, 20 tarde. Estante: 2,5 días, 2.000 $, 2 tarde. Unir: 0,5 días, 3.000 $, 12 tarde."
+				},
+				{
+					"en": "A shelf holds a few of every kind. Whoever takes one sends a card back, and only the card starts a new one. The kanban lesson (LE10) shows how many cards that needs.",
+					"es": "En el estante hay unos pocos de cada tipo. Quien coge uno devuelve una tarjeta, y solo la tarjeta pone en marcha otro. La lección de kanban (LE10) enseña cuántas tarjetas hacen falta."
+				},
+				{
+					"en": "Joined steps have no pile between them. If one stops, both stop.",
+					"es": "Los pasos unidos no tienen montón entre ellos. Si uno para, paran los dos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has joined steps here before. The late orders are the planner's estimate. Walk the line again after three months and draw what is really there.",
+				"es": "Aquí nadie ha unido pasos antes. Los pedidos tarde son una estimación de planificación. Recorre la línea otra vez a los tres meses y dibuja lo que haya de verdad."
+			},
+			"task": {
+				"type": "register",
+				"register": "future",
+				"stream": {
+					"days": {
+						"column": "do",
+						"amounts": {
+							"sheet": {
+								"keep": 8,
+								"fast": 8,
+								"bare": 3,
+								"shelf": 4,
+								"flow": 1
+							},
+							"weld": {
+								"keep": 3,
+								"fast": 3,
+								"bare": 1,
+								"shelf": 1.5,
+								"flow": 0.2
+							},
+							"paint": {
+								"keep": 4,
+								"fast": 4,
+								"bare": 1,
+								"shelf": 2,
+								"flow": 0.5
+							},
+							"assy": {
+								"keep": 2,
+								"fast": 2,
+								"bare": 0.5,
+								"shelf": 1.8,
+								"flow": 0.2
+							},
+							"done": {
+								"keep": 5,
+								"fast": 5,
+								"bare": 1,
+								"shelf": 2.5,
+								"flow": 0.5
+							}
+						}
+					},
+					"work": {
+						"column": "do",
+						"amounts": {
+							"sheet": {
+								"keep": 2,
+								"fast": 1,
+								"bare": 2,
+								"shelf": 2,
+								"flow": 2
+							},
+							"weld": {
+								"keep": 9,
+								"fast": 5,
+								"bare": 9,
+								"shelf": 9,
+								"flow": 9
+							},
+							"paint": {
+								"keep": 30,
+								"fast": 18,
+								"bare": 30,
+								"shelf": 30,
+								"flow": 30
+							},
+							"assy": {
+								"keep": 6,
+								"fast": 3,
+								"bare": 6,
+								"shelf": 6,
+								"flow": 6
+							},
+							"done": {
+								"keep": 3,
+								"fast": 2,
+								"bare": 3,
+								"shelf": 3,
+								"flow": 3
+							}
+						}
+					},
+					"unit": {
+						"en": "min",
+						"es": "min"
+					},
+					"day": 460,
+					"now": {
+						"sheet.do": "keep",
+						"weld.do": "keep",
+						"paint.do": "keep",
+						"assy.do": "keep",
+						"done.do": "keep"
+					}
+				},
+				"criteria": [
+					{
+						"id": "days",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"sheet": {
+								"keep": 8,
+								"fast": 8,
+								"bare": 3,
+								"shelf": 4,
+								"flow": 1
+							},
+							"weld": {
+								"keep": 3,
+								"fast": 3,
+								"bare": 1,
+								"shelf": 1.5,
+								"flow": 0.2
+							},
+							"paint": {
+								"keep": 4,
+								"fast": 4,
+								"bare": 1,
+								"shelf": 2,
+								"flow": 0.5
+							},
+							"assy": {
+								"keep": 2,
+								"fast": 2,
+								"bare": 0.5,
+								"shelf": 1.8,
+								"flow": 0.2
+							},
+							"done": {
+								"keep": 5,
+								"fast": 5,
+								"bare": 1,
+								"shelf": 2.5,
+								"flow": 0.5
+							}
+						},
+						"max": 11,
+						"show": true,
+						"text": {
+							"en": "No more than 11 days in the line.",
+							"es": "No más de 11 días en la línea."
+						},
+						"why": {
+							"en": "Look for the widest part of the line under your map. Which pile is that?",
+							"es": "Busca el tramo más ancho en la línea de debajo de tu mapa. ¿Qué montón es?"
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"sheet": {
+								"keep": 0,
+								"fast": 25000,
+								"bare": 0,
+								"shelf": 4000,
+								"flow": 10000
+							},
+							"weld": {
+								"keep": 0,
+								"fast": 40000,
+								"bare": 0,
+								"shelf": 3000,
+								"flow": 8000
+							},
+							"paint": {
+								"keep": 0,
+								"fast": 30000,
+								"bare": 0,
+								"shelf": 6000,
+								"flow": 45000
+							},
+							"assy": {
+								"keep": 0,
+								"fast": 12000,
+								"bare": 0,
+								"shelf": 6000,
+								"flow": 5000
+							},
+							"done": {
+								"keep": 0,
+								"fast": 9000,
+								"bare": 0,
+								"shelf": 2000,
+								"flow": 3000
+							}
+						},
+						"max": 24000,
+						"show": true,
+						"text": {
+							"en": "No more than $24,000.",
+							"es": "No más de 24.000 $."
+						},
+						"why": {
+							"en": "Finance stops the plan. Which step costs most for each day it saves?",
+							"es": "Finanzas para el plan. ¿Qué paso cuesta más por cada día que ahorra?"
+						}
+					},
+					{
+						"id": "late",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"sheet": {
+								"keep": 0,
+								"fast": 0,
+								"bare": 9,
+								"shelf": 1,
+								"flow": 3
+							},
+							"weld": {
+								"keep": 0,
+								"fast": 0,
+								"bare": 6,
+								"shelf": 1,
+								"flow": 1
+							},
+							"paint": {
+								"keep": 0,
+								"fast": 0,
+								"bare": 14,
+								"shelf": 2,
+								"flow": 3
+							},
+							"assy": {
+								"keep": 0,
+								"fast": 0,
+								"bare": 8,
+								"shelf": 1,
+								"flow": 1
+							},
+							"done": {
+								"keep": 0,
+								"fast": 0,
+								"bare": 20,
+								"shelf": 2,
+								"flow": 12
+							}
+						},
+						"max": 8,
+						"show": true,
+						"text": {
+							"en": "No more than 8 late orders a year.",
+							"es": "No más de 8 pedidos tarde al año."
+						},
+						"why": {
+							"en": "Customers pay for your short line. Where did you take away a pile that was catching something?",
+							"es": "Tus clientes pagan esa línea corta. ¿Dónde has quitado un montón que absorbía algo?"
+						}
+					},
+					{
+						"id": "why",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 10,
+						"text": {
+							"en": "A reason for every step.",
+							"es": "Un motivo para cada paso."
+						},
+						"why": {
+							"en": "Write a short reason. The people at that step will ask.",
+							"es": "Escribe un motivo breve. La gente de ese paso preguntará."
+						}
+					}
+				],
+				"rivals": [
+					{
+						"label": {
+							"en": "The line today",
+							"es": "La línea hoy"
+						},
+						"cells": {
+							"sheet.do": "keep",
+							"weld.do": "keep",
+							"paint.do": "keep",
+							"assy.do": "keep",
+							"done.do": "keep"
+						}
+					},
+					{
+						"label": {
+							"en": "Just cut every pile",
+							"es": "Recortar todos los montones"
+						},
+						"cells": {
+							"sheet.do": "bare",
+							"weld.do": "bare",
+							"paint.do": "bare",
+							"assy.do": "bare",
+							"done.do": "bare"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the permit office",
+			"es": "Caso nuevo: la oficina de permisos"
+		},
+		"brief": {
+			"en": "No machines and no parts. A town office handles building permits, and people complain that it takes weeks. Draw the map and say where the change should start.",
+			"es": "Sin máquinas ni piezas. Una oficina municipal tramita permisos de obra y la gente se queja de que tarda semanas. Dibuja el mapa y di por dónde debe empezar el cambio."
+		},
+		"sheet": [
+			{
+				"en": "20 requests arrive on a working day, and 20 answers leave. A working day has 450 minutes.",
+				"es": "Cada día laborable llegan 20 solicitudes y salen 20 respuestas. Un día laborable tiene 450 minutos."
+			},
+			{
+				"en": "Entry: 60 files wait. Typing one in takes 10 minutes.",
+				"es": "Entrada: esperan 60 expedientes. Registrar uno lleva 10 minutos."
+			},
+			{
+				"en": "Checking: 160 files on the shelf, half of them for the parking desk. One check takes 25 minutes.",
+				"es": "Revisión: 160 expedientes en el estante, la mitad de la ventanilla de aparcamiento. Una revisión lleva 25 minutos."
+			},
+			{
+				"en": "Signing: the head of the office signs every second Friday, 2 minutes each. Today, a week after the last time, 100 files wait.",
+				"es": "Firma: la jefatura firma un viernes de cada dos, 2 minutos cada expediente. Hoy, una semana después de la última firma, esperan 100."
+			},
+			{
+				"en": "Sending: 30 files wait. Two people send letters, each letter takes one of them 3 minutes. One leaves every 1.5 minutes.",
+				"es": "Envío: esperan 30 expedientes. Dos personas envían cartas; cada carta le lleva a una de ellas 3 minutos. Sale una cada 1,5 minutos."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Files sent back because a paper is missing were not counted. Nobody knows how many there are.",
+			"es": "No se contaron los expedientes devueltos porque falta un papel. Nadie sabe cuántos hay."
+		},
+		"task": {
+			"type": "register",
+			"register": "office",
+			"stream": {
+				"days": {
+					"column": "days"
+				},
+				"work": {
+					"column": "work"
+				},
+				"unit": {
+					"en": "min",
+					"es": "min"
+				},
+				"day": 450
+			}
+		}
+	},
+	"registers": {
+		"walk": {
+			"id": "walk",
+			"title": {
+				"en": "Your map of the bracket line",
+				"es": "Tu mapa de la línea de soportes"
+			},
+			"columns": [
+				{
+					"id": "days",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 190,
+					"label": {
+						"en": "Stock waiting before it (days)",
+						"es": "Existencias que esperan antes (días)"
+					}
+				},
+				{
+					"id": "work",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Work on one piece (seconds)",
+						"es": "Trabajo en una pieza (segundos)"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting",
+						"es": "Corte"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding",
+						"es": "Soldadura"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting",
+						"es": "Pintura"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing",
+						"es": "Embalaje"
+					}
+				},
+				{
+					"id": "ship",
+					"label": {
+						"en": "Shipping",
+						"es": "Expedición"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cut.days": {
+						"accept": [
+							{
+								"min": 5.95,
+								"max": 6.05
+							}
+						],
+						"why": {
+							"en": "300 sheets x 4 brackets = 1,200. 1,200 / 200 = 6 days.",
+							"es": "300 chapas x 4 soportes = 1.200. 1.200 / 200 = 6 días."
+						},
+						"errors": {
+							"1.5": {
+								"en": "You divided sheets by brackets. One sheet makes four brackets.",
+								"es": "Has dividido chapas entre soportes. De una chapa salen cuatro.",
+								"misconception": "parts_are_products"
+							}
+						}
+					},
+					"cut.work": {
+						"accept": [
+							{
+								"min": 39,
+								"max": 41
+							}
+						],
+						"why": {
+							"en": "The five normal times lie around 40 seconds. The 160 is a coil jam: a stop, not work.",
+							"es": "Los cinco tiempos normales rondan los 40 segundos. El de 160 es un atasco: una parada, no trabajo."
+						},
+						"errors": {
+							"60": {
+								"en": "60 is the average with the jam in it. Leave the 160 out and note it as a stop.",
+								"es": "60 es la media con el atasco incluido. Deja fuera el 160 y anótalo como parada."
+							}
+						}
+					},
+					"weld.days": {
+						"accept": [
+							{
+								"min": 2.45,
+								"max": 2.55
+							}
+						],
+						"why": {
+							"en": "500 / 200 = 2.5 days.",
+							"es": "500 / 200 = 2,5 días."
+						},
+						"errors": {
+							"0.6": {
+								"en": "500 x 35 seconds is how fast the welders could empty the pile. Customers take 200 a day.",
+								"es": "500 x 35 segundos es lo que tardarían los soldadores en vaciar el montón. Los clientes piden 200 al día.",
+								"misconception": "machine_pace"
+							},
+							"0.648": {
+								"en": "500 x 35 seconds is how fast the welders could empty the pile. Customers take 200 a day.",
+								"es": "500 x 35 segundos es lo que tardarían los soldadores en vaciar el montón. Los clientes piden 200 al día.",
+								"misconception": "machine_pace"
+							},
+							"0.65": {
+								"en": "500 x 35 seconds is how fast the welders could empty the pile. Customers take 200 a day.",
+								"es": "500 x 35 segundos es lo que tardarían los soldadores en vaciar el montón. Los clientes piden 200 al día.",
+								"misconception": "machine_pace"
+							}
+						}
+					},
+					"weld.work": {
+						"accept": [
+							{
+								"min": 69,
+								"max": 71
+							}
+						],
+						"why": {
+							"en": "Each bracket is on a bench for 70 seconds. Two people work side by side, so one is ready every 35.",
+							"es": "Cada soporte pasa 70 segundos en un banco. Dos personas trabajan a la vez, así que sale uno cada 35."
+						},
+						"errors": {
+							"35": {
+								"en": "35 seconds is the pace: how often one is ready. The bracket itself is worked on for 70.",
+								"es": "35 segundos es el ritmo: cada cuánto sale uno. En el soporte mismo se trabaja 70.",
+								"misconception": "pace_is_work"
+							}
+						}
+					},
+					"paint.days": {
+						"accept": [
+							{
+								"min": 1.75,
+								"max": 1.85
+							}
+						],
+						"why": {
+							"en": "600 - 240 = 360 of yours. 360 / 200 = 1.8 days.",
+							"es": "600 - 240 = 360 tuyos. 360 / 200 = 1,8 días."
+						},
+						"errors": {
+							"3": {
+								"en": "240 of these belong to another customer. They are not part of this line's time.",
+								"es": "240 son de otro cliente. No cuentan en el tiempo de esta línea.",
+								"misconception": "all_stock_mine"
+							}
+						}
+					},
+					"paint.work": {
+						"accept": [
+							{
+								"min": 1190,
+								"max": 1210
+							}
+						],
+						"why": {
+							"en": "Every bracket is in the oven for the full 20 minutes: 1,200 seconds.",
+							"es": "Cada soporte pasa en el horno los 20 minutos enteros: 1.200 segundos."
+						},
+						"errors": {
+							"24": {
+								"en": "1,200 / 50 = 24 tells how much oven each bracket uses. But no bracket comes out after 24 seconds.",
+								"es": "1.200 / 50 = 24 dice cuánto horno gasta cada soporte. Pero ninguno sale a los 24 segundos.",
+								"misconception": "batch_divided"
+							},
+							"20": {
+								"en": "That is minutes. The table asks for seconds: 20 x 60 = 1,200.",
+								"es": "Eso son minutos. La tabla pide segundos: 20 x 60 = 1.200."
+							}
+						}
+					},
+					"pack.days": {
+						"accept": [
+							{
+								"min": 3.15,
+								"max": 3.25
+							}
+						],
+						"why": {
+							"en": "640 / 200 = 3.2 days.",
+							"es": "640 / 200 = 3,2 días."
+						}
+					},
+					"pack.work": {
+						"accept": [
+							{
+								"min": 24,
+								"max": 26
+							}
+						],
+						"why": {
+							"en": "25 seconds, as noted.",
+							"es": "25 segundos, como dice la nota."
+						}
+					},
+					"ship.days": {
+						"accept": [
+							{
+								"min": 4.45,
+								"max": 4.55
+							}
+						],
+						"why": {
+							"en": "900 / 200 = 4.5 days.",
+							"es": "900 / 200 = 4,5 días."
+						}
+					},
+					"ship.work": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The lorry is loaded in pallets. Nobody works on a bracket any more: 0.",
+							"es": "El camión se carga por palés. Nadie trabaja ya en el soporte: 0."
+						}
+					}
+				}
+			}
+		},
+		"ideas": {
+			"id": "ideas",
+			"title": {
+				"en": "Five ideas for the pump line",
+				"es": "Cinco ideas para la línea de bombas"
+			},
+			"columns": [
+				{
+					"id": "lead",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 230,
+					"label": {
+						"en": "Days in the line with this idea alone",
+						"es": "Días en la línea solo con esta idea"
+					}
+				},
+				{
+					"id": "call",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "What you decide",
+						"es": "Qué decides"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Do it now",
+								"es": "Hacerlo ya"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Later, or when something changes",
+								"es": "Más tarde, o si algo cambia"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "robot",
+					"label": {
+						"en": "Robot: assembly in 8 minutes instead of 20, $60,000",
+						"es": "Robot: montaje en 8 minutos en vez de 20, 60.000 $"
+					}
+				},
+				{
+					"id": "weekly",
+					"label": {
+						"en": "Castings every week, not every two: pile 200 on average, $2,500 a year",
+						"es": "Fundición cada semana, no cada dos: montón medio de 200, 2.500 $ al año"
+					}
+				},
+				{
+					"id": "setup",
+					"label": {
+						"en": "Machining: faster changeover, half the batch, pile 70, $4,000",
+						"es": "Mecanizado: cambio más rápido, medio lote, montón de 70, 4.000 $"
+					}
+				},
+				{
+					"id": "tester",
+					"label": {
+						"en": "Second test bench: pile before testing 20, $12,000",
+						"es": "Segundo banco de pruebas: montón de 20 antes de las pruebas, 12.000 $"
+					}
+				},
+				{
+					"id": "bare",
+					"label": {
+						"en": "Sell off finished pumps: pile 50, no cost",
+						"es": "Liquidar bombas terminadas: montón de 50, sin coste"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"robot.lead": {
+						"accept": [
+							{
+								"min": 15.9,
+								"max": 16
+							}
+						],
+						"why": {
+							"en": "Still 16 days. The robot saves 12 minutes out of 16 days. All the piles stay.",
+							"es": "Siguen siendo 16 días. El robot ahorra 12 minutos de 16 días. Todos los montones siguen ahí."
+						},
+						"errors": {
+							"11.2": {
+								"en": "You cut the days as much as the work: 28 of 40 minutes. But the days are piles, and the robot moves none.",
+								"es": "Has recortado los días igual que el trabajo: 28 de 40 minutos. Pero los días son montones, y el robot no quita ninguno.",
+								"misconception": "speed_is_lead"
+							},
+							"6.4": {
+								"en": "You cut the days as much as assembly: 8 of 20 minutes. But the days are piles, and the robot moves none.",
+								"es": "Has recortado los días igual que el montaje: 8 de 20 minutos. Pero los días son montones, y el robot no quita ninguno.",
+								"misconception": "speed_is_lead"
+							},
+							"14.2": {
+								"en": "You let the pile before assembly shrink with the work. But assembly already keeps up with 50 a day. The pile stands there for another reason, and stays.",
+								"es": "Has reducido el montón de antes de montaje igual que el trabajo. Pero montaje ya da abasto para 50 al día. El montón está ahí por otro motivo, y se queda.",
+								"misconception": "speed_is_lead"
+							}
+						}
+					},
+					"robot.call": {
+						"accept": [
+							"no",
+							"later"
+						],
+						"why": {
+							"en": "$60,000 and the customer waits as long as before. It may pay one day for other reasons: tired wrists, or more orders than assembly can build.",
+							"es": "60.000 $ y el cliente espera lo mismo. Quizá algún día compense por otros motivos: muñecas cansadas, o más pedidos de los que montaje puede hacer."
+						},
+						"errors": {
+							"now": {
+								"en": "The longest job looks like the problem. It is 20 minutes. The piles are 16 days.",
+								"es": "El trabajo más largo parece el problema. Son 20 minutos. Los montones son 16 días.",
+								"misconception": "speed_is_lead"
+							}
+						}
+					},
+					"weekly.lead": {
+						"accept": [
+							{
+								"min": 11.95,
+								"max": 12.05
+							}
+						],
+						"why": {
+							"en": "The pile falls from 400 to 200: 4 days less. 16 - 4 = 12.",
+							"es": "El montón baja de 400 a 200: 4 días menos. 16 - 4 = 12."
+						},
+						"errors": {
+							"4": {
+								"en": "4 is what you save, or the days of this pile alone. The line has 12 left.",
+								"es": "4 es lo que ahorras, o los días de ese montón solo. A la línea le quedan 12."
+							}
+						}
+					},
+					"weekly.call": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "4 days for $2,500 a year, and nobody works harder.",
+							"es": "4 días por 2.500 $ al año, y nadie trabaja más."
+						},
+						"errors": {
+							"no": {
+								"en": "Nothing here takes away more days for less money.",
+								"es": "Ninguna otra idea quita más días por menos dinero."
+							}
+						}
+					},
+					"setup.lead": {
+						"accept": [
+							{
+								"min": 14.35,
+								"max": 14.45
+							}
+						],
+						"why": {
+							"en": "150 - 70 = 80 pumps less, 1.6 days. 16 - 1.6 = 14.4.",
+							"es": "150 - 70 = 80 bombas menos, 1,6 días. 16 - 1,6 = 14,4."
+						}
+					},
+					"setup.call": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "It fits: $2,500 + $4,000 = $6,500 of your $7,000. A short changeover also lets you react when orders change.",
+							"es": "Cabe: 2.500 $ + 4.000 $ = 6.500 $ de tus 7.000 $. Un cambio corto también te deja reaccionar cuando cambian los pedidos."
+						}
+					},
+					"tester.lead": {
+						"accept": [
+							{
+								"min": 15.35,
+								"max": 15.45
+							}
+						],
+						"why": {
+							"en": "50 - 20 = 30 pumps less, 0.6 days. 16 - 0.6 = 15.4.",
+							"es": "50 - 20 = 30 bombas menos, 0,6 días. 16 - 0,6 = 15,4."
+						}
+					},
+					"tester.call": {
+						"accept": [
+							"later",
+							"no"
+						],
+						"why": {
+							"en": "$12,000 for 0.6 days, and you have $7,000. Watch it: testing is busy 400 of 450 minutes. When orders grow, it is the first to be too small.",
+							"es": "12.000 $ por 0,6 días, y tienes 7.000 $. Vigílalo: las pruebas ocupan 400 de 450 minutos. Si crecen los pedidos, será lo primero que se quede corto."
+						},
+						"errors": {
+							"now": {
+								"en": "The busiest bench looks like the problem. But only 1 day of the 16 waits there, and the money is not there.",
+								"es": "El banco más ocupado parece el problema. Pero ahí solo espera 1 de los 16 días, y no hay dinero."
+							}
+						}
+					},
+					"bare.lead": {
+						"accept": [
+							{
+								"min": 12.95,
+								"max": 13.05
+							}
+						],
+						"why": {
+							"en": "200 - 50 = 150 pumps less, 3 days. 16 - 3 = 13.",
+							"es": "200 - 50 = 150 bombas menos, 3 días. 16 - 3 = 13."
+						}
+					},
+					"bare.call": {
+						"accept": [
+							"no",
+							"later"
+						],
+						"why": {
+							"en": "Some days customers take 140 pumps. With 50 on the shelf and 50 built, 40 are missing. First make the line faster or the orders steadier.",
+							"es": "Hay días en que los clientes piden 140 bombas. Con 50 en el estante y 50 fabricadas, faltan 40. Primero acorta la línea o consigue pedidos más regulares."
+						},
+						"errors": {
+							"now": {
+								"en": "The shelf is there because orders jump between 20 and 140. Take it away and nothing catches the jumps.",
+								"es": "El estante está ahí porque los pedidos saltan entre 20 y 140. Si lo quitas, nada absorbe esos saltos.",
+								"misconception": "cut_stock_only"
+							}
+						}
+					}
+				}
+			}
+		},
+		"future": {
+			"id": "future",
+			"title": {
+				"en": "The line of next year",
+				"es": "La línea del año que viene"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What happens to the pile before it",
+						"es": "Qué pasa con el montón de delante"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Leave it as it is",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "fast",
+							"label": {
+								"en": "Buy a faster machine",
+								"es": "Comprar una máquina más rápida"
+							}
+						},
+						{
+							"id": "bare",
+							"label": {
+								"en": "Just cut the pile",
+								"es": "Recortar el montón sin más"
+							}
+						},
+						{
+							"id": "shelf",
+							"label": {
+								"en": "Small shelf, refilled by card",
+								"es": "Estante pequeño, repuesto con tarjetas"
+							}
+						},
+						{
+							"id": "flow",
+							"label": {
+								"en": "Join it to the step before",
+								"es": "Unirlo al paso anterior"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "text",
+					"width": 260,
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "sheet",
+					"label": {
+						"en": "Cutting",
+						"es": "Corte"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding",
+						"es": "Soldadura"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Painting",
+						"es": "Pintura"
+					}
+				},
+				{
+					"id": "assy",
+					"label": {
+						"en": "Assembly",
+						"es": "Montaje"
+					}
+				},
+				{
+					"id": "done",
+					"label": {
+						"en": "Shipping",
+						"es": "Expedición"
+					}
+				}
+			]
+		},
+		"office": {
+			"id": "office",
+			"title": {
+				"en": "Your map of the permit office",
+				"es": "Tu mapa de la oficina de permisos"
+			},
+			"columns": [
+				{
+					"id": "days",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 190,
+					"label": {
+						"en": "Stock waiting before it (days)",
+						"es": "Existencias que esperan antes (días)"
+					}
+				},
+				{
+					"id": "work",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Work on one piece (minutes)",
+						"es": "Trabajo en una pieza (minutos)"
+					}
+				},
+				{
+					"id": "first",
+					"kind": "choice",
+					"width": 210,
+					"label": {
+						"en": "Start the change here?",
+						"es": "¿Empezar el cambio aquí?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes, start here",
+								"es": "Sí, empezar aquí"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not first",
+								"es": "No es lo primero"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "inbox",
+					"label": {
+						"en": "Entry",
+						"es": "Entrada"
+					}
+				},
+				{
+					"id": "check",
+					"label": {
+						"en": "Checking",
+						"es": "Revisión"
+					}
+				},
+				{
+					"id": "sign",
+					"label": {
+						"en": "Signing",
+						"es": "Firma"
+					}
+				},
+				{
+					"id": "post",
+					"label": {
+						"en": "Sending",
+						"es": "Envío"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"inbox.days": {
+						"accept": [
+							{
+								"min": 2.95,
+								"max": 3.05
+							}
+						],
+						"why": {
+							"en": "60 / 20 = 3 days.",
+							"es": "60 / 20 = 3 días."
+						}
+					},
+					"inbox.work": {
+						"accept": [
+							{
+								"min": 9.5,
+								"max": 10.5
+							}
+						],
+						"why": {
+							"en": "10 minutes.",
+							"es": "10 minutos."
+						}
+					},
+					"inbox.first": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "3 days wait here, 5 before signing.",
+							"es": "Aquí esperan 3 días; antes de la firma, 5."
+						}
+					},
+					"check.days": {
+						"accept": [
+							{
+								"min": 3.95,
+								"max": 4.05
+							}
+						],
+						"why": {
+							"en": "80 of the 160 files are building permits. 80 / 20 = 4 days.",
+							"es": "80 de los 160 expedientes son permisos de obra. 80 / 20 = 4 días."
+						},
+						"errors": {
+							"8": {
+								"en": "Half the pile belongs to the parking desk. Your files are 80.",
+								"es": "La mitad del montón es de la ventanilla de aparcamiento. Tuyos son 80.",
+								"misconception": "all_stock_mine"
+							}
+						}
+					},
+					"check.work": {
+						"accept": [
+							{
+								"min": 24,
+								"max": 26
+							}
+						],
+						"why": {
+							"en": "25 minutes.",
+							"es": "25 minutos."
+						}
+					},
+					"check.first": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It is the longest job, but it keeps up. Checking faster would save minutes.",
+							"es": "Es el trabajo más largo, pero da abasto. Revisar más rápido ahorraría minutos."
+						},
+						"errors": {
+							"yes": {
+								"en": "The longest job draws the eye. 25 minutes is not where 13.5 days go.",
+								"es": "El trabajo más largo llama la atención. Pero los 13,5 días no se van en 25 minutos.",
+								"misconception": "speed_is_lead"
+							}
+						}
+					},
+					"sign.days": {
+						"accept": [
+							{
+								"min": 4.95,
+								"max": 5.05
+							}
+						],
+						"why": {
+							"en": "100 / 20 = 5 days.",
+							"es": "100 / 20 = 5 días."
+						}
+					},
+					"sign.work": {
+						"accept": [
+							{
+								"min": 1.9,
+								"max": 2.1
+							}
+						],
+						"why": {
+							"en": "2 minutes.",
+							"es": "2 minutos."
+						}
+					},
+					"sign.first": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The longest wait hides behind the shortest job. Signing every morning costs no money and takes away most of it.",
+							"es": "La espera más larga se esconde tras el trabajo más corto. Firmar cada mañana no cuesta dinero y quita casi toda."
+						}
+					},
+					"post.days": {
+						"accept": [
+							{
+								"min": 1.45,
+								"max": 1.55
+							}
+						],
+						"why": {
+							"en": "30 / 20 = 1.5 days.",
+							"es": "30 / 20 = 1,5 días."
+						}
+					},
+					"post.work": {
+						"accept": [
+							{
+								"min": 2.9,
+								"max": 3.1
+							}
+						],
+						"why": {
+							"en": "3 minutes. Two people work side by side, so a letter leaves every 1.5.",
+							"es": "3 minutos. Dos personas trabajan a la vez, así que sale una carta cada 1,5."
+						},
+						"errors": {
+							"1.5": {
+								"en": "That is how often a letter leaves. Each one is worked on for 3 minutes.",
+								"es": "Eso es cada cuánto sale una carta. En cada una se trabaja 3 minutos.",
+								"misconception": "pace_is_work"
+							}
+						}
+					},
+					"post.first": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "1.5 days is the shortest wait of all.",
+							"es": "1,5 días es la espera más corta de todas."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "days",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Piles are not yet turned into days.",
+							"es": "Los montones aún no se convierten en días."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Turns a pile into days at the customer's pace.",
+							"es": "Convierte un montón en días al ritmo del cliente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.days",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also finds the lead time and the share of work.",
+							"es": "Además halla el tiempo de entrega y la parte que es trabajo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "map",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The map does not show the real waiting.",
+							"es": "El mapa no muestra la espera real."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows the waiting right at the three difficult steps.",
+							"es": "Muestra bien la espera en los tres pasos difíciles."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.cut.days",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.weld.days",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.paint.days",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Every figure of the map is right.",
+							"es": "Todas las cifras del mapa son correctas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Follows the longest job, not the longest wait.",
+							"es": "Sigue el trabajo más largo, no la espera más larga."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Turns down speed for its own sake and an unprotected cut.",
+							"es": "Rechaza la velocidad porque sí y el recorte sin protección."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.robot.call",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.weekly.call",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.bare.call",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also works out the days for all five ideas.",
+							"es": "Además calcula los días de las cinco ideas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "future",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "The new line is too slow or lets customers down.",
+							"es": "La línea nueva es demasiado lenta o falla a los clientes."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Keeps the promised days without too many late orders.",
+							"es": "Cumple los días prometidos sin demasiados pedidos tarde."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.days",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Also fits the money, with a reason for every step.",
+							"es": "Además cabe en el presupuesto y cada paso tiene su motivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.days",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.why",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "map",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.inbox.days",
+								"eq": true
+							},
+							{
+								"metric": "ok.check.days",
+								"eq": true
+							},
+							{
+								"metric": "ok.sign.days",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.check.first",
+								"eq": true
+							},
+							{
+								"metric": "ok.sign.first",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "machine_pace",
+			"title": {
+				"en": "The pile lasts as long as the machine needs for it",
+				"es": "El montón dura lo que tarda la máquina en gastarlo"
+			},
+			"explain": {
+				"en": "A fast machine would only build the next pile. The customer sets how long a part waits.",
+				"es": "Una máquina rápida solo haría el montón siguiente. Cuánto espera una pieza lo marca el cliente."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.machine_pace",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "parts_are_products",
+			"title": {
+				"en": "A part is a product",
+				"es": "Una pieza es un producto"
+			},
+			"explain": {
+				"en": "Four wheels are one car. Turn every pile into finished products first.",
+				"es": "Cuatro ruedas son un coche. Pasa antes cada montón a productos terminados."
+			},
+			"exposed_by": [
+				"s1",
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.parts_are_products",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "all_stock_mine",
+			"title": {
+				"en": "Everything that lies there is ours",
+				"es": "Todo lo que hay ahí es nuestro"
+			},
+			"explain": {
+				"en": "Shared steps hold work for others too. Count only the product you follow.",
+				"es": "En los pasos compartidos hay también trabajo de otros. Cuenta solo el producto que sigues."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_stock_mine",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pace_is_work",
+			"title": {
+				"en": "How often one is ready is how long one takes",
+				"es": "Cada cuánto sale uno es lo que tarda uno"
+			},
+			"explain": {
+				"en": "Two people side by side halve the pace, not the work on each piece.",
+				"es": "Dos personas a la vez reducen el ritmo a la mitad, no el trabajo en cada pieza."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pace_is_work",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "batch_divided",
+			"title": {
+				"en": "20 minutes for 50 pieces is 24 seconds each",
+				"es": "20 minutos para 50 piezas son 24 segundos por pieza"
+			},
+			"explain": {
+				"en": "Every piece stays in for the whole time of the batch.",
+				"es": "Cada pieza se queda dentro todo el tiempo del lote."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.batch_divided",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "speed_is_lead",
+			"title": {
+				"en": "Speed up the longest job and the line gets faster",
+				"es": "Acelera el trabajo más largo y la línea irá más rápido"
+			},
+			"explain": {
+				"en": "In these lines work is minutes and waiting is days. A faster machine only shortens the line when the pile stands there because it cannot keep up.",
+				"es": "En estas líneas el trabajo son minutos y la espera, días. Una máquina más rápida solo acorta la línea si el montón está ahí porque no da abasto."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.speed_is_lead",
+						"eq": true
+					},
+					{
+						"metric": "pick.sheet.do",
+						"eq": "fast"
+					},
+					{
+						"metric": "pick.weld.do",
+						"eq": "fast"
+					},
+					{
+						"metric": "pick.paint.do",
+						"eq": "fast"
+					},
+					{
+						"metric": "pick.assy.do",
+						"eq": "fast"
+					},
+					{
+						"metric": "pick.done.do",
+						"eq": "fast"
+					}
+				]
+			}
+		},
+		{
+			"id": "cut_stock_only",
+			"title": {
+				"en": "Take the pile away and the problem is gone",
+				"es": "Quita el montón y se acabó el problema"
+			},
+			"explain": {
+				"en": "A pile catches something: jumps in orders, a long changeover, a late lorry. Remove the cause, then the pile.",
+				"es": "Un montón absorbe algo: saltos en los pedidos, un cambio largo, un camión que llega tarde. Quita la causa y después el montón."
+			},
+			"exposed_by": [
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cut_stock_only",
+						"eq": true
+					},
+					{
+						"metric": "pick.sheet.do",
+						"eq": "bare"
+					},
+					{
+						"metric": "pick.weld.do",
+						"eq": "bare"
+					},
+					{
+						"metric": "pick.paint.do",
+						"eq": "bare"
+					},
+					{
+						"metric": "pick.assy.do",
+						"eq": "bare"
+					},
+					{
+						"metric": "pick.done.do",
+						"eq": "bare"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person guesses how long one product stays in your own line, and how long somebody works on it.",
+					"es": "Calentamiento: cada persona estima cuánto tiempo pasa un producto en vuestra línea y cuánto se trabaja en él."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Compare 5.4 and 3.1 days: who empties the pile?",
+					"es": "Caso 1 a solas. Comparen 5,4 y 3,1 días: ¿quién vacía el montón?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in pairs, with pencil and paper first, then in the table.",
+					"es": "Caso 2 en parejas: primero con lápiz y papel, luego en la tabla."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in groups of five: everyone defends one idea.",
+					"es": "Caso 3 en grupos de cinco: cada cual defiende una idea."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 in threes: production, finance, customers.",
+					"es": "Caso 4 en grupos de tres: producción, finanzas y clientes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo a solas."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Close: name the pile you will count tomorrow.",
+					"es": "Cierre: nombra el montón que contarás mañana."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A line has 40 minutes of work and takes 16 days. Whose job is it to look after the 16 days?",
+				"es": "Una línea tiene 40 minutos de trabajo y tarda 16 días. ¿Quién se ocupa de los 16 días?"
+			},
+			{
+				"en": "What does each pile in your own place catch? How would you find out without taking it away?",
+				"es": "¿Qué absorbe cada montón de tu trabajo? ¿Cómo lo averiguarías sin quitarlo?"
+			},
+			{
+				"en": "People may fear a map that shows how little of the time is work. What do you say before the walk?",
+				"es": "La gente puede temer un mapa que muestra qué poca parte del tiempo es trabajo. ¿Qué dices antes del recorrido?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; lean production; industrial engineering; public administration",
+				"es": "Dirección de operaciones; producción lean; ingeniería industrial; administración pública"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Sousa, R. M. and Dinis-Carvalho, J. (University of Minho) and Hines, P. (South East Technological University), 'Value Stream Mapping: some Pragmatic Aspects', Production Engineering Archives 32(1), 2026, pp. 112-122, sections 4.2 to 4.6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Massachusetts Institute of Technology, 16.660J Introduction to Lean Six Sigma Methods, lecture 1-6, 'Value Stream Mapping Basics', slides V7.6, January 2012",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Patil, A. S. and Pisal, M. V. (Rajarambapu Institute of Technology) and Suryavanshi, C. T., 'Application of value stream mapping to enhance productivity by reducing manufacturing lead time in a manufacturing company: A case study', Journal of Applied Research and Technology 19(1), 2021, pp. 11-22, sections 3.2 to 3.6",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Lean Enterprise Institute, Lean Lexicon online, entry 'Value-Stream Mapping', undated, read December 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Environmental Protection Agency, Lean and Environment Toolkit, chapter 3, 'Value Stream Mapping', page updated 13 July 2026",
+				"status": "confirmed"
+			}
+		]
+	}
+}
