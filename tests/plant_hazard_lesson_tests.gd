@@ -43,6 +43,7 @@ const SOURCED=[
 	"ma7-condition-based",
 	"ma8-monitoring-technique",
 	"ma9-pm-optimisation",
+	"pe2-grow-coaching",
 	"pe3-feedback-on-a-mistake",
 	"pr11-wip-limits",
 	"pr12-yield-and-scrap",

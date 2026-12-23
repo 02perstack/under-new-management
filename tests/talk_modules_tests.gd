@@ -12,8 +12,9 @@ const L=preload("res://game/ui/localization.gd")
 func run() -> void:
 	engine()
 	pe3()
+	pe2()
 	await screen()
-	if failures.is_empty(): print("PASS: talk modules %d checks: ACC-4920 ACC-4921 ACC-4922" % checks)
+	if failures.is_empty(): print("PASS: talk modules %d checks: ACC-4920 ACC-4921 ACC-4922 ACC-4924 ACC-4925" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func both(text: String) -> Dictionary: return {"en":text,"es":text+"."}
@@ -98,6 +99,10 @@ func engine() -> void:
 	typo.goals[0]["if"].has=["nowhere"]
 	check(Conversation.issue(typo).contains("nowhere"),"a flag that nothing sets is refused")
 	check(Conversation.play(task,["z"]).lost and not Conversation.check(task,["z"],"en").metrics.complete,"a line that is not on offer ends nothing")
+	var twice: Dictionary=task.duplicate(true)
+	twice.turns[0]["times"]=2
+	check(Conversation.play(twice,["b"]).time==2 and Conversation.play(twice,["b"]).options.map(func(o): return o.id)==["a"],"a turn that comes twice offers each line once")
+	check(Conversation.play(twice,["b","b"]).lost and Conversation.play(twice,["b","a"]).done and Conversation.issue(twice)=="","and then the talk goes on")
 	check(not Conversation.check(task,[],"en").metrics["ok.g"] and Conversation.check(task,[],"en").metrics.keys().all(func(k): return not k.begins_with("misconception.")),"an empty talk meets nothing and names nothing")
 
 func pe3() -> void:
@@ -131,6 +136,44 @@ func pe3() -> void:
 	var same: Dictionary=judge(m,"s5",state(plan.merged({"pavel.start":"fact","lin.start":"fact"},true)))
 	check(same.get("misconception.same_for_all",false) and same.get("misconception.pile_up",false) and not judge(m,"s5",state(plan.merged({"noor.words":"Hi"},true)))["crit.words"],"PE3 create: the same start for all three is named, two letters are no sentence")
 	grade(file,p,{"s1":state(keyed(m,"s1",[])),"s5":state(plan)},{"s2":vague})
+
+func pe2() -> void:
+	var file:="pe2-grow-coaching.json"
+	var p: Dictionary=Walk.walk(self,file,5)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	for sid in ["s2","s3","s4","f1"]:
+		every_path(m,sid)
+		blind(m,sid)
+	# One question, word for word, with three people.
+	var rosa: Dictionary=Module.scenario(m,"s2").task
+	var theo: Dictionary=Module.scenario(m,"s3").task
+	var clara: Dictionary=Module.scenario(m,"f1").task
+	var last: Callable=func(task: Dictionary, said: Array) -> Dictionary: return Conversation.play(task,said).steps.back()
+	var asked: Dictionary=last.call(rosa,["t1_sit","t2_facts","t2_ideas"])
+	check("ideas" in asked.reply.sets and "early" in last.call(rosa,["t1_sit","t2_ideas"]).reply.sets,"PE2: Rosa has ideas once she knows the facts, and guesses before")
+	var guessed: Dictionary=last.call(theo,["t1_ideas"])
+	check(guessed.option.say==asked.option.say and guessed.trust<theo.start.trust and judge(m,"s3",{"said":["t1_ideas","t2_show","t2_you","t3_where","t4_five"]})["misconception.ask_who_cannot_know"],"PE2: the same words make Theo guess, and that is named")
+	check(last.call(clara,["t1_after","t2_ideas"]).option.say==asked.option.say and "idea" in last.call(clara,["t1_after","t2_eight","t2_ideas"]).reply.sets,"PE2: Clara can answer them after a look at the morning")
+	# Show first, then ask: the question that failed works for Theo when he has done one himself.
+	check("thinks" in last.call(theo,["t1_known","t2_show","t2_you","t3_where"]).reply.sets and "blind" in last.call(theo,["t1_known","t2_tell","t2_clear","t2_show","t3_where"]).reply.sets,"PE2: a question to Theo works after he has done a part, not before")
+	# A goal she sets and a goal you set with a reason both pass; a step you set for her does not.
+	for goal in ["t2_goal","t2_target"]: check(judge(m,"s2",{"said":["t1_sit",goal,"t2_facts","t2_ideas","t3_which","t4_both","t5_ten"]})["ok.talk"],"PE2: %s passes" % goal)
+	check(judge(m,"s2",{"said":["t1_sit","t2_goal","t2_facts","t2_ideas","t3_down","t5_ten"]})["misconception.commit_for_them"],"PE2: a promise made for Rosa is named")
+	# The best talk with Ana costs orders; a later start with a date passes too; a promised job never does.
+	var later: Array=Module.scenario(m,"s4").task.best.map(func(id): return "t4_later" if id=="t4_less" else id)
+	check(after(m,"s4",Module.scenario(m,"s4").task.best).contains("Two orders a week") and judge(m,"s4",{"said":later})["ok.talk"] and after(m,"s4",later).contains("No order is late"),"PE2: Ana's hour costs orders now, or waits until January")
+	# The course does not shorten the queue.
+	check(after(m,"f1",["t1_book","t2_lists","t2_wish","t2_ideas","t3_yours","t4_hold","t5_soon"]).contains("$390") and judge(m,"f1",{"said":["t1_book","t2_lists","t2_wish","t2_ideas","t3_yours","t4_hold","t5_soon"]})["misconception.person_for_system"],"PE2: the course costs $390 and the queue stays")
+	# The week: two different plans pass, too many minutes do not, and questions for everyone are named.
+	var plan: Dictionary=keyed(m,"s5",["words"])
+	for cells in [plan,plan.merged({"eli.time":"forty","jo.step":"mine"},true)]:
+		var good: Dictionary=judge(m,"s5",state(cells))
+		check(good.cells_pct==100.0 and good["crit.time"] and good["crit.words"],"PE2 create: two different weeks pass")
+	check(not judge(m,"s5",state(plan.merged({"eli.time":"forty","mika.time":"sixty"},true)))["crit.time"],"PE2 create: 110 minutes do not fit into 90")
+	var ask_all: Dictionary=judge(m,"s5",state(plan.merged({"mika.kind":"ask","jo.kind":"ask"},true)))
+	check(ask_all["misconception.ask_who_cannot_know"] and ask_all["misconception.ask_what_is_fixed"],"PE2 create: questions for everyone are named twice")
+	grade(file,p,{"s1":state(keyed(m,"s1",[])),"s5":state(plan)},{"s2":["t1_mine","t2_advice","t2_ideas","t2_goal","t3_nice","t5_door"]})
 
 func grade(file: String, p: Dictionary, right: Dictionary, wrong: Dictionary) -> void:
 	var m: Dictionary=p.module

@@ -58,7 +58,7 @@ func refresh(focus: bool=false) -> void:
 	if not played.done:
 		var ask:=Label.new()
 		ask.name="Ask"
-		ask.text=pick(played.next.ask)
+		ask.text=pick(played.next.ask)+(" (%d/%d)" % [played.time,int(played.next.times)] if played.next.has("times") else "")
 		ask.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		add_child(ask)
 	var first: Button=null

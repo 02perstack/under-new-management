@@ -1,0 +1,4928 @@
+{
+	"id": "pe2-grow-coaching",
+	"kind": "method_module",
+	"method_id": "PE2",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Ask, show or say: coaching at work (PE2)",
+		"es": "Preguntar, enseñar o decir: coaching en el trabajo (PE2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "The lesson on feedback (PE3) helps: how a sentence lands, and why a talk needs a day to look again.",
+		"es": "Ayuda la lección sobre hablar de un fallo (PE3): cómo cae una frase y por qué una charla necesita un día para volver a mirar."
+	},
+	"outcomes": [
+		{
+			"id": "choose",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell whether a person needs a question, a demonstration, a clear answer or a change in the work.",
+				"es": "Distinguir si una persona necesita una pregunta, una demostración, una respuesta clara o un cambio en el trabajo."
+			}
+		},
+		{
+			"id": "coach",
+			"bloom": "apply",
+			"text": {
+				"en": "Lead a talk in which the other person finds the facts, weighs ideas and chooses a next step.",
+				"es": "Llevar una charla en la que la otra persona encuentra los hechos, compara ideas y elige un siguiente paso."
+			}
+		},
+		{
+			"id": "adapt",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what a person can know and what you have to offer, and change the talk to fit.",
+				"es": "Valorar qué puede saber una persona y qué puedes ofrecerle tú, y adaptar la charla."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan a week in which three people get what they need from a limited time of yours.",
+				"es": "Planear una semana en la que tres personas reciben lo que necesitan de un tiempo tuyo limitado."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Galway, Human Resources, 'GROW development conversation guide' (guide for managers; no date in the text)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://universityofgalway.ie/media/humanresources/files/GROW-development-conversation-guide.pdf",
+			"jurisdiction": "Ireland",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "University of Wyoming, 'GROW Model', academic recovery resources (web page, no date seen)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.uwyo.edu/learn/academic-recovery/resources/grow-model.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Cannon-Bowers, J. A., Bowers, C. A., Carlson, C. E., Doherty, S. L., Evans, J. and Hall, J. (University of Central Florida), 'Workplace coaching: a meta-analysis and recommendations for advancing the science of coaching', Frontiers in Psychology 14, 2023, 1204166",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1204166/full",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Solms, L., Koen, J., van Vianen, A. E. M. (University of Amsterdam), Theeboom, T., Beersma, B., de Pagter, A. P. J. and de Hoog, M., 'Simply effective? The differential effects of solution-focused and problem-focused coaching questions in a self-coaching writing exercise', Frontiers in Psychology 13, 2022, 895439",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2022.895439/full",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Epton, T., Currie, S. and Armitage, C. J., 'Unique effects of setting goals on behavior change: systematic review and meta-analysis', Journal of Consulting and Clinical Psychology 85(12), 2017, pp. 1182-1198 (author version, University of Stirling)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://dspace.stir.ac.uk/handle/1893/25978",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-23"
+		},
+		{
+			"cite": "Clark, R. E. (University of Southern California), Kirschner, P. A. and Sweller, J., 'Putting Students on the Path to Learning: The Case for Fully Guided Instruction', American Educator, Spring 2012, from p. 6",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.aft.org/sites/default/files/GuidedInstruction.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-23"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Whether the method matters. The review of workplace coaching from 2023 found a medium gain on average (about 0.44 standard deviations, 11 studies) and no clear difference between coaching led by questions and coaching led by goals. Its authors miss controlled studies, and GROW is not named there. So the four parts are a handy order for a talk, not a proven recipe.",
+			"es": "Si importa el método. La revisión de 2023 sobre coaching en el trabajo halló una mejora media (unas 0,44 desviaciones típicas, 11 estudios) y ninguna diferencia clara entre el coaching guiado por preguntas y el guiado por metas. Sus autores echan en falta estudios controlados, y GROW no se menciona. Así que las cuatro partes son un orden práctico para una charla, no una receta demostrada."
+		},
+		{
+			"en": "Whose goal it is. The guide from Galway lets the employee put the goal into words. The review of 141 papers on goals found no difference between goals people set themselves, goals set together and goals given to them, and says that this goes against a well-known theory. One reason it offers: people may not have set good goals. This lesson accepts both, if the goal is clear and you say why.",
+			"es": "De quién es la meta. La guía de Galway deja que la persona formule su meta. La revisión de 141 trabajos sobre metas no halló diferencias entre las metas propias, las acordadas y las que pone otra persona, y dice que eso contradice una teoría conocida. Una explicación que propone: quizá la gente no se puso buenas metas. Esta lección acepta las dos, si la meta está clara y dices por qué."
+		},
+		{
+			"en": "Ask or show. On the Wyoming page the coach offers no solutions. The Galway guide also lets the manager give feedback and advice. Clark and colleagues, who write about schools, argue that beginners learn more when somebody shows them everything first, and that this help should fade as they get better. Theo's case follows them. That it holds in the same way at a drill is our assumption.",
+			"es": "Preguntar o enseñar. En la página de Wyoming, quien hace coaching no ofrece soluciones. La guía de Galway permite además que el mando dé su opinión y consejos. Clark y sus colegas, que escriben sobre la escuela, sostienen que quien empieza aprende más si primero se lo enseñan todo, y que esa ayuda debe ir desapareciendo según mejora. El caso de Theo los sigue. Que valga igual delante de un taladro es una suposición nuestra."
+		},
+		{
+			"en": "Ask about the problem or about what works. In an experiment with 183 young doctors and researchers who coached themselves in writing, questions about solutions lifted the mood more. They did not lead to more action, and both groups rated their progress alike. So with Rosa both questions count: what the three bad jobs share, and what was different about the seven good ones.",
+			"es": "Preguntar por el problema o por lo que funciona. En un experimento con 183 médicos e investigadores jóvenes que se hicieron coaching por escrito, las preguntas sobre soluciones mejoraron más el ánimo. No llevaron a más acciones, y los grupos valoraron igual su avance. Por eso con Rosa valen las dos preguntas: qué comparten los tres trabajos malos y qué tenían de distinto los siete buenos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Deciding whether a person needs a question, a demonstration, a clear answer or a change in the work. Holding a coaching talk with goal, facts, ideas and a next step. Being honest about limits, and planning your own time for people.",
+				"es": "Decidir si una persona necesita una pregunta, una demostración, una respuesta clara o un cambio en el trabajo. Tener una charla de coaching con meta, hechos, ideas y un siguiente paso. Ser sincero con los límites y planear tu propio tiempo para la gente."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Therapy, illness and personal crises, coaching by outside professionals, yearly appraisals, pay and the rules for filling a job. If a person is unwell, listen and point to proper help.",
+				"es": "Terapia, enfermedad y crisis personales, coaching de profesionales externos, evaluaciones anuales, salario y las normas para cubrir un puesto. Si alguien está mal, escucha e indica dónde hay ayuda adecuada."
+			},
+			{
+				"en": "Operating a drill, a press or a pallet wrapper. The talk with Theo does not replace training on the machine.",
+				"es": "El manejo de un taladro, una prensa o una envolvedora. La charla con Theo no sustituye la formación en la máquina."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The people are invented and their answers are written by the authors. Real people need more than three questions, and often more than one talk.",
+				"es": "Las personas son inventadas y sus respuestas las escribieron los autores. Las personas reales necesitan más de tres preguntas, y a menudo más de una charla."
+			},
+			{
+				"en": "\"Can do it without you\" is a number of this game, like trust. It comes from no study and measures nobody.",
+				"es": "\"Puede hacerlo sin ti\" es un número de este juego, igual que la confianza. No sale de ningún estudio y no mide a nadie."
+			},
+			{
+				"en": "The only sum is the 90 minutes, and it is simple addition, so there is no published worked example to compare with. The research supports the direction, not the figures.",
+				"es": "La única cuenta son los 90 minutos, y es una simple suma, así que no hay un ejemplo resuelto publicado con el que comparar. La investigación apoya la dirección, no las cifras."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Six people, and not all need a question",
+				"es": "Seis personas, y no todas necesitan una pregunta"
+			},
+			"brief": {
+				"en": "Before nine o'clock six people have stood at your door. You recently learned to coach: ask instead of telling. Where does that help, and where not? Say for each one where the answer is and what you do.",
+				"es": "Antes de las nueve han pasado seis personas por tu puerta. Hace poco aprendiste a hacer coaching: preguntar en vez de decir. ¿Dónde ayuda y dónde no? Di en cada caso dónde está la respuesta y qué haces."
+			},
+			"sheet": [
+				{
+					"en": "Coaching means here: you ask so that the other person thinks it through and decides something of their own.",
+					"es": "Coaching significa aquí: preguntas para que la otra persona lo piense y decida algo por sí misma."
+				},
+				{
+					"en": "It needs two things: the person can find the answer, and there is really something to decide.",
+					"es": "Necesita dos cosas: que la persona pueda encontrar la respuesta y que de verdad haya algo que decidir."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One sentence from each person is little. For Ana more than one way makes sense.",
+				"es": "Una frase de cada persona es poco. Con Ana tiene sentido más de una forma."
+			},
+			"task": {
+				"type": "register",
+				"register": "who"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Rosa: three of ten came back",
+				"es": "Rosa: han vuelto tres de diez"
+			},
+			"brief": {
+				"en": "Rosa mills parts. She is not here because you called her: she comes to you with a question. You could answer it. Or you could help her to find the answer.",
+				"es": "Rosa fresa piezas. No está aquí porque la hayas llamado: viene ella con una pregunta. Podrías contestarla. O podrías ayudarla a encontrar la respuesta."
+			},
+			"sheet": [
+				{
+					"en": "Eleven years at this machine. Before last month hardly any of her jobs came back.",
+					"es": "Once años en esta máquina. Hasta el mes pasado casi no le devolvían trabajos."
+				},
+				{
+					"en": "Two weeks ago some of the fixtures were changed. A fixture is what holds the part while it is milled.",
+					"es": "Hace dos semanas se cambiaron algunos útiles. Un útil es lo que sujeta la pieza mientras se fresa."
+				},
+				{
+					"en": "A talk like this usually has four parts: what do you want to reach, how does it look now, what could you do, what will you do. People call it GROW (goal, reality, options, will). You can go back and forth between them.",
+					"es": "Una charla así suele tener cuatro partes: qué quieres conseguir, cómo está ahora, qué podrías hacer, qué vas a hacer. Se llama GROW (por las palabras inglesas para meta, realidad, opciones y voluntad). Se puede ir y volver entre ellas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You have a hunch of your own. You have not seen the slips.",
+				"es": "Tienes una corazonada. No has visto los partes."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Rosa",
+					"es": "Rosa"
+				},
+				"department": "fabrication",
+				"start": {
+					"trust": 60,
+					"voice": 55,
+					"growth": 30
+				},
+				"recent": 0,
+				"topic": "performance",
+				"open": {
+					"en": "Got a minute? Three of my last ten jobs came back. What should I do?",
+					"es": "¿Tienes un minuto? De mis diez últimos trabajos, tres han vuelto. ¿Qué hago?"
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "Rosa has three job slips in her hand. What do you say first?",
+							"es": "Rosa trae tres partes de trabajo en la mano. ¿Qué dices primero?"
+						},
+						"options": [
+							{
+								"id": "t1_mine",
+								"say": {
+									"en": "Leave the slips with me. I'll look into it.",
+									"es": "Déjame los partes. Ya lo miro yo."
+								},
+								"change": {
+									"trust": 2,
+									"growth": -10
+								},
+								"sets": [
+									"took"
+								],
+								"why": {
+									"en": "Kindly meant. Now you have one more problem, Rosa has none, and what she knows about these jobs stays at her machine.",
+									"es": "Con buena intención. Ahora tú tienes un problema más, Rosa ninguno, y lo que sabe de esos trabajos se queda en su máquina."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Oh, thanks! Then I'll wait.",
+											"es": "¡Ah, gracias! Pues espero."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_sit",
+								"say": {
+									"en": "Let's sit down for a quarter of an hour. What do you want to know at the end?",
+									"es": "Vamos a sentarnos un cuarto de hora. ¿Qué quieres saber al final?"
+								},
+								"change": {
+									"trust": 4,
+									"voice": 3,
+									"growth": 4
+								},
+								"why": {
+									"en": "You give her time, and the question stays hers.",
+									"es": "Le das tiempo, y la pregunta sigue siendo suya."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Why. I don't do this sort of thing.",
+											"es": "El porqué. A mí esto no me pasa."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_answer",
+								"say": {
+									"en": "Measure the first piece of every job from now on, before you run the rest. That's how I always did it, and nothing ever came back to me.",
+									"es": "A partir de ahora mide la primera pieza de cada trabajo antes de hacer las demás. Yo siempre lo hice así y nunca me devolvieron nada."
+								},
+								"change": {
+									"growth": -8
+								},
+								"sets": [
+									"told"
+								],
+								"why": {
+									"en": "Perhaps that is even right. But you have not seen the slips, and Rosa has not had to think. She will be back with the next question.",
+									"es": "Quizá hasta sea lo correcto. Pero no has visto los partes y Rosa no ha tenido que pensar. Volverá con la próxima pregunta."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK. I'll measure. (stays where she is)",
+											"es": "Vale. Mediré. (no se mueve)"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_proud",
+								"say": {
+									"en": "You've been here eleven years. You'll work it out, I'm sure of that!",
+									"es": "Llevas once años aquí. Seguro que lo resuelves, ¡no tengo ninguna duda!"
+								},
+								"change": {
+									"trust": -3,
+									"voice": -6
+								},
+								"why": {
+									"en": "It sounds like trust and feels like a closed door. She came because she is stuck.",
+									"es": "Suena a confianza y se siente como una puerta cerrada. Vino porque está atascada."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That's why I'm asking you.",
+											"es": "Por eso te pregunto."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "You have time for three questions or sentences. What comes next?",
+							"es": "Tienes tiempo para tres preguntas o frases. ¿Cuál viene ahora?"
+						},
+						"options": [
+							{
+								"id": "t2_goal",
+								"if": {
+									"not": [
+										"goal"
+									]
+								},
+								"say": {
+									"en": "How would you know in four weeks that it's sorted?",
+									"es": "¿En qué notarías dentro de cuatro semanas que está resuelto?"
+								},
+								"change": {
+									"growth": 6
+								},
+								"sets": [
+									"goal"
+								],
+								"why": {
+									"en": "Now there is a goal that both of you can count, and it is hers.",
+									"es": "Ahora hay un objetivo que se puede contar, y es suyo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "If one in ten came back at most. And if I noticed before it leaves my machine.",
+											"es": "En que volviera uno de cada diez como mucho. Y en que yo lo viera antes de que salga de mi máquina."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_advice",
+								"say": {
+									"en": "Don't you think it would be better if you simply measured the first piece of each job, the way everyone used to do it here?",
+									"es": "¿No crees que sería mejor que midieras simplemente la primera pieza de cada trabajo, como se hacía aquí siempre?"
+								},
+								"change": {
+									"growth": -6
+								},
+								"sets": [
+									"advised"
+								],
+								"why": {
+									"en": "It has a question mark, and Rosa hears an instruction. If you know what must be done, say it straight.",
+									"es": "Lleva signos de interrogación y Rosa oye una orden. Si sabes lo que hay que hacer, dilo sin rodeos."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes. I suppose so.",
+											"es": "Sí. Supongo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_ideas",
+								"say": {
+									"en": "What could you do about it? Give me three ideas, bad ones count too.",
+									"es": "¿Qué podrías hacer tú? Dame tres ideas, valen también las malas."
+								},
+								"why": {
+									"en": "She has the facts on the table. Now she can weigh one idea against the other, and you did not have to have any.",
+									"es": "Tiene los hechos sobre la mesa. Ahora puede comparar una idea con otra, y tú no has tenido que poner ninguna."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"facts"
+											]
+										},
+										"text": {
+											"en": "Find out which number counts. Measure the first piece. Or go back to the old fixture, but then line two waits for me.",
+											"es": "Averiguar qué número vale. Medir la primera pieza. O volver al útil viejo, pero entonces la línea dos me espera a mí."
+										},
+										"sets": [
+											"ideas"
+										],
+										"change": {
+											"growth": 10
+										}
+									},
+									{
+										"text": {
+											"en": "Go slower? Measure everything twice? I don't know what it is, that's just it.",
+											"es": "¿Ir más lento? ¿Medirlo todo dos veces? Es que no sé qué es."
+										},
+										"why": {
+											"en": "A good question, too early. She does not know yet what is going wrong, so her ideas are guesses.",
+											"es": "Buena pregunta, demasiado pronto. Aún no sabe qué falla, así que sus ideas son palos de ciego."
+										},
+										"sets": [
+											"early"
+										]
+									}
+								]
+							},
+							{
+								"id": "t2_again",
+								"if": {
+									"has": [
+										"facts",
+										"early"
+									],
+									"not": [
+										"ideas"
+									]
+								},
+								"say": {
+									"en": "Now you've found the two numbers. So, once more: what could you do?",
+									"es": "Ya has encontrado los dos números. Así que otra vez: ¿qué podrías hacer?"
+								},
+								"change": {
+									"growth": 8
+								},
+								"sets": [
+									"ideas"
+								],
+								"why": {
+									"en": "You come back to a question that was too early. That is allowed: such a talk goes back and forth.",
+									"es": "Vuelves a una pregunta que llegó demasiado pronto. Se puede: una charla así va y viene."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Find out which number counts. And measure the first piece until I know.",
+											"es": "Averiguar qué número vale. Y medir la primera pieza hasta que lo sepa."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_seven",
+								"if": {
+									"not": [
+										"facts"
+									]
+								},
+								"say": {
+									"en": "Seven were fine. What was different about those?",
+									"es": "Siete salieron bien. ¿Qué tenían de distinto?"
+								},
+								"change": {
+									"growth": 8
+								},
+								"sets": [
+									"facts"
+								],
+								"why": {
+									"en": "Asking what went well leads to the same place, and it is easier to answer.",
+									"es": "Preguntar por lo que salió bien lleva al mismo sitio, y es más fácil de contestar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "The old fixture. (stops) And the three bad ones were on the new one. The note there says 14. The drawing says 12!",
+											"es": "El útil viejo. (se para) Y los tres malos iban en el nuevo. La nota de ahí dice 14. ¡Y el plano, 12!"
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_facts",
+								"if": {
+									"not": [
+										"facts"
+									]
+								},
+								"say": {
+									"en": "What do the three have in common?",
+									"es": "¿Qué tienen en común los tres?"
+								},
+								"change": {
+									"growth": 8
+								},
+								"sets": [
+									"facts"
+								],
+								"why": {
+									"en": "Rosa has the slips in her hand. Your question makes her look and not guess.",
+									"es": "Rosa tiene los partes en la mano. Tu pregunta hace que mire y no que adivine."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(leafs through the slips) All three were on the new fixture. The drawing says 12. The note on the fixture says 14. I went by the note.",
+											"es": "(repasa los partes) Los tres iban en el útil nuevo. El plano dice 12. La nota del útil dice 14. Yo hice caso a la nota."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_target",
+								"if": {
+									"not": [
+										"goal"
+									]
+								},
+								"say": {
+									"en": "Each one that comes back costs us half a morning. I need it to be one in ten at most. Is that fair?",
+									"es": "Cada uno que vuelve nos cuesta media mañana. Necesito que sea uno de cada diez como mucho. ¿Te parece justo?"
+								},
+								"change": {
+									"growth": 2
+								},
+								"sets": [
+									"goal"
+								],
+								"why": {
+									"en": "You set the goal and say why. That works as well: in studies it made no difference who set the goal. What counts is that it is clear.",
+									"es": "El objetivo lo pones tú y dices por qué. También funciona: en los estudios dio igual quién ponía el objetivo. Lo que cuenta es que esté claro."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "One in ten is fair. It used to be none.",
+											"es": "Uno de diez es justo. Antes no era ninguno."
+										}
+									}
+								]
+							}
+						],
+						"times": 3
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "The quarter of an hour is nearly over. How do you get from talking to doing?",
+							"es": "Se acaba el cuarto de hora. ¿Cómo pasáis de hablar a hacer?"
+						},
+						"options": [
+							{
+								"id": "t3_which",
+								"say": {
+									"en": "What will you start with, and when?",
+									"es": "¿Con qué empiezas, y cuándo?"
+								},
+								"why": {
+									"en": "She picks, and she says when.",
+									"es": "Elige ella, y dice cuándo."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"ideas"
+											]
+										},
+										"text": {
+											"en": "Tomorrow I measure the first piece. But I can't take that note down. Can you see to it?",
+											"es": "Mañana mido la primera pieza. Pero esa nota no la puedo quitar yo. ¿Te encargas tú?"
+										},
+										"sets": [
+											"own",
+											"needs"
+										],
+										"change": {
+											"growth": 10
+										}
+									},
+									{
+										"text": {
+											"en": "I'll keep an eye on it.",
+											"es": "Estaré atenta."
+										},
+										"why": {
+											"en": "There is nothing on the table to start with. So you get a polite sentence.",
+											"es": "No hay nada sobre la mesa con lo que empezar. Por eso te llevas una frase amable."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_down",
+								"say": {
+									"en": "I'll put you down for it, then: from tomorrow you measure the first piece of every job and sign for it. Agreed?",
+									"es": "Entonces te lo apunto: desde mañana mides la primera pieza de cada trabajo y lo firmas. ¿De acuerdo?"
+								},
+								"change": {
+									"growth": -6,
+									"trust": -3
+								},
+								"sets": [
+									"putdown"
+								],
+								"why": {
+									"en": "You made her promise for her. It is on your list now, not on hers.",
+									"es": "La promesa la has hecho tú por ella. Ahora está en tu lista, no en la suya."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "If you say so.",
+											"es": "Si tú lo dices."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_small",
+								"say": {
+									"en": "What is the smallest thing that you could do about it tomorrow morning?",
+									"es": "¿Qué es lo más pequeño que podrías hacer mañana por la mañana?"
+								},
+								"why": {
+									"en": "Small enough to happen. And she is the one who says it.",
+									"es": "Lo bastante pequeño para que ocurra. Y lo dice ella."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"facts"
+											]
+										},
+										"text": {
+											"en": "Measure the first piece. That's ten minutes. But somebody has to tell me whether it's 12 or 14.",
+											"es": "Medir la primera pieza. Son diez minutos. Pero alguien me tiene que decir si es 12 o 14."
+										},
+										"sets": [
+											"own",
+											"needs"
+										],
+										"change": {
+											"growth": 8
+										}
+									},
+									{
+										"text": {
+											"en": "Come in ten minutes earlier?",
+											"es": "¿Llegar diez minutos antes?"
+										},
+										"why": {
+											"en": "She offers effort, because the cause has not come up.",
+											"es": "Ofrece esfuerzo, porque la causa no ha salido."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_nice",
+								"say": {
+									"en": "That was a really good talk. I like how you think about these things. Keep it up!",
+									"es": "Ha sido una charla estupenda. Me gusta cómo le das vueltas a las cosas. ¡Sigue así!"
+								},
+								"change": {
+									"trust": 2
+								},
+								"sets": [
+									"nice"
+								],
+								"why": {
+									"en": "It feels good, and at the machine nothing is different.",
+									"es": "Sienta bien, y en la máquina no cambia nada."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Er ... yes. Thanks.",
+											"es": "Eh ... sí. Gracias."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "The note with the 14 is from the setting team. Rosa has no say there.",
+							"es": "La nota con el 14 es del equipo de ajuste. Ahí Rosa no manda."
+						},
+						"options": [
+							{
+								"id": "t4_pick",
+								"say": {
+									"en": "Take the number that seems right to you.",
+									"es": "Coge el número que te parezca bien."
+								},
+								"change": {
+									"trust": -4
+								},
+								"why": {
+									"en": "A measurement is not a matter of taste. Somebody has to decide here, and it is not her.",
+									"es": "Una medida no va por gustos. Aquí alguien tiene que decidir, y no es ella."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "And if it's the other one?",
+											"es": "¿Y si es el otro?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_half",
+								"say": {
+									"en": "I'll get you the right number today. The wrong one is gone before your shift tomorrow.",
+									"es": "Hoy te consigo el número bueno. El malo desaparece antes de tu turno de mañana."
+								},
+								"change": {
+									"trust": 5
+								},
+								"sets": [
+									"half"
+								],
+								"why": {
+									"en": "Her step is hers. The part she has no power over is yours.",
+									"es": "Su paso es suyo. Lo que no depende de ella te toca a ti."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Then I can start.",
+											"es": "Entonces puedo empezar."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_alone",
+								"say": {
+									"en": "That's between you and the setting team. You two will manage to agree on a number, won't you?",
+									"es": "Eso es cosa tuya y del equipo de ajuste. Ya os pondréis de acuerdo en un número, ¿no?"
+								},
+								"change": {
+									"trust": -6
+								},
+								"why": {
+									"en": "What she cannot decide, she cannot solve. Handing over a problem without the power to solve it is not trust.",
+									"es": "Lo que no puede decidir, no lo puede resolver. Pasar un problema sin el poder de resolverlo no es confianza."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I've tried. They said I should stick to the note.",
+											"es": "Ya lo intenté. Me dijeron que hiciera caso a la nota."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_both",
+								"say": {
+									"en": "Come along to the drawing office now. You show the two numbers, I get the decision.",
+									"es": "Ven conmigo ahora a la oficina técnica. Tú enseñas los dos números y yo consigo la decisión."
+								},
+								"change": {
+									"trust": 3,
+									"growth": 4
+								},
+								"sets": [
+									"half"
+								],
+								"why": {
+									"en": "It costs you ten minutes more, and next time she knows the way.",
+									"es": "Te cuesta diez minutos más, y la próxima vez ya conoce el camino."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Now? Good.",
+											"es": "¿Ahora? Bien."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"has": [
+								"needs"
+							]
+						}
+					},
+					{
+						"id": "t5",
+						"ask": {
+							"en": "How do you finish?",
+							"es": "¿Cómo terminas?"
+						},
+						"options": [
+							{
+								"id": "t5_morning",
+								"say": {
+									"en": "I'll come by every morning before the shift and go through your jobs with you, so nothing can go wrong.",
+									"es": "Pasaré cada mañana antes del turno a repasar tus trabajos contigo, para que nada salga mal."
+								},
+								"change": {
+									"growth": -10,
+									"trust": -4
+								},
+								"why": {
+									"en": "You take back what you have just given her.",
+									"es": "Le quitas lo que le acabas de dar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Every morning? ... Fine.",
+											"es": "¿Cada mañana? ... Bueno."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_ten",
+								"say": {
+									"en": "After the next ten jobs we count again. When will that be?",
+									"es": "Después de los próximos diez trabajos volvemos a contar. ¿Cuándo será eso?"
+								},
+								"change": {
+									"growth": 3
+								},
+								"sets": [
+									"date"
+								],
+								"why": {
+									"en": "You ask her for the day, and both of you look at the same figure.",
+									"es": "Le pides el día a ella, y los dos miráis el mismo dato."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Next Thursday or so. I'll bring the slips.",
+											"es": "Sobre el jueves que viene. Traigo los partes."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_door",
+								"say": {
+									"en": "If anything comes up, you know where to find me.",
+									"es": "Si pasa algo, ya sabes dónde estoy."
+								},
+								"why": {
+									"en": "True, and nobody will count. In four weeks you will both be guessing.",
+									"es": "Cierto, y nadie contará. Dentro de cuatro semanas iréis a ojo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Sure.",
+											"es": "Claro."
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "None of the next ten jobs comes back. The drawing office finds the old number on two more fixtures.",
+								"es": "De los diez trabajos siguientes no vuelve ninguno. La oficina técnica encuentra el número viejo en otros dos útiles."
+							},
+							"if": {
+								"has": [
+									"own",
+									"half"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "You get round to the slips on Friday. By then two more jobs have come back. Rosa would have found it in five minutes.",
+								"es": "Miras los partes el viernes. Para entonces han vuelto otros dos trabajos. Rosa lo habría encontrado en cinco minutos."
+							},
+							"if": {
+								"has": [
+									"took"
+								],
+								"not": [
+									"facts"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Rosa takes more care. Two of the next ten jobs still come back, and both measure 14 where the drawing says 12.",
+								"es": "Rosa pone más cuidado. Aun así vuelven dos de los diez siguientes, y los dos miden 14 donde el plano dice 12."
+							},
+							"if": {
+								"not": [
+									"facts"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The note with the 14 is still on the fixture. On Monday it catches the colleague on the early shift.",
+								"es": "La nota con el 14 sigue en el útil. El lunes le toca a la persona del turno de mañana."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "A month later a second fixture gives trouble. Rosa comes to you with the slips, two ideas and one question.",
+								"es": "Un mes después da problemas otro útil. Rosa viene con los partes, dos ideas y una pregunta."
+							},
+							"if": {
+								"at_least": {
+									"growth": 55
+								}
+							}
+						},
+						{
+							"text": {
+								"en": "A month later a second fixture gives trouble. Rosa stands at your desk: \"What should I do?\"",
+								"es": "Un mes después da problemas otro útil. Rosa está en tu mesa: \"¿Qué hago?\"."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "goal",
+						"text": {
+							"en": "It is clear when the matter is sorted, in a figure.",
+							"es": "Está claro cuándo estará resuelto, con un número."
+						},
+						"if": {
+							"has": [
+								"goal"
+							]
+						},
+						"why": {
+							"en": "Ask how she would notice it, or say what you need and why.",
+							"es": "Pregunta en qué lo notaría, o di qué necesitas y por qué."
+						}
+					},
+					{
+						"id": "facts",
+						"text": {
+							"en": "Rosa found out what the three jobs have in common.",
+							"es": "Rosa encontró qué tienen en común los tres trabajos."
+						},
+						"if": {
+							"has": [
+								"facts"
+							]
+						},
+						"why": {
+							"en": "She had the slips in her hand the whole time. Nobody asked about them.",
+							"es": "Tuvo los partes en la mano todo el tiempo. Nadie preguntó por ellos."
+						}
+					},
+					{
+						"id": "own",
+						"text": {
+							"en": "Rosa weighed several ideas and chose her next step herself.",
+							"es": "Rosa comparó varias ideas y eligió ella el siguiente paso."
+						},
+						"if": {
+							"has": [
+								"own",
+								"ideas"
+							],
+							"at_least": {
+								"growth": 64
+							}
+						},
+						"why": {
+							"en": "Ask for several ideas once the facts are known, then which one, and when. An answer from you at the start, or \"leave it with me\", takes the thinking away from her.",
+							"es": "Pide varias ideas cuando ya se conocen los hechos, y luego cuál y cuándo. Una respuesta tuya al principio, o un \"déjamelo a mí\", le quita el trabajo de pensar."
+						}
+					},
+					{
+						"id": "half",
+						"text": {
+							"en": "You took on the part that Rosa has no power over.",
+							"es": "Asumiste la parte que no depende de Rosa."
+						},
+						"if": {
+							"has": [
+								"half"
+							]
+						},
+						"why": {
+							"en": "Someone has to decide between 12 and 14, and that is not Rosa.",
+							"es": "Alguien tiene que decidir entre 12 y 14, y no es Rosa."
+						}
+					},
+					{
+						"id": "date",
+						"text": {
+							"en": "There is a day on which you count again.",
+							"es": "Hay un día para volver a contar."
+						},
+						"if": {
+							"has": [
+								"date"
+							]
+						},
+						"why": {
+							"en": "Ask her when the next ten jobs will be done.",
+							"es": "Pregúntale cuándo estarán hechos los próximos diez trabajos."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "answer_for_them",
+						"if": {
+							"any": [
+								"told",
+								"took"
+							],
+							"not": [
+								"ideas"
+							]
+						}
+					},
+					{
+						"id": "advice_as_question",
+						"if": {
+							"has": [
+								"advised"
+							],
+							"not": [
+								"ideas"
+							]
+						}
+					},
+					{
+						"id": "commit_for_them",
+						"if": {
+							"has": [
+								"putdown"
+							]
+						}
+					},
+					{
+						"id": "nice_talk",
+						"if": {
+							"has": [
+								"nice"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_sit",
+					"t2_goal",
+					"t2_facts",
+					"t2_ideas",
+					"t3_which",
+					"t4_both",
+					"t5_ten"
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Theo: the same question, eight days in",
+				"es": "Theo: la misma pregunta, a los ocho días"
+			},
+			"brief": {
+				"en": "Theo drills holes into steel plates. He stands in front of you with a broken drill bit, a little like Rosa with her slips. Is it the same kind of talk?",
+				"es": "Theo taladra placas de acero. Está delante de ti con una broca rota, un poco como Rosa con sus partes. ¿Es el mismo tipo de charla?"
+			},
+			"sheet": [
+				{
+					"en": "Theo came eight days ago from a warehouse. He has never worked with metal before.",
+					"es": "Theo llegó hace ocho días de un almacén. Nunca había trabajado con metal."
+				},
+				{
+					"en": "The colleague who was meant to show him the drill has been off sick since his second day.",
+					"es": "La persona que tenía que enseñarle el taladro está de baja desde el segundo día de Theo."
+				},
+				{
+					"en": "The speeds for each metal are in a table on the inside of the cupboard door. Parts are held with a clamp, never by hand.",
+					"es": "Las velocidades de cada metal están en una tabla en la puerta del armario, por dentro. Las piezas se sujetan con la mordaza, nunca con la mano."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Theo says little when he does not understand something. You will have to see it.",
+				"es": "Theo habla poco cuando no entiende algo. Tendrás que verlo."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Theo",
+					"es": "Theo"
+				},
+				"department": "fabrication",
+				"start": {
+					"trust": 50,
+					"voice": 45,
+					"growth": 5
+				},
+				"recent": 0,
+				"topic": "performance",
+				"open": {
+					"en": "(holds up a broken drill bit) That's the second one today. Sorry.",
+					"es": "(levanta una broca rota) Es la segunda de hoy. Perdona."
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "Theo started eight days ago. What do you say?",
+							"es": "Theo empezó hace ocho días. ¿Qué dices?"
+						},
+						"options": [
+							{
+								"id": "t1_known",
+								"say": {
+									"en": "Switch it off for a moment. What have they shown you on this machine?",
+									"es": "Apágalo un momento. ¿Qué te han enseñado de esta máquina?"
+								},
+								"change": {
+									"trust": 3,
+									"voice": 5
+								},
+								"why": {
+									"en": "Also a question, but one that Theo can answer. Now you know where to start.",
+									"es": "También es una pregunta, pero Theo la puede contestar. Ahora sabes por dónde empezar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Where the switch is. And where the new bits are.",
+											"es": "Dónde está el interruptor. Y dónde están las brocas nuevas."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_book",
+								"say": {
+									"en": "It's all in the manual, page forty.",
+									"es": "Está todo en el manual, página cuarenta."
+								},
+								"change": {
+									"voice": -2
+								},
+								"why": {
+									"en": "The manual is right. But you have to know the words before you can find anything in it.",
+									"es": "El manual tiene razón. Pero hay que conocer las palabras para encontrar algo en él."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(reads) What's a feed rate?",
+											"es": "(lee) ¿Qué es la velocidad de avance?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_happens",
+								"say": {
+									"en": "Don't worry about it, that happens to everyone at the beginning! I broke dozens of them. Just carry on, it'll come.",
+									"es": "No te preocupes, ¡al principio le pasa a todo el mundo! Yo rompí docenas. Tú sigue, que ya te saldrá."
+								},
+								"change": {
+									"trust": 3
+								},
+								"sets": [
+									"nice"
+								],
+								"why": {
+									"en": "It takes the fright away and leaves the cause. The third bit goes into the same machine.",
+									"es": "Le quita el susto y deja la causa. La tercera broca entra en la misma máquina."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK. (takes a new bit)",
+											"es": "Vale. (coge una broca nueva)"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_ideas",
+								"say": {
+									"en": "What could you do about it? Give me three ideas, bad ones count too.",
+									"es": "¿Qué podrías hacer tú? Dame tres ideas, valen también las malas."
+								},
+								"change": {
+									"trust": -3,
+									"voice": -5
+								},
+								"sets": [
+									"blind"
+								],
+								"why": {
+									"en": "Word for word the question that worked with Rosa. She had eleven years and three slips to go by. Theo has eight days. He can only guess, and now he feels stupid too.",
+									"es": "Palabra por palabra la pregunta que funcionó con Rosa. Ella tenía once años y tres partes en la mano. Theo tiene ocho días. Solo puede adivinar, y ahora encima se siente tonto."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "... Press harder? Or not so hard?",
+											"es": "... ¿Apretar más? ¿O menos?"
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "You can see it at once: the drill turns much too fast for this steel. You have a quarter of an hour. What next?",
+							"es": "Lo ves enseguida: el taladro gira demasiado rápido para este acero. Tienes un cuarto de hora. ¿Qué haces ahora?"
+						},
+						"options": [
+							{
+								"id": "t2_clear",
+								"say": {
+									"en": "So, is everything clear so far, or do you have any questions about it?",
+									"es": "Bueno, ¿está todo claro hasta aquí o tienes alguna pregunta?"
+								},
+								"why": {
+									"en": "What else should he say? One part that he makes himself tells you more than ten times yes.",
+									"es": "¿Qué va a decir? Una pieza hecha por él te dice más que diez síes."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes. All clear.",
+											"es": "Sí. Todo claro."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_you",
+								"say": {
+									"en": "Now you do one, and tell me what you're doing.",
+									"es": "Ahora haz tú una y ve contándome qué haces."
+								},
+								"why": {
+									"en": "You hear what he thinks while he still can correct it.",
+									"es": "Oyes lo que piensa mientras aún puede corregirlo."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"shown"
+											]
+										},
+										"text": {
+											"en": "Steel, so here in the table ... level two. Clamp it. And down slowly.",
+											"es": "Acero, o sea, aquí en la tabla ... nivel dos. La sujeto con la mordaza. Y bajo despacio."
+										},
+										"sets": [
+											"done"
+										],
+										"change": {
+											"growth": 15,
+											"trust": 3
+										}
+									},
+									{
+										"text": {
+											"en": "Right. And now ... (holds the part with his hand; you hit the stop button)",
+											"es": "A ver. Y ahora ... (sujeta la pieza con la mano; tú pulsas la parada)"
+										},
+										"why": {
+											"en": "Good that you were standing there. Nobody has shown him the clamp. Show first, then let him do it.",
+											"es": "Menos mal que estabas ahí. Nadie le ha enseñado la mordaza. Primero enseñar, luego que lo haga él."
+										},
+										"sets": [
+											"gap"
+										]
+									}
+								]
+							},
+							{
+								"id": "t2_take",
+								"say": {
+									"en": "Give it here. I'll quickly do the rest of them, and you get on with sweeping. We'll look at the drill another time.",
+									"es": "Trae. Hago yo las que faltan en un momento y tú ve barriendo. Lo del taladro lo vemos otro día."
+								},
+								"change": {
+									"growth": -3,
+									"trust": -3
+								},
+								"sets": [
+									"took"
+								],
+								"why": {
+									"en": "Forty good parts today. Tomorrow Theo can do as much as this morning.",
+									"es": "Cuarenta piezas buenas hoy. Mañana Theo sabrá lo mismo que esta mañana."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK. (gets the broom)",
+											"es": "Vale. (va a por la escoba)"
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_guess",
+								"if": {
+									"not": [
+										"shown"
+									]
+								},
+								"say": {
+									"en": "What do you think the speed has to do with it?",
+									"es": "¿Qué crees que tiene que ver la velocidad?"
+								},
+								"change": {
+									"voice": -4
+								},
+								"sets": [
+									"blind"
+								],
+								"why": {
+									"en": "Nobody has told him anything about speed. You are testing him on something he never had.",
+									"es": "Nadie le ha hablado de velocidades. Le examinas de algo que nunca le dieron."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "... A lot?",
+											"es": "... ¿Mucho?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_show",
+								"say": {
+									"en": "Watch me do one. I'll say out loud what I look up and why.",
+									"es": "Mira cómo hago una. Voy diciendo en voz alta qué busco y por qué."
+								},
+								"change": {
+									"growth": 10,
+									"trust": 3
+								},
+								"sets": [
+									"shown"
+								],
+								"why": {
+									"en": "He sees the whole thing once, with the reasons. That is what he was missing.",
+									"es": "Lo ve entero una vez, con los motivos. Es lo que le faltaba."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "There's a table on the door? And you clamp it. And it turns a lot slower.",
+											"es": "¿Hay una tabla en la puerta? Y la sujetas con la mordaza. Y gira mucho más despacio."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_once",
+								"if": {
+									"has": [
+										"gap",
+										"shown"
+									],
+									"not": [
+										"done"
+									]
+								},
+								"say": {
+									"en": "Once more from the start. This time it's you.",
+									"es": "Otra vez desde el principio. Ahora lo haces tú."
+								},
+								"change": {
+									"growth": 15
+								},
+								"sets": [
+									"done"
+								],
+								"why": {
+									"en": "The second try after a scare matters. Now he has seen how it goes.",
+									"es": "Volver a intentarlo después de un susto es importante. Ahora ya ha visto cómo va."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Table. Level two. Clamp! And down slowly.",
+											"es": "La tabla. Nivel dos. ¡La mordaza! Y bajo despacio."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_tell",
+								"if": {
+									"not": [
+										"shown"
+									]
+								},
+								"say": {
+									"en": "Too fast. Set it to level two.",
+									"es": "Demasiado rápido. Ponlo en el nivel dos."
+								},
+								"change": {
+									"growth": 3
+								},
+								"sets": [
+									"told"
+								],
+								"why": {
+									"en": "True, and quick. It holds until another metal comes. Theo has the number, not where it is from.",
+									"es": "Cierto y rápido. Vale hasta que llegue otro metal. Theo tiene el número, no de dónde sale."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Level two. OK.",
+											"es": "Nivel dos. Vale."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"took",
+								"done"
+							]
+						},
+						"times": 3
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "After the break comes aluminium: another metal, another speed.",
+							"es": "Después del descanso toca aluminio: otro metal, otra velocidad."
+						},
+						"options": [
+							{
+								"id": "t3_slip",
+								"say": {
+									"en": "For aluminium you set level five. Here, I'll write it down on a slip of paper for you.",
+									"es": "Para el aluminio pones el nivel cinco. Toma, te lo apunto en un papel."
+								},
+								"change": {
+									"growth": 2
+								},
+								"why": {
+									"en": "Right for today. With the third metal he is back at your door.",
+									"es": "Vale para hoy. Con el tercer metal lo tienes otra vez en la puerta."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Thanks.",
+											"es": "Gracias."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_try",
+								"say": {
+									"en": "Try a few speeds until it stops squealing. That's how you learn it best.",
+									"es": "Prueba velocidades hasta que deje de chirriar. Así es como mejor se aprende."
+								},
+								"change": {
+									"voice": -4
+								},
+								"why": {
+									"en": "A bit that jams can break or tear the part loose. That is no place to try things out.",
+									"es": "Una broca que se atasca puede romperse o arrancar la pieza. No es sitio para hacer pruebas."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "And if it breaks?",
+											"es": "¿Y si se rompe?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_where",
+								"say": {
+									"en": "Aluminium next. Where do you look first?",
+									"es": "Ahora aluminio. ¿Dónde miras primero?"
+								},
+								"why": {
+									"en": "The kind of question that was no use this morning. Now he has something to think with.",
+									"es": "El tipo de pregunta que esta mañana no servía. Ahora tiene con qué pensar."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"done"
+											]
+										},
+										"text": {
+											"en": "On the door. And then the clamp.",
+											"es": "En la puerta. Y luego la mordaza."
+										},
+										"sets": [
+											"thinks"
+										],
+										"change": {
+											"growth": 15,
+											"voice": 5
+										}
+									},
+									{
+										"text": {
+											"en": "... At you?",
+											"es": "... ¿A ti?"
+										},
+										"why": {
+											"en": "Too early again: he has not done a whole part himself yet.",
+											"es": "Otra vez demasiado pronto: aún no ha hecho él una pieza entera."
+										},
+										"sets": [
+											"blind"
+										]
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"took"
+							]
+						}
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "You have to go to a meeting. When do you look again?",
+							"es": "Tienes que irte a una reunión. ¿Cuándo vuelves a mirar?"
+						},
+						"options": [
+							{
+								"id": "t4_ten",
+								"say": {
+									"en": "I'm back at ten. Then we'll look at your first parts together.",
+									"es": "Vuelvo a las diez. Entonces miramos juntos tus primeras piezas."
+								},
+								"change": {
+									"trust": 3
+								},
+								"sets": [
+									"check"
+								],
+								"why": {
+									"en": "Soon enough that a mistake stays small.",
+									"es": "Lo bastante pronto para que un fallo se quede en pequeño."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "At ten. OK.",
+											"es": "A las diez. Vale."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_friday",
+								"say": {
+									"en": "On Friday we'll see how far you've got.",
+									"es": "El viernes vemos hasta dónde has llegado."
+								},
+								"why": {
+									"en": "By then he has drilled two hundred parts. If something is off, it is off in all of them.",
+									"es": "Para entonces habrá taladrado doscientas piezas. Si algo está mal, lo está en todas."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "On Friday.",
+											"es": "El viernes."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_five",
+								"say": {
+									"en": "Do five, then stop and fetch me, even if they look good.",
+									"es": "Haz cinco, luego para y ven a buscarme, aunque parezcan buenas."
+								},
+								"change": {
+									"trust": 3,
+									"voice": 3
+								},
+								"sets": [
+									"check"
+								],
+								"why": {
+									"en": "A fixed point. He does not have to judge yet whether something is wrong.",
+									"es": "Un punto fijo. Todavía no tiene que juzgar si algo va mal."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "After five. Even if they look good. OK.",
+											"es": "Después de cinco. Aunque parezcan buenas. Vale."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_shout",
+								"say": {
+									"en": "Just shout if there's a problem, OK? I'm only two doors down.",
+									"es": "Si hay algún problema me das un grito, ¿vale? Estoy dos puertas más allá."
+								},
+								"why": {
+									"en": "Theo does not know yet what a problem looks like.",
+									"es": "Theo todavía no sabe qué pinta tiene un problema."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK. (thinks)",
+											"es": "Vale. (se queda pensando)"
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"not": [
+								"took"
+							]
+						}
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "Forty steel parts, twenty aluminium ones, no broken bit. It took you half an hour, and the quote you wanted to write goes out a day late.",
+								"es": "Cuarenta piezas de acero, veinte de aluminio, ninguna broca rota. Te llevó media hora, y el presupuesto que querías escribir sale con un día de retraso."
+							},
+							"if": {
+								"has": [
+									"done",
+									"thinks",
+									"check"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "You drill forty parts and miss half the meeting. The next morning Theo holds up a broken drill bit.",
+								"es": "Taladras cuarenta piezas y te pierdes media reunión. A la mañana siguiente Theo levanta una broca rota."
+							},
+							"if": {
+								"has": [
+									"took"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The steel parts are good. With the aluminium Theo is unsure, and nobody sees it until the evening.",
+								"es": "Las piezas de acero están bien. Con el aluminio Theo duda, y nadie lo ve hasta la tarde."
+							},
+							"if": {
+								"has": [
+									"done"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "By noon there are four broken bits at $14 each and eleven parts in the scrap bin.",
+								"es": "A mediodía hay cuatro brocas rotas, a $14 cada una, y once piezas en la chatarra."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "On Monday somebody new starts. You hear Theo say: \"Watch me do one first.\"",
+								"es": "El lunes empieza alguien nuevo. Oyes a Theo decir: \"Primero mira cómo hago yo una\"."
+							},
+							"if": {
+								"at_least": {
+									"growth": 40
+								}
+							}
+						},
+						{
+							"text": {
+								"en": "On Monday Theo fetches you for the next metal. And for the one after that.",
+								"es": "El lunes Theo te llama para el metal siguiente. Y para el de después."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "fair",
+						"text": {
+							"en": "Theo did not have to guess what nobody had shown him.",
+							"es": "Theo no tuvo que adivinar lo que nadie le había enseñado."
+						},
+						"if": {
+							"not": [
+								"blind"
+							]
+						},
+						"why": {
+							"en": "Ask about what he has seen. Do not ask about what he cannot know.",
+							"es": "Pregunta por lo que ha visto. No preguntes por lo que no puede saber."
+						}
+					},
+					{
+						"id": "shown",
+						"text": {
+							"en": "He saw the whole job once, with the reasons.",
+							"es": "Vio el trabajo entero una vez, con los motivos."
+						},
+						"if": {
+							"has": [
+								"shown"
+							]
+						},
+						"why": {
+							"en": "Do one part and think out loud.",
+							"es": "Haz una pieza y piensa en voz alta."
+						}
+					},
+					{
+						"id": "done",
+						"text": {
+							"en": "He did one himself while you were watching.",
+							"es": "Hizo una él mientras tú mirabas."
+						},
+						"if": {
+							"has": [
+								"done"
+							]
+						},
+						"why": {
+							"en": "Showing is half of it. \"All clear?\" is not the other half.",
+							"es": "Enseñar es la mitad. \"¿Todo claro?\" no es la otra mitad."
+						}
+					},
+					{
+						"id": "thinks",
+						"text": {
+							"en": "In the end you asked, and he knew where to look.",
+							"es": "Al final preguntaste, y él sabía dónde mirar."
+						},
+						"if": {
+							"has": [
+								"thinks"
+							]
+						},
+						"why": {
+							"en": "Once he has done a part, stop giving him the numbers.",
+							"es": "Cuando ya ha hecho una pieza, deja de darle los números."
+						}
+					},
+					{
+						"id": "check",
+						"text": {
+							"en": "Someone looks again after a few parts.",
+							"es": "Alguien vuelve a mirar después de unas pocas piezas."
+						},
+						"if": {
+							"has": [
+								"check"
+							]
+						},
+						"why": {
+							"en": "Set a number of parts or a time.",
+							"es": "Fija una cantidad de piezas o una hora."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "ask_who_cannot_know",
+						"if": {
+							"has": [
+								"blind"
+							]
+						}
+					},
+					{
+						"id": "answer_for_them",
+						"if": {
+							"has": [
+								"took"
+							]
+						}
+					},
+					{
+						"id": "nice_talk",
+						"if": {
+							"has": [
+								"nice"
+							],
+							"not": [
+								"shown"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_known",
+					"t2_show",
+					"t2_you",
+					"t3_where",
+					"t4_five"
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Ana wants to move up, and you have little to offer",
+				"es": "Ana quiere ascender y tienes poco que ofrecer"
+			},
+			"brief": {
+				"en": "Ana has six years here and wants more. The honest answer has limits, and taking it seriously will cost you orders. Take that into the talk.",
+				"es": "Ana lleva seis años aquí y quiere más. La respuesta sincera tiene límites, y tomársela en serio te costará pedidos. Tenlo en cuenta en la charla."
+			},
+			"sheet": [
+				{
+					"en": "What you have: nobody can mentor her before March. There is no money for courses before January. An hour a week is possible.",
+					"es": "Lo que tienes: nadie puede hacerle de mentor hasta marzo. No hay dinero para cursos hasta enero. Una hora a la semana es posible."
+				},
+				{
+					"en": "An hour at Ana's welding bench is about two orders. December is booked full.",
+					"es": "Una hora en el puesto de soldadura de Ana son unos dos pedidos. Diciembre está completo."
+				},
+				{
+					"en": "Head office decides together with you who leads the late shift. Others may apply.",
+					"es": "La central decide contigo quién lleva el turno de tarde. Puede presentarse más gente."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Whether Ana will be a good shift lead, nobody knows today. Not even Ana.",
+				"es": "Si Ana llevará bien un turno, hoy no lo sabe nadie. Ni siquiera Ana."
+			},
+			"task": {
+				"type": "talk",
+				"who": {
+					"en": "Ana",
+					"es": "Ana"
+				},
+				"department": "fabrication",
+				"start": {
+					"trust": 55,
+					"voice": 55,
+					"growth": 25
+				},
+				"recent": 0,
+				"topic": "performance",
+				"open": {
+					"en": "The late shift needs a new lead in spring. I'd like to do that.",
+					"es": "El turno de tarde necesita a alguien que lo lleve en primavera. Me gustaría hacerlo yo."
+				},
+				"turns": [
+					{
+						"id": "t1",
+						"ask": {
+							"en": "Ana is your best welder. What do you say?",
+							"es": "Ana es tu mejor soldadora. ¿Qué dices?"
+						},
+						"options": [
+							{
+								"id": "t1_more",
+								"say": {
+									"en": "I'm glad you say it. What is it about the job that you want?",
+									"es": "Me alegra que lo digas. ¿Qué te atrae de ese puesto?"
+								},
+								"change": {
+									"trust": 4,
+									"voice": 4,
+									"growth": 3
+								},
+								"why": {
+									"en": "You hear what drives her before you talk about conditions.",
+									"es": "Oyes qué la mueve antes de hablar de condiciones."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "I always see in the evening what goes wrong. I want to be allowed to do something about it.",
+											"es": "Siempre veo lo que va mal por la tarde. Quiero poder hacer algo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_yours",
+								"say": {
+									"en": "Done. The job's yours!",
+									"es": "Hecho. ¡El puesto es tuyo!"
+								},
+								"change": {
+									"trust": 6
+								},
+								"sets": [
+									"promised"
+								],
+								"why": {
+									"en": "You have made her very happy with something you cannot give away on your own.",
+									"es": "La has hecho muy feliz con algo que no puedes dar por tu cuenta."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Really?!",
+											"es": "¿De verdad?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_course",
+								"say": {
+									"en": "Then I'll look for a leadership course.",
+									"es": "Pues te busco un curso de liderazgo."
+								},
+								"why": {
+									"en": "Perhaps. You do not know yet what she can do already and what she cannot.",
+									"es": "Quizá. Todavía no sabes qué sabe hacer ya y qué no."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK ... is that what I'm missing?",
+											"es": "Vale ... ¿es eso lo que me falta?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t1_need",
+								"say": {
+									"en": "Oh. But you're my best welder. Who's going to do the difficult seams then? You can't do that to me!",
+									"es": "Vaya. Pero eres mi mejor soldadora. ¿Quién va a hacer entonces las soldaduras difíciles? ¡No me hagas esto!"
+								},
+								"change": {
+									"trust": -10,
+									"voice": -8
+								},
+								"why": {
+									"en": "Honest, and it is your problem, not hers. People who hear this look for the next step somewhere else.",
+									"es": "Sincero, y es problema tuyo, no suyo. Quien oye esto busca el siguiente paso en otra empresa."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "So I stay where I am because I'm good?",
+											"es": "¿O sea que me quedo donde estoy por ser buena?"
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t2",
+						"ask": {
+							"en": "There is time for three things. What do you ask or say?",
+							"es": "Hay tiempo para tres cosas. ¿Qué preguntas o dices?"
+						},
+						"options": [
+							{
+								"id": "t2_first",
+								"say": {
+									"en": "Picture your first evening alone. What has to work?",
+									"es": "Imagina tu primera tarde sin nadie por encima. ¿Qué tiene que funcionar?"
+								},
+								"change": {
+									"growth": 7
+								},
+								"sets": [
+									"knows"
+								],
+								"why": {
+									"en": "A goal like \"lead a shift\" is big. An evening is something she can picture.",
+									"es": "Una meta como \"llevar un turno\" es enorme. Una tarde se la puede imaginar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Someone's off sick and I have to say who does what. The plan I can do. Telling people ... I'm not so sure.",
+											"es": "Alguien se pone enfermo y tengo que decir quién hace qué. El plan sé hacerlo. Decírselo a la gente ... no lo tengo tan claro."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_before",
+								"say": {
+									"en": "When have you already done a bit of it?",
+									"es": "¿Cuándo has hecho ya algo parecido?"
+								},
+								"change": {
+									"growth": 7
+								},
+								"sets": [
+									"knows"
+								],
+								"why": {
+									"en": "You look for what is there already, not only for what is missing.",
+									"es": "Buscas lo que ya hay, no solo lo que falta."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "When Karl was ill, two evenings. The plan worked. At the handover they all talked at once, and I let them.",
+											"es": "Cuando Karl estuvo enfermo, dos tardes. El plan funcionó. En el relevo hablaban todos a la vez, y los dejé."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_fiveyears",
+								"say": {
+									"en": "Where do you see yourself in five years?",
+									"es": "¿Dónde te ves dentro de cinco años?"
+								},
+								"why": {
+									"en": "A question from the handbook. She has just told you where: on the late shift, in spring.",
+									"es": "Una pregunta de manual. Te acaba de decir dónde: en el turno de tarde, en primavera."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Er ... here?",
+											"es": "Eh ... ¿aquí?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_limits",
+								"say": {
+									"en": "You should know what I have: no mentor before March, no money for courses before January. But an hour a week, that I can do.",
+									"es": "Conviene que sepas lo que tengo: ni mentor hasta marzo ni dinero para cursos hasta enero. Pero una hora a la semana, eso sí."
+								},
+								"change": {
+									"trust": 4
+								},
+								"sets": [
+									"honest"
+								],
+								"why": {
+									"en": "Here you do not ask, you tell. These limits are yours. She cannot find them by thinking.",
+									"es": "Aquí no preguntas, informas. Estos límites son tuyos. Ella no los puede descubrir pensando."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Better to know now. An hour is something.",
+											"es": "Mejor saberlo ya. Una hora es algo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t2_year",
+								"say": {
+									"en": "Wouldn't it perhaps be wiser to wait another year, until you've got a bit more experience with people and things are quieter here?",
+									"es": "¿No sería más prudente esperar otro año, hasta que tengas algo más de experiencia con la gente y esto esté más tranquilo?"
+								},
+								"change": {
+									"trust": -6,
+									"voice": -4
+								},
+								"sets": [
+									"advised"
+								],
+								"why": {
+									"en": "That is a no in the shape of a question. If you mean no, say it, with the reason.",
+									"es": "Eso es un no con forma de pregunta. Si quieres decir que no, dilo, con el motivo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Is that a question?",
+											"es": "¿Eso es una pregunta?"
+										}
+									}
+								]
+							}
+						],
+						"times": 3
+					},
+					{
+						"id": "t3",
+						"ask": {
+							"en": "How do you get to a plan?",
+							"es": "¿Cómo llegáis a un plan?"
+						},
+						"options": [
+							{
+								"id": "t3_hour",
+								"if": {
+									"has": [
+										"honest"
+									]
+								},
+								"say": {
+									"en": "What could you practise from Monday with one hour a week?",
+									"es": "¿Qué podrías practicar desde el lunes con una hora a la semana?"
+								},
+								"why": {
+									"en": "She plans with what there is.",
+									"es": "Planea con lo que hay."
+								},
+								"replies": [
+									{
+										"if": {
+											"has": [
+												"knows"
+											]
+										},
+										"text": {
+											"en": "The handover. I run it three evenings a week, and afterwards you tell me what you saw.",
+											"es": "El relevo. Lo llevo tres tardes a la semana y luego me dices qué has visto."
+										},
+										"sets": [
+											"plan"
+										],
+										"change": {
+											"growth": 12
+										}
+									},
+									{
+										"text": {
+											"en": "I don't know. What do you need for the job?",
+											"es": "No sé. ¿Qué hace falta para el puesto?"
+										},
+										"why": {
+											"en": "Neither of you has said what she can do already and what worries her. So there is nothing to practise yet.",
+											"es": "Nadie ha dicho qué sabe hacer ya y qué le preocupa. Así que aún no hay nada que practicar."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_deep",
+								"say": {
+									"en": "You take over the late shift on Monday, all by yourself. Nobody ever showed me how it's done either. You learn these things best by being thrown in at the deep end.",
+									"es": "El lunes llevas tú el turno de tarde, sin nadie más. A mí tampoco me enseñó nadie cómo se hace. Estas cosas se aprenden tirándose a la piscina."
+								},
+								"change": {
+									"trust": -6,
+									"voice": -3
+								},
+								"why": {
+									"en": "Eleven people and a press, and nobody she could ask. That is not trust, that is luck.",
+									"es": "Once personas y una prensa, y nadie a quien preguntar. Eso no es confianza, es suerte."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Alone? And if something happens?",
+											"es": "¿Yo sola? ¿Y si pasa algo?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_wish",
+								"if": {
+									"not": [
+										"honest"
+									]
+								},
+								"say": {
+									"en": "What would you need to get there?",
+									"es": "¿Qué necesitarías para llegar?"
+								},
+								"sets": [
+									"castle"
+								],
+								"why": {
+									"en": "A good question with a hole in it: she plans with things that you do not have. First the limits, then the question.",
+									"es": "Una buena pregunta con un agujero: planea con cosas que no tienes. Primero los límites, luego la pregunta."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "The course in January. And Karl next to me for a month.",
+											"es": "El curso de enero. Y un mes con Karl a mi lado."
+										}
+									}
+								]
+							},
+							{
+								"id": "t3_offer",
+								"if": {
+									"has": [
+										"knows"
+									]
+								},
+								"say": {
+									"en": "I have a suggestion: you run the handover three evenings a week, twenty minutes each. Talking is what worries you. What do you think?",
+									"es": "Tengo una propuesta: llevas el relevo tres tardes por semana, veinte minutos cada una. Lo que te preocupa es hablar. ¿Qué te parece?"
+								},
+								"change": {
+									"growth": 8
+								},
+								"sets": [
+									"plan"
+								],
+								"why": {
+									"en": "A suggestion that calls itself one, with the reason, and she can still say no. That is allowed when you coach.",
+									"es": "Una propuesta que se presenta como tal, con el motivo, y ella aún puede decir que no. Eso también cabe en el coaching."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Yes. But then you don't step in.",
+											"es": "Sí. Pero entonces no te metas."
+										}
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "t4",
+						"ask": {
+							"en": "Three handovers a week are an hour that she is not welding. That is about two orders.",
+							"es": "Tres relevos por semana son una hora que no suelda. Eso son unos dos pedidos."
+						},
+						"options": [
+							{
+								"id": "t4_later",
+								"say": {
+									"en": "December is full. We start on 8 January, and I'm putting it in the plan now.",
+									"es": "Diciembre está lleno. Empezamos el 8 de enero, y lo pongo ya en el plan."
+								},
+								"change": {
+									"trust": 2
+								},
+								"sets": [
+									"time"
+								],
+								"why": {
+									"en": "Later is honest too, when it has a date. She loses a few weeks, and no order is late.",
+									"es": "Más tarde también es sincero, si tiene fecha. Ella pierde unas semanas y ningún pedido se retrasa."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "In January. With a date I believe it.",
+											"es": "En enero. Con fecha me lo creo."
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_after",
+								"say": {
+									"en": "Then stay a bit longer on those days.",
+									"es": "Pues esos días te quedas un poco más."
+								},
+								"change": {
+									"trust": -8,
+									"voice": -4
+								},
+								"sets": [
+									"side"
+								],
+								"why": {
+									"en": "She practises for your shift, and she pays for it.",
+									"es": "Practica para tu turno y lo paga ella."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Without pay?",
+											"es": "¿Sin cobrar?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_less",
+								"say": {
+									"en": "Then I'll plan two orders a week less for you, and I'll tell sales today.",
+									"es": "Entonces te pongo dos pedidos menos a la semana y hoy se lo digo a ventas."
+								},
+								"change": {
+									"trust": 6
+								},
+								"sets": [
+									"time",
+									"t4_less"
+								],
+								"why": {
+									"en": "It costs something, and you are the one who pays. That is how she sees that you mean it.",
+									"es": "Cuesta algo, y lo pagas tú. Así ve que va en serio."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "You'd do that?",
+											"es": "¿Harías eso?"
+										}
+									}
+								]
+							},
+							{
+								"id": "t4_side",
+								"say": {
+									"en": "You'll manage that somehow on the side, won't you? You're quick, and it's only twenty minutes.",
+									"es": "Eso lo sacas entre una cosa y otra, ¿no? Eres rápida, y son solo veinte minutos."
+								},
+								"change": {
+									"trust": -4
+								},
+								"sets": [
+									"side"
+								],
+								"why": {
+									"en": "The first busy week eats the plan. What has no time has only good intentions.",
+									"es": "La primera semana de lío se come el plan. Lo que no tiene tiempo solo tiene buenas intenciones."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Somehow.",
+											"es": "Como pueda."
+										}
+									}
+								]
+							}
+						],
+						"if": {
+							"has": [
+								"plan"
+							]
+						}
+					},
+					{
+						"id": "t5",
+						"ask": {
+							"en": "Ana stands up: \"And do I get the job?\"",
+							"es": "Ana se levanta: \"¿Y me das el puesto?\"."
+						},
+						"options": [
+							{
+								"id": "t5_asgood",
+								"say": {
+									"en": "Between you and me: it's as good as yours. But don't tell the others yet, I still have to talk to head office.",
+									"es": "Entre tú y yo: es casi tuyo. Pero no lo cuentes todavía, aún tengo que hablar con la central."
+								},
+								"change": {
+									"trust": 6
+								},
+								"sets": [
+									"promised"
+								],
+								"why": {
+									"en": "She will count on it. And you do not decide it alone.",
+									"es": "Contará con ello. Y no lo decides tú solo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "(beams)",
+											"es": "(se le ilumina la cara)"
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_show",
+								"say": {
+									"en": "I don't know yet. On 15 January I'll come and watch. What would I have to see then?",
+									"es": "Todavía no lo sé. El 15 de enero voy a mirar. ¿Qué tendría que ver yo ese día?"
+								},
+								"change": {
+									"trust": 2,
+									"growth": 4
+								},
+								"sets": [
+									"straight"
+								],
+								"why": {
+									"en": "A straight answer first, then a question that gives her something to aim at.",
+									"es": "Primero una respuesta clara, luego una pregunta que le da algo a lo que apuntar."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "That after ten minutes everyone knows what to do.",
+											"es": "Que a los diez minutos todos sepan qué hacer."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_see",
+								"say": {
+									"en": "We'll see.",
+									"es": "Ya veremos."
+								},
+								"change": {
+									"trust": -3,
+									"voice": -5
+								},
+								"why": {
+									"en": "She asked you something. Now she takes home a riddle.",
+									"es": "Te ha hecho una pregunta. Ahora se lleva a casa un acertijo."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "Ah.",
+											"es": "Ah."
+										}
+									}
+								]
+							},
+							{
+								"id": "t5_true",
+								"say": {
+									"en": "I can't promise you that, others may apply. I promise you the hour, and on 15 January we look at how it's going.",
+									"es": "Eso no te lo puedo prometer, puede presentarse más gente. Te prometo la hora, y el 15 de enero vemos cómo va."
+								},
+								"change": {
+									"trust": 4
+								},
+								"sets": [
+									"straight"
+								],
+								"why": {
+									"en": "You say what you do not know and what you can keep.",
+									"es": "Dices lo que no sabes y lo que puedes cumplir."
+								},
+								"replies": [
+									{
+										"text": {
+											"en": "OK. That's something I can work with.",
+											"es": "Vale. Con eso puedo trabajar."
+										}
+									}
+								]
+							}
+						]
+					}
+				],
+				"after": [
+					[
+						{
+							"text": {
+								"en": "In spring somebody else gets the job. \"You said it was mine,\" says Ana. In May she hands in her notice.",
+								"es": "En primavera el puesto es para otra persona. \"Dijiste que era mío\", dice Ana. En mayo presenta su renuncia."
+							},
+							"if": {
+								"has": [
+									"promised"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "The first handover is a mess, the sixth takes eleven minutes. Two orders a week go to another bench or go out late, and sales asks why.",
+								"es": "El primer relevo es un desastre, el sexto dura once minutos. Cada semana dos pedidos pasan a otro puesto o salen tarde, y ventas pregunta por qué."
+							},
+							"if": {
+								"has": [
+									"plan",
+									"t4_less"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "No order is late in December. In January Ana runs her first handover. It is a mess. The sixth takes eleven minutes.",
+								"es": "En diciembre ningún pedido sale tarde. En enero Ana lleva su primer relevo. Es un desastre. El sexto dura once minutos."
+							},
+							"if": {
+								"has": [
+									"plan",
+									"time"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "Ana runs the handover twice. Then comes a busy week, and after that nobody mentions it again.",
+								"es": "Ana lleva el relevo dos veces. Luego viene una semana de mucho lío, y después nadie vuelve a hablar de ello."
+							},
+							"if": {
+								"has": [
+									"plan"
+								]
+							}
+						},
+						{
+							"text": {
+								"en": "In January there is no plan, no course and no mentor. Ana does not ask again.",
+								"es": "En enero no hay plan, ni curso, ni mentor. Ana no vuelve a preguntar."
+							}
+						}
+					],
+					[
+						{
+							"text": {
+								"en": "In February somebody is off sick in the evening. By the time you hear of it, Ana has sorted it out.",
+								"es": "En febrero alguien falta por la tarde. Cuando te enteras, Ana ya lo ha resuelto."
+							},
+							"if": {
+								"at_least": {
+									"growth": 42
+								}
+							}
+						},
+						{
+							"text": {
+								"en": "In February somebody is off sick in the evening. Ana rings you at home.",
+								"es": "En febrero alguien falta por la tarde. Ana te llama a casa."
+							}
+						}
+					]
+				],
+				"goals": [
+					{
+						"id": "knows",
+						"text": {
+							"en": "You both know what she can do already and what she is unsure about.",
+							"es": "Los dos sabéis qué sabe hacer ya y qué no tiene claro."
+						},
+						"if": {
+							"has": [
+								"knows"
+							]
+						},
+						"why": {
+							"en": "Ask about one evening, or about the last time she did it.",
+							"es": "Pregunta por una tarde concreta, o por la última vez que lo hizo."
+						}
+					},
+					{
+						"id": "honest",
+						"text": {
+							"en": "She heard your limits before she made plans.",
+							"es": "Oyó tus límites antes de hacer planes."
+						},
+						"if": {
+							"has": [
+								"honest"
+							]
+						},
+						"why": {
+							"en": "No mentor before March and no course money before January: only you know that.",
+							"es": "Ni mentor hasta marzo ni dinero para cursos hasta enero: eso solo lo sabes tú."
+						}
+					},
+					{
+						"id": "plan",
+						"text": {
+							"en": "There is a plan that fits those limits.",
+							"es": "Hay un plan que encaja en esos límites."
+						},
+						"if": {
+							"has": [
+								"plan"
+							]
+						},
+						"why": {
+							"en": "One small part of the job that she can practise with an hour a week.",
+							"es": "Una parte pequeña del puesto que pueda practicar con una hora a la semana."
+						}
+					},
+					{
+						"id": "time",
+						"text": {
+							"en": "The hour is really in the plan, now or with a date, and Ana believes you.",
+							"es": "La hora está de verdad en el plan, ya o con fecha, y Ana te cree."
+						},
+						"if": {
+							"has": [
+								"time"
+							],
+							"at_least": {
+								"trust": 60
+							}
+						},
+						"why": {
+							"en": "Take work off her or set a later start. \"On the side\" is neither. And if the hour is planned: which of your sentences told her that you would rather keep her where she is?",
+							"es": "Quítale trabajo o fija un comienzo más tarde. \"Entre una cosa y otra\" no es ninguna de las dos. Y si la hora ya está en el plan: ¿con qué frase le diste a entender que prefieres dejarla donde está?"
+						}
+					},
+					{
+						"id": "straight",
+						"text": {
+							"en": "You promised nothing that is not yours to give.",
+							"es": "No prometiste nada que no dependa de ti."
+						},
+						"if": {
+							"has": [
+								"straight"
+							],
+							"not": [
+								"promised"
+							]
+						},
+						"why": {
+							"en": "Say what you do not know yet, and what you can keep.",
+							"es": "Di lo que aún no sabes y lo que puedes cumplir."
+						}
+					}
+				],
+				"slips": [
+					{
+						"id": "promise_too_much",
+						"if": {
+							"has": [
+								"promised"
+							]
+						}
+					},
+					{
+						"id": "advice_as_question",
+						"if": {
+							"has": [
+								"advised"
+							],
+							"not": [
+								"plan"
+							]
+						}
+					},
+					{
+						"id": "no_time",
+						"if": {
+							"has": [
+								"side"
+							]
+						}
+					}
+				],
+				"best": [
+					"t1_more",
+					"t2_before",
+					"t2_limits",
+					"t2_first",
+					"t3_hour",
+					"t4_less",
+					"t5_true"
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Your own week: who gets your time?",
+				"es": "Tu propia semana: ¿a quién le das tu tiempo?"
+			},
+			"brief": {
+				"en": "This week you have ninety minutes for your people. Three of them need something from you, and each needs something different. Plan it and write each first sentence the way you would really say it.",
+				"es": "Esta semana tienes noventa minutos para tu gente. Tres personas necesitan algo de ti, y cada una algo distinto. Planéalo y escribe cada primera frase como la dirías de verdad."
+			},
+			"sheet": [
+				{
+					"en": "Your time: 90 minutes in all. An hour each does not fit.",
+					"es": "Tu tiempo: 90 minutos en total. Una hora para cada una no cabe."
+				},
+				{
+					"en": "The first-aid rule comes from the safety office. You cannot change it.",
+					"es": "La norma de primeros auxilios viene de prevención. No la puedes cambiar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You know one sentence about each person. If a talk shows something else, change the plan.",
+				"es": "De cada persona conoces una frase. Si en la charla sale otra cosa, cambia el plan."
+			},
+			"task": {
+				"type": "register",
+				"register": "week",
+				"criteria": [
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "time",
+						"amounts": {
+							"eli": {
+								"ten": 10,
+								"forty": 40,
+								"sixty": 60
+							},
+							"mika": {
+								"ten": 10,
+								"forty": 40,
+								"sixty": 60
+							},
+							"jo": {
+								"ten": 10,
+								"forty": 40,
+								"sixty": 60
+							}
+						},
+						"max": 90,
+						"show": true,
+						"text": {
+							"en": "Your minutes this week: 90 at most.",
+							"es": "Tus minutos esta semana: 90 como mucho."
+						},
+						"why": {
+							"en": "Somebody gets more than they need. Who could go on alone?",
+							"es": "Alguien recibe más de lo que necesita. ¿Quién podría seguir por su cuenta?"
+						}
+					},
+					{
+						"id": "words",
+						"kind": "filled",
+						"column": "words",
+						"min_length": 25,
+						"text": {
+							"en": "Each talk has a first sentence in your own words (25 characters or more).",
+							"es": "Cada charla tiene una primera frase con tus palabras (25 caracteres o más)."
+						},
+						"why": {
+							"en": "Write what you would really say. A real question is one that you do not know the answer to.",
+							"es": "Escribe lo que dirías de verdad. Una pregunta de verdad es aquella cuya respuesta no sabes."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: Clara asks for a course",
+			"es": "Caso nuevo: Clara pide un curso"
+		},
+		"brief": {
+			"en": "You run a small clinic. Clara from the reception desk comes to you between two calls. She already knows what she needs. Does she?",
+			"es": "Diriges una pequeña clínica. Clara, de recepción, viene a verte entre dos llamadas. Ella ya sabe lo que necesita. ¿O no?"
+		},
+		"sheet": [
+			{
+				"en": "The clinic opens at eight. Most patients come before nine, before work.",
+				"es": "La clínica abre a las ocho. La mayoría de los pacientes viene antes de las nueve, antes de trabajar."
+			},
+			{
+				"en": "You make the rota. Since autumn Priya, the second person at the desk, starts at nine. You agreed on that with her then.",
+				"es": "Los turnos los haces tú. Desde otoño Priya, la segunda persona del mostrador, entra a las nueve. Lo acordaste con ella entonces."
+			},
+			{
+				"en": "A course on managing time takes two days and costs $390.",
+				"es": "Un curso de gestión del tiempo dura dos días y cuesta $390."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "You have not been at the desk before nine since the summer. Nobody has complained.",
+			"es": "Desde el verano no has pasado por el mostrador antes de las nueve. Nadie se ha quejado."
+		},
+		"task": {
+			"type": "talk",
+			"who": {
+				"en": "Clara",
+				"es": "Clara"
+			},
+			"department": "office",
+			"start": {
+				"trust": 45,
+				"voice": 45,
+				"growth": 30
+			},
+			"recent": 0,
+			"topic": "performance",
+			"open": {
+				"en": "Could you send me on a time management course? I just can't keep up in the mornings.",
+				"es": "¿Me podrías mandar a un curso de gestión del tiempo? Por las mañanas no doy abasto."
+			},
+			"turns": [
+				{
+					"id": "t1",
+					"ask": {
+						"en": "Clara has worked at the reception of your clinic for two years. What do you say?",
+						"es": "Clara lleva dos años en la recepción de tu clínica. ¿Qué dices?"
+					},
+					"options": [
+						{
+							"id": "t1_book",
+							"say": {
+								"en": "Good idea! I think it's great that you want to work on yourself. I'll book you a place today.",
+								"es": "¡Buena idea! Me parece genial que quieras mejorar. Hoy mismo te reservo plaza."
+							},
+							"change": {
+								"trust": 2
+							},
+							"sets": [
+								"booked"
+							],
+							"why": {
+								"en": "Quick and friendly. You have just confirmed that the trouble is Clara.",
+								"es": "Rápido y amable. Acabas de confirmar que el problema es Clara."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Thanks. (hurries back to the phone)",
+										"es": "Gracias. (vuelve corriendo al teléfono)"
+									}
+								}
+							]
+						},
+						{
+							"id": "t1_morning",
+							"say": {
+								"en": "Let's look at the morning first. How does it start?",
+								"es": "Vamos a mirar primero la mañana. ¿Cómo empieza?"
+							},
+							"change": {
+								"trust": 3,
+								"voice": 4
+							},
+							"why": {
+								"en": "A small question that she can answer at once.",
+								"es": "Una pregunta pequeña que puede contestar enseguida."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "With the phone. And the door. And the forms.",
+										"es": "Con el teléfono. Y la puerta. Y los formularios."
+									}
+								}
+							]
+						},
+						{
+							"id": "t1_brave",
+							"say": {
+								"en": "But you're managing so well! Nobody else could do what you do out there every morning.",
+								"es": "¡Pero si lo llevas muy bien! Nadie más podría hacer lo que tú haces ahí cada mañana."
+							},
+							"change": {
+								"voice": -6
+							},
+							"why": {
+								"en": "She told you that she cannot keep up. Praise does not answer that.",
+								"es": "Te ha dicho que no da abasto. Un elogio no responde a eso."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Thanks. (stays where she is)",
+										"es": "Gracias. (no se mueve)"
+									}
+								}
+							]
+						},
+						{
+							"id": "t1_after",
+							"say": {
+								"en": "We can talk about a course. What should it help you with?",
+								"es": "Lo del curso lo podemos hablar. ¿Para qué te serviría?"
+							},
+							"change": {
+								"trust": 4,
+								"voice": 4,
+								"growth": 4
+							},
+							"why": {
+								"en": "You take the wish seriously and ask what is behind it.",
+								"es": "Te tomas en serio lo que pide y preguntas qué hay detrás."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "For the mornings. I'm on the phone, and in front of me they're all waiting.",
+										"es": "Para las mañanas. Yo al teléfono, y delante de mí todo el mundo esperando."
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "t2",
+					"ask": {
+						"en": "You have time for three questions. What do you want to know?",
+						"es": "Tienes tiempo para tres preguntas. ¿Qué quieres saber?"
+					},
+					"options": [
+						{
+							"id": "t2_ideas",
+							"say": {
+								"en": "What could you do about it? Give me three ideas, bad ones count too.",
+								"es": "¿Qué podrías hacer tú? Dame tres ideas, valen también las malas."
+							},
+							"why": {
+								"en": "She has something to work with now, and she also says what is not hers to change.",
+								"es": "Ahora tiene con qué trabajar, y además dice lo que no depende de ella."
+							},
+							"replies": [
+								{
+									"if": {
+										"has": [
+											"cause"
+										]
+									},
+									"text": {
+										"en": "About being alone? Nothing. But the phone ... before half past eight only urgent calls could come through. Or people fill in the forms while they wait.",
+										"es": "¿Sobre estar sola? Nada. Pero el teléfono ... antes de las ocho y media podrían entrar solo las urgencias. O que la gente rellene los formularios mientras espera."
+									},
+									"sets": [
+										"idea"
+									],
+									"change": {
+										"growth": 8
+									}
+								},
+								{
+									"text": {
+										"en": "Write more lists? Get here at seven?",
+										"es": "¿Hacer más listas? ¿Llegar a las siete?"
+									},
+									"why": {
+										"en": "She looks for the fault in herself, because nobody has looked at the morning yet.",
+										"es": "Busca el fallo en ella misma, porque nadie ha mirado aún la mañana."
+									},
+									"sets": [
+										"early"
+									]
+								}
+							]
+						},
+						{
+							"id": "t2_eight",
+							"if": {
+								"not": [
+									"repair"
+								]
+							},
+							"say": {
+								"en": "What happens between eight and nine? Take yesterday.",
+								"es": "¿Qué pasa entre las ocho y las nueve? Ayer, por ejemplo."
+							},
+							"change": {
+								"growth": 5
+							},
+							"sets": [
+								"cause"
+							],
+							"why": {
+								"en": "One day, one hour, in figures. Now both of you are looking at the morning and not at Clara.",
+								"es": "Un día, una hora, en cifras. Ahora los dos miráis la mañana y no a Clara."
+							},
+							"replies": [
+								{
+									"if": {
+										"has": [
+											"early"
+										]
+									},
+									"text": {
+										"en": "Yesterday? Eleven people at the desk, and the phone nineteen times. Alone. Priya starts at nine.",
+										"es": "¿Ayer? Once personas en el mostrador y el teléfono diecinueve veces. Yo sola. Priya entra a las nueve."
+									},
+									"sets": [
+										"repair"
+									]
+								},
+								{
+									"text": {
+										"en": "Yesterday? Eleven people at the desk, and the phone nineteen times. Alone. Priya starts at nine.",
+										"es": "¿Ayer? Once personas en el mostrador y el teléfono diecinueve veces. Yo sola. Priya entra a las nueve."
+									}
+								}
+							]
+						},
+						{
+							"id": "t2_lists",
+							"say": {
+								"en": "Do you write yourself a list the evening before, with what's coming the next day and what matters most?",
+								"es": "¿Te haces la noche antes una lista con lo que viene al día siguiente y lo que más importa?"
+							},
+							"change": {
+								"trust": -2
+							},
+							"sets": [
+								"person"
+							],
+							"why": {
+								"en": "You check how she organises herself. The queue does not get shorter from a fourth list.",
+								"es": "Compruebas cómo se organiza ella. La cola no se acorta con una cuarta lista."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Yes. Three of them.",
+										"es": "Sí. Tres."
+									}
+								}
+							]
+						},
+						{
+							"id": "t2_well",
+							"if": {
+								"not": [
+									"repair"
+								]
+							},
+							"say": {
+								"en": "When does it go well?",
+								"es": "¿Cuándo va bien?"
+							},
+							"change": {
+								"growth": 8
+							},
+							"sets": [
+								"cause"
+							],
+							"why": {
+								"en": "The good hour shows what is missing in the bad one.",
+								"es": "La hora buena enseña qué falta en la mala."
+							},
+							"replies": [
+								{
+									"if": {
+										"has": [
+											"early"
+										]
+									},
+									"text": {
+										"en": "From nine. (stops) From when Priya is there. Before that I'm alone.",
+										"es": "A partir de las nueve. (se para) Cuando llega Priya. Antes estoy sola."
+									},
+									"sets": [
+										"repair"
+									]
+								},
+								{
+									"text": {
+										"en": "From nine. (stops) From when Priya is there. Before that I'm alone.",
+										"es": "A partir de las nueve. (se para) Cuando llega Priya. Antes estoy sola."
+									}
+								}
+							]
+						},
+						{
+							"id": "t2_wish",
+							"if": {
+								"not": [
+									"goal"
+								]
+							},
+							"say": {
+								"en": "How would you notice that it's better?",
+								"es": "¿En qué notarías que va mejor?"
+							},
+							"change": {
+								"growth": 5
+							},
+							"sets": [
+								"goal"
+							],
+							"why": {
+								"en": "Now there is something to count.",
+								"es": "Ahora hay algo que contar."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "If at half past eight there weren't eleven people standing there. Four would be all right.",
+										"es": "En que a las ocho y media no hubiera once personas esperando. Cuatro estaría bien."
+									}
+								}
+							]
+						},
+						{
+							"id": "t2_again",
+							"if": {
+								"has": [
+									"cause",
+									"early"
+								],
+								"not": [
+									"idea"
+								]
+							},
+							"say": {
+								"en": "Knowing that about the hour before nine: what could you change, and what couldn't you?",
+								"es": "Sabiendo eso de la hora antes de las nueve: ¿qué podrías cambiar tú y qué no?"
+							},
+							"change": {
+								"growth": 7
+							},
+							"sets": [
+								"idea"
+							],
+							"why": {
+								"en": "You ask again, and this time you separate what is hers from what is yours.",
+								"es": "Preguntas otra vez, y ahora separas lo que depende de ella de lo que depende de ti."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "The rota, no. But only urgent calls before half past eight, or the forms while people wait, that would help.",
+										"es": "Los turnos, no. Pero que antes de las ocho y media solo entren urgencias, o los formularios durante la espera, eso ayudaría."
+									}
+								}
+							]
+						}
+					],
+					"times": 3
+				},
+				{
+					"id": "t3",
+					"ask": {
+						"en": "Who can change what here?",
+						"es": "¿Quién puede cambiar qué?"
+					},
+					"options": [
+						{
+							"id": "t3_yours",
+							"say": {
+								"en": "And what will you do so that it gets better?",
+								"es": "¿Y qué vas a hacer tú para que mejore?"
+							},
+							"change": {
+								"trust": -5
+							},
+							"sets": [
+								"person"
+							],
+							"why": {
+								"en": "The question makes her responsible for the rota. That is not coaching, it is passing the buck.",
+								"es": "La pregunta la hace responsable de los turnos. Eso no es coaching, es pasarle la pelota."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "I'll ... be quicker.",
+										"es": "Iré ... más rápido."
+									}
+								}
+							]
+						},
+						{
+							"id": "t3_sit",
+							"if": {
+								"has": [
+									"cause"
+								]
+							},
+							"say": {
+								"en": "This week I'll sit at the desk with you from eight to nine. After that we'll know what's needed.",
+								"es": "Esta semana me siento contigo en el mostrador de ocho a nueve. Después sabremos qué hace falta."
+							},
+							"change": {
+								"trust": 5,
+								"voice": 4
+							},
+							"sets": [
+								"mine"
+							],
+							"why": {
+								"en": "It costs you five hours. You will see it with your own eyes, and nobody waits for a rota.",
+								"es": "Te cuesta cinco horas. Lo verás con tus propios ojos, y nadie tiene que esperar a un cambio de turnos."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "You? At the desk?",
+										"es": "¿Tú? ¿En el mostrador?"
+									}
+								}
+							]
+						},
+						{
+							"id": "t3_settled",
+							"say": {
+								"en": "From Monday Priya starts at eight. That's settled, don't you worry about it any more!",
+								"es": "Desde el lunes Priya entra a las ocho. Arreglado, ¡no le des más vueltas!"
+							},
+							"change": {
+								"trust": -2
+							},
+							"sets": [
+								"forced"
+							],
+							"why": {
+								"en": "You have promised something that Priya knows nothing about.",
+								"es": "Has prometido algo de lo que Priya no sabe nada."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Does she know that?",
+										"es": "¿Ella lo sabe?"
+									}
+								}
+							]
+						},
+						{
+							"id": "t3_priya",
+							"if": {
+								"has": [
+									"cause"
+								]
+							},
+							"say": {
+								"en": "The rota is my job. I'll ask Priya today if she could start at eight. I can't promise it.",
+								"es": "Los turnos son cosa mía. Hoy le pregunto a Priya si podría entrar a las ocho. No te lo puedo prometer."
+							},
+							"change": {
+								"trust": 6,
+								"voice": 5
+							},
+							"sets": [
+								"mine"
+							],
+							"why": {
+								"en": "Clara cannot solve this by herself. And you do not promise anything on Priya's behalf.",
+								"es": "Clara no puede resolver esto por su cuenta. Y no prometes nada en nombre de Priya."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "That you'd even ask ...",
+										"es": "Solo con que lo preguntes ..."
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "t4",
+					"ask": {
+						"en": "Even if it works out: until then there are a few mornings left.",
+						"es": "Aunque salga bien, hasta entonces quedan unas cuantas mañanas."
+					},
+					"options": [
+						{
+							"id": "t4_forms",
+							"if": {
+								"has": [
+									"idea"
+								]
+							},
+							"say": {
+								"en": "Then let's take the forms: from tomorrow they lie on the table by the door, and people fill them in while they wait. All right?",
+								"es": "Pues cojamos lo de los formularios: desde mañana están en la mesa de la entrada y la gente los rellena mientras espera. ¿Te parece?"
+							},
+							"change": {
+								"growth": 2
+							},
+							"sets": [
+								"step"
+							],
+							"why": {
+								"en": "You pick one of her ideas and ask whether it fits. That is allowed too.",
+								"es": "Eliges una de sus ideas y preguntas si encaja. Eso también vale."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "That would be a start.",
+										"es": "Sería un comienzo."
+									}
+								}
+							]
+						},
+						{
+							"id": "t4_try",
+							"say": {
+								"en": "Which of it would you like to try until then?",
+								"es": "¿Qué te gustaría probar hasta entonces?"
+							},
+							"why": {
+								"en": "The part that is hers, she may choose.",
+								"es": "La parte que es suya la elige ella."
+							},
+							"replies": [
+								{
+									"if": {
+										"has": [
+											"idea"
+										]
+									},
+									"text": {
+										"en": "The phone. I'd have to ask the doctors first what counts as urgent.",
+										"es": "Lo del teléfono. Antes tendría que preguntar a los médicos qué cuenta como urgencia."
+									},
+									"sets": [
+										"step"
+									],
+									"change": {
+										"growth": 10
+									}
+								},
+								{
+									"text": {
+										"en": "I don't know. Hurry up more?",
+										"es": "No sé. ¿Darme más prisa?"
+									},
+									"why": {
+										"en": "There is no idea on the table yet, so she offers to run faster.",
+										"es": "Aún no hay ninguna idea sobre la mesa, así que se ofrece a correr más."
+									}
+								}
+							]
+						},
+						{
+							"id": "t4_hold",
+							"say": {
+								"en": "You'll hold out until then, won't you? It's only a few more days, and then things will calm down anyway.",
+								"es": "Hasta entonces aguantas, ¿no? Son solo unos días, y luego la cosa se calma sola."
+							},
+							"change": {
+								"voice": -6,
+								"trust": -3
+							},
+							"why": {
+								"en": "You leave her alone with the hour that she just told you about.",
+								"es": "La dejas sola con la hora de la que te acaba de hablar."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "I'm good at that.",
+										"es": "Eso se me da bien."
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "t5",
+					"ask": {
+						"en": "The phone is ringing outside. How do you finish?",
+						"es": "Fuera suena el teléfono. ¿Cómo terminas?"
+					},
+					"options": [
+						{
+							"id": "t5_friday",
+							"say": {
+								"en": "On Friday at one we count how many stood there at half past eight. By then I have an answer for you.",
+								"es": "El viernes a la una contamos cuánta gente había a las ocho y media. Para entonces tengo una respuesta."
+							},
+							"change": {
+								"trust": 3
+							},
+							"sets": [
+								"date"
+							],
+							"why": {
+								"en": "A day, a figure, and something you owe her.",
+								"es": "Un día, una cifra y algo que le debes."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Friday at one. OK.",
+										"es": "El viernes a la una. Vale."
+									}
+								}
+							]
+						},
+						{
+							"id": "t5_soon",
+							"say": {
+								"en": "I'll get back to you about it as soon as I have a quiet moment, promise!",
+								"es": "Te digo algo en cuanto tenga un momento tranquilo, ¡prometido!"
+							},
+							"why": {
+								"en": "Quiet moments do not come by themselves. She will wait and not ask.",
+								"es": "Los momentos tranquilos no llegan solos. Ella esperará y no preguntará."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "OK.",
+										"es": "Vale."
+									}
+								}
+							]
+						},
+						{
+							"id": "t5_later",
+							"say": {
+								"en": "If you still want the course in spring, for yourself, we'll look for a good one together.",
+								"es": "Si en primavera sigues queriendo el curso, para ti, buscamos uno bueno entre tú y yo."
+							},
+							"why": {
+								"en": "Kind and fair. But it says nothing about next week.",
+								"es": "Amable y justo. Pero no dice nada de la semana que viene."
+							},
+							"replies": [
+								{
+									"text": {
+										"en": "Maybe.",
+										"es": "Puede."
+									}
+								}
+							]
+						}
+					]
+				}
+			],
+			"after": [
+				[
+					{
+						"text": {
+							"en": "On the first day Priya is not there at eight. She takes her son to nursery then, and nobody had asked her.",
+							"es": "El primer día Priya no está a las ocho. A esa hora lleva a su hijo a la guardería, y nadie le había preguntado."
+						},
+						"if": {
+							"has": [
+								"forced"
+							]
+						}
+					},
+					{
+						"text": {
+							"en": "On most mornings four or five people are standing there at half past eight. Two mornings a week stay hard, and you both know which.",
+							"es": "La mayoría de las mañanas hay cuatro o cinco personas a las ocho y media. Dos mañanas por semana siguen siendo duras, y ya sabéis cuáles."
+						},
+						"if": {
+							"has": [
+								"cause",
+								"mine",
+								"step"
+							]
+						}
+					},
+					{
+						"text": {
+							"en": "Clara takes the course: two days, $390. On the Monday after, eleven people are standing at the desk at half past eight.",
+							"es": "Clara hace el curso: dos días, $390. El lunes siguiente hay once personas en el mostrador a las ocho y media."
+						},
+						"if": {
+							"has": [
+								"booked"
+							]
+						}
+					},
+					{
+						"text": {
+							"en": "The next week eleven people are standing at the desk again at half past eight.",
+							"es": "La semana siguiente vuelve a haber once personas en el mostrador a las ocho y media."
+						}
+					}
+				],
+				[
+					{
+						"text": {
+							"en": "In March the doctors want to change the opening hours. Clara comes to you with a count of three weeks before anyone decides.",
+							"es": "En marzo los médicos quieren cambiar el horario. Clara te trae un recuento de tres semanas antes de que nadie decida."
+						},
+						"if": {
+							"at_least": {
+								"voice": 50,
+								"growth": 50
+							}
+						}
+					},
+					{
+						"text": {
+							"en": "In March Clara asks if there is a job without a desk.",
+							"es": "En marzo Clara pregunta si hay algún puesto sin mostrador."
+						}
+					}
+				]
+			],
+			"goals": [
+				{
+					"id": "cause",
+					"text": {
+						"en": "You know what is different between eight and nine.",
+						"es": "Sabes qué es distinto entre las ocho y las nueve."
+					},
+					"if": {
+						"has": [
+							"cause"
+						]
+					},
+					"why": {
+						"en": "Ask about one morning, or about the time when it goes well.",
+						"es": "Pregunta por una mañana concreta, o por el momento en que va bien."
+					}
+				},
+				{
+					"id": "goal",
+					"text": {
+						"en": "It is clear how both of you will notice that it is better.",
+						"es": "Está claro en qué se notará que va mejor."
+					},
+					"if": {
+						"has": [
+							"goal"
+						]
+					},
+					"why": {
+						"en": "Ask what would be different if it worked.",
+						"es": "Pregunta qué sería distinto si funcionara."
+					}
+				},
+				{
+					"id": "mine",
+					"text": {
+						"en": "You took on what only you can change, and promised nothing for others.",
+						"es": "Asumiste lo que solo tú puedes cambiar y no prometiste nada por otras personas."
+					},
+					"if": {
+						"has": [
+							"mine"
+						],
+						"not": [
+							"booked",
+							"person"
+						]
+					},
+					"why": {
+						"en": "The rota is yours. Neither a course nor a list puts a second person at the desk.",
+						"es": "Los turnos son cosa tuya. Ni un curso ni una lista ponen a otra persona en el mostrador."
+					}
+				},
+				{
+					"id": "step",
+					"text": {
+						"en": "Something changes for the next mornings too.",
+						"es": "También cambia algo para las próximas mañanas."
+					},
+					"if": {
+						"has": [
+							"step"
+						]
+					},
+					"why": {
+						"en": "Let her choose something small, or set something small and ask if it fits.",
+						"es": "Deja que elija algo pequeño, o decide algo pequeño y pregunta si encaja."
+					}
+				},
+				{
+					"id": "date",
+					"text": {
+						"en": "There is a day and a figure to look at again.",
+						"es": "Hay un día y una cifra para volver a mirar."
+					},
+					"if": {
+						"has": [
+							"date"
+						]
+					},
+					"why": {
+						"en": "Say when you will have an answer.",
+						"es": "Di cuándo tendrás una respuesta."
+					}
+				}
+			],
+			"slips": [
+				{
+					"id": "person_for_system",
+					"if": {
+						"any": [
+							"booked",
+							"person"
+						]
+					}
+				},
+				{
+					"id": "commit_for_them",
+					"if": {
+						"has": [
+							"forced"
+						]
+					}
+				}
+			],
+			"best": [
+				"t1_after",
+				"t2_wish",
+				"t2_eight",
+				"t2_ideas",
+				"t3_priya",
+				"t4_try",
+				"t5_friday"
+			]
+		}
+	},
+	"registers": {
+		"who": {
+			"id": "who",
+			"title": {
+				"en": "Six people at your door",
+				"es": "Seis personas en tu puerta"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "knows",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "Where is the answer?",
+						"es": "¿Dónde está la respuesta?"
+					},
+					"choices": [
+						{
+							"id": "person",
+							"label": {
+								"en": "This person can find it",
+								"es": "Esta persona puede encontrarla"
+							}
+						},
+						{
+							"id": "shown",
+							"label": {
+								"en": "Nobody has shown it to this person yet",
+								"es": "Nadie se lo ha enseñado todavía"
+							}
+						},
+						{
+							"id": "fixed",
+							"label": {
+								"en": "It is fixed, there is nothing to find",
+								"es": "Está fijado, no hay nada que buscar"
+							}
+						},
+						{
+							"id": "work",
+							"label": {
+								"en": "In the way the work is set up",
+								"es": "En cómo está montado el trabajo"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask questions and listen",
+								"es": "Pregunto y escucho"
+							}
+						},
+						{
+							"id": "show",
+							"label": {
+								"en": "Show it, then let the person do it",
+								"es": "Lo enseño y luego lo hace esa persona"
+							}
+						},
+						{
+							"id": "say",
+							"label": {
+								"en": "Say it, with the reason",
+								"es": "Lo digo, con el motivo"
+							}
+						},
+						{
+							"id": "change",
+							"label": {
+								"en": "Go and look, and change the work",
+								"es": "Voy a mirar y cambio el trabajo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "rosa",
+					"label": {
+						"en": "Rosa, eleven years at the saw: \"The offcuts pile up since we got the new profile. What do we do with them?\"",
+						"es": "Rosa, once años en la sierra: \"Desde que llegó el perfil nuevo se amontonan los recortes. ¿Qué hacemos con ellos?\""
+					}
+				},
+				{
+					"id": "theo",
+					"label": {
+						"en": "Theo, second week: \"How do I set the drill for this steel?\"",
+						"es": "Theo, segunda semana: \"¿Cómo se ajusta el taladro para este acero?\""
+					}
+				},
+				{
+					"id": "guard",
+					"label": {
+						"en": "Ivo, press: \"The guard is loose. I'll just finish this batch, OK?\"",
+						"es": "Ivo, prensa: \"El resguardo está flojo. Termino esta tanda y ya, ¿vale?\""
+					}
+				},
+				{
+					"id": "ana",
+					"label": {
+						"en": "Ana, six years here: \"I'd like to plan the machine changeovers for January. Where do I start?\"",
+						"es": "Ana, seis años aquí: \"Me gustaría planificar los cambios de máquina de enero. ¿Por dónde empiezo?\""
+					}
+				},
+				{
+					"id": "budget",
+					"label": {
+						"en": "Karl: \"Can we get more overtime in December?\" Head office closed that budget on Friday.",
+						"es": "Karl: \"¿Puede haber más horas extra en diciembre?\" La central cerró ese presupuesto el viernes."
+					}
+				},
+				{
+					"id": "omar",
+					"label": {
+						"en": "Omar is slower than in autumn. Since then the material store is at the other end of the hall. \"I'm trying, really.\"",
+						"es": "Omar va más lento que en otoño. Desde entonces el almacén de material está en la otra punta de la nave. \"Lo intento, de verdad.\""
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"rosa.knows": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "Nobody has seen more offcuts than Rosa.",
+							"es": "Nadie ha visto más recortes que Rosa."
+						}
+					},
+					"rosa.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "She has the experience and you have a question. Ten minutes are enough.",
+							"es": "Ella tiene la experiencia y tú una pregunta. Bastan diez minutos."
+						},
+						"errors": {
+							"say": {
+								"en": "You may have a good idea. But Rosa stands there every day, and next time she will bring you the question again and not an answer.",
+								"es": "Puede que tengas una buena idea. Pero Rosa está allí todos los días, y la próxima vez te traerá otra vez la pregunta y no una respuesta.",
+								"misconception": "answer_for_them"
+							},
+							"show": {
+								"en": "Rosa has been cutting for eleven years. What would you show her?",
+								"es": "Rosa lleva once años cortando. ¿Qué le ibas a enseñar?"
+							}
+						}
+					},
+					"theo.knows": {
+						"accept": [
+							"shown"
+						],
+						"why": {
+							"en": "It is in a table that Theo has never seen.",
+							"es": "Está en una tabla que Theo no ha visto nunca."
+						},
+						"errors": {
+							"person": {
+								"en": "What would he find it with? In week two there is nothing in his head yet that he could look it up in.",
+								"es": "¿Con qué la iba a encontrar? En la segunda semana todavía no tiene dónde buscar en su cabeza.",
+								"misconception": "ask_who_cannot_know"
+							}
+						}
+					},
+					"theo.do": {
+						"accept": [
+							"show"
+						],
+						"why": {
+							"en": "Show one part, then he does one and you watch. After that you can start asking.",
+							"es": "Enséñale una pieza, luego hace él una y tú miras. Después ya puedes empezar a preguntar."
+						},
+						"errors": {
+							"ask": {
+								"en": "He would have to guess, at a machine that turns.",
+								"es": "Tendría que adivinar, delante de una máquina que gira.",
+								"misconception": "ask_who_cannot_know"
+							},
+							"say": {
+								"en": "A number is quickly said and holds for this steel. With the next one he is back.",
+								"es": "Un número se dice rápido y vale para este acero. Con el siguiente, vuelve."
+							}
+						}
+					},
+					"guard.knows": {
+						"accept": [
+							"fixed"
+						],
+						"why": {
+							"en": "A press with a loose guard does not run. That is not a matter of opinion.",
+							"es": "Una prensa con el resguardo flojo no funciona. Eso no es cuestión de opiniones."
+						},
+						"errors": {
+							"person": {
+								"en": "Ivo can find a lot. Whether a press may run with a loose guard is not one of the things you let him find.",
+								"es": "Ivo puede encontrar muchas respuestas. Si una prensa puede funcionar con el resguardo flojo no es una de ellas.",
+								"misconception": "ask_what_is_fixed"
+							}
+						}
+					},
+					"guard.do": {
+						"accept": [
+							"say"
+						],
+						"why": {
+							"en": "\"Stop, the press stays off until the guard is tight.\" You can ask him afterwards how it came loose.",
+							"es": "\"Para, la prensa no se enciende hasta que el resguardo esté firme.\" Después ya le preguntarás cómo se aflojó."
+						},
+						"errors": {
+							"ask": {
+								"en": "While you ask, the press runs.",
+								"es": "Mientras preguntas, la prensa sigue en marcha.",
+								"misconception": "ask_what_is_fixed"
+							},
+							"change": {
+								"en": "The repair comes next. First somebody has to say stop.",
+								"es": "La reparación viene después. Primero alguien tiene que decir que pare."
+							}
+						}
+					},
+					"ana.knows": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "She has seen six years of changeovers, good ones and bad ones.",
+							"es": "Ha visto seis años de cambios de máquina, buenos y malos."
+						}
+					},
+					"ana.do": {
+						"accept": [
+							"ask",
+							"show"
+						],
+						"why": {
+							"en": "\"Which changeover went well last year, and why?\" is a good start. Showing her last January's plan is one too: then she has something to improve.",
+							"es": "\"¿Qué cambio salió bien el año pasado y por qué?\" es un buen comienzo. Enseñarle el plan de enero pasado también lo es: así tiene algo que mejorar."
+						},
+						"errors": {
+							"say": {
+								"en": "Then it is your plan with her name on it.",
+								"es": "Entonces es tu plan con su nombre.",
+								"misconception": "answer_for_them"
+							}
+						}
+					},
+					"budget.knows": {
+						"accept": [
+							"fixed"
+						],
+						"why": {
+							"en": "The decision was made on Friday, and not by Karl.",
+							"es": "La decisión se tomó el viernes, y no la tomó Karl."
+						},
+						"errors": {
+							"person": {
+								"en": "Karl will find good reasons, and then you will tell him that it was decided long ago.",
+								"es": "Karl encontrará buenos motivos, y entonces le dirás que estaba decidido hace tiempo.",
+								"misconception": "ask_what_is_fixed"
+							}
+						}
+					},
+					"budget.do": {
+						"accept": [
+							"say"
+						],
+						"why": {
+							"en": "\"No, that was closed on Friday, and this is why.\" A clear no costs less than a friendly round of questions that ends in no.",
+							"es": "\"No, se cerró el viernes, y el motivo es este.\" Un no claro cuesta menos que una ronda amable de preguntas que acaba en no."
+						},
+						"errors": {
+							"ask": {
+								"en": "\"What do you think, Karl?\" sounds open. It is not, and he will notice.",
+								"es": "\"¿Tú qué opinas, Karl?\" suena abierto. No lo es, y se dará cuenta.",
+								"misconception": "ask_what_is_fixed"
+							}
+						}
+					},
+					"omar.knows": {
+						"accept": [
+							"work"
+						],
+						"why": {
+							"en": "The store moved and Omar got slower. Look at that before you look at Omar.",
+							"es": "El almacén se movió y Omar empezó a ir más lento. Mira eso antes de mirar a Omar."
+						},
+						"errors": {
+							"person": {
+								"en": "Then you coach Omar to walk faster.",
+								"es": "Entonces acabarás animando a Omar a caminar más deprisa.",
+								"misconception": "person_for_system"
+							},
+							"shown": {
+								"en": "Omar could do the job in autumn. He has not forgotten it.",
+								"es": "En otoño Omar sabía hacer el trabajo. No se le ha olvidado.",
+								"misconception": "person_for_system"
+							}
+						}
+					},
+					"omar.do": {
+						"accept": [
+							"change"
+						],
+						"why": {
+							"en": "Walk the way with him once and count the minutes. Then you know what to change.",
+							"es": "Haz el camino con él una vez y cuenta los minutos. Entonces sabrás qué cambiar."
+						},
+						"errors": {
+							"ask": {
+								"en": "It is friendly, and in the end Omar has promised to try harder. The way is still as long.",
+								"es": "Es amable, y al final Omar habrá prometido esforzarse más. El camino sigue igual de largo.",
+								"misconception": "person_for_system"
+							},
+							"show": {
+								"en": "He knows the job. The way there got longer.",
+								"es": "Conoce el trabajo. Lo que se alargó es el camino.",
+								"misconception": "person_for_system"
+							}
+						}
+					}
+				}
+			}
+		},
+		"week": {
+			"id": "week",
+			"title": {
+				"en": "Three people, ninety minutes",
+				"es": "Tres personas, noventa minutos"
+			},
+			"scales": {},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "What does this person need from me?",
+						"es": "¿Qué necesita de mí?"
+					},
+					"choices": [
+						{
+							"id": "ask",
+							"label": {
+								"en": "Questions, and time to think",
+								"es": "Preguntas y tiempo para pensar"
+							}
+						},
+						{
+							"id": "show",
+							"label": {
+								"en": "To see it, then to do it",
+								"es": "Verlo y luego hacerlo"
+							}
+						},
+						{
+							"id": "say",
+							"label": {
+								"en": "A clear answer, with the reason",
+								"es": "Una respuesta clara, con el motivo"
+							}
+						}
+					]
+				},
+				{
+					"id": "time",
+					"kind": "choice",
+					"width": 200,
+					"label": {
+						"en": "My time this week",
+						"es": "Mi tiempo esta semana"
+					},
+					"choices": [
+						{
+							"id": "ten",
+							"label": {
+								"en": "10 minutes, once",
+								"es": "10 minutos, una vez"
+							}
+						},
+						{
+							"id": "forty",
+							"label": {
+								"en": "20 minutes on two days",
+								"es": "20 minutos, dos días"
+							}
+						},
+						{
+							"id": "sixty",
+							"label": {
+								"en": "20 minutes on three days",
+								"es": "20 minutos, tres días"
+							}
+						}
+					]
+				},
+				{
+					"id": "step",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "Who has the next step?",
+						"es": "¿A quién le toca el siguiente paso?"
+					},
+					"choices": [
+						{
+							"id": "own",
+							"label": {
+								"en": "This person, on a day they name",
+								"es": "A esta persona, un día que diga ella"
+							}
+						},
+						{
+							"id": "mine",
+							"label": {
+								"en": "Me, on a day I name",
+								"es": "A mí, un día que digo yo"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "We'll see",
+								"es": "Ya se verá"
+							}
+						}
+					]
+				},
+				{
+					"id": "words",
+					"kind": "text",
+					"width": 330,
+					"max_length": 240,
+					"label": {
+						"en": "My first sentence, in my own words",
+						"es": "Mi primera frase, con mis palabras"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "eli",
+					"label": {
+						"en": "Eli, packing, four years. Parcels get mixed up at the end of the day. Eli has kept a tally for a month and says: \"I've got a feeling what it is.\"",
+						"es": "Eli, embalaje, cuatro años. Al final del día se confunden paquetes. Eli lleva un mes apuntándolos y dice: \"Me da que ya sé qué es\"."
+					}
+				},
+				{
+					"id": "mika",
+					"label": {
+						"en": "Mika, third day. Is to run the pallet wrapper alone from next week and has seen it once, from a distance.",
+						"es": "Mika, tercer día. Desde la semana que viene llevará la envolvedora de palés y la ha visto una vez, de lejos."
+					}
+				},
+				{
+					"id": "jo",
+					"label": {
+						"en": "Jo wants to swap Friday's late shift with a friend. The friend has no first-aid course, and each shift must have a first-aider.",
+						"es": "Jo quiere cambiar el turno de tarde del viernes con alguien que no tiene el curso de primeros auxilios. En cada turno tiene que haber una persona con ese curso."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"eli.kind": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "A month of notes and a hunch: Eli needs somebody who asks what the notes say.",
+							"es": "Un mes de notas y una corazonada: a Eli le hace falta alguien que pregunte qué dicen las notas."
+						},
+						"errors": {
+							"say": {
+								"en": "You would answer a question that Eli has nearly answered already.",
+								"es": "Contestarías a una pregunta que Eli ya casi ha resuelto.",
+								"misconception": "answer_for_them"
+							},
+							"show": {
+								"en": "What would you show? Eli has packed for four years.",
+								"es": "¿Qué le ibas a enseñar? Eli lleva cuatro años embalando."
+							}
+						}
+					},
+					"mika.kind": {
+						"accept": [
+							"show"
+						],
+						"why": {
+							"en": "Once from a distance is not enough to think with.",
+							"es": "Una vez de lejos no da para pensar."
+						},
+						"errors": {
+							"ask": {
+								"en": "\"How would you start the machine?\" On day three that is a guess with moving parts.",
+								"es": "\"¿Cómo pondrías en marcha la máquina?\" El tercer día eso es adivinar delante de piezas que se mueven.",
+								"misconception": "ask_who_cannot_know"
+							},
+							"say": {
+								"en": "Told is not shown. With a machine that turns, Mika should see it and do it once with you there.",
+								"es": "Contado no es enseñado. Con una máquina que gira, Mika debería verlo y hacerlo una vez contigo delante."
+							}
+						}
+					},
+					"jo.kind": {
+						"accept": [
+							"say"
+						],
+						"why": {
+							"en": "The first-aider is fixed. Say so at once. Who could swap instead is something Jo can find out.",
+							"es": "Lo de primeros auxilios está fijado. Dilo enseguida. Quién podría cambiar en su lugar ya lo puede averiguar Jo."
+						},
+						"errors": {
+							"ask": {
+								"en": "\"What do you think about it?\" The answer is fixed before Jo opens their mouth.",
+								"es": "\"¿Tú cómo lo ves?\" La respuesta está fijada antes de que Jo abra la boca.",
+								"misconception": "ask_what_is_fixed"
+							}
+						}
+					},
+					"eli.time": {
+						"accept": [
+							"ten",
+							"forty"
+						],
+						"why": {
+							"en": "Both are fine. Ten minutes are enough for the first questions; with two times twenty you can also look at the tally together.",
+							"es": "Las dos valen. Diez minutos bastan para las primeras preguntas; con dos veces veinte también da tiempo a mirar juntos las notas."
+						},
+						"errors": {
+							"sixty": {
+								"en": "An hour for the person who needs you least. Mika needs it more.",
+								"es": "Una hora para quien menos te necesita. A Mika le hace más falta."
+							}
+						}
+					},
+					"mika.time": {
+						"accept": [
+							"forty",
+							"sixty"
+						],
+						"why": {
+							"en": "First you show it, on another day Mika does it and you watch.",
+							"es": "Primero lo enseñas, otro día lo hace Mika y tú miras."
+						},
+						"errors": {
+							"ten": {
+								"en": "In ten minutes you can show it once. Mika doing it, with you there, is what is missing then.",
+								"es": "En diez minutos lo enseñas una vez. Falta que lo haga Mika contigo delante.",
+								"misconception": "no_time"
+							}
+						}
+					},
+					"jo.time": {
+						"accept": [
+							"ten"
+						],
+						"why": {
+							"en": "A clear no with a reason does not take longer.",
+							"es": "Un no claro con su motivo no necesita más."
+						},
+						"errors": {
+							"forty": {
+								"en": "Forty minutes about something that is fixed. Jo would rather have the time to look for somebody else.",
+								"es": "Cuarenta minutos sobre algo que está fijado. Jo prefiere ese tiempo para buscar a otra persona.",
+								"misconception": "ask_what_is_fixed"
+							},
+							"sixty": {
+								"en": "An hour about something that is fixed.",
+								"es": "Una hora sobre algo que está fijado.",
+								"misconception": "ask_what_is_fixed"
+							}
+						}
+					},
+					"eli.step": {
+						"accept": [
+							"own"
+						],
+						"why": {
+							"en": "It is Eli's idea. Let Eli say what happens first, and when.",
+							"es": "La idea es de Eli. Que diga Eli qué va primero y cuándo."
+						},
+						"errors": {
+							"mine": {
+								"en": "Then it becomes your project, and Eli goes on counting.",
+								"es": "Entonces pasa a ser tu proyecto, y Eli sigue contando.",
+								"misconception": "answer_for_them"
+							},
+							"open": {
+								"en": "Then it stays a feeling.",
+								"es": "Entonces se queda en corazonada.",
+								"misconception": "nice_talk"
+							}
+						}
+					},
+					"mika.step": {
+						"accept": [
+							"mine"
+						],
+						"why": {
+							"en": "You say when you come back and look. Mika cannot judge yet when it is time.",
+							"es": "Tú dices cuándo vuelves a mirar. Mika todavía no puede juzgar cuándo toca."
+						},
+						"errors": {
+							"own": {
+								"en": "On day three Mika does not know yet what to ask for. The day comes from you.",
+								"es": "El tercer día Mika aún no sabe qué pedir. El día lo pones tú.",
+								"misconception": "ask_who_cannot_know"
+							},
+							"open": {
+								"en": "Next week Mika stands there alone.",
+								"es": "La semana que viene Mika estará allí sin nadie.",
+								"misconception": "nice_talk"
+							}
+						}
+					},
+					"jo.step": {
+						"accept": [
+							"own",
+							"mine"
+						],
+						"why": {
+							"en": "Both work: Jo looks for somebody with the course, or you ask around. Only with a day, because Friday comes.",
+							"es": "Las dos valen: Jo busca a alguien con el curso, o preguntas tú. Pero con un día, porque el viernes llega."
+						},
+						"errors": {
+							"open": {
+								"en": "On Friday somebody is missing then.",
+								"es": "Entonces el viernes faltará alguien.",
+								"misconception": "nice_talk"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "choose",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Asks everyone, or tells everyone.",
+							"es": "Pregunta a todo el mundo, o le dice a todo el mundo qué hacer."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows Theo, stops the press, and looks at Omar's way to the store.",
+							"es": "Enseña a Theo, para la prensa y mira el camino de Omar al almacén."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.theo.do",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.guard.do",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.omar.do",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Places all six rightly.",
+							"es": "Sitúa bien los seis casos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "coach",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Rosa leaves with your answer, or with none.",
+							"es": "Rosa se va con tu respuesta, o sin ninguna."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Rosa finds what the three jobs share and picks her own step.",
+							"es": "Rosa encuentra qué tienen en común los tres trabajos y elige su paso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.facts",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.own",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Rosa's talk meets every goal, with your half and a day.",
+							"es": "La charla con Rosa cumple todos los objetivos, con tu parte y un día."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.talk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "adapt",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Uses the same questions with Theo, or lets Ana plan with things you do not have.",
+							"es": "Usa las mismas preguntas con Theo, o deja que Ana planee con cosas que no tienes."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "Shows Theo the job and has him do one; tells Ana the limits first.",
+							"es": "Enseña el trabajo a Theo y le deja hacer una pieza; le dice antes a Ana los límites."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.shown",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.done",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.honest",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Both talks meet every goal: Theo thinks for himself in the end, and Ana's hour is in the plan.",
+							"es": "Las dos charlas cumplen todos los objetivos: Theo acaba pensando por sí mismo y la hora de Ana está en el plan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.talk",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.talk",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Todavía no"
+						},
+						"descriptor": {
+							"en": "Everybody gets the same, or the minutes do not fit.",
+							"es": "Todos reciben lo mismo, o los minutos no caben."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Sound",
+							"es": "Correcto"
+						},
+						"descriptor": {
+							"en": "A plan within 90 minutes, a first sentence for each, and Mika sees the machine.",
+							"es": "Un plan dentro de los 90 minutos, una primera frase para cada persona, y Mika ve la máquina."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.words",
+									"eq": true
+								},
+								{
+									"metric": "s5:ok.mika.kind",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Strong",
+							"es": "Sólido"
+						},
+						"descriptor": {
+							"en": "Each person also gets what they need, and it is clear who has the next step.",
+							"es": "Además cada persona recibe lo que necesita y está claro a quién le toca el siguiente paso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.words",
+									"eq": true
+								},
+								{
+									"metric": "s5:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "choose",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cause",
+								"eq": true
+							},
+							{
+								"metric": "ok.mine",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "coach",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.step",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "answer_for_them",
+			"title": {
+				"en": "Helping means giving the answer",
+				"es": "Ayudar es dar la respuesta"
+			},
+			"explain": {
+				"en": "With a person who can find it, your answer solves today's question and brings you tomorrow's. The same goes for \"leave it with me\".",
+				"es": "Si la persona puede encontrarla, tu respuesta resuelve la pregunta de hoy y te trae la de mañana. Lo mismo pasa con \"déjamelo a mí\"."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.answer_for_them",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ask_who_cannot_know",
+			"title": {
+				"en": "A good question works with everyone",
+				"es": "Una buena pregunta funciona con todo el mundo"
+			},
+			"explain": {
+				"en": "A question needs something in the other person's head to answer it with. Somebody new has to see it and do it first. After that the same question works.",
+				"es": "Una pregunta necesita que la otra persona tenga algo con lo que contestar. Quien es nuevo primero tiene que verlo y hacerlo. Después, la misma pregunta funciona."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ask_who_cannot_know",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ask_what_is_fixed",
+			"title": {
+				"en": "Always ask, never tell",
+				"es": "Siempre preguntar, nunca decir"
+			},
+			"explain": {
+				"en": "If the answer is fixed, a question is a game with loaded dice. Say what is fixed and why. Then ask about what is still open.",
+				"es": "Si la respuesta está fijada, preguntar es jugar con dados trucados. Di qué está fijado y por qué. Luego pregunta por lo que sigue abierto."
+			},
+			"exposed_by": [
+				"s1",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ask_what_is_fixed",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "person_for_system",
+			"title": {
+				"en": "Whoever struggles has to improve",
+				"es": "Quien no da abasto tiene que mejorar"
+			},
+			"explain": {
+				"en": "Ask when it goes well and when it does not. If the difference is the rota, the distance or the machine, no coaching of the person will help.",
+				"es": "Pregunta cuándo va bien y cuándo no. Si la diferencia está en los turnos, la distancia o la máquina, no sirve de nada hacer coaching a la persona."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.person_for_system",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "advice_as_question",
+			"title": {
+				"en": "With a question mark it is coaching",
+				"es": "Con signos de interrogación ya es coaching"
+			},
+			"explain": {
+				"en": "\"Don't you think you should ...?\" is an instruction in disguise. A suggestion is fine, as long as you call it one.",
+				"es": "\"¿No crees que deberías ...?\" es una orden disfrazada. Una propuesta está bien, siempre que la presentes como tal."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.advice_as_question",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "commit_for_them",
+			"title": {
+				"en": "I can agree to it on their behalf",
+				"es": "Puedo comprometerme en su nombre"
+			},
+			"explain": {
+				"en": "A promise that somebody else made for you is easily forgotten. Ask the person what they will do, and ask anyone else whom your plan needs.",
+				"es": "Una promesa que otra persona hizo por ti se olvida enseguida. Pregunta a la persona qué va a hacer, y pregunta también a quien haga falta para tu plan."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.commit_for_them",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "nice_talk",
+			"title": {
+				"en": "A good feeling is a good result",
+				"es": "Una buena sensación es un buen resultado"
+			},
+			"explain": {
+				"en": "Praise and thanks end a talk nicely. Without a step and a day everything is as it was before.",
+				"es": "Los elogios y las gracias cierran bien una charla. Sin un paso y un día, todo sigue como antes."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.nice_talk",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "promise_too_much",
+			"title": {
+				"en": "Hope motivates, even if it is not certain",
+				"es": "La esperanza motiva, aunque no sea segura"
+			},
+			"explain": {
+				"en": "The person plans with it. When it does not come true, you lose more than the job title was worth.",
+				"es": "La persona cuenta con ello. Si no se cumple, pierdes más de lo que valía el puesto."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.promise_too_much",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_time",
+			"title": {
+				"en": "Learning can be done on the side",
+				"es": "Aprender se puede hacer entre una cosa y otra"
+			},
+			"explain": {
+				"en": "What is not in the plan gives way to the first rush order. Learning costs working time, and somebody has to decide that it may.",
+				"es": "Lo que no está en el plan cede ante el primer pedido urgente. Aprender cuesta tiempo de trabajo, y alguien tiene que decidir que se puede gastar."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_time",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "In pairs: when did somebody last help you by asking? When would you have preferred to be shown?",
+					"es": "En parejas: ¿cuándo te ayudó alguien por última vez preguntando? ¿Cuándo habrías preferido que te lo enseñaran?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone, then the group argues about Ana: two answers are right there.",
+					"es": "Caso 1 en solitario. Luego el grupo discute el caso de Ana: ahí hay dos respuestas buenas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Rosa in pairs. Play it once and ask for ideas first, before the facts. What does Rosa answer?",
+					"es": "Rosa en parejas. Se juega una vez pidiendo las ideas primero, antes de los hechos. ¿Qué responde Rosa?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Theo alone. Write down the moment from which a question works again.",
+					"es": "Theo en solitario. Se anota el momento a partir del cual una pregunta vuelve a funcionar."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Ana, half the group with \"two orders less\", the other half with \"from January\". Compare what each way costs, and whom.",
+					"es": "Ana: medio grupo con \"dos pedidos menos\" y el otro medio con \"desde enero\". Se compara qué cuesta cada camino, y a quién."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "The plan for the week. Read the first sentences aloud. The others say: question, demonstration or answer?",
+					"es": "El plan de la semana. Se leen en voz alta las primeras frases. El resto dice: ¿pregunta, demostración o respuesta?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Clara alone, as the unfamiliar case. To close: whom of your people did you last ask something they could not know?",
+					"es": "Clara en solitario, como caso nuevo. Para cerrar: ¿a quién de tu gente le preguntaste hace poco algo que no podía saber?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Theo gets no answer to the question that helped Rosa. What exactly does Rosa have that he does not, and when does he have it?",
+				"es": "A Theo no le sirve la pregunta que ayudó a Rosa. ¿Qué tiene exactamente Rosa que él no, y cuándo lo tiene él?"
+			},
+			{
+				"en": "With Ana you say the limits first and ask afterwards. What happens to a plan when it is the other way round?",
+				"es": "Con Ana dices primero los límites y luego preguntas. ¿Qué le pasa a un plan cuando es al revés?"
+			},
+			{
+				"en": "Ana's hour costs two orders a week. Would you pay that? Who in your company would have to agree?",
+				"es": "La hora de Ana cuesta dos pedidos a la semana. ¿Lo pagarías? ¿Quién tendría que estar de acuerdo en tu empresa?"
+			},
+			{
+				"en": "Clara asks for a course. How do you find out whether the person or the work has to change, without brushing her wish aside?",
+				"es": "Clara pide un curso. ¿Cómo averiguas si tiene que cambiar la persona o el trabajo, sin quitarle importancia a lo que pide?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Leading a team; coaching at work; training new employees; supervision in production",
+				"es": "Dirección de equipos; coaching en el trabajo; formación de personal nuevo; mando intermedio en producción"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Galway, Human Resources, 'GROW development conversation guide' (guide for managers; no date in the text)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Wyoming, 'GROW Model', academic recovery resources (web page, no date seen)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Cannon-Bowers, J. A., Bowers, C. A., Carlson, C. E., Doherty, S. L., Evans, J. and Hall, J. (University of Central Florida), 'Workplace coaching: a meta-analysis and recommendations for advancing the science of coaching', Frontiers in Psychology 14, 2023, 1204166",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Solms, L., Koen, J., van Vianen, A. E. M. (University of Amsterdam), Theeboom, T., Beersma, B., de Pagter, A. P. J. and de Hoog, M., 'Simply effective? The differential effects of solution-focused and problem-focused coaching questions in a self-coaching writing exercise', Frontiers in Psychology 13, 2022, 895439",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Epton, T., Currie, S. and Armitage, C. J., 'Unique effects of setting goals on behavior change: systematic review and meta-analysis', Journal of Consulting and Clinical Psychology 85(12), 2017, pp. 1182-1198 (author version, University of Stirling)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Clark, R. E. (University of Southern California), Kirschner, P. A. and Sweller, J., 'Putting Students on the Path to Learning: The Case for Fully Guided Instruction', American Educator, Spring 2012, from p. 6",
+				"status": "confirmed"
+			}
+		]
+	}
+}

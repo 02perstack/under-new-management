@@ -3,9 +3,10 @@ extends RefCounted
 ## answer depends on what was said before and on how they stood towards you when it began. A pure replay of the picks: no
 ## random numbers, and the learner's own crew is not touched. How a sentence with an `approach` lands comes from
 ## difficult_conversation.gd, the model the crew on the floor uses, so there is one rule for trust and voice, not two.
-## task: {who, start {trust, voice, clarity or growth}, recent, topic, open, turns [{id, ask, if, options [{id, say, if, sets,
+## task: {who, start {trust, voice, clarity or growth}, recent, topic, open, turns [{id, ask, if, times, options [{id, say, if, sets,
 ## approach, change, replies [{if, text, sets, change, why}], why}]}], after [[{if, text}]], goals [{id, text, if, why}],
 ## slips [{id, if}], best [option ids], department (optional, for the clothes in the portrait)}. A condition: {has: all, any: one of, not: none of these flags, at_least {figure: n}}.
+## `times` (default 1): the turn comes up to that many times, its `if` is asked again each time, and a line can be said once.
 const Text=preload("res://game/sim/module_text.gd")
 const Talk=preload("res://game/sim/difficult_conversation.gd")
 const FIGURES={"trust":"Trust in you","voice":"Tells you about problems","clarity":"Knows what to change","growth":"Can do it without you"}
@@ -23,12 +24,18 @@ static func _shift(now: Dictionary, change: Dictionary) -> void:
 static func play(task: Dictionary, said: Array) -> Dictionary:
 	var now: Dictionary=task.start.duplicate()
 	var flags: Array=[]
-	var out: Dictionary={"steps":[],"next":{},"options":[],"done":false,"lost":false,"flags":flags,"now":now}
-	for turn in task.turns:
+	var out: Dictionary={"steps":[],"next":{},"time":1,"options":[],"done":false,"lost":false,"flags":flags,"now":now}
+	var rounds: Array=[] # every turn as often as it can come: [turn, which time]
+	for turn in task.turns: for time in int(turn.get("times",1)): rounds.append([turn,time+1])
+	for entry in rounds:
+		var turn: Dictionary=entry[0]
 		if not holds(turn.get("if",{}),flags,now): continue
-		var open: Array=turn.options.filter(func(o): return holds(o.get("if",{}),flags,now))
+		var gone: Array=said.slice(0,out.steps.size())
+		var open: Array=turn.options.filter(func(o): return not str(o.id) in gone and holds(o.get("if",{}),flags,now))
+		if open.is_empty(): continue
 		if out.steps.size()==said.size():
 			out.next=turn
+			out.time=entry[1]
 			out.options=open
 			return out
 		var picked: Array=open.filter(func(o): return str(o.id)==str(said[out.steps.size()]))
