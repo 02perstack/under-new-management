@@ -100,8 +100,8 @@ func show_alert_board() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("ALERT BOARD")
 	var found: Array[Dictionary]=Investigation.alerts(main)
-	main.report_text.text=L.t("Select an alert to see its cause, affected work and response.") if not found.is_empty() else L.t("No stoppages or risks right now.")
-	report_link(L.f("Alert inbox · %d kept",main.alert_inbox.inbox.size()),main.alert_inbox.show_inbox).name="AlertInboxLink"
+	main.report_text.text=L.t("Select an alert to see its cause, affected work and response.") if not found.is_empty() else L.t(Investigation.no_alerts(main.model))
+	report_link(L.f("Alert inbox · %d kept",main.alert_inbox.kept()),main.alert_inbox.show_inbox).name="AlertInboxLink"
 	for alert in found:
 		var entity: String=alert.entity
 		var index: int=alert.index
@@ -259,7 +259,7 @@ func inspect_order(id: int, queue_kind: int=-1):
 		report_link(L.f("Back to %s queue",[L.t(Model.TYPES[queue_kind])]),func():
 			if not main.inspector_history.back(main): main.hud_panels.inspect_queue(queue_kind)
 		)
-	if job.status=="Backlog" and main.model.s.has("supply") and not main.model.material_ready(job):
+	if job.status=="Backlog" and main.model.s.has("supply") and not main.model.ClaimWalk.hides(main.model,job) and not main.model.material_ready(job):
 		if main.model.s.supply.has("receiving"): report_navigation_link("Check receiving dock",from_order,show_receiving)
 		if main.model.s.supply.has("warehouse"):
 			report_navigation_link("Check warehouse and putaway",from_order,show_warehouse)

@@ -4197,6 +4197,7 @@ func breakdown_reason(kind: int) -> String:
 	return "%s has broken down. Repair needs a spare part and none is in stock." % name
 
 func reason(job: Dictionary) -> String:
+	if ClaimWalk.hides(self,job): return ClaimWalk.HIDDEN
 	if job.has("vehicle"): return "Waiting for the requested vehicle to bring it to the machine."
 	if job.status=="Consumed": return "Joined into "+str(s.jobs[job.component_for].name)+"."
 	if job.status=="Component ready":

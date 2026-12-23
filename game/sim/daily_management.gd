@@ -161,7 +161,7 @@ static func meeting(model) -> Dictionary:
 			add.call("service_due","station:%d" % index,"%s wear %d is above the service interval" % [name,int(station.wear)],owner_for(model,"maintenance",int(station.kind)),
 				model.service_deadline(),"Plan preventive service in an idle window",model.SERVICE_COST,true)
 	for job in model.s.jobs:
-		if job.status not in BLOCKABLE or not model.s.has("supply"): continue
+		if job.status not in BLOCKABLE or not model.s.has("supply") or model.ClaimWalk.hides(model,job): continue
 		var shortage: String=model.material_shortage(job)
 		if shortage.is_empty(): continue
 		var kind: int=model.material_kind(job)

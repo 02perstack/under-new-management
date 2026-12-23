@@ -1072,7 +1072,7 @@ func machine_state(index: int) -> String:
 	var activity: String=main.model.station_activity(index)
 	if activity=="Working" or activity=="Reserved": return "working"
 	if activity in ["Blocked output","Interrupted","Offline"]: return "blocked"
-	if activity=="Available" and main.model.material_waiting(index): return "material"
+	if activity=="Available" and not main.model.ClaimWalk.active(main.model) and main.model.material_waiting(index): return "material"
 	return "starved"
 
 
