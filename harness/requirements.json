@@ -28326,5 +28326,119 @@
     ],
     "dependencies": [],
     "next_action": "None planned."
+  },
+  {
+    "id": "ACC-5010",
+    "description": "The first three campaign shifts are winnable for a player who only does what the game asks for",
+    "acceptance": "first_shifts_tests.gd: on all three starts and difficulties, buying what the evening lists and repairing a machine when it stops keeps at least three promises in each of shifts 1 to 3; a shorter line keeps at least five more over the three shifts; doing nothing still loses shifts 2 and 3.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/first_shifts_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must play the first three shifts."
+  },
+  {
+    "id": "ACC-5011",
+    "description": "What is bought in the evening travels overnight",
+    "acceptance": "first_shifts_tests.gd: a standard delivery and a spare part ordered after the shift are there when the next one opens, the economy supplier still takes 20 minutes of it, and the messages say so; shift_problems_tests.gd: a late supplier is late after the night.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/shift_problems.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/first_shifts_tests.gd",
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-5010"
+    ],
+    "next_action": "The Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5012",
+    "description": "New promises are quoted behind the orders still open",
+    "acceptance": "first_shifts_tests.gd: each order carried over moves the new due times back by an eighth of a shift, on Supported by a fifth; the chapter's two promises stay inside the shift. economy_balance_tests.gd keeps its limits: careful play wins on every start and passive play never does.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/economy_balance.gd"
+    ],
+    "tests": [
+      "tests/first_shifts_tests.gd",
+      "tests/economy_balance_tests.gd"
+    ],
+    "dependencies": [
+      "ACC-5010"
+    ],
+    "next_action": "A person who has never played must play the first three shifts."
+  },
+  {
+    "id": "ACC-5013",
+    "description": "#429: the first breakdown of a campaign stops the clock, opens the machine and offers the pause on faults",
+    "acceptance": "time_control_tests.gd: the first breakdown stops the clock whatever came before, selects the machine, says how to get it repaired and asks once; the answer is the existing setting, and the second breakdown follows it. Without a part the button that orders one is orange.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/hud_panels.gd",
+      "game/ui/operations_ui.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who has never played must meet the first breakdown; the Spanish needs a native reader."
+  },
+  {
+    "id": "ACC-5070",
+    "description": "Lesson DA1 on the player's own floor: the Cost of quality page draws a Pareto chart of the player's own quality costs",
+    "acceptance": "quality_costs_tests.gd adds up every bar and running share again from the records, with nothing recorded, one kind and equal bars; operations_desk_tests.gd opens the page: the lesson's own chart, dearest first, past six kinds a last bar Other, and the text names the next button. A tall bar of checks is not called a fault.",
+    "owner": "Simulation",
+    "sources": [
+      "game/sim/quality_costs.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/quality_costs_tests.gd",
+      "tests/operations_desk_tests.gd"
+    ],
+    "next_action": "A quality manager should read the advice; the Spanish needs a native reader.",
+    "release": "v1",
+    "status": "implemented",
+    "dependencies": []
+  },
+  {
+    "id": "ACC-5071",
+    "description": "Lesson PJ1 on the player's own floor: the Capital plan page draws the open projects on a clock with the critical path marked",
+    "acceptance": "quote_actual_tests.gd: no project, one step left, one installer for two projects, a late booking, two equal steps, and worked trial minutes give the expected finish, critical steps and spare time; finance_surface_tests.gd opens the page through a whole project: the lesson's own chart and the next step for whatever holds up the finish.",
+    "owner": "Simulation",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/sim/method_module.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "next_action": "A project manager should read the advice; the Spanish needs a native reader.",
+    "release": "v1",
+    "status": "implemented",
+    "dependencies": []
   }
 ]

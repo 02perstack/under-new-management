@@ -2,6 +2,10 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Fairer first shifts, real talks on the floor and your own figures as charts (23 December)
+- Fairer first shifts: what you order in the evening is there in the morning, new customers are promised dates behind the work you still have, and the first breakdown stops the clock, shows you the machine and asks whether later ones should stop it too.
+- The Cost of quality page shows your own costs as a Pareto chart, and the Capital plan page shows your open projects on a clock with the steps that have no spare time. Both say what to do next.
+
 ## Twelve lessons you do yourself, a claim to check on the floor and a clearer first hour (23 December)
 - Role days: choices that the day itself calls a mistake no longer win as often as the best course; several days gained a consequence or a goal that shows the difference.
 - Two new lessons, as unchecked drafts: find the bottleneck of a line and get more out of it before you buy (LE12), and make changeovers faster and decide what the freed time is for (LE9).
