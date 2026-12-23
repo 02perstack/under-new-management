@@ -153,14 +153,11 @@ func noted_at(station: int) -> String:
 ## One press notes a kind at the selected machine; pressing it again takes the flag away.
 func press(kind: String) -> void:
 	var at: int=main.selected_station
-	var notes: Array=main.model.s[Walk.KEY].notes
-	for row in notes:
-		if int(row.station)==at and row.category==kind:
-			notes.erase(row)
-			noted=[-1,""]
-			main.workshop_audio.play_cue("ui")
-			main.refresh()
-			return
+	if Walk.take_back(main.model,at,kind):
+		noted=[-1,""]
+		main.workshop_audio.play_cue("ui")
+		main.refresh()
+		return
 	var message: String=Walk.note(main.model,at,kind,L.t("Seen on the walk"))
 	if message!="Noted.":
 		main.refuse(L.t(message))
@@ -173,8 +170,7 @@ func press(kind: String) -> void:
 	main.refresh()
 
 func explain(text: String) -> void:
-	for row in main.model.s[Walk.KEY].notes:
-		if int(row.station)==noted[0] and row.category==noted[1]: row.reason=text.strip_edges() if Safety.note_ok(text) else L.t("Seen on the walk")
+	Walk.explain(main.model,noted[0],noted[1],text if Safety.note_ok(text) else L.t("Seen on the walk"))
 
 ## The debrief once per refresh, not once per machine and frame.
 func tally() -> void:

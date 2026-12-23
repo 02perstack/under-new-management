@@ -36,6 +36,9 @@ func run() -> void:
 	check(quick.score<good.score,"thoughtful findings score over fast clicking")
 	check(quick.missed.all(func(row): return row.why in Walk.WHY.values()),"the debrief says where to look for each miss")
 	check(Walk.note(careful,0,"layout","late").contains("Start"),"a closed walk takes no notes")
+	var held: int=careful.s[Walk.KEY].notes.size()
+	var first: Dictionary=careful.s[Walk.KEY].notes[0].duplicate()
+	check(not Walk.take_back(careful,int(first.station),first.category) and not Walk.explain(careful,int(first.station),first.category,"Later") and careful.s[Walk.KEY].notes.size()==held and careful.s[Walk.KEY].notes[0]==first,"nor gives any back or changes its reason")
 	check(Walk.note(m,0,"layout","").contains("why"),"a note needs a reason")
 	check(Walk.note(m,0,"layout","Pallet at service side").contains("Noted") and Walk.note(m,0,"layout","again").contains("already"),"one note per place and kind")
 	# A walk on a floor with nothing found: noting a concern scores zero, never negative.

@@ -51,6 +51,25 @@ static func note(model, station: int, category: String, reason: String) -> Strin
 	walk.notes.append({"station":station,"category":category,"reason":reason.strip_edges()})
 	return "Noted."
 
+## Takes a note of the running walk back. False when there is none.
+static func take_back(model, station: int, category: String) -> bool:
+	if not active(model): return false
+	var notes: Array=model.s[KEY].notes
+	for row in notes:
+		if int(row.station)==station and row.category==category:
+			notes.erase(row)
+			return true
+	return false
+
+## A better reason for a note of the running walk; one that cannot be saved is refused.
+static func explain(model, station: int, category: String, reason: String) -> bool:
+	if not active(model) or not Safety.note_ok(reason): return false
+	for row in model.s[KEY].notes:
+		if int(row.station)==station and row.category==category:
+			row.reason=reason.strip_edges()
+			return true
+	return false
+
 static func points(walk: Dictionary, n: Dictionary) -> int:
 	return 2 if walk.key.any(func(k): return int(k.station)==int(n.station) and k.category==n.category) else 0
 
