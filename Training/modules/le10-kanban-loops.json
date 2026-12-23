@@ -103,8 +103,8 @@
 			"es": "Cómo redondear. Las soluciones saudíes redondean siempre hacia arriba. El especialista alemán redondea 61,2 hacia abajo y 61,9 hacia arriba, porque la cifra es de todos modos una estimación aproximada."
 		},
 		{
-			"en": "Formula or trial. The exercises trust the formula. The American textbook plays a month many times on a computer and picks the stock that serves 99 of 100 customers. Its first estimate served 97.",
-			"es": "Fórmula o prueba. Los ejercicios confían en la fórmula. El manual estadounidense simula un mes muchas veces y elige las existencias que atienden a 99 de cada 100 clientes. Su primera estimación atendía a 97."
+			"en": "Formula or trial. The exercises trust the formula. The American textbook plays a month many times on a computer and picks the stock that serves 99 of 100 customers. Its low estimate served 97.",
+			"es": "Fórmula o prueba. Los ejercicios confían en la fórmula. El manual estadounidense simula un mes muchas veces y elige las existencias que atienden a 99 de cada 100 clientes. Su estimación baja atendía a 97."
 		},
 		{
 			"en": "The Saudi sheet prints 17.42 for its last exercise and then 15 cards. Its own figures give 14.72, which rounds up to 15. This lesson uses 14.72.",
@@ -708,8 +708,8 @@
 				"es": "Por la tarde, las tarjetas de las cajas vacías van al almacén del hospital. Las cajas llenas están ahí pasado mañana."
 			},
 			{
-				"en": "On Sunday the store is closed. What goes down on Saturday evening comes one day later.",
-				"es": "El domingo el almacén está cerrado. Lo que se envía el sábado por la tarde llega un día más tarde."
+				"en": "On Sunday nobody packs boxes in the store. So the cards of Saturday evening bring their boxes one day later.",
+				"es": "El domingo nadie prepara cajas en el almacén. Por eso las tarjetas del sábado por la tarde traen sus cajas un día más tarde."
 			},
 			{
 				"en": "The ward is as busy at the weekend as in the week.",
@@ -798,8 +798,8 @@
 						"es": "No falta nada en diez días."
 					},
 					"why": {
-						"en": "Look at Monday and Tuesday after the weekend. How many days must the shelf last then?",
-						"es": "Mira el lunes y el martes después del fin de semana. ¿Cuántos días tiene que durar entonces el armario?"
+						"en": "Look at the Monday after the weekend. How many days must the shelf last then?",
+						"es": "Mira el lunes después del fin de semana. ¿Cuántos días tiene que durar entonces el armario?"
 					}
 				},
 				{
@@ -1158,8 +1158,8 @@
 						},
 						"errors": {
 							"add": {
-								"en": "More cards hide the late supplier, and motors cost $300 each. The Turkish study quotes research in which extra cards did not help while a bottleneck remained.",
-								"es": "Más tarjetas esconden al proveedor que falla, y cada motor cuesta 300 $. El estudio turco cita una investigación en la que añadir tarjetas no ayudó mientras hubo un cuello de botella.",
+								"en": "More cards hide the late supplier, and motors cost $300 each. In the Turkish study, other numbers of cards did not make up for an unbalanced line.",
+								"es": "Más tarjetas esconden al proveedor que falla, y cada motor cuesta 300 $. En el estudio turco, cambiar el número de tarjetas no compensó una línea desequilibrada.",
 								"misconception": "more_cards"
 							}
 						}
@@ -1615,8 +1615,8 @@
 							"es": "Todavía no"
 						},
 						"descriptor": {
-							"en": "A shelf still runs dry.",
-							"es": "Aún se vacía un estante."
+							"en": "A loop does not cover two busy days, or the bins do not fit.",
+							"es": "Un circuito no cubre dos días fuertes, o las cajas no caben."
 						}
 					},
 					{
@@ -1626,13 +1626,17 @@
 							"es": "Correcto"
 						},
 						"descriptor": {
-							"en": "Finds cards that keep every shelf supplied.",
-							"es": "Encuentra tarjetas que mantienen surtidos todos los estantes."
+							"en": "Covers two busy days in every loop within the room there is.",
+							"es": "Cubre dos días fuertes en cada circuito dentro del sitio que hay."
 						},
 						"when": {
 							"all": [
 								{
-									"metric": "s2:crit.dry",
+									"metric": "s2:cells_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s2:crit.rack",
 									"eq": true
 								}
 							]
@@ -1645,8 +1649,8 @@
 							"es": "Sólido"
 						},
 						"descriptor": {
-							"en": "Does it within the room there is.",
-							"es": "Lo hace dentro del sitio que hay."
+							"en": "No shelf runs dry in the ten days either.",
+							"es": "Además no se vacía ningún estante en los diez días."
 						},
 						"when": {
 							"all": [
@@ -1748,13 +1752,17 @@
 							"es": "Correcto"
 						},
 						"descriptor": {
-							"en": "Keeps the line supplied with bins people can carry.",
-							"es": "Mantiene surtida la línea con cajas que se pueden llevar."
+							"en": "Keeps the line supplied within the bank's limit, with bins people can carry.",
+							"es": "Mantiene surtida la línea dentro del límite del banco, con cajas que se pueden llevar."
 						},
 						"when": {
 							"all": [
 								{
 									"metric": "s4:crit.dry",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
 									"eq": true
 								},
 								{
@@ -1771,8 +1779,8 @@
 							"es": "Sólido"
 						},
 						"descriptor": {
-							"en": "Also fits the money and the trips, with reasons.",
-							"es": "Además cabe en el dinero y en los viajes, con motivos."
+							"en": "Also fits the trips, with a reason for every loop.",
+							"es": "Además cabe en los viajes, con un motivo para cada circuito."
 						},
 						"when": {
 							"all": [

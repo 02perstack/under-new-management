@@ -154,6 +154,12 @@ func le10() -> void:
 		for cards in range(1,60): check(not fails.call({"cast":[cards,size],"plate":[cards,size],"screw":[cards,size],"motor":[cards,size]}).is_empty(),"LE10 create: %d cards of %d everywhere fails" % [cards,size])
 	var beside: Dictionary=Module.compared(m,"s4",{"state":{"cells":design.call(good),"order":[]}},"en")
 	check(beside.rows.size()==3 and beside.rows[0].values==[0.0,85.0,0.0] and beside.rows[1].values[2]==5120.0 and beside.rows[2].values==[32.0,38.0,39.0],"LE10 create: missing pieces, money and trips beside the two plain rules "+str(beside))
+	# Cards without end never run dry, and still reach no level: not in the rubric and not in the new case.
+	var flood: Dictionary={"s2":judge(m,"s2",set_cards.call({"bracket":99,"hinge":99,"cover":99})),"s4":judge(m,"s4",design.call({"cast":[99,12],"plate":[99,50],"screw":[99,1000],"motor":[99,20]}))}
+	for pair in [["play","s2"],["design","s4"]]:
+		var outcome: Dictionary=m.rubric.outcomes.filter(func(o): return o.id==pair[0])[0]
+		check(flood[pair[1]]["crit.dry"] and Rubric.outcome_level(outcome,func(key): return flood[pair[1]].get(str(key).get_slice(":",1)))==0,"LE10 %s: 99 cards everywhere reach no level" % pair[1])
+	check(not judge(m,"f1",set_cards.call({"dress":99,"drip":99,"glove":99}))["crit.rack"],"LE10 f1: 99 cards do not fit the cupboard")
 	finish(m,file,p,{"s2":set_cards.call({"bracket":7,"hinge":3,"cover":7}),"s4":design.call(good),"f1":set_cards.call({"dress":7,"drip":5,"glove":4})})
 
 ## The map on the lesson page grows with the figures typed into the table, and a loop is told by the day.
