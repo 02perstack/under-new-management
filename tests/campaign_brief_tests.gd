@@ -1,0 +1,135 @@
+extends "res://tests/test_case.gd"
+## The campaign says what it is about: a brief at the start and at each chapter, customer trust on the top bar, the promise on
+## an open ticket, and a report that says why trust moved (playtest findings G-030, G-051, G-060, G-062, G-063).
+
+const Model=preload("res://game/sim/simulation.gd")
+const Progress=preload("res://game/ui/campaign_progress_ui.gd")
+const L=preload("res://game/ui/localization.gd")
+var game: Node
+
+func run() -> void:
+	outlook_matches_the_rule()
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	root.size=Vector2i(1440,900)
+	await process_frame
+	await the_brief()
+	await the_ticket()
+	await the_report()
+	await spanish()
+	if failures.is_empty(): print("PASS: campaign brief %d checks: the goal, the next step and customer trust stay in view, and the report says why trust moved." % checks)
+	game.queue_free()
+	await process_frame
+	quit(0 if failures.is_empty() else 1)
+
+## A closed first shift of the working shop: `kept` orders on time, the chapter's own order among them or not.
+func closed(kept: int, contract_kept: bool, trust: int=2) -> Model:
+	var model=Model.new()
+	model.start_business(1,1,true)
+	model.s.business.trust=trust
+	model.s.minute=model.shift_start()+Model.SHIFT_LENGTH
+	var first: int=model.s.business.chapters.current.first_order
+	var order: Array=range(model.s.jobs.size()).filter(func(id): return id!=first)
+	if contract_kept: order.push_front(first)
+	for id in order.slice(0,kept):
+		model.s.jobs[id].status="Delivered"
+		model.s.jobs[id].finished=mini(model.s.jobs[id].due,model.s.minute)
+		model.s.completed+=1
+	return model
+
+## What the screens say must be what "Continue to next shift" then does.
+func outlook_matches_the_rule() -> void:
+	for case in [
+		{"why":"target and contract kept","model":closed(5,true),"to":3,"reasons":0},
+		{"why":"target met, contract missed","model":closed(6,false),"to":1,"reasons":1},
+		{"why":"contract kept, target missed","model":closed(1,true),"to":1,"reasons":1},
+		{"why":"both missed","model":closed(0,false),"to":1,"reasons":2},
+		{"why":"nothing left to lose","model":closed(0,false,0),"to":0,"reasons":2},
+		{"why":"already at the top","model":closed(5,true,6),"to":6,"reasons":0}]:
+		var model: Model=case.model
+		var outlook: Dictionary=Model.Chapters.trust_outlook(model)
+		check(outlook.to==case.to and outlook.reasons.size()==case.reasons,"%s: %s" % [case.why,outlook])
+		model.next_business_shift()
+		check(int(model.s.business.trust)==outlook.to,"%s: the next shift opens with the trust the report promised" % case.why)
+	var owing: Model=closed(5,true)
+	owing.s.business.bridge_due=int(owing.s.cash)+1
+	check(Model.Chapters.trust_outlook(owing).state=="missed","a bridge loan the cash cannot cover costs the trust")
+	var running=Model.new()
+	running.start_business(1,1,true)
+	check(Model.Chapters.trust_outlook(running).state=="open","a fresh shift can still go either way")
+	running.s.minute=int(running.s.jobs[running.s.business.chapters.current.first_order].due)+1
+	check(Model.Chapters.trust_outlook(running).state=="missed","once the contract order is late the trust is lost, and the shift says so")
+
+func the_brief() -> void:
+	game.shell.launch(1,false)
+	await process_frame
+	check(game.report_panel.visible,"the campaign opens with its brief")
+	var text: String=game.report_text.text
+	for part in ["YOUR GOAL","NEXT STEP","THIS SHIFT","Regular enclosure contract","10:30","earn 2 more customer trust"]: check(text.contains(part),"the brief says: "+part)
+	game.report_back.pressed.emit()
+	await process_frame
+	check(not game.report_panel.visible,"one button leaves the brief")
+	var button: Button=game.hud.campaign_button
+	check(button.is_visible_in_tree() and button.text.contains("0/6"),"customer trust stands on the top bar: "+button.text)
+	button.pressed.emit()
+	await process_frame
+	check(game.report_panel.visible and game.report_text.text==text,"the button opens the brief again")
+	game.report_back.pressed.emit()
+	game.shell.launch(1,true)
+	await process_frame
+	check(not button.visible and not game.report_panel.visible,"Sandbox has no campaign, so neither shows there")
+	check(not game.hud.ticket_open and game.hud.goals_box.size.y<130.0,"and with no goal of its own its ticket stays folded: %s" % game.hud.goals_box.size)
+
+func the_ticket() -> void:
+	game.shell.launch(1,false)
+	game.report_back.pressed.emit()
+	await process_frame
+	check(game.hud.ticket_open and game.hud.goals_label.text.contains("Regular enclosure contract") and game.hud.goals_label.text.contains("customer trust"),"the ticket opens with the promise and what it does to trust")
+	game.hud.ticket_toggle.pressed.emit()
+	await process_frame
+	check(not game.hud.ticket_open,"the player can fold it")
+	game.hud.ticket_chosen=false
+	root.size=Vector2i(960,600)
+	await process_frame
+	await process_frame
+	game.refresh()
+	check(not game.hud.ticket_open and game.hud.next_goal.text.contains("Regular enclosure contract"),"a small window keeps it folded, with the promise on the line: "+game.hud.next_goal.text)
+	for locale in ["en","es"]:
+		TranslationServer.set_locale(locale)
+		game.refresh()
+		game.layout_floor_toolbar()
+		var trust: Button=game.hud.campaign_button
+		check(trust.visible and is_equal_approx(game.play_button.position.y,trust.position.y) and trust.get_rect().end.x<=game.play_button.position.x,"%s: trust and Run share the top row of a small window: %s %s" % [locale,trust.get_rect(),game.play_button.get_rect()])
+	TranslationServer.set_locale("en")
+	root.size=Vector2i(1440,900)
+	await process_frame
+	await process_frame
+	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))
+	game.shell.enter_session()
+	game.refresh()
+	await process_frame
+	check(game.hud.ticket_open,"a case opens the ticket with its objective")
+
+func the_report() -> void:
+	game.shell.launch(1,false)
+	game.model=closed(6,false)
+	game.model.s.business.project=2
+	game.ghost=game.model.copy_model()
+	game.show_report()
+	await process_frame
+	check(game.report_text.text.contains("Customer trust falls from 2 to 1 of 6: Regular enclosure contract was not delivered on time."),"the report names the order that cost the trust")
+	check(game.report_text.text.contains("this shift does not count toward the Electrical assembly expansion. Shifts still needed: 2."),"and says the shift does not count")
+	game.model=closed(5,true)
+	game.model.s.business.project=2
+	game.ghost=game.model.copy_model()
+	game.show_report()
+	await process_frame
+	check(game.report_text.text.contains("Customer trust rises from 2 to 3 of 6") and game.report_text.text.contains("Shifts still needed: 1."),"a kept shift says what it earned")
+
+func spanish() -> void:
+	TranslationServer.set_locale("es")
+	game.shell.launch(1,false)
+	await process_frame
+	check(game.report_text.text.contains("TU OBJETIVO") and not game.report_text.text.contains("customer trust"),"the brief reads in Spanish: "+game.report_text.text.left(80))
+	check(not Progress.trust_line(game.model).contains("trust"),"the ticket line reads in Spanish")
+	TranslationServer.set_locale("en")

@@ -899,6 +899,11 @@ func night_over() -> bool:
 func gone_home(worker: Dictionary) -> bool:
 	return worker.get("night_off",false) and int(worker.get("job",-1))<0
 
+## The wall clock at a minute of the game, "10:30": the one way a promise's time is written (G-037).
+static func clock_at(at_minute: int) -> String:
+	var time: int=posmod(at_minute+OPENING_CLOCK_MINUTE,MINUTES_PER_DAY)
+	return "%02d:%02d" % [time/60,time%60]
+
 func calendar_snapshot() -> Dictionary:
 	var clock: int=s.minute+OPENING_CLOCK_MINUTE
 	var day: int=floori(float(clock)/MINUTES_PER_DAY)

@@ -313,6 +313,7 @@ var focus_signature: String=""
 var top_buttons: Array[Button]=[]  ## #68: the icon buttons on the right of the top strip
 var lens_menu: PopupMenu  ## #68: the Lenses rail button's floor views and clearance
 var floor_reports: HFlowContainer  ## #68: the old second row, now at the top of the business desk
+var campaign_button: Button  ## G-060: customer trust in view, and the campaign brief behind it
 var speed_box: HBoxContainer  ## #68: the speed control in place of the speed dropdown
 var speed_chip: Button  ## One chip shows the current rate and cycles it on each press
 
@@ -371,6 +372,10 @@ func build_top_strip() -> void:
 		button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
 		button.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		top_buttons.append(button)
+	campaign_button=host.button_at("",Rect2(0,0,10,10),func(): host.open_floor_report(func(): host.CampaignProgressUI.show_brief(host)))
+	campaign_button.name="CampaignButton"
+	campaign_button.theme_type_variation="IconButton"
+	campaign_button.hide()
 	host.play_button.icon=hud_icon("Play",22,UiTheme.INK,UiTheme.INK)
 	host.floor_tools.hide()
 	brand_chip.hide()
@@ -1000,6 +1005,12 @@ func rail_pressed(caption: String) -> void:
 	sync()
 
 
+## Customer trust as the top bar shows it, "" outside the campaign.
+func campaign_caption() -> String:
+	if not host.model.is_campaign() or not host.Model.Chapters.enabled(host.model): return ""
+	var trust: int=int(host.model.s.business.trust)
+	return "%s\n%d/6" % [L.t("Trust"),trust] if compact else "%s\n%s" % [L.t("Campaign"),L.f("Trust %d/6",trust)]
+
 ## Positions every HUD element for the 1440 × 900 design canvas, wider on a phone (V04). Compact windows (under 1000 × 625
 ## pixels) get larger type and targets because the canvas is scaled down.
 func layout(is_compact: bool, extra: int) -> void:
@@ -1036,6 +1047,15 @@ func layout(is_compact: bool, extra: int) -> void:
 		var width: float=chip_widths[index-1]
 		place(chips[index],Rect2(x,top,width,row_height))
 		x+=width+8
+	campaign_button.text=campaign_caption()
+	campaign_button.visible=not campaign_button.text.is_empty()
+	var campaign_width: float=0.0
+	if campaign_button.visible:
+		var words: Array=Array(campaign_button.text.split("\n"))
+		campaign_width=8.0+campaign_button.get_theme_stylebox("normal").get_minimum_size().x
+		campaign_width+=words.map(func(word): return campaign_button.get_theme_font("font").get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,caption+1).x).max()
+		place(campaign_button,Rect2(x,top,campaign_width,row_height),caption+1)
+		x+=campaign_width+8
 	# Centre: run, pause and speed.
 	var run_width: float=140.0 if compact else 132.0
 	# Run keeps its full type: it widens to its caption, icon and margins instead of shrinking the text.
@@ -1079,10 +1099,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	# An icon over its name stands taller than the row, so the whole strip takes the tallest button's height.
 	var strip_height: float=row_height
 	for button in top_buttons: strip_height=maxf(strip_height,button.size.y)
-	for control in chips.slice(1)+top_buttons+[host.order_button,host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
+	for control in chips.slice(1)+top_buttons+[campaign_button,host.order_button,host.play_button,speed_box,host.speed_picker]: control.size.y=strip_height
 	if speed_chip!=null: speed_chip.custom_minimum_size.y=strip_height
 	# #43: Run and speed shift left of the icon buttons; a window too narrow for that gives them a second row.
 	var group: float=order_space+run_width+6.0+speed_size
+	# The ticket also says what the shift does to trust, so in a very narrow row this button is the first to go.
+	if campaign_button.visible and top_buttons[0].position.x-6.0-group<x:
+		campaign_button.hide()
+		x-=campaign_width+8
 	if compact and host.build_mode:
 		# #62: Build changes to Live floor, which is longer in Spanish; the button grows into the free space on its left.
 		var room: float=top_buttons[0].position.x-6.0-x
@@ -1091,7 +1115,7 @@ func layout(is_compact: bool, extra: int) -> void:
 		var grow: float=clampf(needs-button_width,0.0,maxf(0.0,room))
 		top_buttons[0].position.x-=grow
 		top_buttons[0].size.x+=grow
-	var fitted: float=minf(centre_left,top_buttons[0].position.x-6.0-group)
+	var fitted: float=minf(maxf(centre_left,x),top_buttons[0].position.x-6.0-group)
 	var second_row: bool=fitted<x
 	if second_row: fitted=centre_left
 	host.order_button.position=Vector2(fitted,top+(strip_height+8.0 if second_row else 0.0))
@@ -1820,7 +1844,7 @@ func sync_goals() -> void:
 ")).map(func(line): return L.dynamic(line))))
 	# #64: the scenario opens with what it practises.
 	var practised: Array=ConceptIndex.for_session(host.model)
-	if not practised.is_empty(): lines.append(L.f("Practising: %s",", ".join(practised)))
+	if not practised.is_empty() and not host.model.is_campaign(): lines.append(L.f("Practising: %s",", ".join(practised)))
 	var header: String=L.t("ORDER TICKET")
 	if host.tracked_order>=0 and host.tracked_order<host.model.s.jobs.size():
 		var job: Dictionary=host.model.s.jobs[host.tracked_order]
@@ -1839,15 +1863,18 @@ func sync_goals() -> void:
 	else: progress_said=[host.model,-1,""]
 	# #432: while the guide gives the step, the ticket waits folded, unless the player is following an order on it.
 	var guiding: bool=guide_step>=0 and guide_step<5 and host.tracked_order<0
-	# #62: it covers the floor, so it starts folded at every size and opens by itself only for a followed order.
-	if not ticket_chosen: ticket_open=not compact and host.tracked_order>=0
+	# #62: it covers the floor, so it starts folded, and always does in a small window. It opens by itself for a followed order and
+	# where the shift has a goal of its own: a campaign promise or the objective of a case (G-030, G-051).
+	var has_goal: bool=host.model.is_campaign() or goals.any(func(goal): return goal.id=="case")
+	if not ticket_chosen: ticket_open=not compact and not guiding and (host.tracked_order>=0 or has_goal)
 	# The promise most at risk stays in view until the player folds the ticket themselves.
 	promise_stays=not ticket_open and not ticket_chosen and not compact and not guiding
 	goals_label.text="
 ".join(lines)
 	goals_label.visible=ticket_open
 	# Reuse the translated ticket line and progress. Keep the original notice for assistive technology.
-	next_goal.text="" if ticket_open or guiding else first_active_line(goals)
+	var promise_line: String=host.chapter_commitment(host.Model.Chapters.brief(host.model)) if host.model.is_campaign() and host.Model.Chapters.enabled(host.model) else ""
+	next_goal.text="" if ticket_open or guiding else (promise_line if not promise_line.is_empty() else first_active_line(goals))
 	if next_goal.text.is_empty(): next_goal.hide()
 	ticket_toggle.icon=hud_icon("Orders",18,UiTheme.CREAM,UiTheme.TEAL_DARK)
 	ticket_toggle.text=("v " if ticket_open else "> ")+header
@@ -2408,6 +2435,7 @@ func iconize() -> void:
 		else:
 			button.tooltip_text=keyed+"\n"+help
 			if "accessibility_name" in button: button.set("accessibility_name",name)
+	if campaign_button!=null: UiTheme.set_accessible(campaign_button,campaign_button.text.replace("\n",", "),L.t("Campaign")+": "+L.t("your goal, the next step and what this shift does to customer trust."))
 	host.play_button.icon=hud_icon("Investigate" if host.session_ended() else ("Pause" if host.running else "Play"),22,UiTheme.INK,UiTheme.INK)
 	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()))
 
@@ -2529,6 +2557,7 @@ func sync_figures() -> void:
 func update_focus_chain() -> void:
 	var ordered: Array[Control]=[]
 	var known: Array=[host.order_button,host.play_button,host.speed_picker]
+	known.append(campaign_button)
 	known.append_array(top_buttons)
 	known.append_array(rail)
 	known.append_array(overlay_chips)

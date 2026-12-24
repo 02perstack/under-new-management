@@ -29051,5 +29051,43 @@
     ],
     "dependencies": [],
     "next_action": "Not opened on a real learning platform."
+  },
+  {
+    "id": "ACC-5201",
+    "description": "A campaign says what it is about, and customer trust stays in view",
+    "acceptance": "campaign_brief_tests.gd the_brief(): starting a campaign opens a page with the goal, the next step, this shift's promise and where to start; customer trust stands on the top bar and opens the page again; Sandbox shows neither. the_ticket(): a shift with a goal opens its ticket, a small window keeps it folded, and trust and Run share the top row at 960 x 600 in English and Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd",
+      "tests/floor_feel_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Watch a new player find the goal without help."
+  },
+  {
+    "id": "ACC-5202",
+    "description": "The shift report says why customer trust moved and whether the shift counts toward the expansion",
+    "acceptance": "campaign_brief_tests.gd outlook_matches_the_rule(): what the report promises equals what the next shift then applies, for kept, missed, top and bottom trust and an unpaid bridge loan. the_report(): the report names the order or the count that cost the trust, and why the shift does not count.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish reader must check the new lines."
   }
 ]

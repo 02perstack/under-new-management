@@ -1171,7 +1171,7 @@ func business_action(method: String) -> void:
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
-			CampaignProgressUI.show_board(self)
+			CampaignProgressUI.show_brief(self)
 	refresh()
 	if model.s.business.shift!=previous_shift: point_at_repair()
 
@@ -1342,6 +1342,7 @@ func refresh() -> void:
 	if order_button.visible!=casual:
 		order_button.visible=casual
 		if hud!=null: layout_floor_toolbar()
+	if hud!=null and hud.campaign_button.text!=hud.campaign_caption(): layout_floor_toolbar()
 	if casual and model.open_orders()==0: play_button.tooltip_text=L.t("Pick an order to work on, then start the shift clock.")
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
@@ -1372,7 +1373,7 @@ func refresh() -> void:
 		mission.text=L.f("%s   •   Shift %d   •   Close at %dm\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.shift_limit(),model.delivery_target()])
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
-			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,chapter_commitment(chapter)])
+			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,chapter_commitment(chapter)])+"\n"+CampaignProgressUI.trust_line(model)
 			var known: String=ShiftProblemCard.today(model)
 			if not known.is_empty(): mission.text+="\n"+known
 		if model.is_sandbox():

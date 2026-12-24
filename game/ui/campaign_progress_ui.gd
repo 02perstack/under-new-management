@@ -20,11 +20,90 @@ static func milestone(model) -> String:
 	if business.project>0:
 		var sector: String=L.t(Model.SECTORS[business.sector+1])
 		var blocker: String=model.commissioning_blocker()
-		if business.project==1 and not blocker.is_empty(): return L.f("%s expansion · Check readiness",sector)
+		if business.project==1 and not blocker.is_empty(): return L.f("%s expansion · 1 qualifying shift to go, with checks still open",sector)
 		return L.f("%s expansion · %d %s to go",[sector,business.project,L.t("qualifying shift" if business.project==1 else "qualifying shifts")])
 	if business.sector==Model.SECTORS.size()-1:
 		return L.t("District contract fulfilled" if model.business_goal_met() else "Industrial sector · Review the chapter promise")
 	return L.f("Plan the %s expansion",L.t(Model.SECTORS[business.sector+1]))
+
+## One line on what this shift does to customer trust, for the ticket while the shift runs and for the report after it.
+static func trust_line(model) -> String:
+	var outlook: Dictionary=Model.Chapters.trust_outlook(model)
+	var why: String="; ".join(outlook.reasons.map(func(reason): return L.f(reason[0],reason[1].map(func(part): return L.job(part) if part is String else part))))
+	if not model.shift_ended():
+		match outlook.state:
+			"open": return L.t("Do both: customer trust +1. Miss one: -1.")
+			"kept": return L.t("Both done: customer trust rises by 1 when the shift ends.")
+		return L.f("Customer trust will not rise this shift: %s.",why)
+	if outlook.state=="kept":
+		if outlook.to==outlook.from: return L.f("Customer trust stays at %d of 6, the most it can be.",outlook.to)
+		return L.f("Customer trust rises from %d to %d of 6: the main order and the on-time target were both met.",[outlook.from,outlook.to])
+	if outlook.to==outlook.from: return L.f("Customer trust stays at %d of 6: %s.",[outlook.to,why])
+	return L.f("Customer trust falls from %d to %d of 6: %s.",[outlook.from,outlook.to,why])
+
+## Why the closed shift did or did not count toward the expansion that is being built; "" without one.
+static func qualifying_line(model) -> String:
+	var left: int=int(model.s.business.project)
+	if left<=0 or not model.shift_ended(): return ""
+	var sector: String=L.t(Model.SECTORS[model.s.business.sector+1])
+	if Model.Chapters.trust_outlook(model).state!="kept": return L.f("For the same reason this shift does not count toward the %s expansion. Shifts still needed: %d.",[sector,left])
+	if left>1: return L.f("This shift counts toward the %s expansion. Shifts still needed: %d.",[sector,left-1])
+	var blocker: String=model.commissioning_blocker()
+	if blocker.is_empty(): return L.f("This shift counts, and every check is ready: %s opens next shift.",sector)
+	return L.f("This shift met its promises, but %s cannot open yet: %s",[sector,L.dynamic(blocker)])
+
+## The one thing that moves the campaign on from here.
+static func next_step(model) -> String:
+	var business: Dictionary=model.s.business
+	var progress: Dictionary=business.get("chapters",{})
+	if progress.get("finished",false): return L.t("The district contract is fulfilled. Keep running the shop as you like.")
+	if business.sector>=Model.SECTORS.size()-1:
+		return L.t("Deliver the district contract this shift.") if progress.get("current",{}).get("kind","")==Model.Chapters.FINALE else L.t("Keep this chapter's promise once, and the district contract opens.")
+	var target: String=L.t(Model.SECTORS[business.sector+1])
+	if business.project>0:
+		var blocker: String=model.commissioning_blocker()
+		if business.project==1 and not blocker.is_empty(): return L.f("One more good shift opens %s. Settle this first: %s",[target,L.dynamic(blocker)])
+		return L.f("Good shifts still needed to open %s: %d.",[target,business.project])
+	var trust: int=FUNDING_TRUST-int(business.trust)
+	var cash: int=ceili(FUNDING_COST-model.s.cash)
+	if trust>0 and cash>0: return L.f("To open %s, earn %d more customer trust and %s more cash.",[target,trust,L.money(cash)])
+	if trust>0: return L.f("To open %s, earn %d more customer trust.",[target,trust])
+	if cash>0: return L.f("To open %s, earn %s more cash.",[target,L.money(cash)])
+	return L.f("You can open %s now, for %s.",[target,L.money(FUNDING_COST)])
+
+## G-060: what the campaign is about, on one page: the goal, the next step, this shift's promise and where to start. It opens
+## with the campaign and with each chapter, and from Campaign on the top bar.
+static func show_brief(game) -> void:
+	var model=game.model
+	if not available(model) or not Model.Chapters.enabled(model): return
+	var business: Dictionary=model.s.business
+	var brief: Dictionary=Model.Chapters.brief(model)
+	game.clear_report_links()
+	game.session_panels.set_report_style("CAMPAIGN")
+	var panels=game.session_panels
+	panels.cell(panels.briefing,L.t(brief.title),"204d49","fff5dc").add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
+	var steps=GridContainer.new()
+	steps.columns=4
+	panels.briefing.add_child(steps)
+	var names: Array=Model.SECTORS+["District contract"]
+	var at: int=names.size()-1 if brief.id==Model.Chapters.FINALE or business.get("chapters",{}).get("finished",false) else int(business.sector)
+	for index in names.size():
+		panels.cell(steps,"%d  %s%s" % [index+1,L.t(names[index]),"\n"+L.t("You are here") if index==at else ("\n"+L.t("Done") if index<at else "")],
+			"ffdb88" if index==at else ("c5e9d9" if index<at else "ece7df"),"203636")
+	panels.briefing.show()
+	var lines: Array[String]=[
+		L.t("YOUR GOAL")+"\n"+L.t("Win the district contract. Open Electrical assembly, then Industrial equipment, and then deliver the contract."),
+		L.t("NEXT STEP")+"\n"+next_step(model)+" "+L.f("Customer trust is %d of 6.",int(business.trust)),
+		L.t("THIS SHIFT")+"\n"+game.chapter_commitment(brief)+" "+trust_line(model),
+		L.t("WHERE TO START")+"\n"+L.t(brief.bridge)+" "+L.t(brief.plan)]
+	game.report_text.text="\n\n".join(lines)
+	var target_open: bool=business.project==0 and business.sector<Model.SECTORS.size()-1 and business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST
+	if target_open:
+		var target: String=Model.SECTORS[business.sector+1]
+		game.report_link(L.f("Fund %s expansion · $%d…",[L.t(target),FUNDING_COST]),func(): confirm_funding(game,target))
+	game.report_navigation_link("Review chapter order",func(): show_brief(game),func(): game.inspect_order(brief.primary_id))
+	game.report_navigation_link("Review campaign progress",func(): show_brief(game),func(): show_board(game))
+	game.open_detail_report()
 
 static func show_board(game) -> void:
 	var model=game.model

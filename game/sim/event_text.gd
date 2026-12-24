@@ -1207,7 +1207,7 @@ const MESSAGES={
 	"%s dock_skill must be a process number.":"o",
 	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"oon",
 	"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price.":"onnoo",
-	"Deliver %s by shift minute %d, with %d orders on time.":"tnn",
+	"Deliver %s by %s, with %d orders on time.":"ton",
 	"Report %d escalated to the floor lead.":"n",
 	"Report %d escalated to the general manager.":"n",
 	"Report %d escalated to the owner.":"n",

@@ -129,10 +129,7 @@ func job_ticket() -> void:
 	game.shell.enter_session()
 	await settle(4)
 	var hud=game.hud
-	check(hud.goals_box.is_visible_in_tree() and not hud.ticket_open,"#62: the ticket starts folded, so it does not cover the floor")
-	check(game.rush_promise_button.is_visible_in_tree() and hud.goals_box.get_global_rect().encloses(game.rush_promise_button.get_global_rect()) and hud.goals_box.size.y<130.0,"and still shows the promise most at risk: %s" % hud.goals_box.size)
-	hud.ticket_toggle.pressed.emit()
-	await settle()
+	check(hud.goals_box.is_visible_in_tree() and hud.ticket_open,"a case has an objective, so its ticket starts open")
 	check(hud.goals_label.text.contains("Your First Shift Away"),"the ticket carries the case title: "+hud.goals_label.text)
 	check(not game.mission.visible and not game.event_label.visible,"the old case panel is gone")
 	check(game.rush_promise_button.visible and hud.goals_box.get_global_rect().encloses(game.rush_promise_button.get_global_rect()),"the promise is pinned on the ticket")
