@@ -86,7 +86,6 @@ English and Spanish. The Spanish has not yet been verified by a native speaker.
 - A published download and a browser version ([#48](https://github.com/02perstack/under-new-management/issues/48), [#46](https://github.com/02perstack/under-new-management/issues/46)).
 - A first session run by an instructor who did not build the game ([#436](https://github.com/02perstack/under-new-management/issues/436)).
 - Assessing a cohort across a whole programme ([#102](https://github.com/02perstack/under-new-management/issues/102)).
-- More playable job roles ([#451](https://github.com/02perstack/under-new-management/issues/451)).
-- Review of lessons by outside experts ([#992](https://github.com/02perstack/under-new-management/issues/992)).
+- Checks by qualified people of the [safety lessons](https://github.com/02perstack/under-new-management/issues/1411), [role days](https://github.com/02perstack/under-new-management/issues/1412) and [method lessons](https://github.com/02perstack/under-new-management/issues/1413).
 
 The [roadmap](ROADMAP.md) has the wider picture. To offer a trial, a review or a correction, [open an issue](https://github.com/02perstack/under-new-management/issues/new/choose). Issues are public, so leave out names and employer details.

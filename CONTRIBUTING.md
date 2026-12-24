@@ -126,11 +126,6 @@ GitHub issues are the backlog. Cairn, a Claude Code plugin, is how coding agents
 
 Ask in plain words: "plan this idea: …", "break down epic #102", "design the architecture for epic #102", "break down feature #145", "work on #145", "is #1104 ready?", "prepare a release". Cairn asks before it merges or publishes.
 
-## Release routine
+## Looking after the project
 
-For the maintainer. Nothing has been published yet. Each release follows these steps.
-
-1. Set `config/version` in `project.godot` and add a [CHANGELOG](CHANGELOG.md) entry.
-2. Merge to `main` with checks passing. Content review follows [docs/REVIEW_POLICY.md](docs/REVIEW_POLICY.md).
-3. Build with `./Build-Windows.ps1` (see [build instructions](docs/DEPLOY.md)).
-4. Tag the commit and publish a GitHub release, marked pre-release until the [release checklist](docs/V1_RELEASE_CHECKLIST.md) is met. The maintainer approves publishing.
+For the maintainer. The [maintenance guide](docs/MAINTENANCE.md) says what to do for each pull request, each month and each release.

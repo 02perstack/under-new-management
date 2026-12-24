@@ -50,6 +50,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Class market security self-assessment](SECURITY_REVIEW_MARKET.md) | Findings and accepted risks. AI-assisted, not independent |
 | [Third-party assets](THIRD_PARTY_ASSETS.md) | The licence and source of every font, picture and sound |
 | [Build and publish](DEPLOY.md) | How to build and test the packages |
+| [Maintenance guide](MAINTENANCE.md) | What the maintainer does for each pull request, month and release |
 
 **Direction**
 
