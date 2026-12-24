@@ -1566,6 +1566,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
 				prior.shift,L.t(Model.SECTORS[prior.sector]),prior.on_time,L.money(int(prior.cash))]))
 		preload("res://game/ui/programme_ui.gd").final_link(main)
+		report_link("See how the campaign ended",func(): CampaignProgressUI.show_ending(main))
 		report_link("Return to title",main.shell.open_title)
 	elif business.project>0:
 		var blocker: String=main.model.commissioning_blocker()
@@ -1806,7 +1807,7 @@ func show_report() -> void:
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
-		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model)]).strip_edges())
+		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())
 	var failed: bool=main.session_ended() and main.model.campaign_cash_blocker()=="closed" # G-104: nothing may point at a next shift
 	var warning: String="" if failed else Insights.before_next_shift(main.model)
 	var order_link: Button=null

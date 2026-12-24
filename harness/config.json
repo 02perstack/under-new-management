@@ -63,6 +63,7 @@
     "campaign_end_to_end_functioning_tests.gd",
     "campaign_end_to_end_tests.gd",
     "campaign_end_to_end_turnaround_tests.gd",
+    "campaign_ending_tests.gd",
     "campaign_map_tests.gd",
     "campaign_story_tests.gd",
     "campaign_tests.gd",
@@ -2079,6 +2080,10 @@
     },
     "people_leaving_tests.gd": {
       "pattern": "PASS: people leaving \\d+ checks: a notice, an exhausted crew and a goodbye are said where the player looks\\.",
+      "count": 1
+    },
+    "campaign_ending_tests.gd": {
+      "pattern": "PASS: campaign ending \\d+ checks: the last chapter opens with its briefing and winning it opens an ending\\.",
       "count": 1
     }
   }

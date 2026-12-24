@@ -29222,5 +29222,24 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5709",
+    "description": "The last chapter is announced and the campaign has an ending",
+    "acceptance": "campaign_ending_tests.gd: the evening before the finale says it is next, every new chapter opens with its page, and a won campaign opens on a closing page with the district, the people, the choices and the shop then and now, also from an older save.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/campaign_ending_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

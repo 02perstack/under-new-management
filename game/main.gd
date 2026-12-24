@@ -1154,6 +1154,7 @@ func business_action(method: String) -> void:
 	if not model.s.has("business"): return
 	var previous_shift: int=model.s.business.shift
 	var previous_sector: int=model.s.business.sector
+	var previous_chapter: String=model.s.business.get("chapters",{}).get("current",{}).get("kind","")
 	var were_leaving: bool=model.s.business.get("demand_level","")=="leaving"
 	report_action(Callable(model,method))
 	if model.s.business.shift!=previous_shift:
@@ -1174,8 +1175,7 @@ func business_action(method: String) -> void:
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
-			CampaignProgressUI.show_brief(self)
-		elif not were_leaving and model.s.business.get("demand_level","")=="leaving": CampaignProgressUI.show_brief(self)
+		if model.s.business.sector>previous_sector or model.s.business.get("chapters",{}).get("current",{}).get("kind","")!=previous_chapter or (not were_leaving and model.s.business.get("demand_level","")=="leaving"): CampaignProgressUI.show_brief(self)
 	refresh()
 	if model.s.business.shift!=previous_shift: point_at_repair()
 

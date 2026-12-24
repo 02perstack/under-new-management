@@ -15,6 +15,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Failing now costs something. After three shifts in a row below the delivery target customers leave: there are fewer orders, and every late one costs a credit. The game warns one shift earlier.
 - The clock stops once when the money runs out, an amount below zero shows as -$513, and on Hard the report says plainly that the business has failed.
 - Somebody who hands in notice is now an alert, stands first on their own page and in the evening report, with the shift they leave and what can still be done. When somebody leaves, the game says goodbye and names the skill the shop loses.
+- The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

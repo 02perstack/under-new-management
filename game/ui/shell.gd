@@ -953,7 +953,8 @@ func hold_guide(watching: bool) -> void:
 func open_end_report() -> void:
 	guide_report_auto=true
 	game.report_dialogs.report_tools_open=false
-	game.report_dialogs.show_report()
+	if game.model.business_goal_met(): game.CampaignProgressUI.show_ending(game)
+	else: game.report_dialogs.show_report()
 
 func guide_comparison_ready() -> bool:
 	return game.model.s.minute>guide_edit_minute and game.model.s.minute==game.ghost.s.minute \
