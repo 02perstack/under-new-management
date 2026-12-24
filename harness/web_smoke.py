@@ -6,13 +6,17 @@ Needs `pip install playwright` and an installed Chrome. The export is served unc
 """
 from pathlib import Path
 import argparse
+import base64
 import functools
 import http.server
 import json
+import shutil
+import tempfile
 import threading
 
 from .artifacts import files
 from .core import ROOT, now, write_json
+from .release import mark_preview
 
 SUBPATH = '/under-new-management/'  # models the GitHub Pages repository path
 GPU_FLAGS = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']  # WebGL 2 on a machine with no GPU
@@ -30,10 +34,31 @@ USERFS_JS = """() => new Promise((done, fail) => {
   };
 })"""
 DENY_STORAGE_JS = "IDBFactory.prototype.open = function () { throw new DOMException('denied', 'SecurityError'); };"
+NO_WEBGL_JS = 'HTMLCanvasElement.prototype.getContext = () => null;'
+NO_WASM_JS = 'delete window.WebAssembly;'
+COMMIT = 'abc1234'  # the made-up commit of the marked copy
+# Notes when the engine, and not the page's own script, reads the preview mark.
+MARK_READ_JS = """Object.defineProperty(window, 'unmPreview', {
+  set(value) { this.mark = value; },
+  get() { if (new Error().stack.includes('index.js')) this.gameReadMark = true; return this.mark; }});"""
+PROGRESS_JS = """() => { const bar = document.querySelector('progress');
+  return bar && bar.value > 0 && bar.value < 1 && /\\d+% \\/ \\d+ MB/.test(document.body.innerText); }"""
+# The sides of a screenshot that are pure black. The engine paints its bars black; no picture of the game has such a side.
+BLACK_SIDES_JS = """async png => {
+  const image = new Image();
+  image.src = 'data:image/png;base64,' + png;
+  await image.decode();
+  const w = image.width, h = image.height, ink = new OffscreenCanvas(w, h).getContext('2d');
+  ink.drawImage(image, 0, 0);
+  const black = box => ink.getImageData(...box).data.every((value, i) => i % 4 === 3 || value === 0);
+  return Object.entries({left: [4, 0, 1, h], right: [w - 5, 0, 1, h], top: [0, 4, w, 1], bottom: [0, h - 5, w, 1]})
+    .filter(([side, box]) => black(box)).map(([side]) => side);
+}"""
+SHAPES = ((1440, 900), (1920, 950), (1366, 650), (2560, 950), (1024, 700), (960, 950))  # browser windows, bars and tabs taken off
 
 
 def serve(web):
-    """Serve `web` under SUBPATH only, so a build that assumes the site root fails."""
+    """Serve `web` under SUBPATH only, so a build that assumes the site root fails. `cut` names a file to break off early."""
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args): pass
 
@@ -44,7 +69,12 @@ def serve(web):
             self.path = '/' + self.path[len(SUBPATH):]
             return super().send_head()
 
+        def copyfile(self, source, outputfile):
+            if self.path == server.cut: outputfile.write(source.read(1000))
+            else: super().copyfile(source, outputfile)
+
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Handler, directory=str(web)))
+    server.cut = None
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
 
@@ -67,6 +97,9 @@ class Player:
 
     def boot(self, reload=False):
         self.page.reload() if reload else self.page.goto(self.url)
+        self.started()
+
+    def started(self):
         self.page.wait_for_selector('#status', state='detached', timeout=180000)
         self.wait(5000)
 
@@ -142,6 +175,107 @@ def failure_notice(player, text):
     player.page.wait_for_function('t => document.body.innerText.includes(t)', arg=text, timeout=120000)
 
 
+def big_files(page):
+    """The engine and pack requests of a page from now on."""
+    asked = []
+    page.on('request', lambda request: asked.append(request.url) if request.url.endswith(('.wasm', '.pck')) else None)
+    return asked
+
+
+def progress(player):
+    held = []
+    player.page.route('**/index.pck', lambda route: held.append(route))  # left waiting, so the bar stops part of the way
+    player.page.goto(player.url)
+    player.page.wait_for_function(PROGRESS_JS, timeout=120000)
+    check('preview' not in player.page.inner_text('body').lower(), 'an ordinary build calls itself a preview')
+    held[0].abort()
+    return 'loading shows how much of the download is done, and an ordinary build has no preview mark'
+
+
+def missing_file(name, player):
+    player.page.route('**/' + name, lambda route: route.fulfill(status=404, body='missing'))
+    player.page.goto(player.url)
+    failure_notice(player, 'A game file did not load')
+    failure_notice(player, f"Failed loading file '{name}'")
+    return f'a missing {name} is explained on the page'
+
+
+def lost_connection(player):
+    player.server.cut = '/index.wasm'
+    try:
+        player.page.goto(player.url)
+        failure_notice(player, 'A game file did not load')
+    finally: player.server.cut = None
+    return 'a download that breaks off is explained on the page'
+
+
+def unsupported(script, notice, player):
+    player.page.add_init_script(script)
+    asked = big_files(player.page)
+    player.page.goto(player.url)
+    failure_notice(player, notice)
+    check(not asked, f'a browser that cannot run the game downloaded it: {asked}')
+    return f'explained without a download: {notice}'
+
+
+def storage_denied(player):
+    player.page.add_init_script(DENY_STORAGE_JS)
+    player.boot()
+    failure_notice(player, 'This browser is blocking storage')
+    return 'denied storage is explained on the page'
+
+
+def phone(player):
+    asked = big_files(player.page)
+    player.page.goto(player.url)
+    failure_notice(player, 'made for a computer with a keyboard and mouse')
+    player.wait(2000)
+    player.page.screenshot(path=player.out / 'phone.png')
+    check(not asked, f'a phone downloaded the game before the player agreed: {asked}')
+    with player.page.expect_request('**/index.pck', timeout=30000): player.page.tap('#play')
+    return 'a phone is told what to expect before the download starts'
+
+
+def window_shapes(player, name):
+    for width, height in SHAPES:
+        player.page.set_viewport_size({'width': width, 'height': height})
+        player.wait(2500)
+        png = player.page.screenshot(path=player.out / f'{name}-{width}x{height}.png')
+        sides = player.page.evaluate(BLACK_SIDES_JS, base64.b64encode(png).decode())
+        check(not sides, f'black bars at {width}x{height} on the {name}: {sides}')
+
+
+def preview(player):
+    page = player.page
+    page.add_init_script(MARK_READ_JS)
+    page.goto(player.marked)
+    failure_notice(player, 'Development preview ' + COMMIT)
+    player.started()
+    check('development preview' in page.title(), f'the browser tab does not name the preview: {page.title()}')
+    check(page.evaluate('window.gameReadMark === true'), 'the game did not read the preview mark')
+    page.screenshot(path=player.out / 'preview-first-screen.png')
+    player.keys('Enter')  # Enter workshop
+    window_shapes(player, 'preview-title')
+    player.keys('Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Play, Sandbox practice
+    player.wait(2000)
+    window_shapes(player, 'preview-floor')
+    return 'the preview is marked on the page and in the game, and no common window shape has black bars'
+
+
+PHONE = dict(viewport={'width': 844, 'height': 390}, is_mobile=True, has_touch=True)
+PAGES = (  # name, check of one fresh page, browser options; each check returns what it showed
+    ('progress', progress, {}),
+    ('index.wasm', functools.partial(missing_file, 'index.wasm'), {}),
+    ('index.pck', functools.partial(missing_file, 'index.pck'), {}),
+    ('lost-connection', lost_connection, {}),
+    ('no-webgl', functools.partial(unsupported, NO_WEBGL_JS, 'WebGL 2 is missing or switched off'), {}),
+    ('no-wasm-spanish', functools.partial(unsupported, NO_WASM_JS, 'no tiene WebAssembly'), {'locale': 'es-ES'}),
+    ('storage-denied', storage_denied, {}),
+    ('phone', phone, PHONE),
+    ('preview', preview, {}),
+)
+
+
 def run(web, evidence):
     from playwright.sync_api import sync_playwright
     web, evidence = Path(web).resolve(), Path(evidence).resolve()
@@ -149,42 +283,40 @@ def run(web, evidence):
     report = dict(at=now(), scope='local-browser-smoke', subpath=SUBPATH, release_verified=False,
                   web_files=files(web), checks=[], passed=False,
                   limitations=['Served locally; the hosted GitHub Pages address is not tested.',
-                               'Headless Chrome with software rendering: no frame rate, sound, touch or other browser.',
+                               'Headless Chrome with software rendering: no frame rate, sound, real phone or other browser.',
                                'Keyboard driven; mouse use and appearance are not checked.'])
     log = []
-    server = serve(web)
-    url = f'http://127.0.0.1:{server.server_port}{SUBPATH}index.html'
+    temp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+    marked = Path(temp.name) / 'marked'
+    shutil.copytree(web, marked)
+    mark_preview(marked, COMMIT)
+    servers = [serve(web), serve(marked)]
+    url, marked_url = [f'http://127.0.0.1:{server.server_port}{SUBPATH}index.html' for server in servers]
+
+    def passed(what):
+        report['checks'].append(what)
+        print('PASS:', what, flush=True)
+
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(channel='chrome', args=GPU_FLAGS)
             report['browser'] = 'Chrome ' + browser.version
 
-            def player(name):
+            def player(name, **options):
                 for done in browser.contexts: done.close()  # a finished page keeps running the game and slows the next check
-                page = browser.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True).new_page()
+                page = browser.new_context(**{'viewport': {'width': 1440, 'height': 900}, 'accept_downloads': True, **options}).new_page()
                 page.on('console', lambda m: log.append(f'{name} console {m.type}: {m.text}'))
                 page.on('pageerror', lambda e: log.append(f'{name} pageerror: {e}'))
-                return Player(page, url, evidence)
+                made = Player(page, url, evidence)
+                made.server, made.marked = servers[0], marked_url
+                return made
 
             main = player('journey')
             try:
-                for passed in journey(main):
-                    report['checks'].append(passed)
-                    print('PASS:', passed, flush=True)
-                # Godot's own page reports a missing pack; a missing engine escapes it, so export_presets.cfg reports that.
-                for missing, notice in (('index.wasm', 'A game file did not load'), ('index.pck', "Failed loading file 'index.pck'")):
-                    main = player(missing)
-                    main.page.route('**/' + missing, lambda route: route.fulfill(status=404, body='missing'))
-                    main.page.goto(url)
-                    failure_notice(main, notice)
-                    report['checks'].append('a missing %s is explained on the page' % missing)
-                    print('PASS:', report['checks'][-1], flush=True)
-                main = player('storage-denied')
-                main.page.add_init_script(DENY_STORAGE_JS)
-                main.boot()
-                failure_notice(main, 'This browser is blocking storage')
-                report['checks'].append('denied storage is explained on the page')
-                print('PASS:', report['checks'][-1], flush=True)
+                for what in journey(main): passed(what)
+                for name, look, options in PAGES:
+                    main = player(name, **options)
+                    passed(look(main))
                 report['passed'] = True
             except Exception as error:
                 report['error'] = f'{type(error).__name__}: {error}'
@@ -192,7 +324,8 @@ def run(web, evidence):
                 print('FAIL:', report['error'])
             browser.close()
     finally:
-        server.shutdown()
+        for server in servers: server.shutdown()
+        temp.cleanup()
         (evidence / 'browser.log').write_text('\n'.join(log) + '\n', encoding='utf-8')
         write_json(evidence / 'report.json', report)
     return report

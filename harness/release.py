@@ -84,8 +84,18 @@ def check_versions(root):
     return version
 
 
+def mark_preview(folder, commit):
+    """Mark a Web export as the public development preview (preview.yml): the page and the game show this commit.
+    No other build is marked, so the packages and the version 1 website never show it."""
+    page = Path(folder) / 'index.html'
+    text, empty = page.read_text(encoding='utf-8'), "window.unmPreview = '';"
+    if not re.fullmatch(r'[0-9a-f]{7,40}', commit): raise ValueError(f'Not a commit: {commit}')
+    if text.count(empty) != 1: raise ValueError('index.html has no single place for the preview mark')
+    page.write_text(text.replace(empty, f"window.unmPreview = '{commit[:7]}';"), encoding='utf-8', newline='\n')
+
+
 def check_site(folder, root=ROOT):
-    """The website (pages.yml) is exported apart from the packages; give it the same notice and private-data gate (#1021)."""
+    """The website (pages.yml, preview.yml) is exported apart from the packages; give it the same notice and private-data gate (#1021)."""
     with tempfile.TemporaryDirectory() as temp:
         archive = Path(temp) / 'site.zip'
         zip_tree([folder], archive, flat=True)

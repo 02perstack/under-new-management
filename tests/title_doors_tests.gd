@@ -166,6 +166,22 @@ func run() -> void:
 		check(shell.menu_art.visible,"ACC-2885 the workshop backdrop shows on "+shell.screen)
 		var dimmed: bool=shell.screen=="settings"
 		check(shell.background.color.a>=0.6 if dimmed else shell.background.color.a<=0.1,"ACC-2885 the backdrop is %s on %s" % ["dimmed" if dimmed else "bright",shell.screen])
+	# #46: only the public preview says what it is, on the first screen and on the title, without pushing a button out of view.
+	shell.open_landing()
+	check(shell.preview.is_empty() and shell.preview_mark().is_empty() and not shell.landing_preview.visible,"an ordinary build carries no preview mark")
+	shell.preview="abc1234"
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		shell.open_landing()
+		await settle()
+		check(shell.landing_preview.is_visible_in_tree() and shell.landing_preview.text.contains("abc1234"),"the first screen names the preview in "+locale)
+		check(shell.landing_preview.text.contains("Versión preliminar" if locale=="es" else "Development preview"),"the mark is in the player's language: "+shell.landing_preview.text)
+		shell.open_title()
+		await settle(6)
+		check(shell.message.is_visible_in_tree() and shell.message.text.contains(shell.preview_mark()),"the title names the preview in "+locale)
+		check(root.get_visible_rect().encloses(shell.message.get_global_rect()) and rows_in_view(shell),"the title still fits with the mark in "+locale)
+	shell.preview=""
+	L.select_locale("en")
 	# At the largest menu text size (a 640x360 window crowds the title the same way), no utility label may break mid-word.
 	shell.settings.set_value("accessibility","menu_text_size",shell.MENU_TEXT_SIZES.max())
 	shell.open_title()

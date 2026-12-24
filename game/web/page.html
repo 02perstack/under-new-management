@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- The page around the browser game (#46). Godot fills in the $GODOT_ names on export; harness/web_smoke.py tests it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: $GODOT_SPLASH_COLOR; color: #fff8e7; font: 18px/1.5 system-ui, sans-serif; }
+#canvas { position: fixed; inset: 0; margin: auto; display: block; touch-action: none; }
+#canvas:focus { outline: none; }
+#status { position: fixed; inset: 0; z-index: 1; overflow: auto; display: flex; background: $GODOT_SPLASH_COLOR; }
+#status main { margin: auto; padding: 16px; max-width: 36rem; text-align: center; }
+#splash { max-width: 100%; max-height: 40vh; }
+#preview { padding: 8px 12px; border: 2px solid #ffb84d; border-radius: 8px; }
+progress { width: 100%; height: 20px; accent-color: #ffb84d; }
+button { font: inherit; min-height: 44px; padding: 4px 20px; }
+#detail { font-size: 14px; overflow-wrap: anywhere; }
+#warning { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; padding: 12px 16px; background: #8a2d12; color: #fff; text-align: center; }
+[hidden] { display: none !important; }
+</style>
+<script>window.unmPreview = '';</script>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="status">
+  <main>
+    <img id="splash" src="$GODOT_SPLASH" alt="$GODOT_PROJECT_NAME">
+    <p id="preview" hidden></p>
+    <p id="words"></p>
+    <p id="detail" hidden></p>
+    <progress id="progress" aria-labelledby="words" hidden></progress>
+    <button id="play" type="button" hidden></button>
+    <noscript>The game needs JavaScript. Turn it on for this site and reload the page.</noscript>
+  </main>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+(function () {
+  var config = $GODOT_CONFIG;
+  var spanish = /^es\b/i.test(navigator.language || '');
+  var words = spanish ? {
+    preview: 'Versión preliminar de desarrollo %s. Es un trabajo sin terminar, no una versión publicada: puede tener fallos. Guarda tu propia copia de cada partida con «Exportar partida portátil».',
+    title: 'versión preliminar',
+    phone: 'Este juego está pensado para un ordenador con teclado y ratón. En un teléfono o una tableta el texto es pequeño y el control táctil no se ha comprobado. Pon la pantalla en horizontal y usa wifi: la descarga ocupa hasta %s MB.',
+    play: 'Descargar y jugar',
+    loading: 'Cargando el juego: %s',
+    starting: 'Iniciando el juego. Puede tardar un minuto.',
+    file: 'No se ha cargado un archivo del juego. Comprueba la conexión y recarga la página. Si vuelve a ocurrir, la copia del juego en este servidor está incompleta.',
+    start: 'El juego no se ha iniciado. Recarga la página o prueba con una versión actual de Chrome o Edge en un ordenador.',
+    wasm: 'Este navegador no puede ejecutar el juego porque no tiene WebAssembly. Usa una versión actual de Chrome o Edge en un ordenador.',
+    webgl: 'Este navegador no puede dibujar el juego porque WebGL 2 falta o está desactivado. Usa una versión actual de Chrome o Edge y activa la aceleración de gráficos en su configuración.',
+    storage: 'Este navegador bloquea el almacenamiento, así que las partidas se pierden al cerrar la página. Permite los datos del sitio o usa «Exportar partida portátil».',
+    dismiss: 'Cerrar'
+  } : {
+    preview: 'Development preview %s. This is unfinished work, not a release, so expect faults. Keep your own copy of each save with Export portable save.',
+    title: 'development preview',
+    phone: 'This game is made for a computer with a keyboard and mouse. On a phone or tablet the text is small and touch control has not been checked. Turn the screen sideways and use Wi-Fi: the download is up to %s MB.',
+    play: 'Download and play',
+    loading: 'Loading the game: %s',
+    starting: 'Starting the game. This can take a minute.',
+    file: 'A game file did not load. Check your connection and reload the page. If it happens again, the copy of the game on this server is incomplete.',
+    start: 'The game did not start. Reload the page, or try an up-to-date Chrome or Edge on a computer.',
+    wasm: 'This browser cannot run the game, because it has no WebAssembly. Use an up-to-date Chrome or Edge on a computer.',
+    webgl: 'This browser cannot draw the game, because WebGL 2 is missing or switched off. Use an up-to-date Chrome or Edge, and turn on graphics acceleration in its settings.',
+    storage: 'This browser is blocking storage, so saves are lost when the page closes. Allow site data, or use Export portable save.',
+    dismiss: 'Dismiss'
+  };
+  function find(id) { return document.getElementById(id); }
+  function show(id, text) { find(id).textContent = text; find(id).hidden = !text; }
+  function megabytes(bytes) { return Math.ceil(bytes / 1e6); }
+  if (spanish) document.documentElement.lang = 'es';
+
+  // The engine writes its own title when it starts and when the language changes, so the mark is put back each time.
+  function markTitle() {
+    var mark = ' (' + words.title + ')';
+    if (document.title.slice(-mark.length) !== mark) document.title += mark;
+  }
+  if (window.unmPreview) {
+    show('preview', words.preview.replace('%s', window.unmPreview));
+    markTitle();
+    new MutationObserver(markTitle).observe(document.querySelector('title'), {childList: true});
+  }
+
+  // The game fills a window wider than its 16:10 design by itself. In a taller one the canvas keeps that shape and the
+  // page colours the rest. A phone held upright gets it all, because the game then asks for the phone to be turned.
+  var canvas = find('canvas');
+  function fit() {
+    var width = window.innerWidth, height = window.innerHeight, ratio = window.devicePixelRatio || 1;
+    var upright = Math.min(width / 1440, height / 900) < 0.5 && height > width;
+    if (!upright && !document.fullscreenElement) height = Math.min(height, Math.round(width * 900 / 1440));
+    var across = Math.floor(width * ratio), down = Math.floor(height * ratio);
+    if (canvas.width !== across) canvas.width = across;
+    if (canvas.height !== down) canvas.height = down;
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  var loading = true;
+  function fail(text, error) {
+    if (!loading) return;
+    loading = false;
+    find('words').setAttribute('role', 'alert');
+    show('words', text);
+    show('detail', error ? String(error.message || error) : '');
+    find('progress').hidden = true;
+  }
+  function loadFailed(error) {
+    var file = /Failed loading file|fetch|network|load failed/i.test(String(error && error.message || error));
+    fail(file ? words.file : words.start, error);
+  }
+  // A missing engine file, or a connection lost half way, does not reach startGame's own promise.
+  window.addEventListener('unhandledrejection', function (event) { loadFailed(event.reason); });
+  window.addEventListener('error', function (event) { loadFailed(event.error || event.message); });
+
+  function warnStorage() {
+    var box = document.createElement('div'), close = document.createElement('button');
+    box.id = 'warning';
+    box.setAttribute('role', 'alert');
+    close.textContent = words.dismiss;
+    close.style.marginLeft = '16px';
+    close.onclick = function () { box.remove(); canvas.focus(); };
+    box.append(words.storage, close);
+    document.body.appendChild(box);
+  }
+  try {
+    var probe = indexedDB.open('unm-storage-check');
+    probe.onerror = warnStorage;
+    probe.onsuccess = function () { probe.result.close(); indexedDB.deleteDatabase('unm-storage-check'); };
+  } catch (error) { warnStorage(); }
+
+  function progress(loaded, total) {
+    if (!loading) return;
+    var done = total > 0 && loaded >= total;
+    show('words', done ? words.starting : words.loading.replace('%s', total > 0
+      ? Math.floor(100 * loaded / total) + '% / ' + megabytes(total) + ' MB' : megabytes(loaded) + ' MB'));
+    if (done || !total) find('progress').removeAttribute('value');
+    else find('progress').value = loaded / total;
+  }
+  function start() {
+    find('play').hidden = true;
+    find('progress').hidden = false;
+    progress(0, size);
+    new Engine(config).startGame({onProgress: progress}).then(function () {
+      loading = false;
+      find('status').remove();
+    }, loadFailed);
+  }
+
+  var size = Object.values(config.fileSizes || {}).reduce(function (sum, bytes) { return sum + bytes; }, 0);
+  if (typeof Engine === 'undefined') { fail(words.file, 'index.js'); return; }
+  if (typeof WebAssembly !== 'object') { fail(words.wasm); return; }
+  var missing = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+  if (missing.some(function (name) { return name.indexOf('WebGL2') === 0; })) { fail(words.webgl); return; }
+  if (missing.length) { fail(words.start, missing.join('; ')); return; }
+  if (window.matchMedia('(pointer: coarse)').matches) {
+    show('words', words.phone.replace('%s', megabytes(size)));
+    show('play', words.play);
+    find('play').onclick = start;
+  } else start();
+}());
+</script>
+</body>
+</html>
