@@ -29202,5 +29202,25 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5708",
+    "description": "A notice, an exhausted crew and a departure are said where the player looks",
+    "acceptance": "people_leaving_tests.gd: a notice is an alert and the first line of the person's page, the evening report names everyone leaving and the exhausted share of the crew, and one goodbye names the reason and the lost skill; temporary workers get none.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/farewell.gd",
+      "game/ui/investigation.gd",
+      "game/ui/session_panels.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/people_leaving_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

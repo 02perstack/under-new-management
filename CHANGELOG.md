@@ -14,6 +14,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The learner record, the cohort view and the team results open from **Train others** on the title screen.
 - Failing now costs something. After three shifts in a row below the delivery target customers leave: there are fewer orders, and every late one costs a credit. The game warns one shift earlier.
 - The clock stops once when the money runs out, an amount below zero shows as -$513, and on Hard the report says plainly that the business has failed.
+- Somebody who hands in notice is now an alert, stands first on their own page and in the evening report, with the shift they leave and what can still be done. When somebody leaves, the game says goodbye and names the skill the shop loses.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

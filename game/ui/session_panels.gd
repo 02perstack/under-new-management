@@ -2,6 +2,7 @@ extends Node
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const Farewell=preload("res://game/ui/farewell.gd")
 const CrewMemory=preload("res://game/sim/crew_wellbeing.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const DESIGN_SIZE=Vector2(1440,900)
@@ -338,9 +339,9 @@ static func employee_voice(model, person: Dictionary) -> String:
 		if "retention commitment kept" in review.get("reasons",[]) and int(review.shift)+1==int(model.s.business.shift):
 			return L.t("You followed through. That's why I stayed.")+" "+question
 		return question
-	if int(state.get("fatigue",0))>=CrewMemory.TIRED: return L.t("I need a break before the next batch.")
-	if CrewMemory.last_decision(state)=="ignored": return L.t("I never heard back about my time off. What will change?")
-	if not notice.is_empty(): return L.t("I'm thinking of leaving. Can we talk about this shift?")
+	if notice.is_empty() and int(state.get("fatigue",0))>=CrewMemory.TIRED: return L.t("I need a break before the next batch.")
+	if notice.is_empty() and CrewMemory.last_decision(state)=="ignored": return L.t("I never heard back about my time off. What will change?")
+	if not notice.is_empty(): return L.t("I have handed in my notice. If something changes, I will think again.")
 	var history: Array=state.get("career",[])
 	if not history.is_empty():
 		var last: Dictionary=history.back()
@@ -395,7 +396,13 @@ func conversation_card(person: Dictionary, practice: String="") -> void:
 	var nameplate=note(speech,str(person.name)+"   /   "+role+"   /   "+state,UiTheme.BUTTER_TINT)
 	nameplate.add_theme_font_override("font",UiTheme.heading_font())
 	var evidence=preload("res://game/sim/people.gd").evidence_orders(host.model,person)
-	var phrase=employee_voice(host.model,person) if evidence.is_empty() else L.f("I have %d orders to flag. Can we check them together?",evidence.size())
+	var leaving: String=Farewell.notice_line(host.model,person)
+	if not leaving.is_empty():
+		var first: Label=note(briefing,leaving,UiTheme.WARN_TINT)
+		first.name="NoticeFirst"
+		first.add_theme_font_override("font",UiTheme.heading_font())
+		briefing.move_child(first,0)
+	var phrase=employee_voice(host.model,person) if evidence.is_empty() or not leaving.is_empty() else L.f("I have %d orders to flag. Can we check them together?",evidence.size())
 	# Current operational evidence and personal commitments take precedence
 	# over historical feedback. The complete assessment stays in the notes.
 	var health: Dictionary=person.get("wellbeing",{})

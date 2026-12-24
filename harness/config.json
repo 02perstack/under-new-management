@@ -250,6 +250,7 @@
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
+    "people_leaving_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
     "performance_tests.gd",
@@ -2074,6 +2075,10 @@
     },
     "failure_costs_tests.gd": {
       "pattern": "PASS: failure costs \\d+ checks: a run of bad shifts costs customers and money, one good shift ends it, and running out of money has a clear end.",
+      "count": 1
+    },
+    "people_leaving_tests.gd": {
+      "pattern": "PASS: people leaving \\d+ checks: a notice, an exhausted crew and a goodbye are said where the player looks\\.",
       "count": 1
     }
   }

@@ -31,7 +31,10 @@ static func alerts(game) -> Array[Dictionary]:
 		found.append({"category":category,"entity":"machine","index":index,"issue":issue,"name":model.station_name(model.s.stations[index])})
 	for index in model.s.workers.size():
 		var worker: Dictionary=model.s.workers[index]
-		if worker.has("departed") or not model.worker_incident_active(worker): continue
+		if worker.has("departed"): continue
+		var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
+		if not notice.is_empty() and not notice.has("commitment"): found.append({"category":"Staffing","entity":"person","index":index,"issue":"Handed in notice","name":str(worker.name)})
+		if not model.worker_incident_active(worker): continue
 		found.append({"category":"Staffing","entity":"person","index":index,"issue":"Unavailable","name":str(worker.name)})
 	for job in model.s.jobs:
 		var issue: String=alert_issue(game,job)
@@ -225,11 +228,15 @@ static func person_card(game, index: int) -> Dictionary:
 	if worker.job>=0: result.cause=L.dynamic(model.reason(model.s.jobs[worker.job]))
 	elif incident: result.cause=L.t("Temporarily unavailable after an incident.")
 	else: result.cause=L.f("No stoppage. %s.",L.t(str(worker.task)))
+	var leaving: String=preload("res://game/ui/farewell.gd").notice_line(model,worker)
+	if not leaving.is_empty():
+		result.status=L.t("Handed in notice")
+		result.cause=leaving
 	result.evidence.append(L.f("Task · %s",L.t(str(worker.task))))
 	var skills: Array=[]
 	for kind in worker.get("skills",[]): skills.append(L.t(model.TYPES[kind]))
 	if not skills.is_empty(): result.evidence.append(L.f("Skills · %s",", ".join(skills)))
-	result.owner=L.t("You (owner) assign qualified cover.") if result.stalled else L.t("No action needed.")
+	result.owner=L.t("You (owner) assign qualified cover.") if result.stalled else (L.t("No action needed.") if leaving.is_empty() else L.f("You can talk to %s.",str(worker.name)))
 	if result.stalled and int(worker.get("station",-1))>=0:
 		var station: int=worker.station
 		result.responses.append({"label":L.t("Assign qualified cover"),"action":func():
