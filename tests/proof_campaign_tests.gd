@@ -111,7 +111,7 @@ func floor_opens_clear() -> void:
 		var control: Control=essentials[name]
 		check(control.is_visible_in_tree() and viewport.grow(1).encloses(control.get_global_rect()),"%s is visible and on screen" % name)
 	check(game.hud.clock_value.text.contains("08:00") or game.hud.clock_value.text.length()>0,"clock reads")
-	check(game.mission.text.contains("Deliver") and game.mission.text.contains("minute 150"),"main promise names the order and its time")
+	check(game.mission.text.contains("Deliver") and game.mission.text.contains("10:30"),"main promise names the order and its time")
 	check(game.hud.cash_value.text.contains("9,000"),"cash is shown: "+game.hud.cash_value.text)
 	check(not game.running,"playback starts paused with a Run control")
 	# The covered share of the screen by open windows is nil, so the whole floor shows.
