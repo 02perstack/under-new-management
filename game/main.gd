@@ -417,7 +417,7 @@ func _ready() -> void:
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
 	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
-	Scorm.launch(start_workplace_case,func(): return model,set_status) # #145: a learning package opens its case
+	Scorm.launch(start_workplace_case,func(): return model,set_status,open_hazard_lesson) # #145: a learning package opens its case
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
 		refresh()
@@ -2676,6 +2676,14 @@ func start_workplace_case(source: String) -> String:
 	set_status(L.f("Workplace scenario loaded: %s",L.t(model.s.workplace.name)))
 	if shell.is_open(): shell.enter_session()
 	refresh()
+	return ""
+
+## Opens one hazard lesson by its id, for a learning package. Returns "" or why it could not.
+func open_hazard_lesson(id: String) -> String:
+	var hazards=load("res://game/ui/plant_hazard_ui.gd")
+	if hazards.find_case(id,hazards.player_cases()).is_empty(): return "This version of the game does not have that lesson."
+	if shell.is_open(): shell.enter_session()
+	hazards.show_case(self,id)
 	return ""
 
 func casual_source(challenge: String) -> Dictionary: return casual_mode.casual_source(challenge)

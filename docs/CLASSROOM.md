@@ -34,6 +34,27 @@ Rules to know:
 
 Open the package once on your platform before giving it to learners.
 
+### A hazard lesson in a learning platform
+
+Use `hazard:` and the lesson's id in place of the case file. The ids are in `Training/plant-hazards/`.
+
+```
+python -m harness.scorm hazard:machine-guarding --web <web folder> --out machine-guarding-scorm.zip
+```
+
+The platform receives "completed" after the learner's first answer, whichever it is. A hazard lesson has no score, so it never reports pass or fail. The package holds the whole game, so each one is large.
+
+## Hazard lessons with a group
+
+1. **Prepare.** Turn on **Settings → Trainer controls**. Each lesson then has **Save the facilitator guide**, with a session plan, the answers, discussion questions and sources, in English or Spanish. It contains the answers.
+2. **Play.** Each answer a learner presses is kept in the learner record on their own computer, without a score.
+3. **Collect.** Learners set their name and choose **Export learner record**. You import each file in **Cohort and course view**.
+4. **Report.** Open **Hazard training report** there. Type the client or group name, then save a page to print or a CSV with every answer. An installed brand pack adds your name and logo.
+
+The report shows each learner's first answer, and for each lesson the answer that is worth talking about. It names people, so agree first with the client and the learners who may see it.
+
+It supports site training. It does not replace training on the site's own hazards and procedures, and it does not certify anyone. No qualified person has reviewed the lessons.
+
 ## A class market on your own computer (#132)
 
 Each team runs a firm and competes for the same customers. Students join from a browser and install nothing.

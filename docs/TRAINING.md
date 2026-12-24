@@ -47,7 +47,7 @@ These work in the current source build and have automated tests. None has been t
 The lessons below are open in the game so that people can try them and comment. Each one shows its review label.
 
 - **Method modules.** Lessons in which the learner does the work: scores machines, holds a talk with a worker, builds a register, sets a reorder point or works out a net present value. The game marks the entries, explains common mistakes and ends with an unfamiliar case. Topics are mainly maintenance, safety, human performance, lean, inventory, quality and finance. Open **Learn → Method modules**.
-- **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Case files → Plant hazard lessons**.
+- **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Case files → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
 

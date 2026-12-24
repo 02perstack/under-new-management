@@ -2,6 +2,12 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## A trainer pack for the hazard lessons (23 December)
+- Each answer in a hazard lesson is kept in the learner record on your own device, without a score.
+- Trainers get a hazard training report for a client or group, as a page to print or a CSV with every answer.
+- Every hazard lesson has a facilitator guide in English and Spanish, with a session plan, the answers, discussion questions and sources.
+- A hazard lesson can be packaged for a learning platform (SCORM 1.2). It reports completion, never pass or fail.
+
 ## Clearer project pages (23 December)
 - The README shows the 3D floor and the first person view.
 - The documents no longer say that some Spanish screens show English: every screen has Spanish text and a test checks it. No native speaker has checked the wording.

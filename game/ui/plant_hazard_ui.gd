@@ -7,8 +7,12 @@ const Module=preload("res://game/sim/method_module.gd")
 const L=preload("res://game/ui/localization.gd")
 const LegalBasis=preload("res://game/sim/safety_basis.gd")
 const Lesson=preload("res://game/sim/hazard_lesson.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const Results=preload("res://game/sim/hazard_results.gd")
+const Scorm=preload("res://game/ui/scorm.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Workshop3D=preload("res://game/ui/workshop_3d.gd")
+const ReportUi=preload("res://game/ui/hazard_report_ui.gd")
 const DIR="res://Training/plant-hazards/"
 ## Lesson id -> the 3D model of the machine, thing or place it is about. Only here, not in the case files, and only where
 ## one truly fits: a lesson about people, a roster or a machine it does not describe has none.
@@ -51,8 +55,7 @@ static func model_for(id: String) -> String:
 
 ## The Spanish text when Spanish is chosen and the case gives one, else the English.
 static func text(entry: Dictionary, key: String):
-	if L.spanish() and entry.get("es",{}) is Dictionary and entry.get("es",{}).has(key): return entry.es[key]
-	return entry.get(key,"")
+	return Results.text(entry,key)
 
 static func show_list(game, from: Array=player_cases()) -> void:
 	game.clear_report_links()
@@ -82,6 +85,22 @@ static func remember(game, entry: Dictionary) -> void:
 	if answered(game,entry)==LegalBasis.version(entry): return
 	game.shell.campaign_progress.set_value("lesson_basis",str(entry.id),LegalBasis.version(entry))
 	if game.shell.campaign_progress.save(game.shell.CAMPAIGN_PROGRESS_PATH)!=OK: game.set_status(L.t("Could not save which version of this lesson you answered."))
+
+## Lesson id -> true when the latest answer is in the learner record.
+static var kept: Dictionary={}
+
+## Each answer the player presses goes to the learner record on this device, and tells a learning platform the lesson is done.
+static func keep(game, entry: Dictionary, chosen: int) -> void:
+	var record=LearnerRecord.new()
+	var note: String=record.load_record()
+	if not note.is_empty(): game.set_status(note)
+	kept[str(entry.id)]=record.add_attempt(Results.attempt(entry,entry.responses[chosen])).is_empty() and record.save_record()
+	if not kept[str(entry.id)]: game.refuse("Could not save the learner record.")
+	var sent: String=Scorm.lesson_done(str(entry.id))
+	if not sent.is_empty(): game.set_status(sent)
+
+static func trainer(game) -> bool:
+	return game.shell.settings.get_value("gameplay","trainer_controls",false) or game.has_node("WorkshopSession")
 
 ## Results already played in this session, by the lesson's own content.
 static var played: Dictionary={}
@@ -135,6 +154,7 @@ static func short_name(response: Dictionary) -> String:
 ## Between the player's choice and its result: one optional guess.
 static func ask_guess(game, id: String, chosen: int, from: Array) -> void:
 	var entry: Dictionary=find_case(id,from)
+	keep(game,entry,chosen)
 	if guesses.has(id) or not Lesson.playable(entry): return show_case(game,id,chosen,from)
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSON")
@@ -146,7 +166,7 @@ static func ask_guess(game, id: String, chosen: int, from: Array) -> void:
 			show_case(game,id,chosen,from))
 	game.report_text.text="%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),
 		L.f("Before you see the figures: which response will come out highest here?\n“%s”",[L.t(Lesson.FACTS[Lesson.shown(entry)[0]])]),
-		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: no score, and nothing is saved.")]
+		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: it is not scored or saved.")]
 	game.open_detail_report()
 	game.report_links.get_children().filter(func(part): return not part.is_queued_for_deletion())[0].grab_focus() # one press answers, with keys or a controller too
 	prepare(game,entry)
@@ -186,6 +206,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		rows=measured(entry)
 		verdict=L.t("A defensible response" if response.defensible else "Not a defensible response")
 		lines.append("%s\n%s" % [str(text(response,"label")),verdict])
+		if kept.get(id,false): lines.append(L.t("Your answer is in your learner record on this device. It has no score."))
 		lines.append("%s: %s\n%s: %s\n%s" % [L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
 		if not rows.is_empty(): lines.append("\n".join(measured_lines(entry,chosen,rows)))
 		elif Lesson.playable(entry): verdict+="\n"+L.t("Still playing the three responses. The figures appear here in a moment.")
@@ -202,6 +223,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		var lesson: Dictionary={"model":model_for(id),"title":str(text(entry,"title")),"situation":str(text(entry,"situation"))}
 		lesson.opener=game.report_link(L.t("Look at it in 3D"),func(): Workshop3D.open(game,lesson))
 	game.report_link(L.t("My notes"),func(): preload("res://game/ui/practice_journal_ui.gd").open(game,"hazard/"+id))
+	if trainer(game): game.report_link(L.t("Save the facilitator guide (contains the answers)"),func(): ReportUi.save_guides(game,[entry],"facilitator_guide_%s.md" % id))
 	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
