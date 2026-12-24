@@ -9,6 +9,12 @@ What will be in the next version. From here on, entries are grouped by version; 
 - A campaign opens with a page that says the goal, the next step, this shift's promise and where to start. Customer trust stands on the top bar and opens that page again.
 - The order ticket starts open when the shift has a goal, and gives the promise as a clock time. The shift report says why customer trust rose or fell, and why a shift did or did not count toward an expansion.
 
+## A trainer pack for the hazard lessons (23 December)
+- Each answer in a hazard lesson is kept in the learner record on your own device, without a score.
+- Trainers get a hazard training report for a client or group, as a page to print or a CSV with every answer.
+- Every hazard lesson has a facilitator guide in English and Spanish, with a session plan, the answers, discussion questions and sources.
+- A hazard lesson can be packaged for a learning platform (SCORM 1.2). It reports completion, never pass or fail.
+
 ## Clearer project pages (23 December)
 - The README shows the 3D floor and the first person view.
 - The documents no longer say that some Spanish screens show English: every screen has Spanish text and a test checks it. No native speaker has checked the wording.

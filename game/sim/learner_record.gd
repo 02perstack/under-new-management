@@ -12,6 +12,7 @@ const STATUSES=["completed","abandoned"]
 ## #33: practice (the default when absent) or an independent transfer attempt on an unfamiliar case. Only a person
 ## marks an attempt as transfer; finishing shifts never does, and a transfer score is evidence, not proof of learning.
 const EVIDENCE=["practice","transfer"]
+const HAZARD_TEXT_MAX=400
 const L=preload("res://game/ui/localization.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
@@ -148,6 +149,11 @@ static func _attempt_problem(a: Dictionary) -> String:
 	if not (h is int or h is float) or h<0 or h!=floorf(h): return "bad hints_used" # JSON numbers load as floats
 	if not a.get("reflection","") is String or a.get("reflection","").length()>REFLECTION_MAX: return "bad reflection"
 	if not a.get("achievements",[]) is Array: return "achievements must be a list"
+	if a.has("hazard"): # an answer to a hazard lesson (hazard_results.gd)
+		var answer=a.hazard
+		if not answer is Dictionary or not answer.get("defensible") is bool: return "bad hazard answer"
+		for k in ["lesson","title","response","label"]:
+			if not answer.get(k) is String or answer[k].is_empty() or answer[k].length()>HAZARD_TEXT_MAX: return "bad hazard answer"
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
@@ -176,11 +182,15 @@ const PAGE_ATTEMPTS=15
 
 ## The completion record of one learner record, as lines of text and as a printable page with the same content.
 static func completion_record(record: Dictionary) -> Dictionary:
-	var done: Array=record.attempts.filter(func(a): return a.status=="completed")
+	var answers: Array=record.attempts.filter(func(a): return a.has("hazard")) # listed apart: an answer is not a finished case
+	var done: Array=record.attempts.filter(func(a): return a.status=="completed" and not a.has("hazard"))
 	var cases:={}
 	for a in done: cases[a.scenario]=true
 	var title: String="Completion record · %s" % (record.display_name if not record.display_name.is_empty() else "learner "+str(record.learner_id).left(6))
-	var summary: String="%d completed attempts of %d different cases. %d incomplete attempts are not counted." % [done.size(),cases.size(),record.attempts.size()-done.size()]
+	var summary: String="%d completed attempts of %d different cases. %d incomplete attempts are not counted." % [done.size(),cases.size(),record.attempts.size()-answers.size()-done.size()]
+	var hazards:={}
+	for a in answers: hazards.get_or_add(a.hazard.title,[]).append(a)
+	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"defensible" if hazards[name][0].hazard.defensible else "not defensible",hazards[name].size()])
 	var rows: Array=done.slice(-PAGE_ATTEMPTS).map(func(a): return [a.scenario,str(int(a.get("scenario_version",1))),str(a.get("finished","")).left(10),
 		"not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score),
 		"not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)])
@@ -195,11 +205,13 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
 	lines.append("Concepts practised")
 	lines.append_array(practised)
+	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
 	lines.append_array(transfer)
 	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [Report.escape(notice),Report.escape(summary)]]
 	if done.size()>rows.size(): body.append("<p>%d earlier attempts are not listed.</p>" % (done.size()-rows.size()))
 	body.append(table(heads,rows))
 	body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
+	if not lessons.is_empty(): body.append("<h2>Hazard lessons answered</h2><ul>"+"".join(lessons.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
 	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))
 	return {"text":"\n".join(lines),"html":printable(title,body)}
 
@@ -232,5 +244,5 @@ static func table(heads: Array, rows: Array) -> String:
 	return out+"</tbody></table>"
 
 ## One A4 page for a browser to print. `body` is already escaped HTML.
-static func printable(title: String, body: Array) -> String:
-	return '<!doctype html><html lang="en"><meta charset="utf-8"><title>%s</title><style>@page{size:A4;margin:12mm}body{font:11px/1.35 system-ui,sans-serif;color:#193836;max-width:180mm;margin:auto;font-variant-numeric:tabular-nums}h1{font-size:17px;border-bottom:3px solid #d98b39}h2{font-size:13px;margin:8px 0 4px;break-after:avoid}table{border-collapse:collapse;width:100%%}th,td{border:1px solid #9eb4ad;padding:2px 5px;text-align:left;overflow-wrap:anywhere}th{background:#dcebe4}tr:nth-child(even){background:#f5f7ef}tr,svg{break-inside:avoid}svg{width:100%%;height:auto}@media screen{body{font-size:15px;padding:3vw}th,td{padding:6px}h1{font-size:24px}h2{font-size:19px}}</style><main><h1>%s</h1>%s</main></html>' % [Report.escape(title),Report.escape(title),"\n".join(body)]
+static func printable(title: String, body: Array, lang: String="en") -> String:
+	return '<!doctype html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>@page{size:A4;margin:12mm}body{font:11px/1.35 system-ui,sans-serif;color:#193836;max-width:180mm;margin:auto;font-variant-numeric:tabular-nums}h1{font-size:17px;border-bottom:3px solid #d98b39}h2{font-size:13px;margin:8px 0 4px;break-after:avoid}table{border-collapse:collapse;width:100%%}th,td{border:1px solid #9eb4ad;padding:2px 5px;text-align:left;overflow-wrap:break-word}th{background:#dcebe4}tr:nth-child(even){background:#f5f7ef}tr,svg{break-inside:avoid}svg{width:100%%;height:auto}@media screen{body{font-size:15px;padding:3vw}th,td{padding:6px}h1{font-size:24px}h2{font-size:19px}}</style><main><h1>%s</h1>%s</main></html>' % [lang,Report.escape(title),Report.escape(title),"\n".join(body)]
