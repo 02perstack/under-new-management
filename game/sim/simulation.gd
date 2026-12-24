@@ -8,6 +8,7 @@ const SiteAreas=preload("res://game/sim/site_areas.gd")
 const Practice=preload("res://game/sim/supervised_practice.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
 const ShiftProblems=preload("res://game/sim/shift_problems.gd")
+const WaitCauses=preload("res://game/sim/wait_causes.gd")
 const FlowMetrics=preload("res://game/sim/flow_metrics.gd")
 const ScenarioTimeline=preload("res://game/sim/scenario_timeline.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
@@ -4361,6 +4362,7 @@ static func systems() -> Array[Dictionary]:
 		{name="scenario timeline",valid=func(st): return ScenarioTimeline.valid_state(st,SHIFT_LENGTH)},
 		{name="chapter",valid=func(st): return Chapters.valid_state(st)},
 		{name="shift problem",valid=func(st): return ShiftProblems.valid_state(st),advance=func(sim): ShiftProblems.advance(sim)},
+		{name="wait record",valid=func(st): return WaitCauses.valid_state(st),advance=func(sim): WaitCauses.advance(sim)},
 		{name="warehouse",valid=func(st): return Warehouse.valid_state(st,MAX_SITE_SIZE,SHIFT_LENGTH)},
 		{name="shipping",valid=func(st): return Shipping.valid_state(st,SHIFT_LENGTH)},
 		{name="safety incident",valid=func(st): return SafetyIncidents.valid_state(st,SHIFT_LENGTH,MAX_SITE_SIZE)},

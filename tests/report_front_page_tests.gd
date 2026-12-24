@@ -44,7 +44,7 @@ func run() -> void:
 	await no_material()
 	await tools()
 	await door()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","The record does not say why.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
@@ -167,7 +167,7 @@ func working_shop() -> void:
 	var why: String=game.session_panels.comparison.get_node("ShiftCause").text
 	var waits: Dictionary=Insights.late_waits(game.model)
 	check(waits[1]>waits[0] and waits[1]>waits[2],"the late orders' own records put Assembly first: "+str(waits))
-	check(why.begins_with("Late orders lost most time before Assembly: ") and why.contains("Try next: Save a copy, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
+	check(why.begins_with("Late orders waited for Assembly while other orders had it: ") and why.contains("still walking there") and why.contains("Try next: Save a copy, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
 	# The advice has to be worth trying: the same shift with Assembly beside Cutting keeps more promises.
 	better.place(1,Vector2i(1,5),1)
 	for minute in better.shift_limit(): better.tick()
@@ -175,7 +175,9 @@ func working_shop() -> void:
 	# ACC-4983: the pause for a late delivery names the order and its step, from the same record.
 	var pause: String=Insights.arrived_late(game.model)
 	check(pause.begins_with("Order ") and pause.contains(" late.") and pause.contains("It lost most time before "),"the late order and where it lost its time: "+pause)
-	for job in game.model.s.jobs: job.trace=[]
+	for job in game.model.s.jobs:
+		job.trace=[]
+		job.erase("held")
 	check(not Insights.arrived_late(game.model).contains("lost most time"),"without a record the pause blames no step")
 	check(Insights.late_waits(game.model).is_empty() and not Insights.cause(game.model).contains("lost most time"),"without a record no step is blamed")
 
