@@ -1191,6 +1191,9 @@ func show_learner_record() -> void:
 		if a.has("hazard"):
 			lines.append("%s: %s. %s" % [a.hazard.title,a.hazard.label,"Defensible" if a.hazard.defensible else "Not defensible"])
 			continue
+		if a.has("lesson"):
+			lines.append("%s (%s): %s, %s" % [a.lesson.title,LearnerRecord.LESSON_KINDS[a.lesson.kind],a.lesson.result,str(a.get("finished","")).left(10)])
+			continue
 		var process: String="not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)
 		var outcome: String="not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score)
 		lines.append("%s (%s): game outcome %s | process score %s | hints %d | competency %s" % [a.scenario,a.status,outcome,process,int(a.get("hints_used",0)),"verified by "+str(a.competency.verified_by) if a.competency.verified else "not verified"])
@@ -1207,7 +1210,7 @@ func show_learner_record() -> void:
 	report_link(L.t("Cohort and course view (instructor)"),show_cohort_view)
 	report_link(L.t("Curriculum tracks"),show_curriculum)
 	report_link(L.t("Calibration fit report"),show_calibration)
-	report_link("Back to shift results",show_report)
+	if main.model.shift_ended(): report_link("Back to shift results",show_report)
 	main.report_text.text="\n".join(lines)
 	open_detail_report()
 
@@ -1315,7 +1318,7 @@ func show_cohort_view() -> void:
 	for r in printable.values():
 		var learner: Dictionary=r
 		report_link(L.f("Completion record for %s",r.display_name if not r.display_name.is_empty() else r.learner_id.left(6)),func(): show_completion_record(learner,show_cohort_view))
-	report_link("Back to shift results",show_report)
+	if main.model.shift_ended(): report_link("Back to shift results",show_report)
 	main.report_text.text="
 ".join(lines)
 	open_detail_report()

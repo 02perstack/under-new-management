@@ -17,6 +17,7 @@ const Exchange=preload("res://game/ui/document_exchange.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const Journal=preload("res://game/sim/practice_journal.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
 
@@ -221,9 +222,12 @@ static func render(ctx: Dictionary) -> void:
 		if checking:
 			check_answer(ctx,response)
 			return
+		var before: String=Rubric.evaluate(m,Modules.book(model,str(m.id)),lang()).status
 		var result: Dictionary=Modules.attempt(model,m,str(s.id),response,lang())
 		var unsaved: String=Journal.practise(str(m.id),str(s.id),Modules.book(model,str(m.id)).attempts.back().metrics) if not result.has("error") and answered(response) else ""
-		if unsaved=="" and Rubric.evaluate(m,Modules.book(model,str(m.id)),lang()).status=="passed": unsaved=Journal.practise(str(m.id),"passed")
+		var now: String=Rubric.evaluate(m,Modules.book(model,str(m.id)),lang()).status
+		if unsaved=="" and now=="passed": unsaved=Journal.practise(str(m.id),"passed")
+		if unsaved=="" and now!=before and now!="pending": unsaved=LearnerRecord.keep_lesson("module",str(m.id),Text.pick(m.title,"en"),"passed" if now=="passed" else "not passed yet")
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		if not result.has("error"): result.rivals=Module.compared(m,str(s.id),response,lang())
 		show_result(ctx,feedback,result)

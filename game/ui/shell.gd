@@ -417,7 +417,7 @@ static func unfinished(state: Dictionary) -> String:
 const DOORS=[
 	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
 	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
-	["Train others","Workshop cases","Workshop cases for a facilitated session."],
+	["Train others","Workshop cases","Workshop cases, learner records and results."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
 
 ## The mark that tells a new player where to begin (#318).
@@ -465,6 +465,9 @@ func open_door(id: String) -> void:
 		"Train others":
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
+			add_mode("Learner record","The lessons and cases finished on this device, with a completion record to print.",func(): open_learning(func(_game): game.report_dialogs.show_learner_record(),"Train others"))
+			add_mode("Cohort and course view (instructor)","Import learners' records, then see results, completion records and the hazard report.",func(): open_learning(func(_game): game.report_dialogs.show_cohort_view(),"Train others"))
+			add_mode("Team results (class comparison)","Compare the result files of several teams.",func(): open_learning(func(_game): game.report_dialogs.show_team_results(),"Train others"))
 		"Create":
 			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
 			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
@@ -487,16 +490,16 @@ func recommend(card: Button) -> void:
 	add_start_here(card)
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
-func open_learning(show: Callable) -> void:
+func open_learning(show: Callable, door: String="Learn") -> void:
 	var in_session: bool=session_open
 	enter_session()
-	# Back from here is the Learn door, not the floor of whichever game was last open (#1222).
+	# Back from here is the door it came from, not the floor of whichever game was last open (#1222).
 	game.inspector_history.clear()
 	game.inspector_history.push(game,func():
 		session_open=in_session
-		open_door("Learn")
+		open_door(door)
 		return menu_box.get_child(0) as Control)
-	game.inspector_history.entries.back().caption="Back to Learn"
+	game.inspector_history.entries.back().caption="Back to "+door
 	show.call(game)
 
 func open_casual_start() -> void:
