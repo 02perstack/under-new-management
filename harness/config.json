@@ -419,6 +419,7 @@
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
+    "true_causes_tests.gd",
     "turnaround_plan_tests.gd",
     "ui_restyle_tests.gd",
     "ui_tests.gd",
@@ -2054,6 +2055,10 @@
     },
     "campaign_brief_tests.gd": {
       "pattern": "PASS: campaign brief \\d+ checks: the goal, the next step and customer trust stay in view",
+      "count": 1
+    },
+    "true_causes_tests.gd": {
+      "pattern": "PASS: true causes \\d+ checks: the report names the fault that held late orders up",
       "count": 1
     }
   }

@@ -29013,5 +29013,42 @@
     ],
     "dependencies": [],
     "next_action": "A native Spanish reader must check the new lines."
+  },
+  {
+    "id": "ACC-5203",
+    "description": "The shift report names what really held late orders up, also when it was put right before the shift ended",
+    "acceptance": "true_causes_tests.gd causes(): a repaired breakdown, a planned stop, an absence and late stock are each named, with no advice about walking; a wait that is at least one third walking still says so; an order book without the record says that the cause is not known. records(): damaged records are refused.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/wait_causes.gd",
+      "game/ui/report_insights.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/true_causes_tests.gd",
+      "tests/report_front_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The one third share for walking advice is a chosen value; a lean practitioner should check it."
+  },
+  {
+    "id": "ACC-5204",
+    "description": "A paid overnight service and an announced maintenance stop really service the machine",
+    "acceptance": "true_causes_tests.gd service(): Have it done tonight opens the next shift with wear 0, an announced stop ends with wear 0, and a breakdown after the service is told in the evening report with its time.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/shift_problems.gd",
+      "game/ui/shift_problem_card.gd"
+    ],
+    "tests": [
+      "tests/true_causes_tests.gd",
+      "tests/shift_problems_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]
