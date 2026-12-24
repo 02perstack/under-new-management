@@ -123,6 +123,7 @@ const TEMPLATES=[
 	"The business has moved to %s (%d × %d tiles).",
 	"Lot %d of %s put away in the parts store.",
 	"Customer demand %s: %d orders this shift%s.",
+	"Customers are leaving: %d orders this shift, and each one that is late costs you %s.",
 	"Shift %d starts in %s. Customer trust %d/6.",
 	"%s was certified to operate %s equipment.",
 	"%s %sbound truck arrived with %d pallet(s).",

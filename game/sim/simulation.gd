@@ -278,7 +278,25 @@ func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false
 ## about eight kept a missed shift's backlog, and every later delivery late, for the rest of the run. Demand is decided before the new orders are opened.
 const DEMAND_LEVELS={"strong":{"orders":9,"order_percent":4,"bid_percent":4},
 	"steady":{"orders":8,"order_percent":0,"bid_percent":0},
-	"weak":{"orders":6,"order_percent":0,"bid_percent":-4}}
+	"weak":{"orders":6,"order_percent":0,"bid_percent":-4},
+	"leaving":{"orders":5,"order_percent":0,"bid_percent":-8}}
+## G-090: this many shifts in a row below the delivery target and customers leave: fewer orders, and each order of such a
+## shift that misses its promise costs a credit by difficulty (service_agreement.gd pays it once). One shift on target ends it.
+const LEAVING_AFTER=3
+const LEAVING_CREDIT=[100,250,400]
+
+## Closed shifts in a row, the latest first, that missed the delivery target. The history keeps five.
+func missed_in_a_row() -> int:
+	var count: int=0
+	for shift in s.get("business",{}).get("history",[]):
+		if int(shift.get("on_time",0))>=delivery_target(): break
+		count+=1
+	return count
+
+func leaving_credit() -> int: return LEAVING_CREDIT[int(s.get("business",{}).get("difficulty",1))]
+
+## Orders the next shift brings at this level. There is always one to spare above the target, so that a bad run can end.
+func demand_orders(level: String) -> int: return maxi(int(DEMAND_LEVELS[level].orders),delivery_target()+1)
 
 func demand_level() -> String:
 	if not is_business(): return "steady"
@@ -288,7 +306,7 @@ func demand_level() -> String:
 	var last: int=int(history[0].get("on_time",0))
 	var trust: int=int(business.get("trust",0))
 	if trust>=4 and last>=8 and open_orders()==0: return "strong"
-	if last<delivery_target(): return "weak"
+	if last<delivery_target(): return "leaving" if is_campaign() and missed_in_a_row()>=LEAVING_AFTER else "weak"
 	return "steady"
 
 func configure_contract(first: int, count: int=8) -> void:
@@ -305,6 +323,7 @@ func configure_contract(first: int, count: int=8) -> void:
 		job.price=roundi((820+business.sector*180+job.spec*130)*(100+order_percent)/100.0)
 		job.material=160+business.sector*45+job.spec*35
 		job.due=shift_start()+86+slot*20+business.sector*8 if slot<8 else shift_start()+SHIFT_LENGTH
+		if business.get("demand_level","")=="leaving": job.breach_credit=leaving_credit()
 		if business.has("product_plan"): configure_product(job)
 		if s.has("finance"):
 			var terms: Dictionary=CUSTOMER_TERMS[business.get("customer_terms",0)]
@@ -1889,8 +1908,9 @@ func next_business_shift() -> String:
 		s[key]=0
 	begin_shift_finances()
 	business.demand_level=demand_level()
-	var orders: int=int(DEMAND_LEVELS[business.demand_level].orders)
-	if business.demand_level!="steady":
+	var orders: int=demand_orders(business.demand_level)
+	if business.demand_level=="leaving": log_f("Customers are leaving: %d orders this shift, and each one that is late costs you %s.",[orders,dollars(leaving_credit())])
+	elif business.demand_level!="steady":
 		log_event("Customer demand %s: %d orders this shift%s." % [business.demand_level,orders," at 4% better prices" if business.demand_level=="strong" else " after late deliveries"])
 	var first: int=s.jobs.size()
 	var carried: int=open_orders()

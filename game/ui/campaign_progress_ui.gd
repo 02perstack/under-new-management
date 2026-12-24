@@ -41,6 +41,20 @@ static func trust_line(model) -> String:
 	if outlook.to==outlook.from: return L.f("Customer trust stays at %d of 6: %s.",[outlook.to,why])
 	return L.f("Customer trust falls from %d to %d of 6: %s.",[outlook.from,outlook.to,why])
 
+## G-090: a run of bad shifts, said before it costs customers and while it does; "" without one.
+static func crisis_line(model) -> String:
+	if not model.is_campaign() or not model.s.has("business"): return ""
+	var target: int=model.delivery_target()
+	var credit: String=L.money(model.leaving_credit())
+	if not model.shift_ended():
+		if model.s.business.get("demand_level","")!="leaving": return ""
+		return L.f("Customers are leaving. Each new order that is late costs you %s. %d orders on time end it.",[credit,target])
+	if model.on_time()>=target: return ""
+	var missed: int=model.missed_in_a_row()+1
+	if missed<model.LEAVING_AFTER-1: return ""
+	if missed==model.LEAVING_AFTER-1: return L.f("That is %d shifts in a row below %d orders on time. After one more, customers leave and claim %s for every late order.",[missed,target,credit])
+	return L.f("Customers are leaving. The next shift brings %d orders, and each one that is late costs you %s. A shift with %d orders on time ends it.",[model.demand_orders("leaving"),credit,target])
+
 ## Why the closed shift did or did not count toward the expansion that is being built; "" without one.
 static func qualifying_line(model) -> String:
 	var left: int=int(model.s.business.project)
@@ -93,7 +107,7 @@ static func show_brief(game) -> void:
 	panels.briefing.show()
 	var lines: Array[String]=[
 		L.t("YOUR GOAL")+"\n"+L.t("Win the district contract. Open Electrical assembly, then Industrial equipment, and then deliver the contract."),
-		L.t("NEXT STEP")+"\n"+next_step(model)+" "+L.f("Customer trust is %d of 6.",int(business.trust)),
+		(crisis_line(model)+"\n\n" if crisis_line(model)!="" else "")+L.t("NEXT STEP")+"\n"+next_step(model)+" "+L.f("Customer trust is %d of 6.",int(business.trust)),
 		L.t("THIS SHIFT")+"\n"+game.chapter_commitment(brief)+" "+trust_line(model),
 		L.t("WHERE TO START")+"\n"+L.t(brief.bridge)+" "+L.t(brief.plan)]
 	game.report_text.text="\n\n".join(lines)

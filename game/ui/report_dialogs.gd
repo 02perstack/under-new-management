@@ -1583,7 +1583,10 @@ func append_campaign_results(lines: Array[String]) -> void:
 
 
 func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> void:
-	lines.push_front(L.f("CASH SHORTFALL / %s below zero",L.money_cents(absf(main.model.s.cash))))
+	if recovery=="closed":
+		lines.push_front(L.t("THE BUSINESS HAS FAILED")+"\n"+L.f("The shift ended with cash %s below zero, and on %s nobody lends you more. This campaign cannot go on from here.",[L.money_cents(absf(main.model.s.cash)),L.t(Model.DIFFICULTIES[2])])
+			+"\n"+L.t("Replay this shift with another plan, load an earlier save, or start a new campaign."))
+	else: lines.push_front(L.f("CASH SHORTFALL / %s below zero",L.money_cents(absf(main.model.s.cash))))
 	if recovery=="bridge":
 		lines.insert(1,L.f("Request the one-time %s bridge. Surplus cash repays it on later shift advances.",L.money(Model.BRIDGE_AMOUNT)))
 		main.session_panels.pin_report_action(report_link("Request emergency bridge",func():
@@ -1602,11 +1605,11 @@ func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> vo
 		)
 		plan_link.tooltip_text=L.t("The lender covers the deficit plus a reserve, repaid from surplus cash at shift close. Customer trust drops by 1.")
 		main.session_panels.pin_report_action(plan_link)
-	else:
-		lines.insert(1,"The campaign cannot advance with negative cash. Choose a recovery action below.")
 	if not main.opening_shift.is_empty():
-		report_link("Replay from shift opening",func(): main.workshop_guide.confirm_launch("Replay the same starting conditions?",main.restart))
+		var again: Button=report_link("Replay from shift opening",func(): main.workshop_guide.confirm_launch("Replay the same starting conditions?",main.restart))
+		if recovery=="closed": main.session_panels.pin_report_action(again)
 	report_link("Load an earlier save",func(): main.open_save_panel(false))
+	if recovery=="closed": report_link("Start a new campaign",main.shell.open_campaign)
 	report_link("Return to title",main.shell.open_title)
 
 
@@ -1802,8 +1805,9 @@ func show_report() -> void:
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
-		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model)]).strip_edges())
-	var warning: String=Insights.before_next_shift(main.model)
+		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model)]).strip_edges())
+	var failed: bool=main.session_ended() and main.model.campaign_cash_blocker()=="closed" # G-104: nothing may point at a next shift
+	var warning: String="" if failed else Insights.before_next_shift(main.model)
 	var order_link: Button=null
 	if not warning.is_empty():
 		head.append(warning)
@@ -1841,8 +1845,8 @@ func show_report() -> void:
 		main.report_links.move_child(step_link,0)
 		if step.earned: main.session_panels.pin_report_action(step_link)
 	if main.session_ended():
-		main.session_panels.shift_verdict(Insights.verdict(main.model,main.ghost),Insights.cause(main.model))
-		ShiftProblemCard.show(main)
+		main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
+		if not failed: ShiftProblemCard.show(main)
 	fold_tools()
 	var not_offered: String=ReplayQuestion.why_not(main)
 	if not not_offered.is_empty(): lines.append(not_offered)

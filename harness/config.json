@@ -124,6 +124,7 @@
     "extension_ui_tests.gd",
     "fabrication_tests.gd",
     "factory_edit_tests.gd",
+    "failure_costs_tests.gd",
     "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
@@ -2069,6 +2070,10 @@
     },
     "lesson_record_tests.gd": {
       "pattern": "PASS: lesson record \\d+ checks: finished lessons reach the learner record and the completion record",
+      "count": 1
+    },
+    "failure_costs_tests.gd": {
+      "pattern": "PASS: failure costs \\d+ checks: a run of bad shifts costs customers and money, one good shift ends it, and running out of money has a clear end.",
       "count": 1
     }
   }

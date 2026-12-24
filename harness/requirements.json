@@ -29164,5 +29164,43 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5706",
+    "description": "A run of shifts below the delivery target costs customers and money, and the player is told first",
+    "acceptance": "failure_costs_tests.gd: the third miss in a row brings fewer orders with a credit for each late one, the report and the brief warn one shift earlier, and one shift on target ends it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/failure_costs_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The sizes of the credit and of the lost demand are chosen values, not measured ones."
+  },
+  {
+    "id": "ACC-5707",
+    "description": "Money below zero is plain to see, stops the clock once, and a failed business is told as an ending",
+    "acceptance": "failure_costs_tests.gd and campaign_cash_ui_tests.gd: the sign stands before the currency, the cash chip changes, the clock stops once a shift, and on Hard the report says the business has failed and offers no next shift.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/failure_costs_tests.gd",
+      "tests/campaign_cash_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

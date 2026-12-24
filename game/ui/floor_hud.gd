@@ -1710,6 +1710,10 @@ func sync() -> void:
 	if light!="day" and not compact: clock_caption.text+=" · "+L.t({"night":"NIGHT","dusk":"EVENING","dawn":"DAWN"}[light])
 	clock_value.get_parent().get_parent().tooltip_text=L.f("%s · %s",[L.date_label(clock),L.t("Shift clock")])
 	cash_value.text=L.money(int(host.model.s.cash))
+	var cash_chip: Control=cash_value.get_parent().get_parent()
+	if host.model.s.cash<0: cash_chip.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.WARN_TINT,12,UiTheme.WARN_INK,2,0))
+	else: cash_chip.remove_theme_stylebox_override("panel")
+	cash_value.add_theme_color_override("font_color",UiTheme.INK if host.model.s.cash>=0 else UiTheme.WARN_INK)
 	if change_marker==null:
 		change_marker=ChangeMarker.new(func(): return host.model,host.iso)
 		host.ui.add_child(change_marker)
