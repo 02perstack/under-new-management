@@ -1,6 +1,13 @@
 # Changelog
 
-Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
+Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so older entries are grouped by theme, not by version. Each older entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
+
+## Unreleased
+
+What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
+
+- A campaign opens with a page that says the goal, the next step, this shift's promise and where to start. Customer trust stands on the top bar and opens that page again.
+- The order ticket starts open when the shift has a goal, and gives the promise as a clock time. The shift report says why customer trust rose or fell, and why a shift did or did not count toward an expansion.
 
 ## Clearer project pages (23 December)
 - The README shows the 3D floor and the first person view.

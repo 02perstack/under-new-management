@@ -1787,6 +1787,8 @@ func show_report() -> void:
 	if main.session_ended() and not practised.is_empty(): lines.append(L.f("Concepts practised: %s",", ".join(practised)))
 	report_navigation_link(L.t("How these numbers are worked out"),show_report,show_arithmetic)
 	var head: Array[String]=[Insights.headline(main.model)]
+	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
+		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model)]).strip_edges())
 	var warning: String=Insights.before_next_shift(main.model)
 	var order_link: Button=null
 	if not warning.is_empty():

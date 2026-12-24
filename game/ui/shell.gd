@@ -1173,6 +1173,7 @@ func refuse(text: String) -> void:
 func launch(origin: int, sandbox: bool) -> void:
 	enter_session()
 	game.launch_business(origin,sandbox)
+	if not sandbox: game.CampaignProgressUI.show_brief(game)
 
 func enter_session() -> void:
 	session_open=true

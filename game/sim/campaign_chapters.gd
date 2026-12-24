@@ -147,8 +147,8 @@ static func brief(model) -> Dictionary:
 	return {
 		"id":current.kind,"title":definition[0],"description":briefing,"bridge":BRIDGES[current.kind],
 		"primary_id":primary.id,"mastery_id":mastery.id,
-		"commitment":"Deliver %s by shift minute %d, with %d orders on time." % [
-			primary.name,primary.due-model.shift_start(),model.delivery_target()],
+		"commitment":"Deliver %s by %s, with %d orders on time." % [
+			primary.name,model.clock_at(primary.due),model.delivery_target()],
 		"mastery":mastery_goal,
 		# #1004: the parts of the English lines above, so a screen can compose them in the player's language.
 		"intro":definition[1],"plan":definition[4],"extra":briefing.trim_prefix(definition[1]+" "+definition[4]).strip_edges(),
@@ -174,6 +174,25 @@ static func result(model) -> Dictionary:
 		"mastery_evidence":condition.evidence,
 		"recorded":model.s.business.chapters.best.get(current.kind,0),
 	}
+
+## What closing this shift does to customer trust, by the rule next_business_shift applies: {"state","from","to","reasons"}.
+## `state` is "open" while the shift can still go either way, then "kept" or "missed"; each reason is [template, arguments].
+static func trust_outlook(model) -> Dictionary:
+	var business: Dictionary=model.s.business
+	var from: int=int(business.get("trust",0))
+	var ended: bool=model.shift_ended()
+	var target: int=model.delivery_target()
+	var reasons: Array=[]
+	var kept: bool=model.on_time()>=target
+	if enabled(model):
+		var primary: Dictionary=model.s.jobs[business.chapters.current.first_order]
+		kept=kept and on_time(primary)
+		if primary.status=="Delivered" and not on_time(primary): reasons.append(["%s was late",[primary.name]])
+		elif primary.status!="Delivered" and (ended or model.s.minute>primary.due): reasons.append(["%s was not delivered on time",[primary.name]])
+	if ended and model.on_time()<target: reasons.append(["%d of the %d orders you need were on time",[model.on_time(),target]])
+	if ended and enabled(model) and model.s.cash<business.get("bridge_due",0): reasons.append(["the cash does not cover the bridge loan",[]])
+	var state: String="missed" if not reasons.is_empty() else ("kept" if kept else "open")
+	return {"state":state,"from":from,"to":clampi(from+(1 if state=="kept" else -1),0,6),"reasons":reasons}
 
 static func mastery_condition(model, secondary: Dictionary) -> Dictionary:
 	var business: Dictionary=model.s.business

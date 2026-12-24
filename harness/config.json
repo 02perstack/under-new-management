@@ -57,6 +57,7 @@
     "calendar_tests.gd",
     "calibration_fit_tests.gd",
     "callout_text_tests.gd",
+    "campaign_brief_tests.gd",
     "campaign_cash_ui_tests.gd",
     "campaign_chapters_tests.gd",
     "campaign_end_to_end_functioning_tests.gd",
@@ -2049,6 +2050,10 @@
     },
     "lazy_plans_tests.gd": {
       "pattern": "PASS: lazy plans \\d+ checks: ACC-5090 ACC-5091",
+      "count": 1
+    },
+    "campaign_brief_tests.gd": {
+      "pattern": "PASS: campaign brief \\d+ checks: the goal, the next step and customer trust stay in view",
       "count": 1
     }
   }
