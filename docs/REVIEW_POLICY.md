@@ -2,9 +2,9 @@
 
 **For trainers, subject experts and lesson authors.** What the labels "draft", "not reviewed" and "reviewed" mean in this project, and who may apply them.
 
-**Today no lesson has been reviewed by a qualified person.** If you could review one, please [open an issue](https://github.com/02perstack/under-new-management/issues/new/choose) and say what you are qualified to check.
+**Today no lesson has been reviewed by a qualified person.** If you could review one, please comment on the list that fits you: [safety lessons (#1411)](https://github.com/02perstack/under-new-management/issues/1411), [role days (#1412)](https://github.com/02perstack/under-new-management/issues/1412) or [method lessons (#1413)](https://github.com/02perstack/under-new-management/issues/1413).
 
-Status: approved by the project owner on 16 December 2026. Where `docs/METHOD_MODULES.md` or
+Status: approved by the project owner on 16 December 2026; the rule on closing issues changed on 23 December 2026. Where `docs/METHOD_MODULES.md` or
 `docs/planning/college-level-standard.md` disagree with this policy, this policy applies.
 
 ## Principle
@@ -37,8 +37,8 @@ This policy changes *when* expert review happens, not whether the label is hones
 ## What does not change
 
 - The `review.state` field is set to `reviewed` only with a real reviewer's name and date.
-- No issue is closed by hand as done. Human-gated issues stay open until the named person signs off.
-- One exception: a method nobody has started may be closed as not planned and listed in its epic's method catalogue. It reopens and links back to the epic when work on it starts.
+- An open issue means work to do. When a lesson, a role day or a hazard case is built and only an outside review is left, its issue closes and the review moves to [#1411](https://github.com/02perstack/under-new-management/issues/1411), [#1412](https://github.com/02perstack/under-new-management/issues/1412) or [#1413](https://github.com/02perstack/under-new-management/issues/1413). The closing note says it was built, not reviewed. An item is ticked there only with a real reviewer's name and date.
+- An issue with a criterion that is not met stays open, unless the owner postpones it. Postponed work is closed as not planned and listed in [#1414](https://github.com/02perstack/under-new-management/issues/1414). It reopens when work on it starts. A draft alone reopens nothing.
 - Releases stay with the owner.
 - Every change still goes through the merge gate, and central files stay single-writer.
 
@@ -46,4 +46,5 @@ This policy changes *when* expert review happens, not whether the label is hones
 
 1. **Sources (decided):** university or recognised professional institute level, as in rule 1 above.
 2. **Shipping (decided):** tier 2 content ships before review, labelled and cited.
-3. **Reviewers (open):** not yet named. Until a reviewer is recorded, the label stays on.
+3. **Issues (decided 23 December 2026):** outside reviews are tracked in three lists, not in one open issue per lesson.
+4. **Reviewers (open):** not yet named. Until a reviewer is recorded, the label stays on.

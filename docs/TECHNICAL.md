@@ -12,7 +12,7 @@ Under New Management is a single-player simulation in Godot 4.7.2 and GDScript, 
 | Tests | About 400 headless Godot suites (65,000 more lines) and unit tests for the harness itself |
 | Traceability | A [requirement list](../harness/requirements.json) of over 1,400 rows. Each row names its acceptance check, its tests and whether it is implemented or open |
 | CI | [GitHub Actions](../.github/workflows): the suites run across eight machines, then Windows and web packages are built and the web build is tested in Chrome |
-| Languages | English, a Spanish pilot and installable translation packs |
+| Languages | English, Spanish and installable translation packs |
 | Platform | Windows and browser exports from one code base. Neither has been published yet |
 
 ## Architecture

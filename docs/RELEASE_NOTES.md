@@ -29,7 +29,7 @@ This is not a release. Nothing has been published, and no check on the [version 
 
 **Everywhere**
 - Three save slots, an autosave, a backup copy, portable saves and a problem report file.
-- English and a Spanish pilot. Keyboard and mouse.
+- English and Spanish (no native speaker has checked the Spanish). Keyboard and mouse.
 
 ## Saves from earlier versions
 The aim, approved by the owner on 19 December 2026 ([#1023](https://github.com/02perstack/under-new-management/issues/1023)): every save keeps loading in later versions. What the tests show today:

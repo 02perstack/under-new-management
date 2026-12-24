@@ -28,7 +28,7 @@
 ## Partly covered
 
 - **Controller:** `tests/controller_tests.gd` injects controller button events. That is not a physical controller. The V1 claim is keyboard and mouse only ([known limitations](KNOWN_LIMITATIONS.md)).
-- **Spanish:** a pilot not yet verified by the owner (the Spanish reviewer under the [review policy](REVIEW_POLICY.md)). Some screens still show English.
+- **Spanish:** every screen has Spanish text, and a test fails when one is missing. The owner, who is the Spanish reviewer under the [review policy](REVIEW_POLICY.md), has not verified it yet.
 
 ## Gaps (not built or not verified)
 

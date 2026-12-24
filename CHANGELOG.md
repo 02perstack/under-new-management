@@ -2,6 +2,11 @@
 
 Under New Management: A Matter of Process (formerly Work in Motion) is a development preview. There are no published releases and no release dates, so entries are grouped by theme, not by version. Each entry names the merged pull request (#number). The current source version string is `build20-dev`. Release notes for the current source are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md); earlier builds are in [docs/archive](docs/archive/RELEASE_NOTES_BUILDS10-17.md).
 
+## Clearer project pages (23 December)
+- The README shows the 3D floor and the first person view.
+- The documents no longer say that some Spanish screens show English: every screen has Spanish text and a test checks it. No native speaker has checked the wording.
+- Work that is built and only waits for an outside review moved from one open issue each to three review lists (#1411, #1412, #1413). Postponed work is listed in #1414. The review policy says how this works.
+
 ## A sharp 3D floor (23 December)
 - The 3D floor, first person and the 3D view are drawn with the window's own pixels, up to 2880 × 1800. Before, a large window showed a stretched picture with jagged edges.
 
