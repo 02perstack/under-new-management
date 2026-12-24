@@ -230,6 +230,7 @@ func tools() -> void:
 
 func door() -> void:
 	game.shell.launch(1,false)
+	game.report_back.pressed.emit() # the campaign opens with its brief; the door is seen from the floor
 	await settle()
 	var signals=game.floor_signals
 	var jobs: Array=game.model.s.jobs
