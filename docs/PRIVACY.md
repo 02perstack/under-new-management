@@ -19,7 +19,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | Saves, autosave and backup | `user://save_*`, `user://autosave`, first-shift saves |
 | Settings (language, text size, floor text, reduced motion, key bindings) | `user://shell_settings.cfg`, `user://view_settings.cfg` |
 | Progress, stars, challenge rankings | `user://campaign_progress.cfg`, `casual_progress.cfg`, `scenario_stars.cfg`, `seeded-challenge-rankings-v1.json` |
-| Learner record: a random id, the display name you type, attempts, scores and reflections | `user://learner_record.json` |
+| Learner record: a random id, the display name you type, attempts, scores and reflections, and each answer you give in a hazard lesson | `user://learner_record.json` |
 | Practice journal: the notes you write beside a lesson or case, the day you last practised each lesson scenario, and which parts your first try was right on that day and the practice day before it. No save, report, export, problem report or learning platform result contains it | `user://practice_journal.json` |
 | Instructor cohort: learner records you drop in | `user://cohort/` |
 | Team results you import to compare a class | `user://class_results` |

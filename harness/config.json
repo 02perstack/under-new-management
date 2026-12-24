@@ -157,6 +157,7 @@
     "guided_shift_tests.gd",
     "handling_tests.gd",
     "handover_tests.gd",
+    "hazard_results_tests.gd",
     "heijunka_tests.gd",
     "hire_between_shifts_tests.gd",
     "hiring_page_tests.gd",
@@ -1339,6 +1340,10 @@
     },
     "plant_gap_tests.gd": {
       "pattern": "PASS: plant gaps",
+      "count": 1
+    },
+    "hazard_results_tests.gd": {
+      "pattern": "PASS: hazard results \\d+ checks: ACC-5700 ACC-5701 ACC-5702 ACC-5703",
       "count": 1
     },
     "plant_hazard_cases_tests.gd": {

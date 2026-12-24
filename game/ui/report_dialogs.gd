@@ -32,6 +32,7 @@ const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
+const HazardReportUi=preload("res://game/ui/hazard_report_ui.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
@@ -1187,6 +1188,9 @@ func show_learner_record() -> void:
 	lines.append("Name: %s" % (record.data.display_name if not record.data.display_name.is_empty() else "(not set)"))
 	if record.data.attempts.is_empty(): lines.append("No attempts recorded yet.")
 	for a in record.data.attempts:
+		if a.has("hazard"):
+			lines.append("%s: %s. %s" % [a.hazard.title,a.hazard.label,"Defensible" if a.hazard.defensible else "Not defensible"])
+			continue
 		var process: String="not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)
 		var outcome: String="not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score)
 		lines.append("%s (%s): game outcome %s | process score %s | hints %d | competency %s" % [a.scenario,a.status,outcome,process,int(a.get("hints_used",0)),"verified by "+str(a.competency.verified_by) if a.competency.verified else "not verified"])
@@ -1252,9 +1256,9 @@ func import_cohort_record() -> void:
 ## #143/#144: the instructor's cohort. Reads this learner's record plus any exported records dropped in user://cohort/.
 ## Which attempt counts (latest, best, first) is chosen on screen and always shown; the course rule is a proposal.
 var cohort_policy: String="latest"
-func show_cohort_view() -> void:
-	clear_report_links()
-	main.session_panels.set_report_style("COHORT VIEW")
+
+## This learner's record first, then every valid record in user://cohort/.
+func cohort_records() -> Array:
 	var own=LearnerRecord.new()
 	own.load_record()
 	var records: Array=[own.data]
@@ -1262,6 +1266,12 @@ func show_cohort_view() -> void:
 	for f in DirAccess.get_files_at("user://cohort"):
 		var parsed=LearnerRecord.quiet_parse(FileAccess.get_file_as_string("user://cohort/"+f))
 		if parsed is Dictionary and LearnerRecord.validate(parsed).is_empty(): records.append(parsed)
+	return records
+
+func show_cohort_view() -> void:
+	clear_report_links()
+	main.session_panels.set_report_style("COHORT VIEW")
+	var records: Array=cohort_records()
 	var view: Dictionary=CohortView.cohort(records,cohort_policy)
 	var rule: Dictionary=CohortView.load_rule()
 	var lines: Array[String]=[L.t("Instructor view. Import each learner's exported record below."),
@@ -1295,6 +1305,7 @@ func show_cohort_view() -> void:
 			show_cohort_view())
 	report_link(L.t("Import a learner record"),import_cohort_record)
 	report_link(L.t("Team results (class comparison)"),show_team_results)
+	report_link(L.t("Hazard training report"),func(): HazardReportUi.show(main,records,show_cohort_view))
 	for row in passed:
 		var entry: Array=row
 		report_link(L.f("Certificate for %s: %s",[entry[3],L.t(str(entry[1]).capitalize())]),func(): show_certificate(entry[0],entry[1],entry[2]))

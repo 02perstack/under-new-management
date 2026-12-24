@@ -11,6 +11,12 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The shift report names what orders really waited for: a broken or stopped machine, missing material, a missing person, a queue or a long walk. It advises a shorter walk only where walking took a large part of the wait.
 - Overnight service now prevents the breakdown it was paid to prevent. If the machine still breaks later in the shift, the report says when.
 
+## A trainer pack for the hazard lessons (23 December)
+- Each answer in a hazard lesson is kept in the learner record on your own device, without a score.
+- Trainers get a hazard training report for a client or group, as a page to print or a CSV with every answer.
+- Every hazard lesson has a facilitator guide in English and Spanish, with a session plan, the answers, discussion questions and sources.
+- A hazard lesson can be packaged for a learning platform (SCORM 1.2). It reports completion, never pass or fail.
+
 ## Clearer project pages (23 December)
 - The README shows the 3D floor and the first person view.
 - The documents no longer say that some Spanish screens show English: every screen has Spanish text and a test checks it. No native speaker has checked the wording.

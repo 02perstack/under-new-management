@@ -28977,6 +28977,82 @@
     "next_action": "Not tried on a 4K screen or a real phone."
   },
   {
+    "id": "ACC-5700",
+    "description": "Hazard lesson answers are kept in the learner record",
+    "acceptance": "hazard_results_tests.gd the_record(): each pressed answer is saved once with its words and whether it was defensible, without a score or a claim of competence; the player is told; reopening the result saves nothing; the completion record lists it apart from finished cases; a broken imported answer is refused.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_results.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/plant_hazard_ui.gd"
+    ],
+    "tests": [
+      "tests/hazard_results_tests.gd",
+      "tests/plant_hazard_lesson_tests.gd",
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No trainer has used it yet."
+  },
+  {
+    "id": "ACC-5701",
+    "description": "Hazard training report for a client or group",
+    "acceptance": "hazard_results_tests.gd the_report(): counts learners, first answers and later answers once each, names the answer to talk about, carries the client and provider name, states its limits and the review status, reads in Spanish, escapes typed names, and saves a page and a CSV.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_results.gd",
+      "game/ui/hazard_report_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/hazard_results_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "No client has seen a report yet."
+  },
+  {
+    "id": "ACC-5702",
+    "description": "Facilitator guide for every hazard lesson",
+    "acceptance": "hazard_results_tests.gd the_guides(): all 32 guides, in English and Spanish, hold every answer with its debrief, the follow-up, the sources, a session plan and the review status; only a trainer is offered them.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "game/sim/hazard_results.gd",
+      "game/ui/hazard_report_ui.gd",
+      "game/ui/plant_hazard_ui.gd"
+    ],
+    "tests": [
+      "tests/hazard_results_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The session plan is a draft: no facilitator has tried it."
+  },
+  {
+    "id": "ACC-5703",
+    "description": "A hazard lesson as a learning platform package",
+    "acceptance": "hazard_results_tests.gd the_package() and harness/tests/test_scorm.py: the package names one lesson, the game opens it, its first answer reports completed without a score, and an unknown lesson or a pass mark is refused.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "harness/scorm.py",
+      "game/ui/scorm.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/hazard_results_tests.gd",
+      "tests/scorm_tests.gd",
+      "harness/tests/test_scorm.py"
+    ],
+    "dependencies": [],
+    "next_action": "Not opened on a real learning platform."
+  },
+  {
     "id": "ACC-5201",
     "description": "A campaign says what it is about, and customer trust stays in view",
     "acceptance": "campaign_brief_tests.gd the_brief(): starting a campaign opens a page with the goal, the next step, this shift's promise and where to start; customer trust stands on the top bar and opens the page again; Sandbox shows neither. the_ticket(): a shift with a goal opens its ticket, a small window keeps it folded, and trust and Run share the top row at 960 x 600 in English and Spanish.",
