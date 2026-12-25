@@ -6,8 +6,7 @@
 
 **A factory management game that teaches you how a business runs.** Orders are due, a machine has stopped and cash is tight. Make the call, run the shift and see what it cost.
 
-<!-- Play in your browser: when the public address works, put the link here and replace the next line. -->
-**[Run it from source](#play-it)** · there is no download or browser version yet
+**[▶ Play in your browser](https://02perstack.github.io/under-new-management/)** · free, no account, about 43 MB to load · for a computer with a keyboard and mouse
 
 ![The title screen: a workshop floor with its crew beside the main menu](docs/media/title.png)
 
@@ -17,7 +16,7 @@
 
 ![A rush order shift: express parts are bought, a worker starts training, the shift runs and the report compares the result with doing nothing](docs/media/decision-loop.gif)
 
-A rush order is at risk. Pay for express parts, train a second person and run the shift. The report compares your plan with the **Ghost**: the same factory, where you changed nothing. Here the rush promise is kept, and another order still slips. Every choice costs something.
+A rush order is at risk. Pay for express parts, train a second person and run the shift. The report compares your plan with the **Ghost**: the same factory, where you changed nothing. Here the plan keeps four of six promises and the Ghost three. Every choice costs something.
 
 ## What you can do
 
@@ -34,7 +33,11 @@ A rush order is at risk. Pay for express parts, train a second person and run th
 
 ## Play it
 
-In English and Spanish; no native speaker has checked the Spanish yet. With Git and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
+In English and Spanish; no native speaker has checked the Spanish yet.
+
+**In your browser:** [open the development preview](https://02perstack.github.io/under-new-management/) in a current version of Chrome or Edge. It follows the newest checked work, so expect faults, and keep a copy of your game with **Export portable save…**. [What differs from the Windows version](docs/KNOWN_LIMITATIONS.md#browser-edition-compared-with-windows).
+
+**From source:** with Git and [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) installed:
 
 ```text
 git clone https://github.com/02perstack/under-new-management.git

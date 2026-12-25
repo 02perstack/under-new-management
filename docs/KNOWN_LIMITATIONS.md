@@ -1,32 +1,34 @@
 # Known limitations
 
-**For players, trainers and reviewers who want to know what is unfinished before they rely on the game.** Version: build20-dev, a development preview and not a release. Edited on 23 December 2026. Points that rest on an older check give its date. V1 means the first release, 1.0.0.
+**For players, trainers and reviewers who want to know what is unfinished before they rely on the game.** Version: build20-dev, a development preview and not a release. Edited on 25 December 2026. Points that rest on an older check give its date. V1 means the first release, 1.0.0.
 
 **The short version**
 
 - Large sites run slowly in the browser.
 - No subject expert has reviewed the lessons, and no classroom trial is recorded.
 - The Spanish has not been checked by a native speaker.
-- Only keyboard and mouse on one Windows 11 computer, and Chrome in automated tests, have been exercised.
-- Nothing has been published, so no download has been tested by a player.
+- Only keyboard and mouse on one Windows 11 computer have been exercised, in Windows, Chrome and Edge.
+- Only a [development preview for browsers](https://02perstack.github.io/under-new-management/) is public. It is not a release, and there is no download.
 
 Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.md). Records of earlier re-checks are in the [archive](archive/limitations-rechecks-2026-12.md).
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1506 rows, 1467 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1507 rows, 1468 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
 
-The largest sample site (50 workers) **does not hold 60 frames a second in the browser** while running: about 36 at 1× and 14 at 60×, in a release build on a machine with integrated graphics (paused it does). At 60× game time passes far slower than the setting says. The Windows release build has been timed only without a renderer, where the simulation work for one frame at 60× alone (median 44 ms) is already too slow for 30 frames a second.
+The largest sample site (50 workers) **does not hold 60 frames a second in the browser** while running: about 25 to 36 at 1× and 14 at 60×, in a release build on a machine with integrated graphics (paused it does). At 60× game time passes far slower than the setting says. The Windows release build has been timed only without a renderer, where the simulation work for one frame at 60× alone (median 44 ms) is already too slow for 30 frames a second.
 
 ## Browser edition compared with Windows
 - Saves live in the browser's storage for one web address. Clearing site data, private windows or a changed address lose them. Windows and browser saves are separate; move one with **Export portable save…** and **Import portable save…**.
 - Where Windows opens a file window, the browser downloads the file, and opening a file shows a small "Open JSON file" box on the page first.
 - The browser's title menu has no **Quit**.
 - If the browser blocks storage, the page says so and saves are lost when it closes.
-- Only Chrome is exercised by the automated smoke test (keyboard, software rendering, local address). Edge, Firefox, Safari, phones, tablets, touch, sound and a hosted address are not verified. No public browser address exists yet.
+- **Tested at the public address** on 25 December 2026, by a script on one Windows 11 computer, in Chrome 159 and Edge 159: the first shift, save, reload, **Continue**, export and import, and one case file, method module and the role day list. One role day was opened in Chrome. The smoke test of every change uses Chrome only, at a local address.
+- **Not tested:** Firefox, Safari, phones, tablets, touch and sound.
+- In a window that is squarer than 16:10, such as half a screen, bands stay free above and below the game.
 
 ## Partly finished features
 These pass their tests, but a player can use only part of them ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).

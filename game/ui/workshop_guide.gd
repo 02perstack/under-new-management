@@ -415,7 +415,7 @@ func append_rush_review(lines: Array[String], exercise: Dictionary) -> void:
 	if not exercise.has("rubric"): return
 	var scores: Array=exercise.rubric
 	lines.append("Rush rubric: prediction %d, evidence %d, trade-off %d, follow-up %d." % scores)
-	game.report_link("Export rush assessment",func(): save_assessment("work-in-motion-rush-assessment.json",rush_assessment()))
+	game.report_link("Export rush assessment",func(): save_assessment("under-new-management-rush-assessment.json",rush_assessment()))
 	game.report_link("Transfer exercise - The revised ETA",func(): confirm_launch("Start The revised ETA?",start_transfer))
 
 func rush_assessment() -> Dictionary:
@@ -461,7 +461,7 @@ func export_transfer_assessment() -> void:
 		record.transfer_notes=exercise.notes.duplicate(true)
 		record.transfer_orders=game.model.s.jobs.map(order_result)
 		record.transfer_assumptions=game.model.s.workplace.get("input_sources",{})
-	save_assessment("work-in-motion-transfer-assessment.json",record)
+	save_assessment("under-new-management-transfer-assessment.json",record)
 
 func open_rubric() -> void:
 	var model=game.model
@@ -628,7 +628,7 @@ func open_upgrade_comparison() -> void:
 	export_button.text="Export upgrade comparison"
 	export_button.pressed.connect(func():
 		dialog.hide()
-		save_assessment("work-in-motion-upgrade-comparison.json",result)
+		save_assessment("under-new-management-upgrade-comparison.json",result)
 		dialog.queue_free()
 	)
 	body.add_child(export_button)

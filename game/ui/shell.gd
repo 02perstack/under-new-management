@@ -102,6 +102,8 @@ var campaign_progress=ConfigFile.new()
 var session_open: bool=false
 var menu_box: VBoxContainer
 var menu_scroll: ScrollContainer
+## Under the scrolling part of a page and always in view: what the page is for (G-171). Empty on most pages.
+var page_bar: VBoxContainer
 var heading: Label
 var message: Label
 var background: ColorRect
@@ -186,6 +188,8 @@ func setup(host) -> void:
 	menu_box.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	menu_box.add_theme_constant_override("separation",7)
 	menu_scroll.add_child(menu_box)
+	page_bar=VBoxContainer.new()
+	body.add_child(page_bar)
 	message=Label.new()
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	message.add_theme_color_override("font_color",UiTheme.TANGERINE_DARK)
@@ -668,6 +672,7 @@ func remember_page() -> void:
 			node=node.get_parent()
 		page_focus[screen]=path
 		page_scroll[screen]=menu_scroll.scroll_vertical
+	elif focused!=null and focused.get_parent()==page_bar: page_focus[screen]=[-1,focused.get_index()] # -1: in the bar
 
 func page_controls(parent: Node, controls: Array[Control]) -> void:
 	for node in parent.get_children():
@@ -679,8 +684,10 @@ func finish_page(revision: int) -> void:
 	update_menu_layout()
 	var controls=update_tab_order()
 	menu_scroll.scroll_vertical=int(page_scroll.get(screen,0))
-	var selected: Node=menu_box
-	for index in page_focus.get(screen,[]):
+	var path: Array=page_focus.get(screen,[])
+	var selected: Node=page_bar if -1 in path else menu_box
+	for index in path:
+		if index<0: continue
 		if index>=selected.get_child_count():
 			selected=menu_box
 			break
@@ -700,6 +707,7 @@ func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
 	if can_focus(back_button): controls.append(back_button)
 	page_controls(menu_box,controls)
+	page_controls(page_bar,controls)
 	for i in controls.size():
 		controls[i].focus_next=controls[i].get_path_to(controls[(i+1)%controls.size()])
 		controls[i].focus_previous=controls[i].get_path_to(controls[posmod(i-1,controls.size())])
@@ -741,8 +749,9 @@ func update_menu_layout() -> void:
 	else:
 		# Back, the heading and the note keep their place, so what is left is the most the rows can have.
 		available_height=logical_size.y-2*MENU_MARGIN-90.0-back_button.custom_minimum_size.y
-		for line in [heading,message]:
-			if line.text.is_empty(): continue
+		for line in [heading,message]+page_bar.get_children():
+			if line is Button: available_height-=line.get_combined_minimum_size().y+8
+			if line is Button or line.text.is_empty(): continue
 			var box: Vector2=line.get_theme_stylebox("normal").get_minimum_size()
 			available_height-=box.y+line.get_theme_font("font").get_multiline_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,minf(target_width,available_width)-box.x,line.get_theme_font_size("font_size")).y
 		if screen=="load": target_height=available_height
@@ -793,6 +802,7 @@ func show_page(id: String, title: String, note: String="") -> void:
 	style_menu_buttons(surface,edge)
 	message.text=note
 	Nodes.clear_children(menu_box)
+	Nodes.clear_children(page_bar)
 	# Keep the title utilities in view even when a translated save summary needs four lines.
 	menu_box.add_theme_constant_override("separation",5 if id==TITLE else 7)
 	if id==TITLE:
@@ -815,16 +825,16 @@ func style_menu_buttons(_surface: Color, _edge: Color) -> void:
 		theme.set_stylebox("disabled",type,UiTheme.button_style(UiTheme.SAND,"disabled"))
 		theme.set_stylebox("focus",type,UiTheme.focus_style())
 
-func add_action(label: String, action: Callable, disabled: bool=false) -> Button:
+func add_action(label: String, action: Callable, disabled: bool=false, into: Container=menu_box) -> Button:
 	var button=Button.new()
 	button.text=label
 	button.custom_minimum_size.y=theme.default_font_size+20
 	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button.disabled=disabled
 	button.pressed.connect(action)
-	menu_box.add_child(button)
+	into.add_child(button)
 	var current_focus=get_viewport().gui_get_focus_owner()
-	if not disabled and (current_focus==null or not menu_box.is_ancestor_of(current_focus)):
+	if not disabled and (current_focus==null or not (menu_box.is_ancestor_of(current_focus) or page_bar.is_ancestor_of(current_focus))):
 		button.grab_focus()
 	return button
 

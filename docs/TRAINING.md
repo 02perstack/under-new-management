@@ -51,7 +51,7 @@ The lessons below are open in the game so that people can try them and comment. 
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
 
-![A criticality register: five machines scored and ranked, all twenty entries marked correct](media/method-lesson.png)
+![A lesson on the eight wastes: a worked example, then a table where the learner sorts and ranks what they saw](media/method-lesson.png)
 
 ## Planning a session
 
@@ -83,7 +83,7 @@ English and Spanish. The Spanish has not yet been verified by a native speaker.
 
 ## What is planned
 
-- A published download and a browser version ([#48](https://github.com/02perstack/under-new-management/issues/48), [#46](https://github.com/02perstack/under-new-management/issues/46)).
+- A published download ([#48](https://github.com/02perstack/under-new-management/issues/48)). A [development preview for browsers](https://02perstack.github.io/under-new-management/) is already public ([#46](https://github.com/02perstack/under-new-management/issues/46)).
 - A first session run by an instructor who did not build the game ([#436](https://github.com/02perstack/under-new-management/issues/436)).
 - Assessing a cohort across a whole programme ([#102](https://github.com/02perstack/under-new-management/issues/102)).
 - Checks by qualified people of the [safety lessons](https://github.com/02perstack/under-new-management/issues/1411), [role days](https://github.com/02perstack/under-new-management/issues/1412) and [method lessons](https://github.com/02perstack/under-new-management/issues/1413).

@@ -76,6 +76,22 @@ static func declare_stock(state: Dictionary, cents: int, kind: String, ref: Stri
 	var refused: String=post_state(state,[{"account":"raw_inventory","debit_cents":cents,"credit_cents":0},{"account":"equity","debit_cents":0,"credit_cents":cents}],{"minute":int(state.get("minute",0)),"kind":kind,"ref":ref})
 	if not refused.is_empty(): push_error(refused)
 
+## Closes the books: every entry so far becomes one opening entry with the same balances. For a business that runs for
+## hundreds of shifts and shows only totals; a weekly statement needs the entries.
+static func close(state: Dictionary) -> void:
+	if not state.has(KEY): return
+	var ledger: Dictionary=state[KEY]
+	var lines: Array=[]
+	for account in ACCOUNTS:
+		var cents: int=int(ledger.accounts[account])
+		if cents!=0: lines.append({"account":account,"debit_cents":maxi(cents,0),"credit_cents":maxi(-cents,0)})
+	if lines.size()<2: return
+	for account in ACCOUNTS: ledger.accounts[account]=0
+	ledger.entries=[]
+	ledger.refs={}
+	var refused: String=post_state(state,lines,{"minute":int(state.get("minute",0)),"kind":"opening","ref":"opening"})
+	if not refused.is_empty(): push_error(refused)
+
 static func balance(model, account: String) -> int:
 	return int(model.s.get(KEY,{}).get("accounts",{}).get(account,0))
 

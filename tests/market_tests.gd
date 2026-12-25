@@ -4,6 +4,8 @@ extends "res://tests/test_case.gd"
 ## A minute reads only the orders that can still change (ACC-1276).
 const Market=preload("res://game/sim/market.gd")
 const Model=preload("res://game/sim/simulation.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 
 func three_firms():
 	var market=Market.new()
@@ -116,3 +118,17 @@ func history() -> void:
 	check(model.live_jobs().is_empty(),"A new order list is read from its start.")
 	model.s.jobs.append({"status":"Backlog"})
 	check(model.live_jobs().size()==1,"An order added later is read.")
+	# G-174: a closed shift leaves its totals, not every entry and diary line, so a year stays small and quick.
+	var market=three_firms()
+	for shift in 3: market.advance(Model.SHIFT_LENGTH)
+	var sold: int=0
+	for firm in market.firms:
+		var s: Dictionary=firm.model.s
+		var settled: Array=s.jobs.filter(func(job): return OrderStatus.is_settled(job))
+		sold+=settled.size()
+		check(settled.all(func(job): return not job.has("trace")),"Settled orders keep no diary.")
+		check(s.ledger.entries.size()==1 and Ledger.valid_journal(s) and firm.model.state_problem().is_empty(),"The closed books are one opening entry that still adds up.")
+		var balances: Dictionary=s.ledger.accounts.duplicate()
+		Ledger.close(s)
+		check(s.ledger.accounts==balances,"Closing the books changes no balance.")
+	check(sold>0,"The firms sold something (%d orders)." % sold)

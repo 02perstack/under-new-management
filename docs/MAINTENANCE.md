@@ -23,7 +23,7 @@
 
 ## Each release
 
-Nothing has been published yet. The owner approves every release.
+There is no release yet, only the browser preview. The owner approves every release.
 
 1. Meet the [release checklist](V1_RELEASE_CHECKLIST.md), or mark the release as a pre-release. Content review follows the [review policy](REVIEW_POLICY.md).
 2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too.

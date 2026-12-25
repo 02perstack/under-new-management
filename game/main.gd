@@ -2202,7 +2202,7 @@ func export_portable_save() -> void:
 	if parse_save_text(text).is_empty():
 		refuse("This shift cannot be exported because its saved state did not validate. Load an earlier save and export that.")
 		return
-	Exchange.save_json(self,"work-in-motion-save.json",text,func(result: Dictionary):
+	Exchange.save_json(self,"under-new-management-save.json",text,func(result: Dictionary):
 		if result.has("error"): refuse(result.error)
 		else: set_status("Portable save exported. Keep a copy outside browser storage."))
 
@@ -2218,7 +2218,7 @@ func import_portable_save() -> void:
 			return
 		var dialog=ConfirmationDialog.new()
 		dialog.title="Import portable save"
-		dialog.dialog_text=L.f("Open %s at minute %d? This replaces the unsaved shift. Existing save slots stay available.",[data.get("name",L.t("Unnamed shift")),data.current.minute])
+		dialog.dialog_text=L.f("Open %s at minute %d? This replaces the unsaved shift. Existing save slots stay available.",[L.t("Unnamed shift") if data.get("name","").strip_edges().is_empty() else data.name,data.current.minute])
 		dialog.ok_button_text="Open imported shift"
 		add_child(dialog)
 		dialog.confirmed.connect(func():

@@ -166,7 +166,7 @@ const UI={
 	"First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the saved copy kept %d. Press Review for the next step.":"Primer turno completado\n¿Caminar menos ha mejorado las entregas? Cumpliste %d promesas y la copia guardada, %d. Pulsa Revisión para ver el siguiente paso.",
 	"First Shift complete. You kept %d promises and the saved copy kept %d. Press Review for the next step.":"Primer turno completado. Cumpliste %d promesas y la copia guardada, %d. Pulsa Revisión para ver el siguiente paso.",
 	"Order what the next shift needs":"Pide lo que necesita el próximo turno",
-	"Set your price and stock, then press Run next shift further down the page.":"Fija tu precio y tus existencias y pulsa Ejecutar el siguiente turno, más abajo en la página.",
+	"Set your price and stock, then press Run next shift.":"Fija tu precio y tus existencias y pulsa Ejecutar el siguiente turno.",
 	"Last shift: you won %d orders, delivered %d and have %s. The rivals' results are at the top of the page.":"Último turno: ganaste %d pedidos, entregaste %d y tienes %s. Los resultados de los rivales están al principio de la página.",
 	"Last round: you won %d orders, delivered %d and have %s. The full result is at the top of the page.":"Última ronda: ganaste %d pedidos, entregaste %d y tienes %s. El resultado completo está al principio de la página.",
 	"Supply lead time: %dm":"Plazo de suministro: %d min",
