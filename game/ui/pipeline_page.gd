@@ -92,7 +92,9 @@ static func _way(content: VBoxContainer, caption: String, open_page: Callable) -
 ## The pressed button is gone after a refill, so the keyboard starts again at the top.
 static func focus_first(content: VBoxContainer) -> void:
 	for child in content.get_children():
-		if child is Button: return child.grab_focus.call_deferred()
+		if child is Button:
+			child.grab_focus.call_deferred()
+			return
 
 static func _button(main, content: VBoxContainer, caption: String, action: Callable, page: Callable=fill) -> void:
 	var button=Button.new()

@@ -122,7 +122,8 @@ func product() -> void:
 	check(prices[2]>prices[3] and prices[3]>prices[1] and prices[1]>prices[4],"growing pays best and declining least")
 
 func saves() -> void:
-	var model=business()
+	var model=Model.new() # its own opening cash: a save is refused when the cash does not follow from the books
+	model.start_business(1,1)
 	Plan.aim(model,2)
 	Plan.advertise(model,2,1)
 	Plan.develop(model,2,1)
