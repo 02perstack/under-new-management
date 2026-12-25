@@ -15,12 +15,15 @@ func load_module(id: String) -> Dictionary:
 	return Module.load_file(Module.DIR+id+".json").module
 
 func run() -> void:
+	L.install()
+	L.select_locale("en")
 	one_verdict()
 	empty_rows()
 	mixed_lists()
 	await in_the_game()
 	for text in ["Not judged yet"]: check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: no pass by clicking %d checks: one verdict, empty rows named, mixed lists, entries kept" % checks)
+	quit(int(not failures.is_empty()))
 
 func goal(result: Dictionary, id: String) -> Dictionary:
 	return result.criteria.filter(func(c): return c.id==id)[0]
@@ -85,7 +88,10 @@ func mixed_lists() -> void:
 				check(not Module.check_task(m,str(s.id),{"state":{"cells":cells,"order":[]}}).metrics.done,"%s %s: the first answer in every list does not pass, try %d" % [id,s.id,tries])
 
 func in_the_game() -> void:
-	var game=await new_game()
+	root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	for frame in 3: await process_frame
 	var dialog: AcceptDialog=Player.open(game,"sa25-electrical-safety")
 	await process_frame
 	dialog.find_child("scenario_s2",true,false).pressed.emit()
