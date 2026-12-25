@@ -415,7 +415,7 @@ func daily(game) -> void:
 	check(game.report_links.get_children().filter(func(link): return link is Button and link.visible and link.text.begins_with("Set delegation limit to ")).size()==3,"G-084 each other limit has a button of its own")
 	text=page(game)
 	check(text.begins_with("DAILY MEETING") and not text.contains("DA-0"),"G-084 the meeting comes first and names no codes: "+text.left(120))
-	check(text.contains("GM DECISION") and text.contains("delegated") and text.contains("OWNED ACTIONS"),"the meeting splits decisions from delegated actions")
+	check(text.contains("GM DECISION") and text.get_slice("OWNED ACTIONS",1).contains(" · GM · ") and text.get_slice("OWNED ACTIONS",1).contains(" · done at "),"the meeting splits the player's decisions from what an owner has already done: "+text.left(600))
 	for item in Daily.meeting(model).items: dynamic.append_array([item.condition,item.action])
 	var service: Dictionary=actions.filter(func(action): return action.kind=="service_due")[0] if actions.any(func(action): return action.kind=="service_due") else {}
 	check(not service.is_empty() and service.delegated,"the routine service is delegated within the limit")
