@@ -2056,8 +2056,10 @@ func commissioning_readiness() -> Array[Dictionary]:
 	var usable: int=usable_stock(next_sector)
 	checks.append({"ready":usable>=SUPPLY_LOT,"evidence":"%s available: %d of %d required" % [MATERIALS[next_sector],usable,SUPPLY_LOT],
 		"blocker":"Receive %d usable %s." % [SUPPLY_LOT,MATERIALS[next_sector]]})
-	var stages: Array=workplace_stages()
-	for kind in product_route(next_sector,0,false): if kind not in stages: stages.append(kind)
+	var route: Array=product_route(next_sector,0,false)
+	var wiring: bool=Catalog.chapter_steps(s)>=Catalog.WIRED_CHAPTER
+	var stages: Array=workplace_stages().filter(func(kind): return kind!=ELECTRICAL or not wiring or ELECTRICAL in route) # a wiring bench in repair does not hold up a chapter without wiring
+	for kind in route: if kind not in stages: stages.append(kind)
 	for kind in stages:
 		var machines: Array=s.stations.filter(func(st):
 			return st.kind==kind and not st.get("broken",false) and not station_outage_active(st) \
@@ -4226,7 +4228,8 @@ func processing_time(job: Dictionary) -> int:
 	var sector: int=job.get("sector",s.business.sector if s.has("business") else 0)
 	var specialist_time: int=[[0,0,0],[0,0,3],[3,2,0]][sector][job.stage] if job.stage<CORE_STAGES else 0
 	var quantity: int=job.get("product",{}).get("quantity",1)
-	return DURATIONS[job.stage]+(job.id%3)*2+int(job.get("spec",0))*2+specialist_time+(quantity-1)*3
+	var base: int=Catalog.WIRING_MINUTES if job.stage==ELECTRICAL and wired_chapter(sector) else DURATIONS[job.stage]
+	return base+(job.id%3)*2+int(job.get("spec",0))*2+specialist_time+(quantity-1)*3
 
 func improve_changeover(index: int) -> String:
 	if shift_ended() or index<0 or index>=s.stations.size(): return "Select a machine during an open shift."

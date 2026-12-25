@@ -84,6 +84,8 @@ func before_it_opens() -> void:
 	check(not crew.call().ready and crew.call().evidence=="Electrical crew: 1 of 2 qualified","one person cannot wire and test every cabinet: "+crew.call().evidence)
 	model.s.workers[0].skills=[0,7]
 	check(crew.call().ready,"two can")
+	model.s.business.sector=1
+	check(not model.commissioning_readiness().any(func(entry): return entry.evidence.begins_with("Electrical ")),"the industrial chapter does not wait for the wiring bench")
 
 func who_may_test() -> void:
 	var model: Model=opened()
@@ -91,6 +93,11 @@ func who_may_test() -> void:
 	var job: Dictionary=order(model)
 	model.s.jobs.append(job)
 	check(job.route==[1,7,2],"the order carries the new route: %s" % [job.route])
+	var wiring: Dictionary=job.duplicate(true)
+	wiring.stage=Model.ELECTRICAL
+	var elsewhere: Dictionary=wiring.duplicate(true)
+	elsewhere.sector=0
+	check(model.processing_time(elsewhere)-model.processing_time(wiring)==Model.DURATIONS[Model.ELECTRICAL]-Model.Catalog.WIRING_MINUTES,"a cabinet is wired faster than a general Electrical job")
 	for worker in model.s.workers: worker.skills=[0,1,2]
 	model.s.workers[0].skills=[0,1,7]
 	for minute in 150: model.tick()
