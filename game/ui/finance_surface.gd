@@ -801,6 +801,11 @@ func show_daily() -> void:
 		for option in schedule.options:
 			lines.append(L.f("  %s · cost %s · coverage %s · %s · makes late %s · helps %s · %s",[L.t(option.kind),L.money(int(option.cost)),", ".join(option.coverage.map(func(name): return L.t(name))) if not option.coverage.is_empty() else L.t("nobody"),
 				L.t("order on time") if option.target_on_time else L.t("order still late"),orders(option.made_late),orders(option.helped),L.dynamic(option.note)]))
+	# G-103: every order that will be late can be asked about here, before its date.
+	for row in schedule.demand:
+		var id: int=int(row.id)
+		var later: Dictionary=model().later_date(id)
+		if not later.has("error"): link(L.f("Order %02d: ask %s for %s instead · %s less",[id+1,later.customer,model().clock_at(int(later.due)),L.money(int(later.discount))]),func(): act(model().ask_later_date(id),show_daily))
 	var actions: Array=model().s.business.get("daily_actions",[])
 	if model().shift_ended(): lines.insert(0,L.t("Hold the daily meeting while a shift runs, so that the work can be done."))
 	else: link(L.t("Hold the daily meeting"),func():

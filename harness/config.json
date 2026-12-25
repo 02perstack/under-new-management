@@ -411,6 +411,7 @@
     "statements_tests.gd",
     "station_buffer_tests.gd",
     "stats_tests.gd",
+    "stock_and_backlog_tests.gd",
     "stock_labour_valuation_tests.gd",
     "stock_records_modules_tests.gd",
     "stop_work_tests.gd",
@@ -2083,6 +2084,10 @@
     },
     "failure_costs_tests.gd": {
       "pattern": "PASS: failure costs \\d+ checks: a run of bad shifts costs customers and money, one good shift ends it, and running out of money has a clear end.",
+      "count": 1
+    },
+    "stock_and_backlog_tests.gd": {
+      "pattern": "PASS: stock and backlog \\d+ checks",
       "count": 1
     },
     "people_leaving_tests.gd": {

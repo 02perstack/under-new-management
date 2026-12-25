@@ -273,6 +273,8 @@ static func shortages(model) -> Dictionary:
 			for kind in need.size(): need[kind]+=int(bill[kind])
 	var lines: Array[String]=[]
 	var kinds: Array[int]=[]
+	var none: Array[String]=[] # G-102: needed, and not one unit here or on its way
+	var cost: int=0
 	for kind in need.size():
 		var coming: int=0
 		for delivery in supply.incoming:
@@ -280,10 +282,14 @@ static func shortages(model) -> Dictionary:
 		var have: int=model.usable_stock(kind)
 		if need[kind]>have+coming:
 			kinds.append(kind)
+			cost+=ceili(float(need[kind]-have-coming)/model.SUPPLY_LOT)*model.material_quote(kind,model.supplier_for(kind))
+			if have+coming==0: none.append(L.t(model.MATERIALS[kind]))
 			var line: String=L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming])
 			if int(next.s.business.sector)>int(model.s.business.sector) and kind==int(next.s.business.sector): line+=" "+L.f("%s opens next shift, and its orders use them.",L.t(model.SECTORS[kind])) # G-067
 			lines.append(line)
 	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
+		cost+=model.SPARE_COST*mini(1,model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).size())
+		var said: Dictionary={} # G-099: one line for each sort of machine, however many there are
 		for index in model.s.stations.size():
 			var station: Dictionary=model.s.stations[index]
 			var wear: int=int(next.s.stations[index].get("wear",0)) if index<next.s.stations.size() else 0 # tonight's service is done by then
@@ -291,7 +297,11 @@ static func shortages(model) -> Dictionary:
 			# A repair underway has used the spare, and a service resets wear.
 			if int(station.get("service_left",0))>0: continue
 			var name: String=L.dynamic(model.station_name(station))
-			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
+			if station.get("broken",false):
+				var same: int=model.s.stations.filter(func(other): return other.get("broken",false) and int(other.get("service_left",0))==0 and model.station_name(other)==model.station_name(station)).size()
+				if same==1: lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
+				elif not said.has(name): lines.append(L.f("%d × %s have broken down and you have no spare part. Each stays stopped until you order a part and repair it.",[same,name]))
+				said[name]=true
 			elif maxi(wear*2,wear+usual)>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
 				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,wear,model.FAILURE_WEAR]))
 	elif int(supply.get("spare_due",0))==0:
@@ -301,7 +311,10 @@ static func shortages(model) -> Dictionary:
 	var dead: int=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).size()
 	if dead>0 and not lines.is_empty(): lines.append( # with a spare on the shelf there is nothing to order
 		L.f("%d broken machine(s) stand on the floor. Each costs %s a shift in floor space until you repair it or have it taken away for %s.",[dead,L.money(model.DEAD_FLOOR_COST),L.money(model.REMOVAL_COST)]))
-	return {"lines":lines,"kinds":kinds}
+	# G-099: a machine that only waits for somebody to press Repair needs no purchase, but it is not what the shift needs either.
+	var waiting: Array=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).map(func(station): return L.dynamic(model.station_name(station)))
+	var ready: String="" if waiting.is_empty() or int(supply.get("spares",0))==0 else L.f("Still broken: %s. You have %d spare part(s): press Repair when the shift opens.",[", ".join(waiting.slice(0,3))+(" …" if waiting.size()>3 else ""),int(supply.spares)])
+	return {"lines":lines,"kinds":kinds,"none":none,"cost":cost,"ready":ready}
 
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.
 static func worst_late(model) -> Dictionary:

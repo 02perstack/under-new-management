@@ -85,7 +85,7 @@ func open_purchase(key, supplier: int, lots: int) -> ConfirmationDialog:
 	var lot: int=int(choices[0].lot)
 	var picker=OptionButton.new()
 	picker.name="PlanSupplier"
-	for option in choices: picker.add_item(L.f("Parts supplier · %s delivery",[L.duration(int(option.lead))]) if key is String else main.supplier_label(option))
+	for option in choices: picker.add_item(L.f("Parts supplier · %s delivery",[L.duration(int(option.lead))]) if key is String else main.supplier_label(model().SUPPLIERS[int(option.supplier)]))
 	picker.select(supplier)
 	picker.accessibility_name=L.t("Supplier")
 	body.add_child(picker)

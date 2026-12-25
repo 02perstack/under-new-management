@@ -54,7 +54,8 @@ func run() -> void:
 	model.s.supply.stock=[0,999,999]
 	model.s.cash=99999
 	game.hud_panels.refresh_inventory()
-	assert(game.inventory_text.text.contains("Sheet stock: next shift's orders need"),game.inventory_text.text)
+	assert(game.inventory_stock.text.contains("Sheet stock: next shift's orders need"),game.inventory_stock.text)
+	assert(game.inventory_text.text.begins_with("BEFORE THE NEXT SHIFT · $") and not game.inventory_text.text.contains("\n"),"G-100 the total stands first, on one line: "+game.inventory_text.text)
 	assert(way_on.theme_type_variation=="" and game.material_buttons[1].theme_type_variation=="")
 	# #62: with every material short and a machine down, the orange buttons are in view on a phone when the page opens.
 	model.s.stations[0].broken=true
@@ -78,12 +79,15 @@ func run() -> void:
 	root.size=full
 	model.s.stations[0].broken=false
 	model.s.supply.spares=1
-	model.s.supply.stock=[0,999,999]
-	game.hud_panels.refresh_inventory()
+	model.s.supply.stock=[0,0,999]
+	game.hud_panels.open_inventory()
 	var lots: int=0
+	var places: Array=game.material_buttons.map(func(button): return button.get_index())
+	while game.material_buttons[1].theme_type_variation=="AccentButton": game.material_buttons[1].pressed.emit()
 	while game.material_buttons[0].theme_type_variation=="AccentButton" and lots<20:
 		game.material_buttons[0].pressed.emit()
 		lots+=1
+		assert(game.material_buttons.map(func(button): return button.get_index())==places,"G-100 a purchase moves no button")
 	assert(lots>0 and lots<20 and way_on.theme_type_variation=="AccentButton","%d lots" % lots)
 	model.s.supply.incoming=[]
 	model.s.supply.stock=[999,999,999]

@@ -30583,5 +30583,93 @@
     ],
     "dependencies": [],
     "next_action": "A second crew or real days off, after a review by a safety professional."
+  },
+  {
+    "id": "ACC-5795",
+    "description": "The stock terminal leads with the total for the next shift, names each sort of broken machine once, and keeps its controls in place while the player orders (G-099, G-100)",
+    "acceptance": "next_shift_warning_tests.gd: the total is one line and a purchase moves no button. stock_and_backlog_tests.gd: several machines of one sort are one line, and a machine that only waits for Repair is named.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_insights.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/next_shift_warning_tests.gd",
+      "tests/stock_and_backlog_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5796",
+    "description": "The supplier list shows the price of speed, lateness so far and when an evening order arrives, and an emergency choice ends with the shift (G-101)",
+    "acceptance": "stock_and_backlog_tests.gd: Express reads 25% dearer and the same overnight arrival.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/stock_and_backlog_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5797",
+    "description": "A shift without any of a needed material is asked about before it starts, and the clock stops once when no order can start and none is on its way (G-102)",
+    "acceptance": "stock_and_backlog_tests.gd: the shift does not start until the player answers; a starved floor stops the clock and a delivery on its way does not.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/stock_and_backlog_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5798",
+    "description": "An order that will be late can get a later date for 8% less, once, before its date, and not for the chapter's own orders (G-103)",
+    "acceptance": "stock_and_backlog_tests.gd: accepted once and kept in a save; refused for chapter orders, orders on time and dates already passed.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/finance_surface.gd"
+    ],
+    "tests": [
+      "tests/stock_and_backlog_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Cancelling an order needs a new order state in about fifty places and its own balance check."
+  },
+  {
+    "id": "ACC-5799",
+    "description": "A dear machine that leaves too little for the rest of the line warns first, a trial names the step that is down, spare time can be run through, and idle cash is pointed at its uses (G-091 first part, G-105, G-106, G-107)",
+    "acceptance": "stock_and_backlog_tests.gd: the first press on the machine warns and the second buys; the offer to run to the end comes once a shift and starts the fastest clock.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/build_catalogue_ui.gd",
+      "game/ui/shift_problem_card.gd",
+      "game/main.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/stock_and_backlog_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Rent and dearer upgrades need a balance plan the owner has agreed to."
   }
 ]
