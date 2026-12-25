@@ -1236,7 +1236,7 @@ func mark_links() -> void:
 	var actions: Array=[]
 	for link in host.report_links.get_children():
 		if not link is Button or link is OptionButton or link.is_queued_for_deletion(): continue
-		if way_back(link): link.theme_type_variation="ChipButton"
+		if way_back(link): link.theme_type_variation="BackButton"
 		elif link.visible:
 			if link.theme_type_variation=="AccentButton": link.theme_type_variation=""
 			actions.append(link)

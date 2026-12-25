@@ -88,7 +88,7 @@ func leads(game) -> void:
 	var orange=func() -> Array: return game.report_links.get_children().filter(func(link): return link is Button and link.theme_type_variation=="AccentButton").map(func(link): return link.text)
 	await open_page.call("One gate is due\nA fact",["Set up a gate"])
 	check(orange.call()==["Set up a gate"],"the one action on a page is its orange button: %s" % [orange.call()])
-	check(game.report_links.get_child(1).theme_type_variation=="ChipButton","the way back is quieter than the action")
+	check(game.report_links.get_child(1).theme_type_variation=="BackButton","the way back is quieter than the action")
 	var lead: Label=panels.briefing.get_child(0)
 	check(lead.text=="One gate is due" and lead.get_theme_font_size("font_size")>=game.report_text.get_theme_font_size("font_size")+6,"the opening line is set larger than the text")
 	var short: float=game.report_panel.size.y

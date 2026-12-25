@@ -399,7 +399,14 @@ func speed_rates() -> Array:
 func cycle_speed() -> void:
 	var rates: Array=speed_rates()
 	var current: int=host.speed_picker.get_selected_id()
-	var next: int=rates[(rates.find(current)+1)%rates.size()] if rates.has(current) else rates[0]
+	set_speed(rates[(rates.find(current)+1)%rates.size()] if rates.has(current) else rates[0])
+
+## The + and - keys: one step faster or slower, without starting again at the other end.
+func step_speed(by: int) -> void:
+	var rates: Array=speed_rates()
+	set_speed(rates[clampi(rates.find(host.speed_picker.get_selected_id())+by,0,rates.size()-1)])
+
+func set_speed(next: int) -> void:
 	host.speed_picker.select(host.speed_picker.get_item_index(next))
 	host.speed_picker.item_selected.emit(host.speed_picker.selected)
 	sync()
@@ -514,6 +521,7 @@ func desk_open() -> bool:
 
 func install_docking() -> void:
 	for panel in dock_panels():
+		panel.mouse_force_pass_scroll_events=false # G-016: a list at its end does not zoom the floor behind it
 		panel.visibility_changed.connect(dock.bind(panel))
 		# #62: at once, so focus can go back to the control the desk stood on.
 		panel.visibility_changed.connect(func(): if not panel.visible: yield_to_desk())
@@ -2443,7 +2451,7 @@ func iconize() -> void:
 			if "accessibility_name" in button: button.set("accessibility_name",name)
 	if campaign_button!=null: UiTheme.set_accessible(campaign_button,campaign_button.text.replace("\n",", "),L.t("Campaign")+": "+L.t("your goal, the next step and what this shift does to customer trust."))
 	host.play_button.icon=hud_icon("Investigate" if host.session_ended() else ("Pause" if host.running else "Play"),22,UiTheme.INK,UiTheme.INK)
-	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()))
+	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()),L.t("Free · the + and - keys do the same."))
 
 var figure_body: int=14
 
@@ -2562,7 +2570,7 @@ func sync_figures() -> void:
 ## open drawer, inspector, build tools, walls, camera and crew. Anything else focusable follows.
 func update_focus_chain() -> void:
 	var ordered: Array[Control]=[]
-	var known: Array=[host.order_button,host.play_button,host.speed_picker]
+	var known: Array=[host.order_button,host.play_button,speed_chip,host.speed_picker]
 	known.append(campaign_button)
 	known.append_array(top_buttons)
 	known.append_array(rail)
