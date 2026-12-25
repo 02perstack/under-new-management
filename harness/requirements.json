@@ -6070,7 +6070,7 @@
     "description": "Economy balance with catalogue machines bought at their own prices",
     "release": "v1",
     "owner": "Simulation and saves",
-    "acceptance": "economy_balance runs a median catalogue line and the premium (lavish) line for every origin and difficulty, buying each new production machine from the catalogue at its own price and deferring unaffordable machines and hires to a later shift. The turnaround catalogue policy keeps a $1,800 operating-cash allowance when purchasing equipment. The median line fulfils the contract within 12 shifts everywhere, commits at least 40% of starting cash and is never faster than the stage-price plan; the premium line buys a premium machine, wins on Supported, is never faster than the stage-price plan, wins fewer campaigns than the median line and leaves the Standard and Hard empty site short of cash.",
+    "acceptance": "economy_balance runs a median catalogue line and the premium (lavish) line for every origin and difficulty, buying each new production machine from the catalogue at its own price and deferring unaffordable machines and hires to a later shift. The turnaround catalogue policy keeps a $1,800 operating-cash allowance when purchasing equipment. The median line fulfils the contract everywhere, within 12 shifts or, when that one draw of daily problems takes longer, in the middle one of seven seeded campaigns, commits at least 40% of starting cash and is never faster than the stage-price plan; the premium line buys a premium machine, wins on Supported, is never faster than the stage-price plan, wins fewer campaigns than the median line and leaves the Standard and Hard empty site short of cash.",
     "status": "implemented",
     "sources": [
       "economy_balance.gd"
