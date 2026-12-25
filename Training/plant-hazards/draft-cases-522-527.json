@@ -28,14 +28,14 @@
       "responses": [
         {
           "id": "bypass-for-afternoon",
-          "label": "Bypass the interlock for the afternoon and reinstate it after the visit, since the manager is responsible",
-          "defensible": false,
+          "label": "Bypass the interlock for the afternoon with the most experienced operator on the machine, and reinstate it after the visit",
+          "outcome": {"en": "The machine starts while someone is clearing it, and they lose a finger. The customer sees that, and the machine stands still during the investigation.", "es": "La máquina arranca mientras alguien la despeja y pierde un dedo. Eso es lo que ve el cliente, y la máquina queda parada durante la investigación."}, "defensible": false,
           "pattern": "bypass_for_afternoon",
           "benefit": "The customer sees a full line, and the manager's schedule holds.",
           "cost": "A machine runs with its protection bypassed, and the next person to clear it has no warning.",
           "debrief": "A bypass made under pressure is taken on by whoever is on the machine, and it can outlast the visit. NSW guidance, on the date checked, expects guarding to be made as hard to bypass or disable as is reasonably practicable.",
           "es": {
-            "label": "Anular el enclavamiento por la tarde y restablecerlo después de la visita, porque el responsable es el jefe",
+            "label": "Anular el enclavamiento por la tarde, con la persona de más experiencia en la máquina, y reponerlo después de la visita",
             "benefit": "El cliente ve una línea llena, y el calendario del jefe se mantiene.",
             "cost": "Una máquina funciona con su protección anulada, y quien la despeje después no tiene aviso.",
             "debrief": "Un bypass hecho bajo presión lo asume quien esté en la máquina, y puede durar más que la visita. La guía de Nueva Gales del Sur, en la fecha consultada, espera que las protecciones sean tan difíciles de anular o desactivar como sea razonablemente practicable."
@@ -224,7 +224,7 @@
         {
           "id": "mop-and-sign",
           "label": "Keep mopping every hour, put out a wet floor sign and issue non-slip shoes to the team",
-          "defensible": false,
+          "outcome": {"en": "Someone falls between two rounds of mopping and breaks a wrist. The bench is one person short, and the line still has to be stopped to fix the leak.", "es": "Alguien se cae entre dos fregados y se rompe la muñeca. Al banco le falta una persona, y la línea hay que pararla igual para arreglar la fuga."}, "defensible": false,
           "pattern": "mop_and_sign",
           "benefit": "The line keeps running, and the sign shows the floor is being looked after.",
           "cost": "The leak continues, and the floor is slippery between mops, which is when people fall.",
@@ -444,7 +444,7 @@
         {
           "id": "cheaper-and-care",
           "label": "Buy the cheaper gloves in every size, and brief operators to take more care when handling at the edge",
-          "defensible": false,
+          "outcome": {"en": "The cheaper glove tears on the same edge and someone needs stitches. The tray is changed then, and the cheap gloves are thrown away.", "es": "El guante más barato se rompe en el mismo borde y alguien necesita puntos. Entonces se cambia la bandeja, y los guantes baratos se tiran."}, "defensible": false,
           "pattern": "cheaper_and_care",
           "benefit": "The cost falls, and the purchasing target is met.",
           "cost": "The hazard at the tray stays, and operators are asked to manage a cut risk with their attention.",
@@ -601,17 +601,17 @@
         },
         {
           "id": "leave-as-is",
-          "label": "Leave the containers where they are for now, since the team has been fine so far, and add a second extinguisher beside them",
-          "defensible": false,
+          "label": "Keep the containers at the benches where they are used, and put a second extinguisher beside them",
+          "outcome": {"en": "The vapour catches fire at a bench and someone is burned. The building is emptied, and the benches are out of use.", "es": "El vapor se prende en un banco y alguien se quema. Se evacúa el edificio y los bancos quedan fuera de uso."}, "defensible": false,
           "pattern": "leave_as_is",
           "benefit": "The work is quicker, and nobody has to change how they store anything.",
           "cost": "Open containers near a heat source can ignite, and the team has no plan for when they do.",
-          "debrief": "Having been fine so far is not a storage plan. The quantity and ignition control decide the risk.",
+          "debrief": "An extinguisher is for after the fire has started. The quantity and ignition control decide the risk.",
           "es": {
-            "label": "Dejar los envases donde están por ahora, porque hasta ahora el equipo ha estado bien, y añadir un segundo extintor junto a ellos",
+            "label": "Dejar los envases en los bancos donde se usan y poner un segundo extintor al lado",
             "benefit": "El trabajo es más rápido, y nadie tiene que cambiar cómo almacena nada.",
             "cost": "Los envases abiertos cerca de una fuente de calor pueden encenderse, y el equipo no tiene plan para ese caso.",
-            "debrief": "Haber estado bien hasta ahora no es un plan de almacenamiento. La cantidad y el control de ignición deciden el riesgo."
+            "debrief": "Un extintor sirve cuando el fuego ya ha empezado. La cantidad y el control de la ignición deciden el riesgo."
           },
           "sim": [
             [
@@ -760,7 +760,7 @@
         {
           "id": "reopen-and-avoid",
           "label": "Reopen the rack at seven so dispatch is not held up, tape off the damaged bay and tell staff to keep clear of it until the repair",
-          "defensible": false,
+          "outcome": {"en": "The beam gives way and the pallets come down beside the taped-off bay, where people are picking. The whole rack is closed, not one bay.", "es": "La viga cede y los palés caen junto a la zona acordonada, donde hay gente preparando pedidos. Se cierra toda la estantería, no una sola calle."}, "defensible": false,
           "pattern": "reopen_and_avoid",
           "benefit": "Picking starts on time, and the schedule holds.",
           "cost": "The pallets above the damaged bay stay in place, and the beam may fail while people work below.",

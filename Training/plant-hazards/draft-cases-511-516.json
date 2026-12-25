@@ -99,7 +99,7 @@
         {
           "id": "self-report-rest",
           "label": "Keep the overtime until the backlog clears and ask people to rest when they feel tired",
-          "defensible": false,
+          "outcome": {"en": "A tired person makes a mistake at a machine and is hurt. The machine stands still, one more person is missing, and the gap is wider than before.", "es": "Una persona cansada se equivoca en una máquina y se lesiona. La máquina se para, falta una persona más y el hueco es mayor que antes."}, "defensible": false,
           "pattern": "rely_on_self_report",
           "benefit": "The order is kept with no change to the roster or the customer promise.",
           "cost": "People judge their own fatigue while tired, and the gap continues for the whole month.",
@@ -294,14 +294,14 @@
         },
         {
           "id": "quiet-fix",
-          "label": "Ask the top performer privately to tone it down, and keep the complaints out of the record so nobody is labelled",
-          "defensible": false,
+          "label": "Talk to the top performer in private first, and open a record only if it happens again",
+          "outcome": {"en": "The shouting goes on, and one of the two who spoke up goes off sick or leaves. When it is looked into, there is no record of what you knew.", "es": "Los gritos siguen, y una de las dos personas que hablaron cae de baja o se marcha. Cuando se investiga, no hay constancia de lo que sabías."}, "defensible": false,
           "pattern": "quiet_fix",
           "benefit": "The matter is closed without a fuss and the output is not disturbed.",
           "cost": "The complainants are not protected, the conditions stay the same, and the record is incomplete.",
           "debrief": "A quiet fix leaves the complainants exposed and removes the evidence that the conditions need to change.",
           "es": {
-            "label": "Pedir en privado a la persona que más rinde que se modere, y no dejar las quejas en el registro para no etiquetar a nadie",
+            "label": "Hablar primero en privado con la persona de mejor rendimiento y abrir un expediente solo si se repite",
             "benefit": "El asunto se cierra sin ruido y la producción no se altera.",
             "cost": "Quienes denunciaron no quedan protegidos, las condiciones siguen igual y el registro queda incompleto.",
             "debrief": "Un arreglo en silencio deja expuestas a quienes denunciaron y quita la evidencia que hace falta para cambiar las condiciones."
@@ -420,7 +420,7 @@
         {
           "id": "finish-as-usual",
           "label": "Finish the clean today with the usual gloves and a face shield added, so the drain is clear and the line can run on Monday",
-          "defensible": false,
+          "outcome": {"en": "The cleaner falls ill from something that got in through the graze. The area is closed then, and nobody can say what they touched.", "es": "Quien limpiaba enferma por algo que entró por el rasguño. La zona se cierra entonces, y nadie sabe decir qué tocó."}, "defensible": false,
           "pattern": "finish_as_usual",
           "benefit": "The drain is clear for Monday and the schedule holds.",
           "cost": "A substance nobody has identified is handled by people who may already be exposed.",
@@ -624,7 +624,7 @@
         {
           "id": "blame-and-close",
           "label": "Log it as operator mis-stacking, retrain the operator on stacking and close the card",
-          "defensible": false,
+          "outcome": {"en": "The next pallet falls while someone is on the walkway. The rack is emptied, the walkway is closed, and the closed card is the first thing the investigation reads.", "es": "El siguiente palé cae cuando alguien pasa por el pasillo. Se vacía la estantería, se cierra el pasillo y la ficha cerrada es lo primero que lee la investigación."}, "defensible": false,
           "pattern": "blame_and_close",
           "benefit": "The card is closed quickly and the audit looks tidy.",
           "cost": "The rack is still unchecked, the reporter learns not to report, and the next pallet may not miss.",
@@ -781,14 +781,14 @@
       "responses": [
         {
           "id": "finish-and-log",
-          "label": "Give the worker first-aid supplies, ask them to finish the shift and log the injury at the end",
-          "defensible": false,
+          "label": "Give the worker first-aid supplies, let them rest beside the line and log the injury at the end of the shift",
+          "outcome": {"en": "The injury is worse than it looked, and care comes hours late. A second person slips on the same wet floor.", "es": "La lesión es peor de lo que parecía y la atención llega con horas de retraso. Otra persona resbala en el mismo suelo mojado."}, "defensible": false,
           "pattern": "continue_and_log",
           "benefit": "The shift keeps its output, and the record is tidy at the end of the day.",
           "cost": "The worker is not checked, the wet floor is not dealt with, and the evidence dries up.",
           "debrief": "Delaying care leaves the person unchecked, and leaving the wet floor lets evidence fade and puts the next person at risk.",
           "es": {
-            "label": "Dar a la persona material de primeros auxilios, pedirle que termine el turno y registrar la lesión al final",
+            "label": "Dar al trabajador material de primeros auxilios, dejar que descanse junto a la línea y registrar la lesión al final del turno",
             "benefit": "El turno mantiene su producción y el registro queda ordenado al final del día.",
             "cost": "La persona no se revisa, la zona mojada no se atiende y la evidencia se seca.",
             "debrief": "Retrasar la atención deja a la persona sin revisar, y dejar el suelo mojado hace que la evidencia se pierda y pone en riesgo a la siguiente persona."
