@@ -69,6 +69,12 @@ func ending() -> void:
 	game.ghost=model.copy_model()
 	game.show_report()
 	check(game.report_links.get_children().any(func(link): return link is Button and link.text=="See how the campaign ended"),"the shift report leads back to it")
+	root.size=Vector2i(960,600)
+	for page in [Progress.show_brief,Progress.show_ending]:
+		page.call(game)
+		for frame in 3: await process_frame
+		check(game.report_text.is_visible_in_tree(),"the text of the page is open in a small window")
+	root.size=Vector2i(1440,900)
 	L.select_locale("es")
 	Progress.show_ending(game)
 	check(game.report_text.text.contains("TU EQUIPO") and not game.report_text.text.contains("first morning"),"the ending reads in Spanish")
