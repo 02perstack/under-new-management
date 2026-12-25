@@ -150,6 +150,7 @@ func the_new_order() -> void:
 	game.shell.launch(1,false)
 	var business: Dictionary=game.model.s.business
 	business.shift=2
+	business.chapters.current.shift=2 # the chapter belongs to the shift, or no save accepts the state
 	business.expansion_record={"cost":1,"funded_shift":1,"target_sector":1,"baseline_on_time":0,"baseline_cash":0,"accepted_shift":1}
 	var order: int=Model.Chapters.brief(game.model).primary_id
 	check(Progress.milestone(game.model).contains("Read the new order"),"a new sector asks to read its order")
