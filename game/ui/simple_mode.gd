@@ -1,6 +1,6 @@
 extends RefCounted
 ## #220, G-220: the guided simple mode. It hides the desks in the Menu, optional controls (Products, Shift plan, Fork baseline, the Lenses, Undo and Redo tools and the two fastest speeds)
-## and adds a one-line next-step prompt. It never hides hazards, badges, Business or Review, and it changes nothing in the
+## and the machines no open order needs in the Build bar, and adds a one-line next-step prompt. It never hides hazards, badges, Business or Review, and it changes nothing in the
 ## model, the Ghost or the guide step: it only sets control visibility and one label.
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -19,6 +19,25 @@ static func toggle(game) -> void:
 
 const HIDDEN_TOOLS=["Lenses","Undo","Redo"]
 
+## #1446: the kinds of machine the open orders, the planned product and the next chapter still run through.
+static func needed_kinds(model) -> Array:
+	var kinds: Array=[]
+	for job in model.s.jobs: kinds.append_array(model.remaining_operations(job))
+	var business: Dictionary=model.s.get("business",{})
+	if business.get("check_commissioning",false):
+		for sector in [int(business.sector),int(business.sector)+1]:
+			if sector<model.SECTORS.size(): kinds.append_array(model.product_route(sector,0,false))
+	if business.get("product_plan",{}).has("module"): kinds.append_array(model.extra_stages(business.product_plan))
+	return kinds
+
+## The buttons of the Build bar. The simple mode keeps the machines the work needs and the catalogue, which has everything.
+static func build_tools(game) -> Array:
+	if game.hud==null or not enabled(game): return game.build_tools
+	var kinds: Array=needed_kinds(game.model)
+	if kinds.is_empty(): return game.build_tools
+	var all: int=game.Model.TYPES.size() # the bar starts with one button for each kind
+	return game.build_tools.filter(func(tool): return tool==game.hud.catalogue_button or game.build_tools.find(tool) in kinds and game.build_tools.find(tool)<all)
+
 ## Called from layout_floor_toolbar after the HUD has laid out everything visible.
 static func apply(game) -> void:
 	if game.simple_prompt==null or game.hud==null: return
@@ -31,6 +50,9 @@ static func apply(game) -> void:
 	game.simple_prompt.visible=simple
 	update_prompt(game)
 	game.layout_game_menu()
+	var leads_to: String="Full interface" if simple else "Simple guided mode"
+	game.game_menu.get_popup().set_meta("source_18",leads_to) # what a change of language translates again
+	game.name_menu_entry(18,L.t(leads_to))
 
 static func next_step(game) -> String:
 	var model=game.model

@@ -30939,7 +30939,7 @@
       "tests/simple_mode_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The Build bar stays whole."
+    "next_action": "None."
   },
   {
     "id": "ACC-5815",
@@ -31192,6 +31192,23 @@
     "tests": [
       "tests/seeded_challenge_tests.gd",
       "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5829",
+    "description": "#1446: in the simple guided mode the Build bar has only the machines that the open orders, the planned product and the next chapter need, and the catalogue, which has everything. Drawing rooms and blueprints wait for the full interface, and the Menu entry says that it leads there",
+    "acceptance": "simple_mode_tests.gd: the Menu has 12 entries of 21 and one is called Full interface; the bar has at most five buttons, each for a step an open order needs, and none overlap; an order with another step brings its button; the full interface has the whole bar; the factory is unchanged.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/simple_mode.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/simple_mode_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None."
