@@ -34,6 +34,15 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The + and - keys change the speed, and Tab reaches the speed button straight after Run.
 - The focus ring is a strong blue with a light edge, so you can see it on every bar and page. The way back on a page no longer looks switched off.
 - Scrolling past the end of a page no longer moves the camera, and an open question keeps the keyboard when you click beside it.
+- A role day opens with its goals. The story stands above the choices with the faces of the people in it, and the result begins with the explanation.
+- A hazard lesson says in words what each answer leads to, asks what your answer costs, and calls its figures an illustration. Hearing protection and masks read as right for today, but not as the answer. The lessons are listed under five topics, and in 3D you click where the danger is. No safety professional has reviewed them.
+- **Train others** has a page for your first session, and one entry for the request that is decided at three levels, now with tables.
+- The scenario library shows every case with its topic, group size and planned minutes.
+- Any scenario or method lesson can be a workshop session. The brief stays one click away, and five timed steps lead to the debrief board.
+- The shift report counts material you bought as a change, and names it. A shift no longer opens with the last shift's supplier chosen.
+- Scoring a run says what each level looks like, and asks before it saves with blanks.
+- In the site designer a smaller floor moves people inside and names them, a machine number off the floor is refused, Preflight lists all blockers, and an unfinished design can be saved.
+- A campaign you made yourself ends with its totals.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
 
 ## A trainer pack for the hazard lessons (23 December)

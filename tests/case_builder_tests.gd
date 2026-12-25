@@ -37,6 +37,22 @@ func run() -> void:
 	var authored: Dictionary=JSON.parse_string(saved)
 	check(authored.get("objective",{}).get("preset")=="logistics" and authored.objective.target==75 and authored.hints.size()==2,"the case page writes the objective and hints")
 
+	# T-113: a design that cannot start yet is kept and opened again; a file that is no design is refused.
+	var unfinished: Dictionary=authored.duplicate(true)
+	unfinished.stations.resize(1)
+	check(Scenario.parse(JSON.stringify(unfinished)).has("error") and Scenario.draft_problem(JSON.stringify(unfinished)).is_empty(),"an unfinished design may be saved and opened")
+	for bad in ["{","[]",'{"version":1}','{"version":1,"site":{"width":12,"height":10,"receiving":[0,5],"mask":["."]}}']: check(not Scenario.draft_problem(bad).is_empty(),"refused: "+bad)
+	var save: Button=panel.find_children("*","Button",true,false).filter(func(button): return button.text=="Save scenario JSON…")[0]
+	editor.write_draft(unfinished)
+	save.pressed.emit()
+	var files: Array=panel.find_children("*","FileDialog",true,false)
+	check(files.size()==1,"saving an unfinished design asks where to put it")
+	files[0].file_selected.emit("user://unfinished.json")
+	await process_frame
+	check(JSON.parse_string(FileAccess.get_file_as_string("user://unfinished.json"))==JSON.parse_string(editor.source.text),"the unfinished design is on disk")
+	check(panel.find_children("*","Label",true,false).any(func(label): return label.text.begins_with("Unfinished design saved. Before it can start: ")),"it says what is missing before Start")
+	editor.write_draft(authored)
+
 	# save, reopen and play
 	var path: String="user://case.json"
 	FileAccess.open(path,FileAccess.WRITE).store_string(saved)
