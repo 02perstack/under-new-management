@@ -105,7 +105,7 @@ static func staffing_options(model, kind: int, minutes: int=60) -> Array:
 	var names: Array=model.s.workers.map(func(worker): return worker.name)
 	var pool: Array=People.CANDIDATES.filter(func(person): return person.name not in names)
 	if not pool.is_empty() and kind in pool[0].skills:
-		out.append({"action":"hire","worker":-1,"name":str(pool[0].name),"minutes":0,"cost":People.HIRE_COST,"delay_shifts":People.ONBOARDING_SHIFTS})
+		out.append({"action":"hire","worker":-1,"name":str(pool[0].name),"minutes":0,"cost":People.hire_cost(model),"delay_shifts":People.ONBOARDING_SHIFTS})
 	return out
 
 ## Do one listed option. Anything the matrix does not list is refused, so an unqualified person can never be staffed.

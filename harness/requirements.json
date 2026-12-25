@@ -31212,5 +31212,24 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5830",
+    "description": "#544 criterion 4: a player can keep trust with the people next door. What they have noticed in five days is read from the records; the player can warn them before a loud night or open the doors for an afternoon; their opinion lowers or raises the cost of a hire (draft, fictional balance)",
+    "acceptance": "neighbours_tests.gd: surprise night loads, a broken public word and an open incident count against the workshop, facts told, quiet nights and an open afternoon count for it; one warning covers one night; a hire costs $360, $480 or $600 and the page says why; the record is saved and a damaged one refused; Spanish.",
+    "release": "v1",
+    "owner": "People and safety",
+    "status": "implemented",
+    "sources": [
+      "game/sim/neighbours.gd",
+      "game/sim/people.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/neighbours_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody who does this work has reviewed it."
   }
 ]

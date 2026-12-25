@@ -243,6 +243,7 @@
     "module_player_tests.gd",
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
+    "neighbours_tests.gd",
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
@@ -2122,6 +2123,10 @@
     },
     "crane_bay_tests.gd": {
       "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
+      "count": 1
+    },
+    "neighbours_tests.gd": {
+      "pattern": "PASS: neighbours \\\\d+ checks",
       "count": 1
     }
   }

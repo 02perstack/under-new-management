@@ -1,6 +1,7 @@
 extends RefCounted
 
 const HIRE_COST=480
+const Neighbours=preload("res://game/sim/neighbours.gd")
 const MAX_WORKERS=6
 const BREAK_TIME=12
 const NEW_HIRE_WAGE=0.6
@@ -21,6 +22,9 @@ const CANDIDATES=[
 	{"name":"Lena","skills":[0,1],"note":"Experienced maker who wants to mentor"}
 ]
 
+## What a hire costs here: the base price and what the neighbourhood says about the place (#544).
+static func hire_cost(model) -> int: return HIRE_COST+Neighbours.hire_change(model)
+
 static func hire(model, candidate_index: int=-1) -> String:
 	if not model.s.has("business") or model.shift_ended():
 		return "Recruit during an active business shift."
@@ -29,7 +33,8 @@ static func hire(model, candidate_index: int=-1) -> String:
 	var names: Array=model.s.workers.map(func(worker): return worker.name)
 	var available: Array=CANDIDATES.filter(func(person): return person.name not in names)
 	if available.is_empty(): return "The available candidates have already joined."
-	if model.s.cash<HIRE_COST: return "Recruitment requires $%d in cash." % HIRE_COST
+	var price: int=hire_cost(model)
+	if model.s.cash<price: return "Recruitment requires $%d in cash." % price
 	var cell: Array=free_cell(model)
 	if cell.is_empty(): return "There is no accessible floor tile for a new hire."
 	var selected: Dictionary=available[0]
@@ -40,10 +45,10 @@ static func hire(model, candidate_index: int=-1) -> String:
 	candidate.merge({"cell":cell,"previous":cell.duplicate(),"path":[],"job":-1,"station":-1,
 		"task":"Available","remaining":0,"training":0,"train_kind":-1,"worked":0,"wage":NEW_HIRE_WAGE,
 		"onboarding":{"until_shift":int(model.s.business.get("shift",1))+ONBOARDING_SHIFTS}})
-	model.spend(HIRE_COST)
+	model.spend(price)
 	model.s.workers.append(candidate)
 	CrewLook.ensure_worker(candidate)
-	var message="%s joined for $%d and earns $36/hr." % [candidate.name,HIRE_COST]
+	var message="%s joined for $%d and earns $36/hr." % [candidate.name,price]
 	model.log_event(message)
 	return message
 
