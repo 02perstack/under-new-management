@@ -13,6 +13,7 @@ const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const PublicCrisis=preload("res://game/sim/public_crisis.gd")
+const Circuit=preload("res://game/sim/industry_campaign.gd")
 const ACTION_NAMES={"service":"service the machine","stop_work":"resume or stop work"}
 
 ## Alert categories, most urgent first. Each row reads "! <Category> · <entity> · <issue>".
@@ -27,6 +28,9 @@ static func alerts(game) -> Array[Dictionary]:
 		if issue.is_empty(): continue
 		var category: String="Equipment"
 		if issue=="Safety stop": category="Safety"
+		elif Circuit.clearing(model,model.s.stations[index]):
+			category="Quality"
+			issue="Line clearance"
 		elif issue=="Assignment interrupted": category="Staffing"
 		found.append({"category":category,"entity":"machine","index":index,"issue":issue,"name":model.station_name(model.s.stations[index])})
 	for index in model.s.workers.size():
@@ -89,6 +93,7 @@ static func machine_card(game, index: int) -> Dictionary:
 	var station: Dictionary=model.s.stations[index]
 	var result: Dictionary=blank(L.t("MACHINE"),L.dynamic(model.station_name(station)))
 	var issue: String=game.machine_issue(index)
+	if issue in ["Offline","Assignment interrupted"] and Circuit.clearing(model,station): issue="Line clearance"
 	var activity: String=model.station_activity(index)
 	result.stalled=not issue.is_empty()
 	result.status=L.t(issue if result.stalled else activity)
@@ -112,6 +117,9 @@ static func machine_card(game, index: int) -> Dictionary:
 				result.responses.append({"label":L.t("Open maintenance and repair"),"action":func(): OperationsUI.maintenance_report(game,index),"navigate":true})
 			else:
 				result.owner=L.t("A maintenance technician restores this machine. No repair action is available in this mode.")
+		"Line clearance":
+			result.cause=L.t(Circuit.CLEARANCE)
+			result.owner=L.t("Nobody needs to act. The line starts again when the clearance ends.")
 		"Output blocked":
 			result.cause=L.dynamic(model.reason(model.s.jobs[affected])) if affected>=0 else L.t(issue)
 			result.owner=L.t("You (owner) clear downstream space or add output buffer.")

@@ -89,13 +89,13 @@ static func text(entry: Dictionary, key: String):
 static func show_list(game, from: Array=player_cases()) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("HAZARD LESSONS")
-	var lines: Array[String]=[L.t("Plant hazard lessons (draft, not reviewed). Each lesson teaches a management decision, not a task procedure. A qualified person has not checked them.")]
+	var lines: Array[String]=[L.t("Each lesson teaches a management decision, not a task procedure.")+"\n"+preload("res://game/ui/lesson_list.gd").badge()]
 	game.session_panels.directory=true
 	for index in TOPICS.size():
 		var topic: int=index
 		var entries: Array=in_topic(index,from)
 		if entries.is_empty(): continue
-		game.report_link(L.t(TOPICS[index][0])+"\n"+L.f("%d done of %d",[entries.filter(func(entry): return answered(game,entry)>0).size(),entries.size()]),func(): show_topic(game,topic,from))
+		game.report_link(L.t(TOPICS[index][0])+"\n"+L.f("%d done of %d",[entries.filter(func(entry): return answered(game,entry)>0).size(),entries.size()]),func(): game.inspector_history.step(game,"HAZARD LESSONS",func(): show_list(game,from),func(): show_topic(game,topic,from)))
 	game.report_link(L.t("All case files"),func(): preload("res://game/ui/method_cases_ui.gd").show_list(game))
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()
@@ -109,9 +109,9 @@ static func show_topic(game, topic: int, from: Array=player_cases()) -> void:
 	game.session_panels.directory=true
 	for entry in in_topic(topic,from):
 		var id: String=str(entry.id)
-		game.report_link(str(text(entry,"title"))+("\n"+L.t("Done") if answered(game,entry)>0 else ""),func(): show_case(game,id,-1,from))
-	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
-	game.report_text.text=L.t(TOPICS[topic][0])
+		game.report_link(str(text(entry,"title"))+("\n"+L.t("Done") if answered(game,entry)>0 else ""),func(): game.inspector_history.step(game,"HAZARD TOPIC",func(): show_topic(game,topic,from),func(): show_case(game,id,-1,from)))
+	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.up(game,"HAZARD LESSONS",func(): show_list(game,from)))
+	game.report_text.text=L.t(TOPICS[topic][0])+"\n"+preload("res://game/ui/lesson_list.gd").badge()
 	game.open_detail_report()
 
 ## The jurisdictions a lesson rests on (from its sources, in order), with its review status.
@@ -211,7 +211,7 @@ static func ask_cost(game, id: String, chosen: int, from: Array) -> void:
 	for index in Text.mixed(entry.responses.size(),[id,chosen]):
 		var pick: int=index
 		game.report_link(str(text(entry.responses[index],"cost")),func(): ask_guess(game,id,chosen,from,pick==chosen))
-	game.report_text.text="%s\n\n%s\n\n%s" % [str(text(entry,"title")),L.f("Your choice: %s",[str(text(entry.responses[chosen],"label"))]),
+	game.report_text.text="%s\n%s\n\n%s\n\n%s" % [str(text(entry,"title")),L.t(Module.label_for(entry).en),L.f("Your choice: %s",[str(text(entry.responses[chosen],"label"))]),
 		L.t("Every choice here has a price. What does yours cost? Your answer goes to your learner record with your choice.")]
 	game.open_detail_report()
 	prepare(game,entry)
@@ -232,7 +232,7 @@ static func ask_guess(game, id: String, chosen: int, from: Array, named: bool=tr
 		game.report_link(label,func():
 			guesses[id]=index
 			show_case(game,id,chosen,from))
-	game.report_text.text="%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),
+	game.report_text.text="%s\n%s\n\n%s\n\n%s\n%s" % [str(text(entry,"title")),L.t(Module.label_for(entry).en),
 		L.f("Before you see the figures: which response will come out highest here?\n“%s”",[L.t(Lesson.FACTS[Lesson.shown(entry)[0]])]),
 		L.f("Your choice: %s",[short_name(entry.responses[chosen])]),L.t("Just a guess: it is not scored or saved.")]
 	game.open_detail_report()
@@ -317,7 +317,7 @@ static func show_case(game, id: String, chosen: int=-1, from: Array=player_cases
 		lesson.opener=game.report_link(L.t("Look at it in 3D"),func(): Workshop3D.open(game,lesson))
 	game.report_link(L.t("My notes"),func(): preload("res://game/ui/practice_journal_ui.gd").open(game,"hazard/"+id))
 	if trainer(game): game.report_link(L.t("Save the facilitator guide (contains the answers)"),func(): ReportUi.save_guides(game,[entry],"facilitator_guide_%s.md" % id))
-	game.report_link(L.t("All hazard lessons"),func(): show_list(game,from))
+	game.report_link(L.t("All hazard lessons"),func(): game.inspector_history.up(game,"HAZARD LESSONS",func(): show_list(game,from)))
 	foot.show()
 	game.report_text.text="\n\n".join(lines)
 	game.open_detail_report()

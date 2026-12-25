@@ -75,6 +75,9 @@ func check_result_and_back(game) -> void:
 				game.report_scroll.scroll_vertical=100000
 				say(game,"the_customer_return",choice)
 				for frame in 4: await process_frame
+			if best:
+				var following: Button=game.report_links.find_child("NextCase",true,false)
+				check(following!=null and game.report_scroll.get_global_rect().encloses(following.get_global_rect()),"ACC-5737: the next case is in reach without scrolling at "+str(size))
 			var line: String="Score %d of 8" % (8 if best else 0)
 			var where := "%s %s" % [str(size),"pass" if best else "fail"]
 			# A compact window folds the report behind Details and shows its first line, so any label may carry it.
@@ -103,8 +106,20 @@ func pick(id: String, best: bool) -> Array:
 		out.append(chosen)
 	return out
 
+## One question stands on a page (T-032); the page after an answer leads on to the next.
+func next_question(game) -> void:
+	for button in game.report_links.get_children():
+		if button.name=="NextQuestion" and not button.is_queued_for_deletion():
+			button.pressed.emit()
+			return
+
+## The page and the captions of its buttons.
+func page(game) -> String:
+	return "\n".join([game.report_text.text]+game.report_links.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion()).map(func(b): return b.text))
+
 ## Presses an answer by its words: the list is mixed, so its place says nothing (T-030).
 func say(game, id: String, choice: int) -> void:
+	next_question(game)
 	var words: String=Cases.cases()[id].questions[Cases.answers(game.model,id).size()].options[choice].text
 	game.report_links.get_children().filter(func(b): return b.text==words and not b.is_queued_for_deletion())[0].pressed.emit()
 
@@ -129,24 +144,32 @@ func run() -> void:
 	check(link!=null,"the campaign progress board links to the case files")
 	if link!=null:
 		link.pressed.emit()
-		check(game.report_text.text.contains("The faster machine that shipped nothing extra") and game.report_text.text.contains("Seventy to ninety"),"the list shows every case by problem")
-		for data in all.values(): check(not game.report_text.text.contains(str(data.method_name)),"the list names no method: "+str(data.method_name))
-		var open: Button=game.report_links.get_children().filter(func(b): return b.text=="Six days for an order that takes under an hour")[0]
+		check(page(game).contains("The faster machine that shipped nothing extra") and page(game).contains("Seventy to ninety") and page(game).count("Seventy to ninety")==1 and page(game).contains("0 of 8 passed"),"ACC-5737: the list shows every case once by its problem, and how many are passed")
+		for data in all.values(): check(not page(game).contains(str(data.method_name)),"the list names no method: "+str(data.method_name))
+		var open: Button=game.report_links.get_children().filter(func(b): return b.text.begins_with("Six days for an order that takes under an hour\n"))[0]
 		open.pressed.emit()
 		check(game.report_text.text.contains("2,880 minutes") and not game.report_text.text.contains("Value Stream Mapping"),"the case opens on the problem without the method name")
+		check(game.session_panels.story.is_visible_in_tree() and game.session_panels.story.find_children("*","",true,false).any(func(part): return part.get_script()==load("res://game/ui/page_chart.gd")),"ACC-5737: the situation has a picture")
+		var asked: Array=all["where_the_week_goes"].questions
+		check(game.report_text.text.contains(asked[0].prompt) and not game.report_text.text.contains(asked[1].prompt),"ACC-5737: one question stands on the page")
 		var steps := 0
 		for choice in pick("where_the_week_goes",true):
 			say(game,"where_the_week_goes",choice)
 			steps+=1
+			check(steps==4 or (not game.report_text.text.contains(asked[steps].prompt) and game.report_text.text.contains(asked[steps-1].options[choice].why)),"ACC-5737: the page after an answer says why, before question %d" % (steps+1))
 			check(steps==4 or not game.report_text.text.contains("Value Stream Mapping"),"the name stays hidden through question %d" % steps)
 		check(game.report_text.text.contains("Score 8 of 8") and game.report_text.text.contains("Value Stream Mapping"),"after the pass the screen names the method")
+		var following: Array=game.report_links.get_children().filter(func(b): return b.name=="NextCase" and not b.is_queued_for_deletion())
+		check(following.size()==1 and game.report_text.text.contains("1 of 8 passed"),"ACC-5737: a passed case says how many are passed and offers the next one")
+		var reviewed: String="\n".join(game.session_panels.story.find_children("*","Label",true,false).map(func(part): return part.text))
+		for asked_one in asked: check(reviewed.contains(asked_one.prompt),"the review under the buttons keeps every question: "+str(asked_one.prompt))
 		check(Cases.passed(game.model,"where_the_week_goes"),"the screen answers are recorded in the model")
 		L.select_locale("es")
 		CampaignProgressUI.show_board(game)
 		var spanish_link: Button=game.report_links.get_children().filter(func(b): return b.text==L.t("Case files: problems to solve"))[0]
 		check(spanish_link.text!="Case files: problems to solve","the board link is translated")
 		spanish_link.pressed.emit()
-		check(game.report_text.text.contains("Seis días para un pedido"),"the Spanish list is translated")
+		check(page(game).contains("Seis días para un pedido"),"the Spanish list is translated")
 		L.select_locale("en")
 	check(not game.model.s.has("hoshin"),"ACC-1101: passing another case leaves strategy deployment off")
 	for choice in pick("seventy_to_ninety",true): check(Cases.answer(game.model,"seventy_to_ninety",choice).is_empty(),"strategy case answered")
@@ -156,6 +179,7 @@ func run() -> void:
 	failed.start_business(1)
 	play(failed,"seventy_to_ninety",pick("seventy_to_ninety",false))
 	check(not failed.s.has("hoshin"),"ACC-1101: a failed attempt does not")
+	for id in all: check(all[id].has("chart") and L.has_spanish(all[id].chart.title) and all[id].chart.labels.size()==all[id].chart.values.size() and all[id].chart.labels.all(func(label): return L.has_spanish(label)),"ACC-5737: every case has a chart in both languages: "+id)
 	var needed={"toc":236,"vsm":237,"tpm":239,"dmaic":232,"a3":233,"8d":234,"pdca":32,"hoshin":245}
 	var seen: Dictionary={}
 	var map_text: String=JSON.stringify(ConceptIndex.build())

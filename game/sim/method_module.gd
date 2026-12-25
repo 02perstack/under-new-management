@@ -81,7 +81,20 @@ static func sourced(entry: Dictionary) -> bool:
 static func label_for(entry: Dictionary) -> Dictionary:
 	return DRAFT_LABEL if sourced(entry) else UNSOURCED_LABEL
 
+## T-058: a lesson on law says when its rates were read, when to read them again and who does that. "" for any other lesson.
+static func law_label(module: Dictionary, lang: String="en") -> String:
+	var r: Dictionary=module.get("review",{})
+	if not r.has("check_again"): return ""
+	var owner: String=str(r.get("owner","")).strip_edges()
+	return Text.pick({"en":"Law and rates read on %s. Read them again by %s. Who looks after them: %s.","es":"Leyes y tasas leídas el %s. Vuelve a leerlas antes del %s. Quién se ocupa: %s."},lang) % [r.law_checked,r.check_again,owner if owner!="" else Text.pick({"en":"nobody is named yet","es":"todavía nadie"},lang)]
+
 ## The label every screen and export shows. Never "reviewed" without a reviewer and a date.
+## The title as a screen shows it: without its method number and without "draft, not reviewed", which the list or the page
+## says once for every lesson alike (T-023).
+static func plain_title(m: Dictionary, lang: String="en") -> String:
+	var plain: String=RegEx.create_from_string("[;,]? ?(draft, not reviewed|borrador, sin revisar|not reviewed|sin revisar)").sub(Text.pick(m.title,lang),"",true)
+	return RegEx.create_from_string(" \\(([A-Z]{2,3}\\d+)?\\)").sub(plain,"",true)
+
 static func review_label(module: Dictionary, lang: String="en") -> String:
 	if is_reviewed(module): return "%s: %s, %s" % [Text.pick({"en":"Reviewed by","es":"Revisado por"},lang),module.review.reviewer,module.review.date]
 	return Text.pick(label_for(module),lang)
@@ -99,6 +112,7 @@ static func check_task(module: Dictionary, scenario_id: String, response: Dictio
 	var task: Dictionary=scenario(module,scenario_id).get("task",{})
 	out["not_done"]=_not_done(task,register_spec(module,scenario_id) if str(task.get("type",""))=="register" else {},out,lang)
 	out.metrics["done"]=out.not_done==""
+	out.metrics["all_right"]=out.metrics.done and out.metrics.get("rank_ok",true) and not out.metrics.keys().any(func(k): return (k.begins_with("ok.") or k.begins_with("crit.")) and not out.metrics[k]) # the save keeps only some of the marks above
 	return out
 
 ## A case is done when half of it is right, every column shows that the learner can tell its rows apart, and the plan meets
@@ -142,7 +156,7 @@ static func _mark(module: Dictionary, scenario_id: String, response: Dictionary,
 		"diagram":
 			var links: Array=response.get("links",[])
 			var found: Dictionary=Diagram.check(task,links)
-			var explain: String="" if found.ok else Text.pick(task.why,lang)
+			var explain: String=Text.pick(task.why,lang)
 			for side in [["missing",{"en":"Missing","es":"Falta"}],["extra",{"en":"Should not be there","es":"Sobra"}]]:
 				if not found[side[0]].is_empty(): explain+=" %s: %s." % [Text.pick(side[1],lang),_links(task,found[side[0]],lang)]
 			var drawn: Dictionary={"metrics":{"ok.diagram":found.ok,"complete":not links.is_empty()},"items":[{"id":"diagram","ok":found.ok,"explain":explain}]}
@@ -278,7 +292,11 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 		var empty: Array=[] if ok else _empty_rows(list[i],register,response.state,lang)
 		if not empty.is_empty(): shown=" "+Text.pick({"en":"Still empty: %s.","es":"Todavía vacío: %s."},lang) % _row_names(empty,lang)
 		out.metrics["crit."+str(list[i].id)]=ok
-		out.criteria.append({"id":met[i].id,"ok":ok,"open":not empty.is_empty(),"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok or not empty.is_empty() else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
+		out.criteria.append({"id":met[i].id,"ok":ok,"open":not empty.is_empty(),"text":sentence(Text.pick(list[i].text,lang))+shown,"explain":"" if ok or not empty.is_empty() else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
+
+## A text that ends as a sentence, so that the next one does not run into it.
+static func sentence(text: String) -> String:
+	return text if text.is_empty() or text.right(1) in [".","!","?",":"] else text+"."
 
 ## The rows a goal still needs before it can be judged. A total leaves out the rows that cannot change it. A written reason
 ## names its short rows itself, and stock issues count an empty row as nothing issued.
@@ -778,6 +796,8 @@ static func _totals_issue(c: Dictionary, register: Dictionary) -> String:
 ## `value` is a number column, or {row: n} or [n, ...] (with `labels`) when the figures are given; `along` is the column for the x axis of
 ## dots; `line` is a column of running percentages. `lines` [{name, at, side}] lie across: `at` is a number or the id of an
 ## item the player works out, and a reading beyond a line with `side` "upper" or "lower" gets another shape.
+## `value` can also be {item, times: [n, ...]} (what the player worked out times each amount), {across: [columns], across_row} (one
+## row from left to right) or {stock, plus, minus} (what is left after each row).
 ## Returns [{kind, title, x, y, marks: [{label, value (null: a gap), along, share, out}], lines: [{name, at}]}]. A `fish` is a cause-and-effect
 ## diagram: each row is a cause, `value` the choice column that hangs it on a bone, `status` the choice column that says what is known.
 static func charts(module: Dictionary, scenario_id: String, response: Dictionary, lang: String="en") -> Array:
@@ -793,6 +813,17 @@ static func charts(module: Dictionary, scenario_id: String, response: Dictionary
 			if at!=null: out.lines.append({"name":Text.pick(l.name,lang),"at":float(at),"side":str(l.get("side",""))})
 		if c.value is Array:
 			for i in c.value.size(): out.marks.append({"label":Text.pick(c.labels[i],lang) if c.has("labels") else str(i+1),"value":c.value[i]})
+		elif c.value is Dictionary and c.value.has("times"): # a figure the player works out, times each of these amounts
+			for n in c.value.times: out.marks.append({"label":_figure(n,lang),"value":null if typed.get(c.value.item)==null else float(typed[c.value.item])*n})
+		elif c.value is Dictionary and c.value.has("across"): # one row of the table, from left to right
+			for id in c.value.across: out.marks.append({"label":Text.pick(Reg.column(spec,str(id)).label,lang).get_slice(":",0),"value":Reg.value_of(spec,state,str(c.value.across_row),str(id))})
+		elif c.value is Dictionary and c.value.has("stock"): # what is left after each row: the stock before it, plus one column, minus another
+			var left=float(c.value.stock)
+			for r in Reg.rows(spec):
+				var plus=Reg.value_of(spec,state,str(r.id),str(c.value.plus))
+				var minus=Reg.value_of(spec,state,str(r.id),str(c.value.minus))
+				left=null if left==null or plus==null or minus==null else left+plus-minus
+				out.marks.append({"label":Text.pick(r.label,lang).get_slice(":",0),"value":left})
 		else:
 			var names: Dictionary={}
 			for r in Reg.rows(spec): names[str(r.id)]=Text.pick(r.label,lang).get_slice(":",0)
@@ -826,7 +857,13 @@ static func _charts_issue(task: Dictionary, register: Dictionary) -> String:
 			if not ["title","effect"].all(func(k): return Text.has_english(c.get(k,""))) or picks.call(c.get("value",""))<2 or picks.call(c.get("value",""))>6 or not picks.call(c.get("status","")) in [2,3]: return "a fish needs a title, an effect, a choice column with 2 to 6 bones and a choice column with 2 or 3 states"
 			continue
 		if not str(c.get("kind","")) in ["bars","line","dots"] or not ["title","x","y"].all(func(k): return Text.has_english(c.get(k,""))): return "each chart needs a kind (bars, line, dots or fish), a title and the names of both axes"
-		if c.get("value") is Dictionary:
+		if c.get("value") is Dictionary and c.value.has("times"):
+			if not task.get("items",[]).any(func(i): return str(i.id)==str(c.value.get("item",""))): return "a chart of a figure times amounts names an item"
+		elif c.get("value") is Dictionary and c.value.has("across"):
+			if not c.value.across.all(number) or not Reg.rows(register).any(func(r): return str(r.id)==str(c.value.get("across_row",""))): return "a chart across a row names the row and its number columns"
+		elif c.get("value") is Dictionary and c.value.has("stock"):
+			if not number.call(c.value.get("plus","")) or not number.call(c.value.get("minus","")): return "a chart of a stock needs a number column that adds and one that takes"
+		elif c.get("value") is Dictionary:
 			if not Reg.rows(register).all(func(r): return c.value.has(str(r.id))): return "a chart with given figures needs one for every row"
 		elif c.get("value") is Array:
 			if c.has("labels") and c.labels.size()!=c.value.size(): return "a chart needs one label for each figure"
@@ -866,7 +903,9 @@ static func _check_numbers(task: Dictionary, values: Dictionary, lang: String) -
 			var tol: float=float(item.get("tolerance",0.0))
 			if item.has("tolerance_pct") and want!=null: tol=maxf(tol,absf(float(want))*float(item.tolerance_pct)/100.0)
 			ok=want!=null and absf(float(given)-float(want))<=tol
-			if ok: right+=1
+			if ok:
+				right+=1
+				explain=Text.pick(item.get("why",""),lang) # somebody may be right by luck (T-054)
 			else:
 				explain=Text.pick(item.get("why",""),lang)
 				for e in item.get("errors",[]):
@@ -947,6 +986,9 @@ static func module_issue(m: Dictionary) -> String:
 			if s.get("follow_up",false): return "%s/%s: the follow-up case goes in follow_up_case" % [id,sid]
 			last_difficulty=d
 		elif not s.get("follow_up",false): return "%s: follow_up_case must set follow_up true" % id
+		for one in s.get("tables",[]):
+			if not Text.has_both(one.get("title","")) or one.get("rows",[]).is_empty() or one.rows.any(func(r): return r.size()!=one.columns.size()): return "%s/%s: a table needs a title and as many cells in each row as it has columns" % [id,sid]
+		if s.get("walk",[]).any(func(stop): return not Text.has_both(stop.get("place","")) or not Text.has_both(stop.get("seen",""))): return "%s/%s: each stop of a walk needs a place and what is seen there" % [id,sid]
 		var trial_issue: String=_trial_issue(s.get("trial",{}))
 		if trial_issue!="": return "%s/%s: %s" % [id,sid,trial_issue]
 		var task_issue: String=_task_issue(m,s,id+"/"+sid)
@@ -1018,9 +1060,9 @@ static func spanish_gaps(node, path: String="") -> Array:
 		for i in node.size(): gaps.append_array(spanish_gaps(node[i],path+"/"+str(i)))
 	return gaps
 
-## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet`.
+## The scenarios that would show their data as bare names and numbers, with no units: they hold `data` but no `sheet` or `tables`.
 static func without_sheet(m: Dictionary) -> Array:
-	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",[]).is_empty()).map(func(s): return str(s.id))
+	return (m.scenarios+[m.follow_up_case]).filter(func(s): return not s.get("data",{}).is_empty() and s.get("sheet",s.get("tables",[])).is_empty()).map(func(s): return str(s.id))
 
 # ---- instructor export ---------------------------------------------------------------------------------------------------------
 
@@ -1032,6 +1074,19 @@ static func _figure(v: float, lang: String) -> String:
 	var text: String=_num(snappedf(v,0.01))
 	return text.replace(".",",") if lang=="es" else text
 
+static func _row_name(spec: Dictionary, id: String, lang: String) -> String:
+	return Text.pick(Reg.rows(spec).filter(func(r): return str(r.id)==id)[0].label,lang)
+
+static func _cell_name(spec: Dictionary, key: String, lang: String) -> String:
+	return "%s, %s" % [_row_name(spec,key.get_slice(".",0),lang),Text.pick(Reg.column(spec,key.get_slice(".",1)).label,lang)]
+
+## An accepted answer in words: the choice as the player reads it, a number, or a span of numbers.
+static func _accepted(column: Dictionary, answer, lang: String) -> String:
+	for choice in column.get("choices",[]):
+		if str(choice.id)==str(answer): return Text.pick(choice.label,lang)
+	if answer is Dictionary: return Text.pick({"en":"%s to %s","es":"de %s a %s"},lang) % [_num(answer.min) if answer.has("min") else "…",_num(answer.max) if answer.has("max") else "…"]
+	return _num(answer) if answer is float or answer is int else str(answer)
+
 ## The instructor pack as markdown: label, outcomes, prior knowledge, sources, scope, session plan, scenarios with answer keys,
 ## rubric, misconceptions and discussion questions.
 static func export_markdown(m: Dictionary, lang: String="en") -> String:
@@ -1039,6 +1094,7 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	var out: Array=[]
 	out.append("# %s" % t.call(m.title))
 	out.append("**%s**" % review_label(m,lang))
+	if law_label(m,lang)!="": out.append(law_label(m,lang))
 	if str(m.kind)=="framework_example": out.append("_%s_" % t.call({"en":"Framework example: it shows how the case builder works. It teaches no method.","es":"Ejemplo del marco: muestra cómo funciona el constructor de casos. No enseña ningún método."}))
 	else: out.append("%s %s · %s %s" % [t.call({"en":"Method","es":"Método"}),m.method_id,t.call({"en":"size","es":"tamaño"}),m.tier])
 	out.append("\n## %s\n%s" % [t.call({"en":"Prior knowledge","es":"Conocimientos previos"}),t.call(m.prior_knowledge)])
@@ -1059,6 +1115,9 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 	for s in m.scenarios+[m.follow_up_case]:
 		out.append("\n### %s %s%s" % [s.id,t.call(s.title),(" — "+t.call({"en":"unfamiliar follow-up case","es":"caso nuevo de seguimiento"})) if s.get("follow_up",false) else " (%s %d)" % [t.call({"en":"difficulty","es":"dificultad"}),int(s.difficulty)]])
 		out.append(t.call(s.brief))
+		for one in s.get("tables",[]):
+			out.append("%s:" % t.call(one.title))
+			for r in one.rows: out.append("- "+"; ".join(range(r.size()).map(func(n): return "%s: %s" % [t.call(one.columns[n]),t.call(r[n])]).filter(func(cell): return not cell.ends_with(": "))))
 		for line in s.get("sheet",[]): out.append("- %s" % t.call(line))
 		out.append("_%s: %s_" % [t.call({"en":"Imperfect data","es":"Datos imperfectos"}),t.call(s.imperfect)])
 		out.append("%s: %s" % [t.call({"en":"Task","es":"Tarea"}),s.task.type])
@@ -1081,12 +1140,12 @@ static func export_markdown(m: Dictionary, lang: String="en") -> String:
 				var spec: Dictionary=register_spec(m,str(s.id))
 				for k in spec.get("answer",{}).get("cells",{}):
 					var rule: Dictionary=spec.answer.cells[k]
-					out.append("- %s accepts %s. %s" % [k,JSON.stringify(rule.accept),t.call(rule.get("why",""))])
+					out.append("- %s: %s. %s" % [_cell_name(spec,k,lang),", ".join(rule.accept.map(func(a): return _accepted(Reg.column(spec,str(k).get_slice(".",1)),a,lang))),t.call(rule.get("why",""))])
 				if s.task.has("criteria"):
 					out.append(t.call({"en":"How the plan is scored:","es":"Cómo se puntúa el plan:"}))
 					for c in s.task.criteria: out.append("- %s %s" % [t.call(c.text),t.call(c.why)])
 				for k in s.task.get("same_answer",{}): out.append("- %s: %s" % [t.call(Reg.columns(spec).filter(func(c): return str(c.id)==k)[0].label),t.call(s.task.same_answer[k])])
-				for order in spec.get("answer",{}).get("rank",{}).get("accept",[]): out.append("- %s: %s" % [t.call({"en":"accepted ranking","es":"orden aceptado"})," > ".join(order)])
+				for order in spec.get("answer",{}).get("rank",{}).get("accept",[]): out.append("- %s: %s" % [t.call({"en":"accepted ranking","es":"orden aceptado"})," > ".join(order.map(func(id): return _row_name(spec,str(id),lang)))])
 	out.append("\n## %s" % t.call({"en":"Rubric","es":"Rúbrica"}))
 	for o in m.rubric.outcomes:
 		out.append("- **%s** (%s %s)" % [o.id,t.call({"en":"weight","es":"peso"}),_num(o.get("weight",1))])

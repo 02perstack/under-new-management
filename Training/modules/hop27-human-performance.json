@@ -375,8 +375,8 @@
 					"id": "discipline",
 					"level": 0,
 					"label": {
-						"en": "Discipline the operator and close the report",
-						"es": "Sancionar al operario y cerrar el informe"
+						"en": "Discipline the operator for the skipped lockout and close the report",
+						"es": "Sancionar al operario por saltarse el bloqueo y cerrar el informe"
 					},
 					"why": {
 						"en": "Blames the person and leaves the lockout kit far away and the reports unread.",
@@ -387,8 +387,8 @@
 					"id": "wait",
 					"level": 1,
 					"label": {
-						"en": "Wait for the next audit before changing anything",
-						"es": "Esperar a la próxima auditoría antes de cambiar nada"
+						"en": "Keep the log and wait for the next audit before changing anything",
+						"es": "Conservar el registro y esperar a la próxima auditoría antes de cambiar nada"
 					},
 					"why": {
 						"en": "Keeps the evidence, but leaves the hazard and the unread reports for weeks.",
@@ -399,12 +399,12 @@
 					"id": "learn",
 					"level": 2,
 					"label": {
-						"en": "Keep the fault log, ask how the lockout was skipped in practice, then move the kit and assign each report an owner",
-						"es": "Conservar el registro de averías, preguntar cómo se saltó el bloqueo en la práctica y luego acercar el kit y asignar un responsable a cada informe"
+						"en": "Keep the log, ask how the step came to be skipped, then fix kit and reports",
+						"es": "Conservar el registro, preguntar cómo se llegó a saltar el paso y arreglar el kit y los informes"
 					},
 					"why": {
-						"en": "Preserves evidence, asks the how question, and fixes the system gaps that made skipping the easy path.",
-						"es": "Conserva la evidencia, hace la pregunta del cómo y corrige los huecos del sistema que hicieron del salto el camino fácil."
+						"en": "Preserves evidence, asks the how question, and fixes the system gaps that made skipping the easy path. The kit moves closer, and each of the three reports gets an owner.",
+						"es": "Conserva la evidencia, hace la pregunta del cómo y corrige los huecos del sistema que hicieron del salto el camino fácil. El kit se acerca y cada uno de los tres informes recibe un responsable."
 					}
 				}
 			]

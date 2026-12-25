@@ -185,7 +185,7 @@ func from_the_roster() -> void:
 		press(L.t("Practise it first: a negotiation in which the others answer (draft, not reviewed)"))
 		var entry: Dictionary=RoleDay.dilemmas()["time-that-was-promised"]
 		check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,locale=="es")),"ACC-4725: the roster page opens the talks: "+locale)
-		press(L.t("All case files"))
+		press(L.t("All dilemmas"))
 	L.select_locale("en")
 
 ## One dilemma on the screen, always taking the first option.
@@ -195,17 +195,19 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 	var picks: Array=entry.moments.map(func(_moment): return 0)
 	var floor_before: Dictionary=game.model.s.duplicate(true)
 	CasesUi.show_list(game)
-	press(L.f("Dilemma: %s (draft, not reviewed)",[RoleDay.text(entry.title,spanish)]))
+	press(L.t("Dilemmas"))
+	press(RoleDay.text(entry.title,spanish))
 	for moment in entry.moments:
 		check(game.report_text.text.contains(RoleDay.text(moment.prompt,spanish).get_slice("{",0)) and game.report_text.text.contains(L.t("This dilemma is a draft. Nobody has reviewed it.")),"ACC-4103: each step shows its question and that it is a draft: %s %s" % [id,locale])
 		press(RoleDay.text(moment.options[0].text,spanish))
 		await process_frame
 	var shown: String=game.report_text.text
 	check(shown.contains(RoleDay.play(id,picks,spanish).debrief) and shown.contains(L.t("This dilemma is a draft. Nobody has reviewed it.")),"ACC-4103: the results are on screen: %s %s" % [id,locale])
+	check(shown.contains(L.t("Who pays for this choice, and do they know it yet?")),"ACC-5738: a result ends with questions, because its figures can reward a lie: "+id)
 	check(not shown.contains(L.t("Met: %s").trim_suffix("%s")) and not shown.contains(L.t("Not met: %s").trim_suffix("%s")) and not game.shell.settings.has_section_key("role_days",id),"ACC-4103: no goals ticked and no best kept: "+id)
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)
 	check(game.model.s==floor_before,"ACC-4103: the player's own floor is untouched: "+id)
 	press(L.t("Play the day again"))
 	check(game.report_text.text.contains(RoleDay.text(entry.moments[0].prompt,spanish).get_slice("{",0)),"ACC-4103: it can be played again: "+id)
-	press(L.t("All case files"))
-	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules (draft, not reviewed)")),"ACC-4103: the way back leads to the case files: "+id)
+	press(L.t("All dilemmas"))
+	check(game.report_links.get_children().any(func(b): return b.text==RoleDay.text(entry.title,spanish)) and game.report_text.text.contains(L.t("Not reviewed: no qualified person has checked these lessons yet.")),"ACC-4103: the way back leads to the list of dilemmas: "+id)

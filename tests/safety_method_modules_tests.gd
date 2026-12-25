@@ -303,7 +303,7 @@ func run() -> void:
 	# Published: University of Waterloo, Chapter 6 slides (28 Oct 2014), slide 11: two filters of 85% in series stop 97.75%.
 	var filters: float=Hazards.residual({"kind":"guarding","controls":["interlock"]})/100.0
 	check(is_equal_approx(snappedf(100.0*(1.0-filters*filters),0.01),97.75),"SA1: remaining shares multiply, as in the printed two-filter example")
-	check(JSON.stringify(sa1.scenarios[0].sheet).contains("85%") and JSON.stringify(sa1.scenarios[0].sheet).contains("35%"),"SA1 s1 shows the two reductions it asks the player to use")
+	check(JSON.stringify(Module.scenario(sa1,"s1").sheet).contains("85%") and JSON.stringify(Module.scenario(sa1,"s1").sheet).contains("35%"),"SA1 s1 shows the two reductions it asks the player to use")
 	check(4*Hazards.residual({"kind":"guarding","controls":["interlock"]})*480/100==288 and 3*40*2400/100==2880 and 5*18*1440/100==1296,"SA1 exposure index arithmetic matches the sim's dose formula")
 	# Wrong answers get their own explanation and are named.
 	var slip: Dictionary=Module.check_task(sa1,"s2",{"values":{"residual_both":10}},"en")
@@ -357,7 +357,7 @@ func run() -> void:
 	check(leaks.items.all(func(i): return i.ok),"SA2 published leaks: the matrix says 6 and 4, the litres say 26 and 200")
 	check(Module.check_task(sa2,"k1",{"values":{"first_leak":26}},"en").metrics["misconception.trusts_score"],"SA2: trusting the higher score is named")
 	# SA1 and SA3 published case (OSHA 3071, grinding iron castings: 15-pound casting, 20 to 30 an hour; it has no calculation).
-	check(sa1.scenarios[1].brief.en.contains("15-pound") and sa1.scenarios[1].brief.en.contains("20 to 30") and sa3.scenarios[1].brief.en.contains("20 to 30"),"the OSHA case states its printed figures")
+	check(Module.scenario(sa1,"o1").brief.en.contains("15-pound") and Module.scenario(sa1,"o1").brief.en.contains("20 to 30") and sa3.scenarios[1].brief.en.contains("20 to 30"),"the OSHA case states its printed figures")
 	check(not Module.check_task(sa1,"o1",{"state":{"cells":{"train.level":3},"order":[]}},"en").metrics["ok.train.level"],"SA1: training scored as engineering is wrong")
 
 	# SA3: the missed step, and the step the procedure left out.

@@ -477,20 +477,20 @@
 					{
 						"id": "hold",
 						"label": {
-							"en": "Keep it tagged out and the circuit off until a competent person has checked both; return only with a recorded test and release by the authorised person",
-							"es": "Mantenerla etiquetada y el circuito sin conectar hasta que una persona competente revise ambos; devolverla solo con ensayo registrado y liberación por la persona autorizada"
+							"en": "Keep tool and circuit out of use until a competent person has checked and released both",
+							"es": "Mantener herramienta y circuito fuera de uso hasta que una persona competente revise y libere ambos"
 						},
 						"level": 2,
 						"why": {
-							"en": "A note is not evidence, and a trip of unknown cause must not be reclosed until it is judged safe (29 CFR 1910.334(b)(2)).",
-							"es": "Una nota no es evidencia, y un disparo de causa desconocida no debe rearmarse hasta juzgarse seguro (29 CFR 1910.334(b)(2).)"
+							"en": "A note is not evidence, and a trip of unknown cause must not be reclosed until it is judged safe (29 CFR 1910.334(b)(2)). The tool stays tagged, and it comes back only with a recorded test and a release by the authorised person.",
+							"es": "Una nota no es evidencia, y un disparo de causa desconocida no debe rearmarse hasta juzgarse seguro (29 CFR 1910.334(b)(2).) La herramienta sigue etiquetada y solo vuelve con un ensayo registrado y la liberación de la persona autorizada."
 						}
 					},
 					{
 						"id": "swap",
 						"label": {
-							"en": "Issue a checked spare from the register, quarantine this tool, and have the circuit checked before it is restored",
-							"es": "Entregar un repuesto revisado del registro, poner esta herramienta en cuarentena y revisar el circuito antes de restablecerlo"
+							"en": "Issue a checked spare, quarantine this tool, and have the circuit checked before it is restored",
+							"es": "Entregar un repuesto revisado, poner esta herramienta en cuarentena y revisar el circuito antes de restablecerlo"
 						},
 						"level": 2,
 						"why": {
@@ -501,8 +501,8 @@
 					{
 						"id": "note",
 						"label": {
-							"en": "Accept the note and use it for the urgent order",
-							"es": "Aceptar la nota y usarla para el pedido urgente"
+							"en": "Accept the note, use the tool for the urgent order and ask for the test record afterwards",
+							"es": "Aceptar la nota, usarla para el pedido urgente y pedir después el registro del ensayo"
 						},
 						"level": 0,
 						"why": {
@@ -513,8 +513,8 @@
 					{
 						"id": "try",
 						"label": {
-							"en": "Reset the breaker and watch the tool run",
-							"es": "Rearmar el magnetotérmico y ver funcionar la herramienta"
+							"en": "Reset the breaker, run the tool once with nobody near it, and use it if nothing trips",
+							"es": "Rearmar el magnetotérmico, probar la herramienta sin nadie cerca y usarla si no salta"
 						},
 						"level": 0,
 						"why": {

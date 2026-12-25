@@ -8,6 +8,12 @@ const STAGES=[
 	{"file":"assurance-release","name":"Aviation Park · High-Assurance Assembly","on_time":2,"commitment":"Deliver both customer orders on time and collect payment after independent test."}
 ]
 
+## T-014: what the stop of the filling line is, in the first district. Not reviewed by a food safety expert.
+const CLEARANCE="Line clearance: between two products the line stops, so that the last product, its packs and its labels are taken away and the line is checked clean. Skip it, and an allergen or a wrong label can reach the next pack, where the person who eats it cannot see it. No food safety expert has checked this text."
+
+static func clearing(model, station: Dictionary) -> bool:
+	return int(model.s.get("industry_circuit",{}).get("stage",-1))==0 and model.window_active(station.get("outages",[]))
+
 static func start(game) -> void:
 	open_stage(game,0,8500,[])
 

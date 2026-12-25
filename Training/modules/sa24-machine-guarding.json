@@ -298,20 +298,20 @@
 					{
 						"id": "evidence",
 						"label": {
-							"en": "Hold it until a competent person records the stopping time and curtain distance, and the machine's responsible person authorises restart",
-							"es": "Retenerla hasta que una persona competente anote el tiempo de parada y la distancia, y el responsable de la máquina autorice el rearranque"
+							"en": "Keep it stopped until stop time and distance are measured and restart is authorised",
+							"es": "Mantenerla parada hasta medir el tiempo de parada y la distancia y autorizar el rearranque"
 						},
 						"level": 2,
 						"why": {
-							"en": "The evidence is recorded and the person with authority decides.",
-							"es": "La prueba queda anotada y decide quien tiene autoridad."
+							"en": "The evidence is recorded and the person with authority decides. A competent person records the stopping time and the curtain distance, and the person responsible for the machine authorises the restart.",
+							"es": "La prueba queda anotada y decide quien tiene autoridad. Una persona competente anota el tiempo de parada y la distancia, y el responsable de la máquina autoriza el rearranque."
 						}
 					},
 					{
 						"id": "watch",
 						"label": {
-							"en": "Start it and have the supervisor watch the first hour",
-							"es": "Arrancarla y que el supervisor vigile la primera hora"
+							"en": "Start it now, and have the supervisor stand beside it and watch the first hour",
+							"es": "Arrancarla ya, con el supervisor al lado vigilando la primera hora"
 						},
 						"level": 0,
 						"why": {
@@ -322,8 +322,8 @@
 					{
 						"id": "word",
 						"label": {
-							"en": "Start it on the operator's word, and write it up at shift end",
-							"es": "Arrancarla con la palabra del operador y anotarlo al final del turno"
+							"en": "Start it on the operator's word, and write the change up at the end of the shift",
+							"es": "Arrancarla con la palabra del operador y anotar el cambio al final del turno"
 						},
 						"level": 0,
 						"why": {

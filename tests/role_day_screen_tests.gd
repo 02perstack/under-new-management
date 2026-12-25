@@ -101,7 +101,7 @@ func run() -> void:
 		check(L.spanish()==(locale=="es"),"the game is in "+locale)
 		game.shell.open_door("Learn")
 		for i in 4: await process_frame
-		var door: Array=game.shell.menu_box.find_children("*","Button",true,false).filter(func(found): return found.text.begins_with(L.t("Role days (draft, not reviewed)")))
+		var door: Array=game.shell.menu_box.find_children("*","Button",true,false).filter(func(found): return found.text.begins_with(L.t("Role days")))
 		check(door.size()==1,"the Learn door offers role days in "+locale)
 		if door.is_empty(): break
 		door[0].pressed.emit()

@@ -27,6 +27,18 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
 - Build puts an open page away first. Tooltips in the build catalogue can be read again.
 - Find an action also finds the pages in the Menu, and shows you the button it found.
+- The Learn page has a card for every kind of lesson, with how many you have done and about how long one takes. The safety walk is one of them. A new starter begins with four safety lessons.
+- A lesson covers your factory with a calm page. Escape goes up one page, and in the middle of a dilemma or a role day it asks first.
+- A check in a method module shows its result first: one word, one sentence and the way on. Each row of a table says whether it is right, and a right answer now says why too.
+- Every method module uses the same three words for a result: not yet, partly and secure. A part gets its tick only when all of it is right.
+- The goals of a plan appear after your first check. What you may be getting wrong reads "You may think … In fact …" and goes away when you put it right.
+- Wide tables keep their row names in view, a reason has a wide box, and a table with one row is a list of questions. Long answers wrap, and the right one is no longer much longer than the others.
+- Charts stand beside your work and grow from your own figures, now also for break-even and stock plans. In a diagram you can click one box and then the next to link them.
+- Only trainers see the instructor pack. It reads as a page, names things as the lesson does and is saved to Documents.
+- A task for your own floor has a button that opens the desk it names. A lesson on law says when to check the law again.
+- A case file asks one question on a page, draws its figures and leads on to the next case. A dilemma ends with two questions to talk about.
+- The maintenance page says to stop, isolate and lock off a machine before anybody works on it. A line clearance on the food line says what it is. No safety or food safety expert has checked these texts.
+- A safety walk on a floor with nothing planted gives no score.
 - The newest checked work can be played in a browser: https://02perstack.github.io/under-new-management/. It is a development preview, not a release.
 - In the Market, Run, the reason a decision was refused and the progress of a round are always in view, and a refused decision keeps your choices. A year plays about three times faster and its save no longer grows to tens of megabytes.
 - In the Market, a firm that is often late now loses customers until it catches up. Results are not comparable with earlier markets (rules version 4).

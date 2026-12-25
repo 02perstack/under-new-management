@@ -128,24 +128,12 @@
 					"es": "Ejemplo resuelto: una lámpara falla 4 veces al año, 50 $ por reparación, sin producción perdida. La sustitución planificada cuesta 300 $ al año y elimina la mitad de los fallos. Funcionar hasta el fallo: 4 x 50 = 200 $. Planificado: 300 + 2 x 50 = 400 $. Funcionar hasta el fallo es 200 $ más barato."
 				},
 				{
-					"en": "Published case (Afefy, Fayoum University, 2010, a steam plant run to failure): corrective downtime a year is 20 hours for the feed pump, 30 for the boiler and 10 for the auxiliaries; downtime costs $10,000 an hour. The study's proposed plan expects to save $480,000 of that a year. The saving is a forecast, not measured, and the figure prices downtime only: a boiler can hurt people and this sum is no reason to run one to failure.",
-					"es": "Caso publicado (Afefy, Universidad de Fayoum, 2010, una planta de vapor que funciona hasta el fallo): la parada correctiva al año es de 20 horas en la bomba de alimentación, 30 en la caldera y 10 en los auxiliares; la hora de parada cuesta 10.000 $. El plan propuesto por el estudio espera ahorrar 480.000 $ de ello al año. El ahorro es una previsión, no una medida, y la cifra solo pone precio a la parada: una caldera puede herir a personas y esta cuenta no es motivo para dejar que una falle."
+					"en": "Published case: an hour down costs $10,000, and the plan expects to save $480,000 a year. That is a forecast and prices downtime only: a boiler can hurt people, and this sum is no reason to run one to failure.",
+					"es": "Caso publicado: una hora de parada cuesta 10.000 $ y el plan espera ahorrar 480.000 $ al año. Es una previsión y solo pone precio a la parada: una caldera puede herir a personas y esta cuenta no es motivo para dejar que una falle."
 				},
 				{
 					"en": "Cost of one failure = repair hours x lost output per hour + repair cost + safety cost. Yearly cost under run to failure = failures a year x that cost. Under service = service cost + the failures left x that cost.",
 					"es": "Coste de un fallo = horas de reparación x producción perdida por hora + coste de reparación + coste de seguridad. Coste anual funcionando hasta el fallo = fallos al año x ese coste. Con servicio = coste del servicio + fallos restantes x ese coste."
-				},
-				{
-					"en": "Fan A (standby fan exists): 2 failures a year, 2 h repair, no lost output, $150 of parts. Service $900 a year removes 70% of failures.",
-					"es": "Ventilador A (hay uno de reserva): 2 fallos al año, reparación de 2 h, sin producción perdida, 150 $ de piezas. El servicio de 900 $ al año elimina el 70 % de los fallos."
-				},
-				{
-					"en": "Labeller B: 6 failures a year, 1.5 h repair, $400 lost output an hour, $120 of parts. Service $1,500 a year removes 60%.",
-					"es": "Etiquetadora B: 6 fallos al año, reparación de 1,5 h, 400 $ de producción perdida por hora, 120 $ de piezas. El servicio de 1.500 $ al año elimina el 60 %."
-				},
-				{
-					"en": "Dust extractor C: 1 failure a year, 4 h repair, $400 lost output an hour, $800 of parts, and an expected safety cost of $20,000 per failure. Service $2,000 a year removes 80%.",
-					"es": "Extractor de polvo C: 1 fallo al año, reparación de 4 h, 400 $ de producción perdida por hora, 800 $ de piezas y un coste esperado de seguridad de 20.000 $ por fallo. El servicio de 2.000 $ al año elimina el 80 %."
 				}
 			],
 			"imperfect": {
@@ -358,7 +346,201 @@
 						]
 					}
 				]
-			}
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The three assets, in a year",
+						"es": "Los tres activos, en un año"
+					},
+					"columns": [
+						{
+							"en": "Asset",
+							"es": "Activo"
+						},
+						{
+							"en": "Failures",
+							"es": "Fallos"
+						},
+						{
+							"en": "Repair (h)",
+							"es": "Reparación (h)"
+						},
+						{
+							"en": "Lost output ($ an hour)",
+							"es": "Producción perdida ($ por hora)"
+						},
+						{
+							"en": "Parts ($ a failure)",
+							"es": "Piezas ($ por fallo)"
+						},
+						{
+							"en": "Safety cost ($ a failure)",
+							"es": "Coste de seguridad ($ por fallo)"
+						},
+						{
+							"en": "Service ($ a year)",
+							"es": "Servicio ($ al año)"
+						},
+						{
+							"en": "Service removes",
+							"es": "El servicio elimina"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Fan A (a standby fan exists)",
+								"es": "Ventilador A (hay uno de reserva)"
+							},
+							{
+								"en": "2",
+								"es": "2"
+							},
+							{
+								"en": "2",
+								"es": "2"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "150",
+								"es": "150"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "900",
+								"es": "900"
+							},
+							{
+								"en": "70%",
+								"es": "70 %"
+							}
+						],
+						[
+							{
+								"en": "Labeller B",
+								"es": "Etiquetadora B"
+							},
+							{
+								"en": "6",
+								"es": "6"
+							},
+							{
+								"en": "1.5",
+								"es": "1,5"
+							},
+							{
+								"en": "400",
+								"es": "400"
+							},
+							{
+								"en": "120",
+								"es": "120"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "1,500",
+								"es": "1.500"
+							},
+							{
+								"en": "60%",
+								"es": "60 %"
+							}
+						],
+						[
+							{
+								"en": "Dust extractor C",
+								"es": "Extractor de polvo C"
+							},
+							{
+								"en": "1",
+								"es": "1"
+							},
+							{
+								"en": "4",
+								"es": "4"
+							},
+							{
+								"en": "400",
+								"es": "400"
+							},
+							{
+								"en": "800",
+								"es": "800"
+							},
+							{
+								"en": "20,000",
+								"es": "20.000"
+							},
+							{
+								"en": "2,000",
+								"es": "2.000"
+							},
+							{
+								"en": "80%",
+								"es": "80 %"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Published case: a steam plant run to failure (Afefy, Fayoum University, 2010)",
+						"es": "Caso publicado: una planta de vapor que funciona hasta el fallo (Afefy, Universidad de Fayoum, 2010)"
+					},
+					"columns": [
+						{
+							"en": "Unit",
+							"es": "Equipo"
+						},
+						{
+							"en": "Hours down in a year",
+							"es": "Horas parado en un año"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Feed pump",
+								"es": "Bomba de alimentación"
+							},
+							{
+								"en": "20",
+								"es": "20"
+							}
+						],
+						[
+							{
+								"en": "Boiler",
+								"es": "Caldera"
+							},
+							{
+								"en": "30",
+								"es": "30"
+							}
+						],
+						[
+							{
+								"en": "Auxiliaries",
+								"es": "Auxiliares"
+							},
+							{
+								"en": "10",
+								"es": "10"
+							}
+						]
+					]
+				}
+			]
 		},
 		{
 			"id": "s2",

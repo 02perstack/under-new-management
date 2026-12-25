@@ -146,6 +146,10 @@ func show_plot(content: Dictionary) -> void:
 	for i in data.lines.size(): legend.append([2 if data.lines[i].side=="" else 3,3 if data.lines[i].side=="" else 4,"%s %s" % [data.lines[i].name,L.num(snappedf(data.lines[i].at,0.01))]])
 	fit()
 
+## The place a lesson walks through, stop by stop: [[place, what is seen there]].
+static func walk(heading: String, stops: Array):
+	return new("walk",heading,{"stops":stops})
+
 ## The player's plan on the map, as method_module.gd gives it in `floor`. Rounds each get a line of their own; where every
 ## trip fetches one thing (`times` a day), one line grows thicker with the trips that pass.
 static func floor_map(heading: String, plan: Dictionary):
@@ -194,6 +198,7 @@ func fit() -> void:
 	match kind:
 		"spans": body=line_height()*(data.rows.size()+2.2)
 		"parts": body=line_height()*1.6
+		"walk": body=line_height()*6.6
 		"matrix": body=line_height()*(data.rows.size()+2.3)
 		"refills": body=line_height()*(data.rows.size()*2.4+0.4)
 		"stream": body=line_height()*5.4
@@ -243,6 +248,7 @@ func _draw() -> void:
 		"refills": draw_refills()
 		"floor": draw_floor()
 		"stream": draw_stream()
+		"walk": draw_walk()
 
 ## Both charts by shift share one frame: per cent up, shift across.
 func draw_shifts() -> void:
@@ -436,6 +442,19 @@ func draw_plot() -> void:
 
 func remember(at: Vector2, text: String) -> void:
 	hits.append([Rect2(at-Vector2(words,words),Vector2(words,words)*2.0),text])
+
+## A belt with a machine at each stop; the numbers follow the walk.
+func draw_walk() -> void:
+	var slot: float=(size.x-24.0)/data.stops.size()
+	var belt: float=top()+line_height()*2.0
+	draw_line(Vector2(12.0,belt),Vector2(size.x-12.0,belt),GRID,words*0.6)
+	for i in data.stops.size():
+		var x: float=12.0+slot*(i+0.5)
+		draw_style_box(UiTheme.panel_style(UiTheme.TEAL_TINT,6,UiTheme.INK,2,0),Rect2(x-words*2.2,belt-line_height()*1.7,words*4.4,line_height()*1.7))
+		draw_circle(Vector2(x,belt-line_height()*0.85),words*0.85,INKS[0])
+		write(str(i+1),Vector2(x-words,belt-line_height()*0.85+words*0.35),words*2.0,HORIZONTAL_ALIGNMENT_CENTER,Color.WHITE)
+		for part in 2: # the place, then what is seen there
+			draw_multiline_string(get_theme_font("font","Label") if part==1 else UiTheme.heading_font(),Vector2(x-slot*0.5+4.0,belt+line_height()*(1.1+part*1.7)),data.stops[i][part],HORIZONTAL_ALIGNMENT_CENTER,slot-8.0,words,2,UiTheme.INK)
 
 func draw_spans() -> void:
 	var rows: Array=data.rows

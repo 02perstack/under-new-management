@@ -76,6 +76,7 @@ func maintenance_board() -> void:
 	game.model=m
 	game.refresh()
 	OperationsUI.maintenance_report(game,0)
+	check(game.report_text.text.contains("lock it off") and game.report_text.text.contains("No safety professional has checked this line."),"ACC-5732: the maintenance page says to stop, isolate and lock off first: "+game.report_text.text)
 	check(links().any(func(button): return button.text=="Start repair · 1 spare part") and not links().any(func(button): return button.text=="Authorised work"),"without records the board offers the repair as before")
 	m.s.stations[0].authorised_service=true
 	OperationsUI.maintenance_report(game,0)

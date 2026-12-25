@@ -270,7 +270,7 @@ func run() -> void:
 	game.launch_business(1)
 	for frame in 3: await process_frame
 	CasesUi.show_list(game)
-	check((link(game,L.t("Plant hazard lessons (draft, not reviewed)"))!=null)==(not Ui.player_cases().is_empty()),"the case files link to the hazard lessons only when a lesson is sourced")
+	check((link(game,L.t("Plant hazard lessons"))!=null)==(not Ui.player_cases().is_empty()),"the case files link to the hazard lessons only when a lesson is sourced")
 	for entry in cases:
 		for topic in Ui.TOPICS.size():
 			if not str(entry.id) in Ui.TOPICS[topic][1]: continue
@@ -295,7 +295,7 @@ func run() -> void:
 	check(not game.report_text.text.contains(str(bare.evidence_trail[0])),"a player cannot open a lesson that has only regulator sources")
 	check(Ui.basis_line(bare).contains("Draft, not reviewed by a qualified person; sources not yet recorded"),"a lesson short of sources says so")
 	Ui.show_list(game,cases)
-	check(game.report_text.text.contains("draft, not reviewed") and game.report_text.text.contains("not a task procedure"),"the list carries the draft label")
+	check(game.report_text.text.contains("Not reviewed: no qualified person has checked") and game.report_text.text.contains("not a task procedure"),"the list carries the draft label")
 	for entry in cases:
 		var homes: Array=range(Ui.TOPICS.size()).filter(func(topic): return str(entry.id) in Ui.TOPICS[topic][1])
 		check(homes.size()==1,"%s belongs to one topic" % entry.id)

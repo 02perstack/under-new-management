@@ -24,6 +24,8 @@ const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
+const LessonList=preload("res://game/ui/lesson_list.gd")
+const RoleDay=preload("res://game/sim/role_day.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
 const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
@@ -436,7 +438,7 @@ static func unfinished(state: Dictionary) -> String:
 	return L.f("%d promises kept, %d orders still open.",[int(state.get("completed",0))-int(state.get("late",0)),open])
 
 const DOORS=[
-	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
+	["Learn","Case files and lessons","Begin at the top. The times are estimates. Apart from the first shift, no qualified person has checked these lessons yet."],
 	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
 	["Train others","Workshop cases","Workshop cases, learner records and results."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
@@ -464,9 +466,16 @@ func open_door(id: String) -> void:
 	match id:
 		"Learn":
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
-			add_mode("Case files","A problem from the floor, four decisions, then the method behind them.",func(): open_learning(MethodCasesUi.show_list))
-			add_mode("Method modules (draft, not reviewed)","A scenario, the work itself, then feedback. No subject expert has reviewed these yet.",func(): open_learning(ModulePlayer.show_list))
-			add_mode("Role days (draft, not reviewed)","One working day in one job. You choose, and see what your choices caused.",func(): open_learning(RoleDayUi.show_list))
+			var hazards=load("res://game/ui/plant_hazard_ui.gd")
+			var lessons: Array=hazards.player_cases()
+			var days: Array=RoleDayUi.AREAS.reduce(func(all,area): return all+RoleDayUi.playable(RoleDay.roles(),area),[])
+			add_lesson("Plant hazard lessons","A hazard, what is known about it and three answers. Safety comes first.",[lessons.filter(func(entry): return campaign_progress.has_section_key("lesson_basis",str(entry.id))).size(),lessons.size()],"about 5 minutes each",func(): open_learning(func(_game): hazards.show_list(game)))
+			add_lesson("Safety walk","Look for the hazards on a practice floor, then see what you missed.",[],"about 5 minutes",start_safety_walk)
+			add_lesson("Case files","A problem from the floor, four decisions, then the method behind them.",[MethodCasesUi.Cases.cases().keys().filter(func(id): return MethodCasesUi.Cases.passed(game.model,id)).size(),MethodCasesUi.Cases.cases().size()],"about 5 minutes each",func(): open_learning(MethodCasesUi.show_list))
+			add_lesson("Dilemmas","People want something from you that you should perhaps not give. There is no score.",[-1,RoleDay.dilemmas().size()],"about 10 minutes each",func(): open_learning(MethodCasesUi.show_dilemmas))
+			add_lesson("Method modules","A scenario, the work itself, then feedback.",[LessonList.passed_count(),ModulePlayer.Module.list().size()-1],"10 to 30 minutes each",func(): open_learning(ModulePlayer.show_list)) # one file is the example for authors
+			add_lesson("Role days","One working day in one job. You choose, and see what your choices caused.",[days.filter(func(id): return settings.has_section_key(RoleDayUi.SECTION,id)).size(),days.size()],"about 15 minutes each",func(): open_learning(RoleDayUi.show_list))
+			add_action(L.t("My practice journal"),LessonList.open_journal.bind(game))
 		"Play":
 			var next: String=recommended()
 			match next:
@@ -496,6 +505,18 @@ func open_door(id: String) -> void:
 			add_mode("Scenario packs","Add cases that somebody else made, or remove them.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
+
+## A card of the Learn page: what it is, how much of it is done, how long it takes. `count` is [done, all]; -1 done when nothing keeps it.
+func add_lesson(title: String, description: String, count: Array, minutes: String, action: Callable) -> void:
+	var done: String=""
+	if not count.is_empty(): done=(L.f("%d in all",[count[1]]) if count[0]<0 else L.f("%d of %d done",count))+" · "
+	add_mode(title,L.t(description)+"\n"+done+L.t(minutes),action)
+
+## T-016: the safety walk on a floor that has hazards to find. A player's own floor often has none.
+func start_safety_walk() -> void:
+	game.confirm_session_change("Start the practice floor?",func():
+		game.start_workplace_case(FileAccess.get_file_as_string("res://Training/sector-fabrication.json"))
+		game.hud.hunt.start())
 
 ## The next step this player has not taken: a first shift with a promise kept, then The Rush Order, then the campaign.
 func recommended() -> String:
@@ -845,7 +866,7 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade",
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
 		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)

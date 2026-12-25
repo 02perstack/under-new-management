@@ -105,6 +105,8 @@ func show_alert_board() -> void:
 	var found: Array[Dictionary]=Investigation.alerts(main)
 	main.report_text.text=L.t("Select an alert to see its cause, affected work and response.") if not found.is_empty() else L.t(Investigation.no_alerts(main.model))
 	report_link(L.f("Alert inbox · %d kept",main.alert_inbox.kept()),main.alert_inbox.show_inbox).name="AlertInboxLink"
+	if not main.hud.claims.walking() and not main.model.ClaimWalk.waiting(main.model).is_empty(): # T-017: beside the late orders it is about
+		report_link(L.t("Check a claim: somebody says why an order waits"),func(): main.operations_desk.check_claim()).name="ClaimLink"
 	for alert in found:
 		var entity: String=alert.entity
 		var index: int=alert.index

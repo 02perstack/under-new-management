@@ -318,13 +318,13 @@
 					{
 						"id": "stop",
 						"label": {
-							"en": "Stop it now, make the area below safe, and raise a work request: lower the fitting or use a railed platform at the planned stop, restarting only when the named supervisor has seen the access in place",
-							"es": "Pararlo ya, asegurar la zona de abajo y abrir una orden: bajar la luminaria o usar plataforma con barandillas en la parada prevista, reanudando solo cuando el supervisor designado haya visto el acceso puesto"
+							"en": "Stop it now, clear the area below, and plan it for the next stop: lower the fitting or use a railed platform",
+							"es": "Pararlo ya, despejar la zona de abajo y planificarlo para la próxima parada: bajar la luminaria o usar plataforma con barandillas"
 						},
 						"level": 2,
 						"why": {
-							"en": "It removes today's exposure, chooses a higher control and names who may restart.",
-							"es": "Elimina la exposición de hoy, elige un control superior y nombra quién puede reanudar."
+							"en": "It removes today's exposure, chooses a higher control and names who may restart. The work starts again only when the named supervisor has seen the access in place.",
+							"es": "Elimina la exposición de hoy, elige un control superior y nombra quién puede reanudar. El trabajo se reanuda solo cuando el supervisor designado haya visto el acceso puesto."
 						}
 					},
 					{
@@ -342,8 +342,8 @@
 					{
 						"id": "hold",
 						"label": {
-							"en": "Let it go ahead with someone holding the ladder",
-							"es": "Dejar que siga con alguien sujetando la escalera"
+							"en": "Let it go ahead this once, with a second person holding the ladder and keeping others away from below",
+							"es": "Dejar que siga por esta vez, con otra persona sujetando la escalera y apartando a los demás de abajo"
 						},
 						"level": 0,
 						"why": {
@@ -1237,7 +1237,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1248,7 +1248,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Most proposals placed rightly.",
@@ -1267,7 +1267,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "All placed and the published sums right.",
@@ -1296,7 +1296,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1307,7 +1307,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Most edges judged rightly under both rules.",
@@ -1326,7 +1326,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Every edge right under both rules.",
@@ -1351,7 +1351,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1362,7 +1362,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Stops the ladder climb.",
@@ -1381,7 +1381,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Stops it, picks a higher control and names who restarts.",
@@ -1406,7 +1406,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1417,7 +1417,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "A plan with no ladder, unplanned harness or reminder.",
@@ -1440,7 +1440,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also every choice suits its task, within budget, with a check and an authoriser.",

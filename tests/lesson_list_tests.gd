@@ -80,7 +80,7 @@ func new_player(all: Array) -> void:
 	var page: String=" ".join(game.report_panel.find_children("*","Label",true,false).filter(func(l): return l.is_visible_in_tree()).map(func(l): return l.text))
 	check(page.count(Module.DRAFT_LABEL.en)==1,"the draft notice stands once: %d" % page.count(Module.DRAFT_LABEL.en))
 	check(shown().size()<=10 and not shown().any(func(b): return b.name.begins_with("Lesson_")),"a new player sees topics, not %d rows: %d" % [all.size(),shown().size()])
-	check(next_step().visible and next_step().text=="Start here: The eight wastes" and not link("Continue").visible and not link("StartHere").visible,"a new player has one place to start")
+	check(next_step().visible and next_step().text=="Start here: "+List.short_title(all.filter(func(m): return m.id==List.SAFETY_FIRST[0])[0]) and not link("Continue").visible and not link("StartHere").visible,"a new player has one place to start")
 	check(next_step().has_focus(),"a keyboard or controller starts on it: "+str(root.gui_get_focus_owner()))
 	check(link("JobPicker").text=="Your job: New starter" and link("JobPicker").accessibility_name=="Your job","the job is asked, with its name for a screen reader")
 	var head: Button=link("Topic%d" % SAFETY)
@@ -116,6 +116,13 @@ func player_with_work(all: Array) -> void:
 	var done: Dictionary={}
 	for m in all: done[m.id]={"passed":List.topic(m.method_id)==1}
 	check(List.next_lesson("maintenance_manager",all,done).is_empty(),"nothing is offered when a topic is finished")
+	for m in all: done[m.id]={"passed":m.id=="su1-reorder-eoq"}
+	done.clear()
+	for id in List.SAFETY_FIRST: # T-024: safety first, and in this order
+		check(List.builds_on(all.filter(func(m): return m.id==id)[0],all).all(func(other): return done.get(other.id,{"passed":false}).passed),"ACC-5735: %s comes after the lessons it builds on" % id)
+		for m in all: done[m.id]=done.get(m.id,{"passed":false})
+		check(List.next_lesson("new_starter",all,done).id==id,"ACC-5735: a new starter gets %s next, not %s" % [id,List.next_lesson("new_starter",all,done).id])
+		done[id]={"passed":true}
 	for m in all: done[m.id]={"passed":m.id=="su1-reorder-eoq"}
 	check(List.next_lesson("storeperson",all,done).id.begins_with("su"),"the next lesson stays with its own family of methods: "+List.next_lesson("storeperson",all,done).id)
 	# The list follows the work done in a lesson that was opened from it.
