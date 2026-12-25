@@ -1075,7 +1075,8 @@
 								"es": "Poner una alarma de marcha atrás más fuerte"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",
@@ -1405,7 +1406,8 @@
 								"es": "Sacar los palés ahora y llamar después"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "note",

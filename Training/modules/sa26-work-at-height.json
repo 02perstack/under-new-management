@@ -1031,7 +1031,8 @@
 								"es": "Recordar que tenga cuidado"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",

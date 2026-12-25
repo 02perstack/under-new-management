@@ -1386,7 +1386,8 @@
 								"es": "La demuestra: se le habría despedido igualmente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1556,7 +1557,8 @@
 								"es": "Emitir hoy el aviso escrito con la nota del supervisor"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

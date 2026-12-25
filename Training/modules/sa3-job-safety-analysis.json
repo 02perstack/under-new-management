@@ -1444,7 +1444,8 @@
 								"es": "Copiado del antiguo análisis firmado"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "control",
@@ -1496,7 +1497,8 @@
 								"es": "Chalecos y guantes (EPI)"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",

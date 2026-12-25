@@ -785,7 +785,8 @@
 								"es": "Causa aún sin encontrar"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "fix",
@@ -1248,7 +1249,8 @@
 								"es": "Causa aún sin encontrar"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "fix",

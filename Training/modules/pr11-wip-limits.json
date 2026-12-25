@@ -1365,7 +1365,8 @@
 								"es": "envía pedidos de la próxima semana"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

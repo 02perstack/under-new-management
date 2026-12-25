@@ -1069,6 +1069,7 @@
 				},
 				{
 					"id": "action",
+					"mixed": true,
 					"kind": "choice",
 					"label": {
 						"en": "Action",
@@ -1251,6 +1252,7 @@
 			"columns": [
 				{
 					"id": "plan",
+					"mixed": true,
 					"kind": "choice",
 					"label": {
 						"en": "Chart and frequency",

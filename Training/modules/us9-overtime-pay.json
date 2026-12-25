@@ -779,7 +779,8 @@
 								"es": "Hacerlo ahora y anotarlo en el parte de la semana siguiente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

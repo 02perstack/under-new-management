@@ -239,6 +239,9 @@ static func render(ctx: Dictionary) -> void:
 			clear(feedback)
 			label(response.refused,feedback).name="Refused")
 		check.size_flags_horizontal=Control.SIZE_FILL
+	# What was entered so far stays with its case while the lesson is open; a check before the lesson keeps its own.
+	var draft: Dictionary=ctx.get_or_add("drafts",{}).get_or_add(("check " if checking else "")+str(s.id),{})
+	var tried: int=Rubric.attempts_of(Modules.book(model,str(m.id)),str(s.id))
 	var plots: Array=[] # above the answer, so that the work and the chart are seen together
 	var draw_plots:=func(response: Dictionary):
 		var now: Array=Module.charts(m,str(s.id),response,lang())
@@ -266,6 +269,8 @@ static func render(ctx: Dictionary) -> void:
 				box.accessibility_name=Text.pick(item.label,lang())
 				row.add_child(box)
 				boxes[str(item.id)]=box
+				box.text=str(draft.get(str(item.id),""))
+				box.text_changed.connect(func(text: String): draft[str(item.id)]=text)
 				box.focus_exited.connect(func(): # the player sees what was read
 					var read: Variant=L.typed_number(box.text)
 					if read!=null: box.text=L.typed_text(read))
@@ -282,7 +287,8 @@ static func render(ctx: Dictionary) -> void:
 			table.name="Register"
 			body.add_child(table)
 			table.marks=not checking
-			table.setup(Module.register_spec(m,str(s.id)))
+			table.tries=tried
+			table.setup(Module.register_spec(m,str(s.id)),draft.get_or_add("state",Module.Reg.new_state(Module.register_spec(m,str(s.id)))))
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
 			if task.has("stream"): show_stream(ctx,task.stream,table)
 			if not plots.is_empty(): table.changed.connect(func(): draw_plots.call({"state":table.state}))
@@ -300,20 +306,25 @@ static func render(ctx: Dictionary) -> void:
 			var builder:=DiagramBuilder.new()
 			builder.name="Diagram"
 			body.add_child(builder)
+			builder.links=draft.get("links",[])
 			builder.setup(task)
+			builder.changed.connect(func(): draft.links=builder.links)
 			add_check.call(func(): return {"links":builder.links})
 		"talk":
 			var talk:=TalkPage.new()
 			talk.name="Talk"
 			body.add_child(talk)
-			talk.setup(task)
+			talk.setup(task,draft.get("said",[]))
+			talk.spoken.connect(func(): draft.said=talk.said)
+			talk.restarted.connect(func(): draft.erase("said"))
 			talk.restarted.connect(func(): clear(feedback))
 			if checking: add_check.call(func(): return {"said":talk.said})
 			else: talk.finished.connect(func(): submit.call({"said":talk.said})) # the talk marks itself when the last line is said
 		"decision":
-			var chosen:=[""]
+			var chosen:=[str(draft.get("choice",""))]
 			var group:=ButtonGroup.new()
-			for o in task.options:
+			for at in Text.mixed(task.options.size(),[m.id,s.id,tried]):
+				var o: Dictionary=task.options[at]
 				var b:=Button.new()
 				b.name="option_"+str(o.id)
 				b.text=Text.pick(o.label,lang())
@@ -321,7 +332,10 @@ static func render(ctx: Dictionary) -> void:
 				b.button_group=group
 				b.custom_minimum_size.y=TARGET
 				var oid: String=str(o.id)
-				b.pressed.connect(func(): chosen[0]=oid)
+				b.button_pressed=oid==chosen[0]
+				b.pressed.connect(func():
+					chosen[0]=oid
+					draft.choice=oid)
 				body.add_child(b)
 			add_check.call(func(): return {"choice":chosen[0]})
 	var submit_button: Button=body.find_child("CheckButton",true,false)
@@ -408,7 +422,7 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		var c: Dictionary=result.consequence
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	for c in result.get("criteria",[]):
-		label("%s: %s%s" % [L.t("Met") if c.ok else L.t("Not met"),c.text,"" if c.ok else " "+c.explain],feedback)
+		label("%s: %s%s" % [L.t("Met") if c.ok else L.t("Not judged yet") if c.open else L.t("Not met"),c.text,"" if c.ok else " "+c.explain],feedback)
 	if not result.get("rivals",{}).is_empty(): # the plan beside a plain rule: the same figures as bars and as text
 		feedback.add_child(PageChart.compare(L.t("Your plan beside other plans"),result.rivals.answers,result.rivals.rows,-1))
 		for row in result.rivals.rows: label("%s %s" % [row.name,", ".join(range(row.shown.size()).map(func(i): return "%s %s" % [result.rivals.answers[i],row.shown[i]]))],feedback)
@@ -463,7 +477,7 @@ static func work_text(m: Dictionary, scenario_id: String, state: Dictionary) -> 
 			line.append("%s: %s" % [Text.pick(c.label,lang()),value])
 		out.append("- %s. %s" % [Text.pick(r.label,lang()),"; ".join(line)])
 	var result: Dictionary=Module.check_task(m,scenario_id,{"state":state},lang())
-	for c in result.get("criteria",[]): out.append("%s: %s" % [L.t("Met") if c.ok else L.t("Not met"),c.text])
+	for c in result.get("criteria",[]): out.append("%s: %s" % [L.t("Met") if c.ok else L.t("Not judged yet") if c.open else L.t("Not met"),c.text])
 	return "\n".join(out)+"\n"
 
 static func save_text(ctx: Dictionary, parent: Node, filename: String, text: String) -> void:

@@ -3708,7 +3708,8 @@
 								"es": "En cómo está montado el trabajo"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "do",
@@ -3747,7 +3748,8 @@
 								"es": "Voy a mirar y cambio el trabajo"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -4038,7 +4040,8 @@
 								"es": "Una respuesta clara, con el motivo"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "time",

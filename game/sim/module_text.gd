@@ -14,3 +14,16 @@ static func has_both(value) -> bool:
 
 static func has_english(value) -> bool:
 	return (value is String and value.strip_edges()!="") or (value is Dictionary and str(value.get("en","")).strip_edges()!="")
+
+## The places of `count` answers in a mixed order. The same key always gives the same order, so a list stands still while it is read;
+## callers put the number of tries in the key, so the next try has another order.
+static func mixed(count: int, key: Array) -> Array:
+	var rng:=RandomNumberGenerator.new()
+	rng.seed=hash(key)
+	var out: Array=range(count)
+	for i in range(count-1,0,-1):
+		var j: int=rng.randi_range(0,i)
+		var held=out[i]
+		out[i]=out[j]
+		out[j]=held
+	return out

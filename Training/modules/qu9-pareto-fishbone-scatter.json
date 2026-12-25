@@ -1450,7 +1450,8 @@
 								"es": "Supervisión lo cambia para siempre (3 h)"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1785,7 +1786,8 @@
 								"es": "Supervisión lo cambia para siempre"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

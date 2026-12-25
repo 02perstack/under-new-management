@@ -29241,5 +29241,43 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5710",
+    "description": "A lesson plan counts only when every goal is met, and an empty row is named instead of marking every goal as not met",
+    "acceptance": "no_pass_by_clicking_tests.gd one_verdict(): right choices with 'zzzz' as reasons do not count, the length rule is said, and a written reason is left to the trainer. empty_rows(): with one row empty the goals it cannot change stay met, the others name the row and say Not judged yet, and the plan stays open.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/method_module.gd",
+      "game/ui/module_player.gd"
+    ],
+    "tests": [
+      "tests/no_pass_by_clicking_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The game checks only the length of a written reason; a trainer judges what it says."
+  },
+  {
+    "id": "ACC-5711",
+    "description": "The good answer has no fixed place in a list, and entries stay while another case of the lesson is open",
+    "acceptance": "no_pass_by_clicking_tests.gd mixed_lists(): every answer comes first in some try, the same try keeps its order, and the first answer in every list of two safety lessons does not pass. in_the_game(): a case file shows the same answers in another order on another try; a table, a number and a decision stay when the learner opens another case and returns.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/module_text.gd",
+      "game/ui/register_table.gd",
+      "game/ui/module_player.gd",
+      "game/ui/method_cases_ui.gd"
+    ],
+    "tests": [
+      "tests/no_pass_by_clicking_tests.gd",
+      "tests/method_cases_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A second set of questions for the retry is content work and is not written."
   }
 ]

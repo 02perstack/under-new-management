@@ -1151,7 +1151,8 @@
 								"es": "Zona de retenidos"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "next",

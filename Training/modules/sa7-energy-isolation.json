@@ -918,7 +918,8 @@
 								"es": "Demuestra que alguien comprobó que nada puede moverse"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "ask",
@@ -1138,7 +1139,8 @@
 								"es": "Nada más cuando vuelva a funcionar"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1319,7 +1321,8 @@
 								"es": "Rearmarla y ver si vuelve a pasar"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "proof",
@@ -1448,7 +1451,8 @@
 								"es": "Sigue almacenada en la máquina"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "control",

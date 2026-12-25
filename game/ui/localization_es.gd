@@ -6343,6 +6343,7 @@ const POLISH={
 	"Decide how to run it, then close this and start the clock. Each target is checked when the shift ends.":"Decide cómo llevarlo, luego cierra esto y pon en marcha el reloj. Cada meta se comprueba cuando termina el turno.",
 	"Met":"Cumplida",
 	"Not met":"No cumplida",
+	"Not judged yet":"Sin valorar todavía",
 	"Goal missed":"Objetivo no cumplido",
 	"%s: orders on time %d, target at least %d":"%s: pedidos a tiempo %d, meta al menos %d",
 	"%s: cash %s, target at least %s":"%s: caja %s, meta al menos %s",

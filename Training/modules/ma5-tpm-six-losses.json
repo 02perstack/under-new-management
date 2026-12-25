@@ -1005,7 +1005,8 @@
 								"es": "Nada este trimestre"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

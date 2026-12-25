@@ -844,7 +844,8 @@
 								"es": "El operador es descuidado y hay que corregirlo"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "ask",
@@ -1012,7 +1013,8 @@
 								"es": "El jefe de línea rearranca cuando se quite la cinta"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1193,7 +1195,8 @@
 								"es": "Terminar antes el pedido urgente en esta máquina"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "proof",
@@ -1340,7 +1343,8 @@
 								"es": "Cambiarla y volver a probarla"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "note",

@@ -1807,7 +1807,8 @@
 								"es": "Subir el límite hasta que deje de avisar"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

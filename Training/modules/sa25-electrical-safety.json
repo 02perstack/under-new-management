@@ -733,7 +733,8 @@
 								"es": "Dejarlo en su sitio con una nota de aviso"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "who",
@@ -771,7 +772,8 @@
 								"es": "Quien sea mañoso con las herramientas"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "dead",
@@ -809,7 +811,8 @@
 								"es": "El piloto está apagado"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "back",
@@ -847,7 +850,8 @@
 								"es": "Alguien dice que ya está arreglado"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "trace",
@@ -885,7 +889,8 @@
 								"es": "Nada: el equipo ya está resuelto"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "stop",
@@ -961,7 +966,8 @@
 								"es": "Dejarlo en su sitio con una nota de aviso"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "who",
@@ -999,7 +1005,8 @@
 								"es": "Quien sea mañoso con las herramientas"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "dead",
@@ -1037,7 +1044,8 @@
 								"es": "El piloto está apagado"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "back",
@@ -1075,7 +1083,8 @@
 								"es": "Alguien dice que ya está arreglado"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "trace",
@@ -1113,7 +1122,8 @@
 								"es": "Nada: el equipo ya está resuelto"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "stop",

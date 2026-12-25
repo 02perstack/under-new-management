@@ -1510,7 +1510,8 @@
 								"es": "Dejarlo por ahora"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

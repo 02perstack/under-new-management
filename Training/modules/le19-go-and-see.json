@@ -1146,7 +1146,8 @@
 								"es": "Dejar abierta y contar (2 min)"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "say",

@@ -12,6 +12,9 @@
     "campaign_end_to_end_turnaround_tests.gd": "#1177: one origin of the campaign matrix with the per-minute state check; run without competing game suites."
   },
   "suite_timeouts": {
+    "finance_surface_tests.gd": 240,
+    "phone_screen_tests.gd": 240,
+    "spanish_screens_tests.gd": 240,
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
     "market_round_tests.gd": 300,
@@ -238,6 +241,7 @@
     "name_after_cases_tests.gd",
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
+    "no_pass_by_clicking_tests.gd",
     "operations_desk_tests.gd",
     "operations_effects_tests.gd",
     "order_allocation_tests.gd",
@@ -2084,6 +2088,10 @@
     },
     "campaign_ending_tests.gd": {
       "pattern": "PASS: campaign ending \\d+ checks: the last chapter opens with its briefing and winning it opens an ending\\.",
+      "count": 1
+    },
+    "no_pass_by_clicking_tests.gd": {
+      "pattern": "PASS: no pass by clicking \\d+ checks: one verdict, empty rows named, mixed lists, entries kept",
       "count": 1
     }
   }
