@@ -15,6 +15,7 @@ func run() -> void:
 	parts()
 	signs()
 	evening()
+	dead_machines()
 	await screens()
 	for text in ["Order spare part · %s · %s","%s supplier · materials in %s","A spare part is on its way. It arrives at %s.","A spare part is on its way. It is here when the next shift opens."]: check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: breakdown choices %d checks: a sign first, parts for every broken machine, honest warnings" % checks)
@@ -74,6 +75,37 @@ func evening() -> void:
 	var station: Dictionary=model.s.stations[0]
 	model.s.business[Problems.KEY]={"seed":1,"next":{"kind":"stop","station":0,"step":int(station.kind),"name":model.station_name(station),"from":30,"minutes":30,"shift":int(model.s.business.shift)+1,"answer":"tonight"}}
 	check(not Insights.before_next_shift(model).contains("has run"),"a machine that is serviced tonight is not: "+Insights.before_next_shift(model))
+
+## G-093: a broken machine left standing or thrown away costs more than its repair.
+func dead_machines() -> void:
+	var model=shop()
+	set_cash(model,5000)
+	var running: int=model.machine_carrying_cost()
+	var dead: Dictionary=model.s.stations[0]
+	check(model.resale(dead)>0,"a working machine has a resale value")
+	dead.broken=true
+	check(model.machine_carrying_cost()==running+Model.DEAD_FLOOR_COST,"a broken machine costs floor space")
+	dead.service_left=10
+	check(model.machine_carrying_cost()==running,"a machine under repair does not")
+	dead.service_left=0
+	var said: String=model.dismantle_station(0)
+	check(said=="Dismantled Cutting. Haulage of a broken machine: $%d." % Model.REMOVAL_COST and int(model.s.cash)==5000-Model.REMOVAL_COST,"taking it away costs haulage: "+said)
+	L.select_locale("es")
+	check(L.dynamic(said).begins_with("Desmontado: ") and L.dynamic(said).contains("Retirada de una máquina averiada"),"the message is Spanish in Spanish: "+L.dynamic(said))
+	L.select_locale("en")
+	model.undo_layout()
+	check(int(model.s.cash)==5000 and model.s.stations[0].get("broken",false),"undo brings back the machine and the money")
+	check(Model.PRICES.min()+Model.REMOVAL_COST>Model.SPARE_COST*2,"a new cheap machine costs at least twice a repair")
+	set_cash(model,Model.REMOVAL_COST-1)
+	check(model.dismantle_station(0).begins_with("Insufficient cash"),"haulage has to be paid")
+	var debt=shop()
+	set_cash(debt,-5000)
+	check(debt.dismantle_station(0).begins_with("Dismantled Cutting. Resale credit"),"a business in debt can still sell a working machine")
+	set_cash(model,5000)
+	while not model.shift_ended(): model.tick()
+	model.s.stations[0].broken=true
+	model.s.supply.spares=0
+	check(Insights.before_next_shift(model).contains("broken machine(s) stand on the floor"),"the evening report says what a dead machine costs: "+Insights.before_next_shift(model))
 
 func screens() -> void:
 	root.size=Vector2i(1440,900)

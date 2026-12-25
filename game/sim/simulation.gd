@@ -151,6 +151,9 @@ const SERVICE_TIME = 16
 const SERVICE_COST = 120
 const FAILURE_WEAR = 165
 const REPAIR_TIME = 26
+# Authored: a broken machine costs the same $150 once as a part, once as haulage, or every shift it is left standing (G-093).
+const DEAD_FLOOR_COST = 150
+const REMOVAL_COST = 150
 const SPARE_COST = 150 # authored: well below the cheapest new machine ($250), or a broken one is never worth repairing
 const FIXTURE_COST = 450
 const FIXTURE_INSTALL_TIME = 12
@@ -1804,7 +1807,12 @@ func machine_carrying_cost() -> int:
 	var total: int=0
 	for station in s.stations:
 		total+=int(round(float(station_invested(station))*CARRY_PERCENT/100.0))
+		if station.get("broken",false) and int(station.get("service_left",0))==0: total+=DEAD_FLOOR_COST
 	return total
+
+## What taking a machine away pays (40% of what went into it), or costs when it is broken.
+static func resale(station: Dictionary) -> int:
+	return -REMOVAL_COST if station.get("broken",false) else int(station_invested(station)*0.4)
 
 ## Per-shift carrying cost of placed site items (racks, rooms, docks, vehicles…): the same 3% of the
 ## price paid as a machine, in the same businesses (ACC-073).
@@ -3496,7 +3504,8 @@ func dismantle_station(index: int) -> String:
 	if UtilityInterruption.open_outage(s): return "Restore the power outage before dismantling a machine."
 	if station.busy>=0 or station.has("blocked_job") or station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>s.minute:
 		return "Wait for the station's current work to finish."
-	var credit: int=0 if station.get("broken",false) else int(station_invested(station)*0.4)
+	var credit: int=resale(station)
+	if credit<0 and s.cash<-credit: return "Insufficient cash for this change. Wait for customer payments or choose a cheaper option."
 	var before: Array=s.stations.duplicate(true)
 	var context: Dictionary=layout_context()
 	s.stations.remove_at(index)
@@ -3513,7 +3522,10 @@ func dismantle_station(index: int) -> String:
 	if s.get("friday",false): s.interventions-=credit
 	replan_travel()
 	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
-	log_event(message)
+	if credit<0:
+		message="Dismantled %s. Haulage of a broken machine: $%d." % [TYPES[station.kind],-credit]
+		log_f("Dismantled %s. Haulage of a broken machine: $%d.",[TYPES[station.kind],-credit])
+	else: log_event(message)
 	return message
 
 ## Why open records or work keep the machine at `index` in the list, or "".
