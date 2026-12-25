@@ -75,6 +75,26 @@ func workspace_journey() -> void:
 	game.order_filter.text=""
 	game.selected_station=-1
 
+## G-222: with five figures owed and 13 orders open, both captions are read in full in Spanish.
+func spanish_captions() -> void:
+	L.select_locale("es")
+	for window in [Vector2i(960,600),Vector2i(1024,640),Vector2i(1280,720),Vector2i(1440,900),Vector2i(1920,1080)]:
+		root.size=window
+		game.refresh()
+		await settle(3)
+		var hud=game.hud
+		var cash: Label=hud.cash_value.get_parent().get_child(0)
+		if not hud.compact:
+			cash.text=L.f("CASH · %s OWED",L.money(12345))
+			hud.ontime_caption.text=L.f("ON TIME · %d OPEN",13)
+		await settle()
+		for caption in [cash,hud.ontime_caption]:
+			var needed: float=caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption.get_theme_font_size("font_size")).x
+			check(needed<=caption.size.x+1 and caption.get_parent().get_parent().get_global_rect().encloses(caption.get_global_rect()),"%s fits its box at %s (%.0f of %.0f)" % [caption.text,window,needed,caption.size.x])
+		await strip_checks(window)
+	L.select_locale("en")
+	game.refresh()
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -187,6 +207,7 @@ func run() -> void:
 		await settle(3)
 		await strip_checks(Vector2i(1024,640))
 		root.size=Vector2i(1440,900)
+	await spanish_captions()
 	if failures.is_empty():
 		print("PASS: the top strip shows five labelled icon buttons with keys on hover and speed buttons, Machines sits on the rail, the second row lives in the business desk and order book, Lenses lists the views, badges sit on icon corners and floor panels dock one at a time.")
 	quit(1 if not failures.is_empty() else 0)

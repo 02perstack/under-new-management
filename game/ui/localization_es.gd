@@ -9501,7 +9501,7 @@ const RITUALS={
 	"no listening":"sin escucha",
 	"stays on the floor":"sigue en la planta",
 	"written":"anotado",
-	"CASH · %s OWED":"EFECTIVO · %s POR COBRAR",
+	"CASH · %s OWED":"DINERO · %s POR COBRAR",
 	"+%s · paid now":"+%s · se cobra ahora",
 	"Last hour: %s in · %s out · %s accruing":"Última hora: %s entran · %s salen · %s devengándose",
 	"%s owed to you":"%s por cobrar",
