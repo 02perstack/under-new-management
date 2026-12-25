@@ -76,7 +76,7 @@ func fill(kind: int) -> void:
 	for offer in offers:
 		var index: int=offer[1]
 		if index<0:
-			var plain:=add_card(host.build_tools[kind].icon,"%s\n%s\n%s" % [L.f("Standard %s station",L.t(host.model.TYPES[kind])),L.money(offer[0]),L.f("%d min · any size",int(host.model.DURATIONS[kind]))])
+			var plain:=add_card(MachineArt.texture(MachineArt.machine_id({"kind":kind})),"%s\n%s\n%s" % [L.f("Standard %s station",L.t(host.model.TYPES[kind])),L.money(offer[0]),L.f("%d min · any size",int(host.model.DURATIONS[kind]))])
 			plain.set_meta("facts",L.t("Takes work of any weight and length."))
 			plain.pressed.connect(func(): host.placement_tool.begin_build(kind))
 			continue

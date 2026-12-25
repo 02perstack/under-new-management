@@ -95,7 +95,7 @@ func run() -> void:
 	await process_frame
 	for card in shelf.cards.get_children(): check(card.size.y>=card.get_minimum_size().y and not card.clip_text and card.autowrap_mode!=TextServer.AUTOWRAP_OFF,"G-125 a long name wraps: "+card.text)
 	game.placement_tool.open_family(0)
-	check(shelf.cards.get_children().all(func(card): return card.icon!=null),"every card has a picture")
+	check(shelf.cards.get_children().all(func(card): return card.icon!=null),"every card has a picture: %s" % [shelf.cards.get_children().filter(func(card): return card.icon==null).map(func(card): return card.text)])
 	for window in [Vector2i(1440,900),Vector2i(800,600)]:
 		root.size=window
 		game.layout_floor_toolbar()
