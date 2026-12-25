@@ -66,6 +66,14 @@ static func set_cell(spec: Dictionary, state: Dictionary, row: String, col_id: S
 	cells[key(row,col_id)]=value
 	return ""
 
+## T-060: an answer that fits one row only (`once` of its column) leaves every other row. Returns the rows that lost it.
+static func only_here(spec: Dictionary, state: Dictionary, row: String, col_id: String) -> Array:
+	var once: String=str(column(spec,col_id).get("once",""))
+	if once=="" or str(state.cells.get(key(row,col_id),""))!=once: return []
+	var others: Array=rows(spec).map(func(r): return str(r.id)).filter(func(id): return id!=row and str(state.cells.get(key(id,col_id),""))==once)
+	for id in others: state.cells.erase(key(id,col_id))
+	return others
+
 ## Moves a row up or down in the player's ranking. Returns false at the ends.
 static func move_row(state: Dictionary, row: String, step: int) -> bool:
 	var order: Array=state.order
@@ -160,7 +168,9 @@ static func check(spec: Dictionary, state: Dictionary, lang: String="en") -> Dic
 					var slip=rule.get("errors",{}).get(str(int(given)) if given is float and is_equal_approx(given,roundf(given)) else str(given),rule.get("why",""))
 					explain=Text.pick(slip,lang)
 					if slip is Dictionary and slip.has("misconception"): metrics["misconception."+str(slip.misconception)]=true
-			if ok: correct+=1
+			if ok:
+				correct+=1
+				explain=Text.pick(rule.get("why",""),lang) # somebody may be right by luck (T-054)
 			metrics["ok."+k]=ok
 			out.append({"row":str(r.id),"col":str(c.id),"given":given,"ok":ok,"explain":explain})
 	var total: int=out.size()
@@ -236,6 +246,7 @@ static func spec_issue(spec) -> String:
 				if s.is_empty() or int(s.get("min",1))>=int(s.get("max",5)): return "register %s: column %s names a missing or empty scale" % [spec.id,cid]
 			"choice":
 				if c.get("choices",[]).is_empty() or c.choices.any(func(x): return str(x.get("id",""))=="" or not Text.has_english(x.get("label",""))): return "register %s: column %s needs choices with id and label" % [spec.id,cid]
+				if c.has("once") and not c.choices.any(func(x): return str(x.id)==str(c.once)): return "register %s: column %s allows an answer once that it does not have" % [spec.id,cid]
 			"computed":
 				if not str(c.get("op","")) in OPS or c.get("of",[]).is_empty(): return "register %s: column %s needs op and of" % [spec.id,cid]
 				if str(c.op)=="weighted_sum" and c.get("weights",[]).size()!=c.of.size(): return "register %s: column %s needs one weight for each input" % [spec.id,cid]

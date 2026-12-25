@@ -1105,7 +1105,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No assignment within takt and order.",
@@ -1115,8 +1115,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Workable",
-							"es": "Viable"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Every station within takt and order kept.",
@@ -1134,8 +1134,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also uses only staffed stations and records why.",

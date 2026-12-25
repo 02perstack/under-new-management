@@ -10,7 +10,7 @@ second simulation. `tests/role_day_tests.gd` checks the data of every role and r
 
 Original ten roles: pilots #452 production operator, #461 team leader, #488 plant manager; then (#1120) #466 warehouse manager, #467 maintenance manager, #468 quality manager, #483 finance controller, #489 operations director, #490 chief financial officer, #495 board director.
 
-As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days (draft, not reviewed)**; the other 39 role records were not yet interactive player days. Since 23 December 2026 all 40 roles have such a day, as the same kind of draft: every role that lists `moments` in the data is on the screen. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
+As of 20 December 2026, the production-operator day has interactive moments and is playable from **Learn → Role days**; the other 39 role records were not yet interactive player days. Since 23 December 2026 all 40 roles have such a day, as the same kind of draft: every role that lists `moments` in the data is on the screen. The shared screen and English/Spanish production-operator choices passed `tests/role_day_screen_tests.gd` in the #1383 full verification; this is technical evidence, not practitioner review.
 
 ## Not claimed
 

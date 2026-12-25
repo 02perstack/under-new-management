@@ -351,20 +351,20 @@
 					{
 						"id": "hold",
 						"label": {
-							"en": "Do not let trucks and walkers share the crossing: close the walkway with a physical barrier and sign another route, hold the second truck outside, and reopen only when the warehouse manager has walked it",
-							"es": "No dejar que compartan el cruce: cerrar el pasillo con una barrera física y señalar otra ruta, dejar fuera el segundo camión y reabrir solo cuando el responsable de almacén lo haya recorrido"
+							"en": "Close the walkway with a barrier, sign another route, and hold the second truck outside",
+							"es": "Cerrar el paso peatonal con una barrera, señalar otra ruta y dejar fuera el segundo camión"
 						},
 						"level": 2,
 						"why": {
-							"en": "The meeting point is removed today, and a named person decides when it reopens.",
-							"es": "Se elimina hoy el punto de encuentro y una persona concreta decide cuándo se reabre."
+							"en": "The meeting point is removed today, and a named person decides when it reopens. It reopens only when the warehouse manager has walked it.",
+							"es": "Se elimina hoy el punto de encuentro y una persona concreta decide cuándo se reabre. Se reabre solo cuando el responsable de almacén lo haya recorrido."
 						}
 					},
 					{
 						"id": "slots",
 						"label": {
-							"en": "Move one delivery and leave the crossing as it is",
-							"es": "Mover una entrega y dejar el cruce como está"
+							"en": "Move one of the two deliveries to the evening, and leave the crossing as it is today",
+							"es": "Pasar una de las dos entregas a la tarde y dejar el cruce como está hoy"
 						},
 						"level": 1,
 						"why": {
@@ -375,8 +375,8 @@
 					{
 						"id": "marshal",
 						"label": {
-							"en": "Give everyone a vest and a five-minute talk and carry on",
-							"es": "Dar chalecos y una charla de cinco minutos y seguir"
+							"en": "Give everyone a vest and a five-minute talk, put up a sign, and let both trucks come",
+							"es": "Dar chalecos y una charla de cinco minutos, poner un cartel y dejar venir a los dos camiones"
 						},
 						"level": 0,
 						"why": {
@@ -1552,7 +1552,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1563,7 +1563,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Most proposals placed on the right level.",
@@ -1582,7 +1582,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Every proposal placed and the heights from the published case right.",
@@ -1611,7 +1611,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1622,7 +1622,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Most evidence sorted rightly.",
@@ -1641,7 +1641,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "All of it sorted rightly.",
@@ -1666,7 +1666,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1677,7 +1677,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Reduces exposure today.",
@@ -1696,7 +1696,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Removes the meeting point today, names who reopens it and judges the racking rightly.",
@@ -1725,7 +1725,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No evidence at this level.",
@@ -1736,7 +1736,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "A plan of your own that separates walkers from trucks.",
@@ -1759,7 +1759,7 @@
 						"level": 2,
 						"name": {
 							"en": "Secure",
-							"es": "Logrado"
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also every action fits, within budget, with a check and a sign-off.",

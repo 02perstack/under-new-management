@@ -426,8 +426,8 @@
 						"id": "test",
 						"level": 2,
 						"label": {
-							"en": "Hold all 40, test them, record every repair, and tell the customer today that they come a day later",
-							"es": "Retengo las 40, las pruebo, apunto cada reparación y digo hoy al cliente que llegan un día más tarde"
+							"en": "Hold and test all 40, record each repair, tell the customer: a day late",
+							"es": "Retengo y pruebo las 40, apunto cada reparación y aviso al cliente: un día tarde"
 						},
 						"why": {
 							"en": "No leaking part leaves, and most of the 40 are saved. The price: a late delivery, 4 hours at the test bench, and a yield figure that costs the shift its bonus. That figure is what gets the machine checked.",
@@ -438,8 +438,8 @@
 						"id": "scrap",
 						"level": 1,
 						"label": {
-							"en": "Scrap all 40 and make new ones",
-							"es": "Desecho las 40 y hago otras"
+							"en": "Scrap all 40, make new ones and tell the customer about the delay",
+							"es": "Desecho las 40, hago otras y aviso al cliente del retraso"
 						},
 						"why": {
 							"en": "Safe for the customer, but it throws away 2,200 dollars, and probably about 30 good parts with it. The order is late as well.",
@@ -462,8 +462,8 @@
 						"id": "ship",
 						"level": 0,
 						"label": {
-							"en": "Send them. The final check passed all 40",
-							"es": "Las envío. Las 40 pasaron el control final"
+							"en": "Send them tomorrow as promised. The final check passed all 40",
+							"es": "Las envío mañana, como prometí. Las 40 pasaron el control final"
 						},
 						"why": {
 							"en": "The final check only looked at them. A pump that leaks at the customer costs far more than 55 dollars, and could hurt someone.",
@@ -2021,7 +2021,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Repaired parts are counted as good first time.",
@@ -2031,8 +2031,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Works out the first-time yield of each step.",
@@ -2062,8 +2062,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also follows the parts through and finds the yield of the whole route.",
@@ -2088,7 +2088,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The step that finds the scrap gets the blame.",
@@ -2098,8 +2098,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Finds the step where most scrap starts.",
@@ -2125,8 +2125,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also puts a price on what each step starts.",
@@ -2151,7 +2151,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The bad parts are left out of the price.",
@@ -2161,8 +2161,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Works out what a good part costs.",
@@ -2184,8 +2184,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Finds the check that pays and the one that does not.",
@@ -2210,7 +2210,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The money goes to steps that lose little.",
@@ -2220,8 +2220,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Removes the main cause within the budget.",
@@ -2243,8 +2243,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also reaches the saving and will see each week whether it works.",
@@ -2277,7 +2277,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "A risk is shipped, or the record is made to look good.",
@@ -2287,8 +2287,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Protects the customer, at a cost that was not needed.",
@@ -2306,8 +2306,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Protects the customer, saves the good parts and keeps the record true.",

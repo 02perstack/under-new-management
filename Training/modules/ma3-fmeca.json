@@ -124,44 +124,16 @@
 			},
 			"sheet": [
 				{
-					"en": "Hose burst: spray of hot oil, a burn or a slip, press stopped a day. MTBF 900 h. Weekly visual check shows cracking.",
-					"es": "Rotura de manguera: chorro de aceite caliente, quemadura o resbalón, prensa parada un día. MTBF 900 h. La revisión visual semanal muestra grietas."
+					"en": "A HIGH detection number is BAD: the control seldom catches the failure before it hurts.",
+					"es": "Un número ALTO de detección es MALO: el control rara vez descubre el fallo antes de que haga daño."
 				},
 				{
-					"en": "Cylinder seal leak: oil on the floor, minor stop. MTBF 500 h. Seen at every shift check.",
-					"es": "Fuga del sello del cilindro: aceite en el suelo, parada leve. MTBF 500 h. Se ve en cada revisión de turno."
+					"en": "RPN = severity x occurrence x detection (1 to 1000). Criticality = severity x occurrence.",
+					"es": "NPR = gravedad x ocurrencia x detección (1 a 1000). Criticidad = gravedad x ocurrencia."
 				},
 				{
-					"en": "Pump bearing wear: pump seizes, line stops a shift. MTBF 1,500 h. No vibration monitoring; only found when it is noisy.",
-					"es": "Desgaste del rodamiento de la bomba: la bomba se agarrota, la línea para un turno. MTBF 1.500 h. Sin monitorización de vibración; solo se nota cuando hace ruido."
-				},
-				{
-					"en": "Light-curtain fault: the press could cycle with a hand in it (crush injury, possible death). MTBF 30,000 h. The curtain self-tests at every start-up.",
-					"es": "Fallo de la cortina de luz: la prensa podría ciclar con una mano dentro (aplastamiento, posible muerte). MTBF 30.000 h. La cortina se autoverifica en cada arranque."
-				},
-				{
-					"en": "Filter clog: slow cycle, minor stop. MTBF 250 h. Clog alarm on the panel.",
-					"es": "Filtro obstruido: ciclo lento, parada leve. MTBF 250 h. Alarma de obstrucción en el panel."
-				},
-				{
-					"en": "Oil overheating: seals age, a shift of lost output. MTBF 5,000 h. The gauge exists but nobody reads it.",
-					"es": "Sobrecalentamiento del aceite: los sellos envejecen, un turno de producción perdida. MTBF 5.000 h. Existe el manómetro pero nadie lo lee."
-				},
-				{
-					"en": "Severity (what the failure does): 1-2 no effect, 3-4 minor stop, 5-6 a shift of lost output, 7-8 major damage or injury needing treatment, 9 serious injury, 10 death without warning.",
-					"es": "Gravedad (lo que hace el fallo): 1-2 sin efecto, 3-4 parada leve, 5-6 un turno de producción perdida, 7-8 daño grave o lesión que requiere tratamiento, 9 lesión grave, 10 muerte sin aviso."
-				},
-				{
-					"en": "Occurrence from MTBF hours: 10 under 100, 9 100-299, 8 300-599, 7 600-999, 6 1,000-1,999, 5 2,000-3,999, 4 4,000-7,999, 3 8,000-15,999, 2 16,000-39,999, 1 40,000 or more.",
-					"es": "Ocurrencia según el MTBF en horas: 10 menos de 100, 9 100-299, 8 300-599, 7 600-999, 6 1.000-1.999, 5 2.000-3.999, 4 4.000-7.999, 3 8.000-15.999, 2 16.000-39.999, 1 40.000 o más."
-				},
-				{
-					"en": "Detection (how likely the current control catches it BEFORE it hurts): 1 certain, 3 a shift check would catch it, 5 a scheduled check might, 7 only a difficult test, 9 only noticed when it fails, 10 no control at all. A HIGH number is BAD.",
-					"es": "Detección (qué probable es que el control actual lo detecte ANTES de que haga daño): 1 seguro, 3 una revisión de turno lo detectaría, 5 una revisión programada podría, 7 solo una prueba difícil, 9 solo se nota cuando falla, 10 sin control. Un número ALTO es MALO."
-				},
-				{
-					"en": "RPN = severity x occurrence x detection (1 to 1000). Criticality = severity x occurrence. Rank by RPN, highest first.",
-					"es": "NPR = gravedad x ocurrencia x detección (1 a 1000). Criticidad = gravedad x ocurrencia. Ordena por NPR, de mayor a menor."
+					"en": "Rank by RPN, highest first.",
+					"es": "Ordena por NPR, de mayor a menor."
 				}
 			],
 			"data": {},
@@ -172,7 +144,349 @@
 			"task": {
 				"type": "register",
 				"register": "fmeca_s1"
-			}
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The six failures",
+						"es": "Los seis fallos"
+					},
+					"columns": [
+						{
+							"en": "Failure",
+							"es": "Fallo"
+						},
+						{
+							"en": "What it does",
+							"es": "Qué hace"
+						},
+						{
+							"en": "MTBF (h)",
+							"es": "MTBF (h)"
+						},
+						{
+							"en": "How it is caught today",
+							"es": "Cómo se detecta hoy"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Hose burst",
+								"es": "Rotura de manguera"
+							},
+							{
+								"en": "Spray of hot oil, a burn or a slip, press stopped a day",
+								"es": "Chorro de aceite caliente, quemadura o resbalón, prensa parada un día"
+							},
+							{
+								"en": "900",
+								"es": "900"
+							},
+							{
+								"en": "Weekly visual check shows cracking",
+								"es": "La revisión visual semanal muestra grietas"
+							}
+						],
+						[
+							{
+								"en": "Cylinder seal leak",
+								"es": "Fuga del sello del cilindro"
+							},
+							{
+								"en": "Oil on the floor, minor stop",
+								"es": "Aceite en el suelo, parada leve"
+							},
+							{
+								"en": "500",
+								"es": "500"
+							},
+							{
+								"en": "Seen at every shift check",
+								"es": "Se ve en cada revisión de turno"
+							}
+						],
+						[
+							{
+								"en": "Pump bearing wear",
+								"es": "Desgaste del rodamiento de la bomba"
+							},
+							{
+								"en": "Pump seizes, line stops a shift",
+								"es": "La bomba se agarrota, la línea para un turno"
+							},
+							{
+								"en": "1,500",
+								"es": "1.500"
+							},
+							{
+								"en": "No vibration monitoring; only found when it is noisy",
+								"es": "Sin monitorización de vibración; solo se nota cuando hace ruido"
+							}
+						],
+						[
+							{
+								"en": "Light-curtain fault",
+								"es": "Fallo de la cortina de luz"
+							},
+							{
+								"en": "The press could cycle with a hand in it: crush injury, possible death",
+								"es": "La prensa podría ciclar con una mano dentro: aplastamiento, posible muerte"
+							},
+							{
+								"en": "30,000",
+								"es": "30.000"
+							},
+							{
+								"en": "The curtain self-tests at every start-up",
+								"es": "La cortina se autoverifica en cada arranque"
+							}
+						],
+						[
+							{
+								"en": "Filter clog",
+								"es": "Filtro obstruido"
+							},
+							{
+								"en": "Slow cycle, minor stop",
+								"es": "Ciclo lento, parada leve"
+							},
+							{
+								"en": "250",
+								"es": "250"
+							},
+							{
+								"en": "Clog alarm on the panel",
+								"es": "Alarma de obstrucción en el panel"
+							}
+						],
+						[
+							{
+								"en": "Oil overheating",
+								"es": "Sobrecalentamiento del aceite"
+							},
+							{
+								"en": "Seals age, a shift of lost output",
+								"es": "Los sellos envejecen, un turno de producción perdida"
+							},
+							{
+								"en": "5,000",
+								"es": "5.000"
+							},
+							{
+								"en": "The gauge exists but nobody reads it",
+								"es": "Existe el manómetro pero nadie lo lee"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "The scale from 1 to 10",
+						"es": "La escala del 1 al 10"
+					},
+					"columns": [
+						{
+							"en": "Score",
+							"es": "Puntos"
+						},
+						{
+							"en": "Severity",
+							"es": "Gravedad"
+						},
+						{
+							"en": "Occurrence: MTBF (h)",
+							"es": "Ocurrencia: MTBF (h)"
+						},
+						{
+							"en": "Detection, before it hurts",
+							"es": "Detección, antes de que haga daño"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "10",
+								"es": "10"
+							},
+							{
+								"en": "Death without warning",
+								"es": "Muerte sin aviso"
+							},
+							{
+								"en": "under 100",
+								"es": "menos de 100"
+							},
+							{
+								"en": "No control at all",
+								"es": "Sin control"
+							}
+						],
+						[
+							{
+								"en": "9",
+								"es": "9"
+							},
+							{
+								"en": "Serious injury",
+								"es": "Lesión grave"
+							},
+							{
+								"en": "100-299",
+								"es": "100-299"
+							},
+							{
+								"en": "Only noticed when it fails",
+								"es": "Solo se nota cuando falla"
+							}
+						],
+						[
+							{
+								"en": "8",
+								"es": "8"
+							},
+							{
+								"en": "Major damage, or an injury that needs treatment",
+								"es": "Daño grave o lesión que requiere tratamiento"
+							},
+							{
+								"en": "300-599",
+								"es": "300-599"
+							},
+							{
+								"en": "",
+								"es": ""
+							}
+						],
+						[
+							{
+								"en": "7",
+								"es": "7"
+							},
+							{
+								"en": "Major damage, or an injury that needs treatment",
+								"es": "Daño grave o lesión que requiere tratamiento"
+							},
+							{
+								"en": "600-999",
+								"es": "600-999"
+							},
+							{
+								"en": "Only a difficult test",
+								"es": "Solo una prueba difícil"
+							}
+						],
+						[
+							{
+								"en": "6",
+								"es": "6"
+							},
+							{
+								"en": "A shift of lost output",
+								"es": "Un turno de producción perdida"
+							},
+							{
+								"en": "1,000-1,999",
+								"es": "1.000-1.999"
+							},
+							{
+								"en": "",
+								"es": ""
+							}
+						],
+						[
+							{
+								"en": "5",
+								"es": "5"
+							},
+							{
+								"en": "A shift of lost output",
+								"es": "Un turno de producción perdida"
+							},
+							{
+								"en": "2,000-3,999",
+								"es": "2.000-3.999"
+							},
+							{
+								"en": "A scheduled check might",
+								"es": "Una revisión programada podría"
+							}
+						],
+						[
+							{
+								"en": "4",
+								"es": "4"
+							},
+							{
+								"en": "Minor stop",
+								"es": "Parada leve"
+							},
+							{
+								"en": "4,000-7,999",
+								"es": "4.000-7.999"
+							},
+							{
+								"en": "",
+								"es": ""
+							}
+						],
+						[
+							{
+								"en": "3",
+								"es": "3"
+							},
+							{
+								"en": "Minor stop",
+								"es": "Parada leve"
+							},
+							{
+								"en": "8,000-15,999",
+								"es": "8.000-15.999"
+							},
+							{
+								"en": "A shift check would catch it",
+								"es": "Una revisión de turno lo detectaría"
+							}
+						],
+						[
+							{
+								"en": "2",
+								"es": "2"
+							},
+							{
+								"en": "No effect",
+								"es": "Sin efecto"
+							},
+							{
+								"en": "16,000-39,999",
+								"es": "16.000-39.999"
+							},
+							{
+								"en": "",
+								"es": ""
+							}
+						],
+						[
+							{
+								"en": "1",
+								"es": "1"
+							},
+							{
+								"en": "No effect",
+								"es": "Sin efecto"
+							},
+							{
+								"en": "40,000 or more",
+								"es": "40.000 o más"
+							},
+							{
+								"en": "Certain",
+								"es": "Seguro"
+							}
+						]
+					]
+				}
+			]
 		},
 		{
 			"id": "w1",
@@ -187,8 +501,14 @@
 				"es": "Un curso universitario analiza un transmisor de presión. Calcula sus números de riesgo como hace esa tabla (ocurrencia x gravedad). Después compara dos modos con las tres puntuaciones y di sobre cuál actuarías primero."
 			},
 			"sheet": [
-				{"en": "Published table (Lundteigen, Table 5), occurrence then severity: reading too low 3 and 7; no measurement, cable or blocked tube 4 and 3; no diagnostic data 4 and 2; wrongly sized explosion protection circuit (fire) 2 and 7.", "es": "Tabla publicada (Lundteigen, tabla 5), ocurrencia y gravedad: lectura demasiado baja 3 y 7; sin medida, cable o tubo obstruido 4 y 3; sin datos de diagnóstico 4 y 2; circuito de protección contra explosiones mal dimensionado (incendio) 2 y 7."},
-				{"en": "Invented for this module, severity, occurrence, detection: mode A is 4, 4, 4. Mode B is 10, 2, 3 and can kill.", "es": "Inventado para este módulo, gravedad, ocurrencia, detección: el modo A es 4, 4, 4. El modo B es 10, 2, 3 y puede matar."}
+				{
+					"en": "Published table (Lundteigen, Table 5), occurrence then severity: reading too low 3 and 7; no measurement, cable or blocked tube 4 and 3; no diagnostic data 4 and 2; wrongly sized explosion protection circuit (fire) 2 and 7.",
+					"es": "Tabla publicada (Lundteigen, tabla 5), ocurrencia y gravedad: lectura demasiado baja 3 y 7; sin medida, cable o tubo obstruido 4 y 3; sin datos de diagnóstico 4 y 2; circuito de protección contra explosiones mal dimensionado (incendio) 2 y 7."
+				},
+				{
+					"en": "Invented for this module, severity, occurrence, detection: mode A is 4, 4, 4. Mode B is 10, 2, 3 and can kill.",
+					"es": "Inventado para este módulo, gravedad, ocurrencia, detección: el modo A es 4, 4, 4. El modo B es 10, 2, 3 y puede matar."
+				}
 			],
 			"data": {},
 			"imperfect": {
@@ -198,20 +518,120 @@
 			"task": {
 				"type": "calculation",
 				"items": [
-					{"id": "low", "label": {"en": "Risk number, reading too low", "es": "Número de riesgo, lectura demasiado baja"}, "expect": {"value": 21}, "tolerance": 0, "why": {"en": "3 x 7 = 21, as the table prints.", "es": "3 x 7 = 21, como imprime la tabla."}},
-					{"id": "none", "label": {"en": "Risk number, no measurement", "es": "Número de riesgo, sin medida"}, "expect": {"value": 12}, "tolerance": 0, "why": {"en": "4 x 3 = 12.", "es": "4 x 3 = 12."}},
-					{"id": "diag", "label": {"en": "Risk number, no diagnostic data", "es": "Número de riesgo, sin datos de diagnóstico"}, "expect": {"value": 8}, "tolerance": 0, "why": {"en": "4 x 2 = 8.", "es": "4 x 2 = 8."}},
-					{"id": "fire", "label": {"en": "Risk number, explosion protection", "es": "Número de riesgo, protección contra explosiones"}, "expect": {"value": 14}, "tolerance": 0, "why": {"en": "2 x 7 = 14. It is below the reading-too-low mode only because it is rarer.", "es": "2 x 7 = 14. Queda por debajo del modo de lectura baja solo porque es menos frecuente."}},
-					{"id": "a", "label": {"en": "RPN of mode A", "es": "NPR del modo A"}, "expect": {"value": 64}, "tolerance": 0, "why": {"en": "4 x 4 x 4 = 64.", "es": "4 x 4 x 4 = 64."}},
-					{"id": "b", "label": {"en": "RPN of mode B", "es": "NPR del modo B"}, "expect": {"value": 60}, "tolerance": 0, "why": {"en": "10 x 2 x 3 = 60.", "es": "10 x 2 x 3 = 60."}},
+					{
+						"id": "low",
+						"label": {
+							"en": "Risk number, reading too low",
+							"es": "Número de riesgo, lectura demasiado baja"
+						},
+						"expect": {
+							"value": 21
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "3 x 7 = 21, as the table prints.",
+							"es": "3 x 7 = 21, como imprime la tabla."
+						}
+					},
+					{
+						"id": "none",
+						"label": {
+							"en": "Risk number, no measurement",
+							"es": "Número de riesgo, sin medida"
+						},
+						"expect": {
+							"value": 12
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "4 x 3 = 12.",
+							"es": "4 x 3 = 12."
+						}
+					},
+					{
+						"id": "diag",
+						"label": {
+							"en": "Risk number, no diagnostic data",
+							"es": "Número de riesgo, sin datos de diagnóstico"
+						},
+						"expect": {
+							"value": 8
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "4 x 2 = 8.",
+							"es": "4 x 2 = 8."
+						}
+					},
+					{
+						"id": "fire",
+						"label": {
+							"en": "Risk number, explosion protection",
+							"es": "Número de riesgo, protección contra explosiones"
+						},
+						"expect": {
+							"value": 14
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "2 x 7 = 14. It is below the reading-too-low mode only because it is rarer.",
+							"es": "2 x 7 = 14. Queda por debajo del modo de lectura baja solo porque es menos frecuente."
+						}
+					},
+					{
+						"id": "a",
+						"label": {
+							"en": "RPN of mode A",
+							"es": "NPR del modo A"
+						},
+						"expect": {
+							"value": 64
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "4 x 4 x 4 = 64.",
+							"es": "4 x 4 x 4 = 64."
+						}
+					},
+					{
+						"id": "b",
+						"label": {
+							"en": "RPN of mode B",
+							"es": "NPR del modo B"
+						},
+						"expect": {
+							"value": 60
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "10 x 2 x 3 = 60.",
+							"es": "10 x 2 x 3 = 60."
+						}
+					},
 					{
 						"id": "first",
-						"label": {"en": "Severity of the mode you would act on first", "es": "Gravedad del modo sobre el que actuarías primero"},
-						"expect": {"value": 10},
+						"label": {
+							"en": "Severity of the mode you would act on first",
+							"es": "Gravedad del modo sobre el que actuarías primero"
+						},
+						"expect": {
+							"value": 10
+						},
 						"tolerance": 0,
-						"why": {"en": "Mode B. Its RPN is 4 points lower, but it can kill: severity is read before the product.", "es": "El modo B. Su NPR es 4 puntos menor, pero puede matar: la gravedad se mira antes que el producto."},
+						"why": {
+							"en": "Mode B. Its RPN is 4 points lower, but it can kill: severity is read before the product.",
+							"es": "El modo B. Su NPR es 4 puntos menor, pero puede matar: la gravedad se mira antes que el producto."
+						},
 						"errors": [
-							{"near": 4, "tolerance": 0, "misconception": "rpn_alone_decides", "why": {"en": "That picks mode A because 64 is more than 60. Mode B can kill.", "es": "Eso elige el modo A porque 64 es más que 60. El modo B puede matar."}}
+							{
+								"near": 4,
+								"tolerance": 0,
+								"misconception": "rpn_alone_decides",
+								"why": {
+									"en": "That picks mode A because 64 is more than 60. Mode B can kill.",
+									"es": "Eso elige el modo A porque 64 es más que 60. El modo B puede matar."
+								}
+							}
 						]
 					}
 				]
@@ -441,11 +861,26 @@
 				"es": "Una panadería tiene 12 horas de tareas para su amasadora en las próximas 8.000 horas de funcionamiento. Puntúa la gravedad de cada modo, elige una tarea o ninguna para cada uno y da tu motivo. Lo leerán finanzas, seguridad y calidad."
 			},
 			"sheet": [
-				{"en": "Lid interlock: the hook turns with a hand in the bowl, possible death. 0.05 failures per 1000 h, 2 h down, repair $300, injury figure $200,000.", "es": "Enclavamiento de la tapa: el gancho gira con una mano en la cuba, posible muerte. 0,05 fallos por 1000 h, 2 h parada, reparación $300, cifra de lesión $200.000."},
-				{"en": "Motor overheating in flour dust: fire. 0.1 per 1000 h, 8 h down, repair $3,000, injury figure $100,000.", "es": "Motor sobrecalentado en polvo de harina: incendio. 0,1 por 1000 h, 8 h parada, reparación $3.000, cifra de lesión $100.000."},
-				{"en": "Gearbox seal leaks oil into the dough: scrapped batches and a possible recall. 0.4 per 1000 h, 6 h down, repair $1,500, recall figure $8,000.", "es": "El sello del reductor pierde aceite sobre la masa: lotes tirados y posible retirada. 0,4 por 1000 h, 6 h parada, reparación $1.500, cifra de retirada $8.000."},
-				{"en": "Drive belt: 1.2 per 1000 h, 4 h down, repair $200. Bowl lift seep: 0.6 per 1000 h, 3 h down, repair $900. Timer: 2.5 per 1000 h, half an hour, repair $60.", "es": "Correa: 1,2 por 1000 h, 4 h parada, reparación $200. Fuga de la elevación: 0,6 por 1000 h, 3 h parada, reparación $900. Temporizador: 2,5 por 1000 h, media hora, reparación $60."},
-				{"en": "Every stopped hour loses $500. Tasks and what they cut: function test 1 h, 40%; condition check 2 h, 60%; planned replacement 3 h, 80%; redesign 8 h, 95%. A task that does not fit in the hours left is skipped.", "es": "Cada hora parada se pierden $500. Tareas y lo que reducen: prueba de función 1 h, 40 %; revisión de condición 2 h, 60 %; sustitución planificada 3 h, 80 %; rediseño 8 h, 95 %. Una tarea que no cabe en las horas restantes se salta."},
+				{
+					"en": "Lid interlock: the hook turns with a hand in the bowl, possible death. 0.05 failures per 1000 h, 2 h down, repair $300, injury figure $200,000.",
+					"es": "Enclavamiento de la tapa: el gancho gira con una mano en la cuba, posible muerte. 0,05 fallos por 1000 h, 2 h parada, reparación $300, cifra de lesión $200.000."
+				},
+				{
+					"en": "Motor overheating in flour dust: fire. 0.1 per 1000 h, 8 h down, repair $3,000, injury figure $100,000.",
+					"es": "Motor sobrecalentado en polvo de harina: incendio. 0,1 por 1000 h, 8 h parada, reparación $3.000, cifra de lesión $100.000."
+				},
+				{
+					"en": "Gearbox seal leaks oil into the dough: scrapped batches and a possible recall. 0.4 per 1000 h, 6 h down, repair $1,500, recall figure $8,000.",
+					"es": "El sello del reductor pierde aceite sobre la masa: lotes tirados y posible retirada. 0,4 por 1000 h, 6 h parada, reparación $1.500, cifra de retirada $8.000."
+				},
+				{
+					"en": "Drive belt: 1.2 per 1000 h, 4 h down, repair $200. Bowl lift seep: 0.6 per 1000 h, 3 h down, repair $900. Timer: 2.5 per 1000 h, half an hour, repair $60.",
+					"es": "Correa: 1,2 por 1000 h, 4 h parada, reparación $200. Fuga de la elevación: 0,6 por 1000 h, 3 h parada, reparación $900. Temporizador: 2,5 por 1000 h, media hora, reparación $60."
+				},
+				{
+					"en": "Every stopped hour loses $500. Tasks and what they cut: function test 1 h, 40%; condition check 2 h, 60%; planned replacement 3 h, 80%; redesign 8 h, 95%. A task that does not fit in the hours left is skipped.",
+					"es": "Cada hora parada se pierden $500. Tareas y lo que reducen: prueba de función 1 h, 40 %; revisión de condición 2 h, 60 %; sustitución planificada 3 h, 80 %; rediseño 8 h, 95 %. Una tarea que no cabe en las horas restantes se salta."
+				},
 				{
 					"en": "Severity (what the failure does): 1-2 no effect, 3-4 minor stop, 5-6 a shift of lost output, 7-8 major damage or injury needing treatment, 9 serious injury, 10 death without warning.",
 					"es": "Gravedad (lo que hace el fallo): 1-2 sin efecto, 3-4 parada leve, 5-6 un turno de producción perdida, 7-8 daño grave o lesión que requiere tratamiento, 9 lesión grave, 10 muerte sin aviso."
@@ -486,21 +921,123 @@
 						}
 					},
 					"tolerance_pct": 10,
-					"machines": {"lid": {"rate": 0.05, "repair_hours": 2, "loss_per_hour": 500, "repair_cost": 300, "safety_cost": 200000}, "motor": {"rate": 0.1, "repair_hours": 8, "loss_per_hour": 500, "repair_cost": 3000, "safety_cost": 100000}, "oil": {"rate": 0.4, "repair_hours": 6, "loss_per_hour": 500, "repair_cost": 1500, "safety_cost": 8000}, "belt": {"rate": 1.2, "repair_hours": 4, "loss_per_hour": 500, "repair_cost": 200, "safety_cost": 0}, "lift": {"rate": 0.6, "repair_hours": 3, "loss_per_hour": 500, "repair_cost": 900, "safety_cost": 0}, "timer": {"rate": 2.5, "repair_hours": 0.5, "loss_per_hour": 500, "repair_cost": 60, "safety_cost": 0}},
-					"reference_order": ["lid", "motor", "oil", "belt", "lift", "timer"],
-					"reference_choices": {"lid": "replace", "motor": "replace", "oil": "replace", "belt": "cbm", "lift": "test", "timer": "none"}
+					"machines": {
+						"lid": {
+							"rate": 0.05,
+							"repair_hours": 2,
+							"loss_per_hour": 500,
+							"repair_cost": 300,
+							"safety_cost": 200000
+						},
+						"motor": {
+							"rate": 0.1,
+							"repair_hours": 8,
+							"loss_per_hour": 500,
+							"repair_cost": 3000,
+							"safety_cost": 100000
+						},
+						"oil": {
+							"rate": 0.4,
+							"repair_hours": 6,
+							"loss_per_hour": 500,
+							"repair_cost": 1500,
+							"safety_cost": 8000
+						},
+						"belt": {
+							"rate": 1.2,
+							"repair_hours": 4,
+							"loss_per_hour": 500,
+							"repair_cost": 200,
+							"safety_cost": 0
+						},
+						"lift": {
+							"rate": 0.6,
+							"repair_hours": 3,
+							"loss_per_hour": 500,
+							"repair_cost": 900,
+							"safety_cost": 0
+						},
+						"timer": {
+							"rate": 2.5,
+							"repair_hours": 0.5,
+							"loss_per_hour": 500,
+							"repair_cost": 60,
+							"safety_cost": 0
+						}
+					},
+					"reference_order": [
+						"lid",
+						"motor",
+						"oil",
+						"belt",
+						"lift",
+						"timer"
+					],
+					"reference_choices": {
+						"lid": "replace",
+						"motor": "replace",
+						"oil": "replace",
+						"belt": "cbm",
+						"lift": "test",
+						"timer": "none"
+					}
 				},
 				"criteria": [
-					{"id": "hours", "kind": "within_hours", "text": {"en": "Every mode has a decision and the tasks chosen fit in 12 hours.", "es": "Cada modo tiene una decisión y las tareas elegidas caben en 12 horas."}, "why": {"en": "A plan that needs more hours than you have is not a plan.", "es": "Un plan que pide más horas de las que hay no es un plan."}},
+					{
+						"id": "hours",
+						"kind": "within_hours",
+						"text": {
+							"en": "Every mode has a decision and the tasks chosen fit in 12 hours.",
+							"es": "Cada modo tiene una decisión y las tareas elegidas caben en 12 horas."
+						},
+						"why": {
+							"en": "A plan that needs more hours than you have is not a plan.",
+							"es": "Un plan que pide más horas de las que hay no es un plan."
+						}
+					},
 					{
 						"id": "mandatory",
 						"kind": "mandatory",
-						"rows": ["lid", "motor"],
-						"text": {"en": "The lid interlock and the motor fire each have a task.", "es": "El enclavamiento de la tapa y el incendio del motor tienen cada uno una tarea."},
-						"why": {"en": "These two can kill. No saving on the other modes makes up for leaving them without a task. The guard stays fitted and working whatever the plan says.", "es": "Estos dos pueden matar. Ningún ahorro en los demás modos compensa dejarlos sin tarea. El resguardo sigue puesto y en funcionamiento diga lo que diga el plan."}
+						"rows": [
+							"lid",
+							"motor"
+						],
+						"text": {
+							"en": "The lid interlock and the motor fire each have a task.",
+							"es": "El enclavamiento de la tapa y el incendio del motor tienen cada uno una tarea."
+						},
+						"why": {
+							"en": "These two can kill. No saving on the other modes makes up for leaving them without a task. The guard stays fitted and working whatever the plan says.",
+							"es": "Estos dos pueden matar. Ningún ahorro en los demás modos compensa dejarlos sin tarea. El resguardo sigue puesto y en funcionamiento diga lo que diga el plan."
+						}
 					},
-					{"id": "value", "kind": "loss_within", "pct": 10, "text": {"en": "The expected loss is within 10 percent of the best plan that fits the hours and covers both.", "es": "La pérdida esperada queda dentro del 10 por ciento del mejor plan que cabe en las horas y cubre ambos."}, "why": {"en": "Some other choice of tasks loses clearly less with the same hours.", "es": "Otra elección de tareas pierde claramente menos con las mismas horas."}},
-					{"id": "reasons", "kind": "filled", "column": "reason", "min_length": 15, "text": {"en": "Every row has a written reason.", "es": "Cada fila tiene un motivo escrito."}, "why": {"en": "Finance, safety and quality will each ask why. The game checks that a reason is there, not that it is good.", "es": "Finanzas, seguridad y calidad preguntarán por qué. El juego comprueba que haya motivo, no que sea bueno."}}
+					{
+						"id": "value",
+						"kind": "loss_within",
+						"pct": 10,
+						"text": {
+							"en": "The expected loss is within 10 percent of the best plan that fits the hours and covers both.",
+							"es": "La pérdida esperada queda dentro del 10 por ciento del mejor plan que cabe en las horas y cubre ambos."
+						},
+						"why": {
+							"en": "Some other choice of tasks loses clearly less with the same hours.",
+							"es": "Otra elección de tareas pierde claramente menos con las mismas horas."
+						}
+					},
+					{
+						"id": "reasons",
+						"kind": "filled",
+						"column": "reason",
+						"min_length": 15,
+						"text": {
+							"en": "Every row has a written reason.",
+							"es": "Cada fila tiene un motivo escrito."
+						},
+						"why": {
+							"en": "Finance, safety and quality will each ask why. The game checks that a reason is there, not that it is good.",
+							"es": "Finanzas, seguridad y calidad preguntarán por qué. El juego comprueba que haya motivo, no que sea bueno."
+						}
+					}
 				]
 			}
 		}
@@ -707,13 +1244,19 @@
 							7,
 							8
 						],
-						"why": {"en": "Hot oil can burn or make someone slip, and the press stops a day: injury needing treatment or major damage, 7 or 8.", "es": "El aceite caliente puede quemar o provocar un resbalón y la prensa para un día: lesión que requiere tratamiento o daño grave, 7 u 8."}
+						"why": {
+							"en": "Hot oil can burn or make someone slip, and the press stops a day: injury needing treatment or major damage, 7 or 8.",
+							"es": "El aceite caliente puede quemar o provocar un resbalón y la prensa para un día: lesión que requiere tratamiento o daño grave, 7 u 8."
+						}
 					},
 					"hose.occ": {
 						"accept": [
 							7
 						],
-						"why": {"en": "MTBF 900 h falls in the 600-999 band of the occurrence table: 7.", "es": "Un MTBF de 900 h cae en el tramo 600-999 de la tabla de ocurrencia: 7."}
+						"why": {
+							"en": "MTBF 900 h falls in the 600-999 band of the occurrence table: 7.",
+							"es": "Un MTBF de 900 h cae en el tramo 600-999 de la tabla de ocurrencia: 7."
+						}
 					},
 					"hose.det": {
 						"accept": [
@@ -721,24 +1264,43 @@
 							4,
 							5
 						],
-						"why": {"en": "A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."},
+						"why": {
+							"en": "A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.",
+							"es": "La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."
+						},
 						"errors": {
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5.", "misconception": "detection_reversed"},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."},
-							"6": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."}
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5.",
+								"misconception": "detection_reversed"
+							},
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."
+							},
+							"6": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly visual check shows cracking, but a hose can burst between checks: 3 to 5.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La revisión visual semanal muestra grietas, pero la manguera puede romperse entre revisiones: 3 a 5."
+							}
 						}
 					},
 					"seal.sev": {
 						"accept": [
 							4
 						],
-						"why": {"en": "Oil on the floor and a minor stop: 4. The oil is still a slip to clean up.", "es": "Aceite en el suelo y parada leve: 4. El aceite sigue siendo un riesgo de resbalón que hay que limpiar."}
+						"why": {
+							"en": "Oil on the floor and a minor stop: 4. The oil is still a slip to clean up.",
+							"es": "Aceite en el suelo y parada leve: 4. El aceite sigue siendo un riesgo de resbalón que hay que limpiar."
+						}
 					},
 					"seal.occ": {
 						"accept": [
 							8
 						],
-						"why": {"en": "MTBF 500 h falls in the 300-599 band of the occurrence table: 8.", "es": "Un MTBF de 500 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."}
+						"why": {
+							"en": "MTBF 500 h falls in the 300-599 band of the occurrence table: 8.",
+							"es": "Un MTBF de 500 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."
+						}
 					},
 					"seal.det": {
 						"accept": [
@@ -746,24 +1308,45 @@
 							3,
 							4
 						],
-						"why": {"en": "Seen at every shift check: 2 to 4.", "es": "Se ve en cada revisión de turno: 2 a 4."},
+						"why": {
+							"en": "Seen at every shift check: 2 to 4.",
+							"es": "Se ve en cada revisión de turno: 2 a 4."
+						},
 						"errors": {
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.", "misconception": "detection_reversed"},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.", "misconception": "detection_reversed"}
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.",
+								"misconception": "detection_reversed"
+							},
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen at every shift check: 2 to 4.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve en cada revisión de turno: 2 a 4.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"bearing.sev": {
 						"accept": [
 							5
 						],
-						"why": {"en": "A seized pump stops the line for a shift: 5.", "es": "Una bomba agarrotada para la línea un turno: 5."}
+						"why": {
+							"en": "A seized pump stops the line for a shift: 5.",
+							"es": "Una bomba agarrotada para la línea un turno: 5."
+						}
 					},
 					"bearing.occ": {
 						"accept": [
 							6
 						],
-						"why": {"en": "MTBF 1,500 h falls in the 1,000-1,999 band of the occurrence table: 6.", "es": "Un MTBF de 1.500 h cae en el tramo 1.000-1.999 de la tabla de ocurrencia: 6."}
+						"why": {
+							"en": "MTBF 1,500 h falls in the 1,000-1,999 band of the occurrence table: 6.",
+							"es": "Un MTBF de 1.500 h cae en el tramo 1.000-1.999 de la tabla de ocurrencia: 6."
+						}
 					},
 					"bearing.det": {
 						"accept": [
@@ -771,24 +1354,43 @@
 							7,
 							8
 						],
-						"why": {"en": "No monitoring; noise appears late: 6 to 8.", "es": "Sin monitorización; el ruido aparece tarde: 6 a 8."},
+						"why": {
+							"en": "No monitoring; noise appears late: 6 to 8.",
+							"es": "Sin monitorización; el ruido aparece tarde: 6 a 8."
+						},
 						"errors": {
-							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."},
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8.", "misconception": "detection_reversed"}
+							"5": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."
+							},
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8."
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring; noise appears late: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización; el ruido aparece tarde: 6 a 8.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"curtain.sev": {
 						"accept": [
 							10
 						],
-						"why": {"en": "The press could cycle with a hand in it, with possible death: 10.", "es": "La prensa podría ciclar con una mano dentro, con posible muerte: 10."}
+						"why": {
+							"en": "The press could cycle with a hand in it, with possible death: 10.",
+							"es": "La prensa podría ciclar con una mano dentro, con posible muerte: 10."
+						}
 					},
 					"curtain.occ": {
 						"accept": [
 							2
 						],
-						"why": {"en": "MTBF 30,000 h falls in the 16,000-39,999 band of the occurrence table: 2.", "es": "Un MTBF de 30.000 h cae en el tramo 16.000-39.999 de la tabla de ocurrencia: 2."}
+						"why": {
+							"en": "MTBF 30,000 h falls in the 16,000-39,999 band of the occurrence table: 2.",
+							"es": "Un MTBF de 30.000 h cae en el tramo 16.000-39.999 de la tabla de ocurrencia: 2."
+						}
 					},
 					"curtain.det": {
 						"accept": [
@@ -796,24 +1398,45 @@
 							3,
 							4
 						],
-						"why": {"en": "The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4."},
+						"why": {
+							"en": "The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.",
+							"es": "La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4."
+						},
 						"errors": {
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.", "misconception": "detection_reversed"},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.", "misconception": "detection_reversed"}
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.",
+								"misconception": "detection_reversed"
+							},
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. The curtain tests itself at every start-up, though a fault during the run waits for the next start: 2 to 4.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La cortina se autoverifica en cada arranque, aunque un fallo en marcha espera al siguiente: 2 a 4.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"filter.sev": {
 						"accept": [
 							3
 						],
-						"why": {"en": "A slow cycle and a minor stop: 3.", "es": "Ciclo lento y parada leve: 3."}
+						"why": {
+							"en": "A slow cycle and a minor stop: 3.",
+							"es": "Ciclo lento y parada leve: 3."
+						}
 					},
 					"filter.occ": {
 						"accept": [
 							9
 						],
-						"why": {"en": "MTBF 250 h falls in the 100-299 band of the occurrence table: 9.", "es": "Un MTBF de 250 h cae en el tramo 100-299 de la tabla de ocurrencia: 9."}
+						"why": {
+							"en": "MTBF 250 h falls in the 100-299 band of the occurrence table: 9.",
+							"es": "Un MTBF de 250 h cae en el tramo 100-299 de la tabla de ocurrencia: 9."
+						}
 					},
 					"filter.det": {
 						"accept": [
@@ -821,11 +1444,26 @@
 							2,
 							3
 						],
-						"why": {"en": "A panel alarm announces the clog: 1 to 3.", "es": "Una alarma en el panel avisa de la obstrucción: 1 a 3."},
+						"why": {
+							"en": "A panel alarm announces the clog: 1 to 3.",
+							"es": "Una alarma en el panel avisa de la obstrucción: 1 a 3."
+						},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.", "misconception": "detection_reversed"},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.", "misconception": "detection_reversed"}
+							"10": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A panel alarm announces the clog: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una alarma en el panel avisa de la obstrucción: 1 a 3.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"overheat.sev": {
@@ -833,13 +1471,19 @@
 							5,
 							6
 						],
-						"why": {"en": "Seals age and a shift of output is lost: 5 or 6.", "es": "Los sellos envejecen y se pierde un turno de producción: 5 o 6."}
+						"why": {
+							"en": "Seals age and a shift of output is lost: 5 or 6.",
+							"es": "Los sellos envejecen y se pierde un turno de producción: 5 o 6."
+						}
 					},
 					"overheat.occ": {
 						"accept": [
 							4
 						],
-						"why": {"en": "MTBF 5,000 h falls in the 4,000-7,999 band of the occurrence table: 4.", "es": "Un MTBF de 5.000 h cae en el tramo 4.000-7.999 de la tabla de ocurrencia: 4."}
+						"why": {
+							"en": "MTBF 5,000 h falls in the 4,000-7,999 band of the occurrence table: 4.",
+							"es": "Un MTBF de 5.000 h cae en el tramo 4.000-7.999 de la tabla de ocurrencia: 4."
+						}
 					},
 					"overheat.det": {
 						"accept": [
@@ -847,11 +1491,26 @@
 							8,
 							9
 						],
-						"why": {"en": "A gauge nobody reads is hardly a control: 7 to 9.", "es": "Un manómetro que nadie lee apenas es un control: 7 a 9."},
+						"why": {
+							"en": "A gauge nobody reads is hardly a control: 7 to 9.",
+							"es": "Un manómetro que nadie lee apenas es un control: 7 a 9."
+						},
 						"errors": {
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.", "misconception": "detection_reversed"},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.", "misconception": "detection_reversed"},
-							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.", "misconception": "detection_reversed"}
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.",
+								"misconception": "detection_reversed"
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.",
+								"misconception": "detection_reversed"
+							},
+							"2": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A gauge nobody reads is hardly a control: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un manómetro que nadie lee apenas es un control: 7 a 9.",
+								"misconception": "detection_reversed"
+							}
 						}
 					}
 				},
@@ -1023,7 +1682,10 @@
 						"accept": [
 							9
 						],
-						"why": {"en": "Contaminated product could harm a customer: serious injury, 9.", "es": "El producto contaminado podría dañar a un cliente: lesión grave, 9."}
+						"why": {
+							"en": "Contaminated product could harm a customer: serious injury, 9.",
+							"es": "El producto contaminado podría dañar a un cliente: lesión grave, 9."
+						}
 					},
 					"contam.occ": {
 						"accept": [
@@ -1031,7 +1693,10 @@
 							4,
 							5
 						],
-						"why": {"en": "No history at all for a new cleaning system: 3 to 5 can be defended. Say it is a judgement.", "es": "Sin ningún historial de un sistema de limpieza nuevo: se puede defender de 3 a 5. Di que es un juicio."}
+						"why": {
+							"en": "No history at all for a new cleaning system: 3 to 5 can be defended. Say it is a judgement.",
+							"es": "Sin ningún historial de un sistema de limpieza nuevo: se puede defender de 3 a 5. Di que es un juicio."
+						}
 					},
 					"contam.det": {
 						"accept": [
@@ -1039,11 +1704,26 @@
 							8,
 							9
 						],
-						"why": {"en": "Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9."},
+						"why": {
+							"en": "Only a lab test the next day finds it, after product may have left: 7 to 9.",
+							"es": "Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9."
+						},
 						"errors": {
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.", "misconception": "detection_reversed"},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.", "misconception": "detection_reversed"},
-							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.", "misconception": "detection_reversed"}
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.",
+								"misconception": "detection_reversed"
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.",
+								"misconception": "detection_reversed"
+							},
+							"2": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a lab test the next day finds it, after product may have left: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta un análisis al día siguiente, cuando el producto quizá ya ha salido: 7 a 9.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"valve.sev": {
@@ -1051,13 +1731,19 @@
 							6,
 							7
 						],
-						"why": {"en": "A shift of output is lost: 6, or 7 if the seized valve also needs major repair.", "es": "Se pierde un turno de producción: 6, o 7 si la válvula agarrotada necesita además una reparación grande."}
+						"why": {
+							"en": "A shift of output is lost: 6, or 7 if the seized valve also needs major repair.",
+							"es": "Se pierde un turno de producción: 6, o 7 si la válvula agarrotada necesita además una reparación grande."
+						}
 					},
 					"valve.occ": {
 						"accept": [
 							5
 						],
-						"why": {"en": "MTBF 3,000 h falls in the 2,000-3,999 band of the occurrence table: 5.", "es": "Un MTBF de 3.000 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."}
+						"why": {
+							"en": "MTBF 3,000 h falls in the 2,000-3,999 band of the occurrence table: 5.",
+							"es": "Un MTBF de 3.000 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."
+						}
 					},
 					"valve.det": {
 						"accept": [
@@ -1065,20 +1751,34 @@
 							6,
 							7
 						],
-						"why": {"en": "Slow filling shows first but is often missed: 5 to 7.", "es": "El llenado lento se nota primero pero suele pasar desapercibido: 5 a 7."},
-						"errors": {"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Slow filling shows first but is often missed: 5 to 7.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. El llenado lento se nota primero pero suele pasar desapercibido: 5 a 7."}}
+						"why": {
+							"en": "Slow filling shows first but is often missed: 5 to 7.",
+							"es": "El llenado lento se nota primero pero suele pasar desapercibido: 5 a 7."
+						},
+						"errors": {
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Slow filling shows first but is often missed: 5 to 7.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. El llenado lento se nota primero pero suele pasar desapercibido: 5 a 7."
+							}
+						}
 					},
 					"sensor.sev": {
 						"accept": [
 							6
 						],
-						"why": {"en": "Short fills and rework cost about a shift of good output: 6.", "es": "Los llenados cortos y el retrabajo cuestan aproximadamente un turno de producto bueno: 6."}
+						"why": {
+							"en": "Short fills and rework cost about a shift of good output: 6.",
+							"es": "Los llenados cortos y el retrabajo cuestan aproximadamente un turno de producto bueno: 6."
+						}
 					},
 					"sensor.occ": {
 						"accept": [
 							6
 						],
-						"why": {"en": "MTBF 1,200 h falls in the 1,000-1,999 band of the occurrence table: 6.", "es": "Un MTBF de 1.200 h cae en el tramo 1.000-1.999 de la tabla de ocurrencia: 6."}
+						"why": {
+							"en": "MTBF 1,200 h falls in the 1,000-1,999 band of the occurrence table: 6.",
+							"es": "Un MTBF de 1.200 h cae en el tramo 1.000-1.999 de la tabla de ocurrencia: 6."
+						}
 					},
 					"sensor.det": {
 						"accept": [
@@ -1086,20 +1786,34 @@
 							5,
 							6
 						],
-						"why": {"en": "A weekly sample weighing may catch it: 4 to 6.", "es": "El pesaje semanal de una muestra puede detectarlo: 4 a 6."},
-						"errors": {"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly sample weighing may catch it: 4 to 6.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. El pesaje semanal de una muestra puede detectarlo: 4 a 6."}}
+						"why": {
+							"en": "A weekly sample weighing may catch it: 4 to 6.",
+							"es": "El pesaje semanal de una muestra puede detectarlo: 4 a 6."
+						},
+						"errors": {
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A weekly sample weighing may catch it: 4 to 6.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. El pesaje semanal de una muestra puede detectarlo: 4 a 6."
+							}
+						}
 					},
 					"bearing.sev": {
 						"accept": [
 							5
 						],
-						"why": {"en": "A seized motor loses a shift: 5.", "es": "Un motor agarrotado hace perder un turno: 5."}
+						"why": {
+							"en": "A seized motor loses a shift: 5.",
+							"es": "Un motor agarrotado hace perder un turno: 5."
+						}
 					},
 					"bearing.occ": {
 						"accept": [
 							5
 						],
-						"why": {"en": "MTBF 2,500 h falls in the 2,000-3,999 band of the occurrence table: 5.", "es": "Un MTBF de 2.500 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."}
+						"why": {
+							"en": "MTBF 2,500 h falls in the 2,000-3,999 band of the occurrence table: 5.",
+							"es": "Un MTBF de 2.500 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."
+						}
 					},
 					"bearing.det": {
 						"accept": [
@@ -1107,18 +1821,34 @@
 							7,
 							8
 						],
-						"why": {"en": "No monitoring at all: 6 to 8.", "es": "Sin ninguna monitorización: 6 a 8."},
+						"why": {
+							"en": "No monitoring at all: 6 to 8.",
+							"es": "Sin ninguna monitorización: 6 a 8."
+						},
 						"errors": {
-							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."},
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8.", "misconception": "detection_reversed"}
+							"5": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."
+							},
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8."
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring at all: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin ninguna monitorización: 6 a 8.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"interlock.sev": {
 						"accept": [
 							10
 						],
-						"why": {"en": "Reaching into moving parts can kill: 10.", "es": "Meter la mano entre piezas móviles puede matar: 10."}
+						"why": {
+							"en": "Reaching into moving parts can kill: 10.",
+							"es": "Meter la mano entre piezas móviles puede matar: 10."
+						}
 					},
 					"interlock.occ": {
 						"accept": [
@@ -1126,7 +1856,10 @@
 							3,
 							4
 						],
-						"why": {"en": "Bypasses are rumoured but never logged: 2 to 4 can be defended. Say it is a judgement and start logging them.", "es": "Se rumorean anulaciones pero no se registran: se puede defender de 2 a 4. Di que es un juicio y empieza a registrarlas."}
+						"why": {
+							"en": "Bypasses are rumoured but never logged: 2 to 4 can be defended. Say it is a judgement and start logging them.",
+							"es": "Se rumorean anulaciones pero no se registran: se puede defender de 2 a 4. Di que es un juicio y empieza a registrarlas."
+						}
 					},
 					"interlock.det": {
 						"accept": [
@@ -1134,24 +1867,45 @@
 							3,
 							4
 						],
-						"why": {"en": "Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar."},
+						"why": {
+							"en": "Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.",
+							"es": "Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar."
+						},
 						"errors": {
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.", "misconception": "detection_reversed"},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.", "misconception": "detection_reversed"}
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.",
+								"misconception": "detection_reversed"
+							},
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Supervisors see a bypass on their rounds: 2 to 4. That is weak cover for a hazard that can kill.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Los supervisores ven la anulación en las rondas: 2 a 4. Es poca cobertura para un peligro que puede matar.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"nozzle.sev": {
 						"accept": [
 							3
 						],
-						"why": {"en": "A little product wasted and no stop worth the name: 3.", "es": "Se desperdicia algo de producto y casi no hay parada: 3."}
+						"why": {
+							"en": "A little product wasted and no stop worth the name: 3.",
+							"es": "Se desperdicia algo de producto y casi no hay parada: 3."
+						}
 					},
 					"nozzle.occ": {
 						"accept": [
 							8
 						],
-						"why": {"en": "MTBF 400 h falls in the 300-599 band of the occurrence table: 8.", "es": "Un MTBF de 400 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."}
+						"why": {
+							"en": "MTBF 400 h falls in the 300-599 band of the occurrence table: 8.",
+							"es": "Un MTBF de 400 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."
+						}
 					},
 					"nozzle.det": {
 						"accept": [
@@ -1159,11 +1913,26 @@
 							2,
 							3
 						],
-						"why": {"en": "Visible every shift: 1 to 3.", "es": "Visible en cada turno: 1 a 3."},
+						"why": {
+							"en": "Visible every shift: 1 to 3.",
+							"es": "Visible en cada turno: 1 a 3."
+						},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.", "misconception": "detection_reversed"},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.", "misconception": "detection_reversed"}
+							"10": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Visible every shift: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Visible en cada turno: 1 a 3.",
+								"misconception": "detection_reversed"
+							}
 						}
 					}
 				},
@@ -1217,14 +1986,45 @@
 							"interlock",
 							"nozzle"
 						],
-						["contam", "interlock", "valve", "bearing", "sensor", "nozzle"],
-						["contam", "interlock", "bearing", "valve", "sensor", "nozzle"],
-						["contam", "sensor", "interlock", "valve", "bearing", "nozzle"],
-						["sensor", "valve", "bearing", "contam", "interlock", "nozzle"]
+						[
+							"contam",
+							"interlock",
+							"valve",
+							"bearing",
+							"sensor",
+							"nozzle"
+						],
+						[
+							"contam",
+							"interlock",
+							"bearing",
+							"valve",
+							"sensor",
+							"nozzle"
+						],
+						[
+							"contam",
+							"sensor",
+							"interlock",
+							"valve",
+							"bearing",
+							"nozzle"
+						],
+						[
+							"sensor",
+							"valve",
+							"bearing",
+							"contam",
+							"interlock",
+							"nozzle"
+						]
 					],
 					"top": 3,
 					"match": "set",
-					"why": {"en": "With the middle scores, carry-over (about 288) leads and valve, sensor and bearing follow within a few points. Where two modes are within the uncertainty, any order your own numbers give is accepted: say so rather than defend one order.", "es": "Con las puntuaciones centrales, el arrastre (unos 288) va primero y válvula, sensor y rodamiento siguen con pocos puntos de diferencia. Cuando dos modos están dentro de la incertidumbre, se acepta cualquier orden que den tus propios números: dilo en vez de defender un orden."}
+					"why": {
+						"en": "With the middle scores, carry-over (about 288) leads and valve, sensor and bearing follow within a few points. Where two modes are within the uncertainty, any order your own numbers give is accepted: say so rather than defend one order.",
+						"es": "Con las puntuaciones centrales, el arrastre (unos 288) va primero y válvula, sensor y rodamiento siguen con pocos puntos de diferencia. Cuando dos modos están dentro de la incertidumbre, se acepta cualquier orden que den tus propios números: dilo en vez de defender un orden."
+					}
 				}
 			}
 		},
@@ -1406,13 +2206,19 @@
 						"accept": [
 							7
 						],
-						"why": {"en": "The line stops 10 hours, major lost output: 7.", "es": "La línea para 10 horas, gran pérdida de producción: 7."}
+						"why": {
+							"en": "The line stops 10 hours, major lost output: 7.",
+							"es": "La línea para 10 horas, gran pérdida de producción: 7."
+						}
 					},
 					"gearbox.occ": {
 						"accept": [
 							5
 						],
-						"why": {"en": "MTBF 3,000 h falls in the 2,000-3,999 band of the occurrence table: 5.", "es": "Un MTBF de 3.000 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."}
+						"why": {
+							"en": "MTBF 3,000 h falls in the 2,000-3,999 band of the occurrence table: 5.",
+							"es": "Un MTBF de 3.000 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."
+						}
 					},
 					"gearbox.det": {
 						"accept": [
@@ -1420,11 +2226,26 @@
 							8,
 							9
 						],
-						"why": {"en": "Only noise gives it away: 7 to 9.", "es": "Solo lo delata el ruido: 7 a 9."},
+						"why": {
+							"en": "Only noise gives it away: 7 to 9.",
+							"es": "Solo lo delata el ruido: 7 a 9."
+						},
 						"errors": {
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.", "misconception": "detection_reversed"},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.", "misconception": "detection_reversed"},
-							"2": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.", "misconception": "detection_reversed"}
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.",
+								"misconception": "detection_reversed"
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.",
+								"misconception": "detection_reversed"
+							},
+							"2": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only noise gives it away: 7 to 9.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo delata el ruido: 7 a 9.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"gearbox.task": {
@@ -1441,13 +2262,19 @@
 						"accept": [
 							5
 						],
-						"why": {"en": "A 3 hour jam is a shift-scale loss: 5.", "es": "Un atasco de 3 horas es una pérdida del orden de un turno: 5."}
+						"why": {
+							"en": "A 3 hour jam is a shift-scale loss: 5.",
+							"es": "Un atasco de 3 horas es una pérdida del orden de un turno: 5."
+						}
 					},
 					"chain.occ": {
 						"accept": [
 							7
 						],
-						"why": {"en": "MTBF 800 h falls in the 600-999 band of the occurrence table: 7.", "es": "Un MTBF de 800 h cae en el tramo 600-999 de la tabla de ocurrencia: 7."}
+						"why": {
+							"en": "MTBF 800 h falls in the 600-999 band of the occurrence table: 7.",
+							"es": "Un MTBF de 800 h cae en el tramo 600-999 de la tabla de ocurrencia: 7."
+						}
 					},
 					"chain.det": {
 						"accept": [
@@ -1455,8 +2282,16 @@
 							6,
 							7
 						],
-						"why": {"en": "A walk-round sometimes sees it: 5 to 7.", "es": "Una ronda a veces lo ve: 5 a 7."},
-						"errors": {"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A walk-round sometimes sees it: 5 to 7.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una ronda a veces lo ve: 5 a 7."}}
+						"why": {
+							"en": "A walk-round sometimes sees it: 5 to 7.",
+							"es": "Una ronda a veces lo ve: 5 a 7."
+						},
+						"errors": {
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A walk-round sometimes sees it: 5 to 7.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Una ronda a veces lo ve: 5 a 7."
+							}
+						}
 					},
 					"chain.task": {
 						"accept": [
@@ -1473,13 +2308,19 @@
 						"accept": [
 							6
 						],
-						"why": {"en": "Four hours stopped, a large part of a shift: 6.", "es": "Cuatro horas parado, gran parte de un turno: 6."}
+						"why": {
+							"en": "Four hours stopped, a large part of a shift: 6.",
+							"es": "Cuatro horas parado, gran parte de un turno: 6."
+						}
 					},
 					"motor.occ": {
 						"accept": [
 							4
 						],
-						"why": {"en": "MTBF 6,000 h falls in the 4,000-7,999 band of the occurrence table: 4.", "es": "Un MTBF de 6.000 h cae en el tramo 4.000-7.999 de la tabla de ocurrencia: 4."}
+						"why": {
+							"en": "MTBF 6,000 h falls in the 4,000-7,999 band of the occurrence table: 4.",
+							"es": "Un MTBF de 6.000 h cae en el tramo 4.000-7.999 de la tabla de ocurrencia: 4."
+						}
 					},
 					"motor.det": {
 						"accept": [
@@ -1487,11 +2328,24 @@
 							7,
 							8
 						],
-						"why": {"en": "No monitoring: 6 to 8.", "es": "Sin monitorización: 6 a 8."},
+						"why": {
+							"en": "No monitoring: 6 to 8.",
+							"es": "Sin monitorización: 6 a 8."
+						},
 						"errors": {
-							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."},
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8.", "misconception": "detection_reversed"}
+							"5": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."
+							},
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8."
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. No monitoring: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Sin monitorización: 6 a 8.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"motor.task": {
@@ -1509,13 +2363,19 @@
 						"accept": [
 							10
 						],
-						"why": {"en": "The door can open with the machine moving, with possible death: 10.", "es": "La puerta puede abrirse con la máquina en movimiento, con posible muerte: 10."}
+						"why": {
+							"en": "The door can open with the machine moving, with possible death: 10.",
+							"es": "La puerta puede abrirse con la máquina en movimiento, con posible muerte: 10."
+						}
 					},
 					"interlock.occ": {
 						"accept": [
 							2
 						],
-						"why": {"en": "MTBF 30,000 h falls in the 16,000-39,999 band of the occurrence table: 2.", "es": "Un MTBF de 30.000 h cae en el tramo 16.000-39.999 de la tabla de ocurrencia: 2."}
+						"why": {
+							"en": "MTBF 30,000 h falls in the 16,000-39,999 band of the occurrence table: 2.",
+							"es": "Un MTBF de 30.000 h cae en el tramo 16.000-39.999 de la tabla de ocurrencia: 2."
+						}
 					},
 					"interlock.det": {
 						"accept": [
@@ -1523,11 +2383,24 @@
 							4,
 							5
 						],
-						"why": {"en": "A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."},
+						"why": {
+							"en": "A start-up test finds it, but not a failure during the run: 3 to 5.",
+							"es": "La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."
+						},
 						"errors": {
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5.", "misconception": "detection_reversed"},
-							"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."},
-							"6": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."}
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5.",
+								"misconception": "detection_reversed"
+							},
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."
+							},
+							"6": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A start-up test finds it, but not a failure during the run: 3 to 5.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. La prueba de arranque lo detecta, pero no un fallo en marcha: 3 a 5."
+							}
 						}
 					},
 					"interlock.task": {
@@ -1541,19 +2414,31 @@
 							"en": "Severity 10 needs a task even though its RPN is low (a good chance of detection and a rare failure). 'No task' is not defensible when the failure can kill.",
 							"es": "Gravedad 10 exige una tarea aunque su NPR sea bajo (buena detección y fallo raro). 'Sin tarea' no es defendible cuando el fallo puede matar."
 						},
-						"errors": {"none": {"en": "Severity 10 needs a task even though its RPN is low (a good chance of detection and a rare failure). 'No task' is not defensible when the failure can kill.", "es": "Gravedad 10 exige una tarea aunque su NPR sea bajo (buena detección y fallo raro). 'Sin tarea' no es defendible cuando el fallo puede matar.", "misconception": "rpn_alone_decides"}}
+						"errors": {
+							"none": {
+								"en": "Severity 10 needs a task even though its RPN is low (a good chance of detection and a rare failure). 'No task' is not defensible when the failure can kill.",
+								"es": "Gravedad 10 exige una tarea aunque su NPR sea bajo (buena detección y fallo raro). 'Sin tarea' no es defendible cuando el fallo puede matar.",
+								"misconception": "rpn_alone_decides"
+							}
+						}
 					},
 					"eye.sev": {
 						"accept": [
 							3
 						],
-						"why": {"en": "A 30 minute minor stop: 3.", "es": "Parada leve de 30 minutos: 3."}
+						"why": {
+							"en": "A 30 minute minor stop: 3.",
+							"es": "Parada leve de 30 minutos: 3."
+						}
 					},
 					"eye.occ": {
 						"accept": [
 							8
 						],
-						"why": {"en": "MTBF 300 h falls in the 300-599 band of the occurrence table: 8.", "es": "Un MTBF de 300 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."}
+						"why": {
+							"en": "MTBF 300 h falls in the 300-599 band of the occurrence table: 8.",
+							"es": "Un MTBF de 300 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."
+						}
 					},
 					"eye.det": {
 						"accept": [
@@ -1561,11 +2446,26 @@
 							2,
 							3
 						],
-						"why": {"en": "Obvious at once: 1 to 3.", "es": "Se nota enseguida: 1 a 3."},
+						"why": {
+							"en": "Obvious at once: 1 to 3.",
+							"es": "Se nota enseguida: 1 a 3."
+						},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.", "misconception": "detection_reversed"},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.", "misconception": "detection_reversed"}
+							"10": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Obvious at once: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota enseguida: 1 a 3.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"eye.task": {
@@ -1588,8 +2488,20 @@
 							"interlock",
 							"eye"
 						],
-						["gearbox", "motor", "chain", "interlock", "eye"],
-						["chain", "gearbox", "motor", "interlock", "eye"]
+						[
+							"gearbox",
+							"motor",
+							"chain",
+							"interlock",
+							"eye"
+						],
+						[
+							"chain",
+							"gearbox",
+							"motor",
+							"interlock",
+							"eye"
+						]
 					],
 					"top": 3,
 					"match": "order",
@@ -1750,13 +2662,19 @@
 						"accept": [
 							10
 						],
-						"why": {"en": "A gas fire or explosion can kill: 10.", "es": "Un incendio o explosión de gas puede matar: 10."}
+						"why": {
+							"en": "A gas fire or explosion can kill: 10.",
+							"es": "Un incendio o explosión de gas puede matar: 10."
+						}
 					},
 					"valve.occ": {
 						"accept": [
 							3
 						],
-						"why": {"en": "MTBF 15,000 h falls in the 8,000-15,999 band of the occurrence table: 3.", "es": "Un MTBF de 15.000 h cae en el tramo 8.000-15.999 de la tabla de ocurrencia: 3."}
+						"why": {
+							"en": "MTBF 15,000 h falls in the 8,000-15,999 band of the occurrence table: 3.",
+							"es": "Un MTBF de 15.000 h cae en el tramo 8.000-15.999 de la tabla de ocurrencia: 3."
+						}
 					},
 					"valve.det": {
 						"accept": [
@@ -1764,24 +2682,43 @@
 							7,
 							8
 						],
-						"why": {"en": "Only a gas test or a smell finds it: 6 to 8.", "es": "Solo lo detecta una prueba de gas o el olor: 6 a 8."},
+						"why": {
+							"en": "Only a gas test or a smell finds it: 6 to 8.",
+							"es": "Solo lo detecta una prueba de gas o el olor: 6 a 8."
+						},
 						"errors": {
-							"5": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."},
-							"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."},
-							"3": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8.", "misconception": "detection_reversed"}
+							"5": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."
+							},
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8."
+							},
+							"3": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Only a gas test or a smell finds it: 6 to 8.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Solo lo detecta una prueba de gas o el olor: 6 a 8.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
 					"motor.sev": {
 						"accept": [
 							4
 						],
-						"why": {"en": "A stuck basket loses an hour of trade: a minor stop, 4.", "es": "Una cesta atascada hace perder una hora de ventas: parada leve, 4."}
+						"why": {
+							"en": "A stuck basket loses an hour of trade: a minor stop, 4.",
+							"es": "Una cesta atascada hace perder una hora de ventas: parada leve, 4."
+						}
 					},
 					"motor.occ": {
 						"accept": [
 							5
 						],
-						"why": {"en": "MTBF 2,500 h falls in the 2,000-3,999 band of the occurrence table: 5.", "es": "Un MTBF de 2.500 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."}
+						"why": {
+							"en": "MTBF 2,500 h falls in the 2,000-3,999 band of the occurrence table: 5.",
+							"es": "Un MTBF de 2.500 h cae en el tramo 2.000-3.999 de la tabla de ocurrencia: 5."
+						}
 					},
 					"motor.det": {
 						"accept": [
@@ -1789,20 +2726,34 @@
 							6,
 							7
 						],
-						"why": {"en": "Noticed when it gets slow: 5 to 7.", "es": "Se nota cuando va lento: 5 a 7."},
-						"errors": {"4": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Noticed when it gets slow: 5 to 7.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota cuando va lento: 5 a 7."}}
+						"why": {
+							"en": "Noticed when it gets slow: 5 to 7.",
+							"es": "Se nota cuando va lento: 5 a 7."
+						},
+						"errors": {
+							"4": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Noticed when it gets slow: 5 to 7.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se nota cuando va lento: 5 a 7."
+							}
+						}
 					},
 					"thermo.sev": {
 						"accept": [
 							9
 						],
-						"why": {"en": "Overheated oil can catch fire and cause serious burns: 9.", "es": "El aceite sobrecalentado puede incendiarse y causar quemaduras graves: 9."}
+						"why": {
+							"en": "Overheated oil can catch fire and cause serious burns: 9.",
+							"es": "El aceite sobrecalentado puede incendiarse y causar quemaduras graves: 9."
+						}
 					},
 					"thermo.occ": {
 						"accept": [
 							2
 						],
-						"why": {"en": "MTBF 20,000 h falls in the 16,000-39,999 band of the occurrence table: 2.", "es": "Un MTBF de 20.000 h cae en el tramo 16.000-39.999 de la tabla de ocurrencia: 2."}
+						"why": {
+							"en": "MTBF 20,000 h falls in the 16,000-39,999 band of the occurrence table: 2.",
+							"es": "Un MTBF de 20.000 h cae en el tramo 16.000-39.999 de la tabla de ocurrencia: 2."
+						}
 					},
 					"thermo.det": {
 						"accept": [
@@ -1810,20 +2761,34 @@
 							5,
 							6
 						],
-						"why": {"en": "A separate cut-out is checked monthly: 4 to 6.", "es": "Un corte independiente se revisa cada mes: 4 a 6."},
-						"errors": {"7": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A separate cut-out is checked monthly: 4 to 6.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un corte independiente se revisa cada mes: 4 a 6."}}
+						"why": {
+							"en": "A separate cut-out is checked monthly: 4 to 6.",
+							"es": "Un corte independiente se revisa cada mes: 4 a 6."
+						},
+						"errors": {
+							"7": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. A separate cut-out is checked monthly: 4 to 6.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Un corte independiente se revisa cada mes: 4 a 6."
+							}
+						}
 					},
 					"filter.sev": {
 						"accept": [
 							3
 						],
-						"why": {"en": "Slow cooking, minor: 3.", "es": "Cocción lenta, leve: 3."}
+						"why": {
+							"en": "Slow cooking, minor: 3.",
+							"es": "Cocción lenta, leve: 3."
+						}
 					},
 					"filter.occ": {
 						"accept": [
 							8
 						],
-						"why": {"en": "MTBF 500 h falls in the 300-599 band of the occurrence table: 8.", "es": "Un MTBF de 500 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."}
+						"why": {
+							"en": "MTBF 500 h falls in the 300-599 band of the occurrence table: 8.",
+							"es": "Un MTBF de 500 h cae en el tramo 300-599 de la tabla de ocurrencia: 8."
+						}
 					},
 					"filter.det": {
 						"accept": [
@@ -1831,17 +2796,71 @@
 							2,
 							3
 						],
-						"why": {"en": "Seen every day: 1 to 3.", "es": "Se ve cada día: 1 a 3."},
+						"why": {
+							"en": "Seen every day: 1 to 3.",
+							"es": "Se ve cada día: 1 a 3."
+						},
 						"errors": {
-							"10": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.", "misconception": "detection_reversed"},
-							"9": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.", "misconception": "detection_reversed"},
-							"8": {"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.", "es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.", "misconception": "detection_reversed"}
+							"10": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"9": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.",
+								"misconception": "detection_reversed"
+							},
+							"8": {
+								"en": "That reads the detection scale backwards. A high number means a POOR chance of catching the failure before it hurts. Seen every day: 1 to 3.",
+								"es": "Eso lee la escala de detección al revés. Un número alto significa POCA probabilidad de detectar el fallo antes de que haga daño. Se ve cada día: 1 a 3.",
+								"misconception": "detection_reversed"
+							}
 						}
 					},
-					"valve.act": {"accept": ["yes"], "why": {"en": "It can kill and it has the highest RPN.", "es": "Puede matar y tiene el NPR más alto."}},
-					"motor.act": {"accept": ["no"], "why": {"en": "A stuck basket costs an hour of trade and hurts nobody. The thermostat can burn someone, so it goes first even with a lower RPN.", "es": "Una cesta atascada cuesta una hora de venta y no hiere a nadie. El termostato puede quemar a alguien, así que va primero aunque su NPR sea menor."}},
-					"thermo.act": {"accept": ["yes"], "why": {"en": "Severity 9: serious burns. It needs a task whatever its RPN.", "es": "Gravedad 9: quemaduras graves. Necesita una tarea sea cual sea su NPR."}, "errors": {"no": {"en": "Its RPN may be below the basket motor, but it can cause a fire and serious burns. Severity 9 or 10 needs a task whatever its RPN.", "es": "Su NPR puede quedar por debajo del motor de la cesta, pero puede causar un incendio y quemaduras graves. Gravedad 9 o 10 exige una tarea sea cual sea su NPR.", "misconception": "rpn_alone_decides"}}},
-					"filter.act": {"accept": ["no"], "why": {"en": "Slow cooking, seen every day: it can wait.", "es": "Cocción lenta, se ve cada día: puede esperar."}}
+					"valve.act": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It can kill and it has the highest RPN.",
+							"es": "Puede matar y tiene el NPR más alto."
+						}
+					},
+					"motor.act": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A stuck basket costs an hour of trade and hurts nobody. The thermostat can burn someone, so it goes first even with a lower RPN.",
+							"es": "Una cesta atascada cuesta una hora de venta y no hiere a nadie. El termostato puede quemar a alguien, así que va primero aunque su NPR sea menor."
+						}
+					},
+					"thermo.act": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Severity 9: serious burns. It needs a task whatever its RPN.",
+							"es": "Gravedad 9: quemaduras graves. Necesita una tarea sea cual sea su NPR."
+						},
+						"errors": {
+							"no": {
+								"en": "Its RPN may be below the basket motor, but it can cause a fire and serious burns. Severity 9 or 10 needs a task whatever its RPN.",
+								"es": "Su NPR puede quedar por debajo del motor de la cesta, pero puede causar un incendio y quemaduras graves. Gravedad 9 o 10 exige una tarea sea cual sea su NPR.",
+								"misconception": "rpn_alone_decides"
+							}
+						}
+					},
+					"filter.act": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Slow cooking, seen every day: it can wait.",
+							"es": "Cocción lenta, se ve cada día: puede esperar."
+						}
+					}
 				},
 				"rank": {
 					"accept": [
@@ -1851,7 +2870,12 @@
 							"thermo",
 							"filter"
 						],
-						["valve", "thermo", "motor", "filter"]
+						[
+							"valve",
+							"thermo",
+							"motor",
+							"filter"
+						]
 					],
 					"top": 2,
 					"match": "set",
@@ -1943,15 +2967,59 @@
 						}
 					]
 				},
-				{"id": "reason", "kind": "text", "label": {"en": "Your reason", "es": "Tu motivo"}, "width": 220}
+				{
+					"id": "reason",
+					"kind": "text",
+					"label": {
+						"en": "Your reason",
+						"es": "Tu motivo"
+					},
+					"width": 220
+				}
 			],
 			"rows": [
-				{"id": "lid", "label": {"en": "Lid interlock fails", "es": "Fallo del enclavamiento de la tapa"}},
-				{"id": "motor", "label": {"en": "Motor overheats in flour dust", "es": "Motor sobrecalentado en polvo de harina"}},
-				{"id": "oil", "label": {"en": "Gearbox seal leaks into the dough", "es": "El sello del reductor pierde sobre la masa"}},
-				{"id": "belt", "label": {"en": "Drive belt snaps", "es": "Se rompe la correa de transmisión"}},
-				{"id": "lift", "label": {"en": "Bowl lift seeps and drifts down", "es": "La elevación de la cuba pierde y baja sola"}},
-				{"id": "timer", "label": {"en": "Mixing timer sticks", "es": "Se atasca el temporizador"}}
+				{
+					"id": "lid",
+					"label": {
+						"en": "Lid interlock fails",
+						"es": "Fallo del enclavamiento de la tapa"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motor overheats in flour dust",
+						"es": "Motor sobrecalentado en polvo de harina"
+					}
+				},
+				{
+					"id": "oil",
+					"label": {
+						"en": "Gearbox seal leaks into the dough",
+						"es": "El sello del reductor pierde sobre la masa"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Drive belt snaps",
+						"es": "Se rompe la correa de transmisión"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "Bowl lift seeps and drifts down",
+						"es": "La elevación de la cuba pierde y baja sola"
+					}
+				},
+				{
+					"id": "timer",
+					"label": {
+						"en": "Mixing timer sticks",
+						"es": "Se atasca el temporizador"
+					}
+				}
 			],
 			"answer": {
 				"cells": {
@@ -1959,35 +3027,59 @@
 						"accept": [
 							10
 						],
-						"why": {"en": "The hook can turn with a hand in the bowl, with possible death: 10.", "es": "El gancho puede girar con una mano en la cuba, con posible muerte: 10."}
+						"why": {
+							"en": "The hook can turn with a hand in the bowl, with possible death: 10.",
+							"es": "El gancho puede girar con una mano en la cuba, con posible muerte: 10."
+						}
 					},
 					"motor.sev": {
-						"accept": [9, 10],
-						"why": {"en": "A fire in flour dust can seriously injure or kill: 9 or 10.", "es": "Un incendio en polvo de harina puede lesionar gravemente o matar: 9 o 10."}
+						"accept": [
+							9,
+							10
+						],
+						"why": {
+							"en": "A fire in flour dust can seriously injure or kill: 9 or 10.",
+							"es": "Un incendio en polvo de harina puede lesionar gravemente o matar: 9 o 10."
+						}
 					},
 					"oil.sev": {
 						"accept": [
 							7,
 							8
 						],
-						"why": {"en": "Oil in food can reach customers and scraps batches: 7 or 8.", "es": "Aceite en un alimento puede llegar al cliente y obliga a tirar lotes: 7 u 8."}
+						"why": {
+							"en": "Oil in food can reach customers and scraps batches: 7 or 8.",
+							"es": "Aceite en un alimento puede llegar al cliente y obliga a tirar lotes: 7 u 8."
+						}
 					},
 					"belt.sev": {
 						"accept": [
 							5
 						],
-						"why": {"en": "About half a shift of output lost: 5.", "es": "Se pierde alrededor de medio turno de producción: 5."}
+						"why": {
+							"en": "About half a shift of output lost: 5.",
+							"es": "Se pierde alrededor de medio turno de producción: 5."
+						}
 					},
 					"lift.sev": {
 						"accept": [
 							5,
 							6
 						],
-						"why": {"en": "A lost part of a shift, and a slowly sinking bowl to secure: 5 or 6.", "es": "Se pierde parte de un turno y hay que asegurar una cuba que baja despacio: 5 o 6."}
+						"why": {
+							"en": "A lost part of a shift, and a slowly sinking bowl to secure: 5 or 6.",
+							"es": "Se pierde parte de un turno y hay que asegurar una cuba que baja despacio: 5 o 6."
+						}
 					},
 					"timer.sev": {
-						"accept": [3, 4],
-						"why": {"en": "A short stop, set by hand: 3 or 4.", "es": "Parada corta, se ajusta a mano: 3 o 4."}
+						"accept": [
+							3,
+							4
+						],
+						"why": {
+							"en": "A short stop, set by hand: 3 or 4.",
+							"es": "Parada corta, se ajusta a mano: 3 o 4."
+						}
 					}
 				}
 			}
@@ -2143,8 +3235,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Consistent",
-							"es": "Coherente"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Ranking follows your own RPN.",
@@ -2166,8 +3258,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Ranking matches an accepted order, including with uncertain scores.",
@@ -2246,7 +3338,10 @@
 									"metric": "s3:ok.interlock.task",
 									"eq": true
 								},
-								{"metric": "w1:ok.first", "eq": true}
+								{
+									"metric": "w1:ok.first",
+									"eq": true
+								}
 							]
 						}
 					}
@@ -2256,18 +3351,37 @@
 				"id": "create",
 				"weight": 2,
 				"levels": [
-					{"level": 0, "name": {"en": "Not yet", "es": "Aún no"}, "descriptor": {"en": "No workable plan.", "es": "Sin un plan viable."}},
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "No workable plan.",
+							"es": "Sin un plan viable."
+						}
+					},
 					{
 						"level": 1,
 						"name": {
 							"en": "Partly",
 							"es": "Parcial"
 						},
-						"descriptor": {"en": "The plan fits the hours and covers the modes that can kill.", "es": "El plan cabe en las horas y cubre los modos que pueden matar."},
+						"descriptor": {
+							"en": "The plan fits the hours and covers the modes that can kill.",
+							"es": "El plan cabe en las horas y cubre los modos que pueden matar."
+						},
 						"when": {
 							"all": [
-								{"metric": "c1:crit.hours", "eq": true},
-								{"metric": "c1:crit.mandatory", "eq": true}
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.mandatory",
+									"eq": true
+								}
 							]
 						}
 					},
@@ -2277,14 +3391,32 @@
 							"en": "Secure",
 							"es": "Seguro"
 						},
-						"descriptor": {"en": "It also loses little more than the best plan, scores the lid as able to kill and gives reasons.", "es": "Además pierde poco más que el mejor plan, puntúa que la tapa puede matar y da motivos."},
+						"descriptor": {
+							"en": "It also loses little more than the best plan, scores the lid as able to kill and gives reasons.",
+							"es": "Además pierde poco más que el mejor plan, puntúa que la tapa puede matar y da motivos."
+						},
 						"when": {
 							"all": [
-								{"metric": "c1:crit.hours", "eq": true},
-								{"metric": "c1:crit.mandatory", "eq": true},
-								{"metric": "c1:crit.value", "eq": true},
-								{"metric": "c1:crit.reasons", "eq": true},
-								{"metric": "c1:ok.lid.sev", "eq": true}
+								{
+									"metric": "c1:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.mandatory",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.value",
+									"eq": true
+								},
+								{
+									"metric": "c1:crit.reasons",
+									"eq": true
+								},
+								{
+									"metric": "c1:ok.lid.sev",
+									"eq": true
+								}
 							]
 						}
 					}
@@ -2362,7 +3494,16 @@
 						"eq": true
 					}
 				],
-				"any": [{"metric": "ok.contam.occ", "eq": false}, {"metric": "ok.interlock.occ", "eq": false}]
+				"any": [
+					{
+						"metric": "ok.contam.occ",
+						"eq": false
+					},
+					{
+						"metric": "ok.interlock.occ",
+						"eq": false
+					}
+				]
 			}
 		}
 	],
@@ -2385,7 +3526,10 @@
 			},
 			{
 				"minutes": 15,
-				"activity": {"en": "The published table and the two near-equal modes.", "es": "La tabla publicada y los dos modos casi iguales."}
+				"activity": {
+					"en": "The published table and the two near-equal modes.",
+					"es": "La tabla publicada y los dos modos casi iguales."
+				}
 			},
 			{
 				"minutes": 25,
@@ -2403,7 +3547,10 @@
 			},
 			{
 				"minutes": 30,
-				"activity": {"en": "Each pair writes the mixer plan; another pair challenges its reasons.", "es": "Cada pareja redacta el plan de la amasadora; otra cuestiona sus motivos."}
+				"activity": {
+					"en": "Each pair writes the mixer plan; another pair challenges its reasons.",
+					"es": "Cada pareja redacta el plan de la amasadora; otra cuestiona sus motivos."
+				}
 			},
 			{
 				"minutes": 20,

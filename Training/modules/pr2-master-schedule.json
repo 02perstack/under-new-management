@@ -165,7 +165,35 @@
 			},
 			"task": {
 				"type": "register",
-				"register": "openers"
+				"register": "openers",
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Your stock, month by month",
+							"es": "Tus existencias, mes a mes"
+						},
+						"x": {
+							"en": "End of the month",
+							"es": "Fin de mes"
+						},
+						"y": {
+							"en": "Can openers left",
+							"es": "Abrelatas que quedan"
+						},
+						"value": {
+							"across": [
+								"m1",
+								"m2",
+								"m3",
+								"m4",
+								"m5",
+								"m6"
+							],
+							"across_row": "left"
+						}
+					}
+				]
 			}
 		},
 		{
@@ -234,6 +262,46 @@
 							"en": "Below 0 a customer waits. Above 50 the store is full and cash stands still. Week 5 needs all the crew can make, so begin earlier.",
 							"es": "Por debajo de 0 espera un cliente. Por encima de 50 el almacén está lleno y el dinero parado. La semana 5 pide todo lo que el equipo puede hacer: empieza antes."
 						}
+					}
+				],
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "What your plan leaves in stock",
+							"es": "Lo que tu plan deja en existencias"
+						},
+						"x": {
+							"en": "End of the week",
+							"es": "Fin de semana"
+						},
+						"y": {
+							"en": "Lamps left",
+							"es": "Lámparas que quedan"
+						},
+						"value": {
+							"stock": 20,
+							"plus": "make",
+							"minus": "count"
+						},
+						"lines": [
+							{
+								"name": {
+									"en": "At most",
+									"es": "Como mucho"
+								},
+								"at": 50,
+								"side": "upper"
+							},
+							{
+								"name": {
+									"en": "At least",
+									"es": "Como mínimo"
+								},
+								"at": 0,
+								"side": "lower"
+							}
+						]
 					}
 				]
 			}
@@ -500,6 +568,46 @@
 						"en": "Below 10 a late patient gets no meal. Above 80 the cold room door does not close and food is thrown away.",
 						"es": "Por debajo de 10 un paciente tardío se queda sin comer. Por encima de 80 la puerta de la cámara no cierra y se tira comida."
 					}
+				}
+			],
+			"charts": [
+				{
+					"kind": "line",
+					"title": {
+						"en": "What your plan leaves in stock",
+						"es": "Lo que tu plan deja en existencias"
+					},
+					"x": {
+						"en": "End of the day",
+						"es": "Fin del día"
+					},
+					"y": {
+						"en": "Meals left",
+						"es": "Comidas que quedan"
+					},
+					"value": {
+						"stock": 30,
+						"plus": "make",
+						"minus": "count"
+					},
+					"lines": [
+						{
+							"name": {
+								"en": "At most",
+								"es": "Como mucho"
+							},
+							"at": 80,
+							"side": "upper"
+						},
+						{
+							"name": {
+								"en": "At least",
+								"es": "Como mínimo"
+							},
+							"at": 10,
+							"side": "lower"
+						}
+					]
 				}
 			]
 		}
@@ -1501,7 +1609,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Stock, demand or free lamps are wrong.",
@@ -1511,8 +1619,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Most stock and promises are right, month by month.",
@@ -1530,8 +1638,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Every month is right, and the plan counts the right demand each week.",
@@ -1580,7 +1688,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "A customer waits, the store overflows or a frozen week was changed.",
@@ -1590,8 +1698,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Every week is covered, the store holds it and the frozen weeks stay as they are.",
@@ -1617,8 +1725,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "The plan also keeps to whole batches and to what the crew can do.",
@@ -1647,7 +1755,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Lamps are promised twice, or the real emergency is turned away.",
@@ -1657,8 +1765,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Protects what is already sold and opens a frozen week only for people in danger.",
@@ -1684,8 +1792,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Every caller gets the best answer the plan allows.",
@@ -1710,7 +1818,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Only one side of the cost is seen.",
@@ -1720,8 +1828,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Prices both lines: changes on one side, lost orders on the other.",
@@ -1743,8 +1851,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also finds the point where freezing stops paying.",

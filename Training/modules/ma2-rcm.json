@@ -2492,7 +2492,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan does not fit the hours, leaves a protective function untested and in use, or misclassifies a failure.",
@@ -2502,8 +2502,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Safe",
-							"es": "Seguro"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Consequences right, hours fit, and every protective function is tested or out of use.",
@@ -2529,8 +2529,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also spends hours and stoppage well and writes function, failure and reason on every row.",

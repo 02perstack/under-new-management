@@ -567,8 +567,8 @@
 					{
 						"id": "restrict_verify",
 						"label": {
-							"en": "Stop the press until the guard is back and checked; record both bypasses as precursors",
-							"es": "Parar la prensa hasta que la protección esté reparada y comprobada; registrar ambas anulaciones como precursores"
+							"en": "Stop the press until the guard is back and checked; note both bypasses",
+							"es": "Parar la prensa hasta reponer y revisar la protección; anotar ambas anulaciones"
 						},
 						"level": 2,
 						"why": {
@@ -591,8 +591,8 @@
 					{
 						"id": "log_and_monitor",
 						"label": {
-							"en": "Log the two bypasses and keep running; no one was hurt",
-							"es": "Registrar las dos anulaciones y seguir produciendo; nadie resultó herido"
+							"en": "Log the two bypasses and keep running, because no one was hurt",
+							"es": "Registrar las dos anulaciones y seguir produciendo, porque nadie resultó herido"
 						},
 						"level": 0,
 						"why": {

@@ -11,7 +11,10 @@
 	"review": {
 		"state": "draft",
 		"reviewer": "",
-		"date": ""
+		"date": "",
+		"law_checked": "2026-12-21",
+		"check_again": "2027-01-31",
+		"owner": ""
 	},
 	"prior_knowledge": {
 		"en": "Hourly pay, a weekly total of hours, and the idea of a regular rate. Payroll basics from the rostering module (#810): shift patterns and overtime.",
@@ -583,8 +586,8 @@
 				{
 					"id": "salary_only",
 					"label": {
-						"en": "Treat her as exempt, because she is paid a fixed salary",
-						"es": "Tratarla como exenta, porque cobra un salario fijo"
+						"en": "Treat her as exempt, because she is paid the same salary each week",
+						"es": "Tratarla como exenta, porque cobra el mismo salario cada semana"
 					},
 					"level": 0,
 					"why": {
@@ -607,8 +610,8 @@
 				{
 					"id": "check_duties",
 					"label": {
-						"en": "Check the duties, the pay basis and the state rules, then refer the decision to a qualified reviewer",
-						"es": "Comprobar las funciones, la base de pago y las normas estatales, y remitir la decisión a un revisor cualificado"
+						"en": "Check duties, pay basis and state rules, then ask a qualified reviewer",
+						"es": "Revisar funciones, pago y normas estatales, y consultar a un experto cualificado"
 					},
 					"level": 2,
 					"why": {

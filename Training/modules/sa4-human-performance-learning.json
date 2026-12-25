@@ -171,13 +171,13 @@
 					{
 						"id": "assign_restrict",
 						"label": {
-							"en": "Assign a competent engineer to review the overrides now, restrict operation of the bypassed units until the review is done, and report both figures to the board.",
-							"es": "Asignar ahora a un ingeniero competente la revisión de las anulaciones, restringir la operación de las unidades derivadas hasta terminar la revisión e informar al consejo de ambas cifras."
+							"en": "Name an engineer to review the overrides now, limit those units until then, report both.",
+							"es": "Nombrar a un ingeniero que revise ya las anulaciones, limitar esas unidades hasta entonces e informar de ambas cifras."
 						},
 						"level": 2,
 						"why": {
-							"en": "The open critical concern gets a competent owner and a limit on unsafe operation, and the board sees the full picture.",
-							"es": "La preocupación crítica abierta recibe un responsable competente y un límite a la operación insegura, y el consejo ve el cuadro completo."
+							"en": "The open critical concern gets a competent owner and a limit on unsafe operation, and the board sees the full picture. Until the review is done, the bypassed units run only within limits.",
+							"es": "La preocupación crítica abierta recibe un responsable competente y un límite a la operación insegura, y el consejo ve el cuadro completo. Hasta terminar la revisión, las unidades anuladas funcionan solo con límites."
 						}
 					}
 				]
@@ -463,13 +463,13 @@
 				{
 					"id": "review_incentive",
 					"label": {
-						"en": "Review the bonus rule as a reporting incentive, compare camera logs with the reports, and reopen the near-miss process with protected reporting.",
-						"es": "Revisar la regla de la prima como incentivo a informar, comparar los registros de cámara con los informes y reabrir el proceso de casi accidentes con informes protegidos."
+						"en": "Review the bonus, compare camera logs with reports, and protect people who report.",
+						"es": "Revisar la prima, comparar cámaras e informes y proteger a quien informa."
 					},
 					"level": 2,
 					"why": {
-						"en": "The bonus is treated as a cause of the gap. The camera and reports are compared, and people who report are protected.",
-						"es": "La prima se trata como causa de la brecha. Se comparan cámara e informes y se protege a quien informa."
+						"en": "The bonus is treated as a cause of the gap. The camera and reports are compared, and people who report are protected. The near-miss process opens again.",
+						"es": "La prima se trata como causa de la brecha. Se comparan cámara e informes y se protege a quien informa. El proceso de casi accidentes se reabre."
 					}
 				}
 			]
@@ -1019,8 +1019,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Partly",
-							"es": "Parcial"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Sees that a clean injury figure does not show that controls work.",
