@@ -61,7 +61,8 @@ static func alert_issue(game, job: Dictionary, forecast: Dictionary) -> String:
 	return issue
 
 ## The forecast counts machine minutes only; this is what an order loses to walking at each step.
-const WALK_MINUTES=4
+## shortcut: about the mean per step over one untouched campaign shift, measure again for a much larger floor.
+const WALK_MINUTES=8
 
 ## G-029: soon due is not at risk. It is when something stops the order, or when the forecast ends after the promise.
 ## `forecast` is order id -> finish; a caller with many orders passes one dictionary, filled on the first need.

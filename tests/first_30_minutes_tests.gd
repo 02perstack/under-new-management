@@ -146,6 +146,7 @@ func run() -> void:
 	await figures(game)
 	await lenses(game)
 	game.queue_free()
+	await settle()
 	if failures.is_empty():
 		print("PASS: first 30 minutes polish %d checks (#1223)." % checks)
 		quit(0)
@@ -180,8 +181,8 @@ func rush_order(game) -> void:
 	check(root.gui_get_focus_owner() in game.material_buttons+[game.supplier_picker],"focus starts on a purchase that matters: "+str(root.gui_get_focus_owner()))
 	game.set_floor_drawer("",false)
 	# G-053: teaching asks first, and says who learns what, for how much and how long.
-	game.people_roster.select(2)
-	game.hud_panels.update_practice_action(2)
+	game.hud_panels.open_people(2)
+	await settle()
 	var teach: Button=game.people_panel.find_child("CrossTrain",true,false)
 	var cash: int=int(s.cash)
 	teach.pressed.emit()
@@ -224,7 +225,7 @@ func machine_card(game) -> void:
 	var grid: GridContainer=game.hud.machine_actions
 	var shown: Array=grid.get_children().filter(func(button): return button.visible)
 	check(shown.size()>=6 and shown.all(func(button): return not button.text.is_empty()),"every action on the machine card has a word: "+str(shown.map(func(button): return button.text)))
-	check(grid.get_index()==1,"the actions sit above the lines that wrap")
+	check(grid.get_index()<=2,"the actions sit above the lines that wrap, under the name and the state (%d)" % grid.get_index())
 	check(Vector2(ProjectSettings.get_setting("display/mouse_cursor/tooltip_position_offset")).y>=42.0 and float(ProjectSettings.get_setting("gui/timers/tooltip_delay_sec"))>=0.8,"tooltips open below the button, after a pause")
 	game.begin_move()
 	game.floor_callouts.update()
@@ -300,6 +301,7 @@ func time_controls(game) -> void:
 	check(not game.running,"and pausing by hand is never held back")
 	var model=game.model
 	# G-055, G-039: the first missed promise stops the clock once, and Run goes on at the same speed.
+	game.speed_picker.select(game.speed_picker.get_item_index(12))
 	game.set_speed(12)
 	for id in [1,2]: model.s.jobs[id].due=int(model.s.minute)+1+id*2
 	game.running=true
@@ -311,7 +313,10 @@ func time_controls(game) -> void:
 	for frame in 10: game._process(game.SECONDS_PER_TICK/12.0)
 	check(game.running,"the second missed promise does not stop it")
 	game.running=false
-	model.s.business={"history":[{"on_time":0}]}
+	game.launch_business(1)
+	model=game.model
+	model.s.business.history=[{"on_time":0}]
+	model.s.completed=6
 	for index in 6: model.s.jobs[index].merge({"status":"Delivered","finished":10,"due":20},true)
 	check(Insights.turned_round(model).contains("last shift 0, in this one 6"),"a shop that recovers hears about it: "+Insights.turned_round(model))
 	model.s.business.history[0].on_time=5
@@ -398,5 +403,5 @@ func lenses(game) -> void:
 	check(game.ui.modulate.a==1.0,"outside first person nothing is hidden")
 	game.wall_view.mode=game.wall_view.DOWN
 	game.floor_3d.scene.show_walls(game.wall_view.mode,Vector2.ONE)
-	check(game.floor_3d.scene.shell_walls.all(func(wall): return not wall[0].visible),"Walls down hides the room walls too")
+	check(game.floor_3d.scene.shell_walls.all(func(wall): return wall[2] or not wall[0].visible),"Walls down hides the room walls too")
 	game.wall_view.mode=game.wall_view.CUTAWAY

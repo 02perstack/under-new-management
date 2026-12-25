@@ -144,6 +144,8 @@ func at_risk_alert_checks(game) -> void:
 	var due: int=job.due
 	var minute: int=int(game.model.s.minute)
 	# G-029: within the last half hour an order is named only when the forecast ends after its promise.
+	var stage: int=int(job.stage)
+	job.stage=game.model.INSPECTION # one step left, so half an hour is enough
 	var steps: int=game.model.remaining_operations(job).size()
 	# The forecast takes orders by due time: with the others out of the way, only this order's own promise changes.
 	var promised: Array=game.model.s.jobs.map(func(other): return int(other.due))
@@ -163,6 +165,7 @@ func at_risk_alert_checks(game) -> void:
 	game.inspector_history.clear()
 	for index in promised.size(): game.model.s.jobs[index].due=promised[index]
 	job.due=due
+	job.stage=stage
 	game.refresh()
 	proved.append("an order that is due soon and that the forecast misses is on the alert board as At risk")
 

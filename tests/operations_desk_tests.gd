@@ -177,7 +177,7 @@ func quality_manager_pages() -> void:
 	game.operations_desk.show_quality_costs()
 	pareto_page()
 	press("Show the records: Appraisal")
-	check(page().contains("Gauge calibration at minute"),"a cost class opens to its records")
+	check(page().contains("Gauge calibration at "),"a cost class opens to its records")
 	press("Close this cost period")
 	check(page().contains("period before"),"the next period shows beside the last")
 	game.operations_desk.show_process_audit()

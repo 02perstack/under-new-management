@@ -599,7 +599,7 @@ func constraint(game) -> void:
 	check(game.inspector.text.contains("CONSTRAINT · limited processing capacity") and game.inspector.tooltip_text.contains("busy 40 of 40 min"),"the inspector shows the constraint with its evidence: "+game.inspector.text)
 	game.selected_station=2
 	game.refresh()
-	check(game.inspector.text.contains("Cause · qualification shortage"),"and a symptom machine's own cause: "+game.inspector.text)
+	check(game.inspector.text.contains("nobody free can run Inspection"),"and a symptom machine's own cause: "+game.inspector.text)
 	surface.open_flow()
 	check(page(game).contains("Cutting is the constraint: limited processing capacity, busy 40 of 40 min.") and page(game).contains("Inspection: qualification shortage, no qualified operator 40 of 40 min. [busy 0 · starved 0 · blocked 0 · no qualified operator 40 of 40 min]") \
 		and page(game).contains("Assembly: blocked, output full 40 of 40 min.") and page(game).contains("Forming: starved, waiting for input 40 of 40 min."),"the report shows each machine's evidence:\n"+page(game))

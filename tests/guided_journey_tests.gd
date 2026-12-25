@@ -81,7 +81,7 @@ func run() -> void:
 	check(shell.guide_text.text.begins_with("1 / 4") and shell.guide_goal.text.contains("\n"),"the card counts four steps and gives the score a line of its own: "+shell.guide_goal.text)
 	# The lesson compares two layouts, so nothing runs until Assembly has moved (a busy Assembly could not move at all).
 	await press(game.play_button,"Run before the move")
-	check(not game.running and game.status_label.text.contains("Move Assembly first"),"Run waits for the move and says why: "+game.status_label.text)
+	check(not game.running and game.status.text.contains("Move Assembly first"),"Run waits for the move and says why: "+game.status.text)
 	await click(machine("Cutting"))
 	check(shell.guide_step==2 and game.ghost!=null and game.ghost.s.minute==0,"clicking Cutting leads straight to the move; the Ghost is already saved (step %d)" % shell.guide_step)
 	ticket_agrees("after clicking Cutting")

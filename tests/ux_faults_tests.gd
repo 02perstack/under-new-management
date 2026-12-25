@@ -169,13 +169,13 @@ func plan(game) -> void:
 	for job in actual.s.jobs:
 		var line: String=rows.filter(func(text): return text.begins_with("  Order %02d:" % (int(job.id)+1)))[0]
 		if job.finished<0: check(line.contains("not delivered"),"an unfinished order is forecast as unfinished: "+line)
-		elif job.finished>job.due: check(line.contains("minute %d, %d min late" % [job.finished,job.finished-job.due]),"a late order is forecast late: "+line)
-		else: check(line.contains("minute %d, on time" % job.finished),"an on-time order is forecast on time: "+line)
+		elif job.finished>job.due: check(line.contains("%s, %d min late" % [game.model.clock_at(job.finished),job.finished-job.due]),"a late order is forecast late: "+line)
+		else: check(line.contains("%s, on time" % game.model.clock_at(job.finished)),"an on-time order is forecast on time: "+line)
 	var before: Dictionary=game.model.s.duplicate(true)
 	game.inventory_surface.open_rules()
 	await settle()
 	check(game.report_text.text.contains("Earliest possible times.") and game.report_text.text.contains("LIKELY RESULT"),"the page labels the ideal plan and the likely result")
-	check(not game.report_text.text.contains("finishes at minute 28 on time"),"the ideal plan no longer promises on-time delivery")
+	check(not game.report_text.text.contains("finishes at 08:28 on time"),"the ideal plan no longer promises on-time delivery")
 	check(game.model.s==before,"forecasting changes nothing")
 	game.report_panel.hide()
 	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))

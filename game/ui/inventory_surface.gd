@@ -270,8 +270,9 @@ func inspector_lines(index: int) -> Array[String]:
 	if row.is_empty() or main.model.s.stations[index].get("broken",false): return lines # the breakdown is the cause, and the card says so
 	var result: Dictionary=diagnosis()
 	if row.constraint: lines.append(L.f("CONSTRAINT · %s",L.t(CAUSE_NAMES[result.constraint.cause])))
+	if row.cause=="qualification": lines.append(L.f("Work waits, but nobody free can run %s. Open Crew and teach somebody.",L.t(Model.TYPES[int(main.model.s.stations[index].kind)])))
+	elif row.constraint: pass
 	elif result.constraint.cause=="travel" and row.cause in ["starved","capacity","idle"]: lines.append(L.t("No work waits here. The time goes into walking and carrying."))
-	elif row.cause=="qualification": lines.append(L.f("Work waits, but nobody free can run %s. Open Crew and teach somebody.",L.t(Model.TYPES[int(main.model.s.stations[index].kind)])))
 	else: lines.append(L.f("Cause · %s",L.t(CAUSE_NAMES.get(row.cause,row.cause))))
 	lines.append(L.dynamic(result.constraint.text) if row.constraint else L.dynamic(row.text))
 	return lines
