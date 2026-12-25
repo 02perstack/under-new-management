@@ -46,8 +46,7 @@ static func report(main) -> void:
 		main.report_dialogs.report_navigation_link(L.f("Talk to %s",str(worker.name)),main.report_dialogs.show_report,func(): main.talk_to_worker(index))
 
 ## The goodbye to whoever left since this minute. Hired help whose time is over is not a loss, so it gets none.
-static func show(main, since: int) -> void:
-	var model=main.model
+static func show(parent: Node, model, since: int) -> void:
 	for worker in model.s.workers:
 		if not worker.has("departed") or worker.has("temporary") or int(worker.departed.minute)<since: continue
 		var dialog=AcceptDialog.new()
@@ -66,7 +65,7 @@ static func show(main, since: int) -> void:
 		words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(words)
 		dialog.add_child(row)
-		main.add_child(dialog)
+		parent.add_child(dialog)
 		dialog.confirmed.connect(dialog.queue_free)
 		dialog.canceled.connect(dialog.queue_free)
 		dialog.popup_centered(Vector2i(520,220))

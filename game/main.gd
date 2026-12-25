@@ -1035,7 +1035,7 @@ func make_business_panel() -> void:
 		["Choose repeat or custom work for next shift",hud_panels.choose_contract],
 		["Negotiate payment terms for next shift",func(): business_action("rotate_customer_terms")],
 		["Review customer bids for next shift",hud_panels.open_customer_bids],
-		["Sales pipeline",func(): PipelinePage.open(self)],
+		["Sales pipeline",open_sales_pipeline],
 		["Extend booked bid by 15m · 8% discount",func(): business_action("revise_booked_bid")],
 		["Rotate dispatch lead",hud_panels.choose_lead],
 		["Set purchasing backup",hud_panels.choose_purchasing_backup],
@@ -1224,7 +1224,7 @@ func business_action(method: String) -> void:
 		var known: String=ShiftProblemCard.today(model)
 		if not known.is_empty(): set_status(known)
 		if not shift_rituals.pending().is_empty(): shift_rituals.show_handover()
-		Farewell.show(self,int(model.s.business.get("shift_start",0)))
+		Farewell.show(self,model,int(model.s.business.get("shift_start",0)))
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
 			var bench: int=CampaignProgressUI.wiring_bench(model)
@@ -1283,6 +1283,11 @@ func ask_about_breakdowns() -> void:
 	dialog.popup_centered(Vector2i(520,230))
 
 ## set_status that also returns the text, for tools that report what they did.
+func open_sales_pipeline() -> void:
+	PipelinePage.open(self,func(): return model,refuse,func(said: String):
+		set_status(said)
+		refresh())
+
 func set_status_text(text: String) -> String:
 	set_status(text)
 	return text
@@ -2576,7 +2581,7 @@ func _process(delta) -> void:
 				running=false
 				refresh() # first: it announces a changed shift goal, which must not replace the reason
 				show_pause_notice(pause)
-				Farewell.show(self,int(model.s.minute))
+				Farewell.show(self,model,int(model.s.minute))
 				if broke and model.is_campaign(): point_at_repair(true,true)
 				if first: ask_about_breakdowns()
 				break

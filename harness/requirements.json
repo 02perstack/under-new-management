@@ -31463,5 +31463,23 @@
     ],
     "dependencies": [],
     "next_action": "Fictional balance. Nobody who sells for a living has checked it."
+  },
+  {
+    "id": "ACC-5844",
+    "description": "The sales pipeline page, the goodbye and the room works dialog take a parent, the model and the callbacks they use, not the main scene (#80)",
+    "acceptance": "tests/panel_callbacks_tests.gd opens all three without the main scene; a choice acts on the game that is running at that moment.",
+    "release": "v1",
+    "owner": "UI",
+    "status": "implemented",
+    "sources": [
+      "game/ui/pipeline_page.gd",
+      "game/ui/farewell.gd",
+      "game/ui/room_works_ui.gd"
+    ],
+    "tests": [
+      "tests/panel_callbacks_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Go on with the next panels that take the main scene."
   }
 ]

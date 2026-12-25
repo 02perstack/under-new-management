@@ -8,6 +8,10 @@ const ShiftPlan=preload("res://game/ui/shift_plan_ui.gd")
 const LayoutRoutes=preload("res://game/ui/layout_routes_ui.gd")
 const DebriefBoard=preload("res://game/ui/debrief_board.gd")
 const RegionalNetworkUI=preload("res://game/ui/regional_network_ui.gd")
+const PipelinePage=preload("res://game/ui/pipeline_page.gd")
+const Farewell=preload("res://game/ui/farewell.gd")
+const RoomWorksUi=preload("res://game/ui/room_works_ui.gd")
+const Placement=preload("res://game/sim/site_placement.gd")
 
 var status: String=""
 var refreshed: int=0
@@ -17,6 +21,7 @@ func run() -> void:
 	await regional_transfer()
 	material_routes()
 	await debrief()
+	await small_windows()
 	if failures.is_empty(): print("PASS: panel callbacks %d checks: ACC-2148 " % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -100,4 +105,45 @@ func debrief() -> void:
 	check(board.visible and calls==["cover"] and board.data.prediction=="Two on time.","#80: opening covers the report and reads the game that is running now")
 	board.find_child("BoardBack",true,false).pressed.emit()
 	check(not board.visible and calls==["cover","report"],"#80: Back returns to the report")
+	parent.free()
+
+func pressed(dialog: Node, text: String) -> void:
+	for button in dialog.find_children("*","Button",true,false):
+		if button.text==text:
+			button.pressed.emit()
+			return
+	check(false,"#80: there is a button %s" % text)
+
+## #80: the sales pipeline, the goodbye and the room works need a parent, the model and what to do afterwards.
+func small_windows() -> void:
+	var parent=Control.new()
+	parent.size=Vector2(1440,900)
+	root.add_child(parent)
+	var said: Array=[]
+	var current: Array=[Model.new()]
+	PipelinePage.open(parent,func(): return current[0],func(text: String): said.append(text),func(_text): pass)
+	check(said.size()==1 and parent.get_child_count()==0,"#80: without a campaign the pipeline refuses and opens nothing")
+	current[0].start_business(0,1)
+	PipelinePage.open(parent,func(): return current[0],Callable(),func(text: String): said.append(text))
+	var first=current[0]
+	current[0]=Model.new()
+	current[0].start_business(0,1)
+	pressed(parent,"Find new enquiries (30m)")
+	check(said.size()==2 and said[1].begins_with("Found a new enquiry") and current[0].s.business.pipeline.enquiries.size()==3 and first.s.business.pipeline.enquiries.size()==2,"#80: a choice acts on the game that is running now, and what it said is passed on: %s" % [said])
+	var worker: Dictionary=current[0].s.workers[0]
+	worker.departed={"minute":5,"cause":"exhaustion"}
+	Farewell.show(parent,current[0],6)
+	check(not parent.has_node("Farewell"),"#80: nobody who left earlier gets a second goodbye")
+	Farewell.show(parent,current[0],5)
+	check(parent.has_node("Farewell") and parent.get_node("Farewell").title.contains(worker.name),"#80: the goodbye names who left")
+	current[0]=Model.new()
+	current[0].s.cash=60000
+	Placement.place(current[0],"r10",Vector2i(4,0))
+	var ended: Array=[]
+	var uid: int=int(current[0].s.site_items[0].uid)
+	var dialog: AcceptDialog=RoomWorksUi.open(parent,func(): return current[0],uid,func(text: String, began: bool): ended.append([text,began]))
+	pressed(dialog,"East wall out")
+	pressed(dialog,"Start resize")
+	check(ended.size()==1 and ended[0][1] and ended[0][0].contains("Started") and current[0].s.room_works.size()==1,"#80: the works begin on the model and the caller hears it: %s" % [ended])
+	await process_frame
 	parent.free()
