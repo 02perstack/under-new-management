@@ -44,7 +44,7 @@ static func valid(state: Dictionary) -> bool:
 	var business=state.get("business",{})
 	if not business is Dictionary or not business.has(KEY): return true
 	var kept=business[KEY]
-	if not kept is Dictionary or not business.get("chapters") is Dictionary or Catalog.chapter_steps(state)<Catalog.CRANE_CHAPTER: return false
+	if not kept is Dictionary or not business.get("chapters") is Dictionary or not Units.whole(business.chapters.get("steps"),Catalog.CRANE_CHAPTER,Catalog.CRANE_CHAPTER): return false
 	return Units.whole(kept.get("free_at"),0,2147483647)
 
 static func bay(state: Dictionary) -> Rect2i:
