@@ -1626,6 +1626,8 @@ const MESSAGES={
 	"Replacement order %02d raised at no charge.":"n",
 	"Replaces order %02d at no charge.":"n",
 	"%s shows the neighbours round for %d minutes.":"on",
+	"%s is already booked for next shift.":"o",
+	"Following order %02d. Open the order again to stop.":"n",
 	"They have put up with one loud night. Another warning works %d days after the last.":"n",
 	"They were here not long ago. Another afternoon helps %d days after the last.":"n",
 	"An open afternoon costs $%d.":"n",

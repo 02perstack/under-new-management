@@ -31263,5 +31263,22 @@
     ],
     "dependencies": [],
     "next_action": "The page itself needs a connection to open."
+  },
+  {
+    "id": "ACC-5833",
+    "description": "#1004 criterion 3: a check reads the source and fails when a text on a page, a button or the status line has no Spanish entry",
+    "acceptance": "test_spanish_complete.py: no shown text in game/ is without Spanish, and the scan finds a missing one in a sample.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/ui/learning_es.gd"
+    ],
+    "tests": [
+      "harness/tests/test_spanish_complete.py"
+    ],
+    "dependencies": [],
+    "next_action": "Composed texts are covered by localization_coverage_tests.gd. No native speaker has reviewed the Spanish."
   }
 ]

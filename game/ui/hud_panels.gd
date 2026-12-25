@@ -583,7 +583,7 @@ func open_customer_bids() -> void:
 		main.refuse("Customer bids are available in campaign businesses.")
 		return
 	if main.model.s.business.has("booked_bid"):
-		main.set_status(str(main.model.s.business.booked_bid.name)+" is already booked for next shift.")
+		main.set_status("%s is already booked for next shift." % main.model.s.business.booked_bid.name)
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Customer bids"
