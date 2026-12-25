@@ -37,7 +37,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 
 ## Clearer project pages (23 December)
 - The README shows the 3D floor and the first person view.
-- The documents no longer say that some Spanish screens show English: every screen has Spanish text and a test checks it. No native speaker has checked the wording.
+- The documents no longer list screens that are only in English. A test checks that on-screen text in the source has a Spanish entry; it does not read every line of the shift report, so English can still appear there. No native speaker has checked the wording.
 - Work that is built and only waits for an outside review moved from one open issue each to three review lists (#1411, #1412, #1413). Postponed work is listed in #1414. The review policy says how this works.
 
 ## A sharp 3D floor (23 December)
@@ -201,7 +201,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Role days say so in plain words when a choice could not be carried out.
 - The build catalogue fits again after a phone is turned.
 
-## The rest of the game in Spanish (22 December)
+## More of the game in Spanish (22 December)
 - Changing the language in a running game now changes every panel at once; before, the business panel and some others kept the old language until a restart.
 - Audit lines of a role day name each action in words instead of a code, in English and Spanish.
 - Facilitator notes, the learner record, the leadership debrief and more floor pages have Spanish. No native speaker has checked it.
