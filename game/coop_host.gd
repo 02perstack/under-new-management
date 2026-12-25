@@ -102,4 +102,5 @@ func translated(answer: Dictionary) -> Dictionary:
 	var problem: Dictionary=session.Problems.tomorrow(model)
 	copy.tomorrow="" if problem.is_empty() else " ".join(ProblemCard.announcement(model,problem))
 	copy.answers=[] if problem.is_empty() else ProblemCard.ANSWERS[problem.kind].keys().map(func(id): return {"id":id,"name":ProblemCard.label_of(model,problem,id),"cost":session.Problems.price(model,problem,id),"chosen":problem.answer==id})
+	for option in copy.answers: if copy.proposal.get("what")=="answer" and option.id==copy.proposal.answer: copy.proposal.merge({"name":option.name,"cost":option.cost}) # whoever agrees reads to what
 	return copy

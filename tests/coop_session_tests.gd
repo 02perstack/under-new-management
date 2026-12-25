@@ -98,6 +98,11 @@ func shared() -> void:
 	if not problem.is_empty():
 		var id: String=two.Problems.ANSWERS[problem.kind].keys()[-1]
 		ask(two,0,{"action":"propose","what":"answer","answer":id})
+		var host=Host.new()
+		host.session=two
+		var told: Dictionary=host.translated(two.view(1)).proposal
+		check(told.get("name","")==host.ProblemCard.label_of(two.model,problem,id) and int(told.get("cost",-1))==two.Problems.price(two.model,problem,id),"whoever agrees reads which answer and what it costs: %s" % told)
+		host.free()
 		ask(two,1,{"action":"reply","proposal":two.proposal.n,"yes":true})
 		check(two.Problems.tomorrow(two.model).answer==id,"tomorrow's problem is a shared decision")
 	ask(two,0,{"action":"propose","what":"next"})
