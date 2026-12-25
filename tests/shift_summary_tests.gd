@@ -62,6 +62,6 @@ func run() -> void:
 	var bought: Dictionary=ShiftSummary.changes(game.model,game.ghost)
 	assert(bought.bought.size()==1 and bought.extra_material>0,str(bought))
 	var material: String="\n".join(ShiftSummary.build(game.model,game.ghost,0))
-	assert(material.contains("Material: ") and material.contains("minute 0 Express") and not material.contains("No recorded change"),material)
+	assert(material.contains("Material: ") and material.contains("Your purchases: 08:00 Express, ") and not material.contains("No recorded change"),material)
 	print("PASS: shift summary")
 	quit()

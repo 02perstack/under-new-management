@@ -284,7 +284,7 @@ func typed_words() -> void:
 	for locale in ["en","es"]:
 		L.select_locale(locale)
 		for name in names:
-			var filled: String=L.f("Order %02d · %s · due minute %d",[2,name,190])
+			var filled: String=L.f("Today: the rush order of %s is due at minute %d.",[name,190])
 			check(filled.contains(name) and filled.contains("11:10"),"%s: a typed name stays in a template: %s" % [locale,filled])
 			var logged: String=L.dynamic("%s · due minute 190" % name)
 			check(logged.contains(name) and logged.contains("11:10"),"%s: and in a line of the log: %s" % [locale,logged])
