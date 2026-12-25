@@ -10,11 +10,14 @@ static func notice_line(model, worker: Dictionary) -> String:
 	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
 	if notice.is_empty() or worker.has("departed"): return ""
 	var line: String=L.f("%s has handed in notice and leaves when shift %d starts. Reason: %s.",[worker.name,int(notice.leave_shift),L.dynamic(str(notice.cause))])
-	var last: bool=int(notice.leave_shift)-int(model.s.business.get("shift",1))<=(2 if model.shift_ended() else 1)
+	var last: bool=int(notice.leave_shift)-int(model.s.business.get("shift",1))<=1
 	if notice.has("commitment"):
 		if notice.get("commitment_kept",true)==false: return line+" "+L.t("What you agreed was not kept.")
 		return line+" "+L.t("You agreed a lighter load. It holds if this shift ends below 50% fatigue." if notice.commitment=="rest" else "You agreed to support their ambition. It holds if that happens before this shift ends.")
-	if model.shift_ended(): return line+" "+L.t("Next shift is the last chance to talk." if last else "Talk to them next shift and agree something you can keep.")
+	if model.shift_ended():
+		# A notice comes as a shift closes and runs out as the next one closes, so on most evenings the time to talk is over.
+		var left: int=int(notice.leave_shift)-int(model.s.business.get("shift",1))
+		return line+" "+L.t("The time to talk is over: nothing was agreed during this shift." if left<=1 else "Next shift is the last chance to talk." if left==2 else "Talk to them next shift and agree something you can keep.")
 	return line+" "+L.t("Agree something now. It counts if you keep it before this shift ends.")+(" "+L.t("This is the last shift to change that.") if last else "")
 
 ## The evening report: the crew's state beside the result, then everyone under notice with a way to their page.

@@ -87,7 +87,7 @@ func pages(game) -> void:
 			check(card.size()==1,"Train others lists %s in %s" % [words,locale])
 			card[0].pressed.emit()
 			for frame in 3: await process_frame
-			check(game.report_text.is_visible_in_tree() and game.report_back.text==L.t("Back to Train others"),"%s opens and leads back, in %s: %s" % [words,locale,game.report_back.text])
+			check(game.report_text.is_visible_in_tree() and game.report_back.atr(game.report_back.text)==L.t("Back to Train others"),"%s opens and leads back, in %s: %s" % [words,locale,game.report_back.text])
 			check(not game.report_links.get_children().any(func(link): return link is Button and link.text=="Back to shift results"),"a page opened from the menu does not lead to a shift nobody played")
 	L.select_locale("en")
 
