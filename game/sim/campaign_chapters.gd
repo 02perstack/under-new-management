@@ -40,6 +40,8 @@ const BRIDGES={
 	"industrial":"The business is no longer small enough for you to remember every promise. The people running it need a reliable way to know what is next.",
 	"finale":"The district needs the replacement drive. The regular customers haven't stopped needing theirs.",
 }
+## G-085: the dilemma (Training/cases/dilemmas.json) each chapter offers in the evening. It plays on a floor of its own.
+const DILEMMAS={"fabrication":"time-that-was-promised","electrical":"a-fair-process","industrial":"a-suppliers-gift","finale":"a-fault-already-delivered"}
 ## Delivered but the chapter's role was not exercised: say so plainly, without a competence claim.
 const UNEVIDENCED="Delivered as promised. This chapter's responsibility was not evidenced this shift."
 ## #441: the programme, one workstation to the whole business. [step, title, what shows readiness]. A step is shown
@@ -97,6 +99,7 @@ static func open_shift(model, first_order: int) -> void:
 	mastery.name=definition[3]
 	mastery.due=model.shift_start()+(205 if kind==FINALE else 180+business.sector*10)
 	if kind==FINALE:
+		current.regular=first_order+2 # G-071: a regular customer counts too, not only the emergency drive
 		apply_finale_disruption(model,current)
 	model.trace_order(primary,"Chapter commitment: %s." % definition[0])
 	model.trace_order(mastery,"Optional mastery commitment: %s." % definition[0])
@@ -147,8 +150,9 @@ static func brief(model) -> Dictionary:
 	return {
 		"id":current.kind,"title":definition[0],"description":briefing,"bridge":BRIDGES[current.kind],
 		"primary_id":primary.id,"mastery_id":mastery.id,
-		"commitment":"Deliver %s by %s, with %d orders on time." % [
-			primary.name,model.clock_at(primary.due),model.delivery_target()],
+		"commitment":("Deliver %s by %s, with %d orders on time." % [
+			primary.name,model.clock_at(primary.due),model.delivery_target()]) if not current.has("regular") else "The district needs %s by %s and your regular customer needs %s by %s, with %d orders on time." % [
+			primary.name,model.clock_at(primary.due),model.s.jobs[current.regular].name,model.clock_at(model.s.jobs[current.regular].due),model.delivery_target()],
 		"mastery":mastery_goal,
 		# #1004: the parts of the English lines above, so a screen can compose them in the player's language.
 		"intro":definition[1],"plan":definition[4],"extra":briefing.trim_prefix(definition[1]+" "+definition[4]).strip_edges(),
@@ -163,7 +167,7 @@ static func result(model) -> Dictionary:
 	var current: Dictionary=model.s.business.chapters.current
 	var primary: Dictionary=model.s.jobs[current.first_order]
 	var secondary: Dictionary=model.s.jobs[current.first_order+1]
-	var fulfilled: bool=on_time(primary) and model.on_time()>=model.delivery_target() and model.s.cash>=model.s.business.get("bridge_due",0)
+	var fulfilled: bool=on_time(primary) and (not current.has("regular") or on_time(model.s.jobs[current.regular])) and model.on_time()>=model.delivery_target() and model.s.cash>=model.s.business.get("bridge_due",0)
 	var condition=mastery_condition(model,secondary)
 	var mastered: bool=fulfilled and on_time(secondary) and condition.met
 	var duty: Dictionary=responsibility(model)
@@ -185,10 +189,12 @@ static func trust_outlook(model) -> Dictionary:
 	var reasons: Array=[]
 	var kept: bool=model.on_time()>=target
 	if enabled(model):
-		var primary: Dictionary=model.s.jobs[business.chapters.current.first_order]
-		kept=kept and on_time(primary)
-		if primary.status=="Delivered" and not on_time(primary): reasons.append(["%s was late",[primary.name]])
-		elif primary.status!="Delivered" and (ended or model.s.minute>primary.due): reasons.append(["%s was not delivered on time",[primary.name]])
+		var current: Dictionary=business.chapters.current
+		for id in [current.first_order]+([current.regular] if current.has("regular") else []):
+			var promised: Dictionary=model.s.jobs[id]
+			kept=kept and on_time(promised)
+			if promised.status=="Delivered" and not on_time(promised): reasons.append(["%s was late",[promised.name]])
+			elif promised.status!="Delivered" and (ended or model.s.minute>promised.due): reasons.append(["%s was not delivered on time",[promised.name]])
 	if ended and model.on_time()<target: reasons.append(["%d of the %d orders you need were on time",[model.on_time(),target]])
 	if ended and enabled(model) and model.s.cash<business.get("bridge_due",0): reasons.append(["the cash does not cover the bridge loan",[]])
 	var state: String="missed" if not reasons.is_empty() else ("kept" if kept else "open")
@@ -293,6 +299,8 @@ static func valid_state(state: Dictionary) -> bool:
 	if progress.has("unlocks") and not valid_unlocks(progress.unlocks,int(business.shift)): return false
 	if progress.has("finale_record") and not progress.finale_record.get("outage",{}) is Dictionary: return false
 	if not Units.whole(current.get("first_order"),0,state.jobs.size()-2): return false
+	if current.has("regular") and (current.kind!=FINALE or not Units.whole(current.regular,0,state.jobs.size()-1)): return false
+	if progress.has("heard") and not (progress.heard is Array and progress.heard.size()<=DILEMMAS.size() and progress.heard.all(func(kind): return DILEMMAS.has(kind))): return false
 	if current.has("mastery_rule") and current.mastery_rule!=MASTERY_RULES[int(business.origin)]: return false
 	if current.kind==FINALE:
 		if sector!=2 or not progress.finale_ready or current.get("outage_minutes") not in [0,30,40]: return false

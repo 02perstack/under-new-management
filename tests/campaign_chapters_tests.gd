@@ -56,6 +56,23 @@ func _initialize() -> void:
 	completed.s.completed=completed.delivery_target()
 	completed.s.jobs[0].finished=120
 	completed.s.jobs[0].status="Delivered"
+	# G-071: the drive alone does not win the district; the regular order the briefing names counts too.
+	var regular: int=completed.s.business.chapters.current.regular
+	assert(regular not in [0,1] and Chapters.brief(completed).commitment.contains(completed.clock_at(completed.s.jobs[regular].due)))
+	assert(not Chapters.result(completed).complete)
+	assert(Chapters.trust_outlook(completed).state=="missed")
+	completed.s.jobs[regular].status="Delivered"
+	completed.s.jobs[regular].finished=completed.s.jobs[regular].due+1
+	assert(not Chapters.result(completed).complete)
+	completed.s.jobs[regular].finished=completed.s.jobs[regular].due
+	assert(Chapters.result(completed).complete)
+	# A finale saved before this rule keeps the promise it was opened with.
+	var older=completed.copy_model()
+	older.s.business.chapters.current.erase("regular")
+	older.s.jobs[regular].status="Waiting"
+	assert(Chapters.result(older).complete and Chapters.valid_state(older.s))
+	older.s.business.chapters.current.regular=older.s.jobs.size()
+	assert(not Chapters.valid_state(older.s))
 	Chapters.record_close(completed)
 	assert(Chapters.valid_state(completed.s))
 	assert(Chapters.finale_summary(completed).contains("delivered at minute 120"))
@@ -253,6 +270,9 @@ func verify_build15() -> void:
 		finale.s.completed=finale.delivery_target()
 		finale.s.jobs[0].finished=120
 		finale.s.jobs[0].status="Delivered"
+		var regular: Dictionary=finale.s.jobs[finale.s.business.chapters.current.regular]
+		regular.status="Delivered"
+		regular.finished=regular.due
 		Chapters.record_close(finale)
 	check(Chapters.finale_summary(careful)!=Chapters.finale_summary(rushed) and Chapters.finale_summary(rushed).contains("Only 1 person"),"the finale result reflects the history")
 	check(careful.s.business.chapters.finale_record.get("conditions",[]).size()==4 and Chapters.valid_state(careful.s),"the finale record keeps its conditions")

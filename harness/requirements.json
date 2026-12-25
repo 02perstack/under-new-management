@@ -30461,5 +30461,60 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5788",
+    "description": "The district recovery is won with the emergency drive and one named regular order on time, and the ending leads to the next open site (G-071, G-072)",
+    "acceptance": "campaign_chapters_tests.gd: the drive alone, or with the regular order late, does not fulfil the finale and both on time do; a finale saved before the rule keeps its promise and a damaged order number is refused. campaign_ending_tests.gd: the ending has one link to the next site, asks before it leaves the shop and opens the map on that site.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/campaign_chapters_tests.gd",
+      "tests/campaign_ending_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5789",
+    "description": "The Turnaround opens with a machine that is really broken, its spare part and a brief that says what was taken over; each ordinary shift opens with its date, what is announced, one person and the promise (G-073, G-074)",
+    "acceptance": "campaign_brief_tests.gd: the figures of the brief are the figures of the shop, the repair works at once and the functioning shop opens without trouble; the second shift opens with its day, names another person on another day and puts whoever is leaving first.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "More kinds of announced shift problems, after a balance measurement."
+  },
+  {
+    "id": "ACC-5790",
+    "description": "Once in each chapter the evening report offers a dilemma, which plays on a floor of its own (G-085)",
+    "acceptance": "campaign_brief_tests.gd: the report offers it once, the shop's orders and cash do not change, the way out leads back to the report and the save remembers which chapters were heard.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/role_day_ui.gd",
+      "game/sim/campaign_chapters.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

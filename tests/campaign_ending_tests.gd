@@ -64,11 +64,21 @@ func ending() -> void:
 	check(game.session_panels.briefing.find_child("Ending",true,false)!=null,"winning opens the ending, not the shift report")
 	var text: String=game.report_text.text
 	for part in ["THE DISTRICT","YOUR PEOPLE","WHAT YOUR CHOICES DID","THE SHOP","%s left on shift 4." % gone.name,"On the first morning: $9,000"]: check(text.contains(part),"the ending says: "+part)
+	var onward: Array=game.report_links.get_children().filter(func(link): return link is Button and link.text=="Open the next site")
+	check(onward.size()==1 and game.shell.next_site()>=0,"G-072 the ending leads to the next open site")
 	var here: Array=model.s.workers.filter(func(worker): return not worker.has("departed"))
 	check(here.all(func(worker): return text.contains(worker.name)) and game.session_panels.briefing.find_child("Crew",true,false).get_child_count()==here.size(),"everyone who stayed is named and shown")
 	game.ghost=model.copy_model()
 	game.show_report()
 	check(game.report_links.get_children().any(func(link): return link is Button and link.text=="See how the campaign ended"),"the shift report leads back to it")
+	game.report_links.get_children().filter(func(link): return link is Button and link.text=="Open the next site")[0].pressed.emit()
+	await process_frame
+	var asked: Array=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())
+	check(asked.size()==1 and game.shell.screen!="campaign","it asks before it leaves the shop")
+	asked[0].confirmed.emit()
+	await process_frame
+	check(game.shell.screen=="campaign" and game.shell.campaign_selection==game.shell.next_site(),"and then opens the map on that site: "+game.shell.screen)
+	game.shell.enter_session()
 	root.size=Vector2i(960,600)
 	for page in [Progress.show_brief,Progress.show_ending]:
 		page.call(game)

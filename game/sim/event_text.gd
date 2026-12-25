@@ -1216,6 +1216,7 @@ const MESSAGES={
 	"Delivered late. Invoiced %s at %s of its price, payable at %dm.":"oon",
 	"Shipment %s delivered: %d of %d units. Invoiced %s at %s of its price.":"onnoo",
 	"Deliver %s by %s, with %d orders on time.":"ton",
+	"The district needs %s by %s and your regular customer needs %s by %s, with %d orders on time.":"toton",
 	"Report %d escalated to the floor lead.":"n",
 	"Report %d escalated to the general manager.":"n",
 	"Report %d escalated to the owner.":"n",

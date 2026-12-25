@@ -21,6 +21,9 @@ func run() -> void:
 	await the_ambitions()
 	await the_checks()
 	early_materials()
+	await the_turnaround()
+	await the_morning()
+	await the_dilemma()
 	await spanish()
 	if failures.is_empty(): print("PASS: campaign brief %d checks: the goal, the next step and customer trust stay in view, and the report says why trust moved." % checks)
 	game.queue_free()
@@ -208,6 +211,71 @@ func early_materials() -> void:
 	check(warning.contains("Electrical assembly opens next shift, and its orders use them."),"the new material is explained: "+warning)
 	model.s.business.project=0
 	check(not load("res://game/ui/report_insights.gd").before_next_shift(model).contains("opens next shift"),"and only when the sector opens")
+
+## G-073: the Turnaround opens with trouble that is really there, and the player can put it right at once.
+func the_turnaround() -> void:
+	game.shell.launch(2,false)
+	await process_frame
+	var model=game.model
+	var down: Array=range(model.s.stations.size()).filter(func(at): return model.s.stations[at].get("broken",false))
+	check(down.size()==1 and int(model.s.supply.get("spares",0))==1 and model.state_problem().is_empty(),"one machine is down and its part is on the shelf")
+	var text: String=game.report_text.text
+	for part in ["WHAT YOU TOOK OVER",L.money(int(model.s.cash)),"%d orders" % model.open_orders(),"YOUR GOAL"]: check(text.contains(part),"the brief says: "+part)
+	game.report_back.pressed.emit()
+	model.service_station(down[0])
+	for minute in Model.REPAIR_TIME+30: model.tick()
+	check(not model.s.stations[down[0]].get("broken",false),"the machine runs again after the repair")
+	check(Progress.taken_over(model)=="","and the brief no longer calls it broken")
+	game.shell.launch(1,false)
+	await process_frame
+	check(not game.report_text.text.contains("WHAT YOU TOOK OVER") and not game.model.s.stations.any(func(station): return station.get("broken",false)),"the working shop opens without it")
+
+## G-074: an ordinary shift opens with its date, what is announced, one person and the promise.
+func the_morning() -> void:
+	game.shell.launch(1,false)
+	game.report_back.pressed.emit()
+	game.model=closed(5,true)
+	game.business_action("next_business_shift")
+	await process_frame
+	var model=game.model
+	check(int(model.s.business.shift)==2 and game.report_panel.visible,"the second shift opens with a page")
+	var head: Label=game.session_panels.briefing.get_node("Morning")
+	check(head.text.contains("Shift 2") and head.text.contains(model.clock_at(int(model.s.minute))) and head.text.contains(model.calendar_snapshot().weekday),"it gives the day and the time: "+head.text)
+	var text: String=game.report_text.text
+	for part in ["TODAY","ON THE FLOOR","THIS SHIFT","Regular enclosure contract"]: check(text.contains(part),"the page says: "+part)
+	var first: int=Progress.somebody(model)
+	check(text.contains(str(model.s.workers[first].name)),"somebody is named")
+	model.s.business.shift=3
+	check(Progress.somebody(model)!=first,"another person on another day")
+	model.s.workers[0].wellbeing.notice={"minute":0,"shift":2,"leave_shift":4,"cause":"long shift"}
+	check(Progress.somebody(model)==0,"whoever is leaving comes first")
+	game.report_back.pressed.emit()
+	await process_frame
+	check(not game.report_panel.visible,"one button leads to the floor")
+
+## G-085: once a chapter the evening offers a dilemma, on a floor of its own.
+func the_dilemma() -> void:
+	game.shell.launch(1,false)
+	game.model=closed(5,true)
+	game.ghost=game.model.copy_model()
+	game.show_report()
+	await process_frame
+	var offered: Callable=func() -> Array: return game.report_links.get_children().filter(func(link): return link is Button and not link.is_queued_for_deletion() and link.text.begins_with("Listen: "))
+	check(game.report_text.text.contains("SOMEBODY WANTS A WORD") and offered.call().size()==1,"the evening offers it")
+	var floor_before: String=JSON.stringify(game.model.s.jobs)+str(game.model.s.cash)
+	offered.call()[0].pressed.emit()
+	await process_frame
+	check(game.report_text.text.contains("This dilemma is a draft"),"it opens, marked as a draft")
+	check(JSON.stringify(game.model.s.jobs)+str(game.model.s.cash)==floor_before,"the shop is left alone")
+	game.report_back.pressed.emit()
+	await process_frame
+	check(game.session_panels.report_header.text=="SHIFT REPORT" and offered.call().is_empty(),"it leads back to the report, which does not offer it twice: "+game.session_panels.report_header.text)
+	var Save=load("res://game/sim/save_validation.gd")
+	var saved: Dictionary=JSON.parse_string(JSON.stringify(game.model.s))
+	check(Save.check_state(saved) and saved.business.chapters.heard==["fabrication"],"the save remembers it")
+	saved.business.chapters.heard=["nonsense"]
+	check(not Save.check_state(saved),"a damaged list is refused")
+	for kind in Model.Chapters.DILEMMAS: check(load("res://game/sim/role_day.gd").dilemmas().has(Model.Chapters.DILEMMAS[kind]),"the dilemma exists: "+kind)
 
 func spanish() -> void:
 	TranslationServer.set_locale("es")

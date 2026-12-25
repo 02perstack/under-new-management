@@ -13,6 +13,11 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The notice about a new chapter order goes away once you have read that order. A material that is needed for the first time says why.
 - An alert tells you when a capital project can be launched and when its trial waits for your answer. The evening report says when a trial has ended.
 - The Capital plan compares its options in one table and leads to Build when a project still lacks its machine.
+- Every shift of a campaign opens with its day: the date, what is announced, one person of the crew and the promise.
+- The Turnaround opens with its trouble: one machine is down, its spare part is on the shelf, and the brief says what you took over.
+- The last chapter also asks for one named regular order on time, not only the emergency drive. A last chapter that is already open keeps its old promise.
+- After the ending the game leads to the next open site, or to a site again on another difficulty.
+- Once in each chapter the evening offers one of the six dilemmas. It plays on a floor of its own and changes nothing in your shop.
 - Behind the pause menu the 3D floor stays in view, dimmed.
 - On the title, the buttons keep their place whatever the save card says, and Continue also offers a Market game when that was played last.
 - The Menu on the floor has three headed groups: Game, Desks, and Help and view.

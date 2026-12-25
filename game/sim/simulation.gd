@@ -271,6 +271,11 @@ func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false
 	if origin==2:
 		s.cap=6
 		for i in range(24): tick()
+		if chapters_enabled: # G-073: the shop is in trouble when you take it over; the part for the repair is on the shelf
+			var idle: Array=range(s.stations.size()).filter(func(at): return not s.workers.any(func(worker): return int(worker.job)>=0 and int(worker.station)==at))
+			if not idle.is_empty():
+				s.stations[idle.back()].broken=true
+				s.supply.spares=maxi(1,int(s.supply.get("spares",0)))
 	log_event("Business opened in %s." % SECTORS[0])
 
 ## Customer demand follows reputation (ACC-075): customer trust and the last shift's on-time record.
