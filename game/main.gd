@@ -2833,7 +2833,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Welcome to %s.",L.t(model.s.workplace.name)))
+	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""
