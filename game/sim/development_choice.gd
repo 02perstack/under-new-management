@@ -14,7 +14,7 @@ static func compare(model, index: int) -> Dictionary:
 	if index<0 or index>=workers.size(): return {"error":"Select a worker."}
 	var worker: Dictionary=workers[index]
 	if worker.has("departed"): return {"error":"%s has left the company." % worker.name}
-	var open: Array=model.workplace_stages().filter(func(stage): return stage not in worker.skills)
+	var open: Array=model.training_gaps(worker)
 	if open.is_empty(): return {"error":"Already qualified for every process in this workplace."}
 	var kind: int=open[0]
 	var default_wage: float=0.0 if model.s.get("workplace",{}).get("custom_roster",false) else 0.5

@@ -6,6 +6,7 @@ extends RefCounted
 ## change the simulation. Which silhouettes are told apart by a person at play zoom is a human check; the tests prove
 ## only that the three signature sets differ in shape and material.
 const Batched=preload("res://game/render/batched.gd")
+const Catalog=preload("res://game/sim/product_catalog.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
 ## Sprite ids from Art/Floor. fabrication: sheet and bar stock, hand tools. electrical: small-parts shelving and
 ## flow racks, ESD-quarantine cage. industrial: pallet racking and a finished-goods bay.
@@ -97,18 +98,28 @@ static func mat_state(model, stage: int) -> String:
 	return "ready" if missing_controls(model,stage).is_empty() else "bare"
 
 
+## G-065: from the wiring chapter on, each Electrical bench of a campaign stands on a clean mat under its own lamp.
+static func wiring_area(model, station: Dictionary) -> bool:
+	return int(station.kind)==PROCESS_STAGE.electronics and Catalog.chapter_steps(model.s)>=Catalog.WIRED_CHAPTER and sector_of(model)>=Catalog.ELECTRICAL_SECTOR and environment_of(model).is_empty()
+
+
 ## Under a machine: the sector's mat once its controls are in place, a broken amber edge while one is missing,
 ## so the state reads from the shape and not only from the colour.
 static func draw_mat(canvas, model, station: Dictionary, zoom: float) -> void:
-	var state: String=mat_state(model,int(station.kind))
+	var lit: bool=wiring_area(model,station)
+	var state: String="ready" if lit else mat_state(model,int(station.kind))
 	if state.is_empty(): return
-	var pack: String=environment_of(model)
+	var pack: String="electronics" if lit else environment_of(model)
 	# One apron round the whole footprint, wide enough to show past the machine standing on it.
 	var low:=Vector2(INF,INF)
 	var high:=-low
 	for tile in model.station_cells(station):
 		low=low.min(Vector2(model.cell_vec(tile)))
 		high=high.max(Vector2(model.cell_vec(tile)))
+	if lit: # the light the lamp throws on the floor
+		var near: Vector2=low-Vector2(1.3,1.3)
+		var far: Vector2=high+Vector2(1.3,1.3)
+		Batched.polygon(canvas,PackedVector2Array([canvas.iso(near),canvas.iso(Vector2(far.x,near.y)),canvas.iso(far),canvas.iso(Vector2(near.x,far.y))]),Color(1.0,0.94,0.72,0.3))
 	low-=Vector2(0.68,0.68)
 	high+=Vector2(0.68,0.68)
 	var points: PackedVector2Array=[canvas.iso(low),canvas.iso(Vector2(high.x,low.y)),canvas.iso(high),canvas.iso(Vector2(low.x,high.y))]
@@ -123,7 +134,7 @@ static func draw_mat(canvas, model, station: Dictionary, zoom: float) -> void:
 ## Over a machine of the sector's own process: filler heads, resin hoppers, a bench lamp or a clean-air canopy.
 static func has_topper(model, station: Dictionary) -> bool:
 	var pack: String=environment_of(model)
-	return not pack.is_empty() and int(station.kind)==PROCESS_STAGE[pack]
+	return wiring_area(model,station) or (not pack.is_empty() and int(station.kind)==PROCESS_STAGE[pack])
 
 
 static func draw_topper(canvas, model, station: Dictionary, zoom: float) -> void:
@@ -131,7 +142,7 @@ static func draw_topper(canvas, model, station: Dictionary, zoom: float) -> void
 	var centre:=Vector2.ZERO
 	var cells: Array=model.station_cells(station)
 	for tile in cells: centre+=Vector2(model.cell_vec(tile))
-	draw_boxes(canvas,BOXES[environment_of(model)],centre/cells.size(),zoom)
+	draw_boxes(canvas,BOXES["electronics" if wiring_area(model,station) else environment_of(model)],centre/cells.size(),zoom)
 
 
 ## Boxes drawn bottom up, then far to near, with each box's far sides first, so every camera turn reads right.

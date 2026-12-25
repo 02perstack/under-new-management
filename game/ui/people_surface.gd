@@ -797,7 +797,7 @@ static func advice(source_model) -> Array:
 		elif machine>=0 and machine<source_model.s.stations.size() and int(source_model.s.stations[machine].get("wear",0))>=source_model.SERVICE_INTERVAL:
 			row.merge({"kind":"observation","evidence":"wear","station":machine,"wear":int(source_model.s.stations[machine].wear)})
 		else:
-			var gap: Array=stages.filter(func(kind): return int(kind) not in worker.skills)
+			var gap: Array=source_model.training_gaps(worker)
 			if gap.is_empty(): row.merge({"kind":"observation","evidence":"steady"})
 			else: row.merge({"kind":"skill gap","evidence":"learn","stage":int(gap[0])})
 		rows.append(row)

@@ -103,6 +103,7 @@ static var TYPES: Array=WorkplaceCatalogue.STAGE_NAMES
 const CORE_STAGES = 3
 const ASSEMBLY = WorkplaceCatalogue.ASSEMBLY
 const INSPECTION = WorkplaceCatalogue.INSPECTION
+const ELECTRICAL = WorkplaceCatalogue.ELECTRICAL
 const DONE_STAGE = 8
 ## Save format 3: eight stages (stage_count), per-machine station.cost and crew wellbeing records.
 const SAVE_FORMAT = 4
@@ -481,7 +482,7 @@ func release_booked_bid() -> void:
 func set_product_plan(module: int, quantity: int, simplified: bool=false) -> String:
 	if not is_business(): return "Open a campaign business to configure products."
 	var sector: int=s.business.sector
-	if not Catalog.compatible(sector,module): return "This module is incompatible with the current sector."
+	if not Catalog.compatible(sector,module,Catalog.chapter_steps(s)): return "This module is incompatible with the current sector."
 	if quantity<1 or quantity>3: return "Choose 1–3 units per order."
 	var previous: Dictionary=s.business.get("product_plan",{})
 	var revision: int=previous.get("revision",0)
@@ -519,7 +520,7 @@ func product_plan_blockers() -> Array[String]:
 ## The stages the planned product runs through: the player's drawn route (#989), or the catalogue's.
 func product_route(sector: int, module: int, simplified: bool) -> Array:
 	var drawn: Array=Catalog.drawn_steps(s,sector,module,simplified,TYPES)
-	return drawn if not drawn.is_empty() else Catalog.route_for(sector,module,simplified)
+	return drawn if not drawn.is_empty() else Catalog.route_for(sector,module,simplified,Catalog.chapter_steps(s))
 
 func extra_stages(plan: Dictionary) -> Array:
 	var stages: Array=[]
@@ -2055,7 +2056,9 @@ func commissioning_readiness() -> Array[Dictionary]:
 	var usable: int=usable_stock(next_sector)
 	checks.append({"ready":usable>=SUPPLY_LOT,"evidence":"%s available: %d of %d required" % [MATERIALS[next_sector],usable,SUPPLY_LOT],
 		"blocker":"Receive %d usable %s." % [SUPPLY_LOT,MATERIALS[next_sector]]})
-	for kind in workplace_stages():
+	var stages: Array=workplace_stages()
+	for kind in product_route(next_sector,0,false): if kind not in stages: stages.append(kind)
+	for kind in stages:
 		var machines: Array=s.stations.filter(func(st):
 			return st.kind==kind and not st.get("broken",false) and not station_outage_active(st) \
 				and st.get("service_left",0)==0 and st.get("fixture_ready",0)<=s.minute)
@@ -2064,7 +2067,31 @@ func commissioning_readiness() -> Array[Dictionary]:
 			"blocker":"Provide a working %s station out of maintenance, commissioning and stop-work." % TYPES[kind]})
 		checks.append({"ready":not crew.is_empty(),"evidence":"%s crew: %d qualified" % [TYPES[kind],crew.size()],
 			"blocker":"Qualify someone for %s." % TYPES[kind]})
+	if wired_chapter(next_sector):
+		var testers: int=live_testers().size()
+		checks.append({"ready":testers>0,"crew":true,"evidence":"Live test: %d trained in both Electrical and Inspection" % testers,
+			"blocker":"Train one person in both Electrical and Inspection for the live test."})
 	return checks
+
+## G-065: a finished cabinet is tested with the power on, so Inspection of a wired order needs somebody trained in both.
+## A game rule. No safety professional has reviewed it.
+func wired_chapter(sector: int) -> bool:
+	return sector==Catalog.ELECTRICAL_SECTOR and Catalog.chapter_steps(s)>=Catalog.WIRED_CHAPTER
+
+func live_test(job: Dictionary) -> bool:
+	return int(job.stage)==INSPECTION and ELECTRICAL in job.get("route",[]) and Catalog.chapter_steps(s)>=Catalog.WIRED_CHAPTER
+
+func live_testers() -> Array:
+	return s.workers.filter(func(worker): return not worker.has("departed") and ELECTRICAL in worker.skills and INSPECTION in worker.skills)
+
+## What a person can still learn here, in the order courses teach it. In a wiring campaign a step nobody knows comes
+## first, then the wiring an inspector needs before anybody can do the live test.
+func training_gaps(worker: Dictionary) -> Array:
+	var gaps: Array=workplace_stages().filter(func(kind): return kind not in worker.skills)
+	if Catalog.chapter_steps(s)<Catalog.WIRED_CHAPTER: return gaps
+	var first: Array=gaps.filter(func(kind): return not s.workers.any(func(other): return not other.has("departed") and (kind in other.skills or (other.training>0 and int(other.get("train_kind",-1))==kind))))
+	if ELECTRICAL in gaps and INSPECTION in worker.skills and live_testers().is_empty(): first=[ELECTRICAL]
+	return first+gaps.filter(func(kind): return kind not in first)
 
 func fund_expansion() -> String:
 	var business: Dictionary=s.business
@@ -2732,6 +2759,7 @@ func workplace_stages() -> Array:
 	for job in s.jobs:
 		for step in job.get("route",[]): used[int(step)]=true
 	var plan: Dictionary=s.get("business",{}).get("product_plan",{})
+	if is_business() and (wired_chapter(int(s.business.sector)) or (int(s.business.get("project",0))>0 and wired_chapter(int(s.business.sector)+1))): used[ELECTRICAL]=true
 	if not is_workplace() and plan.has("module"):
 		for step in extra_stages(plan): used[int(step)]=true
 	var stages: Array=used.keys(); stages.sort()
@@ -3111,7 +3139,7 @@ func cover_for(station_index: int) -> Dictionary:
 	var room_tiles: Dictionary=rooms.parse(s.get("site",{})).get("tiles",{})
 	for index in s.workers.size():
 		var worker: Dictionary=s.workers[index]
-		if not available_for_assignment(worker,station.kind): continue
+		if not available_for_assignment(worker,station.kind) or (live_test(job) and ELECTRICAL not in worker.skills): continue
 		if not rooms.access_issue(self,room_tiles,station_index,index,true).is_empty(): continue
 		var start: Vector2i=cell_vec(worker.cell)
 		var candidate: Array=operational_path(start,handoff)
@@ -3742,7 +3770,7 @@ func train(index: int) -> String:
 	if w.has("departed"): return "%s has left the company." % w.name
 	if Practice.ready(w): return "Sign off supervised practice before starting a course."
 	if routed_worker_reserved(w) or w.job!=-1 or w.task in ["Dock duty","Inbound dock duty","Equipment duty"] or w.training>0 or w.get("break_until",0)>s.minute: return "Training requires an available worker."
-	var open: Array=workplace_stages().filter(func(kind): return kind not in w.skills)
+	var open: Array=training_gaps(w)
 	if open.is_empty(): return "Already qualified for every process in this workplace."
 	if s.cash<300: return "Training requires $300."
 	w.train_kind=open[0]
@@ -4130,7 +4158,7 @@ func assign_work(restrictions: Dictionary, room_tiles: Dictionary, routes: Dicti
 		if open_stations.is_empty(): continue
 		for wi in process_rosters[job.stage]:
 			var w = s.workers[wi]
-			if not available_for_assignment(w,job.stage): continue
+			if not available_for_assignment(w,job.stage) or (live_test(job) and ELECTRICAL not in w.skills): continue
 			var chosen = -1
 			var best = 100000
 			var pickup = cell_vec(job.cell)
@@ -4399,6 +4427,7 @@ func reason(job: Dictionary) -> String:
 	for st in s.stations:
 		if st.kind==job.stage and station_available(st) and shared_tool_available(st): free_station=true
 	if not s.stations.any(func(station): return station.kind==job.stage): return "Waiting for %s: the floor has no machine for it." % TYPES[job.stage]
+	if live_test(job) and live_testers().is_empty(): return "Waiting for a live test: nobody is trained in both Electrical and Inspection."
 	return "Waiting for a qualified, available person." if free_station else "Waiting for %s capacity (reserved or processing)." % TYPES[job.stage]
 
 static var registered: Array[Dictionary]=[]

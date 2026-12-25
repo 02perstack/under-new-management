@@ -66,6 +66,7 @@ func run_campaign(game, origin: int, difficulty: int, authored: bool) -> bool:
 		if business.project>0 and model.s.supply.stock[sector+1]<16:
 			order_to_target(model,sector+1,16)
 		order_to_target(model,sector,16)
+		Balance.prepare_wiring(model)
 		if authored and difficulty==2 and origin<2 and sector==1 and model.s.workers.size()==4:
 			People.hire(model)
 			People.hire(model)

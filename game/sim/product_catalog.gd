@@ -31,8 +31,18 @@ static func added_stages(module: int) -> Array:
 	if module<0 or module>=MODULES.size(): return []
 	return MODULES[module].route.filter(func(step): return step>2)
 
-static func compatible(sector: int, module: int) -> bool:
-	return module>=0 and module<MODULES.size() and sector in MODULES[module].sectors
+## G-065: which steps a campaign's chapters use. 0: Cutting, Assembly, Inspection everywhere, as in campaigns started
+## before the wiring chapter; they keep those steps to their end. 2: electrical orders are wired instead of cut.
+const WIRED_CHAPTER=2
+const ELECTRICAL_SECTOR=1
+## In the wiring chapter these two are the plain product under another name.
+const NOT_WHEN_WIRED=["Pre-cut hardware","Wired control panel"]
+static func chapter_steps(state: Dictionary) -> int:
+	return int(state.get("business",{}).get("chapters",{}).get("steps",0))
+
+static func compatible(sector: int, module: int, steps: int=0) -> bool:
+	if module<0 or module>=MODULES.size() or sector not in MODULES[module].sectors: return false
+	return steps<WIRED_CHAPTER or sector!=ELECTRICAL_SECTOR or MODULES[module].name not in NOT_WHEN_WIRED
 
 static func bill(sector: int, module: int, quantity: int, base_units: int) -> Array:
 	var units: Array=MODULES[module].extra.duplicate()
@@ -47,9 +57,13 @@ const SIMPLIFICATIONS={1:{"name":"One-piece reinforcement","route":[0,1,2],"cost
 const ORDERS_PER_SHIFT=8
 const HORIZON=4
 
-static func route_for(sector: int, module: int, simplified: bool=false) -> Array:
+static func route_for(sector: int, module: int, simplified: bool=false, steps: int=0) -> Array:
 	var route: Array=SIMPLIFICATIONS[module].route if simplified and SIMPLIFICATIONS.has(module) else MODULES[module].route
-	return (DEFAULT_ROUTES[sector] if route.is_empty() else route).duplicate()
+	var made: Array=(DEFAULT_ROUTES[sector] if route.is_empty() else route).duplicate()
+	if steps>=WIRED_CHAPTER and sector==ELECTRICAL_SECTOR and Catalogue.ELECTRICAL not in made:
+		if not MODULES[module].has("components"): made.erase(Catalogue.CUTTING) # the cabinet arrives cut; a frame made here is still cut
+		made.insert(made.rfind(Catalogue.INSPECTION),Catalogue.ELECTRICAL)
+	return made
 
 static func product_id(sector: int, module: int) -> String:
 	return "%s-%d-%d" % [MODULES[module].name.to_lower().replace(" ","-"),sector,module]
@@ -57,7 +71,7 @@ static func product_id(sector: int, module: int) -> String:
 ## #989: the stages a drawn route sends a customer order through, one at a time, or [] when the floor cannot run it:
 ## it must still hold every operation the customer pays for and end in an inspection. A product joined from
 ## subassemblies keeps its own order.
-static func steps_of(route: Dictionary, sector: int, module: int, simplified: bool, stage_names: Array) -> Array:
+static func steps_of(route: Dictionary, sector: int, module: int, simplified: bool, stage_names: Array, chapter: int=0) -> Array:
 	if MODULES[module].has("components"): return []
 	var capabilities: Array=stage_names.map(func(name): return str(name).to_lower())
 	var steps: Array=[]
@@ -68,7 +82,7 @@ static func steps_of(route: Dictionary, sector: int, module: int, simplified: bo
 		if kind<0: return []
 		steps.append(kind)
 		if not index[id].get("added",false): own.append(kind)
-	var sold: Array=route_for(sector,module,simplified)
+	var sold: Array=route_for(sector,module,simplified,chapter)
 	sold.sort()
 	own.sort()
 	return steps if own==sold and steps.back()==Catalogue.INSPECTION and Catalogue.ASSEMBLY in steps else []
@@ -81,7 +95,7 @@ static func drawn_steps(state: Dictionary, sector: int, module: int, simplified:
 		for record in item.revisions:
 			if int(record.revision)!=int(item.default_revision): continue
 			var route: Dictionary=Routes.find_route(definition,str(record.route))
-			if route.get("drawn",false): return steps_of(route,sector,module,simplified,stage_names)
+			if route.get("drawn",false): return steps_of(route,sector,module,simplified,stage_names,chapter_steps(state))
 	return []
 
 
@@ -91,11 +105,11 @@ static func drawn_steps(state: Dictionary, sector: int, module: int, simplified:
 ## Assembly (or repeats the check when the route has none). Times are the assumed stage defaults.
 const MATERIAL_ITEMS=[["sheet-stock","Sheet stock"],["electrical-kit","Electrical kits"],["mechanical-kit","Mechanical kits"]]
 
-static func item_definition(sector: int, module: int, revision: int, stage_names: Array, stage_minutes: Array, simplified: bool=false) -> Dictionary:
+static func item_definition(sector: int, module: int, revision: int, stage_names: Array, stage_minutes: Array, simplified: bool=false, chapter: int=0) -> Dictionary:
 	var made: String=product_id(sector,module)
 	var ops: Array=[]
 	var last_assembly: String=""
-	var steps: Array=route_for(sector,module,simplified)
+	var steps: Array=route_for(sector,module,simplified,chapter)
 	for index in steps.size():
 		var kind: int=int(steps[index])
 		var name: String=stage_names[kind]
@@ -154,7 +168,7 @@ static func _machines(model, kind: int) -> int:
 static func _design(model, sector: int, module: int, quantity: int, simplified: bool) -> Dictionary:
 	var job: Dictionary=model.new_order(0,0)
 	job.merge({"sector":sector,"units":2,"spec":0,"product":{"module":module,"quantity":quantity},
-		"route":route_for(sector,module,simplified),"route_index":0,"bom":bill(sector,module,quantity,2)},true)
+		"route":route_for(sector,module,simplified,chapter_steps(model.s)),"route_index":0,"bom":bill(sector,module,quantity,2)},true)
 	job.stage=job.route[0]
 	var stage_minutes: Dictionary={}
 	var minutes: int=0

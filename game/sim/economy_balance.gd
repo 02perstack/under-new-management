@@ -134,6 +134,7 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 				model.fund_expansion()
 			if business.project>0 and model.s.supply.stock[sector+1]<16:
 				order_to_target(model,sector+1,16)
+			prepare_wiring(model)
 		if step>0 and not result.catalogue_deferred.is_empty(): retry_deferred(model,policy,result)
 		if step>0 and result.hires_deferred>0:
 			var waiting: int=result.hires_deferred
@@ -181,6 +182,16 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 	result.layout=model.s.stations.map(func(st): return {"name":str(st.get("name",Model.TYPES[int(st.kind)])),"cell":Vector2i(int(st.cell[0]),int(st.cell[1]))})
 	return result
 
+## What the wiring chapter needs before it opens: a wiring bench and one person who may do the live test.
+static func prepare_wiring(model) -> void:
+	if model.ELECTRICAL not in model.workplace_stages(): return
+	if not model.s.stations.any(func(station): return int(station.kind)==model.ELECTRICAL) and model.s.cash>=model.PRICES[model.ELECTRICAL]+1000:
+		for cell in [Vector2i(4,6),Vector2i(3,6),Vector2i(5,6),Vector2i(2,6),Vector2i(6,6)]:
+			if model.place(model.ELECTRICAL,cell).begins_with("Layout updated"): break
+	if model.live_testers().is_empty() and not model.s.workers.any(func(worker): return int(worker.training)>0):
+		for index in model.s.workers.size():
+			if model.INSPECTION in model.s.workers[index].skills and model.train(index).begins_with("Training started"): break
+
 static func place_anywhere(model, machine: Dictionary) -> bool:
 	if model.s.cash<Catalogue.game_price(machine): return false
 	for y in range(1,model.site_height()-1):
@@ -220,7 +231,7 @@ static func staff_gaps(model) -> Array:
 		if model.s.workers.any(func(w): return kind in w.skills or (w.training>0 and int(w.train_kind)==kind)): continue
 		for index in model.s.workers.size():
 			var worker: Dictionary=model.s.workers[index]
-			var open: Array=model.workplace_stages().filter(func(stage): return stage not in worker.skills)
+			var open: Array=model.training_gaps(worker)
 			if not open.is_empty() and int(open[0])==kind and model.train(index).begins_with("Training started"):
 				trained.append(kind)
 				break

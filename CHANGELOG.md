@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.
 - A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
 - Campaign progress starts with the next step, three chapter cards and the open checks. Everything else is one press away.
 - Before you pay for a new sector, the game lists what it needs to open. The evening report repeats what is still missing, with a link.

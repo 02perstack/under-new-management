@@ -23,6 +23,7 @@ const STAGES=[
 const CUTTING=0
 const ASSEMBLY=1
 const INSPECTION=2
+const ELECTRICAL=7
 static var STAGE_NAMES: Array=stage_column("name")
 
 ## One column of the stage table, read-only. `table` is only for tests that add a stage.
