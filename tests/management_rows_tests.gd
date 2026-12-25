@@ -170,6 +170,8 @@ func capability_prompt() -> void:
 	Model.Chapters.record_unlocks(model)
 	preload("res://game/ui/campaign_progress_ui.gd").show_board(game)
 	await process_frame
+	press("Everything about this campaign")
+	await process_frame
 	check(game.report_text.text.contains("Nothing here is locked"),"ACC-1544 the board says nothing is locked")
 	while not model.shift_ended() and not model.s.stations.any(func(station): return station.kind==Model.ASSEMBLY and model.station_available(station)): model.tick()
 	press("Fit the Assembly fixture now")

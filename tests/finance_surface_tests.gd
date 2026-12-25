@@ -376,6 +376,7 @@ func capital(game) -> void:
 	check(project.state=="proven","the capability is proven in operation")
 	check(told.call().is_empty(),"G-068 the alert clears once it is answered")
 	while not model.shift_ended(): model.tick()
+	while game.ghost!=null and not game.ghost.shift_ended(): game.ghost.tick() # the evening starts when both have ended
 	game.show_report()
 	check(page(game).contains("CP-001 finished its trial: "),"G-068 the evening report says the trial ended")
 	await end_shift(game)

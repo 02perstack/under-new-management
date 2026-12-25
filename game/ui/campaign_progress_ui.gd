@@ -238,7 +238,7 @@ static func show_board(game, full: bool=false) -> void:
 		var checks: Array[Dictionary]=model.commissioning_readiness()
 		var ready: int=checks.filter(func(check): return check.ready).size()
 		if not checks.is_empty():
-			lines.append("Commissioning readiness · %d/%d checks ready" % [ready,checks.size()]+"\n"+checklist(model))
+			lines.append(L.f("Commissioning readiness · %d/%d checks ready",[ready,checks.size()])+"\n"+checklist(model))
 			var page: Array=readiness_page(game)
 			if not page.is_empty(): game.session_panels.pin_report_action(navigation_button(game,page[0],page[1]))
 		var qualifier: String="A qualifying shift keeps the chapter promise and meets its delivery target." if not brief.is_empty() else "A qualifying shift meets its on-time delivery target."
