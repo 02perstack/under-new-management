@@ -96,7 +96,6 @@ func finished_order(model: Model, due: int, sector: int=2, quantity: int=1) -> D
 
 func one_lift_at_a_time() -> void:
 	var model: Model=opened()
-	for job in model.s.jobs: if job.status=="Backlog": job.status="Scheduled"; job.scenario_arrival=100000
 	var start: int=model.s.minute
 	var first: Dictionary=finished_order(model,start+200)
 	var second: Dictionary=finished_order(model,start+201,2,2)
