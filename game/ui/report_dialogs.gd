@@ -1181,6 +1181,7 @@ func show_run_scoring() -> void:
 func show_learner_record() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("LEARNER RECORD")
+	main.report_text.set_meta("story",true) # the record is the page, so a small window never folds it away
 	var record=LearnerRecord.new()
 	var lines: Array[String]=["LEARNER RECORD · stored only on this device",""]
 	var note: String=record.load_record()
