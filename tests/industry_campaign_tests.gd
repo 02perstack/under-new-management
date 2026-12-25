@@ -118,6 +118,11 @@ func undecided_districts(game) -> void:
 			for text in [answer.name,answer.effect,Circuit.CHOICES[stage].question]: assert(L.has_spanish(text),text)
 	game.model.s.industry_circuit.choice="other"
 	assert(not Circuit.valid(game.model.s))
+	TranslationServer.set_locale("es")
+	Circuit.open_district(game,1)
+	assert(game.status.text.begins_with(L.t(Circuit.STAGES[1].name)) and game.status.text.ends_with(L.t(Circuit.STAGES[1].commitment)),"the opening line of a district is in Spanish: "+game.status.text)
+	TranslationServer.set_locale("en")
+	for window in game.find_children("*","ConfirmationDialog",true,false): window.free()
 
 func run_until_close(game) -> void:
 	while not game.session_ended():
