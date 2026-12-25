@@ -730,6 +730,8 @@ func overnight(game) -> void:
 	game.speed_picker.item_selected.emit(3)
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 900:
+		# G-102: an empty shelf stops the clock once a shift; this crew carries on without the material.
+		if not game.running and not model.shift_ended() and game.status.text.begins_with("Paused: no order can start without"): game.toggle_run()
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
 	await settle()
