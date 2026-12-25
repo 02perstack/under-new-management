@@ -55,7 +55,7 @@ func site_screen() -> void:
 	game.begin_site_build("s00")
 	game.hover=Vector2i(4,1)
 	game.update_placement()
-	check(game.status.text.contains("steps from receiving"),"ACC-1440 the floor tool shows it: "+game.status.text)
+	check(game.build_hint.text.contains("steps from receiving"),"ACC-1440 the floor tool shows it: "+game.build_hint.text)
 
 ## ACC-1441 (#75): editor length boxes and engine-translated labels follow the unit settings.
 func units() -> void:
