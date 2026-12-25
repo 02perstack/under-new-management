@@ -104,6 +104,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Sandbox practice has $1,000,000, a shift more for every order and three things to try.
 - Settings shows its choices as lists under headings and stays where it stood after a change. Keys are changed by pressing them, and each action has a plain name.
 - Photo mode starts from the Settings page of a paused shift, and the floor colour also shows on the 3D floor. The simple guided mode leaves the desks out of the Menu; Find an action still opens them.
+- The Business, Finance, People and Safety and quality desks show their actions in named groups, and switches say whether they are on. A desk your workplace does not have is not in the Menu.
+- Machines with the same name are numbered, on the floor too. Scheduling rules shows your own orders, with the worked example on a page of its own.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.
