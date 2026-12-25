@@ -100,6 +100,8 @@ static func retry_deferred(model, policy: String, result: Dictionary) -> void:
 		if not build(model,int(entry[0]),entry[1],int(entry[2]),policy,result): result.catalogue_skipped-=1
 	result.catalogue_skipped=maxi(0,result.catalogue_skipped)
 
+const OPENING_SERVICE=60
+
 ## A careful player answers the problem announced for tomorrow, always the same cheap way and without trying it on a copy.
 const CAREFUL_ANSWERS={"stop":"later","away":"early","late":"fetch","rush":"refuse"}
 
@@ -156,6 +158,9 @@ static func run_campaign(origin: int, difficulty: int, policy: String, corner_fa
 			if step==5:
 				build(model,0,Vector2i(2,5),0,policy,result); build(model,0,Vector2i(3,5),0,policy,result); build(model,0,Vector2i(4,5),0,policy,result)
 				model.s.cap=6
+		if policy!="passive":
+			for index in model.s.stations.size(): # serviced before the work starts: a machine that is busy all shift would break down in it
+				if model.s.stations[index].get("wear",0)>=OPENING_SERVICE: model.service_station(index)
 		if decide.is_valid(): decide.call(model)
 		result.min_cash=mini(result.min_cash,int(model.s.cash))
 		while not model.shift_ended():
