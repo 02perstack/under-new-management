@@ -6,6 +6,7 @@ extends RefCounted
 ##  - Machine names show only for the selected machine (floor_painter.gd).
 ##  - Screen readers reach every label through one description node whether or not it is faded.
 const Batched=preload("res://game/render/batched.gd")
+const RealArt=preload("res://game/render/real_art.gd")
 
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -368,6 +369,7 @@ func draw_effects() -> void:
 		var travel: float=0.0 if main.reduced_motion else float(clock()-int(event.since))/1000.0*40.0*main.zoom
 		var at: Vector2=door+Vector2(travel,travel*0.5)
 		var u: float=main.zoom
+		if RealArt.machine(main,"van0",0,at-Vector2(0,15.5)*u,Vector2i(2,1),Vector2i(2,1),u,-1,Color(1,1,1,a)): continue
 		main.draw_rect(Rect2(at+Vector2(-26,-30)*u,Vector2(34,22)*u),Color("ecd9a6",a))
 		main.draw_rect(Rect2(at+Vector2(9,-22)*u,Vector2(14,14)*u),Color("4a8fd9",a))
 		for wheel in [-18,14]: Batched.circle(main,at+Vector2(wheel,-6)*u,5.0*u,Color(UiTheme.INK,a))

@@ -31,7 +31,7 @@ static func condition(station: Dictionary, model) -> int:
 	return 2 if wear>=model.SERVICE_INTERVAL else 1 if wear>=model.SERVICE_INTERVAL*0.4 else 0
 
 ## Draws a machine's picture with its footprint's top corner at `top`. False when there is none, and the drawn sprite stands in.
-static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, view_size: Vector2i, footprint: Vector2i, zoom: float, step: int=-1) -> bool:
+static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, view_size: Vector2i, footprint: Vector2i, zoom: float, step: int=-1, tint: Color=Color.WHITE) -> bool:
 	if not on: return false
 	var name: String="%s_%s%d" % [id,"b" if footprint.x!=footprint.y and view_size==Vector2i(footprint.y,footprint.x) else "a",level]
 	var rec: Dictionary=picture(name)
@@ -39,7 +39,7 @@ static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, vi
 	var scale: float=0.5*zoom
 	var corner: Vector2=top-Vector2(rec.ax,rec.ay)*scale
 	if step<0 or not rec.has("work"):
-		canvas.draw_texture_rect(texture(name),Rect2(corner,Vector2(rec.w,rec.h)*scale),false)
+		canvas.draw_texture_rect(texture(name),Rect2(corner,Vector2(rec.w,rec.h)*scale),false,tint)
 		return true
 	# While it works, the part where something moves comes from the strip beside the picture and the rest from the picture.
 	var hole:=Rect2(rec.work[0],rec.work[1],rec.work[2],rec.work[3])

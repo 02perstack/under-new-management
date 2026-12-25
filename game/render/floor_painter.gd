@@ -700,7 +700,8 @@ func draw_floor_objects() -> void:
 					Batched.line(main,start+Vector2.DOWN*main.zoom,end+Vector2.DOWN*main.zoom,Color("f5ddac"),0.75*main.zoom,true)
 			var activity: String=main.model.station_activity(obj.index)
 			var state: String=machine_state(obj.index)
-			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,state)
+			# Realistic floor: the moving machine, its lamp and its bar say "working"; every other state keeps its sign.
+			if not RealArt.on or state!="working": draw_station_status(p+Vector2(20,-21)*main.zoom,activity,state)
 			draw_stack_light(p+Vector2(-27,-22)*main.zoom,signal_state(activity,state))
 			var level: int=main.model.station_level(st)
 			for tier in range(1,level):
@@ -711,9 +712,10 @@ func draw_floor_objects() -> void:
 				var w=main.model.s.workers[st.busy]
 				var total: int=w.get("processing_total",main.model.processing_time(main.model.s.jobs[w.job]))
 				var amount=clampf(1.0-float(w.remaining)/maxi(1,total),0.0,1.0)
-				bar_rects.append(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom))
+				var bar: Vector2=Vector2(30,2) if RealArt.on else Vector2(46,4)
+				bar_rects.append(Rect2(p+Vector2(-bar.x*0.5,19)*main.zoom,bar*main.zoom))
 				main.draw_rect(bar_rects.back(),PROGRESS_TRACK)
-				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46*amount,4)*main.zoom),c)
+				main.draw_rect(Rect2(bar_rects.back().position,Vector2(bar.x*amount,bar.y)*main.zoom),c)
 				if not solid and state=="working" and activity=="Working":
 					var ms: int=Time.get_ticks_msec()
 					MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(ms)/1000.0,main.running and not main.reduced_motion,ms/120)
@@ -737,7 +739,7 @@ func draw_floor_objects() -> void:
 			if w.task=="Carrying" and int(w.job)>=0:
 				var look: Dictionary=product_look(main.model.s.jobs[w.job])
 				if not look.is_empty(): draw_marker_shape(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look.shape,look.colour)
-			for skill in w.skills.size():
+			for skill in w.skills.size() if not RealArt.on or obj.index==main.selected_worker else 0:
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
 
