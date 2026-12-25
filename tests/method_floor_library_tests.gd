@@ -83,18 +83,18 @@ func run() -> void:
 		if found.size()!=1: continue
 		var library: ConfirmationDialog=open_library(game)
 		var body: Node=library.find_children("*","VBoxContainer",false,false)[0]
-		var picker: OptionButton=body.find_child("CasePicker",false,false)
+		var picker: ItemList=body.find_child("CasePicker",false,false)
 		var briefing: Label=body.find_children("*","Label",false,false)[0]
 		var index: int=-1
 		for i in picker.item_count:
-			if picker.get_item_text(i)==found[0].title: index=i
+			if picker.get_item_text(i).get_slice("\n",0)==found[0].title: index=i
 		check(index>=0,file+": listed in the library under its problem title")
 		if index<0:
 			library.free()
 			continue
 		picker.select(index)
 		picker.item_selected.emit(index)
-		check(briefing.text.contains(L.dynamic(found[0].problem)) and unnamed(picker.get_item_text(index)+briefing.text),file+": the entry shows the problem, not the method")
+		check(briefing.text.contains(L.dynamic(found[0].problem)) and unnamed(picker.get_item_text(index).get_slice("\n",0)+briefing.text),file+": the entry shows the problem, not the method")
 		library.confirmed.emit()
 		var floor_name: String=JSON.parse_string(FileAccess.get_file_as_string("res://Training/"+file)).name
 		check(game.model.s.workplace.name==floor_name and Cases.active(game.model)==[found[0].id],file+": starting it loads the floor with its case open")

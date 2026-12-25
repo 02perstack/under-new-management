@@ -37,13 +37,21 @@ const SEVERITY=[
 ]
 const CRITICAL_ISSUES=["Safety stop","Repair needed","Overdue"]
 
+## G-184: " #3" for a machine that shares its name with another, or "": its place in the list of machines.
+static func twin_number(model, index: int) -> String:
+	var stations: Array=model.s.stations
+	if index<0 or index>=stations.size(): return ""
+	var own: String=model.station_name(stations[index])
+	for other in stations.size():
+		if other!=index and model.station_name(stations[other])==own: return " #%d" % (index+1)
+	return ""
+
 static func state(activity: String) -> Dictionary:
 	return STATES.get(activity,STATES.Available)
 
-## Machine state text: glyph, then the translated word ("[X] Offline").
+## Machine state text: the translated word. The glyphs drawn in brackets looked like debug output (G-032).
 static func state_text(activity: String) -> String:
-	var entry: Dictionary=state(activity)
-	return "%s %s" % [entry.glyph,L.t(entry.word)]
+	return L.t(state(activity).word)
 
 static func severity_for(issue: String) -> int:
 	if issue.is_empty(): return 0
@@ -53,11 +61,11 @@ static func severity_text(level: int) -> String:
 	var entry: Dictionary=SEVERITY[clampi(level,0,2)]
 	return "%s %s" % [entry.glyph,L.t(entry.word)]
 
-## Machine board / inspector line: selection, state glyph and word, then severity when there is an issue.
+## Machine board / inspector line: selection, state word, then severity when there is an issue.
 ## status_vocabulary.gd:machine_line
 static func machine_line(name: String, activity: String, issue: String, selected: bool) -> String:
 	var parts: Array=[]
-	if selected: parts.append("%s %s" % [SELECTED.glyph,L.t(SELECTED.word)])
+	if selected: parts.append(L.t(SELECTED.word))
 	var key: String=issue if STATES.has(issue) else activity
 	parts.append(state_text(key))
 	parts.append(name)

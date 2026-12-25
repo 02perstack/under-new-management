@@ -17,13 +17,24 @@ static func text(entry: Dictionary, key: String):
 	if L.spanish() and entry.get("es",{}) is Dictionary and entry.get("es",{}).has(key): return entry.es[key]
 	return entry.get(key,"")
 
-## One answer as one attempt. The words are kept with it, so an old answer still reads the same after a lesson changes.
-static func attempt(entry: Dictionary, response: Dictionary) -> Dictionary:
+## What a response is called beside its result. One that protects people today, until the lasting answer is in place, is not
+## simply wrong ("today" in the lesson file).
+static func judgement(response: Dictionary) -> String:
+	return "A defensible response" if response.defensible else "Right for today, but not as the answer" if response.get("today",false) else "Not a defensible response"
+
+const OUTCOME="An example of what can follow:"
+
+## In words what no figure shows: what can happen to somebody, and what then stands still (T-080). "" for a defensible response.
+static func outcome(response: Dictionary) -> String:
+	return str(response.get("outcome",{}).get("es" if L.spanish() else "en",""))
+
+## One answer as one attempt, and whether the learner then picked out what that answer costs. The words are kept with it, so an old answer still reads the same after a lesson changes.
+static func attempt(entry: Dictionary, response: Dictionary, cost_named: bool=true) -> Dictionary:
 	var now: String=Time.get_datetime_string_from_system()
 	return {"attempt_id":Crypto.new().generate_random_bytes(8).hex_encode(),"scenario":"hazard/"+str(entry.id),"scenario_version":LegalBasis.version(entry),
 		"started":now,"finished":now,"status":"completed","outcome_score":null,"process_score":null,"rubric_version":null,"hints_used":0,"reflection":"","achievements":[],
 		"game_version":str(ProjectSettings.get_setting("application/config/version")),
-		"hazard":{"lesson":str(entry.id),"title":str(entry.title),"response":str(response.id),"label":str(response.label),"defensible":bool(response.defensible)}}
+		"hazard":{"lesson":str(entry.id),"title":str(entry.title),"response":str(response.id),"label":str(response.label),"defensible":bool(response.defensible),"cost_named":cost_named}}
 
 static func who(record: Dictionary) -> String:
 	return str(record.display_name) if not str(record.display_name).is_empty() else L.f("learner %s",str(record.learner_id).left(6))
@@ -43,8 +54,13 @@ static func rows(records: Array) -> Array:
 	out.sort_custom(func(x,y): return [x.who.to_lower(),x.learner_id,x.lesson]<[y.who.to_lower(),y.learner_id,y.lesson])
 	return out
 
-static func verdict(defensible: bool) -> String:
-	return L.t("Defensible" if defensible else "Not defensible")
+## Two of three responses are defensible, so an answer counts only when its cost was named too (T-082). Answers kept before
+## that question existed count as they did.
+static func counts(answer: Dictionary) -> bool:
+	return answer.defensible and answer.get("cost_named",true)
+
+static func verdict(answer: Dictionary) -> String:
+	return L.t("Not defensible" if not answer.defensible else "Defensible" if counts(answer) else "Defensible, but its cost was not named")
 
 ## The lesson's and the answer's words today, in the chosen language; the words kept with the answer when they are gone.
 static func words(a: Dictionary, cases: Array) -> Dictionary:
@@ -62,11 +78,11 @@ static func by_lesson(found: Array, cases: Array) -> Array:
 	for row in found:
 		var lesson: Dictionary=lessons.get_or_add(row.lesson,{"title":words(row.answers[0],cases).title,"learners":0,"first":0,"any":0,"wrong":{}})
 		lesson.learners+=1
-		if row.answers[0].hazard.defensible: lesson.first+=1
-		else:
+		if counts(row.answers[0].hazard): lesson.first+=1
+		elif not row.answers[0].hazard.defensible:
 			var label: String=words(row.answers[0],cases).label
 			lesson.wrong[label]=int(lesson.wrong.get(label,0))+1
-		if row.answers.any(func(a): return a.hazard.defensible): lesson.any+=1
+		if row.answers.any(func(a): return counts(a.hazard)): lesson.any+=1
 	var out: Array=lessons.values()
 	for lesson in out:
 		var labels: Array=lesson.wrong.keys()
@@ -92,7 +108,7 @@ static func report(records: Array, cases: Array, client: String="", brand: Dicti
 	var learner_heads: Array=["Learner","Lesson","Date","First answer","Result","Answers given"].map(func(head): return L.t(head))
 	var learner_rows: Array=found.map(func(row):
 		var first: Dictionary=row.answers[0]
-		return [row.who,words(first,cases).title,str(first.get("finished","")).left(10),words(first,cases).label,verdict(first.hazard.defensible),row.answers.size()])
+		return [row.who,words(first,cases).title,str(first.get("finished","")).left(10),words(first,cases).label,verdict(first.hazard),row.answers.size()])
 	var lines: Array=[title]
 	if not brand.is_empty(): lines.append(str(brand.name))
 	lines.append_array(intro)
@@ -115,7 +131,7 @@ static func csv(records: Array, cases: Array, client: String="") -> String:
 		for index in row.answers.size():
 			var a: Dictionary=row.answers[index]
 			var said: Dictionary=words(a,cases)
-			out.append([client,row.who,row.learner_id,said.title,index+1,a.get("finished",""),said.label,verdict(a.hazard.defensible),int(a.get("scenario_version",1))].map(func(cell):
+			out.append([client,row.who,row.learner_id,said.title,index+1,a.get("finished",""),said.label,verdict(a.hazard),int(a.get("scenario_version",1))].map(func(cell):
 				return "'"+cell if cell is String and not cell.is_empty() and cell[0] in ["=","+","-","@","\t","\r"] else cell))
 	return Observations.csv_text(out,["Group","Learner","Learner id","Lesson","Answer number","Date","Answer","Result","Sources version"].map(func(head): return L.t(head)))
 
@@ -134,8 +150,8 @@ static func guide(entry: Dictionary) -> String:
 	section.call("Evidence",bullets.call(Array(text(entry,"evidence_trail"))))
 	out.append("\n## "+L.t("Answers"))
 	for response in entry.responses:
-		out.append("\n### %s\n**%s**\n- %s: %s\n- %s: %s\n- %s" % [str(text(response,"label")),L.t("A defensible response" if response.defensible else "Not a defensible response"),
-			L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))])
+		out.append("\n### %s\n**%s**\n- %s: %s\n- %s: %s\n- %s" % [str(text(response,"label")),L.t(judgement(response)),
+			L.t("Benefit"),str(text(response,"benefit")),L.t("Cost"),str(text(response,"cost")),str(text(response,"debrief"))]+("" if not response.has("outcome") else "\n- %s %s" % [L.t(OUTCOME),outcome(response)]))
 	var tempting: Array=entry.responses.filter(func(response): return not response.defensible).map(func(response): return L.f("Why might a good manager still choose “%s”? What would have to change to stop that?",[str(text(response,"label"))]))
 	section.call("Discussion questions",bullets.call(["Which piece of evidence mattered most, and which was easy to miss?","Who else should have been asked before deciding?"].map(func(line): return L.t(line))+tempting+
 		[L.t("Where could this happen at your site, and what is different there?")]))

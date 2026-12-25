@@ -20,6 +20,10 @@ window/size/window_width_override=1440
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+mouse_cursor/tooltip_position_offset=Vector2(8, 46)
+
+[gui]
+timers/tooltip_delay_sec=0.9
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

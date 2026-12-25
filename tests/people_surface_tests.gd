@@ -164,6 +164,7 @@ func midnight(game) -> void:
 	check(model.s.delegation.cases[0].get("responder","")=="Ren","the delegated floor lead answered the breakdown: "+str(model.s.delegation.cases[0]))
 	check(int(model.s.workers[2].job)==job and int(model.s.workers[2].station)==station,"assignment and custody survive midnight")
 	check(Delegation.remaining(model,"dock")==quote*2,"the charge and the shift allowance carry over midnight")
+	game.refresh() # the shop runs through the game, which knows the day; these ticks went around it
 	game.people_surface.show_overnight()
 	await settle()
 	var report: String=page(game)
@@ -391,7 +392,7 @@ func delegation(game) -> void:
 	var text: String=page(game)
 	check(header(game)=="AUDIT TRAIL","the AUDIT TRAIL page is open")
 	for entry in model.s.delegation.audit:
-		check(text.contains("#%d · shift %d · minute %d · %s (%s) · %s %s" % [int(entry.id),int(entry.shift),int(entry.minute),entry.actor,entry.authority,str(entry.action).replace("_"," "),entry.target]),"PX-044 record #%d shows who, when, authority and target" % int(entry.id))
+		check(text.contains("#%d · shift %d · %s · %s (%s) · %s %s" % [int(entry.id),int(entry.shift),L.clock(int(entry.minute)),entry.actor,entry.authority,str(entry.action).replace("_"," "),entry.target]),"PX-044 record #%d shows who, when, authority and target" % int(entry.id))
 		check(entry.before.is_empty() or text.contains(entry.before),"PX-044 record #%d shows the state before" % int(entry.id))
 		collect(entry,model.s.workers.map(func(worker): return worker.name))
 	check(await click_link(game,"Show Dock lead"),"the trail filters by role by mouse")
@@ -431,10 +432,10 @@ func cases(game) -> void:
 	await settle()
 	var text: String=page(game)
 	for record in records:
-		check(text.contains(record.id+" · ") and text.contains("fired %d (site)" % int(record.fired_at)) and text.contains("responded %d (%s)" % [int(record.responded_at),record.responder]),"%s shows its timed sequence" % record.id)
+		check(text.contains(record.id+" · ") and text.contains("fired %s (site)" % L.clock(int(record.fired_at))) and text.contains("responded %s (%s)" % [L.clock(int(record.responded_at)),record.responder]),"%s shows its timed sequence" % record.id)
 		dynamic.append(str(record.resume_condition))
 		dynamic.append(Delegation.case_subject(model,record).trim_prefix(" · "))
-	check(text.contains("owner General manager (was Dock lead)") and text.contains("escalated %d (Dock lead)" % int(escalated.escalated_at)),"the escalation shows its original owner")
+	check(text.contains("owner General manager (was Dock lead)") and text.contains("escalated %s (Dock lead)" % L.clock(int(escalated.escalated_at))),"the escalation shows its original owner")
 	check(text.contains("COMPARE THE LATEST TWO") and text.contains("escalated yes") and text.contains("escalated no") and text.contains("Prevention: "+Delegation.PREVENTION.absence),"HF-29 two cases are compared with escalation and prevention")
 	check(await click_link(game,"Verify SC-001 as Floor lead"),"the floor case is verified by mouse")
 	check(await click_link(game,"Verify SC-002 as Quality lead"),"the quality case is verified by mouse")
@@ -457,7 +458,7 @@ func roster(game) -> void:
 	var inspection: Array=gaps.filter(func(gap): return gap.stage=="Inspection")
 	check(not inspection.is_empty() and int(inspection[0].start)==250 and int(inspection[0].end)==290,"the model forecasts the Inspection gap: "+str(gaps))
 	var text: String=page(game)
-	check(text.contains("Inspection uncovered 250m–290m · Ren: approved time off; Sam: reserved: supplier audit · eligible: Sam (release supplier audit)"),"PX-042 the gap's minutes, causes and eligible replacement are shown: "+text)
+	check(text.contains("Inspection uncovered 12:10–12:50 · Ren: approved time off; Sam: reserved: supplier audit · eligible: Sam (release supplier audit)"),"PX-042 the gap's minutes, causes and eligible replacement are shown: "+text)
 	for gap in gaps:
 		for cause in gap.causes: dynamic.append(cause)
 		for entry in gap.eligible: dynamic.append(entry.action)
@@ -485,13 +486,13 @@ func roster(game) -> void:
 	People.reserve_work(model,int(assessors[0]),start,start+30,"tool audit")
 	game.people_surface.show_roster()
 	await settle()
-	check(page(game).contains("%s learning %s · practice ends at minute %d" % [learner.name,stage,start]),"the learner and the practice end are shown")
-	check(await click_link(game,"Book %s's %s sign-off with %s at %dm" % [learner.name,stage,busy.name,start]),"a window with %s is booked by mouse" % busy.name)
-	check(int(learner.sign_off_window.assessor)==int(assessors[0]) and game.status.text.contains("Conflicts: %s (assessor) reserved: tool audit at minute %d" % [busy.name,start]),"PX-046 the assessor's conflict is warned: "+game.status.text)
+	check(page(game).contains("%s learning %s · practice ends at %s" % [learner.name,stage,L.clock(start)]),"the learner and the practice end are shown")
+	check(await click_link(game,"Book %s's %s sign-off with %s at %s" % [learner.name,stage,busy.name,L.clock(start)]),"a window with %s is booked by mouse" % busy.name)
+	check(int(learner.sign_off_window.assessor)==int(assessors[0]) and game.status.text.contains("Conflicts: %s (assessor) reserved: tool audit at %s" % [busy.name,L.clock(start)]),"PX-046 the assessor's conflict is warned: "+game.status.text)
 	dynamic.append(str(model.s.events[0]).substr(6))
-	check(await click_link(game,"Book %s's %s sign-off with %s at %dm" % [learner.name,stage,free.name,start]),"the window is rebooked with %s by mouse" % free.name)
+	check(await click_link(game,"Book %s's %s sign-off with %s at %s" % [learner.name,stage,free.name,L.clock(start)]),"the window is rebooked with %s by mouse" % free.name)
 	check(int(learner.sign_off_window.assessor)==int(assessors[1]) and not game.status.text.contains("Conflicts"),"the new booking replaces the old one with no conflict: "+game.status.text)
-	check(page(game).contains("sign-off %dm–%dm with %s" % [start,start+Practice.SIGN_OFF_MINUTES,free.name]),"PX-046 the booked window shows in the roster")
+	check(page(game).contains("sign-off %s–%s with %s" % [L.clock(start),L.clock(start+Practice.SIGN_OFF_MINUTES),free.name]),"PX-046 the booked window shows in the roster")
 	# The booked learner may be pulled onto a batch when practice ends: the sign-off is rebooked for when
 	# both are free, which the roster board shows as the learner's next window.
 	var start_planned: int=start
@@ -512,7 +513,7 @@ func roster(game) -> void:
 	free=model.s.workers[signer]
 	game.people_surface.show_roster()
 	await settle()
-	check(await click_link(game,"Book %s's %s sign-off with %s at %dm" % [learner.name,stage,free.name,int(model.s.minute)]),"the window is booked for now with %s by mouse" % free.name)
+	check(await click_link(game,"Book %s's %s sign-off with %s at %s" % [learner.name,stage,free.name,L.clock(int(model.s.minute))]),"the window is booked for now with %s by mouse" % free.name)
 	start=int(model.s.minute)
 	check(await click_link(game,"Sign off %s with %s now" % [learner.name,free.name]),"the sign-off is recorded in the window by mouse")
 	if model.s.get("release_paused",false): model.toggle_release_pause()
@@ -522,8 +523,8 @@ func roster(game) -> void:
 	history=history.filter(func(entry): return entry.result=="completed")
 	check(history.size()==1 and history[0].result=="completed" and history[0].in_window and kind in learner.skills,"PX-046 completion in the window is recorded: %s · %s · ready %s · minute %d" % [str(history),game.status.text,str(Practice.ready(learner)),int(model.s.minute)])
 	if history.is_empty(): return
-	check(page(game).contains("%s sign-off %dm–%dm with %s: completed at minute %d (in the window)" % [stage,start,start+Practice.SIGN_OFF_MINUTES,free.name,int(history[0].minute)]),"the roster shows the sign-off history")
-	check(page(game).contains("%s sign-off %dm–%dm with %s: missed at minute %d (outside the window)" % [stage,start_planned,start_planned+Practice.SIGN_OFF_MINUTES,free_planned,start_planned+Practice.SIGN_OFF_MINUTES]),"the roster shows the missed window")
+	check(page(game).contains("%s sign-off %s–%s with %s: completed at %s (in the window)" % [stage,L.clock(start),L.clock(start+Practice.SIGN_OFF_MINUTES),free.name,L.clock(int(history[0].minute))]),"the roster shows the sign-off history")
+	check(page(game).contains("%s sign-off %s–%s with %s: missed at %s (outside the window)" % [stage,L.clock(start_planned),L.clock(start_planned+Practice.SIGN_OFF_MINUTES),free_planned,L.clock(start_planned+Practice.SIGN_OFF_MINUTES)]),"the roster shows the missed window")
 	check(history_has(model,"%s completed %s sign-off with %s in the booked window." % [learner.name,stage,free.name]),"the shift history records the completion")
 	proved.append("ACC-282 next-shift gap with time, causes and replacement; sign-off booked with a conflict warning, rebooked, completed in the window and recorded")
 
@@ -553,7 +554,7 @@ func labour(game) -> void:
 	await settle()
 	game.people_surface.show_roster()
 	await settle()
-	check(game.people_surface.demand==1 and page(game).contains("DRAFT kept at minute") and page(game).contains("still current"),"the draft comes back as it was left after a page change")
+	check(game.people_surface.demand==1 and page(game).contains("DRAFT kept at ") and page(game).contains("still current"),"the draft comes back as it was left after a page change")
 	var reloaded=model.copy_model()
 	reloaded.s=load("res://game/sim/save_validation.gd").normalize(JSON.parse_string(JSON.stringify(model.s)))
 	check(People.draft(reloaded).demand==1 and not People.draft(reloaded).stale and People.valid_draft(reloaded.s),"the draft survives save and load and still validates")
@@ -635,7 +636,7 @@ func walk(game) -> void:
 	check(await click_link(game,"Walk to "+station_name(game,index)),"the owner walks to the working machine by mouse")
 	var text: String=page(game)
 	check(text.contains("[explanation] %s at %s: order %02d" % [worker.name,station_name(game,index),int(job.id)+1]) and text.contains("choice: keep or re-sequence this batch"),"PX-049 the operator explains the batch: "+text.left(400))
-	check(text.contains("[observation] Order %02d is due at minute %d and will finish late" % [int(job.id)+1,int(job.due)]) and text.contains("choice: expedite or warn the customer"),"PX-049 a timely observation tied to a choice: "+text)
+	check(text.contains("[observation] Order %02d is due at %s and will finish late" % [int(job.id)+1,L.clock(int(job.due))]) and text.contains("choice: expedite or warn the customer"),"PX-049 a timely observation tied to a choice: "+text)
 	check(text.contains("[concern] %s: I'm tired" % worker.name) and text.contains("choice: schedule a break after this batch"),"PX-049 the crew concern tied to a choice")
 	check(int(worker.wellbeing.morale)==morale+1 and text.contains("You spoke with %s. Morale %d." % [worker.name,morale+1]),"the conversation lifts morale")
 	for finding in People.floor_walk(model,index).findings: dynamic.append(finding.text)
@@ -729,10 +730,12 @@ func overnight(game) -> void:
 	game.speed_picker.item_selected.emit(3)
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 900:
+		# G-102: an empty shelf stops the clock once a shift; this crew carries on without the material.
+		if not game.running and not model.shift_ended() and game.status.text.begins_with("Paused: no order can start without"): game.toggle_run()
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
 	await settle()
-	check(model.shift_ended(),"the night shift runs to its end on the live clock")
+	check(model.shift_ended(),"the night shift runs to its end on the live clock: minute %d, %s" % [int(model.s.minute),game.status.text])
 	check(scripted.all(func(record): return record.state in ["resumed","verified"] and record.has("responder")),"HC-05 the leads answered the night's cases: "+str(scripted.map(func(record): return [record.state,record.get("responder")])))
 	game.people_surface.open_desk()
 	await settle()

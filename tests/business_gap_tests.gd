@@ -110,7 +110,7 @@ func rush_showcase() -> void:
 	game.shell.open_campaign()
 	game.shell.select_campaign_site(3)
 	var brief: String=game.shell.menu_box.get_node("Brief").text
-	check(brief.contains("minute 190") and brief.contains("minute 217"),"the map brief states both commitments: "+brief)
+	check(brief.contains("11:10") and brief.contains("11:37"),"the map brief states both commitments: "+brief)
 	var results: Array=[]
 	for run in 2:
 		if run==0: game.shell.launch_campaign_selection()
@@ -121,12 +121,12 @@ func rush_showcase() -> void:
 		game.set_speed(60)
 		for frame in 700:
 			if game.session_ended(): break
-			if not game.running: game.play_button.pressed.emit()
+			if not game.running: game.toggle_run()
 			game._process(game.SECONDS_PER_TICK/60.0)
 			await process_frame
 		results.append([int(game.model.s.jobs[0].finished),int(game.model.s.jobs[4].finished)])
 		var text: String=game.report_text.text
-		check(text.contains("due minute 190") and text.contains("due minute 217"),"the results state both commitments: "+text.left(200))
+		check(text.contains("due 11:10") and text.contains("due 11:37"),"the results state both commitments: "+text.left(200))
 		check(text.contains("Your earlier run: control module")==(run==1),"only a replay shows an earlier run: "+text.left(300))
 	# One batch, receiving to dispatch: its material lot has a receipt, and the order records the issue and the delivery.
 	var job: Dictionary=game.model.s.jobs[0]

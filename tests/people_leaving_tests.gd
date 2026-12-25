@@ -70,6 +70,14 @@ func evening() -> void:
 	var lines: Array=page.find_children("Leaver*","Label",false,false)
 	check(lines.size()==2 and lines[0].text.contains("time to talk is over") and lines[1].text.contains("last chance"),"everyone who is leaving is named, with how long there is: %s" % [lines.map(func(line): return line.text)])
 	check(game.report_links.get_children().filter(func(link): return link is Button and link.text.begins_with("Talk to ")).size()==2,"with a way to each of them")
+	# T-012: the same crew every day is not made to look normal.
+	var opened: Dictionary=model.s.business.duplicate(true)
+	for shift in [4,5,6]:
+		model.s.business.shift=shift
+		Farewell.report(game)
+		var hours: Array=page.get_children().filter(func(node): return str(node.name).begins_with("LongRun") and not node.is_queued_for_deletion())
+		check(hours.size()==(0 if shift==4 else 1),"days off are named on the fifth evening in a row: shift %d, %d notes" % [shift,hours.size()])
+	model.s.business=opened
 
 func goodbye() -> void:
 	var model=game.model

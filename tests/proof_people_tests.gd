@@ -68,7 +68,7 @@ func roster_board() -> void:
 	for index in game.people_roster.item_count: rows.append(game.people_roster.get_item_text(index))
 	check(rows.size()==4,"roster lists every crew member in one control")
 	check(rows[0].contains("Mara") and rows[0].contains("Processing") and rows[0].contains("Cutting"),"working worker shows status and skills: "+rows[0])
-	check(rows[1].contains("Jules") and rows[1].contains("Unavailable"),"absent worker shows unavailable: "+rows[1])
+	check(rows[1].contains("Jules") and rows[1].contains("Away after an incident"),"absent worker shows as away, with the reason: "+rows[1])
 	check(rows[2].contains("Ren") and rows[2].contains("Off shift"),"off-shift worker is distinct: "+rows[2])
 	check(rows[3].contains("Sam") and rows[3].contains("Break"),"worker on break is distinct: "+rows[3])
 	var distinct: Dictionary={}
@@ -158,7 +158,7 @@ func handover_vs_waiting():
 		var reason_at: int=-1
 		var choice_at: int=-1
 		for index in trail.size():
-			if trail[index].contains("unavailable after a scripted incident") or trail[index].contains("clocked out"): reason_at=index
+			if trail[index].contains("unavailable after an incident") or trail[index].contains("clocked out"): reason_at=index
 			if trail[index].begins_with("Owner assigned Jules to cover Mara on order 01"): choice_at=index
 		check(reason_at>=0 and choice_at>reason_at,"%s: event log shows reason then the owner's handover" % label)
 		check(handed.s.jobs[before.job_id].trace.any(func(line): return str(line).contains("Owner assigned Jules")),"%s: order trace records the handover" % label)
@@ -181,7 +181,7 @@ func handover_vs_waiting():
 	for tick in 12: model.tick()
 	var mara: Dictionary=model.s.workers[0]
 	check(mara.job==0 and mara.station==0 and mara.remaining<=remaining,"waiting keeps the original assignment and progress")
-	check(has_event(model,"Mara has returned after a scripted incident"),"return is logged")
+	check(has_event(model,"Mara has returned after an incident"),"return is logged")
 
 ## HF-18 shift change preserves load, workpiece, machine and recovery owner at carry and processing.
 func shift_rollover_custody() -> void:

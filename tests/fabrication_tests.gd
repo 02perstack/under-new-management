@@ -39,6 +39,8 @@ func run() -> void:
 	assert(dialog.find_child("OrderFacts",true,false).get_child_count()==3,"Three facts sit under the headline.")
 	var more_body: Control=dialog.find_child("MoreDetailsBody",true,false)
 	assert(not more_body.visible,"Picker and details stay behind More details until asked for.")
+	for frame in 4: await process_frame
+	assert(dialog.size.y<430,"The first order opens in a window as tall as its question: "+str(dialog.size))
 	dialog.size.x=650 # headless opens it narrower than a window does
 	dialog.find_child("MoreDetails",true,false).button_pressed=true
 	for frame in 4: await process_frame

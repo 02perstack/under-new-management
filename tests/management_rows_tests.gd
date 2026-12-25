@@ -66,7 +66,7 @@ func standard_change() -> void:
 	game.report_dialogs.show_report()
 	press("Improvement projects")
 	press("Start Standard work change project")
-	press("Open 1 · "+game.model.s[R.KEY][0].title)
+	press("Open 1 · "+L.dynamic(game.model.s[R.KEY][0].title))
 	var baseline: Dictionary={"kind":"lean_flow","department":"assembly","standard":"Release three orders at a time","change_owner":"Floor lead","effort":"45"}
 	enter(baseline)
 	press("Record baseline")
@@ -169,6 +169,8 @@ func capability_prompt() -> void:
 	model.s.jobs.back().reworked=true
 	Model.Chapters.record_unlocks(model)
 	preload("res://game/ui/campaign_progress_ui.gd").show_board(game)
+	await process_frame
+	press("Everything about this campaign")
 	await process_frame
 	check(game.report_text.text.contains("Nothing here is locked"),"ACC-1544 the board says nothing is locked")
 	while not model.shift_ended() and not model.s.stations.any(func(station): return station.kind==Model.ASSEMBLY and model.station_available(station)): model.tick()

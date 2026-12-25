@@ -420,8 +420,8 @@ func conversation_card(person: Dictionary, practice: String="") -> void:
 	if not context.is_empty(): note(speech,"   ·   ".join(context),UiTheme.TEAL_TINT)
 	briefing.show()
 
-func training_card(person: Dictionary,options: Array) -> void:
-	var banner=cell(briefing,L.t("Preview only")+"   /   "+str(person.name)+"   /   "+L.f("Training simulation · up to %s",L.duration(60)),"16434a","bbffe2")
+func training_card(person: Dictionary,options: Array,trials: Array) -> void:
+	var banner=cell(briefing,L.t("Preview only")+"   /   "+str(person.name)+"   /   "+L.t(options[0].process),"16434a","bbffe2")
 	banner.add_theme_font_override("font",UiTheme.heading_font())
 	var table=GridContainer.new()
 	table.columns=4
@@ -431,12 +431,11 @@ func training_card(person: Dictionary,options: Array) -> void:
 	var output=cell(briefing,"","11333d","fbf0be")
 	var buttons: Array[Button]=[]
 	var titles=["Paid training","Supervised practice","Defer"]
-	for item in ["Training route","Net cash change","Time away","Qualification"]:
+	for item in ["Training route","Cost","Time away from work","Qualification"]:
 		var heading=cell(table,L.t(item),"84d3b6","133139")
 		heading.add_theme_font_override("font",UiTheme.heading_font())
 	for i in options.size():
 		var data: Dictionary=options[i]
-		var result="skill gained" if data.gained else ("ready for sign-off" if data.ready else "no new skill yet")
 		var colour="173e48" if i%2==0 else "214e58"
 		var b=Button.new()
 		b.text="%02d   "%(i+1)+L.t(titles[i])
@@ -451,22 +450,23 @@ func training_card(person: Dictionary,options: Array) -> void:
 			b.add_theme_color_override("font_"+key+"_color",Color("11333d"))
 		table.add_child(b)
 		buttons.append(b)
-		b.pressed.connect(preview_training.bind(i,options,buttons,output))
-		cell(table,L.signed_money(data.cash_change)+"\n"+L.f("Fee %s",L.money(data.cost)),colour,"fff1d4",true)
-		cell(table,L.f("%s learner · %s mentors",[L.duration(data.away),L.duration(data.mentor_away)]),colour,"cef1e8")
-		cell(table,L.t(result),colour,"8ff4af" if data.gained else ("ffd682" if data.ready else "e2e8eb"))
-	if options.size()==3: preview_training(0,options,buttons,output)
+		b.pressed.connect(preview_training.bind(i,options,trials,buttons,output))
+		var gains: bool=int(data.qualified_in)>=0
+		var learner: int=maxi(0,int(data.qualified_in))
+		cell(table,L.money(int(data.course_cost)+int(data.wage_cost))+"\n"+L.f("Fee %s + wages %s",[L.money(int(data.course_cost)),L.money(int(data.wage_cost))]),colour,"fff1d4",true)
+		cell(table,L.f("%s learner · %s mentors",[L.duration(learner),L.duration(int(data.lost_minutes)-learner)]),colour,"cef1e8")
+		var result: String=L.t("no new skill yet")
+		if gains: result=L.f("%s after %s and a sign-off" if data.option=="practice" else "%s after %s",[L.t(data.process),L.duration(learner)])
+		cell(table,result,colour,"8ff4af" if gains else "e2e8eb")
+	preview_training(0,options,trials,buttons,output)
 	briefing.show()
 
-func preview_training(idx: int,options: Array,buttons: Array[Button],output: Label) -> void:
+func preview_training(idx: int,options: Array,trials: Array,buttons: Array[Button],output: Label) -> void:
 	for i in buttons.size(): buttons[i].set_pressed_no_signal(idx==i)
-	var data: Dictionary=options[idx]
-	var deliveries=L.f("%d of %d on time",[data.on_time,data.completed]) if data.completed else L.t("No deliveries in trial")
-	var change=L.signed_money(int(data.cash_change)-int(options[2].cash_change))
-	var message=L.t("No changes made. Choose training from the crew sheet.")
-	if idx!=2 and not data.gained and not data.ready and data.away==0 and data.cost==0:
-		message=L.dynamic(data.message)
-	output.text=L.t("Preview only")+"    /    "+L.t("Cash vs defer")+"  "+change+"    /    "+deliveries+"\n"+message
+	var trial: Dictionary=trials[idx]
+	var deliveries=L.f("%d of %d on time",[trial.on_time,trial.completed]) if trial.completed else L.t("No deliveries in trial")
+	var message=L.t("No changes made. Choose training from the crew sheet.") if trial.started else L.dynamic(trial.message)
+	output.text=L.f("Next %s: %s",[L.duration(60),deliveries])+"    /    "+L.f("Your cash falls by the fee, %s. The wages are paid whether or not anybody trains.",L.money(int(options[idx].course_cost)))+"\n"+message
 
 func order_card(job: Dictionary) -> void:
 	var row=HBoxContainer.new()
@@ -505,6 +505,10 @@ var short_message=false
 var directory=false
 var other_floor=false # the page plays a business of its own, so the clock, cash and orders of the player's floor are hidden
 var selected_person: Dictionary={}
+## T-021: a lesson is a page of its own, so the player's floor is covered while one is open.
+const LESSONS=["CASE FILES","CASE FILE","METHOD MODULES","ROLE DAYS","HAZARD LESSONS","HAZARD LESSON"]
+var lesson=false
+var backdrop: ColorRect
 
 func note(parent: Control,message: String,tint: Color=UiTheme.PAPER) -> Label:
 	var label=Label.new()
@@ -651,7 +655,7 @@ func render_story() -> void:
 			marker.offset_right=2
 			marker.offset_top=-6
 			marker.offset_bottom=6
-		var timing=note(row,L.f("Minute %d · due %d",[int(job.finished),int(job.due)])+"   /   "+L.t("Late" if late else "On time"),UiTheme.WARN_TINT if late else UiTheme.TEAL_TINT)
+		var timing=note(row,L.f("Minute %d · due minute %d",[int(job.finished),int(job.due)])+"   /   "+L.t("Late" if late else "On time"),UiTheme.WARN_TINT if late else UiTheme.TEAL_TINT)
 		timing.size_flags_stretch_ratio=1.6
 	note(story,Insights.headline(model))
 	var pending: Array=data.jobs.filter(func(j): return not j.has("component_for") and j.status!="Delivered")
@@ -870,7 +874,7 @@ func setup(game) -> void:
 	var business_content: Control=host.business_scroll.get_child(0)
 	apply_surface(host.business_panel,"322a22","b58960")
 	var business_header=make_header(business_content,1)
-	business_header.text="OPERATIONS DESK"
+	business_header.text="BUSINESS"
 	var crew_content: Control=host.people_panel.get_child(0)
 	furniture(host.people_panel,"paper")
 	host.people_panel.draw.connect(page_number)
@@ -1011,7 +1015,8 @@ func set_report_style(kind: String, desk: String="") -> void:
 	report_header.text=kind
 	var paper: bool=kind=="SHIFT REPORT"
 	short_message=false
-	other_floor=false
+	lesson=kind in LESSONS
+	other_floor=lesson
 	directory=kind in ["FINANCE DESK","PEOPLE DESK","SAFETY AND QUALITY DESK","OUTBOUND DESK","PRODUCTION DESK"]
 	report_totals.visible=paper
 	comparison.visible=paper
@@ -1122,6 +1127,7 @@ func clear_primary_action() -> void:
 func pin_report_action(source: Button) -> void:
 	host.report_replay.theme_type_variation=""
 	primary_action.text=source.text
+	primary_action.icon=source.icon
 	primary_action.tooltip_text=source.tooltip_text
 	primary_action.custom_minimum_size=source.custom_minimum_size
 	primary_action.pressed.connect(source.pressed.emit)
@@ -1180,20 +1186,20 @@ func set_report_totals(on_time: int, late: int, open_orders: int) -> void:
 		comparison.remove_child(child)
 		child.queue_free()
 	var totals=Insights.totals(host.model)
-	var summary=cell(comparison,L.f("%d shipped  /  %d on time  /  %d late  /  %d still overdue",[host.model.s.completed,on_time,late,totals.overdue]),"184c46","fff4d4")
+	var summary=cell(comparison,L.f("%d of %d promises kept  /  %d delivered late  /  %d still overdue",[on_time,totals.due,late,totals.overdue]),"184c46","fff4d4")
 	summary.name="DispatchSummary"
 	if host.model.shift_ended() and Insights.same_run(host.model,ghost): kind="empty" # nothing to compare
 	if kind=="empty": ghost=null
 	var clock_matches: bool=kind in ["snapshot","rerun"]
 	if not clock_matches or (host.model.s.completed==0 and ghost.s.completed==0):
 		if ghost!=null and not clock_matches:
-			cell(comparison,L.t("No matching baseline")+"   /   "+L.t("Current plan")+" %dm   /   "%host.model.s.minute+L.t("Ghost snapshot")+" %dm"%ghost.s.minute,"fff0c5","463f2b")
+			cell(comparison,L.t("No matching Ghost")+"   /   "+L.t("Your plan")+" %dm   /   "%host.model.s.minute+L.t("Ghost")+" %dm"%ghost.s.minute,"fff0c5","463f2b")
 		ghost=null
 	var scale: int=totals.due
 	if ghost!=null: scale=maxi(scale,Insights.totals(ghost).due)
-	if ghost!=null: outcome_line(L.t("Current plan"),on_time,scale,UiTheme.TEAL_DARK)
+	if ghost!=null: outcome_line(L.t("Your plan"),on_time,scale,UiTheme.TEAL_DARK)
 	if ghost!=null:
-		outcome_line(L.t("Ghost rerun" if kind=="rerun" else "Ghost snapshot"),ghost.on_time(),scale,Color("785f93"))
+		outcome_line(L.t("Ghost"),ghost.on_time(),scale,Color("785f93"))
 
 	var s: Dictionary=host.model.s
 	var pairs: Array=[[str(on_time),L.t("On time")],[str(late),L.t("Delivered late") if ghost==null else L.f("Delivered late · Ghost %d",ghost.s.late)],[str(open_orders),L.t("Open")]]
@@ -1264,14 +1270,27 @@ func open_report() -> void:
 				if opening.length()<=240: report_lead=first[0]
 	skip_lead()
 	host.report_panel.show()
+	cover_floor()
 	layout_panel(host.report_panel)
 	if is_instance_valid(host.floor_signals.notice): host.floor_signals.notice.hide()
 	host.hud.sync()
-	host.report_back.grab_focus()
+	(primary_action if primary_action.is_visible_in_tree() else host.report_back).grab_focus() # G-200: the one right step first
 	host.report_scroll.scroll_vertical=0
 	reset_report_scroll.call_deferred()
 	if not tab_buttons.is_empty() and not get_tree().process_frame.is_connected(focus_ledger):
 		get_tree().process_frame.connect(focus_ledger,CONNECT_ONE_SHOT)
+
+func cover_floor() -> void:
+	if backdrop==null:
+		backdrop=ColorRect.new()
+		backdrop.name="LessonBackdrop"
+		backdrop.color=UiTheme.SAND
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		host.ui.add_child(backdrop)
+	backdrop.visible=lesson and host.report_panel.visible
+	if not backdrop.visible: return
+	host.ui.move_child(backdrop,-1) # above every part of the floor, just under the page
+	host.ui.move_child(host.report_panel,-1)
 
 func focus_ledger() -> void:
 	if tab_buttons.is_empty(): return
@@ -1344,6 +1363,7 @@ func layout_panel(panel: PanelContainer) -> void:
 				row.vertical=true
 				row.move_child(row.get_node("Categories"),3)
 				host.report_links.columns=3 if logical.x>=1152 else 2
+			pad_groups()
 		if panel==host.people_panel and action_grid!=null:
 			action_grid.columns=2 if row.vertical and pixels.x>=800 else 1
 		if panel==host.people_panel and row.vertical:
@@ -1418,7 +1438,9 @@ func visibility_changed(panel: PanelContainer) -> void:
 		layout_panel(panel)
 		focus_panel.call_deferred(panel,true)
 	else:
-		if panel==host.report_panel and other_floor and host.hud!=null: host.hud.sync()
+		if panel==host.report_panel:
+			if backdrop!=null: cover_floor()
+			if other_floor and host.hud!=null: host.hud.sync()
 		restore_floor_focus.call_deferred()
 
 func loop_focus(panel: PanelContainer, enter: bool) -> void:
@@ -1436,6 +1458,38 @@ func report_links_changed() -> void:
 			link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if host.report_panel.visible:
 		layout_report_links.call_deferred()
+
+## G-180: a heading over the buttons that follow it. In a page with columns it takes a whole row.
+func link_heading(title: String) -> void:
+	var label:=Label.new()
+	label.text=L.t(title)
+	label.theme_type_variation="HeadingLabel"
+	label.set_meta("group",true)
+	host.report_links.add_child(label)
+
+func pad_groups() -> void:
+	var grid: GridContainer=host.report_links
+	var shown: Array=grid.get_children().filter(func(child): return child.visible and not child.is_queued_for_deletion())
+	if not shown.any(func(child): return child.has_meta("group")): return
+	var wanted: Array=[]
+	for child in shown:
+		if child.has_meta("pad"): continue
+		if child.has_meta("group"):
+			while wanted.size()%grid.columns>0: wanted.append(null)
+			wanted.append(child)
+			while wanted.size()%grid.columns>0: wanted.append(null)
+		else: wanted.append(child)
+	if wanted==shown.map(func(child): return null if child.has_meta("pad") else child): return
+	for child in shown:
+		if child.has_meta("pad"):
+			grid.remove_child(child)
+			child.queue_free()
+	for child in wanted:
+		if child==null:
+			child=Control.new()
+			child.set_meta("pad",true)
+			grid.add_child(child)
+		grid.move_child(child,-1)
 
 func layout_report_links() -> void:
 	if not is_inside_tree() or not host.report_panel.visible: return

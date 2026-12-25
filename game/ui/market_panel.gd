@@ -27,6 +27,16 @@ static func opening(class_seed: int=0) -> RefCounted:
 	for policy in Rivals.POLICIES: market.add_firm(1,1,policy)
 	return market
 
+## G-006: the saved market for the title's Continue card, like a slot's data, when it is newer than `than`; else {}.
+static func latest(than: int) -> Dictionary:
+	var path: String=folder.path_join("market.save")
+	if not FileAccess.file_exists(path) or FileAccess.get_modified_time(path)<=than: return {}
+	var saved=Session.read(path)
+	if saved==null or not saved.has_all(["firms","step"]) or saved.firms.is_empty(): return {}
+	var modified: int=FileAccess.get_modified_time(path)
+	var state: Dictionary=Model.migrate_state(saved.firms[STUDENT].model)
+	return {"market":true,"shift":int(saved.step)+1,"saved_at":Time.get_datetime_string_from_unix_time(modified+int(Time.get_time_zone_from_system().bias)*60),"current":state}
+
 ## The market lives on the shell, so leaving the page and coming back keeps it. Its store writes it to disk after
 ## every finished shift step or round, and the first visit after a restart offers it back.
 static func open(shell, restart: bool=false, notice: String="", class_seed: int=0) -> void:
@@ -84,6 +94,7 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	# Stage 55/65: unmet at allocation is not later unfulfilled orders, and demand does not move with price.
 	if market.report.has("unmet"): label(shell,L.f("Last shift the market asked for %d orders and %d went to no firm. Orders still open are shown under Open.",[market.report.demand,market.report.unmet]))
 	label(shell,L.t("Total demand is fixed each shift: price moves orders between firms, it does not bring more customers. New orders and Share are demand won; Delivered is sales."))
+	label(shell,L.t("Customers look at the last three weeks. A firm that is often late loses new orders, and some of them go to no firm."))
 	if market.report.has("events"):
 		var world: Dictionary=market.report.events
 		var late: String=", ".join(world.late.map(func(supplier): return L.t(supplier)))
@@ -278,6 +289,11 @@ static func grid(shell, name: String, columns: Array) -> GridContainer:
 	table.add_theme_constant_override("h_separation",14)
 	for column in columns: cell(table,L.t(column))
 	shell.menu_box.add_child(table)
+	for heading in table.get_children(): # a long heading wraps, or the page is wider than a small window in Spanish
+		var most: float=heading.get_theme_font_size("font_size")*7.0
+		if heading.get_combined_minimum_size().x<=most: continue
+		heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		heading.custom_minimum_size.x=most
 	return table
 
 static func money(amount) -> String:

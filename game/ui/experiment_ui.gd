@@ -225,7 +225,7 @@ func open_trial_setups(write: bool) -> void:
 
 func open_experiment() -> void:
 	if main.ghost==null or not main.model.s.has("supply") or not main.ghost.s.has("supply"):
-		main.set_status("Start a new business campaign with a Ghost baseline to run trials.")
+		main.set_status("Start a new business campaign with a Ghost to run trials.")
 		return
 	var remaining: int=GhostPlanCompare.remaining_minutes(main.model)
 	if remaining<=0 or main.model.s.minute!=main.ghost.s.minute or main.model.shift_start()!=main.ghost.shift_start():
@@ -440,7 +440,7 @@ func capture_experiment_report() -> Dictionary:
 
 func export_comparison() -> void:
 	if main.ghost==null and main.experiment_result.is_empty():
-		main.set_status("Fork a baseline before exporting a comparison.")
+		main.set_status("Save a Ghost before exporting a comparison.")
 		return
 	var path="user://factory_comparison.json"
 	var file=FileAccess.open(path,FileAccess.WRITE)
@@ -475,7 +475,7 @@ func export_comparison() -> void:
 
 func export_readable_comparison() -> void:
 	if main.ghost==null:
-		main.set_status("Fork a baseline before exporting a comparison.")
+		main.set_status("Save a Ghost before exporting a comparison.")
 		return
 	var report=capture_experiment_report()
 	var path="user://factory_comparison.html"
@@ -497,7 +497,7 @@ func download_web_report(path: String, mime: String) -> void:
 
 func export_web_csv() -> void:
 	if main.ghost==null:
-		main.set_status("Fork a baseline before exporting a comparison.")
+		main.set_status("Save a Ghost before exporting a comparison.")
 		return
 	var report=capture_experiment_report()
 	var path="user://factory_comparison.csv"

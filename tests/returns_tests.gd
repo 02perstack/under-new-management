@@ -209,8 +209,8 @@ func spanish_messages() -> void:
 	L.install()
 	L.select_locale("es")
 	var samples: Dictionary={
-		"Shipment SH-0001 misses the pickup at minute 100: the shared forklift is busy until minute 95, so loading would finish at minute 103.":"El envío SH-0001 pierde la recogida del minuto 100: la carretilla compartida está ocupada hasta el minuto 95, así que la carga terminaría en el minuto 103.",
-		"Missed the cutoff for the pickup at minute 150 (cutoff minute 145).":"Se ha pasado la hora límite de la recogida del minuto 150 (límite en el minuto 145).",
+		"Shipment SH-0001 misses the pickup at minute 100: the shared forklift is busy until minute 95, so loading would finish at minute 103.":"El envío SH-0001 pierde la recogida de las 09:40: la carretilla compartida está ocupada hasta las 09:35, así que la carga terminaría a las 09:43.",
+		"Missed the cutoff for the pickup at minute 150 (cutoff minute 145).":"Se ha pasado la hora límite de la recogida de las 10:30 (límite a las 10:25).",
 		"Holding waits 200 min; Acme Pumps allows 100.":"Esperar supone 200 min; Acme Pumps admite 100.",
 		"Acme Pumps does not accept partial shipments.":"Acme Pumps no acepta envíos parciales.",
 		"Inspection found the goods damaged; they cannot be restocked.":"La inspección encontró la mercancía dañada; no puede volver al stock.",

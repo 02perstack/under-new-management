@@ -140,6 +140,12 @@ func hunt() -> void:
 	check(Walk.active(m) and m.s[Walk.KEY].notes.is_empty(),"the bar starts another walk")
 	hunt.finish_button.pressed.emit()
 	check(hunt.bar_text.text.contains("The walk before: 1 of "),"a second walk is set against the first")
+	m.s[Walk.KEY].key=[]
+	m.s[Walk.KEY].notes=[]
+	m.s[Walk.KEY].closed=false
+	hunt.finish_button.disabled=false
+	hunt.finish_button.pressed.emit()
+	check(hunt.bar_text.text.contains(Walk.NOTHING) and not hunt.bar_text.text.contains("0 of 0") and game.status.text=="Walk finished.","ACC-5733: a floor with nothing planted has no score: "+hunt.bar_text.text)
 	hunt.close_button.pressed.emit()
 	check(not hunt.bar.visible and not hunt.section.visible,"closing gives the floor and the card back")
 	game.set_floor_drawer("",false)
@@ -324,13 +330,13 @@ func event_chain() -> void:
 	Hazards.add_area(m,0,"spill",3)
 	var before: String=JSON.stringify(m.s)
 	open_tab("Rebuild an event")
-	check(page().contains("Liquid near the press") and page().contains("Guard rattled") and not page().contains("minute %d ·" % int(m.s.minute)),"the records show with their times hidden")
+	check(page().contains("Liquid near the press") and page().contains("Guard rattled") and not page().contains(L.clock(int(m.s.minute))+" ·"),"the records show with their times hidden")
 	check(not offered("Check my chain"),"every record is placed before the check")
 	press("Next: Restart record")
 	press("Next: %s reported Spill" % str(m.s.workers[0].name))
 	press("Next: %s reported Guard fault" % str(m.s.workers[1].name))
 	press("Check my chain")
-	check(page().contains("THE RECORDED TIMES DISAGREE") and page().contains("You put this first: minute %d · Restart record" % int(m.s.minute)),"a wrong order is shown against the records")
+	check(page().contains("THE RECORDED TIMES DISAGREE") and page().contains("You put this first: %s · Restart record" % L.clock(int(m.s.minute))),"a wrong order is shown against the records")
 	check(page().contains("Order is not cause") and page().contains("These accounts name different hazards") and page().contains("The machine as it is now"),"what stays uncertain is listed")
 	press("Start the chain again")
 	press("Next: %s reported Spill" % str(m.s.workers[0].name))
@@ -361,7 +367,7 @@ func team() -> void:
 	press("Everyone has shared: go on")
 	check(page().contains("step 2 of 3") and page().contains("These accounts name different hazards"),"the group challenges the evidence together")
 	press("The group is ready: go on")
-	press("minute ")
+	press("08:")
 	press("Team A is done: next team")
 	for text in ["Keep every report","Keep the danger area","Ask the people","Check the conditions","Check later"]: press(text)
 	fill("How will you protect people now?","Keep it stopped and taped off")

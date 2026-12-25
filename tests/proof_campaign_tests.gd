@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 ## and edits no source. It proves the mechanical part of each journey; Web, timing a person and
 ## comprehension are separate human evidence and are not claimed here.
 
+const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Preflight=preload("res://game/sim/scenario_preflight.gd")
@@ -204,7 +205,7 @@ func advance(until_end: bool, minutes: int=0) -> void:
 	var target: int=game.model.s.minute+minutes
 	for frame in 900:
 		if game.session_ended() or (not until_end and game.model.s.minute>=target): break
-		if not game.running: game.play_button.pressed.emit()
+		if not game.running: game.toggle_run()
 		game._process(game.SECONDS_PER_TICK/60.0)
 		await process_frame
 	game.running=false
@@ -222,14 +223,14 @@ func rush_journey() -> void:
 	await settle()
 	var map_brief: String=shell.menu_box.get_node("Brief").text
 	check(shell.menu_box.get_node("BriefHeading").text=="The Rush Order","map selects The Rush Order")
-	check(map_brief.contains("control module") and map_brief.contains("190") and map_brief.contains("guard batch"),"map brief names both promises: "+map_brief)
+	check(map_brief.contains("control module") and map_brief.contains("11:10") and map_brief.contains("guard batch"),"map brief names both promises: "+map_brief)
 	shell.launch_campaign_selection()
 	await settle()
 	var model=game.model
 	check(model.s.workplace.name=="The Rush Order" and game.is_rush_workshop() and not shell.is_open(),"launch enters the Rush Order floor")
 	var rush: Dictionary=model.s.jobs[0]
 	var guard: Dictionary=model.s.jobs[4]
-	check(rush.due==190 and game.mission.text.contains("RUSH CONTROL MODULE") and game.mission.text.contains("190"),"floor HUD states the rush commitment")
+	check(rush.due==190 and game.mission.text.contains("RUSH CONTROL MODULE") and game.mission.text.contains("11:10"),"floor HUD states the rush commitment")
 	check(model.s.minute==0 and not game.running,"time has not advanced before the first decision")
 	# PX-002 mechanics: consequential choices exist at minute 0 and change the outcome.
 	var before: String=JSON.stringify(SaveValidation.normalize(model.copy_model().s))
@@ -250,7 +251,7 @@ func rush_journey() -> void:
 	check(report.contains("THE RUSH ORDER") and report.contains("Control module:") and report.contains("Guard batch:"),"results name the same two promises")
 	var rush_end: Dictionary=game.model.s.jobs[0]
 	var guard_end: Dictionary=game.model.s.jobs[4]
-	check(report.contains(game.rush_result(rush_end)) and report.contains(game.rush_result(guard_end)),"results quote the floor's finish times for both orders")
+	check(report.contains(L.dynamic(game.rush_result(rush_end))) and report.contains(L.dynamic(game.rush_result(guard_end))),"results quote the floor's finish times for both orders")
 	check(rush_end.name==rush.name and guard_end.name==guard.name and rush_end.due==190 and guard_end.due==guard.due,"names and due times are unchanged from the brief")
 	check(report.contains("Ghost: rush"),"results compare with the Ghost baseline")
 	check(game.report_replay.visible,"results offer a replay")
@@ -290,6 +291,7 @@ func cancel_and_return():
 	await settle()
 	dialogs=shell.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())
 	check(dialogs.size()==1 and dialogs[0].title=="Return to the main menu?","leaving asks for confirmation")
+	check(dialogs.size()!=1 or [dialogs[0].ok_button_text,dialogs[0].cancel_button_text]==["Leave","Stay"],"G-012: the buttons say what they do")
 	if dialogs.size()==1:
 		dialogs[0].hide()
 		dialogs[0].canceled.emit()
@@ -309,7 +311,7 @@ func cancel_and_return():
 	# Setup / import / library dialogs opened from the mode menu.
 	shell.open_title()
 	await settle()
-	for pair in [["Create","Design a site (advanced)"],["Train others","Workshop scenarios"]]:
+	for pair in [["Create","Design a site"],["Train others","Workshop scenarios"]]:
 		var entry: String=pair[1]
 		menu_button(pair[0]).pressed.emit()
 		await settle()
@@ -402,10 +404,7 @@ func tutorial_ghost_step() -> void:
 	await settle()
 	game.selected_station=1
 	await settle()
-	check(shell.guide_step==1 or shell.guide_step==0,"guide begins")
-	game.fork_baseline()
-	await settle()
-	check(shell.guide_step==2,"baseline captured")
+	check(shell.guide_step==2 and game.ghost!=null,"the guide begins with the Ghost saved")
 	game.inspect_order(0)
 	game.inspect_queue(0)
 	await settle()
@@ -427,7 +426,7 @@ func tutorial_ghost_step() -> void:
 	check(shell.guide_step==4,"order and queue reports still cannot complete the Ghost step")
 	game.show_report()
 	await settle()
-	check(shell.guide_step==5 and shell.guide_replay.visible,"only the Review comparison completes the tutorial")
+	check(shell.guide_step==5 and shell.guide_replay.visible,"only the comparison completes the tutorial")
 
 ## MF-036: fabrication, electrical assembly and heavy equipment run on one parser, model and editor
 ## and flow differently because their parts, processes and loads differ.

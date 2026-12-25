@@ -9,6 +9,8 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 const CUSTOMERS=["Riverside Water","Northgate Clinic","Hillview School"]
 ## What each core stage adds, in the order of simulation.gd TYPES.
 const ADDS=["cuts the sheet to size","fits the cut parts together","checks it works before it leaves"]
+## G-065: the same for an electrical order, which is wired here and tested with the power on.
+const WIRED={1:"fits the parts into the cabinet",7:"connects the wires",2:"tests it with the power on"}
 ## The word "queue" is introduced only after the player has watched the order wait this long.
 const QUEUE_AFTER=10
 
@@ -40,10 +42,12 @@ static func text(model, job: Dictionary) -> String:
 	if OrderStatus.is_unreleased(job) and model.ClaimWalk.hides(model,job): done=-1 # no row is marked: the material row would give the reason away
 	elif not released and not model.material_ready(job): done=0
 	lines.append(row(done,0,"Material","what the order is made from"))
+	var wired: bool=model.ELECTRICAL in route and model.wired_chapter(1)
 	for index in route.size():
 		var kind: int=int(route[index])
-		lines.append(row(done,index+1,model.TYPES[kind],ADDS[kind] if kind<ADDS.size() else "the next step on this order's route"))
+		lines.append(row(done,index+1,model.TYPES[kind],WIRED[kind] if wired and WIRED.has(kind) else ADDS[kind] if kind<ADDS.size() else "the next step on this order's route"))
 	lines.append(row(done,route.size()+1,"Customer","gets what you promised"))
+	if model.CraneBay.heavy(model.s,job) and not delivered: lines.append(L.t("Its frame is heavy: the crane lifts it out, one order at a time."))
 	var waited: int=int(job.get("wait",0))
 	if waited>0:
 		lines.append("")

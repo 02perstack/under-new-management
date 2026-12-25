@@ -52,7 +52,7 @@ func verify() -> void:
 	assert(game.model.s.minute==72 and game.ghost.s.minute==72 and not game.running,"Outage pause fires even during fast-forward.")
 	await process_frame
 	assert(guide.heading.text=="Assembly outage" and guide.note_button.text=="Record recovery")
-	await spanish_card(guide,"El montaje está parado hasta el minuto 92.","Registrar la recuperación")
+	await spanish_card(guide,"El montaje está parado hasta las 09:32.","Registrar la recuperación")
 	guide.note_button.pressed.emit()
 	dialog=find_dialog(game,"Recovery")
 	dialog.get_child(0).get_child(1).text="Watch the Assembly queue and keep kit purchasing delegated."
@@ -267,10 +267,14 @@ func verify_misconception(game) -> void:
 	var before: Dictionary=game.model.s.duplicate(true)
 	action.pressed.emit()
 	await process_frame
-	var results=game.find_child("Misconception",true,false).get_node("Results")
+	var results=game.find_child("Misconception",true,false).find_child("Results",true,false)
 	assert(results.text.contains("Why the instinct failed") and results.text.contains("What worked instead"))
 	assert(game.model.s==before,"explanation leaves the player's factory unchanged")
-	results.get_parent().get_parent().confirmed.emit()
+	var chart=results.get_parent().get_child(0)
+	assert(chart.data.rows.size()==5 and chart.data.rows.all(func(row): return row.values.size()==chart.data.answers.size()),"T-102: five causes, one bar for each run")
+	var most: int=chart.data.rows.map(func(row): return row.values.max()).max()
+	assert(most>0 and chart.data.most==most,"one scale, so the longest bar is the real cause")
+	game.find_child("Misconception",true,false).get_parent().confirmed.emit()
 	await process_frame
 
 func verify_changeover_practice(game) -> void:
@@ -300,14 +304,14 @@ func verify_changeover_practice(game) -> void:
 		assert(baseline.tooltip_text==L.t(spec.options[0].label) and prepared.tooltip_text==L.t(spec.options[1].label))
 		baseline.pressed.emit()
 		assert(result.text.contains(L.t("Objective not met")))
-		assert(result.text.contains(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[70,65,70])))
+		assert(result.text.contains(L.raw("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).") % [70,65,70]))
 		assert(result.text.contains(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[115,115,115,115])))
 		prepared.pressed.emit()
 		assert(result.text.contains(L.t("Objective met")))
-		assert(result.text.contains(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[61,65,70])))
+		assert(result.text.contains(L.raw("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).") % [61,65,70]))
 		assert(result.text.contains(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[97,115,115,115])))
 		assert(result.text.contains(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[27,18])))
-		assert(result.text.contains(L.f("External preparation: minute %d to %d.",[36,45])) and result.text.contains(L.f("External preparation: minute %d to %d.",[52,61])))
+		assert(result.text.contains(L.raw("External preparation: minute %d to %d.") % [36,45]) and result.text.contains(L.raw("External preparation: minute %d to %d.") % [52,61]))
 		assert(not result.text.contains(L.t(spec.question)))
 		var reflection=body.get_children().filter(func(node): return node is CheckButton)[0]
 		reflection.button_pressed=true

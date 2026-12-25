@@ -1,6 +1,9 @@
 extends "res://tests/test_case.gd"
 
 const Circuit=preload("res://game/sim/industry_campaign.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
+const L=preload("res://game/ui/localization.gd")
+const JobTicket=preload("res://game/ui/job_ticket.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -8,7 +11,13 @@ func run() -> void:
 	await process_frame
 	game.shell.open_door("Play")
 	var entry: Button=game.shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with("Industry Circuit"))[0]
+	DirAccess.remove_absolute(Circuit.PROGRESS)
 	entry.pressed.emit()
+	await process_frame
+	# G-164: the door opens on the three districts, and only the first can be played.
+	var districts: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button)
+	assert(game.shell.screen=="circuit" and districts.size()==3 and districts.map(func(card): return card.disabled)==[false,true,true])
+	districts[0].pressed.emit()
 	await process_frame
 	for stage in Circuit.STAGES.size():
 		assert(game.model.s.industry_circuit.stage==stage)
@@ -18,10 +27,13 @@ func run() -> void:
 			run_until_close(game)
 			assert(not Circuit.eligibility(game.model).passed)
 			assert(game.report_text.text.contains("commitment missed"))
+			assert(JobTicket.objectives(game.model,-1,game.casual_goal,game.casual_goal_met)[0].state=="missed","G-164: the ticket says that the district was missed.")
 			game.restart()
 			assert(game.model.s.industry_circuit.stage==1)
 		var model=game.model
-		if stage==0: model.s.policy="High value"
+		if stage==0:
+			model.s.policy="High value"
+			line_clearance(game)
 		if stage==1: assert(model.set_station_tool_pool(1,0).contains("dedicated tools"))
 		run_until_close(game)
 		var result=Circuit.eligibility(model)
@@ -37,13 +49,38 @@ func run() -> void:
 			game.load_game(3)
 			assert(game.model.s.industry_circuit.stage==stage+1)
 		else:
-			assert(game.report_text.text.contains("Industry Circuit complete"))
+			assert(game.report_text.text.contains("Industry Circuit complete") and game.report_text.text.contains("The whole circuit: 3 districts"))
+			assert(Circuit.passed_districts().size()==3)
 			game.save_game(0,"Complete circuit")
 			game.load_game(0)
 			game.show_report()
 			assert(game.report_text.text.contains("Industry Circuit complete"))
+	game.shell.open_circuit()
+	var next: Button=game.shell.menu_box.get_node("Recommended")
+	assert(next.get_theme_stylebox("normal").content_margin_right>next.get_node("StartHere").size.x,"the text stops before the mark")
+	for stage in Circuit.STAGES: assert(L.spanish_entry(stage.name)!="" and L.spanish_entry(stage.commitment)!="","a district has Spanish: "+stage.name)
+	districts=game.shell.menu_box.get_children().filter(func(node): return node is Button)
+	assert(districts.all(func(card): return not card.disabled and card.text.contains("Passed: ")),"G-164: the map shows the result of each district.")
+	Circuit.open_district(game,2)
+	assert(game.model.s.industry_circuit.stage==2 and Circuit.valid(game.model.s),"G-164: a passed circuit can be entered at its last district.")
+	DirAccess.remove_absolute(Circuit.PROGRESS)
 	print("PASS: three districts, failed-district replay, cash carryover, campaign save resume and finale.")
 	quit()
+
+## ACC-5732: the stop between two products on the food line says what it is, not that an assignment was interrupted.
+func line_clearance(game) -> void:
+	var model=game.model
+	var at: int=-1
+	while at<0 and not game.session_ended():
+		game.model.tick()
+		game.ghost.tick()
+		at=model.s.stations.find_custom(func(station): return Circuit.clearing(model,station))
+	assert(at>=0,"the first district stops a line for clearance")
+	var row: Array=Investigation.alerts(game).filter(func(alert): return alert.entity=="machine" and alert.index==at)
+	assert(row.is_empty() or (row[0].issue=="Line clearance" and row[0].category=="Quality"),str(row))
+	var card: Dictionary=Investigation.card(game,"machine",at)
+	assert(card.cause.contains("allergen") and card.cause.contains("No food safety expert has checked this text."),card.cause)
+	assert(L.has_spanish(Circuit.CLEARANCE) and L.has_spanish("Line clearance"))
 
 func run_until_close(game) -> void:
 	while not game.session_ended():

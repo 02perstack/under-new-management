@@ -119,8 +119,8 @@ func order_events() -> void:
 	job.payment_term=30
 	signals.now_ms=1000
 	signals.watch()
-	job.status="In transit"
-	check(kinds(signals.watch())==["truck"],"dispatch sends the truck")
+	job.merge({"status":"In transit","delivery_due":int(model.s.minute)+int(model.TRANSIT_TIME)},true)
+	check(signals.watch().is_empty() and game.floor_painter.yard_trucks(model,float(model.s.minute)).all(func(truck): return truck.at.x>=model.site_width()-1),"no lorry is drawn over the floor; the yard keeps its own outside (G-047)")
 	game.workshop_audio.cue_times.erase("cash")
 	var alerts: Dictionary=game.alert_snapshot()
 	model.s.minute+=5
@@ -143,7 +143,7 @@ func order_events() -> void:
 	model.advance_logistics()
 	signals.orders_dirty=true
 	check(kinds(signals.watch_frame())==["paid"],"collection is told once")
-	check(signals.notice.text.contains("900"),"the cash notice names the sum: "+signals.notice.text)
+	check(signals.floor_news().any(func(item): return item.text=="+$900 · #%02d" % (int(job.id)+1)) and (signals.notice==null or not signals.notice.visible),"the payment is told at the door, not across the people on the floor (G-034): "+str(signals.floor_news()))
 	check(game.workshop_audio.cue_times.has("cash") and WorkshopAudio.cue_bus("cash")=="Alerts","collection has its cue on the Alerts volume")
 	check(signals.watch_frame().is_empty() and not signals.orders_dirty,"cash is not repeated on idle frames")
 	var late: Dictionary=offer.duplicate(true)
@@ -165,7 +165,7 @@ func order_events() -> void:
 	check(stamped.size()==1 and stamped[0].text.begins_with("ON TIME") and stamped[0].text.contains(" · +$"),"the door stamp names order and cash: "+str(stamped))
 	signals.effects=signals.effects.filter(func(item): return item.kind=="delivered")
 	signals.update_notice()
-	check(signals.effects.size()>0 and not signals.notice.visible,"no third line says it again")
+	check(signals.effects.size()>0 and (signals.notice==null or not signals.notice.visible),"no third line says it again")
 	signals.effects=[]
 	signals.told={}
 	signals.watch()
@@ -176,7 +176,7 @@ func order_events() -> void:
 	signals.now_ms=int(event.since)+3000
 	check(signals.news_alpha(event)==0.0,"then hides")
 	signals.watch()
-	check(signals.effects.is_empty() and not signals.notice.visible,"the effects clear")
+	check(signals.effects.is_empty() and (signals.notice==null or not signals.notice.visible),"the effects clear")
 	game.reduced_motion=false
 	model.s=model.s.duplicate(true)
 	check(signals.watch().is_empty(),"a reloaded shift replays nothing")

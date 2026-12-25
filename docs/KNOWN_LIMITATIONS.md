@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1508 rows, 1468 marked implemented, 40 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1602 rows, 1562 marked implemented, 40 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -32,7 +32,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 
 ## Partly finished features
 These pass their tests, but a player can use only part of them ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
-- **Role days:** All 40 roles can be played from **Learn → Role days (draft, not reviewed)**. Each day is a simplification with a few decisions, not training for the job. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
+- **Role days:** All 40 roles can be played from **Learn → Role days**. Each day is a simplification with a few decisions, not training for the job. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **3D floor, first person and model library** (**Lenses**): a machine larger than its tiles is drawn smaller, buildings outside are scenery, sector decoration is left out, and nobody has reviewed the models' technical accuracy. First person by touch and by controller was tested with simulated input only, not on a real phone or controller. The free 3D view is for looking only.
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Learner record:** finished case files, method modules, role days and dilemmas are listed with their date and result. The answers given in them are not kept there. Lessons finished before this was added are not there.
@@ -41,7 +41,7 @@ These pass their tests, but a player can use only part of them ([#1041](https://
 
 ## Seen in scripted play, not yet checked by a person
 Most of these come from automated play on 14 December 2026 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A person may find something different.
-- Difficulty (Supported, Standard, Hard) changes starting cash, crew morale thresholds and the cash bridge, but not breakdowns, order volume, due dates or supplier delay.
+- Difficulty (Supported, Standard, Hard) changes starting cash, the orders needed on time each shift, crew morale thresholds, the credit leaving customers get, how long announced problems last, and what happens when the cash runs out. It does not change breakdowns, order volume or the due dates of regular orders.
 - Shift events become rare after the third or fourth shift for a competent player.
 - Maintenance work orders need someone with the maintenance role, and an ordinary campaign cannot hire one yet. The page says so and does not offer them.
 - Closing the game during a quarter or year in the market loses that round. The market reopens at the end of the last finished one ([#166](https://github.com/02perstack/under-new-management/issues/166)).

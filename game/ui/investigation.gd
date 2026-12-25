@@ -11,8 +11,11 @@ const L=preload("res://game/ui/localization.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const OperationsUI=preload("res://game/ui/operations_ui.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
 const Delegation=preload("res://game/sim/delegation.gd")
 const PublicCrisis=preload("res://game/sim/public_crisis.gd")
+const Circuit=preload("res://game/sim/industry_campaign.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
 const ACTION_NAMES={"service":"service the machine","stop_work":"resume or stop work"}
 
 ## Alert categories, most urgent first. Each row reads "! <Category> · <entity> · <issue>".
@@ -27,6 +30,9 @@ static func alerts(game) -> Array[Dictionary]:
 		if issue.is_empty(): continue
 		var category: String="Equipment"
 		if issue=="Safety stop": category="Safety"
+		elif Circuit.clearing(model,model.s.stations[index]):
+			category="Quality"
+			issue="Line clearance"
 		elif issue=="Assignment interrupted": category="Staffing"
 		found.append({"category":category,"entity":"machine","index":index,"issue":issue,"name":model.station_name(model.s.stations[index])})
 	for index in model.s.workers.size():
@@ -36,8 +42,10 @@ static func alerts(game) -> Array[Dictionary]:
 		if not notice.is_empty() and not notice.has("commitment"): found.append({"category":"Staffing","entity":"person","index":index,"issue":"Handed in notice","name":str(worker.name)})
 		if not model.worker_incident_active(worker): continue
 		found.append({"category":"Staffing","entity":"person","index":index,"issue":"Unavailable","name":str(worker.name)})
+	for row in Capital.waiting(model): found.append({"category":"Equipment","entity":"project","index":row[0],"issue":row[1],"name":str(model.s.capital.projects[row[0]].id)})
+	var forecast: Dictionary={}
 	for job in model.s.jobs:
-		var issue: String=alert_issue(game,job)
+		var issue: String=alert_issue(game,job,forecast)
 		var category: String={"Materials":"Stock","Material held":"Quality","Rework":"Quality","Overdue":"Delivery","At risk":"Delivery"}.get(issue,"")
 		if category.is_empty(): continue
 		found.append({"category":category,"entity":entity_for_job(job),"index":int(job.id),"issue":issue,"name":str(job.name)})
@@ -52,14 +60,29 @@ static func alerts(game) -> Array[Dictionary]:
 static func no_alerts(model) -> String:
 	return "Orders short of material are left out until you settle the claim." if model.ClaimWalk.active(model) else "No stoppages or risks right now."
 
-## #1213: the order's issue, or "At risk" for a customer promise due within the warning window.
-static func alert_issue(game, job: Dictionary) -> String:
+## #1213: the order's issue, or "At risk" for a customer promise due within the warning window that the forecast misses.
+static func alert_issue(game, job: Dictionary, forecast: Dictionary) -> String:
 	var issue: String=game.order_issue(job)
-	if issue.is_empty() and not job.has("component_for") and at_risk(game.model,job): return "At risk"
+	if issue.is_empty() and not job.has("component_for") and at_risk(game.model,job,forecast): return "At risk"
 	return issue
 
-static func at_risk(model, job: Dictionary) -> bool:
-	return job.status not in ["Delivered","Scheduled","Component ready","Consumed","In transit"] and job.due>=model.s.minute and job.due-model.s.minute<=30
+## The forecast counts machine minutes only; this is what an order loses to walking at each step.
+## shortcut: about the mean per step over one untouched campaign shift, measure again for a much larger floor.
+const WALK_MINUTES=8
+
+## G-029: soon due is not at risk. It is when something stops the order, or when the forecast ends after the promise.
+## `forecast` is order id -> finish; a caller with many orders passes one dictionary, filled on the first need.
+static func at_risk(model, job: Dictionary, forecast: Dictionary) -> bool:
+	if job.status in ["Delivered","Scheduled","Component ready","Consumed","In transit"] or job.due<model.s.minute or job.due-model.s.minute>30: return false
+	var steps: Array=model.remaining_operations(job)
+	if not blocked_reason(model,job).is_empty() or steps.any(func(step): return Insights.blockage(model,int(step))!=""): return true
+	if forecast.is_empty(): for row in Daily.estimate(model): forecast[int(row.id)]=int(row.finish)
+	var done: int=0 # the forecast counts a step in hand from its start; take off the walk and the work already behind it
+	for worker in model.s.workers:
+		if int(worker.job)!=int(job.id): continue
+		done=WALK_MINUTES-worker.path.size()
+		if worker.task=="Processing": done+=model.station_processing_time(model.s.stations[int(worker.station)],job)-int(worker.remaining)
+	return int(forecast.get(int(job.id),0))+WALK_MINUTES*steps.size()-done>int(job.due)
 
 static func alert_label(alert: Dictionary) -> String:
 	return "! %s · %s · %s" % [L.t(alert.category),alert_name(alert),L.t(alert.issue)]
@@ -89,6 +112,7 @@ static func machine_card(game, index: int) -> Dictionary:
 	var station: Dictionary=model.s.stations[index]
 	var result: Dictionary=blank(L.t("MACHINE"),L.dynamic(model.station_name(station)))
 	var issue: String=game.machine_issue(index)
+	if issue in ["Offline","Assignment interrupted"] and Circuit.clearing(model,station): issue="Line clearance"
 	var activity: String=model.station_activity(index)
 	result.stalled=not issue.is_empty()
 	result.status=L.t(issue if result.stalled else activity)
@@ -106,12 +130,16 @@ static func machine_card(game, index: int) -> Dictionary:
 			result.owner=L.t("You (owner) review the stop; work resumes after the control is verified.")
 			result.responses.append({"label":L.t("Review safety stop"),"action":func(): game.show_safety_incidents(index),"navigate":true})
 		"Repair needed","Offline":
-			result.cause=L.t("Broken down. A spare part and a repair are needed before work resumes.") if issue=="Repair needed" else L.t("Scheduled outage or commissioning. The machine is not available.")
-			if model.s.has("supply"):
+			result.cause=L.t("Broken down. A spare part and a repair are needed before work resumes.") if issue=="Repair needed" else L.dynamic(model.outage_text(station))
+			if issue=="Offline" and not station.has("holds"): result.owner=L.t("There is nothing to approve. Until it is back, give people work at the other machines, and check which promises it delays.")
+			elif model.s.has("supply"):
 				result.owner=L.t("Maintenance repairs it; you approve the spare part and the repair.")
 				result.responses.append({"label":L.t("Open maintenance and repair"),"action":func(): OperationsUI.maintenance_report(game,index),"navigate":true})
 			else:
 				result.owner=L.t("A maintenance technician restores this machine. No repair action is available in this mode.")
+		"Line clearance":
+			result.cause=L.t(Circuit.CLEARANCE)
+			result.owner=L.t("Nobody needs to act. The line starts again when the clearance ends.")
 		"Output blocked":
 			result.cause=L.dynamic(model.reason(model.s.jobs[affected])) if affected>=0 else L.t(issue)
 			result.owner=L.t("You (owner) clear downstream space or add output buffer.")
@@ -127,17 +155,15 @@ static func machine_card(game, index: int) -> Dictionary:
 				game.investigate("machine",index),"navigate":false})
 		"Assignment interrupted":
 			result.cause=L.dynamic(model.reason(model.s.jobs[affected])) if affected>=0 else L.t(issue)
-			result.owner=L.t("You (owner) assign qualified cover.")
-			result.responses.append({"label":L.t("Assign qualified cover"),"action":func():
-				game.set_status(model.handover_incident(index))
-				game.investigate("machine",index),"navigate":false})
+			offer_cover(game,result,index,func(): game.investigate("machine",index))
 			if station.busy>=0: result.related.append({"label":L.f("Inspect %s",str(model.s.workers[station.busy].name)),"entity":"person","index":station.busy})
 		_:
 			result.cause=L.f("No stoppage. %s.",L.t(activity))
 			result.owner=L.t("No action needed.")
-	result.evidence.append(L.f("%d processing minutes",int(station.worked)))
+	# Only what bears on the stop: how long the machine has worked or worn says nothing about a fault with another cause.
+	if not result.stalled: result.evidence.append(L.f("%d processing minutes",int(station.worked)))
 	result.evidence.append(L.f("%d waiting in queue",waiting.size()))
-	if model.s.has("supply"): result.evidence.append(L.f("Wear %dm · slows at %dm",[int(station.get("wear",0)),int(model.SERVICE_INTERVAL)]))
+	if model.s.has("supply") and (not result.stalled or issue=="Repair needed"): result.evidence.append(L.f("Wear %dm · slows at %dm",[int(station.get("wear",0)),int(model.SERVICE_INTERVAL)]))
 	var step: Dictionary=Delegation.next_step(model,index,issue)
 	if not step.is_empty():
 		if step.who.is_empty(): result.evidence.append(L.f("Next step · no %s is acting. Escalate to the owner.",L.t(step.title)))
@@ -158,7 +184,7 @@ static func job_card(game, id: int) -> Dictionary:
 	var job: Dictionary=model.s.jobs[id]
 	var entity: String=entity_for_job(job)
 	var result: Dictionary=blank(L.t("BATCH" if entity=="batch" else "ORDER"),"#%02d %s" % [id+1,L.dynamic(str(job.name))])
-	var issue: String=alert_issue(game,job)
+	var issue: String=alert_issue(game,job,{})
 	result.stalled=not issue.is_empty()
 	result.status=L.t(issue if result.stalled else str(job.status))
 	result.cause=L.dynamic(model.reason(job))
@@ -236,12 +262,10 @@ static func person_card(game, index: int) -> Dictionary:
 	var skills: Array=[]
 	for kind in worker.get("skills",[]): skills.append(L.t(model.TYPES[kind]))
 	if not skills.is_empty(): result.evidence.append(L.f("Skills · %s",", ".join(skills)))
-	result.owner=L.t("You (owner) assign qualified cover.") if result.stalled else (L.t("No action needed.") if leaving.is_empty() else L.f("You can talk to %s.",str(worker.name)))
-	if result.stalled and int(worker.get("station",-1))>=0:
-		var station: int=worker.station
-		result.responses.append({"label":L.t("Assign qualified cover"),"action":func():
-			game.set_status(model.handover_incident(station))
-			game.investigate("person",index),"navigate":false})
+	result.owner=L.t("No action needed.") if leaving.is_empty() else L.f("You can talk to %s.",str(worker.name))
+	if result.stalled:
+		if int(worker.get("station",-1))>=0: offer_cover(game,result,int(worker.station),func(): game.investigate("person",index))
+		else: result.owner=L.t("No work is waiting for this person.")
 	result.responses.append({"label":L.f("Talk to %s",str(worker.name)),"action":func(): game.talk_to_worker(index),"navigate":true})
 	result.responses.append({"label":L.t("Open crew file"),"action":func(): game.open_people(index),"navigate":true})
 	add_promise(game,result)
@@ -257,6 +281,17 @@ static func person_card(game, index: int) -> Dictionary:
 	if machine>=0:
 		result.related.append({"label":L.f("Inspect machine · %s",L.dynamic(model.station_name(model.s.stations[machine]))),"entity":"machine","index":machine})
 	return result
+
+## Cover is offered only when somebody can take it (G-052); otherwise the card says why nobody can.
+static func offer_cover(game, result: Dictionary, station: int, again: Callable) -> void:
+	var cover: Dictionary=game.model.cover_for(station)
+	if cover.has("refusal"):
+		result.owner=L.dynamic(cover.refusal)
+		return
+	result.owner=L.f("You can hand the work over. %s is qualified and free.",str(game.model.s.workers[cover.worker].name))
+	result.responses.append({"label":L.t("Assign qualified cover"),"action":func():
+		game.set_status(game.model.handover_incident(station))
+		again.call(),"navigate":false})
 
 ## The earliest-due open customer order that still needs this kind of machine (-1 when none), so a
 ## stopped machine with an empty queue still names the promise it puts at risk.
@@ -286,12 +321,12 @@ static func due_text(model, job: Dictionary) -> String:
 	var left: int=int(job.due)-int(model.s.minute)
 	return L.f("due in %s",L.duration(left)) if left>=0 else L.f("overdue by %s",L.duration(-left))
 
-## Risk of a customer promise as text: Late, At risk (due within 30 minutes and not dispatched),
+## Risk of a customer promise as text: Late, At risk (due within 30 minutes and forecast to miss it),
 ## On track, or Delivered.
 static func risk(model, job: Dictionary) -> String:
 	if job.status=="Delivered": return L.t("Delivered")
 	if job.due<model.s.minute: return L.t("Late")
-	if job.status!="In transit" and job.due-model.s.minute<=30: return L.t("At risk")
+	if at_risk(model,job,{}): return L.t("At risk")
 	var waiting: String=blocked_reason(model,job)
 	if not waiting.is_empty(): return L.t(waiting)
 	return L.t("On track")

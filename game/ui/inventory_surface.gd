@@ -39,6 +39,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 ## only; they restart after a load. The ledger and the rules are saved with the game.
 
 const Model=preload("res://game/sim/simulation.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
 const WRITE_OFF_REASONS=["Damaged","Unrecorded use","Lost or stolen","Cause unknown"]
 const Ledger=preload("res://game/sim/inventory_policy.gd")
 const LoadPlan=preload("res://game/sim/load_plan.gd")
@@ -55,6 +56,7 @@ const Vsm=preload("res://game/sim/value_stream.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
+const Status=preload("res://game/ui/status_vocabulary.gd")
 
 const PITCHES=[2,4,6,8]
 const TARGETS=[0,6,12,24]
@@ -188,7 +190,8 @@ func station_state(index: int) -> String:
 func sample_stations() -> void:
 	sampled+=1
 	for index in main.model.s.stations.size():
-		if not samples.has(index): samples[index]={"busy":0,"starved":0,"blocked":0,"unstaffed":0}
+		if not samples.has(index): samples[index]={"busy":0,"starved":0,"blocked":0,"unstaffed":0,"queued":0}
+		if waiting_for(int(main.model.s.stations[index].kind)): samples[index].queued+=1
 		var state: String=station_state(index)
 		if not state.is_empty(): samples[index][state]+=1
 
@@ -233,13 +236,25 @@ func diagnosis() -> Dictionary:
 	if sampled<1 or main.model.s.stations.is_empty(): return {}
 	var rows: Array=[]
 	for index in main.model.s.stations.size():
-		var seen: Dictionary=samples.get(index,{"busy":0,"starved":0,"blocked":0,"unstaffed":0})
-		rows.append({"id":station_label(index),"cell":main.model.s.stations[index].cell.duplicate(),"busy":seen.busy,"starved":seen.starved,"blocked":seen.blocked,"unstaffed":seen.unstaffed})
+		var seen: Dictionary=samples.get(index,{"busy":0,"starved":0,"blocked":0,"unstaffed":0,"queued":0})
+		rows.append({"id":station_label(index),"cell":main.model.s.stations[index].cell.duplicate(),"busy":seen.busy,"starved":seen.starved,"blocked":seen.blocked,"unstaffed":seen.unstaffed,"queued":seen.get("queued",sampled)})
 	var result: Dictionary=Rules.diagnose(rows,sampled)
 	for index in result.stations.size(): result.stations[index].index=index
 	for index in main.model.s.stations.size():
 		if station_label(index)==result.constraint.id: result.constraint.index=index
 	return result
+
+## T-008: the stage every page names as the constraint, {"kind","stage",...}: the measured one, or before anything is measured, the
+## one with the most committed work per machine.
+func limit() -> Dictionary:
+	var at: int=int(diagnosis().get("constraint",{}).get("index",-1))
+	if at<0: return Capital.constraint(main.model)
+	var kind: int=int(main.model.s.stations[at].kind)
+	return {"kind":kind,"stage":Model.TYPES[kind]}
+
+## True when this machine mostly stands for want of somebody who can run it.
+func lacks_people(index: int) -> bool:
+	return station_cause(index).get("cause","")=="qualification"
 
 func station_cause(index: int) -> Dictionary:
 	var result: Dictionary=diagnosis()
@@ -256,6 +271,9 @@ func inspector_lines(index: int) -> Array[String]:
 	if row.is_empty() or main.model.s.stations[index].get("broken",false): return lines # the breakdown is the cause, and the card says so
 	var result: Dictionary=diagnosis()
 	if row.constraint: lines.append(L.f("CONSTRAINT · %s",L.t(CAUSE_NAMES[result.constraint.cause])))
+	if row.cause=="qualification": lines.append(L.f("Work waits, but nobody free can run %s. Open Crew and teach somebody.",L.t(Model.TYPES[int(main.model.s.stations[index].kind)])))
+	elif row.constraint: pass
+	elif result.constraint.cause=="travel" and row.cause in ["starved","capacity","idle"]: lines.append(L.t("No work waits here. The time goes into walking and carrying."))
 	else: lines.append(L.f("Cause · %s",L.t(CAUSE_NAMES.get(row.cause,row.cause))))
 	lines.append(L.dynamic(result.constraint.text) if row.constraint else L.dynamic(row.text))
 	return lines
@@ -878,7 +896,7 @@ func order_lines(po: int) -> Array[String]:
 	if not status.jobs.is_empty():
 		var linked: Array=status.jobs.map(func(ref):
 			var job: Dictionary=live_job(ref)
-			return ref if job.is_empty() else "%s (%s, %s)" % [ref,L.job(job.name),L.f("due %d",int(job.due))])
+			return ref if job.is_empty() else "%s (%s, %s)" % [ref,L.job(job.name),L.f("due minute %d",int(job.due))])
 		lines.append("    "+L.f("Feeds %s",", ".join(linked)))
 	var flags: Array=status.flags.duplicate()
 	if line.status=="open" and int(status.outstanding)>0 and minute()>int(line.window[1]) and "late" not in flags: flags.append("late")
@@ -896,9 +914,11 @@ func lot_line(entry: Dictionary) -> String:
 
 # ---------------------------------------------------------------- clipboard pages
 
-func page_start(kind: String) -> void:
+## `title` heads the page when its look (`kind`) belongs to more than one page (G-182: the room has the name of its door).
+func page_start(kind: String, title: String="") -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style(kind)
+	if not title.is_empty(): main.session_panels.report_header.text=L.t(title)
 	shown_state=main.model.s.hash()
 
 func open_page(show: Callable) -> void:
@@ -952,7 +972,7 @@ func tracked(issue: String, success: String) -> String:
 ## The INVENTORY LEDGER clipboard; with a zone, that zone's inspector (its lots and actions) first.
 ## inventory_surface.gd:show_ledger
 func show_ledger(focus_zone: String="") -> void:
-	page_start("STOCK TERMINAL")
+	page_start("STOCK TERMINAL","INVENTORY LEDGER")
 	if not has_ledger():
 		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
 		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
@@ -1444,7 +1464,7 @@ func truck_text(row: Dictionary) -> String:
 
 ## inventory_surface.gd:show_dock
 func show_dock() -> void:
-	page_start("DOCK TERMINAL")
+	page_start("DOCK TERMINAL","DOCK APPOINTMENTS")
 	if not has_ledger():
 		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
 		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
@@ -1616,7 +1636,7 @@ func likely_lines() -> Array[String]:
 	for job in forecast.s.jobs:
 		if int(job.id)>=main.model.s.jobs.size() or job.has("component_for"): continue
 		if rule_status(main.model.s.jobs[int(job.id)])=="done": continue
-		if int(job.finished)<0: lines.append("  "+L.f("%s: not delivered by minute %d, due %d",[job_ref(job),int(forecast.s.minute),int(job.due)]))
+		if int(job.finished)<0: lines.append("  "+L.f("%s: not delivered by minute %d, due minute %d",[job_ref(job),int(forecast.s.minute),int(job.due)]))
 		elif int(job.finished)>int(job.due): lines.append("  "+L.f("%s: delivered at minute %d, %d min late",[job_ref(job),int(job.finished),int(job.finished)-int(job.due)]))
 		else: lines.append("  "+L.f("%s: delivered at minute %d, on time",[job_ref(job),int(job.finished)]))
 	return lines
@@ -1635,21 +1655,11 @@ func show_rules() -> void:
 	lines.append(L.f("Assignment · %s",L.t(ASSIGNMENT_NAMES[current.assignment])))
 	lines.append("  "+L.f("Who takes it: %s",made.assignee if not made.assignee.is_empty() else L.t("no one yet")))
 	main.report_dialogs.report_link(L.f("Change release rule (now %s)",release_name),func(): act(set_rule("release",cycle(Rules.RELEASE_RULES,current.release.kind),2),show_rules))
-	var policy: Dictionary=current.get("policy",Policy.default_policy())
-	lines.append(L.f("Release policy · %s",L.t(Policy.label(policy))))
-	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
-	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
-		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
-	if policy.kind=="paced":
-		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
-		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
-		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
-		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.dynamic(station.name),int(station.blocked),int(station.starved)]))
-		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
-		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_rules))
-	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))
 	main.report_dialogs.report_link(L.f("Change dispatch rule (now %s)",L.t(DISPATCH_NAMES[current.dispatch])),func(): act(set_rule("dispatch",cycle(Rules.DISPATCH_RULES,current.dispatch)),show_rules))
 	main.report_dialogs.report_link(L.f("Change assignment rule (now %s)",L.t(ASSIGNMENT_NAMES[current.assignment])),func(): act(set_rule("assignment",cycle(Rules.ASSIGNMENT_RULES,current.assignment)),show_rules))
+	var policy: Dictionary=current.get("policy",Policy.default_policy())
+	if policy.kind!="push": lines.append(L.f("Release policy · %s",L.t(Policy.label(policy))))
+	main.report_dialogs.report_link(L.t("Release policy: a worked example"),show_policy)
 	lines.append("")
 	lines.append(L.t("CAPACITY PLAN · machines, people, purchased material and shifts"))
 	var plan: Dictionary=capacity_plan()
@@ -1657,12 +1667,31 @@ func show_rules() -> void:
 	lines.append("  "+L.f("Earliest possible times. Not counted: walking, carrying, the work-in-progress limit (%d) and disruptions.",int(main.model.s.cap)))
 	for row in plan.get("jobs",[]):
 		if int(row.late)>0: lines.append("  "+L.dynamic(row.text))
-		else: lines.append("  "+L.f("%s: earliest minute %d, due %d",[row.id,int(row.finish),int(live_job(row.id).get("due",0))]))
+		else: lines.append("  "+L.f("%s: ready at minute %d at the earliest, due minute %d",[row.id,int(row.finish),int(live_job(row.id).get("due",0))]))
 	for reason in plan.get("skipped",[]): lines.append("  "+reason)
 	for id in plan.get("unplaced",[]): lines.append("  "+L.f("%s: no one qualified is available long enough in the shifts ahead.",[id]))
 	lines.append("")
 	lines.append_array(likely_lines())
 	main.report_dialogs.report_link(L.t("Constraint and flow"),show_flow)
+	main.report_text.text="\n".join(lines)
+
+## G-183: the release policies on a small example of their own, away from the player's orders.
+func show_policy() -> void:
+	page_start("SCHEDULING RULES")
+	var policy: Dictionary=rules().get("policy",Policy.default_policy())
+	var lines: Array[String]=[L.f("Release policy · %s",L.t(Policy.label(policy)))]
+	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
+	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
+		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at minute %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
+	if policy.kind=="paced":
+		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
+		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
+		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at minute %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
+		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.dynamic(station.name),int(station.blocked),int(station.starved)]))
+		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
+		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_policy))
+	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_policy))
+	main.report_dialogs.report_link(L.t("Back to scheduling rules"),show_rules)
 	main.report_text.text="\n".join(lines)
 
 # ---------------------------------------------------------------- constraint and timed flow (PX-064, PX-067)
@@ -1686,7 +1715,7 @@ func flow_report(horizon: int=-1) -> Dictionary:
 
 ## inventory_surface.gd:show_flow
 func show_flow() -> void:
-	page_start("MACHINE BOARD")
+	page_start("MACHINE BOARD","CONSTRAINT AND FLOW")
 	var lines: Array[String]=[L.t("CONSTRAINT")]
 	var result: Dictionary=diagnosis()
 	if result.is_empty(): lines.append("  "+L.t("Run the shift to measure each machine."))
@@ -1694,9 +1723,10 @@ func show_flow() -> void:
 		lines.append("  "+L.dynamic(result.constraint.text))
 		for row in result.stations:
 			var seen: Dictionary=samples.get(int(row.index),{})
-			lines.append("  "+L.dynamic(row.text)+" "+L.f("[busy %d · starved %d · blocked %d · no qualified operator %d of %d min]",[int(seen.get("busy",0)),int(seen.get("starved",0)),int(seen.get("blocked",0)),int(seen.get("unstaffed",0)),sampled]))
+			var number: String=Status.twin_number(main.model,int(row.index))
+			lines.append("  "+(number.strip_edges()+" · " if not number.is_empty() else "")+L.dynamic(row.text)+" "+L.f("[busy %d · starved %d · blocked %d · no qualified operator %d of %d min]",[int(seen.get("busy",0)),int(seen.get("starved",0)),int(seen.get("blocked",0)),int(seen.get("unstaffed",0)),sampled]))
 			var index: int=int(row.index)
-			main.report_dialogs.report_link(L.f("Show %s on the floor",row.id),func(): show_station(index))
+			main.report_dialogs.report_link(L.f("Show %s on the floor",L.dynamic(row.id)+number),func(): show_station(index))
 	lines.append("")
 	var report: Dictionary=flow_report()
 	lines.append(L.f("TIMED FLOW · horizon minute %d",int(report.horizon)))
@@ -1721,8 +1751,8 @@ func show_flow() -> void:
 	main.report_text.text="\n".join(lines)
 
 func open_method(text: String) -> void:
-	page_start("MACHINE BOARD")
-	main.report_dialogs.report_link(L.t("Back to the machine board"),show_flow)
+	page_start("MACHINE BOARD","CONSTRAINT AND FLOW")
+	main.report_dialogs.report_link(L.t("Back to constraint and flow"),show_flow)
 	main.report_text.text=text
 
 ## inventory_surface.gd:toc_rows

@@ -222,6 +222,43 @@
 						},
 						"tolerance": 10
 					}
+				],
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Break-even: what the units earn against the fixed costs",
+							"es": "Punto de equilibrio: lo que aportan las unidades frente a los costes fijos"
+						},
+						"x": {
+							"en": "Units a month",
+							"es": "Unidades al mes"
+						},
+						"y": {
+							"en": "Contribution ($)",
+							"es": "Contribución ($)"
+						},
+						"value": {
+							"item": "cm_unit",
+							"times": [
+								0,
+								600,
+								1200,
+								1800,
+								2400,
+								3000
+							]
+						},
+						"lines": [
+							{
+								"name": {
+									"en": "Fixed costs",
+									"es": "Costes fijos"
+								},
+								"at": 20000
+							}
+						]
+					}
 				]
 			}
 		},
@@ -427,6 +464,43 @@
 									"en": "200 covers the profit only. The fixed costs must be paid first.",
 									"es": "200 cubre solo la ganancia. Antes hay que pagar los costos fijos."
 								}
+							}
+						]
+					}
+				],
+				"charts": [
+					{
+						"kind": "line",
+						"title": {
+							"en": "Break-even: what the units earn against the fixed costs",
+							"es": "Punto de equilibrio: lo que aportan las unidades frente a los costes fijos"
+						},
+						"x": {
+							"en": "Birdbaths a month",
+							"es": "Bebederos al mes"
+						},
+						"y": {
+							"en": "Contribution ($)",
+							"es": "Contribución ($)"
+						},
+						"value": {
+							"item": "cm",
+							"times": [
+								0,
+								75,
+								150,
+								300,
+								375,
+								450
+							]
+						},
+						"lines": [
+							{
+								"name": {
+									"en": "Fixed costs",
+									"es": "Costes fijos"
+								},
+								"at": 18000
 							}
 						]
 					}

@@ -1,13 +1,13 @@
 extends RefCounted
-## Screen illustrations (PX-029): one illustration each for the title, campaign, Sandbox and Review
+## Screen illustrations (PX-029): one illustration each for the title, Sandbox and Review
 ## screens, drawn from the same UiTheme tokens and the same frame so they read as one UI system while each one
-## signals its purpose through composition (title: a factory and a conveyor loop, campaign: a map of plots and
-## a route, Sandbox: a blueprint grid with a ghost footprint, Review: a chart and a tick). Layers are plain
+## signals its purpose through composition (title: a factory and a conveyor loop,
+## Sandbox: a blueprint grid with a ghost footprint, Review: a chart and a tick). Layers are plain
 ## data in unit coordinates (0..1 of the target rectangle) so tests can compare them. The screens themselves
 ## are wired by main.gd/shell.gd.
 
 const UiTheme=preload("res://game/ui/ui_theme.gd")
-const KINDS=["title","campaign","sandbox","review"]
+const KINDS=["title","sandbox","review"]
 ## Tokens an illustration may use: UiTheme constants only, never ad-hoc colours.
 const TOKENS=["INK","TEAL","TEAL_DARK","TEAL_TINT","TANGERINE","PEACH","BUTTER","LEAF","SAND","PAPER","CREAM","STONE","CORAL","GROUND"]
 
@@ -44,16 +44,6 @@ static func layers(kind: String) -> Array:
 			out.append(poly([Vector2(0.5,0.56),Vector2(0.58,0.62),Vector2(0.5,0.68),Vector2(0.42,0.62)],"BUTTER"))
 			out.append(poly([Vector2(0.42,0.62),Vector2(0.5,0.68),Vector2(0.5,0.78),Vector2(0.42,0.72)],"TANGERINE"))
 			out.append(circle(Vector2(0.84,0.12),0.07,"BUTTER"))
-		"campaign":
-			out.append(rect(0,0,1,1,"GROUND"))
-			var sites: Array=[Vector2(0.17,0.56),Vector2(0.43,0.32),Vector2(0.76,0.40),Vector2(0.85,0.76)]
-			var plots: Array=["BUTTER","LEAF","STONE","PEACH"]
-			var roofs: Array=["TANGERINE","TEAL","TEAL_DARK","CORAL"]
-			for i in 3: out.append(line(sites[i],sites[i+1],"INK",2.0))
-			for i in sites.size():
-				var s: Vector2=sites[i]
-				out.append(poly([s+Vector2(0,-0.12),s+Vector2(0.11,0),s+Vector2(0,0.12),s+Vector2(-0.11,0)],plots[i]))
-				out.append(rect(s.x-0.04,s.y-0.08,0.08,0.07,roofs[i]))
 		"sandbox":
 			out.append(rect(0,0,1,1,"TEAL_TINT"))
 			for i in range(1,10):
@@ -87,7 +77,6 @@ static func frame() -> Array:
 static func focal(kind: String) -> Vector2:
 	match kind:
 		"title": return Vector2(0.5,0.68)
-		"campaign": return Vector2(0.43,0.32)
 		"sandbox": return Vector2(0.5,0.42)
 		"review": return Vector2(0.84,0.30)
 	return Vector2(0.5,0.5)

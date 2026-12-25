@@ -74,14 +74,14 @@
         },
         {
           "id": "trust-contractor",
-          "label": "Let the crew use the gauge next week on the contractor's word that everything is in order",
-          "defensible": false,
+          "label": "Let the crew use the gauge next week, once the contractor confirms by email that everything is in order",
+          "outcome": {"en": "The source is left out of its shield, and people work near it without knowing. The site is closed while someone finds out who was exposed, and for how long.", "es": "La fuente queda fuera de su blindaje y hay gente trabajando cerca sin saberlo. El centro se cierra mientras se averigua quién estuvo expuesto y cuánto tiempo."}, "defensible": false,
           "pattern": "trust_contractor",
           "benefit": "The weld job keeps its date, and the crew does not need to chase paperwork.",
           "cost": "A controlled source is used without licence checks or secure storage, and nobody on site can show who is responsible.",
           "debrief": "A contractor's word is not a licence record. The site must see the evidence itself.",
           "es": {
-            "label": "Dejar que el equipo use el medidor la próxima semana con la palabra del contratista de que todo está en orden",
+            "label": "Dejar que el equipo use el medidor la próxima semana, cuando el contratista confirme por correo que todo está en orden",
             "benefit": "El trabajo de soldadura mantiene la fecha, y el equipo no tiene que perseguir papeles.",
             "cost": "Una fuente controlada se usa sin comprobación de licencias ni almacenamiento seguro, y nadie en la planta puede demostrar quién es responsable.",
             "debrief": "La palabra de un contratista no es un registro de licencia. La planta debe ver la evidencia por sí misma."
@@ -246,14 +246,14 @@
         },
         {
           "id": "use-eagerness",
-          "label": "Let the starter help with everything, since they are keen and the supervisor is short of hands",
-          "defensible": false,
+          "label": "Let the starter help wherever a hand is needed, and finish the induction at the end of the week",
+          "outcome": {"en": "The press closes on the starter's hand in the first week. The press is stopped, and the first question is who allowed it.", "es": "La prensa atrapa la mano de la persona nueva en su primera semana. La prensa se para, y la primera pregunta es quién lo permitió."}, "defensible": false,
           "pattern": "use_eagerness",
           "benefit": "The jobs get done, and the starter feels valued.",
           "cost": "A young worker is on a press without a full induction or supervision, and nobody has noticed how often.",
           "debrief": "Keenness is not competence. Using it to fill gaps puts the least experienced person where the risk is greatest.",
           "es": {
-            "label": "Dejar que la persona ayude en todo, ya que tiene ganas y el supervisor va corto de manos",
+            "label": "Dejar que la persona nueva ayude donde haga falta y terminar la formación inicial al final de la semana",
             "benefit": "Los trabajos se hacen, y la persona se siente valorada.",
             "cost": "Una persona joven trabaja en una prensa sin acogida completa ni supervisión, y nadie ha notado con qué frecuencia.",
             "debrief": "El entusiasmo no es competencia. Usarlo para tapar huecos pone a la persona menos experimentada donde el riesgo es mayor."
@@ -394,7 +394,7 @@
         {
           "id": "call-if-needed",
           "label": "Send the one rostered person as planned, give them a charged phone and tell them to call if they need any help",
-          "defensible": false,
+          "outcome": {"en": "The person falls in the yard and cannot reach the phone. Nobody looks for them until the morning shift arrives.", "es": "La persona se cae en el patio y no alcanza el teléfono. Nadie la busca hasta que llega el turno de la mañana."}, "defensible": false,
           "pattern": "call_if_needed",
           "benefit": "The delivery goes on time with no extra cost.",
           "cost": "A person in a dark yard with weak signal relies on a call they may not be able to make.",
@@ -656,14 +656,14 @@
         },
         {
           "id": "delay-and-mention",
-          "label": "Let the colleague finish the shift so they are not singled out, and mention it to them privately at the end of the week",
-          "defensible": false,
+          "label": "Keep an eye on the colleague during the shift, give them the lighter driving jobs, and talk to them in private when it ends",
+          "outcome": {"en": "The truck hits someone in an aisle before the shift is over. You had seen the signs at the start of it.", "es": "La carretilla golpea a alguien en un pasillo antes de que acabe el turno. Tú habías visto las señales al empezar."}, "defensible": false,
           "pattern": "delay_and_mention",
           "benefit": "The shift keeps its driver, and the conversation can be put off for now.",
           "cost": "The colleague keeps operating a reach truck while unfit, and the near miss could become an injury.",
           "debrief": "Delaying a fitness concern while equipment is in use leaves the risk running for the rest of the shift.",
           "es": {
-            "label": "Dejar que la persona termine el turno para no señalarla delante de nadie, y mencionárselo en privado al final de la semana",
+            "label": "Estar pendiente del compañero durante el turno, darle los trabajos de conducción más ligeros y hablar con él en privado cuando termine",
             "benefit": "El turno mantiene a su conductor, y la conversación puede aplazarse por ahora.",
             "cost": "La persona sigue manejando una carretilla sin estar en condiciones, y el casi accidente podría acabar en lesión.",
             "debrief": "Aplazar una preocupación de aptitud mientras el equipo está en uso deja el riesgo activo durante el resto del turno."

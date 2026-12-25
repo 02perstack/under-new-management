@@ -4,6 +4,7 @@ const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const Units=preload("res://game/sim/units.gd")
 const InheritedOpening=preload("res://game/sim/inherited_opening.gd")
 const Checks=preload("res://game/sim/programme_checks.gd")
+const Catalog=preload("res://game/sim/product_catalog.gd")
 
 const SECTORS=["fabrication","electrical","industrial"]
 const FINALE="finale"
@@ -40,6 +41,8 @@ const BRIDGES={
 	"industrial":"The business is no longer small enough for you to remember every promise. The people running it need a reliable way to know what is next.",
 	"finale":"The district needs the replacement drive. The regular customers haven't stopped needing theirs.",
 }
+## G-085: the dilemma (Training/cases/dilemmas.json) each chapter offers in the evening. It plays on a floor of its own.
+const DILEMMAS={"fabrication":"time-that-was-promised","electrical":"a-fair-process","industrial":"a-suppliers-gift","finale":"a-fault-already-delivered"}
 ## Delivered but the chapter's role was not exercised: say so plainly, without a competence claim.
 const UNEVIDENCED="Delivered as promised. This chapter's responsibility was not evidenced this shift."
 ## #441: the programme, one workstation to the whole business. [step, title, what shows readiness]. A step is shown
@@ -47,8 +50,8 @@ const UNEVIDENCED="Delivered as promised. This chapter's responsibility was not 
 const PROGRAMME=[
 	["order","One order to its customer","Deliver a chapter's first order on time."],
 	["plan","Plan a workstation","Commit a commissioning project, then keep the chapter promise."],
-	["delegate","Lead a team","Delegate routine work within a limit at a daily meeting, then keep the chapter promise."],
-	["monitor","Follow up across the floor","Review a daily action against the floor, then keep the chapter promise."],
+	["delegate","Lead a team","Delegate routine work within a limit, have it carried out, then keep the chapter promise."],
+	["monitor","Follow up across the floor","Follow a daily action up until its trouble is gone, then keep the chapter promise."],
 	["approve","Run the business through a disruption","Record a GM decision in the district recovery, then keep its promise."],
 ]
 const MAX_MILESTONES=64
@@ -63,7 +66,7 @@ const FINAL_STAGE=[
 ]
 
 static func start(model, first_order: int) -> void:
-	model.s.business.chapters={"version":1,"current":{},"best":{},"finale_ready":false,"finished":false}
+	model.s.business.chapters={"version":1,"steps":Catalog.CRANE_CHAPTER,"current":{},"best":{},"finale_ready":false,"finished":false}
 	open_shift(model,first_order)
 
 static func enabled(model) -> bool:
@@ -97,6 +100,9 @@ static func open_shift(model, first_order: int) -> void:
 	mastery.name=definition[3]
 	mastery.due=model.shift_start()+(205 if kind==FINALE else 180+business.sector*10)
 	if kind==FINALE:
+		if int(business.get("difficulty",1))>0: # Supported forgives a costly start, so there the drive is enough
+			current.regular=first_order+2 # G-071: a regular customer counts too, not only the emergency drive
+			model.s.jobs[current.regular].due=model.shift_start()+200 # between the two drives, so it can be kept inside the shift
 		apply_finale_disruption(model,current)
 	model.trace_order(primary,"Chapter commitment: %s." % definition[0])
 	model.trace_order(mastery,"Optional mastery commitment: %s." % definition[0])
@@ -147,8 +153,9 @@ static func brief(model) -> Dictionary:
 	return {
 		"id":current.kind,"title":definition[0],"description":briefing,"bridge":BRIDGES[current.kind],
 		"primary_id":primary.id,"mastery_id":mastery.id,
-		"commitment":"Deliver %s by %s, with %d orders on time." % [
-			primary.name,model.clock_at(primary.due),model.delivery_target()],
+		"commitment":("Deliver %s by %s, with %d orders on time." % [
+			primary.name,model.clock_at(primary.due),model.delivery_target()]) if not current.has("regular") else "The district needs %s by %s and your regular customer needs %s by %s, with %d orders on time." % [
+			primary.name,model.clock_at(primary.due),model.s.jobs[current.regular].name,model.clock_at(model.s.jobs[current.regular].due),model.delivery_target()],
 		"mastery":mastery_goal,
 		# #1004: the parts of the English lines above, so a screen can compose them in the player's language.
 		"intro":definition[1],"plan":definition[4],"extra":briefing.trim_prefix(definition[1]+" "+definition[4]).strip_edges(),
@@ -163,7 +170,7 @@ static func result(model) -> Dictionary:
 	var current: Dictionary=model.s.business.chapters.current
 	var primary: Dictionary=model.s.jobs[current.first_order]
 	var secondary: Dictionary=model.s.jobs[current.first_order+1]
-	var fulfilled: bool=on_time(primary) and model.on_time()>=model.delivery_target() and model.s.cash>=model.s.business.get("bridge_due",0)
+	var fulfilled: bool=on_time(primary) and (not current.has("regular") or on_time(model.s.jobs[current.regular])) and model.on_time()>=model.delivery_target() and model.s.cash>=model.s.business.get("bridge_due",0)
 	var condition=mastery_condition(model,secondary)
 	var mastered: bool=fulfilled and on_time(secondary) and condition.met
 	var duty: Dictionary=responsibility(model)
@@ -185,10 +192,12 @@ static func trust_outlook(model) -> Dictionary:
 	var reasons: Array=[]
 	var kept: bool=model.on_time()>=target
 	if enabled(model):
-		var primary: Dictionary=model.s.jobs[business.chapters.current.first_order]
-		kept=kept and on_time(primary)
-		if primary.status=="Delivered" and not on_time(primary): reasons.append(["%s was late",[primary.name]])
-		elif primary.status!="Delivered" and (ended or model.s.minute>primary.due): reasons.append(["%s was not delivered on time",[primary.name]])
+		var current: Dictionary=business.chapters.current
+		for id in [current.first_order]+([current.regular] if current.has("regular") else []):
+			var promised: Dictionary=model.s.jobs[id]
+			kept=kept and on_time(promised)
+			if promised.status=="Delivered" and not on_time(promised): reasons.append(["%s was late",[promised.name]])
+			elif promised.status!="Delivered" and (ended or model.s.minute>promised.due): reasons.append(["%s was not delivered on time",[promised.name]])
 	if ended and model.on_time()<target: reasons.append(["%d of the %d orders you need were on time",[model.on_time(),target]])
 	if ended and enabled(model) and model.s.cash<business.get("bridge_due",0): reasons.append(["the cash does not cover the bridge loan",[]])
 	var state: String="missed" if not reasons.is_empty() else ("kept" if kept else "open")
@@ -252,7 +261,7 @@ static func finale_summary(model) -> String:
 	if not progress.finished: return ""
 	var record: Dictionary=progress.get("finale_record",{})
 	if record.is_empty(): return "District contract fulfilled. Continue running the business."
-	var summary: String="District contract %s on shift %d. Emergency drive delivered at minute %d, due at %d. Closed with %d on-time deliveries and $%d cash. The shop remains open." % [
+	var summary: String="District contract %s on shift %d. Emergency drive delivered at minute %d, due at minute %d. Closed with %d on-time deliveries and $%d cash. The shop remains open." % [
 		"mastered" if record.mastered else "fulfilled",record.shift,record.delivered_at,record.due,record.on_time,record.cash]
 	for line in record.get("conditions",[]): summary+=" "+str(line)
 	var outage: Dictionary=record.get("outage",{})
@@ -264,6 +273,15 @@ static func finale_summary(model) -> String:
 static func goal_met(model) -> bool:
 	return enabled(model) and model.shift_ended() and model.s.business.chapters.current.kind==FINALE and result(model).complete
 
+## G-067: the player has opened the first order of the sector that opened last.
+static func order_was_read(model) -> void:
+	model.s.business.expansion_record.read=true
+
+## G-085: each chapter's dilemma is offered until the player has listened to it.
+static func dilemma_was_heard(model, kind: String) -> void:
+	var heard: Array=model.s.business.chapters.get_or_add("heard",[])
+	if kind not in heard: heard.append(kind)
+
 static func valid_state(state: Dictionary) -> bool:
 	var business=state.get("business",{})
 	if not business is Dictionary: return false
@@ -272,6 +290,7 @@ static func valid_state(state: Dictionary) -> bool:
 	if not Units.whole(business.get("origin"),0,STAGES.size()-1): return false
 	var progress=business.chapters
 	if not progress is Dictionary or not Units.whole(progress.get("version"),1,1) or not progress.get("best") is Dictionary: return false
+	if progress.has("steps") and not Units.whole(progress.steps,Catalog.WIRED_CHAPTER,Catalog.CRANE_CHAPTER): return false
 	if not progress.get("finale_ready") is bool or not progress.get("finished") is bool: return false
 	if progress.has("finale_record"):
 		var record=progress.finale_record
@@ -293,6 +312,8 @@ static func valid_state(state: Dictionary) -> bool:
 	if progress.has("unlocks") and not valid_unlocks(progress.unlocks,int(business.shift)): return false
 	if progress.has("finale_record") and not progress.finale_record.get("outage",{}) is Dictionary: return false
 	if not Units.whole(current.get("first_order"),0,state.jobs.size()-2): return false
+	if current.has("regular") and (current.kind!=FINALE or not Units.whole(current.regular,0,state.jobs.size()-1)): return false
+	if progress.has("heard") and not (progress.heard is Array and progress.heard.size()<=DILEMMAS.size() and progress.heard.all(func(kind): return DILEMMAS.has(kind))): return false
 	if current.has("mastery_rule") and current.mastery_rule!=MASTERY_RULES[int(business.origin)]: return false
 	if current.kind==FINALE:
 		if sector!=2 or not progress.finale_ready or current.get("outage_minutes") not in [0,30,40]: return false
@@ -322,13 +343,13 @@ static func decision(model, verb: String) -> Dictionary:
 			met=not projects.is_empty()
 			evidence="%s planned: %s (%s)." % [projects.back().id,projects.back().capability,projects.back().option] if met else "No investment committed as a commissioning project."
 		"delegate":
-			var delegated: Array=actions.filter(func(action): return action.delegated)
+			var delegated: Array=actions.filter(func(action): return action.delegated and action.has("done_at")) # T-011: done, not only handed out
 			met=business.has("delegation_limit") and not delegated.is_empty()
-			evidence="%d action(s) delegated within a $%d limit." % [delegated.size(),int(business.get("delegation_limit",0))] if met else "No routine response delegated within a set limit."
+			evidence="%d delegated action(s) carried out within a $%d limit." % [delegated.size(),int(business.get("delegation_limit",0))] if met else "No delegated work has been carried out within a set limit."
 		"monitor":
-			var reviewed: Array=business.get("daily_actions",[]).filter(func(action): return action.state!="open")
+			var reviewed: Array=business.get("daily_actions",[]).filter(func(action): return action.state=="closed")
 			met=not reviewed.is_empty()
-			evidence="%d daily action(s) reviewed against the floor." % reviewed.size() if met else "No daily action reviewed."
+			evidence="%d daily action(s) followed up until the trouble was gone." % reviewed.size() if met else "No daily action has been followed up until the trouble was gone."
 		"approve":
 			var decided: Array=actions.filter(func(action): return action.requires_gm)
 			met=not decided.is_empty()
@@ -469,6 +490,8 @@ static func finale_conditions(model) -> Array:
 	var assembly: int=model.s.stations.filter(func(station): return int(station.kind)==1).size()
 	var proven: Array=model.s.get("capital",{}).get("projects",[]).filter(func(project): return project.state in ["proven","reviewed"])
 	if not proven.is_empty(): rows.append({"choice":"project","effect":"%s is proven in operation; %d Assembly machine(s) share the work." % [proven.back().id,assembly]})
+	elif model.s.get("capital",{}).get("projects",[]).any(func(project): return project.state=="proving"): # G-068: launched is not proven yet, and says so
+		rows.append({"choice":"project","effect":"%s is still in its trial and does not count yet; %d Assembly machine(s)." % [model.s.capital.projects.filter(func(project): return project.state=="proving").back().id,assembly]})
 	else: rows.append({"choice":"project","effect":"No commissioned capacity project; %d Assembly machine(s)." % assembly})
 	var late: int=0
 	for record in business.get("customer_delivery",{}).values(): late+=int(record.delivered)-int(record.on_time)

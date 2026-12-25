@@ -150,7 +150,9 @@ func run() -> void:
 	finish()
 	quit(1)
 
+var finished: bool=false
 func finish() -> void:
+	finished=true
 	# The profile is shared by later runs: leave the defaults behind.
 	var settings:=ConfigFile.new()
 	settings.load(Shell.SETTINGS_PATH)
@@ -162,6 +164,7 @@ func finish() -> void:
 	else: print("FAIL: %d of %d muted keyboard checks failed." % [failures.size(),checks])
 
 func _finalize() -> void:
+	if not finished and not quit_expected: push_error("The game quit before the journey ended, after %d checks: %s" % [checks,failures])
 	if quit_expected:
 		proved.append("ACC-2898 Quit asks first, Escape returns focus to Quit, confirming quits")
 		finish()
@@ -309,7 +312,7 @@ func spanish_journey(game) -> void:
 	await press(KEY_ENTER)
 	popup=game.game_menu.get_popup()
 	for step in 20:
-		if popup.get_focused_item()==0: break
+		if popup.get_focused_item()==popup.get_item_index(0): break
 		await press(KEY_DOWN)
 	await press(KEY_ENTER,3)
 	check(game.save_panel.visible and game.saving_slot,"Enter on Save opens the save panel")
@@ -344,13 +347,7 @@ func spanish_journey(game) -> void:
 		await press(KEY_ESCAPE,3)
 	check(shell.is_open(),"Escape reaches the pause menu")
 	if not await choose_text("Return to main menu"): return
-	for step in 30:
-		var owner: Control=active_window().gui_get_focus_owner()
-		if owner is Button and owner==active_window().get_ok_button(): break
-		key(KEY_TAB)
-		await process_frame
-	await press(KEY_ENTER,6)
-	check(shell.screen=="title","Return to main menu reaches the title after confirming")
+	check(active_window()==root and shell.screen=="title","G-012 Return to main menu asks nothing right after saving")
 	if not await choose_text("Continue"): return
 	check(not shell.is_open() and int(game.model.s.minute)==carried,"Continue resumes the saved floor at minute %d" % carried)
 	await review_by_keyboard(game)
@@ -365,6 +362,7 @@ func spanish_journey(game) -> void:
 		if shell.is_open(): break
 		await press(KEY_ESCAPE,3)
 	check(shell.is_open(),"Escape reaches the pause menu after the replay")
+	game.model.tick() # G-012: Quit asks only when a minute would be lost
 	if not await choose_text("Quit"): return
 	check(active_window() is ConfirmationDialog,"Quit asks first")
 	await press(KEY_ESCAPE,6)

@@ -1024,7 +1024,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No plan within budget that meets demand.",
@@ -1034,8 +1034,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Workable",
-							"es": "Viable"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Meets demand within budget.",
@@ -1057,8 +1057,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also records why each loss was chosen or left.",

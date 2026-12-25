@@ -12,6 +12,7 @@ const FloorPainter=preload("res://game/render/floor_painter.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const VehicleArt=preload("res://game/render/vehicle_art.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
+const SectorArt=preload("res://game/render/sector_art.gd")
 const Zones=preload("res://game/sim/planner_zones.gd")
 const Hazards=preload("res://game/sim/hazards.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
@@ -357,7 +358,18 @@ static func surroundings(model) -> Array:
 		var room_size: Vector2=(Vector2(bounds.size.y,bounds.size.x) if turned else bounds.size)*size*0.96
 		var scale: float=fitted(kind,room_size)
 		placed.append([kind,Transform3D(Basis(Vector3.UP,PI*0.5 if turned else 0.0).scaled(Vector3.ONE*scale),spot(bounds.get_center()-Vector2(0.5,0.5),size,0.01))])
+	for station in model.s.stations: # G-065: the clean floor round a wiring bench
+		if not SectorArt.wiring_area(model,station): continue
+		for tile in model.station_cells(station):
+			for y in range(-1,2):
+				for x in range(-1,2):
+					var near: Vector2i=model.cell_vec(tile)+Vector2i(x,y)
+					if model.floor_has(near) and not floors.has(near): floors[near]="cleanroom"
 	for cell in floors: lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+	var bay: Rect2=Rect2(SectorArt.CraneBay.bay(model.s)) # G-065
+	if bay.has_area():
+		var crane_scale: float=fitted("h07",bay.size*size)
+		placed.append(["h07",Transform3D(Basis.from_scale(Vector3.ONE*crane_scale),spot(bay.get_center()-Vector2(0.5,0.5),size,0.01))])
 	for link in model.s.get("links",[]):
 		var route: Array=link.get("route",[])
 		for index in range(1,route.size()):
@@ -519,9 +531,10 @@ static func walls(model) -> Array:
 
 # ------------------------------------------------------------------ drawing it
 
+var air:=Environment.new()
+
 func _init() -> void:
 	var world:=WorldEnvironment.new()
-	var air:=Environment.new()
 	air.background_mode=Environment.BG_COLOR
 	air.background_color=Color("b9cdc4")
 	air.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
@@ -561,16 +574,20 @@ func set_shadow_reach(metres: float) -> void:
 
 static func finish(id: String, metres: float) -> StandardMaterial3D:
 	var paint: StandardMaterial3D=load("%s/materials/%s/%s.tres" % [FOLDER,id,id]).duplicate()
-	if id=="slab": paint.albedo_color=Color("c2cbcf")  # the warm sun would turn grey concrete to sand
+	if id=="slab": paint.albedo_color=SLABS[0]  # the warm sun would turn grey concrete to sand
 	paint.uv1_triplanar=true
 	paint.uv1_world_triplanar=true
 	paint.uv1_scale=Vector3.ONE/metres
 	return paint
 
+## G-219: the floor finish (Model.set_factory_finish) as the 3D floor shows it: warm, cool and stone.
+const SLABS=[Color("c2cbcf"),Color("9dbdd0"),Color("cdbd9f")]
+
 ## Builds the site once and again only when its plan changes.
 func refresh_shell(model) -> void:
+	finish_cached("slab",5.0).albedo_color=SLABS[clampi(int(model.s.get("factory_finish",0)),0,SLABS.size()-1)]
 	var site: Dictionary=model.s.get("site",{})
-	var key: int=hash([model.site_width(),model.site_height(),site,model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0)])])
+	var key: int=hash([model.site_width(),model.site_height(),site,model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0),SectorArt.wiring_area(model,st)])])
 	if key==shell_key and shell!=null: return
 	shell_key=key
 	if shell!=null: shell.queue_free()
@@ -592,6 +609,7 @@ func refresh_shell(model) -> void:
 	for side in [-1.0,1.0]:  # the yard road at both ends, where the trucks stand
 		box(shell,Vector3(-tile*0.5-9.0 if side<0 else width-tile*0.5+9.0,-0.12,depth*0.5-tile*0.5),Vector3(18.0,0.1,depth+12.0),asphalt())
 	for wall in walls(model): add_wall(wall)
+	for station in model.s.stations: if SectorArt.wiring_area(model,station): add_bench_lamp(machine_stand(model,station,tile))
 	var groups: Dictionary={}
 	for piece in surroundings(model):
 		var side:=Vector2.ZERO
@@ -629,6 +647,21 @@ func box(parent: Node3D, at: Vector3, size: Vector3, paint: Material) -> MeshIns
 	parent.add_child(made)
 	return made
 
+## G-065: the lamp over a wiring bench: a post behind it, an arm and a shade that lights the bench.
+func add_bench_lamp(stand: Dictionary) -> void:
+	var back: Vector2=stand.middle-stand.front*0.45
+	var post: Vector3=spot(back,tile)
+	var over: Vector3=spot(stand.middle,tile)
+	box(shell,post+Vector3(0,1.2,0),Vector3(0.07,2.4,0.07),flat("lamp_post",Color("4a5557")))
+	box(shell,(post+over)*0.5+Vector3(0,2.4,0),Vector3(absf(over.x-post.x)+0.07,0.07,absf(over.z-post.z)+0.07),flat("lamp_post",Color("4a5557")))
+	box(shell,over+Vector3(0,2.3,0),Vector3(0.7,0.12,0.4),flat("lamp_shade",Color("e5c23a")))
+	var light:=OmniLight3D.new()
+	light.position=over+Vector3(0,2.1,0)
+	light.light_color=Color("fff0c4")
+	light.light_energy=1.6
+	light.omni_range=tile*2.2
+	shell.add_child(light)
+
 func add_wall(wall: Array) -> void:
 	var a: Vector2=wall[0]
 	var b: Vector2=wall[1]
@@ -639,6 +672,7 @@ func add_wall(wall: Array) -> void:
 	var holder:=Node3D.new()
 	shell.add_child(holder)
 	if not wall[3]:
+		shell_walls.append([holder,Vector2.ZERO,false]) # G-044: goes with Walls down, never for the camera's sake
 		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2))
 		return
 	shell_walls.append([holder,wall[2],false])
@@ -708,6 +742,10 @@ func scatter(id: String, spots: Array, parent: Node3D=null) -> void:
 	var pattern: Node3D=make(id)
 	if pattern==null: return
 	for part in pattern.find_children("*","MeshInstance3D",true,false):
+		if id.begins_with("world_"):
+			for surface in part.mesh.get_surface_count():
+				var glass: Material=part.mesh.surface_get_material(surface)
+				if glass is BaseMaterial3D and glass.resource_name.begins_with("Glazing") and glass not in windows: windows.append(glass)
 		var place: Transform3D=part.transform
 		var above: Node=part.get_parent()
 		while above!=pattern and above is Node3D:
@@ -737,12 +775,21 @@ func show_walls(mode: int, towards_camera: Vector2) -> void:
 		var near: bool=wall[1].dot(towards_camera)>=0.15
 		wall[0].visible=not near and (wall[2] or mode!=WallView.DOWN)
 
+## G-048: `dark` runs from 0 by day to 1 at night: the sky goes dark and the windows light up.
+var windows: Array=[]
+func set_night(dark: float) -> void:
+	air.background_color=Color("b9cdc4").lerp(Color("0d1626"),dark)
+	for glass in windows:
+		glass.emission_enabled=dark>=0.5
+		glass.emission=Color("ffd98a")
+		glass.emission_energy_multiplier=2.0
+
 var seen: Array=[]
 ## Looks at the simulation again when its minute, its model or something the player changed has moved on. True if it did.
 func follow(main, with_owner_hidden: bool=false) -> bool:
 	var model=main.model
 	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),
-		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY)])]
+		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY),model.s.get("factory_finish",0)])]
 	if now==seen: return false
 	seen=now
 	var owner: Dictionary={} if with_owner_hidden else {"owner":entry("crew_office",spot(Vector2(main.owner_pos),tile_m(model)),PI,1.0,"Look")}

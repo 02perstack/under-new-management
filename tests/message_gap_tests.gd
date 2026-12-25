@@ -33,7 +33,7 @@ func site_preview() -> void:
 	var preview: Dictionary=Placement.site_preview(model,"s00",cell)
 	var text: String=Placement.site_preview_text(preview)
 	check(model.s==before,"ACC-1440 previewing changes nothing")
-	check(preview.access==Vector2i(4,2) and preview.steps>=0 and text.contains("64-unit") and text.contains("steps from receiving") and text.contains("rerouted"),"ACC-1440 connections, access and affected work: "+text)
+	check(preview.access==Vector2i(4,2) and preview.steps>=0 and text.contains("64-unit") and text.contains("steps from receiving"),"ACC-1440 connections, access and affected work: "+text)
 	var cash: float=model.s.cash
 	check(Placement.place(model,"s00",cell).begins_with("Placed") and model.s.supply.warehouse.locations.back().cell==[4,2],"ACC-1440 the commit uses the previewed access tile")
 	var uid: int=int(model.s.site_items[0].uid)
@@ -41,6 +41,7 @@ func site_preview() -> void:
 	check(removal.contains("64-unit") and removal.contains("credit") and not removal.contains("such machine"),"ACC-1440 removing it names what the site loses: "+removal)
 	check(Placement.undo(model)=="Layout change undone." and model.s.cash==cash and not model.s.has("site_items"),"ACC-1440 one undo restores floor and cash")
 	model.s.workers[0].path=[[4,1]]
+	check(Placement.site_preview_text(Placement.site_preview(model,"s00",cell)).contains("1 person(s) rerouted"),"ACC-1440 the preview says who is rerouted")
 	check(Placement.site_preview(model,"s00",cell).people==1,"ACC-1440 a person walking through the footprint is counted")
 	var crane: Dictionary=Placement.site_preview(model,"h07",model.cell_vec(model.s.stations[0].cell),0,Vector2i(3,3))
 	check(crane.machines>=1 and Placement.site_preview_text(crane).contains("under it"),"ACC-1440 a crane bay names the machines under it")
@@ -54,7 +55,7 @@ func site_screen() -> void:
 	game.begin_site_build("s00")
 	game.hover=Vector2i(4,1)
 	game.update_placement()
-	check(game.status.text.contains("steps from receiving"),"ACC-1440 the floor tool shows it: "+game.status.text)
+	check(game.build_hint.text.contains("steps from receiving"),"ACC-1440 the floor tool shows it: "+game.build_hint.text)
 
 ## ACC-1441 (#75): editor length boxes and engine-translated labels follow the unit settings.
 func units() -> void:

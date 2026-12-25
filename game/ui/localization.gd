@@ -12,7 +12,6 @@ const PILOT={
 	"%s upfront · %s rent per shift":"%s iniciales · %s de alquiler por turno",
 	"No changes made. Choose training from the crew sheet.":"Sin cambios. Elige la formación en la ficha del equipo.",
 	"Accept an order to start the line. Follow the order to dispatch. Upgrade after delivery.":"Acepta un pedido y sigue su recorrido hasta el envío. Mejora después de la entrega.",
-	"%d shipped  /  %d on time  /  %d late  /  %d still overdue":"%d enviados  /  %d a tiempo  /  %d tarde  /  %d pendientes con retraso",
 	"DISTRICT CONTRACT FULFILLED":"CONTRATO DEL DISTRITO CUMPLIDO",
 	# #71: customer work is an order (pedido) on every screen.
 	"Which order should I put first if the queue grows?":"Si crece la cola, ¿qué pedido hago primero?",
@@ -229,6 +228,80 @@ static func hours(shown: String, english: String) -> String:
 		if lengths.has(found.get_string(1)) and not points.has(found.get_string(1)): shown=shown.substr(0,found.get_start())+duration(found.get_string(1).to_int())+shown.substr(found.get_end())
 	return shown
 
+## G-037: the calendar day on screen, set by main.gd. A time on another day names its weekday.
+static var today: int=0
+## Names in this shop that read like a moment, kept as typed; set by main.gd.
+static var typed_names: Array=[]
+static var moment_pattern: RegEx
+static var moment_pattern_es: RegEx
+
+## The wall clock at a minute of the game: "11:10", or "08:00 (Tue)" when that is not today. The shift opens at 08:00, as in
+## simulation.gd:OPENING_CLOCK_MINUTE, which cannot be loaded here: the simulation loads this file.
+static func clock(minute: int) -> String:
+	var at: int=minute+480
+	var day: int=floori(at/1440.0)
+	return clock_time(posmod(at,1440)/60,posmod(at,60))+("" if day==today else " (%s)" % weekday_short(SHORT_DAYS_ES.keys()[posmod(day,7)]))
+
+## G-037: composed text writes a moment as "minute 190" or "due 190m"; the player reads it as a time on the shift clock.
+## The English text says which numbers are moments: lengths, "minute 3 of 60" and the periods in the books keep their minutes.
+## shortcut: reads finished text, so a new way to write a moment needs adding here, and a translation pack keeps its minutes.
+## Names a player typed for this shop stay as typed (#1448).
+static func clocks(shown: String, english: String) -> String:
+	if not has_moment(english): return shown
+	var held: Array=typed_names.filter(func(name): return english.contains(name))
+	for index in held.size():
+		shown=shown.replace(held[index],char(0xE000+index))
+		english=english.replace(held[index],char(0xE000+index))
+	shown=clock_times(shown,english)
+	for index in held.size(): shown=shown.replace(char(0xE000+index),held[index])
+	return shown
+
+static func has_moment(text: String) -> bool:
+	if moment_pattern==null:
+		moment_pattern=RegEx.create_from_string("(?im)\\bminute (\\d+)\\b(?! of \\d)(?:(?: to |–|-)(?:minute )?(\\d+)\\b(?!%| ?min| ?m\\b))?"
+			+"|(?:(?<!slows )\\bat|\\bdue|\\buntil|\\bsince|\\bETA|\\bfinishe[sd]|\\b(?:check|verify|service|scheduled|booked) from) (\\d+)m\\b(?! (?:into|earlier|after|before|late|later|per|of|ago)\\b)(?: to (\\d+)m\\b)?"
+			+"|\\b(\\d+)m–(\\d+)m\\b|^(\\d+)m(?= {3}| ·)")
+		moment_pattern_es=RegEx.create_from_string("(?i)\\b(en el min(?:uto)?|el min(?:uto)?|al min(?:uto)?|del min(?:uto)?|minuto) (\\d+)\\b(?! de \\d)(?:( al? |–|-)(?:minuto )?(\\d+)\\b(?!%| ?min| ?m\\b))?"
+			+"|(?:\\b(para los|en los|a los|en|de|a|desde|hasta|para) )?\\b(\\d+) ?(?:min|m)\\b|(?:\\b(de) )?\\b(\\d+)(?=(?:–| a )\\d+ ?(?:min|m)\\b)")
+	return moment_pattern.search(text)!=null
+
+## The names a player typed for this shop. Hardly any holds a moment, so the list is nearly always empty.
+static func keep_typed(names: Array) -> void:
+	typed_names=names.filter(func(name): return has_moment(name) or moment_pattern_es.search(name)!=null)
+
+static func clock_times(shown: String, english: String) -> String:
+	var moments: Array[RegExMatch]=moment_pattern.search_all(english)
+	if moments.is_empty(): return shown
+	if TranslationServer.get_locale().begins_with("en"): # also "en_US", before a language is chosen
+		for index in range(moments.size()-1,-1,-1):
+			var found: RegExMatch=moments[index]
+			for group in range(found.get_group_count(),0,-1):
+				if found.get_start(group)<0: continue
+				var from: int=found.get_start(group)-(7 if group<3 and shown.substr(found.get_start(group)-7,7).to_lower()=="minute " else 0)
+				shown=shown.substr(0,from)+clock(found.get_string(group).to_int())+shown.substr(found.get_end(group)+(0 if group<3 else 1))
+		return shown
+	if not spanish(): return shown
+	var numbers: Dictionary={}
+	for found in moments:
+		for group in range(3,found.get_group_count()+1): numbers[found.get_string(group)]=true
+	var places: Array[RegExMatch]=moment_pattern_es.search_all(shown)
+	for index in range(places.size()-1,-1,-1):
+		var found: RegExMatch=places[index]
+		var named: bool=found.get_start(2)>=0
+		var number: String=found.get_string(2)+found.get_string(6)+found.get_string(8)
+		if not named and not numbers.has(number): continue
+		var lead: String=(found.get_string(1)+found.get_string(5)+found.get_string(7)).to_lower().trim_suffix("uto").trim_suffix("min").strip_edges()
+		var words: String=time_es(lead,number.to_int())
+		if found.get_start(4)>=0: words+=" "+time_es("a",found.get_string(4).to_int()) if found.get_string(3).begins_with(" ") else "–"+clock(found.get_string(4).to_int())
+		shown=shown.substr(0,found.get_start())+words+shown.substr(found.get_end())
+	return shown
+
+## "en el minuto 190" is "a las 11:10"; one o'clock takes "la".
+static func time_es(lead: String, minute: int) -> String:
+	const LEADS={"en el":"a","en los":"a","en":"a","a los":"a","al":"a","a":"a","el":"","del":"de","de":"de","desde":"desde","hasta":"hasta","para":"para","para los":"para"}
+	var article: String="la " if posmod(minute+480,1440)/60==1 else "las "
+	return (LEADS[lead]+" " if not LEADS.get(lead,"").is_empty() else "")+(article if LEADS.has(lead) else "")+clock(minute)
+
 ## "12 × 8", "m" -> "39.37 × 26.25 ft"; under a foot throughout, inches.
 static func imperial(amounts: String, unit: String) -> String:
 	var found: Array[RegExMatch]=amount_pattern.search_all(amounts)
@@ -256,7 +329,8 @@ static func t(english: String) -> String:
 ## Translates a format template, then fills it. Spanish templates keep the placeholder order.
 static func f(template: String, values) -> String:
 	var entry=numbered_entry(template)
-	return show(hours(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),template % values))
+	var english: String=template % values
+	return show(hours(clocks(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),english),english))
 
 static func numbered_entry(template: String) -> Dictionary:
 	if locale_packs.is_empty(): return {}
@@ -396,11 +470,12 @@ static func job(name: String) -> String:
 	var out: String=raw(name)
 	return show(out if out!=name else site_name(name))
 
-static func dynamic(text: String) -> String:
-	if text.is_empty() or TranslationServer.get_locale()=="en": return show(hours(text,text))
+## `own_minutes` is for a lesson that counts minutes from its own start: they are not times on the shift clock.
+static func dynamic(text: String, own_minutes: bool=false) -> String:
+	if text.is_empty() or TranslationServer.get_locale()=="en": return show(hours(text if own_minutes else clocks(text,text),text))
 	var lines: PackedStringArray=text.split("\n")
 	for index in lines.size(): lines[index]=line(lines[index])
-	return show(hours("\n".join(lines),text))
+	return show(hours("\n".join(lines) if own_minutes else clocks("\n".join(lines),text),text))
 
 
 const SHORT_DAYS_ES={"Monday":"Lun","Tuesday":"Mar","Wednesday":"Mié","Thursday":"Jue","Friday":"Vie","Saturday":"Sáb","Sunday":"Dom"}

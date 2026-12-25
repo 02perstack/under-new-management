@@ -224,8 +224,12 @@ static func classify(station: Dictionary, window: int) -> Dictionary:
 	if causes[0][1]==0: return {"cause":"idle","minutes":window-busy,"text":"%s: idle %d of %d min." % [station.id,window-busy,window]}
 	return {"cause":causes[0][0],"minutes":causes[0][1],"text":causes[0][2] % [station.id,causes[0][1],window]}
 
+## A machine limits the floor only where work waits for it: `queued` minutes in at least this share of the window (T-009).
+const QUEUE_SHARE=0.1
+
 ## The constraint is the station whose demand (processing plus time it could not be staffed)
-## fills most of the window; its cause is capacity or a qualification shortage. Starved and
+## fills most of the window, among those with work waiting; its cause is capacity or a qualification shortage.
+## With no queue anywhere the time goes into carrying. Starved and
 ## blocked stations are reported as symptoms with their own evidence.
 static func diagnose(stations: Array, window: int) -> Dictionary:
 	if stations.is_empty() or window<1: return {"error":"Diagnose at least one station over a positive window."}
@@ -237,10 +241,13 @@ static func diagnose(stations: Array, window: int) -> Dictionary:
 		row.id=station.id
 		row.cell=station.get("cell",[]).duplicate()
 		rows.append(row)
+		if int(station.get("queued",window))<QUEUE_SHARE*window: continue
 		var workload: int=int(station.busy)+int(station.unstaffed)
 		if workload>demand:
 			demand=workload
 			constraint=station
+	if constraint.is_empty():
+		return {"constraint":{"id":"","cell":[],"cause":"travel","evidence":"","text":"No machine is the constraint: work does not wait for one. Look at the time people spend walking and carrying."},"stations":rows}
 	var cause: String="capacity" if int(constraint.busy)>=int(constraint.unstaffed) else "qualification"
 	var evidence: String="busy %d of %d min" % [int(constraint.busy),window] if cause=="capacity" else "no qualified operator %d of %d min" % [int(constraint.unstaffed),window]
 	var text: String="%s is the constraint: %s, %s." % [constraint.id,"limited processing capacity" if cause=="capacity" else "qualification shortage",evidence]

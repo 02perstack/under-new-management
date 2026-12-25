@@ -119,8 +119,9 @@ func toggle_grid_contrast() -> void:
 
 
 func update_view_labels() -> void:
-	main.game_menu.get_popup().set_item_text(5,"Motion: reduced" if main.reduced_motion else "Motion: smooth")
-	main.game_menu.get_popup().set_item_text(6,"Grid contrast: high" if main.strong_grid else "Grid contrast: normal")
+	var menu: PopupMenu=main.game_menu.get_popup()
+	menu.set_item_text(menu.get_item_index(5),"Motion: reduced" if main.reduced_motion else "Motion: smooth")
+	menu.set_item_text(menu.get_item_index(6),"Grid contrast: high" if main.strong_grid else "Grid contrast: normal")
 	main.queue_redraw()
 
 
@@ -412,7 +413,9 @@ func picked_object() -> Dictionary:
 
 
 func activate_floor_tile(cell: Vector2i) -> void:
-	if not main.model.floor_has(cell): return
+	if not main.model.floor_has(cell):
+		if main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty(): main.refuse("That is outside the building. Choose a floor tile.")
+		return
 	if main.placement_tool.selecting_region:
 		main.placement_tool.select_region_corner(cell)
 		return
@@ -430,6 +433,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			return
 		var template_price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
 		var cash: float=main.model.s.cash
+		var walks: Dictionary=SitePlacement.walks(main.model)
 		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
 		if message.begins_with("Layout updated"):
 			if not main.moving and not main.pending_template.is_empty(): main.placement_tool.apply_catalogue_template(main.pending_template)
@@ -438,8 +442,9 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			# Shift keeps the same machine in hand for the next one.
 			if not main.moving and Input.is_key_pressed(KEY_SHIFT): main.placement_tool.update_placement()
 			else: main.placement_tool.cancel_tool()
+			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
 			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
-			main.set_status(message)
+			main.set_status(main.placement_tool.with_detour(message,walks))
 		else: main.refuse(message)
 		main.refresh()
 	elif main.walking:
@@ -523,7 +528,7 @@ func _input(event) -> void:
 	if event is InputEventJoypadButton:
 		if event.button_index==JOY_BUTTON_X and not main.shell.is_open():
 			main.get_viewport().set_input_as_handled()
-			if event.pressed: main.toggle_run()
+			if event.pressed: main.press_run()
 			return
 		var gamepad=GamepadInput
 		var keyboard_event: InputEventKey=gamepad.to_key(event,main.shell.floor_shortcut())
@@ -537,7 +542,7 @@ func _input(event) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and runs_the_clock(event):
 		main.get_viewport().set_input_as_handled()
-		main.toggle_run()
+		main.press_run()
 		main.queue_redraw()
 		return
 	if event is InputEventKey and event.pressed and not main.shell.is_open() and not main.floor_3d.eyes:
@@ -646,6 +651,7 @@ func _unhandled_key_input(event) -> void:
 		else: main.placement_tool.begin_paste(main.clipboard)
 		main.queue_redraw()
 		return
+	if main.session_panels.lesson and main.report_panel.visible and pressed!=KEY_ESCAPE: return # T-021: a lesson covers the floor
 	var key: int=pressed
 	for action in main.shell.SHORTCUTS:
 		if action!="floor" and key==main.shell.shortcut(action):
@@ -675,7 +681,7 @@ func _unhandled_key_input(event) -> void:
 				main.selected_station=-1
 				main.placement_tool.cancel_tool()
 				main.refresh()
-		KEY_SPACE: main.toggle_run()
+		KEY_SPACE: main.press_run()
 		# #68: the top strip's buttons have keys.
 		KEY_K: if not event.ctrl_pressed and not main.shell.guiding(): ActionSearch.open(main)
 		KEY_B: if not event.ctrl_pressed: main.mode_button.pressed.emit()

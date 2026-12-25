@@ -76,5 +76,10 @@ func _initialize() -> void:
 		file.close()
 	else: DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path+".previous")
+	# G-162: the days in a row, over the end of a month; today does not break them before it is played.
+	var days: Dictionary={}
+	for day in [[2026,11,30],[2026,12,1],[2026,12,2],[2026,11,27]]: days[Challenge.key(Challenge.daily_seed({"year":day[0],"month":day[1],"day":day[2]}))]=[]
+	assert(Challenge.persist(days).is_empty())
+	assert(Challenge.daily_streak({"year":2026,"month":12,"day":2})==3 and Challenge.daily_streak({"year":2026,"month":12,"day":3})==3 and Challenge.daily_streak({"year":2026,"month":12,"day":4})==0)
 	print("PASS: seeded generation reproducible and bounded, seed/rules identity survives save/reload, completed-model scores and local rankings de-duplicate and separate seeds; altered contracts rejected.")
 	quit()

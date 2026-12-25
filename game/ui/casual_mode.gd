@@ -18,7 +18,7 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
-const DeliveryRequestUi=preload("res://game/ui/delivery_request_ui.gd")
+const Session=preload("res://game/sim/workshop_session.gd")
 
 var main
 
@@ -83,29 +83,30 @@ static func built_in_cases() -> Array:
 	return cases
 
 
-## `campaign` is the pack whose campaign opens selected.
-func open_workshop_library(campaign: String="") -> ConfirmationDialog:
+## `campaign` is the pack whose campaign opens selected. With `use` the library picks a case for a workshop session and
+## starts nothing: `use` gets the session pack.
+func open_workshop_library(campaign: String="", use: Callable=Callable()) -> ConfirmationDialog:
 	main.running=false
 	main.business_panel.hide()
 	main.refresh()
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Workshop scenario library"
-	dialog.ok_button_text="Start selected case"
-	dialog.set_meta("discards",main.has_unsaved_progress())
+	dialog.ok_button_text="Use this scenario" if use.is_valid() else "Start selected case"
+	dialog.set_meta("discards",main.has_unsaved_progress() and not use.is_valid())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
-	var picker=OptionButton.new()
+	var picker=ItemList.new() # every case with its facts in view, not one name at a time (T-091)
 	var cases: Array=built_in_cases()
 	var packs: Array=ContentPack.load_installed().packs
 	for entry in ContentPack.scenarios(packs):
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
 	# #207: a campaign is one entry; its scenarios are also listed above, to play on their own.
 	for pack in packs:
-		if pack.has("campaign"): cases.append([pack.name,"",campaign_text(pack),"",pack.id,pack])
+		if pack.has("campaign") and not use.is_valid(): cases.append([pack.name,"",campaign_text(pack),"",pack.id,pack])
 	var cards: Array=cases.map(func(entry):
-		if entry.size()>5: return campaign_card(entry[5])
+		if entry.size()>5: return {"stages":PlayerCampaign.stages(entry[5]).size()}
 		var data=JSON.parse_string(entry[3] if entry.size()>3 else FileAccess.get_file_as_string("res://Training/%s.json" % entry[1]))
 		return Library.card(entry[1],data if data is Dictionary else {}))
 	var filters=HBoxContainer.new()
@@ -121,15 +122,24 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	filters.add_child(role)
 	body.add_child(filters)
 	picker.name="CasePicker"
+	picker.accessibility_name=L.t("Workshop scenario library")
+	picker.custom_minimum_size=Vector2(920,330)
+	picker.icon_mode=ItemList.ICON_MODE_TOP # a card: the name with its facts on the line below
+	picker.max_columns=2
+	picker.max_text_lines=3 # a long name takes two, and its facts still show
+	picker.fixed_column_width=430
+	picker.add_theme_constant_override("h_separation",10)
+	picker.add_theme_constant_override("v_separation",8)
 	body.add_child(picker)
+	var chosen=func() -> int: return -1 if picker.get_selected_items().is_empty() else picker.get_selected_items()[0]
 	var briefing=Label.new()
-	briefing.custom_minimum_size=Vector2(510,150)
+	briefing.custom_minimum_size=Vector2(920,150)
 	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(briefing)
 	var pack_buttons: Array=[Button.new(),Button.new()]
 	var edit=Button.new()
 	var pack_id=func() -> String:
-		var entry: Array=cases[picker.get_selected_metadata()] if picker.selected>=0 else []
+		var entry: Array=cases[picker.get_item_metadata(chosen.call())] if chosen.call()>=0 else []
 		return entry[4] if entry.size()>4 else ""
 	var describe=func(row: int):
 		for button in pack_buttons:
@@ -141,25 +151,29 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
 		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",L.t(note.objective))+"\n"+L.f("Watch for: %s",L.t(note.watch_for))
-		briefing.text=L.dynamic(cases[index][2])+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
+		briefing.text=L.dynamic(cases[index][2])+("\n"+Library.summary(cards[index])).strip_edges(false)+notes_text+("" if use.is_valid() else L.t("\nStarting replaces the current unsaved shift."))
 	picker.item_selected.connect(describe)
 	var fill=func(_changed=null):
 		picker.clear()
 		for index in cases.size():
 			if not Library.matches(cases[index][0],cases[index][2],cards[index],search.text,"" if role.selected<=0 else Library.ROLES[role.selected-1]): continue
-			picker.add_item(cases[index][0])
+			picker.add_item(L.t(cases[index][0])+"\n"+Library.facts(cards[index]))
 			picker.set_item_metadata(picker.item_count-1,index)
+			picker.set_item_custom_bg_color(picker.item_count-1,DeskTheme.PAPER)
 		dialog.get_ok_button().disabled=picker.item_count==0
 		if picker.item_count==0:
 			describe.call(-1)
 			briefing.text=L.t("No case matches. Clear the search or choose any role.")
-		else: describe.call(0)
+		else:
+			picker.select(0)
+			describe.call(0)
 	search.text_changed.connect(fill)
 	role.item_selected.connect(fill)
 	fill.call()
 	for row in cases.size():
 		if cases[row].size()>5 and cases[row][4]==campaign:
 			picker.select(row)
+			picker.ensure_current_is_visible.call_deferred()
 			describe.call(row)
 	var import_pack=Button.new()
 	import_pack.text="Import scenario pack…"
@@ -202,22 +216,24 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
 	body.add_child(preparation)
-	var request=Button.new()
-	request.name="DeliveryRequestOpen"
-	request.text=L.t("One delivery request, three levels…")
-	request.pressed.connect(func(): DeliveryRequestUi.open(dialog))
-	body.add_child(request)
+	pack_row.visible=not use.is_valid()
+	preparation.visible=not use.is_valid()
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
-		if picker.selected<0: return
-		var entry: Array=cases[picker.get_item_metadata(picker.selected)]
+		if chosen.call()<0: return
+		var entry: Array=cases[picker.get_item_metadata(chosen.call())]
 		var path="res://Training/%s.json" % entry[1]
 		var source: String=entry[3] if entry.size()>3 else FileAccess.get_file_as_string(path)
+		if use.is_valid():
+			var note: Dictionary=TeachingNotes.for_scenario(entry[1]+".json")
+			dialog.queue_free()
+			return use.call(Session.of_case(entry[1] if entry[1]!="" else "imported",entry[0],JSON.parse_string(source),[note.objective if note.has("objective") else entry[2].get_slice("\n",0)],cards[picker.get_item_metadata(chosen.call())].minutes))
 		var error: String=PlayerCampaignUi.start(main,entry[4]) if entry.size()>5 else main.start_workplace_case(source)
 		if error.is_empty(): dialog.queue_free()
 		else: briefing.text=error
 	)
+	picker.item_activated.connect(func(_row): dialog.get_ok_button().pressed.emit()) # Enter or a double click
 	dialog.popup_centered()
 	return dialog
 
@@ -231,16 +247,6 @@ func campaign_text(pack: Dictionary) -> String:
 	var names: Array=PlayerCampaign.stages(pack).map(func(entry): return entry.name)
 	var shown: String=" → ".join(names.slice(0,6))+(" → …" if names.size()>6 else "")
 	return L.f("Campaign of %d scenarios, played in this order: %s",[names.size(),shown])
-
-
-## A campaign's card: its scenarios' running times together, the hardest one's difficulty and the first one's focus.
-func campaign_card(pack: Dictionary) -> Dictionary:
-	var cards: Array=PlayerCampaign.stages(pack).map(func(entry): return Library.card("",entry.scenario))
-	var whole: Dictionary=cards[0].duplicate()
-	whole.minutes=cards.reduce(func(sum,info): return sum+info.minutes,0)
-	for level in ["Intermediate","Advanced"]:
-		if cards.any(func(info): return info.difficulty==level): whole.difficulty=level
-	return whole
 
 
 func installed_pack(id: String) -> Dictionary:
@@ -329,16 +335,8 @@ func casual_goal(challenge: String) -> String:
 
 
 func casual_goal_met(challenge: String) -> bool:
-	if main.model.s.completed<3: return false
-	match challenge:
-		"Lean Start": return main.model.s.cash>=2000
-		"Express Orders": return main.model.on_time()>=3
-		"Packaging Changeover":
-			var products: Dictionary={}
-			for job in main.model.s.jobs:
-				if job.finished>=0 and job.finished<=job.due: products[job.name]=true
-			return products.size()>=3
-		_: return main.model.s.stations.any(func(station): return main.model.station_level(station)>=2 and station.get("fixture_ready",0)<=main.model.s.minute)
+	var steps: Array=ScenarioStarsUi.Stars.goal_steps(main.model,challenge)
+	return steps[0]>=steps[1]
 
 
 func advance_casual_maintenance() -> void:
@@ -411,6 +409,25 @@ func career_stage() -> int:
 	if state.completed>=3 and state.stations.any(func(m): return main.model.station_level(m)>1 and m.get("fixture_ready",0)<=state.minute): return 2
 	return 1 if state.completed>0 else 0
 
+const CHALLENGES=["First Workshop","Lean Start","Express Orders","Packaging Changeover"]
+const LEVELS=["First customer","Local workshop","Production team","Growing factory","Regional operator","Industrial leader"]
+const LEVEL_GOALS=["Pick an order and watch the crew make it. You can pause to build.","Deliver three orders and finish a Mk 2 upgrade.","Deliver eight orders and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time orders.","Keep all sites staffed and protect delivery promises."]
+
+## G-152: the next step of My workshop, for the card after a win.
+func next_rung() -> String:
+	var stage: int=career_stage()
+	return L.f("My workshop, step %d of %d: %s. Next: %s",[stage+1,LEVELS.size(),L.t(LEVELS[stage]),L.t(LEVEL_GOALS[stage])])
+
+## G-156: where the time of a late order went; "" when it was on time or its contract is not on the board.
+func late_split(job: Dictionary, offers: Array) -> String:
+	var late: int=int(job.finished)-int(job.due)
+	var at: int=offers.find_custom(func(offer): return offer.name==job.name)
+	if late<=0 or at<0: return ""
+	var taken: int=int(job.finished)-(int(job.due)-casual_contract_minutes(offers[at]))
+	var machines: int=0
+	for minutes in offers[at].operation_minutes: machines+=int(minutes)
+	return L.f("%s was %d min late. Of its %d min, the machines worked about %d. The other %d went on walking, carrying and waiting. Put its machines closer together, or make Mk 2 the one it waits for.",[L.job(str(job.name)),late,taken,machines,maxi(0,taken-machines)])
+
 func open_owner_book() -> void:
 	main.running=false
 	main.clear_report_links()
@@ -420,13 +437,11 @@ func open_owner_book() -> void:
 	var page=panels.briefing
 	var state: Dictionary=main.model.s
 	var stage=career_stage()
-	var levels=["First customer","Local workshop","Production team","Growing factory","Regional operator","Industrial leader"]
-	var goals=["Pick an order and watch the crew make it. You can pause to build.","Deliver three orders and finish a Mk 2 upgrade.","Deliver eight orders and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time orders.","Keep all sites staffed and protect delivery promises."]
 	var band=HBoxContainer.new()
 	page.add_child(band)
-	for i in levels.size():
-		panels.cell(band,"%02d "%(i+1)+L.t(levels[i]),"ffcb69" if i==stage else ("315d53" if i<stage else "d8e3dc"),"fff4d1" if i<stage else "173739")
-	panels.cell(page,L.t("Build a production line here or switch sites before accepting an order.") if state.stations.is_empty() else L.t(goals[stage]),"164744","fff0bf")
+	for i in LEVELS.size():
+		panels.cell(band,"%02d "%(i+1)+L.t(LEVELS[i]),"ffcb69" if i==stage else ("315d53" if i<stage else "d8e3dc"),"fff4d1" if i<stage else "173739")
+	panels.cell(page,L.t("Build a production line here or switch sites before accepting an order.") if state.stations.is_empty() else L.t(LEVEL_GOALS[stage]),"164744","fff0bf")
 	var shortcuts=HBoxContainer.new()
 	page.add_child(shortcuts)
 	for item in [["Build",build_floor],["Sites",main.operations_desk.show_sites],["Crew",open_staff],["Delegation",main.people_surface.show_delegation],["Cash outlook",main.hud_panels.open_cash_outlook]]:
@@ -496,15 +511,18 @@ func open_casual_orders() -> void:
 		dialog.theme.default_font_size=maxi(16,ceili(13.0/maxf(scale_factor,0.1)))
 	var body=VBoxContainer.new()
 	body.name="CasualOrderBody"
-	if compact or scale_factor<0.96:
-		var scroller=ScrollContainer.new()
-		scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-		scroller.follow_focus=true
-		scroller.custom_minimum_size=Vector2(1240 if compact else 610,maxi(260,690-target_height))
-		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		scroller.add_child(body)
-		dialog.add_child(scroller)
-	else: dialog.add_child(body)
+	# G-159: the page grows with its text and scrolls at the height a window always has, so the buttons stay on the screen.
+	var scroller=ScrollContainer.new()
+	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroller.follow_focus=true
+	var page_width: int=1240 if compact else 760
+	var tallest: int=maxi(260,690-target_height)
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroller.add_child(body)
+	dialog.add_child(scroller)
+	var fit=func(): scroller.custom_minimum_size=Vector2(page_width,minf(tallest,body.get_combined_minimum_size().y+4))
+	body.minimum_size_changed.connect(fit)
+	fit.call()
 	body.add_theme_constant_override("separation",8)
 	var balance=Label.new()
 	var header=DeskTheme.panel_style(Color("184c46"),5,Color("ffbd57"),0,0)
@@ -561,6 +579,30 @@ func open_casual_orders() -> void:
 	for index in offers.size():
 		picker.add_item(L.t(offers[index].name)+"   /   "+L.money(int(offers[index].price)))
 	picker.set_item_disabled(2,main.model.s.completed==0)
+	# G-150: after the first delivery every offer is a card, so the better jobs are not behind "More details".
+	var cards=GridContainer.new()
+	cards.name="OfferCards"
+	cards.columns=3
+	cards.add_theme_constant_override("h_separation",8)
+	cards.add_theme_constant_override("v_separation",8)
+	var group=ButtonGroup.new()
+	for index in offers.size():
+		var card=Button.new()
+		card.toggle_mode=true
+		card.button_group=group
+		card.button_pressed=index==picker.selected
+		card.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size.y=target_height*2
+		var work: int=offers[index].operation_minutes.reduce(func(total, time): return total+int(time),0)
+		card.text="%s\n%s\n%s" % [L.t(offers[index].name),L.money(int(offers[index].price)),L.f("%d min of work, due in %d min",[work,casual_contract_minutes(offers[index])])]
+		card.pressed.connect(func():
+			picker.select(index)
+			picker.item_selected.emit(index))
+		cards.add_child(card)
+	cards.visible=shipped>0
+	body.add_child(cards)
+	body.move_child(cards,headline.get_index())
 	body.add_child(picker)
 	var details=Label.new()
 	details.custom_minimum_size=Vector2(290,160 if compact else 92)
@@ -635,7 +677,34 @@ func open_casual_orders() -> void:
 	outcome_row.move_child(replay,-1)
 	body.add_child(upgrade_row)
 	for control in [picker,details,route,upgrade_row]: control.reparent(more)
+	if shipped>0: picker.hide() # the cards choose; the list stays as what they set
+	# G-150: the upgrade that the goal asks for is in sight until it is bought.
+	if shipped>0 and challenge=="First Workshop" and not main.model.s.stations.any(func(station): return main.model.station_level(station)>=2): upgrade_row.reparent(body)
 	feedback.hide()
+	var late=Label.new()
+	late.name="LateSplit"
+	late.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	late.add_theme_stylebox_override("normal",ticket)
+	late.add_theme_color_override("font_color",Color("25393a"))
+	outcome_row.add_child(late)
+	outcome_row.move_child(late,0)
+	var arrived: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
+	late.text=late_split(arrived.back(),offers) if not arrived.is_empty() else ""
+	late.visible=not late.text.is_empty()
+	# G-151: a win gets its own card, with the way on.
+	var onward=Button.new()
+	onward.name="NextChallenge"
+	onward.custom_minimum_size.y=target_height
+	var following: int=CHALLENGES.find(challenge)+1
+	onward.hide()
+	if following<CHALLENGES.size():
+		onward.text=L.f("Next challenge: %s",L.t(CHALLENGES[following]))
+		onward.pressed.connect(func():
+			dialog.hide()
+			dialog.queue_free()
+			main.start_casual_factory.call_deferred(CHALLENGES[following]))
+	body.add_child(onward)
+	body.move_child(onward,rating.get_index()+1)
 
 	if challenge=="Packaging Changeover":
 		track.max_value=3
@@ -658,7 +727,7 @@ func open_casual_orders() -> void:
 		# Stars can be full while the challenge's own goal is not, so say what is left and where to do it.
 		if shipped>=3 and not casual_goal_met(challenge):
 			var upgraded: bool=main.model.s.stations.any(func(station): return main.model.station_level(station)>=2)
-			next.text+="\n"+(L.t("Goal left: open More details and upgrade one machine to Mk 2.") if challenge=="First Workshop" and not upgraded else L.f("Goal still open: %s",[L.t(casual_goal(challenge))]))
+			next.text+="\n"+(L.t("Goal left: upgrade one machine to Mk 2. The button is below.") if challenge=="First Workshop" and not upgraded else L.f("Goal still open: %s",[L.t(casual_goal(challenge))]))
 
 	if shipped==0:
 		# #1346: the first order dialog shows two buttons; what unlocks next and the owner book wait behind "More details".
@@ -738,9 +807,15 @@ func open_casual_orders() -> void:
 			upgrade.text+="\n"+L.f("Cash after purchase %s",L.money(remaining))
 		upgrade.tooltip_text=L.f("Processing is 15%% faster per tier. %s pauses during commissioning.",[L.dynamic(main.model.station_name(station))])
 		replay.visible=complete
+		onward.visible=complete and following<CHALLENGES.size()
+		if complete and not main.model.has_meta("goal_told"):
+			main.model.set_meta("goal_told",true)
+			main.workshop_audio.play_cue("training")
 		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
 		if rating.visible:
-			rating.text=ScenarioStarsUi.summary(main.model)
+			rating.text=(L.t("Goal met")+"\n" if complete else "")+ScenarioStarsUi.summary(main.model)
+			if complete: rating.text+="\n"+next_rung()
+			rating.add_theme_font_size_override("font_size",22 if complete else 18)
 			ScenarioStarsUi.Stars.record(main.model)
 		if complete: main.shell.record_casual_result(challenge,main.model.s.minute)
 	picker.item_selected.connect(func(_index): update.call())
@@ -776,7 +851,7 @@ func open_casual_orders() -> void:
 		dialog.queue_free()
 	)
 	dialog.add_theme_constant_override("buttons_min_height",target_height)
-	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(650,540))
+	dialog.popup_centered(Vector2i(1300 if compact else 800,0)) # as tall as what it says; More details makes it grow
 
 
 func open_site_setup() -> void:
@@ -822,6 +897,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		content.add_child(editor)
 		editor.setup(input)
 		var raw=CheckButton.new()
+		raw.name="EditScenarioText"
 		raw.text="Edit scenario JSON"
 		raw.toggled.connect(func(show: bool):
 			input.visible=show
@@ -846,9 +922,9 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			return
 		# #148: a bad or oversized file never replaces the draft in the visual planner.
 		if site_setup:
-			var checked: Dictionary=scenario_io.parse(result.text)
-			if checked.has("error"):
-				error.text=checked.error
+			var checked: String=scenario_io.draft_problem(result.text)
+			if not checked.is_empty():
+				error.text=checked
 				return
 		input.text=result.text
 		if is_instance_valid(editor): editor.draw_grid()
@@ -859,11 +935,12 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	save.text="Save scenario JSON…"
 	save.pressed.connect(func():
 		var parsed: Dictionary=scenario_io.parse(input.text)
-		if parsed.has("error"):
-			error.text=parsed.error
+		var unfinished: String=scenario_io.draft_problem(input.text) # T-113: a design that does not start yet is still saved
+		if not unfinished.is_empty():
+			error.text=unfinished
 			return
 		Exchange.save_json(dialog,"workplace-scenario.json",input.text,func(result: Dictionary):
-			error.text=result.get("error","Scenario saved.")
+			error.text=L.dynamic(result.error) if result.has("error") else (L.t("Scenario saved.") if not parsed.has("error") else L.f("Unfinished design saved. Before it can start: %s",[L.dynamic(parsed.error)]))
 		)
 	)
 	files.add_child(save)

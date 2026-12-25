@@ -177,7 +177,7 @@ func quality_manager_pages() -> void:
 	game.operations_desk.show_quality_costs()
 	pareto_page()
 	press("Show the records: Appraisal")
-	check(page().contains("Gauge calibration at minute"),"a cost class opens to its records")
+	check(page().contains("Gauge calibration at "),"a cost class opens to its records")
 	press("Close this cost period")
 	check(page().contains("period before"),"the next period shows beside the last")
 	game.operations_desk.show_process_audit()
@@ -447,7 +447,7 @@ func lot_corrective_action() -> void:
 	press("Reopen corrective action")
 	await confirm_action({"Note":"Two failures on the next lot"})
 	check(Model.LotCorrectiveAction.summary(lot).state=="reopened","later evidence reopens the action")
-	check(page().contains("Reopened · Two failures on the next lot") and page().contains("Review opens at minute"),"the report shows the reopening and the next review")
+	check(page().contains("Reopened · Two failures on the next lot") and page().contains("Review opens at "),"the report shows the reopening and the next review")
 	check(model.validate_state(),"the reopened history is valid state")
 
 ## MF-034: the purchasing button opens the supplier comparison on the report page.
@@ -544,7 +544,7 @@ func performance_trend() -> void:
 func order_amplification() -> void:
 	fresh()
 	game.operations_desk.open_desk()
-	press("Supply chain")
+	press("Order amplification")
 	check(page().contains("ORDER AMPLIFICATION") and page().contains("Supplier: order variance 6561") and page().contains("reconcile every period: yes"),"the alternating demand shows the reference amplification")
 	press("Switch customer demand")
 	check(page().contains("amplification vs customer undefined") and page().contains("Supplier: order variance 0"),"constant demand shows an undefined ratio, not zero")

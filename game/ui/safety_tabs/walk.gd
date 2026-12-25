@@ -72,8 +72,7 @@ func debrief(ui, lines: Array) -> void:
 	var found: Dictionary=Walk.debrief(model)
 	if found.is_empty(): return
 	lines.append("")
-	lines.append(L.f("DEBRIEF · you found %d of %d · %d of %d points",[found.found,found.total,found.score,found.best]))
-	if found.total==0: lines.append("  "+L.t("The game had no evidence of a hazard on this floor. That is not the same as safe."))
+	lines.append(L.t(Walk.NOTHING) if found.total==0 else L.f("DEBRIEF · you found %d of %d · %d of %d points",[found.found,found.total,found.score,found.best]))
 	if found.total==0: lines.append("  "+L.t("To practise, open the case Sector: Fabrication Hazards in the Workshop scenario library. Its floor has hazards to find."))
 	for row in model.s[Walk.KEY].notes:
 		var right: bool=Walk.points(model.s[Walk.KEY],row)>0

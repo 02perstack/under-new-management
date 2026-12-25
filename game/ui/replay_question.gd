@@ -91,6 +91,7 @@ static func add_link(main) -> void:
 	if not offered(main): return
 	var link: Button=main.report_dialogs.report_link(L.t(LABEL),func(): choose(main))
 	main.report_links.move_child(link,0)
+	if int(figures(main.model).late)==0: link.set_meta("lead",true) # G-200: every promise kept leaves this as the replay worth having
 
 static func choose(main) -> void:
 	main.report_dialogs.clear_report_links()

@@ -432,8 +432,9 @@ func foreman_checks() -> void:
 	await settle()
 	var foreman=game.foreman
 	check(foreman.active(),"the foreman is on duty during the guided shift")
-	var kinds: Array=["station","button","station","button","button","none"]
+	var kinds: Array=["station","","station","button","button","button"]
 	for step in Foreman.STEPS.size():
+		if step==1: continue # saving the copy by hand went (G-021); saves keep the numbers
 		game.shell.guided_model=game.model
 		game.shell.guide_step=step
 		game.shell.update_guide()
@@ -444,20 +445,25 @@ func foreman_checks() -> void:
 		check(aim.kind==kinds[step],"step %d marks a %s: %s" % [step+1,kinds[step],str(aim.kind)])
 		if aim.kind!="none": check(aim.rect.size.x>0.0 and aim.rect.size.y>0.0,"step %d has a marked area" % [step+1])
 		var say: String=foreman.speech()
-		check(not say.is_empty() and not say.to_lower().contains("fork baseline"),"step %d is said in plain words: %s" % [step+1,say])
+		check(not say.is_empty() and not say.to_lower().contains("baseline"),"step %d is said in plain words: %s" % [step+1,say])
 	game.shell.guide_step=2
 	check(foreman.target().tile.x>=0 and not game.model.blocked(foreman.target().tile,foreman.station_index("Assembly")),"the move step tapes a clear floor tile")
 	# ACC-4981: the marks follow the three presses of the move, and nothing says "Press Run" while the plans run.
+	foreman.confirm_text="That is the comparison. Well done."
+	foreman.confirm_until=foreman.clock()+60000
+	foreman.shown_model=null
+	foreman.sync()
+	check(not foreman.confirming(),"praise for the shift before does not greet a new one")
 	await foreman_move(foreman)
 	# Completing a step makes the foreman confirm it, then the next instruction.
 	foreman.now_ms=5000
 	game.shell.guide_step=0
 	foreman.shown_step=0
-	game.shell.guide_step=1
+	game.shell.guide_step=2
 	foreman.sync()
 	check(foreman.confirming() and foreman.speech()==L.t(Foreman.STEPS[0].done),"finishing a step is confirmed: "+foreman.speech())
 	foreman.now_ms=5000+Foreman.CONFIRM_MS+1
-	check(not foreman.confirming() and foreman.speech()==L.t(Foreman.STEPS[1].say),"then the next instruction follows")
+	check(not foreman.confirming() and foreman.speech()==L.t(Foreman.STEPS[2].say),"then the next instruction follows")
 	foreman.now_ms=-1
 	# Reduced motion keeps the markings still; Spanish speech; screen reader text.
 	game.reduced_motion=true
@@ -466,7 +472,7 @@ func foreman_checks() -> void:
 	check(not foreman.animating,"reduced motion stops the bobbing arrow")
 	game.reduced_motion=false
 	L.select_locale("es")
-	check(foreman.speech()!=Foreman.STEPS[1].say,"the foreman speaks Spanish")
+	check(foreman.speech()!=Foreman.STEPS[2].say,"the foreman speaks Spanish")
 	foreman.update_reader()
 	check(str(foreman.reader.get("accessibility_description"))==foreman.speech(),"the screen reader hears the foreman")
 	L.select_locale("en")
@@ -474,8 +480,6 @@ func foreman_checks() -> void:
 	check(foreman.speech().is_empty() and foreman.target().kind=="none","no foreman outside the guided shift")
 
 func foreman_move(foreman) -> void:
-	game.shell.guide_step=1
-	game.fork_baseline()
 	game.shell.guide_step=2
 	foreman.shown_step=2
 	foreman.confirm_until=0
@@ -486,8 +490,8 @@ func foreman_move(foreman) -> void:
 	game.refresh()
 	await settle()
 	var button: Button=game.hud.move_action()
-	check(foreman.target().kind=="button" and foreman.target().rect==button.get_global_rect() and button.theme_type_variation=="AccentButton","then the move icon on its card: "+str(foreman.target()))
-	check(foreman.speech().contains("four-arrow icon on this card"),foreman.speech())
+	check(foreman.target().kind=="button" and foreman.target().rect==button.get_global_rect() and button.theme_type_variation=="AccentButton","then Move on its card: "+str(foreman.target()))
+	check(foreman.speech()==L.t("Now press Move on this card."),foreman.speech())
 	check(foreman.bubble.has_area() and not foreman.bubble.intersects(game.hud.worker_card.get_global_rect()) and not foreman.bubble.intersects(game.shell.guide_card.get_global_rect()),"the bubble stands clear of both cards")
 	for spot in game.floor_callouts.last.placed: check(not spot.rect.intersects(foreman.bubble),"no machine tag covers the bubble")
 	button.pressed.emit()
@@ -499,7 +503,7 @@ func foreman_move(foreman) -> void:
 	game.shell.guide_step=3
 	game.running=true
 	game.shell.update_guide()
-	check(foreman.speech().is_empty() and foreman.target().kind=="none" and not game.shell.guide_text.text.contains("Press Run"),"nothing asks for Run while both plans run: "+game.shell.guide_text.text)
+	check(foreman.speech().is_empty() and foreman.target().kind=="none" and not game.shell.guide_text.text.contains("Press Run"),"nothing asks for Run while the shift runs: "+game.shell.guide_text.text)
 	game.running=false
 	game.shell.update_guide()
 	check(foreman.target().kind=="button" and game.shell.guide_text.text.contains("Press Run"),"paused, it does")
@@ -519,11 +523,11 @@ func ticket_checks() -> void:
 	game.shell.close_menu()
 	await settle()
 	var guided: Array=ticket()
-	check(guided.size()>=5 and guided.slice(0,5).all(func(goal): return goal.id.begins_with("guide_")),"the guided steps are on the ticket")
+	check(guided.size()>=4 and guided.slice(0,4).all(func(goal): return goal.id.begins_with("guide_")),"the guided steps are on the ticket")
 	check(guided[0].state=="active","the current guided step is not ticked yet")
 	game.shell.guide_step=2
 	guided=ticket()
-	check(guided[0].state=="met" and guided[1].state=="met" and guided[2].state=="active","finished guided steps are stamped")
+	check(guided[0].state=="met" and guided[1].state=="active" and guided[2].state=="active","finished guided steps are stamped")
 	game.shell.stop_guide()
 	# Shift goals, met and missed.
 	game.reset_shift(false)
@@ -562,7 +566,7 @@ func ticket_checks() -> void:
 	game.refresh()
 	await settle()
 	var casual: Array=ticket()
-	check(casual.size()==1 and casual[0].id=="casual" and casual[0].target==3 and casual[0].state=="active","a Casual Factory challenge's goal stays on the ticket: "+str(casual.map(func(g): return g.id)))
+	check(casual.size()==1 and casual[0].id=="casual" and casual[0].target==4 and casual[0].state=="active","a Casual Factory challenge's goal, three orders and the upgrade, stays on the ticket: "+str(casual.map(func(g): return g.id)))
 	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver three orders"),"and shows on the floor: "+hud.goals_label.text)
 	# Workshop case objective.
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty(),"a workshop case loads")

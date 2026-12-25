@@ -329,8 +329,10 @@ func screens() -> void:
 	game.model=shop()
 	game.ghost=game.model.copy_model()
 	game.refresh()
+	game.shell.settings.set_value("gameplay","trainer_controls",true) # G-192: a draft is for trainers
 	game.operations_desk.open_desk()
 	press(game,"Public crisis")
+	game.shell.settings.set_value("gameplay","trainer_controls",false)
 	check(page(game).contains("Draft: nobody") and page(game).contains("No serious event"),"the safety and quality desk opens it, marked as a draft")
 	press(game,"Records system outage")
 	press(game,"Compare the answers")

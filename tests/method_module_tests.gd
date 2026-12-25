@@ -11,6 +11,28 @@ func issue_of(m: Dictionary, edit: Callable) -> String:
 	edit.call(copy)
 	return Module.module_issue(copy)
 
+## What the playtest of 24 December 2026 asked of every module's data.
+func screen_rules(m: Dictionary) -> void:
+	check(issue_of(m,func(x): x.rubric.outcomes[0].levels[0].name={"en":"Strong","es":"Fuerte"}).contains("must be called Not yet"),"ACC-5724: every rubric uses the one scale of three words")
+	check(issue_of(m,func(x): x.scenarios[0].tables=[{"title":{"en":"A","es":"A"},"columns":["one","two"],"rows":[["only one"]]}]).contains("as many cells"),"ACC-5725: a table with a missing cell is refused")
+	for id in Module.list():
+		var shipped: Dictionary=Module.load_file(Module.DIR+id+".json").module
+		for s in shipped.scenarios+[shipped.follow_up_case]:
+			if str(s.task.type)!="decision": continue
+			var top: int=s.task.options.map(func(o): return int(o.level)).max()
+			var length:=func(best: bool) -> int: return s.task.options.filter(func(o): return (int(o.level)==top)==best).map(func(o): return o.label.en.length()).max()
+			check(length.call(true)<=1.45*length.call(false),"ACC-5726: %s %s: the right answer is not far longer than every other" % [id,s.id])
+		if id.begins_with("us") or id.begins_with("lr"): check(Module.law_label(shipped).contains("again by 2027") and Module.law_label(shipped).contains("nobody is named yet"),"ACC-5728: a lesson on law says when to read the law again, and that nobody owns it yet: "+id)
+	var sa1: Dictionary=Module.load_file(Module.DIR+"sa1-hierarchy-of-controls.json").module
+	check(sa1.scenarios[0].task.type=="decision" and sa1.scenarios[0].task.options.any(func(o): return o.label.en.begins_with("Stop the press") and int(o.level)==2),"ACC-5729: stopping the press is asked before any price")
+	var qu9: Dictionary=Module.load_file(Module.DIR+"qu9-pareto-fishbone-scatter.json").module
+	var state: Dictionary={"cells":{},"order":[]}
+	var rows: Array=qu9.registers.faults.rows
+	for i in 2:
+		Module.Reg.set_cell(qu9.registers.faults,state,str(rows[i].id),"go","now")
+		Module.Reg.only_here(qu9.registers.faults,state,str(rows[i].id),"go")
+	check(state.cells.keys()==[str(rows[1].id)+".go"],"ACC-5730: only one row can start: "+str(state.cells))
+
 func run() -> void:
 	check(Module.list().has("framework-example"),"modules are found in Training/modules")
 	catalogue_ids()
@@ -81,7 +103,7 @@ func run() -> void:
 
 	# Marking the player's work.
 	var r: Dictionary=Module.check_task(m,"s1",{"values":{"mtbf":900}},"en")
-	check(r.metrics["ok.mtbf"]==true and r.metrics.items_pct==100.0 and r.metrics.complete and r.items[0].explain=="","a right answer: evidence says so (expected value computed by the statistics engine)")
+	check(r.metrics["ok.mtbf"]==true and r.metrics.items_pct==100.0 and r.metrics.complete and r.items[0].explain.begins_with("Add all the hours"),"ACC-5723: a right answer gives its reason too: evidence says so (expected value computed by the statistics engine)")
 	r=Module.check_task(m,"s1",{"values":{"mtbf":300}},"en")
 	check(not r.items[0].ok and r.items[0].explain.begins_with("That is the average of the two failed lives") and r.metrics["misconception.average_failed_only"],"a known slip gets its own explanation and misconception tag")
 	r=Module.check_task(m,"s1",{"values":{"mtbf":450}},"en")
@@ -116,12 +138,13 @@ func run() -> void:
 	var md: String=Module.export_markdown(m,"en")
 	check(md.begins_with("# FRAMEWORK EXAMPLE") and md.contains("**Draft, not reviewed by a qualified person; sources not yet recorded**") and md.contains("Framework example: it shows how"),"export: title, draft label, framework-example note")
 	check(md.contains("## Session plan (90 min)") and md.contains("- 15 min:") and md.contains("## Discussion questions") and md.contains("When would a plain average"),"export: session plan and discussion questions")
-	check(md.contains("MTBF (hours) = 900 (±1)") and md.contains("MTBF (hours) = 533.333 (±1)") and md.contains("crane.sev accepts [4.0,5.0]") and md.contains("accepted ranking: crane > press > label"),"export: answer key, from the statistics engine for stat-based items")
+	check(md.contains("MTBF (hours) = 900 (±1)") and md.contains("MTBF (hours) = 533.333 (±1)") and not md.contains("crane.sev") and not md.contains(" accepts ") and not md.contains("crane > press"),"ACC-5727: export: answer key, from the statistics engine for stat-based items, in the words of the page")
 	check(md.contains("unfamiliar follow-up case") and md.contains("Imperfect data") and md.contains("## Misconceptions") and md.contains("## Rubric") and md.contains("(to be confirmed)") or md.contains("to be confirmed"),"export: follow-up case, imperfect data, misconceptions, rubric, source status")
 	var md_es: String=Module.export_markdown(m,"es")
 	check(md_es.contains("**Borrador, no revisado por una persona cualificada; fuentes aún sin registrar**") and md_es.contains("## Plan de sesión (90 min)") and md_es.contains("## Preguntas para el debate") and md_es.contains("Gravedad") or md_es.contains("Escenarios y clave"),"the Spanish export uses Spanish headings and texts")
 	check(not md_es.contains("Draft, not reviewed by a qualified person; sources not yet recorded"),"the Spanish export carries no English label")
 	check(Module.spanish_gaps(m).is_empty(),"the example has every text in both languages")
+	screen_rules(m)
 	var gap: Dictionary=m.duplicate(true)
 	gap.scope.covers[0]={"en":"Only English"}
 	check(Module.spanish_gaps(gap)==["/scope/covers/0"],"a missing Spanish text is found by path: "+str(Module.spanish_gaps(gap)))

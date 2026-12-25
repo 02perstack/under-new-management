@@ -121,8 +121,88 @@
 			},
 			"task": {
 				"type": "register",
-				"register": "walk"
-			}
+				"register": "walk",
+				"charts": [
+					{
+						"kind": "bars",
+						"title": {
+							"en": "Your walk: minutes lost a shift",
+							"es": "Tu recorrido: minutos perdidos por turno"
+						},
+						"x": {
+							"en": "What you saw, in your order",
+							"es": "Lo que viste, en tu orden"
+						},
+						"y": {
+							"en": "Minutes",
+							"es": "Minutos"
+						},
+						"value": "minutes"
+					}
+				]
+			},
+			"walk": [
+				{
+					"place": {
+						"en": "Between buildings",
+						"es": "Entre edificios"
+					},
+					"seen": {
+						"en": "Forklift, 25 min",
+						"es": "Montacargas, 25 min"
+					}
+				},
+				{
+					"place": {
+						"en": "Screw shelf",
+						"es": "Estante de tornillos"
+					},
+					"seen": {
+						"en": "A walk, 30 min",
+						"es": "Un paseo, 30 min"
+					}
+				},
+				{
+					"place": {
+						"en": "Press",
+						"es": "Prensa"
+					},
+					"seen": {
+						"en": "300 made, 220 ordered",
+						"es": "300 hechos, 220 pedidos"
+					}
+				},
+				{
+					"place": {
+						"en": "Changeover",
+						"es": "Cambio"
+					},
+					"seen": {
+						"en": "Four people wait",
+						"es": "Cuatro personas esperan"
+					}
+				},
+				{
+					"place": {
+						"en": "Paint",
+						"es": "Pintura"
+					},
+					"seen": {
+						"en": "18 once more",
+						"es": "18 otra vez"
+					}
+				},
+				{
+					"place": {
+						"en": "Aisle",
+						"es": "Pasillo"
+					},
+					"seen": {
+						"en": "Three pallets",
+						"es": "Tres tarimas"
+					}
+				}
+			]
 		},
 		{
 			"id": "s2",
@@ -991,7 +1071,7 @@
 						"level": 1,
 						"name": {
 							"en": "Partly",
-							"es": "En parte"
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Kept the needed reading and saw that running on only moves the waste.",
@@ -1043,7 +1123,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "No fix list that fits the hours and the goal.",
@@ -1053,8 +1133,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Workable",
-							"es": "Viable"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Reaches the goal within the hours.",
@@ -1076,8 +1156,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also records why each one was chosen or left.",

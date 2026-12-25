@@ -1,6 +1,6 @@
 extends VBoxContainer
 ## GRAPH screen (#989), used for the operations of the player's own product (production_surface.gd) and by method modules: the player picks two boxes and adds a link, removes links, and sees the diagram drawn left to
-## right. The list of links is the text equivalent of the drawing; every control is an ordinary focusable control, so
+## right. Two clicks on boxes in the drawing add a link as well (T-051). The list of links is the text equivalent of the drawing; every control is an ordinary focusable control, so
 ## keyboard and controller work. Boxes are placed by how many links lead to them; position is never scored.
 const L=preload("res://game/ui/localization.gd")
 const Diagram=preload("res://game/sim/diagram.gd")
@@ -21,6 +21,7 @@ var to_pick: OptionButton
 var message: Label
 var listed: VBoxContainer
 var drawing: Control
+var picked: String="" ## the box that was clicked first
 
 func setup(diagram_task: Dictionary) -> void:
 	task=diagram_task
@@ -41,6 +42,11 @@ func setup(diagram_task: Dictionary) -> void:
 	drawing=Control.new()
 	drawing.name="Drawing"
 	drawing.draw.connect(paint)
+	drawing.gui_input.connect(click)
+	drawing.resized.connect(fit_drawing)
+	var hint:=Label.new()
+	hint.text=L.t("Click a box, then the box that comes after it. Or use the lists above.")
+	add_child(hint)
 	add_child(drawing)
 	listed=VBoxContainer.new()
 	listed.name="Links"
@@ -84,6 +90,19 @@ func link(from: String, to: String) -> void:
 	message.text="" if refusal=="" else L.t(refusal)
 	refresh()
 
+func click(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or not event.pressed or event.button_index!=MOUSE_BUTTON_LEFT: return
+	var rects: Dictionary=boxes()
+	var hit: Array=rects.keys().filter(func(id): return rects[id].has_point(event.position))
+	drawing.accept_event()
+	if hit.is_empty() or hit[0]==picked: picked=""
+	elif picked=="": picked=hit[0]
+	else:
+		var from: String=picked
+		picked=""
+		link(from,hit[0])
+	drawing.queue_redraw()
+
 func refresh() -> void:
 	for c in listed.get_children():
 		listed.remove_child(c)
@@ -110,7 +129,9 @@ func refresh() -> void:
 func fit_drawing() -> void:
 	if drawing==null: return
 	var ends: Array=boxes().values().map(func(r): return r.end)
-	drawing.custom_minimum_size=Vector2(ends.map(func(e): return e.x).max(),ends.map(func(e): return e.y).max())+Vector2(8,8) # a long chain widens the drawing so it scrolls
+	var room:=Vector2(ends.map(func(e): return e.x).max(),ends.map(func(e): return e.y).max())+Vector2(8,8) # a long chain widens the drawing so it scrolls
+	if links.is_empty(): room.x=box_size().x+16 # the boxes flow in the width there is
+	if drawing.custom_minimum_size!=room: drawing.custom_minimum_size=room
 	drawing.queue_redraw()
 
 ## The drawing's words follow the text beside it: in a dialog from its theme, on a report page from the page's own size.
@@ -135,6 +156,10 @@ func boxes() -> Dictionary:
 	var side: Vector2=box_size()
 	var used: Dictionary={}
 	var out: Dictionary={}
+	if links.is_empty(): # nothing has an order yet: rows across the page, not one tall pile
+		var across: int=maxi(1,floori((drawing.size.x-8)/(side.x+GAP)))
+		for i in task.nodes.size(): out[str(task.nodes[i].id)]=Rect2(Vector2(8+(i%across)*(side.x+GAP),8+floori(i/float(across))*(side.y+8)),side)
+		return out
 	for id in column:
 		var c: int=column[id]
 		var at: int=used.get(c,0)
@@ -154,7 +179,7 @@ func paint() -> void:
 		var back: Vector2=(a-b).normalized()*10.0
 		drawing.draw_colored_polygon(PackedVector2Array([b,b+back.rotated(0.5),b+back.rotated(-0.5)]),ink)
 	for id in rects:
-		drawing.draw_rect(rects[id],UiTheme.CREAM) # a link that skips a column passes behind the names
+		drawing.draw_rect(rects[id],UiTheme.TEAL_TINT if id==picked else UiTheme.CREAM) # a link that skips a column passes behind the names
 		drawing.draw_rect(rects[id],ink,false,thick)
 		var inner: float=rects[id].size.x-PAD*2.0
 		var tall: float=font.get_multiline_string_size(names[id],HORIZONTAL_ALIGNMENT_LEFT,inner,words()).y

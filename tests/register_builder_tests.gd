@@ -111,7 +111,9 @@ func ui_checks(s: Dictionary) -> void:
 	find_by_name(table,"CheckButton").pressed.emit()
 	await process_frame
 	check(got.size()==1 and got[0].correct==2 and got[0].rank.matches,"the check button reports a result with correct entries and an accepted order")
-	var text: String=" ".join(find_by_name(table,"Feedback").get_children().map(func(l): return l.text))
+	var read:=func(node: Node) -> String: return " ".join(node.find_children("*","Label",true,false).map(func(l): return l.text))
+	check(table.names.crane[0].text.contains("✓ Correct"),"ACC-5721: each row says in the table whether it is right")
+	var text: String=read.call(find_by_name(table,"Feedback"))
 	check(text.contains("2 of 2 entries correct") and text.contains("Correct") and text.contains("Ranking"),"feedback uses words, not colour alone: "+text)
 	find_by_name(table,"rank_down_crane").pressed.emit()
 	await process_frame
@@ -137,9 +139,37 @@ func ui_checks(s: Dictionary) -> void:
 	check((find_by_name(spanish_table,"Title") as Label).text=="Registro de riesgo de máquinas","Spanish title from the data")
 	find_by_name(spanish_table,"CheckButton").pressed.emit()
 	await process_frame
-	var spanish_text: String=" ".join(find_by_name(spanish_table,"Feedback").get_children().map(func(l): return l.text))
+	var spanish_text: String=read.call(find_by_name(spanish_table,"Feedback"))
+	check(spanish_table.names.crane[0].text.contains("✗"),"ACC-5721: a wrong row is marked with a sign and words")
 	check(spanish_text.contains("0 de 2 entradas correctas") and spanish_text.contains("Sin rellenar"),"Spanish feedback: "+spanish_text)
 	L.select_locale("en")
+	await shapes(s)
+
+## ACC-5725: the row names stay while a wide table scrolls, one row is a list of questions, and a reason has the whole width.
+func shapes(s: Dictionary) -> void:
+	var wide: Dictionary=s.duplicate(true)
+	for i in 12: wide.columns.append({"id":"m%d" % i,"kind":"number","label":{"en":"Month %d" % i}})
+	wide.columns.append({"id":"why","kind":"text","label":{"en":"Why"}})
+	var table: Control=RegisterTable.new()
+	table.size=Vector2(600,600)
+	root.add_child(table)
+	table.setup(wide)
+	for frame in 3: await process_frame
+	table.scroll.scroll_horizontal=300
+	for frame in 2: await process_frame
+	check(table.scroll.scroll_horizontal>0 and is_equal_approx(table.names.crane[0].global_position.x,table.scroll.global_position.x),"the row names stay in view when a wide table scrolls")
+	var reason: Control=find_by_name(table,"cell_crane_why")
+	check(reason.size.x>=300.0 and reason.global_position.x+reason.size.x<=table.scroll.global_position.x+table.scroll.size.x+1.0,"a reason has a wide box inside the window: %s" % reason.size.x)
+	table.queue_free()
+	var single: Dictionary=s.duplicate(true)
+	single.rows=[single.rows[0]]
+	single.erase("rank")
+	var one: Control=RegisterTable.new()
+	root.add_child(one)
+	one.setup(single)
+	for frame in 2: await process_frame
+	check(one.stacked and find_by_name(one,"cell_crane_lik").global_position.y>find_by_name(one,"cell_crane_sev").global_position.y,"the questions of a table with one row stand one under the other")
+	one.queue_free()
 
 ## Godot's number box reads "1,200" as 1. In the game it takes the thousands mark, by Enter and by leaving the box.
 func number_boxes() -> void:

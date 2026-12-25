@@ -271,28 +271,29 @@ func remappable_keys(game) -> void:
 	# The Controls page offers the new keys and stores a choice, refusing a duplicate.
 	shell.open_controls()
 	await settle(2)
-	var pickers: Array=shell.menu_box.get_children().filter(func(row): return row is HBoxContainer and row.get_child_count()==2 and row.get_child(1) is OptionButton)
+	var pickers: Array=shell.menu_box.get_children().filter(func(row): return row is HBoxContainer and row.get_child_count()==2 and row.get_child(1) is Button)
 	check(pickers.size()==shell.SHORTCUTS.size(),"the Controls page lists every remappable key (%d of %d)" % [pickers.size(),shell.SHORTCUTS.size()])
 	var labels: Array=pickers.map(func(row): return row.get_child(0).text)
-	check("Move site item" in labels and "Dismantle site item" in labels and "Narrow site tool" in labels and "Widen site tool" in labels and "Cycle walls" in labels,"the new keys have captions: "+str(labels))
+	check("Move a wall, door or room" in labels and "Take down a wall, door or room" in labels and "Make the wall or room in hand narrower" in labels and "Walls up, cut away or down" in labels,"the new keys have captions: "+str(labels))
 	var move_row: HBoxContainer=pickers[shell.SHORTCUTS.keys().find("move")]
-	var picker: OptionButton=move_row.get_child(1)
-	var target: int=picker.get_item_index(KEY_J)
-	check(target>=0,"J is offered for the move key")
-	picker.select(target)
-	picker.item_selected.emit(target)
+	var press_j=func(button: Button):
+		button.grab_focus()
+		button.pressed.emit()
+		var event:=InputEventKey.new()
+		event.physical_keycode=KEY_J
+		event.keycode=KEY_J
+		event.pressed=true
+		button.gui_input.emit(event)
+	press_j.call(move_row.get_child(1))
 	check(int(shell.settings.get_value("controls","move",0))==KEY_J,"choosing J stores it as the move key")
 	var walls_row: HBoxContainer=pickers[shell.SHORTCUTS.keys().find("walls")]
-	var clash: OptionButton=walls_row.get_child(1)
-	var clash_index: int=clash.get_item_index(KEY_J)
-	clash.select(clash_index)
-	clash.item_selected.emit(clash_index)
+	press_j.call(walls_row.get_child(1))
 	check(int(shell.settings.get_value("controls","walls",KEY_W))==KEY_W,"a key already assigned is refused")
-	check(shell.message.text=="That key is assigned to Move site item. Choose a different key.","the refusal names the action as the page does: "+shell.message.text)
+	check(shell.message.text=="That key is assigned to Move a wall, door or room. Choose a different key.","the refusal names the action as the page does: "+shell.message.text)
 	const Words=preload("res://game/ui/localization.gd")
 	Words.select_locale("es")
-	clash.item_selected.emit(clash_index)
-	check(shell.message.text.begins_with("Esa tecla está asignada a ") and shell.message.text.contains("Mover elemento"),"and in Spanish: "+shell.message.text)
+	press_j.call(walls_row.get_child(1))
+	check(shell.message.text.begins_with("Esa tecla está asignada a ") and shell.message.text.contains("Mover una pared"),"and in Spanish: "+shell.message.text)
 	Words.select_locale("en")
 	shell.close_menu()
 	clear_keys(shell)

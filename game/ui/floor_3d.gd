@@ -70,6 +70,7 @@ func _init(host) -> void:
 	hide()
 
 func _ready() -> void:
+	tree_exited.connect(Scene.unload) # G-017: the loaded models stand outside the tree, so quitting would leave them behind
 	get_window().focus_exited.connect(set_away.bind(true))
 	get_window().focus_entered.connect(set_away.bind(false))
 	(func(): GamepadInput.steer(main.hud.lens_menu)).call_deferred()  # the HUD is built after the floor
@@ -167,7 +168,7 @@ func make_label(align: int) -> Label:
 ## Called before every frame, beside the flat backdrop's own sync.
 func sync(delta: float) -> void:
 	if wanted and not on: load_some(LOAD_MS)
-	var covered: bool=main.shell.is_open() or is_instance_valid(main.view_3d)
+	var covered: bool=(main.shell.is_open() and not main.shell.session_open) or is_instance_valid(main.view_3d)  # G-015: the pause menu dims the floor, the title replaces it
 	visible=on and not covered
 	var free: bool=eyes and visible and not busy()
 	if free!=was_free:
@@ -180,7 +181,9 @@ func sync(delta: float) -> void:
 		prompt.visible=aim.visible
 		walk_pad.visible=free and thumbs_wanted()
 		actions.visible=walk_pad.visible
+	fade_hud(delta)
 	if not visible: return
+	scene.set_night(float(main.floor_painter.daylight().alpha)/0.26)
 	position=Vector2.ZERO
 	Scene.fit_window(self,main.size)
 	if eyes:
@@ -194,6 +197,20 @@ func sync(delta: float) -> void:
 	# A still floor keeps its last picture instead of drawing the same one again.
 	if changed or moving or picture!=shown: view.render_target_update_mode=SubViewport.UPDATE_ONCE
 	shown=picture
+
+## G-042: in first person the game's own buttons and the hint leave after three quiet seconds. The mouse, any key that does
+## not walk, a stopped clock, a caption or a walk with its own bar brings them back. By touch they stay: a finger cannot find what it cannot see.
+const QUIET_MS=3000
+const WALK_KEYS=[KEY_W,KEY_A,KEY_S,KEY_D,KEY_Q,KEY_E,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]
+var woken_ms: int=0
+var ran: bool=false
+func fade_hud(delta: float) -> void:
+	if main.running!=ran or not eyes or not visible or busy() or using=="touch" or main.hud.hunts.any(func(walk): return walk.on_floor()) \
+		or main.hud.caption_rows.any(func(row): return int(row.shown)>=0): woken_ms=Time.get_ticks_msec()
+	ran=main.running
+	var to: float=1.0 if Time.get_ticks_msec()-woken_ms<QUIET_MS else 0.0
+	main.ui.modulate.a=to if main.reduced_motion or not eyes else move_toward(main.ui.modulate.a,to,delta*4.0)
+	if prompt!=null: prompt.modulate.a=main.ui.modulate.a
 
 ## The flat floor's own angle: tiles twice as wide as they are high is a level camera tipped 30 degrees.
 func place_camera() -> void:
@@ -254,7 +271,7 @@ func forward() -> Vector2: return Vector2(-sin(heading),-cos(heading))
 
 func reading() -> bool: return main.hud.desk_open() or main.build_catalogue.visible or main.blueprint_panel.visible
 
-func busy() -> bool: return reading() or main.active_drawer!=""
+func busy() -> bool: return main.shell.is_open() or reading() or main.active_drawer!=""
 
 func thumbs_wanted() -> bool: return using=="touch" or (using=="keys" and UiTheme.phone_window(UiTheme.window_pixels(get_window())))
 
@@ -381,7 +398,10 @@ func target() -> Dictionary:
 	return {}
 
 func use() -> void:
-	if looking_at.is_empty(): return
+	if looking_at.is_empty():
+		woken_ms=Time.get_ticks_msec()
+		main.refuse(L.t("Nothing to open here. Look at a machine or a person."))
+		return
 	if int(looking_at.worker)>=0: main.hud_panels.talk_to_worker(int(looking_at.worker))
 	else: main.activate_floor_tile(looking_at.cell)
 
@@ -437,6 +457,7 @@ func action_touch(event: InputEvent, button: Button) -> void:
 ## Remembers which input is in use, in first person or not, so the first prompt is already the right one.
 func note_input(event: InputEvent) -> void:
 	if event.device==InputEvent.DEVICE_ID_EMULATION or event.has_meta("controller"): return
+	if event is InputEventMouse and event.button_mask==0 or event is InputEventKey and event.keycode not in WALK_KEYS or event is InputEventJoypadButton: woken_ms=Time.get_ticks_msec()
 	if event is InputEventScreenTouch: using="touch"
 	elif event is InputEventKey or event is InputEventMouseButton: using="keys"
 	elif event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value)>0.5): using="pad"

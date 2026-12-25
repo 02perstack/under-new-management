@@ -240,8 +240,9 @@ func lavish_hard_shop_failure_is_explained() -> void:
 	check(distance(corner,lift,Vector2i(4,3))>=5,"cause: the corner fallback puts the second Assembly station %d tiles from its planned cell" % distance(corner,lift,Vector2i(4,3)))
 	check(distance(fixed,lift,Vector2i(4,3))<=2,"fix: the nearest-tile fallback keeps it beside the line (%d tiles)" % distance(fixed,lift,Vector2i(4,3)))
 	# Since ACC-5012 new promises are quoted behind the open orders, so the backlog costs promises but no longer all later ones.
-	var worst=func(run_entry): return run_entry.chapters.map(func(c): return int(c.on_time)).min()
-	check(worst.call(corner)<worst.call(fixed) and corner.chapters.any(func(c): return int(c.open)>1),"cause: the corner layout falls behind and keeps fewer promises (worst shift %d against %d)" % [worst.call(corner),worst.call(fixed)])
+	# Since G-065 the first wiring shift is the worst one for both layouts, so the backlog at a close is compared, not the worst shift.
+	var backlog=func(run_entry): return run_entry.chapters.map(func(c): return int(c.open)).max()
+	check(backlog.call(corner)>backlog.call(fixed),"cause: the corner layout falls further behind (%d orders open at a close against %d)" % [backlog.call(corner),backlog.call(fixed)])
 	check(fixed.goal and fixed.shifts<=12,"the lavish policy now fulfils Functioning shop Hard (%d shifts)" % fixed.shifts)
 	check(corner.shifts>fixed.shifts,"the corner layout is slower (%d vs %d shifts)" % [corner.shifts,fixed.shifts])
 	check(corner.goal,"even the corner layout reaches the goal instead of idling on cash (%d shifts)" % corner.shifts)

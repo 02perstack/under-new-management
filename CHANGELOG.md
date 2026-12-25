@@ -6,6 +6,35 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The chapter opens once two people can wire. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.
+- In a new campaign the hall grows by a crane bay when the industrial chapter opens. Heavy frames arrive cut, are assembled and inspected, and leave through the bay, one lift at a time.
+- A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
+- Campaign progress starts with the next step, three chapter cards and the open checks. Everything else is one press away.
+- Before you pay for a new sector, the game lists what it needs to open. The evening report repeats what is still missing, with a link.
+- The three company ambitions stand side by side, each with what it brings and what it costs, before you choose.
+- The notice about a new chapter order goes away once you have read that order. A material that is needed for the first time says why.
+- An alert tells you when a capital project can be launched and when its trial waits for your answer. The evening report says when a trial has ended.
+- The Capital plan compares its options in one table and leads to Build when a project still lacks its machine.
+- Every shift of a campaign opens with its day: the date, what is announced, one person of the crew and the promise.
+- The Turnaround opens with its trouble: one machine is down, its spare part is on the shelf, and the brief says what you took over.
+- The last chapter also asks for one named regular order on time, not only the emergency drive. Supported keeps the milder promise. A last chapter that is already open keeps its old promise.
+- After the ending the game leads to the next open site, or to a site again on another difficulty.
+- Once in each chapter the evening offers one of the six dilemmas. It plays on a floor of its own and changes nothing in your shop.
+- The stock terminal opens with the total that covers the next shift, names each sort of broken machine once, and keeps its buttons in place while you order. The supplier list shows what speed costs, how often a supplier was late, and that it buys nothing overnight.
+- Starting a shift with none of a needed material asks first, and the clock stops when no order can start for want of material.
+- An order that will be late can be given a later date for 8% less: once, before its date, and never the chapter's own orders.
+- When every order has shipped you can run through to the end of the shift. A machine that leaves too little cash for the rest of your line is asked about first.
+- What you delegate at the daily meeting is now done: the owners order parts and material, repair and service on their own, up to your limit, and the evening report says what they did.
+- The programme path counts leading a team and following up only when the work was really done, not when a button was pressed.
+- Hiring starts with a plain "I need Assembly" button. Every candidate says something about their work, and you meet the person by name and face after the hire.
+- Every fifth shift in a row the evening says that real crews need days off, and where to plan rest.
+- Behind the pause menu the 3D floor stays in view, dimmed.
+- On the title, the buttons keep their place whatever the save card says, and Continue also offers a Market game when that was played last.
+- The Menu on the floor has three headed groups: Game, Desks, and Help and view.
+- The district map marks the next site whose contract is open, and one line says what each difficulty changes. The second, unlabelled map is gone.
+- Saving offers the first empty slot, and names the save it would replace. Leaving right after saving no longer warns about lost progress, and the buttons say Leave and Stay.
+- Quitting lets go of the loaded 3D models, which used to leave hundreds of warnings in the log.
+- Ending a workshop without a Ghost now says why no debrief board opens. The button that starts a role day stands above the text.
 - A campaign opens with a page that says the goal, the next step, this shift's promise and where to start. Customer trust stands on the top bar and opens that page again.
 - The order ticket starts open when the shift has a goal, and gives the promise as a clock time. The shift report says why customer trust rose or fell, and why a shift did or did not count toward an expansion.
 - The shift report names what orders really waited for: a broken or stopped machine, missing material, a missing person, a queue or a long walk. It advises a shorter walk only where walking took a large part of the wait.
@@ -27,14 +56,58 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
 - Build puts an open page away first. Tooltips in the build catalogue can be read again.
 - Find an action also finds the pages in the Menu, and shows you the button it found.
+- The Learn page has a card for every kind of lesson, with how many you have done and about how long one takes. The safety walk is one of them. A new starter begins with four safety lessons.
+- A lesson covers your factory with a calm page. Escape goes up one page, and in the middle of a dilemma or a role day it asks first.
+- A check in a method module shows its result first: one word, one sentence and the way on. Each row of a table says whether it is right, and a right answer now says why too.
+- Every method module uses the same three words for a result: not yet, partly and secure. A part gets its tick only when all of it is right.
+- The goals of a plan appear after your first check. What you may be getting wrong reads "You may think … In fact …" and goes away when you put it right.
+- Wide tables keep their row names in view, a reason has a wide box, and a table with one row is a list of questions. Long answers wrap, and the right one is no longer much longer than the others.
+- Charts stand beside your work and grow from your own figures, now also for break-even and stock plans. In a diagram you can click one box and then the next to link them.
+- Only trainers see the instructor pack. It reads as a page, names things as the lesson does and is saved to Documents.
+- A task for your own floor has a button that opens the desk it names. A lesson on law says when to check the law again.
+- A case file asks one question on a page, draws its figures and leads on to the next case. A dilemma ends with two questions to talk about.
+- The maintenance page says to stop, isolate and lock off a machine before anybody works on it. A line clearance on the food line says what it is. No safety or food safety expert has checked these texts.
+- A safety walk on a floor with nothing planted gives no score.
 - The newest checked work can be played in a browser: https://02perstack.github.io/under-new-management/. It is a development preview, not a release.
 - In the Market, Run, the reason a decision was refused and the progress of a round are always in view, and a refused decision keeps your choices. A year plays about three times faster and its save no longer grows to tens of megabytes.
+- The Market page fits a small window in Spanish.
+- In the Market, a firm that is often late now loses customers until it catches up. Results are not comparable with earlier markets (rules version 4).
 - Exported files are named after the game, and importing a save without a name says so.
 - Escape goes back one step at a time: from a page to its desk, out of Build, and off a selected machine. One press too many while you back out no longer opens the pause menu.
 - The + and - keys change the speed, and Tab reaches the speed button straight after Run.
 - The focus ring is a strong blue with a light edge, so you can see it on every bar and page. The way back on a page no longer looks switched off.
 - Scrolling past the end of a page no longer moves the camera, and an open question keeps the keyboard when you click beside it.
+- A role day opens with its goals. The story stands above the choices with the faces of the people in it, and the result begins with the explanation.
+- A hazard lesson says in words what each answer leads to, asks what your answer costs, and calls its figures an illustration. Hearing protection and masks read as right for today, but not as the answer. The lessons are listed under five topics, and in 3D you click where the danger is. No safety professional has reviewed them.
+- **Train others** has a page for your first session, and one entry for the request that is decided at three levels, now with tables.
+- The scenario library shows every case with its topic, group size and planned minutes.
+- Any scenario or method lesson can be a workshop session. The brief stays one click away, and five timed steps lead to the debrief board.
+- The shift report counts material you bought as a change, and names it. A shift no longer opens with the last shift's supplier chosen.
+- Scoring a run says what each level looks like, and asks before it saves with blanks.
+- In the site designer a smaller floor moves people inside and names them, a machine number off the floor is refused, Preflight lists all blockers, and an unfinished design can be saved.
+- A campaign you made yourself ends with its totals.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
+- The first shift shows one step at a time. It saves the Ghost for you, waits until you have moved Assembly, and says how many minutes the move saved. Then a customer asks for one more order, and you decide.
+- Moments are clock times everywhere: "due 11:10", not "due 190m".
+- One word for one thing: the saved copy is the Ghost, and the evening page is the shift report.
+- The Rush Order says its problem before you start, and stops the clock at the first missed promise. A stopped machine gives its cause and when it runs again, and offers only what will work.
+- Teaching somebody asks first and names the skill, the price and the time. The stock terminal says what the orders need and what is short.
+- A stop you switched off no longer happens. A click that crosses an automatic stop does not start the clock again, and the speed you chose stays for the next shift.
+- An order is at risk only when the forecast says so. **What is happening?** starts with what holds up most orders.
+- Every action on the machine card has a word under it. Tooltips open below the button.
+- The shift report shows one next step and keeps the rest under **More**. It counts promises the same way as the top bar.
+- **Lenses** has three groups, and each lens says what it marks. First person clears the view after three seconds, room walls go down with the others, lorries stay in the yard, and nights are dark.
+- OEE counts broken machines as lost availability. Finance and the Machine board name the same constraint, and a machine that nothing waits for is no longer called one.
+- Build shows the lowest price on each family and opens cards with price, speed and size. Nothing is in hand until you choose a card, and the bar leaves the floor while you place.
+- While you place, one line says what fits and what it costs, a refusal stays readable, and a wall or machine that lengthens the walk from receiving says so. Build says that it paused the clock and starts it again.
+- In Casual, one count of the challenge's goal drives the ticket, the win and the stars, so late orders earn none. Offers are cards after the first delivery, a late order says where its time went, and a win names the next challenge.
+- Seeds are typed as a number of up to nine digits, and a seeded shift has a goal and stars. Today's challenge shows its goal, your best result today and your days in a row.
+- The Industry Circuit opens on its three districts with what you reached in each, says when a district was missed, and ends with the sum of all three.
+- Sandbox practice has $1,000,000, a shift more for every order and three things to try.
+- Settings shows its choices as lists under headings and stays where it stood after a change. Keys are changed by pressing them, and each action has a plain name.
+- Photo mode starts from the Settings page of a paused shift, and the floor colour also shows on the 3D floor. The simple guided mode leaves the desks out of the Menu; Find an action still opens them.
+- The Business, Finance, People and Safety and quality desks show their actions in named groups, and switches say whether they are on. A desk your workplace does not have is not in the Menu.
+- Machines with the same name are numbered, on the floor too. Scheduling rules shows your own orders, with the worked example on a page of its own.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

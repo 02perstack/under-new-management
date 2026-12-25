@@ -189,10 +189,10 @@ func screens() -> void:
 	check(game.report_links.find_children("*","Button",true,false).any(func(link): return link.text=="Order 01: tell the customer now" and link.tooltip_text.contains("We do not know the cause yet")),"the button carries the message, for a window that folds the details")
 	check(press(game.report_links,"Order 01: wait for more facts"),"waiting is a choice")
 	await process_frame
-	check(game.report_text.text.contains("Not told. Waiting for more facts since minute"),"and is shown")
+	check(game.report_text.text.contains("Not told. Waiting for more facts since "),"and is shown")
 	check(press(game.report_links,"Order 01: tell the customer now"),"telling is a choice")
 	await process_frame
-	check(game.report_text.text.contains("Told at minute") and game.report_text.text.contains("Please set the goods aside"),"the customer's message is shown with its advice")
+	check(game.report_text.text.contains("Told at ") and game.report_text.text.contains("Please set the goods aside"),"the customer's message is shown with its advice")
 	var refund: String="Order 01: take it back and refund %s" % L.money(int(game.model.s.jobs[0].price))
 	check(press(game.report_links,refund),"then a refund is offered")
 	await process_frame

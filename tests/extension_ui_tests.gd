@@ -23,9 +23,22 @@ func run() -> void:
 	assert(game.shell.screen=="seeded_challenge")
 	var start=find_button(game.shell,"Start this seed")
 	assert(start!=null)
-	start.pressed.emit()
+	# G-160: what is not a number is refused in words, and Enter starts.
+	var box: LineEdit=game.shell.menu_box.find_child("SeedNumber",true,false)
+	for wrong in ["-5","abc",""]:
+		box.text=wrong
+		box.text_changed.emit(wrong)
+		assert(start.disabled and game.shell.menu_box.get_children().any(func(node): return node is Label and node.text.contains("up to nine digits")),wrong)
+	assert(box.max_length==9)
+	box.text="1"
+	box.text_changed.emit("1")
+	assert(not start.disabled)
+	box.text_submitted.emit("1")
 	assert(game.model.s.workplace.seeded_challenge.seed==1)
 	assert(game.ghost.s==game.model.s)
+	# G-161: a seeded shift has a goal on its ticket.
+	var aim: Dictionary=load("res://game/ui/job_ticket.gd").objectives(game.model,-1,game.casual_goal,game.casual_goal_met)[0]
+	assert(aim.id=="seeded" and aim.target==3 and aim.progress==0 and aim.state=="active",str(aim))
 	game.open_save_panel(true)
 	assert(find_button(game.save_panel,"Export portable save…")!=null)
 	assert(find_button(game.save_panel,"Import portable save…")!=null)
@@ -37,7 +50,7 @@ func run() -> void:
 		exchange.get_child(0).hide() # the file window closes before the question opens
 		exchange.finish({"text":game.portable_save_text()})
 		var question: ConfirmationDialog=game.get_children().filter(func(child): return child is ConfirmationDialog and child.title=="Import portable save").back()
-		assert(question.dialog_text.begins_with("Open %s at minute 0?" % ("Unnamed shift" if named.is_empty() else named)),question.dialog_text)
+		assert(question.dialog_text.begins_with("Open %s at 08:00?" % ("Unnamed shift" if named.is_empty() else named)),question.dialog_text)
 		question.free()
 	game.save_name.text=""
 	var text: String=game.portable_save_text()
@@ -56,15 +69,15 @@ func run() -> void:
 	for child in game.get_children():
 		if child is ConfirmationDialog and child.title=="Workshop scenario library": library=child
 	assert(library!=null and find_button(library,"Import scenario pack…")!=null)
-	var picker: OptionButton
+	var picker: ItemList
 	for child in library.get_children():
 		if child is VBoxContainer:
 			for control in child.get_children():
-				if control is OptionButton and control.name=="CasePicker": picker=control
+				if control is ItemList and control.name=="CasePicker": picker=control
 	assert(picker!=null)
 	var index: int=-1
 	for i in picker.item_count:
-		if picker.get_item_text(i)=="Installed UI Case": index=i
+		if picker.get_item_text(i).get_slice("\n",0)=="Installed UI Case": index=i
 	assert(index>=0)
 	assert(find_button(library,"Remove pack…").disabled and find_button(library,"Save pack to a file…").disabled,"A built-in case has no pack to save or remove.")
 	picker.select(index)
@@ -84,9 +97,9 @@ func library_of(game):
 	return open.back() if not open.is_empty() else null
 
 func select_case(library, name: String) -> bool:
-	var picker: OptionButton=library.find_child("CasePicker",true,false)
+	var picker: ItemList=library.find_child("CasePicker",true,false)
 	for i in picker.item_count:
-		if picker.get_item_text(i)!=name: continue
+		if picker.get_item_text(i).get_slice("\n",0)!=name: continue
 		picker.select(i)
 		picker.item_selected.emit(i)
 		return true

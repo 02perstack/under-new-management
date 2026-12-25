@@ -6,6 +6,8 @@ const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
 const BrandPack=preload("res://game/ui/brand_pack.gd")
 const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
+const FirstSession=preload("res://game/ui/first_session_ui.gd")
+const DeliveryRequest=preload("res://game/ui/delivery_request_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
@@ -17,27 +19,28 @@ const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
-const ScreenArt=preload("res://game/render/screen_art.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
+const LessonList=preload("res://game/ui/lesson_list.gd")
+const RoleDay=preload("res://game/sim/role_day.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
 const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
 
 const SETTINGS_PATH = "user://shell_settings.cfg"
 const FRAME_CAPS = [0, 30, 60, 120]
-const WINDOW_SIZES = [Vector2i(960,600),Vector2i(1280,800),Vector2i(1440,900),Vector2i(1920,1200)]
+const WINDOW_SIZES = [Vector2i(960,600),Vector2i(1280,800),Vector2i(1440,900),Vector2i(1920,1200),Vector2i(1920,1080)] # a setting keeps the place in this list: add at the end
 const MENU_TEXT_SIZES = [16, 20, 24]
 ## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
 const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"centre":KEY_HOME,"floor":KEY_F6,
 	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT,
 	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U,"ghost":KEY_G,"find":KEY_K,"eyes":KEY_F}
 ## English captions on the Controls page.
-const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","centre":"Centre","floor":"Floor",
-	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
-	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business","ghost":"Ghost layer","find":"Find an action","eyes":"First person"}
+const SHORTCUT_LABELS={"run":"Run or pause the clock","routes":"Show or hide routes","rotate":"Turn the machine in hand","centre":"Centre the floor","floor":"Move over the floor with the arrow keys",
+	"walls":"Walls up, cut away or down","camera_left":"Turn the view left","camera_right":"Turn the view right","move":"Move a wall, door or room","dismantle":"Take down a wall, door or room",
+	"narrow":"Make the wall or room in hand narrower","widen":"Make the wall or room in hand wider","build":"Open Build","crew":"Open Crew","orders":"Open Orders","business":"Open Business","ghost":"Show or hide the Ghost","find":"Find an action","eyes":"Walk the floor in first person"}
 const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"
@@ -124,7 +127,9 @@ var guide_goal: Label
 var guide_text: Label
 var guide_replay: Button
 var guide_prediction: Button
-var guide_baseline: Button
+var guide_compare: Button
+var guide_take: Button
+var guide_refuse: Button
 var guided_model
 var guide_step: int=-1
 var guide_edit_minute: int=-1
@@ -327,9 +332,11 @@ func open_title() -> void:
 	session_open=false
 	show_page(TITLE,"Under New Management: A Matter of Process","\n".join([str(ProjectSettings.get_setting("application/config/version")),preview_mark()]).strip_edges())
 	var slot=latest_slot()
-	if slot>=0:
-		var data: Dictionary=game.read_slot(slot)
-		title_action("Continue",func(): open_saved(slot),false)
+	var data: Dictionary=game.read_slot(slot) if slot>=0 else {}
+	var market: Dictionary=MarketPanel.latest(int(data.get("modified",-1)))
+	if not market.is_empty(): data=market
+	if not data.is_empty():
+		title_action("Continue",(func(): open_saved(slot)) if market.is_empty() else (func(): MarketPanel.open(self)),false)
 		menu_box.add_child(continue_card(data))
 	else:
 		# Someone who has never saved gets one obvious first step, as well as the four doors.
@@ -369,6 +376,8 @@ func describe_save(data: Dictionary, include_shift: bool=true) -> String:
 		lines.append(" · ".join(parts))
 	return "\n".join(lines)
 
+const GOAL_LINES=2
+
 ## What Continue will open: the floor as you left it beside where you were, like a bookmark.
 func continue_card(data: Dictionary) -> Control:
 	var card=PanelContainer.new()
@@ -391,7 +400,7 @@ func continue_card(data: Dictionary) -> Control:
 	# The shift stays visible even when the save's name fills the summary or the floor is empty.
 	var shift=Label.new()
 	shift.name="SaveShift"
-	shift.text=L.f("Shift %d",int(state.get("business",{}).get("shift",1)))
+	shift.text=L.f("Shift %d",int(data.get("shift",state.get("business",{}).get("shift",1))))
 	shift.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	shift.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-3))
 	shift.add_theme_color_override("font_color",UiTheme.CREAM)
@@ -407,6 +416,8 @@ func continue_card(data: Dictionary) -> Control:
 		goal.name="SaveUnfinished"
 		goal.text=left_open
 		goal.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		goal.max_lines_visible=GOAL_LINES
+		goal.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		goal.add_theme_color_override("font_color",UiTheme.BUTTER)
 		words.add_child(goal)
 	var note=Label.new()
@@ -420,7 +431,9 @@ func continue_card(data: Dictionary) -> Control:
 		var most: int=2 if UiTheme.window_scale(UiTheme.window_pixels(get_window()))<0.75 else 4  # the buttons below must stay in view
 		var long: bool=note.get_line_count()>most
 		note.max_lines_visible=most if long else -1
-		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING)
+		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING
+		# G-004: the longest text's height for every save, so the doors below never move.
+		words.custom_minimum_size.y=(most+GOAL_LINES)*(note.get_line_height()+note.get_theme_constant("line_spacing")))
 	note.tooltip_text=note.text
 	note.mouse_filter=Control.MOUSE_FILTER_PASS
 	note.add_theme_color_override("font_color",UiTheme.CREAM)
@@ -434,8 +447,8 @@ static func unfinished(state: Dictionary) -> String:
 	return L.f("%d promises kept, %d orders still open.",[int(state.get("completed",0))-int(state.get("late",0)),open])
 
 const DOORS=[
-	["Learn","Case files and lessons","Guided first shift, case files and method modules."],
-	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
+	["Learn","Case files and lessons","Begin at the top. The times are estimates. Apart from the first shift, no qualified person has checked these lessons yet."],
+	["Play","Casual to campaign",""],
 	["Train others","Workshop cases","Workshop cases, learner records and results."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
 
@@ -462,9 +475,16 @@ func open_door(id: String) -> void:
 	match id:
 		"Learn":
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
-			add_mode("Case files","A problem from the floor, four decisions, then the method behind them.",func(): open_learning(MethodCasesUi.show_list))
-			add_mode("Method modules (draft, not reviewed)","A scenario, the work itself, then feedback. No subject expert has reviewed these yet.",func(): open_learning(ModulePlayer.show_list))
-			add_mode("Role days (draft, not reviewed)","One working day in one job. You choose, and see what your choices caused.",func(): open_learning(RoleDayUi.show_list))
+			var hazards=load("res://game/ui/plant_hazard_ui.gd")
+			var lessons: Array=hazards.player_cases()
+			var days: Array=RoleDayUi.AREAS.reduce(func(all,area): return all+RoleDayUi.playable(RoleDay.roles(),area),[])
+			add_lesson("Plant hazard lessons","A hazard, what is known about it and three answers. Safety comes first.",[lessons.filter(func(entry): return campaign_progress.has_section_key("lesson_basis",str(entry.id))).size(),lessons.size()],"about 5 minutes each",func(): open_learning(func(_game): hazards.show_list(game)))
+			add_lesson("Safety walk","Look for the hazards on a practice floor, then see what you missed.",[],"about 5 minutes",start_safety_walk)
+			add_lesson("Case files","A problem from the floor, four decisions, then the method behind them.",[MethodCasesUi.Cases.cases().keys().filter(func(id): return MethodCasesUi.Cases.passed(game.model,id)).size(),MethodCasesUi.Cases.cases().size()],"about 5 minutes each",func(): open_learning(MethodCasesUi.show_list))
+			add_lesson("Dilemmas","People want something from you that you should perhaps not give. There is no score.",[-1,RoleDay.dilemmas().size()],"about 10 minutes each",func(): open_learning(MethodCasesUi.show_dilemmas))
+			add_lesson("Method modules","A scenario, the work itself, then feedback.",[LessonList.passed_count(),ModulePlayer.Module.list().size()-1],"10 to 30 minutes each",func(): open_learning(ModulePlayer.show_list)) # one file is the example for authors
+			add_lesson("Role days","One working day in one job. You choose, and see what your choices caused.",[days.filter(func(id): return settings.has_section_key(RoleDayUi.SECTION,id)).size(),days.size()],"about 15 minutes each",func(): open_learning(RoleDayUi.show_list))
+			add_action(L.t("My practice journal"),LessonList.open_journal.bind(game))
 		"Play":
 			var next: String=recommended()
 			match next:
@@ -476,22 +496,36 @@ func open_door(id: String) -> void:
 			recommend(menu_box.get_child(-1))
 			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
 			if next!="Campaign": add_mode("Campaign","Grow a business across shifts.",open_campaign)
-			add_mode("Industry Circuit","Run one case in each industry.",func(): IndustryCampaign.start(game))
+			add_mode("Industry Circuit","Run one case in each industry.",open_circuit)
 			var today: Dictionary=Time.get_date_dict_from_system()
-			add_mode("Today's challenge",L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d" % [today.year,today.month,today.day],func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
-			add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
+			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
+			add_mode("Sandbox practice",L.f("A working shop with %s and an extra shift for every order. Three ideas to try.",L.money(1000000)),func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
+			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
+			add_mode("One request, three levels","Decide on one customer's request as supervisor, plant manager and chief executive.",func(): DeliveryRequest.open(game))
 			add_mode("Learner record","The lessons and cases finished on this device, with a completion record to print.",func(): open_learning(func(_game): game.report_dialogs.show_learner_record(),"Train others"))
 			add_mode("Cohort and course view (instructor)","Import learners' records, then see results, completion records and the hazard report.",func(): open_learning(func(_game): game.report_dialogs.show_cohort_view(),"Train others"))
 			add_mode("Team results (class comparison)","Compare the result files of several teams.",func(): open_learning(func(_game): game.report_dialogs.show_team_results(),"Train others"))
 		"Create":
-			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
-			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
+			add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
+			add_mode("Scenario packs","Add cases that somebody else made, or remove them.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
+
+## A card of the Learn page: what it is, how much of it is done, how long it takes. `count` is [done, all]; -1 done when nothing keeps it.
+func add_lesson(title: String, description: String, count: Array, minutes: String, action: Callable) -> void:
+	var done: String=""
+	if not count.is_empty(): done=(L.f("%d in all",[count[1]]) if count[0]<0 else L.f("%d of %d done",count))+" · "
+	add_mode(title,L.t(description)+"\n"+done+L.t(minutes),action)
+
+## T-016: the safety walk on a floor that has hazards to find. A player's own floor often has none.
+func start_safety_walk() -> void:
+	game.confirm_session_change("Start the practice floor?",func():
+		game.start_workplace_case(FileAccess.get_file_as_string("res://Training/sector-fabrication.json"))
+		game.hud.hunt.start())
 
 ## The next step this player has not taken: a first shift with a promise kept, then The Rush Order, then the campaign.
 func recommended() -> String:
@@ -507,6 +541,7 @@ func recommend(card: Button) -> void:
 	card.add_theme_font_size_override("font_size",theme.default_font_size+3)
 	card.custom_minimum_size.y=theme.default_font_size*4+18
 	add_start_here(card)
+	card.get_node("StartHere").offset_top=6  # G-007: inside the card, or the top of the list cuts it off
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
 func open_learning(show: Callable, door: String="Learn") -> void:
@@ -533,26 +568,60 @@ func open_casual_start() -> void:
 		add_mode(challenge,goal,func(): game.start_casual_factory(challenge))
 	add_mode("Seeded fabrication challenge","Replay a numbered factory case and compare local results for that seed.",open_seeded_challenge)
 
+## G-162: today's goal, your best so far and the days in a row.
+func daily_text(today: Dictionary) -> String:
+	var text: String=L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d\n" % [today.year,today.month,today.day]+L.f("Deliver all %d orders on time.",3)
+	var rows: Array=SeededChallenge.rankings(SeededChallenge.daily_seed(today))
+	if not rows.is_empty(): text+=" "+L.f("Your best today: %d on time, %s.",[int(rows[0].on_time),L.money(int(rows[0].cash))])
+	var days: int=SeededChallenge.daily_streak(today)
+	if days>0: text+=" "+L.f("Days in a row: %d.",days)
+	return text
+
+## G-164: the three districts with what you reached in each.
+func open_circuit() -> void:
+	show_page("circuit","Industry Circuit","Three districts, one after the other. The cash you keep goes with you.")
+	var done: Array=IndustryCampaign.passed_districts()
+	for index in IndustryCampaign.STAGES.size():
+		var stage: Dictionary=IndustryCampaign.STAGES[index]
+		var note: String=L.t(stage.commitment)
+		if index<done.size(): note+="\n"+L.f("Passed: %d on time, %d paid, %s kept.",[int(done[index].on_time),int(done[index].paid),L.money(int(done[index].cash))])
+		elif index>done.size(): note+="\n"+L.t("Opens when you pass the district before it.")
+		var card: Button=add_action("%d. %s\n%s" % [index+1,L.t(stage.name),note],func(): IndustryCampaign.open_district(game,index),index>done.size())
+		if index==mini(done.size(),IndustryCampaign.STAGES.size()-1):
+			recommend(card)
+			for state in ["normal","hover","pressed"]: # the text wraps before the mark instead of running under it
+				var face: StyleBox=card.get_theme_stylebox(state).duplicate()
+				face.content_margin_right=card.get_node("StartHere").get_minimum_size().x+16
+				card.add_theme_stylebox_override(state,face)
+	if done.size()==IndustryCampaign.STAGES.size(): message.text=L.t("You have passed all three districts. Open any of them again to do better.")
+
 func open_seeded_challenge() -> void:
-	show_page("seeded_challenge","Seeded fabrication challenge","Same seed and rules create the same opening. Rankings are local to this device.")
-	var seed_input=SpinBox.new()
-	seed_input.min_value=0
-	seed_input.max_value=2147483646
-	seed_input.step=1
-	seed_input.value=1
+	show_page("seeded_challenge","Seeded fabrication challenge","The same number always opens the same factory. Deliver its three orders on time. Results stay on this device.")
+	# G-160: a text box, because a number box turns what it cannot read into 0 without a word.
+	var seed_input=LineEdit.new()
+	seed_input.name="SeedNumber"
+	seed_input.max_length=9
+	seed_input.text="1"
+	seed_input.placeholder_text=L.t("A number of up to nine digits")
+	seed_input.custom_minimum_size.y=theme.default_font_size+20
 	menu_box.add_child(seed_input)
-	add_action("Start this seed",func(): game.start_seeded_challenge(int(seed_input.value)))
+	var start=add_action("Start this seed",func(): game.start_seeded_challenge(int(seed_input.text)))
+	seed_input.text_submitted.connect(func(_text): if not start.disabled: start.pressed.emit())
 	var scores=Label.new()
 	scores.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(scores)
 	var show_scores=func():
-		var rows: Array=SeededChallenge.rankings(int(seed_input.value))
-		var lines: Array[String]=["Local results · seed %d" % int(seed_input.value)]
+		start.disabled=seed_input.text.is_empty() or not seed_input.text.lstrip("0123456789").is_empty()
+		if start.disabled:
+			scores.text=L.t("Type a number of up to nine digits, without signs or letters.")
+			return
+		var rows: Array=SeededChallenge.rankings(int(seed_input.text))
+		var lines: Array[String]=["Local results · seed %d" % int(seed_input.text)]
 		for row in rows:
 			lines.append("%d on time · %d delivered · $%d cash · %d tiles walked" % [row.on_time,row.completed,row.cash,row.travel])
 		if rows.is_empty(): lines.append("No completed results for this seed.")
 		scores.text=L.dynamic("\n".join(lines))
-	seed_input.value_changed.connect(func(_value): show_scores.call())
+	seed_input.text_changed.connect(func(_text): show_scores.call())
 	show_scores.call()
 
 func casual_best_minutes(progress: ConfigFile, challenge: String) -> int:
@@ -633,13 +702,16 @@ func open_pause() -> void:
 	add_action("Restart shift",func():
 		confirm_discard("Restart from the beginning of this shift?",func(): close_menu(); game.restart())
 	)
-	add_action("Return to main menu",func(): confirm_discard("Return to the main menu?",open_title))
-	add_action("Quit",func(): confirm_discard("Quit Under New Management?",func(): get_tree().quit()))
+	var leave=func(question: String, action: Callable):
+		if game.has_unsaved_progress(): confirm_discard(question,action,"Progress since the last save may be lost.",["Leave","Stay"])
+		else: action.call()
+	add_action("Return to main menu",leave.bind("Return to the main menu?",open_title))
+	add_action("Quit",leave.bind("Quit Under New Management?",func(): get_tree().quit()))
 
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start","market": open_door("Play")
+		"campaign","casual_start","market","circuit": open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
@@ -702,6 +774,11 @@ func finish_page(revision: int) -> void:
 		await get_tree().process_frame
 		if revision!=page_revision or not visible: return
 		update_menu_layout()
+	# G-216: only now is the page as tall as it was, so only now can it go back to where it stood.
+	var owner_now=get_viewport().gui_get_focus_owner()
+	if page_scroll.has(screen) and owner_now==selected and menu_scroll.is_ancestor_of(selected):
+		menu_scroll.scroll_vertical=int(page_scroll[screen])
+		menu_scroll.ensure_control_visible(owner_now)
 
 func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
@@ -841,7 +918,8 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew"}
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
+		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)
 	var colour=UiTheme.PAPER
@@ -869,6 +947,9 @@ func start_guide() -> void:
 	game.reset_shift(false)
 	game.model.set_due_dates(GUIDE_DUES)
 	game.workshop_guide.activate_first_shift()
+	# G-021: the Ghost is taken without a step of its own. The player meets it at the first comparison.
+	game.ghost=game.model.copy_model()
+	game.ghost_taken_at=0
 	guided_model=game.model
 	guide_edit_minute=-1
 	guide_step=0
@@ -891,16 +972,22 @@ func make_guide_card() -> void:
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(guide_text)
-	var follow=Button.new()
-	follow.name="GuideFollowOrder"
-	follow.text="Follow my first order"
-	follow.pressed.connect(func(): game.inspect_order(0))
-	content.add_child(follow)
-	guide_baseline=Button.new()
-	guide_baseline.text="Save a copy to compare against"
-	guide_baseline.theme_type_variation="AccentButton"
-	guide_baseline.pressed.connect(func(): game.fork_baseline())
-	content.add_child(guide_baseline)
+	guide_compare=Button.new()
+	guide_compare.name="GuideCompare"
+	guide_compare.text="Compare the two results"
+	guide_compare.theme_type_variation="AccentButton"
+	guide_compare.pressed.connect(func(): game.show_report())
+	content.add_child(guide_compare)
+	guide_take=Button.new()
+	guide_take.name="GuideTakeOrder"
+	guide_take.text="Take the order"
+	guide_take.pressed.connect(func(): answer_extra_order(true))
+	content.add_child(guide_take)
+	guide_refuse=Button.new()
+	guide_refuse.name="GuideRefuseOrder"
+	guide_refuse.text="Say no"
+	guide_refuse.pressed.connect(func(): answer_extra_order(false))
+	content.add_child(guide_refuse)
 	guide_prediction=Button.new()
 	guide_prediction.text="Record a prediction"
 	guide_prediction.pressed.connect(func(): game.workshop_guide.open_first_shift_prediction())
@@ -946,21 +1033,43 @@ func _process(_delta: float) -> void:
 		stop_guide()
 		return
 	if guide_step==0 and game.selected_station>=0: guide_step=1
-	if guide_step==1 and game.ghost!=null: guide_step=2
+	if game.ghost==null and guide_step<5: game.ghost=game.model.copy_model() # a save from before G-021 may hold none
+	if guide_step==1: guide_step=2
 	if guide_step>=2 and guide_step<5:
-		if game.ghost==null:
-			guide_step=1
+		var edit_minute=committed_guide_edit_minute()
+		if edit_minute<0:
+			guide_step=2
 			guide_edit_minute=-1
 		else:
-			var edit_minute=committed_guide_edit_minute()
-			if edit_minute<0:
-				guide_step=2
-				guide_edit_minute=-1
-			else:
-				guide_edit_minute=edit_minute
-				var watching: bool=guide_step==3
-				guide_step=4 if guide_comparison_ready() else 3
-				hold_guide(watching)
+			guide_edit_minute=edit_minute
+			var watching: bool=guide_step==3
+			guide_step=4 if guide_comparison_ready() else 3
+			hold_guide(watching)
+	update_guide()
+
+## The lesson compares two runs of the same shift, so the clock waits for the move that makes them differ. A machine that
+## is already busy cannot be moved either: a player who ran first was stuck there.
+func holds_clock() -> bool:
+	return guiding() and guide_step<3 and int(game.model.s.minute)==0
+
+## Why Assembly cannot be moved at this minute, for a guided shift that is already running.
+func assembly_busy() -> bool:
+	var index: int=game.foreman.station_index("Assembly")
+	return guide_step==2 and index>=0 and (not game.model.station_available(game.model.s.stations[index]) or game.model.station_output_count(index)>0)
+
+## G-024: the one unscripted choice of the first shift. The order pays well and can be on time, but as the shop
+## stands another promise is then late (8 of 9 kept). The Ghost never takes it.
+const EXTRA_ORDER={"due":265,"price":1400}
+
+func extra_order_open() -> bool:
+	return guide_step==5 and guided_model==game.model and int(game.model.s.minute)<EXTRA_ORDER.due-60 and game.model.s.jobs.size()==GUIDE_DUES.size() \
+		and not game.model.s.get("workshop_guide",{}).get("extra_refused",false)
+
+func answer_extra_order(take: bool) -> void:
+	if not extra_order_open(): return
+	var order: Dictionary=game.model.WorkshopGuideState.answer_extra_order(game.model,EXTRA_ORDER,take)
+	game.set_status(L.f("Order %02d is on the list, due by %s.",[order.id+1,game.model.clock_at(order.due)]) if take else L.t("You said no. The crew keeps to the orders it has."))
+	game.refresh()
 	update_guide()
 
 ## #1216: the watch step runs at 4× at most, and the run stops when there is a comparison to open.
@@ -974,7 +1083,7 @@ func hold_guide(watching: bool) -> void:
 		game.running=false
 		game.advance_until=-1
 		game.accumulator=0.0
-		game.set_status("Paused: both plans have made the first enclosure. Open Business, then Review, to compare them.")
+		game.set_status("Paused: your first enclosure is assembled. Press Compare the two results on the card.")
 		game.refresh()
 
 func open_end_report() -> void:
@@ -1024,18 +1133,27 @@ func record_ghost_review() -> void:
 func shift_answer(template: String) -> String:
 	return L.f(template,[game.model.on_time(),game.ghost.on_time() if game.ghost!=null else 0])
 
+## The gain of the move in clock times: when the first enclosure left Assembly here and in the Ghost (T-003).
+func assembly_gain() -> String:
+	var mine: int=assembly_minute(game.model)
+	var theirs: int=assembly_minute(game.ghost)
+	var line: String=L.f("Your first enclosure left Assembly at %s. In the Ghost it left at %s.",[game.model.clock_at(mine),game.model.clock_at(theirs)])
+	return line+(" "+L.f("Your move saved %d minutes.",theirs-mine) if theirs>mine else "")
+
 func update_guide() -> void:
 	var instructions=[
-		"1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
-		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
-		"3 / 5   Move a machine\nClick Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.",
-		"4 / 5   Run both plans\nBoth plans are running. Watch the first enclosure move from Cutting through Assembly." if game.running
-			else "4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly: at minute %d in your plan and minute %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[assembly_minute(game.model),assembly_minute(game.ghost)]),
-		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the saved copy kept %d. Press Review for the next step.") if game.report_dialogs.onward().get("earned",false)
+		"1 / 4   Look at a machine\nClick a machine on the floor to see how it is doing.",
+		"", # saving the copy by hand (G-021); the numbers stay, because saves hold them
+		"2 / 4   Move a machine\nAssembly is busy with an order and cannot move now. Press Run, and pause when it is free." if assembly_busy()
+			else "2 / 4   Move a machine\nClick Assembly, press Move, then pick the taped tile closer to Cutting.",
+		"3 / 4   Run the shift\nThe shift is running. Watch the first enclosure move from Cutting through Assembly." if game.running
+			else "3 / 4   Run the shift\nPress Run and watch the first enclosure move from Cutting through Assembly.",
+		L.t("4 / 4   Compare the results\nThe game also ran the shop as it was before your move. That copy is called the Ghost.")+" "+assembly_gain(),
+		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the Ghost kept %d. Press Report for the next step.") if game.report_dialogs.onward().get("earned",false)
 			else "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.") if game.session_ended()
-			else "First Shift complete\nBoth plans are running to the end of the shift. The report then shows how many orders each delivered on time." if game.running
-			else "First Shift complete\nPress Run to finish the shift and see how many orders each plan delivers on time."
+			else L.f("Your call\nA customer asks for one more Field enclosure by %s. It pays %s. It may make another order late.",[game.model.clock_at(EXTRA_ORDER.due),L.money(EXTRA_ORDER.price)]) if extra_order_open()
+			else "Lesson done\nThe shift runs to its end. The report then shows how many orders you and the Ghost delivered on time." if game.running
+			else "Lesson done. Now finish the shift\nPress Run to see how many orders you and the Ghost deliver on time."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()
@@ -1043,18 +1161,20 @@ func update_guide() -> void:
 	if guide_text.text!=text:
 		guide_text.text=text
 		guide_card.reset_size.call_deferred() # a shorter step gives the floor its room back
-	guide_baseline.visible=guide_step==1 and not over
+	guide_compare.visible=guide_step==4
+	guide_take.visible=extra_order_open() and not game.session_ended()
+	guide_refuse.visible=guide_take.visible
 	guide_prediction.visible=guide_step==2 and not over
 	guide_replay.visible=guide_step==5 or over
 	if guide_ticket[0]!=game.model or guide_ticket[1]!=guide_step:
 		guide_ticket=[game.model,guide_step]
 		game.hud.sync_goals()
-	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
+	guide_goal.text=L.f("Goal: all %d orders on time.\nSo far: %d",[game.model.s.jobs.size(),game.model.on_time()])
 	game.hud.gate_guide()
 	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
 	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
 
-const RUSH_BRIEF="Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch, due at minute 217?"
+const RUSH_BRIEF="The control module is due at 11:10. It has no kits. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")
@@ -1069,7 +1189,7 @@ func open_campaign() -> void:
 	for origin in 3:
 		if campaign_progress.get_value("origin_%d"%origin,"completed",false): map.awards.append(origin)
 	for choice in choices: map.site_names.append(choice[0])
-	map.first_site=FIRST_SITE
+	map.first_site=next_site()
 	map.site_selected.connect(select_campaign_site)
 	menu_box.add_child(map)
 	var picker=HBoxContainer.new()
@@ -1105,10 +1225,15 @@ func open_campaign() -> void:
 	difficulty.name="Difficulty"
 	for difficulty_name in ["Supported","Standard","Hard"]: difficulty.add_item(L.f("Difficulty · %s",[L.t(difficulty_name)]))
 	difficulty.select(game.next_difficulty)
-	difficulty.item_selected.connect(func(index): game.next_difficulty=index)
+	difficulty.item_selected.connect(func(index):
+		game.next_difficulty=index
+		explain_difficulty())
 	menu_box.add_child(difficulty)
+	var terms=Label.new()
+	terms.name="DifficultyNote"
+	terms.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(terms)
 	CompanyFields.attach(menu_box,game)
-	ScreenArt.attach(menu_box,"campaign")
 	menu_box.set_meta("campaign_choices",choices)
 	select_campaign_site(campaign_selection)
 	# The keyboard starts on the chosen site, not on the first one drawn.
@@ -1120,17 +1245,31 @@ func select_campaign_site(index: int) -> void:
 	for site_index in menu_box.get_node("Sites").get_child_count():
 		menu_box.get_node("Sites").get_child(site_index).set_pressed_no_signal(site_index==index)
 	var choices: Array=menu_box.get_meta("campaign_choices")
-	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])+(" · "+L.t("Start here") if index==FIRST_SITE else "")
+	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])+(" · "+L.t("Start here") if index==next_site() else "")
 	menu_box.get_node("Brief").text=L.t(choices[index][1])
 	if index==3:
 		menu_box.get_node("Brief").text+="\n"+L.t(rush_progress_text())+"\n"+ScenarioStarsUi.best_text("The Rush Order")
 	else:
 		menu_box.get_node("Brief").text+="\n"+L.dynamic(campaign_origin_progress(index))
 	menu_box.get_node("Difficulty").visible=index<3
+	explain_difficulty()
 	menu_box.get_node("CompanyFields").visible=index<3
 	menu_box.get_node("Launch").text=L.f("Start %s campaign" if index<3 else "Start %s",[L.t(choices[index][0])])
 	message.text=""
 	update_tab_order()
+
+## G-008: the site that carries "Start here": the first one whose contract is still open, or none.
+func next_site() -> int:
+	for origin in [FIRST_SITE,0,2]:
+		if not campaign_progress.get_value("origin_%d"%origin,"completed",false): return origin
+	return -1
+
+## G-009: what the chosen difficulty changes on the chosen site.
+func explain_difficulty() -> void:
+	var level: int=game.next_difficulty
+	menu_box.get_node("DifficultyNote").text=L.t("The Rush Order is the same for everyone, so it has no difficulty to choose.") if campaign_selection==3 else \
+		L.f("You open with %s and need %d orders on time each shift.",[L.money(Model.START_CASH[campaign_selection]+Model.DIFFICULTY_CASH[level]),Model.DELIVERY_TARGETS[level]])+" "+ \
+		L.t("If the cash runs out, the business closes." if level==2 else "If the cash runs out, you can borrow once and then agree a recovery plan.")
 
 func campaign_origin_progress(origin: int) -> String:
 	var key="origin_%d" % origin
@@ -1211,13 +1350,13 @@ func enter_session() -> void:
 	hide()
 	screen=""
 
-const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":"No backup yet"}
+const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":""} # G-005: no backup yet is no news
 
 ## One description of a save for Continue and Load: name, mode, place, shift and minute, then save time and backup status.
 func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	var state: Dictionary=data.get("current",{})
 	var business: Dictionary=state.get("business",{})
-	var mode: String={"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
+	var mode: String="Market" if data.has("market") else {"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
 	var parts: Array[String]=[]
 	if not str(data.get("name","")).is_empty(): parts.append(data.name)
 	if business.has("company"): parts.append(str(business.company))
@@ -1225,9 +1364,10 @@ func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	if mode=="Workshop": parts.append(str(state.get("workplace",{}).get("name","")))
 	elif mode=="Campaign": parts.append(Model.SECTORS[clampi(int(business.get("sector",0)),0,Model.SECTORS.size()-1)])
 	if include_shift: parts.append("Shift %d" % business.get("shift",1))
-	parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
+	if mode!="Market": parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
 	var status: String=BACKUP_STATUS.get(data.get("backup","none"),BACKUP_STATUS.none)
-	return " · ".join(parts)+"\n"+(str(data.saved_at).replace("T"," ")+" · " if data.has("saved_at") else "")+status
+	var second: Array=[str(data.saved_at).replace("T"," ") if data.has("saved_at") else "",status].filter(func(part): return part!="")
+	return "\n".join([" · ".join(parts)]+([] if second.is_empty() else [" · ".join(second)]))
 
 func open_load() -> void:
 	return_screen=PAUSE if session_open else TITLE
@@ -1280,13 +1420,16 @@ func open_previous() -> void:
 	if return_screen==PAUSE: open_pause()
 	else: open_title()
 
-func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.") -> void:
+func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.", buttons: Array=[]) -> void:
 	var focus=get_viewport().gui_get_focus_owner()
 	var focus_ref=weakref(focus) if focus!=null else null
 	var dialog=ConfirmationDialog.new()
 	dialog.title=title
 	dialog.dialog_text=text
 	dialog.dialog_autowrap=text.length()>60
+	if not buttons.is_empty():
+		dialog.ok_button_text=L.t(buttons[0])
+		dialog.cancel_button_text=L.t(buttons[1])
 	dialog.confirmed.connect(action)
 	dialog.confirmed.connect(dialog.queue_free)
 	var cancel=func():
@@ -1303,6 +1446,7 @@ func open_settings() -> void:
 	add_mode("Display and accessibility","Window mode, text size, grid contrast and motion.",open_display_settings)
 	add_mode("Audio","Music, workshop sounds and alerts.",open_audio_settings)
 	add_mode("Controls and shortcuts","Change the keys used on the floor.",open_controls)
+	add_settings_section("Game")
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
 		open_settings())
@@ -1313,21 +1457,22 @@ func open_settings() -> void:
 		open_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
-	add_action(L.f("Language: %s",languages[at][1]),func():
-		settings.set_value("accessibility","locale",languages[(at+1)%languages.size()][0])
+	add_settings_section("Language and units")
+	add_choice("Language",languages.map(func(row): return row[1]),at,func(index: int):
+		settings.set_value("accessibility","locale",languages[index][0])
 		store_settings()
 		open_settings())
-	add_action("Translation packs…",func(): TranslationUi.open(self))
 	add_action(L.f("Lengths: %s",L.t("Feet and inches") if L.feet else L.t("Metres")),func():
 		settings.set_value("accessibility","feet",not L.feet)
 		store_settings()
 		open_settings())
 	var symbol: int=maxi(0,L.CURRENCIES.find(L.currency))
-	# Not through L.f: the formatter would replace the example symbols.
-	add_action(L.t("Currency symbol")+": "+L.currency,func():
-		settings.set_value("accessibility","currency",L.CURRENCIES[(symbol+1)%L.CURRENCIES.size()])
+	add_choice("Currency symbol",L.CURRENCIES,symbol,func(index: int):
+		settings.set_value("accessibility","currency",L.CURRENCIES[index])
 		store_settings()
 		open_settings())
+	add_action("Translation packs…",func(): TranslationUi.open(self))
+	add_settings_section("Help")
 	add_action("Save problem report…",open_problem_report)
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"
@@ -1337,51 +1482,41 @@ func open_settings() -> void:
 
 func open_display_settings() -> void:
 	show_page("display","Display and accessibility")
+	add_settings_section("Pause the clock when")
+	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
+		var state: String="First one in a challenge" if choice[0]=="overdue" else "First time only"
+		if settings.has_section_key("time",choice[0]): state="On" if settings.get_value("time",choice[0],false) else "Off"
+		add_action(L.f(choice[1],L.t(state)),func():
+			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
+		)
 	add_settings_section("Window and performance")
-	add_action(L.f("Display: %s",L.t("Fullscreen" if settings.get_value("display","fullscreen",false) else "Windowed")),func():
-		change_setting("display","fullscreen",not settings.get_value("display","fullscreen",false))
-	)
+	var full: bool=settings.get_value("display","fullscreen",false)
+	add_choice("Display",["Windowed","Fullscreen"],int(full),func(index: int): change_setting("display","fullscreen",index==1))
 	if not OS.has_feature("web"):
-		var preferred: int=window_size_index()
-		var dimensions: Vector2i=WINDOW_SIZES[preferred]
-		var resize=func():
-			settings.set_value("display","window_size",(preferred+1)%WINDOW_SIZES.size())
+		add_choice("Window size",WINDOW_SIZES.map(func(room): return "%d × %d" % [room.x,room.y]),window_size_index(),func(index: int):
+			settings.set_value("display","window_size",index)
 			apply_window_size()
 			save_settings()
-			open_display_settings()
-		add_action(L.f("Window size: %d × %d",[dimensions.x,dimensions.y]),resize,settings.get_value("display","fullscreen",false))
+			open_display_settings()).disabled=full
 	var cap: int=settings.get_value("display","cap",60)
-	add_action(L.f("Frame limit: %s",L.t("Unlimited") if cap==0 else str(cap)),func():
-		change_setting("display","cap",FRAME_CAPS[(FRAME_CAPS.find(cap)+1)%FRAME_CAPS.size()])
-	)
+	add_choice("Frame limit",FRAME_CAPS.map(func(limit): return "Unlimited" if limit==0 else str(limit)),FRAME_CAPS.find(cap),func(index: int): change_setting("display","cap",FRAME_CAPS[index]))
 	add_action(L.f("VSync: %s",L.t("On" if settings.get_value("display","vsync",true) else "Off")),func():
 		change_setting("display","vsync",not settings.get_value("display","vsync",true))
 	)
 	if session_open:
-		var finish: int=int(game.model.s.get("factory_finish",0))
-		add_action(L.f("Factory finish: %s",L.t(["Warm workshop","Cool workshop","Stone workshop"][finish])),func():
-			game.model.set_factory_finish((finish+1)%game.Model.FACTORY_FINISHES)
-			game.queue_redraw()
-			open_display_settings())
-	if session_open: add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
-		close_menu()
-		game.floor_camera.enter_photo_mode())
+		add_settings_section("This factory")
+		add_choice("Colour of the floor",["Warm workshop","Cool workshop","Stone workshop"],int(game.model.s.get("factory_finish",0)),func(index: int):
+			game.model.set_factory_finish(index)
+			game.queue_redraw())
+		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
+			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor
+			game.floor_camera.enter_photo_mode())
 	add_settings_section("Readability and motion")
 	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
 	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
 	var text_size=menu_text_size()
-	var index=MENU_TEXT_SIZES.find(text_size)
-	add_action(L.f("Menu text: %s",L.t(["Standard","Large","Extra large"][index])),func():
-		change_setting("accessibility","menu_text_size",MENU_TEXT_SIZES[(index+1)%MENU_TEXT_SIZES.size()])
-	)
-	add_action(L.f("Floor text: %s",L.t(["Standard","Large","Extra large"][floor_text_step()])),func():
-		change_setting("accessibility","floor_text",(floor_text_step()+1)%3)
-	)
-	add_settings_section("Pause the clock when")
-	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
-		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
-			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
-		)
+	add_choice("Menu text",["Standard","Large","Extra large"],MENU_TEXT_SIZES.find(text_size),func(index: int): change_setting("accessibility","menu_text_size",MENU_TEXT_SIZES[index]))
+	add_choice("Floor text",["Standard","Large","Extra large"],floor_text_step(),func(index: int): change_setting("accessibility","floor_text",index))
 	add_action("Restore display defaults",func():
 		if settings.has_section("display"): settings.erase_section("display")
 		settings.set_value("display","window_size",2)
@@ -1406,6 +1541,24 @@ func floor_text_step() -> int:
 ## two points a step, where a page grows by four.
 func hud_text_extra() -> int:
 	return 2*maxi(floor_text_step(),MENU_TEXT_SIZES.find(menu_text_size()))
+
+## G-216: a setting with its choices in a list, so all of them can be seen before one is picked.
+func add_choice(label: String, options: Array, selected: int, chosen: Callable) -> OptionButton:
+	var row:=HBoxContainer.new()
+	var caption:=Label.new()
+	caption.text=L.t(label)
+	caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	row.add_child(caption)
+	var picker:=OptionButton.new()
+	picker.accessibility_name=caption.text
+	picker.custom_minimum_size.y=theme.default_font_size+20
+	for option in options: picker.add_item(L.t(option))
+	picker.select(selected)
+	picker.item_selected.connect(chosen)
+	row.add_child(picker)
+	menu_box.add_child(row)
+	return picker
 
 func add_settings_section(title: String) -> void:
 	var label=Label.new()
@@ -1486,17 +1639,23 @@ func window_size_index() -> int:
 	if preferred is int and preferred>=0 and preferred<WINDOW_SIZES.size(): return preferred
 	return 2
 
+## G-002: a window size is meant for a screen at 100%. At 200% it takes twice the pixels, or its text is half as large as
+## everywhere else. Never larger than what the screen has room for.
+static func window_for(wanted: Vector2i, screen_scale: float, room: Vector2i) -> Vector2i:
+	var large: Vector2=Vector2(wanted)*maxf(1.0,screen_scale)
+	return Vector2i(large*minf(1.0,minf(room.x/large.x,room.y/large.y)))
+
 func apply_window_size() -> void:
-	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not settings.has_section_key("display","window_size"):
-		return
+	if OS.has_feature("web") or DisplayServer.get_name()=="headless": return
 	if get_window().mode!=Window.MODE_WINDOWED: return
 	var window=get_window()
 	var available: Rect2i=DisplayServer.screen_get_usable_rect(window.current_screen)
-	var desired: Vector2i=WINDOW_SIZES[window_size_index()]
 	var limit=available.size-Vector2i(48,80)
-	var scale_factor: float=minf(1.0,minf(float(limit.x)/desired.x,float(limit.y)/desired.y))
-	if scale_factor<=0.0: return
-	window.size=Vector2i(Vector2(desired)*scale_factor)
+	if limit.x<=0 or limit.y<=0: return
+	# Windows gives its scale only as dots per inch.
+	var screen_scale: float=DisplayServer.screen_get_dpi(window.current_screen)/96.0 if OS.has_feature("windows") else DisplayServer.screen_get_scale(window.current_screen)
+	if screen_scale<=1.0 and not settings.has_section_key("display","window_size"): return
+	window.size=window_for(WINDOW_SIZES[window_size_index()],screen_scale,limit)
 	window.position=available.position+(available.size-window.size)/2
 
 func apply_audio_settings() -> void:
@@ -1515,36 +1674,59 @@ func open_controls() -> void:
 	gamepad_help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	gamepad_help.text="Controller: D-pad moves, A selects, B goes back, X runs or pauses, Y opens the floor cursor. Shoulders cycle controls. Start opens Pause."
 	menu_box.add_child(gamepad_help)
-	var keys=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X,KEY_O,KEY_P,KEY_U]
+	message.text=L.t("Choose an action, then press its new key. Escape keeps the old one.")
 	for action in SHORTCUTS:
 		var row=HBoxContainer.new()
 		var label=Label.new()
 		label.text=L.t(SHORTCUT_LABELS.get(action,action.capitalize()))
 		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		row.add_child(label)
-		var picker=OptionButton.new()
-		for key in keys:
-			picker.add_item(OS.get_keycode_string(key),key)
-			if key==shortcut(action): picker.select(picker.item_count-1)
-		row.add_child(picker)
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var key_button:=Button.new()
+		key_button.name="Key_"+action
+		key_button.custom_minimum_size=Vector2(theme.default_font_size*8,theme.default_font_size+20)
+		row.add_child(key_button)
 		menu_box.add_child(row)
-		picker.item_selected.connect(func(index: int):
-			var key=picker.get_item_id(index)
+		var show_key=func():
+			key_button.remove_meta("listening")
+			key_button.text=key_name(shortcut(action))
+			key_button.accessibility_name="%s: %s" % [label.text,key_button.text]
+		show_key.call()
+		key_button.pressed.connect(func():
+			key_button.set_meta("listening",true)
+			key_button.text=L.t("Press a key…"))
+		key_button.focus_exited.connect(func(): if key_button.has_meta("listening"): show_key.call())
+		key_button.gui_input.connect(func(event: InputEvent):
+			if not (event is InputEventKey and event.pressed and not event.echo and key_button.has_meta("listening")): return
+			key_button.accept_event()
+			var key: int=event_key(event)
+			if key in [KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_META]: return
+			show_key.call()
+			if key==KEY_ESCAPE: return
+			if not key in SHORTCUT_KEYS:
+				refuse(L.f("%s cannot be used here. Try a letter such as J or N.",key_name(key)))
+				return
 			for other in SHORTCUTS:
 				if other!=action and shortcut(other)==key:
-					picker.select(picker.get_item_index(shortcut(action)))
 					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(SHORTCUT_LABELS[other])))
 					return
 			settings.set_value("controls",action,key)
 			save_settings()
-			game.refresh()
-		)
+			show_key.call()
+			message.text=L.f("%s: %s",[label.text,key_button.text])
+			game.refresh())
 	add_action("Reset shortcuts",func():
 		if settings.has_section("controls"): settings.erase_section("controls")
 		if settings.has_section_key("accessibility","floor_shortcut"): settings.erase_section_key("accessibility","floor_shortcut")
 		save_settings()
 		open_controls()
 	)
+
+## The keys an action may have: those the floor does not already use for something else.
+const SHORTCUT_KEYS=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X,KEY_O,KEY_P,KEY_U]
+
+static func key_name(key: int) -> String:
+	return {KEY_BRACKETLEFT:"[",KEY_BRACKETRIGHT:"]"}.get(key,L.t(OS.get_keycode_string(key)))
 
 func shortcut(action: String) -> int:
 	var fallback: int=SHORTCUTS[action]

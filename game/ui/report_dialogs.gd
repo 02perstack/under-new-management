@@ -34,6 +34,7 @@ const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const HazardReportUi=preload("res://game/ui/hazard_report_ui.gd")
+const HazardResults=preload("res://game/sim/hazard_results.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
@@ -104,6 +105,8 @@ func show_alert_board() -> void:
 	var found: Array[Dictionary]=Investigation.alerts(main)
 	main.report_text.text=L.t("Select an alert to see its cause, affected work and response.") if not found.is_empty() else L.t(Investigation.no_alerts(main.model))
 	report_link(L.f("Alert inbox · %d kept",main.alert_inbox.kept()),main.alert_inbox.show_inbox).name="AlertInboxLink"
+	if not main.hud.claims.walking() and not main.model.ClaimWalk.waiting(main.model).is_empty(): # T-017: beside the late orders it is about
+		report_link(L.t("Check a claim: somebody says why an order waits"),func(): main.operations_desk.check_claim()).name="ClaimLink"
 	for alert in found:
 		var entity: String=alert.entity
 		var index: int=alert.index
@@ -137,6 +140,9 @@ func investigate(entity: String, index: int) -> void:
 		return
 	if entity=="traveler":
 		inspect_order(index)
+		return
+	if entity=="project":
+		main.finance_surface.show_capital()
 		return
 	var limit: int=main.model.s.stations.size() if entity=="machine" else (main.model.s.workers.size() if entity=="person" else main.model.s.jobs.size())
 	if index<0 or index>=limit: return
@@ -238,6 +244,7 @@ static func order_settlement(job: Dictionary) -> String:
 
 func inspect_order(id: int, queue_kind: int=-1):
 	if id<0 or id>=main.model.s.jobs.size(): return
+	CampaignProgressUI.mark_order_read(main.model,id)
 	clear_report_links()
 	main.inspected_order=id
 	var job: Dictionary=main.model.s.jobs[id]
@@ -293,6 +300,12 @@ func inspect_order(id: int, queue_kind: int=-1):
 		return incident.minute<=main.model.s.minute and not incident.has("controlled_at") and main.model.s.stations[incident.station].kind==job.stage
 	):
 		report_navigation_link("Review safety stops for this process",from_order,show_safety_incidents)
+	var later: Dictionary=main.model.later_date(id)
+	if not later.has("error"):
+		report_link(L.f("Ask %s for %s instead · %s less",[later.customer,main.model.clock_at(int(later.due)),L.money(int(later.discount))]),func():
+			main.set_status(main.model.ask_later_date(id))
+			main.refresh()
+			inspect_order(id,queue_kind))
 	if job.status=="Blocked output":
 		for index in main.model.s.stations.size():
 			if main.model.s.stations[index].get("blocked_job",-1)==id:
@@ -1070,8 +1083,8 @@ func is_rush_workshop() -> bool:
 
 
 func rush_result(order: Dictionary) -> String:
-	if order.finished<0: return "open at close"
-	return "minute %d (%s)" % [order.finished,"on time" if order.finished<=order.due else "late"]
+	if order.finished<0: return L.t("open at close")
+	return "%s (%s)" % [L.clock(int(order.finished)),L.t("on time" if order.finished<=order.due else "late")]
 
 
 func append_rush_debrief(lines: Array[String]) -> void:
@@ -1079,9 +1092,8 @@ func append_rush_debrief(lines: Array[String]) -> void:
 	var guard: Dictionary=main.model.s.jobs[4]
 	var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
 	var mastery: bool=on_time and guard.finished>=0 and guard.finished<=guard.due
-	var summary="THE RUSH ORDER · %s\nControl module: %s · due minute %d\nGuard batch: %s · due minute %d" % [
-		"Both promises kept" if mastery else ("Rush promise kept" if on_time else "Rush promise missed"),
-		rush_result(rush),rush.due,rush_result(guard),guard.due]
+	var summary: String=L.f("THE RUSH ORDER · %s",[L.t("Both promises kept" if mastery else ("Rush promise kept" if on_time else "Rush promise missed"))])
+	for row in [["Control module",rush],["Guard batch",guard]]: summary+="\n"+L.f("%s: %s · due %s",[L.t(row[0]),rush_result(row[1]),L.clock(int(row[1].due))])
 	var previous: Array=main.shell.campaign_progress.get_value("rush_order","previous",[])
 	if previous.size()==2:
 		summary+=L.f("\nYour earlier run: control module %s · guard batch %s",[rush_result({"finished":int(previous[0]),"due":rush.due}),rush_result({"finished":int(previous[1]),"due":guard.due})])
@@ -1135,6 +1147,19 @@ func record_finished_run() -> void:
 		main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
+## What an assessor sees at each level of a criterion (T-100): its name, then 0, 1 and 2. 1 is partly shown and 2 is shown
+## (docs/PASS_MARKS.md). The wording is a draft that no trainer has tried.
+const LEVEL_WORDS={
+	"problem_identification":["Problem identification","Acts without naming a problem.","Names a symptom, such as late orders.","Names the order or process, and since when."],
+	"evidence_collection":["Evidence collection","Looks at nothing before deciding.","Looks at one place or one figure.","Compares two or more sources before deciding."],
+	"interpretation":["Interpretation","Gives no cause.","Gives a cause without evidence.","Links the cause to what was seen, and rules out another."],
+	"risk_awareness":["Risk awareness","Names nothing that could go wrong.","Names a risk in general.","Names who or what is at risk, and how to notice it early."],
+	"decision_justification":["Decision justification","Gives no reason.","Gives the benefit only.","Gives the benefit, the cost and the option that was turned down."],
+	"execution":["Execution","Does not carry out the decision.","Carries out part of it, or late.","Carries it out in time and tells the people it touches."],
+	"measurement":["Measurement","Names no measure.","Names a measure after the result.","Names the measure and the expected figure before the run."],
+	"follow_up":["Follow-up","Stops at the result.","Plans to look again, without a date.","Says who checks what, and when."],
+	"reflection":["Reflection","Repeats what happened.","Says what went well or badly.","Says what to do differently next time, and why."]}
+
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
 ## shortcut: levels only, no evidence text per criterion; add a text field when assessors need to cite evidence on screen.
 func show_run_scoring() -> void:
@@ -1147,11 +1172,13 @@ func show_run_scoring() -> void:
 	for a in record.data.attempts:
 		if a.attempt_id==recorded_attempt and a.outcome_score!=null: run.outcome={"on_time":a.outcome_score,"orders":100}
 	var result: Dictionary=RunRubric.score(run)
-	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),""]
+	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),L.t("Press a criterion to go from not scored to 0, 1 and 2.")]
 	for c in RunRubric.CRITERIA:
 		var criterion: String=c
-		var level: String=str(rubric_levels[c]) if rubric_levels.has(c) else L.t("not assessed")
-		report_link("%s: %s" % [criterion.replace("_"," ").capitalize(),level],func():
+		var words: Array=LEVEL_WORDS[c]
+		var level: String=L.f("%d of 2",[int(rubric_levels[c])])+"\n"+L.t(words[1+int(rubric_levels[c])]) if rubric_levels.has(c) else L.t("not scored")
+		lines.append("%s\n%s" % [L.t(words[0]),"\n".join(range(3).map(func(step): return "  %d  %s" % [step,L.t(words[1+step])]))])
+		report_link("%s: %s" % [L.t(words[0]),level],func():
 			var next: int=int(rubric_levels[criterion])+1 if rubric_levels.has(criterion) else 0
 			if next>RunRubric.MAX_LEVEL: rubric_levels.erase(criterion)
 			else: rubric_levels[criterion]=next
@@ -1167,10 +1194,14 @@ func show_run_scoring() -> void:
 		var problem: String=record.update_attempt(recorded_attempt,{"evidence":"practice" if kind=="transfer" else "transfer"})
 		if not problem.is_empty(): main.refuse(problem)
 		show_run_scoring())
-	report_link(L.t("Save this assessment to the learner record"),func():
+	var open: int=RunRubric.CRITERIA.size()-rubric_levels.size()
+	var save: Callable=func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
 		main.answer(problem,L.t("Assessment saved."))
-		show_learner_record())
+		show_learner_record()
+	report_link(L.t("Save this assessment to the learner record")+("" if open==0 else "\n"+L.f("%d not scored",[open])),func():
+		if open==0: save.call()
+		else: main.shell.confirm_discard(L.t("Save this assessment?"),save,L.f("%d of %d criteria are not scored. Without them there is no process score. You can come back and finish it.",[open,RunRubric.CRITERIA.size()])))
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
 ".join(lines)
@@ -1191,7 +1222,7 @@ func show_learner_record() -> void:
 	if record.data.attempts.is_empty(): lines.append("No attempts recorded yet.")
 	for a in record.data.attempts:
 		if a.has("hazard"):
-			lines.append("%s: %s. %s" % [a.hazard.title,a.hazard.label,"Defensible" if a.hazard.defensible else "Not defensible"])
+			lines.append("%s: %s. %s" % [a.hazard.title,a.hazard.label,HazardResults.verdict(a.hazard)])
 			continue
 		if a.has("lesson"):
 			lines.append("%s (%s): %s, %s" % [a.lesson.title,LearnerRecord.LESSON_KINDS[a.lesson.kind],a.lesson.result,str(a.get("finished","")).left(10)])
@@ -1489,7 +1520,7 @@ func show_teaching_notes() -> void:
 			lines.append(L.f("Objective: %s",L.t(entry.objective)))
 			lines.append(L.f("Watch for: %s",L.t(entry.watch_for)))
 			for question in entry.questions: lines.append("· "+L.t(question))
-			lines.append(L.f("Example answer: %s",L.t(entry.example_answer)))
+			lines.append(L.t("Example answer: %s") % L.t(entry.example_answer)) # a case counts its own minutes
 	report_link("Learner record and teaching notes",show_learner_record)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
@@ -1532,7 +1563,7 @@ func replay_rush_with_absence() -> void:
 	var source=JSON.parse_string(FileAccess.get_file_as_string("res://Training/rush-order.json"))
 	source.workers[3].incident_absences[0][1]+=10
 	var error=main.start_workplace_case(JSON.stringify(source))
-	if error.is_empty(): main.set_status("Replay: Sam returns at minute 100. Both plans use this absence.")
+	if error.is_empty(): main.set_status("Replay: Sam is away until 09:40, ten minutes longer. Both plans use this absence.")
 	else: main.refuse(error)
 
 
@@ -1567,6 +1598,7 @@ func append_campaign_results(lines: Array[String]) -> void:
 			lines.append(L.f("Shift %d · %s · %d on time · %s closing cash",[
 				prior.shift,L.t(Model.SECTORS[prior.sector]),prior.on_time,L.money(int(prior.cash))]))
 		preload("res://game/ui/programme_ui.gd").final_link(main)
+		CampaignProgressUI.next_site_link(main)
 		report_link("See how the campaign ended",func(): CampaignProgressUI.show_ending(main))
 		report_link("Return to title",main.shell.open_title)
 	elif business.project>0:
@@ -1576,13 +1608,41 @@ func append_campaign_results(lines: Array[String]) -> void:
 	elif business.sector<Model.SECTORS.size()-1:
 		lines.append("Next sector: "+Model.SECTORS[business.sector+1]+". Fund expansion from Business when trust and cash allow.")
 	lines.append_array(CampaignProgressUI.ambition_lines(main.model))
-	var proceed=report_link("Continue to next shift",func():
-		main.report_panel.hide()
-		main.business_action("next_business_shift")
-		if main.model.shift_ended(): main.report_panel.show()
-	)
+	var proceed=report_link("Continue to next shift",func(): start_next_shift(true))
 	next_shift_link=proceed
 	report_navigation_link("Review campaign progress",show_report,func(): CampaignProgressUI.show_board(main))
+
+
+const IDLE_CASH=15000 ## above every opening balance (START_CASH plus the easiest cushion)
+
+## G-102: a shift that cannot start one order is asked about first. `from_report`: the report comes back when nothing starts.
+func start_next_shift(from_report: bool=false) -> void:
+	var go=func():
+		main.report_panel.hide()
+		main.business_action("next_business_shift")
+		if from_report and main.model.shift_ended(): main.report_panel.show()
+	var none: Array=Insights.shortages(main.model).get("none",[])
+	if none.is_empty():
+		go.call()
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.name="StartWithoutStock"
+	dialog.title=L.t("Start without material?")
+	dialog.dialog_text=L.f("You have no %s, and none is on its way. The orders that need it cannot start, and your crew is paid to wait.",", ".join(none))
+	dialog.dialog_autowrap=true
+	dialog.ok_button_text=L.t("Order it now")
+	dialog.cancel_button_text=L.t("Start anyway")
+	main.add_child(dialog)
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		main.inspector_history.push(main,show_report,null)
+		main.hud_panels.open_inventory())
+	# Closing the window is no answer; only the button starts the shift.
+	dialog.get_cancel_button().pressed.connect(func():
+		dialog.hide() # the new shift may open a window of its own, such as a goodbye
+		go.call())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(520,220))
 
 
 func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> void:
@@ -1621,18 +1681,18 @@ const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material rou
 	"Review chapter order","Review campaign progress","Learner record and teaching notes","Open shift event log","How these numbers are worked out"]
 var report_tools_open: bool=false
 
+## G-200: a finished shift with a main button folds everything else, except links marked "lead": the ways on.
 func fold_tools() -> void:
-	var names: Array=REPORT_TOOLS.duplicate()
-	# After a missed promise "Replay this shift" is the way to play again; a second, similar button only raises the question which.
-	if main.session_ended() and main.report_replay.visible and int(Insights.attempt(main.model).late)>0: names.append(ReplayQuestion.LABEL)
-	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and (link.text in names or names.any(func(name): return link.text==L.t(name))))
+	var led: bool=main.session_ended() and (main.session_panels.primary_action.visible or main.report_replay.visible) and main.model.campaign_cash_blocker().is_empty()
+	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and not link.has_meta("lead") and \
+		(led and link.visible or REPORT_TOOLS.any(func(name): return link.text in [name,L.t(name)])))
 	if tools.size()<2: return
-	var toggle: Button=report_link(L.f("More tools (%d)",[tools.size()]),func(): pass)
+	var toggle: Button=report_link(L.f("More (%d)",[tools.size()]),func(): pass)
 	toggle.name="MoreTools"
 	toggle.set_meta("navigates",true)
 	var show_tools=func():
 		for tool in tools: tool.visible=report_tools_open
-		toggle.text=L.t("Fewer tools") if report_tools_open else L.f("More tools (%d)",[tools.size()])
+		toggle.text=L.t("Show less") if report_tools_open else L.f("More (%d)",[tools.size()])
 	toggle.pressed.connect(func():
 		report_tools_open=not report_tools_open
 		show_tools.call()
@@ -1809,19 +1869,29 @@ func show_report() -> void:
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
 		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())
+		CampaignProgressUI.report_projects(main,head)
+		var done: Array=Model.DailyManagement.done_this_shift(main.model)
+		if not done.is_empty(): head.append(L.t("DONE FOR YOU")+"\n"+"\n".join(done.map(func(action): return L.f("%s: %s, at %s.",[action.owner,L.dynamic(action.action),main.model.clock_at(int(action.done_at))]))))
+		CampaignProgressUI.offer_dilemma(main,head)
 	var failed: bool=main.session_ended() and main.model.campaign_cash_blocker()=="closed" # G-104: nothing may point at a next shift
+	if main.session_ended() and main.model.is_campaign() and not failed and main.model.s.cash>=IDLE_CASH: # G-091: money that waits is pointed at its uses
+		head.append(L.f("You have %s, more than two shifts cost. It can buy a second machine for the slowest step, skills for the crew, or the next project.",L.money(int(main.model.s.cash))))
+		report_navigation_link("Open the Capital plan",show_report,main.finance_surface.show_capital)
 	var warning: String="" if failed else Insights.before_next_shift(main.model)
 	var order_link: Button=null
 	if not warning.is_empty():
 		head.append(warning)
 		report_navigation_link("Order what the next shift needs",show_report,main.hud_panels.open_inventory)
 		order_link=main.report_links.get_child(-1)
+		order_link.set_meta("lead",true)
 	if main.session_ended():
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():
 		head.append(Insights.lateness(main.model,main.ghost,main.shell.previous_attempt(main.model)))
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
+		var better: String=Insights.turned_round(main.model)
+		if not better.is_empty(): head.push_front(better)
 		var recovery: String=Insights.recovery(main.model,main.report_replay.visible,main.opening_shift)
 		if not recovery.is_empty(): head.append(recovery)
 		offer_celebration()
@@ -1832,6 +1902,7 @@ func show_report() -> void:
 	load("res://game/ui/lesson_list.gd").add_report_link(main)
 	ReplayQuestion.add_link(main)
 	# A next shift without materials ships nothing on time, so then ordering is the big button and Continue the first link.
+	if next_shift_link!=null: next_shift_link.set_meta("lead",true)
 	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)
 	var build_link: Button=null
 	if next_shift_link!=null and not main.missing_stations().is_empty():
@@ -1845,10 +1916,13 @@ func show_report() -> void:
 	var step: Dictionary=onward()
 	if not step.is_empty() and not main.session_panels.primary_action.visible:
 		var step_link: Button=report_link(step.label,step.go)
+		step_link.set_meta("lead",true)
 		main.report_links.move_child(step_link,0)
 		if step.earned: main.session_panels.pin_report_action(step_link)
 	if main.session_ended():
-		main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
+		var ending: Array=PlayerCampaignUi.ending(main)
+		if not ending.is_empty(): main.session_panels.shift_verdict(ending[0],ending[1]+"\n"+Insights.verdict(main.model,main.ghost))
+		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 	fold_tools()
@@ -1872,6 +1946,7 @@ func offer_celebration() -> void:
 	settings.save(main.shell.SETTINGS_PATH)
 	var banner=report_link(ShiftSummary.celebration_text()+" "+L.t("(press to dismiss)"),func(): pass)
 	banner.name="Celebration"
+	banner.set_meta("lead",true)
 	banner.theme_type_variation="AccentButton"
 	banner.icon=main.hud.hud_icon("OnTime",30)
 	main.report_links.move_child(banner,0)
@@ -1901,6 +1976,8 @@ func show_happening() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("WHAT IS HAPPENING")
 	main.report_text.text=reading.text
+	var measured: Dictionary=main.inventory_surface.diagnosis()
+	if not reading.has("over") and not measured.is_empty() and measured.constraint.cause=="travel": main.report_text.text+="\n"+L.dynamic(measured.constraint.text)
 	var signs: Array[Dictionary]=Explain.warnings(main.model)
 	if not signs.is_empty():
 		main.report_text.text+="\n\n"+L.t("EARLY SIGNS")+"\n"+"\n".join(signs.map(func(found): return found.text))

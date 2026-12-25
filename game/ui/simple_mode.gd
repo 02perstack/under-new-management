@@ -1,10 +1,10 @@
 extends RefCounted
-## #220: the guided simple mode. It hides optional controls (Products, Shift plan, Fork baseline, the Lenses, Undo and Redo tools and the two fastest speeds)
+## #220, G-220: the guided simple mode. It hides the desks in the Menu, optional controls (Products, Shift plan, Fork baseline, the Lenses, Undo and Redo tools and the two fastest speeds)
 ## and adds a one-line next-step prompt. It never hides hazards, badges, Business or Review, and it changes nothing in the
 ## model, the Ghost or the guide step: it only sets control visibility and one label.
 const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
-const HIDDEN=["Products","Shift plan","Fork baseline"]
+const HIDDEN=["Products","Shift plan","Save a Ghost"]
 
 static func enabled(game) -> bool:
 	return bool(game.shell.settings.get_value("interface","simple_mode",false))
@@ -30,10 +30,11 @@ static func apply(game) -> void:
 		if button!=null: button.visible=not simple
 	game.simple_prompt.visible=simple
 	update_prompt(game)
+	game.layout_game_menu()
 
 static func next_step(game) -> String:
 	var model=game.model
-	if model.shift_ended(): return L.t("Shift complete. Open Review to see how it went.")
+	if model.shift_ended(): return L.t("Shift complete. Open the shift report to see how it went.")
 	for index in model.s.stations.size():
 		var issue: String=game.hud_panels.machine_issue(index)
 		if not issue.is_empty(): return L.f("Needs attention: %s",L.dynamic(issue))

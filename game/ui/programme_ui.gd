@@ -16,7 +16,7 @@ static func progress(game) -> Dictionary:
 	return game.model.s.business.chapters
 
 static func board(game) -> void:
-	preload("res://game/ui/campaign_progress_ui.gd").show_board(game)
+	preload("res://game/ui/campaign_progress_ui.gd").show_board(game,true)
 
 ## The board's links for the stage the player stands on, and for the end of the path.
 static func links(game, rows: Array) -> void:

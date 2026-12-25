@@ -34,6 +34,7 @@ const Capital=preload("res://game/sim/capital_plan.gd")
 const Daily=preload("res://game/sim/daily_management.gd")
 const CashOutlook=preload("res://game/sim/cash_outlook.gd")
 const Chapters=preload("res://game/sim/campaign_chapters.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
 const L=preload("res://game/ui/localization.gd")
 
 var proved: Array[String]=[]
@@ -164,10 +165,12 @@ func run_shift(game) -> void:
 	game.decision_seen=true # #429 first-moment pause is covered by time_control_tests
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 600:
+		# G-102: an empty shelf stops the clock once a shift; this player carries on without the material.
+		if not game.running and not game.session_ended() and game.status.text.begins_with("Paused: no order can start without"): game.toggle_run()
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
 	await settle()
-	check(game.session_ended(),"the shift is played to its end")
+	check(game.session_ended(),"the shift is played to its end: "+game.status.text)
 
 func open_business_desk(game) -> void:
 	game.report_panel.hide()
@@ -214,8 +217,8 @@ func quotes(game) -> void:
 	for line in estimate.stages:
 		check(text.contains("%s load: %dm committed + this bid = %dm of %dm (%d%%) · qualified %s" % [line.stage,line.committed,line.with_bid,line.capacity,line.percent,", ".join(line.qualified)]),"%s machine load and qualified people" % line.stage)
 	check(text.contains("Sheet stock: %d needed" % estimate.materials[0].units),"materials needed, free and short")
-	check(text.contains("against due %d" % estimate.due) and text.contains("%d other order(s) delayed, %d newly late" % [estimate.delayed.size(),estimate.newly_late]),"delivery against the due date and the orders it delays")
-	check(text.contains("Cash: %s spent before the receipt · invoice at minute %d" % [L.money(int(estimate.cash.spend_before_receipt)),estimate.cash.invoice_at]) and text.contains("at minute %d" % estimate.cash.receipt_at),"cash timing before the receipt")
+	check(text.contains("against due "+L.clock(int(estimate.due))) and text.contains("%d other order(s) delayed, %d newly late" % [estimate.delayed.size(),estimate.newly_late]),"delivery against the due date and the orders it delays")
+	check(text.contains("Cash: %s spent before the receipt · invoice at %s" % [L.money(int(estimate.cash.spend_before_receipt)),L.clock(int(estimate.cash.invoice_at))]) and text.contains("at "+L.clock(int(estimate.cash.receipt_at))),"cash timing before the receipt")
 	check(text.contains("Margin %s" % L.signed_money(int(estimate.margin))),"the margin")
 	check(text.contains("Eligible: you can book this bid for next shift."),"eligibility")
 	check(text.contains("ORDER ECONOMICS") and text.contains("earns the larger margin") and text.contains("earns more per"),"MF-032 the two bids' margin, cash and constraint use")
@@ -226,7 +229,7 @@ func quotes(game) -> void:
 	var effects: Array=Capital.decision_effects(game.model,0)
 	check(effects.size()==3,"three decision effects")
 	for effect in effects:
-		check(text.contains("%s · service: " % effect.decision) and text.contains(L.signed_money(int(effect.contribution))) and text.contains(effect.period),"HF-28 %s: service, contribution, cash and period" % effect.decision)
+		check(text.contains("%s · service: " % effect.decision) and text.contains(L.signed_money(int(effect.contribution))) and text.contains(L.dynamic(effect.period)),"HF-28 %s: service, contribution, cash and period" % effect.decision)
 		dynamic.append_array([effect.service,effect.period])
 	for line in Quote.compare_orders(Quote.economics(estimate),Quote.economics(Quote.preview(game.model,1))): dynamic.append(line)
 	dynamic.append_array(estimate.risks)
@@ -251,10 +254,10 @@ func quotes(game) -> void:
 	text=page(game)
 	check(header(game)=="QUOTE VS ACTUAL" and actual.rows.size()==6,"QUOTE VS ACTUAL is open")
 	for row in actual.rows:
-		check(text.contains("%s: quoted %d · actual %d · variance %+d · %s" % [row.name,row.estimate,row.actual,row.variance,row.explanation]),"%s estimate, actual, variance and explanation" % row.name)
+		check(text.contains("%s: quoted %d · actual %d · variance %+d · %s" % [row.name,row.estimate,row.actual,row.variance,L.dynamic(row.explanation)]),"%s estimate, actual, variance and explanation" % row.name)
 		dynamic.append(row.explanation)
 	quoted_order=int(job.id)
-	check(text.contains("paid at minute %d" % actual.receipt_at) and text.contains("The margin variance equals the price change less the labour and material changes."),"AUD-09 the receipt timing and the margin reconcile")
+	check(text.contains("paid at "+L.clock(int(actual.receipt_at))) and text.contains("The margin variance equals the price change less the labour and material changes."),"AUD-09 the receipt timing and the margin reconcile")
 	proved.append("ACC-261 bid preview with eligibility, cost and consequence; economics; decision effects; booked by mouse; quote vs actual by keyboard")
 
 # ---------------------------------------------------------------- ACC-262 cash forecast
@@ -278,10 +281,10 @@ func cash(game) -> void:
 	check(header(game)=="CASH FORECAST","the forecast page is open")
 	check(text.contains("Forecast close %s " % L.money(roundi(forecast.close))),"the forecast close is rounded the way the card above it is")
 	check(text.contains("EARNED (invoiced on delivery): %s on 1 invoice(s)" % L.money(int(forecast.earned))) and text.contains("awaiting payment"),"earned revenue is the invoice raised on delivery")
-	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at minute %d" % [L.money(int(first.price)),int(first.payment_due)]),"receipts are kept apart, one scheduled")
+	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at %s" % [L.money(int(first.price)),L.clock(int(first.payment_due))]),"receipts are kept apart, one scheduled")
 	check(text.contains("UPCOMING PAYMENTS") and text.contains("payroll ") and text.contains("carrying ") and text.contains("service "),"upcoming payments: payroll, carrying and the planned service")
-	check(not forecast.shortage.is_empty() and text.contains("Cash shortage at minute %d" % forecast.shortage.minute),"the shortage names its minute")
-	check(text.contains(forecast.shortage.cause),"the shortage names its cause: "+forecast.shortage.cause)
+	check(not forecast.shortage.is_empty() and text.contains("Cash shortage at "+L.clock(int(forecast.shortage.minute))),"the shortage names its minute")
+	check(text.contains(L.dynamic(forecast.shortage.cause)),"the shortage names its cause: "+forecast.shortage.cause)
 	check(text.contains("AVAILABLE ACTIONS") and text.contains("Request the one-time"),"the available actions are listed")
 	dynamic.append(forecast.shortage.text)
 	for action in forecast.shortage.actions: dynamic.append(action.text)
@@ -307,16 +310,19 @@ func capital(game) -> void:
 	check(header(game)=="CAPITAL PLAN" and text.contains("Budget: %s cash" % L.money(4000)),"the plan is under the cash budget")
 	for row in rows:
 		check(text.contains(row.label+" · "+row.spend+" · "+L.money(int(row.cash_now))+" now, "+L.money(int(row.per_shift))+" a shift · +%dm capacity" % row.capacity_minutes),"%s: spend, cash now and per shift, capacity" % row.id)
-		check(text.contains(row.resilience) and text.contains("protects "+row.protects) and text.contains("commissioning %dm" % row.commissioning.downtime),"%s: resilience, commissioning and promise" % row.id)
+		check(text.contains(row.resilience) and text.contains("protects "+L.dynamic(row.protects)) and text.contains("commissioning %dm" % row.commissioning.downtime),"%s: resilience, commissioning and promise" % row.id)
 		check(text.contains(L.money(int(row.hits[0].amount))+" "+row.hits[0].type+" "+row.hits[0].when),"%s: when its cost hits" % row.id)
 		dynamic.append_array([row.label,row.resilience,row.protects]+row.commissioning.steps)
+	var table: GridContainer=game.session_panels.briefing.get_node("CapitalOptions")
+	check(table.get_child_count()==(rows.size()+1)*table.columns,"G-136 every option has its row in one table")
+	for row in rows: check(table.get_children().any(func(cell): return cell.text==L.dynamic(row.label)),"G-136 the table lists "+row.id)
 	var compared: Dictionary=Capital.compare(model,"buy","lease",4000)
 	for line in compared.lines:
-		check(text.contains(line),"the comparison line: "+line)
+		check(text.contains(L.dynamic(line)),"the comparison line: "+line)
 		dynamic.append(line)
 	check(compared.crossover_shift>1 and text.contains("viable within the budget"),"two viable options with the crossover shift")
 	check(await click_link(game,"Compare repair and replace"),"another pair is compared by mouse")
-	check(page(game).contains(Capital.compare(model,"repair","replace",4000).lines[0]),"repair and replace side by side")
+	check(page(game).contains(L.dynamic(Capital.compare(model,"repair","replace",4000).lines[0])),"repair and replace side by side")
 	check(await click_link(game,"Plan a commissioning project: buy"),"a buy project is planned by mouse")
 	var project: Dictionary=Capital.find(model,"CP-001")
 	check(not project.is_empty() and project.state=="planned" and not project.owner.is_empty(),"CP-001 is planned with an owner")
@@ -327,6 +333,7 @@ func capital(game) -> void:
 	for check_row in Capital.readiness(model,project):
 		check(text.contains(("Ready " if check_row.ready else "Open ")+check_row.check+": "+L.dynamic(check_row.evidence)),"readiness: "+check_row.check)
 		dynamic.append(check_row.evidence)
+	check(find_link(game,"Get the machine for CP-001 in Build first")!=null,"G-136 the page leads to Build for the missing machine")
 	check(await click_link(game,"Launch CP-001"),"launch is tried by mouse")
 	check(project.state=="planned" and game.status.text.contains("not ready"),"launch waits for the new machine: "+game.status.text)
 	var kind: int=int(project.kind)
@@ -343,14 +350,22 @@ func capital(game) -> void:
 	await settle()
 	check(await click_link(game,"CP-001: "),"an installer is booked by mouse")
 	check(project.has("install") and page(game).contains("Installer "),"the page shows the installer: "+game.status.text)
+	var told: Callable=func() -> Array: return Investigation.alerts(game).filter(func(alert): return alert.entity=="project").map(func(alert): return alert.issue)
+	check(told.call().is_empty(),"G-068 nothing waits for the player while the installer works")
 	while Capital.install_open(project) and not model.shift_ended(): model.tick()
+	check(told.call()==["Ready to launch"],"G-068 an alert says the project can be launched: %s" % [told.call()])
+	game.report_dialogs.investigate("project",0)
+	check(header(game)=="CAPITAL PLAN","the alert leads to the Capital plan")
+	check(find_link(game,"Get the machine for CP-001")==null,"the way to Build goes once the machine stands")
 	game.finance_surface.show_capital()
 	await settle()
 	check(await click_link(game,"Launch CP-001"),"launch by mouse once ready")
 	check(project.state=="proving","the project is proving: "+game.status.text)
 	check(charts.call()[0].data.rows.size()==1 and advice.call().contains("Do next for CP-001 · trial: keep work at "),"one step left is one bar")
 	check(page(game).contains("Approved at launch: ") and page(game).contains("Installation: not complete") and find_link(game,"Stop CP-001")!=null and find_link(game,"Re-approve CP-001")!=null,"actual against baseline, with continue, re-approve and stop")
+	check(Chapters.finale_conditions(model).any(func(row): return row.effect.contains("CP-001 is still in its trial")),"G-068 a launched project is not called missing")
 	while not project.has("variation") and not model.shift_ended(): model.tick()
+	check(told.call()==["The trial waits for your answer"],"G-068 an alert says the trial has stopped: %s" % [told.call()])
 	game.finance_surface.show_capital()
 	await settle()
 	check(page(game).contains("The trial waits for your answer.") and find_link(game,"Descope CP-001")!=null and find_link(game,"Stop CP-001: cost")!=null,"the variation offers accept, descope and stop")
@@ -361,6 +376,11 @@ func capital(game) -> void:
 	dynamic.append(variation_text)
 	while project.state=="proving" and not model.shift_ended(): model.tick()
 	check(project.state=="proven","the capability is proven in operation")
+	check(told.call().is_empty(),"G-068 the alert clears once it is answered")
+	while not model.shift_ended(): model.tick()
+	while game.ghost!=null and not game.ghost.shift_ended(): game.ghost.tick() # the evening starts when both have ended
+	game.show_report()
+	check(page(game).contains("CP-001 finished its trial: "),"G-068 the evening report says the trial ended")
 	await end_shift(game)
 	for minute in 60: model.tick()
 	game.finance_surface.show_capital()
@@ -389,15 +409,17 @@ func daily(game) -> void:
 	check(header(game)=="DAILY MANAGEMENT" and text.contains("AT RISK: Order %02d" % (int(plan.at_risk.id)+1)),"the order at risk")
 	check(text.contains("absent "+model.s.workers[3].name),"an absence shows in staffing")
 	for option in plan.options:
-		check(text.contains("  %s · cost %s · coverage " % [option.kind,L.money(int(option.cost))]) and text.contains(option.note),"MF-030 %s: cost, coverage and consequences" % option.kind)
+		check(text.contains("  %s · cost %s · coverage " % [option.kind,L.money(int(option.cost))]) and text.contains(L.dynamic(option.note)),"MF-030 %s: cost, coverage and consequences" % option.kind)
 		dynamic.append(option.note)
 	check(await click_link(game,"Set delegation limit to "),"the delegation limit is set by mouse")
 	check(Daily.limit(model)==1500,"the limit moves to $1,500")
 	check(await keyboard_link(game,"Hold the daily meeting"),"the meeting is held by keyboard")
 	var actions: Array=model.s.business.get("daily_actions",[])
 	check(actions.size()>=2 and actions.any(func(action): return action.delegated) and actions.any(func(action): return action.requires_gm),"GM decisions and delegated actions are recorded: "+str(actions.map(func(action): return [action.kind,action.delegated])))
+	check(game.report_links.get_children().filter(func(link): return link is Button and link.visible and link.text.begins_with("Set delegation limit to ")).size()==3,"G-084 each other limit has a button of its own")
 	text=page(game)
-	check(text.contains("GM DECISION") and text.contains("delegated") and text.contains("OWNED ACTIONS"),"the meeting splits decisions from delegated actions")
+	check(text.begins_with("DAILY MEETING") and not text.contains("DA-0"),"G-084 the meeting comes first and names no codes: "+text.left(120))
+	check(text.contains("GM DECISION") and text.get_slice("OWNED ACTIONS",1).contains(" · GM · ") and text.get_slice("OWNED ACTIONS",1).contains(" · done at "),"the meeting splits the player's decisions from what an owner has already done: "+text.left(600))
 	for item in Daily.meeting(model).items: dynamic.append_array([item.condition,item.action])
 	var service: Dictionary=actions.filter(func(action): return action.kind=="service_due")[0] if actions.any(func(action): return action.kind=="service_due") else {}
 	check(not service.is_empty() and service.delegated,"the routine service is delegated within the limit")
@@ -415,7 +437,7 @@ func daily(game) -> void:
 	model=game.model
 	await open_business_desk(game)
 	check(await click_link(game,"Balanced review"),"the balanced review opens by mouse")
-	check(page(game).contains("Baseline (minute 0)") and page(game).contains("No utilisation gain"),"the shift-opening baseline")
+	check(page(game).contains("Baseline (08:00)") and page(game).contains("No utilisation gain"),"the shift-opening baseline")
 	model.s.cap=24
 	for minute in 30: model.tick()
 	game.finance_surface.show_review()
@@ -442,6 +464,8 @@ func open_board(game) -> void:
 	await settle()
 	check(await click(game,game.campaign_progress_button),"the campaign progress button receives the click")
 	check(header(game)=="CAMPAIGN PROGRESS","the campaign board is open")
+	check(not page(game).contains("FINALE CONDITIONS"),"G-061 the first page leaves the rest folded")
+	check(await click_link(game,"Everything about this campaign"),"the rest opens by mouse")
 
 ## finance_surface_tests.gd:campaign_board
 func campaign_board(game) -> void:
@@ -530,6 +554,9 @@ func recovery(game) -> void:
 	check(not page(game).begins_with("CASH SHORTFALL") and find_link(game,"Continue to next shift")!=null,"the report now continues the campaign")
 	var shift: int=int(model.s.business.shift)
 	check(await click_link(game,"Continue to next shift"),"continue by mouse")
+	var empty_shelf: Node=game.get_node_or_null("StartWithoutStock") # G-102: asked first when nothing can be made
+	if empty_shelf!=null: empty_shelf.get_cancel_button().pressed.emit()
+	await settle()
 	check(int(model.s.business.shift)==shift+1,"the campaign continues to the next shift")
 	proved.append("ACC-266 Standard player negative after the bridge agrees a recovery plan by pushed click and continues")
 
@@ -541,10 +568,10 @@ func game_menu(game) -> void:
 	game.business_panel.hide()
 	await settle()
 	var menu: PopupMenu=game.game_menu.get_popup()
-	for id in [12,13,14]:
+	for id in [13,14]:
 		var index: int=menu.get_item_index(id)
 		check(index>=0 and not menu.get_item_tooltip(index).is_empty(),"menu entry %d has a tooltip: %s" % [id,menu.get_item_tooltip(index) if index>=0 else ""])
-	for entry in [[12,"OUTBOUND DESK"],[13,"GHOST EVIDENCE"],[14,"FINANCE DESK"]]:
+	for entry in [[13,"GHOST EVIDENCE"],[14,"FINANCE DESK"]]:
 		game.report_panel.hide()
 		await settle()
 		game.game_menu.grab_focus()
@@ -563,7 +590,7 @@ func game_menu(game) -> void:
 		await settle(2)
 		check(header(game)==entry[1] and game.report_panel.visible,"Enter opens %s by keyboard: %s" % [entry[1],header(game)])
 	game.report_panel.hide()
-	proved.append("ACC-267 Outbound desk, Ghost evidence and Finance desk menu entries have tooltips and open by keyboard")
+	proved.append("ACC-267 Ghost evidence and Finance desk menu entries have tooltips and open by keyboard")
 
 # ---------------------------------------------------------------- Spanish
 
@@ -586,7 +613,7 @@ func spanish(game) -> void:
 	L.select_locale("es")
 	game.localise_toolbar()
 	var menu: PopupMenu=game.game_menu.get_popup()
-	check(menu.get_item_text(menu.get_item_index(14))=="Mesa de finanzas" and not menu.get_item_tooltip(menu.get_item_index(12)).is_empty() and menu.get_item_tooltip(menu.get_item_index(12))!=game.GAME_MENU_TIPS[12],"the menu entries and tooltips read in Spanish")
+	check(menu.get_item_text(menu.get_item_index(14))=="Mesa de finanzas" and not menu.get_item_tooltip(menu.get_item_index(13)).is_empty() and menu.get_item_tooltip(menu.get_item_index(13))!=game.GAME_MENU_TIPS[13],"the menu entries and tooltips read in Spanish")
 	game.finance_surface.open_desk()
 	check(page(game).begins_with("MESA DE FINANZAS"),"the desk reads in Spanish: "+page(game).left(40))
 	for show in [game.finance_surface.show_quotes,game.finance_surface.show_cash,game.finance_surface.show_capital,game.finance_surface.show_daily,game.finance_surface.show_review]:

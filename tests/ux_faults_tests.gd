@@ -158,10 +158,7 @@ func tutorial(game) -> void:
 		check(finish(plan_entry)==8,"moving Assembly closer to Cutting at %s keeps all eight" % cell)
 	game.selected_station=1
 	await settle()
-	check(game.shell.guide_step==1 and game.shell.guide_baseline.is_visible_in_tree(),"step 2 offers Fork baseline on the card")
-	game.shell.guide_baseline.pressed.emit()
-	await settle()
-	check(game.ghost!=null and game.shell.guide_step==2 and not game.shell.guide_baseline.visible,"the card's button takes the baseline")
+	check(game.shell.guide_step==2 and game.ghost!=null and int(game.ghost.s.minute)==0,"G-021: looking at a machine leads to the move; the Ghost is saved already")
 	game.shell.stop_guide()
 
 func plan(game) -> void:
@@ -172,13 +169,13 @@ func plan(game) -> void:
 	for job in actual.s.jobs:
 		var line: String=rows.filter(func(text): return text.begins_with("  Order %02d:" % (int(job.id)+1)))[0]
 		if job.finished<0: check(line.contains("not delivered"),"an unfinished order is forecast as unfinished: "+line)
-		elif job.finished>job.due: check(line.contains("minute %d, %d min late" % [job.finished,job.finished-job.due]),"a late order is forecast late: "+line)
-		else: check(line.contains("minute %d, on time" % job.finished),"an on-time order is forecast on time: "+line)
+		elif job.finished>job.due: check(line.contains("%s, %d min late" % [game.model.clock_at(job.finished),job.finished-job.due]),"a late order is forecast late: "+line)
+		else: check(line.contains("%s, on time" % game.model.clock_at(job.finished)),"an on-time order is forecast on time: "+line)
 	var before: Dictionary=game.model.s.duplicate(true)
 	game.inventory_surface.open_rules()
 	await settle()
 	check(game.report_text.text.contains("Earliest possible times.") and game.report_text.text.contains("LIKELY RESULT"),"the page labels the ideal plan and the likely result")
-	check(not game.report_text.text.contains("finishes at minute 28 on time"),"the ideal plan no longer promises on-time delivery")
+	check(not game.report_text.text.contains("finishes at 08:28 on time"),"the ideal plan no longer promises on-time delivery")
 	check(game.model.s==before,"forecasting changes nothing")
 	game.report_panel.hide()
 	game.start_workplace_case(FileAccess.get_file_as_string("res://Training/rush-order.json"))
@@ -306,6 +303,19 @@ func main_menu(game) -> void:
 	# The top-bar Menu offers a way back to the title, asking first when a shift is under way.
 	var popup: PopupMenu=game.game_menu.get_popup()
 	check(popup.get_item_index(100)>=0 and popup.get_item_text(popup.get_item_index(100))=="Main menu","Menu lists Main menu")
+	# G-010: three headings, and every entry under the one it belongs to.
+	var under: Dictionary={}
+	var heading: String=""
+	for at in popup.item_count:
+		if popup.is_item_separator(at):
+			heading=popup.get_item_text(at)
+			under[heading]=[]
+		else: under.get(heading,[]).append(popup.get_item_id(at))
+	check(under=={"Game":[0,1,2,7,17,4,100],"Desks":[8,9,10,11,12,13,14,15,16].filter(func(id): return not game.desk_missing(id)),"Help and view":[3,19,18,5,6]},"the Menu has three headed groups: "+str(under))
+	check(["Game","Desks","Help and view"].all(func(words): return not Localization.spanish_entry(words).is_empty()),"the headings have Spanish")
+	for flip in 2: # the entries that change their words are found by id, not by place
+		game.handle_game_menu(5)
+		check(popup.get_item_text(popup.get_item_index(5))==("Motion: reduced" if game.reduced_motion else "Motion: smooth") and popup.get_item_text(popup.get_item_index(3))=="Field guide","Motion names its state and nothing else is renamed")
 	game.restart()
 	for minute in 10: game.model.tick()
 	game.handle_game_menu(100)

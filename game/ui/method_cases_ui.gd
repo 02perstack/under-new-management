@@ -10,64 +10,109 @@ const ModulePlayer=preload("res://game/ui/module_player.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const Text=preload("res://game/sim/module_text.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
+const Lessons=preload("res://game/ui/lesson_list.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 
 static func status(model, id: String) -> String:
 	if Cases.passed(model,id): return L.t("passed")
 	if Cases.finished(model,id): return L.t("not passed yet")
 	return L.f("%d of %d answered",[Cases.answers(model,id).size(),Cases.QUESTIONS])
 
+## How many cases this factory has passed, of how many.
+static func passed_line(model) -> String:
+	var all: Array=Cases.cases().keys()
+	return L.f("%d of %d passed",[all.filter(func(id): return Cases.passed(model,id)).size(),all.size()])
+
+## The first case after `id` that is not passed, "" when all are.
+static func next_case(model, id: String) -> String:
+	var all: Array=Cases.cases().keys()
+	var after: Array=(all.slice(all.find(id)+1)+all).filter(func(other): return other!=id and not Cases.passed(model,other))
+	return "" if after.is_empty() else after[0]
+
 static func show_list(game) -> void:
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILES")
-	var lines: Array[String]=[L.t("Case files: a problem from the floor, four decisions, then the method behind them. Pass with every answer at least partly right and 6 of 8 points; the method is named only after that.")]
 	for id in Cases.cases():
-		var data: Dictionary=Cases.cases()[id]
-		var shown: String=L.dynamic(data.title)
-		lines.append("%s · %s" % [shown,status(game.model,id)])
-		game.report_link(shown,func(): show_case(game,id))
-	var dilemmas: Dictionary=RoleDay.dilemmas()
-	for id in dilemmas: game.report_link(L.f("Dilemma: %s (draft, not reviewed)",[RoleDay.text(dilemmas[id].title,L.spanish())]),func(): RoleDayUi.show_day(game,id,[],func(): show_list(game)))
-	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
-	game.report_link(L.t("Method modules (draft, not reviewed)"),func(): ModulePlayer.show_list(game))
+		game.report_link("%s\n%s" % [L.dynamic(Cases.cases()[id].title),status(game.model,id)],func(): game.inspector_history.step(game,"CASE FILES",func(): show_list(game),func(): show_case(game,id)))
+	game.report_link(L.t("Dilemmas"),func(): show_dilemmas(game))
+	game.report_link(L.t("Method modules"),func(): ModulePlayer.show_list(game))
 	var hazards=preload("res://game/ui/plant_hazard_ui.gd")
-	if not hazards.player_cases().is_empty(): game.report_link(L.t("Plant hazard lessons (draft, not reviewed)"),func(): hazards.show_list(game))
-	game.report_text.text="\n\n".join(lines)
+	if not hazards.player_cases().is_empty(): game.report_link(L.t("Plant hazard lessons"),func(): hazards.show_list(game))
+	game.report_link(L.t("My practice journal"),func(): JournalUi.open(game))
+	game.report_text.text="\n\n".join([passed_line(game.model),L.t("Case files: a problem from the floor, four decisions, then the method behind them. Pass with every answer at least partly right and 6 of 8 points; the method is named only after that."),Lessons.badge()])
 	game.open_detail_report()
 
-static func show_case(game, id: String) -> void:
+## T-020: the dilemmas have a list of their own, not a place under the case files.
+static func show_dilemmas(game) -> void:
+	game.clear_report_links()
+	game.session_panels.set_report_style("CASE FILES")
+	game.session_panels.report_header.text=L.t("Dilemmas").to_upper()
+	var all: Dictionary=RoleDay.dilemmas()
+	for id in all: game.report_link(RoleDay.text(all[id].title,L.spanish()),func(): game.inspector_history.step(game,"DILEMMAS",func(): show_dilemmas(game),func(): RoleDayUi.show_day(game,id,[],func(): game.inspector_history.up(game,"DILEMMAS",func(): show_dilemmas(game)))))
+	game.report_link(L.t("All case files"),func(): show_list(game))
+	game.report_text.text="\n\n".join([L.t("People want something from you that you should perhaps not give. There is no score."),Lessons.badge()])
+	game.open_detail_report()
+
+## The figures of the situation as bars, so that they are seen beside each other (T-031).
+static func picture(chart: Dictionary):
+	var marks: Array=range(chart.labels.size()).map(func(i): return {"label":L.t(chart.labels[i]),"value":float(chart.values[i]),"out":false})
+	var limits: Array=[{"name":L.t(chart.line.name),"at":float(chart.line.at),"side":""}] if chart.has("line") else []
+	return PageChart.plot({"kind":"bars","title":L.t(chart.title),"x":"","y":L.t(chart.title),"marks":marks,"lines":limits})
+
+static func answer_text(data: Dictionary, given: Array, index: int) -> String:
+	var question: Dictionary=data.questions[index]
+	var option: Dictionary=question.options[given[index]]
+	return "%s: %s\n%s\n%s (%d/2)" % [L.dynamic(question.criterion),L.dynamic(question.prompt),L.dynamic(option.text),L.dynamic(option.why),int(option.score)]
+
+## One question on a page (T-032). `told`: the page after an answer says what it was worth, before the next question.
+static func show_case(game, id: String, told: bool=false) -> void:
 	var model=game.model
 	var data: Dictionary=Cases.cases()[id]
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE")
-	var lines: Array[String]=[L.dynamic(data.title),L.dynamic(data.situation)]
+	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away
+	var lines: Array[String]=[L.dynamic(data.title)]
 	var given: Array=Cases.answers(model,id)
-	for index in given.size():
-		var question: Dictionary=data.questions[index]
-		var option: Dictionary=question.options[given[index]]
-		lines.append("%s: %s\n%s\n%s (%d/2)" % [L.dynamic(question.criterion),L.dynamic(question.prompt),L.dynamic(option.text),L.dynamic(option.why),int(option.score)])
-	if given.size()<Cases.QUESTIONS:
+	var chart: bool=false
+	var review: String="" # your four answers: under the buttons, so a small window reaches the next case without scrolling
+	if given.size()<Cases.QUESTIONS and told:
+		lines.append(answer_text(data,given,given.size()-1))
+		game.report_link(L.t("Next question"),func(): show_case(game,id)).name="NextQuestion"
+	elif given.size()<Cases.QUESTIONS:
 		var next: Dictionary=data.questions[given.size()]
-		lines.append("%s: %s" % [L.dynamic(next.criterion),L.dynamic(next.prompt)])
+		chart=true
+		lines.append(L.dynamic(data.situation))
+		lines.append("%s\n%s: %s" % [L.f("Question %d of %d",[given.size()+1,Cases.QUESTIONS]),L.dynamic(next.criterion),L.dynamic(next.prompt)])
 		for index in Text.mixed(next.options.size(),[id,given.size(),int(model.s.get(Cases.KEY,{}).get(id,{}).get("tries",0))]):
 			var choice: int=index
 			game.report_link(L.dynamic(next.options[index].text),func():
 				var said: String=Cases.answer(game.model,id,choice)
 				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)])
 				game.set_status(L.t(said))
-				show_case(game,id))
+				show_case(game,id,true))
 	else:
 		# The result goes first (a compact window shows only the first line until Details is opened) and the page returns to the top, so it is read without scrolling (#1222).
+		review="\n\n".join(range(given.size()).map(func(index): return answer_text(data,given,index)))
 		var result: Array[String]=[L.f("Score %d of 8 · %s",[Cases.total(model,id),status(model,id)])]
 		if Cases.passed(model,id):
 			result.append("%s\n%s" % [L.dynamic(Cases.method_name(model,id)),L.dynamic(data.reveal)])
+			result.append(passed_line(model))
+			var following: String=next_case(model,id)
+			if not following.is_empty(): game.report_link(L.f("Next case: %s",[L.dynamic(Cases.cases()[following].title)]),func(): show_case(game,following)).name="NextCase"
 		else:
 			result.append(L.t("The method is not named yet. Every answer needs to be at least partly right, and the total needs to reach 6."))
 			game.report_link(L.t("Try the case again"),func():
 				Cases.retry(game.model,id)
 				show_case(game,id))
-		lines=result.slice(0,1)+lines.slice(0,1)+result.slice(1)+lines.slice(1)
+		lines=result.slice(0,1)+lines+result.slice(1)
 		game.report_scroll.set_deferred("scroll_vertical",0)
 	game.report_link(L.t("My notes"),func(): JournalUi.open(game,"case/"+id))
-	game.report_link(L.t("All case files"),func(): show_list(game))
+	game.report_link(L.t("All case files"),func(): game.inspector_history.up(game,"CASE FILES",func(): show_list(game)))
+	lines.append(Lessons.page_badge())
 	game.report_text.text="\n\n".join(lines)
+	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
+	game.session_panels.empty_panel(under)
+	if chart: under.add_child(picture(data.chart))
+	if not review.is_empty(): game.session_panels.note(under,review)
+	under.visible=chart or not review.is_empty()
 	game.open_detail_report()

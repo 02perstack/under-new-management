@@ -35,6 +35,15 @@ func run() -> void:
 	check(not path.is_empty() and FileAccess.file_exists(path),"the picture is written to the user folder: "+path)
 	DirAccess.remove_absolute(path)
 	check(game.floor_camera.save_photo(null,"test").is_empty(),"no picture, no file")
+	# G-218: from the pause menu, through Settings, photo mode starts on the floor.
+	game.floor_camera.leave_photo_mode()
+	game.shell.enter_session()
+	game.shell.open_pause()
+	game.shell.open_settings()
+	game.shell.open_display_settings()
+	var entry: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with("Photo mode"))
+	entry[0].pressed.emit()
+	check(not game.shell.is_open() and game.floor_camera.photo_hidden.size()>0 and not game.play_button.is_visible_in_tree(),"G-218: photo mode from the Settings page hides the menu and the interface")
 	game.floor_camera.leave_photo_mode()
 	check(shown.all(func(node): return node.visible) and game.floor_camera.photo_hidden.is_empty() and JSON.stringify(game.model.s)==before,"leaving restores the interface and the model is identical")
 	if failures.is_empty():

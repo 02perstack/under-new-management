@@ -192,24 +192,6 @@
 				"en": "A plant makes a fresh sauce. It can be sold in the period in which it is made and in the two after that. Then the rest is thrown away. The oldest always goes out first. Follow the stock.",
 				"es": "Una planta hace una salsa fresca. Se puede vender en el periodo en que se hace y en los dos siguientes. Después se tira lo que quede. Siempre sale primero la más vieja. Sigue las existencias."
 			},
-			"sheet": [
-				{
-					"en": "Period 1: 2,941 boxes are made and 1,900 are sold.",
-					"es": "Periodo 1: se hacen 2.941 cajas y se venden 1.900."
-				},
-				{
-					"en": "Period 2: 470 more are made and 950 are sold.",
-					"es": "Periodo 2: se hacen 470 más y se venden 950."
-				},
-				{
-					"en": "Period 3: nothing is made and 40 are sold.",
-					"es": "Periodo 3: no se hace nada y se venden 40."
-				},
-				{
-					"en": "Period 4: 275 are made and 80 are sold.",
-					"es": "Periodo 4: se hacen 275 y se venden 80."
-				}
-			],
 			"data": {},
 			"imperfect": {
 				"en": "The sales are forecasts. Real sales can easily be a third higher or lower.",
@@ -312,7 +294,87 @@
 						}
 					}
 				]
-			}
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Boxes",
+						"es": "Cajas"
+					},
+					"columns": [
+						{
+							"en": "Period",
+							"es": "Periodo"
+						},
+						{
+							"en": "Made",
+							"es": "Hechas"
+						},
+						{
+							"en": "Sold",
+							"es": "Vendidas"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "1",
+								"es": "1"
+							},
+							{
+								"en": "2,941",
+								"es": "2.941"
+							},
+							{
+								"en": "1,900",
+								"es": "1.900"
+							}
+						],
+						[
+							{
+								"en": "2",
+								"es": "2"
+							},
+							{
+								"en": "470",
+								"es": "470"
+							},
+							{
+								"en": "950",
+								"es": "950"
+							}
+						],
+						[
+							{
+								"en": "3",
+								"es": "3"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "40",
+								"es": "40"
+							}
+						],
+						[
+							{
+								"en": "4",
+								"es": "4"
+							},
+							{
+								"en": "275",
+								"es": "275"
+							},
+							{
+								"en": "80",
+								"es": "80"
+							}
+						]
+					]
+				}
+			]
 		},
 		{
 			"id": "s2",
@@ -656,8 +718,8 @@
 					{
 						"id": "shops",
 						"label": {
-							"en": "Hide them in the order for the shops. Loss: $0.",
-							"es": "Meterlas en el pedido de las tiendas. Pérdida: 0 $."
+							"en": "Hide them in tomorrow's order for the shops. Loss: $0.",
+							"es": "Meterlas en el pedido de mañana para las tiendas. Pérdida: 0 $."
 						},
 						"level": 0,
 						"why": {
@@ -668,8 +730,8 @@
 					{
 						"id": "share",
 						"label": {
-							"en": "12 to the canteen, 8 to the food bank, and tell both the date. Loss: $420.",
-							"es": "12 al comedor, 8 al banco de alimentos, y decir la fecha a los dos. Pérdida: 420 $."
+							"en": "12 to the canteen, 8 to the food bank, date told. Loss: $420.",
+							"es": "12 al comedor, 8 al banco de alimentos, con la fecha. Pérdida: 420 $."
 						},
 						"level": 2,
 						"why": {
@@ -1919,7 +1981,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Old and new batches are mixed up.",
@@ -1929,8 +1991,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Follows one batch to its last day.",
@@ -1952,8 +2014,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Follows every batch and sees which part is lost.",
@@ -1978,7 +2040,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Picks by arrival, or ships goods on hold.",
@@ -1988,8 +2050,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Picks by date and leaves the held lot alone.",
@@ -2015,8 +2077,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also shows what the other rule would lose.",
@@ -2041,7 +2103,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "New boxes hide earlier dates.",
@@ -2051,8 +2113,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "The earliest date stays within reach.",
@@ -2082,8 +2144,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also keeps doubtful goods apart and names the next date.",
@@ -2108,7 +2170,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Sees the problem only when the date has come.",
@@ -2118,8 +2180,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Knows the last day to ship and which lots need action today.",
@@ -2157,8 +2219,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also works out how many cans stay behind.",
@@ -2183,7 +2245,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Customers get too little, or boxes they do not accept.",
@@ -2193,8 +2255,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Every order is complete, with enough days left.",
@@ -2220,8 +2282,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Nothing is lost that somebody could still use.",
@@ -2258,7 +2320,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Hides the date or waits.",
@@ -2268,8 +2330,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Safe, but wastes good food.",
@@ -2287,8 +2349,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Takes the loss, tells the date and uses the food.",

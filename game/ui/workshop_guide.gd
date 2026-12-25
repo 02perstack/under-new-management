@@ -13,6 +13,7 @@ const TRANSFER_HELP={"guidance":{"level":3,"hints":[
 const RUBRIC_VERSION=1
 const JUDGEMENTS=["No facilitator watched","Applied it on their own","Applied it with help","Did not apply it yet"]
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
@@ -238,7 +239,7 @@ func append_shift_debrief(lines: Array[String]) -> void:
 	lines.append(L.f("The decision: %s",L.t(track.decision)))
 	lines.append(L.f("Evidence that was there to find: %s",L.t(track.evidence)))
 	for line in history_lines(track): lines.append(line)
-	if index<Track.FILES.size(): game.report_link(L.f("Continue to shift %d",index+1),func(): start_next_shift(false))
+	if index<Track.FILES.size(): game.report_link(L.f("Continue to shift %d",index+1),func(): start_next_shift(false)).set_meta("lead",true)
 	else: lines.append(L.t("That was the last shift. Finishing the three shifts is not proof that you can do this at work."))
 	game.report_link(L.t("Try this shift again"),func():
 		var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Track.path(index)))
@@ -512,7 +513,10 @@ func open_rubric() -> void:
 
 func append_first_shift_debrief(lines: Array[String], exercise: Dictionary) -> void:
 	if game.shell.guide_step<4 or game.ghost==null or game.model.s.minute!=game.ghost.s.minute: return
-	var observation="Layout result · %d tiles walked versus %d in Ghost." % [game.model.s.travel,game.ghost.s.travel]
+	var observation: String=game.shell.assembly_gain()
+	# T-003: before the end the faster crew has often walked further, because it is already carrying the next order.
+	if game.session_ended(): observation+="\n"+L.f("Layout result · %d tiles walked versus %d in Ghost.",[game.model.s.travel,game.ghost.s.travel])
+	elif game.model.s.travel>game.ghost.s.travel: observation+="\n"+L.t("Your crew has walked further so far, because it is already carrying the next order.")
 	if exercise.notes.has("prediction"): observation+="\nPrediction · "+exercise.notes.prediction
 	if exercise.notes.has("debrief"): observation+="\nDebrief · "+exercise.notes.debrief
 	lines.push_front(observation)
@@ -573,13 +577,23 @@ func open_misconception() -> void:
 	var scroll=ScrollContainer.new()
 	scroll.name="Misconception"
 	scroll.follow_focus=true
-	scroll.custom_minimum_size=Vector2(440,300)
+	scroll.custom_minimum_size=Vector2(860,520)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	dialog.add_child(scroll)
+	var body=VBoxContainer.new()
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	var causes: Array=["Waiting for Cutting","Waiting for Assembly","Waiting for Inspection","Waiting for material","Waiting for a release slot"]
+	var figures: Array=found.rows.map(func(row): return [row.waits.stage[0],row.waits.stage[1],row.waits.stage[2],row.waits.material,row.waits.slot])
+	var bars: Array=range(causes.size()).map(func(cause): return {"name":L.t(causes[cause]),"values":figures.map(func(row): return int(row[cause])),"shown":figures.map(func(row): return L.f("%d min",[int(row[cause])]))})
+	var longest: int=figures.map(func(row): return int(row.max())).max()
+	var chart=PageChart.compare(L.t("How long the orders waited, all orders added together"),found.rows.map(func(row): return L.t(row.label)),bars,-1)
+	chart.data.most=longest # one scale for the five causes, so the longest bar is the real cause
+	body.add_child(chart)
 	var text=Label.new()
 	text.name="Results"
 	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x=400
+	text.custom_minimum_size.x=820
 	var lines: Array[String]=[L.t("Simulated from the case's starting position. Your factory is not changed."),L.t(found.instinct)]
 	for row in found.rows:
 		lines.append(L.f("%s · %d of %d delivered · %d on time · cash %s · lowest cash %s",[L.t(row.label),row.delivered,row.orders,row.on_time,L.money(row.end_cash),L.money(row.min_cash)]))
@@ -587,9 +601,9 @@ func open_misconception() -> void:
 	lines.append(L.f("Why the instinct failed: %s",L.t(found.why)))
 	lines.append(L.f("What worked instead: %s",L.t(found.worked)))
 	text.text=L.show("\n\n".join(lines))
-	scroll.add_child(text)
+	body.add_child(text)
 	dialog.confirmed.connect(dialog.queue_free)
-	Dialogs.present(game,dialog,Vector2i(480,380))
+	Dialogs.present(game,dialog,Vector2i(900,600))
 
 ## A bounded, same-opening trial. It never adopts a plan or changes the player's factory.
 func open_upgrade_comparison() -> void:
@@ -678,15 +692,16 @@ func open_changeover_practice(parent: Node) -> void:
 			return
 		var e: Dictionary=assessment.evidence
 		var outcome: String=L.t("Objective met") if assessment.status=="met" else L.t("Objective not met")
+		var own=func(template: String, values: Array) -> String: return L.show(L.raw(template) % values) # this exercise counts from its own start
 		var lines: Array[String]=[L.f("Schedule assessment: %s",outcome),L.t(assessment.option)]
 		var batch_names: Dictionary={"long-a":L.t("First thick-sheet batch"),"urgent":L.t("Urgent thin-sheet batch"),"long-b":L.t("Second thick-sheet batch")}
-		lines.append(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
+		lines.append(own.call("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
 		lines.append(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[e.machine_minutes,e.baseline_machine_minutes,e.person_minutes,e.baseline_person_minutes]))
 		lines.append(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[e.setup_minutes,e.external_person_minutes]))
 		for row in e.rows:
-			lines.append(L.f("%s: start %d, run %d, finish %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
+			lines.append(own.call("%s: start minute %d, run %d min, finish minute %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
 			if row.external_preparation!=null:
-				lines.append(L.f("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
+				lines.append(own.call("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
 		lines.append(L.t("Person-time is moved, not removed. If qualified preparation cannot be completed, this saving is not guaranteed."))
 		if assessment.has("question"): lines.append(L.t(assessment.question))
 		result.text="\n\n".join(lines)

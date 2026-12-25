@@ -552,7 +552,7 @@ func visible_text(node: Node) -> Array:
 ## ACC-030: strings an earlier review found bypassing localisation. Each must have Spanish.
 const REVIEWED=["Live floor","Talk","Crew file","Close","Mini-map","Click to centre the camera there.","No qualifications yet","Changing for shift",
 	"Development goal","Development follow-up","Set goal","Record follow-up","Complete %d %s operations","Set a development goal",
-	"Rotate camera left (Q)","Rotate camera right (E)","Zoom out","Zoom in","Manage","Shift plan, products, fork a Ghost baseline and other tools.",
+	"Rotate camera left (Q)","Rotate camera right (E)","Zoom out","Zoom in","Manage","Shift plan, products, save a Ghost and other tools.",
 	"Return to the live factory floor","Open the Build controls","Catalogue…","%s overlay","CASH","ON TIME","SHIFT %d"]
 
 ## Allowlist for the live walk. Every entry is a name or a word that is spelled the same in Spanish;
@@ -662,7 +662,7 @@ func panel_walk() -> void:
 		game.cancel_tool()
 		hints.append(texts)
 	check(hints[1].choose.text.begins_with("Elige una máquina"),"Spanish build hint: "+hints[1].choose.text)
-	check(hints[1].placing.text!=hints[0].placing.text and hints[1].keyboard.text.begins_with("Intro coloca"),"Spanish placement hints: %s | %s" % [hints[1].placing.text,hints[1].keyboard.text])
+	check(hints[1].placing.text!=hints[0].placing.text and hints[1].keyboard.text.contains("Intro coloca"),"Spanish placement hints: %s | %s" % [hints[1].placing.text,hints[1].keyboard.text])
 	compare_walk(hints[0],hints[1],names,"build hints")
 	var build_tools: Array=[]
 	for locale in ["en","es"]:

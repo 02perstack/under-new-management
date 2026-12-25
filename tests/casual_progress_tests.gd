@@ -18,6 +18,78 @@ func run() -> void:
 	assert(progress.get_value("best_minutes","First Workshop")==120)
 	assert(game.shell.casual_best_minutes(progress,"First Workshop")==120)
 	assert(progress.get_value("best_minutes","Casual Factory")==135)
+	await goals_and_offers(game)
 	print("PASS: First Workshop displays the legacy best and retains the faster time after writing the canonical key.")
 	quit()
+
+const Stars=preload("res://game/sim/scenario_stars.gd")
+const JobTicket=preload("res://game/ui/job_ticket.gd")
+
+func dialog_of(game) -> ConfirmationDialog:
+	for child in game.get_children():
+		if child is ConfirmationDialog and child.title=="Casual Factory" and not child.is_queued_for_deletion(): return child
+	return null
+
+func deliver(model, name: String, late: int) -> void:
+	var job: Dictionary=model.new_order(model.s.jobs.size(),0)
+	job.merge({"name":name,"due":36,"finished":36+late,"status":"Delivered"},true)
+	model.s.jobs.append(job)
+	model.s.completed+=1
+	if late>0: model.s.late+=1
+	model.s.quality={"first_checks":3,"first_passes":3,"rework_minutes":0}
+
+func ticket(game) -> Dictionary:
+	return JobTicket.objectives(game.model,-1,game.casual_goal,game.casual_goal_met).filter(func(entry): return entry.id=="casual")[0]
+
+func goals_and_offers(game) -> void:
+	# G-154: late orders do not count, and earn no stars.
+	game.start_casual_factory("Express Orders")
+	dialog_of(game).free()
+	for index in 3: deliver(game.model,"Mounting brackets",6)
+	assert(ticket(game).progress==0 and ticket(game).target==3 and ticket(game).state=="active",str(ticket(game)))
+	assert(Stars.stars(game.model)==0,"Three late orders earn no stars.")
+	game.open_casual_orders()
+	await process_frame
+	var dialog=dialog_of(game)
+	# G-156: the late order says where its time went: accepted 36 minutes before it was due, 10 on machines.
+	var late: Label=dialog.find_child("LateSplit",true,false)
+	assert(late.visible and late.text.contains("6 min late") and late.text.contains("Of its 42 min, the machines worked about 10. The other 32"),late.text)
+	assert(not dialog.find_child("NextChallenge",true,false).visible)
+	# G-150: the offers are cards, and a card sets the order that Accept takes.
+	var cards: Array=dialog.find_child("OfferCards",true,false).get_children()
+	assert(cards.size()>=3 and cards[1].text.contains("$1,200") and cards[1].is_visible_in_tree())
+	cards[1].pressed.emit()
+	assert(dialog.find_child("OrderHeadline",true,false).text.contains("Guard panel"))
+	# G-159: More details never makes the page taller than its limit.
+	dialog.find_child("MoreDetails",true,false).button_pressed=true
+	for frame in 4: await process_frame
+	assert(dialog.size.y<=880,"The dialog fits a 900 pixel window: %s" % dialog.size)
+	dialog.free()
+	# G-155: three on time, but not three products, is not the packaging goal.
+	game.start_casual_factory("Packaging Changeover")
+	dialog_of(game).free()
+	for index in 3: deliver(game.model,"Family pouch batch",0)
+	assert(ticket(game).progress==1 and Stars.stars(game.model)==0 and not game.casual_goal_met("Packaging Changeover"))
+	# G-151, G-152: a win names itself, the way on and the next step of the workshop.
+	game.start_casual_factory("First Workshop")
+	dialog_of(game).free()
+	for index in 3: deliver(game.model,"Mounting brackets",0)
+	game.open_casual_orders()
+	await process_frame
+	dialog=dialog_of(game)
+	assert(dialog.find_child("UpgradeMachine",true,false).is_visible_in_tree(),"G-150: the upgrade the goal asks for is in sight.")
+	assert(ticket(game).progress==3 and ticket(game).target==4)
+	dialog.free()
+	game.model.s.stations[0].equipment_level=2
+	game.open_casual_orders()
+	await process_frame
+	dialog=dialog_of(game)
+	assert(game.casual_goal_met("First Workshop") and ticket(game).state=="met")
+	assert(dialog.find_child("Stars",true,false).text.begins_with("Goal met") and dialog.find_child("Stars",true,false).text.contains("My workshop, step 3 of 6"),dialog.find_child("Stars",true,false).text)
+	var onward: Button=dialog.find_child("NextChallenge",true,false)
+	assert(onward.visible and onward.text=="Next challenge: Lean Start")
+	onward.pressed.emit()
+	for frame in 3: await process_frame
+	assert(game.model.s.workplace.name.ends_with("Lean Start") and game.model.s.completed==0)
+	dialog_of(game).free()
 

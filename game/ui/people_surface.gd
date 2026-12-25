@@ -112,25 +112,27 @@ func open_desk() -> void:
 	var gaps: Array=People.next_shift_coverage(model())
 	main.session_panels.desk_snapshot([[L.t("Crew"),present_crew().size(),false],
 		[L.t("Delegation"),"%d / %d"%[roles,Delegation.ROLE_ORDER.size()],false],
-		[L.t("Site cases"),open_cases,open_cases>0],[L.t("coverage gap"),gaps.size(),gaps.size()>0]])
+		[L.t("Site cases"),open_cases,open_cases>0],[L.t("Gaps next shift"),gaps.size(),gaps.size()>0]])
 	var lines: Array=[L.f("PEOPLE DESK · shift %d · minute %d · %d people",[shift(),int(model().s.minute),present_crew().size()])]
-	lines.append(L.f("%d of %d roles delegated · %d open site case(s) · %d coverage gap(s) next shift",[roles,Delegation.ROLE_ORDER.size(),open_cases,gaps.size()]))
+	heading("Who works here")
 	if model().s.has("business"): link(L.t("Hiring"),show_hiring)
-	link(L.t("Delegation"),func(): show_delegation())
-	link(L.t("Site cases"),show_cases)
-	link(L.t("Roster board"),show_roster)
-	link(L.t("Floor walk"),func(): show_walk())
-	link(L.t("Crew advice"),show_advice)
 	link(L.t("Skills matrix"),show_skills)
 	link(L.t("Culture"),func():
 		var culture=load("res://game/ui/culture_page.gd").new(main)
 		culture.back=open_desk
 		culture.open())
+	heading("This shift")
+	link(L.t("Roster board"),show_roster)
+	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
+	link(L.t("Crew advice"),show_advice)
+	link(L.t("Floor walk"),func(): show_walk())
+	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
+	link(L.t("Overnight handover"),show_overnight)
+	heading("Who decides")
+	link(L.t("Delegation"),func(): show_delegation())
+	link(L.t("Site cases"),show_cases)
 	link(L.t("Monthly capacity"),show_capacity)
 	link(L.t("Handling and equipment"),func(): show_handling(main.selected_station))
-	link(L.t("Overnight handover"),show_overnight)
-	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
-	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		main.hud_panels.open_people())
@@ -174,12 +176,12 @@ func show_hiring() -> void:
 	lines.append(L.f("Desirable: %s",skill_list(desirable)))
 	for kind in counts:
 		var key: int=kind
-		link(L.f("%s: %s",[L.t(model().TYPES[key]),L.t(["not needed","required","desirable"][criteria.get(key,0)])]),func():
+		link(L.f(["I need %s","%s is required. Make it a bonus","%s is a bonus. Leave it out"][criteria.get(key,0)],L.t(model().TYPES[key])),func():
 			criteria[key]=(int(criteria.get(key,0))+1)%3
 			show_hiring())
 	var review: Dictionary=People.recruitment_review(model(),required,desirable)
 	if review.has("error"):
-		lines.append(L.t("Mark at least one process as required to compare candidates against it."))
+		lines.append(L.t("Say what you need first: press one of the buttons below."))
 		review=People.recruitment_review(model(),counts.keys())
 	lines.append("")
 	lines.append(L.t("CANDIDATES"))
@@ -189,8 +191,8 @@ func show_hiring() -> void:
 		if not required.is_empty():
 			line+=" · "+(L.t("meets every required skill") if row.required_met else L.f("lacks required: %s",skill_list(row.missing)))
 			if not desirable.is_empty(): line+=" · "+L.f("desirable %d of %d",[row.desirable_met.size(),desirable.size()])
-		lines.append("  "+line)
 		var index: int=row.candidate
+		lines.append("  "+line+"\n    "+L.t(People.CANDIDATES[index].note)) # G-083: what they say about their work; name and face stay out of the comparison (#543)
 		link(L.f("Hire candidate %d",number),func(): act(hire_candidate(index),show_hiring))
 	back_links()
 	finish(lines)
@@ -208,6 +210,12 @@ func hiring_result(lines: Array, counts: Dictionary) -> void:
 	if hired.get("model")!=model(): return
 	var found: Array=model().s.workers.filter(func(worker): return worker.name==hired.name)
 	if found.is_empty(): return
+	var portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
+	portrait.name="NewHire"
+	portrait.present(found[0])
+	main.session_panels.briefing.add_child(portrait)
+	main.session_panels.briefing.show()
+	lines.append(L.f("Meet %s. %s.",[hired.name,L.t(found[0].note)]))
 	lines.append(L.f("HIRED %s · people qualified, before → now",hired.name))
 	for kind in counts: lines.append("  %s %d → %d" % [L.t(model().TYPES[kind]),int(hired.before.get(kind,0)),counts[kind]])
 	var missed: Array=chosen(2).filter(func(kind): return kind not in found[0].skills)
@@ -425,7 +433,7 @@ func override(option: Dictionary) -> String:
 func case_line(record: Dictionary) -> String:
 	var subject: String=L.dynamic(Delegation.case_subject(model(),record).trim_prefix(" · "))
 	var owner: String=role_title(record.owner)+("" if record.owner==record.original_owner else " "+L.f("(was %s)",role_title(record.original_owner)))
-	var steps: String=" → ".join(record.sequence.map(func(entry): return L.f("%s %d (%s)",[L.t(entry.step),int(entry.minute),L.dynamic(str(entry.by))])))
+	var steps: String=" → ".join(record.sequence.map(func(entry): return L.f("%s %s (%s)",[L.t(entry.step),L.clock(int(entry.minute)),L.dynamic(str(entry.by))])))
 	var line: String=L.f("%s · %s%s · minute %d · owner %s · %s",[record.id,L.t(record.kind),(" · "+subject) if not subject.is_empty() else "",int(record.minute),owner,L.t(record.state)])
 	if not steps.is_empty(): line+=" · "+steps
 	if record.has("resume_condition"): line+=" · "+L.f("resumed: %s",L.dynamic(str(record.resume_condition)))
@@ -789,7 +797,7 @@ static func advice(source_model) -> Array:
 		elif machine>=0 and machine<source_model.s.stations.size() and int(source_model.s.stations[machine].get("wear",0))>=source_model.SERVICE_INTERVAL:
 			row.merge({"kind":"observation","evidence":"wear","station":machine,"wear":int(source_model.s.stations[machine].wear)})
 		else:
-			var gap: Array=stages.filter(func(kind): return int(kind) not in worker.skills)
+			var gap: Array=source_model.training_gaps(worker)
 			if gap.is_empty(): row.merge({"kind":"observation","evidence":"steady"})
 			else: row.merge({"kind":"skill gap","evidence":"learn","stage":int(gap[0])})
 		rows.append(row)
@@ -1165,7 +1173,7 @@ func money_and_orders(lines: Array) -> void:
 		var held: String=L.t("no one holding it")
 		for worker in s.workers:
 			if int(worker.job)==index: held=L.f("held by %s",worker.name)
-		lines.append("  "+L.f("Order %02d · %s · %s · due %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
+		lines.append("  "+L.f("Order %02d · %s · %s · due minute %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
 	if open.size()>MAX_REPORT_ORDERS: lines.append("  "+L.f("and %d more",open.size()-MAX_REPORT_ORDERS))
 
 ## Follow the actual owner sprite path, then take a fresh observation on arrival.

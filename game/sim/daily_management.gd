@@ -54,7 +54,7 @@ static func estimate(model, skip: Array=[], relieve: Dictionary={}) -> Array:
 			var machines: int=maxi(1,int(row.machines))
 			finish=maxi(finish,int(model.s.minute)+ceili(float(queued[row.kind])/machines))
 			stages.append(int(row.kind))
-		finish+=model.TRANSIT_TIME
+		finish+=model.CraneBay.lift_minutes(model.s,job)+model.TRANSIT_TIME
 		rows.append({"id":int(job.id),"name":job.name,"due":int(job.due),"finish":finish,"late":finish>int(job.due),"price":int(job.price),"stages":stages,
 			"customer":str(job.get("customer",""))})
 	return rows
@@ -146,7 +146,7 @@ static func meeting(model) -> Dictionary:
 		for option in schedule.options:
 			if option.target_on_time and option.made_late.is_empty() and (best.is_empty() or int(option.cost)<int(best.cost)): best=option
 		var target: Dictionary=schedule.at_risk
-		add.call("late_risk","job:%d" % target.id,"Order %02d %s projected at minute %d, due %d" % [target.id+1,target.name,target.finish,target.due],
+		add.call("late_risk","job:%d" % target.id,"Order %02d %s projected at minute %d, due minute %d" % [target.id+1,target.name,target.finish,target.due],
 			owner_for(model,"office"),int(target.due),best.get("note","Choose a recovery option"),int(best.get("cost",0)),not best.is_empty())
 	for index in model.s.stations.size():
 		var station: Dictionary=model.s.stations[index]
@@ -187,9 +187,35 @@ static func hold_meeting(model) -> Dictionary:
 		record.shift=shift
 		record.minute=int(model.s.minute)
 		record.state="open"
+		if item.delegated and item.kind in CARRIES: record.auto=true
 		actions.append(record)
 	model.s.business.daily_actions=actions
+	hand_over(model)
 	return held
+
+const RETRY_MINUTES=5
+
+## G-084: what the meeting delegated is done by its owner, without the player pressing each one. Work that cannot start yet
+## (the machine is running, the part is on its way) is tried again while the shift runs.
+static func hand_over(model) -> void:
+	if model.shift_ended(): return
+	var actions: Array=model.s.business.get("daily_actions",[])
+	for action in actions:
+		if not action.get("auto",false) or action.has("done_at") or action.state=="closed" or not condition_holds(model,action): continue
+		# A second meeting may list the same trouble again before the first answer has worked.
+		if actions.any(func(other): return other.has("done_at") and other.state!="closed" and other.kind==action.kind and other.ref==action.ref and int(other.shift)==int(action.shift)): continue
+		if action.kind=="material":
+			var kind: int=model.material_kind(model.s.jobs[str(action.ref).get_slice(":",1).to_int()])
+			if model.s.supply.incoming.any(func(delivery): return int(delivery.kind)==kind): continue
+		if action.kind=="breakdown" and int(model.s.supply.get("spares",0))==0 and int(model.s.supply.get("spare_due",0))==0: model.buy_spare()
+		carry_out(model,action.id)
+
+static func advance(model) -> void:
+	if int(model.s.minute)%RETRY_MINUTES==0 and model.s.get("business",{}).has("daily_actions"): hand_over(model)
+
+## What the owners did this shift, for the evening report.
+static func done_this_shift(model) -> Array:
+	return model.s.get("business",{}).get("daily_actions",[]).filter(func(action): return action.get("auto",false) and int(action.get("done_at",-1))>=model.shift_start())
 
 static func condition_holds(model, action: Dictionary) -> bool:
 	var ref: String=action.ref

@@ -16,6 +16,18 @@ static func valid_seed(value) -> bool:
 static func daily_seed(date: Dictionary) -> int:
 	return int(date.year)*10000+int(date.month)*100+int(date.day)
 
+## G-162: the days in a row, up to and including `date`, with a finished daily challenge. Today does not break it before it is played.
+static func daily_streak(date: Dictionary) -> int:
+	var played: Dictionary={}
+	for entry in load_store(): played[str(entry).get_slice(":",1)]=true
+	var day: int=int(Time.get_unix_time_from_datetime_dict({"year":date.year,"month":date.month,"day":date.day}))
+	if not played.has(str(daily_seed(date))): day-=86400
+	var days: int=0
+	while played.has(str(daily_seed(Time.get_date_dict_from_unix_time(day)))):
+		days+=1
+		day-=86400
+	return days
+
 static func draw(state: Array, bound: int) -> int:
 	state[0]=(int(state[0])*48271)%2147483647
 	return int(state[0])%bound

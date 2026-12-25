@@ -12,7 +12,7 @@ func run() -> void:
 	the_clock_stops_in_play(game)
 	first_shift_waits_for_minute_71(game)
 	an_advance_never_skips_a_hazard_or_deadline(game)
-	a_new_shift_starts_at_1x(game)
+	a_new_shift_keeps_the_speed(game)
 	an_overdue_order_stops_the_clock_only_by_choice(game)
 	await the_first_breakdown_asks(game)
 	game.queue_free()
@@ -29,7 +29,7 @@ func fast(game) -> void:
 ## later ones should stop it too.
 func the_first_breakdown_asks(game) -> void:
 	for answer in [false,true]:
-		for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,false)
+		for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,null) # erases it: nothing chosen yet
 		game.shell.launch(1,false)
 		await process_frame
 		game.decision_seen=true
@@ -53,7 +53,7 @@ func the_first_breakdown_asks(game) -> void:
 		game.running=true
 		break_down(game,0)
 		check(game.running!=answer and game.find_children("BreakdownQuestion","ConfirmationDialog",true,false).is_empty(),"the second breakdown follows the answer without asking")
-	for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,false)
+	for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,null) # erases it: nothing chosen yet
 	for key in ["Your first breakdown","Yes, stop the clock","No, let it run","%s has broken down. Press Repair… on its card to order the spare part."]:
 		check(L.spanish_entry(key)!="","no Spanish for: "+key)
 
@@ -89,11 +89,15 @@ func first_moment_pauses_then_follows_choice(game) -> void:
 		var earlier: Dictionary=before.duplicate()
 		earlier[kind[0]]-=1
 		game.decision_seen=false
+		if game.shell.settings.has_section_key("time",kind[1]): game.shell.settings.erase_section_key("time",kind[1])
 		check(game.pause_reason(earlier)==game.PAUSE_MESSAGES[kind[1]],"the first %s pauses" % kind[0])
 		check(game.pause_reason(earlier).is_empty(),"a later %s does not pause unless chosen" % kind[0])
 		game.shell.settings.set_value("time",kind[1],true)
 		check(game.pause_reason(earlier)==game.PAUSE_MESSAGES[kind[1]],"a chosen %s pauses every time" % kind[0])
 		game.shell.settings.set_value("time",kind[1],false)
+		game.decision_seen=false
+		check(game.pause_reason(earlier).is_empty(),"a %s the player switched off never pauses, not even the first" % kind[0])
+		game.shell.settings.erase_section_key("time",kind[1])
 
 func the_clock_stops_in_play(game) -> void:
 	game.reset_shift(true)
@@ -108,7 +112,7 @@ func the_clock_stops_in_play(game) -> void:
 	var next_order: int=game.next_scheduled_order()
 	if next_order>=0:
 		game.refresh()
-		check("(" in game.game_menu.get_popup().get_item_text(7),"the advance control names its destination")
+		check("(" in game.game_menu.get_popup().get_item_text(game.game_menu.get_popup().get_item_index(7)),"the advance control names its destination")
 
 ## #429 criterion 5 (owner map, 11 December 2026): an untouched First Shift holds all 8 orders and no decision until the
 ## first promise goes late at minute 71, where the clock stops; the waiting before it needs no skip control.
@@ -189,17 +193,18 @@ func an_advance_never_skips_a_hazard_or_deadline(game) -> void:
 	before=game.alert_snapshot()
 	game.model.s.quality_hold=true
 	game.decision_seen=false
+	game.shell.settings.erase_section_key("time","critical")
 	check("quality hold" in game.pause_reason(before),"a quality hold is a critical event")
 
-## ACC-2801: the next business shift is a new scenario for the clock.
-func a_new_shift_starts_at_1x(game) -> void:
+## ACC-2801, G-039: the next business shift waits for Run, at the speed the player chose.
+func a_new_shift_keeps_the_speed(game) -> void:
 	game.reset_shift(false)
 	game.model.start_business(0)
 	while not game.model.shift_ended(): game.model.tick()
 	set_cash(game.model,5000)
 	fast(game)
 	game.business_action("next_business_shift")
-	check(int(game.model.s.business.shift)==2 and game.speed==1 and game.speed_picker.get_selected_id()==1 and not game.running,"the next shift starts paused at 1x")
+	check(int(game.model.s.business.shift)==2 and game.speed==60 and game.speed_picker.get_selected_id()==60 and not game.running,"the next shift starts paused, at the speed of the last one")
 
 ## ACC-2805 (owner decision C, 17 December 2026): an overdue, undelivered order stops the clock only if the player turns it on.
 func run_until_it_stops(game) -> void:
@@ -219,7 +224,7 @@ func an_overdue_order_stops_the_clock_only_by_choice(game) -> void:
 	for kind in ["commitments","deadlines","critical"]: game.shell.settings.set_value("time",kind,false)
 	check(not game.shell.settings.has_section_key("time","overdue"),"nobody has chosen the overdue stop yet")
 	var button: Button=setting_button(game)
-	check(button!=null and button.text.ends_with("Off"),"Settings offers the overdue stop, off by default")
+	check(button!=null and button.text.ends_with("First one in a challenge"),"Settings offers the overdue stop, and says what happens until the player chooses")
 	if button==null: return
 	game.shell.visible=false
 	game.reset_shift(false)
@@ -269,11 +274,12 @@ func an_overdue_order_stops_the_clock_only_by_choice(game) -> void:
 	game.model.s.minute=21
 	check(game.pause_reason(before)=="Paused: orders 01, 02 are past their promised time and have not been delivered.","orders promised for the same minute are all named: "+game.pause_reason(before))
 	game.model.set_due_dates([20,90])
+	game.shell.settings.erase_section_key("time","deadlines")
 	game.model.s.minute=20
 	before=game.alert_snapshot()
 	game.model.s.minute=21
 	game.model.s.late=int(game.model.s.late)+1
 	game.decision_seen=false
 	check(game.pause_reason(before)==game.PAUSE_MESSAGES["deadlines"]+" Paused: order 01 is past its promised time and has not been delivered.","another stop in the same minute does not hide the overdue order: "+game.pause_reason(before))
-	game.shell.settings.set_value("time","overdue",false)
+	game.shell.settings.erase_section_key("time","overdue")
 	game.shell.store_settings()

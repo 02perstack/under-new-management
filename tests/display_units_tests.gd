@@ -34,7 +34,7 @@ func run() -> void:
 	L.feet=false
 	L.currency="$"
 	# #71: an hour or more reads in hours and minutes; clock minutes, ranges and sums keep their minutes.
-	for pair in [["Repair takes %dm.",125,"Repair takes 2h 5m."],["Due in %d min",90,"Due in 1h 30m"],["planned %d minutes",60,"planned 1h 0m"],["wait %dm",59,"wait 59m"],["Due at %dm.",120,"Due at 120m."],["paid %dm after delivery",120,"paid 2h 0m after delivery"],["away %dm–200m",120,"away 120m–200m"],["minute %d",150,"minute 150"],["the line stops from %dm to 200m",100,"the line stops from 100m to 200m"],["%dm to 540m",60,"60m to 540m"],["45 min + %d min",75,"45 min + 75 min"]]:
+	for pair in [["Repair takes %dm.",125,"Repair takes 2h 5m."],["Due in %d min",90,"Due in 1h 30m"],["planned %d minutes",60,"planned 1h 0m"],["wait %dm",59,"wait 59m"],["Due at %dm.",120,"Due at 10:00."],["paid %dm after delivery",120,"paid 2h 0m after delivery"],["away %dm–200m",120,"away 10:00–11:20"],["minute %d",150,"10:30"],["the line stops from %dm to 200m",100,"the line stops from 100m to 200m"],["%dm to 540m",60,"60m to 540m"],["45 min + %d min",75,"45 min + 75 min"]]:
 		check(L.f(pair[0],pair[1])==pair[2],"%s: %s" % [pair[0],L.f(pair[0],pair[1])])
 	check(L.dynamic("Repair started. The machine will return in 95m.")=="Repair started. The machine will return in 1h 35m.",L.dynamic("Repair started. The machine will return in 95m."))
 	check(L.f("%s: not started",["Job 3"])=="Order 03: not started",L.f("%s: not started",["Job 3"]))
@@ -57,8 +57,8 @@ func run() -> void:
 	check(game.status.text=="Costs £100.",game.status.text)
 	check(JSON.stringify(game.model.s)==before,"changing the display never changes the factory")
 	game.shell.open_settings()
-	var buttons: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
-	check(buttons.any(func(text): return text.ends_with(": £")),"the currency choice is on the Settings page: "+str(buttons))
+	var lists: Array=game.shell.menu_box.find_children("*","OptionButton",true,false).map(func(list): return list.get_item_text(list.selected))
+	check(lists.has("£"),"the currency choice is on the Settings page: "+str(lists))
 	game.shell.settings.set_value("accessibility","currency","XX")
 	game.shell.apply_settings()
 	check(L.currency=="$","an unknown symbol falls back")

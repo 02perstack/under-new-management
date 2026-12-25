@@ -292,7 +292,7 @@ func ledger_receiving_acceptance():
 	var site: Dictionary={"doors":2,"staging_capacity":120,"fast":false,"workers":[{"id":"Ana","qualified":true,"at":"dock"},{"id":"Ben","qualified":true,"at":"line"},{"id":"Cy","qualified":false,"at":"line"}]}
 	var busy: Dictionary=Receiving.dock_plan(trucks,site)
 	assert(busy.trucks[1].start==145 and busy.trucks[1].dwell==65 and busy.trucks[1].usable_at==175 and busy.trucks[1].waited_for=="receiver",str(busy.trucks[1]))
-	assert(busy.trucks[1].text=="Truck 2: arrives 100, unloaded 165 (dwell 65 min), usable at 175, waited for receiver.")
+	assert(busy.trucks[1].text=="Truck 2: arrives at minute 100, unloaded at minute 165 (dwell 65 min), usable at minute 175, waited for receiver.")
 	var moved: Dictionary=Receiving.dock_plan(trucks,Receiving.move_receiver(site,"Ben").site)
 	assert(moved.trucks[1].start==100 and moved.trucks[1].dwell==20 and moved.trucks[1].usable_at==130 and moved.total_dwell<busy.total_dwell,"moving a qualified worker cuts dwell and brings usable stock forward")
 	assert(Receiving.move_receiver(site,"Cy").has("error"),"an unqualified worker cannot be moved in to receive")

@@ -39,6 +39,14 @@ static func advance(game) -> void:
 	if error.is_empty(): error=open_stage(game,next.pack,int(context.stage)+1,context.history+[Campaign.result(game.model)])
 	if not error.is_empty(): game.refuse(error)
 
+## The last scenario is also the end of the campaign, so the report opens on that (T-116): [headline, totals], or [].
+static func ending(game) -> Array:
+	var context: Dictionary=game.model.s.get(Campaign.KEY,{})
+	if context.is_empty() or not game.session_ended() or int(context.stage)<context.digests.size()-1: return []
+	var played: Array=context.history+[Campaign.result(game.model)]
+	var total=func(key: String) -> int: return played.reduce(func(sum,row): return sum+int(row[key]),0)
+	return [L.f("Campaign finished: %s",[context.name]),L.f("%d scenarios played. %d of %d orders on time in all. %s closing cash, all scenarios added together.",[played.size(),total.call("on_time"),total.call("orders"),L.money(total.call("cash"))])]
+
 static func append_report(game, lines: Array[String]) -> void:
 	var context: Dictionary=game.model.s.get(Campaign.KEY,{})
 	if context.is_empty(): return
@@ -46,6 +54,9 @@ static func append_report(game, lines: Array[String]) -> void:
 	var told: Array[String]=[place(game.model)]
 	if ended and int(context.stage)==context.digests.size()-1:
 		told.append(L.f("Campaign complete. You played all %d scenarios.",[context.digests.size()]))
+		game.session_panels.pin_report_action(game.report_link(L.t("Play this campaign again"),func():
+			var error: String=start(game,context.pack)
+			if not error.is_empty(): game.refuse(error)))
 	elif ended:
 		var next: Dictionary=Campaign.next_stage(context)
 		if next.has("error"): told.append(L.dynamic(next.error))

@@ -8,7 +8,7 @@ const ENGLISH=["the","of","and","is","are","with","for","this","that","not","you
 ## Names that stay as they are: the game's title and its customers.
 const NAMES=["Under New Management:","A Matter of Process","10 ft 6 in","Northline Service","Cedar Works"]
 ## Words of four letters or more that both languages spell alike, and names of things.
-const ALIKE=["audio","home","delete","bracketleft","bracketright","roles","gemba","kaizen","kanban","heijunka","poka","yoke"]
+const ALIKE=["audio","home","delete","bracketleft","bracketright","roles","gemba","kaizen","kanban","heijunka","poka","yoke","normal","english","espa"] # "espa": the scan stops at the ñ of Español
 var people: Array=[]
 ## Pages that need a selection or a running event first: extra() opens each one with it.
 const SKIP=["open_landing","open_problem_report","open_workplace_import","open_workshop_library","show_overhaul","show_recurring","show_replacement","show_gemba","show_inherited","show_kaizen","show_five_s","open_casual_orders","show_receiving","show_move","open_receipt_check"]
@@ -95,7 +95,7 @@ func extra() -> void:
 	await open("the problem report",game.shell.open_problem_report)
 	for page in ["open_workplace_import","open_site_setup","open_workshop_library"]: await open(page,Callable(game.casual_mode,page))
 	game.casual_mode.open_workshop_library()
-	var picker: OptionButton=root.find_child("CasePicker",true,false)
+	var picker: ItemList=root.find_child("CasePicker",true,false)
 	for row in picker.item_count:
 		picker.item_selected.emit(row)
 		scan("the workshop library")

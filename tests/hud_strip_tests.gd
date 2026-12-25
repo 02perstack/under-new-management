@@ -75,6 +75,26 @@ func workspace_journey() -> void:
 	game.order_filter.text=""
 	game.selected_station=-1
 
+## G-222: with five figures owed and 13 orders open, both captions are read in full in Spanish.
+func spanish_captions() -> void:
+	L.select_locale("es")
+	for window in [Vector2i(960,600),Vector2i(1024,640),Vector2i(1280,720),Vector2i(1440,900),Vector2i(1920,1080)]:
+		root.size=window
+		game.refresh()
+		await settle(3)
+		var hud=game.hud
+		var cash: Label=hud.cash_value.get_parent().get_child(0)
+		if not hud.compact:
+			cash.text=L.f("CASH · %s OWED",L.money(12345))
+			hud.ontime_caption.text=L.f("ON TIME · %d OPEN",13)
+		await settle()
+		for caption in [cash,hud.ontime_caption]:
+			var needed: float=caption.get_theme_font("font").get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,caption.get_theme_font_size("font_size")).x
+			check(needed<=caption.size.x+1 and caption.get_parent().get_parent().get_global_rect().encloses(caption.get_global_rect()),"%s fits its box at %s (%.0f of %.0f)" % [caption.text,window,needed,caption.size.x])
+		await strip_checks(window)
+	L.select_locale("en")
+	game.refresh()
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -121,7 +141,13 @@ func run() -> void:
 	check(hud.rail_button("Lenses")!=null and hud.rail_button("Zones")==null,"the rail has Lenses in place of Zones")
 	hud.rail_button("Lenses").pressed.emit()
 	await settle()
-	check(hud.lens_menu.visible and hud.lens_menu.item_count==game.FLOOR_VIEWS.size()+8,"Lenses lists every floor view, walls, clearance, the safety walk, the claim check, the 3D floor, first person and the 3D view")
+	check(hud.lens_menu.visible and hud.lens_menu.item_count==game.FLOOR_VIEWS.size()+9,"Lenses lists three titles, every floor view, walls, clearance, the safety walk, the claim check, the 3D floor and first person")
+	var titles: Array=range(hud.lens_menu.item_count).filter(func(index): return hud.lens_menu.is_item_separator(index)).map(func(index): return hud.lens_menu.get_item_text(index))
+	check(titles==["Views","Lenses","Activities"] and hud.lens_menu.get_item_index(102)<0,"in three groups, without the model drafts (G-040, G-043): %s" % [titles])
+	game.shell.settings.set_value("gameplay","trainer_controls",true)
+	hud.open_lens_menu()
+	check(hud.lens_menu.get_item_index(102)>=0,"a trainer finds the model drafts there")
+	game.shell.settings.set_value("gameplay","trainer_controls",false)
 	hud.lens_menu.id_pressed.emit(2)
 	await settle()
 	check(game.floor_view==2 and hud.rail_button("Lenses").theme_type_variation=="RailButtonOn","choosing a lens switches the view and marks the rail button")
@@ -143,6 +169,9 @@ func run() -> void:
 	game.place_alert_badges()
 	await settle()
 	check(game.alert_badge(hud.rail_button("Machines"))!=null,"the rail's Machines button carries the machine badge")
+	var rail: Rect2=hud.rail_button("Machines").get_global_rect()
+	var mark: Rect2=game.alert_badge(hud.rail_button("Machines")).get_global_rect()
+	check(mark.position.x>=rail.end.x-10 and mark.position.y<rail.position.y+8 and is_equal_approx(rail.size.x,hud.rail_button("Select").size.x),"G-028: the machine badge hangs on the corner, off the icon and the word: %s on %s" % [mark,rail])
 	game.update_attention(hud.rail_button("Machines"),"Machines",0,"","Inspect machines and their queues.")
 	game.update_attention(game.orders_toggle,"Orders",0,"","Search and inspect active orders.")
 	# Panels dock: one at a time, with the worker card and drawers.
@@ -178,6 +207,7 @@ func run() -> void:
 		await settle(3)
 		await strip_checks(Vector2i(1024,640))
 		root.size=Vector2i(1440,900)
+	await spanish_captions()
 	if failures.is_empty():
 		print("PASS: the top strip shows five labelled icon buttons with keys on hover and speed buttons, Machines sits on the rail, the second row lives in the business desk and order book, Lenses lists the views, badges sit on icon corners and floor panels dock one at a time.")
 	quit(1 if not failures.is_empty() else 0)

@@ -85,7 +85,7 @@ func run() -> void:
 	await settle()
 	var job: Dictionary=game.model.s.jobs[0]
 	check(card.visible and hud.card_kind=="order" and hud.worker_name.text.begins_with("#01"),"inspecting an order fills the card: "+hud.worker_name.text)
-	check(hud.worker_role.text.contains("due minute %d" % int(job.due)) and not hud.card_hint.visible and not hud.worker_buttons[0].get_parent().visible,"the order card shows its due time, not worker or machine parts")
+	check(hud.worker_role.text.contains("due "+L.clock(int(job.due))) and not hud.card_hint.visible and not hud.worker_buttons[0].get_parent().visible,"the order card shows its due time, not worker or machine parts")
 	check(visible_actions().size()==1 and visible_actions()[0].name=="InspectClose","the order card offers only Close")
 	game.select_worker(0)
 	await settle()

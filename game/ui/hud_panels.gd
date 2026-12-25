@@ -63,10 +63,17 @@ func make_people_panel() -> void:
 	content.add_child(main.practice_button)
 	var cross_train=Button.new()
 	cross_train.name="CrossTrain"
-	var cross_label=func(): return L.f("Cross-train  ·  %s / 30m",L.money(300))
+	var cross_label=func():
+		var skill: String=main.model.compare_development(main.people_roster.selected).get("process","")
+		if skill.is_empty(): return L.t("Cross-train")
+		return L.f("Teach %s: %s · %s, %s",[main.model.s.workers[main.people_roster.selected].name,L.t(skill),L.money(DevelopmentChoice.COURSE_FEE),L.duration(DevelopmentChoice.COURSE_MINUTES)])
 	cross_train.text=cross_label.call()
 	main.money_labels.append([cross_train,cross_label])
-	cross_train.pressed.connect(func(): main.report_action(main.model.train.bind(main.people_roster.selected)); main.refresh())
+	cross_train.set_meta("label",cross_label)
+	cross_train.pressed.connect(func():
+		var index: int=main.people_roster.selected
+		main.shell.confirm_discard(cross_train.text,func(): main.report_action(main.model.train.bind(index)); main.refresh(),
+			L.f("The course costs %s now. %s does no other work for %s, and wages are paid as usual.",[L.money(DevelopmentChoice.COURSE_FEE),main.model.s.workers[index].name,L.duration(DevelopmentChoice.COURSE_MINUTES)])))
 	content.add_child(cross_train)
 	var compare_training=Button.new()
 	compare_training.name="CompareTraining"
@@ -189,6 +196,7 @@ func update_practice_action(index: int) -> void:
 		main.practice_button.text=L.t("Sign-off pending · learner unavailable")
 	main.practice_button.disabled=main.model.shift_ended() or Practice.is_active(worker) or not available or main.model.workplace_stages().all(func(kind): return kind in worker.skills)
 	var cross_train: Button=main.people_panel.find_child("CrossTrain",true,false)
+	cross_train.text=cross_train.get_meta("label").call()
 	cross_train.disabled=main.model.shift_ended() or Practice.ready(worker) or not available or main.model.workplace_stages().all(func(kind): return kind in worker.skills)
 	if main.people_panel.visible and main.session_panels!=null: main.session_panels.focus_panel(main.people_panel,false)
 
@@ -215,28 +223,19 @@ func training_comparison(index: int) -> Array:
 	if index<0 or index>=main.model.s.workers.size(): return rows
 	for option in ["train","practice","defer"]:
 		var sample=main.model.copy_model()
-		var cash: float=float(sample.s.cash)
 		var completed: int=int(sample.s.completed)
 		var on_time: int=sample.on_time()
-		var skills: int=sample.s.workers[index].skills.size()
 		var message: String=""
 		match option:
 			"train": message=sample.train(index)
 			"practice": message=sample.mentor_worker(index)
 			"defer": message="No training this shift."
-		var training_cost: int=int(cash-float(sample.s.cash))
-		var away: int=0
-		var mentor_away: int=0
+		var learner: Dictionary=sample.s.workers[index]
+		var started: bool=option=="defer" or int(learner.training)>0 or Practice.is_active(learner)
 		for minute in TRAINING_COMPARE_MINUTES:
 			if sample.shift_ended(): break
-			var learner: Dictionary=sample.s.workers[index]
-			if learner.task in ["Training"]: away+=1
-			for worker in sample.s.workers:
-				if worker.task=="Mentoring": mentor_away+=1
 			sample.tick()
-		rows.append({"option":option,"message":message,"cost":training_cost,"cash_change":int(float(sample.s.cash)-cash),"away":away,"mentor_away":mentor_away,
-			"completed":int(sample.s.completed)-completed,"on_time":sample.on_time()-on_time,
-			"gained":sample.s.workers[index].skills.size()>skills,"ready":Practice.ready(sample.s.workers[index])})
+		rows.append({"option":option,"message":message,"started":started,"completed":int(sample.s.completed)-completed,"on_time":sample.on_time()-on_time})
 	return rows
 
 func open_training_comparison(index: int) -> void:
@@ -249,16 +248,15 @@ func open_training_comparison(index: int) -> void:
 	var forecast: Dictionary=main.model.compare_development(index)
 	lines.append(L.t("Planning estimates (qualification requires any stated sign-off):"))
 	for line in DevelopmentChoice.lines(forecast): lines.append(L.dynamic(line))
-	var options=training_comparison(index)
-	main.session_panels.training_card(worker,options)
-	for row in options:
-		lines.append("")
-		lines.append(names[row.option])
-		if not row.gained and not row.ready and row.away==0 and row.cost==0:
-			lines.append("  "+L.t("Preview only")+"   /   "+L.dynamic(row.message))
-		lines.append("  "+L.f("Net cash change over trial: %s",L.signed_money(int(row.cash_change))))
-		var outcome: String=L.t("skill gained") if row.gained else (L.t("ready for sign-off") if row.ready else L.t("no new skill yet"))
-		lines.append("  "+L.f("Cost %s · learner away %s · mentor away %s · %d delivered · %d on time · %s",[L.signed_money(-int(row.cost)),L.duration(int(row.away)),L.duration(int(row.mentor_away)),int(row.completed),int(row.on_time),outcome]))
+	# T-005: the table, these lines and the choice itself take every cost from the same calculation; the trial adds only deliveries.
+	if forecast.has("options"):
+		var options=training_comparison(index)
+		main.session_panels.training_card(worker,forecast.options,options)
+		for row in options:
+			lines.append("")
+			lines.append(names[row.option])
+			if not row.started: lines.append("  "+L.t("Preview only")+"   /   "+L.dynamic(row.message))
+			lines.append("  "+L.f("%d delivered · %d on time",[int(row.completed),int(row.on_time)]))
 	main.report_dialogs.report_link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		open_people(index))
@@ -478,11 +476,15 @@ func open_inventory() -> void:
 	main.running=false
 	main.business_panel.hide()
 	main.report_panel.hide()
+	stock_order=[]
 	refresh_inventory()
 	var back: Button=main.inventory_panel.find_child("InventoryBack",true,false)
 	back.text=main.report_dialogs.back_caption() if main.inspector_history.has_entries(main) else "Back to business"
 	main.inventory_panel.show()
 
+
+## G-100: the controls keep the places they had when the page opened, so a second press lands on the same button.
+var stock_order: Array=[]
 
 func refresh_inventory() -> void:
 	var supply: Dictionary=main.model.s.supply
@@ -493,11 +495,17 @@ func refresh_inventory() -> void:
 	# In the evening the page opens with what the next shift lacks, and the orange button is the one that covers it.
 	var short: Dictionary=Insights.shortages(main.model)
 	if not short.is_empty():
-		lead=L.t("The next shift has what it needs. Go back and continue.") if short.lines.is_empty() else "\n".join([L.t("BEFORE THE NEXT SHIFT")]+short.lines)
-		lines=[]
+		# The total comes first, on a line of its own; the reasons stand under the buttons, so buying one thing moves nothing.
+		lead=L.t("The next shift has what it needs. Go back and continue.") if short.lines.is_empty() else L.t("BEFORE THE NEXT SHIFT")+(" · "+L.f("%s covers it",L.money(int(short.cost))) if int(short.cost)>0 else "")
+		lines=short.lines.duplicate()
+		if short.ready!="": lines.append(short.ready)
 	main.inventory_panel.find_child("InventoryBack",true,false).theme_type_variation="AccentButton" if short.get("lines",[""]).is_empty() else ""
+	var need: Array=[0,0,0]
+	for job in main.model.s.jobs:
+		if job.status!="Backlog" or Model.ItemInventory.enabled(main.model.s,job): continue
+		var bill: Array=main.model.order_bill(job)
+		for kind in need.size(): need[kind]+=int(bill[kind])
 	for kind in Model.MATERIALS.size():
-		main.material_buttons[kind].theme_type_variation="AccentButton" if kind in short.get("kinds",[]) else ""
 		var orders: Array=supply.incoming.filter(func(delivery): return delivery.kind==kind)
 		var inbound: int=0
 		for delivery in orders: inbound+=delivery.units
@@ -513,7 +521,11 @@ func refresh_inventory() -> void:
 		var unavailable: String=""
 		if usable<supply.stock[kind]:
 			unavailable=L.f(" · %d not issuable",supply.stock[kind]-usable) if supply.has("warehouse") else L.f(" · %d held",supply.stock[kind]-usable)
-		lines.append(L.f("%s   %d available%s   •   %d incoming%s",[L.t(Model.MATERIALS[kind]),usable,unavailable,inbound,eta]))
+		var missing: int=maxi(0,need[kind]-usable-inbound) if short.is_empty() else 0
+		main.material_buttons[kind].theme_type_variation="AccentButton" if kind in short.get("kinds",[]) or missing>0 else ""
+		var line: String=L.f("%s   %d available%s   •   %d incoming%s",[L.t(Model.MATERIALS[kind]),usable,unavailable,inbound,eta])
+		if short.is_empty(): line+="   •   "+(L.f("orders need %d: %d short",[need[kind],missing]) if missing>0 else L.f("orders need %d",need[kind]))
+		lines.append(line)
 		main.material_buttons[kind].text=L.f("Order %d %s  ·  %s",[Model.SUPPLY_LOT,L.t(Model.MATERIALS[kind]),L.money(int(main.model.material_quote(kind,order_supplier(kind))))])
 		if supply.get("chosen",{}).has(str(kind)): main.material_buttons[kind].text+="  ·  "+L.t(Model.SUPPLIERS[order_supplier(kind)].name)
 	lines.append(L.f("%s spent on purchase orders",L.money(int(supply.spend))))
@@ -530,9 +542,11 @@ func refresh_inventory() -> void:
 	main.inventory_stock.text="" if lead.is_empty() else "\n".join(lines)
 	main.inventory_stock.visible=not lead.is_empty()
 	# #62: the orange button stands right under its reason, so a small window shows both without scrolling.
-	var usual: Array=[spare_button,main.supplier_picker]+main.material_buttons
-	var orange: Array=usual.filter(func(control): return control.theme_type_variation=="AccentButton")
-	var order: Array=orange+[main.inventory_stock]+usual.filter(func(control): return not control in orange)
+	if stock_order.is_empty():
+		var usual: Array=[main.supplier_picker]+main.material_buttons+[spare_button]
+		var orange: Array=usual.filter(func(control): return control.theme_type_variation=="AccentButton")
+		stock_order=orange+[main.inventory_stock]+usual.filter(func(control): return not control in orange)
+	var order: Array=stock_order
 	for index in order.size(): main.inventory_text.get_parent().move_child(order[index],main.inventory_text.get_index()+1+index)
 
 
@@ -733,11 +747,12 @@ func fit_alert_badge(button: Button) -> void:
 	badge.reset_size()
 	var needed: Vector2=badge.get_combined_minimum_size()
 	badge.size=needed
-	if button.has_meta("corner_badge") or button.get_parent() is Container:
+	if button.has_meta("corner_badge") or button.has_meta("tool") or button.get_parent() is Container:
 		# #68: on a strip or rail button, or one a container sizes, the badge sits on the top-right corner and
 		# reserves no margin, because a container would resize the button and place the badge again forever.
-		# Inside the corner, so a strip button at the screen edge never clips its badge.
-		badge.position=Vector2(button.size.x-needed.x-3.0,3.0)
+		# Inside the corner, so a strip button at the screen edge never clips its badge. A rail button's icon fills
+		# that corner, so there the badge hangs over the edge towards the floor (G-028).
+		badge.position=Vector2(button.size.x-(8.0 if button.has_meta("tool") else needed.x+3.0),3.0)
 		return
 	badge.position=Vector2(button.size.x-needed.x-BADGE_INSET,(button.size.y-needed.y)*0.5)
 	for state in ATTENTION_STYLES:
@@ -775,8 +790,9 @@ func machine_issue(index: int) -> String:
 	if station.get("broken",false) and station.get("service_left",0)==0: return "Repair needed"
 	if station.has("blocked_job"): return "Output blocked"
 	if station.get("stop_work",false): return "Stopped by lead"
-	if main.model.station_activity(index)=="Interrupted": return "Assignment interrupted"
+	# The machine first: a person who stands at a dead machine is not a staffing problem.
 	if main.model.station_outage_active(station): return "Offline"
+	if main.model.station_activity(index)=="Interrupted": return "Assignment interrupted"
 	return ""
 
 
@@ -808,7 +824,7 @@ func show_machine_overview() -> void:
 	main.report_text.text=L.t("Select a machine to see its current work and available actions.") if not machines.is_empty() else "No machines installed. Enter Build to place one."
 	for index in machines:
 		var issue: String=machine_issue(index)
-		var title: String=L.dynamic(main.model.station_name(main.model.s.stations[index]))
+		var title: String=L.dynamic(main.model.station_name(main.model.s.stations[index]))+Status.twin_number(main.model,index)
 		# PX-084: glyph, word and severity per row, so the board reads without colour.
 		main.report_dialogs.report_navigation_link(Status.machine_line(title,main.model.station_activity(index),issue,index==main.selected_station),show_machine_overview,func(): focus_station(index))
 	# PX-085: a motion-free list of every batch with its position, work state and urgency.
@@ -892,7 +908,7 @@ func refresh_station_details() -> void:
 		if st.has("max_workpiece"): main.inspector.tooltip_text=L.show("Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm])
 		else: main.inspector.tooltip_text=""
 		main.station_safety_button.visible=in_drawer and not safety_hold.is_empty()
-		main.handover_button.visible=in_drawer and safety_hold.is_empty() and st.busy>=0 and not main.model.within_worker_calendar(main.model.s.workers[st.busy])
+		main.handover_button.visible=in_drawer and safety_hold.is_empty() and not main.model.cover_for(main.selected_station).has("refusal")
 		main.station_service_button.disabled=not main.model.s.has("supply")
 		var service_start: int=st.get("planned_service",-1)
 		main.station_service_button.text=L.f("Maintenance · %dm",[service_start]) if service_start>=0 else ("Repair…" if st.get("broken",false) else "Maintenance…")
@@ -1066,7 +1082,7 @@ func show_clearance() -> void:
 	main.report_link(L.t("Transfer links: buy and review"),func():
 		var page=load("res://game/ui/transfer_links_page.gd").new(main)
 		page.back=show_clearance
-		page.open())
+		page.open()).set_meta("navigates",true) # G-041: a page to visit, not what this one is about
 	show_vehicle_feed()
 	main.report_scroll.scroll_vertical=0
 	main.report_panel.show()

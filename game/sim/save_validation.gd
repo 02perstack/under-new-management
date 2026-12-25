@@ -51,6 +51,7 @@ static func check_site(site) -> bool:
 	if not Units.whole(site.get("aisle_capacity",0),0,8): return false
 	if site.has("tile_cm") and not Units.whole(site.tile_cm,25,500): return false
 	if not Units.valid_tile_tenths(site) or not Units.valid_underlay(site): return false
+	if not Model.CraneBay.valid_bay(site): return false
 	var mask=site.get("mask",[])
 	if not mask is Array or (not mask.is_empty() and mask.size()!=site.height): return false
 	for row in mask:
@@ -129,6 +130,7 @@ static func valid_core(state) -> bool:
 			var record=business.expansion_record
 			if not valid_counter_record(record,["cost","funded_shift","target_sector","baseline_on_time","accepted_shift"]): return false
 			if not Units.whole(record.target_sector,1,Model.SECTORS.size()-1) or not numbers(record,["baseline_cash"]): return false
+			if record.has("read") and not record.read is bool: return false
 			if record.has("accepted_checks"):
 				if record.accepted_shift<=0 or not record.accepted_checks is Array or record.accepted_checks.size()>1+2*Model.TYPES.size(): return false
 				for evidence in record.accepted_checks:
@@ -219,6 +221,7 @@ static func valid_links_and_stations(state) -> bool:
 		if not coordinate(size) or not Units.whole(size[0],1,6) or not Units.whole(size[1],1,6): return false
 		if not Model.MachineServices.valid_station(station) or (station.has("shape") and not Model.valid_shape(station.shape,size)): return false
 		if not windows(station.get("outages",[])): return false
+		if not station.get("outage_cause","") is String or station.get("outage_cause","").length()>60: return false
 	return true
 
 ## Every worker.
@@ -280,7 +283,7 @@ static func valid_jobs(state) -> bool:
 		if job.has("dispatch_route"):
 			var route=job.dispatch_route
 			if not route is Array or route.size()<2 or route.size()>Model.MAX_SITE_SIZE*Model.MAX_SITE_SIZE: return false
-			if not numbers(job,["dispatched_at","delivery_due"]) or job.delivery_due-job.dispatched_at!=Model.TRANSIT_TIME+route.size()-1: return false
+			if not numbers(job,["dispatched_at","delivery_due"]) or not Units.whole(job.get("lift",0),0,1000) or job.delivery_due-job.dispatched_at!=Model.TRANSIT_TIME+int(job.get("lift",0))+route.size()-1: return false
 			for point in route:
 				if not coordinate(point): return false
 		if job.has("returned_at") and (not state.has("finance") or job.status!="Delivered" or not job.has("payment_due") or not Units.whole(job.returned_at,int(job.finished),int(state.minute))): return false

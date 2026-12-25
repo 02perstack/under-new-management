@@ -66,6 +66,7 @@ func run_campaign(game, origin: int, difficulty: int, authored: bool) -> bool:
 		if business.project>0 and model.s.supply.stock[sector+1]<16:
 			order_to_target(model,sector+1,16)
 		order_to_target(model,sector,16)
+		Balance.prepare_wiring(model)
 		if authored and difficulty==2 and origin<2 and sector==1 and model.s.workers.size()==4:
 			People.hire(model)
 			People.hire(model)
@@ -147,6 +148,10 @@ func verify_finale_and_continuation(game, model, mode: String, slot: int) -> boo
 		printerr(mode,": finale report or continuation control unavailable.")
 		return false
 	continue_button.pressed.emit()
+	var asked: Node=game.get_node_or_null("StartWithoutStock") # this player closes the shift with an empty shelf, so the game asks first
+	if asked!=null:
+		asked.get_cancel_button().pressed.emit()
+		asked.free()
 	var business: Dictionary=game.model.s.business
 	var current: Dictionary=business.chapters.current
 	if business.shift!=record.shift+1 or current.kind!=Model.Chapters.SECTORS.back() or business.chapters.finale_record!=record:

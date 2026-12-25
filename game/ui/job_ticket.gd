@@ -4,7 +4,9 @@ extends RefCounted
 ## ({id,text,args,progress,target,state}) plus an optional short `reason` for a missed goal. Read-only: it never
 ## writes to the model, so it cannot change balance, saves or determinism.
 
+const Stars=preload("res://game/sim/scenario_stars.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
+const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const L=preload("res://game/ui/localization.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
@@ -13,10 +15,16 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 ## #432 Stage 57: the recorded reason an order waits, as the end of "is waiting for ...".
 const WAITING_FOR={"Output blocked":"space for its finished output","Material held":"its held material to be released","Waiting for materials":"materials"}
 
-## The five guided steps in the player's words (the foreman says the same on the floor).
-const GUIDE_GOALS=["Click a machine to see how it is doing","Save a copy to compare against","Move Assembly closer to Cutting","Run both plans","Compare the results in Business, then Review"]
+## The guided steps in the player's words (the foreman says the same on the floor), by the step each one finishes.
+const GUIDE_GOALS={0:"Click a machine to see how it is doing",2:"Move Assembly closer to Cutting",3:"Run the shift",4:"Compare the results"}
 
 static var case_files: Dictionary={}
+
+## G-166: things to try in the sandbox. Each one ticks itself off, in any order.
+static var SANDBOX_IDEAS: Array=[
+	["try_upgrade","Try it: upgrade a machine to Mk 2",func(model): return model.s.stations.any(func(station): return model.station_level(station)>=2)],
+	["try_room","Try it: draw a break room",func(model): return model.s.get("site",{}).get("rooms",[]).any(func(room): return room.kind=="r00")],
+	["try_belt","Try it: join two machines with a belt",func(model): return not model.s.get("links",[]).is_empty()]]
 
 static func goal(id: String, text: String, args: Array, progress: int, target: int, state: String, reason: String="") -> Dictionary:
 	var made: Dictionary=ShiftGoals.goal(id,text,args,progress,target,state)
@@ -36,15 +44,26 @@ static func case_file(name: String) -> String:
 static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable) -> Array:
 	var out: Array=[]
 	if guide_step>=0:
-		for step in GUIDE_GOALS.size():
+		for step in GUIDE_GOALS:
 			out.append(goal("guide_%d" % step,GUIDE_GOALS[step],[],0,0,"met" if guide_step>step else "active"))
 	var workplace: String=str(model.s.get("workplace",{}).get("name",""))
 	if model.s.get("casual_factory",false):
 		var challenge: String="First Workshop" if workplace=="Casual Factory" else workplace.trim_prefix("Casual Factory / ")
 		var done: bool=casual_goal_met.call(challenge)
-		var finished: int=int(model.s.completed)
-		out.append(goal("casual","%s"%casual_goal.call(challenge),[],mini(finished,3),3,"met" if done else ("missed" if finished>=3 else "active"),
-			"" if finished<3 or done else "3 delivered, but the goal is not reached"))
+		# The goal stays open until it is met: another delivery can still reach it.
+		var steps: Array=Stars.goal_steps(model,challenge)
+		out.append(goal("casual","%s"%casual_goal.call(challenge),[],steps[0],steps[1],"met" if done else "active"))
+	elif model.s.get("workplace",{}).has("seeded_challenge"):
+		var orders: int=Stars.target_orders(model)
+		var reached: int=mini(orders,model.on_time())
+		out.append(goal("seeded","Deliver all %d orders on time.",[orders],reached,orders,"met" if reached>=orders else ("missed" if model.shift_ended() else "active")))
+	elif model.s.has("industry_circuit"):
+		# G-164: the district's commitment stays in sight until the shift has ended, and then says what became of it.
+		var district: Dictionary=IndustryCampaign.STAGES[int(model.s.industry_circuit.stage)]
+		var result: Dictionary=IndustryCampaign.eligibility(model)
+		out.append(goal("circuit",str(district.commitment),[],mini(model.on_time(),int(district.on_time)),int(district.on_time),"met" if result.passed else ("missed" if model.shift_ended() else "active")))
+	elif model.is_sandbox():
+		for idea in SANDBOX_IDEAS: out.append(goal(idea[0],idea[1],[],0,0,"met" if idea[2].call(model) else "active"))
 	elif not workplace.is_empty():
 		var file: String=case_file(workplace)
 		var note: Dictionary=TeachingNotes.for_scenario(file) if not file.is_empty() else {}

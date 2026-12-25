@@ -28,11 +28,23 @@ static func activate_first_shift_away(state: Dictionary, shift_length: int) -> b
 		return true
 	return false
 
+## G-024: the first shift's one open question. Taken, the order joins the list and is returned; refused, {}.
+static func answer_extra_order(model, terms: Dictionary, take: bool) -> Dictionary:
+	if not take:
+		model.s.workshop_guide.extra_refused=true
+		return {}
+	var order: Dictionary=model.new_order(model.s.jobs.size(),0)
+	order.merge(terms,true)
+	model.s.jobs.append(order)
+	model.log_event("Extra order taken from a customer.")
+	return order
+
 static func valid(state: Dictionary, shift_length: int) -> bool:
 	if not state.has("workshop_guide"): return true
 	var guide=state.workshop_guide
 	if not guide is Dictionary or guide.get("kind") not in [FIRST_SHIFT,FIRST_SHIFT_AWAY,RUSH,TRANSFER]: return false
 	if guide.has("prediction_locked") and not guide.prediction_locked is bool: return false
+	if guide.has("extra_refused") and not guide.extra_refused is bool: return false
 	if guide.has("reflection_on") and not guide.reflection_on is bool: return false
 	var notes=guide.get("notes")
 	if not notes is Dictionary: return false

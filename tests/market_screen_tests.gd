@@ -137,6 +137,11 @@ func run() -> void:
 	MarketPanel.open(shell)
 	await settle()
 	check(button("Ejecutar el siguiente turno")!=null and shell.heading.text=="Mercado","The screen is in Spanish.")
+	shell.settings.set_value("accessibility","menu_text_size",24) # what a 960x600 window shows at the normal size
+	MarketPanel.open(shell)
+	await settle()
+	var view: Rect2=root.get_visible_rect()
+	check(shell.menu_box.size.x<=shell.menu_scroll.size.x and view.encloses(shell.shell_panel.get_global_rect()),"The Spanish page fits: %s in %s, panel %s." % [shell.menu_box.size,shell.menu_scroll.size,shell.shell_panel.get_global_rect()])
 	L.select_locale("en")
 	if failures.is_empty(): print("PASS: market screen %d checks: ACC-964 " % checks)
 	quit(0 if failures.is_empty() else 1)

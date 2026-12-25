@@ -21,6 +21,35 @@ func press(text: String) -> bool:
 	check(false,"the player sees the choice: "+text+" in "+game.report_text.text.left(200))
 	return false
 
+## Every text a player can read in a day: English and Spanish strings under these keys of its data.
+func words(entry, out: Array=[]) -> Array:
+	if entry is Dictionary:
+		if entry.get("en") is String: out.append([entry.en,entry.es])
+		else: for key in entry: words(entry[key],out)
+	elif entry is Array: for part in entry: words(part,out)
+	return out
+
+## T-073, T-075: who does what is said for everyone a day names, and a count never stands beside "(s)".
+func people_and_words() -> void:
+	for id in RoleDay.roles():
+		var role: Dictionary=RoleDay.roles()[id]
+		var said: Array=words([role.get("play_question",role.question),role.play,role.moments,role.play_goals,role.play_debrief,role.get("play_also",[]),role.get("play_tradeoffs",role.tradeoffs)])
+		var all: String="\n".join(said.map(func(pair): return pair[0]+"\n"+pair[1]))
+		for person in ["Mara","Jules","Ren","Sam"]:
+			if all.contains(person): check(role.cast.has(person) and str(role.cast[person].en).length()>3 and str(role.cast[person].es).length()>3 and role.cast[person].en!=role.cast[person].es,"%s says what %s does there" % [id,person])
+		check(not all.contains("(s)") and not all.contains("(es)"),"%s has a word for one and a word for more" % id)
+	var say={"en":"{sent} {sent|order has|orders have} gone out.","es":"{sent} {sent|pedido|pedidos}."}
+	check(RoleDay.say(say,[],{"sent":1},false)=="1 order has gone out." and RoleDay.say(say,[],{"sent":0},false)=="0 orders have gone out." and RoleDay.say(say,[],{"sent":4},true)=="4 pedidos.","a count takes the right word")
+
+## The faces above the story, with their jobs.
+func people() -> Array:
+	var row: Node=game.session_panels.briefing.get_node_or_null("People")
+	return [] if row==null else row.find_children("*","Label",true,false).map(func(label): return label.text)
+
+## What can wait, folded under the choices; the test reads it open or closed.
+func foot() -> String:
+	return "\n".join(game.session_panels.story.get_children().filter(func(part): return part is Label).map(func(part): return part.text))
+
 func run() -> void:
 	L.install()
 	L.select_locale("es")
@@ -48,6 +77,7 @@ func run() -> void:
 	check(safe.debrief.find("{")<0,"no unfilled placeholder: "+safe.debrief)
 	for role in RoleDay.roles():
 		for problem in RoleDay.problems(role,RoleDay.roles()[role]): check(false,problem)
+	people_and_words()
 
 	var placed: Array=[]
 	for area in Ui.AREAS: placed.append_array(area[1])
@@ -71,7 +101,7 @@ func run() -> void:
 		check(L.spanish()==(locale=="es"),"the game is in "+locale)
 		game.shell.open_door("Learn")
 		for i in 4: await process_frame
-		var door: Array=game.shell.menu_box.find_children("*","Button",true,false).filter(func(found): return found.text.begins_with(L.t("Role days (draft, not reviewed)")))
+		var door: Array=game.shell.menu_box.find_children("*","Button",true,false).filter(func(found): return found.text.begins_with(L.t("Role days")))
 		check(door.size()==1,"the Learn door offers role days in "+locale)
 		if door.is_empty(): break
 		door[0].pressed.emit()
@@ -81,6 +111,12 @@ func run() -> void:
 		press(L.t("On the shop floor"))
 		for i in 4: await process_frame
 		press(RoleDay.text(RoleDay.roles()[ID].title,spanish).to_upper())
+		for i in 4: await process_frame
+		for goal in RoleDay.roles()[ID].play_goals: check(game.report_text.text.contains(RoleDay.text(goal.text,spanish)),"T-071: the day's goals are known before it starts, in "+locale)
+		check(people()==["Ren\n"+RoleDay.text(RoleDay.roles()[ID].cast.Ren,spanish)],"T-072: the first page shows who is there: "+str(people()))
+		var start: Button=game.session_panels.primary_action
+		check(start.is_visible_in_tree() and start.text==L.t("Start the day") and start.get_parent().get_child(1)==start,"the start of the day stands above the text, in reach without scrolling, in "+locale)
+		press(L.t("Start the day"))
 		for moment in SAFE.size():
 			await process_frame
 			press(RoleDay.text(RoleDay.roles()[ID].moments[moment].options[SAFE[moment]].text,spanish))
@@ -90,7 +126,8 @@ func run() -> void:
 		var safe_day: Dictionary=RoleDay.play(ID,SAFE,spanish)
 		for index in SAFE.size(): # ACC-4506: cause beside effect
 			check(shown.contains("%d. %s\n   → %s" % [index+1,RoleDay.text(RoleDay.roles()[ID].moments[index].options[SAFE[index]].text,spanish),L.dynamic(safe_day.log[safe_day.marks[index]])]),"each choice stands with what followed it, in %s: %d" % [locale,index+1])
-		check(shown.contains(L.t("No person who does this job has checked this day.")),"the screen says it is unchecked, in "+locale)
+		check(shown.find(safe_day.debrief)<shown.find("1. "+RoleDay.text(RoleDay.roles()[ID].moments[0].options[SAFE[0]].text,spanish)) and shown.count(L.t("Met: %s").trim_suffix("%s"))==3,"T-074: the explanation comes before the list of choices, in "+locale)
+		check(foot().contains(L.t("No person who does this job has checked this day.")),"the screen says it is unchecked, in "+locale)
 		check(game.model.s==floor_before,"the player's own floor is untouched")
 		if spanish: check(not shown.contains("Goals met") and not shown.contains("What happened"),"no English left: "+shown.left(400))
 		press(L.t("Play the day again"))
@@ -122,14 +159,23 @@ func run() -> void:
 			var day: Dictionary=RoleDay.play(id,best.slice(0,best.size()-1),spanish)
 			Ui.show_day(game,id,best.slice(0,best.size()-1))
 			for i in 4: await process_frame
-			var foot: String=game.session_panels.story.get_child(0).text
+			var under: String=foot()
+			check(not game.session_panels.story.get_node("Fold").button_pressed and not game.session_panels.story.get_child(1).visible,"T-070: figures and older news are folded away")
+			game.session_panels.story.get_node("Fold").button_pressed=true
+			check(game.session_panels.story.get_child(1).is_visible_in_tree(),"T-070: one press shows them")
+			game.session_panels.story.get_node("Fold").button_pressed=false
+			var story_end: float=game.report_text.get_global_rect().end.y
+			for link in game.report_links.get_children(): check(link.get_global_rect().position.y>=story_end,"T-070: the choices stand under the story: "+link.text)
+			check(game.report_links.get_child_count()==day.options.size() and game.report_back.text==L.t("All role days"),"T-070: leaving is no answer; it is the button in the corner")
+			var page_words: String=game.report_text.text+"".join(day.options)
+			for person in RoleDay.roles()[id].cast: check((person+"\n"+RoleDay.text(RoleDay.roles()[id].cast[person],spanish) in people())==page_words.contains(person),"T-072: %s stands above the story when it names them, in %s" % [person,locale])
 			var before: int=day.marks[-1]
 			check(before>0 and before<day.log.size(),"%s has news and older news" % id)
-			for row in day.view.sees: check(foot.contains("%s: %s" % [row.label,Ui.seen(str(row.value))]) and not game.report_text.text.contains(str(row.label)+": "),"%s: what the job can see stands under the choices, in %s: %s" % [id,locale,row.label])
+			for row in day.view.sees: check(under.contains("%s: %s" % [row.label,Ui.seen(str(row.value))]) and not game.report_text.text.contains(str(row.label)+": "),"%s: what the job can see stands under the choices, in %s: %s" % [id,locale,row.label])
 			for line in day.log.size():
 				var told: String=L.dynamic(day.log[line])
-				check(game.report_text.text.contains(told)==(line>=before) and foot.contains(told)==(line<before),"%s: only the news since the last choice stands above, in %s: %s" % [id,locale,told])
-			check(foot.contains(L.t("No person who does this job has checked this day.")),"%s says it is unchecked while it is played, in %s" % [id,locale])
+				check(game.report_text.text.contains(told)==(line>=before) and under.contains(told)==(line<before),"%s: only the news since the last choice stands above, in %s: %s" % [id,locale,told])
+			check(under.contains(L.t("No person who does this job has checked this day.")),"%s says it is unchecked while it is played, in %s" % [id,locale])
 			check(game.session_panels.report_header.text.contains(str(best.size())) and game.session_panels.report_header.text.contains(RoleDay.text(RoleDay.roles()[id].title,spanish).to_upper()),"the header names the job and the decision: "+game.session_panels.report_header.text)
 			for option in day.options:
 				var choice: Button=game.report_links.get_children().filter(func(link): return link is Button and link.text==option)[0]

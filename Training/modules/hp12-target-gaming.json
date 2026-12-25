@@ -585,8 +585,8 @@
 					"id": "keep_shipped",
 					"level": 0,
 					"label": {
-						"en": "Keep cartons shipped as the target",
-						"es": "Mantener las cajas enviadas como meta"
+						"en": "Keep cartons shipped as the target, as it is easy to count",
+						"es": "Mantener las cajas enviadas como meta, porque es fácil de contar"
 					},
 					"why": {
 						"en": "Shipping damaged goods raises the count, so the target rewards output that comes back. The reported gain of 17.5% overstates the real gain.",
@@ -609,8 +609,8 @@
 					"id": "net_good_output",
 					"level": 2,
 					"label": {
-						"en": "Target net good cartons, with the damage rate watched as a check",
-						"es": "Meta de cajas buenas netas, con la tasa de daño vigilada como control"
+						"en": "Target net good cartons, and watch the damage rate as a check",
+						"es": "Meta de cajas buenas netas, con la tasa de daño como control"
 					},
 					"why": {
 						"en": "Net good output (440 against 400, a 10% gain) is what the customer receives. The damage rate is a check on the process, not a reward for volume.",

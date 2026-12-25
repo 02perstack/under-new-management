@@ -49,7 +49,7 @@ const Ledger=preload("res://game/sim/ledger.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const SitesPage=preload("res://game/ui/sites_page.gd")
 var sites_page
-const LIMITS=[0,300,500,1500]
+const LIMITS=[1500,500,300,0]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
 var bid: int=0
@@ -99,13 +99,24 @@ func open_desk() -> void:
 		if not forecast.shortage.is_empty():
 			lines.append(L.dynamic(forecast.shortage.text))
 			lines.append_array(tied_lines(forecast))
+	# T-008: the Machine board's own finding; before the clock has run, only the plan can be told.
+	var measured: Dictionary=main.inventory_surface.diagnosis()
 	var limit: Dictionary=Capital.constraint(model())
-	if not limit.is_empty(): lines.append(L.f("Constraint: %s · %dm committed on %d machine(s)",[L.t(limit.stage),int(limit.committed),int(limit.machines)]))
-	link(L.t("Quotes and bids"),func(): show_quotes())
+	if not measured.is_empty(): lines.append(L.dynamic(measured.constraint.text))
+	elif not limit.is_empty(): lines.append(L.f("Most work planned per machine: %s · %dm on %d machine(s)",[L.t(limit.stage),int(limit.committed),int(limit.machines)]))
+	heading("Can I pay?")
 	link(L.t("Cash forecast"),show_cash)
-	link(L.t("Turnaround plan"),show_turnaround)
-	link(L.t("Statements"),show_statements)
 	link(L.t("Loans and covenants"),show_financing)
+	link(L.t("Statements"),show_statements)
+	link(L.t("Budget against actual"),show_budget)
+	link(L.t("Turnaround plan"),show_turnaround)
+	heading("What earns?")
+	link(L.t("Quotes and bids"),func(): show_quotes())
+	link(L.t("Activity costing"),show_activity)
+	link(L.t("Standard cost variances"),show_standard)
+	link(L.t("Department measure"),show_measures)
+	link(L.t("Balanced review"),show_review)
+	heading("What next?")
 	link(L.t("Sites and stock"),func():
 		if sites_page==null: sites_page=SitesPage.new(main)
 		sites_page.back=open_desk
@@ -113,15 +124,10 @@ func open_desk() -> void:
 	link(L.t("Capital plan"),show_capital)
 	link(L.t("Investment portfolio"),show_portfolio)
 	link(L.t("Compare two strategies"),show_strategies)
-	link(L.t("Department measure"),show_measures)
 	link(L.t("Daily management"),show_daily)
-	link(L.t("Balanced review"),show_review)
 	link(L.t("Investment appraisal"),show_appraisal)
 	link(L.t("Risk register"),show_risks)
 	link(L.t("Board pack"),show_board)
-	link(L.t("Budget against actual"),show_budget)
-	link(L.t("Standard cost variances"),show_standard)
-	link(L.t("Activity costing"),show_activity)
 	back_links()
 	finish(lines)
 
@@ -153,7 +159,7 @@ func show_quotes(index: int=-1) -> void:
 			for line in Quote.compare_orders(Quote.economics(estimate),Quote.economics(other)): lines.append("· "+L.dynamic(line))
 		lines.append("")
 		lines.append(L.t("DECISION EFFECTS"))
-		for effect in Capital.decision_effects(model(),bid):
+		for effect in Capital.decision_effects(model(),bid,int(main.inventory_surface.limit().get("kind",-1))):
 			lines.append(L.f("%s · service: %s · contribution %s · cash %s · %s",[L.t(effect.decision),L.dynamic(effect.service),
 				L.signed_money(int(effect.contribution)),L.signed_money(int(effect.cash)),L.dynamic(effect.period)]))
 		var count: int=model().BID_CUSTOMERS.size()
@@ -186,7 +192,7 @@ func estimate_lines(estimate: Dictionary) -> Array:
 	for row in estimate.materials:
 		lines.append(L.f("  %s: %d needed, %d free, %d short · buy %d lot(s) for %s",[L.t(row.material),int(row.units),int(row.free),int(row.short),int(row.lots),L.money(int(row.purchase))]))
 	var delivery: String=L.t("no projected delivery") if int(estimate.delivery)<0 else L.f("minute %d to %d",[int(estimate.delivery_range[0]),int(estimate.delivery_range[1])])
-	lines.append(L.f("Delivery %s against due %d · %s · %d other order(s) delayed, %d newly late",[delivery,int(estimate.due),L.t("on time") if estimate.on_time else L.t("late"),
+	lines.append(L.f("Delivery %s against due minute %d · %s · %d other order(s) delayed, %d newly late",[delivery,int(estimate.due),L.t("on time") if estimate.on_time else L.t("late"),
 		estimate.delayed.size(),int(estimate.newly_late)]))
 	lines.append(L.f("Cash: %s spent before the receipt · invoice at minute %d · receipt %s at minute %d",[L.money(int(estimate.cash.spend_before_receipt)),
 		int(estimate.cash.invoice_at),L.money(int(estimate.cash.receipt)),int(estimate.cash.receipt_at)]))
@@ -538,17 +544,38 @@ func option_line(row: Dictionary, budget: int) -> String:
 		"; ".join(row.commissioning.steps.map(func(step): return L.dynamic(step))),L.dynamic(row.protects),"; ".join(hits),
 		L.t("within budget") if int(row.cash_now)<=budget else L.t("over budget")])
 
+## G-136: the answers to the constraint side by side, one row each. The full terms stand below the page's own text.
+func options_table(rows: Array, budget: int) -> void:
+	var panels=main.session_panels
+	var table=GridContainer.new()
+	table.name="CapitalOptions"
+	table.columns=6
+	panels.briefing.add_child(table)
+	for title in ["Option","Cost now","Cost each shift","Minutes added each shift","Machines after","Failure risk"]: panels.cell(table,L.t(title),"245540","ffffff")
+	for row in rows:
+		var over: bool=int(row.cash_now)>budget
+		var fill: String="ffe0a6" if over else "f3f7ee"
+		panels.cell(table,L.dynamic(row.label),fill,"253c45")
+		panels.cell(table,L.money(int(row.cash_now))+(" · "+L.t("over budget") if over else ""),fill,"253c45",true)
+		panels.cell(table,L.money(int(row.per_shift)),fill,"253c45",true)
+		panels.cell(table,"+%d" % int(row.capacity_minutes),fill,"253c45",true)
+		panels.cell(table,str(int(row.machines_after)),fill,"253c45",true)
+		panels.cell(table,L.t(row.failure_risk),fill,"253c45")
+	panels.briefing.show()
+
 ## CAPITAL PLAN. finance_surface.gd:show_capital
 func show_capital() -> void:
 	begin("CAPITAL PLAN","capital")
 	var budget: int=maxi(0,int(model().s.cash))
-	var limit: Dictionary=Capital.constraint(model())
+	var limit: Dictionary=main.inventory_surface.limit()
 	var lines: Array=[L.f("Budget: %s cash · constraint %s",[L.money(budget),L.t(limit.get("stage",""))])]
 	var plan: Dictionary=Capital.schedule(model())
+	var rows: Array=Capital.options(model(),int(limit.get("kind",-1)))
+	options_table(rows,budget)
+	lines.append(L.t("Planning a project buys nothing. Get the machine in Build, book an installer here, then launch the project."))
 	lines.append_array(schedule_lines(plan))
-	for row in Capital.options(model()): lines.append(option_line(row,budget))
 	var chosen: Array=PAIRS[pair%PAIRS.size()]
-	var compared: Dictionary=Capital.compare(model(),chosen[0],chosen[1],budget)
+	var compared: Dictionary=Capital.compare(model(),chosen[0],chosen[1],budget,int(limit.get("kind",-1)))
 	lines.append("")
 	lines.append(L.t("COMPARE"))
 	if compared.has("error"): lines.append(L.dynamic(compared.error))
@@ -564,7 +591,7 @@ func show_capital() -> void:
 	for option_id in ["buy","lease","replace"]:
 		var id: String=option_id
 		link(L.f("Plan a commissioning project: %s",L.t(id)),func():
-			var project: Dictionary=Capital.plan_project(model(),id,owner)
+			var project: Dictionary=Capital.plan_project(model(),id,owner,-1,int(limit.get("kind",-1)))
 			act(project.error if project.has("error") else L.f("%s planned: %s, owner %s.",[project.id,L.dynamic(project.capability),project.owner]),show_capital))
 	var projects: Array=model().s.get(Capital.KEY,{}).get("projects",[])
 	if not projects.is_empty():
@@ -593,6 +620,10 @@ func show_capital() -> void:
 				for delay in [0,30]:
 					var start: int=int(model().s.minute)+delay
 					link(L.f("%s: %s installs from minute %d",[id,str(worker.name),start]),func(): act(Capital.book_installer(model(),id,person,start),show_capital))
+		if project.state=="planned" and not model().shift_ended() and Capital.readiness(model(),project).any(func(check): return check.check=="equipment" and not check.ready):
+			link(L.f("Get the machine for %s in Build first",id),func():
+				main.report_panel.hide()
+				main.open_build_catalogue())
 		if project.state=="planned": link(L.f("Launch %s",id),func(): act(Capital.launch(model(),id),show_capital))
 		elif project.state=="proving" and project.has("approved"):
 			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:
@@ -607,6 +638,9 @@ func show_capital() -> void:
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
+	lines.append("")
+	lines.append(L.t("EACH OPTION IN FULL"))
+	for row in rows: lines.append(option_line(row,budget))
 	back_links()
 	finish(lines)
 	main.session_panels.add_chart(schedule_chart(plan),L.t("No project is open, so there is no plan to draw. Plan a commissioning project below: its steps then stand here on a clock, with the ones that have no spare time marked."),schedule_next(plan))
@@ -755,42 +789,56 @@ const ACCOUNT_LABELS={"revenue":"Revenue","receivables":"Receivables","raw_inven
 func show_daily() -> void:
 	begin("DAILY MANAGEMENT","daily")
 	var schedule: Dictionary=Daily.plan(model())
-	var lines: Array=[L.f("INTEGRATED PLAN · minute %d",int(schedule.minute))]
+	var lines: Array=meeting_lines()
+	lines.append("")
+	lines.append(L.f("INTEGRATED PLAN · minute %d",int(schedule.minute)))
 	for row in schedule.demand:
-		lines.append(L.f("  Order %02d %s · due %d · projected %d%s",[int(row.id)+1,L.job(row.name),int(row.due),int(row.finish)," · "+L.t("LATE") if row.late else ""]))
+		lines.append(L.f("  Order %02d %s · due minute %d · projected minute %d%s",[int(row.id)+1,L.job(row.name),int(row.due),int(row.finish)," · "+L.t("LATE") if row.late else ""]))
 	for row in schedule.capacity:
 		lines.append(L.f("  %s: %d machine(s), %dm left · present %s%s",[L.t(row.stage),int(row.machines),int(row.minutes),", ".join(row.qualified) if not row.qualified.is_empty() else L.t("nobody"),
 			(" · "+L.f("absent %s",", ".join(row.absent))) if not row.absent.is_empty() else ""]))
 	if schedule.at_risk.is_empty(): lines.append(L.t("Every open order is projected on time."))
 	else:
 		var target: Dictionary=schedule.at_risk
-		lines.append(L.f("AT RISK: Order %02d %s projected at minute %d, due %d",[int(target.id)+1,L.job(target.name),int(target.finish),int(target.due)]))
+		lines.append(L.f("AT RISK: Order %02d %s projected at minute %d, due minute %d",[int(target.id)+1,L.job(target.name),int(target.finish),int(target.due)]))
 		for option in schedule.options:
 			lines.append(L.f("  %s · cost %s · coverage %s · %s · makes late %s · helps %s · %s",[L.t(option.kind),L.money(int(option.cost)),", ".join(option.coverage.map(func(name): return L.t(name))) if not option.coverage.is_empty() else L.t("nobody"),
 				L.t("order on time") if option.target_on_time else L.t("order still late"),orders(option.made_late),orders(option.helped),L.dynamic(option.note)]))
-	var held: Dictionary=Daily.meeting(model())
-	lines.append("")
-	lines.append(L.f("DAILY MEETING · delegation limit %s",L.money(int(held.limit))))
-	for item in held.items:
-		lines.append(L.f("  %s %s · %s · owner %s · due %d · %s · %s",[item.id,L.t("GM DECISION") if item.requires_gm else L.t("delegated"),L.dynamic(item.condition),item.owner,int(item.due),L.dynamic(item.action),L.money(int(item.cost))]))
-	if held.items.is_empty(): lines.append(L.t("  Nothing on the floor needs intervention."))
+	# G-103: every order that will be late can be asked about here, before its date.
+	for row in schedule.demand:
+		var id: int=int(row.id)
+		var later: Dictionary=model().later_date(id)
+		if not later.has("error"): link(L.f("Order %02d: ask %s for %s instead · %s less",[id+1,later.customer,model().clock_at(int(later.due)),L.money(int(later.discount))]),func(): act(model().ask_later_date(id),show_daily))
 	var actions: Array=model().s.business.get("daily_actions",[])
-	if not actions.is_empty():
-		lines.append("")
-		lines.append(L.t("OWNED ACTIONS"))
-		for action in actions:
-			lines.append(L.f("  %s · shift %d · %s · %s · %s",[action.id,int(action.shift),action.owner,L.dynamic(action.action),L.t(action.state)]))
-	var cap: int=Daily.limit(model())
-	var next_limit: int=LIMITS[(LIMITS.find(cap)+1)%LIMITS.size()] if cap in LIMITS else LIMITS[0]
-	link(L.f("Set delegation limit to %s",L.money(next_limit)),func(): act(Daily.set_limit(model(),next_limit),show_daily))
-	link(L.t("Hold the daily meeting"),func():
+	if model().shift_ended(): lines.insert(0,L.t("Hold the daily meeting while a shift runs, so that the work can be done."))
+	else: link(L.t("Hold the daily meeting"),func():
 		var meeting: Dictionary=Daily.hold_meeting(model())
 		act(L.f("Daily meeting held: %d GM decision(s), %d delegated.",[meeting.gm_decisions.size(),meeting.delegated.size()]),show_daily))
+	# G-084: every limit has its own button, so none changes its meaning under the pointer.
+	for amount in LIMITS:
+		var cap: int=amount
+		if cap!=Daily.limit(model()): link(L.f("Set delegation limit to %s",L.money(cap)),func(): act(Daily.set_limit(model(),cap),show_daily))
 	if not actions.is_empty(): link(L.t("Review owned actions"),show_actions)
 	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
 	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	back_links()
 	finish(lines)
+
+## G-084: what needs the player first, then what the owners do on their own, each with the time on the clock.
+func meeting_lines() -> Array:
+	var held: Dictionary=Daily.meeting(model())
+	var lines: Array=[L.f("DAILY MEETING · delegation limit %s",L.money(int(held.limit)))]
+	for item in held.gm_decisions+held.delegated:
+		lines.append(L.f("  %s · %s · owner %s · by %s · %s · %s",[L.t("GM DECISION") if item.requires_gm else L.t("delegated"),L.dynamic(item.condition),item.owner,model().clock_at(int(item.due)),L.dynamic(item.action),L.money(int(item.cost))]))
+	if held.items.is_empty(): lines.append(L.t("  Nothing on the floor needs intervention."))
+	else: lines.append(L.t("After the meeting the owners order parts and material, repair and service on their own, up to the limit. The rest stays with you."))
+	var actions: Array=model().s.business.get("daily_actions",[])
+	if not actions.is_empty():
+		lines.append("")
+		lines.append(L.t("OWNED ACTIONS"))
+		for action in actions.slice(-12): # the latest dozen; the review page has every open one
+			lines.append(L.f("  Shift %d · %s · %s · %s",[int(action.shift),action.owner,L.dynamic(action.action),L.f("done at %s",model().clock_at(int(action.done_at))) if action.has("done_at") else L.t(action.state)]))
+	return lines
 
 func orders(ids: Array) -> String:
 	return ", ".join(ids.map(func(id): return "%02d" % (int(id)+1))) if not ids.is_empty() else L.t("none")
@@ -800,10 +848,10 @@ func show_actions() -> void:
 	begin("ACTION REVIEW","actions")
 	var lines: Array=[L.f("ACTION REVIEW · shift %d · minute %d",[int(model().s.business.shift),int(model().s.minute)])]
 	for row in Daily.review_actions(model()):
-		lines.append(L.f("%s · %s · owner %s (%s) · traced to %s · due %d · %s",[row.id,L.dynamic(row.action),row.owner,row.assignee,L.dynamic(row.trace),int(row.due),L.t(row.state)]))
+		lines.append(L.f("%s · owner %s (%s) · traced to %s · by %s · %s",[L.dynamic(row.action),row.owner,row.assignee,L.dynamic(row.trace),model().clock_at(int(row.due)),L.t(row.state)]))
 		if row.can_carry:
 			var id: String=row.id
-			link(L.f("%s carries out %s: %s",[row.owner,id,L.dynamic(row.action)]),func(): act(Daily.carry_out(model(),id),show_actions))
+			link(L.f("%s does it now: %s",[row.owner,L.dynamic(row.action)]),func(): act(Daily.carry_out(model(),id),show_actions))
 	link(L.t("Daily management"),show_daily)
 	back_links()
 	finish(lines)
@@ -867,7 +915,7 @@ func show_review() -> void:
 func show_appraisal() -> void:
 	begin("INVESTMENT APPRAISAL","appraisal")
 	var lines: Array=[L.t("Fixed assumptions: 10% yearly discount rate, three equal year-end receipts of 40% of the outlay. No tax or salvage.")]
-	for row in Capital.options(model()):
+	for row in Capital.options(model(),int(main.inventory_surface.limit().get("kind",-1))):
 		var id: String=row.id
 		var outlay: int=int(row.cash_now)
 		if outlay<=0: continue
@@ -961,7 +1009,7 @@ func show_board(drill: bool=false) -> void:
 	if drill:
 		lines.append(L.t("EVIDENCE: ledger revenue entries and delivered orders in this quarter"))
 		for e in BoardPack.entries_for(model(),quarter,"revenue").slice(-8): lines.append(L.f("  minute %d · %s %s · %s",[int(e.minute),L.dynamic(str(e.kind)),str(e.ref),L.signed_money(-int(e.cents)/100)]))
-		for o in BoardPack.delivered(model(),int(p.from),int(p.to)).slice(-8): lines.append(L.f("  order %d delivered at minute %d, due %d: %s",[int(o.id)+1,int(o.finished),int(o.due),L.t("late") if o.late else L.t("on time")]))
+		for o in BoardPack.delivered(model(),int(p.from),int(p.to)).slice(-8): lines.append(L.f("  order %d delivered at minute %d, due minute %d: %s",[int(o.id)+1,int(o.finished),int(o.due),L.t("late") if o.late else L.t("on time")]))
 	else: link(L.t("Show evidence behind these figures"),func(): show_board(true))
 	link(L.t("Export board pack (JSON)"),func(): export_board(quarter))
 	back_links()

@@ -44,7 +44,7 @@ func run() -> void:
 	await no_material()
 	await tools()
 	await door()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","The record does not say why.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The Ghost kept %d.","Next: The Rush Order","Next: run your own shop","More (%d)","Show less","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","The record does not say why.","Save a Ghost, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
@@ -83,7 +83,7 @@ func first_shift() -> void:
 	check(link("Next: The Rush Order")!=null and link("Next: The Rush Order").visible and not panels.primary_action.visible,"a missed promise offers the next shift but does not push it")
 	check(game.report_replay.visible and game.report_replay.theme_type_variation=="AccentButton","and Replay stays the main action")
 	var total: int=game.model.s.jobs.size()
-	check(panels.comparison.get_node("ShiftVerdict").text=="You kept %d of %d promises. The saved copy (Ghost) kept %d." % [total-1,total,total],"the result is one sentence: "+panels.comparison.get_node("ShiftVerdict").text)
+	check(panels.comparison.get_node("ShiftVerdict").text=="You kept %d of %d promises. The Ghost kept %d." % [total-1,total,total],"the result is one sentence: "+panels.comparison.get_node("ShiftVerdict").text)
 	check(not panels.comparison.has_node("ShiftCause"),"no cause is invented for an order that has been delivered")
 	var again: String="Play it again with a different question"
 	check(link(again)!=null and not link(again).visible and not game.find_child("TryDifferentDecision",true,false).visible,"a missed promise offers one way to play again, not three")
@@ -105,7 +105,7 @@ func first_shift() -> void:
 	check(game.shell.guide_text.text.contains("You kept %d promises" % total) and game.foreman.speech().contains("next step"),"the guide answers its own question: "+game.shell.guide_text.text)
 	game.show_report()
 	panels.primary_action.pressed.emit()
-	check(dialogs().size()==1 and dialogs()[0].dialog_text.contains("minute 190") and game.model.s.jobs.size()==total,"it says what the next shift asks and changes nothing yet")
+	check(dialogs().size()==1 and dialogs()[0].dialog_text.contains("11:10") and game.model.s.jobs.size()==total,"it says what the next shift asks and changes nothing yet")
 	dialogs()[0].confirmed.emit()
 	await settle()
 	check(game.report_dialogs.is_rush_workshop() and not game.report_panel.visible and not game.shell.is_open(),"agreeing opens The Rush Order on the floor")
@@ -167,7 +167,7 @@ func working_shop() -> void:
 	var why: String=game.session_panels.comparison.get_node("ShiftCause").text
 	var waits: Dictionary=Insights.late_waits(game.model)
 	check(waits[1]>waits[0] and waits[1]>waits[2],"the late orders' own records put Assembly first: "+str(waits))
-	check(why.begins_with("Late orders waited for Assembly while other orders had it: ") and why.contains("still walking there") and why.contains("Try next: Save a copy, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
+	check(why.begins_with("Late orders waited for Assembly while other orders had it: ") and why.contains("still walking there") and why.contains("Try next: Save a Ghost, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
 	# The advice has to be worth trying: the same shift with Assembly beside Cutting keeps more promises.
 	better.place(1,Vector2i(1,5),1)
 	for minute in better.shift_limit(): better.tick()
@@ -207,11 +207,11 @@ func tools() -> void:
 	var record: Button=link("Learner record and teaching notes")
 	check(not record.visible and not link("Open shift event log").visible,"records and exports start folded")
 	var shown: int=game.report_links.get_children().filter(func(node): return node is Button and node.visible).size()
-	check(shown<=6,"at most six links beside the result, not %d" % shown)
+	check(shown<=3,"at most three links beside the result, not %d" % shown)
 	for name in ["RunExperiment","RecordExperiment"]:
 		check(not game.find_child(name,true,false).visible,"%s stays away from a finished shift, where it could only refuse" % name)
 	toggle.pressed.emit()
-	check(record.visible and toggle.text=="Fewer tools","one press shows them all")
+	check(record.visible and toggle.text=="Show less","one press shows them all")
 	link("How these numbers are worked out").pressed.emit()
 	await settle()
 	game.inspector_history.back(game)
@@ -224,7 +224,7 @@ func tools() -> void:
 	L.select_locale("es")
 	game.shell.open_end_report()
 	await settle()
-	check(game.report_links.get_node("MoreTools").text=="Más herramientas ("+folded,"the same tools fold in Spanish: "+game.report_links.get_node("MoreTools").text)
+	check(game.report_links.get_node("MoreTools").text=="Más ("+folded,"the same tools fold in Spanish: "+game.report_links.get_node("MoreTools").text)
 	L.select_locale("en")
 	game.report_panel.hide()
 
@@ -254,7 +254,8 @@ func door() -> void:
 	for index in range(3,6):
 		jobs[index].status="In transit"
 		jobs[index].delivery_due=int(game.model.s.minute)+game.model.TRANSIT_TIME
-	check(signals.watch().filter(func(event): return event.kind=="truck").size()>=3 and signals.effects.filter(func(event): return event.kind=="truck").size()==1,"orders that leave together share one truck")
+	signals.watch()
+	check(game.floor_painter.yard_trucks(game.model,float(game.model.s.minute)).filter(func(truck): return not truck.get("inbound",false)).size()==1,"orders that leave together share one truck")
 	game.model.s.business.shift+=1
 	signals.watch()
 	check(signals.effects.is_empty(),"the next shift starts without yesterday's news")

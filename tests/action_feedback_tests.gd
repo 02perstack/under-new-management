@@ -107,6 +107,8 @@ func run() -> void:
 		held=model.s.cash
 		assert(not model.place(0,cell).begins_with("Layout updated") and model.s.cash==held,"a refused placement charges nothing")
 
+	for refusal in ["Service is already scheduled for minute 40.","Load L-1 is still being packed until minute 40."]:
+		assert(Advice.add(L.dynamic(refusal)).ends_with(" 08:40. Run the shift until then."),"a refusal that names a clock time keeps its remedy: "+Advice.add(L.dynamic(refusal)))
 	L.select_locale("es")
 	assert(Advice.add(L.dynamic("Load L-1 is still being packed until minute 40.")).ends_with(L.t("Run the shift until then.")) and Advice.add(L.dynamic("Load L-1 is not in staging.")).ends_with(L.t("Move it to staging first.")),"the remedy follows the Spanish reason")
 	L.select_locale("en")
@@ -145,7 +147,7 @@ func run() -> void:
 	station.busy=-1
 	station.fixture_ready=game.model.s.minute+12
 	game.refresh()
-	assert(hint.text.contains("Upgrade: new equipment is being commissioned until minute %d." % station.fixture_ready),"commissioning: "+hint.text)
+	assert(hint.text.contains("Upgrade: new equipment is being commissioned until %s." % L.clock(int(station.fixture_ready))),"commissioning: "+hint.text)
 	station.erase("fixture_ready")
 	L.install()
 	L.select_locale("es")
@@ -159,7 +161,7 @@ func run() -> void:
 		inbox.inbox.append({"category":row[0],"index":row[1],"open":true,"toast":true})
 	assert(inbox.toasts().map(func(entry): return entry.index)==[3,5,2,1,4],str(inbox.toasts()))
 
-	for key in ["Placement cancelled. Nothing more will be placed or charged.","Move cancelled. The machine stays where it was.","√ Saved both timelines to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
+	for key in ["Placement cancelled. Nothing more will be placed or charged.","Move cancelled. The machine stays where it was.","√ Saved to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: action feedback")
 	quit()

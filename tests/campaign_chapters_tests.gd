@@ -44,6 +44,9 @@ func _initialize() -> void:
 	assert(not baseline.s.business.chapters.finished and baseline.s.minute==0)
 	assert(trained.next_business_shift().begins_with("New shift"))
 	assert(Chapters.brief(trained).id==Chapters.FINALE)
+	# Orders left over push the other promises back, never the three of the finale.
+	var again: Dictionary=trained.s.business.chapters.current
+	assert(trained.s.jobs[again.regular].due==trained.shift_start()+200 and trained.s.jobs[again.regular+1].due>trained.shift_start()+trained.SHIFT_LENGTH)
 	assert(trained.s.stations[1].outages==[[245,275]],"Retry uses a new outage and prunes the expired interval.")
 	var damaged=trained.s.duplicate(true)
 	damaged.business.chapters.current.first_order=damaged.jobs.size()
@@ -56,6 +59,25 @@ func _initialize() -> void:
 	completed.s.completed=completed.delivery_target()
 	completed.s.jobs[0].finished=120
 	completed.s.jobs[0].status="Delivered"
+	var supported=prepare_finale(true,0)
+	assert(not supported.s.business.chapters.current.has("regular"),"Supported keeps the milder finale.")
+	# G-071: the drive alone does not win the district; the regular order the briefing names counts too.
+	var regular: int=completed.s.business.chapters.current.regular
+	assert(regular not in [0,1] and Chapters.brief(completed).commitment.contains(completed.clock_at(completed.s.jobs[regular].due)))
+	assert(not Chapters.result(completed).complete)
+	assert(Chapters.trust_outlook(completed).state=="missed")
+	completed.s.jobs[regular].status="Delivered"
+	completed.s.jobs[regular].finished=completed.s.jobs[regular].due+1
+	assert(not Chapters.result(completed).complete)
+	completed.s.jobs[regular].finished=completed.s.jobs[regular].due
+	assert(Chapters.result(completed).complete)
+	# A finale saved before this rule keeps the promise it was opened with.
+	var older=completed.copy_model()
+	older.s.business.chapters.current.erase("regular")
+	older.s.jobs[regular].status="Waiting"
+	assert(Chapters.result(older).complete and Chapters.valid_state(older.s))
+	older.s.business.chapters.current.regular=older.s.jobs.size()
+	assert(not Chapters.valid_state(older.s))
 	Chapters.record_close(completed)
 	assert(Chapters.valid_state(completed.s))
 	assert(Chapters.finale_summary(completed).contains("delivered at minute 120"))
@@ -139,9 +161,9 @@ func verify_mastery_rules() -> void:
 		assert(Chapters.result(model).mastered,"Earlier in-flight records keep secondary-order-only scoring.")
 		assert(Chapters.result(model).mastery_evidence.is_empty())
 
-func prepare_finale(electrical_mastery: bool):
+func prepare_finale(electrical_mastery: bool, difficulty: int=1):
 	var model=Model.new()
-	model.start_business(1)
+	model.start_business(1,difficulty)
 	model.s.business.sector=2
 	model.s.business.product_plan.sector=2
 	model.configure_contract(0)
@@ -182,6 +204,10 @@ func verify_build15() -> void:
 	check(Chapters.brief(electrical).responsibility.begins_with("Delegate"),"the second chapter adds delegation")
 	electrical.s.stations[0].wear=Model.SERVICE_INTERVAL
 	Daily.set_limit(electrical,300)
+	electrical.s.stations[0].planned_service=electrical.s.minute+50
+	Daily.hold_meeting(electrical)
+	check(not Chapters.result(electrical).responsibility_met,"T-011 a meeting that hands out nothing shows nothing")
+	electrical.s.stations[0].erase("planned_service")
 	Daily.hold_meeting(electrical)
 	check(Chapters.result(electrical).responsibility_met,"a routine service delegated inside the limit: "+Chapters.result(electrical).responsibility_evidence)
 	var industrial=Model.new()
@@ -192,6 +218,8 @@ func verify_build15() -> void:
 	industrial.s.stations[1].broken=true
 	Daily.hold_meeting(industrial)
 	check(not Chapters.result(industrial).responsibility_met,"monitoring needs a review")
+	Daily.review_actions(industrial)
+	check(not Chapters.result(industrial).responsibility_met,"T-011 looking at open actions is not following them up")
 	industrial.s.stations[1].broken=false
 	Daily.review_actions(industrial)
 	check(Chapters.result(industrial).responsibility_met and Chapters.brief(industrial).responsibility.begins_with("Monitor"),"the third chapter monitors the floor through reviewed actions")
@@ -253,6 +281,9 @@ func verify_build15() -> void:
 		finale.s.completed=finale.delivery_target()
 		finale.s.jobs[0].finished=120
 		finale.s.jobs[0].status="Delivered"
+		var regular: Dictionary=finale.s.jobs[finale.s.business.chapters.current.regular]
+		regular.status="Delivered"
+		regular.finished=regular.due
 		Chapters.record_close(finale)
 	check(Chapters.finale_summary(careful)!=Chapters.finale_summary(rushed) and Chapters.finale_summary(rushed).contains("Only 1 person"),"the finale result reflects the history")
 	check(careful.s.business.chapters.finale_record.get("conditions",[]).size()==4 and Chapters.valid_state(careful.s),"the finale record keeps its conditions")

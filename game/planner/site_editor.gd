@@ -734,20 +734,31 @@ func preflight_action_label(issue: Dictionary) -> String:
 		"shipping": return "Open Shipping"
 		"safety": return "Open Safety incidents"
 		"floor": return "Review floor"
+		"people": return "Move onto the floor"
+		"basics": return "Open Basics"
 	return "Review scenario text"
 
 func review_preflight_issue(issue: Dictionary) -> void:
 	feedback.text=""
 	highlight_preflight_tile(issue.tile)
+	if issue.action=="people":
+		var draft=read_draft()
+		if draft.is_empty(): return
+		var moved: String=moved_inside(draft)
+		write_draft(draft)
+		feedback.text=moved
+		return
 	if issue.action in ["stations","links"]:
 		open_equipment_editor(issue.action,issue.index)
 	else:
 		var button_name: String={"orders":"OpeningOrdersSetup","warehouse":"WarehouseSetup","receiving":"ReceivingSetup",
-			"shipping":"ShippingSetup","safety":"SafetySetup"}.get(issue.action,"")
+			"shipping":"ShippingSetup","safety":"SafetySetup","basics":"ScenarioBasics"}.get(issue.action,"")
 		if not button_name.is_empty():
 			var button: Button=find_child(button_name,true,false)
 			button.pressed.emit()
 		elif not is_instance_valid(preflight_target):
+			var shown: BaseButton=source.get_parent().get_node_or_null("EditScenarioText")
+			if shown!=null: shown.button_pressed=true # T-115: the text is folded away, so focus alone showed nothing
 			source.grab_focus()
 	var existing=feedback.text
 	feedback.text=issue.text if existing.is_empty() else existing
@@ -1676,8 +1687,15 @@ func read_route(text: String) -> Dictionary:
 
 func item_label(kind: String,item: Dictionary) -> String:
 	if kind=="stations":
-		return "%s (%s, %s)" % [item.get("name","Machine"),item.get("x","?"),item.get("y","?")]
-	return "%s → %s" % [item.get("from",[]),item.get("to",[])]
+		return "%s (%s, %s)" % [machine_name(item),place(item.get("x")),place(item.get("y"))]
+	return "%s → %s" % [item.get("from",[]).map(place),item.get("to",[]).map(place)]
+
+## Its own name, or the work it does: "Cutting" (T-114).
+func machine_name(item: Dictionary) -> String:
+	return str(item.get("name",L.t(Scenario.Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+
+func place(value) -> String:
+	return str(int(value)) if value is float or value is int else "?"
 
 func fill_equipment_fields(fields: GridContainer, controls: Dictionary, kind: String, item: Dictionary) -> void:
 	if kind=="stations":
@@ -1692,8 +1710,8 @@ func fill_equipment_fields(fields: GridContainer, controls: Dictionary, kind: St
 		process.select(clampi(int(item.get("kind",0)),0,2))
 		add_equipment_field(fields,"Process",process)
 		controls["kind"]=process
-		add_number(fields,controls,"x","Anchor X",int(item.get("x",0)),0,23)
-		add_number(fields,controls,"y","Anchor Y",int(item.get("y",0)),0,23)
+		add_number(fields,controls,"x","Anchor X",int(item.get("x",0)),0,99)
+		add_number(fields,controls,"y","Anchor Y",int(item.get("y",0)),0,99)
 		var footprint=point(item,"footprint",[1,1])
 		add_number(fields,controls,"width","Footprint width",int(footprint[0]),1,6)
 		add_number(fields,controls,"height","Footprint height",int(footprint[1]),1,6)
@@ -1737,8 +1755,8 @@ func fill_equipment_fields(fields: GridContainer, controls: Dictionary, kind: St
 	else:
 		for key in ["from","to"]:
 			var endpoint=point(item,key,[0,0])
-			add_number(fields,controls,key+"_x",key.capitalize()+" X",int(endpoint[0]),0,23)
-			add_number(fields,controls,key+"_y",key.capitalize()+" Y",int(endpoint[1]),0,23)
+			add_number(fields,controls,key+"_x",key.capitalize()+" X",int(endpoint[0]),0,99)
+			add_number(fields,controls,key+"_y",key.capitalize()+" Y",int(endpoint[1]),0,99)
 		add_number(fields,controls,"minutes","Transfer minutes",int(item.get("minutes",4)),1,220)
 		add_number(fields,controls,"capacity","Capacity in batches",int(item.get("capacity",1)),1,8)
 		var route=LineEdit.new()
@@ -1827,6 +1845,9 @@ func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictio
 		item.y=int(controls.y.value)
 		item.rotation=controls.rotation.selected
 		item.footprint=[int(controls.width.value),int(controls.height.value)]
+		var wide: Array=item.footprint if item.rotation%2==0 else [item.footprint[1],item.footprint[0]]
+		var outside: String=off_floor(draft.site,[item.x+wide[0]-1,item.y+wide[1]-1])
+		if not outside.is_empty(): return outside
 		var item_name: String=controls.name.text.strip_edges()
 		if item_name.is_empty(): item.erase("name")
 		else: item.name=item_name
@@ -1861,6 +1882,9 @@ func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictio
 		item.from=[int(controls.from_x.value),int(controls.from_y.value)]
 		item.to=[int(controls.to_x.value),int(controls.to_y.value)]
 		if item.from==item.to: return "Choose two different endpoints."
+		for end in [item.from,item.to]:
+			var outside: String=off_floor(draft.site,end)
+			if not outside.is_empty(): return outside
 		item.minutes=int(controls.minutes.value)
 		item.capacity=int(controls.capacity.value)
 		if controls.has("route"):
@@ -1882,6 +1906,17 @@ func update_equipment(draft: Dictionary,kind: String,index: int,controls: Dictio
 	else: items[index]=item
 	draft[kind]=items
 	return ""
+
+## A number outside the plan is refused with the numbers that fit (T-114), never changed in silence.
+func off_floor(site: Dictionary, far: Array) -> String:
+	if far[0]<int(site.width) and far[1]<int(site.height): return ""
+	return L.f("That is outside the floor. X goes from 0 to %d and Y from 0 to %d, and a machine must fit with its whole size.",[int(site.width)-1,int(site.height)-1])
+
+## Puts people, the entry and the exit that lost their tile on the nearest free one, and says who moved (T-112).
+func moved_inside(draft: Dictionary) -> String:
+	var moved: Array=Scenario.move_inside(draft)
+	if moved.is_empty(): return ""
+	return L.f("Moved to the nearest free floor tile: %s.",[", ".join(moved.map(func(row): return "%s (%d, %d)" % [L.t(row.name),row.to.x,row.to.y]))])
 
 func tile_centimetres() -> int:
 	return roundi(tile_size_input.value*CM_PER_FOOT) if imperial_tiles else int(tile_size_input.value)
@@ -1949,8 +1984,12 @@ func resize_site() -> void:
 	if terrain_result.has("error"):
 		feedback.text=Sound.refused(self,Localization.dynamic(terrain_result.error))
 		return
+	var told: Array=[moved_inside(draft)]
 	write_draft(draft)
-	feedback.text="Check machine and worker coordinates after resizing."
+	var blockers: Array=Preflight.Checks.inspect(source.text).filter(func(issue): return issue.blocking).map(func(issue): return L.dynamic(issue.text))
+	if not blockers.is_empty(): told.append(L.f("Still to put right (%d, all in Preflight): %s",[blockers.size(),blockers[0]]))
+	feedback.text=" ".join(told.filter(func(line): return not line.is_empty()))
+	if feedback.text.is_empty(): feedback.text=L.t("Everything still fits.")
 
 func edit_tile(cell: Vector2i) -> void:
 	var draft=read_draft()
@@ -1980,7 +2019,9 @@ func edit_tile(cell: Vector2i) -> void:
 		if not wants_floor: Zones.set_tile(site,cell,"")
 		Structure.set_tile(site,cell,structural_brush)
 		site.mask[cell.y]=row.left(cell.x)+("." if wants_floor else "#")+row.substr(cell.x+1)
+		var moved: String=moved_inside(draft)
 		write_draft(draft)
+		feedback.text=moved
 		return
 	if not refresh_zones(site): return
 	match brush.selected:
@@ -1991,6 +2032,10 @@ func edit_tile(cell: Vector2i) -> void:
 			Structure.set_tile(site,cell,"")
 			site.mask[cell.y]=row.left(cell.x)+("#" if row[cell.x]=="." else ".")+row.substr(cell.x+1)
 			if row[cell.x]==".": Zones.set_tile(site,cell,"")
+			var moved: String=moved_inside(draft)
+			write_draft(draft)
+			feedback.text=moved
+			return
 		1:
 			if row[cell.x]!="#" and at!=site.dispatch: site.receiving=at
 		2:

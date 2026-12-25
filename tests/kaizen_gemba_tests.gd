@@ -385,6 +385,7 @@ func claim_on_the_floor() -> void:
 	check(not claims.buttons.fact.visible and claims.intro.text.split("\n").size()==rows.filter(func(row): return row.is=="fact").size() and claims.intro.text.begins_with("Fact · "),"then the card lists the facts: "+claims.intro.text)
 	(claims.finish_button if C.is_true(m.s[C.KEY]) else claims.close_button).pressed.emit()
 	check(claims.debriefing() and claims.result.right and claims.bar_text.text.contains("Proven so far: ") and claims.finish_button.disabled and claims.close_button.disabled,"a ruling on the bar turns the floor into the debrief: "+claims.bar_text.text)
+	check(claims.bar_title.is_visible_in_tree() and claims.bar_title.text.begins_with("The claim is "),"ACC-5736: the answer is a heading above its reasons: "+claims.bar_title.text)
 	select.call(bench)
 	check(claims.results.has(bench) and claims.bar_text.text.contains("There is not enough material for it: Electrical kits.") and claims.intro.text.contains("Next: find out when the material arrives"),"the machine shows the proof and what to do next: "+claims.intro.text)
 	claims.close()

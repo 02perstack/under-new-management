@@ -9,6 +9,7 @@ const L=preload("res://game/ui/localization.gd")
 const FLOOR_NOTE="Live 3D picture of your floor · drag to turn · wheel to zoom · arrows or W A S D to move. Buildings and plants outside are scenery."
 const LIBRARY_NOTE="Pick a model · drag to turn · wheel to zoom. Drafts: nobody has reviewed their technical accuracy."
 const LESSON_NOTE="Example model: %s · drag to turn · wheel to zoom · arrows or W A S D to move. Drafts: nobody has reviewed their technical accuracy."
+const DANGER_QUESTION="Where is the danger? Click on the model."
 const LESSON_EDGE=0.62  # the model has the screen left of this, a lesson's words and buttons the rest
 
 var main
@@ -26,7 +27,10 @@ var names_button: Button
 var picker: OptionButton
 var movement: OptionButton
 var showing: Dictionary={}   # the library's one model, as a scene figure
-var lesson: Dictionary={}    # title, situation, model and opener (its link), when a hazard lesson opened this view
+var lesson: Dictionary={}    # title, situation, model, danger [boxes, words] and opener (its link), when a hazard lesson opened this view
+var danger_note: Label       # the question, then what the lesson says about that place
+var danger_shown: bool=false
+var pressed_at:=Vector2.INF  # where the left button went down; a click is a press that did not drag
 var yaw: float=PI*0.25
 var tilt: float=0.62
 var span: float=24.0
@@ -121,7 +125,7 @@ func make_bar() -> void:
 func make_lesson(panel: PanelContainer, column: VBoxContainer) -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.anchor_left=LESSON_EDGE
-	column.add_theme_constant_override("separation",12)
+	column.add_theme_constant_override("separation",6 if UiTheme.window_pixels(main.get_window()).y<480 else 12) # a phone has no room to spare
 	for button in [eye_button,names_button,library_button]: button.hide()
 	picker.select(Scene.records().keys().find(lesson.model))
 	note.text=L.f(LESSON_NOTE,[picker.text.get_slice(" · ",1)])
@@ -131,6 +135,30 @@ func make_lesson(panel: PanelContainer, column: VBoxContainer) -> void:
 		line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		column.add_child(line)
 	column.get_child(1).add_theme_font_override("font",UiTheme.heading_font())
+	danger_note=Label.new()
+	danger_note.text=L.t(DANGER_QUESTION)
+	danger_note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	danger_note.accessibility_live=AccessibilityServer.LIVE_POLITE
+	column.add_child(danger_note)
+	add_button("Show the danger",show_danger)
+
+## The places of the danger on the screen, as this view sees them now.
+func danger_places() -> Array:
+	var stretch: Vector2=Vector2(size.x*LESSON_EDGE,size.y)/Vector2(view.size)
+	return lesson.danger[0].map(func(box: AABB):
+		var place:=Rect2(camera.unproject_position(box.position)*stretch,Vector2.ZERO)
+		for corner in 8: place=place.expand(camera.unproject_position(box.get_endpoint(corner))*stretch)
+		return place.grow(6))
+
+func show_danger() -> void:
+	danger_shown=true
+	danger_note.text=L.t(lesson.danger[1])
+	labels.queue_redraw()
+
+func point_at(at: Vector2) -> void:
+	if danger_shown or at.x>size.x*LESSON_EDGE: return
+	if danger_places().any(func(place: Rect2): return place.has_point(at)): show_danger()
+	else: danger_note.text=L.t("Not there. Look again, or press “Show the danger”.")
 
 ## Tab stays on this view's buttons: the lesson is still open behind it. The arrow keys move the view, not the focus.
 func keep_focus() -> void:
@@ -142,7 +170,7 @@ func keep_focus() -> void:
 
 ## Runs the shift, or in a lesson starts and stops the model's movement.
 func toggle_run() -> void:
-	if lesson.is_empty(): main.toggle_run()
+	if lesson.is_empty(): main.press_run()
 	elif not run_button.disabled and run_button.visible:
 		movement.select(1 if str(showing.row.clip).is_empty() else 0)
 		movement.item_selected.emit(movement.selected)
@@ -219,6 +247,9 @@ func _gui_input(event: InputEvent) -> void:
 		place_camera()
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		zoom(0.88 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/0.88)
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and not lesson.is_empty():
+		if event.pressed: pressed_at=event.position
+		elif pressed_at.distance_to(event.position)<6.0: point_at(event.position)
 	accept_event()
 
 ## The normal floor's shortcuts stay off while this view covers it; Space still runs and pauses.
@@ -260,6 +291,10 @@ func refresh() -> void:
 	labels.queue_redraw()
 
 func draw_labels() -> void:
+	if danger_shown:
+		for place in danger_places():
+			labels.draw_rect(place,UiTheme.CREAM,false,7.0)
+			labels.draw_rect(place,UiTheme.INK,false,3.0)
 	if not names_on or not showing.is_empty(): return
 	var size: int=maxi(14,main.hud.least_text)
 	var taken: Array[Rect2]=[]

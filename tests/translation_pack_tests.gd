@@ -25,7 +25,7 @@ func run() -> void:
 	var english: String=play(game,source)
 
 	var messages={"Keep every promise.":"Tenez chaque promesse.","Watch Assembly.":"Surveillez l'assemblage.","Hint: %s":"Indice : %s",
-		"SITE CASES":"DOSSIERS DU SITE","CASE BRIEF":"RÉSUMÉ DU CAS","Language: %s":"Langue : %s","Panel batch":"Lot de panneaux","Back":""}
+		"SITE CASES":"DOSSIERS DU SITE","CASE BRIEF":"RÉSUMÉ DU CAS","Language":"Langue","Panel batch":"Lot de panneaux","Back":""}
 	for code in ["esu","zh_Hans","en_GB","es_MX","zh_Hant_TW","es_419"]:
 		var variant=pack(messages)
 		variant.locale=code
@@ -56,8 +56,8 @@ func run() -> void:
 	check(shown.contains("Tenez chaque promesse.") and shown.contains("Indice : Surveillez l'assemblage."),"the case page reads in French: "+shown.left(300))
 	game.shell.open_settings()
 	await process_frame
-	var buttons: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button).map(func(node): return node.text)
-	check(buttons.has("Langue : Français"),"Settings shows the language: "+str(buttons))
+	var lists: Array=game.shell.menu_box.find_children("*","OptionButton",true,false).map(func(node): return [node.get_parent().get_child(0).text,node.text])
+	check(lists.has(["Langue","Français"]),"Settings shows the language: "+str(lists))
 	game.shell.open_title()
 	await process_frame
 
