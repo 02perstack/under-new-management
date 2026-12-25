@@ -15,6 +15,7 @@ static func open(main) -> void:
 	main.add_child(dialog)
 	var scroll=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(620,420)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED # long captions wrap instead
 	dialog.add_child(scroll)
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -38,11 +39,11 @@ static func fill_groups(main, content: VBoxContainer) -> void:
 	_way(content,"Back to the enquiries",func(): fill(main,content))
 	var act=func(caption: String, action: Callable): _button(main,content,caption,action,fill_groups)
 	_text(content,L.t("Your own product"))
-	if product.is_empty(): _text(content,L.f("None yet. Developing one costs %s, and %s each shift while it is on sale. It takes one shift, grows, and ages.",[model.dollars(Plan.DEVELOP_COST),model.dollars(Plan.SUPPORT_COST)]))
+	if product.is_empty(): _text(content,L.f("None yet. Developing one costs %s, and %s each shift while it is on sale. It takes one shift, grows, and ages.",[L.money(Plan.DEVELOP_COST),L.money(Plan.SUPPORT_COST)]))
 	else:
 		var now: Dictionary=Plan.phase(product)
-		_text(content,L.f("%s for %s · %s · customers pay %d%% · %s each shift",[L.t(Catalog.MODULES[int(product.module)].name),L.t(Plan.Pipeline.GROUPS[int(product.group)].name),L.t(now.name),now.price,model.dollars(Plan.SUPPORT_COST)]))
-		if Plan.can_renew(product): act.call(L.f("Renew it for %s: it grows again",[model.dollars(Plan.RENEW_COST)]),Plan.renew.bind(model))
+		_text(content,L.f("%s for %s · %s · customers pay %d%% · %s each shift",[L.t(Catalog.MODULES[int(product.module)].name),L.t(Plan.Pipeline.GROUPS[int(product.group)].name),L.t(now.name),now.price,L.money(Plan.SUPPORT_COST)]))
+		if Plan.can_renew(product): act.call(L.f("Renew it for %s: it grows again",[L.money(Plan.RENEW_COST)]),Plan.renew.bind(model))
 		act.call(L.t("Withdraw it"),Plan.withdraw.bind(model))
 	if int(plan.get("aim",-1))>=0: act.call(L.t("Look for every customer again"),Plan.aim.bind(model,-1))
 	for group in Plan.Pipeline.GROUPS.size():
@@ -51,10 +52,10 @@ static func fill_groups(main, content: VBoxContainer) -> void:
 		content.add_child(HSeparator.new())
 		_text(content,L.t(kind.name)+(" · "+L.t("your search looks for them") if int(plan.get("aim",-1))==group else ""))
 		_text(content,L.t(kind.about))
-		_text(content,L.f("So far: %s earned · %d of %d orders on time · %d enquiries for %s of marketing",[model.dollars(brought.revenue),brought.on_time,brought.delivered,int(plan.get("found",[0,0,0])[group]),model.dollars(int(plan.get("spent",[0,0,0])[group]))]))
+		_text(content,L.f("So far: %s earned · %d of %d orders on time · %d enquiries for %s of marketing",[L.money(brought.revenue),brought.on_time,brought.delivered,int(plan.get("found",[0,0,0])[group]),L.money(int(plan.get("spent",[0,0,0])[group]))]))
 		if int(plan.get("aim",-1))!=group: act.call(L.f("Search among them: %s",[L.t(kind.name)]),Plan.aim.bind(model,group))
 		if int(plan.get("paid",0))==0:
-			for level in Plan.MARKETING.size(): act.call(L.f("%s to them: %s",[L.t(Plan.MARKETING[level].name),model.dollars(Plan.MARKETING[level].cost)]),Plan.advertise.bind(model,group,level))
+			for level in Plan.MARKETING.size(): act.call(L.f("%s to them: %s",[L.t(Plan.MARKETING[level].name),L.money(Plan.MARKETING[level].cost)]),Plan.advertise.bind(model,group,level))
 		elif int(plan.group)==group: _text(content,L.t("Marketing paid. It brings its enquiries with the next shift."))
 		if product.is_empty():
 			for module in Plan.ideas(model,group):
@@ -84,6 +85,7 @@ static func _text(content: VBoxContainer, text: String) -> void:
 static func _way(content: VBoxContainer, caption: String, open_page: Callable) -> void:
 	var button=Button.new()
 	button.text=caption
+	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(func():
 		open_page.call()
 		focus_first(content))
@@ -99,6 +101,7 @@ static func focus_first(content: VBoxContainer) -> void:
 static func _button(main, content: VBoxContainer, caption: String, action: Callable, page: Callable=fill) -> void:
 	var button=Button.new()
 	button.text=caption
+	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(func():
 		main.set_status(action.call())
 		page.call(main,content)
