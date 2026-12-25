@@ -6,6 +6,7 @@ extends "res://tests/test_case.gd"
 
 const Model=preload("res://game/sim/simulation.gd")
 const Market=preload("res://game/sim/market.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
 const Packs=preload("res://game/ui/translation_pack.gd")
 const Brand=preload("res://game/ui/brand_pack.gd")
 const Cohort=preload("res://game/sim/cohort_view.gd")
@@ -165,12 +166,17 @@ func invalid_data_is_never_usable() -> void:
 	check(not tolerant.is_empty() and not tolerant.has("guide_progress"),"malformed optional guide progress is dropped, not trusted")
 
 ## ACC-1277: history grows every shift. Past 64 shifts the energy record, and past 4 MiB the size limit, once
-## refused every save. A market firm is the quickest way to a busy factory with a long history.
+## refused every save. A market firm is the quickest way to a busy factory with many shifts. A market puts its books
+## away after each shift (G-174) and a campaign does not, so the diary lines and entries are added here.
 func a_long_game_still_saves() -> void:
 	var market=Market.new()
 	market.add_firm(1,1,"steady follower")
 	for shift in 70: market.advance(Model.SHIFT_LENGTH)
-	var state: Dictionary=market.firms[0].model.s
+	var model=market.firms[0].model
+	for job in model.s.jobs:
+		for line in 25: model.trace_order(job,"%s picked up the batch." % model.s.workers[0].name)
+	for n in 3500: Ledger.post(model,[{"account":"upkeep","debit_cents":100},{"account":"equity","credit_cents":100}],{"minute":int(model.s.minute),"kind":"spend","ref":"history:%d" % n})
+	var state: Dictionary=model.s
 	var text: String=JSON.stringify({"version":1,"current":state,"ghost":state,"opening_shift":state})
 	check(text.length()>4194304,"the long game is past the old 4 MiB limit (%d bytes)" % text.length())
 	var data: Dictionary=game.parse_save_text(text)
