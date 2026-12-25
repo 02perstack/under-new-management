@@ -3525,6 +3525,7 @@ const UI={
 	"Site designer and scenario packs. Advanced.":"Diseñador de plantas y paquetes de escenarios. Avanzado.",
 	"Start here":"Empieza aquí",
 	"Enter workshop":"Entrar al taller",
+	"Development preview %s, not a release":"Versión preliminar de desarrollo %s, no publicada",
 	"Short challenges with a clear goal and stars to earn.":"Retos cortos con un objetivo claro y estrellas que ganar.",
 	"Run one case in each industry.":"Resuelve un caso en cada sector.",
 	"One seeded factory for everyone today.":"Una misma fábrica para todos hoy.",

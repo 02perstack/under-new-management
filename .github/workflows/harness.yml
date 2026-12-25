@@ -226,7 +226,7 @@ jobs:
             ${{ runner.temp }}/build/*.log
             ${{ runner.temp }}/smoke/report.json
             ${{ runner.temp }}/smoke/browser.log
-            ${{ runner.temp }}/smoke/failure.png
+            ${{ runner.temp }}/smoke/*.png
             harness/runtime/perf-release/windows/report.md
             harness/runtime/perf-release/windows/perf.json
           retention-days: 30
