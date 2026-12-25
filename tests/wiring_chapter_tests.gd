@@ -51,6 +51,7 @@ func routes() -> void:
 	check(not Catalog.compatible(1,3,2) and not Catalog.compatible(1,9,2) and Catalog.compatible(1,3) and Catalog.compatible(1,9),"two modules would be the plain product under another name")
 
 func old_campaigns() -> void:
+	check(Catalog.unit_price(opened().s,1)-Catalog.unit_price(opened(true).s,1)==Catalog.WIRING_PAY and Catalog.unit_price(opened().s,0)==Catalog.unit_price(opened(true).s,0),"a wired and tested cabinet pays more; an old campaign keeps its price")
 	var fresh=Model.new()
 	fresh.start_business(0,1,true)
 	check(fresh.s.business.chapters.steps>=2 and Save.check_state(fresh.s),"a new campaign has the wiring chapter")
@@ -84,6 +85,9 @@ func before_it_opens() -> void:
 	check(not crew.call().ready and crew.call().evidence=="Electrical crew: 1 of 2 qualified","one person cannot wire and test every cabinet: "+crew.call().evidence)
 	model.s.workers[0].skills=[0,7]
 	check(crew.call().ready,"two can")
+	model.s.workers[0].departed=1
+	check(not crew.call().ready,"somebody who has left is not on the crew")
+	model.s.workers[0].erase("departed")
 	model.s.business.sector=1
 	check(not model.commissioning_readiness().any(func(entry): return entry.evidence.begins_with("Electrical ")),"the industrial chapter does not wait for the wiring bench")
 

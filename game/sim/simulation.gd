@@ -330,7 +330,7 @@ func configure_contract(first: int, count: int=8) -> void:
 		job.units=2+int(part==2 and business.contract=="Custom")
 		job.name=Catalog.NAMES[business.sector][part]
 		job.spec=part if business.contract=="Custom" else 0
-		job.price=roundi((820+business.sector*180+job.spec*130)*(100+order_percent)/100.0)
+		job.price=roundi((Catalog.unit_price(s,int(business.sector))+job.spec*130)*(100+order_percent)/100.0)
 		job.material=160+business.sector*45+job.spec*35
 		job.due=shift_start()+86+slot*20+business.sector*8 if slot<8 else shift_start()+SHIFT_LENGTH
 		if business.get("demand_level","")=="leaving": job.breach_credit=leaving_credit()
@@ -2074,7 +2074,7 @@ func commissioning_readiness() -> Array[Dictionary]:
 		var machines: Array=s.stations.filter(func(st):
 			return st.kind==kind and not st.get("broken",false) and not station_outage_active(st) \
 				and st.get("service_left",0)==0 and st.get("fixture_ready",0)<=s.minute)
-		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills)
+		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills and not worker.has("departed"))
 		checks.append({"ready":not machines.is_empty(),"evidence":"%s equipment: %d ready" % [TYPES[kind],machines.size()],
 			"blocker":"Provide a working %s station out of maintenance, commissioning and stop-work." % TYPES[kind]})
 		var pair: bool=kind==ELECTRICAL and wired_chapter(next_sector)
