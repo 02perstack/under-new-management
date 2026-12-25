@@ -18,6 +18,10 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The last chapter also asks for one named regular order on time, not only the emergency drive. A last chapter that is already open keeps its old promise.
 - After the ending the game leads to the next open site, or to a site again on another difficulty.
 - Once in each chapter the evening offers one of the six dilemmas. It plays on a floor of its own and changes nothing in your shop.
+- The stock terminal opens with the total that covers the next shift, names each sort of broken machine once, and keeps its buttons in place while you order. The supplier list shows what speed costs, how often a supplier was late, and that it buys nothing overnight.
+- Starting a shift with none of a needed material asks first, and the clock stops when no order can start for want of material.
+- An order that will be late can be given a later date for 8% less: once, before its date, and never the chapter's own orders.
+- When every order has shipped you can run through to the end of the shift. A machine that leaves too little cash for the rest of your line is asked about first.
 - What you delegate at the daily meeting is now done: the owners order parts and material, repair and service on their own, up to your limit, and the evening report says what they did.
 - The programme path counts leading a team and following up only when the work was really done, not when a button was pressed.
 - Hiring starts with a plain "I need Assembly" button. Every candidate says something about their work, and you meet the person by name and face after the hire.

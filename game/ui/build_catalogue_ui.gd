@@ -1157,8 +1157,26 @@ func place_selected() -> void:
 	if not why.is_empty():
 		feedback.text=why
 		return
+	# G-105: one dear machine can leave a new business without the money for the rest of its line.
+	var left: int=int(host.model.s.cash)-install_cost(spec)
+	var rest: int=rest_of_line(int(spec[1]))
+	if rest>left and warned_for!=str(spec[0]):
+		warned_for=str(spec[0])
+		feedback.text=L.f("This leaves %s. The other machines your orders need cost at least %s. Press again to buy it anyway.",[L.money(left),L.money(rest)])
+		return
+	warned_for=""
 	hide()
 	host.begin_catalogue_build(spec)
+
+var warned_for: String=""
+
+## The cheapest way to buy the steps that no machine covers yet, without the one being bought.
+func rest_of_line(kind: int) -> int:
+	if not host.model.is_campaign(): return 0
+	var total: int=0
+	for stage in host.model.CORE_STAGES:
+		if stage!=kind and not host.model.s.stations.any(func(station): return int(station.kind)==stage): total+=int(host.model.PRICES[stage])
+	return total
 
 
 ## The window was turned or resized with the book open: its cards keep the old width, and the page with them, until laid out again.

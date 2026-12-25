@@ -1008,7 +1008,7 @@ func make_business_panel() -> void:
 		["Pause / resume work release",func(): business_action("toggle_release_pause")],
 		["Request emergency bridge funding",func(): business_action("request_bridge_funding")],
 		["Run the night unattended to 08:00",run_night],
-		["Advance to next shift",func(): business_action("next_business_shift")],
+		["Advance to next shift",func(): report_dialogs.start_next_shift()],
 		["Workplace scenario import",casual_mode.open_workplace_import],
 		["Workshop scenario library",casual_mode.open_workshop_library],
 		["Back to floor",func(): business_panel.hide()]
@@ -1096,7 +1096,15 @@ func make_inventory_panel() -> void:
 	inventory_panel.hide()
 
 func supplier_label(supplier: Dictionary) -> String:
-	return L.f("%s supplier · materials in %s",[L.t(str(supplier.name)),L.duration(int(supplier.lead))])
+	# G-101: what the speed costs, and how often this supplier was late, before the choice instead of after it.
+	var index: int=Model.SUPPLIERS.find(supplier)
+	var opens: bool=model!=null and model.s.has("supply") and model.minutes_after_opening(int(model.s.minute)+model.supplier_lead(index))==0
+	var text: String=L.f("%s supplier · materials when the next shift opens",L.t(str(supplier.name))) if opens else L.f("%s supplier · materials in %s",[L.t(str(supplier.name)),L.duration(int(supplier.lead))])
+	var percent: int=int(Model.SupplierPerformance.agreed(model,index).get("percent",supplier.percent))-100 if model!=null else int(supplier.percent)-100
+	if percent!=0: text+=" · "+L.f("%d%% dearer" if percent>0 else "%d%% cheaper",absi(percent))
+	var seen: Dictionary=Model.SupplierPerformance.observed(model).get(supplier.name,{}) if model!=null else {}
+	if int(seen.get("arrived",0))>0: text+=" · "+L.f("late %d of %d",[int(seen.late),int(seen.arrived)])
+	return text
 
 func difficulty_label() -> String:
 	return L.f("New campaign difficulty: %s",L.t(Model.DIFFICULTIES[next_difficulty]))
@@ -1155,6 +1163,7 @@ func toggle_selected_stop_work() -> void: hud_panels.toggle_selected_stop_work()
 
 func business_action(method: String) -> void:
 	if not model.s.has("business"): return
+	if method=="next_business_shift": idle_offered_shift=-1
 	var previous_shift: int=model.s.business.shift
 	var previous_sector: int=model.s.business.sector
 	var previous_chapter: String=model.s.business.get("chapters",{}).get("current",{}).get("kind","")
@@ -1730,6 +1739,42 @@ func clear_pause_notice() -> void:
 	pause_notice=""
 
 var out_of_money_shift: int=-1
+var starved_shift: int=-1
+var idle_offered_shift: int=-1
+
+## G-102: the material no order can start without, when nothing is being made and none is on its way; "" otherwise.
+func starved_of() -> String:
+	if not model.is_campaign() or not model.s.has("supply") or model.shift_ended(): return ""
+	var open: Array=model.live_jobs().filter(func(job): return not job.has("component_for") and not Model.OrderStatus.is_finished(job) and job.status!="Scheduled")
+	if open.is_empty(): return ""
+	var lacking: String=""
+	for job in open:
+		if job.status!="Backlog" or model.ClaimWalk.hides(model,job): return ""
+		var short: String=model.material_shortage(job)
+		if short.is_empty() or model.s.supply.incoming.any(func(delivery): return Model.MATERIALS[int(delivery.kind)]==short): return ""
+		lacking=short
+	return lacking
+
+## G-107: with every order shipped, the rest of the shift can be run through. The clock goes on while the question stands.
+func offer_the_end() -> void:
+	if not model.is_campaign() or idle_offered_shift==int(model.s.business.shift) or model.s.completed==0 or model.open_orders()>0 or model.shift_limit()-int(model.s.minute)<15: return
+	idle_offered_shift=int(model.s.business.shift)
+	var dialog=ConfirmationDialog.new()
+	dialog.name="NothingLeft"
+	dialog.title=L.t("Every order has shipped")
+	dialog.dialog_text=L.f("%s of this shift are left and no order is open. You can run through to the end now, or use the time to train, service or rebuild.",L.duration(model.shift_limit()-int(model.s.minute)))
+	dialog.dialog_autowrap=true
+	dialog.ok_button_text=L.t("Run to the end")
+	dialog.cancel_button_text=L.t("Stay on the floor")
+	add_child(dialog)
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		if model.shift_ended(): return
+		if not running: toggle_run()
+		speed=int(speed_picker.get_item_id(speed_picker.item_count-1))
+		speed_picker.select(speed_picker.item_count-1))
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(520,220))
 
 ## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
 func pause_reason(before: Dictionary) -> String:
@@ -1738,6 +1783,11 @@ func pause_reason(before: Dictionary) -> String:
 		out_of_money_shift=int(model.s.business.shift) # once a shift: small payments can carry the balance over zero and back
 		return L.t("Paused: you have no money left. Look for payments due today, buy nothing, and finish above zero: a shift that ends below zero needs a loan, and on Hard it ends the business.")
 	if now.gone>int(before.gone): return L.t("Paused: somebody has left the company.")
+	if model.is_campaign() and int(model.s.minute)%5==0 and starved_shift!=int(model.s.business.shift):
+		var lacking: String=starved_of()
+		if lacking!="":
+			starved_shift=int(model.s.business.shift)
+			return L.f("Paused: no order can start without %s, and none is on its way. Order it at the stock terminal.",L.t(lacking))
 	var changed: Array=[]
 	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
 	if now.holds.any(func(id): return id not in before.holds): changed.append("holds")
@@ -2448,6 +2498,7 @@ func _process(delta) -> void:
 				break
 			if session_ended():
 				running=false
+				supplier_picker.select(0) # G-101: an emergency choice ends with the shift; overnight every supplier but Economy arrives alike
 				set_status(hud.shift_complete_message())
 				if report_dialogs.is_rush_workshop():
 					var rush: Dictionary=model.s.jobs[0]
@@ -2478,6 +2529,7 @@ func _process(delta) -> void:
 				if broke and model.is_campaign(): point_at_repair(true,true)
 				if first: ask_about_breakdowns()
 				break
+			offer_the_end()
 			if model.s.get("casual_factory",false) and model.s.completed>deliveries_before:
 				save_game(3)
 				autosave_due=false

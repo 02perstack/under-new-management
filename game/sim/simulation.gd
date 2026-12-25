@@ -1023,6 +1023,35 @@ func payment_percent(job: Dictionary, minute: int) -> int:
 	if minute<=int(job.due) or not (job.has("market") or is_campaign()): return 100
 	return MARKET_LATE_PERCENT
 
+## G-103: what asking the customer for a later date would give: {due, discount, customer} or {error}. Only for an order that
+## is going to be late, once, and before its date: a promise already broken stays broken in every count.
+func later_date(id: int) -> Dictionary:
+	if not is_campaign() or id<0 or id>=s.jobs.size(): return {"error":"Dates are agreed with campaign customers."}
+	var job: Dictionary=s.jobs[id]
+	if job.has("component_for") or OrderStatus.is_finished(job) or job.status=="Scheduled" or str(job.get("customer","")).is_empty() or not job.get("shipments",[]).is_empty(): return {"error":"This order has no date to move."}
+	if Chapters.enabled(self):
+		var current: Dictionary=s.business.chapters.current
+		if id in [int(current.first_order),int(current.first_order)+1,int(current.get("regular",-1))]: return {"error":"The chapter depends on this date. The customer will not move it."}
+	if job.get("renegotiated",false): return {"error":"The customer has moved this date once and will not do it again."}
+	if s.minute>=int(job.due): return {"error":"The promised time has passed. Deliver as soon as you can."}
+	for row in DailyManagement.estimate(self):
+		if int(row.id)!=id: continue
+		if not row.late: return {"error":"This order is expected on time."}
+		return {"due":ceili((int(row.finish)+15)/5.0)*5,"discount":roundi(int(job.price)*DailyManagement.RENEGOTIATE_PERCENT/100.0),"customer":str(job.customer)}
+	return {"error":"This order has no date to move."}
+
+func ask_later_date(id: int) -> String:
+	var terms: Dictionary=later_date(id)
+	if terms.has("error"): return terms.error
+	var job: Dictionary=s.jobs[id]
+	job.due=terms.due
+	job.price-=terms.discount
+	job.renegotiated=true
+	var message: String="%s accepts a later date for order %02d, for %s less." % [terms.customer,id+1,dollars(terms.discount)]
+	trace_order(job,message)
+	log_event(message)
+	return message
+
 func deliver_order(job: Dictionary) -> void:
 	# A delivered order is never delivered again, so a repeated call cannot invoice or count it twice.
 	if job.status=="Delivered": return

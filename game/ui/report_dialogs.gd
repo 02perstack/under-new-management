@@ -300,6 +300,12 @@ func inspect_order(id: int, queue_kind: int=-1):
 		return incident.minute<=main.model.s.minute and not incident.has("controlled_at") and main.model.s.stations[incident.station].kind==job.stage
 	):
 		report_navigation_link("Review safety stops for this process",from_order,show_safety_incidents)
+	var later: Dictionary=main.model.later_date(id)
+	if not later.has("error"):
+		report_link(L.f("Ask %s for %s instead · %s less",[later.customer,main.model.clock_at(int(later.due)),L.money(int(later.discount))]),func():
+			main.set_status(main.model.ask_later_date(id))
+			main.refresh()
+			inspect_order(id,queue_kind))
 	if job.status=="Blocked output":
 		for index in main.model.s.stations.size():
 			if main.model.s.stations[index].get("blocked_job",-1)==id:
@@ -1602,13 +1608,39 @@ func append_campaign_results(lines: Array[String]) -> void:
 	elif business.sector<Model.SECTORS.size()-1:
 		lines.append("Next sector: "+Model.SECTORS[business.sector+1]+". Fund expansion from Business when trust and cash allow.")
 	lines.append_array(CampaignProgressUI.ambition_lines(main.model))
-	var proceed=report_link("Continue to next shift",func():
-		main.report_panel.hide()
-		main.business_action("next_business_shift")
-		if main.model.shift_ended(): main.report_panel.show()
-	)
+	var proceed=report_link("Continue to next shift",func(): start_next_shift(true))
 	next_shift_link=proceed
 	report_navigation_link("Review campaign progress",show_report,func(): CampaignProgressUI.show_board(main))
+
+
+const IDLE_CASH=15000 ## above every opening balance (START_CASH plus the easiest cushion)
+
+## G-102: a shift that cannot start one order is asked about first. `from_report`: the report comes back when nothing starts.
+func start_next_shift(from_report: bool=false) -> void:
+	var go=func():
+		main.report_panel.hide()
+		main.business_action("next_business_shift")
+		if from_report and main.model.shift_ended(): main.report_panel.show()
+	var none: Array=Insights.shortages(main.model).get("none",[])
+	if none.is_empty():
+		go.call()
+		return
+	var dialog=ConfirmationDialog.new()
+	dialog.name="StartWithoutStock"
+	dialog.title=L.t("Start without material?")
+	dialog.dialog_text=L.f("You have no %s, and none is on its way. The orders that need it cannot start, and your crew is paid to wait.",", ".join(none))
+	dialog.dialog_autowrap=true
+	dialog.ok_button_text=L.t("Order it now")
+	dialog.cancel_button_text=L.t("Start anyway")
+	main.add_child(dialog)
+	dialog.confirmed.connect(func():
+		dialog.queue_free()
+		main.inspector_history.push(main,show_report,null)
+		main.hud_panels.open_inventory())
+	# Closing the window is no answer; only the button starts the shift.
+	dialog.get_cancel_button().pressed.connect(go)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(520,220))
 
 
 func append_campaign_cash_recovery(lines: Array[String], recovery: String) -> void:
@@ -1840,6 +1872,9 @@ func show_report() -> void:
 		if not done.is_empty(): head.append(L.t("DONE FOR YOU")+"\n"+"\n".join(done.map(func(action): return L.f("%s: %s, at %s.",[action.owner,L.dynamic(action.action),main.model.clock_at(int(action.done_at))]))))
 		CampaignProgressUI.offer_dilemma(main,head)
 	var failed: bool=main.session_ended() and main.model.campaign_cash_blocker()=="closed" # G-104: nothing may point at a next shift
+	if main.session_ended() and main.model.is_campaign() and not failed and main.model.s.cash>=IDLE_CASH: # G-091: money that waits is pointed at its uses
+		head.append(L.f("You have %s, more than two shifts cost. It can buy a second machine for the slowest step, skills for the crew, or the next project.",L.money(int(main.model.s.cash))))
+		report_navigation_link("Open the Capital plan",show_report,main.finance_surface.show_capital)
 	var warning: String="" if failed else Insights.before_next_shift(main.model)
 	var order_link: Button=null
 	if not warning.is_empty():

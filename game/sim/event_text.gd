@@ -1476,6 +1476,7 @@ const MESSAGES={
 	"Order %d waits for material.":"n",
 	"Order %d waits: %s":"nt",
 	" · customers %s":"o",
+	"%s accepts a later date for order %02d, for %s less.":"ono",
 	"%d delegated action(s) carried out within a $%d limit.":"nn",
 	"%d daily action(s) followed up until the trouble was gone.":"n",
 	"%d GM decision(s) recorded this shift.":"n",

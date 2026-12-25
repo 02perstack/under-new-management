@@ -206,6 +206,11 @@ static func show(main) -> void:
 		job=Problems.trials(main.model)
 		keep_trying(test,captions))
 	row.add_child(test)
+	# G-106: a step with every machine down ships nothing whatever the answer, so the trial names it.
+	var down: Array=main.model.workplace_stages().filter(func(kind):
+		var machines: Array=main.model.s.stations.filter(func(station): return int(station.kind)==int(kind))
+		return not machines.is_empty() and machines.all(func(station): return station.get("broken",false)))
+	if not down.is_empty(): add.call(L.f("%s is broken down, so no answer can show its worth on a copy until it is repaired.",", ".join(down.map(func(kind): return L.t(main.model.TYPES[int(kind)]))))).name="TrialBlocked"
 	fill(test,captions)
 	keep_trying(test,captions) # goes on where the last page left off
 	add.call(L.t(ANSWERS[problem.kind][problem.answer][1])).name="AnswerMeans"
