@@ -270,6 +270,15 @@ static func finale_summary(model) -> String:
 static func goal_met(model) -> bool:
 	return enabled(model) and model.shift_ended() and model.s.business.chapters.current.kind==FINALE and result(model).complete
 
+## G-067: the player has opened the first order of the sector that opened last.
+static func order_was_read(model) -> void:
+	model.s.business.expansion_record.read=true
+
+## G-085: each chapter's dilemma is offered until the player has listened to it.
+static func dilemma_was_heard(model, kind: String) -> void:
+	var heard: Array=model.s.business.chapters.get_or_add("heard",[])
+	if kind not in heard: heard.append(kind)
+
 static func valid_state(state: Dictionary) -> bool:
 	var business=state.get("business",{})
 	if not business is Dictionary: return false
