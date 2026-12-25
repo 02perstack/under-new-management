@@ -10,7 +10,7 @@ const FALSE_RECORD=[1,2,1]
 var game
 
 func press(text: String) -> void:
-	for node in game.report_links.get_children():
+	for node in game.report_links.get_children()+[game.report_back]:
 		if node is Button and not node.is_queued_for_deletion() and node.text==text:
 			node.pressed.emit()
 			return
@@ -202,7 +202,7 @@ func on_screen(id: String, entry: Dictionary, locale: String) -> void:
 		await process_frame
 	var shown: String=game.report_text.text
 	check(shown.contains(RoleDay.play(id,picks,spanish).debrief) and shown.contains(L.t("This dilemma is a draft. Nobody has reviewed it.")),"ACC-4103: the results are on screen: %s %s" % [id,locale])
-	check(not shown.contains("[x]") and not shown.contains("[ ]") and not game.shell.settings.has_section_key("role_days",id),"ACC-4103: no goals ticked and no best kept: "+id)
+	check(not shown.contains(L.t("Met: %s").trim_suffix("%s")) and not shown.contains(L.t("Not met: %s").trim_suffix("%s")) and not game.shell.settings.has_section_key("role_days",id),"ACC-4103: no goals ticked and no best kept: "+id)
 	if spanish: check(not shown.contains("What happened") and not shown.contains("This dilemma"),"ACC-4103: no English left: "+id)
 	check(game.model.s==floor_before,"ACC-4103: the player's own floor is untouched: "+id)
 	press(L.t("Play the day again"))
