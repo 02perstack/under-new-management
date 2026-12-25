@@ -14,27 +14,27 @@
  "investigations": {
   "0/0": {
    "dominant": "sensible",
-   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model, so the catalogue line starts with less cash and never recovers it. Both finish in eight shifts; stage price kept 60/69 promises, median 58/68. Closing cash was $32,024 versus $24,500 and lowest cash $4,123 versus $725.",
-   "verdict": "Real but limited to the empty workshop, where it now holds at all three difficulties. On a functioning shop neither plan wins on every measure at any difficulty.",
-   "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
+   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model. New since the wiring campaign, where the automatic player also services worn machines before a shift. Stage price kept 58/71 promises in eight shifts, median 56/72 in eight. Closing cash was $27,724 versus $21,828 and lowest cash $3,309 versus $5. Neither needed a bridge.",
+   "verdict": "Real, but not everywhere. Stage price wins on every measure here (the empty workshop: Supported, Standard; the turnaround: Supported, Hard); in the other cells each plan is better at something.",
+   "action": "No balance change with the new chapters: the median plan still reaches the goal in every cell. An owner decision is needed on whether catalogue machines should give a measurable benefit."
   },
   "0/1": {
    "dominant": "sensible",
-   "why": "The same cause as on Supported: the catalogue machines cost more and add no throughput. New since batch 16, when promises began to be quoted behind the orders still open. Stage price kept 60/69 promises in eight shifts, median 65/77 in nine. Closing cash was $29,739 versus $27,594 and lowest cash $2,123 versus $78.",
-   "verdict": "Real but limited to the empty workshop, where it now holds at all three difficulties. On a functioning shop neither plan wins on every measure at any difficulty.",
-   "action": "No balance change in batch 16. The median plan still reaches the goal, but it comes within $78 of running out of cash; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
-  },
-  "0/2": {
-   "dominant": "sensible",
-   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model. Service is almost the same: stage price kept 62/68 promises in eight shifts, median 71/78 in nine. Closing cash was $27,989 versus $23,669 and lowest cash $1,123 versus $25.",
-   "verdict": "Real but limited to the empty workshop, where it now holds at all three difficulties. On a functioning shop neither plan wins on every measure at any difficulty.",
-   "action": "No balance change in build 17C. Candidate acceptance records it; an owner decision is needed on whether catalogue machines should give a measurable benefit at an empty-workshop start."
+   "why": "Origin 0 starts with an empty workshop, so both plans buy all three stage machines. The catalogue median machines cost more than the stage prices and add no throughput in the model. New since the wiring campaign, where the automatic player also services worn machines before a shift. Stage price kept 57/70 promises in eight shifts, median 66/85 in nine. Closing cash was $25,127 versus $23,397 and lowest cash $1,309 versus $78. Neither needed a bridge.",
+   "verdict": "Real, but not everywhere. Stage price wins on every measure here (the empty workshop: Supported, Standard; the turnaround: Supported, Hard); in the other cells each plan is better at something.",
+   "action": "No balance change with the new chapters: the median plan still reaches the goal in every cell. An owner decision is needed on whether catalogue machines should give a measurable benefit."
   },
   "2/0": {
    "dominant": "sensible",
-   "why": "After campaign late deliveries began invoicing at 70%, catalogue purchases consume more working cash. Keeping $1,800 available for operations means deferring the median machines. In the deterministic Supported run, the stage-price plan kept 56/69 promises in eight shifts; median kept 65/81 in nine. Closing cash was $28,613 versus $15,883 and lowest cash $3,606 versus $1,991. Neither needed a bridge.",
-   "verdict": "Stage price dominates this particular turnaround strategy on all measured dimensions. The median plan remains viable, purchases every planned machine, and does not need extra owner capital. The catalogue line offers a service trade-off on Standard, so this is not universal dominance.",
-   "action": "Retain the 70% late-delivery consequence and opening cash; teach deferring capital until operating cash is available. Retest both plans on the frozen candidate and have the owner play the turnaround."
+   "why": "At the turnaround working cash is short and late deliveries are invoiced at 70%. The catalogue plan keeps $1,800 for operations, so it buys its machines later and pays more for them. New since the wiring campaign, where the automatic player also services worn machines before a shift. Stage price kept 58/68 promises in eight shifts, median 66/88 in nine. Closing cash was $24,541 versus $11,660 and lowest cash $1,735 versus $1,218. Neither needed a bridge.",
+   "verdict": "Real, but not everywhere. Stage price wins on every measure here (the empty workshop: Supported, Standard; the turnaround: Supported, Hard); in the other cells each plan is better at something.",
+   "action": "No balance change with the new chapters: the median plan still reaches the goal in every cell. An owner decision is needed on whether catalogue machines should give a measurable benefit."
+  },
+  "2/2": {
+   "dominant": "sensible",
+   "why": "At the turnaround working cash is short and late deliveries are invoiced at 70%. The catalogue plan keeps $1,800 for operations, so it buys its machines later and pays more for them. New since the wiring campaign, where the automatic player also services worn machines before a shift. Stage price kept 62/72 promises in nine shifts, median 70/92 in eleven. Closing cash was $23,089 versus $12,907 and lowest cash $1,339 versus $7. Neither needed a bridge.",
+   "verdict": "Real, but not everywhere. Stage price wins on every measure here (the empty workshop: Supported, Standard; the turnaround: Supported, Hard); in the other cells each plan is better at something.",
+   "action": "No balance change with the new chapters: the median plan still reaches the goal in every cell. An owner decision is needed on whether catalogue machines should give a measurable benefit."
   }
  }
 }
