@@ -101,6 +101,7 @@ static func show_brief(game) -> void:
 	var brief: Dictionary=Model.Chapters.brief(model)
 	game.clear_report_links()
 	game.session_panels.set_report_style("CAMPAIGN")
+	game.report_text.set_meta("story",true) # this text is the page, so a small window never folds it away
 	var panels=game.session_panels
 	panels.cell(panels.briefing,L.t(brief.title),"204d49","fff5dc").add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
 	var steps=GridContainer.new()
@@ -136,6 +137,7 @@ static func show_ending(game) -> void:
 	var drive: Dictionary=model.s.jobs[business.chapters.current.first_order]
 	game.clear_report_links()
 	game.session_panels.set_report_style("CAMPAIGN")
+	game.report_text.set_meta("story",true) # this text is the page, so a small window never folds it away
 	var panels=game.session_panels
 	var title: Label=panels.cell(panels.briefing,L.t("The district runs again"),"ffce78","392912")
 	title.name="Ending"
