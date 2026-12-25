@@ -499,7 +499,7 @@ func open_door(id: String) -> void:
 			add_mode("Industry Circuit","Run one case in each industry.",open_circuit)
 			var today: Dictionary=Time.get_date_dict_from_system()
 			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
-			add_mode("Sandbox practice","A working shop with $1,000,000 and an extra shift for every order. Three ideas to try.",func(): launch(1,true))
+			add_mode("Sandbox practice",L.f("A working shop with %s and an extra shift for every order. Three ideas to try.",L.money(1000000)),func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
@@ -587,7 +587,12 @@ func open_circuit() -> void:
 		if index<done.size(): note+="\n"+L.f("Passed: %d on time, %d paid, %s kept.",[int(done[index].on_time),int(done[index].paid),L.money(int(done[index].cash))])
 		elif index>done.size(): note+="\n"+L.t("Opens when you pass the district before it.")
 		var card: Button=add_action("%d. %s\n%s" % [index+1,L.t(stage.name),note],func(): IndustryCampaign.open_district(game,index),index>done.size())
-		if index==mini(done.size(),IndustryCampaign.STAGES.size()-1): recommend(card)
+		if index==mini(done.size(),IndustryCampaign.STAGES.size()-1):
+			recommend(card)
+			for state in ["normal","hover","pressed"]: # the text wraps before the mark instead of running under it
+				var face: StyleBox=card.get_theme_stylebox(state).duplicate()
+				face.content_margin_right=card.get_node("StartHere").get_minimum_size().x+16
+				card.add_theme_stylebox_override(state,face)
 	if done.size()==IndustryCampaign.STAGES.size(): message.text=L.t("You have passed all three districts. Open any of them again to do better.")
 
 func open_seeded_challenge() -> void:
