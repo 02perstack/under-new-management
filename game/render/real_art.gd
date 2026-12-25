@@ -3,9 +3,11 @@ extends RefCounted
 ## render_real_walls.py), shown where the drawn sprites stand. The computer only shows pictures, so a light one or a browser can too.
 ## A machine has a picture for each way it stands (a: length along the view's x, b: along y) and for each condition.
 const FOLDER="res://Art/Real"
+const Batched=preload("res://game/render/batched.gd")
 const LIST=FOLDER+"/pictures.json"
 const PERIOD=4.0 # tiles of wall in one picture
 const GROUND=4.0 # tiles of ground in one picture
+const WEAR=22.0 # tiles in the picture of stains that lies over it
 
 static var on: bool=false
 static var _list: Dictionary={}
@@ -39,10 +41,10 @@ static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, vi
 	return true
 
 ## A rectangle of ground, in view tiles, covered with a repeating picture that lies still when the floor is moved.
-static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, origin: Vector2, zoom: float, tint: Color=Color.WHITE) -> void:
+static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, origin: Vector2, zoom: float, period: float=GROUND) -> void:
 	var axes:=Transform2D(Vector2(31,15.5)*zoom,Vector2(-31,15.5)*zoom,origin)
-	canvas.draw_primitive(PackedVector2Array([axes*from,axes*Vector2(to.x,from.y),axes*to,axes*Vector2(from.x,to.y)]),PackedColorArray([tint]),
-		PackedVector2Array([from/GROUND,Vector2(to.x,from.y)/GROUND,to/GROUND,Vector2(from.x,to.y)/GROUND]),texture(id)) # the canvas repeats its textures
+	canvas.draw_primitive(PackedVector2Array([axes*from,axes*Vector2(to.x,from.y),axes*to,axes*Vector2(from.x,to.y)]),PackedColorArray([Color.WHITE]),
+		PackedVector2Array([from/period,Vector2(to.x,from.y)/period,to/period,Vector2(from.x,to.y)/period]),texture(id)) # the canvas repeats its textures
 
 ## A wall from `start` to `finish` on screen, `length` tiles long: strips of the repeating picture, each cut at the wall's end.
 static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float) -> bool:
@@ -109,3 +111,25 @@ static func layer(canvas: CanvasItem, id: String, frame: String, head: Vector2, 
 	var place:=Vector2(at[4],at[5])
 	if on_head: place+=head-Vector2(at[6],at[7])
 	canvas.draw_texture_rect_region(texture(id),Rect2(place,Vector2(at[2],at[3])),Rect2(at[0],at[1],at[2],at[3]),tint)
+
+# --- signal light -----------------------------------------------------------------------------------------------
+## The three lamps on a steel pole, shaded as round parts. Drawn, not rendered, because its lamps change with the machine.
+static func stack_light(canvas: CanvasItem, foot: Vector2, zoom: float, lit: Array, colours: Array) -> void:
+	round_part(canvas,Rect2(foot+Vector2(-2.2,-1.2)*zoom,Vector2(4.4,1.6)*zoom),Color("3a3f42"))
+	round_part(canvas,Rect2(foot+Vector2(-0.55,-14)*zoom,Vector2(1.1,13)*zoom),Color("aeb3b5"))
+	for lamp in 3:
+		var part:=Rect2(foot+Vector2(-1.7,-17.6-3.7*lamp)*zoom,Vector2(3.4,3.4)*zoom)
+		var on_now: bool=lamp in lit
+		if on_now:
+			for ring in 3: Batched.circle(canvas,part.get_center(),(3.0+2.2*ring)*zoom,Color(colours[lamp],0.13))
+		round_part(canvas,part,colours[lamp].lightened(0.35) if on_now else colours[lamp].darkened(0.62))
+	round_part(canvas,Rect2(foot+Vector2(-1.8,-26.0)*zoom,Vector2(3.6,0.9)*zoom),Color("22272a"))
+
+## An upright cylinder: dark at both edges, light left of the middle.
+static func round_part(canvas: CanvasItem, area: Rect2, colour: Color) -> void:
+	var stops: Array=[[0.0,colour.darkened(0.45)],[0.35,colour.lightened(0.25)],[1.0,colour.darkened(0.5)]]
+	for i in 2:
+		var a: float=area.position.x+area.size.x*float(stops[i][0])
+		var b: float=area.position.x+area.size.x*float(stops[i+1][0])
+		canvas.draw_primitive(PackedVector2Array([Vector2(a,area.position.y),Vector2(b,area.position.y),Vector2(b,area.end.y),Vector2(a,area.end.y)]),
+			PackedColorArray([stops[i][1],stops[i+1][1],stops[i+1][1],stops[i][1]]),PackedVector2Array())

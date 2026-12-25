@@ -207,7 +207,7 @@ def heads(samples):
     """Hair and headwear, each seen the ways a head is held, with the body cut out of the picture; placed by the head's middle."""
     hair, gear = {}, {}
     for sex in 'mf':
-        sc = scene(argv[1], samples); tools(); rig, flesh, wears = person(sex, 'office'); r, u = aim(sc); bpy.context.view_layer.update(); p = points(flesh); eye = float(points(wears[2])[:, 2].mean()); q = p[(p[:, 2] > eye - .02) & (abs(p[:, 0]) < .12)]; low, high = q.min(0), q.max(0); brow = q[abs(q[:, 2] - eye - .03) < .02]
+        sc = scene(argv[1], samples); tools(); rig, flesh, wears = person(sex, 'office'); r, u = aim(sc); sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = .1, .9, .5, 1; bpy.context.view_layer.update(); p = points(flesh); eye = float(points(wears[2])[:, 2].mean()); q = p[(p[:, 2] > eye - .02) & (abs(p[:, 0]) < .12)]; low, high = q.min(0), q.max(0); brow = q[abs(q[:, 2] - eye - .03) < .02]
         size = (0.0, float(brow[:, 1].min() + brow[:, 1].max()) / 2, float(brow[:, 0].max() - .002), float(brow[:, 1].max() - brow[:, 1].min()) / 2, float(high[2])); print('HEAD', sex, [round(v, 3) for v in size], round(eye, 3)); solid = [flesh] + wears
         put = {}
         for name in HAIR[sex]:

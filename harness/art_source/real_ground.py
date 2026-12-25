@@ -30,7 +30,9 @@ def save(a, path): Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).sav
 
 def main(concrete, asphalt, out):
     c = scan(concrete, 2); c = np.clip((c - c.mean()) * 1.25 + c.mean(), 0, 1); grey = c.mean(2, keepdims=True); c = grey + (c - grey) * .6
-    c = c / c.mean() * np.array([.545, .535, .51]) * (1.12 - .28 * soft(3, 1)) * (1 - .22 * np.clip((soft(5, 2) - .55) * 5, 0, 1))
+    c = c / c.mean() * np.array([.545, .535, .51]) * (1.06 - .12 * soft(3, 1))
+    # Stains and traffic wear are a second, much larger picture over the first, so no mark comes back every few steps.
+    dark = np.clip((soft(5, 2) - .56) * 4, 0, 1) * soft(9, 5) * .55 + np.clip((soft(3, 11) - .5) * 2.2, 0, 1) * .16; wear = np.zeros((N, N, 4)); wear[..., :3] = (.10, .085, .07); wear[..., 3:] = dark; Image.fromarray((np.clip(wear, 0, 1) * 255).astype('uint8')).save(os.path.join(out, 'ground_wear.webp'), quality=80, exact=True)
     joint = np.ones((N, N))
     for k in (0, N // 2):  # a sawn joint every 4 m
         for d, v in ((-2, .82), (-1, .5), (0, .42), (1, .55), (2, .86)):

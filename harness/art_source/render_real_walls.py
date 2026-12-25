@@ -86,6 +86,5 @@ for axis in 'xy':
         start = Vector((PERIOD, 0, 0) if axis == 'x' else (0, -PERIOD, 0)); above = top * K * math.cos(math.radians(30)) + .1 * flat
         c = sc.camera; c.data.ortho_scale = max(w, h) / K; bpy.context.view_layer.update(); right, up, back = (c.matrix_world.to_3x3() @ Vector(a) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
         c.location = start + right * ((w / 2 if axis == 'x' else -w / 2) / K) - up * ((h / 2 - above) / K) + back * 100
-        path = os.path.join(argv[0], 'wall_%s_%s' % (name, axis)); sc.render.resolution_x, sc.render.resolution_y = w, h; i = sc.render.image_settings; i.file_format = 'WEBP'; i.quality = 88
-        sc.render.filepath = path + '.webp'; bpy.ops.render.render(write_still=True)
+        path = os.path.join(argv[0], 'wall_%s_%s' % (name, axis)); finish(sc, w, h, path, False)
         note(argv[0], os.path.basename(path), {'w': w / SHARP, 'h': h / SHARP, 'above': round(above / SHARP, 1)})

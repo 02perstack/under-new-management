@@ -124,12 +124,12 @@ def note(out, name, record):
     print('REAL', name, record, flush=True)
 
 
-def finish(sc, w, h, path):
+def finish(sc, w, h, path, fade=True):
     """Render, then let the shadow fade out before the edge of the picture and drop the haze the catcher leaves."""
     sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.filepath = path + '.png'; bpy.ops.render.render(write_still=True)
     i = bpy.data.images.load(path + '.png'); a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4); alpha = a[:, :, 3]
     x, y = np.minimum(np.arange(w), np.arange(w)[::-1]), np.minimum(np.arange(h), np.arange(h)[::-1])
-    edge = np.clip(np.minimum(x[None, :], y[:, None]) / (0.3 * K), 0, 1); soft = np.clip((alpha - 0.1) / 0.9, 0, 1) * edge
+    edge = np.clip(np.minimum(x[None, :], y[:, None]) / (0.3 * K), 0, 1) if fade else 1.0; soft = np.clip((alpha - 0.1) / 0.9, 0, 1) * edge
     a[:, :, 3] = np.where(alpha > 0.93, alpha, soft); i.pixels.foreach_set(a.ravel()); i.file_format = 'WEBP'; i.filepath_raw = path + '.webp'; i.save(quality=88); os.remove(path + '.png')
 
 

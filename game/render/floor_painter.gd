@@ -336,13 +336,16 @@ func draw_real_ground(canvas: CanvasItem) -> void:
 	var view: Vector2=main.wall_view.view_size()
 	var origin: Vector2=main.origin+main.pan
 	RealArt.ground(canvas,"ground_asphalt",Vector2(-40,-40),view+Vector2(40,40),origin,main.zoom)
-	if main.floor_geometry.mask.is_empty(): RealArt.ground(canvas,"ground_concrete",Vector2(-0.5,-0.5),view-Vector2(0.5,0.5),origin,main.zoom)
+	if main.floor_geometry.mask.is_empty():
+		RealArt.ground(canvas,"ground_concrete",Vector2(-0.5,-0.5),view-Vector2(0.5,0.5),origin,main.zoom)
+		RealArt.ground(canvas,"ground_wear",Vector2(-0.5,-0.5),view-Vector2(0.5,0.5),origin,main.zoom,RealArt.WEAR)
 	else:
 		for y in main.model.site_height():
 			for x in main.model.site_width():
 				if not main.model.floor_has(Vector2i(x,y)): continue
 				var at: Vector2=main.floor_geometry.view_cell(x,y)
 				RealArt.ground(canvas,"ground_concrete",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom)
+				RealArt.ground(canvas,"ground_wear",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom,RealArt.WEAR)
 
 ## #73: the yard around the building, with a road beyond the dispatch end.
 func draw_yard(canvas: CanvasItem) -> void:
@@ -935,6 +938,9 @@ static func signal_state(activity: String, state: String) -> String:
 
 func draw_stack_light(point: Vector2, state: String) -> void:
 	var zoom: float=main.zoom
+	if RealArt.on:
+		RealArt.stack_light(main,point+Vector2(0,10)*zoom,zoom,STACK_LAMPS[state],LAMP_COLOURS)
+		return
 	Batched.line(main,point,point+Vector2(0,10)*zoom,LABEL_INK,2.0*zoom,true)
 	for lamp in 3:
 		var rect=Rect2(point+Vector2(-3,-5.0*(lamp+1))*zoom,Vector2(6,4.4)*zoom)
