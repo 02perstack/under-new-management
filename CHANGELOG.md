@@ -18,6 +18,10 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The last chapter also asks for one named regular order on time, not only the emergency drive. A last chapter that is already open keeps its old promise.
 - After the ending the game leads to the next open site, or to a site again on another difficulty.
 - Once in each chapter the evening offers one of the six dilemmas. It plays on a floor of its own and changes nothing in your shop.
+- What you delegate at the daily meeting is now done: the owners order parts and material, repair and service on their own, up to your limit, and the evening report says what they did.
+- The programme path counts leading a team and following up only when the work was really done, not when a button was pressed.
+- Hiring starts with a plain "I need Assembly" button. Every candidate says something about their work, and you meet the person by name and face after the hire.
+- Every fifth shift in a row the evening says that real crews need days off, and where to plan rest.
 - Behind the pause menu the 3D floor stays in view, dimmed.
 - On the title, the buttons keep their place whatever the save card says, and Continue also offers a Market game when that was played last.
 - The Menu on the floor has three headed groups: Game, Desks, and Help and view.

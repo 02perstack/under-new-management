@@ -199,6 +199,10 @@ func verify_build15() -> void:
 	check(Chapters.brief(electrical).responsibility.begins_with("Delegate"),"the second chapter adds delegation")
 	electrical.s.stations[0].wear=Model.SERVICE_INTERVAL
 	Daily.set_limit(electrical,300)
+	electrical.s.stations[0].planned_service=electrical.s.minute+50
+	Daily.hold_meeting(electrical)
+	check(not Chapters.result(electrical).responsibility_met,"T-011 a meeting that hands out nothing shows nothing")
+	electrical.s.stations[0].erase("planned_service")
 	Daily.hold_meeting(electrical)
 	check(Chapters.result(electrical).responsibility_met,"a routine service delegated inside the limit: "+Chapters.result(electrical).responsibility_evidence)
 	var industrial=Model.new()
@@ -209,6 +213,8 @@ func verify_build15() -> void:
 	industrial.s.stations[1].broken=true
 	Daily.hold_meeting(industrial)
 	check(not Chapters.result(industrial).responsibility_met,"monitoring needs a review")
+	Daily.review_actions(industrial)
+	check(not Chapters.result(industrial).responsibility_met,"T-011 looking at open actions is not following them up")
 	industrial.s.stations[1].broken=false
 	Daily.review_actions(industrial)
 	check(Chapters.result(industrial).responsibility_met and Chapters.brief(industrial).responsibility.begins_with("Monitor"),"the third chapter monitors the floor through reviewed actions")

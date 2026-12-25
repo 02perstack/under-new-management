@@ -49,7 +49,7 @@ const Ledger=preload("res://game/sim/ledger.gd")
 const Financing=preload("res://game/sim/financing.gd")
 const SitesPage=preload("res://game/ui/sites_page.gd")
 var sites_page
-const LIMITS=[0,300,500,1500]
+const LIMITS=[1500,500,300,0]
 const PAIRS=[["buy","lease"],["repair","replace"],["lease","second_shift"],["buy","second_shift"]]
 
 var bid: int=0
@@ -786,7 +786,9 @@ const ACCOUNT_LABELS={"revenue":"Revenue","receivables":"Receivables","raw_inven
 func show_daily() -> void:
 	begin("DAILY MANAGEMENT","daily")
 	var schedule: Dictionary=Daily.plan(model())
-	var lines: Array=[L.f("INTEGRATED PLAN · minute %d",int(schedule.minute))]
+	var lines: Array=meeting_lines()
+	lines.append("")
+	lines.append(L.f("INTEGRATED PLAN · minute %d",int(schedule.minute)))
 	for row in schedule.demand:
 		lines.append(L.f("  Order %02d %s · due minute %d · projected minute %d%s",[int(row.id)+1,L.job(row.name),int(row.due),int(row.finish)," · "+L.t("LATE") if row.late else ""]))
 	for row in schedule.capacity:
@@ -799,29 +801,36 @@ func show_daily() -> void:
 		for option in schedule.options:
 			lines.append(L.f("  %s · cost %s · coverage %s · %s · makes late %s · helps %s · %s",[L.t(option.kind),L.money(int(option.cost)),", ".join(option.coverage.map(func(name): return L.t(name))) if not option.coverage.is_empty() else L.t("nobody"),
 				L.t("order on time") if option.target_on_time else L.t("order still late"),orders(option.made_late),orders(option.helped),L.dynamic(option.note)]))
-	var held: Dictionary=Daily.meeting(model())
-	lines.append("")
-	lines.append(L.f("DAILY MEETING · delegation limit %s",L.money(int(held.limit))))
-	for item in held.items:
-		lines.append(L.f("  %s %s · %s · owner %s · due minute %d · %s · %s",[item.id,L.t("GM DECISION") if item.requires_gm else L.t("delegated"),L.dynamic(item.condition),item.owner,int(item.due),L.dynamic(item.action),L.money(int(item.cost))]))
-	if held.items.is_empty(): lines.append(L.t("  Nothing on the floor needs intervention."))
 	var actions: Array=model().s.business.get("daily_actions",[])
-	if not actions.is_empty():
-		lines.append("")
-		lines.append(L.t("OWNED ACTIONS"))
-		for action in actions:
-			lines.append(L.f("  %s · shift %d · %s · %s · %s",[action.id,int(action.shift),action.owner,L.dynamic(action.action),L.t(action.state)]))
-	var cap: int=Daily.limit(model())
-	var next_limit: int=LIMITS[(LIMITS.find(cap)+1)%LIMITS.size()] if cap in LIMITS else LIMITS[0]
-	link(L.f("Set delegation limit to %s",L.money(next_limit)),func(): act(Daily.set_limit(model(),next_limit),show_daily))
-	link(L.t("Hold the daily meeting"),func():
+	if model().shift_ended(): lines.insert(0,L.t("Hold the daily meeting while a shift runs, so that the work can be done."))
+	else: link(L.t("Hold the daily meeting"),func():
 		var meeting: Dictionary=Daily.hold_meeting(model())
 		act(L.f("Daily meeting held: %d GM decision(s), %d delegated.",[meeting.gm_decisions.size(),meeting.delegated.size()]),show_daily))
+	# G-084: every limit has its own button, so none changes its meaning under the pointer.
+	for amount in LIMITS:
+		var cap: int=amount
+		if cap!=Daily.limit(model()): link(L.f("Set delegation limit to %s",L.money(cap)),func(): act(Daily.set_limit(model(),cap),show_daily))
 	if not actions.is_empty(): link(L.t("Review owned actions"),show_actions)
 	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
 	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	back_links()
 	finish(lines)
+
+## G-084: what needs the player first, then what the owners do on their own, each with the time on the clock.
+func meeting_lines() -> Array:
+	var held: Dictionary=Daily.meeting(model())
+	var lines: Array=[L.f("DAILY MEETING · delegation limit %s",L.money(int(held.limit)))]
+	for item in held.gm_decisions+held.delegated:
+		lines.append(L.f("  %s · %s · owner %s · by %s · %s · %s",[L.t("GM DECISION") if item.requires_gm else L.t("delegated"),L.dynamic(item.condition),item.owner,model().clock_at(int(item.due)),L.dynamic(item.action),L.money(int(item.cost))]))
+	if held.items.is_empty(): lines.append(L.t("  Nothing on the floor needs intervention."))
+	else: lines.append(L.t("After the meeting the owners order parts and material, repair and service on their own, up to the limit. The rest stays with you."))
+	var actions: Array=model().s.business.get("daily_actions",[])
+	if not actions.is_empty():
+		lines.append("")
+		lines.append(L.t("OWNED ACTIONS"))
+		for action in actions.slice(-12): # the latest dozen; the review page has every open one
+			lines.append(L.f("  Shift %d · %s · %s · %s",[int(action.shift),action.owner,L.dynamic(action.action),L.f("done at %s",model().clock_at(int(action.done_at))) if action.has("done_at") else L.t(action.state)]))
+	return lines
 
 func orders(ids: Array) -> String:
 	return ", ".join(ids.map(func(id): return "%02d" % (int(id)+1))) if not ids.is_empty() else L.t("none")
@@ -831,10 +840,10 @@ func show_actions() -> void:
 	begin("ACTION REVIEW","actions")
 	var lines: Array=[L.f("ACTION REVIEW · shift %d · minute %d",[int(model().s.business.shift),int(model().s.minute)])]
 	for row in Daily.review_actions(model()):
-		lines.append(L.f("%s · %s · owner %s (%s) · traced to %s · due minute %d · %s",[row.id,L.dynamic(row.action),row.owner,row.assignee,L.dynamic(row.trace),int(row.due),L.t(row.state)]))
+		lines.append(L.f("%s · owner %s (%s) · traced to %s · by %s · %s",[L.dynamic(row.action),row.owner,row.assignee,L.dynamic(row.trace),model().clock_at(int(row.due)),L.t(row.state)]))
 		if row.can_carry:
 			var id: String=row.id
-			link(L.f("%s carries out %s: %s",[row.owner,id,L.dynamic(row.action)]),func(): act(Daily.carry_out(model(),id),show_actions))
+			link(L.f("%s does it now: %s",[row.owner,L.dynamic(row.action)]),func(): act(Daily.carry_out(model(),id),show_actions))
 	link(L.t("Daily management"),show_daily)
 	back_links()
 	finish(lines)

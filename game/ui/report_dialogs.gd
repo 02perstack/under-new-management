@@ -1836,6 +1836,8 @@ func show_report() -> void:
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
 		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())
 		CampaignProgressUI.report_projects(main,head)
+		var done: Array=Model.DailyManagement.done_this_shift(main.model)
+		if not done.is_empty(): head.append(L.t("DONE FOR YOU")+"\n"+"\n".join(done.map(func(action): return L.f("%s: %s, at %s.",[action.owner,L.dynamic(action.action),main.model.clock_at(int(action.done_at))]))))
 		CampaignProgressUI.offer_dilemma(main,head)
 	var failed: bool=main.session_ended() and main.model.campaign_cash_blocker()=="closed" # G-104: nothing may point at a next shift
 	var warning: String="" if failed else Insights.before_next_shift(main.model)

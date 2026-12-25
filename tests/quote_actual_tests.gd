@@ -477,6 +477,36 @@ func daily_meeting() -> void:
 	var damaged: Dictionary=model.s.duplicate(true)
 	damaged.business.daily_actions[0].kind="gossip"
 	check(not Save.check_state(damaged),"an unknown exception kind is rejected")
+	delegated_work()
+
+## G-084: what the meeting hands out is done without another press, once, inside the limit; the rest waits for the player.
+func delegated_work() -> void:
+	var model=Model.new()
+	model.start_business(1)
+	model.s.stations[1].broken=true
+	Daily.set_limit(model,500)
+	var cash: float=model.s.cash
+	Daily.hold_meeting(model)
+	check(int(model.s.supply.get("spare_due",0))>0 and is_equal_approx(model.s.cash,cash-Model.SPARE_COST),"the owner orders the missing part")
+	Daily.hold_meeting(model)
+	check(model.s.supply.get("spare_later",[]).is_empty(),"a second meeting orders no second part")
+	var kept: Dictionary=JSON.parse_string(JSON.stringify(model.s))
+	check(Save.check_state(kept),"work under way is kept in a save")
+	for minute in Model.SUPPLY_LEAD+Daily.RETRY_MINUTES+1: model.tick()
+	check(int(model.s.stations[1].get("service_left",0))>0,"and repairs the machine when the part is there")
+	check(Daily.done_this_shift(model).size()==1 and Daily.done_this_shift(model)[0].kind=="breakdown","the evening can say who did it: %s" % [Daily.done_this_shift(model)])
+	for minute in Model.REPAIR_TIME+10: model.tick()
+	check(not model.s.stations[1].get("broken",false),"the machine runs again")
+	# Above the limit nothing is spent, and after the shift nothing is started.
+	for case in [{"limit":0,"ended":false},{"limit":500,"ended":true}]:
+		var other=Model.new()
+		other.start_business(1)
+		other.s.stations[1].broken=true
+		Daily.set_limit(other,case.limit)
+		if case.ended: other.s.minute=other.shift_limit()
+		var before: float=other.s.cash
+		Daily.hold_meeting(other)
+		check(other.s.cash==before and int(other.s.supply.get("spare_due",0))==0 and Daily.done_this_shift(other).is_empty(),"nothing happens by itself: %s" % [case])
 
 # ---------------------------------------------------------------- ACC-226 (MF-032, HF-28, MF-033)
 

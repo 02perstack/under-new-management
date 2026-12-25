@@ -412,7 +412,9 @@ func daily(game) -> void:
 	check(await keyboard_link(game,"Hold the daily meeting"),"the meeting is held by keyboard")
 	var actions: Array=model.s.business.get("daily_actions",[])
 	check(actions.size()>=2 and actions.any(func(action): return action.delegated) and actions.any(func(action): return action.requires_gm),"GM decisions and delegated actions are recorded: "+str(actions.map(func(action): return [action.kind,action.delegated])))
+	check(game.report_links.get_children().filter(func(link): return link is Button and link.visible and link.text.begins_with("Set delegation limit to ")).size()==3,"G-084 each other limit has a button of its own")
 	text=page(game)
+	check(text.begins_with("DAILY MEETING") and not text.contains("DA-0"),"G-084 the meeting comes first and names no codes: "+text.left(120))
 	check(text.contains("GM DECISION") and text.contains("delegated") and text.contains("OWNED ACTIONS"),"the meeting splits decisions from delegated actions")
 	for item in Daily.meeting(model).items: dynamic.append_array([item.condition,item.action])
 	var service: Dictionary=actions.filter(func(action): return action.kind=="service_due")[0] if actions.any(func(action): return action.kind=="service_due") else {}

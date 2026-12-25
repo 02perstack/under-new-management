@@ -174,12 +174,12 @@ func show_hiring() -> void:
 	lines.append(L.f("Desirable: %s",skill_list(desirable)))
 	for kind in counts:
 		var key: int=kind
-		link(L.f("%s: %s",[L.t(model().TYPES[key]),L.t(["not needed","required","desirable"][criteria.get(key,0)])]),func():
+		link(L.f(["I need %s","%s is required. Make it a bonus","%s is a bonus. Leave it out"][criteria.get(key,0)],L.t(model().TYPES[key])),func():
 			criteria[key]=(int(criteria.get(key,0))+1)%3
 			show_hiring())
 	var review: Dictionary=People.recruitment_review(model(),required,desirable)
 	if review.has("error"):
-		lines.append(L.t("Mark at least one process as required to compare candidates against it."))
+		lines.append(L.t("Say what you need first: press one of the buttons below."))
 		review=People.recruitment_review(model(),counts.keys())
 	lines.append("")
 	lines.append(L.t("CANDIDATES"))
@@ -189,8 +189,8 @@ func show_hiring() -> void:
 		if not required.is_empty():
 			line+=" · "+(L.t("meets every required skill") if row.required_met else L.f("lacks required: %s",skill_list(row.missing)))
 			if not desirable.is_empty(): line+=" · "+L.f("desirable %d of %d",[row.desirable_met.size(),desirable.size()])
-		lines.append("  "+line)
 		var index: int=row.candidate
+		lines.append("  "+line+"\n    "+L.t(People.CANDIDATES[index].note)) # G-083: what they say about their work; name and face stay out of the comparison (#543)
 		link(L.f("Hire candidate %d",number),func(): act(hire_candidate(index),show_hiring))
 	back_links()
 	finish(lines)
@@ -208,6 +208,12 @@ func hiring_result(lines: Array, counts: Dictionary) -> void:
 	if hired.get("model")!=model(): return
 	var found: Array=model().s.workers.filter(func(worker): return worker.name==hired.name)
 	if found.is_empty(): return
+	var portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
+	portrait.name="NewHire"
+	portrait.present(found[0])
+	main.session_panels.briefing.add_child(portrait)
+	main.session_panels.briefing.show()
+	lines.append(L.f("Meet %s. %s.",[hired.name,L.t(found[0].note)]))
 	lines.append(L.f("HIRED %s · people qualified, before → now",hired.name))
 	for kind in counts: lines.append("  %s %d → %d" % [L.t(model().TYPES[kind]),int(hired.before.get(kind,0)),counts[kind]])
 	var missed: Array=chosen(2).filter(func(kind): return kind not in found[0].skills)
