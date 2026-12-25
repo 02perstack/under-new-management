@@ -1,0 +1,34 @@
+# Maintenance guide
+
+**For the maintainer, and for coding agents working for the maintainer.** What to do for each pull request, each month and each release, so that the repository keeps matching the game.
+
+## Each pull request
+
+1. **Read the whole diff.** Look for private data, local paths, and claims that no test or person supports.
+2. **Check the description.** It says what was checked and what was not. "Closes #n" is there only if every acceptance point of the issue is met.
+3. **Check the player's documents.** If a player would notice the change, it has a line under **Unreleased** in the [changelog](../CHANGELOG.md), and [known limitations](KNOWN_LIMITATIONS.md), [accessibility](ACCESSIBILITY.md) and the [README](../README.md) are still true.
+4. **Wait for green checks:** `verify` and `package`. Never pass a check by hiding its error.
+5. **Merge.** GitHub deletes the branch.
+6. **Update the issues:** run `python harness/issue_status.py`, read what it would change, then run it again with `--write`.
+
+## Each month
+
+- [ ] **Security:** read the [Dependabot alerts](https://github.com/02perstack/under-new-management/security/dependabot) and open Dependabot pull requests. If an alert has no fixed version yet, check whether the project uses the affected part, and look again next month.
+- [ ] **Issues:** answer new ones. Close an issue only with a comment that says what shows each point is met. Reopen or replace one that turns out not to be done.
+- [ ] **Labels:** look at issues that wait for a person or a decision. Is that still what they wait for?
+- [ ] **Branches:** delete a remote branch only if `git rev-list --count origin/main..origin/NAME` prints `0` and no open pull request uses it. The `evidence/...` branches hold screenshots that issues may show; keep them.
+- [ ] **README:** follow it as a stranger would. Do the commands and links work, and do the pictures still look like the game?
+- [ ] **Known limitations:** re-check the oldest dated points.
+- [ ] **Suite times:** if one CI machine takes much longer than the others, refresh `harness/suite-seconds.json` ([how](../harness/README.md#parallel-verify-har-010)).
+
+## Each release
+
+Nothing has been published yet. The owner approves every release.
+
+1. Meet the [release checklist](V1_RELEASE_CHECKLIST.md), or mark the release as a pre-release. Content review follows the [review policy](REVIEW_POLICY.md).
+2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too.
+3. In the changelog, rename **Unreleased** to the version and date, and start a new empty **Unreleased**.
+4. Merge to `main` with green checks, then build and test the packages as in [build and publish](DEPLOY.md).
+5. Tag that commit and publish the GitHub release with the ZIP files and their checksums. Do not attach the evidence ZIP.
+6. Download the release on another computer and play it: start, save, quit, continue.
+7. Update the README, the [roadmap](ROADMAP.md) and the supported version in the [security policy](../SECURITY.md).

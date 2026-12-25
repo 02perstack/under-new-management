@@ -185,7 +185,7 @@ func legacy_screens():
 		for text in buttons:
 			check(text.begins_with("Pedir ") and text.ends_with("\u00a0$"),"Spanish material order button: "+text)
 			spanish_money(text,"order button")
-		check(spare.text.begins_with("Pedir repuesto · ") and spare.text.ends_with("\u00a0$"),"Spanish spare-part button: "+spare.text)
+		check(spare.text.begins_with("Pedir repuesto · %d\u00a0$ · " % game.model.SPARE_COST),"Spanish spare-part button: "+spare.text)
 		spanish_money(spare.text,"spare button")
 	game.inventory_panel.hide()
 	# Wages in the crew panel.

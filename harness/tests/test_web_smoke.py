@@ -30,8 +30,9 @@ class WebSmokeTests(unittest.TestCase):
         api.sync_playwright.return_value.__enter__.return_value.chromium.launch.return_value = browser
         with tempfile.TemporaryDirectory() as temp, patch.dict(sys.modules, {'playwright': MagicMock(), 'playwright.sync_api': api}), \
              patch.object(web_smoke, 'journey', lambda player: iter(['journey'])), \
-             patch.object(web_smoke, 'failure_notice', side_effect=notice), patch.object(web_smoke.Player, 'boot'):
+             patch.object(web_smoke, 'PAGES', [(name, MagicMock(side_effect=notice, return_value=name), {}) for name in 'abc']):
             (Path(temp)/'web').mkdir()
+            (Path(temp)/'web/index.html').write_text("window.unmPreview = '';")
             return browser, web_smoke.run(Path(temp)/'web', Path(temp)/'out')
 
     def test_a_finished_page_is_closed_before_the_next_check_and_every_check_runs(self):

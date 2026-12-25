@@ -1,3 +1,4 @@
+import re
 import struct
 import subprocess
 import tempfile
@@ -83,6 +84,35 @@ class PackageContentTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Private data'): release.check_site(site, ROOT)
             (site / 'autosave.json').unlink(); (site / 'LICENSE').write_text('changed')
             with self.assertRaisesRegex(ValueError, 'Notice missing or changed'): release.check_site(site, ROOT)
+
+    def test_only_the_preview_website_is_marked(self):
+        # #46: the page carries one empty mark; preview.yml fills it in, and nothing else does.
+        page = (ROOT / 'game/web/page.html').read_text(encoding='utf-8')
+        with tempfile.TemporaryDirectory() as temp:
+            site = Path(temp)
+            (site / 'index.html').write_text(page, encoding='utf-8')
+            release.mark_preview(site, 'abc1234' + '0' * 33)
+            self.assertIn("window.unmPreview = 'abc1234';", (site / 'index.html').read_text(encoding='utf-8'))
+            with self.assertRaisesRegex(ValueError, 'no single place'): release.mark_preview(site, 'abc1234')
+            with self.assertRaisesRegex(ValueError, 'Not a commit'): release.mark_preview(site, "';alert(1)//")
+        workflows = {p.name: p.read_text(encoding='utf-8') for p in (ROOT / '.github/workflows').glob('*.yml')}
+        self.assertEqual(['preview.yml'], [name for name, text in workflows.items() if 'mark_preview' in text])
+
+    def test_the_preview_cannot_stand_in_for_the_release(self):
+        pages, preview = [(ROOT / '.github/workflows' / name).read_text(encoding='utf-8') for name in ('pages.yml', 'preview.yml')]
+        install = re.compile(r'      - name: Install matching Godot.*?(?=      - name: )', re.S)
+        self.assertEqual(install.findall(pages), install.findall(preview))  # one set of steps and pins, in two files
+        pins = re.compile(r'^  \w+(?:VERSION|SHA256): .*$', re.M)
+        self.assertEqual(4, len(pins.findall(pages)))
+        self.assertEqual(pins.findall(pages), pins.findall(preview))
+        self.assertLess(pages.index('harness release-check'), pages.index('--export-release Web'))
+        self.assertIn('check_site(', preview)
+        self.assertNotIn('pull_request:', preview)
+        export, deploy = preview.split('\n  deploy:\n')
+        self.assertNotRegex(export, r'(pages|id-token|contents): write')
+        self.assertIn('pages: write', deploy)
+        self.assertIn('group: pages', deploy)
+        self.assertEqual(2, deploy.count("if: steps.site.outputs.publish == 'true'"))
 
     def test_launch_guide_explains_the_unsigned_windows_warning(self):
         # #1022: owner declined code signing, so the shipped guide must explain the warning. Revisit if signing is enabled.

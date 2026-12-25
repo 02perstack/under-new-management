@@ -18,6 +18,15 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Failing now costs something. After three shifts in a row below the delivery target customers leave: there are fewer orders, and every late one costs a credit. The game warns one shift earlier.
 - The clock stops once when the money runs out, an amount below zero shows as -$513, and on Hard the report says plainly that the business has failed.
 - Somebody who hands in notice is now an alert, stands first on their own page and in the evening report, with the shift they leave and what can still be done. When somebody leaves, the game says goodbye and names the skill the shop loses.
+- A machine says that it is worn before it breaks down. Every broken machine can have a spare part on its way, and the maintenance page says when the part arrives.
+- A broken machine costs the same $150 three ways: once for the part that repairs it, once to have it taken away, or for every shift you leave it standing. The evening report says so.
+- Maintenance you planned no longer stops the clock with an alarm. The evening warning counts the service you booked and names every machine that will not last the next shift.
+- The spare part button shows its price and delivery time, and the supplier list says that it is for materials.
+- The run key (Space, unless you changed it) always starts or stops the clock while the floor is in front, whatever button you used last.
+- Menu text now also enlarges the top bar, the desks, the orders and the Menu. Floor text has three steps.
+- Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
+- Build puts an open page away first. Tooltips in the build catalogue can be read again.
+- Find an action also finds the pages in the Menu, and shows you the button it found.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
 
 ## A trainer pack for the hazard lessons (23 December)
@@ -28,7 +37,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 
 ## Clearer project pages (23 December)
 - The README shows the 3D floor and the first person view.
-- The documents no longer say that some Spanish screens show English: every screen has Spanish text and a test checks it. No native speaker has checked the wording.
+- The documents no longer list screens that are only in English. A test checks that on-screen text in the source has a Spanish entry; it does not read every line of the shift report, so English can still appear there. No native speaker has checked the wording.
 - Work that is built and only waits for an outside review moved from one open issue each to three review lists (#1411, #1412, #1413). Postponed work is listed in #1414. The review policy says how this works.
 
 ## A sharp 3D floor (23 December)
@@ -192,7 +201,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Role days say so in plain words when a choice could not be carried out.
 - The build catalogue fits again after a phone is turned.
 
-## The rest of the game in Spanish (22 December)
+## More of the game in Spanish (22 December)
 - Changing the language in a running game now changes every panel at once; before, the business panel and some others kept the old language until a restart.
 - Audit lines of a role day name each action in words instead of a code, in English and Spanish.
 - Facilitator notes, the learner record, the leadership debrief and more floor pages have Spanish. No native speaker has checked it.

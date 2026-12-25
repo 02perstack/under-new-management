@@ -6,6 +6,7 @@ const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PHONES=[Vector2i(844,390),Vector2i(932,430)]
 const DESKTOPS=[Vector2i(1440,900),Vector2i(1280,720),Vector2i(960,600),Vector2i(800,600),Vector2i(390,844)]
+const WIDE_PAGES=[Vector2i(1920,950),Vector2i(1366,650),Vector2i(2560,950)]
 
 var game
 
@@ -441,6 +442,15 @@ func run() -> void:
 		await check_canvas(window,window in PHONES)
 		await check_floor(window)
 		await check_machine_drag(window)
+	# #46: a browser window wider than 16:10 is filled the same way; the other builds keep the canvas above.
+	UiTheme.fill_wide=true
+	for window in WIDE_PAGES:
+		game.launch_business(1)
+		await check_canvas(window,true)
+		await check_floor(window)
+		await check_machine_drag(window)
+	await check_canvas(Vector2i(1440,900),false)
+	UiTheme.fill_wide=false
 	for window in PHONES:
 		game.launch_business(1)
 		for minute in 150: game.model.tick()

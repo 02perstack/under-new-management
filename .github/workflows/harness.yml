@@ -86,7 +86,8 @@ jobs:
           chmod +x godot
           echo "$RUNNER_TEMP/unm-godot" >> "$GITHUB_PATH"
       - name: Install Pillow for the art contrast check
-        run: python -m pip install --disable-pip-version-check pillow==13.0.0
+        # The version is kept in one place, which Dependabot updates.
+        run: python -m pip install --disable-pip-version-check "$(grep '^pillow==' harness/requirements-tools.txt)"
       - name: Execute source gates (shard ${{ matrix.shard }} of ${{ strategy.job-total }})
         id: source_gates
         run: python -m harness verify --shard ${{ matrix.shard }}/${{ strategy.job-total }}
@@ -225,7 +226,7 @@ jobs:
             ${{ runner.temp }}/build/*.log
             ${{ runner.temp }}/smoke/report.json
             ${{ runner.temp }}/smoke/browser.log
-            ${{ runner.temp }}/smoke/failure.png
+            ${{ runner.temp }}/smoke/*.png
             harness/runtime/perf-release/windows/report.md
             harness/runtime/perf-release/windows/perf.json
           retention-days: 30

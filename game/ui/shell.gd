@@ -111,6 +111,9 @@ var back_button: Button  ## #289: one Back at the card's top left; it does what 
 var landing_button: Button
 var landing: CenterContainer
 var landing_logo: Label
+var landing_preview: Label
+## #46: the public preview page names its commit in window.unmPreview (mark_preview in harness/release.py). Empty in every other build.
+var preview: String=str(JavaScriptBridge.eval("window.unmPreview || ''",true)) if OS.has_feature("web") else ""
 var page_center: CenterContainer
 var shell_panel: PanelContainer
 var settings: ConfigFile=ConfigFile.new()
@@ -284,11 +287,22 @@ func make_landing() -> void:
 	style_title_button(landing_button,"New game")
 	landing_button.alignment=HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(landing_button)
+	landing_preview=Label.new()
+	landing_preview.name="PreviewMark"
+	landing_preview.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	landing_preview.add_theme_color_override("font_color",UiTheme.BUTTER)
+	landing_preview.add_theme_stylebox_override("normal",sign)
+	body.add_child(landing_preview)
 	landing.hide()
+
+func preview_mark() -> String:
+	return "" if preview.is_empty() else L.f("Development preview %s, not a release",preview)
 
 func open_landing() -> void:
 	session_open=false
 	show_page(LANDING,"Under New Management: A Matter of Process")
+	landing_preview.text=preview_mark()
+	landing_preview.visible=not preview.is_empty()
 	landing_button.grab_focus.call_deferred()
 
 ## #57: the landing screen is for the first launch only; a player with a save or an earlier launch gets the title.
@@ -306,7 +320,7 @@ func is_open() -> bool:
 func open_title() -> void:
 	stop_guide()
 	session_open=false
-	show_page(TITLE,"Under New Management: A Matter of Process",str(ProjectSettings.get_setting("application/config/version")))
+	show_page(TITLE,"Under New Management: A Matter of Process","\n".join([str(ProjectSettings.get_setting("application/config/version")),preview_mark()]).strip_edges())
 	var slot=latest_slot()
 	if slot>=0:
 		var data: Dictionary=game.read_slot(slot)
@@ -1358,7 +1372,7 @@ func open_display_settings() -> void:
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
 	add_action("Restore display defaults",func():
-		settings.erase_section("display")
+		if settings.has_section("display"): settings.erase_section("display")
 		settings.set_value("display","window_size",2)
 		for row in RESET_KEYS:
 			if settings.has_section_key(row[0],row[1]): settings.erase_section_key(row[0],row[1])
