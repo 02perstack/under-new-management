@@ -243,7 +243,7 @@ func spanish(game) -> void:
 	L.select_locale("es")
 	game.ghost_evidence.show_evidence()
 	var text: String=page(game)
-	check(text.begins_with("PRUEBAS DE GHOST · minuto ") and text.contains("Difiere: Límite de WIP") and text.contains("DÓNDE SE INVIERTE LA RECOMENDACIÓN") and text.contains("Se invierte entre 0 y 1: empate, después Ghost preferido."),"the evidence page is in Spanish: "+text.left(300))
+	check(text.begins_with("PRUEBAS DE GHOST · "+L.clock(int(game.model.s.minute))) and text.contains("Difiere: Límite de WIP") and text.contains("DÓNDE SE INVIERTE LA RECOMENDACIÓN") and text.contains("Se invierte entre 0 y 1: empate, después Ghost preferido."),"the evidence page is in Spanish: "+text.left(300))
 	var literal=RegEx.create_from_string("L\\.(?:t|f)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
 	var missing: Array=[]
 	for path in ["game/ui/ghost_evidence_ui.gd","game/ui/floor_hud.gd"]:

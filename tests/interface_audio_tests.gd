@@ -119,7 +119,7 @@ func order_events() -> void:
 	job.payment_term=30
 	signals.now_ms=1000
 	signals.watch()
-	job.status="In transit"
+	job.merge({"status":"In transit","delivery_due":int(model.s.minute)+int(model.TRANSIT_TIME)},true)
 	check(signals.watch().is_empty() and game.floor_painter.yard_trucks(model,float(model.s.minute)).all(func(truck): return truck.at.x>=model.site_width()-1),"no lorry is drawn over the floor; the yard keeps its own outside (G-047)")
 	game.workshop_audio.cue_times.erase("cash")
 	var alerts: Dictionary=game.alert_snapshot()

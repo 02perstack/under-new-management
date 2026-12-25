@@ -144,16 +144,15 @@ func at_risk_alert_checks(game) -> void:
 	var due: int=job.due
 	var minute: int=int(game.model.s.minute)
 	# G-029: within the last half hour an order is named only when the forecast ends after its promise.
-	var stage: int=int(job.stage)
-	job.stage=game.model.INSPECTION # one step left, so half an hour is enough
-	var steps: int=game.model.remaining_operations(job).size()
+	var walking: int=Investigation.WALK_MINUTES*game.model.remaining_operations(job).size()
+	for entry in [[19,true],[20,false],[31,false]]:
+		job.due=minute+entry[0]
+		check(Investigation.at_risk(game.model,job,{int(job.id):minute+20-walking})==entry[1],"an order forecast to take 20 minutes and due in %d is at risk: %s" % entry)
 	# The forecast takes orders by due time: with the others out of the way, only this order's own promise changes.
 	var promised: Array=game.model.s.jobs.map(func(other): return int(other.due))
 	for other in game.model.s.jobs: other.due=int(other.due)+1000
 	job.due=minute
-	var finish: int=int(Daily.estimate(game.model).filter(func(row): return int(row.id)==int(job.id))[0].finish)+Investigation.WALK_MINUTES*steps
-	check(finish>minute and finish<minute+30,"the first order can be made within half an hour: %d" % finish)
-	for entry in [[minute,"At risk"],[finish-1,"At risk"],[finish,""],[minute+31,""],[minute-1,"Overdue"]]:
+	for entry in [[minute,"At risk"],[minute+31,""],[minute-1,"Overdue"]]:
 		job.due=entry[0]
 		var issues: Array=Investigation.alerts(game).filter(func(alert): return alert.category=="Delivery" and int(alert.index)==int(job.id)).map(func(alert): return alert.issue)
 		check(issues==([] if entry[1]=="" else [entry[1]]),"order due %d at minute %d raises %s: %s" % [entry[0],minute,entry[1],issues])
@@ -165,7 +164,6 @@ func at_risk_alert_checks(game) -> void:
 	game.inspector_history.clear()
 	for index in promised.size(): game.model.s.jobs[index].due=promised[index]
 	job.due=due
-	job.stage=stage
 	game.refresh()
 	proved.append("an order that is due soon and that the forecast misses is on the alert board as At risk")
 

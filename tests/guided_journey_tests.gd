@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## Only the clock is sped up. Limitation: injected events in a headless window, not a person at a real display.
 
 const L=preload("res://game/ui/localization.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
 
 var game
 
@@ -112,12 +113,26 @@ func run() -> void:
 	check(gain>0 and shell.guide_text.text.contains("left Assembly at %s. In the Ghost it left at %s. Your move saved %d minutes." % [game.model.clock_at(shell.assembly_minute(game.model)),game.model.clock_at(shell.assembly_minute(game.ghost)),gain]),"the card gives both times on the shift clock and the gain: "+shell.guide_text.text)
 	shell.guide_step=5
 	shell.update_guide()
-	check(shell.extra_order_open() and shell.guide_take.is_visible_in_tree() and shell.guide_text.text.contains("one more Field enclosure by 10:30"),"G-024: the finished lesson offers one order to take or refuse: "+shell.guide_text.text)
+	check(shell.extra_order_open() and shell.guide_take.is_visible_in_tree() and shell.guide_text.text.contains("one more Field enclosure by 12:25"),"G-024: the finished lesson offers one order to take or refuse: "+shell.guide_text.text)
+	# The choice is real: the extra order can be kept, and it costs another promise; without it all eight are kept.
+	for take in [true,false]:
+		var plan=game.model.copy_model()
+		if take: plan.WorkshopGuideState.answer_extra_order(plan,shell.EXTRA_ORDER,true)
+		var called: Array=[]
+		while not plan.shift_ended() and int(plan.s.minute)<480:
+			if not take and plan.s.jobs[0].finished<0 and Investigation.at_risk(plan,plan.s.jobs[0],{}): called.append(int(plan.s.minute))
+			plan.tick()
+		check(plan.on_time()==8 and plan.s.late==int(take) and plan.s.jobs.back().finished<=plan.s.jobs.back().due,"G-024: extra order %s: %d kept, %d late" % [take,plan.on_time(),plan.s.late])
+		check(called.is_empty(),"G-029: an order in good hands that arrives on time is never called at risk: "+str(called))
 	shell.guide_step=4
 	shell.update_guide()
+	var opening_due: int=int(game.model.s.jobs[0].due)
+	game.model.s.jobs[0].due=int(game.model.s.minute) # G-029: only an order that cannot make it is at risk, and here all of them can
+	game.refresh()
 	var late: Array=game.alert_inbox.inbox.filter(func(entry): return entry.open and entry.category=="Delivery")
 	check(not late.is_empty(),"an order is at risk at the compare step")
 	check(game.alert_inbox.toasts().all(func(entry): return entry.category!="Delivery") and (game.alert_inbox.stack==null or not game.alert_inbox.stack.is_visible_in_tree()),"#432: only the guide speaks; the risk waits in Alerts: "+str(game.alert_inbox.toasts()))
+	game.model.s.jobs[0].due=opening_due
 	# The comparison by keyboard: focus the button, then Enter.
 	shell.guide_compare.grab_focus()
 	await key(KEY_ENTER)
@@ -137,7 +152,7 @@ func run() -> void:
 	check(game.model.s.completed==8 and game.model.s.late==0,"the goal is reached: %d delivered, %d late at minute %d" % [game.model.s.completed,game.model.s.late,game.model.s.minute])
 	await settle()
 	check(shell.guide_text.text.contains("Did shorter travel improve delivery?"),"the ended shift asks for the conclusion: "+shell.guide_text.text)
-	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor")
+	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor: box %s, open %s, desk %s, drawer %s" % [game.hud.goals_box.visible,game.hud.ticket_open,game.hud.desk_open(),game.active_drawer])
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()

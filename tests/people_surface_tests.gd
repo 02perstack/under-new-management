@@ -512,7 +512,7 @@ func roster(game) -> void:
 	free=model.s.workers[signer]
 	game.people_surface.show_roster()
 	await settle()
-	check(await click_link(game,"Book %s's %s sign-off with %s at %dm" % [learner.name,stage,free.name,int(model.s.minute)]),"the window is booked for now with %s by mouse" % free.name)
+	check(await click_link(game,"Book %s's %s sign-off with %s at %s" % [learner.name,stage,free.name,L.clock(int(model.s.minute))]),"the window is booked for now with %s by mouse" % free.name)
 	start=int(model.s.minute)
 	check(await click_link(game,"Sign off %s with %s now" % [learner.name,free.name]),"the sign-off is recorded in the window by mouse")
 	if model.s.get("release_paused",false): model.toggle_release_pause()

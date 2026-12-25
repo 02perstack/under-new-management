@@ -983,7 +983,7 @@ func assembly_busy() -> bool:
 
 ## G-024: the one unscripted choice of the first shift. The order pays well and is due soon; whether the shop can carry it
 ## as well as its promises is for the player to judge. The Ghost never takes it.
-const EXTRA_ORDER={"due":150,"price":1400}
+const EXTRA_ORDER={"due":265,"price":1400}
 
 func extra_order_open() -> bool:
 	return guide_step==5 and guided_model==game.model and int(game.model.s.minute)<EXTRA_ORDER.due-60 and game.model.s.jobs.size()==GUIDE_DUES.size() \

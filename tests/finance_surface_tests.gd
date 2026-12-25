@@ -226,7 +226,7 @@ func quotes(game) -> void:
 	var effects: Array=Capital.decision_effects(game.model,0)
 	check(effects.size()==3,"three decision effects")
 	for effect in effects:
-		check(text.contains("%s · service: " % effect.decision) and text.contains(L.signed_money(int(effect.contribution))) and text.contains(effect.period),"HF-28 %s: service, contribution, cash and period" % effect.decision)
+		check(text.contains("%s · service: " % effect.decision) and text.contains(L.signed_money(int(effect.contribution))) and text.contains(L.dynamic(effect.period)),"HF-28 %s: service, contribution, cash and period" % effect.decision)
 		dynamic.append_array([effect.service,effect.period])
 	for line in Quote.compare_orders(Quote.economics(estimate),Quote.economics(Quote.preview(game.model,1))): dynamic.append(line)
 	dynamic.append_array(estimate.risks)
@@ -307,16 +307,16 @@ func capital(game) -> void:
 	check(header(game)=="CAPITAL PLAN" and text.contains("Budget: %s cash" % L.money(4000)),"the plan is under the cash budget")
 	for row in rows:
 		check(text.contains(row.label+" · "+row.spend+" · "+L.money(int(row.cash_now))+" now, "+L.money(int(row.per_shift))+" a shift · +%dm capacity" % row.capacity_minutes),"%s: spend, cash now and per shift, capacity" % row.id)
-		check(text.contains(row.resilience) and text.contains("protects "+row.protects) and text.contains("commissioning %dm" % row.commissioning.downtime),"%s: resilience, commissioning and promise" % row.id)
+		check(text.contains(row.resilience) and text.contains("protects "+L.dynamic(row.protects)) and text.contains("commissioning %dm" % row.commissioning.downtime),"%s: resilience, commissioning and promise" % row.id)
 		check(text.contains(L.money(int(row.hits[0].amount))+" "+row.hits[0].type+" "+row.hits[0].when),"%s: when its cost hits" % row.id)
 		dynamic.append_array([row.label,row.resilience,row.protects]+row.commissioning.steps)
 	var compared: Dictionary=Capital.compare(model,"buy","lease",4000)
 	for line in compared.lines:
-		check(text.contains(line),"the comparison line: "+line)
+		check(text.contains(L.dynamic(line)),"the comparison line: "+line)
 		dynamic.append(line)
 	check(compared.crossover_shift>1 and text.contains("viable within the budget"),"two viable options with the crossover shift")
 	check(await click_link(game,"Compare repair and replace"),"another pair is compared by mouse")
-	check(page(game).contains(Capital.compare(model,"repair","replace",4000).lines[0]),"repair and replace side by side")
+	check(page(game).contains(L.dynamic(Capital.compare(model,"repair","replace",4000).lines[0])),"repair and replace side by side")
 	check(await click_link(game,"Plan a commissioning project: buy"),"a buy project is planned by mouse")
 	var project: Dictionary=Capital.find(model,"CP-001")
 	check(not project.is_empty() and project.state=="planned" and not project.owner.is_empty(),"CP-001 is planned with an owner")
@@ -389,7 +389,7 @@ func daily(game) -> void:
 	check(header(game)=="DAILY MANAGEMENT" and text.contains("AT RISK: Order %02d" % (int(plan.at_risk.id)+1)),"the order at risk")
 	check(text.contains("absent "+model.s.workers[3].name),"an absence shows in staffing")
 	for option in plan.options:
-		check(text.contains("  %s · cost %s · coverage " % [option.kind,L.money(int(option.cost))]) and text.contains(option.note),"MF-030 %s: cost, coverage and consequences" % option.kind)
+		check(text.contains("  %s · cost %s · coverage " % [option.kind,L.money(int(option.cost))]) and text.contains(L.dynamic(option.note)),"MF-030 %s: cost, coverage and consequences" % option.kind)
 		dynamic.append(option.note)
 	check(await click_link(game,"Set delegation limit to "),"the delegation limit is set by mouse")
 	check(Daily.limit(model)==1500,"the limit moves to $1,500")

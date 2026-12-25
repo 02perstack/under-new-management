@@ -71,7 +71,12 @@ static func at_risk(model, job: Dictionary, forecast: Dictionary) -> bool:
 	var steps: Array=model.remaining_operations(job)
 	if not blocked_reason(model,job).is_empty() or steps.any(func(step): return Insights.blockage(model,int(step))!=""): return true
 	if forecast.is_empty(): for row in Daily.estimate(model): forecast[int(row.id)]=int(row.finish)
-	return int(forecast.get(int(job.id),0))+WALK_MINUTES*steps.size()>int(job.due)
+	var done: int=0 # the forecast counts a step in hand from its start; take off the walk and the work already behind it
+	for worker in model.s.workers:
+		if int(worker.job)!=int(job.id): continue
+		done=WALK_MINUTES-worker.path.size()
+		if worker.task=="Processing": done+=model.station_processing_time(model.s.stations[int(worker.station)],job)-int(worker.remaining)
+	return int(forecast.get(int(job.id),0))+WALK_MINUTES*steps.size()-done>int(job.due)
 
 static func alert_label(alert: Dictionary) -> String:
 	return "! %s · %s · %s" % [L.t(alert.category),alert_name(alert),L.t(alert.issue)]

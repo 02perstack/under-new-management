@@ -29,7 +29,7 @@ func fast(game) -> void:
 ## later ones should stop it too.
 func the_first_breakdown_asks(game) -> void:
 	for answer in [false,true]:
-		for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,false)
+		for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,null) # erases it: nothing chosen yet
 		game.shell.launch(1,false)
 		await process_frame
 		game.decision_seen=true
@@ -53,7 +53,7 @@ func the_first_breakdown_asks(game) -> void:
 		game.running=true
 		break_down(game,0)
 		check(game.running!=answer and game.find_children("BreakdownQuestion","ConfirmationDialog",true,false).is_empty(),"the second breakdown follows the answer without asking")
-	for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,false)
+	for key in ["breakdown_asked","critical"]: game.shell.settings.set_value("time",key,null) # erases it: nothing chosen yet
 	for key in ["Your first breakdown","Yes, stop the clock","No, let it run","%s has broken down. Press Repair… on its card to order the spare part."]:
 		check(L.spanish_entry(key)!="","no Spanish for: "+key)
 
@@ -97,6 +97,7 @@ func first_moment_pauses_then_follows_choice(game) -> void:
 		game.shell.settings.set_value("time",kind[1],false)
 		game.decision_seen=false
 		check(game.pause_reason(earlier).is_empty(),"a %s the player switched off never pauses, not even the first" % kind[0])
+		game.shell.settings.erase_section_key("time",kind[1])
 
 func the_clock_stops_in_play(game) -> void:
 	game.reset_shift(true)

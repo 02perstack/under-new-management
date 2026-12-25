@@ -338,7 +338,7 @@ func shortages(game, surface) -> void:
 	var kinds: Array=job1[0].options.map(func(option): return option.kind)
 	check(kinds.has("expedite") and kinds.has("substitute") and kinds.has("adjust_plan") and kinds.has("later_promise"),"expedite, substitute, adjust plan and later promise are offered: "+str(kinds))
 	check(page(game).contains(L.dynamic(job1[0].text)),"the affected order is visible on the ledger")
-	for option in job1[0].options: check(link_texts(game).has(L.show("Order 01: "+option.text)),"choice link: "+option.text)
+	for option in job1[0].options: check(link_texts(game).has(L.dynamic("Order 01: "+option.text)),"choice link: "+option.text)
 	# Service risk: BRKT@1's reorder arrives after Northside's 240-minute lead, too late for both jobs.
 	var risk: Dictionary=surface.reorder_advice("BRKT@1")
 	check(not risk.is_empty() and risk.at_risk==["Job 1","Job 2"] and risk.text.contains("service risk: Order 01, Order 02 short before it arrives"),"the reorder names the orders at risk before it arrives: "+str(risk))
@@ -362,7 +362,7 @@ func shortages(game, surface) -> void:
 	await settle(1)
 	var orders_before: int=book(game).orders.size()
 	var expedite: Array=surface.shortages("BRKT@1").filter(func(row): return row.order=="Job 2")[0].options.filter(func(option): return option.kind=="expedite")
-	check(not expedite.is_empty() and press(game,L.show("Order 02: "+expedite[0].text)) and book(game).orders.size()==orders_before+1 and book(game).orders.back().supplier=="Rapid Parts" and book(game).orders.back().jobs==["Job 2"] and int(book(game).orders.back().ordered)==missing,"expediting raises a purchase line from the faster supplier: "+status(game))
+	check(not expedite.is_empty() and press(game,L.dynamic("Order 02: "+expedite[0].text)) and book(game).orders.size()==orders_before+1 and book(game).orders.back().supplier=="Rapid Parts" and book(game).orders.back().jobs==["Job 2"] and int(book(game).orders.back().ordered)==missing,"expediting raises a purchase line from the faster supplier: "+status(game))
 	await settle(1)
 	check(not surface.shortages("BRKT@1").any(func(row): return row.order=="Job 2"),"the expedited line covers Job 2")
 	# An inaccurate count: Rack A holds fewer BRKT@2 than recorded, which shorts both substitute kits.
@@ -712,7 +712,10 @@ func spanish(game) -> void:
 	for word in Ledger.ZONE_KINDS+["early","late","partial","over","wrong","damaged","short","open","issued","released","Release","Dispatch","Assignment",
 		"Inventory ledger","Dock appointments","Scheduling rules","Constraint and flow"]:
 		check(L.has_spanish(word),"no Spanish for "+word)
-	for text in messages: check(L.untranslated_parts(text).is_empty(),"model message without Spanish: %s %s" % [text,str(L.untranslated_parts(text))])
+	var clock:=RegEx.create_from_string("\\b\\d\\d:\\d\\d\\b") # shown texts have clock times, the tables have minutes
+	for shown in messages:
+		var text: String=clock.sub(shown,"minute 1",true)
+		check(L.untranslated_parts(text).is_empty(),"model message without Spanish: %s %s" % [text,str(L.untranslated_parts(text))])
 	L.select_locale("es")
 	surface.open_ledger()
 	check(page(game).contains("LIBRO DE INVENTARIO"),"the ledger reads in Spanish")

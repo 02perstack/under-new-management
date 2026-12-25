@@ -252,7 +252,7 @@ static func clocks(shown: String, english: String) -> String:
 			+"|(?:\\b(para los|en los|a los|en|de|a|desde|hasta|para) )?\\b(\\d+) ?(?:min|m)\\b|(?:\\b(de) )?\\b(\\d+)(?=(?:–| a )\\d+ ?(?:min|m)\\b)")
 	var moments: Array[RegExMatch]=moment_pattern.search_all(english)
 	if moments.is_empty(): return shown
-	if TranslationServer.get_locale()=="en":
+	if TranslationServer.get_locale().begins_with("en"): # also "en_US", before a language is chosen
 		for index in range(moments.size()-1,-1,-1):
 			var found: RegExMatch=moments[index]
 			for group in range(found.get_group_count(),0,-1):
