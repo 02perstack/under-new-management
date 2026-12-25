@@ -71,7 +71,7 @@ func run() -> void:
 	check(texts==["Start your first shift","Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
 	# Each door's contents. ACC-4669: for a player who has kept no promise yet, Play begins with the guided first shift.
 	var contents={"Learn":["Guided First Shift","Plant hazard lessons","Safety walk","Case files","Dilemmas","Method modules","Role days","My practice journal"],"Play":["Guided First Shift","Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market"],
-		"Train others":["Workshop scenarios","Run a workshop","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site (advanced)","Scenario packs (advanced)","Make a campaign","Brand pack"]}
+		"Train others":["Run your first session","Workshop scenarios","Run a workshop","One request, three levels","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site","Scenario packs","Make a campaign","Brand pack"]}
 	for door in contents:
 		shell.open_title()
 		await settle()
@@ -83,6 +83,23 @@ func run() -> void:
 		shell.back_button.pressed.emit()
 		await settle()
 		check(shell.screen==shell.TITLE,"Back from %s reaches the title" % door)
+	# T-117: the four Create entries have a picture each.
+	shell.open_door("Create")
+	await settle()
+	var icons: Array=shell.menu_box.get_children().filter(func(c): return c is Button and c.icon!=null).map(func(c): return c.icon.get_image().get_data())
+	check(icons.size()==4 and range(4).all(func(i): return icons.count(icons[i])==1),"each Create entry has an icon of its own")
+	# T-090: a trainer's first page says what is needed and how long it takes, and leads on.
+	shell.open_door("Train others")
+	await settle()
+	shell.menu_box.get_children().filter(func(c): return c is Button and c.text.begins_with("Run your first session"))[0].pressed.emit()
+	await settle()
+	var links=func() -> Array: return game.report_links.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion()).map(func(c): return c.text.get_slice("\n",0))
+	for needed in ["What you need","3. Run, 10 minutes.","docs/TRAINING.md"]: check(game.report_text.text.contains(needed),"the first session page has "+needed)
+	check(links.call().has("Run a workshop") and links.call().has("Trainer controls: Off"),"it leads to the workshop and the trainer controls: "+str(links.call()))
+	game.report_links.get_children().filter(func(c): return c is Button and c.text.begins_with("Trainer controls: Off"))[0].pressed.emit()
+	await settle()
+	check(links.call().has("Trainer controls: On") and shell.settings.get_value("gameplay","trainer_controls",false),"the controls are turned on here")
+	shell.settings.set_value("gameplay","trainer_controls",false)
 	# Guided First Shift starts from the Learn door.
 	shell.open_door("Learn")
 	await settle()

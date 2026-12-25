@@ -56,15 +56,15 @@ func run() -> void:
 	for child in game.get_children():
 		if child is ConfirmationDialog and child.title=="Workshop scenario library": library=child
 	assert(library!=null and find_button(library,"Import scenario pack…")!=null)
-	var picker: OptionButton
+	var picker: ItemList
 	for child in library.get_children():
 		if child is VBoxContainer:
 			for control in child.get_children():
-				if control is OptionButton and control.name=="CasePicker": picker=control
+				if control is ItemList and control.name=="CasePicker": picker=control
 	assert(picker!=null)
 	var index: int=-1
 	for i in picker.item_count:
-		if picker.get_item_text(i)=="Installed UI Case": index=i
+		if picker.get_item_text(i).get_slice("\n",0)=="Installed UI Case": index=i
 	assert(index>=0)
 	assert(find_button(library,"Remove pack…").disabled and find_button(library,"Save pack to a file…").disabled,"A built-in case has no pack to save or remove.")
 	picker.select(index)
@@ -84,9 +84,9 @@ func library_of(game):
 	return open.back() if not open.is_empty() else null
 
 func select_case(library, name: String) -> bool:
-	var picker: OptionButton=library.find_child("CasePicker",true,false)
+	var picker: ItemList=library.find_child("CasePicker",true,false)
 	for i in picker.item_count:
-		if picker.get_item_text(i)!=name: continue
+		if picker.get_item_text(i).get_slice("\n",0)!=name: continue
 		picker.select(i)
 		picker.item_selected.emit(i)
 		return true

@@ -111,12 +111,35 @@ func verify() -> bool:
 	await process_frame
 	assert(setup.gui_get_focus_owner()==opener)
 
+	# T-115: every blocker at once, each with a way to it.
+	invalid=draft.duplicate(true)
+	invalid.workers[0].y=40
+	invalid.workers[0].x=3
+	invalid.cash=-1
+	invalid.safety_incidents[0].station=99
+	source.text=JSON.stringify(invalid)
+	dialog=open_dialog()
+	var blockers: Array=dialog.findings.filter(func(finding): return finding.blocking)
+	assert(blockers.map(func(finding): return finding.action)==["people","basics","safety"],str(blockers))
+	select_text(dialog,"Mara is off the floor")
+	assert(dialog.action.text=="Move onto the floor")
+	dialog.action.pressed.emit()
+	await process_frame
+	assert(int(JSON.parse_string(source.text).workers[0].y)<10 and editor.feedback.text.contains("Mara"),editor.feedback.text)
+	dialog=open_dialog()
+	assert(dialog.findings.filter(func(finding): return finding.blocking).size()==2)
+	dialog.get_ok_button().pressed.emit()
+	await process_frame
+	var orders: Dictionary=JSON.parse_string(Scenario.template())
+	orders.orders[1].units=0
+	assert(Checks.inspect(JSON.stringify(orders)).filter(func(finding): return finding.blocking).size()==1,"one fault is told once, without made-up faults after it")
+
 	source.text="{"
 	dialog=open_dialog()
 	assert(dialog.list.item_count==1 and dialog.detail.text.contains("Invalid JSON"))
 	dialog.action.pressed.emit()
 	await process_frame
-	assert(setup.gui_get_focus_owner()==source and source.text=="{")
+	assert(setup.gui_get_focus_owner()==source and source.is_visible_in_tree() and source.text=="{")
 	return true
 
 func category_index(dialog: Preflight, group: String) -> int:

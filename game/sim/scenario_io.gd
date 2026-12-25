@@ -211,6 +211,70 @@ static func parse(text: String) -> Dictionary:
 	if data.has("brief") or data.has("objective") or data.has("hints"): model.log_event("Read the case brief on the People desk, Site cases page.")
 	return {"model":model}
 
+## Everybody, the entry and the exit back onto the floor after the plan changed (T-112), each to the nearest free tile:
+## [{"name","from","to"}] for what was moved. A machine stays where it is: the author places those.
+static func move_inside(draft: Dictionary) -> Array:
+	var site=draft.get("site")
+	if not site is Dictionary or not Units.whole(site.get("width"),1,Model.MAX_SITE_SIZE) or not Units.whole(site.get("height"),1,Model.MAX_SITE_SIZE): return []
+	var mask=site.get("mask",[])
+	var floor_tiles: Array[Vector2i]=[]
+	for y in int(site.height):
+		for x in int(site.width):
+			if not mask is Array or y>=mask.size() or str(mask[y]).substr(x,1)!="#": floor_tiles.append(Vector2i(x,y))
+	var whole=func(x, y) -> bool: return Units.whole(x,0,Model.MAX_SITE_SIZE-1) and Units.whole(y,0,Model.MAX_SITE_SIZE-1)
+	var taken: Dictionary={}
+	var lists=func(key: String) -> Array: return draft[key].filter(func(item): return item is Dictionary) if draft.get(key) is Array else []
+	for station in lists.call("stations"):
+		var size=station.get("footprint",[1,1])
+		if not whole.call(station.get("x"),station.get("y")) or not size is Array or size.size()!=2 or not whole.call(size[0],size[1]): continue
+		var facing: int=int(station.get("rotation",0)) if Units.whole(station.get("rotation",0),0,3) else 0
+		var turned: bool=facing%2==1
+		taken[Model.service_tile(Vector2i(int(station.x),int(station.y)),facing,Vector2i(int(size[0]),int(size[1])))]=true
+		for y in int(size[0 if turned else 1]):
+			for x in int(size[1 if turned else 0]): taken[Vector2i(int(station.x)+x,int(station.y)+y)]=true
+	for link in lists.call("links"):
+		for tile in link.get("route",[]):
+			if tile is Array and tile.size()==2 and whole.call(tile[0],tile[1]): taken[Vector2i(int(tile[0]),int(tile[1]))]=true
+	# Everything that stands somewhere: its name, its tile, and how to write a new one.
+	var placed: Array=[]
+	for door in [["receiving","Entry"],["dispatch","Exit"]]:
+		if site.get(door[0]) is Array and site[door[0]].size()==2 and whole.call(site[door[0]][0],site[door[0]][1]):
+			placed.append([door[1],Vector2i(int(site[door[0]][0]),int(site[door[0]][1])),func(to: Vector2i): site[door[0]]=[to.x,to.y]])
+	for worker in lists.call("workers"):
+		if Units.whole(worker.get("x"),0,999) and Units.whole(worker.get("y"),0,999): placed.append([str(worker.get("name","Unnamed worker")),Vector2i(int(worker.x),int(worker.y)),func(to: Vector2i): worker.merge({"x":to.x,"y":to.y},true)])
+	for item in placed:
+		if item[1] in floor_tiles: taken[item[1]]=true
+	var moved: Array=[]
+	for item in placed:
+		if item[1] in floor_tiles: continue
+		var free: Array=floor_tiles.filter(func(tile): return not taken.has(tile))
+		if free.is_empty(): break
+		var to: Vector2i=free.reduce(func(best,tile): return tile if tile.distance_squared_to(item[1])<best.distance_squared_to(item[1]) else best)
+		taken[to]=true
+		item[2].call(to)
+		moved.append({"name":item[0],"from":item[1],"to":to})
+	return moved
+
+## Why a text cannot even be opened as an unfinished design, or "" (T-113). A design that does not start yet may be
+## saved and opened again; the plan only needs a floor it can draw and lists it can edit.
+static func draft_problem(text: String) -> String:
+	var parsed: Dictionary=parse(text)
+	if not parsed.has("error"): return ""
+	if text.length()>MAX_TEXT: return parsed.error
+	var json=JSON.new()
+	if json.parse(text)!=OK: return parsed.error
+	var draft=json.data
+	if not draft is Dictionary or not Units.whole(draft.get("version"),1,1) or not draft.get("site") is Dictionary: return parsed.error
+	for key in ["workers","stations","orders","links"]:
+		if draft.has(key) and (not draft[key] is Array or draft[key].any(func(item): return not item is Dictionary)): return parsed.error
+	var site: Dictionary=draft.site
+	if not Units.whole(site.get("width"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE) or not Units.whole(site.get("height"),Model.MIN_SITE_SIZE,Model.MAX_SITE_SIZE): return parsed.error
+	for key in ["receiving","dispatch"]:
+		if site.has(key) and (not site[key] is Array or site[key].size()!=2): return parsed.error
+	if not site.has("receiving"): return parsed.error
+	if site.has("mask") and (not site.mask is Array or site.mask.size()!=int(site.height) or site.mask.any(func(row): return not row is String or row.length()!=int(site.width))): return parsed.error
+	return ""
+
 ## #148: the author's measured objective (one of the planner's goal presets) and learner hints.
 static func apply_case(model, data: Dictionary) -> String:
 	if data.has("objective"):

@@ -310,7 +310,7 @@ func cancel_and_return():
 	# Setup / import / library dialogs opened from the mode menu.
 	shell.open_title()
 	await settle()
-	for pair in [["Create","Design a site (advanced)"],["Train others","Workshop scenarios"]]:
+	for pair in [["Create","Design a site"],["Train others","Workshop scenarios"]]:
 		var entry: String=pair[1]
 		menu_button(pair[0]).pressed.emit()
 		await settle()

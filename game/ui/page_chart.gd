@@ -81,7 +81,7 @@ static func readings(heading: String, values: Array):
 	return new("readings",heading,{"values":values})
 
 ## The same few measures for up to three answers, side by side. `rows` are {"name","values","shown"}, one value per answer;
-## each row has its own scale. Long answers are shortened here and written in full in the tooltip and the page's text.
+## each row has its own scale, unless `data.most` gives one for all. Long answers are shortened here and written in full in the tooltip and the page's text.
 ## `guessed` is the answer the player expected to be highest in the first row, -1 for none: it gets a frame there.
 static func compare(heading: String, answers: Array, rows: Array, chosen: int, guessed: int=-1):
 	var chart=new("compare",heading,{"answers":answers,"rows":rows,"guessed":guessed})
@@ -497,7 +497,7 @@ func draw_compare() -> void:
 		var row: Dictionary=data.rows[r]
 		var y: float=top()+line_height()*2.1*r
 		write(row.name,Vector2(12.0,y+line_height()*0.7),size.x-24.0,HORIZONTAL_ALIGNMENT_LEFT,UiTheme.INK,UiTheme.heading_font())
-		var most: float=maxf(1.0,row.values.max())
+		var most: float=maxf(1.0,data.get("most",row.values.max()))
 		for i in row.values.size():
 			var x: float=12.0+slot*i
 			var middle: float=y+line_height()*1.45

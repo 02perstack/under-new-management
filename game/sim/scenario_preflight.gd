@@ -8,6 +8,11 @@ const Units=preload("res://game/sim/units.gd")
 
 const GROUPS=["Floor access","Machines","Logistics","Crew and safety","Scenario"]
 const NO_TILE=Vector2i(-1,-1)
+const L=preload("res://game/ui/localization.gd")
+## Parts the rest of a scenario is built on. A fault there is told, and what comes after it waits until it is right.
+const BASE=["version","site","stations","orders","production","products","workers"]
+const BASICS=["name","cash","wip_cap","stock"]
+const MAX_FAULTS=12
 
 static func inspect(text: String) -> Array[Dictionary]:
 	var findings: Array[Dictionary]=[]
@@ -16,10 +21,9 @@ static func inspect(text: String) -> Array[Dictionary]:
 		return findings
 	var result=Scenario.parse(text)
 	if result.has("error"):
-		var target=validation_target(result.error)
-		add(findings,target.group,true,result.error,target.action)
-		var json=JSON.new()
-		if json.parse(text)==OK and json.data is Dictionary: check_partial_geometry(json.data,findings)
+		var draft=JSON.parse_string(text) if JSON.new().parse(text)==OK else null
+		if draft is Dictionary: check_faults(draft,findings)
+		else: fault(findings,result.error)
 		return findings
 	if result.has("model"):
 		var model=result.model
@@ -28,6 +32,44 @@ static func inspect(text: String) -> Array[Dictionary]:
 		check_logistics(model,findings)
 		check_safety(model,findings)
 	return findings
+
+static func fault(findings: Array[Dictionary], message: String) -> void:
+	var target=validation_target(message)
+	add(findings,target.group,true,message,target.action)
+
+## The reader stops at the first fault. To show them all (T-115), each fault is told, its part is left out of a copy or
+## put back to the starting value, and the copy is read again. A part is only blamed when it brings the same fault on its
+## own, so that leaving it out does not make up faults elsewhere.
+## shortcut: after a fault in a BASE part the later parts are not read; go on past those once each part is read on its own.
+static func check_faults(draft: Dictionary, findings: Array[Dictionary]) -> void:
+	var rest: Dictionary=draft.duplicate(true)
+	for moved in Scenario.move_inside(rest):
+		add(findings,"Crew and safety",true,L.f("%s is off the floor, at (%d, %d).",[L.t(moved.name),moved.from.x,moved.from.y]),"people")
+	check_partial_geometry(rest,findings)
+	var fallback: Dictionary=JSON.parse_string(Scenario.template())
+	for round in MAX_FAULTS:
+		var error: String=Scenario.parse(JSON.stringify(rest)).get("error","")
+		if error.is_empty(): return
+		if not findings.any(func(row): return row.text.ends_with(error)): fault(findings,error)
+		var next: Dictionary={}
+		var alone: Dictionary={}
+		for key in rest: if key in BASE+BASICS: alone[key]=rest[key]
+		if Scenario.parse(JSON.stringify(alone)).get("error","")==error:
+			for part in BASICS.map(func(key): return [key])+[BASICS]:
+				var put_back: Dictionary=rest.duplicate(true)
+				for key in part: put_back[key]=fallback[key]
+				if Scenario.parse(JSON.stringify(put_back)).get("error","")==error: continue
+				next=put_back
+				break
+		else:
+			for key in rest:
+				if key in alone or Scenario.parse(JSON.stringify(alone.merged({key:rest[key]}))).get("error","")!=error: continue
+				next=rest.duplicate(true)
+				next.erase(key)
+				next.erase("input_sources") # it names the other parts
+				break
+		if next.is_empty(): return
+		rest=next
 
 static func add(findings: Array[Dictionary], group: String, blocking: bool, text: String, action: String, tile: Vector2i=NO_TILE, index: int=-1) -> void:
 	findings.append({"group":group,"blocking":blocking,"text":text,"action":action,"tile":tile,"index":index})
@@ -46,6 +88,8 @@ static func validation_target(message: String) -> Dictionary:
 		return {"group":"Logistics","action":"receiving"}
 	if "aisle" in text or "zone tiles" in text or "site " in text or "floor tile" in text:
 		return {"group":"Floor access","action":"floor"}
+	if "starting cash" in text or "stock needs" in text or "stock quantities" in text or "run length" in text:
+		return {"group":"Scenario","action":"basics"}
 	if "worker" in text or "availability" in text:
 		return {"group":"Crew and safety","action":"source"}
 	if "order" in text or "component" in text:
@@ -76,7 +120,7 @@ static func check_partial_geometry(draft: Dictionary, findings: Array[Dictionary
 		if links is Array and index<links.size() and links[index] is Dictionary:
 			var link: Dictionary=links[index]
 			var finish=point(link.get("to"))
-			add(findings,"Floor access",true,"Handoff %d · %s" % [index+1,link_error],"links",finish,index)
+			add(findings,"Floor access",true,L.f("Handoff %d · %s",[index+1,L.dynamic(link_error)]),"links",finish,index)
 		model.s.links=[]
 	check_access(model,findings,link_error.is_empty())
 	var racks=draft.get("warehouse",{})
@@ -112,23 +156,23 @@ static func check_access(model, findings: Array[Dictionary], connected_links: bo
 	var blocked_tiles: Dictionary=model.belt_occupancy()
 	for index in model.s.stations.size():
 		var machine: Dictionary=model.s.stations[index]
-		var label: String=model.station_name(machine)
+		var label: String=L.t(model.station_name(machine))
 		var service: Vector2i=model.service_cell(index)
 		for cell in model.station_cells(machine):
 			if not model.floor_has(cell) or cell==entry or cell==exit or blocked_tiles.has(cell):
-				add(findings,"Floor access",true,"%s has an obstructed footprint at (%d, %d)." % [label,cell.x,cell.y],"stations",cell,index)
+				add(findings,"Floor access",true,L.f("%s has an obstructed footprint at (%d, %d).",[label,cell.x,cell.y]),"stations",cell,index)
 				break
 		for cell in model.station_cells(machine): blocked_tiles[cell]=true
 		if not reachable(model,service):
-			add(findings,"Floor access",true,"%s service tile (%d, %d) needs walking access to and from Receiving." % [label,service.x,service.y],"stations",service,index)
+			add(findings,"Floor access",true,L.f("%s service tile (%d, %d) needs walking access to and from Receiving.",[label,service.x,service.y]),"stations",service,index)
 		elif open_neighbours(model,service)<2:
 			add(findings,"Floor access",false,"%s service tile has fewer than two usable exits." % label,"stations",service,index)
 	if exit!=entry and not reachable(model,exit):
-		add(findings,"Floor access",true,"Dispatch needs walking access to and from Receiving.","floor",exit)
+		add(findings,"Floor access",true,L.t("Dispatch needs walking access to and from Receiving."),"floor",exit)
 	for worker in model.s.workers:
 		var start: Vector2i=model.cell_vec(worker.cell)
 		if not reachable(model,start):
-			add(findings,"Crew and safety",true,"%s starts on a tile without walking access to and from Receiving." % worker.name,"source",start)
+			add(findings,"Crew and safety",true,L.f("%s starts on a tile without walking access to and from Receiving.",[worker.name]),"source",start)
 	if not connected_links: return
 	var marked=Zones.tiles(model.s.get("site",{}))
 	var belt_occupancy: Dictionary=model.belt_occupancy()

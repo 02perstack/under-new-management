@@ -80,22 +80,24 @@ func business_by_decision(game) -> void:
 func library_search(game) -> void:
 	game.open_workshop_library()
 	var dialog: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Workshop scenario library").back()
-	var picker: OptionButton=dialog.find_child("CasePicker",true,false)
+	var picker: ItemList=dialog.find_child("CasePicker",true,false)
 	var search: LineEdit=dialog.find_child("CaseSearch",true,false)
 	var role: OptionButton=dialog.find_child("CaseRole",true,false)
 	var all: int=picker.item_count
 	var shown=func(): return " ".join(dialog.find_children("*","Label",true,false).map(func(label): return label.text))
-	check(shown.call().contains("min of running time") and shown.call().contains("Focus: ") and shown.call().contains("For: "),"the card states duration, difficulty, focus and role before launch")
+	check(shown.call().contains("min with a group of up to ") and shown.call().contains("Focus: ") and shown.call().contains("For: "),"the card states duration, difficulty, focus and role before launch")
+	var late: String=range(all).map(func(i): return picker.get_item_text(i)).filter(func(text): return text.begins_with("The late kit\n"))[0]
+	check(all>40 and range(all).all(func(i): return picker.get_item_text(i).count("\n")==1) and late.contains("up to 3 people") and late.contains("30 min · "),"ACC-5745: every case shows its group and planned minutes in the list: "+late)
 	search.text="late kit"
 	search.text_changed.emit(search.text)
-	check(picker.item_count<all and picker.item_count>0 and picker.get_item_text(0)=="The late kit","searching the problem finds the case")
+	check(picker.item_count<all and picker.item_count>0 and picker.get_item_text(0).get_slice("\n",0)=="The late kit","searching the problem finds the case")
 	search.text="zzzz"
 	search.text_changed.emit(search.text)
 	check(picker.item_count==0 and dialog.get_ok_button().disabled,"no match cannot be launched")
 	search.text=""
 	role.select(1+Library.ROLES.find("frontline"))
 	role.item_selected.emit(role.selected)
-	var names: Array=range(picker.item_count).map(func(i): return picker.get_item_text(i))
+	var names: Array=range(picker.item_count).map(func(i): return picker.get_item_text(i).get_slice("\n",0))
 	check(names.has("The fit check") and not names.has("The late kit"),"the role filter keeps only that role's cases")
 	dialog.canceled.emit()
 	var levels: Dictionary={}

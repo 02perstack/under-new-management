@@ -241,6 +241,7 @@ var business_scroll: ScrollContainer
 var business_text: Label
 var next_difficulty: int=1
 var next_company: String=""
+var names_kept: Array=[]  # the shop whose typed names localization.gd holds
 var next_sign: int=0
 var difficulty_button: Button
 ## Buttons whose text carries locale money or a changing value: [button, Callable returning the text, optional tooltip Callable].
@@ -1293,6 +1294,10 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 
 func refresh() -> void:
 	L.today=int(model.calendar_snapshot().day)-1
+	var named: Array=[model.get_instance_id(),model.s.jobs.size(),model.s.workers.size()]
+	if named!=names_kept:
+		names_kept=named
+		L.keep_typed([str(model.s.get("business",{}).get("company","")),str(model.s.get("workplace",{}).get("name",""))]+(model.s.jobs+model.s.workers).map(func(item): return str(item.name)))
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
 	var next_order: int=next_scheduled_order()
@@ -1860,6 +1865,7 @@ func reset_shift(friday: bool) -> void:
 	running=false
 	accumulator=0
 	reset_time_controls()
+	if supplier_picker!=null: supplier_picker.select(0) # T-096: a choice from the last shift would be made already in this one
 	selected_station=-1
 	selected_item=-1
 	selected_worker=-1

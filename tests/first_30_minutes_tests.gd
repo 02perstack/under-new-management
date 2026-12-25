@@ -271,6 +271,26 @@ func clock_words() -> void:
 	check(L.dynamic("Ready at minute 30.",true)=="Ready at minute 30.","a lesson that counts from its own start keeps its minutes")
 	L.select_locale("es")
 	check(L.f("due minute %d",[190]).contains("11:10"),"and in Spanish: "+L.f("due minute %d",[190]))
+	for old in ["T1: arrives 30, unloaded 42 (dwell 12 min), usable at 50, waited for door.","Order 02 Bracket projected at minute 200, due 190","Assembly bench is offline for a scripted outage."]:
+		check(L.dynamic(old)!=old and not L.dynamic(old).contains("arrives") and not L.dynamic(old).contains("projected"),"a line kept in an older save is still Spanish: "+L.dynamic(old))
+	L.select_locale("en")
+	typed_words()
+
+## #1448: a name the player typed, and a length of time, never turn into a clock time.
+func typed_words() -> void:
+	var names: Array=["Lunch at 30m","Minute 45 Snacks","Pedido en el minuto 20"]
+	L.keep_typed(names+["Mara"])
+	check(L.typed_names==names,"only names that read like a moment are held: %s" % [L.typed_names])
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		for name in names:
+			var filled: String=L.f("Order %02d · %s · due minute %d",[2,name,190])
+			check(filled.contains(name) and filled.contains("11:10"),"%s: a typed name stays in a template: %s" % [locale,filled])
+			var logged: String=L.dynamic("%s · due minute 190" % name)
+			check(logged.contains(name) and logged.contains("11:10"),"%s: and in a line of the log: %s" % [locale,logged])
+		for length in ["Repair takes 25m.","Paid break · 12m","30m learner · 30m mentors","1h 5m"]:
+			check(not L.dynamic(length).contains(":"),"%s: a length stays a length: %s" % [locale,L.dynamic(length)])
+	L.keep_typed([])
 	L.select_locale("en")
 
 ## G-027.

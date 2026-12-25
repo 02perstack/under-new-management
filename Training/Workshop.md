@@ -71,7 +71,7 @@ Record whether learners connect the delivery outcome to both material and labour
 
 ## Sandbox traffic and access exercise
 
-1. Open **Create → Design a site (advanced)**. Mark a storage area, a handoff area and a walking aisle. Identify one place where someone carrying a batch may meet another worker. The zone marks describe the intended use of the floor.
+1. Open **Create → Design a site**. Mark a storage area, a handoff area and a walking aisle. Identify one place where someone carrying a batch may meet another worker. The zone marks describe the intended use of the floor.
 2. Open **Study traffic** and run 120 simulated minutes. Select a shared-route or overlap tile. Record loaded and unladen steps, how many people occupied the tile at once, and any opposing crossings.
 3. Close the study, move one station in **Machines**, and rerun the same duration. Compare the traffic counts and check the detour to that station in **Check clearance**. Record whether the change moved a problem to another aisle.
 4. Start the revised scenario and compare delivery and travel with the original layout in a separate run. Explain where the layout helped, which commitments changed, and what measurements you would take on a real shop floor.

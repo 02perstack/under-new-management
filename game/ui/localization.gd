@@ -230,6 +230,8 @@ static func hours(shown: String, english: String) -> String:
 
 ## G-037: the calendar day on screen, set by main.gd. A time on another day names its weekday.
 static var today: int=0
+## Names in this shop that read like a moment, kept as typed; set by main.gd.
+static var typed_names: Array=[]
 static var moment_pattern: RegEx
 static var moment_pattern_es: RegEx
 
@@ -243,13 +245,31 @@ static func clock(minute: int) -> String:
 ## G-037: composed text writes a moment as "minute 190" or "due 190m"; the player reads it as a time on the shift clock.
 ## The English text says which numbers are moments: lengths, "minute 3 of 60" and the periods in the books keep their minutes.
 ## shortcut: reads finished text, so a new way to write a moment needs adding here, and a translation pack keeps its minutes.
-static func clocks(shown: String, english: String) -> String:
+## What a player typed stays as typed: `names`, and the names in this shop that look like a moment, are held out (#1448).
+static func clocks(shown: String, english: String, names: Array=[]) -> String:
+	if not has_moment(english): return shown
+	var held: Array=(names+typed_names).filter(func(name): return english.contains(name))
+	for index in held.size():
+		shown=shown.replace(held[index],char(0xE000+index))
+		english=english.replace(held[index],char(0xE000+index))
+	shown=clock_times(shown,english)
+	for index in held.size(): shown=shown.replace(char(0xE000+index),held[index])
+	return shown
+
+static func has_moment(text: String) -> bool:
 	if moment_pattern==null:
 		moment_pattern=RegEx.create_from_string("(?im)\\bminute (\\d+)\\b(?! of \\d)(?:(?: to |–|-)(?:minute )?(\\d+)\\b(?!%| ?min| ?m\\b))?"
 			+"|(?:(?<!slows )\\bat|\\bdue|\\buntil|\\bsince|\\bETA|\\bfinishe[sd]|\\b(?:check|verify|service|scheduled|booked) from) (\\d+)m\\b(?! (?:into|earlier|after|before|late|later|per|of|ago)\\b)(?: to (\\d+)m\\b)?"
 			+"|\\b(\\d+)m–(\\d+)m\\b|^(\\d+)m(?= {3}| ·)")
 		moment_pattern_es=RegEx.create_from_string("(?i)\\b(en el min(?:uto)?|el min(?:uto)?|al min(?:uto)?|del min(?:uto)?|minuto) (\\d+)\\b(?! de \\d)(?:( al? |–|-)(?:minuto )?(\\d+)\\b(?!%| ?min| ?m\\b))?"
 			+"|(?:\\b(para los|en los|a los|en|de|a|desde|hasta|para) )?\\b(\\d+) ?(?:min|m)\\b|(?:\\b(de) )?\\b(\\d+)(?=(?:–| a )\\d+ ?(?:min|m)\\b)")
+	return moment_pattern.search(text)!=null
+
+## The names a player typed for this shop. Hardly any holds a moment, so the list is nearly always empty.
+static func keep_typed(names: Array) -> void:
+	typed_names=names.filter(func(name): return has_moment(name) or moment_pattern_es.search(name)!=null)
+
+static func clock_times(shown: String, english: String) -> String:
 	var moments: Array[RegExMatch]=moment_pattern.search_all(english)
 	if moments.is_empty(): return shown
 	if TranslationServer.get_locale().begins_with("en"): # also "en_US", before a language is chosen
@@ -310,7 +330,9 @@ static func t(english: String) -> String:
 static func f(template: String, values) -> String:
 	var entry=numbered_entry(template)
 	var english: String=template % values
-	return show(hours(clocks(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),english),english))
+	# A text that goes in finished is a name, or was translated on its own, so only the template and its numbers are read.
+	var names: Array=(values if values is Array else [values]).filter(func(value): return value is String and has_moment(value)) if has_moment(english) else []
+	return show(hours(clocks(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),english,names),english))
 
 static func numbered_entry(template: String) -> Dictionary:
 	if locale_packs.is_empty(): return {}

@@ -6,6 +6,8 @@ const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const TranslationUi=preload("res://game/ui/translation_pack_ui.gd")
 const BrandPack=preload("res://game/ui/brand_pack.gd")
 const WorkshopSession=preload("res://game/ui/workshop_session_ui.gd")
+const FirstSession=preload("res://game/ui/first_session_ui.gd")
+const DeliveryRequest=preload("res://game/ui/delivery_request_ui.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 ## Settings note on what the Spanish translation covers (ACC-030); kept in step with ACC-022/030.
@@ -493,14 +495,16 @@ func open_door(id: String) -> void:
 			add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
+			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
 			add_mode("Run a workshop","One case, its objectives and a timer.",func(): WorkshopSession.open(game))
+			add_mode("One request, three levels","Decide on one customer's request as supervisor, plant manager and chief executive.",func(): DeliveryRequest.open(game))
 			add_mode("Learner record","The lessons and cases finished on this device, with a completion record to print.",func(): open_learning(func(_game): game.report_dialogs.show_learner_record(),"Train others"))
 			add_mode("Cohort and course view (instructor)","Import learners' records, then see results, completion records and the hazard report.",func(): open_learning(func(_game): game.report_dialogs.show_cohort_view(),"Train others"))
 			add_mode("Team results (class comparison)","Compare the result files of several teams.",func(): open_learning(func(_game): game.report_dialogs.show_team_results(),"Train others"))
 		"Create":
-			add_mode("Design a site (advanced)","Set the floor shape, machines and routes.",game.open_site_setup)
-			add_mode("Scenario packs (advanced)","Import a data-only pack in the workshop library.",game.open_workshop_library)
+			add_mode("Design a site","Set the floor shape, machines and routes.",game.open_site_setup)
+			add_mode("Scenario packs","Add cases that somebody else made, or remove them.",game.open_workshop_library)
 			add_mode("Make a campaign","Put your own scenarios in an order and play them one after another.",game.open_campaign_builder)
 			add_mode("Brand pack","Show a training provider's name and logo.",func(): BrandPack.open(game))
 
@@ -864,7 +868,8 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew"}
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
+		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)
 	var colour=UiTheme.PAPER

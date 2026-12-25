@@ -27,6 +27,8 @@ func the_record(game, entry: Dictionary, good: int, bad: int) -> void:
 	Ui.show_case(game,str(entry.id))
 	check(Record.new().load_record().is_empty() and not FileAccess.file_exists("user://learner_record.json"),"reading a lesson saves nothing")
 	link(game,str(entry.responses[bad].label)).pressed.emit()
+	check(not FileAccess.file_exists("user://learner_record.json"),"the choice is kept only with the cost the learner names")
+	link(game,str(entry.responses[bad].cost)).pressed.emit()
 	var record=Record.new()
 	check(record.load_record().is_empty() and record.data.attempts.size()==1,"one press saves one answer")
 	var a: Dictionary=record.data.attempts[0]
@@ -38,14 +40,16 @@ func the_record(game, entry: Dictionary, good: int, bad: int) -> void:
 	check(record.data.attempts.size()==1,"showing the result again saves nothing more")
 	link(game,L.t("Try another response")).pressed.emit()
 	link(game,str(entry.responses[good].label)).pressed.emit()
+	link(game,str(entry.responses[bad].cost)).pressed.emit()
+	check(game.report_text.text.contains("You expected another cost. It is this one: %s" % entry.responses[good].cost),"a wrong cost is put right")
 	record.load_record()
-	check(record.data.attempts.size()==2 and record.data.attempts[1].hazard.defensible,"another answer is kept beside the first")
+	check(record.data.attempts.size()==2 and record.data.attempts[1].hazard.defensible and record.data.attempts[1].hazard.cost_named==false,"another answer is kept beside the first")
 	check(Cohort.cohort([record.data]).rows.is_empty(),"the scored cohort view does not list hazard answers as unassessed cases")
 	var page: Dictionary=Record.completion_record(record.data)
 	check(page.text.contains("0 completed attempts") and page.text.contains("%s: first answer not defensible, 2 answers in all" % entry.title) and page.html.contains("Hazard lessons answered"),"the completion record lists hazard lessons apart from finished cases")
 	game.report_dialogs.show_learner_record()
 	check(game.report_text.text.contains("%s: %s. Not defensible" % [entry.title,entry.responses[bad].label]),"the learner record page shows the answer")
-	for broken in [{},{"lesson":"x","title":"x","response":"x","label":"x"},{"lesson":"x","title":"x","response":"x","label":"x","defensible":"yes"},{"lesson":"x","title":"","response":"x","label":"x","defensible":true},{"lesson":"x","title":"x".repeat(401),"response":"x","label":"x","defensible":true}]:
+	for broken in [{},{"lesson":"x","title":"x","response":"x","label":"x"},{"lesson":"x","title":"x","response":"x","label":"x","defensible":"yes"},{"lesson":"x","title":"x","response":"x","label":"x","defensible":true,"cost_named":"no"},{"lesson":"x","title":"","response":"x","label":"x","defensible":true},{"lesson":"x","title":"x".repeat(401),"response":"x","label":"x","defensible":true}]:
 		var bad_file: Dictionary=record.data.duplicate(true)
 		bad_file.attempts[0].hazard=broken
 		check(Record.validate(bad_file)=="bad hazard answer","an imported record with a broken answer is refused: %s" % str(broken).left(60))
@@ -59,6 +63,14 @@ func the_report(game, entry: Dictionary, good: int, bad: int, cases: Array) -> v
 	var page: Dictionary=Results.report(records,cases,"North & Sons",{"name":"Safe <Co>","logo":"QUJD"})
 	check(page.html.contains("North &amp; Sons") and page.html.contains("Safe &lt;Co&gt;") and page.html.contains("base64,QUJD") and page.html.contains("&lt;b&gt;Cy&lt;/b&gt;") and not page.html.contains("<b>Cy"),"the page names the client and provider, and typed names cannot add markup")
 	for shown in [page.text,page.html.xml_unescape()]: check(shown.contains(Results.LIMITS) and shown.contains("not reviewed by a qualified person"),"the report says what it does not prove and that the lessons are unreviewed")
+	# T-082: two of three responses are defensible, so a guess is not counted unless its cost was named too.
+	var guessed: Dictionary=learner("d4","Dee",entry,[])
+	guessed.attempts=[Results.attempt(entry,entry.responses[good],false)]
+	var blind: Dictionary=Results.by_lesson(Results.rows([guessed]),cases)[0]
+	check(blind.first==0 and blind.any==0 and blind.wrong.is_empty() and Results.csv([guessed],cases).contains("Defensible, but its cost was not named"),"a defensible pick whose cost was not named is reported as that: %s" % blind)
+	var old: Dictionary=learner("e5","Eli",entry,[good])
+	old.attempts[0].hazard.erase("cost_named")
+	check(Record.validate(old)!="bad hazard answer" and Results.by_lesson(Results.rows([old]),cases)[0].first==1,"an answer kept before that question still counts")
 	var csv: String=Results.csv(records,cases,"North")
 	check(csv.split("\n",false).size()==5 and csv.contains("North,'=1+1,b2,"),"the spreadsheet has every answer once, and a name cannot run as a formula")
 	check(Results.report([],cases).text.contains("No hazard lesson answers are recorded yet.") and Results.report([],cases).empty,"an empty group says so")

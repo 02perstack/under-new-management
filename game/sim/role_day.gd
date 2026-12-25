@@ -525,6 +525,8 @@ static func say(entry, also: Array, values: Dictionary, spanish: bool) -> String
 	var lines: Array=[text(entry,spanish)]
 	for line in also: if _in_range(line,int(values.get(line.fact,0))): lines.append(text(line,spanish))
 	var said: String=" ".join(lines)
+	for form in RegEx.create_from_string("\\{(\\w+)\\|([^|}]*)\\|([^}]*)\\}").search_all(said): # {sent|order has|orders have}: the words for one, and for any other number
+		said=said.replace(form.get_string(),form.get_string(2 if int(values.get(form.get_string(1),0))==1 else 3))
 	for key in values: said=said.replace("{%s}" % key,_number(values[key],spanish))
 	return said
 
