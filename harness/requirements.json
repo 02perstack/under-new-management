@@ -29765,5 +29765,238 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5740",
+    "description": "A role day opens with its goals, shows the story above the choices with the faces of the people in it, and its result begins with the explanation (T-070 to T-075)",
+    "acceptance": "role_day_screen_tests.gd: the opening page lists the day's goals; the way out is not among the answers; every named person with a portrait is shown and the page says what each does that day; the explanation stands before the list of choices; counts are written in words with proper plurals, in English and Spanish.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd",
+      "game/ui/role_day_ui.gd"
+    ],
+    "tests": [
+      "tests/role_day_screen_tests.gd",
+      "tests/dilemma_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5741",
+    "description": "A hazard lesson says in words what each answer leads to, calls its figures an illustration, and asks for the cost of the chosen answer (T-080 to T-083)",
+    "acceptance": "plant_hazard_lesson_tests.gd: every answer that is not defensible has an outcome in English and Spanish, the figures are called an illustration, and hearing protection and masks read as right for today but not as the answer. hazard_results_tests.gd: a defensible pick whose cost was not named is reported apart, and answers kept before that question still count. The wording is not reviewed by a safety professional.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "Training/plant-hazards/plant-hazard-cases.json",
+      "game/sim/hazard_results.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/plant_hazard_ui.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd",
+      "tests/hazard_results_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5742",
+    "description": "The hazard lessons are listed under five topics with what is done, the sources stand at the end, and the follow-up answer waits behind a button (T-085, T-086)",
+    "acceptance": "plant_hazard_lesson_tests.gd: every lesson is in one of the five topics, a finished lesson is marked, the opening has no source line, and the follow-up answer is hidden until its button is pressed.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd"
+    ],
+    "tests": [
+      "tests/plant_hazard_lesson_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5743",
+    "description": "The 3D view of a hazard lesson asks where the danger is and answers a click (T-084)",
+    "acceptance": "lesson_3d_tests.gd: each of the 14 models has a marked place inside the model, a click on it tells what the lesson says about it, a click beside it says so, and a button shows it without a mouse. The marked places are not reviewed by a safety professional.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/plant_hazard_ui.gd",
+      "game/ui/workshop_3d.gd"
+    ],
+    "tests": [
+      "tests/lesson_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5744",
+    "description": "Train others opens with a page for a first session (T-090)",
+    "acceptance": "title_doors_tests.gd: Run your first session is the first entry of Train others; its page says what is needed, the minutes for each step and where the guide is, opens Run a workshop, and turns the trainer controls on and off.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/first_session_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5745",
+    "description": "The scenario library shows every case with its topic, group size and planned minutes (T-091)",
+    "acceptance": "menu_gap_tests.gd: each entry has a second line with its topic, the largest group and the planned minutes of Training/Workshop.md; search and role still narrow the list.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd",
+      "game/ui/workshop_library.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5746",
+    "description": "One request, three levels has its own entry and compares the choices in tables (T-092)",
+    "acceptance": "delivery_request_tests.gd: Train others offers it by name, and the plant manager, the chief executive and the result page each compare the choices in a table, in English and Spanish.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/delivery_request_ui.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/delivery_request_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5747",
+    "description": "Any case or method lesson can be a workshop session, with a brief that stays one click away and five timed steps that end at the debrief board (T-093 to T-095, T-097)",
+    "acceptance": "workshop_session_tests.gd: every built-in case and every method lesson makes a valid session in both languages; the brief opens with the session and gives the story, the opening facts and the objectives; the steps share all of the time, move on by themselves or by a button without losing time, and the last one opens the debrief board; the session code is explained and the pause button names what it does.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/sim/workshop_session.gd",
+      "game/ui/workshop_session_ui.gd"
+    ],
+    "tests": [
+      "tests/workshop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5748",
+    "description": "A purchase counts as a recorded change, and a shift opens without the last shift's supplier (T-096)",
+    "acceptance": "shift_summary_tests.gd: with only material bought, the report names the supplier, amount and price and does not say that nothing changed; a new shift opens on the first supplier.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shift_summary.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/shift_summary_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5749",
+    "description": "Scoring a run says what each level looks like and asks before saving with blanks; why the obvious move fails is a chart (T-100, T-102)",
+    "acceptance": "learner_record_tests.gd: each criterion shows its three levels and n of 2, and saving with blanks asks first. workshop_guide_tests.gd: the five causes of waiting are bars on one scale, one for each run. The level descriptions have not been tried by trainers.",
+    "release": "v1",
+    "owner": "Learning",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/workshop_guide.gd",
+      "game/ui/page_chart.gd"
+    ],
+    "tests": [
+      "tests/learner_record_tests.gd",
+      "tests/workshop_guide_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5750",
+    "description": "A smaller floor keeps everybody on it, a machine number off the floor is refused, and an unfinished design can be saved (T-112 to T-114)",
+    "acceptance": "site_editor_tests.gd: from 12 by 10 to 9 by 8 the four people and the exit move to free tiles and are named, and the site starts; X 99 is refused with the numbers that fit; the machine list names the process. case_builder_tests.gd: a design that cannot start yet is saved with what is missing, and opens again.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/sim/scenario_io.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/site_editor_tests.gd",
+      "tests/case_builder_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5751",
+    "description": "Preflight lists every blocker it can read, each with a way to it (T-115)",
+    "acceptance": "scenario_preflight_tests.gd: three unrelated faults are listed together with three different actions, a person off the floor is moved from the list, and Review scenario text opens the text.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scenario_preflight.gd",
+      "game/planner/scenario_preflight_dialog.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/scenario_preflight_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5752",
+    "description": "A player's own campaign ends with its totals, and the Create entries are named in plain words (T-116, T-117)",
+    "acceptance": "player_campaign_tests.gd: the last report opens on Campaign finished with the totals and offers to play it again; the campaign has no tags the player did not give. title_doors_tests.gd: the Create entries have different icons and none says advanced.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/player_campaign_ui.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/workshop_library.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/player_campaign_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

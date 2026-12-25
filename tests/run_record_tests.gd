@@ -37,7 +37,7 @@ func run() -> void:
 	scoring.pressed.emit()
 	check(game.report_text.text.contains("pending") and game.report_text.text.contains("never mixed"),"an unassessed run shows pending, not zero")
 	for round in 3: # tap every criterion three times: not assessed -> 0 -> 1 -> 2
-		for c in ["Problem Identification","Evidence Collection","Interpretation","Risk Awareness","Decision Justification","Execution","Measurement","Follow Up","Reflection"]:
+		for c in ["Problem identification","Evidence collection","Interpretation","Risk awareness","Decision justification","Execution","Measurement","Follow-up","Reflection"]:
 			link(game,c).pressed.emit()
 	check(game.report_text.text.contains("Process score: 100/100"),"all criteria at level 2 give a process score of 100")
 	link(game,"Save this assessment").pressed.emit()

@@ -57,8 +57,9 @@ func build() -> void:
 	assert(at.call("CampaignOrder").get_selected_items()[0]==1 and not at.call("MoveDown").disabled)
 	dialog.confirmed.emit()
 	await process_frame
-	var picker: OptionButton=library().find_child("CasePicker",true,false)
-	assert(picker.get_item_text(picker.selected)=="Three floors","The library opens on the new campaign.")
+	var picker: ItemList=library().find_child("CasePicker",true,false)
+	assert(picker.get_item_text(picker.get_selected_items()[0]).get_slice("\n",0)=="Three floors","The library opens on the new campaign.")
+	assert(picker.get_item_text(picker.get_selected_items()[0]).get_slice("\n",1)=="Campaign · 3 scenarios","T-117: a player's campaign has no tags of ours.")
 	assert(Packs.load_installed().packs[1].campaign.stages==["scenario-1","scenario-2","scenario-3"])
 
 func finish() -> void:
@@ -116,7 +117,11 @@ func play() -> String:
 	assert(int(game.model.s.cash)==8500 and game.model.s[Campaign.KEY].history.size()==2)
 	finish()
 	assert(game.report_text.text.contains("Campaign complete. You played all 3 scenarios.") and game.report_text.text.contains("2. My floor: "),game.report_text.text)
-	assert(not (game.session_panels.primary_action.visible and game.session_panels.primary_action.text.begins_with("Continue to")))
+	assert(game.session_panels.primary_action.visible and game.session_panels.primary_action.text=="Play this campaign again")
+	# T-116: the report opens on the end of the campaign, with its totals.
+	var played: Array=game.model.s[Campaign.KEY].history+[Campaign.result(game.model)]
+	var told: String=" ".join(game.report_panel.find_children("*","Label",true,false).filter(func(label): return label.is_visible_in_tree()).map(func(label): return label.text))
+	assert(told.contains("Campaign finished: Three floors") and told.contains("3 scenarios played. %d of %d orders on time in all." % [played.reduce(func(sum,row): return sum+int(row.on_time),0),played.reduce(func(sum,row): return sum+int(row.orders),0)]),told)
 	return exported
 
 func continues(name: String) -> bool:
@@ -256,7 +261,7 @@ func built_in() -> void:
 	var dialog: ConfirmationDialog=library().find_children("*","ConfirmationDialog",true,false)[0]
 	var picker: OptionButton=dialog.find_child("InstalledScenario",true,false)
 	var cases: Array=game.casual_mode.built_in_cases()
-	assert(picker.item_count==cases.size() and cases.size()>=50 and picker.get_item_text(0)=="Small Fabrication Workshop · built in",str(picker.item_count))
+	assert(picker.item_count==cases.size() and cases.size()>=50 and picker.get_item_text(0).get_slice("\n",0)=="Small Fabrication Workshop · built in",str(picker.item_count))
 	for from in range(0,cases.size(),16):
 		var entries: Array=cases.slice(from,from+16).map(func(row): return {"name":str(row[0]),"scenario":JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % row[1]))})
 		if entries.size()<2: entries.append(entries[0])

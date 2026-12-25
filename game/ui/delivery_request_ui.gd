@@ -4,6 +4,8 @@ extends AcceptDialog
 
 const Request=preload("res://game/sim/delivery_request.gd")
 const L=preload("res://game/ui/localization.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const WIDE=820.0
 
 var choices: Dictionary={}
 var advice: Dictionary={} # level -> the date that level advised
@@ -14,7 +16,7 @@ var scroll: ScrollContainer
 static func open(parent: Node) -> void:
 	var dialog=load("res://game/ui/delivery_request_ui.gd").new()
 	parent.add_child(dialog)
-	dialog.popup_centered(Vector2i(720,560))
+	dialog.popup_centered(Vector2i(880,620))
 
 func _init() -> void:
 	name="DeliveryRequest"
@@ -23,7 +25,7 @@ func _init() -> void:
 	visibility_changed.connect(func():
 		if not visible: queue_free())
 	scroll=ScrollContainer.new()
-	scroll.custom_minimum_size=Vector2(680,460)
+	scroll.custom_minimum_size=Vector2(WIDE+20,520)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus=true
 	add_child(scroll)
@@ -35,9 +37,31 @@ func _init() -> void:
 func _say(text: String) -> void:
 	var label:=Label.new()
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x=660
+	label.custom_minimum_size.x=WIDE
 	label.text=text
 	body.add_child(label)
+
+const OUTCOME_HEADS=["Bed rails ready","The clinic pays","Other orders late","Cash and money owed","The clinic afterwards"]
+
+func _figures(result: Dictionary) -> Array:
+	return [L.t("minute %d for minute %d, %s") % [result.rails,result.date,L.t("kept") if result.kept else L.t("missed")],L.money(result.price),str(result.others_late),L.money(result.money),
+		"%s\n%s" % [L.dynamic(result.standing),L.t("%+d%% on later prices") % result.price_percent]]
+
+## Choices one under the other with the same figures in every column (T-092).
+func _table(heads: Array, rows: Array) -> void:
+	var table:=GridContainer.new()
+	table.columns=heads.size()
+	table.add_theme_constant_override("h_separation",12)
+	table.add_theme_constant_override("v_separation",8)
+	body.add_child(table)
+	for at in [heads]+rows:
+		for text in at:
+			var cell:=Label.new()
+			cell.text=text
+			cell.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			cell.custom_minimum_size.x=(WIDE-12.0*heads.size())/heads.size()
+			if is_same(at,heads): cell.add_theme_font_override("font",UiTheme.heading_font())
+			table.add_child(cell)
 
 func _button(text: String, pressed: Callable) -> void:
 	var button:=Button.new()
@@ -106,12 +130,15 @@ func _plant_manager() -> void:
 	var now=Request.play(choices,Request.MEASURE_AT).model
 	for worker in now.s.workers:
 		_say(L.t("%s is busy at minute 20.") % worker.name if worker.job!=-1 else L.t("%s is free at minute 20.") % worker.name)
+	var rows: Array=[]
 	for measure in Request.MEASURES:
-		var parts: Array=[]
+		var row: Array=[_measure_name(measure)]
 		for date in Request.DATES:
 			var result:=Request.outcome({"floor":choices.floor,"measure":measure,"commit":date})
-			parts.append(L.t("date %d → rails %d, other orders late %d") % [date,result.rails,result.others_late])
-		_say("%s: %s" % [_measure_name(measure),"; ".join(parts)])
+			row.append(L.t("ready at minute %d\nother orders late: %d") % [result.rails,result.others_late])
+		rows.append(row)
+	_say(L.t("When the bed rails are ready, for each date you could promise:"))
+	_table([L.t("Your choice")]+Request.DATES.map(func(date): return L.t("Promise minute %d") % date),rows)
 	_say(L.t("Supervisor proposes: \"Give me one more person who can assemble.\""))
 	_say(L.t("Chief executive proposes: \"Start more work now so nobody stands idle.\""))
 	_advice_picker(L.t("Date you recommend to the chief executive:"))
@@ -126,10 +153,7 @@ func _chief_executive() -> void:
 	_say(L.t("Carried forward: the floor works %s; the plant manager chose: %s.") % [_floor_name(choices.floor),_measure_name(choices.measure)])
 	_say(L.t("Advised: supervisor minute %d, plant manager minute %d.") % [advice[0],advice[1]])
 	_say(L.t("The clinic pays $2,350 for minute 130 or $2,100 for minute 150, only if that date is kept. Otherwise it pays the booked $1,900."))
-	for date in Request.DATES:
-		var result:=Request.outcome({"floor":choices.floor,"measure":choices.measure,"commit":date})
-		_say(L.t("%s: rails at minute %d, clinic pays $%d, other orders late %d, cash and money owed $%d, clinic: %s (%+d%% on later prices).") % [
-			_date_name(date),result.rails,result.price,result.others_late,result.money,L.dynamic(result.standing),result.price_percent])
+	_table([L.t("Your answer")]+OUTCOME_HEADS.map(L.t),Request.DATES.map(func(date): return [_date_name(date)]+_figures(Request.outcome({"floor":choices.floor,"measure":choices.measure,"commit":date}))))
 	_say(L.t("These forecasts come from the same simulation and assume nothing else goes wrong."))
 	for date in Request.DATES:
 		_button(_date_name(date),func(): _decide("commit",date))
@@ -151,12 +175,14 @@ func _result() -> void:
 	_say(L.t("Result: %s") % _summary(result))
 	_say(L.t("Change one decision and keep the other two:"))
 	var levels:=[["floor",Request.FLOORS,_floor_name],["measure",Request.MEASURES,_measure_name],["commit",Request.DATES,_date_name]]
+	var rows: Array=[[L.t("What you chose")]+_figures(result)]
 	for entry in levels:
 		for value in entry[1]:
 			if value==choices[entry[0]]: continue
 			var other: Dictionary=choices.duplicate()
 			other[entry[0]]=value
-			_say("• %s: %s" % [entry[2].call(value),_summary(Request.outcome(other))])
+			rows.append([entry[2].call(value)]+_figures(Request.outcome(other)))
+	_table([L.t("Change")]+OUTCOME_HEADS.map(L.t),rows)
 	_say(L.t("At work: before you agree to an earlier date, ask which promises it moves, who is free to help, and what the customer will do if you miss it."))
 	_button(L.t("Start again from the supervisor"),func():
 		choices={}

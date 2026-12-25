@@ -52,16 +52,16 @@
         {
           "id": "protection-only",
           "label": "Issue properly rated hearing protection to everyone at the press and keep it at full rate",
-          "defensible": false,
+          "outcome": {"en": "Someone goes without the ear protection for an hour here and there, and loses hearing over the years. The press still has to be stopped and made quieter, only later.", "es": "Alguien pasa ratos sin la protección y con los años pierde oído. La prensa habrá que pararla igualmente para que haga menos ruido, solo que más tarde."}, "today": true, "defensible": false,
           "pattern": "protection_only",
           "benefit": "Output stays on plan and nothing changes on the floor.",
           "cost": "Exposure continues for everyone, and protection only works if it is worn all the time.",
-          "debrief": "Protection is the last control. Relying on it alone leaves the source running and the exposure unchanged.",
+          "debrief": "Give hearing protection out today: people need it until the noise itself is fixed. But it is the last control. On its own it leaves the source running, and it only works while it is worn.",
           "es": {
             "label": "Dar protección auditiva homologada a todos en la prensa y mantenerla a plena velocidad",
             "benefit": "La producción se mantiene según el plan y nada cambia en la planta.",
             "cost": "La exposición continúa, y la protección solo sirve si se lleva siempre.",
-            "debrief": "La protección es el último control. Confiar solo en ella deja la fuente funcionando y la exposición igual."
+            "debrief": "Reparte hoy la protección auditiva: hace falta hasta que se arregle el ruido. Pero es el último control. Por sí sola deja la fuente en marcha, y solo sirve mientras se lleva puesta."
           },
           "sim": [
             [
@@ -219,16 +219,16 @@
         {
           "id": "masks-only",
           "label": "Issue fitted masks to the operators and keep running large batches on the current process, so no orders slip",
-          "defensible": false,
+          "outcome": {"en": "Someone who worked in the haze becomes ill. The bay is closed while the air is measured, and the audit finds the haze before you do.", "es": "Alguien que trabajaba en la neblina enferma. La zona se cierra mientras se mide el aire, y la auditoría encuentra la neblina antes que tú."}, "today": true, "defensible": false,
           "pattern": "masks_only",
           "benefit": "Output stays high and nothing has to be changed or bought.",
           "cost": "Everyone in the bay breathes the dust, and masks fog up and come off during long runs.",
-          "debrief": "Masks are the last control; relying on them alone leaves the contaminant in the air.",
+          "debrief": "Give the masks out today: people need them until the haze itself is brought down. But masks are the last control. On their own they leave the contaminant in the air.",
           "es": {
             "label": "Dar mascarillas ajustadas a los operarios y seguir con lotes grandes en el proceso actual, para no retrasar pedidos",
             "benefit": "La producción se mantiene alta y no hay que cambiar ni comprar nada.",
             "cost": "Todos en la zona respiran el polvo, y las mascarillas se empañan y se quitan en las tandas largas.",
-            "debrief": "Las mascarillas son el último control; confiar solo en ellas deja el contaminante en el aire."
+            "debrief": "Reparte hoy las mascarillas: hacen falta hasta que se reduzca la neblina. Pero son el último control. Por sí solas dejan el contaminante en el aire."
           },
           "sim": [
             [
@@ -430,7 +430,7 @@
         {
           "id": "use-as-supplied",
           "label": "Use it on Monday as the supplier advises, since the sheet says it is safe for general use",
-          "defensible": false,
+          "outcome": {"en": "Someone on the crew is made ill by the vapour. The room is emptied, the product goes back, and the saving is spent on both.", "es": "El vapor pone enfermo a alguien del equipo. Se desaloja la sala, se devuelve el producto y el ahorro se gasta en las dos cosas."}, "defensible": false,
           "pattern": "use_as_supplied",
           "benefit": "The Monday schedule holds and the saving is kept.",
           "cost": "The crew handles a product whose hazards nobody has assessed, in a room without extraction.",
@@ -556,7 +556,7 @@
         {
           "id": "rest-only",
           "label": "Keep the target, rotate people through the line and offer the sore staff a longer rest",
-          "defensible": false,
+          "outcome": {"en": "One sore shoulder becomes an injury that keeps a person off work for weeks. The station runs short, and its reach still has to be changed.", "es": "Un hombro dolorido acaba en lesión y en semanas de baja. Al puesto le falta gente y el alcance hay que cambiarlo igual."}, "defensible": false,
           "pattern": "rest_only",
           "benefit": "The target stays unchanged and the station keeps running as it does.",
           "cost": "The strain returns each shift because the job itself has not changed.",
@@ -791,14 +791,14 @@
         },
         {
           "id": "push-through",
-          "label": "Keep the schedule, put extra water on the bay and ask the crew to push through the afternoon",
-          "defensible": false,
+          "label": "Keep the schedule, put extra water on the bay and ask the crew to speak up if they feel unwell",
+          "outcome": {"en": "Someone faints in the afternoon. An ambulance comes, work in the shed stops, and the order is late after all.", "es": "Alguien se desmaya por la tarde. Llega una ambulancia, el trabajo en la nave se para y el pedido sale tarde de todos modos."}, "defensible": false,
           "pattern": "push_through",
           "benefit": "The date is met, and nobody has to explain a change to the customer.",
           "cost": "The crew works through the hottest hours, where heat illness is already known to happen.",
           "debrief": "Asking people to push through known heat puts their health on the schedule. That is not a plan.",
           "es": {
-            "label": "Mantener el calendario, poner más agua en la zona y pedir al equipo que aguante el trabajo de la tarde",
+            "label": "Mantener el horario, poner más agua en el muelle y pedir al equipo que avise si alguien se encuentra mal",
             "benefit": "Se cumple la fecha y nadie tiene que explicar un cambio al cliente.",
             "cost": "El equipo trabaja en las horas más calurosas, donde ya se sabe que ocurren golpes de calor.",
             "debrief": "Pedir que se aguante el calor conocido pone la salud de la gente en el calendario. Eso no es un plan."

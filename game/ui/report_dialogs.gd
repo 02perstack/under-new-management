@@ -34,6 +34,7 @@ const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
 const RunRubric=preload("res://game/sim/run_rubric.gd")
 const Scorm=preload("res://game/ui/scorm.gd")
 const HazardReportUi=preload("res://game/ui/hazard_report_ui.gd")
+const HazardResults=preload("res://game/sim/hazard_results.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
 const CohortView=preload("res://game/sim/cohort_view.gd")
 const CalibrationFit=preload("res://game/sim/calibration_fit.gd")
@@ -1137,6 +1138,19 @@ func record_finished_run() -> void:
 		main.model.mark_learner_attempt(shift,recorded_attempt)
 	rubric_levels={}
 
+## What an assessor sees at each level of a criterion (T-100): its name, then 0, 1 and 2. 1 is partly shown and 2 is shown
+## (docs/PASS_MARKS.md). The wording is a draft that no trainer has tried.
+const LEVEL_WORDS={
+	"problem_identification":["Problem identification","Acts without naming a problem.","Names a symptom, such as late orders.","Names the order or process, and since when."],
+	"evidence_collection":["Evidence collection","Looks at nothing before deciding.","Looks at one place or one figure.","Compares two or more sources before deciding."],
+	"interpretation":["Interpretation","Gives no cause.","Gives a cause without evidence.","Links the cause to what was seen, and rules out another."],
+	"risk_awareness":["Risk awareness","Names nothing that could go wrong.","Names a risk in general.","Names who or what is at risk, and how to notice it early."],
+	"decision_justification":["Decision justification","Gives no reason.","Gives the benefit only.","Gives the benefit, the cost and the option that was turned down."],
+	"execution":["Execution","Does not carry out the decision.","Carries out part of it, or late.","Carries it out in time and tells the people it touches."],
+	"measurement":["Measurement","Names no measure.","Names a measure after the result.","Names the measure and the expected figure before the run."],
+	"follow_up":["Follow-up","Stops at the result.","Plans to look again, without a date.","Says who checks what, and when."],
+	"reflection":["Reflection","Repeats what happened.","Says what went well or badly.","Says what to do differently next time, and why."]}
+
 ## #142: the assessor rates the nine criteria (tap to cycle not assessed, 0, 1, 2) and saves; process and outcome stay apart.
 ## shortcut: levels only, no evidence text per criterion; add a text field when assessors need to cite evidence on screen.
 func show_run_scoring() -> void:
@@ -1149,11 +1163,13 @@ func show_run_scoring() -> void:
 	for a in record.data.attempts:
 		if a.attempt_id==recorded_attempt and a.outcome_score!=null: run.outcome={"on_time":a.outcome_score,"orders":100}
 	var result: Dictionary=RunRubric.score(run)
-	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),""]
+	var lines: Array[String]=[L.t("Rate how the learner reasoned, from evidence you saw. The game outcome below is separate and is never mixed in."),L.t("Press a criterion to go from not scored to 0, 1 and 2.")]
 	for c in RunRubric.CRITERIA:
 		var criterion: String=c
-		var level: String=str(rubric_levels[c]) if rubric_levels.has(c) else L.t("not assessed")
-		report_link("%s: %s" % [criterion.replace("_"," ").capitalize(),level],func():
+		var words: Array=LEVEL_WORDS[c]
+		var level: String=L.f("%d of 2",[int(rubric_levels[c])])+"\n"+L.t(words[1+int(rubric_levels[c])]) if rubric_levels.has(c) else L.t("not scored")
+		lines.append("%s\n%s" % [L.t(words[0]),"\n".join(range(3).map(func(step): return "  %d  %s" % [step,L.t(words[1+step])]))])
+		report_link("%s: %s" % [L.t(words[0]),level],func():
 			var next: int=int(rubric_levels[criterion])+1 if rubric_levels.has(criterion) else 0
 			if next>RunRubric.MAX_LEVEL: rubric_levels.erase(criterion)
 			else: rubric_levels[criterion]=next
@@ -1169,10 +1185,14 @@ func show_run_scoring() -> void:
 		var problem: String=record.update_attempt(recorded_attempt,{"evidence":"practice" if kind=="transfer" else "transfer"})
 		if not problem.is_empty(): main.refuse(problem)
 		show_run_scoring())
-	report_link(L.t("Save this assessment to the learner record"),func():
+	var open: int=RunRubric.CRITERIA.size()-rubric_levels.size()
+	var save: Callable=func():
 		var problem: String=record.set_assessment(recorded_attempt,rubric_levels,result)
 		main.answer(problem,L.t("Assessment saved."))
-		show_learner_record())
+		show_learner_record()
+	report_link(L.t("Save this assessment to the learner record")+("" if open==0 else "\n"+L.f("%d not scored",[open])),func():
+		if open==0: save.call()
+		else: main.shell.confirm_discard(L.t("Save this assessment?"),save,L.f("%d of %d criteria are not scored. Without them there is no process score. You can come back and finish it.",[open,RunRubric.CRITERIA.size()])))
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
 ".join(lines)
@@ -1193,7 +1213,7 @@ func show_learner_record() -> void:
 	if record.data.attempts.is_empty(): lines.append("No attempts recorded yet.")
 	for a in record.data.attempts:
 		if a.has("hazard"):
-			lines.append("%s: %s. %s" % [a.hazard.title,a.hazard.label,"Defensible" if a.hazard.defensible else "Not defensible"])
+			lines.append("%s: %s. %s" % [a.hazard.title,a.hazard.label,HazardResults.verdict(a.hazard)])
 			continue
 		if a.has("lesson"):
 			lines.append("%s (%s): %s, %s" % [a.lesson.title,LearnerRecord.LESSON_KINDS[a.lesson.kind],a.lesson.result,str(a.get("finished","")).left(10)])
@@ -1850,7 +1870,9 @@ func show_report() -> void:
 		main.report_links.move_child(step_link,0)
 		if step.earned: main.session_panels.pin_report_action(step_link)
 	if main.session_ended():
-		main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
+		var ending: Array=PlayerCampaignUi.ending(main)
+		if not ending.is_empty(): main.session_panels.shift_verdict(ending[0],ending[1]+"\n"+Insights.verdict(main.model,main.ghost))
+		else: main.session_panels.shift_verdict(L.t("THE BUSINESS HAS FAILED") if failed else Insights.verdict(main.model,main.ghost),"" if failed else Insights.cause(main.model))
 		if not failed: ShiftProblemCard.show(main)
 		Farewell.report(main)
 	fold_tools()

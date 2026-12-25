@@ -95,7 +95,7 @@ func extra() -> void:
 	await open("the problem report",game.shell.open_problem_report)
 	for page in ["open_workplace_import","open_site_setup","open_workshop_library"]: await open(page,Callable(game.casual_mode,page))
 	game.casual_mode.open_workshop_library()
-	var picker: OptionButton=root.find_child("CasePicker",true,false)
+	var picker: ItemList=root.find_child("CasePicker",true,false)
 	for row in picker.item_count:
 		picker.item_selected.emit(row)
 		scan("the workshop library")

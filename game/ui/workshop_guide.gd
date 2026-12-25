@@ -13,6 +13,7 @@ const TRANSFER_HELP={"guidance":{"level":3,"hints":[
 const RUBRIC_VERSION=1
 const JUDGEMENTS=["No facilitator watched","Applied it on their own","Applied it with help","Did not apply it yet"]
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
 const DocumentExchange=preload("res://game/ui/document_exchange.gd")
 const WorkshopUpgradeTrial=preload("res://game/sim/workshop_upgrade_trial.gd")
 const Balance=preload("res://game/sim/economy_balance.gd")
@@ -573,13 +574,23 @@ func open_misconception() -> void:
 	var scroll=ScrollContainer.new()
 	scroll.name="Misconception"
 	scroll.follow_focus=true
-	scroll.custom_minimum_size=Vector2(440,300)
+	scroll.custom_minimum_size=Vector2(860,520)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	dialog.add_child(scroll)
+	var body=VBoxContainer.new()
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	var causes: Array=["Waiting for Cutting","Waiting for Assembly","Waiting for Inspection","Waiting for material","Waiting for a release slot"]
+	var figures: Array=found.rows.map(func(row): return [row.waits.stage[0],row.waits.stage[1],row.waits.stage[2],row.waits.material,row.waits.slot])
+	var bars: Array=range(causes.size()).map(func(cause): return {"name":L.t(causes[cause]),"values":figures.map(func(row): return int(row[cause])),"shown":figures.map(func(row): return L.f("%d min",[int(row[cause])]))})
+	var longest: int=figures.map(func(row): return int(row.max())).max()
+	var chart=PageChart.compare(L.t("How long the orders waited, all orders added together"),found.rows.map(func(row): return L.t(row.label)),bars,-1)
+	chart.data.most=longest # one scale for the five causes, so the longest bar is the real cause
+	body.add_child(chart)
 	var text=Label.new()
 	text.name="Results"
 	text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x=400
+	text.custom_minimum_size.x=820
 	var lines: Array[String]=[L.t("Simulated from the case's starting position. Your factory is not changed."),L.t(found.instinct)]
 	for row in found.rows:
 		lines.append(L.f("%s · %d of %d delivered · %d on time · cash %s · lowest cash %s",[L.t(row.label),row.delivered,row.orders,row.on_time,L.money(row.end_cash),L.money(row.min_cash)]))
@@ -587,9 +598,9 @@ func open_misconception() -> void:
 	lines.append(L.f("Why the instinct failed: %s",L.t(found.why)))
 	lines.append(L.f("What worked instead: %s",L.t(found.worked)))
 	text.text=L.show("\n\n".join(lines))
-	scroll.add_child(text)
+	body.add_child(text)
 	dialog.confirmed.connect(dialog.queue_free)
-	Dialogs.present(game,dialog,Vector2i(480,380))
+	Dialogs.present(game,dialog,Vector2i(900,600))
 
 ## A bounded, same-opening trial. It never adopts a plan or changes the player's factory.
 func open_upgrade_comparison() -> void:

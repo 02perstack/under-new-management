@@ -161,8 +161,8 @@ def journey(player):
     write_json(pack, {'format': 'work-in-motion-content-pack', 'version': 1, 'id': 'smoke-pack', 'name': 'Smoke pack',
                       'scenarios': [{'id': 'rush', 'name': 'Smoke rush', 'scenario': scenario}]})
     player.boot(reload=True)
-    # Train others, Workshop scenarios, then Import scenario pack.
-    player.keys('Tab', 'Tab', 'Tab', 'Enter', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')
+    # Train others, past Run your first session to Workshop scenarios, then Import scenario pack.
+    player.keys('Tab', 'Tab', 'Tab', 'Enter', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')
     player.choose_file(pack)
     player.keys('Enter')  # Install
     player.wait(3000)

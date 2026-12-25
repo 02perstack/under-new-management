@@ -57,6 +57,12 @@ func links() -> void:
 		var node: Node3D=Scene.make(Ui.MODELS[id])
 		check(node!=null and not node.find_children("*","MeshInstance3D",true,false).is_empty(),"%s's model opens" % id)
 		if node!=null: node.free()
+	L.select_locale("es")
+	for id in Ui.MODELS:
+		var bulk: Vector3=Scene.size_of(Ui.MODELS[id])
+		var model:=AABB(Vector3(-bulk.x*0.5,0,-bulk.z*0.5),bulk).grow(0.35)
+		check(Ui.DANGERS.has(id) and Ui.DANGERS[id][0].all(func(box): return model.encloses(box)) and L.has_spanish(Ui.DANGERS[id][1]),"%s has a danger on its model, in both languages" % id)
+	L.select_locale("en")
 	for id in ids: check(Ui.MODELS.has(id)!=(id in WITHOUT),"%s has a model or is listed as having none" % id)
 	for entry in Ui.cases(): check(LegalBasis.unchanged(entry),"%s keeps its recorded sources" % entry.id)
 
@@ -77,6 +83,7 @@ func there_and_back() -> void:
 		check(entry.title in words and entry.situation in words,"the lesson's title and situation are beside it")
 		check(words.any(func(text): return text.contains("Example model: Punch press") and text.contains("Drafts: nobody has reviewed their technical accuracy.")),"it says the model is an example and an unreviewed draft")
 		var back: Button=view.bar.get_child(0)
+		if chosen<0: danger(view)
 		check(back.text=="Back to lesson" and back.has_focus(),"the way back has the focus")
 		var seen: Array=[]
 		for step in 12:
@@ -95,6 +102,25 @@ func there_and_back() -> void:
 		check(link().has_focus(),"the focus is back on the link")
 	Ui.show_case(game,"bullying-report")
 	check(link()==null,"a lesson with no fitting model has no link")
+
+## T-084: the learner finds the danger on the model, with the mouse or with the button.
+func danger(view) -> void:
+	var said:=func() -> String: return view.danger_note.text
+	var click:=func(at: Vector2, to: Vector2) -> void:
+		for down in [true,false]:
+			var event:=InputEventMouseButton.new()
+			event.button_index=MOUSE_BUTTON_LEFT
+			event.pressed=down
+			event.position=at if down else to
+			view._gui_input(event)
+	check(said.call()=="Where is the danger? Click on the model." and not view.danger_shown,"the view asks before it shows")
+	var place: Vector2=view.danger_places()[0].get_center()
+	click.call(place,place+Vector2(40,0))
+	check(not view.danger_shown,"turning the model is no answer")
+	click.call(Vector2(8,view.size.y-8),Vector2(8,view.size.y-8))
+	check(not view.danger_shown and said.call().begins_with("Not there."),"a click beside it says so")
+	click.call(place,place)
+	check(view.danger_shown and said.call().contains("It rattles when the press runs fast"),"a click on the danger tells what the lesson says about it")
 
 ## The model stands still until the player starts it, stops again, and never runs the shift.
 func movement() -> void:

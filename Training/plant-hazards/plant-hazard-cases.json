@@ -58,14 +58,14 @@
     },
     {
      "id": "keep-running",
-     "label": "Log it and keep the machine running to finish the rush order",
-     "defensible": false,
+     "label": "Log it, tell the night operator to keep hands clear, and repair the guard after the rush order",
+     "outcome": {"en": "The night operator's hand is caught behind the guard. The machine is stopped for an investigation, and the rush order does not go out.", "es": "La mano del operador nocturno queda atrapada detrás de la protección. La máquina se para por la investigación y el pedido urgente no sale."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The rush order is not delayed.",
      "cost": "People stay exposed to the same condition for as long as it runs.",
      "debrief": "Logging a concern while the exposure continues records the problem without changing it.",
      "es": {
-      "label": "Anotarlo y seguir produciendo para terminar el pedido urgente",
+      "label": "Anotarlo, avisar al operador nocturno de que no acerque las manos y reparar la protección después del pedido urgente",
       "debrief": "Anotar la preocupación mientras continúa la exposición registra el problema sin cambiarlo.",
       "benefit": "El pedido urgente no se retrasa.",
       "cost": "Las personas siguen expuestas a la misma condición mientras la máquina funcione."
@@ -173,14 +173,14 @@
    "responses": [
     {
      "id": "informal-fix",
-     "label": "Let the helper free it by hand now, while the line is already paused",
-     "defensible": false,
+     "label": "Let the helper free it while the line is paused, with the operator standing at the stop button",
+     "outcome": {"en": "The press moves when the jam comes free, and it injures the helper's hand. The press is out of use for much longer than an hour.", "es": "La prensa se mueve al soltarse el atasco y hiere la mano del ayudante. La prensa queda fuera de uso mucho más de una hora."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The press is back soonest.",
      "cost": "Nobody has confirmed the energy is controlled or who is authorised.",
      "debrief": "A paused line is not the same as an isolated machine.",
      "es": {
-      "label": "Dejar que el ayudante lo libere a mano ahora, que la línea ya está en pausa",
+      "label": "Dejar que el ayudante la libere mientras la línea está en pausa, con el operador junto al botón de parada",
       "debrief": "Una línea en pausa no es lo mismo que una máquina aislada.",
       "benefit": "La prensa vuelve lo antes posible.",
       "cost": "Nadie ha confirmado que la energía esté controlada ni quién está autorizado."
@@ -334,14 +334,14 @@
     },
     {
      "id": "tape-and-continue",
-     "label": "Have an operator tape up the damaged section, check that it still runs and finish the day's work",
-     "defensible": false,
+     "label": "Have an operator tape up the damaged section, check that it still runs and put it on the list to replace",
+     "outcome": {"en": "The tape works loose and someone gets an electric shock. The bench is stopped, and every tool on it has to be checked.", "es": "La cinta se suelta y alguien recibe una descarga eléctrica. El banco se para y hay que revisar todas sus herramientas."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "No bench time is lost today.",
      "cost": "The damage and the register gap both stay.",
      "debrief": "A repair that nobody competent has checked is still a hazard.",
      "es": {
-      "label": "Que un operario envuelva con cinta la parte dañada, compruebe que sigue funcionando y se termine el día",
+      "label": "Pedir a un operador que encinte la parte dañada, compruebe que funciona y la apunte para sustituirla",
       "debrief": "Una reparación que nadie competente ha revisado sigue siendo un peligro.",
       "benefit": "Hoy no se pierde tiempo en el banco.",
       "cost": "Siguen tanto el daño como el hueco en el registro."
@@ -503,14 +503,14 @@
     },
     {
      "id": "remind-people",
-     "label": "Remind everyone to be careful and leave the layout and timing alone",
-     "defensible": false,
+     "label": "Brief drivers and pickers about the crossing, put up a warning sign and watch the figures for a month",
+     "outcome": {"en": "The fourth time it is not a near miss, and a person is under the forklift. Deliveries stop, and the crossing is moved then.", "es": "La cuarta vez ya no es un susto, y hay una persona bajo la carretilla. Las entregas se paran, y el cruce se cambia entonces."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "Nothing changes in operations.",
      "cost": "The exposure and its cause are unchanged.",
      "debrief": "A reminder asks people to compensate for the design.",
      "es": {
-      "label": "Recordar a todos que tengan cuidado, sin cambiar recorridos ni horarios",
+      "label": "Hablar del cruce con conductores y preparadores, poner una señal de aviso y seguir las cifras durante un mes",
       "debrief": "Un recordatorio pide a las personas compensar el diseño.",
       "benefit": "Nada cambia en las operaciones.",
       "cost": "La exposición y su causa siguen igual."
@@ -619,14 +619,14 @@
    "responses": [
     {
      "id": "use-the-ladder",
-     "label": "Use the nearby ladder with a second person holding it, because it is only five minutes",
-     "defensible": false,
+     "label": "Use the nearby ladder with a second person holding it, and plan proper access for the next time",
+     "outcome": {"en": "The ladder slips and the person falls onto the line. The line stops for far longer than a planned job would have taken.", "es": "La escalera resbala y la persona cae sobre la línea. La línea se para mucho más tiempo del que habría llevado un trabajo planificado."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The light is fixed immediately.",
      "cost": "The access is unplanned and nobody has judged it.",
      "debrief": "A sound ladder can suit short, light work, but nobody has checked this ladder or the job. Short does not mean low risk.",
      "es": {
-      "label": "Usar la escalera de al lado con otra persona sujetándola, porque son solo cinco minutos",
+      "label": "Usar la escalera cercana con otra persona sujetándola y preparar un acceso adecuado para la próxima vez",
       "debrief": "Una escalera en buen estado puede servir para un trabajo corto y ligero, pero nadie ha revisado esta escalera ni el trabajo. Corto no significa de bajo riesgo.",
       "benefit": "La luz se arregla de inmediato.",
       "cost": "El acceso no está planificado y nadie lo ha valorado."
@@ -780,14 +780,14 @@
     },
     {
      "id": "volunteer-goes-in",
-     "label": "Let the volunteer go in with a colleague calling to them, to meet the deadline",
-     "defensible": false,
+     "label": "Let the volunteer go in with the rope on, and a colleague at the opening the whole time",
+     "outcome": {"en": "The volunteer collapses in the bad air, and the colleague who climbs in to help collapses too. There is no inspection in two days.", "es": "El voluntario se desploma por el aire en mal estado, y quien entra a ayudar se desploma también. No hay inspección en dos días."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The deadline is met.",
      "cost": "Nobody has checked the space or the volunteer's competence.",
      "debrief": "Willingness is not competence or an entry plan.",
      "es": {
-      "label": "Dejar que el voluntario entre con un compañero hablándole, para cumplir el plazo",
+      "label": "Dejar que el voluntario entre con la cuerda puesta y con un compañero en la abertura todo el tiempo",
       "debrief": "La disposición no es competencia ni un plan de entrada.",
       "benefit": "Se cumple el plazo.",
       "cost": "Nadie ha comprobado el espacio ni la competencia de la persona voluntaria."
@@ -901,14 +901,14 @@
    "responses": [
     {
      "id": "quick-weld",
-     "label": "Let it go ahead as a quick job, with an extinguisher carried over",
-     "defensible": false,
+     "label": "Let it go ahead now, with an extinguisher ready and a colleague watching for sparks",
+     "outcome": {"en": "A spark lands in the packaging next to the solvent. People are burned, and the store is lost.", "es": "Una chispa cae en el embalaje, junto al disolvente. Hay personas quemadas y se pierde el almacén."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The repair is done immediately.",
      "cost": "Fuel and ignition share the same space.",
      "debrief": "A short job is not a controlled one.",
      "es": {
-      "label": "Dejar que siga como trabajo rápido, llevando un extintor hasta allí",
+      "label": "Dejar que se haga ahora, con un extintor preparado y un compañero atento a las chispas",
       "debrief": "Un trabajo corto no es un trabajo controlado.",
       "benefit": "La reparación se hace de inmediato.",
       "cost": "El combustible y la fuente de ignición comparten el mismo espacio."
@@ -1052,14 +1052,14 @@
     },
     {
      "id": "move-it-now",
-     "label": "Move it now to avoid a second delivery fee",
-     "defensible": false,
+     "label": "Move it now, with two people walking ahead to keep the route clear",
+     "outcome": {"en": "The load tips on the borrowed hoist and someone is badly hurt. The new machine is damaged, and the floor is closed.", "es": "La carga vuelca en el polipasto prestado y alguien queda malherido. La máquina nueva queda dañada y la nave se cierra."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The delivery fee is saved.",
      "cost": "The load and route are unchecked while people work nearby.",
      "debrief": "Saving a fee is not a reason to skip the check.",
      "es": {
-      "label": "Moverla ahora para no tener que pagar una segunda entrega",
+      "label": "Moverla ahora, con dos personas delante para despejar el camino",
       "debrief": "Ahorrar una tarifa no justifica omitir la comprobación.",
       "benefit": "Se ahorra el coste de la entrega.",
       "cost": "Nadie ha comprobado la carga ni el recorrido, y hay personas trabajando cerca."
