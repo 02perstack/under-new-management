@@ -164,7 +164,7 @@ func the_new_order() -> void:
 	check(not Progress.milestone(game.model).contains("Read the new order"),"reading it clears the notice")
 	var Save=load("res://game/sim/save_validation.gd")
 	var saved: Dictionary=JSON.parse_string(JSON.stringify(game.model.s))
-	check(Save.check_state(saved) and saved.business.expansion_record.read,"the mark is kept in a save")
+	check(Save.check_state(saved) and saved.business.expansion_record.read,"the mark is kept in a save: "+Save.problem(saved))
 	saved.business.expansion_record.read="yes"
 	check(not Save.check_state(saved),"a damaged mark is refused")
 
