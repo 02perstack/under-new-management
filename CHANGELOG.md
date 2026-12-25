@@ -99,6 +99,9 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Build shows the lowest price on each family and opens cards with price, speed and size. Nothing is in hand until you choose a card, and the bar leaves the floor while you place.
 - While you place, one line says what fits and what it costs, a refusal stays readable, and a wall or machine that lengthens the walk from receiving says so. Build says that it paused the clock and starts it again.
 - In Casual, one count of the challenge's goal drives the ticket, the win and the stars, so late orders earn none. Offers are cards after the first delivery, a late order says where its time went, and a win names the next challenge.
+- Seeds are typed as a number of up to nine digits, and a seeded shift has a goal and stars. Today's challenge shows its goal, your best result today and your days in a row.
+- The Industry Circuit opens on its three districts with what you reached in each, says when a district was missed, and ends with the sum of all three.
+- Sandbox practice has $1,000,000, a shift more for every order and three things to try.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.
