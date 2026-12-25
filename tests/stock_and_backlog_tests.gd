@@ -42,11 +42,11 @@ func later_dates() -> void:
 	model.start_business(1,1,true)
 	var protected: int=int(model.s.business.chapters.current.first_order)
 	check(model.ask_later_date(protected).contains("chapter depends"),"the chapter's order keeps its date")
-	var id: int=-1
-	for job in model.s.jobs:
-		if int(job.id)>protected+1 and str(job.get("customer",""))!="": id=int(job.id)
-	check(id>=0,"the campaign has another customer order")
-	var job: Dictionary=model.s.jobs[id]
+	check(model.ask_later_date(protected+3).contains("no date to move"),"an order without a named customer has nobody to ask")
+	model.s.business.booked_bid=Model.BID_CUSTOMERS[0].duplicate()
+	model.release_booked_bid()
+	var job: Dictionary=model.s.jobs.back()
+	var id: int=int(job.id)
 	job.due=model.shift_limit()+5000
 	check(model.ask_later_date(id).contains("expected on time"),"an order that will be on time needs no new date")
 	job.due=model.s.minute+1
@@ -128,6 +128,13 @@ func nothing_left() -> void:
 		offer.confirmed.emit()
 		check(game.running and game.speed==int(game.speed_picker.get_item_id(game.speed_picker.item_count-1)),"it runs on at the fastest clock")
 	game.running=false
+	await process_frame
+	game.idle_offered_shift=-1
+	game.offer_the_end()
+	check(dialog("NothingLeft")!=null,"the offer is open")
+	model.s.minute=model.shift_limit()
+	game.refresh()
+	check(dialog("NothingLeft")==null,"an unanswered offer goes when the shift ends, so the report can be used")
 	await process_frame
 
 ## G-105.
