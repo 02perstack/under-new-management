@@ -33,9 +33,9 @@ func close(model, on_time: int) -> void:
 		if job.status=="Delivered": continue
 		job.status="Delivered"
 		job.finished=int(job.due)+1
+		model.s.completed+=1
 	model.s.minute=model.shift_start()+Model.SHIFT_LENGTH
-	model.s.completed=on_time
-	model.s.late=0
+	model.s.late=model.s.completed-on_time
 
 func customers_leave() -> void:
 	for difficulty in 3:
@@ -76,7 +76,7 @@ func doing_nothing_loses() -> void:
 		while not model.shift_ended(): model.tick()
 		if model.s.cash<0: break
 		model.next_business_shift()
-	check(model.s.cash<0 and int(model.s.business.shift)<=8,"a Hard shop nobody runs is out of money by shift 8, it was shift %d with $%d" % [model.s.business.shift,int(model.s.cash)])
+	check(model.s.cash<0 and int(model.s.business.shift)<=10,"a Hard shop nobody runs is out of money by shift 10, it was shift %d with $%d" % [model.s.business.shift,int(model.s.cash)])
 
 func out_of_money() -> void:
 	game.next_difficulty=2

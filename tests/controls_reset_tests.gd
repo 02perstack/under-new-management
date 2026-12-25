@@ -13,6 +13,7 @@ func press(code: int) -> void:
 		event.keycode=code
 		event.physical_keycode=code
 		event.pressed=down
+		if down and code==KEY_SPACE: event.unicode=32 # a real key press carries its character
 		root.push_input(event)
 	await process_frame
 
@@ -54,8 +55,10 @@ func run_key(game) -> void:
 	var field:=LineEdit.new()
 	game.ui.add_child(field)
 	field.grab_focus()
+	await process_frame
 	await press(KEY_SPACE)
-	check(not game.running,"Space in a text field types a space")
+	check(not game.running,"Space in a text field does not start the clock")
+	check(field.text==" ","it types a space")
 	field.queue_free()
 	await process_frame
 
@@ -76,9 +79,12 @@ func search(game) -> void:
 		return {} if found.is_empty() else found[0]
 	check(first.call("finance desk").get("caption","")=="Finance desk","the finance desk is found by its name: "+str(first.call("finance desk").get("caption","")))
 	check(first.call("scheduling").get("caption","")=="Scheduling rules","a page that is only in the Menu is found")
-	first.call("finance desk").open.call()
-	for frame in 2: await process_frame
-	check(game.report_panel.visible and game.finance_surface!=null and not game.report_text.text.is_empty(),"and it opens")
+	ActionSearch.go(game,first.call("finance desk"))
+	for frame in 4: await process_frame
+	check(game.finance_desk_button.has_focus(),"it shows the button that opens it")
+	game.finance_desk_button.pressed.emit()
+	await process_frame
+	check(game.report_panel.visible and game.report_text.text.begins_with("FINANCE DESK"),"which opens the desk: "+game.report_text.text.left(60))
 	game.hud.close_panels()
 	var advance: Dictionary=first.call("advance to next shift")
 	check(advance.has("button"),"the desk's own button is found: "+str(advance.get("caption","")))

@@ -40,6 +40,7 @@ func briefing() -> void:
 	game.business_action("next_business_shift") # the industrial chapter
 	keep_all()
 	check(Progress.finale_line(model).contains("last chapter"),"the evening before says the last chapter is next")
+	game.ghost=model.copy_model()
 	game.show_report()
 	check(game.report_text.text.contains("The next shift is the last chapter"),"on the shift report")
 	game.report_back.pressed.emit()
@@ -65,6 +66,7 @@ func ending() -> void:
 	for part in ["THE DISTRICT","YOUR PEOPLE","WHAT YOUR CHOICES DID","THE SHOP","%s left on shift 4." % gone.name,"On the first morning: $9,000"]: check(text.contains(part),"the ending says: "+part)
 	var here: Array=model.s.workers.filter(func(worker): return not worker.has("departed"))
 	check(here.all(func(worker): return text.contains(worker.name)) and game.session_panels.briefing.find_child("Crew",true,false).get_child_count()==here.size(),"everyone who stayed is named and shown")
+	game.ghost=model.copy_model()
 	game.show_report()
 	check(game.report_links.get_children().any(func(link): return link is Button and link.text=="See how the campaign ended"),"the shift report leads back to it")
 	L.select_locale("es")
