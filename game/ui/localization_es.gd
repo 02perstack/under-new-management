@@ -4035,6 +4035,7 @@ const HUD={
 	"Start the day":"Empezar la jornada",
 	"Met: %s":"Cumplido: %s",
 	"Not met: %s":"No cumplido: %s",
+	"Figures and what happened earlier":"Cifras y lo que pasó antes",
 	"Goals, figures and what happened earlier":"Objetivos, cifras y lo que pasó antes",
 	"On the shop floor":"En la planta",
 	"Planning and engineering":"Planificación e ingeniería",

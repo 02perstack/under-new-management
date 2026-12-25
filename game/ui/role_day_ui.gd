@@ -62,8 +62,11 @@ static func show_area(game, area: Array) -> void:
 ## The corner button and Escape lead out of a day, so that leaving never looks like one more answer (T-070). A day opened
 ## from its list already goes back there.
 static func way_out(game, caption: String, to: Callable) -> void:
-	if game.inspector_history.has_entries(game) and (game.inspector_history.entries.back().get("caption","")==caption or game.inspector_history.entries.back().get("page","") in ["ROLE AREA","DILEMMAS"]): return
-	game.inspector_history.push(game,to)
+	var from: String=game.inspector_history.entries.back().get("page","") if game.inspector_history.has_entries(game) else ""
+	if from=="ROLE AREA": return
+	if from!="DILEMMAS":
+		if game.inspector_history.has_entries(game) and game.inspector_history.entries.back().get("caption","")==caption: return
+		game.inspector_history.push(game,to)
 	game.inspector_history.entries.back().caption=caption
 
 static func bullets(lines: Array) -> String:
@@ -114,7 +117,7 @@ static func show_people(game, jobs: Dictionary, names: Array) -> void:
 static var unfolded: bool=false # once opened, the figures stay open from decision to decision
 
 ## What a player may look up while deciding stands folded under the choices, so that the page is the story (T-070).
-static func fold(parent: Control, game, body: String) -> void:
+static func fold(parent: Control, game, body: String, title: String) -> void:
 	var toggle:=Button.new()
 	toggle.name="Fold"
 	toggle.toggle_mode=true
@@ -124,7 +127,7 @@ static func fold(parent: Control, game, body: String) -> void:
 	var set_open=func(open: bool):
 		unfolded=open
 		note.visible=open
-		toggle.text=("- " if open else "+ ")+L.t("Goals, figures and what happened earlier")
+		toggle.text=("- " if open else "+ ")+title
 	toggle.toggled.connect(set_open)
 	toggle.set_pressed_no_signal(unfolded)
 	set_open.call(unfolded)
@@ -204,7 +207,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 	game.inspector_history.guard("" if day.done or picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
-	if not page.call(below).is_empty(): fold(under,game,page.call(below))
+	if not page.call(below).is_empty(): fold(under,game,page.call(below),L.t("Figures and what happened earlier" if dilemma else "Goals, figures and what happened earlier"))
 	if not dilemma: game.session_panels.note(under,L.t("No person who does this job has checked this day."))
 	under.show()
 	game.report_text.set_meta("story",true) # read before choosing, so a small window never folds it away

@@ -47,7 +47,7 @@ static func card(file: String, scenario: Dictionary) -> Dictionary:
 ## The second line of a case in the list. A campaign the player made has no tags of ours (T-117), only its length.
 static func facts(info: Dictionary) -> String:
 	if info.has("stages"): return L.f("Campaign · %d scenarios",[info.stages])
-	return L.f("%d min · up to %d people · %s",[info.minutes,info.group,", ".join(info.focus.map(func(item): return L.t(item)))])
+	return L.f("%d min · up to %d people · %s",[info.minutes,info.group,", ".join(info.focus.slice(0,1).map(func(item): return L.t(item)))]) # the first topic fits one line; all stand below the list
 
 static func summary(info: Dictionary) -> String:
 	if info.has("stages"): return ""
