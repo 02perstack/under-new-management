@@ -12012,7 +12012,7 @@ const MODELS={
 	"Takes work of any weight and length.":"Admite trabajo de cualquier peso y longitud.",
 	"Fits. %s.":"Cabe. %s.","Fits. %s · Enter or click places · R rotates":"Cabe. %s · Intro o clic coloca · R gira","Blocked: %s":"Bloqueado: %s","Click to place":"Haz clic para colocar","%s · %s rotates":"%s · %s gira",
 	"Choose a floor tile.":"Elige una casilla de la planta.","That is outside the building. Choose a floor tile.":"Eso queda fuera del edificio. Elige una casilla de la planta.",
-	"%s · %s a tile. Paint its tiles on the floor, then press Build.":"%s · %s por casilla. Pinta sus casillas en la planta y pulsa Construir.",
+	"%s · %s a tile. Paint its tiles on the floor, then press Build.":"%s · %s por casilla. Pinta casillas y pulsa Construir.",
 	"Paused to build. The clock starts again when you leave Build.":"En pausa para construir. El reloj sigue cuando salgas de Construir.",
 	"Continue to the next shift first, then change the layout.":"Pasa primero al siguiente turno y luego cambia la distribución.","Continue to the next shift first, then start training.":"Pasa primero al siguiente turno y luego empieza la formación.",
 	"The walk from receiving to %s is now %d steps longer.":"El camino de recepción a %s tiene ahora %d pasos más.","Nobody can walk from receiving to %s any more.":"Ya nadie puede ir andando de recepción a %s.","Undo takes it back.":"Deshacer lo revierte.",
