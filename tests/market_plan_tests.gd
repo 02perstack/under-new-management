@@ -157,7 +157,7 @@ func page() -> void:
 		for kind in Pipeline.GROUPS: check(words.contains(L.t(kind.name)) and words.contains(L.t(kind.about)),"%s shows %s" % [locale,kind.name])
 		var scroll: ScrollContainer=game.find_children("*","ScrollContainer",true,false).filter(func(part): return part.is_visible_in_tree() and part.get_window()!=root).back()
 		check(scroll.get_child(0).size.x<=scroll.size.x+1,"%s: nothing runs out of the page sideways: %s in %s" % [locale,scroll.get_child(0).size,scroll.size])
-		check(words.contains(L.money(Plan.DEVELOP_COST)),"%s: amounts are written the way the language does" % locale)
+		check(words.contains(L.money(Plan.SUPPORT_COST)+" "),"%s: amounts are written the way the language does" % locale)
 		if locale=="en":
 			await press(game,L.f("Search among them: %s",[L.t("Public buyers")]))
 			await press(game,L.f("%s to them: %s",[L.t("Small campaign"),"$120"]))
