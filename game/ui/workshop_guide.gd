@@ -238,7 +238,7 @@ func append_shift_debrief(lines: Array[String]) -> void:
 	lines.append(L.f("The decision: %s",L.t(track.decision)))
 	lines.append(L.f("Evidence that was there to find: %s",L.t(track.evidence)))
 	for line in history_lines(track): lines.append(line)
-	if index<Track.FILES.size(): game.report_link(L.f("Continue to shift %d",index+1),func(): start_next_shift(false))
+	if index<Track.FILES.size(): game.report_link(L.f("Continue to shift %d",index+1),func(): start_next_shift(false)).set_meta("lead",true)
 	else: lines.append(L.t("That was the last shift. Finishing the three shifts is not proof that you can do this at work."))
 	game.report_link(L.t("Try this shift again"),func():
 		var data: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(Track.path(index)))
@@ -512,7 +512,10 @@ func open_rubric() -> void:
 
 func append_first_shift_debrief(lines: Array[String], exercise: Dictionary) -> void:
 	if game.shell.guide_step<4 or game.ghost==null or game.model.s.minute!=game.ghost.s.minute: return
-	var observation="Layout result · %d tiles walked versus %d in Ghost." % [game.model.s.travel,game.ghost.s.travel]
+	var observation: String=game.shell.assembly_gain()
+	# T-003: before the end the faster crew has often walked further, because it is already carrying the next order.
+	if game.session_ended(): observation+="\n"+L.f("Layout result · %d tiles walked versus %d in Ghost.",[game.model.s.travel,game.ghost.s.travel])
+	elif game.model.s.travel>game.ghost.s.travel: observation+="\n"+L.t("Your crew has walked further so far, because it is already carrying the next order.")
 	if exercise.notes.has("prediction"): observation+="\nPrediction · "+exercise.notes.prediction
 	if exercise.notes.has("debrief"): observation+="\nDebrief · "+exercise.notes.debrief
 	lines.push_front(observation)
@@ -680,11 +683,11 @@ func open_changeover_practice(parent: Node) -> void:
 		var outcome: String=L.t("Objective met") if assessment.status=="met" else L.t("Objective not met")
 		var lines: Array[String]=[L.f("Schedule assessment: %s",outcome),L.t(assessment.option)]
 		var batch_names: Dictionary={"long-a":L.t("First thick-sheet batch"),"urgent":L.t("Urgent thin-sheet batch"),"long-b":L.t("Second thick-sheet batch")}
-		lines.append(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
+		lines.append(L.f("Urgent batch: finishes at minute %d (due minute %d; stopped-setup baseline minute %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
 		lines.append(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[e.machine_minutes,e.baseline_machine_minutes,e.person_minutes,e.baseline_person_minutes]))
 		lines.append(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[e.setup_minutes,e.external_person_minutes]))
 		for row in e.rows:
-			lines.append(L.f("%s: start %d, run %d, finish %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
+			lines.append(L.f("%s: start minute %d, run %d min, finish minute %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
 			if row.external_preparation!=null:
 				lines.append(L.f("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
 		lines.append(L.t("Person-time is moved, not removed. If qualified preparation cannot be completed, this saving is not guaranteed."))

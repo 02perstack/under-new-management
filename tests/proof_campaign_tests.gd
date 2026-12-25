@@ -402,10 +402,7 @@ func tutorial_ghost_step() -> void:
 	await settle()
 	game.selected_station=1
 	await settle()
-	check(shell.guide_step==1 or shell.guide_step==0,"guide begins")
-	game.fork_baseline()
-	await settle()
-	check(shell.guide_step==2,"baseline captured")
+	check(shell.guide_step==2 and game.ghost!=null,"the guide begins with the Ghost saved")
 	game.inspect_order(0)
 	game.inspect_queue(0)
 	await settle()
@@ -427,7 +424,7 @@ func tutorial_ghost_step() -> void:
 	check(shell.guide_step==4,"order and queue reports still cannot complete the Ghost step")
 	game.show_report()
 	await settle()
-	check(shell.guide_step==5 and shell.guide_replay.visible,"only the Review comparison completes the tutorial")
+	check(shell.guide_step==5 and shell.guide_replay.visible,"only the comparison completes the tutorial")
 
 ## MF-036: fabrication, electrical assembly and heavy equipment run on one parser, model and editor
 ## and flow differently because their parts, processes and loads differ.

@@ -16,11 +16,11 @@ const BUBBLE_WIDTH=250.0
 ## target: machine (any), station:<name>, button:<toolbar text>, none. `say` is the instruction, `done` the confirmation.
 const STEPS=[
 	{"target":"station:Cutting","say":"Click a machine to see how it is doing. Start with Cutting.","done":"Good. That card tells you how a machine is doing."},
-	{"target":"button:Fork baseline","say":"Save a copy to compare against, so you can see what your change does.","done":"Copy saved. Anything you change now is compared against it."},
-	{"target":"station:Assembly","say":"Click Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.","done":"Moved. Shorter walks should help."},
-	{"target":"button:Run","say":"Press Run and watch both plans make the first enclosure.","done":"Both plans have run."},
-	{"target":"button:Business","say":"Open Business, then Review, to compare the two plans.","done":"That is the comparison. Well done."},
-	{"target":"none","say":"First Shift complete. Press Run to see how many orders each plan delivers on time.","done":""},
+	{"target":"none","say":"","done":""}, # saving the copy by hand (G-021); the numbers stay, because saves hold them
+	{"target":"station:Assembly","say":"Click Assembly, press Move, then pick the taped tile closer to Cutting.","done":"Moved. Shorter walks should help."},
+	{"target":"button:Run","say":"Press Run and watch the first enclosure being made.","done":"Your first enclosure is assembled."},
+	{"target":"button:Compare","say":"See what your move changed.","done":"That is the comparison. Well done."},
+	{"target":"button:Run","say":"Lesson done. Now press Run to finish the shift.","done":""},
 ]
 
 var main
@@ -69,10 +69,12 @@ func speech() -> String:
 	if not active(): return ""
 	# The plans are already running: there is nothing to press, and the card says what to watch.
 	if main.running and main.shell.guide_step in [3,5]: return ""
-	if main.shell.guide_step==5 and main.report_dialogs.onward().get("earned",false) and not confirming(): return main.shell.shift_answer("First Shift complete. You kept %d promises and the saved copy kept %d. Press Review for the next step.")
+	if main.shell.guide_step==5 and main.report_dialogs.onward().get("earned",false) and not confirming(): return main.shell.shift_answer("First Shift complete. You kept %d promises and the Ghost kept %d. Press Report for the next step.")
 	if main.shell.guide_step==5 and main.session_ended() and not confirming(): return L.t("First Shift complete. Did shorter walking improve delivery? Try another layout to find out.")
 	if confirming(): return L.t(confirm_text)
-	if on_card(): return L.t("Now press the four-arrow icon on this card to move Assembly.")
+	if main.shell.assembly_busy(): return "" if main.running else L.t("Assembly is busy. Press Run, and pause when it is free.")
+	if main.shell.extra_order_open(): return L.t("Your call: take the extra order, or say no. The card on the left has the details.")
+	if on_card(): return L.t("Now press Move on this card.")
 	if placing(): return L.t("Now click the taped tile, closer to Cutting.")
 	return L.t(step().say)
 
@@ -84,13 +86,12 @@ func placing() -> bool: return holds_assembly() and main.moving
 
 func on_card() -> bool: return holds_assembly() and not main.moving and main.hud.move_action().is_visible_in_tree()
 
-## The real HUD control a step points at: Run, the Business desk button, or the card's save-a-copy button
-## (the toolbar's own Fork baseline now lives inside the Business desk).
+## The real HUD control a step points at: Run, or the guide card's button that opens the comparison.
 func button_named(text: String) -> Button:
 	match text:
 		"Run": return main.play_button
-		"Business": return main.optional_toolbar[0]
-		"Fork baseline": return main.shell.guide_baseline
+		"Compare": return main.shell.guide_compare
+		"Take": return main.shell.guide_take
 		"Relocate": return main.hud.move_action()
 	return null
 
@@ -103,7 +104,7 @@ func station_index(name: String) -> int:
 ## null, card: the card a button stands on}.
 func target() -> Dictionary:
 	if not active(): return {"kind":"none"}
-	var spec: String="button:Relocate" if on_card() else step().target
+	var spec: String="button:Run" if main.shell.assembly_busy() else "button:Take" if main.shell.extra_order_open() else "button:Relocate" if on_card() else step().target
 	if placing() and move_tile().x>=0:
 		var middle: Vector2=main.floor_camera.iso(Vector2(move_tile()))
 		return {"kind":"tile","tile":move_tile(),"rect":Rect2(middle-Vector2(32,16)*main.zoom,Vector2(64,32)*main.zoom)}
@@ -160,7 +161,8 @@ func draw() -> void:
 		# A card lies over the floor and would hide marks behind it; there the button itself is orange.
 		if not aim.has("card"):
 			if aim.kind!="tile": draw_outline(aim.rect)
-			draw_arrow(aim.rect,bob)
+			# G-028: over a button at the top of the window the arrow would be cut off; the bubble's tail points at it.
+			if aim.rect.position.y>=44.0: draw_arrow(aim.rect,bob)
 		if aim.has("name"): draw_name(aim.rect,aim.name)
 		if aim.has("tile") and aim.tile.x>=0: draw_tile(aim.tile)
 	draw_bubble(aim)

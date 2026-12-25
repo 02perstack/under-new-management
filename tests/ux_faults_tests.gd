@@ -158,10 +158,7 @@ func tutorial(game) -> void:
 		check(finish(plan_entry)==8,"moving Assembly closer to Cutting at %s keeps all eight" % cell)
 	game.selected_station=1
 	await settle()
-	check(game.shell.guide_step==1 and game.shell.guide_baseline.is_visible_in_tree(),"step 2 offers Fork baseline on the card")
-	game.shell.guide_baseline.pressed.emit()
-	await settle()
-	check(game.ghost!=null and game.shell.guide_step==2 and not game.shell.guide_baseline.visible,"the card's button takes the baseline")
+	check(game.shell.guide_step==2 and game.ghost!=null and int(game.ghost.s.minute)==0,"G-021: looking at a machine leads to the move; the Ghost is saved already")
 	game.shell.stop_guide()
 
 func plan(game) -> void:
