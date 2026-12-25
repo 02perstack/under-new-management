@@ -1675,6 +1675,7 @@ const MESSAGES={
 	"%s keeps its %s hold":"tt",
 	"%s scored %s, below the case floor of %s":"tnn",
 	"mean %s is below %s":"nn",
+	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
 }
 
 static var compiled: Array=[]
