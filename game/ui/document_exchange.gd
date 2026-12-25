@@ -52,6 +52,7 @@ func open_desktop(save: bool, filename: String="", text: String="") -> void:
 		dialog.filters=PackedStringArray(["*.md ; Text files"])
 	add_child(dialog)
 	if save:
+		dialog.current_dir=OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) # not the folder of the program (T-059)
 		dialog.current_file=filename
 		dialog.file_selected.connect(func(path: String): finish(write_text(path,text)))
 	else:

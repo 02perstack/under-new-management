@@ -450,8 +450,8 @@
           {
             "id": "closed_only",
             "label": {
-              "en": "Report 83% on closed cases only and promise 80%",
-              "es": "Reportar 83% solo en casos cerrados y prometer 80%"
+              "en": "Report 83%, counting closed cases only, and promise the 80%",
+              "es": "Reportar 83%, contando solo los casos cerrados, y prometer el 80%"
             },
             "level": 0,
             "why": {
@@ -462,8 +462,8 @@
           {
             "id": "cohort_with_plan",
             "label": {
-              "en": "Report 75% with open cases counted as misses, and cost the step to 80% before promising it",
-              "es": "Reportar 75% con los casos abiertos contados como incumplimientos, y costear el paso a 80% antes de prometerlo"
+              "en": "Report 75%, count open cases as late, and cost the step to 80% first",
+              "es": "Reportar 75%, contar los casos abiertos como tardíos y costear antes el paso a 80%"
             },
             "level": 2,
             "why": {
@@ -486,8 +486,8 @@
           {
             "id": "promise_95",
             "label": {
-              "en": "Promise 95% now, before costing any extra staff",
-              "es": "Prometer 95% ahora, antes de costear personal extra"
+              "en": "Report 75% and promise 95% now, before costing extra staff",
+              "es": "Reportar 75% y prometer 95% ya, antes de costear personal extra"
             },
             "level": 1,
             "why": {

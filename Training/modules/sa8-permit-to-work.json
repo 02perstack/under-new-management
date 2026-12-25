@@ -217,8 +217,8 @@
 					{
 						"id": "clear",
 						"label": {
-							"en": "Clear the area, then have the named authoriser issue a permit with a fire watch",
-							"es": "Despejar el área y que la persona autorizada emita un permiso con vigilante de incendios"
+							"en": "Clear the area, and have the named authoriser issue a permit and a fire watch",
+							"es": "Despejar el área y pedir permiso y vigilante a la persona autorizada"
 						},
 						"level": 2,
 						"why": {

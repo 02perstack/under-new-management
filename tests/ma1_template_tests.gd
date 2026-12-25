@@ -113,18 +113,25 @@ func run() -> void:
 	await process_frame
 	dialog.find_child("scenario_c1",true,false).pressed.emit()
 	await process_frame
-	check(text_of(dialog).contains("How your plan is scored") and dialog.find_child("SaveWork",true,false)!=null,"the criteria are shown before the player checks")
+	check(not text_of(dialog).contains("How your plan is scored") and dialog.find_child("Goals",true,false)!=null and dialog.find_child("SaveWork",true,false)!=null,"ACC-5722: the goals wait for the first check, so they do not give the plan away")
 	var table=dialog.find_child("Register",true,false)
 	table.state=plan(m,"c1",cheapest)
 	table.check_now()
 	await process_frame
 	check(text_of(dialog).contains("Not met") and text_of(dialog).contains("can kill"),"a failed criterion says why on screen")
+	check(dialog.find_child("InstructorPack",true,false)==null,"ACC-5727: a learner is not offered the answers")
+	game.shell.settings.set_value("gameplay","trainer_controls",true)
+	dialog.find_child("scenario_c1",true,false).pressed.emit()
+	await process_frame
+	check(text_of(dialog).contains("How your plan is scored"),"ACC-5722: after a try the goals stand above the work")
 	var pack: Button=dialog.find_child("InstructorPack",true,false)
 	check(pack!=null and pack.custom_minimum_size.y>=44,"the module screen offers the instructor pack")
 	if pack!=null: pack.pressed.emit()
 	await process_frame
-	var shown: TextEdit=game.find_child("PackText",true,false)
-	check(shown!=null and not shown.editable and shown.text.contains("## Session plan"),"the pack opens and can be read in the game")
+	var shown: RichTextLabel=game.find_child("PackText",true,false)
+	var read: String=shown.get_parsed_text() if shown!=null else ""
+	check(read.contains("Session plan") and not read.contains("##") and not read.contains("**") and not read.contains("_accepts") and shown.text.contains("[url]https://"),"ACC-5727: the pack opens as a page: no raw marks, and links that can be pressed")
+	game.shell.settings.set_value("gameplay","trainer_controls",false)
 	finish()
 
 func finish() -> void:

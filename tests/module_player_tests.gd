@@ -10,6 +10,9 @@ const Player=preload("res://game/ui/module_player.gd")
 const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 
+func text_of(node: Node) -> String:
+	return " ".join(node.find_children("*","Label",true,false).map(func(l): return l.text))
+
 func find(node: Node, node_name: String) -> Node:
 	return node.find_child(node_name,true,false)
 
@@ -69,6 +72,17 @@ func run() -> void:
 	check(Modules.valid_state(model.s) and not model.s.has(Modules.KEY),"an old save with no section is valid and stays without one")
 	# Marking and saving.
 	var wrong: Dictionary=Modules.attempt(model,m,"s1",{"values":{"mtbf":300}},"en")
+	var le2: Dictionary=Module.load_file(Module.DIR+"le2-eight-wastes.json").module
+	var cells: Dictionary={}
+	for k in le2.registers.walk.answer.cells: cells[k]=le2.registers.walk.answer.cells[k].accept[0]
+	var full: Array=le2.registers.walk.answer.rank.accept[0]
+	for slip in ["",cells.keys()[0]]: # one wrong entry, whether the rubric reads it or not, and there is no tick
+		var state: Dictionary={"cells":cells.duplicate(),"order":full.duplicate()}
+		state.cells.erase(slip)
+		var other=Model.new()
+		other.start_business(1)
+		Modules.attempt(other,le2,"s1",{"state":state},"en")
+		check(Modules.book(other,le2.id).attempts[0].metrics.all_right==(slip==""),"ACC-5724: the save knows whether all of a part is right: "+slip)
 	check(wrong.metrics["misconception.average_failed_only"] and wrong.items[0].explain.contains("failed lives only"),"a known slip is named")
 	var right: Dictionary=Modules.attempt(model,m,"s1",{"values":{"mtbf":900}},"en")
 	check(right.metrics["ok.mtbf"] and model.s[Modules.KEY]["framework-example"].attempts.size()==2,"both attempts are saved")
@@ -90,7 +104,7 @@ func run() -> void:
 	game.launch_business(1)
 	for frame in 3: await process_frame
 	CasesUi.show_list(game)
-	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules (draft, not reviewed)")),"the case files link to the module list")
+	check(game.report_links.get_children().any(func(b): return b.text==L.t("Method modules")),"the case files link to the module list")
 	Player.show_list(game)
 	check(game.report_text.text.contains("Research-based, not reviewed by a qualified person") and game.report_links.get_children().size()>=Module.list().size()-1 and not game.report_links.get_children().any(func(b): return b.text.begins_with("FRAMEWORK EXAMPLE")) and not game.report_text.text.contains("FRAMEWORK EXAMPLE"),"the list shows the method modules with their label and not the framework example")
 	var dialog: AcceptDialog=Player.open(game,"framework-example")
@@ -99,7 +113,11 @@ func run() -> void:
 	check(box!=null and find(dialog,"CheckButton").custom_minimum_size.y>=44,"the calculation task has an entry box and a 44-pixel check button")
 	var page: Node=box.get_parent().get_parent()
 	check(find(dialog,"TaskRibbon").get_index()<find(dialog,"TaskCard").get_index() and find(dialog,"TaskCard").get_index()<find(dialog,"CheckButton").get_index(),"ACC-3746: the task leads, then its facts, then the work")
-	check(find(dialog,"InstructorPack").get_index()==page.get_child_count()-1,"ACC-3746: the answers come last")
+	check(find(dialog,"InstructorPack")==null,"ACC-5727: a learner is not offered the answers")
+	check(dialog.title=="Framework example" or not dialog.title.contains("not reviewed"),"ACC-5720: the title carries no label: "+dialog.title)
+	var tab: Button=find(dialog,"scenario_s1")
+	var untried: Texture2D=tab.icon
+	var wide: float=tab.get_combined_minimum_size().x
 	for unread in ["8.000","three hundred"]: # refused with the right form; the attempt is not used up
 		box.text=unread
 		find(dialog,"CheckButton").pressed.emit()
@@ -113,15 +131,25 @@ func run() -> void:
 	await process_frame
 	var text: String=" ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text))
 	check(find(dialog,"Compare_calc")==null,"ACC-4100: one try has nothing to compare")
-	check(find(dialog,"Weakest")!=null and find(dialog,"Practise").custom_minimum_size.y>=44,"ACC-4101: the weakest outcome has a practice button")
-	check(text.contains("Not tried yet.") and text.contains("0 of 1 correct") and text.contains("Needs another look") and text.contains("failed lives only"),"wrong work shows the explanation in words")
+	check(find(dialog,"Weakest")==null and find(dialog,"Undone")!=null and find(dialog,"Practise").custom_minimum_size.y>=44,"ACC-4101 ACC-5724: a part that is not done comes first, with a practice button")
+	check(text.contains("Still to do: ") and text.contains("0 of 1 correct") and text.contains("Needs another look") and text.contains("failed lives only"),"wrong work shows the explanation in words")
 	check(text.contains(Module.scenario(m,"s1").task.items[0].label.en+": Needs another look") and not text.contains("mtbf: "),"the feedback names the question, not its data name")
 	check(game.model.s[Modules.KEY]["framework-example"].attempts.size()==1,"the screen saves the attempt")
+	for frame in 3: await process_frame
+	var card: Control=find(dialog,"ResultCard")
+	var pane: ScrollContainer=page.get_parent()
+	check(find(dialog,"Feedback").get_child(0)==card and find(card,"ResultWord").text.begins_with("Not yet") and find(card,"NextPart")==null,"ACC-5721: one word for the result comes first, and a wrong part offers no way on")
+	check(pane.get_global_rect().grow(1.0).encloses(card.get_global_rect()),"ACC-5721: the page scrolls to the result: %s in %s" % [card.get_global_rect(),pane.get_global_rect()])
+	var tried: Texture2D=tab.icon
+	check(tried!=untried and tab.accessibility_name.ends_with(": tried") and is_equal_approx(tab.get_combined_minimum_size().x,wide),"ACC-5724: a wrong part is marked as tried, not as right, and its tab keeps its width")
+	check(find(dialog,"Slip")!=null and find(dialog,"Slip").text.begins_with("You may think: “"),"ACC-5723: a misconception is told as one")
 	find(dialog,"item_mtbf").text="900"
 	find(dialog,"CheckButton").pressed.emit()
 	await process_frame
 	text=" ".join(dialog.find_children("*","Label",true,false).map(func(l): return l.text))
-	check(text.contains("1 of 1 correct") and text.contains("Your progress") and text.contains("MTBF is the average life of the units that failed"),"right work is marked, progress and the misconception are shown")
+	check(text.contains("1 of 1 correct") and text.contains("Your progress") and find(dialog,"Slip")==null and text.contains("Correct. Add all the hours"),"ACC-5723: right work gets its reason, and a slip that was put right is no longer named")
+	check(tab.icon!=tried and tab.accessibility_name.ends_with(": all correct") and is_equal_approx(tab.get_combined_minimum_size().x,wide),"ACC-5724: a right part gets the tick, in the same width")
+	check(find(dialog,"ResultWord").text.begins_with("Secure") and find(dialog,"NextPart").text.contains(Module.scenario(m,"s2").title.en) and game.workshop_audio.interface_log.has("confirm"),"ACC-5721: right work has a sound and a button to the next part: "+str(game.workshop_audio.interface_log))
 	check(find(dialog,"Compare_calc").text=="First saved try: Not yet. Latest try: Partly. That is better than before.","ACC-4100: two tries are compared in words")
 	check(find(dialog,"Practise")==null,"ACC-4101: nothing tried falls short, so nothing to practise")
 	find(dialog,"item_mtbf").text="300"
@@ -183,23 +211,69 @@ func run() -> void:
 		find(pr11,"CheckButton").pressed.emit()
 		await process_frame
 	check(find(pr11,"FloorTask")!=null and find(pr11,"FloorTask").text=="Try it on your own floor: "+pr11_module.floor_task.en and pr11.find_children("FloorTask*","Label",true,false).size()==1,"ACC-4860: the floor task shows once, after the last scenario")
+	check(find(pr11,"OpenDesk")!=null and find(pr11,"OpenDesk").text=="Open: Orders","ACC-5731: the floor task has a button to the desk it names")
 	check(not words.call(pr11).any(func(line): return line.begins_with("Scenarios still to do")) and words.call(pr11).has("Result: the unfamiliar case is still to do"),"ACC-4861: only the unfamiliar case is left, and the page says so")
-	pr11.queue_free()
+	find(pr11,"OpenDesk").pressed.emit()
+	check(game.active_drawer=="orders" and not pr11.visible,"ACC-5731: it closes the lesson and opens the order book")
+	game.set_floor_drawer("")
+	for id in Module.list(): # every desk that a floor task names opens
+		var sent: Dictionary=Module.load_file(Module.DIR+id+".json").module.get("floor_task",{})
+		for name in Player.DESKS: if str(sent.get("en","")).contains("\"%s\"" % name): check(Player.desk(game,name).is_valid(),"ACC-5731: %s opens %s" % [id,name])
 	for frame in 2: await process_frame
 	var le13: AcceptDialog=Player.open(game,"le13-takt-line-balancing")
 	find(le13,"scenario_s4").pressed.emit()
 	await process_frame
 	find(le13,"Register").check_now()
 	await process_frame
-	check(not words.call(le13).any(func(line): return line.contains("0 of 0")) and words.call(le13).any(func(line): return line.begins_with("Not met: ")),"ACC-4861: a plan without an answer key shows its rules and no \"0 of 0\"")
+	check(not words.call(le13).any(func(line): return line.contains("0 of 0")) and words.call(le13).any(func(line): return line.begins_with("Not met: ")) and not find(le13,"Goals").text.contains("How your plan is scored"),"ACC-4861: a plan without an answer key shows its rules and no \"0 of 0\"")
 	for slip in [["s1","min_stations","3"],["s3","min_stations","4"]]:
 		find(le13,"scenario_"+slip[0]).pressed.emit()
 		await process_frame
 		find(le13,"item_"+slip[1]).text=slip[2]
 		find(le13,"CheckButton").pressed.emit()
 		await process_frame
-	check(words.call(find(le13,"Summary")).filter(func(line): return line.begins_with("3.75 stations means 3 will do")).size()==1,"ACC-4861: a mistake met in two cases is named once")
+	check(words.call(find(le13,"Summary")).filter(func(line): return line.contains("3.75 stations means 3 will do")).size()==1,"ACC-4861: a mistake met in two cases is named once")
 	le13.queue_free()
+	for frame in 2: await process_frame
+	var fi4: AcceptDialog=Player.open(game,"fi4-break-even")
+	await process_frame
+	var grows: Control=find(fi4,"Beside").find_children("*","Control",true,false).filter(func(part): return part.get_script()==load("res://game/ui/page_chart.gd"))[0]
+	check(grows.data.marks.all(func(one): return one.value==null),"ACC-5725: the break-even chart is empty until the learner works out a figure")
+	find(fi4,"item_cm_unit").text="10"
+	find(fi4,"item_cm_unit").text_changed.emit("10")
+	check(grows.data.marks[-1].value==30000.0,"ACC-5725: and then draws that figure")
+	fi4.queue_free()
+	for frame in 2: await process_frame
+	var pr2: AcceptDialog=Player.open(game,"pr2-master-schedule")
+	find(pr2,"scenario_s2").pressed.emit()
+	await process_frame
+	var stock: Control=find(pr2,"Beside").find_children("*","Control",true,false).filter(func(part): return part.get_script()==load("res://game/ui/page_chart.gd"))[0]
+	var plan=find(pr2,"Register")
+	var first: String=str(plan.spec.rows[0].id)
+	plan.enter(first,"count",30.0)
+	plan.enter(first,"make",40.0)
+	check(stock.data.marks[0].value==30.0 and stock.data.marks[1].value==null,"ACC-5725: the plan's stock is drawn row by row: "+str(stock.data.marks[0]))
+	pr2.queue_free()
+	for frame in 2: await process_frame
+	var sa4: AcceptDialog=Player.open(game,"sa4-human-performance-learning")
+	await process_frame
+	find(sa4,"option_footnote").pressed.emit()
+	find(sa4,"CheckButton").pressed.emit()
+	await process_frame
+	check(find(sa4,"ResultWord").text.begins_with("Partly") and find(sa4,"Weakest")!=null and find(sa4,"Practise")!=null and find(sa4,"NextPart")!=null,"ACC-4101: with nothing undone the weakest outcome has a practice button, and a part that is done leads on")
+	sa4.queue_free()
+	for frame in 2: await process_frame
+	var sa26: AcceptDialog=Player.open(game,"sa26-work-at-height")
+	find(sa26,"scenario_s4").pressed.emit()
+	for frame in 3: await process_frame
+	var frame_of: Rect2=find(sa26,"TaskRibbon").get_parent().get_parent().get_global_rect()
+	for option in sa26.find_children("option_*","Button",true,false): check(option.autowrap_mode!=TextServer.AUTOWRAP_OFF and option.get_global_rect().end.x<=frame_of.end.x+1.0,"ACC-5726: a long answer wraps inside the page: "+option.text)
+	sa26.queue_free()
+	for frame in 2: await process_frame
+	var ma3: AcceptDialog=Player.open(game,"ma3-fmeca")
+	await process_frame
+	check(find(ma3,"Facts").get_child_count()==28 and text_of(ma3).contains("Spray of hot oil"),"ACC-5725: the failures stand in a table")
+	ma3.queue_free()
 	for frame in 2: await process_frame
 	await floor_tasks(game)
 	L.select_locale("es")
@@ -213,7 +287,7 @@ func run() -> void:
 		var shipped: Dictionary=Module.load_file(Module.DIR+id+".json").module
 		var untouched: String=JSON.stringify(shipped)
 		for s in shipped.scenarios+[shipped.follow_up_case]:
-			if s.has("sheet"): continue
+			if s.has("sheet") or s.has("tables"): continue
 			for word in data_words(s.get("data",{})): check(word.length()<=2 or word=="start" or L.has_spanish(word.left(1).to_upper()+word.substr(1).replace("_"," ")),"ACC-4284: %s %s has no Spanish for the figure \"%s\"" % [id,s.id,word])
 			var shown: String="\n".join(Player.data_lines(s.get("data",{})))
 			check(not shown.contains("_") and not shown.contains("{") and not shown.contains("true") and not shown.contains("false"),"ACC-4284: no raw data on the page: %s %s" % [id,s.id])
@@ -221,7 +295,7 @@ func run() -> void:
 	check(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})==(["Costo fijo: 20.000","Tasa: 0,1","Periodos en marcha:","  1. Horas 200, Averiado sí","Puntuaciones:","  H1: 12 · 15"] as Array[String]),"ACC-4284: names, numbers and yes or no are Spanish: "+str(Player.data_lines({"fixed_cost":20000.0,"rate":0.1,"runs":[{"hours":200.0,"failed":true}],"scores":{"H1":[12.0,15.0]}})))
 	L.select_locale("en")
 	if failures.is_empty():
-		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284 ACC-4860 ACC-4861 ACC-5092" % checks)
+		print("PASS: module player %d checks: ACC-1860 ACC-1861 ACC-4100 ACC-4101 ACC-4284 ACC-4860 ACC-4861 ACC-5092 ACC-5720 ACC-5721 ACC-5723 ACC-5724 ACC-5725 ACC-5727 ACC-5731" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)

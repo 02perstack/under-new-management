@@ -846,13 +846,13 @@
 					{
 						"id": "split",
 						"label": {
-							"en": "One year: most to Cedar, a small share to Alder, targets in writing. Ask both where their castings come from.",
-							"es": "Un año: la mayor parte a Cedar, una parte pequeña a Alder y objetivos por escrito. Preguntar a los dos de dónde salen sus piezas."
+							"en": "One year: most to Cedar, some to Alder. Ask both who makes their castings.",
+							"es": "Un año: la mayoría a Cedar, algo a Alder. Preguntar a ambos quién hace sus piezas."
 						},
 						"level": 2,
 						"why": {
-							"en": "Cedar earns the main share, and the small share keeps a second source and gives you more data. It costs $1,500 and some of Cedar's higher price. If both use the same foundry, the second source is worth little, so ask first.",
-							"es": "Cedar se gana la parte principal; la parte pequeña mantiene una segunda fuente y te da más datos. Cuesta $1.500 y parte del mayor precio de Cedar. Si los dos usan la misma fundición, la segunda fuente vale poco: pregunta antes."
+							"en": "Cedar earns the main share, and the small share keeps a second source and gives you more data. It costs $1,500 and some of Cedar's higher price. If both use the same foundry, the second source is worth little, so ask first. Put the targets in writing.",
+							"es": "Cedar se gana la parte principal; la parte pequeña mantiene una segunda fuente y te da más datos. Cuesta $1.500 y parte del mayor precio de Cedar. Si los dos usan la misma fundición, la segunda fuente vale poco: pregunta antes. Pon los objetivos por escrito."
 						}
 					},
 					{
@@ -1646,7 +1646,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Orders that nobody has finished checking are counted as good or bad.",
@@ -1656,8 +1656,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Gets Birch's share on time and share of good housings right.",
@@ -1679,8 +1679,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "All four figures are right, and all four suppliers are scored with the guide.",
@@ -1709,7 +1709,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Takes the winner as given.",
@@ -1719,8 +1719,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Works out both totals at a new set of weights.",
@@ -1742,8 +1742,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Finds the weight where the winner changes, and what one late truck does.",
@@ -1772,7 +1772,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The weights have no link to the plant, or do not add up.",
@@ -1782,8 +1782,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "The weights add up to 100 and fit what each gap is worth.",
@@ -1813,8 +1813,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also shows the money behind each weight and a reason that others can check.",
@@ -1847,7 +1847,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Buys on points alone, or moves the weights to suit a favourite.",
@@ -1857,8 +1857,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Keeps the must-have and the agreed weights.",
@@ -1880,8 +1880,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also protects the plant while the lead is too small to trust.",

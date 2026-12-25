@@ -1097,7 +1097,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan lengthens a protected interval or does not fit the hours.",
@@ -1107,8 +1107,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Safe",
-							"es": "Seguro"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Protected intervals kept and the hours fit.",
@@ -1130,8 +1130,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also keeps missed-failure cost low, with scores from the facts, a reason and what would change it on every row.",

@@ -20,6 +20,10 @@ const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
+const MARGINS=Vector2i(32,48) # of the screen left free around a lesson
+const SIDE=500 # width of the charts beside the work
+## The desks a floor task sends the player to, by the name it quotes (T-061).
+const DESKS={"Safety and quality desk":"operations_desk","Finance desk":"finance_surface","Constraint and flow":"inventory_surface","Inventory ledger":"inventory_surface","Orders":""}
 
 static func lang() -> String:
 	return "es" if L.spanish() else "en"
@@ -35,18 +39,30 @@ static func open(game, id: String) -> AcceptDialog:
 		return null
 	var dialog:=AcceptDialog.new()
 	dialog.name="ModulePlayer"
-	dialog.title=Text.pick(loaded.module.title,lang())
+	dialog.title=Module.plain_title(loaded.module,lang())
 	dialog.ok_button_text=L.t("Close")
 	var scroll:=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(820,520)
 	scroll.follow_focus=true # a wide register scrolls to the control the keyboard reaches
+	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	var body:=VBoxContainer.new()
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
-	dialog.add_child(scroll)
+	# T-046: the charts that grow with the answers stand beside the work, so they stay in view while it scrolls.
+	var beside:=ScrollContainer.new()
+	beside.name="Beside"
+	beside.custom_minimum_size.x=SIDE
+	beside.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	var side:=VBoxContainer.new()
+	side.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	beside.add_child(side)
+	var page:=HBoxContainer.new()
+	page.add_child(scroll)
+	page.add_child(beside)
+	dialog.add_child(page)
 	dialog.confirmed.connect(dialog.queue_free)
-	Dialogs.present(game,dialog,Vector2i(1220,700))
-	var ctx:={"game":game,"module":loaded.module,"body":body,"scenario":str(loaded.module.scenarios[0].id)}
+	Dialogs.present(game,dialog,Vector2i(game.get_viewport().get_visible_rect().size)-MARGINS)
+	var ctx:={"game":game,"module":loaded.module,"body":body,"side":side,"scenario":str(loaded.module.scenarios[0].id)}
 	render(ctx)
 	return dialog
 
@@ -157,6 +173,8 @@ static func check_answer(ctx: Dictionary, response: Dictionary) -> void:
 static func show_check(ctx: Dictionary) -> void:
 	var m: Dictionary=ctx.module
 	clear(ctx.body)
+	clear(ctx.side)
+	ctx.side.get_parent().hide()
 	heading(ctx,L.t("What you can already do"))
 	label(L.t("This was not an attempt: nothing was saved and no score changed. It looks at one set of answers, so take it as a hint."),ctx.body)
 	var score: Dictionary=Rubric.evaluate(m,ctx.check.book,lang())
@@ -175,16 +193,18 @@ static func render(ctx: Dictionary) -> void:
 	var body: VBoxContainer=ctx.body
 	var model=ctx.game.model
 	clear(body)
-	label("%s · %s %s" % [Module.review_label(m,lang()),L.t("Method"),m.get("method_id","")],body)
+	clear(ctx.side)
+	label(Module.review_label(m,lang()),body)
+	if Module.law_label(m,lang())!="": label(Module.law_label(m,lang()),body).name="LawChecked"
 	var checking: bool=ctx.has("check")
 	var nav:=HFlowContainer.new()
 	body.add_child(nav)
 	if checking: label(L.f("Check before the lesson, question %d of %d. Leave a question empty to skip it. You see no marks until the end, and nothing is saved.",[ctx.check.at+1,m.scenarios.size()]),body).name="CheckIntro"
-	var last: Dictionary=Rubric.latest(Modules.book(model,str(m.id)))
+	ctx.tabs={}
 	for s in [] if checking else m.scenarios+[m.follow_up_case]:
 		var b:=Button.new()
 		b.name="scenario_"+str(s.id)
-		b.text="%s%s" % [Text.pick(s.title,lang()),(" ✓" if last.has(str(s.id)) else "")]
+		b.text=Text.pick(s.title,lang())
 		b.custom_minimum_size.y=TARGET
 		b.toggle_mode=true
 		b.button_pressed=str(s.id)==ctx.scenario
@@ -193,6 +213,8 @@ static func render(ctx: Dictionary) -> void:
 			ctx.scenario=sid
 			render(ctx))
 		nav.add_child(b)
+		ctx.tabs[sid]=b
+	mark_tabs(ctx)
 	if not checking:
 		var aids:=HFlowContainer.new() # optional, so quiet
 		body.add_child(aids)
@@ -210,8 +232,10 @@ static func render(ctx: Dictionary) -> void:
 	var card:=VBoxContainer.new()
 	facts.add_child(card)
 	label(Text.pick(s.brief,lang()),card)
+	if s.has("walk"): card.add_child(PageChart.walk(L.t("Your walk"),s.walk.map(func(stop): return [Text.pick(stop.place,lang()),Text.pick(stop.seen,lang())])))
+	for one in s.get("tables",[]): facts_table(one,card)
 	if s.has("sheet"): label("\n".join(s.sheet.map(func(line): return Text.pick(line,lang()))),card) # the facts, in both languages
-	elif not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
+	elif not s.has("tables") and not s.get("data",{}).is_empty(): label("\n".join(data_lines(s.data)),card)
 	if s.get("data",{}).has("readings"): card.add_child(PageChart.readings(L.t("The readings in time order"),s.data.readings))
 	label("%s: %s" % [L.t("What is imperfect"),Text.pick(s.imperfect,lang())],card)
 	if s.has("trial"): show_trial(ctx,s.trial)
@@ -230,6 +254,7 @@ static func render(ctx: Dictionary) -> void:
 		if unsaved=="" and now!=before and now!="pending": unsaved=LearnerRecord.keep_lesson("module",str(m.id),Text.pick(m.title,"en"),"passed" if now=="passed" else "not passed yet")
 		if unsaved!="": ctx.game.set_status(L.t(unsaved))
 		if not result.has("error"): result.rivals=Module.compared(m,str(s.id),response,lang())
+		result.passed=now=="passed" and before!="passed"
 		show_result(ctx,feedback,result)
 	var add_check:=func(answer: Callable):
 		var last_question: bool=checking and ctx.check.at+1==m.scenarios.size()
@@ -242,13 +267,14 @@ static func render(ctx: Dictionary) -> void:
 	# What was entered so far stays with its case while the lesson is open; a check before the lesson keeps its own.
 	var draft: Dictionary=ctx.get_or_add("drafts",{}).get_or_add(("check " if checking else "")+str(s.id),{})
 	var tried: int=Rubric.attempts_of(Modules.book(model,str(m.id)),str(s.id))
-	var plots: Array=[] # above the answer, so that the work and the chart are seen together
+	var plots: Array=[] # beside the answer; a fish needs the whole width
 	var draw_plots:=func(response: Dictionary):
 		var now: Array=Module.charts(m,str(s.id),response,lang())
 		for i in now.size(): plots[i].show_plot(now[i])
 	for one in Module.charts(m,str(s.id),{"state":Module.Reg.new_state(Module.register_spec(m,str(s.id)))},lang()):
 		plots.append(PageChart.plot(one))
-		body.add_child(plots[-1])
+		(body if one.kind=="fish" else ctx.side).add_child(plots[-1])
+	ctx.side.get_parent().visible=ctx.side.get_child_count()>0
 	match str(task.type):
 		"calculation","chart":
 			var boxes: Dictionary={}
@@ -280,14 +306,16 @@ static func render(ctx: Dictionary) -> void:
 					if box.text.strip_edges()!="" and L.typed_number(box.text)==null: return {"refused":"%s: %s" % [box.accessibility_name,L.number_help(box.text)]}
 				return typed_now.call())
 		"register":
-			if task.has("criteria"):
-				label(L.t("How your plan is scored"),body,false)
-				for c in task.criteria: label("- "+Text.pick(c.text,lang()),body)
+			if task.has("criteria"): # T-052: the goals give the insight away, so the player decides first
+				label(L.t("How your plan is scored" if tried>0 else "Decide first. After your first check you see the goals your plan is scored on."),body).name="Goals"
+				if tried>0:
+					for c in task.criteria: label("- "+Text.pick(c.text,lang()),body)
 			var table:=RegisterTable.new()
 			table.name="Register"
 			body.add_child(table)
 			table.marks=not checking
 			table.tries=tried
+			table.explains=false # show_result() puts the result before the reasons
 			table.setup(Module.register_spec(m,str(s.id)),draft.get_or_add("state",Module.Reg.new_state(Module.register_spec(m,str(s.id)))))
 			table.checked.connect(func(_r): submit.call({"state":table.state}))
 			if task.has("stream"): show_stream(ctx,task.stream,table)
@@ -330,7 +358,9 @@ static func render(ctx: Dictionary) -> void:
 				b.text=Text.pick(o.label,lang())
 				b.toggle_mode=true
 				b.button_group=group
-				b.custom_minimum_size.y=TARGET
+				b.custom_minimum_size=Vector2(760,TARGET)
+				b.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				b.alignment=HORIZONTAL_ALIGNMENT_LEFT
 				var oid: String=str(o.id)
 				b.button_pressed=oid==chosen[0]
 				b.pressed.connect(func():
@@ -349,7 +379,7 @@ static func render(ctx: Dictionary) -> void:
 	body.add_child(summary)
 	ctx.summary=summary
 	show_summary(ctx)
-	# The answers come last and quietly, after the work.
+	if not load("res://game/ui/plant_hazard_ui.gd").trainer(ctx.game): return # T-044: a learner never meets the answers
 	var pack:=Button.new()
 	pack.name="InstructorPack"
 	pack.theme_type_variation="ChipButton"
@@ -358,6 +388,39 @@ static func render(ctx: Dictionary) -> void:
 	pack.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 	pack.pressed.connect(func(): show_pack(ctx))
 	body.add_child(pack)
+
+## T-055: a tick for a part that is right, a ring with a dot for one that was tried, a ring for the rest. The mark always has
+## the same width, so no tab moves under the pointer.
+static func mark_tabs(ctx: Dictionary) -> void:
+	var last: Dictionary=Rubric.latest(Modules.book(ctx.game.model,str(ctx.module.id)))
+	for sid in ctx.tabs:
+		var state: String="right" if last.has(sid) and last[sid].metrics.get("all_right",false) else ("tried" if last.has(sid) else "")
+		var tab: Button=ctx.tabs[sid]
+		var shape: String="<path d='M4 12 L9 17 L18 5' fill='none' stroke-width='3' stroke='#%s'/>" if state=="right" else "<circle cx='11' cy='11' r='7' fill='none' stroke-width='2' stroke='#%s'/>"
+		if state=="tried": shape+="<circle cx='11' cy='11' r='3.2'/>"
+		tab.icon=UiTheme.picture(shape % UiTheme.INK.to_html(false),Vector2i(20,20))
+		tab.accessibility_name="%s: %s" % [tab.text,L.t({"right":"all correct","tried":"tried","":"not tried"}[state])]
+
+## T-050: figures in rows and columns, so that the page needs few sentences.
+static func facts_table(table: Dictionary, parent: Control) -> void:
+	label(Text.pick(table.title,lang()),parent).add_theme_font_override("font",UiTheme.heading_font())
+	var grid:=GridContainer.new()
+	grid.name="Facts"
+	grid.columns=table.columns.size()
+	grid.add_theme_constant_override("h_separation",18)
+	parent.add_child(grid)
+	for row in [table.columns]+table.rows:
+		for cell in row:
+			var l:=Label.new()
+			l.text=Text.pick(cell,lang())
+			grid.add_child(l)
+			var size: int=l.get_theme_font_size("font_size")
+			var most: float=size*(6.0 if row==table.columns else 15.0)
+			if row==table.columns: l.add_theme_font_override("font",UiTheme.heading_font())
+			l.size_flags_vertical=Control.SIZE_SHRINK_END if row==table.columns else Control.SIZE_SHRINK_BEGIN
+			if l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>most:
+				l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				l.custom_minimum_size.x=most
 
 ## Trying a setting before answering: one button for each, and what came of the ones tried, as bars and as text.
 static func show_trial(ctx: Dictionary, trial: Dictionary) -> void:
@@ -406,23 +469,26 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 	if result.has("error"):
 		label(L.t(result.error),feedback)
 		return
+	result_card(ctx,feedback,result)
 	if result.has("talk"):
 		ctx.body.find_child("Talk",true,false).outcome(result,feedback)
 		if ctx.has("summary") and is_instance_valid(ctx.summary): show_summary(ctx)
 		return
-	var right: int=result.items.filter(func(i): return i.ok).size()
-	if not result.items.is_empty(): label(L.f("%d of %d correct",[right,result.items.size()]),feedback) # a plan without an answer key is judged by its criteria below
-	if result.not_done!="" and result.get("criteria",[]).all(func(c): return c.ok): label(result.not_done,feedback).name="NotDone" # a goal that is not met is named below
 	if result.has("criteria"): # a plan is judged by its criteria, not by money alone: cheaper is not acceptable when a rule is broken
 		if result.has("consequence"):
 			var c: Dictionary=result.consequence
 			label(L.f("Expected loss over the period: $%s with your plan, $%s with one acceptable plan, $%s with no planned service.",[L.num(c.mine),L.num(c.reference),L.num(c.none)]),feedback)
-		if not result.criteria.all(func(x): return x.ok): label(L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met." if result.has("consequence") else "Your plan does not pass yet. Fix what is not met."),feedback)
 	elif result.has("consequence"):
 		var c: Dictionary=result.consequence
 		label(L.f("What it costs: expected loss over the period is $%s with your work, $%s with the reference work and $%s with no planned service. %s",[L.num(c.mine),L.num(c.reference),L.num(c.none),L.t("Your work is within tolerance of the reference.") if c.ok else L.t("Your work leaves more loss than the reference.")]),feedback)
 	for c in result.get("criteria",[]):
 		label("%s: %s%s" % [L.t("Met") if c.ok else L.t("Not judged yet") if c.open else L.t("Not met"),c.text,"" if c.ok else " "+c.explain],feedback)
+	if result.has("register"): ctx.body.find_child("Register",true,false).show_result(result.register,feedback)
+	else:
+		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
+		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "
+		for item in result.items:
+			label("%s%s" % [asked.get(item.id,""),"%s. %s" % [L.t("Correct") if item.ok else L.t("Needs another look"),item.explain]],feedback)
 	if not result.get("rivals",{}).is_empty(): # the plan beside a plain rule: the same figures as bars and as text
 		feedback.add_child(PageChart.compare(L.t("Your plan beside other plans"),result.rivals.answers,result.rivals.rows,-1))
 		for row in result.rivals.rows: label("%s %s" % [row.name,", ".join(range(row.shown.size()).map(func(i): return "%s %s" % [result.rivals.answers[i],row.shown[i]]))],feedback)
@@ -457,17 +523,64 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 	if result.has("path"): # what is in the bank week by week, drawn and written
 		feedback.add_child(PageChart.readings(L.t("In the bank at the end of each week"),result.path))
 		label("%s %s" % [L.t("In the bank at the end of each week:"),", ".join(result.path.map(func(n): return ("-" if n<0 else "")+L.money(absi(roundi(n)))))],feedback)
-	if not result.has("register"): # a register shows its own marks
-		var asked: Dictionary={} # each number's question; a decision or a diagram has only one
-		for item in Module.scenario(ctx.module,ctx.scenario).task.get("items",[]): asked[item.id]=Text.pick(item.label,lang())+": "
-		for item in result.items:
-			label("%s%s" % [asked.get(item.id,""),L.t("Correct") if item.ok else "%s. %s" % [L.t("Needs another look"),item.explain]],feedback)
 	if ctx.has("summary") and is_instance_valid(ctx.summary): show_summary(ctx)
+
+## T-045, T-046: what came of the check, first and in view: one word for it, what to do now, and the way on.
+static func result_card(ctx: Dictionary, feedback: VBoxContainer, result: Dictionary) -> void:
+	var right: bool=result.metrics.all_right
+	var done: bool=result.not_done==""
+	var card:=PanelContainer.new()
+	card.name="ResultCard"
+	card.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.LEAF_TINT if done else UiTheme.WARN_TINT,12,UiTheme.INK,2,0))
+	feedback.add_child(card)
+	var lines:=VBoxContainer.new()
+	card.add_child(lines)
+	var word: String=L.t("You passed this lesson") if result.passed else Text.pick(Rubric.SCALE[2 if right else (1 if done else 0)],lang())
+	if not result.items.is_empty(): word+=" · "+L.f("%d of %d correct",[result.items.filter(func(i): return i.ok).size(),result.items.size()]) # a plan without an answer key is judged by its goals
+	var head: Label=label(word,lines)
+	head.name="ResultWord"
+	head.add_theme_font_override("font",UiTheme.heading_font())
+	head.add_theme_font_size_override("font_size",roundi(head.get_theme_font_size("font_size")*1.5))
+	head.accessibility_live=AccessibilityServer.LIVE_POLITE
+	var say: String=L.t("Read why below, then go on.")
+	if result.get("criteria",[]).any(func(c): return not c.ok): say=L.t("Your plan does not pass yet, however cheap it looks. Fix what is not met." if result.has("consequence") else "Your plan does not pass yet. Fix what is not met.")
+	elif not done: say=result.not_done
+	elif not right: say=L.t("This part is done. Look again at what is marked, or go on.")
+	label(say,lines).name="NotDone" if not done else "NextStep"
+	if done:
+		ctx.game.workshop_audio.play_cue("confirm")
+		var last: Dictionary=Rubric.latest(Modules.book(ctx.game.model,str(ctx.module.id)))
+		var order: Array=(ctx.module.scenarios+[ctx.module.follow_up_case]).map(func(s): return str(s.id))
+		var at: int=order.find(ctx.scenario)
+		var left: Array=(order.slice(at+1)+order.slice(0,at)).filter(func(sid): return not last.has(sid) or not last[sid].metrics.get("done",true))
+		if not left.is_empty(): button(L.f("Next: %s",[Text.pick(Module.scenario(ctx.module,left[0]).title,lang())]),"NextPart",lines,func(): go_to(ctx,left[0])).theme_type_variation="AccentButton"
+		else: button(L.t("Choose the next lesson"),"NextLesson",lines,func(): leave(ctx,func(): show_list(ctx.game))).theme_type_variation="AccentButton"
+	bring_into_view(ctx.body.get_parent(),card)
+
+## The page has its new height only after it was laid out.
+static func bring_into_view(scroll: ScrollContainer, control: Control) -> void:
+	for frame in 2: await scroll.get_tree().process_frame
+	if is_instance_valid(scroll) and is_instance_valid(control) and scroll.is_ancestor_of(control): scroll.ensure_control_visible(control)
+
+## Closes the lesson and opens something in the game.
+static func leave(ctx: Dictionary, then: Callable) -> void:
+	var dialog: Window=ctx.body.get_window()
+	dialog.hide()
+	dialog.queue_free()
+	then.call()
+
+## T-061: the desk that a floor task names, or an empty Callable where it sends the player to the floor itself.
+static func desk(game, name: String) -> Callable:
+	match name:
+		"Constraint and flow": return game.inventory_surface.open_flow
+		"Inventory ledger": return game.inventory_surface.open_ledger
+		"Orders": return game.open_floor_drawer.bind("orders")
+	return game.get(DESKS[name]).open_desk
 
 ## The learner's own plan as text, for an instructor to read and grade the reasons.
 static func work_text(m: Dictionary, scenario_id: String, state: Dictionary) -> String:
 	var spec: Dictionary=Module.register_spec(m,scenario_id)
-	var out: Array=["# %s: %s" % [Text.pick(m.title,lang()),Text.pick(Module.scenario(m,scenario_id).title,lang())],Module.review_label(m,lang())]
+	var out: Array=["# %s: %s" % [Module.plain_title(m,lang()),Text.pick(Module.scenario(m,scenario_id).title,lang())],Module.review_label(m,lang())]
 	for r in spec.rows:
 		var line: Array=[]
 		for c in spec.columns:
@@ -491,20 +604,34 @@ static func show_pack(ctx: Dictionary) -> void:
 	dialog.name="PackDialog"
 	dialog.title=L.t("Instructor pack (contains the answers)")
 	dialog.ok_button_text=L.t("Close")
-	var view:=TextEdit.new()
+	var box:=VBoxContainer.new()
+	dialog.add_child(box)
+	var view:=RichTextLabel.new()
 	view.name="PackText"
-	view.text=text
-	view.editable=false
-	view.add_theme_color_override("font_readonly_color",ctx.body.get_theme_color("font_color","Label"))
-	view.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
+	view.bbcode_enabled=true
+	view.text=pack_page(text)
+	view.selection_enabled=true
+	view.focus_mode=Control.FOCUS_ALL
 	view.custom_minimum_size=Vector2(760,480)
+	view.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	view.accessibility_name=dialog.title
-	dialog.add_child(view)
+	view.meta_clicked.connect(func(url): OS.shell_open(str(url)))
+	box.add_child(view)
+	var told: Label=label("",box)
+	told.name="PackSaved"
+	told.accessibility_live=AccessibilityServer.LIVE_POLITE
 	var save: Button=dialog.add_button(L.t("Save to a file"),false,"save")
 	save.name="SavePack"
-	dialog.custom_action.connect(func(_a): save_text(ctx,dialog,"%s-instructor-pack.md" % m.id,text))
+	dialog.custom_action.connect(func(_a): Exchange.save_text(dialog,"%s-instructor-pack.md" % m.id,text,func(r): told.text=L.t("File saved.") if r.get("saved",false) else L.t("The file could not be saved.")))
 	dialog.confirmed.connect(dialog.queue_free)
-	Dialogs.present(ctx.body.get_window(),dialog,Vector2i(820,600))
+	Dialogs.present(ctx.body.get_window(),dialog,Vector2i(960,720))
+
+## T-059: the pack as a page to read. The file keeps its plain marks.
+static func pack_page(text: String) -> String:
+	var shown: String=text.replace("[","[lb]")
+	for pair in [["(?m)^#+ (.+)$","[font_size=%d][b]$1[/b][/font_size]" % (UiTheme.BODY_SIZE+5)],["(?m)^( *)- ","$1• "],["\\*\\*(.+?)\\*\\*","[b]$1[/b]"],["(?m)(^|\\s)_(.+?)_$","$1[i]$2[/i]"],["(https?://[^\\s)]+)","[url]$1[/url]"]]:
+		shown=RegEx.create_from_string(pair[0]).sub(shown,pair[1],true)
+	return shown
 
 ## The rubric result and the misconceptions found so far.
 static func show_summary(ctx: Dictionary) -> void:
@@ -514,16 +641,17 @@ static func show_summary(ctx: Dictionary) -> void:
 	var saved: Dictionary=Modules.book(ctx.game.model,str(m.id))
 	if saved.attempts.is_empty(): return show_gaps(ctx)
 	var score: Dictionary=Rubric.evaluate(m,saved,lang())
+	mark_tabs(ctx)
+	var part: Callable=func(sid) -> String: return Text.pick(Module.scenario(m,sid).title,lang())
 	label(L.t("Your progress"),summary,false)
+	label(L.t("Each goal is not yet, partly or secure. Secure means that you did all of it."),summary).name="Scale"
 	var before: Dictionary=Rubric.started(m,saved,lang())
-	for o in score.outcomes:
-		var bloom: String=str(o.id)
-		for wanted in m.outcomes:
-			if str(wanted.id)==str(o.id): bloom=L.t(str(wanted.bloom).capitalize())
-		if o.evidence.is_empty() and not o.waiting_for.is_empty(): # untried work is not a poor result
-			label("%s: %s" % [bloom,L.t("Not tried yet.")],summary)
-			continue
-		label("%s: %s %d/%d. %s" % [bloom,o.name if o.name!="" else L.t("level"),o.level,o.max,o.descriptor],summary)
+	for i in score.outcomes.size():
+		var o: Dictionary=score.outcomes[i]
+		var goal: String=Text.pick(m.outcomes.filter(func(x): return str(x.id)==o.id)[0].text,lang())
+		if o.level<o.max and not o.waiting_for.is_empty() and Rubric.held_back(m.rubric.outcomes[i],o.level,saved).is_empty(): # work not yet tried is not a poor result (T-056)
+			label("%s %s" % [Module.sentence(goal),L.f("Still to do: %s.",[", ".join(o.waiting_for.map(part))])],summary).name="Goal_"+o.id
+		else: label("%s %s. %s" % [Module.sentence(goal),o.name,o.descriptor],summary).name="Goal_"+o.id
 		if before.has(o.id):
 			var was: Dictionary=before[o.id]
 			var change: String=L.t("That is better than before.") if o.level>was.level else (L.t("That is weaker than before.") if o.level<was.level else L.t("That is the same as before."))
@@ -531,18 +659,22 @@ static func show_summary(ctx: Dictionary) -> void:
 	if not score.missing.is_empty(): label(L.f("Scenarios still to do: %s",[", ".join(score.missing.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary)
 	else: label("%s: %s" % [L.t("Result"),L.t("passed") if score.status=="passed" else (L.t("not passed yet") if score.status=="not_passed" else L.t("the unfamiliar case is still to do"))],summary)
 	if not score.undone.is_empty(): label(L.f("Not done yet: %s. A case is done when half of it is right, your answers tell the rows apart and your plan meets its goals.",[", ".join(score.undone.map(func(sid): return Text.pick(Module.scenario(m,sid).title,lang())))]),summary).name="Undone"
-	if score.missing.is_empty() and m.has("floor_task"): label("%s: %s" % [L.t("Try it on your own floor"),Text.pick(m.floor_task,lang())],summary).name="FloorTask"
-	var weak: Dictionary=Rubric.weakest(m,saved)
-	if weak.is_empty() and not score.undone.is_empty(): button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,score.undone[0]).title,lang())]),"Practise",summary,func(): go_to(ctx,score.undone[0]))
+	if score.missing.is_empty() and m.has("floor_task"):
+		label("%s: %s" % [L.t("Try it on your own floor"),Text.pick(m.floor_task,lang())],summary).name="FloorTask"
+		for name in DESKS: if str(m.floor_task.en).contains("\"%s\"" % name):
+			button(L.f("Open: %s",[L.t(name)]),"OpenDesk",summary,func(): leave(ctx,desk(ctx.game,name)))
+			break
+	var weak: Dictionary=Rubric.weakest(m,saved) if score.undone.is_empty() else {} # a part that is not done comes before a weak one
+	if not score.undone.is_empty(): button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,score.undone[0]).title,lang())]),"Practise",summary,func(): go_to(ctx,score.undone[0]))
 	if not weak.is_empty():
 		var goal: Dictionary=m.outcomes.filter(func(x): return str(x.id)==weak.id)[0]
 		label(L.f("Weakest so far: %s",[Text.pick(goal.text,lang())]),summary).name="Weakest"
 		button(L.f("Practise again: %s",[Text.pick(Module.scenario(m,weak.scenario).title,lang())]),"Practise",summary,func(): go_to(ctx,weak.scenario))
 	var named: Array=[] # a mistake met in two cases is explained once
-	for x in Rubric.misconceptions(m,saved,lang()):
+	for x in Rubric.misconceptions(m,{"attempts":Rubric.latest(saved).values()},lang()): # a slip that was put right is over
 		if x.id in named: continue
 		named.append(x.id)
-		label("%s: %s" % [x.title,x.explain],summary)
+		label(L.f("You may think: “%s”. In fact: %s",[x.title.trim_suffix("."),x.explain]),summary).name="Slip"
 	show_gaps(ctx)
 
 ## Whether a skill held over a gap: the first try of the latest day beside the first try of the practice day before it.

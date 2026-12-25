@@ -1,14 +1,18 @@
 extends VBoxContainer
 ## REG screen: an editable register table for a method module. Built from a register spec (register_builder.gd); holds
 ## the player's state, shows computed columns as they fill in, lets the player rank rows with buttons, and shows the
-## checked result with the data's explanations. Every control is a normal focusable Godot control, so keyboard and
+## checked result with the data's explanations. The row names stay in view while a wide table scrolls. Every control is a normal focusable Godot control, so keyboard and
 ## controller work with the engine's focus navigation; targets are at least 44 pixels high. Marks use words as well as
-## colour (Correct / Needs another look). Text from the data is picked by language; screen words go through L.t.
+## colour (Correct / Look again). Text from the data is picked by language; screen words go through L.t.
 const L=preload("res://game/ui/localization.gd")
 const Reg=preload("res://game/sim/register_builder.gd")
 const Text=preload("res://game/sim/module_text.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
 const TARGET=44
 const ROW_TEXT=360 # widest row text before it wraps
+const HEAD=120 # narrowest column under a long heading, which wraps
+const GAP=12
+const FEW=3 # reasons for right answers that are shown at once
 
 signal changed
 signal checked(result: Dictionary)
@@ -19,6 +23,11 @@ var lang: String="en"
 var last_result: Dictionary={}
 var refused: String="" ## why the last entry was not taken; the check says it once instead of marking the old value
 var grid: GridContainer
+var scroll: ScrollContainer
+var stacked: bool=false
+var names: Dictionary={} ## row id: [its name cell, the name]
+var reasons: Array=[] ## the full-width boxes under the rows
+var explains: bool=true ## false: the page around the table says what was wrong, under a result of its own
 var feedback: VBoxContainer
 var controls: Dictionary={}
 var tries: int=0 ## how often this case was tried: lists marked "mixed" stand in another order each time
@@ -44,32 +53,36 @@ func rebuild(focus_name: String="") -> void:
 	add_child(title)
 	var cols: Array=Reg.columns(spec)
 	var ranked: bool=not spec.get("rank",{}).is_empty()
+	stacked=Reg.rows(spec).size()==1 # one row is a list of questions, not a table (T-048)
+	names.clear()
+	reasons.clear()
 	grid=GridContainer.new()
 	grid.name="Grid"
-	grid.columns=1+cols.size()+(1 if ranked else 0)
+	grid.columns=2 if stacked else 1+(1 if ranked else 0)+cols.filter(func(c): return str(c.kind)!="text").size()
+	grid.add_theme_constant_override("h_separation",GAP)
 	# A wide table scrolls by itself, so the text above it stays inside the window.
-	var scroll:=ScrollContainer.new()
+	scroll=ScrollContainer.new()
 	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus=true
 	scroll.add_child(grid)
 	add_child(scroll)
-	grid.add_child(header(L.t("Row")))
-	for c in cols: grid.add_child(header(tx(c.label)))
-	if ranked: grid.add_child(header(L.t("Rank")))
+	grid.sort_children.connect(hold)
+	scroll.resized.connect(hold)
+	scroll.get_h_scroll_bar().value_changed.connect(func(_v): hold())
 	var rows_by_id: Dictionary={}
 	for r in Reg.rows(spec): rows_by_id[str(r.id)]=r
-	for position in state.order.size():
-		var id: String=str(state.order[position])
-		var row_label:=Label.new()
-		row_label.text=tx(rows_by_id[id].label)
-		row_label.custom_minimum_size.y=TARGET
-		row_label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
-		grid.add_child(row_label)
-		if row_label.get_minimum_size().x>ROW_TEXT: # a long row text wraps, so the answer boxes stay in the window
-			row_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-			row_label.custom_minimum_size.x=ROW_TEXT
-		for c in cols: grid.add_child(cell_control(id,c,tx(rows_by_id[id].label)))
-		if ranked: grid.add_child(rank_buttons(id,position,tx(rows_by_id[id].label)))
+	if stacked: stack(rows_by_id.values()[0],cols)
+	else:
+		grid.add_child(name_cell("",L.t("Row"),0))
+		if ranked: grid.add_child(header(L.t("Rank"),0))
+		for c in cols: if str(c.kind)!="text": grid.add_child(header(tx(c.label),int(c.get("width",96))))
+		for position in state.order.size():
+			var id: String=str(state.order[position])
+			var row_text: String=tx(rows_by_id[id].label)
+			grid.add_child(name_cell(id,row_text,TARGET))
+			if ranked: grid.add_child(rank_buttons(id,position,row_text)) # beside the row's name, so that a wide table never hides them
+			for c in cols: if str(c.kind)!="text": grid.add_child(cell_control(id,c,row_text))
+			for c in cols: if str(c.kind)=="text": add_reason(id,c,row_text)
 	var bar:=HBoxContainer.new()
 	add_child(bar)
 	if ranked:
@@ -89,13 +102,71 @@ func rebuild(focus_name: String="") -> void:
 	feedback=VBoxContainer.new()
 	feedback.name="Feedback"
 	add_child(feedback)
-	if last_result.is_empty()==false: show_result(last_result)
 	if focus_name!="" and controls.has(focus_name): controls[focus_name].grab_focus.call_deferred()
 
-func header(text: String) -> Label:
+func header(text: String, width: int) -> Label:
 	var label:=Label.new()
 	label.text=text
+	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment=VERTICAL_ALIGNMENT_BOTTOM
+	label.custom_minimum_size.x=maxi(width,HEAD) if text.length()>12 else 0
 	return label
+
+## The first cell of a row. It stays in view while the other columns scroll, so it needs a ground of its own.
+func name_cell(row: String, text: String, tall: int) -> Label:
+	var label:=Label.new()
+	label.text=text
+	label.custom_minimum_size.y=tall
+	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER if tall>0 else VERTICAL_ALIGNMENT_BOTTOM
+	if label.get_theme_font("font").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x>ROW_TEXT: # a long row text wraps, so the answer boxes stay in the window
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x=ROW_TEXT
+	var ground:=StyleBoxFlat.new()
+	ground.bg_color=UiTheme.CREAM # as the lesson behind it
+	ground.set_content_margin_all(2)
+	label.add_theme_stylebox_override("normal",ground)
+	label.z_index=1
+	if row!="": names[row]=[label,text]
+	return label
+
+## The questions of a table with one row, one under the other.
+func stack(row: Dictionary, cols: Array) -> void:
+	grid.add_child(name_cell(str(row.id),tx(row.label),TARGET))
+	grid.add_child(Control.new())
+	for c in cols:
+		var asked: Label=header(tx(c.label),ROW_TEXT)
+		asked.custom_minimum_size.x=ROW_TEXT
+		asked.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		grid.add_child(asked)
+		grid.add_child(cell_control(str(row.id),c,tx(row.label)))
+
+## T-049: what the player writes gets the whole width under its row, not a column of its own.
+func add_reason(row: String, col: Dictionary, row_text: String) -> void:
+	grid.add_child(name_cell("",tx(col.label),TARGET))
+	var box: Control=cell_control(row,col,row_text)
+	box.custom_minimum_size.x=0
+	reasons.append(box)
+	grid.add_child(box)
+	for i in grid.columns-2: grid.add_child(Control.new())
+
+## T-048: puts the row names and the reason boxes back in view after the grid has laid itself out or was scrolled.
+func hold() -> void:
+	if stacked: return
+	var from: float=scroll.scroll_horizontal
+	var wide: float=0.0
+	for i in range(0,grid.get_child_count(),grid.columns):
+		grid.get_child(i).position.x=from
+		wide=grid.get_child(i).size.x
+	for box in reasons:
+		box.position.x=from+wide+GAP
+		box.size.x=maxf(scroll.size.x-wide-GAP,120.0)
+
+## A cell the keyboard reaches must not stand behind the row names.
+func uncover(control: Control) -> void:
+	if stacked or control in reasons or not is_instance_valid(control): return
+	var wide: float=grid.get_child(0).size.x+GAP
+	var left: float=control.global_position.x-grid.global_position.x
+	if left-wide<scroll.scroll_horizontal: scroll.scroll_horizontal=int(left-wide)
 
 func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 	var col_id: String=str(col.id)
@@ -147,6 +218,7 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 	control.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	control.tooltip_text="%s: %s" % [row_text,tx(col.label)]
 	control.accessibility_name=control.tooltip_text
+	control.focus_entered.connect(func(): uncover.call_deferred(control))
 	controls[name_text]=control
 	return control
 
@@ -171,7 +243,9 @@ func enter(row: String, col_id: String, value) -> void:
 	refused=L.t(Reg.set_cell(spec,state,row,col_id,value))
 	if refused!="": show_message(refused)
 	else:
+		for other in Reg.only_here(spec,state,row,col_id): controls["cell_%s_%s" % [other,col_id]].select(0)
 		clear_message()
+		clear_marks() # they belong to the answer that was checked
 		refresh_computed()
 		changed.emit()
 
@@ -215,7 +289,9 @@ func check_now() -> void:
 	var told: String=take_refusal()
 	if told!="": return show_message(told)
 	last_result=Reg.check(spec,state,lang)
-	show_result(last_result)
+	clear_message()
+	mark_rows(last_result)
+	if explains: show_result(last_result,feedback)
 	checked.emit(last_result)
 
 func clear_message() -> void:
@@ -228,21 +304,56 @@ func show_message(text: String) -> void:
 	clear_message()
 	add_line(text)
 
-func add_line(text: String) -> void:
+func add_line(text: String, into: VBoxContainer=feedback) -> void:
 	var label:=Label.new()
 	label.text=text
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x=360
-	feedback.add_child(label)
+	into.add_child(label)
 
-func show_result(result: Dictionary) -> void:
-	clear_message()
+func clear_marks() -> void:
+	for id in names: names[id][0].text=names[id][1]
+	for control in controls.values():
+		control.remove_theme_color_override("font_color")
+		control.accessibility_description=""
+
+## T-045: each row says in the table itself whether it is right, and names what to look at again.
+func mark_rows(result: Dictionary) -> void:
+	clear_marks()
+	for id in names:
+		var cells: Array=result.cells.filter(func(cell): return cell.row==id)
+		if cells.is_empty(): continue
+		var wrong: Array=cells.filter(func(cell): return not cell.ok)
+		names[id][0].text+="\n"+("✓ "+L.t("Correct") if wrong.is_empty() else "✗ "+L.f("Look again: %s",[", ".join(wrong.map(func(cell): return tx(Reg.column(spec,cell.col).label)))]))
+		for cell in wrong:
+			var control: Control=controls["cell_%s_%s" % [cell.row,cell.col]]
+			control.add_theme_color_override("font_color",UiTheme.WARN_INK)
+			control.accessibility_description=L.t("Needs another look")
+
+## The wrong entries in full. A right one gives its reason too (T-054): somebody may be right by luck. Many reasons wait
+## behind a button, so that they do not bury what is wrong.
+func show_result(result: Dictionary, into: VBoxContainer) -> void:
 	var rows_by_id: Dictionary={}
 	for r in Reg.rows(spec): rows_by_id[str(r.id)]=r
-	if result.total>0: add_line(L.f("%d of %d entries correct",[result.correct,result.total]))
+	if explains and result.total>0: add_line(L.f("%d of %d entries correct",[result.correct,result.total]),into)
+	var head: Callable=func(cell) -> String: return "%s · %s" % [tx(rows_by_id[cell.row].label),tx(Reg.column(spec,cell.col).label)]
 	for cell in result.cells:
-		var head: String="%s · %s" % [tx(rows_by_id[cell.row].label),tx(Reg.column(spec,cell.col).label)]
-		if cell.ok: add_line("%s: %s" % [head,L.t("Correct")])
-		else: add_line("%s: %s. %s" % [head,L.t("Needs another look"),cell.explain])
-	if result.rank.checked and result.rank.explain!="": add_line("%s: %s" % [L.t("Ranking"),result.rank.explain])
-	elif result.rank.checked: add_line("%s: %s" % [L.t("Ranking"),L.t("Correct")])
+		if not cell.ok: add_line("%s: %s. %s" % [head.call(cell),L.t("Needs another look"),cell.explain],into)
+	if result.rank.checked and result.rank.explain!="": add_line("%s: %s" % [L.t("Ranking"),result.rank.explain],into)
+	elif result.rank.checked: add_line("%s: %s" % [L.t("Ranking"),L.t("Correct")],into)
+	var right: Array=result.cells.filter(func(cell): return cell.ok)
+	if right.is_empty(): return
+	var why:=VBoxContainer.new()
+	why.name="WhyRight"
+	for cell in right: add_line(("%s: %s. %s" % [head.call(cell),L.t("Correct"),cell.explain]).strip_edges(),why)
+	if right.size()>FEW:
+		why.hide()
+		var more:=Button.new()
+		more.name="ShowWhyRight"
+		more.text=L.f("Why the other %d are right",[right.size()])
+		more.toggle_mode=true
+		more.custom_minimum_size.y=TARGET
+		more.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		more.toggled.connect(func(on: bool): why.visible=on)
+		into.add_child(more)
+	into.add_child(why)

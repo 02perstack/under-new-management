@@ -161,6 +161,65 @@
 	},
 	"scenarios": [
 		{
+			"id": "s0",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Before any price",
+				"es": "Antes de cualquier precio"
+			},
+			"brief": {
+				"en": "An operator reaches past the guard of a press brake while it runs, because the guard slows the work. Two ways to improve the guard are on the table, and an order waits. What comes first?",
+				"es": "Un operario mete la mano más allá de la protección de una plegadora en marcha, porque la protección frena el trabajo. Hay dos formas de mejorarla sobre la mesa y un pedido espera. ¿Qué va primero?"
+			},
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has been hurt yet, and nobody counted how often it happens.",
+				"es": "Nadie se ha hecho daño todavía y nadie ha contado cuántas veces pasa."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "price",
+						"level": 0,
+						"label": {
+							"en": "Compare the price of both ways first, and run on until the better one arrives",
+							"es": "Comparar primero el precio de las dos formas y seguir hasta que llegue la mejor"
+						},
+						"why": {
+							"en": "A price says which way is cheaper. It does not say that the press may run until then, with a hand in reach.",
+							"es": "Un precio dice qué forma es más barata. No dice que la prensa pueda seguir hasta entonces con una mano a su alcance."
+						}
+					},
+					{
+						"id": "stop",
+						"level": 2,
+						"label": {
+							"en": "Stop the press until nobody can reach past the guard, and compare the ways then",
+							"es": "Parar la prensa hasta que nadie pueda pasar la protección y comparar entonces"
+						},
+						"why": {
+							"en": "First the danger ends, then you compare. The figures of the next case choose between two ways to make it safe. They never decide whether it has to be safe.",
+							"es": "Primero termina el peligro y después comparas. Las cifras del caso siguiente eligen entre dos formas de hacerla segura. Nunca deciden si tiene que serlo."
+						}
+					},
+					{
+						"id": "warn",
+						"level": 0,
+						"label": {
+							"en": "Tell the operator to keep their hands out, and compare the two ways this week",
+							"es": "Decirle que no meta las manos y comparar las dos formas esta semana"
+						},
+						"why": {
+							"en": "A warning rests on a person who must remember it every time, while the guard still slows them down.",
+							"es": "Un aviso depende de que una persona lo recuerde siempre, mientras la protección le sigue frenando."
+						}
+					}
+				]
+			}
+		},
+		{
 			"id": "s1",
 			"difficulty": 1,
 			"follow_up": false,

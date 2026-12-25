@@ -517,20 +517,20 @@
 					{
 						"id": "quarantine",
 						"label": {
-							"en": "Stop; tag the hoist and slings out; designated people inspect and repair; load test where required; the authorised person releases them before any further lift",
-							"es": "Parar; etiquetar polipasto y eslingas fuera de servicio; las personas designadas inspeccionan y reparan; ensayo de carga cuando se exija; la persona autorizada los libera antes de otro izado"
+							"en": "Stop; tag hoist and slings out; no lift until designated people inspect, repair and release them",
+							"es": "Parar; retirar polipasto y eslingas; ningún izado hasta que personas designadas los revisen y liberen"
 						},
 						"level": 2,
 						"why": {
-							"en": "Unsafe conditions are corrected before equipment goes back, by designated people (29 CFR 1910.179(l)(3)); damaged slings are removed at once (1910.184(d)).",
-							"es": "Las condiciones inseguras se corrigen antes de que el equipo vuelva, por personas designadas (29 CFR 1910.179(l)(3)); las eslingas dañadas se retiran de inmediato (1910.184(d))."
+							"en": "Unsafe conditions are corrected before equipment goes back, by designated people (29 CFR 1910.179(l)(3)); damaged slings are removed at once (1910.184(d)). A load test is done where it is required, and the authorised person releases both before any further lift.",
+							"es": "Las condiciones inseguras se corrigen antes de que el equipo vuelva, por personas designadas (29 CFR 1910.179(l)(3)); las eslingas dañadas se retiran de inmediato (1910.184(d)). Se hace un ensayo de carga cuando se exija y la persona autorizada libera ambos antes de otro izado."
 						}
 					},
 					{
 						"id": "swap",
 						"label": {
-							"en": "Stop; quarantine both for inspection; replan with inspected equipment on another day, approved again by the authorised person",
-							"es": "Parar; poner ambos en cuarentena para inspección; replanificar con equipo inspeccionado otro día, con nueva aprobación de la persona autorizada"
+							"en": "Stop; quarantine both; replan another day with inspected equipment and a new approval",
+							"es": "Parar; poner ambos en cuarentena; replanificar otro día con equipo inspeccionado y nueva aprobación"
 						},
 						"level": 2,
 						"why": {
@@ -541,8 +541,8 @@
 					{
 						"id": "retry",
 						"label": {
-							"en": "Try again more slowly; it held in the end",
-							"es": "Probar otra vez más despacio; al final aguantó"
+							"en": "Try once more, slowly and only a few centimetres high, because it held in the end",
+							"es": "Probar otra vez, despacio y a pocos centímetros, porque al final aguantó"
 						},
 						"level": 0,
 						"why": {
@@ -553,8 +553,8 @@
 					{
 						"id": "operator",
 						"label": {
-							"en": "Let the operator check it over and carry on",
-							"es": "Que el operador lo revise por encima y continuar"
+							"en": "Let the operator look the hoist over, wipe the brake clean, and carry on if it seems fine",
+							"es": "Que el operador mire el polipasto, limpie el freno y siga si le parece bien"
 						},
 						"level": 0,
 						"why": {

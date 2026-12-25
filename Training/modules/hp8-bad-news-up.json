@@ -378,8 +378,8 @@
 					{
 						"id": "rate_only",
 						"label": {
-							"en": "Send: 80% of concerns closed, all on track.",
-							"es": "Enviar: 80% de las inquietudes cerradas, todo va bien."
+							"en": "Send: 80% of concerns closed, all on track for the end of the month.",
+							"es": "Enviar: 80% de las inquietudes cerradas, todo va bien para fin de mes."
 						},
 						"level": 0,
 						"why": {
@@ -402,8 +402,8 @@
 					{
 						"id": "verified_plan",
 						"label": {
-							"en": "Send: four fixes verified on site, one open with owner and date, and what you need from the plant manager.",
-							"es": "Enviar: cuatro soluciones verificadas en sitio, una abierta con responsable y fecha, y lo que necesitas del gerente de planta."
+							"en": "Send: four verified on site, one open with owner and date, and what you need.",
+							"es": "Enviar: cuatro verificadas en sitio, una abierta con responsable y fecha, y lo que necesitas."
 						},
 						"level": 2,
 						"why": {
