@@ -136,7 +136,20 @@
 					"es": "Un rango móvil es la diferencia absoluta entre un lote y el anterior."
 				}
 			],
-			"data": {"readings": [49.6, 47.6, 49.9, 51.3, 47.8, 51.2, 52.6, 52.4, 53.6, 52.1]},
+			"data": {
+				"readings": [
+					49.6,
+					47.6,
+					49.9,
+					51.3,
+					47.8,
+					51.2,
+					52.6,
+					52.4,
+					53.6,
+					52.1
+				]
+			},
 			"imperfect": {
 				"en": "Only ten points, and the last ones run high. Inside the limits does not prove the process is stable.",
 				"es": "Solo diez puntos, y los últimos van altos. Estar dentro de los límites no demuestra que el proceso sea estable."
@@ -582,8 +595,8 @@
 					{
 						"id": "split",
 						"label": {
-							"en": "Hold both for sorting; investigate the spread for P; do not adjust the process on Q alone",
-							"es": "Retener ambos para clasificar; investigar la dispersión de P; no ajustar el proceso solo por Q"
+							"en": "Hold and sort both; look into P's spread; Q alone is no reason to adjust",
+							"es": "Retener y clasificar ambos; investigar la dispersión de P; Q solo no justifica ajustar"
 						},
 						"level": 2,
 						"why": {
@@ -594,8 +607,8 @@
 					{
 						"id": "recentre",
 						"label": {
-							"en": "Hold both and move the process average down",
-							"es": "Retener ambos y bajar la media del proceso"
+							"en": "Hold and sort both; then move the process average down for the next run",
+							"es": "Retener y clasificar ambos; luego bajar la media del proceso para la próxima serie"
 						},
 						"level": 1,
 						"why": {
@@ -881,7 +894,21 @@
 				"es": "Turnos nuevos 9 a 11 (µm): 20.2, 20.6, 19.6"
 			}
 		],
-		"data": {"readings": [20.1, 19.9, 20.2, 20, 19.8, 20.1, 20, 19.9, 20.2, 20.6, 19.6]},
+		"data": {
+			"readings": [
+				20.1,
+				19.9,
+				20.2,
+				20,
+				19.8,
+				20.1,
+				20,
+				19.9,
+				20.2,
+				20.6,
+				19.6
+			]
+		},
 		"imperfect": {
 			"en": "One reading per shift cannot show variation within a shift.",
 			"es": "Una lectura por turno no muestra la variación dentro del turno."

@@ -824,7 +824,8 @@
 								"es": "Tiene que esperar"
 							}
 						}
-					]
+					],
+					"once": "now"
 				}
 			],
 			"rows": [
@@ -2050,7 +2051,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The money of each fault is not worked out yet.",
@@ -2060,8 +2061,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Counts and costs each fault and puts the dearest on top.",
@@ -2103,8 +2104,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also works out the running share.",
@@ -2133,7 +2134,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The group or the line still decides.",
@@ -2143,8 +2144,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Starts with the fault that the old groups hid.",
@@ -2166,8 +2167,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also draws every measured dot, the odd one too, and none that was not measured.",
@@ -2216,7 +2217,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Words or guesses still pass for something seen.",
@@ -2226,8 +2227,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Keeps words and guesses apart from what was seen.",
@@ -2257,8 +2258,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also hangs every cause on a bone that fits.",
@@ -2283,7 +2284,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan changes things that nobody has confirmed, or tests the wrong one.",
@@ -2293,8 +2294,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Tests the strongest lead inside the 12 hours and changes nothing before.",
@@ -2320,8 +2321,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also has the gauge tried first and sends new eyes to what was only said.",

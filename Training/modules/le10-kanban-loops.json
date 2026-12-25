@@ -1557,7 +1557,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The number of cards does not follow from the use.",
@@ -1567,8 +1567,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Works out the cards of a loop and rounds up.",
@@ -1590,8 +1590,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also handles weeks, parts per product and the most in stock.",
@@ -1616,7 +1616,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "A loop does not cover two busy days, or the bins do not fit.",
@@ -1626,8 +1626,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Covers two busy days in every loop within the room there is.",
@@ -1649,8 +1649,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "No shelf runs dry in the ten days either.",
@@ -1679,7 +1679,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Answers every problem with the same step.",
@@ -1689,8 +1689,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Tells a lost card, a late supplier and a healthy loop apart.",
@@ -1716,8 +1716,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Treats all six loops well, with the right number of cards.",
@@ -1742,7 +1742,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The new line stops for want of parts.",
@@ -1752,8 +1752,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Keeps the line supplied within the bank's limit, with bins people can carry.",
@@ -1779,8 +1779,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also fits the trips, with a reason for every loop.",

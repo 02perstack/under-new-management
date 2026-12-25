@@ -92,14 +92,14 @@
     },
     {
      "id": "wait-for-confirmation",
-     "label": "Send one person to check the panel and wait for the alarm to be confirmed as false before moving anyone, so visitors are not disrupted",
-     "defensible": false,
+     "label": "Get everyone ready at the doors, send one person to check the panel, and leave once the alarm is confirmed",
+     "outcome": {"en": "The fire is real. The visitors, who do not know the building, are still inside when the smoke reaches the way out.", "es": "El fuego es real. Las visitas, que no conocen el edificio, siguen dentro cuando el humo llega a la salida."}, "defensible": false,
      "pattern": "wait_for_confirmation",
      "benefit": "Visitors are not disrupted, and the afternoon keeps its schedule.",
      "cost": "If the alarm is real, people are still inside when the fire grows.",
      "debrief": "Waiting for confirmation before moving people gambles with the time an evacuation needs. An alarm should never be assumed to be false.",
      "es": {
-      "label": "Enviar a una persona a revisar el panel y esperar a que se confirme que la alarma es falsa antes de mover a nadie, para no molestar a los visitantes",
+      "label": "Tener a todos listos junto a las puertas, enviar a una persona a comprobar el panel y salir solo cuando confirme que la alarma es real",
       "benefit": "Los visitantes no se molestan y la tarde mantiene su horario.",
       "cost": "Si la alarma es real, la gente sigue dentro cuando el fuego crece.",
       "debrief": "Esperar la confirmación antes de mover a la gente apuesta con el tiempo que necesita una evacuación. Nunca hay que dar por hecho que una alarma es falsa."
@@ -265,14 +265,14 @@
     },
     {
      "id": "mop-and-reopen",
-     "label": "Have the nearest two people mop the spill quickly so the bay can reopen on time, and tell the new starter there is no need to worry",
-     "defensible": false,
+     "label": "Have the nearest two people put on gloves and mop up the spilled acid before it reaches the door",
+     "outcome": {"en": "The new starter is burned by the acid. Some of it reaches the drain, and the bay stays closed far longer than a clean-up would have taken.", "es": "El ácido quema a la persona recién llegada. Una parte llega al desagüe, y la zona queda cerrada mucho más tiempo del que habría llevado una limpieza bien hecha."}, "defensible": false,
      "pattern": "mop_and_reopen",
      "benefit": "The bay reopens and the shift keeps its schedule.",
      "cost": "The acid reaches the stormwater drain, and the new starter is exposed to an unknown chemical.",
      "debrief": "Mopping up a corrosive spill near a drain spreads the hazard and exposes the person least informed about it.",
      "es": {
-      "label": "Que las dos personas más cercanas limpien el derrame deprisa para reabrir la zona a tiempo, y decir al recién llegado que no hay por qué preocuparse",
+      "label": "Pedir a las dos personas más cercanas que se pongan guantes y recojan el derrame antes de que llegue a la puerta",
       "benefit": "La zona se reabre y el turno mantiene su horario.",
       "cost": "El ácido llega al desagüe de aguas pluviales, y el recién llegado queda expuesto a un químico desconocido.",
       "debrief": "Limpiar un derrame corrosivo cerca de un desagüe extiende el peligro y expone a quien menos sabe de él."
@@ -458,14 +458,14 @@
     },
     {
      "id": "run-as-planned",
-     "label": "Let the afternoon deliveries run as planned, since the driver is confident and knows the route",
-     "defensible": false,
+     "label": "Run the afternoon deliveries as planned, and let each driver decide when it is too windy to load",
+     "outcome": {"en": "A gust brings the crates down on someone in the yard. Every delivery stops, and the damaged loads have to be made again.", "es": "Una racha tira las cajas sobre alguien en el patio. Se paran todas las entregas y hay que rehacer las cargas dañadas."}, "defensible": false,
      "pattern": "run_as_planned",
      "benefit": "The delivery promise is kept and the customer is satisfied.",
      "cost": "Trucks and people work in gusts above the limit in an unsecured yard.",
      "debrief": "A driver's confidence is not a control. The yard and the window decide. The wind level that stops work is best agreed before the day.",
      "es": {
-      "label": "Dejar que las entregas de la tarde sigan como estaba previsto, porque el conductor está seguro y conoce bien la ruta",
+      "label": "Mantener las entregas de la tarde y dejar que cada conductor decida cuándo hay demasiado viento para cargar",
       "benefit": "Se cumple la promesa de entrega y el cliente queda satisfecho.",
       "cost": "Camiones y personas trabajan con rachas por encima del límite en un patio sin asegurar.",
       "debrief": "La seguridad del conductor no es un control. Mandan el patio y la ventana de riesgo. El nivel de viento que detiene el trabajo conviene acordarlo antes de ese día."
@@ -672,7 +672,7 @@
     {
      "id": "trust-experience",
      "label": "Let the contractor start today under their own method statement, since they have done this work before elsewhere and know the risks of the trade",
-     "defensible": false,
+     "outcome": {"en": "The line starts while the contractor has a hand in it, because nobody had told the contractor who controls it. The motor waits, and so does the line.", "es": "La línea arranca cuando el contratista tiene la mano dentro, porque nadie le dijo quién la controla. El motor espera, y la línea también."}, "defensible": false,
      "pattern": "trust_experience",
      "benefit": "The job starts at once and the motor is replaced before the line needs it.",
      "cost": "The contractor works on a live line without knowing the site's hazards or controls.",
@@ -806,7 +806,7 @@
     {
      "id": "accept-without-review",
      "label": "Leave the layout as it is, since it has worked for three days, and ask the team to report anything that feels unsafe",
-     "defensible": false,
+     "outcome": {"en": "A forklift hits someone who still walks the old way. The aisle is closed, and the review that was skipped is held then.", "es": "Una carretilla golpea a alguien que sigue pasando por donde siempre. El pasillo se cierra, y la revisión que se saltó se hace entonces."}, "defensible": false,
      "pattern": "accept_without_review",
      "benefit": "Picking stays fast, and nobody has to explain the change.",
      "cost": "A route nobody assessed is in use, and near misses may go unreported.",

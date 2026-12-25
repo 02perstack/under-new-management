@@ -28,7 +28,7 @@ const TOPICS=[
 
 ## Where each job of role_day_ui.gd begins. None of these builds on another lesson in the list.
 const FIRST={
-	"new_starter":"le2-eight-wastes","production_operator":"hp9-operator-early-fault-finding","apprentice_tradesperson":"ma6-autonomous-maintenance",
+	"new_starter":"sa1-hierarchy-of-controls","production_operator":"hp9-operator-early-fault-finding","apprentice_tradesperson":"ma6-autonomous-maintenance",
 	"maintenance_technician":"ma12-mtbf-mttr","quality_inspector":"hp27-problem-analysis","storeperson":"su1-reorder-eoq","dispatch_coordinator":"cm5-service-level",
 	"worker_safety_representative":"sa1-hierarchy-of-controls","team_leader":"le13-takt-line-balancing","shift_supervisor":"le16-oee",
 	"production_planner":"pr2-master-schedule","process_engineer":"le13-takt-line-balancing","continuous_improvement_lead":"le2-eight-wastes",
@@ -47,6 +47,10 @@ const FIRST={
 const FOR_CAUSE={
 	"breakdown":["ma12-mtbf-mttr","hp9-operator-early-fault-finding"],"material":["su1-reorder-eoq","su3-demand-forecasting"],
 	"capacity":["le13-takt-line-balancing"],"wait":["le2-eight-wastes","le13-takt-line-balancing","le19-go-and-see"],"wip":["pr11-wip-limits"]}
+
+## T-024: what a new starter does first, before the lessons of any topic. Each stands after the lessons it builds on.
+## A safety professional has not checked the choice.
+const SAFETY_FIRST=["sa1-hierarchy-of-controls","sa24-machine-guarding","sa3-job-safety-analysis","sa7-energy-isolation","le2-eight-wastes"]
 
 static var open_topics: Dictionary={} # the topics the player unfolded, until the game closes
 
@@ -70,10 +74,18 @@ static func family_rank(method_id: String) -> int:
 static func topic(method_id: String) -> int:
 	return floori(family_rank(method_id)/100.0)
 
-## The title without its method number and without "draft, not reviewed", which the top of the list says once.
-static func short_title(m: Dictionary) -> String:
-	var plain: String=RegEx.create_from_string("[;,]? ?(draft, not reviewed|borrador, sin revisar|not reviewed|sin revisar)").sub(Text.pick(m.title,Player.lang()),"",true)
-	return RegEx.create_from_string(" \\(([A-Z]{2,3}\\d+)?\\)").sub(plain,"",true)
+static func short_title(m: Dictionary) -> String: return Module.plain_title(m,Player.lang())
+
+## T-023: the one mark every list of lessons shows at its head, so that no title has to carry it.
+static func badge() -> String: return L.t("Not reviewed: no qualified person has checked these lessons yet.")
+
+## The same mark on a lesson's own page.
+static func page_badge() -> String: return L.t("Not reviewed: no qualified person has checked this lesson yet.")
+
+## The Learn page reaches the private journal only through these two, so that the menu, which exports things, never reads it.
+static func passed_count() -> int: return Journal.read().practised.keys().filter(func(key): return key.ends_with("/"+PASSED)).size()
+
+static func open_journal(game) -> void: JournalUi.open(game)
 
 ## What the player did: tried in this factory, passed or last practised on this device in any factory.
 static func progress(model, m: Dictionary, practised: Dictionary) -> Dictionary:
@@ -102,6 +114,10 @@ static func builds_on(m: Dictionary, all: Array) -> Array:
 ## family of methods first. {} when all are passed.
 static func next_lesson(job: String, all: Array, done: Dictionary) -> Dictionary:
 	var first: Dictionary=all.filter(func(m): return m.id==FIRST[job])[0]
+	if job=="new_starter":
+		for id in SAFETY_FIRST:
+			first=all.filter(func(m): return m.id==id)[0]
+			if not done[id].passed: return first
 	if not done[first.id].passed: return first
 	var left: Array=all.filter(func(m): return topic(m.method_id)==topic(first.method_id) and not done[m.id].passed)
 	var ready: Array=left.filter(func(m): return builds_on(m,all).all(func(other): return done[other.id].passed))

@@ -120,22 +120,6 @@
 					"es": "Un turno de 7,5 horas, 5 días por semana. Ritmo previsto 150 unidades por hora. Producción real 2875 unidades por semana."
 				},
 				{
-					"en": "Bad assembly stops the machine about 5 times an hour; each reset loses 1 unit and 2 minutes.",
-					"es": "Un montaje defectuoso para la máquina unas 5 veces por hora; cada rearme pierde 1 unidad y 2 minutos."
-				},
-				{
-					"en": "Electrodes are changed once a week: 1 hour, and 30 units scrapped. A cooling hose bursts once a month (count 4 weeks): 5 hours. Limit switches fail once every 6 weeks: 6 hours.",
-					"es": "Los electrodos se cambian una vez por semana: 1 hora y 30 unidades desechadas. Una manguera de refrigeración revienta una vez al mes (cuenta 4 semanas): 5 horas. Los finales de carrera fallan una vez cada 6 semanas: 6 horas."
-				},
-				{
-					"en": "A misaligned fixture scraps 220 units a week. A size change happens 3 times a week: 2.25 hours and 24 scrapped units each time.",
-					"es": "Un útil desalineado desecha 220 unidades por semana. El cambio de medida ocurre 3 veces por semana: 2,25 horas y 24 unidades desechadas cada vez."
-				},
-				{
-					"en": "A cylinder sticks for 30 minutes a day, at double the cycle time, so half of that time is lost. The operator stops the machine to spray rust protection at the start and end of each day, 5 minutes each.",
-					"es": "Un cilindro se agarrota 30 minutos al día, al doble del tiempo de ciclo, así que se pierde la mitad. El operario para la máquina para aplicar antioxidante al empezar y al terminar cada día, 5 minutos cada vez."
-				},
-				{
 					"en": "Availability = (loading time - availability losses) / loading time. Performance = (run time - performance losses) / run time. Quality = (output - quality losses) / output. Effectiveness is the three multiplied.",
 					"es": "Disponibilidad = (tiempo de carga - pérdidas de disponibilidad) / tiempo de carga. Rendimiento = (tiempo de marcha - pérdidas de rendimiento) / tiempo de marcha. Calidad = (producción - pérdidas de calidad) / producción. La eficacia es el producto de las tres."
 				}
@@ -235,7 +219,143 @@
 						"tolerance": 0.6
 					}
 				]
-			}
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What stops the machine",
+						"es": "Qué para la máquina"
+					},
+					"columns": [
+						{
+							"en": "Loss",
+							"es": "Pérdida"
+						},
+						{
+							"en": "How often",
+							"es": "Cada cuánto"
+						},
+						{
+							"en": "Lost each time",
+							"es": "Se pierde cada vez"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Bad assembly",
+								"es": "Montaje defectuoso"
+							},
+							{
+								"en": "About 5 times an hour",
+								"es": "Unas 5 veces por hora"
+							},
+							{
+								"en": "1 unit and 2 minutes",
+								"es": "1 unidad y 2 minutos"
+							}
+						],
+						[
+							{
+								"en": "Electrodes are changed",
+								"es": "Cambio de electrodos"
+							},
+							{
+								"en": "Once a week",
+								"es": "Una vez por semana"
+							},
+							{
+								"en": "1 hour, and 30 units scrapped",
+								"es": "1 hora y 30 unidades desechadas"
+							}
+						],
+						[
+							{
+								"en": "A cooling hose bursts",
+								"es": "Revienta una manguera de refrigeración"
+							},
+							{
+								"en": "Once a month (count 4 weeks)",
+								"es": "Una vez al mes (cuenta 4 semanas)"
+							},
+							{
+								"en": "5 hours",
+								"es": "5 horas"
+							}
+						],
+						[
+							{
+								"en": "Limit switches fail",
+								"es": "Fallan los finales de carrera"
+							},
+							{
+								"en": "Once every 6 weeks",
+								"es": "Una vez cada 6 semanas"
+							},
+							{
+								"en": "6 hours",
+								"es": "6 horas"
+							}
+						],
+						[
+							{
+								"en": "A misaligned fixture",
+								"es": "Un útil desalineado"
+							},
+							{
+								"en": "All week",
+								"es": "Toda la semana"
+							},
+							{
+								"en": "220 units scrapped a week",
+								"es": "220 unidades desechadas por semana"
+							}
+						],
+						[
+							{
+								"en": "A size change",
+								"es": "Cambio de medida"
+							},
+							{
+								"en": "3 times a week",
+								"es": "3 veces por semana"
+							},
+							{
+								"en": "2.25 hours and 24 units scrapped",
+								"es": "2,25 horas y 24 unidades desechadas"
+							}
+						],
+						[
+							{
+								"en": "A cylinder sticks: double the cycle time",
+								"es": "Un cilindro se agarrota: doble tiempo de ciclo"
+							},
+							{
+								"en": "30 minutes a day",
+								"es": "30 minutos al día"
+							},
+							{
+								"en": "Half of that time",
+								"es": "La mitad de ese tiempo"
+							}
+						],
+						[
+							{
+								"en": "The operator sprays rust protection",
+								"es": "El operario aplica antioxidante"
+							},
+							{
+								"en": "At the start and end of each day",
+								"es": "Al empezar y al terminar cada día"
+							},
+							{
+								"en": "5 minutes",
+								"es": "5 minutos"
+							}
+						]
+					]
+				}
+			]
 		},
 		{
 			"id": "s1",
@@ -249,28 +369,6 @@
 				"en": "You supervise line 2. For each check, choose who does it, work out the production minutes its fault cost in the last 12 weeks, and order the route with the most minutes first. The maintenance planner will use your route.",
 				"es": "Supervisas la línea 2. Para cada comprobación elige quién la hace, calcula los minutos de producción que costó su fallo en las últimas 12 semanas y ordena la ruta de más a menos. El planificador de mantenimiento usará tu ruta."
 			},
-			"sheet": [
-				{
-					"en": "Oil under the gearbox: seen through the guard window, guard stays closed. 3 stops, 40 minutes each.",
-					"es": "Aceite bajo el reductor: se ve por la ventana del resguardo, que sigue cerrado. 3 paradas de 40 minutos."
-				},
-				{
-					"en": "Photo-eye lens: reached from outside the guard; operators are trained to wipe it. 8 stops, 6 minutes each.",
-					"es": "Lente de la fotocélula: accesible desde fuera del resguardo; los operarios saben limpiarla. 8 paradas de 6 minutos."
-				},
-				{
-					"en": "Drive-belt tension: the guard must come off and the drive must be isolated. 1 stop of 180 minutes.",
-					"es": "Tensión de la correa: hay que quitar el resguardo y bloquear el accionamiento. 1 parada de 180 minutos."
-				},
-				{
-					"en": "Air leak at the coupling: heard from the operator position at shift start. 5 stops, 12 minutes each.",
-					"es": "Fuga de aire en el acople: se oye desde el puesto del operario al empezar el turno. 5 paradas de 12 minutos."
-				},
-				{
-					"en": "Control cabinet terminals: only an electrician may open the cabinet. 1 stop of 90 minutes.",
-					"es": "Bornes del cuadro: solo un electricista puede abrirlo. 1 parada de 90 minutos."
-				}
-			],
 			"imperfect": {
 				"en": "Stop minutes come from shift notes; short stops may be missing.",
 				"es": "Los minutos de parada vienen de notas de turno; pueden faltar paradas cortas."
@@ -279,7 +377,125 @@
 			"task": {
 				"type": "register",
 				"register": "route"
-			}
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The five checks",
+						"es": "Las cinco comprobaciones"
+					},
+					"columns": [
+						{
+							"en": "Check",
+							"es": "Comprobación"
+						},
+						{
+							"en": "How it is done",
+							"es": "Cómo se hace"
+						},
+						{
+							"en": "Stops in 12 weeks",
+							"es": "Paradas en 12 semanas"
+						},
+						{
+							"en": "Minutes each",
+							"es": "Minutos cada una"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Oil under the gearbox",
+								"es": "Aceite bajo el reductor"
+							},
+							{
+								"en": "Seen through the guard window, guard stays closed",
+								"es": "Se ve por la ventana de la protección, que sigue cerrada"
+							},
+							{
+								"en": "3",
+								"es": "3"
+							},
+							{
+								"en": "40",
+								"es": "40"
+							}
+						],
+						[
+							{
+								"en": "Photo-eye lens",
+								"es": "Lente de la fotocélula"
+							},
+							{
+								"en": "Reached from outside the guard; operators are trained to wipe it",
+								"es": "Se alcanza desde fuera de la protección; los operarios están formados para limpiarla"
+							},
+							{
+								"en": "8",
+								"es": "8"
+							},
+							{
+								"en": "6",
+								"es": "6"
+							}
+						],
+						[
+							{
+								"en": "Drive-belt tension",
+								"es": "Tensión de la correa"
+							},
+							{
+								"en": "The guard must come off and the drive must be isolated",
+								"es": "Hay que quitar la protección y aislar el accionamiento"
+							},
+							{
+								"en": "1",
+								"es": "1"
+							},
+							{
+								"en": "180",
+								"es": "180"
+							}
+						],
+						[
+							{
+								"en": "Air leak at the coupling",
+								"es": "Fuga de aire en el acoplamiento"
+							},
+							{
+								"en": "Heard from the operator position at shift start",
+								"es": "Se oye desde el puesto del operario al empezar el turno"
+							},
+							{
+								"en": "5",
+								"es": "5"
+							},
+							{
+								"en": "12",
+								"es": "12"
+							}
+						],
+						[
+							{
+								"en": "Control cabinet terminals",
+								"es": "Bornes del armario de control"
+							},
+							{
+								"en": "Only an electrician may open the cabinet",
+								"es": "Solo un electricista puede abrir el armario"
+							},
+							{
+								"en": "1",
+								"es": "1"
+							},
+							{
+								"en": "90",
+								"es": "90"
+							}
+						]
+					]
+				}
+			]
 		},
 		{
 			"id": "s2",

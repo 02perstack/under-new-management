@@ -308,20 +308,20 @@
 					{
 						"id": "procedure",
 						"label": {
-							"en": "Use the written removal procedure: confirm the fitter has left, try to reach them, make sure they will be told, and have an authorised person check the press before any restart",
-							"es": "Seguir el procedimiento escrito: confirmar que se ha ido, intentar localizarlo, asegurar que se le informe y que una persona autorizada revise la prensa antes de rearrancar"
+							"en": "Follow the written removal procedure, and have the press checked before any restart",
+							"es": "Seguir el procedimiento escrito de retirada y hacer revisar la prensa antes de rearrancar"
 						},
 						"level": 2,
 						"why": {
-							"en": "A lock comes off only by a controlled route, and the unfinished repair is checked before energy returns.",
-							"es": "Un candado solo se quita por una vía controlada, y la reparación sin terminar se revisa antes de devolver la energía."
+							"en": "A lock comes off only by a controlled route, and the unfinished repair is checked before energy returns. The procedure: confirm that the fitter has left, try to reach them, make sure that they will be told, and have an authorised person check the press.",
+							"es": "Un candado solo se quita por una vía controlada, y la reparación sin terminar se revisa antes de devolver la energía. El procedimiento: confirmar que el mecánico se ha ido, intentar localizarlo, asegurar que se le informe y que una persona autorizada revise la prensa."
 						}
 					},
 					{
 						"id": "wait",
 						"label": {
-							"en": "Leave it locked until the fitter returns tomorrow",
-							"es": "Dejarla bloqueada hasta que vuelva mañana"
+							"en": "Leave the lock and the press alone until the fitter comes back tomorrow morning",
+							"es": "Dejar el candado y la prensa como están hasta que el mecánico vuelva mañana"
 						},
 						"level": 1,
 						"why": {
@@ -332,8 +332,8 @@
 					{
 						"id": "cut",
 						"label": {
-							"en": "Have the supervisor cut the lock so the line can run",
-							"es": "Que el supervisor corte el candado para producir"
+							"en": "Have the supervisor cut the lock tonight, and tell the fitter in the morning",
+							"es": "Que el supervisor corte el candado esta noche y avise al mecánico por la mañana"
 						},
 						"level": 0,
 						"why": {

@@ -31,8 +31,10 @@ These work in the current source build and have automated tests. None has been t
 
 | Tool | What it does | Where |
 | --- | --- | --- |
-| Workshop scenarios | More than 40 single-shift cases on flow, quality, stock, dispatch, cash and cover | **Train others → Workshop scenarios** |
-| Timed workshop | One case with objectives and a countdown. Two are ready (20 and 15 minutes), and you can load your own session file | **Train others → Run a workshop** |
+| Your first session | What you need, how long each step takes and what to do | **Train others → Run your first session** |
+| Workshop scenarios | More than 40 single-shift cases on flow, quality, stock, dispatch, cash and cover, each with its topic, group size and planned minutes | **Train others → Workshop scenarios** |
+| Timed workshop | A brief and five timed steps: predict, run, compare, replan, discuss. Two sessions are ready (20 and 15 minutes), and any scenario or method lesson can be one | **Train others → Run a workshop** |
+| One request, three levels | One customer request, decided as supervisor, plant manager and chief executive | **Train others → One request, three levels** |
 | Case files | Eight problems, four decisions each. The game names the method only after the learner passes | **Learn → Case files** |
 | One-page debrief | A printable summary of a shift | The shift report |
 | Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |
@@ -47,7 +49,7 @@ These work in the current source build and have automated tests. None has been t
 The lessons below are open in the game so that people can try them and comment. Each one shows its review label.
 
 - **Method modules.** Lessons in which the learner does the work: scores machines, holds a talk with a worker, builds a register, sets a reorder point or works out a net present value. The game marks the entries, explains common mistakes and ends with an unfamiliar case. Topics are mainly maintenance, safety, human performance, lean, inventory, quality and finance. Open **Learn → Method modules**.
-- **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Case files → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
+- **Hazard lessons.** Short lessons on management decisions, from machine guards and noise to lone work and damaged racking. Each records at least three sources from universities or professional institutes. Open **Learn → Plant hazard lessons**. For a group there are [facilitator guides, a client report and learning platform packages](CLASSROOM.md#hazard-lessons-with-a-group).
 - **Role days.** One day in one job. Open **Learn → Role days** and choose one of [the jobs](ROLE_DAYS.md). Nobody who does these jobs has checked them yet.
 - **Safety management.** Ten activities on the running floor, including an emergency drill, a hazard walk and rebuilding an event from its records. Open **Menu → Safety and quality desk → Safety management**.
 

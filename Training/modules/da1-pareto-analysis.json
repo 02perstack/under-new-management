@@ -1845,7 +1845,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The rows are not counted or not in order.",
@@ -1855,8 +1855,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Counts the tickets and puts the rows in order.",
@@ -1878,8 +1878,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also has every running share right, with the tickets that have no cause.",
@@ -1908,7 +1908,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Sees one order only.",
@@ -1918,8 +1918,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Shows that the order changes when money is counted.",
@@ -1937,8 +1937,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also regroups the faults so that one tall bar shows.",
@@ -1971,7 +1971,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Follows the height of the bars and lets a dangerous row through.",
@@ -1981,8 +1981,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Makes the dangerous row safe although its bar is short.",
@@ -2000,8 +2000,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also puts the hours where they save most.",
@@ -2030,7 +2030,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan does not fit the hours, or it saves too little.",
@@ -2040,8 +2040,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Has a plan within the hours that saves enough.",
@@ -2063,8 +2063,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "The plan is safe as well, with a reason for each row.",

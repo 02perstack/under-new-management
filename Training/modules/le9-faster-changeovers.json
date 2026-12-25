@@ -1681,7 +1681,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Leaves easy steps in the stop, or works in a running machine.",
@@ -1691,8 +1691,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Sorts the steps so that the stop is 55 minutes, with the safety steps inside it.",
@@ -1730,8 +1730,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Places every step where it belongs.",
@@ -1756,7 +1756,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The stop stays long, or a safety check is gone.",
@@ -1766,8 +1766,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Shortens the stop by 25 minutes and keeps the leak check.",
@@ -1789,8 +1789,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also stays within the budget and pays for nothing that does not shorten the stop.",
@@ -1827,7 +1827,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The timetable cannot be worked.",
@@ -1837,8 +1837,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "The timetable works with two people.",
@@ -1860,8 +1860,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "It also keeps the stop as short as it can be.",
@@ -1894,7 +1894,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Counts the freed time twice.",
@@ -1904,8 +1904,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Knows that small batches use up the freed time, and spends it once on each machine.",
@@ -1927,8 +1927,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also spends it on what customers of each machine wait for.",

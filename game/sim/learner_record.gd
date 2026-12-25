@@ -169,7 +169,7 @@ static func _attempt_problem(a: Dictionary) -> String:
 	if not a.get("achievements",[]) is Array: return "achievements must be a list"
 	if a.has("hazard"): # an answer to a hazard lesson (hazard_results.gd)
 		var answer=a.hazard
-		if not answer is Dictionary or not answer.get("defensible") is bool: return "bad hazard answer"
+		if not answer is Dictionary or not answer.get("defensible") is bool or not answer.get("cost_named",true) is bool: return "bad hazard answer"
 		for k in ["lesson","title","response","label"]:
 			if not answer.get(k) is String or answer[k].is_empty() or answer[k].length()>HAZARD_TEXT_MAX: return "bad hazard answer"
 	if a.has("lesson"):
@@ -214,7 +214,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var summary: String="%d completed attempts of %d different cases. %d incomplete attempts are not counted." % [done.size(),cases.size(),runs.size()-done.size()]
 	var hazards:={}
 	for a in answers: hazards.get_or_add(a.hazard.title,[]).append(a)
-	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"defensible" if hazards[name][0].hazard.defensible else "not defensible",hazards[name].size()])
+	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"not defensible" if not hazards[name][0].hazard.defensible else "defensible" if hazards[name][0].hazard.get("cost_named",true) else "defensible, its cost not named",hazards[name].size()])
 	var finished:={} # one line per lesson: its latest result
 	for a in record.attempts.filter(func(a): return a.has("lesson")): finished.get_or_add(a.scenario,[]).append(a)
 	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [tries[-1].lesson.title,LESSON_KINDS[tries[-1].lesson.kind],tries[-1].lesson.result,str(tries[-1].get("finished","")).left(10),

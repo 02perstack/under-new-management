@@ -1,6 +1,8 @@
 extends RefCounted
 const L=preload("res://game/ui/localization.gd")
 const SafetyAuthority=preload("res://game/sim/safety_authority.gd")
+## T-013: a trainer teaches by what they leave out. The order of the energy isolation module (sa7); not reviewed.
+const LOCK_OFF="Before anybody works on it: stop the machine, isolate its energy, lock it off and try to start it, to prove that it cannot. No safety professional has checked this line."
 
 static func cash_report(game) -> void:
 	var outlook: Dictionary=game.model.cash_outlook()
@@ -72,6 +74,7 @@ static func maintenance_report(game, index: int) -> void:
 				maintenance_report(game,index)
 			)
 		if work_left==0:
+			lines.append(L.t(LOCK_OFF))
 			var has_spare: bool=model.s.supply.get("spares",0)>0
 			var blocked: String=SafetyAuthority.service_block(model,index)
 			if not blocked.is_empty():
@@ -86,7 +89,7 @@ static func maintenance_report(game, index: int) -> void:
 				game.report_link(L.t("Start repair · 1 spare part") if broken else L.f("Service now · %s",[money(model.SERVICE_COST)]),func():
 					game.set_status(model.service_station(index))
 					maintenance_report(game,index)
-				)
+				).icon=game.hud.hud_icon("Lock",22)
 				if broken: game.session_panels.pin_report_action(game.report_links.get_child(-1))
 			elif model.s.cash<model.SERVICE_COST:
 				lines.append("Immediate service needs %s in available cash." % money(model.SERVICE_COST))

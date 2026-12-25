@@ -267,10 +267,14 @@ func verify_misconception(game) -> void:
 	var before: Dictionary=game.model.s.duplicate(true)
 	action.pressed.emit()
 	await process_frame
-	var results=game.find_child("Misconception",true,false).get_node("Results")
+	var results=game.find_child("Misconception",true,false).find_child("Results",true,false)
 	assert(results.text.contains("Why the instinct failed") and results.text.contains("What worked instead"))
 	assert(game.model.s==before,"explanation leaves the player's factory unchanged")
-	results.get_parent().get_parent().confirmed.emit()
+	var chart=results.get_parent().get_child(0)
+	assert(chart.data.rows.size()==5 and chart.data.rows.all(func(row): return row.values.size()==chart.data.answers.size()),"T-102: five causes, one bar for each run")
+	var most: int=chart.data.rows.map(func(row): return row.values.max()).max()
+	assert(most>0 and chart.data.most==most,"one scale, so the longest bar is the real cause")
+	game.find_child("Misconception",true,false).get_parent().confirmed.emit()
 	await process_frame
 
 func verify_changeover_practice(game) -> void:

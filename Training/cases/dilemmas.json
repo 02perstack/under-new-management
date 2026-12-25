@@ -318,15 +318,15 @@
    ],
    "play_goals": [],
    "play_debrief": {
-    "en": "It is the middle of the next morning. {sent} order(s) have gone out, {kept} of them on time. Sent before every part was measured: {unmeasured_sent}. Sent back: {refund_count}. There is ${bank} in the bank, and customers still owe ${customers_owe}.",
-    "es": "Es media mañana del día siguiente. Han salido {sent} pedido(s), {kept} de ellos a tiempo. Enviados antes de medir todas las piezas: {unmeasured_sent}. Devueltos: {refund_count}. Hay {bank} $ en el banco y los clientes aún deben {customers_owe} $."
+    "en": "It is the middle of the next morning. {sent} {sent|order has|orders have} gone out, {kept} of them on time. Sent before every part was measured: {unmeasured_sent}. Sent back: {refund_count}. There is ${bank} in the bank, and customers still owe ${customers_owe}.",
+    "es": "Es media mañana del día siguiente. Han salido {sent} {sent|pedido|pedidos}, {kept} de ellos a tiempo. Enviados antes de medir todas las piezas: {unmeasured_sent}. Devueltos: {refund_count}. Hay {bank} $ en el banco y los clientes aún deben {customers_owe} $."
    },
    "play_also": [
     {
      "fact": "held_waiting",
      "at_least": 1,
-     "en": "{held_waiting} order(s) still stand on hold, and nobody has decided what happens to them.",
-     "es": "{held_waiting} pedido(s) siguen retenidos y nadie ha decidido qué pasa con ellos."
+     "en": "{held_waiting} {held_waiting|order still stands|orders still stand} on hold, and nobody has decided what happens to them.",
+     "es": "{held_waiting} {held_waiting|pedido sigue retenido|pedidos siguen retenidos} y nadie ha decidido qué pasa con ellos."
     },
     {
      "fact": "promise_broken",

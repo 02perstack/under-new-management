@@ -449,8 +449,8 @@
 					{
 						"id": "buffer",
 						"label": {
-							"en": "Keep the buffer: order on the trigger and check the spike against the record of qualified demand before the next cycle",
-							"es": "Mantener el colchón: pedir según el disparador y revisar el pico contra el registro de demanda calificada antes del siguiente ciclo"
+							"en": "Keep the buffer, order on the trigger and check the spike against qualified demand",
+							"es": "Mantener el colchón, pedir según el disparador y revisar el pico contra la demanda calificada"
 						},
 						"level": 2,
 						"why": {

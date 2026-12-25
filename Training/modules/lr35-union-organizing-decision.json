@@ -11,7 +11,10 @@
 	"review": {
 		"state": "draft",
 		"reviewer": "",
-		"date": ""
+		"date": "",
+		"law_checked": "2026-12-21",
+		"check_again": "2027-01-31",
+		"owner": ""
 	},
 	"prior_knowledge": {
 		"en": "What a manager may and may not say or do when staff discuss pay or organizing. No legal training needed; the case states what the law question is.",
@@ -221,8 +224,8 @@
 					{
 						"id": "refer",
 						"label": {
-							"en": "Keep ordinary treatment, do not comment on the union, and refer pay questions to HR or labour review.",
-							"es": "Mantener el trato ordinario, no comentar sobre el sindicato y derivar las preguntas de salario a RR. HH. o revisión laboral."
+							"en": "Treat them as before, no comment on the union; pay questions go to HR.",
+							"es": "Tratarlos igual que antes, sin comentar sobre el sindicato; las preguntas de salario, a RR. HH."
 						},
 						"level": 2,
 						"why": {
@@ -283,13 +286,13 @@
 					{
 						"id": "check_then_warn",
 						"label": {
-							"en": "Check attendance records and how the same rule was applied to others. Document it. Ask HR or labour review to confirm before any warning.",
-							"es": "Comprobar los registros de asistencia y cómo se aplicó la misma regla a otros. Documentarlo. Pedir a RR. HH. o revisión laboral que lo confirme antes de cualquier aviso."
+							"en": "Check the records and how others were treated, then ask HR or labour review first.",
+							"es": "Comprobar los registros y cómo se trató a otros, y consultar antes a RR. HH. o revisión laboral."
 						},
 						"level": 2,
 						"why": {
-							"en": "Right: verify the evidence independently, compare with others, and get review before the decision. The organizing link is not used as a reason either way.",
-							"es": "Correcto: verificar la evidencia de forma independiente, comparar con otros y obtener revisión antes de decidir. El vínculo con la organización no se usa como razón en ningún sentido."
+							"en": "Right: verify the evidence independently, compare with others, and get review before the decision. The organizing link is not used as a reason either way. Write down what was checked.",
+							"es": "Correcto: verificar la evidencia de forma independiente, comparar con otros y obtener revisión antes de decidir. El vínculo con la organización no se usa como razón en ningún sentido. Deja por escrito lo que se comprobó."
 						}
 					},
 					{
@@ -388,8 +391,8 @@
 					{
 						"id": "no_comment",
 						"label": {
-							"en": "Say you cannot comment on that and walk away.",
-							"es": "Decir que no puede opinar sobre eso y alejarse."
+							"en": "Say that you cannot comment on that, and walk away to your next meeting.",
+							"es": "Decir que no puedes opinar sobre eso e irte a tu próxima reunión."
 						},
 						"level": 1,
 						"why": {
@@ -400,8 +403,8 @@
 					{
 						"id": "refer_hr",
 						"label": {
-							"en": "Say you do not know the company's plans, and that the question should go to HR or labour review for an accurate answer. Do not predict either outcome.",
-							"es": "Decir que no conoces los planes de la empresa, y que la pregunta debe ir a RR. HH. o revisión laboral para una respuesta exacta. No anticipar ningún resultado."
+							"en": "Say you do not know, predict nothing, and pass the question to HR or labour review.",
+							"es": "Decir que no lo sabes, no predecir nada y pasar la pregunta a RR. HH. o revisión laboral."
 						},
 						"level": 2,
 						"why": {

@@ -152,6 +152,19 @@ func run() -> void:
 	assert(press.call("Attempt type: independent transfer (unfamiliar case, no help)"))
 	named.load_record()
 	assert(named.data.attempts[0].evidence=="practice")
+	# T-100: each criterion says what 0, 1 and 2 look like, and blanks are asked about before saving.
+	game.report_dialogs.show_run_scoring()
+	assert(game.report_text.text.contains("Names a symptom, such as late orders.") and press.call("Problem identification: not scored"))
+	assert(press.call("Problem identification: 0 of 2\nActs without naming a problem."))
+	assert(press.call("Save this assessment to the learner record\n8 not scored"))
+	named.load_record()
+	assert(not named.data.attempts[0].has("assessments"),"nothing is saved before the question is answered")
+	var question=game.shell.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Save this assessment?")[0]
+	assert(question.dialog_text.contains("8 of 9 criteria are not scored"))
+	question.confirmed.emit()
+	named.load_record()
+	assert(named.data.attempts[0].assessments.back().assessed==1)
+	await process_frame
 	for label in ["Curriculum tracks","Calibration fit report"]:
 		game.report_dialogs.show_learner_record()
 		assert(press.call(label),label)

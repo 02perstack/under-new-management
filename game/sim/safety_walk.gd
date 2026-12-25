@@ -13,6 +13,7 @@ const Units=preload("res://game/sim/units.gd")
 
 const KEY="safety_walk"
 const SPARE_NOTES=2
+const NOTHING="This floor has no planted hazards, so there is no score. That is not the same as safe."
 const MAX_FINDINGS=200
 const WHY={
 	"layout":"Look along routes, aisles and service sides for items left in the way.",

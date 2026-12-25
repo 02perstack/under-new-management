@@ -52,5 +52,16 @@ func run() -> void:
 	# First promise: celebrated once, skippable, and shown with the muted-safe text.
 	assert(ShiftSummary.first_promise(model,false)==(model.on_time()>0))
 	assert(not ShiftSummary.first_promise(model,true))
+	# T-096: material is a decision too. What was bought, from whom and for how much is told, and it counts as a change.
+	assert(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty())
+	game.supplier_picker.select(1)
+	assert(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty())
+	assert(game.supplier_picker.selected==0,"a new shift opens with no supplier chosen from the last one")
+	assert("\n".join(ShiftSummary.build(game.model,game.ghost,0)).contains("No recorded change"))
+	game.model.buy_material(1,1)
+	var bought: Dictionary=ShiftSummary.changes(game.model,game.ghost)
+	assert(bought.bought.size()==1 and bought.extra_material>0,str(bought))
+	var material: String="\n".join(ShiftSummary.build(game.model,game.ghost,0))
+	assert(material.contains("Material: ") and material.contains("minute 0 Express") and not material.contains("No recorded change"),material)
 	print("PASS: shift summary")
 	quit()

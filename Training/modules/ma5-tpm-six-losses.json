@@ -458,8 +458,8 @@
 					{
 						"id": "constraint_care",
 						"label": {
-							"en": "Fund operator care and planned maintenance on the packing line first",
-							"es": "Financiar primero el cuidado del operador y el mantenimiento planificado en la línea de envasado"
+							"en": "First fund operator care and planned maintenance on packing",
+							"es": "Financiar primero el cuidado del operador y el mantenimiento en envasado"
 						},
 						"level": 2,
 						"why": {
@@ -1250,8 +1250,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Funds the pillar that acts on the constraint's loss.",

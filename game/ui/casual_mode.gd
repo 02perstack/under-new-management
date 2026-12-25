@@ -18,7 +18,7 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
-const DeliveryRequestUi=preload("res://game/ui/delivery_request_ui.gd")
+const Session=preload("res://game/sim/workshop_session.gd")
 
 var main
 
@@ -83,29 +83,30 @@ static func built_in_cases() -> Array:
 	return cases
 
 
-## `campaign` is the pack whose campaign opens selected.
-func open_workshop_library(campaign: String="") -> ConfirmationDialog:
+## `campaign` is the pack whose campaign opens selected. With `use` the library picks a case for a workshop session and
+## starts nothing: `use` gets the session pack.
+func open_workshop_library(campaign: String="", use: Callable=Callable()) -> ConfirmationDialog:
 	main.running=false
 	main.business_panel.hide()
 	main.refresh()
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Workshop scenario library"
-	dialog.ok_button_text="Start selected case"
-	dialog.set_meta("discards",main.has_unsaved_progress())
+	dialog.ok_button_text="Use this scenario" if use.is_valid() else "Start selected case"
+	dialog.set_meta("discards",main.has_unsaved_progress() and not use.is_valid())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
-	var picker=OptionButton.new()
+	var picker=ItemList.new() # every case with its facts in view, not one name at a time (T-091)
 	var cases: Array=built_in_cases()
 	var packs: Array=ContentPack.load_installed().packs
 	for entry in ContentPack.scenarios(packs):
 		cases.append([entry.name,"",L.f("Imported data-only case from %s",[entry.pack_id]),JSON.stringify(entry.scenario),entry.pack_id])
 	# #207: a campaign is one entry; its scenarios are also listed above, to play on their own.
 	for pack in packs:
-		if pack.has("campaign"): cases.append([pack.name,"",campaign_text(pack),"",pack.id,pack])
+		if pack.has("campaign") and not use.is_valid(): cases.append([pack.name,"",campaign_text(pack),"",pack.id,pack])
 	var cards: Array=cases.map(func(entry):
-		if entry.size()>5: return campaign_card(entry[5])
+		if entry.size()>5: return {"stages":PlayerCampaign.stages(entry[5]).size()}
 		var data=JSON.parse_string(entry[3] if entry.size()>3 else FileAccess.get_file_as_string("res://Training/%s.json" % entry[1]))
 		return Library.card(entry[1],data if data is Dictionary else {}))
 	var filters=HBoxContainer.new()
@@ -121,15 +122,24 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	filters.add_child(role)
 	body.add_child(filters)
 	picker.name="CasePicker"
+	picker.accessibility_name=L.t("Workshop scenario library")
+	picker.custom_minimum_size=Vector2(920,330)
+	picker.icon_mode=ItemList.ICON_MODE_TOP # a card: the name with its facts on the line below
+	picker.max_columns=2
+	picker.max_text_lines=3 # a long name takes two, and its facts still show
+	picker.fixed_column_width=430
+	picker.add_theme_constant_override("h_separation",10)
+	picker.add_theme_constant_override("v_separation",8)
 	body.add_child(picker)
+	var chosen=func() -> int: return -1 if picker.get_selected_items().is_empty() else picker.get_selected_items()[0]
 	var briefing=Label.new()
-	briefing.custom_minimum_size=Vector2(510,150)
+	briefing.custom_minimum_size=Vector2(920,150)
 	briefing.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(briefing)
 	var pack_buttons: Array=[Button.new(),Button.new()]
 	var edit=Button.new()
 	var pack_id=func() -> String:
-		var entry: Array=cases[picker.get_selected_metadata()] if picker.selected>=0 else []
+		var entry: Array=cases[picker.get_item_metadata(chosen.call())] if chosen.call()>=0 else []
 		return entry[4] if entry.size()>4 else ""
 	var describe=func(row: int):
 		for button in pack_buttons:
@@ -141,25 +151,29 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 		var index: int=picker.get_item_metadata(row)
 		var note: Dictionary=TeachingNotes.for_scenario(str(cases[index][1])+".json")
 		var notes_text: String="" if note.is_empty() else "\n"+L.f("Objective: %s",L.t(note.objective))+"\n"+L.f("Watch for: %s",L.t(note.watch_for))
-		briefing.text=L.dynamic(cases[index][2])+"\n"+Library.summary(cards[index])+notes_text+L.t("\nStarting replaces the current unsaved shift.")
+		briefing.text=L.dynamic(cases[index][2])+("\n"+Library.summary(cards[index])).strip_edges(false)+notes_text+("" if use.is_valid() else L.t("\nStarting replaces the current unsaved shift."))
 	picker.item_selected.connect(describe)
 	var fill=func(_changed=null):
 		picker.clear()
 		for index in cases.size():
 			if not Library.matches(cases[index][0],cases[index][2],cards[index],search.text,"" if role.selected<=0 else Library.ROLES[role.selected-1]): continue
-			picker.add_item(cases[index][0])
+			picker.add_item(L.t(cases[index][0])+"\n"+Library.facts(cards[index]))
 			picker.set_item_metadata(picker.item_count-1,index)
+			picker.set_item_custom_bg_color(picker.item_count-1,DeskTheme.PAPER)
 		dialog.get_ok_button().disabled=picker.item_count==0
 		if picker.item_count==0:
 			describe.call(-1)
 			briefing.text=L.t("No case matches. Clear the search or choose any role.")
-		else: describe.call(0)
+		else:
+			picker.select(0)
+			describe.call(0)
 	search.text_changed.connect(fill)
 	role.item_selected.connect(fill)
 	fill.call()
 	for row in cases.size():
 		if cases[row].size()>5 and cases[row][4]==campaign:
 			picker.select(row)
+			picker.ensure_current_is_visible.call_deferred()
 			describe.call(row)
 	var import_pack=Button.new()
 	import_pack.text="Import scenario pack…"
@@ -202,22 +216,24 @@ func open_workshop_library(campaign: String="") -> ConfirmationDialog:
 	preparation.text=L.t("Changeover preparation practice…")
 	preparation.pressed.connect(func(): main.workshop_guide.open_changeover_practice(dialog))
 	body.add_child(preparation)
-	var request=Button.new()
-	request.name="DeliveryRequestOpen"
-	request.text=L.t("One delivery request, three levels…")
-	request.pressed.connect(func(): DeliveryRequestUi.open(dialog))
-	body.add_child(request)
+	pack_row.visible=not use.is_valid()
+	preparation.visible=not use.is_valid()
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(func():
-		if picker.selected<0: return
-		var entry: Array=cases[picker.get_item_metadata(picker.selected)]
+		if chosen.call()<0: return
+		var entry: Array=cases[picker.get_item_metadata(chosen.call())]
 		var path="res://Training/%s.json" % entry[1]
 		var source: String=entry[3] if entry.size()>3 else FileAccess.get_file_as_string(path)
+		if use.is_valid():
+			var note: Dictionary=TeachingNotes.for_scenario(entry[1]+".json")
+			dialog.queue_free()
+			return use.call(Session.of_case(entry[1] if entry[1]!="" else "imported",entry[0],JSON.parse_string(source),[note.objective if note.has("objective") else entry[2].get_slice("\n",0)],cards[picker.get_item_metadata(chosen.call())].minutes))
 		var error: String=PlayerCampaignUi.start(main,entry[4]) if entry.size()>5 else main.start_workplace_case(source)
 		if error.is_empty(): dialog.queue_free()
 		else: briefing.text=error
 	)
+	picker.item_activated.connect(func(_row): dialog.get_ok_button().pressed.emit()) # Enter or a double click
 	dialog.popup_centered()
 	return dialog
 
@@ -231,16 +247,6 @@ func campaign_text(pack: Dictionary) -> String:
 	var names: Array=PlayerCampaign.stages(pack).map(func(entry): return entry.name)
 	var shown: String=" → ".join(names.slice(0,6))+(" → …" if names.size()>6 else "")
 	return L.f("Campaign of %d scenarios, played in this order: %s",[names.size(),shown])
-
-
-## A campaign's card: its scenarios' running times together, the hardest one's difficulty and the first one's focus.
-func campaign_card(pack: Dictionary) -> Dictionary:
-	var cards: Array=PlayerCampaign.stages(pack).map(func(entry): return Library.card("",entry.scenario))
-	var whole: Dictionary=cards[0].duplicate()
-	whole.minutes=cards.reduce(func(sum,info): return sum+info.minutes,0)
-	for level in ["Intermediate","Advanced"]:
-		if cards.any(func(info): return info.difficulty==level): whole.difficulty=level
-	return whole
 
 
 func installed_pack(id: String) -> Dictionary:
@@ -822,6 +828,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		content.add_child(editor)
 		editor.setup(input)
 		var raw=CheckButton.new()
+		raw.name="EditScenarioText"
 		raw.text="Edit scenario JSON"
 		raw.toggled.connect(func(show: bool):
 			input.visible=show
@@ -846,9 +853,9 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			return
 		# #148: a bad or oversized file never replaces the draft in the visual planner.
 		if site_setup:
-			var checked: Dictionary=scenario_io.parse(result.text)
-			if checked.has("error"):
-				error.text=checked.error
+			var checked: String=scenario_io.draft_problem(result.text)
+			if not checked.is_empty():
+				error.text=checked
 				return
 		input.text=result.text
 		if is_instance_valid(editor): editor.draw_grid()
@@ -859,11 +866,12 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	save.text="Save scenario JSON…"
 	save.pressed.connect(func():
 		var parsed: Dictionary=scenario_io.parse(input.text)
-		if parsed.has("error"):
-			error.text=parsed.error
+		var unfinished: String=scenario_io.draft_problem(input.text) # T-113: a design that does not start yet is still saved
+		if not unfinished.is_empty():
+			error.text=unfinished
 			return
 		Exchange.save_json(dialog,"workplace-scenario.json",input.text,func(result: Dictionary):
-			error.text=result.get("error","Scenario saved.")
+			error.text=L.dynamic(result.error) if result.has("error") else (L.t("Scenario saved.") if not parsed.has("error") else L.f("Unfinished design saved. Before it can start: %s",[L.dynamic(parsed.error)]))
 		)
 	)
 	files.add_child(save)

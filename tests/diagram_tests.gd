@@ -60,10 +60,22 @@ func run() -> void:
 	builder.find_child("remove_a_c",true,false).pressed.emit()
 	await process_frame
 	check(builder.links.is_empty(),"a link is removed")
+	await process_frame
+	var rows: Dictionary=builder.boxes()
+	check(rows.b.position.y==rows.a.position.y and rows.b.position.x>rows.a.position.x and rows.values().all(func(box): return box.end.x<=builder.drawing.size.x),"ACC-5725: boxes without links stand in rows inside the drawing: "+str(rows))
+	for id in ["a","b"]:
+		var press:=InputEventMouseButton.new()
+		press.button_index=MOUSE_BUTTON_LEFT
+		press.pressed=true
+		press.position=builder.boxes()[id].get_center()
+		builder.click(press)
+	check(builder.links==[["a","b"]] and builder.picked=="","ACC-5725: a click on one box and then on another adds the link: "+str(builder.links))
+	builder.links.clear()
+	builder.refresh()
 	for pair in [["a","b"],["b","c"],["c","d"],["d","end"]]: builder.link(pair[0],pair[1])
 	check(builder.drawing.custom_minimum_size.x>=builder.boxes()["end"].end.x,"a long chain stays inside the scrollable drawing")
 	if failures.is_empty():
-		print("PASS: diagram %d checks: ACC-3410" % checks)
+		print("PASS: diagram %d checks: ACC-3410 ACC-5725" % checks)
 		quit(0)
 	else:
 		for failure in failures: printerr(failure)

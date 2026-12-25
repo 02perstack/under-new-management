@@ -1,6 +1,8 @@
 extends "res://tests/test_case.gd"
 
 const Circuit=preload("res://game/sim/industry_campaign.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
+const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -21,7 +23,9 @@ func run() -> void:
 			game.restart()
 			assert(game.model.s.industry_circuit.stage==1)
 		var model=game.model
-		if stage==0: model.s.policy="High value"
+		if stage==0:
+			model.s.policy="High value"
+			line_clearance(game)
 		if stage==1: assert(model.set_station_tool_pool(1,0).contains("dedicated tools"))
 		run_until_close(game)
 		var result=Circuit.eligibility(model)
@@ -44,6 +48,21 @@ func run() -> void:
 			assert(game.report_text.text.contains("Industry Circuit complete"))
 	print("PASS: three districts, failed-district replay, cash carryover, campaign save resume and finale.")
 	quit()
+
+## ACC-5732: the stop between two products on the food line says what it is, not that an assignment was interrupted.
+func line_clearance(game) -> void:
+	var model=game.model
+	var at: int=-1
+	while at<0 and not game.session_ended():
+		game.model.tick()
+		game.ghost.tick()
+		at=model.s.stations.find_custom(func(station): return Circuit.clearing(model,station))
+	assert(at>=0,"the first district stops a line for clearance")
+	var row: Array=Investigation.alerts(game).filter(func(alert): return alert.entity=="machine" and alert.index==at)
+	assert(row.is_empty() or (row[0].issue=="Line clearance" and row[0].category=="Quality"),str(row))
+	var card: Dictionary=Investigation.card(game,"machine",at)
+	assert(card.cause.contains("allergen") and card.cause.contains("No food safety expert has checked this text."),card.cause)
+	assert(L.has_spanish(Circuit.CLEARANCE) and L.has_spanish("Line clearance"))
 
 func run_until_close(game) -> void:
 	while not game.session_ended():

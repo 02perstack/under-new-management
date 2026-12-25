@@ -47,6 +47,7 @@ func verify() -> void:
 	assert(result.model.s.links[0].capacity==2)
 	assert(result.model.s.stations[0].process_minutes==17)
 	await process_frame
+	await plan_changes(editor,source.text)
 	editor.open_event_editor()
 	dialog=editor.get_children().filter(func(node): return node is ConfirmationDialog)[0]
 	var body=dialog.get_child(0)
@@ -241,6 +242,35 @@ func verify() -> void:
 
 
 
+## T-112 and T-114: a smaller floor keeps everybody on it and says who moved; a machine number off the floor is refused.
+func plan_changes(editor, before: String) -> void:
+	editor.source.text=Scenario.template()
+	editor.draw_grid()
+	var start: Dictionary=JSON.parse_string(editor.source.text)
+	start.site.dispatch=[11,8]
+	editor.write_draft(start)
+	editor.width_input.value=9
+	editor.height_input.value=8
+	editor.resize_site()
+	var small: Dictionary=JSON.parse_string(editor.source.text)
+	assert(editor.feedback.text.contains("Still to put right") and editor.feedback.text.contains("Inspection"),"the machine that lost its access tile is named: "+editor.feedback.text)
+	small.stations[2].merge({"x":6.0,"y":4.0},true) # JSON numbers, so that the comparison below holds
+	editor.source.text=JSON.stringify(small,"\t")
+	assert(Scenario.parse(editor.source.text).has("model"),str(Scenario.parse(editor.source.text)))
+	for person in ["Mara","Jules","Ren","Sam","Exit"]: assert(editor.feedback.text.contains(person),editor.feedback.text)
+	var tiles: Array=small.workers.map(func(worker): return [worker.x,worker.y])
+	assert(tiles.all(func(tile): return tile[0]<9 and tile[1]<8) and range(4).all(func(i): return tiles.count(tiles[i])==1),str(tiles))
+	editor.open_equipment_editor("stations")
+	var dialog=editor.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())[0]
+	var picker: OptionButton=dialog.find_child("EquipmentPicker",true,false)
+	assert(picker.get_item_text(0)=="1 · Cutting (2, 2)",picker.get_item_text(0))
+	dialog.find_child("x",true,false).value=99
+	dialog.confirmed.emit()
+	assert(dialog.find_children("*","Label",true,false).any(func(label): return label.text.contains("X goes from 0 to 8 and Y from 0 to 7")) and JSON.parse_string(editor.source.text)==small,"refused with the numbers that fit, and nothing changed")
+	dialog.canceled.emit()
+	await process_frame
+	editor.source.text=before
+	editor.draw_grid()
 
 ## PX-036: the drawn belt shows its direction, its end, where it can continue and which service point it can
 ## end on next.

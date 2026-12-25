@@ -2614,8 +2614,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Consistent",
-							"es": "Coherente"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Ranking follows your own scores.",
@@ -2637,8 +2637,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Ranking matches an accepted order in the imperfect cases.",
@@ -2734,7 +2734,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan does not fit the hours, leaves a fatal risk unserved or misjudges which failures can kill.",
@@ -2744,8 +2744,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Safe",
-							"es": "Seguro"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "The plan says rightly which failures can kill, fits the hours and services every such machine.",
@@ -2771,8 +2771,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also spends the remaining hours well and records a reason for every decision.",

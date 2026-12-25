@@ -59,5 +59,59 @@ func run() -> void:
 	var with_url: Dictionary=pack.duplicate(true)
 	with_url.scenario.brief="see https://example.invalid"
 	check(Session.parse(JSON.stringify(with_url)).has("error") and Session.parse(" ".repeat(Session.MAX_BYTES+1)).has("error"),"links and oversized files are refused")
+	games[0].free()
+	await steps(games[1])
+	any_case(games[1])
 	if failures.is_empty(): print("PASS: two machines open identical timed sessions and the limit stops the shift with the result kept.")
 	quit(0 if failures.is_empty() else 1)
+
+## T-094, T-095 and T-097: the brief opens with the session, the five steps share its time, and the talk gets the board.
+func steps(game) -> void:
+	var node=game.get_node(Ui.NODE)
+	var pack: Dictionary=node.pack
+	check(node.find_child("SessionBriefPage",true,false)!=null,"the brief opens with the session")
+	var brief: String=Ui.brief(pack)
+	check(brief.contains("You start with ") and brief.contains("The first is due at minute ") and brief.contains(str(pack.objectives[0])),"the brief gives the opening facts and the objectives: "+brief)
+	var late: String=Ui.brief(Session.prepared(1))
+	check(late.begins_with("Test whether buying ahead protects delivery"),"the brief opens with the story of the case: "+late)
+	check(Session.STEPS.reduce(func(sum,step): return sum+int(step[1]),0)==100,"the steps share all of the time")
+	check(node.step==0 and node.task.text.contains("Step 1 of 5 · Predict"),"it begins with the prediction: "+node.task.text)
+	var total: int=node.left_msec
+	var before: int=node.step_left
+	node.next_step.pressed.emit()
+	check(node.step==1 and node.left_msec==total and node.step_left==before+node.share(1),"moving on early keeps the time for the next step")
+	node.advance(node.step_left)
+	check(node.step==2 and node.task.text.contains("Compare"),"a step ends by itself")
+	var pause: Button=node.find_child("PauseTimer",true,false)
+	pause.button_pressed=true
+	check(pause.text=="Resume timer","the button says what it will do")
+	pause.button_pressed=false
+	node.next_step.pressed.emit()
+	node.next_step.pressed.emit()
+	await process_frame
+	check(node.step==4 and node.next_step.disabled and game.debrief_board.visible,"the last step opens the debrief board")
+	game.debrief_board.hide()
+	Ui.open(game)
+	var dialog=game.get_children().filter(func(child): return child is ConfirmationDialog and child.title=="Run a workshop")[0]
+	check(dialog.find_child("SessionBriefing",true,false).text.contains("Teams with the same code have the same case"),"the code is explained")
+	dialog.free()
+
+## T-093: every built-in case and every lesson makes a valid session, and a lesson session opens the lesson.
+func any_case(game) -> void:
+	for case in game.casual_mode.built_in_cases():
+		var scenario: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % case[1]))
+		var made: Dictionary=Session.parse(JSON.stringify(Session.of_case(case[1],case[0],scenario,[case[2]],30)))
+		check(not made.has("error"),"%s: %s" % [case[1],made.get("error","")])
+	var Lessons=load("res://game/ui/lesson_list.gd")
+	for module in Lessons.lessons():
+		for lang in ["en","es"]:
+			var made: Dictionary=Session.parse(JSON.stringify(Session.of_module(module,Lessons.short_title(module),lang)))
+			check(not made.has("error"),"%s: %s" % [module.id,made.get("error","")])
+	var lesson: Dictionary=Session.of_module(Lessons.lessons()[0],"A lesson","en")
+	for bad in [lesson.merged({"scenario":{}}),lesson.merged({"module":"../x"},true)]: check(Session.parse(JSON.stringify(bad)).has("error"),"refused: a session with two bodies, or a lesson that is not there")
+	var before: String=JSON.stringify(game.model.s)
+	check(Ui.start(game,lesson).is_empty(),"a lesson session starts")
+	var node=game.get_node(Ui.NODE)
+	node.next_step.pressed.emit()
+	check(game.get_node_or_null("ModulePlayer")!=null and JSON.stringify(game.model.s)==before,"the run step opens the lesson and leaves the shift alone")
+	game.get_node("ModulePlayer").free()
