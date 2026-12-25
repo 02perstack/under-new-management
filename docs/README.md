@@ -22,6 +22,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Launch guide](LAUNCH_GUIDE.md) | How to install, start and back up the Windows or web build once one is published |
 | [Support guide](SUPPORT_GUIDE.md) | Fixes for problems with saves, settings, the browser and language, and how to report a bug |
 | [Release notes](RELEASE_NOTES.md) | What is in the current source build |
+| [Play together](PLAY_TOGETHER.md) | How two to six players run one factory on their own network |
 | [Known limitations](KNOWN_LIMITATIONS.md) | What is unfinished, slow or not checked |
 | [Accessibility](ACCESSIBILITY.md) | What is supported, what proves it and what is missing |
 | [Changelog](../CHANGELOG.md) | Merged changes, grouped by theme |
@@ -34,7 +35,7 @@ These describe `main` and are meant to stay true. If one is wrong, please [open 
 | [Introductory session](INTRO_SESSION.md) | A 75-minute draft plan with record sheets and a paper fallback |
 | [Classroom delivery](CLASSROOM.md) | How to run a class market, or put one case in a learning platform |
 | [Self-hosting](SELF_HOSTING.md) | How a provider serves the browser edition and keeps learner saves |
-| [Role days](ROLE_DAYS.md) | How the 40 job roles are written, and how one becomes playable |
+| [Role days](ROLE_DAYS.md) | How the 42 job roles are written, and how one becomes playable |
 | [Pass marks](PASS_MARKS.md) | Draft marks for each assessment, with reasons and sources |
 | [Method modules](METHOD_MODULES.md) | How to write a lesson, for module authors |
 | [Review policy](REVIEW_POLICY.md) | What "reviewed" means and who may say it |

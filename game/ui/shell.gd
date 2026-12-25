@@ -17,6 +17,7 @@ const Nodes=preload("res://game/ui/nodes.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
+const CoopHost=preload("res://game/coop_host.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
@@ -501,6 +502,7 @@ func open_door(id: String) -> void:
 			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
 			add_mode("Sandbox practice",L.f("A working shop with %s and an extra shift for every order. Three ideas to try.",L.money(1000000)),func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
+			if not OS.has_feature("web"): add_mode("Play together","Two to six players run one factory on your own network.",open_shared_factory)
 		"Train others":
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
 			add_mode("Workshop scenarios","Replay a specific operating problem.",game.open_workshop_library)
@@ -594,6 +596,18 @@ func open_circuit() -> void:
 				face.content_margin_right=card.get_node("StartHere").get_minimum_size().x+16
 				card.add_theme_stylebox_override(state,face)
 	if done.size()==IndustryCampaign.STAGES.size(): message.text=L.t("You have passed all three districts. Open any of them again to do better.")
+
+## #209: nothing is opened to the network until the player presses Start here.
+func open_shared_factory() -> void:
+	show_page("shared_factory","Play together","Two to six players run one factory. This computer keeps it, and everybody plays in a web browser on the same network.")
+	var facts=Label.new()
+	facts.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	facts.text="\n".join(["Each player has their own duty: the floor and its machines, material and repairs, or the crew.","Starting the clock, the next shift and the expansion need a second player who agrees.",
+		"Start opens a port on your network until you close the page it shows. Windows may ask you to allow it: allow private networks only.","Anybody on that network can read the codes. Use a network you trust, never public Wi-Fi."].map(func(line): return "• "+L.t(line)))
+	menu_box.add_child(facts)
+	if FileAccess.file_exists(CoopHost.FOLDER.path_join("factory.save")): add_action("Open the shared factory again",func(): CoopHost.share(game)).theme_type_variation="AccentButton"
+	else:
+		for count in [2,3,4,6]: add_action(L.f("Start with %d players",[count]),func(): CoopHost.share(game,{"players":str(count)}))
 
 func open_seeded_challenge() -> void:
 	show_page("seeded_challenge","Seeded fabrication challenge","The same number always opens the same factory. Deliver its three orders on time. Results stay on this device.")
@@ -711,7 +725,7 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start","market","circuit": open_door("Play")
+		"campaign","casual_start","market","circuit","shared_factory": open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
@@ -918,7 +932,7 @@ func add_action(label: String, action: Callable, disabled: bool=false, into: Con
 func add_mode(title: String, description: String, action: Callable) -> void:
 	var card=add_action(L.t(title)+"\n"+L.dynamic(description),action)
 	card.set_meta("mode_card",true)
-	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
+	var symbols={"Display and accessibility":"Lenses","Audio":"Talk","Controls and shortcuts":"Select","Casual Factory":"Play","Campaign":"Business","Industry Circuit":"Routes","Today's challenge":"Clock","Sandbox practice":"Build","Market":"Cash","Play together":"Crew","Guided First Shift":"Talk","Run a workshop":"Crew","Run your first session":"Play","One request, three levels":"Upgrade","Plant hazard lessons":"Safety","Safety walk":"Lenses","Case files":"Investigate","Dilemmas":"Talk","Method modules":"Upgrade","Role days":"Crew",
 		"Design a site":"Walls","Scenario packs":"Batch","Make a campaign":"Routes","Brand pack":"Zones"}
 	card.icon=preload("res://game/ui/floor_hud.gd").hud_icon(symbols.get(title,"Orders"),30)
 	card.add_theme_constant_override("h_separation",16)

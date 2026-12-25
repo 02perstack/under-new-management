@@ -950,6 +950,7 @@ const TEMPLATES=[
 ## A pack translates the English template like any other message.
 const MESSAGES={
 	"Provide at most %d products.":"n",
+	"Orders on the floor at once: %d.":"n",
 	"Product %d needs its own id, a name, material, units, price, route and operation minutes, and nothing else.":"n",
 	"Product %d needs a name of 1–%d characters.":"nn",
 	"Product %d cannot be made as set: %s":"nt",

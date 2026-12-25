@@ -154,7 +154,7 @@ func page() -> String:
 	return Page.html()
 
 ## Names and notes the simulation writes in English, shown in the host's language.
-static func translated(answer: Dictionary) -> Dictionary:
+func translated(answer: Dictionary) -> Dictionary:
 	var copy: Dictionary=answer.duplicate(true)
 	for key in ["reason","save_problem"]:
 		if copy.has(key): copy[key]=L.dynamic(copy[key])

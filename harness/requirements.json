@@ -31297,5 +31297,135 @@
     ],
     "dependencies": [],
     "next_action": "Two ports on this computer stand for two organisations. No provider has deployed it yet."
+  },
+  {
+    "id": "ACC-5835",
+    "description": "#540: role days can be played as a career of four jobs in one company: a day that shows judgement opens the next job, a sideways job is a choice, and the player prepares a successor",
+    "acceptance": "tests/career_tests.gd walks from operator to plant manager through the pages, in English and Spanish, and starts again.",
+    "release": "v1",
+    "owner": "Role days",
+    "status": "implemented",
+    "sources": [
+      "game/sim/career.gd",
+      "game/ui/career_ui.gd",
+      "Training/roles/career.json"
+    ],
+    "tests": [
+      "tests/career_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Four levels of the 42 jobs are linked. Whether it teaches judgement better has not been tried with people."
+  },
+  {
+    "id": "ACC-5836",
+    "description": "#540: what the player did in an earlier job changes how the same choices end in a later one, and the later day can still be won",
+    "acceptance": "tests/career_tests.gd plays every later day after both outcomes of each earlier one: the ends differ, and one set of choices wins after either.",
+    "release": "v1",
+    "owner": "Role days",
+    "status": "implemented",
+    "sources": [
+      "game/sim/career.gd",
+      "game/ui/career_ui.gd",
+      "Training/roles/career.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/career_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Measured for the pairs in TOLD; a new line in career.json needs its own."
+  },
+  {
+    "id": "ACC-5837",
+    "description": "#442: the safety adviser and the safety consultant have a playable day each: follow a signature to the machine, say no more than a measurement shows, test the critical control, win support without authority, hear what nobody reports, and send a medical question on",
+    "acceptance": "harness/role-day-sets.json: every set of choices of both days is played; 4 and 10 of 243 meet every goal, and no option wins whatever else is picked.",
+    "release": "v1",
+    "owner": "Role days",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_tests.gd",
+      "harness/tests/test_role_days.py"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody who does the job has checked either day."
+  },
+  {
+    "id": "ACC-5838",
+    "description": "#209: two to six players run one factory, each with their own duties; two who ask for one tile get one machine, one explained refusal and one charge",
+    "acceptance": "tests/coop_session_tests.gd: duties, the same tile from two players, a command sent twice, and requests that are refused without any effect.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Played by tests only; no group of people has tried it."
+  },
+  {
+    "id": "ACC-5839",
+    "description": "#209: starting the clock, the next shift, the expansion, the emergency funding and tomorrow's problem need a second player who agrees; anybody can stop the clock",
+    "acceptance": "tests/coop_session_tests.gd: nobody agrees with themselves, a no closes the question, an answer to an old question does not count.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One yes is enough, also with six players."
+  },
+  {
+    "id": "ACC-5840",
+    "description": "#209: watchers see the factory and can change nothing, and a shared factory reopens with its codes, its story and a stopped clock",
+    "acceptance": "tests/coop_session_tests.gd: the watching code is refused every command; a reopened factory equals the saved one; an unreadable file is left as it is.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The host's computer keeps the only copy."
+  },
+  {
+    "id": "ACC-5841",
+    "description": "#209: the shared factory is served on the player's own network only after they press Start, in English and Spanish, with the class market host's limits",
+    "acceptance": "tests/coop_session_tests.gd plays over a real local connection; no page and no view holds a code.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd",
+      "game/ui/shell.gd",
+      "docs/PLAY_TOGETHER.md"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Plain HTTP. No independent security review."
   }
 ]

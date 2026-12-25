@@ -73,6 +73,7 @@
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
+    "career_tests.gd",
     "case_builder_tests.gd",
     "case_calibration_tests.gd",
     "case_pairs_tests.gd",
@@ -94,6 +95,7 @@
     "controller_tests.gd",
     "controls_reset_tests.gd",
     "controls_wave3_tests.gd",
+    "coop_session_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
     "crane_bay_tests.gd",
@@ -2132,6 +2134,14 @@
     },
     "touch_tests.gd": {
       "pattern": "PASS: touch \\d+ checks",
+      "count": 1
+    },
+    "career_tests.gd": {
+      "pattern": "PASS: career \\d+ checks",
+      "count": 1
+    },
+    "coop_session_tests.gd": {
+      "pattern": "PASS: shared factory \\d+ checks",
       "count": 1
     }
   }

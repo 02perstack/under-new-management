@@ -95,7 +95,7 @@ func run() -> void:
 	check(game.report_text.text.contains(help.prompt.en) and not buttons().any(func(button): return button.text.begins_with("SHIFT SUPERVISOR")),"the successor comes before the next job")
 	press(help.options[0].text.en)
 	press("SHIFT SUPERVISOR")
-	check(game.report_text.text.contains("Sam can cut metal, because you taught them") and game.report_text.text.contains("Ren knows the assembly machine"),"both the lesson and the successor come back")
+	check(game.report_text.text.contains("Sam has not forgotten that you took the time to teach them") and game.report_text.text.contains("Ren knows the assembly machine"),"both the lesson and the successor come back")
 	play_day(best("shift_supervisor"))
 	press("Your career")
 	press(Career.data().jobs.shift_supervisor.help.options[0].text.en)
@@ -122,7 +122,23 @@ func run() -> void:
 	quit(1 if not failures.is_empty() else 0)
 
 ## For each thing carried over: a day that ends differently because of it, with the same choices.
-const TOLD={}
+## [the earlier job, the later one, what it is about, the choices]; measured by playing the later day both ways.
+const TOLD=[["production_operator","team_leader","told_at_once",[0,0,0,0,1]],["quality_inspector","team_leader","voice_2",[0,0,0,0,1]],
+	["team_leader","shift_supervisor","learner_ready",[0,0,1,1,0]],["team_leader","shift_supervisor","help",[1,1,1,1,0]],["team_leader","production_planner","setup_fixed",[2,2,1,1,1]],
+	["shift_supervisor","production_planner","help",[2,1,1,1,1]],["shift_supervisor","plant_manager","help",[0,1,2,1]],["shift_supervisor","plant_manager","voice_3",[0,2,2,0]],
+	["production_planner","plant_manager","",[0,2,2,2]]]
+## Choices that win the later day whatever came before.
+const WINS={"team_leader":[0,0,0,1,1],"shift_supervisor":[0,1,1,1,0],"production_planner":[2,2,2,1,1],"plant_manager":[2,2,0,1]}
 
 func comes_back() -> void:
-	check(false,"TOLD is filled in from the measurement")
+	var told: int=0
+	for row in TOLD:
+		var lines: Array=Career.data().carry.filter(func(line): return line.from==row[0] and row[1] in line.to and (row[2].is_empty() or line.get("fact","help")==row[2]))
+		check(lines.size()==2,"%s leaves one of two things behind for %s: %s" % [row[0],row[1],row[2]])
+		var ends: Array=lines.map(func(line): return RoleDay.play(row[1],row[3],false,line.setup).goals.map(func(goal): return goal.met))
+		check(ends[0]!=ends[1],"the same choices end %s differently after another %s (%s): %s" % [row[1],row[0],row[2],ends])
+		for line in lines:
+			var day: Dictionary=RoleDay.play(row[1],WINS[row[1]],false,line.setup)
+			check(day.valid and day.bare.is_empty() and day.goals.all(func(goal): return goal.met),"%s can still be won after: %s" % [row[1],line.text.en])
+		told+=lines.size()
+	check(told==Career.data().carry.reduce(func(sum,line): return sum+line.to.size(),0),"everything that is carried over is measured here")

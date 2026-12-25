@@ -14,7 +14,7 @@ const AREAS=[
 	["On the shop floor",["new_starter","production_operator","apprentice_tradesperson","maintenance_technician","quality_inspector","storeperson","dispatch_coordinator","worker_safety_representative","team_leader","shift_supervisor"]],
 	["Planning and engineering",["production_planner","process_engineer","continuous_improvement_lead","product_design_engineer","project_manager","systems_manager"]],
 	["Customers and suppliers",["customer_service_officer","sales_representative","estimator","procurement_officer","commercial_manager","supply_chain_manager"]],
-	["Money, people and environment",["accounts_officer","finance_controller","internal_auditor","people_adviser","environmental_officer"]],
+	["Money, people and environment",["accounts_officer","finance_controller","internal_auditor","people_adviser","environmental_officer","safety_adviser","safety_consultant"]],
 	["Running the business",["small_business_owner","department_manager","warehouse_manager","maintenance_manager","quality_manager","plant_manager","operations_director","chief_people_officer","chief_commercial_officer","chief_technology_officer","chief_financial_officer","chief_executive_officer","board_director"]]]
 
 static func playable(roles: Dictionary, area: Array) -> Array:

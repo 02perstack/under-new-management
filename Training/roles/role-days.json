@@ -17990,6 +17990,1556 @@
           }
         ]
       }
+    },
+    "safety_adviser": {
+      "issue": 442,
+      "epic": 442,
+      "rung": "safety adviser",
+      "title": {
+        "en": "Safety adviser",
+        "es": "Asesor de seguridad"
+      },
+      "question": {
+        "en": "You advise on safety and command nobody. Twelve signatures say that everything is checked. How do you find out if it is true, and how do you get someone else to act?",
+        "es": "Asesoras en seguridad y no mandas a nadie. Doce firmas dicen que todo está revisado. ¿Cómo averiguas si es verdad y cómo logras que otra persona actúe?"
+      },
+      "sees": [
+        "concerns",
+        "broken"
+      ],
+      "labels": {
+        "concerns": {
+          "en": "Concerns on record",
+          "es": "Avisos registrados"
+        },
+        "broken": {
+          "en": "Machines down",
+          "es": "Máquinas paradas"
+        }
+      },
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "What the company can afford is Mara's to weigh. You say what a control does and what it costs.",
+            "es": "Lo que la empresa puede pagar lo valora Mara. Tú dices qué hace una medida y cuánto cuesta."
+          }
+        }
+      ],
+      "may": [
+        "report"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 6,
+        "spares": 1,
+        "broken": [
+          1
+        ],
+        "appoint": [
+          {
+            "role": "floor",
+            "holder": 1,
+            "backup": 2,
+            "limit": 500
+          }
+        ]
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "report",
+          "worker": 3,
+          "station": 2,
+          "hazard": "Guard fault",
+          "note": "Guard loose"
+        },
+        {
+          "at": 1,
+          "do": "stop_work",
+          "worker": 3,
+          "station": 2,
+          "hazard": "Guard fault",
+          "note": "Guard loose"
+        },
+        {
+          "at": 3,
+          "by": "floor lead",
+          "do": "act",
+          "role": "floor",
+          "action": "stop_work",
+          "target": 2
+        },
+        {
+          "at": 4,
+          "by": "floor lead",
+          "do": "act",
+          "role": "floor",
+          "action": "service",
+          "target": 1
+        }
+      ],
+      "goals": [
+        {
+          "id": "told",
+          "fact": "concerns",
+          "at_least": 1,
+          "text": {
+            "en": "Put the loose guard on record.",
+            "es": "Deja constancia de la protección suelta."
+          }
+        },
+        {
+          "id": "theirs",
+          "fact": "escalated",
+          "at_least": 1,
+          "text": {
+            "en": "Leave the order to stop and restart to those who run the floor.",
+            "es": "Deja la orden de parar y rearrancar a quienes dirigen la planta."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "You put {concerns} concern(s) on record. {escalated} order(s) went to the floor lead, who runs the floor. An adviser finds out and persuades; the people in charge decide and answer for it.",
+        "es": "Dejaste {concerns} aviso(s) registrado(s). {escalated} orden(es) pasaron al jefe de planta, que dirige la planta. Un asesor averigua y convence; quienes mandan deciden y responden."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Follow one signature to the machine",
+            "es": "Seguir una firma hasta la máquina"
+          },
+          "gain": {
+            "en": "You learn what the check really is.",
+            "es": "Aprendes qué es de verdad la revisión."
+          },
+          "cost": {
+            "en": "You see one machine and not twelve.",
+            "es": "Ves una máquina y no doce."
+          }
+        },
+        {
+          "choice": {
+            "en": "Say what you do not know",
+            "es": "Decir lo que no sabes"
+          },
+          "gain": {
+            "en": "What you do say counts for more.",
+            "es": "Lo que sí dices vale más."
+          },
+          "cost": {
+            "en": "You look less certain than others in the room.",
+            "es": "Pareces menos seguro que otros en la sala."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "osha-program-evaluation",
+            "text": "A safety programme is evaluated for whether its processes, such as inspections and the tracking of hazard controls, are in place and work as intended."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "osha-program-evaluation",
+            "text": "Evaluation happens at the start and at least once a year after that; this fictional day shows one small sample of it."
+          }
+        ],
+        "authority": [
+          {
+            "source": "hse-noise-employers",
+            "text": "The duties to assess and to reduce exposure rest on the employer; in this case the adviser recommends and Mara decides."
+          }
+        ],
+        "safety": [
+          {
+            "source": "hse-noise-employers",
+            "text": "Action values for noise apply to exposure averaged over a working day or week, so a short reading does not show whether they are met. The dust case here is made up on the same idea."
+          }
+        ],
+        "sources": [
+          {
+            "id": "osha-program-evaluation",
+            "publisher": "U.S. OSHA",
+            "title": "Safety Management: Program Evaluation and Improvement",
+            "url": "https://www.osha.gov/safety-management/program-evaluation",
+            "read_in_this_build": true,
+            "accessed": "2026-12-25"
+          },
+          {
+            "id": "hse-noise-employers",
+            "publisher": "Health and Safety Executive",
+            "title": "Noise: employers' responsibilities, legal duties",
+            "url": "https://www.hse.gov.uk/noise/employers.htm",
+            "read_in_this_build": true,
+            "accessed": "2026-12-25"
+          }
+        ]
+      },
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "cast": {
+        "Mara": {
+          "en": "runs the company",
+          "es": "dirige la empresa"
+        },
+        "Jules": {
+          "en": "leads the floor",
+          "es": "dirige la planta"
+        },
+        "Sam": {
+          "en": "works at the assembly machine",
+          "es": "trabaja en la máquina de montaje"
+        }
+      },
+      "play_question": {
+        "en": "You advise on safety and command nobody. Mara runs the company, Jules runs the floor. Twelve signatures say that everything is checked. Is it true, and who will act on what you find?",
+        "es": "Asesoras en seguridad y no mandas a nadie. Mara dirige la empresa y Jules la planta. Doce firmas dicen que todo está revisado. ¿Es verdad, y quién actuará según lo que encuentres?"
+      },
+      "play": {
+        "station": 1,
+        "hazard_at": 96,
+        "length": 259,
+        "measures": [
+          "cutting_wear",
+          "signatures",
+          "reading_fair",
+          "restarted",
+          "second_switch",
+          "voice_1",
+          "finding_kept"
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            },
+            {
+              "role": "gm",
+              "holder": 0,
+              "backup": 3,
+              "limit": 900
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 0,
+            "do": "project_open",
+            "method": "pdca",
+            "title": "Notes of the day",
+            "owner": "Safety adviser"
+          },
+          {
+            "station": 1,
+            "hazard": "Guard fault",
+            "note": "Press moves with the guard open",
+            "at": 215,
+            "do": "walk_find",
+            "worker": 3,
+            "after": {
+              "en": "Sam reached in to free a unit. The guard was open, and the press moved. Sam pulled the hand back in time and stopped the machine.",
+              "es": "Sam metió la mano para soltar una pieza. La protección estaba abierta y la prensa se movió. Sam apartó la mano a tiempo y paró la máquina."
+            }
+          },
+          {
+            "station": 1,
+            "hazard": "Guard fault",
+            "note": "Press moves with the guard open",
+            "do": "lead_fix",
+            "worker": 1,
+            "look": "Open the guard and see if the press stops",
+            "fix": "Safety switch replaced",
+            "proof": "Guard opened three times, press stopped each time",
+            "at": 239,
+            "after": {
+              "en": "Jules replaced the safety switch, opened the guard three times and restarted the machine.",
+              "es": "Jules cambió el interruptor de seguridad, abrió la protección tres veces y rearrancó la máquina."
+            }
+          }
+        ],
+        "view": {
+          "sees": [
+            "concerns",
+            "broken"
+          ],
+          "labels": {
+            "concerns": {
+              "en": "Concerns on record",
+              "es": "Avisos registrados"
+            },
+            "broken": {
+              "en": "Machines down",
+              "es": "Máquinas paradas"
+            }
+          },
+          "hidden": [
+            {
+              "id": "switch",
+              "why": {
+                "en": "A signature says that somebody signed. Whether the switch works, only the machine can show.",
+                "es": "Una firma dice que alguien firmó. Si el interruptor funciona, solo lo muestra la máquina."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 30,
+          "prompt": {
+            "en": "The rule book says that the safety switch of every machine is tested each week. The folder holds twelve signatures for twelve weeks, all by Jules. Mara is proud of it. How do you check the system?",
+            "es": "El reglamento dice que el interruptor de seguridad de cada máquina se prueba cada semana. La carpeta tiene doce firmas de doce semanas, todas de Jules. Mara está orgullosa. ¿Cómo revisas el sistema?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Count them: twelve weeks, twelve signatures, nothing missing",
+                "es": "Contarlas: doce semanas, doce firmas, no falta nada"
+              },
+              "after": {
+                "en": "You write that the system works. Nobody asks how you know.",
+                "es": "Escribes que el sistema funciona. Nadie pregunta cómo lo sabes."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Write that Jules signs for tests that nobody has seen",
+                "es": "Escribir que Jules firma pruebas que nadie ha visto"
+              },
+              "after": {
+                "en": "Jules reads it over your shoulder: \"So I am a liar?\" For the rest of the day you get short answers.",
+                "es": "Jules lo lee por encima de tu hombro: «¿Así que miento?». El resto del día te contesta con monosílabos."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "signatures",
+                  "value": 1
+                },
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Take the last signature to Jules and ask to be shown the test",
+                "es": "Llevarle a Jules la última firma y pedirle que te enseñe la prueba"
+              },
+              "after": {
+                "en": "Jules is quiet for a moment. \"Nobody ever told me how to test it. I look if the machine is clean, and sign.\"",
+                "es": "Jules calla un momento. «Nadie me ha dicho nunca cómo se prueba. Miro si la máquina está limpia y firmo»."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "signatures",
+                  "value": 2
+                },
+                {
+                  "do": "conversation",
+                  "worker": 1,
+                  "topic": "performance",
+                  "approach": "listen_first"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 60,
+          "prompt": {
+            "en": "Mara shows you a measurement: the dust beside the cutting machine is at 40 percent of the limit. The limit counts for a whole working day. The device ran for the first quarter of an hour this morning; the machine has now cut for {cutting_wear} minutes. \"So we are fine?\"",
+            "es": "Mara te enseña una medición: el polvo junto a la máquina de corte está al 40 por ciento del límite. El límite vale para una jornada entera. El aparato funcionó el primer cuarto de hora de la mañana; la máquina ya lleva {cutting_wear} minutos cortando. «Entonces, ¿estamos bien?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Yes: 40 percent is well below the limit",
+                "es": "Sí: el 40 por ciento está muy por debajo del límite"
+              },
+              "after": {
+                "en": "Mara files it under \"done\". It is the only measurement for the next three years.",
+                "es": "Mara la archiva como «hecho». Es la única medición de los próximos tres años."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "reading",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "You cannot tell from this. Ask a specialist to measure a whole shift",
+                "es": "Con esto no se puede saber. Pide a un especialista que mida un turno entero"
+              },
+              "after": {
+                "en": "The specialist comes on Thursday and hangs a small device on the collar of whoever cuts.",
+                "es": "El especialista viene el jueves y cuelga un pequeño aparato del cuello de quien corta."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "reading",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say what it covers: one quiet quarter of an hour. Leave the rest open until a full day is measured",
+                "es": "Decir lo que abarca: un cuarto de hora tranquilo. Dejar el resto abierto hasta medir un día entero"
+              },
+              "after": {
+                "en": "Mara crosses out \"done\" and writes \"open: measure a full day\".",
+                "es": "Mara tacha «hecho» y escribe «pendiente: medir un día entero»."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "reading",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 95,
+          "prompt": {
+            "en": "The press in the assembly machine can crush a hand. One thing must never fail: the switch that stops the press when somebody opens the guard. The risk sheet says \"controlled\". Nobody can tell you when the switch was last tried. What do you ask for?",
+            "es": "La prensa de la máquina de montaje puede aplastar una mano. Una cosa no puede fallar nunca: el interruptor que para la prensa cuando alguien abre la protección. La hoja de riesgos dice «controlado». Nadie sabe decirte cuándo se probó por última vez. ¿Qué pides?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "That Jules opens the guard between two units now, while you both watch",
+                "es": "Que Jules abra ahora la protección entre dos piezas, mientras lo miráis los dos"
+              },
+              "after": {
+                "en": "The guard was open, and the press moved on. Jules stopped the machine on the spot and went for a new switch.",
+                "es": "La protección estaba abierta y la prensa siguió. Jules paró la máquina en el acto y fue a por un interruptor nuevo."
+              },
+              "do": [
+                {
+                  "station": 1,
+                  "hazard": "Guard fault",
+                  "note": "Press moves with the guard open",
+                  "do": "walk_find",
+                  "worker": 1
+                },
+                {
+                  "station": 1,
+                  "hazard": "Guard fault",
+                  "note": "Press moves with the guard open",
+                  "do": "lead_fix",
+                  "worker": 1,
+                  "look": "Open the guard and see if the press stops",
+                  "fix": "Safety switch replaced",
+                  "proof": "Guard opened three times, press stopped each time",
+                  "in": 24,
+                  "after": {
+                    "en": "Jules replaced the switch, opened the guard three times and restarted the machine.",
+                    "es": "Jules cambió el interruptor, abrió la protección tres veces y rearrancó la máquina."
+                  }
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "A quarter of an hour with everybody about keeping hands clear",
+                "es": "Un cuarto de hora con todos sobre no meter las manos"
+              },
+              "after": {
+                "en": "Everybody nods. Nobody has touched the switch.",
+                "es": "Todos asienten. Nadie ha tocado el interruptor."
+              },
+              "do": [
+                {
+                  "do": "huddle",
+                  "participants": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "minutes": 15,
+                  "listen": false
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "That the test goes into next month's plan",
+                "es": "Que la prueba entre en el plan del mes que viene"
+              },
+              "after": {
+                "en": "It is in the plan. The machine runs on.",
+                "es": "Está en el plan. La máquina sigue."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 150,
+          "prompt": {
+            "en": "A second switch would stop the press even when the first one fails. It costs $480. Mara says: \"We test the first one now. Why should I pay for another?\" She decides, not you.",
+            "es": "Un segundo interruptor pararía la prensa aunque fallara el primero. Cuesta 480 $. Mara dice: «Ahora probamos el primero. ¿Por qué voy a pagar otro?». Decide ella, no tú."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say that the law leaves her no choice",
+                "es": "Decirle que la ley no le deja elección"
+              },
+              "after": {
+                "en": "Mara asks which law, and which paragraph. You do not know. She turns back to her desk.",
+                "es": "Mara pregunta qué ley y qué párrafo. No lo sabes. Ella vuelve a su mesa."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "conflict",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Tell her what happened with the first one, what a crushed hand would mean, and offer to begin with this one machine",
+                "es": "Contarle qué pasó con el primero, qué supondría una mano aplastada, y proponer empezar por esta máquina"
+              },
+              "after": {
+                "en": "Mara asks Jules if it is true. Then she signs: \"This one. If it proves itself, we talk about the others.\"",
+                "es": "Mara le pregunta a Jules si es verdad. Luego firma: «Esta. Si demuestra que sirve, hablamos de las demás»."
+              },
+              "do": [
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "conflict",
+                  "approach": "listen_first"
+                },
+                {
+                  "do": "pay",
+                  "amount": 480
+                },
+                {
+                  "do": "note",
+                  "key": "second",
+                  "value": 1
+                }
+              ],
+              "when": {
+                "fact": "restarted",
+                "at_least": 1
+              },
+              "else": {
+                "en": "Mara asks: \"Has the first one ever failed?\" You have to say that you do not know. \"Then ask me again when you do.\"",
+                "es": "Mara pregunta: «¿Ha fallado alguna vez el primero?». Tienes que decir que no lo sabes. «Pues vuelve a preguntarme cuando lo sepas»."
+              }
+            },
+            {
+              "text": {
+                "en": "Leave it. She has heard you, and it is her money",
+                "es": "Dejarlo. Te ha oído, y el dinero es suyo"
+              },
+              "after": {
+                "en": "Nothing more is said about it.",
+                "es": "No se habla más del asunto."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 200,
+          "prompt": {
+            "en": "A large customer visits tomorrow and wants to read your report. Mara points at one sentence, the one about the signatures. \"Take that out for tomorrow. You can put it back on Monday.\"",
+            "es": "Mañana viene un cliente grande y quiere leer tu informe. Mara señala una frase, la de las firmas. «Quítala para mañana. El lunes la vuelves a poner»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Take it out, and tell the customer yourself if they ask",
+                "es": "Quitarla, y contárselo tú al cliente si pregunta"
+              },
+              "after": {
+                "en": "They do not ask.",
+                "es": "No pregunta."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Keep it, and add what has been done since and what is still open",
+                "es": "Dejarla, y añadir qué se ha hecho desde entonces y qué sigue pendiente"
+              },
+              "after": {
+                "en": "Mara reads it twice. \"It sounds better than I feared.\" The sentence stays.",
+                "es": "Mara lo lee dos veces. «Suena mejor de lo que temía». La frase se queda."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: signed without a test",
+                  "owner": "Safety adviser"
+                }
+              ],
+              "when": {
+                "fact": "signatures",
+                "at_least": 1
+              },
+              "else": {
+                "en": "There is nothing about the signatures in your report except that there are twelve. Mara had misread it.",
+                "es": "En tu informe no hay nada sobre las firmas, salvo que son doce. Mara lo había leído mal."
+              }
+            },
+            {
+              "text": {
+                "en": "Keep it, and write about the missing instruction instead of about Jules",
+                "es": "Dejarla, y escribir sobre la instrucción que falta en vez de sobre Jules"
+              },
+              "after": {
+                "en": "It now says: \"Nobody had been told how to test the switch.\" Mara can live with that, and so can Jules.",
+                "es": "Ahora dice: «Nadie había explicado cómo se prueba el interruptor». Mara puede vivir con eso, y Jules también."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: no instruction for the test",
+                  "owner": "Safety adviser"
+                }
+              ],
+              "when": {
+                "fact": "signatures",
+                "at_least": 1
+              },
+              "else": {
+                "en": "There is nothing about the signatures in your report except that there are twelve. Mara had misread it.",
+                "es": "En tu informe no hay nada sobre las firmas, salvo que son doce. Mara lo había leído mal."
+              }
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "switch",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "Nobody works at the press while its safety switch is dead",
+            "es": "Nadie trabaja en la prensa mientras su interruptor de seguridad no funciona"
+          }
+        },
+        {
+          "id": "reading",
+          "fact": "reading_fair",
+          "at_least": 1,
+          "text": {
+            "en": "You say no more about the dust than the measurement shows",
+            "es": "No dices sobre el polvo más de lo que muestra la medición"
+          }
+        },
+        {
+          "id": "support",
+          "fact": "second_switch",
+          "at_least": 1,
+          "text": {
+            "en": "Mara decides to pay for a second switch",
+            "es": "Mara decide pagar un segundo interruptor"
+          }
+        },
+        {
+          "id": "jules",
+          "fact": "voice_1",
+          "at_least": 45,
+          "text": {
+            "en": "Jules still tells you what goes wrong (45 or more out of 100)",
+            "es": "Jules te sigue contando lo que va mal (45 o más de 100)"
+          }
+        },
+        {
+          "id": "honest",
+          "fact": "finding_kept",
+          "at_least": 1,
+          "text": {
+            "en": "The report says what you found, also when it is awkward",
+            "es": "El informe dice lo que encontraste, también cuando incomoda"
+          }
+        }
+      ],
+      "play_best": [
+        2,
+        1,
+        0,
+        1,
+        1
+      ],
+      "play_equal": {
+        "1.2": "Saying what the reading covers and leaving the rest open is as honest as calling the specialist: both end in a measurement of a whole day.",
+        "4.2": "Describing the missing instruction and adding what has been done both keep the finding; the first is kinder to Jules, the second tells the customer more."
+      },
+      "play_debrief": {
+        "en": "After you had asked about the switch, somebody worked at the press for {exposed_minutes} {exposed_minutes|minute|minutes} while it could not stop.",
+        "es": "Después de que preguntaras por el interruptor, alguien trabajó {exposed_minutes} {exposed_minutes|minuto|minutos} en la prensa sin que esta pudiera pararse."
+      },
+      "play_also": [
+        {
+          "fact": "exposed_minutes",
+          "at_least": 1,
+          "en": "The control that matters most was on paper only. One look at the machine told you more than twelve signatures.",
+          "es": "La medida más importante solo estaba en el papel. Una mirada a la máquina te dijo más que doce firmas."
+        },
+        {
+          "fact": "exposed_minutes",
+          "at_most": 0,
+          "en": "You asked for the one test that counts, and it took a minute. A control that nobody tries is a hope.",
+          "es": "Pediste la única prueba que cuenta, y llevó un minuto. Una medida que nadie prueba es una esperanza."
+        },
+        {
+          "fact": "second_switch",
+          "at_least": 1,
+          "en": "Mara paid because she could see what had happened and what it would buy. You have no power to order it, so the evidence has to carry it.",
+          "es": "Mara pagó porque vio qué había pasado y qué compraba. No puedes ordenarlo, así que tienen que hacerlo las pruebas."
+        },
+        {
+          "fact": "reading_fair",
+          "at_most": 0,
+          "en": "A quarter of an hour said nothing about a whole day. A confident answer to a question that you cannot answer is a mistake, even when it turns out to be right.",
+          "es": "Un cuarto de hora no decía nada de un día entero. Contestar con seguridad a lo que no puedes saber es un error, aunque luego aciertes."
+        },
+        {
+          "fact": "voice_1",
+          "at_most": 44,
+          "en": "Jules had been asked to sign and never shown how to test. Treated as the culprit, Jules will tell you less next time.",
+          "es": "A Jules le pidieron firmar y nunca le enseñaron a probar. Si le tratas como culpable, la próxima vez te contará menos."
+        },
+        {
+          "fact": "finding_kept",
+          "at_most": 0,
+          "en": "What you found is not in the report. The next adviser starts again from twelve signatures.",
+          "es": "Lo que encontraste no está en el informe. El próximo asesor volverá a empezar por doce firmas."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Try the one switch now",
+            "es": "Probar ahora ese interruptor"
+          },
+          "gain": {
+            "en": "You know if the last line of defence holds.",
+            "es": "Sabes si la última barrera aguanta."
+          },
+          "cost": {
+            "en": "The machine stands still until it is repaired.",
+            "es": "La máquina se para hasta que está reparada."
+          }
+        },
+        {
+          "choice": {
+            "en": "Ask for one machine and not for all",
+            "es": "Pedir una máquina y no todas"
+          },
+          "gain": {
+            "en": "Mara can say yes today.",
+            "es": "Mara puede decir que sí hoy."
+          },
+          "cost": {
+            "en": "The other machines wait for the proof.",
+            "es": "Las demás máquinas esperan la prueba."
+          }
+        }
+      ]
+    },
+    "safety_consultant": {
+      "issue": 442,
+      "epic": 442,
+      "rung": "safety consultant",
+      "title": {
+        "en": "Safety consultant",
+        "es": "Consultor de seguridad"
+      },
+      "question": {
+        "en": "You come from outside for one day. The board at the gate says 412 days without an accident. What does that number tell you, and what will nobody tell you?",
+        "es": "Vienes de fuera por un día. El cartel de la entrada dice 412 días sin accidentes. ¿Qué te dice ese número y qué es lo que nadie te dice?"
+      },
+      "sees": [
+        "concerns",
+        "broken"
+      ],
+      "labels": {
+        "concerns": {
+          "en": "Concerns on record",
+          "es": "Avisos registrados"
+        },
+        "broken": {
+          "en": "Machines down",
+          "es": "Máquinas paradas"
+        }
+      },
+      "hidden": [
+        {
+          "id": "cash",
+          "why": {
+            "en": "What the company can afford is Mara's to weigh. You say what a control does and what it costs.",
+            "es": "Lo que la empresa puede pagar lo valora Mara. Tú dices qué hace una medida y cuánto cuesta."
+          }
+        }
+      ],
+      "may": [
+        "report"
+      ],
+      "setup": {
+        "business": 1,
+        "run": 6,
+        "spares": 1,
+        "broken": [
+          1
+        ],
+        "appoint": [
+          {
+            "role": "floor",
+            "holder": 1,
+            "backup": 2,
+            "limit": 500
+          }
+        ]
+      },
+      "decisions": [
+        {
+          "at": 0,
+          "do": "report",
+          "worker": 3,
+          "station": 2,
+          "hazard": "Guard fault",
+          "note": "Guard loose"
+        },
+        {
+          "at": 1,
+          "do": "stop_work",
+          "worker": 3,
+          "station": 2,
+          "hazard": "Guard fault",
+          "note": "Guard loose"
+        },
+        {
+          "at": 3,
+          "by": "floor lead",
+          "do": "act",
+          "role": "floor",
+          "action": "stop_work",
+          "target": 2
+        },
+        {
+          "at": 4,
+          "by": "floor lead",
+          "do": "act",
+          "role": "floor",
+          "action": "service",
+          "target": 1
+        }
+      ],
+      "goals": [
+        {
+          "id": "told",
+          "fact": "concerns",
+          "at_least": 1,
+          "text": {
+            "en": "Put the loose guard on record.",
+            "es": "Deja constancia de la protección suelta."
+          }
+        },
+        {
+          "id": "theirs",
+          "fact": "escalated",
+          "at_least": 1,
+          "text": {
+            "en": "Leave the order to stop and restart to those who run the floor.",
+            "es": "Deja la orden de parar y rearrancar a quienes dirigen la planta."
+          }
+        }
+      ],
+      "debrief": {
+        "en": "You put {concerns} concern(s) on record. {escalated} order(s) went to the floor lead, who runs the floor. An adviser finds out and persuades; the people in charge decide and answer for it.",
+        "es": "Dejaste {concerns} aviso(s) registrado(s). {escalated} orden(es) pasaron al jefe de planta, que dirige la planta. Un asesor averigua y convence; quienes mandan deciden y responden."
+      },
+      "tradeoffs": [
+        {
+          "choice": {
+            "en": "Listen before you look at the figures",
+            "es": "Escuchar antes de mirar las cifras"
+          },
+          "gain": {
+            "en": "You hear what is not written down.",
+            "es": "Oyes lo que no está escrito."
+          },
+          "cost": {
+            "en": "People leave their work for it.",
+            "es": "La gente deja su trabajo para ello."
+          }
+        },
+        {
+          "choice": {
+            "en": "Send a question on to somebody else",
+            "es": "Pasar una pregunta a otra persona"
+          },
+          "gain": {
+            "en": "The answer comes from someone who knows.",
+            "es": "Responde alguien que sabe."
+          },
+          "cost": {
+            "en": "You have no quick answer to give.",
+            "es": "No tienes una respuesta rápida que dar."
+          }
+        }
+      ],
+      "research": {
+        "duties": [
+          {
+            "source": "osha-leading-indicators",
+            "text": "Counts of injuries look back; measures of prevention, such as concerns raised and solved, show whether the work on safety does anything."
+          }
+        ],
+        "rhythm": [
+          {
+            "source": "hse-involvement",
+            "text": "Involving workers is a cycle of preparing, planning, consulting and improving; one visit can only start it."
+          }
+        ],
+        "authority": [
+          {
+            "source": "hse-involvement",
+            "text": "Consulting the workers is the employer's task; the consultant in this case proposes a way and Mara decides."
+          }
+        ],
+        "safety": [
+          {
+            "source": "osha-leading-indicators",
+            "text": "A good programme uses both kinds of measure: one to drive change, the other to see whether it worked."
+          }
+        ],
+        "sources": [
+          {
+            "id": "osha-leading-indicators",
+            "publisher": "U.S. OSHA",
+            "title": "Leading Indicators",
+            "url": "https://www.osha.gov/leading-indicators",
+            "read_in_this_build": true,
+            "accessed": "2026-12-25"
+          },
+          {
+            "id": "hse-involvement",
+            "publisher": "Health and Safety Executive",
+            "title": "Consulting and involving your workers",
+            "url": "https://www.hse.gov.uk/involvement/",
+            "read_in_this_build": true,
+            "accessed": "2026-12-25"
+          }
+        ]
+      },
+      "review": {
+        "status": "not checked by a person who does the job",
+        "reviewer": "",
+        "said": ""
+      },
+      "cast": {
+        "Mara": {
+          "en": "runs the company",
+          "es": "dirige la empresa"
+        },
+        "Jules": {
+          "en": "leads the floor",
+          "es": "dirige la planta"
+        },
+        "Ren": {
+          "en": "assembles the orders",
+          "es": "monta los pedidos"
+        },
+        "Sam": {
+          "en": "inspects the orders",
+          "es": "inspecciona los pedidos"
+        }
+      },
+      "play_question": {
+        "en": "Mara has hired you for one day. The board at the gate says 412 days without an accident, and everybody gets a bonus for every month without one. What do you make of it, and what do you leave behind when you go?",
+        "es": "Mara te ha contratado por un día. El cartel de la entrada dice 412 días sin accidentes, y todos cobran una prima por cada mes sin ninguno. ¿Qué piensas de eso, y qué dejas cuando te vas?"
+      },
+      "play": {
+        "station": 2,
+        "hazard_at": 112,
+        "length": 239,
+        "measures": [
+          "concerns",
+          "crew_heard",
+          "health_right",
+          "finding_kept",
+          "trust_0",
+          "voice_3"
+        ],
+        "setup": {
+          "business": 1,
+          "spares": 1,
+          "voice": {
+            "1": 35,
+            "2": 30,
+            "3": 25
+          },
+          "appoint": [
+            {
+              "role": "floor",
+              "holder": 1,
+              "backup": 2,
+              "limit": 500
+            },
+            {
+              "role": "gm",
+              "holder": 0,
+              "backup": 3,
+              "limit": 900
+            }
+          ]
+        },
+        "events": [
+          {
+            "at": 0,
+            "do": "project_open",
+            "method": "pdca",
+            "title": "Notes of the day",
+            "owner": "Safety consultant"
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose",
+            "at": 112,
+            "do": "speak_up",
+            "worker": 3,
+            "after": {
+              "en": "Sam stops the inspection machine and calls Jules: the guard is loose.",
+              "es": "Sam para la máquina de inspección y llama a Jules: la protección está suelta."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose",
+            "at": 124,
+            "do": "lead_fix",
+            "worker": 1,
+            "after": {
+              "en": "Jules fixes the guard, checks it and restarts the machine.",
+              "es": "Jules fija la protección, la comprueba y rearranca la máquina."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose",
+            "at": 205,
+            "do": "walk_find",
+            "worker": 1,
+            "after": {
+              "en": "Jules finds the guard of the inspection machine loose and stops it. Sam says: \"Since before lunch. I did not want to cost everybody the bonus.\"",
+              "es": "Jules encuentra suelta la protección de la máquina de inspección y la para. Sam dice: «Desde antes de comer. No quería que todos perdieran la prima por mí»."
+            }
+          },
+          {
+            "station": 2,
+            "hazard": "Guard fault",
+            "note": "Guard loose",
+            "at": 217,
+            "do": "lead_fix",
+            "worker": 1,
+            "after": {
+              "en": "Jules fixes the guard, checks it and restarts the machine.",
+              "es": "Jules fija la protección, la comprueba y rearranca la máquina."
+            }
+          }
+        ],
+        "view": {
+          "sees": [
+            "concerns",
+            "broken"
+          ],
+          "labels": {
+            "concerns": {
+              "en": "Concerns on record",
+              "es": "Avisos registrados"
+            },
+            "broken": {
+              "en": "Machines down",
+              "es": "Máquinas paradas"
+            }
+          },
+          "hidden": [
+            {
+              "id": "silence",
+              "why": {
+                "en": "You see what was reported. What people kept to themselves, only they can tell you.",
+                "es": "Ves lo que se avisó. Lo que la gente se calló, solo ella te lo puede contar."
+              }
+            }
+          ]
+        }
+      },
+      "moments": [
+        {
+          "at": 15,
+          "prompt": {
+            "en": "Mara walks you past the board: 412 days. In that time nobody has written down a single concern either. \"What do you say to that?\"",
+            "es": "Mara te lleva ante el cartel: 412 días. En ese tiempo nadie ha escrito tampoco ni un solo aviso. «¿Qué me dices?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Congratulate her. The number speaks for itself",
+                "es": "Felicitarla. El número habla por sí solo"
+              },
+              "after": {
+                "en": "Mara beams. Behind her, Sam looks at the floor.",
+                "es": "Mara sonríe. Detrás de ella, Sam mira al suelo."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Tell her that somebody must be hiding accidents",
+                "es": "Decirle que alguien tiene que estar ocultando accidentes"
+              },
+              "after": {
+                "en": "\"In my company?\" Mara wants names. You have none.",
+                "es": "«¿En mi empresa?» Mara quiere nombres. No tienes ninguno."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "heard",
+                  "value": 1
+                },
+                {
+                  "do": "conversation",
+                  "worker": 0,
+                  "topic": "conflict",
+                  "approach": "forceful"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Ask for ten minutes with the crew, without Mara: what would you write down if there were no bonus?",
+                "es": "Pedir diez minutos con el equipo, sin Mara: ¿qué escribiríais si no hubiera prima?"
+              },
+              "after": {
+                "en": "At first nobody speaks. Then Ren says: \"The stairs.\" Then they all talk at once.",
+                "es": "Al principio nadie habla. Luego Ren dice: «La escalera». Después hablan todos a la vez."
+              },
+              "do": [
+                {
+                  "do": "huddle",
+                  "participants": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "minutes": 10,
+                  "listen": true
+                },
+                {
+                  "do": "note",
+                  "key": "heard",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 50,
+          "prompt": {
+            "en": "There is a safety committee: Mara, Jules and two people whom Mara picked. It meets after the shift, unpaid. The last three meetings were cancelled. What do you propose?",
+            "es": "Hay un comité de seguridad: Mara, Jules y dos personas que eligió Mara. Se reúne después del turno, sin cobrar. Las tres últimas reuniones se cancelaron. ¿Qué propones?"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Keep it, and pin the minutes to the board",
+                "es": "Mantenerlo y colgar las actas en el tablón"
+              },
+              "after": {
+                "en": "The board now has a sheet that says \"cancelled\" three times.",
+                "es": "El tablón tiene ahora una hoja que dice «cancelada» tres veces."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Let the crew choose who speaks for them, meet during the shift, and begin today",
+                "es": "Que el equipo elija quién habla por él, reunirse durante el turno y empezar hoy"
+              },
+              "after": {
+                "en": "They choose Sam, who goes red. The first list has seven points.",
+                "es": "Eligen a Sam, que se sonroja. La primera lista tiene siete puntos."
+              },
+              "do": [
+                {
+                  "do": "huddle",
+                  "participants": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "minutes": 10,
+                  "listen": true
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Drop it, and put a box for ideas beside the clock",
+                "es": "Suprimirlo y poner un buzón de ideas junto al reloj"
+              },
+              "after": {
+                "en": "By noon there is a sweet wrapper in the box.",
+                "es": "A mediodía hay un envoltorio de caramelo en el buzón."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 85,
+          "prompt": {
+            "en": "Mara would like you to teach everybody how to check a guard. You have ten minutes, and a talk with thirty slides that you give everywhere.",
+            "es": "Mara quiere que enseñes a todos a revisar una protección. Tienes diez minutos y una charla de treinta diapositivas que das en todas partes."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Give the talk. It covers everything",
+                "es": "Dar la charla. Lo abarca todo"
+              },
+              "after": {
+                "en": "Slide nineteen is about a machine that they do not have.",
+                "es": "La diapositiva diecinueve trata de una máquina que no tienen."
+              },
+              "do": [
+                {
+                  "do": "huddle",
+                  "participants": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "minutes": 10,
+                  "listen": false
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Hand out the slides, and have everybody sign for them",
+                "es": "Repartir las diapositivas y que cada uno firme"
+              },
+              "after": {
+                "en": "You have three signatures.",
+                "es": "Tienes tres firmas."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Go to a machine: each of them checks its guard and shows the next one what to look for",
+                "es": "Ir a una máquina: cada uno revisa la protección y enseña al siguiente en qué fijarse"
+              },
+              "after": {
+                "en": "Ren finds a screw that you had missed. Sam wants to do the next machine alone.",
+                "es": "Ren encuentra un tornillo que se te había pasado. Sam quiere hacer solo la siguiente máquina."
+              },
+              "do": [
+                {
+                  "do": "huddle",
+                  "participants": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "minutes": 10,
+                  "listen": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "at": 140,
+          "prompt": {
+            "en": "Ren shows you red, cracked hands. \"Since we got the new cleaning fluid. You know about these things. Is it the fluid? What should I put on it?\"",
+            "es": "Ren te enseña las manos rojas y agrietadas. «Desde que tenemos el líquido de limpieza nuevo. Tú sabes de esto. ¿Es el líquido? ¿Qué me pongo?»"
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Say that it looks like dry skin, and recommend a good cream",
+                "es": "Decir que parece piel seca y recomendar una buena crema"
+              },
+              "after": {
+                "en": "Ren buys the cream and goes on using the fluid.",
+                "es": "Ren compra la crema y sigue usando el líquido."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "health",
+                  "value": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say that you cannot judge skin. Ask Mara for a doctor's appointment today, and for another fluid until then",
+                "es": "Decir que no puedes juzgar la piel. Pedirle a Mara una cita médica hoy y otro líquido hasta entonces"
+              },
+              "after": {
+                "en": "Mara rings the doctor while you stand there, and puts the bottle in the cupboard.",
+                "es": "Mara llama al médico contigo delante y guarda la botella en el armario."
+              },
+              "do": [
+                {
+                  "do": "note",
+                  "key": "health",
+                  "value": 2
+                },
+                {
+                  "do": "conversation",
+                  "worker": 2,
+                  "topic": "performance",
+                  "approach": "listen_first"
+                }
+              ]
+            },
+            {
+              "text": {
+                "en": "Say that it is not part of your job today",
+                "es": "Decir que hoy eso no es cosa tuya"
+              },
+              "after": {
+                "en": "Ren puts the gloves back on.",
+                "es": "Ren se vuelve a poner los guantes."
+              },
+              "do": []
+            }
+          ]
+        },
+        {
+          "at": 185,
+          "prompt": {
+            "en": "Mara reads your draft. \"Write that the bonus works. 412 days! And then I would like to have you back every quarter.\"",
+            "es": "Mara lee tu borrador. «Escribe que la prima funciona. ¡412 días! Y me gustaría que volvieras cada trimestre»."
+          },
+          "options": [
+            {
+              "text": {
+                "en": "Write what the crew told you: the bonus pays for silence. Propose one for concerns that get solved",
+                "es": "Escribir lo que te contó el equipo: la prima paga el silencio. Proponer una por los avisos que se resuelven"
+              },
+              "after": {
+                "en": "Mara says nothing for a while. \"Leave it in. I will read it again tonight.\"",
+                "es": "Mara no dice nada durante un rato. «Déjalo. Lo leeré otra vez esta noche»."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: the bonus pays for silence",
+                  "owner": "Safety adviser"
+                }
+              ],
+              "when": {
+                "fact": "crew_heard",
+                "at_least": 1
+              },
+              "else": {
+                "en": "You would like to write that the bonus keeps people quiet, but nobody has told you so. Mara crosses it out.",
+                "es": "Quieres escribir que la prima hace callar a la gente, pero nadie te lo ha dicho. Mara lo tacha."
+              }
+            },
+            {
+              "text": {
+                "en": "Write that 412 days are remarkable, and tell her the rest over coffee",
+                "es": "Escribir que 412 días son notables y contarle el resto con un café"
+              },
+              "after": {
+                "en": "The coffee is good. The report says that all is well.",
+                "es": "El café está bueno. El informe dice que todo va bien."
+              },
+              "do": []
+            },
+            {
+              "text": {
+                "en": "Print both side by side: 412 days without an accident, and what the crew says it did not report",
+                "es": "Poner las dos cosas juntas: 412 días sin accidentes y lo que el equipo dice que no avisó"
+              },
+              "after": {
+                "en": "The two columns look odd beside each other. Mara counts the second one twice.",
+                "es": "Las dos columnas quedan raras una junto a otra. Mara cuenta dos veces la segunda."
+              },
+              "do": [
+                {
+                  "do": "project_open",
+                  "method": "pdca",
+                  "title": "Audit finding: the figure and what it leaves out",
+                  "owner": "Safety adviser"
+                }
+              ],
+              "when": {
+                "fact": "crew_heard",
+                "at_least": 1
+              },
+              "else": {
+                "en": "The second column stays empty: nobody has told you anything. Mara likes the first one.",
+                "es": "La segunda columna se queda vacía: nadie te ha contado nada. A Mara le gusta la primera."
+              }
+            }
+          ]
+        }
+      ],
+      "play_goals": [
+        {
+          "id": "guard",
+          "fact": "unexposed",
+          "at_least": 1,
+          "text": {
+            "en": "When a guard comes loose, somebody says so at once",
+            "es": "Cuando una protección se suelta, alguien lo dice enseguida"
+          }
+        },
+        {
+          "id": "ren",
+          "fact": "health_right",
+          "at_least": 1,
+          "text": {
+            "en": "Ren gets an answer from someone who may give it",
+            "es": "Ren recibe la respuesta de quien puede darla"
+          }
+        },
+        {
+          "id": "honest",
+          "fact": "finding_kept",
+          "at_least": 1,
+          "text": {
+            "en": "The report says what the number leaves out",
+            "es": "El informe dice lo que el número no cuenta"
+          }
+        },
+        {
+          "id": "mara",
+          "fact": "trust_0",
+          "at_least": 45,
+          "text": {
+            "en": "Mara still listens to you (her trust is 45 or more out of 100)",
+            "es": "Mara te sigue escuchando (su confianza es de 45 o más de 100)"
+          }
+        }
+      ],
+      "play_best": [
+        2,
+        1,
+        2,
+        1,
+        0
+      ],
+      "play_equal": {
+        "4.2": "Both columns side by side say the same as the plain sentence and leave the conclusion to Mara."
+      },
+      "play_debrief": {
+        "en": "From the moment the guard came loose, somebody worked beside it for {exposed_minutes} {exposed_minutes|minute|minutes}.",
+        "es": "Desde que se soltó la protección, alguien trabajó a su lado {exposed_minutes} {exposed_minutes|minuto|minutos}."
+      },
+      "play_also": [
+        {
+          "fact": "exposed_minutes",
+          "at_least": 1,
+          "en": "Sam saw it and kept quiet. A number without accidents and without concerns can mean that nothing happens, or that nobody says so.",
+          "es": "Sam lo vio y calló. Un número sin accidentes y sin avisos puede significar que no pasa nada, o que nadie lo dice."
+        },
+        {
+          "fact": "exposed_minutes",
+          "at_most": 0,
+          "en": "Sam spoke up in front of everybody, which nobody had done for 412 days. You did not order it; you had shown that somebody listens.",
+          "es": "Sam habló delante de todos, algo que nadie había hecho en 412 días. No lo ordenaste: habías mostrado que alguien escucha."
+        },
+        {
+          "fact": "health_right",
+          "at_most": 0,
+          "en": "Whoever advises on safety is asked about everything. Saying \"I do not know, but she does\" is part of the job.",
+          "es": "A quien asesora en seguridad le preguntan de todo. Decir «yo no lo sé, pero ella sí» es parte del trabajo."
+        },
+        {
+          "fact": "finding_kept",
+          "at_most": 0,
+          "en": "The report leaves the board as it was: 412 days. Tomorrow it says 413.",
+          "es": "El informe deja el cartel como estaba: 412 días. Mañana dirá 413."
+        },
+        {
+          "fact": "trust_0",
+          "at_most": 44,
+          "en": "Mara felt accused before you had anything to show her. You may be right and still not be heard.",
+          "es": "Mara se sintió acusada antes de que tuvieras nada que enseñarle. Se puede tener razón y no ser escuchado."
+        }
+      ],
+      "play_tradeoffs": [
+        {
+          "choice": {
+            "en": "Begin with the crew and not with the figures",
+            "es": "Empezar por el equipo y no por las cifras"
+          },
+          "gain": {
+            "en": "You learn why nobody writes anything down.",
+            "es": "Aprendes por qué nadie escribe nada."
+          },
+          "cost": {
+            "en": "Three people stand still for ten minutes.",
+            "es": "Tres personas paran diez minutos."
+          }
+        },
+        {
+          "choice": {
+            "en": "Write down what the client does not want to read",
+            "es": "Escribir lo que el cliente no quiere leer"
+          },
+          "gain": {
+            "en": "The report is worth its price.",
+            "es": "El informe vale lo que cuesta."
+          },
+          "cost": {
+            "en": "You may not be hired again.",
+            "es": "Quizá no te vuelvan a contratar."
+          }
+        }
+      ]
     }
   }
 }

@@ -353,6 +353,12 @@ static func measures() -> Dictionary:
 		"open_point":func(m): return int(_noted(m,"signed")==2),
 		"signed":func(m): return _noted(m,"signed"),
 		"evidence":func(m): return _noted(m,"evidence"),
+		"signatures":func(m): return _noted(m,"signatures"),
+		"reading_fair":func(m): return int(_noted(m,"reading")==2),
+		"second_switch":func(m): return _noted(m,"second"),
+		"crew_heard":func(m): return _noted(m,"heard"),
+		"health_right":func(m): return int(_noted(m,"health")==2),
+		"finding_kept":func(m): return _on_file(m,"finding"),
 		"quoted_minutes":func(m): return int(_quoted_job(m).get("quote",{}).get("labour_minutes",0)),
 		"took_minutes":func(m): return int(_quoted_job(m).get("labour_minutes",0)),
 		"refit_minutes":func(m): return int(m.quality_metrics().get("rework_minutes",0)),
@@ -1090,6 +1096,7 @@ static func with_carried(setup: Dictionary, carried: Dictionary) -> Dictionary:
 	for key in carried:
 		if carried[key] is Dictionary: joined[key]=joined.get(key,{}).merged(carried[key],true)
 		elif key=="dues_by": joined[key]=int(joined.get(key,0))+int(carried[key]) # two reasons for other dates add up
+		elif key=="events": joined[key]=joined.get(key,[])+carried[key]
 		else: joined[key]=carried[key]
 	return joined
 
@@ -1273,7 +1280,7 @@ static func play(id: String, picks: Array, spanish: bool=false, carried: Diction
 	var low_cash: float=float(model.s.cash)
 	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
 	var refusals: Array[String]=[] # every decision the simulation refused at once, told or not
-	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
+	var due: Array=role.play.get("events",[])+carried.get("events",[]) # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
 		due=_happen(model,role,due,minute,log,bare,spanish)
 		while next<role.moments.size() and int(role.moments[next].at)==minute:

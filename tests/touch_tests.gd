@@ -67,6 +67,7 @@ func run() -> void:
 	# Two fingers: the floor between them stays between them, and it grows with the distance.
 	var left:=Vector2(620,430)
 	var right:=Vector2(720,430)
+	game.zoom=1.0 # well inside the limits, which would cut a pinch short
 	var zoom: float=game.zoom
 	finger(0,left,true)
 	finger(1,right,true)
