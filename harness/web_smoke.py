@@ -127,6 +127,9 @@ def journey(player):
     check(page.evaluate('document.activeElement.tagName') == 'CANVAS', 'the canvas does not have focus after boot')
     yield 'boot at the subpath with the canvas focused'
 
+    asked = []
+    page.on('request', lambda request: asked.append(request.url) if request.url.startswith('http') else None)
+    page.context.set_offline(True)
     player.keys('Enter', 'Tab', 'Tab', 'Enter', 'Tab', 'Tab', 'Tab', 'Tab', 'Enter')  # Enter workshop; first-shift button, Learn, Play; Sandbox practice
     player.wait(2000)
     first_path = player.export('export-start.json')
@@ -137,7 +140,9 @@ def journey(player):
     player.keys('Space', 'Escape', 'Tab', 'Enter', 'Tab', 'Tab', 'Enter')  # run, pause, save to slot 1
     saved = json.loads(player.export('export-saved.json').read_text(encoding='utf-8'))['current']
     check(saved['minute'] > first['minute'], 'the shift did not run: minute %s' % saved['minute'])
-    yield 'start Sandbox practice, run, save and export a portable save'
+    check(not asked, f'the running game asked the network for something: {asked}')
+    page.context.set_offline(False)
+    yield 'without a connection: start Sandbox practice, run, save and export a portable save'
 
     player.close_panel()
     player.wait(3000)  # the browser writes user:// to IndexedDB after the frame

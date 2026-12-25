@@ -31231,5 +31231,37 @@
     ],
     "dependencies": [],
     "next_action": "Nobody who does this work has reviewed it."
+  },
+  {
+    "id": "ACC-5831",
+    "description": "#545 criterion 2: on a touch screen a tap acts when the finger is lifted, one finger moves the floor, and two fingers move and zoom it",
+    "acceptance": "touch_tests.gd: a tap selects a machine or places one; a drag and a pinch do neither; a pinch zooms around the spot between the fingers.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/touch_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Simulated input only. A person has to try it on a real touch screen before the game claims it."
+  },
+  {
+    "id": "ACC-5832",
+    "description": "#545 criterion 3: the browser edition asks the network for nothing once it has started",
+    "acceptance": "harness/web_smoke.py: with the connection switched off, Sandbox practice starts, runs, is saved and exported, and no request leaves the page.",
+    "release": "v1",
+    "owner": "Browser edition",
+    "status": "implemented",
+    "sources": [
+      "harness/web_smoke.py"
+    ],
+    "tests": [
+      "harness/tests/test_web_smoke.py"
+    ],
+    "dependencies": [],
+    "next_action": "The page itself needs a connection to open."
   }
 ]

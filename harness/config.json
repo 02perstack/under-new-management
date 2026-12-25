@@ -431,6 +431,7 @@
     "three_shifts_tests.gd",
     "time_control_tests.gd",
     "title_doors_tests.gd",
+    "touch_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
@@ -2127,6 +2128,10 @@
     },
     "neighbours_tests.gd": {
       "pattern": "PASS: neighbours \\d+ checks",
+      "count": 1
+    },
+    "touch_tests.gd": {
+      "pattern": "PASS: touch \\d+ checks",
       "count": 1
     }
   }
