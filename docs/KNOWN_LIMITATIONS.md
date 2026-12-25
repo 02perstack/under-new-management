@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1557 rows, 1518 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1560 rows, 1521 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -41,7 +41,7 @@ These pass their tests, but a player can use only part of them ([#1041](https://
 
 ## Seen in scripted play, not yet checked by a person
 Most of these come from automated play on 14 December 2026 ([proposals, section 11](planning/player-fun-and-safety-proposals.md)). A person may find something different.
-- Difficulty (Supported, Standard, Hard) changes starting cash, crew morale thresholds and the cash bridge, but not breakdowns, order volume, due dates or supplier delay.
+- Difficulty (Supported, Standard, Hard) changes starting cash, the orders needed on time each shift, crew morale thresholds, the credit leaving customers get, how long announced problems last, and what happens when the cash runs out. It does not change breakdowns, order volume or the due dates of regular orders.
 - Shift events become rare after the third or fourth shift for a competent player.
 - Maintenance work orders need someone with the maintenance role, and an ordinary campaign cannot hire one yet. The page says so and does not offer them.
 - Closing the game during a quarter or year in the market loses that round. The market reopens at the end of the last finished one ([#166](https://github.com/02perstack/under-new-management/issues/166)).

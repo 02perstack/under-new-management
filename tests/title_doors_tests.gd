@@ -135,6 +135,46 @@ func run() -> void:
 	check(rows_in_view(shell),"every title button stays in view with a save at 960x600 in Spanish")
 	L.select_locale("en")
 	root.size=Vector2i(1440,900)
+	# G-004: the doors stand in the same place whatever the save card says.
+	for window in [Vector2i(1440,900),Vector2i(1152,720),Vector2i(960,600)]:
+		root.size=window
+		var places: Array=[]
+		for save_name in ["","Overnight packaging line for the north sector pilot with every extra station and a long customer name"]:
+			game.save_game(1,save_name)
+			shell.open_title()
+			await settle(6)
+			places.append(shell.menu_box.get_children().filter(func(c): return c is Button).map(func(c): return roundi(c.global_position.y)))
+		check(places[0]==places[1],"G-004 no button moves with the save card at %s: %s" % [window,places])
+	root.size=Vector2i(1440,900)
+	# G-006: a market saved after the last shift is what Continue shows and opens; an older one is not.
+	const Panel=preload("res://game/ui/market_panel.gd")
+	Panel.folder="user://title_market_test"
+	var path: String=Panel.folder.path_join("market.save")
+	if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
+	var store=Panel.Session.open_local(Panel.folder)
+	store.market=Panel.opening()
+	store.market.advance(Panel.Model.SHIFT_LENGTH)
+	check(store.save_local(),"the market is saved")
+	var written: int=FileAccess.get_modified_time(path)
+	check(Panel.latest(written).is_empty() and not Panel.latest(written-1).is_empty(),"G-006 only a newer market takes the card")
+	for slot in 4:
+		for file in game.slot_paths(slot):
+			if FileAccess.file_exists(file): DirAccess.remove_absolute(file)
+	shell.open_title()
+	await settle()
+	check(shell.menu_box.find_child("SaveShift",true,false).text==L.f("Shift %d",2) and shell.menu_box.find_child("SaveSummary",true,false).text.contains("Market"),"G-006 the card names the market and its shift: "+shell.menu_box.find_child("SaveSummary",true,false).text)
+	shell.menu_box.get_children().filter(func(c): return c is Button and c.text=="Continue")[0].pressed.emit()
+	await settle()
+	check(shell.screen=="market","G-006 Continue opens the market")
+	DirAccess.remove_absolute(path)
+	Panel.folder="user://market"
+	# G-007: no line repeats the Play buttons, and the Start here mark is whole.
+	shell.open_door("Play")
+	await settle(6)
+	check(shell.message.text.is_empty(),"G-007 Play has no footer: "+shell.message.text)
+	var mark: Control=shell.menu_box.find_child("StartHere",true,false)
+	check(shell.menu_scroll.get_global_rect().encloses(mark.get_global_rect()),"G-007 the Start here mark is not cut off: %s in %s" % [mark.get_global_rect(),shell.menu_scroll.get_global_rect()])
+	game.save_game(1)
 	# #1351: a returning player can read their shift and still reach the bottom row.
 	for window in [Vector2i(1440,900),Vector2i(1152,720)]:
 		root.size=window

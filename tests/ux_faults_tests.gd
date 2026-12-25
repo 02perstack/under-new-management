@@ -303,6 +303,19 @@ func main_menu(game) -> void:
 	# The top-bar Menu offers a way back to the title, asking first when a shift is under way.
 	var popup: PopupMenu=game.game_menu.get_popup()
 	check(popup.get_item_index(100)>=0 and popup.get_item_text(popup.get_item_index(100))=="Main menu","Menu lists Main menu")
+	# G-010: three headings, and every entry under the one it belongs to.
+	var under: Dictionary={}
+	var heading: String=""
+	for at in popup.item_count:
+		if popup.is_item_separator(at):
+			heading=popup.get_item_text(at)
+			under[heading]=[]
+		else: under.get(heading,[]).append(popup.get_item_id(at))
+	check(under=={"Game":[0,1,2,7,17,4,100],"Desks":[8,9,10,11,12,13,14,15,16],"Help and view":[3,19,18,5,6]},"the Menu has three headed groups: "+str(under))
+	check(["Game","Desks","Help and view"].all(func(words): return not L.spanish_entry(words).is_empty()),"the headings have Spanish")
+	for flip in 2: # the entries that change their words are found by id, not by place
+		game.handle_game_menu(5)
+		check(popup.get_item_text(popup.get_item_index(5))==("Motion: reduced" if game.reduced_motion else "Motion: smooth") and popup.get_item_text(popup.get_item_index(3))=="Field guide","Motion names its state and nothing else is renamed")
 	game.restart()
 	for minute in 10: game.model.tick()
 	game.handle_game_menu(100)

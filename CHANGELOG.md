@@ -7,6 +7,10 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
+- Behind the pause menu the 3D floor stays in view, dimmed.
+- On the title, the buttons keep their place whatever the save card says, and Continue also offers a Market game when that was played last.
+- The Menu on the floor has three headed groups: Game, Desks, and Help and view.
+- The district map marks the next site whose contract is open, and one line says what each difficulty changes. The second, unlabelled map is gone.
 - Saving offers the first empty slot, and names the save it would replace. Leaving right after saving no longer warns about lost progress, and the buttons say Leave and Stay.
 - Quitting lets go of the loaded 3D models, which used to leave hundreds of warnings in the log.
 - Ending a workshop without a Ghost now says why no debrief board opens. The button that starts a role day stands above the text.

@@ -168,7 +168,7 @@ func journey(game) -> void:
 	var popup: PopupMenu=game.game_menu.get_popup()
 	check(popup.visible,"Enter opens the Game menu")
 	var steps: int=0
-	while popup.get_focused_item()!=0 and steps<20:
+	while popup.get_focused_item()!=popup.get_item_index(0) and steps<20:
 		key(KEY_DOWN)
 		steps+=1
 		await process_frame

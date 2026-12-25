@@ -3483,7 +3483,6 @@ const UI={
 	"Learn":"Aprender","Play":"Jugar","Train others":"Formar a otros","Create":"Crear",
 	"First shift guide":"Guía del primer turno","Casual to campaign":"De casual a campaña","Workshop cases":"Casos de taller","Sites and packs":"Plantas y paquetes",
 	"Guided first shift, one step at a time.":"Primer turno guiado, paso a paso.",
-	"Casual Factory, the campaign, Industry Circuit and today's challenge.":"Fábrica casual, campaña, Circuito Industrial y el reto del día.",
 	"Workshop cases, learner records and results.":"Casos de taller, registros de alumnos y resultados.",
 	"Learner record":"Registro del alumno","Back to Train others":"Volver a Formar a otros",
 	"The lessons and cases finished on this device, with a completion record to print.":"Las lecciones y los casos terminados en este dispositivo, con un registro de finalización para imprimir.",
@@ -11951,5 +11950,10 @@ const MODELS={
 	"%s: arrives %d, unloaded %d (dwell %d min), usable at %d, waited for staging.":"%s: llega en %d, descargado en %d (estancia %d min), utilizable en %d, esperó espacio de recepción.",
 	"Order %d %s projected at minute %d, due %d":"Pedido %d %s previsto en el minuto %d, vence %d",
 	"%s is offline for a scripted outage.":"%s está fuera de servicio por una avería del guion.",
+	"Game":"Partida","Desks":"Mesas","Help and view":"Ayuda y vista",
+	"The Rush Order is the same for everyone, so it has no difficulty to choose.":"El pedido urgente es igual para todos, así que no tiene dificultad que elegir.",
+	"You open with %s and need %d orders on time each shift.":"Empiezas con %s y necesitas %d pedidos a tiempo en cada turno.",
+	"If the cash runs out, the business closes.":"Si te quedas sin caja, el negocio cierra.",
+	"If the cash runs out, you can borrow once and then agree a recovery plan.":"Si te quedas sin caja, puedes pedir un préstamo una vez y después acordar un plan de recuperación.",
 	"your goal, the next step and what this shift does to customer trust.":"tu objetivo, el próximo paso y cómo afecta este turno a la confianza de los clientes.",
 }

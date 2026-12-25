@@ -168,7 +168,7 @@ func make_label(align: int) -> Label:
 ## Called before every frame, beside the flat backdrop's own sync.
 func sync(delta: float) -> void:
 	if wanted and not on: load_some(LOAD_MS)
-	var covered: bool=main.shell.is_open() or is_instance_valid(main.view_3d)
+	var covered: bool=(main.shell.is_open() and not main.shell.session_open) or is_instance_valid(main.view_3d)  # G-015: the pause menu dims the floor, the title replaces it
 	visible=on and not covered
 	var free: bool=eyes and visible and not busy()
 	if free!=was_free:
@@ -271,7 +271,7 @@ func forward() -> Vector2: return Vector2(-sin(heading),-cos(heading))
 
 func reading() -> bool: return main.hud.desk_open() or main.build_catalogue.visible or main.blueprint_panel.visible
 
-func busy() -> bool: return reading() or main.active_drawer!=""
+func busy() -> bool: return main.shell.is_open() or reading() or main.active_drawer!=""
 
 func thumbs_wanted() -> bool: return using=="touch" or (using=="keys" and UiTheme.phone_window(UiTheme.window_pixels(get_window())))
 

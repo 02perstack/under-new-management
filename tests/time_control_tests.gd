@@ -112,7 +112,7 @@ func the_clock_stops_in_play(game) -> void:
 	var next_order: int=game.next_scheduled_order()
 	if next_order>=0:
 		game.refresh()
-		check("(" in game.game_menu.get_popup().get_item_text(7),"the advance control names its destination")
+		check("(" in game.game_menu.get_popup().get_item_text(game.game_menu.get_popup().get_item_index(7)),"the advance control names its destination")
 
 ## #429 criterion 5 (owner map, 11 December 2026): an untouched First Shift holds all 8 orders and no decision until the
 ## first promise goes late at minute 71, where the clock stops; the waiting before it needs no skip control.

@@ -117,8 +117,9 @@ func toggle_grid_contrast() -> void:
 
 
 func update_view_labels() -> void:
-	main.game_menu.get_popup().set_item_text(5,"Motion: reduced" if main.reduced_motion else "Motion: smooth")
-	main.game_menu.get_popup().set_item_text(6,"Grid contrast: high" if main.strong_grid else "Grid contrast: normal")
+	var menu: PopupMenu=main.game_menu.get_popup()
+	menu.set_item_text(menu.get_item_index(5),"Motion: reduced" if main.reduced_motion else "Motion: smooth")
+	menu.set_item_text(menu.get_item_index(6),"Grid contrast: high" if main.strong_grid else "Grid contrast: normal")
 	main.queue_redraw()
 
 

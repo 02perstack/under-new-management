@@ -309,7 +309,7 @@ func spanish_journey(game) -> void:
 	await press(KEY_ENTER)
 	popup=game.game_menu.get_popup()
 	for step in 20:
-		if popup.get_focused_item()==0: break
+		if popup.get_focused_item()==popup.get_item_index(0): break
 		await press(KEY_DOWN)
 	await press(KEY_ENTER,3)
 	check(game.save_panel.visible and game.saving_slot,"Enter on Save opens the save panel")

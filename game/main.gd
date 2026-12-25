@@ -334,6 +334,13 @@ var shift_rituals:
 		return shift_rituals_module
 var shift_rituals_module=null
 ## What each later Game menu entry opens, shown as its tooltip (English source text).
+## G-010: the Menu's entries under three headings, each with the id handle_game_menu() answers to. Find an entry by its id, never by its place.
+const GAME_MENU=[["Game",[["Save",0],["Load",1],["Restart",2],["Advance to next scheduled order",7],["Shift report",17],["Friday Rush",4],["Main menu",100]]],
+	["Desks",[["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]],
+	["Help and view",[["Field guide",3],["Find an action",19],["Simple guided mode",18],["Motion",5],["Grid contrast",6]]]]
+const GAME_MENU_TITLES=110
+func name_menu_entry(id: int, text: String) -> void: game_menu.get_popup().set_item_text(game_menu.get_popup().get_item_index(id),text)
+
 const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
 	10:"Release, dispatch and assignment rules with the capacity plan.",11:"The constraint stage and timed flow through the floor.",
 	12:"Pack loads, book carriers and follow orders out of the gate to payment.",13:"Ghost run inputs, calibration and the evidence behind each result.",
@@ -741,13 +748,9 @@ func make_toolbar() -> void:
 	game_menu.size=Vector2(95,42)
 	ui.add_child(game_menu)
 	var menu=game_menu.get_popup()
-	for label in ["Save","Load","Restart","Field guide","Friday Rush","Motion","Grid contrast"]:
-		menu.add_item(label)
-	menu.add_item("Advance to next scheduled order",7)
-	menu.add_item("Shift report",17)
-	menu.add_item("Simple guided mode",18)
-	menu.add_item("Find an action",19)
-	for entry in [["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]: menu.add_item(entry[0],entry[1])
+	for group in GAME_MENU:
+		menu.add_separator(group[0],GAME_MENU_TITLES+GAME_MENU.find(group))
+		for entry in group[1]: menu.add_item(entry[0],entry[1])
 	menu.id_pressed.connect(handle_game_menu)
 	# #327, #1223: developer exports live in a debug menu that needs a debug build and `-- --debug-menu`; players never see it.
 	if OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args():
@@ -759,8 +762,6 @@ func make_toolbar() -> void:
 		developer.add_item("Download latest archived experiment" if OS.has_feature("web") else "Open experiment library",3)
 		developer.id_pressed.connect(func(id: int): [experiment_ui.export_comparison,experiment_ui.export_readable_comparison,experiment_ui.export_web_csv,experiment_ui.open_experiment_archive][id].call())
 		menu.add_submenu_node_item("Debug menu",developer)
-	menu.add_separator()
-	menu.add_item("Main menu",100)
 	var view_settings=ConfigFile.new()
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
@@ -1301,9 +1302,9 @@ func refresh() -> void:
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
 	var next_order: int=next_scheduled_order()
-	game_menu.get_popup().set_item_disabled(7,running or next_order<0)
+	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
-	game_menu.get_popup().set_item_text(7,L.t("Advance to next scheduled order") if next_order<0
+	name_menu_entry(7,L.t("Advance to next scheduled order") if next_order<0
 		else L.f("Advance to next scheduled order (%s)",L.clock_time(order_clock%Model.MINUTES_PER_DAY/60,order_clock%60)))
 	cash_outlook_button.visible=model.s.has("finance")
 	BusinessDesk.refresh(self)
@@ -1380,7 +1381,7 @@ func refresh() -> void:
 		compare.text+=L.f("\nFloor %.1f × %.1f m · %.1f m walked",[width_m,height_m,model.s.travel*tile_cm/100.0])
 	if model.s.has("business"):
 		var b: Dictionary=model.s.business
-		game_menu.get_popup().set_item_text(4,"Friday Rush")
+		name_menu_entry(4,"Friday Rush")
 		mission.text=L.f("%s   •   Shift %d   •   Close at %dm\nDeliver at least %d orders on time to earn customer trust.",[L.t(Model.SECTORS[b.sector]),b.shift,model.shift_limit(),model.delivery_target()])
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
@@ -1412,10 +1413,10 @@ func refresh() -> void:
 			business_text.text+=L.f(" · Backup: %s",[model.s.workers[backup].name if backup>=0 else L.t("None")])
 		if b.has("lead_decision"): business_text.text+="\n"+L.dynamic(b.lead_decision)
 	elif model.s.get("friday",false):
-		game_menu.get_popup().set_item_text(4,"First Shift")
+		name_menu_entry(4,"First Shift")
 		mission.text=L.f("FRIDAY RUSH   •   Close at %dm   •   Rush due at %dm\nTargets: rush on time, %d on-time shipments, %s closing cash.",[Model.RUSH_CLOSE,Model.RUSH_DUE,Model.FRIDAY_ON_TIME_TARGET,L.money(int(Model.FRIDAY_CASH_TARGET))])
 	else:
-		game_menu.get_popup().set_item_text(4,"Friday Rush")
+		name_menu_entry(4,"Friday Rush")
 		mission.text=L.t("Receive > Cut > Assemble > Inspect > Ship")
 	if model.is_workplace():
 		var customer_orders: int=model.s.jobs.filter(func(job): return not job.has("component_for")).size()
