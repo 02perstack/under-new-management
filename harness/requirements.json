@@ -29406,6 +29406,23 @@
     "next_action": "None."
   },
   {
+    "id": "ACC-5718",
+    "description": "In the market a firm that is often late loses customers until it catches up (T-010)",
+    "acceptance": "market_demand_tests.gd lateness(): a late delivery older than three weeks is forgotten, an order still overdue is not, and a late firm wins fewer than half the orders of an equal firm while some orders go to no firm.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_demand_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
     "id": "ACC-5740",
     "description": "A role day opens with its goals, shows the story above the choices with the faces of the people in it, and its result begins with the explanation (T-070 to T-075)",
     "acceptance": "role_day_screen_tests.gd: the opening page lists the day's goals; the way out is not among the answers; every named person with a portrait is shown and the page says what each does that day; the explanation stands before the list of choices; counts are written in words with proper plurals, in English and Spanish.",
