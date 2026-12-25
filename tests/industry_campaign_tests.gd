@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 const Circuit=preload("res://game/sim/industry_campaign.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
 const L=preload("res://game/ui/localization.gd")
+const JobTicket=preload("res://game/ui/job_ticket.gd")
 
 func run() -> void:
 	var game=load("res://main.tscn").instantiate()
@@ -10,7 +11,13 @@ func run() -> void:
 	await process_frame
 	game.shell.open_door("Play")
 	var entry: Button=game.shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with("Industry Circuit"))[0]
+	DirAccess.remove_absolute(Circuit.PROGRESS)
 	entry.pressed.emit()
+	await process_frame
+	# G-164: the door opens on the three districts, and only the first can be played.
+	var districts: Array=game.shell.menu_box.get_children().filter(func(node): return node is Button)
+	assert(game.shell.screen=="circuit" and districts.size()==3 and districts.map(func(card): return card.disabled)==[false,true,true])
+	districts[0].pressed.emit()
 	await process_frame
 	for stage in Circuit.STAGES.size():
 		assert(game.model.s.industry_circuit.stage==stage)
@@ -20,6 +27,7 @@ func run() -> void:
 			run_until_close(game)
 			assert(not Circuit.eligibility(game.model).passed)
 			assert(game.report_text.text.contains("commitment missed"))
+			assert(JobTicket.objectives(game.model,-1,game.casual_goal,game.casual_goal_met)[0].state=="missed","G-164: the ticket says that the district was missed.")
 			game.restart()
 			assert(game.model.s.industry_circuit.stage==1)
 		var model=game.model
@@ -41,11 +49,18 @@ func run() -> void:
 			game.load_game(3)
 			assert(game.model.s.industry_circuit.stage==stage+1)
 		else:
-			assert(game.report_text.text.contains("Industry Circuit complete"))
+			assert(game.report_text.text.contains("Industry Circuit complete") and game.report_text.text.contains("The whole circuit: 3 districts"))
+			assert(Circuit.passed_districts().size()==3)
 			game.save_game(0,"Complete circuit")
 			game.load_game(0)
 			game.show_report()
 			assert(game.report_text.text.contains("Industry Circuit complete"))
+	game.shell.open_circuit()
+	districts=game.shell.menu_box.get_children().filter(func(node): return node is Button)
+	assert(districts.all(func(card): return not card.disabled and card.text.contains("Passed: ")),"G-164: the map shows the result of each district.")
+	Circuit.open_district(game,2)
+	assert(game.model.s.industry_circuit.stage==2 and Circuit.valid(game.model.s),"G-164: a passed circuit can be entered at its last district.")
+	DirAccess.remove_absolute(Circuit.PROGRESS)
 	print("PASS: three districts, failed-district replay, cash carryover, campaign save resume and finale.")
 	quit()
 

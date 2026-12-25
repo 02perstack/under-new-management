@@ -12013,4 +12013,13 @@ const MODELS={
 	"My workshop, step %d of %d: %s. Next: %s":"Mi taller, paso %d de %d: %s. Siguiente: %s","Next challenge: %s":"Siguiente reto: %s","%d min of work, due in %d min":"%d min de trabajo, plazo de %d min",
 	"%s was %d min late. Of its %d min, the machines worked about %d. The other %d went on walking, carrying and waiting. Put its machines closer together, or make Mk 2 the one it waits for.":"%s llegó %d min tarde. De sus %d min, las máquinas trabajaron unos %d. Los otros %d se fueron en caminar, transportar y esperar. Acerca sus máquinas o mejora a Mk 2 la que hace esperar.",
 	"The stars count once the goal is met.":"Las estrellas cuentan cuando alcanzas el objetivo.",
+	"Try it: upgrade a machine to Mk 2":"Pruébalo: mejora una máquina a Mk 2","Try it: draw a break room":"Pruébalo: dibuja una sala de descanso","Try it: join two machines with a belt":"Pruébalo: une dos máquinas con una cinta",
+	"Deliver all %d orders on time.":"Entrega los %d pedidos a tiempo.","Your best today: %d on time, %s.":"Tu mejor resultado de hoy: %d a tiempo, %s.","Days in a row: %d.":"Días seguidos: %d.",
+	"A working shop with $1,000,000 and an extra shift for every order. Three ideas to try.":"Un taller en marcha con $1,000,000 y un turno más para cada pedido. Tres ideas para probar.",
+	"Three districts, one after the other. The cash you keep goes with you.":"Tres distritos, uno tras otro. El dinero que conservas va contigo.","Passed: %d on time, %d paid, %s kept.":"Superado: %d a tiempo, %d pagados, conservas %s.",
+	"Opens when you pass the district before it.":"Se abre al superar el distrito anterior.","You have passed all three districts. Open any of them again to do better.":"Has superado los tres distritos. Abre otra vez el que quieras para mejorar.",
+	"Back to the circuit map":"Volver al mapa del circuito","The whole circuit: %d districts, %d orders on time, %d paid. Your cash went from $8500 to $%d.":"Todo el circuito: %d distritos, %d pedidos a tiempo, %d pagados. Tu caja pasó de $8500 a $%d.",
+	"The same number always opens the same factory. Deliver its three orders on time. Results stay on this device.":"El mismo número abre siempre la misma fábrica. Entrega sus tres pedidos a tiempo. Los resultados se quedan en este dispositivo.",
+	"A number of up to nine digits":"Un número de hasta nueve cifras","Type a number of up to nine digits, without signs or letters.":"Escribe un número de hasta nueve cifras, sin signos ni letras.",
+	"Shift complete. Press Replay this shift in the report to try another plan.":"Turno terminado. Pulsa Repetir este turno en el informe para probar otro plan.",
 }

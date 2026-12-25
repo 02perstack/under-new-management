@@ -223,7 +223,7 @@ const DELIVERY_TARGETS = [3,4,5]
 ## running costs; a turnaround starts tight. Difficulty adds or removes a cushion.
 const START_CASH = [12000,9000,7000]
 const DIFFICULTY_CASH = [2000,0,-1000]
-const SANDBOX_CASH = 40000
+const SANDBOX_CASH = 1000000
 ## Owning a machine commits cash every shift: 3% of its purchase price (lease, power and depreciation),
 ## accrued in whole dollars minute by minute over the 220-minute shift, like wages (ledger: carrying). A $23,750 boring mill costs $713 a shift; a $1,800 stage
 ## station costs $54.
@@ -1880,6 +1880,11 @@ func start_sandbox(origin: int) -> void:
 	Ledger.open(s)
 	declare_opening_stock()
 	begin_shift_finances()
+	allow_time(0)
+
+## G-166: the sandbox is for trying things, so each order has a whole shift more than a campaign customer would give.
+func allow_time(first: int) -> void:
+	for index in range(first,s.jobs.size()): s.jobs[index].due+=SHIFT_LENGTH
 
 func next_business_shift() -> String:
 	if is_workplace(): return "Workplace scenarios cover one shift. Import the scenario again to try another plan."
@@ -1961,6 +1966,7 @@ func next_business_shift() -> String:
 	configure_contract(first,orders)
 	Chapters.open_shift(self,first)
 	if not authored: promise_behind_open_work(first,carried)
+	if is_sandbox(): allow_time(first)
 	if not authored and not unattended_night: travel_overnight()
 	ShiftProblems.open_shift(self) # a late supplier is late after the night, so it comes before the unloading
 	receive_overnight()

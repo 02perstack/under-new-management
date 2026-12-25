@@ -496,10 +496,10 @@ func open_door(id: String) -> void:
 			recommend(menu_box.get_child(-1))
 			add_mode("Casual Factory","Short challenges with a clear goal and stars to earn.",open_casual_start)
 			if next!="Campaign": add_mode("Campaign","Grow a business across shifts.",open_campaign)
-			add_mode("Industry Circuit","Run one case in each industry.",func(): IndustryCampaign.start(game))
+			add_mode("Industry Circuit","Run one case in each industry.",open_circuit)
 			var today: Dictionary=Time.get_date_dict_from_system()
-			add_mode("Today's challenge",L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d" % [today.year,today.month,today.day],func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
-			add_mode("Sandbox practice","Experiment in a working shop.",func(): launch(1,true))
+			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
+			add_mode("Sandbox practice","A working shop with $1,000,000 and an extra shift for every order. Three ideas to try.",func(): launch(1,true))
 			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
 		"Train others":
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
@@ -568,26 +568,55 @@ func open_casual_start() -> void:
 		add_mode(challenge,goal,func(): game.start_casual_factory(challenge))
 	add_mode("Seeded fabrication challenge","Replay a numbered factory case and compare local results for that seed.",open_seeded_challenge)
 
+## G-162: today's goal, your best so far and the days in a row.
+func daily_text(today: Dictionary) -> String:
+	var text: String=L.t("One seeded factory for everyone today.")+" %04d-%02d-%02d\n" % [today.year,today.month,today.day]+L.f("Deliver all %d orders on time.",3)
+	var rows: Array=SeededChallenge.rankings(SeededChallenge.daily_seed(today))
+	if not rows.is_empty(): text+=" "+L.f("Your best today: %d on time, %s.",[int(rows[0].on_time),L.money(int(rows[0].cash))])
+	var days: int=SeededChallenge.daily_streak(today)
+	if days>0: text+=" "+L.f("Days in a row: %d.",days)
+	return text
+
+## G-164: the three districts with what you reached in each.
+func open_circuit() -> void:
+	show_page("circuit","Industry Circuit","Three districts, one after the other. The cash you keep goes with you.")
+	var done: Array=IndustryCampaign.passed_districts()
+	for index in IndustryCampaign.STAGES.size():
+		var stage: Dictionary=IndustryCampaign.STAGES[index]
+		var note: String=L.t(stage.commitment)
+		if index<done.size(): note+="\n"+L.f("Passed: %d on time, %d paid, %s kept.",[int(done[index].on_time),int(done[index].paid),L.money(int(done[index].cash))])
+		elif index>done.size(): note+="\n"+L.t("Opens when you pass the district before it.")
+		var card: Button=add_action("%d. %s\n%s" % [index+1,L.t(stage.name),note],func(): IndustryCampaign.open_district(game,index),index>done.size())
+		if index==mini(done.size(),IndustryCampaign.STAGES.size()-1): recommend(card)
+	if done.size()==IndustryCampaign.STAGES.size(): message.text=L.t("You have passed all three districts. Open any of them again to do better.")
+
 func open_seeded_challenge() -> void:
-	show_page("seeded_challenge","Seeded fabrication challenge","Same seed and rules create the same opening. Rankings are local to this device.")
-	var seed_input=SpinBox.new()
-	seed_input.min_value=0
-	seed_input.max_value=2147483646
-	seed_input.step=1
-	seed_input.value=1
+	show_page("seeded_challenge","Seeded fabrication challenge","The same number always opens the same factory. Deliver its three orders on time. Results stay on this device.")
+	# G-160: a text box, because a number box turns what it cannot read into 0 without a word.
+	var seed_input=LineEdit.new()
+	seed_input.name="SeedNumber"
+	seed_input.max_length=9
+	seed_input.text="1"
+	seed_input.placeholder_text=L.t("A number of up to nine digits")
+	seed_input.custom_minimum_size.y=theme.default_font_size+20
 	menu_box.add_child(seed_input)
-	add_action("Start this seed",func(): game.start_seeded_challenge(int(seed_input.value)))
+	var start=add_action("Start this seed",func(): game.start_seeded_challenge(int(seed_input.text)))
+	seed_input.text_submitted.connect(func(_text): if not start.disabled: start.pressed.emit())
 	var scores=Label.new()
 	scores.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	menu_box.add_child(scores)
 	var show_scores=func():
-		var rows: Array=SeededChallenge.rankings(int(seed_input.value))
-		var lines: Array[String]=["Local results · seed %d" % int(seed_input.value)]
+		start.disabled=seed_input.text.is_empty() or not seed_input.text.lstrip("0123456789").is_empty()
+		if start.disabled:
+			scores.text=L.t("Type a number of up to nine digits, without signs or letters.")
+			return
+		var rows: Array=SeededChallenge.rankings(int(seed_input.text))
+		var lines: Array[String]=["Local results · seed %d" % int(seed_input.text)]
 		for row in rows:
 			lines.append("%d on time · %d delivered · $%d cash · %d tiles walked" % [row.on_time,row.completed,row.cash,row.travel])
 		if rows.is_empty(): lines.append("No completed results for this seed.")
 		scores.text=L.dynamic("\n".join(lines))
-	seed_input.value_changed.connect(func(_value): show_scores.call())
+	seed_input.text_changed.connect(func(_text): show_scores.call())
 	show_scores.call()
 
 func casual_best_minutes(progress: ConfigFile, challenge: String) -> int:
@@ -677,7 +706,7 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start","market": open_door("Play")
+		"campaign","casual_start","market","circuit": open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()

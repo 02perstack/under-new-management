@@ -1,14 +1,14 @@
 extends RefCounted
 ## #223/#225: up to three stars per finished scenario (on-time orders, cash, waste), each measured from the run
 ## against a threshold shown to the player, plus the personal best kept per scenario, rules and scenario version.
-## Ratings apply to Casual Factory challenges and The Rush Order only; workshop cases never show them.
+## Ratings apply to Casual Factory and seeded challenges and The Rush Order only; workshop cases never show them.
 const PATH="user://scenario_stars.cfg"
 const RULES_VERSION=1
 const FIRST_PASS_TARGET_PERCENT=90
 const CASH_TARGETS={"Lean Start":2000}
 
 static func applies(model) -> bool:
-	return model.s.get("casual_factory",false) or model.s.get("workplace",{}).get("name","")=="The Rush Order"
+	return model.s.get("casual_factory",false) or model.s.get("workplace",{}).has("seeded_challenge") or model.s.get("workplace",{}).get("name","")=="The Rush Order"
 
 static func scenario(model) -> String: return str(model.s.workplace.name)
 
