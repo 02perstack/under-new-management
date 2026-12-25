@@ -31177,5 +31177,23 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5828",
+    "description": "The short modes can be told apart by the floor: seeded and daily challenges and each circuit district have their own floor colour (G-163). Layouts stay, because rankings compare them",
+    "acceptance": "seeded_challenge_tests.gd: a challenge has another floor colour than Casual and than the next seed. industry_campaign_tests.gd: the three districts have three floor colours.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/sim/seeded_challenge.gd",
+      "game/sim/industry_campaign.gd"
+    ],
+    "tests": [
+      "tests/seeded_challenge_tests.gd",
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

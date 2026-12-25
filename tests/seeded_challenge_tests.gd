@@ -20,6 +20,8 @@ func _initialize() -> void:
 	assert(daily!=Challenge.daily_seed({"year":2026,"month":12,"day":7}) and daily!=Challenge.daily_seed({"year":2026,"month":11,"day":6}),"Each date has its own seed")
 	assert(Challenge.valid_seed(Challenge.daily_seed(Time.get_date_dict_from_system())),"Today's system date gives a valid seed")
 	for seed_value in 32: assert(Challenge.start(seed_value).has("model"))
+	var floors: Array=[42,43].map(func(value): return int(Challenge.start(value).model.s.get("factory_finish",0)))
+	assert(floors[0]!=floors[1] and 0 not in floors,"G-163: a challenge does not look like the Casual floor or like the day before")
 	var challenge=Challenge.start(42)
 	assert(challenge.has("model"),str(challenge))
 	var model=challenge.model

@@ -102,6 +102,7 @@ static func open_stage(game, index: int, cash: int, history: Array) -> bool:
 	if not error.is_empty():
 		game.refuse(error)
 		return false
+	game.model.set_factory_finish([1,0,2][index]) # G-163: each district has its own floor colour
 	game.model.s.industry_circuit={"stage":index,"history":history.duplicate(true),"opening_cash":cash}
 	game.ghost=game.model.copy_model()
 	game.opening_shift=game.model.s.duplicate(true)

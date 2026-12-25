@@ -102,6 +102,11 @@ func decide(game, id: String) -> void:
 
 ## G-165: pressing Run and nothing else no longer wins Plastics or Aviation, and only one answer keeps every promise.
 func undecided_districts(game) -> void:
+	var floors: Dictionary={}
+	for stage in 3:
+		Circuit.open_district(game,stage)
+		floors[int(game.model.s.get("factory_finish",0))]=true
+	assert(floors.size()==3,"G-163: each district has its own floor colour")
 	for stage in [1,2]:
 		for answer in Circuit.CHOICES[stage].answers:
 			Circuit.open_district(game,stage)
