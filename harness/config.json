@@ -63,6 +63,7 @@
     "campaign_end_to_end_functioning_tests.gd",
     "campaign_end_to_end_tests.gd",
     "campaign_end_to_end_turnaround_tests.gd",
+    "campaign_ending_tests.gd",
     "campaign_map_tests.gd",
     "campaign_story_tests.gd",
     "campaign_tests.gd",
@@ -124,6 +125,7 @@
     "extension_ui_tests.gd",
     "fabrication_tests.gd",
     "factory_edit_tests.gd",
+    "failure_costs_tests.gd",
     "finance_module_tests.gd",
     "finance_surface_tests.gd",
     "finance_tests.gd",
@@ -249,6 +251,7 @@
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
     "pass_marks_tests.gd",
+    "people_leaving_tests.gd",
     "people_surface_tests.gd",
     "people_tests.gd",
     "performance_tests.gd",
@@ -2069,6 +2072,18 @@
     },
     "lesson_record_tests.gd": {
       "pattern": "PASS: lesson record \\d+ checks: finished lessons reach the learner record and the completion record",
+      "count": 1
+    },
+    "failure_costs_tests.gd": {
+      "pattern": "PASS: failure costs \\d+ checks: a run of bad shifts costs customers and money, one good shift ends it, and running out of money has a clear end.",
+      "count": 1
+    },
+    "people_leaving_tests.gd": {
+      "pattern": "PASS: people leaving \\d+ checks: a notice, an exhausted crew and a goodbye are said where the player looks\\.",
+      "count": 1
+    },
+    "campaign_ending_tests.gd": {
+      "pattern": "PASS: campaign ending \\d+ checks: the last chapter opens with its briefing and winning it opens an ending\\.",
       "count": 1
     }
   }

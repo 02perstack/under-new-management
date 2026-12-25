@@ -324,6 +324,7 @@ static func typed_text(value) -> String:
 ## symbol after the amount with a non-breaking space, as Spanish style guides and CLDR "es" do for
 ## every currency: "12.000 $", "-1500 $". Saves and simulation text keep plain numbers.
 static func money(value: int) -> String:
+	if value<0: return "-"+money(-value)
 	if suffix_money(): return number(value)+" "+symbol()
 	return symbol()+number(value)
 

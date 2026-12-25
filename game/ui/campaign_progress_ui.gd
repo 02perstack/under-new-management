@@ -41,6 +41,20 @@ static func trust_line(model) -> String:
 	if outlook.to==outlook.from: return L.f("Customer trust stays at %d of 6: %s.",[outlook.to,why])
 	return L.f("Customer trust falls from %d to %d of 6: %s.",[outlook.from,outlook.to,why])
 
+## G-090: a run of bad shifts, said before it costs customers and while it does; "" without one.
+static func crisis_line(model) -> String:
+	if not model.is_campaign() or not model.s.has("business"): return ""
+	var target: int=model.delivery_target()
+	var credit: String=L.money(model.leaving_credit())
+	if not model.shift_ended():
+		if model.s.business.get("demand_level","")!="leaving": return ""
+		return L.f("Customers are leaving. Each new order that is late costs you %s. %d orders on time end it.",[credit,target])
+	if model.on_time()>=target: return ""
+	var missed: int=model.missed_in_a_row()+1
+	if missed<model.LEAVING_AFTER-1: return ""
+	if missed==model.LEAVING_AFTER-1: return L.f("That is %d shifts in a row below %d orders on time. After one more, customers leave and claim %s for every late order.",[missed,target,credit])
+	return L.f("Customers are leaving. The next shift brings %d orders, and each one that is late costs you %s. A shift with %d orders on time ends it.",[model.demand_orders("leaving"),credit,target])
+
 ## Why the closed shift did or did not count toward the expansion that is being built; "" without one.
 static func qualifying_line(model) -> String:
 	var left: int=int(model.s.business.project)
@@ -51,6 +65,13 @@ static func qualifying_line(model) -> String:
 	var blocker: String=model.commissioning_blocker()
 	if blocker.is_empty(): return L.f("This shift counts, and every check is ready: %s opens next shift.",sector)
 	return L.f("This shift met its promises, but %s cannot open yet: %s",[sector,L.dynamic(blocker)])
+
+## The evening before the finale says that it is next; "" on every other evening.
+static func finale_line(model) -> String:
+	if not Model.Chapters.enabled(model) or not model.shift_ended() or model.s.business.chapters.finished: return ""
+	var last: Dictionary=Model.Chapters.result(model)
+	var ready: bool=model.s.business.chapters.finale_ready or (last.id=="industrial" and last.complete)
+	return L.t("The next shift is the last chapter: the district recovery contract.") if ready and not Model.Chapters.goal_met(model) else ""
 
 ## The one thing that moves the campaign on from here.
 static func next_step(model) -> String:
@@ -80,6 +101,7 @@ static func show_brief(game) -> void:
 	var brief: Dictionary=Model.Chapters.brief(model)
 	game.clear_report_links()
 	game.session_panels.set_report_style("CAMPAIGN")
+	game.report_text.set_meta("story",true) # this text is the page, so a small window never folds it away
 	var panels=game.session_panels
 	panels.cell(panels.briefing,L.t(brief.title),"204d49","fff5dc").add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
 	var steps=GridContainer.new()
@@ -93,9 +115,12 @@ static func show_brief(game) -> void:
 	panels.briefing.show()
 	var lines: Array[String]=[
 		L.t("YOUR GOAL")+"\n"+L.t("Win the district contract. Open Electrical assembly, then Industrial equipment, and then deliver the contract."),
-		L.t("NEXT STEP")+"\n"+next_step(model)+" "+L.f("Customer trust is %d of 6.",int(business.trust)),
+		(crisis_line(model)+"\n\n" if crisis_line(model)!="" else "")+L.t("NEXT STEP")+"\n"+next_step(model)+" "+L.f("Customer trust is %d of 6.",int(business.trust)),
 		L.t("THIS SHIFT")+"\n"+game.chapter_commitment(brief)+" "+trust_line(model),
 		L.t("WHERE TO START")+"\n"+L.t(brief.bridge)+" "+L.t(brief.plan)]
+	if brief.id==Model.Chapters.FINALE:
+		lines[0]=L.t("THE LAST CHAPTER")+"\n"+L.t(brief.intro)
+		lines[3]=L.t("BEFORE YOU PRESS RUN")+"\n"+L.t(brief.plan)+" "+L.dynamic(brief.extra)
 	game.report_text.text="\n\n".join(lines)
 	var target_open: bool=business.project==0 and business.sector<Model.SECTORS.size()-1 and business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST
 	if target_open:
@@ -103,6 +128,47 @@ static func show_brief(game) -> void:
 		game.report_link(L.f("Fund %s expansion · $%d…",[L.t(target),FUNDING_COST]),func(): confirm_funding(game,target))
 	game.report_navigation_link("Review chapter order",func(): show_brief(game),func(): game.inspect_order(brief.primary_id))
 	game.report_navigation_link("Review campaign progress",func(): show_brief(game),func(): show_board(game))
+	game.open_detail_report()
+
+## G-070: the end of the campaign, before its last shift report: the district, the people, the choices, the shop then and now.
+static func show_ending(game) -> void:
+	var model=game.model
+	var business: Dictionary=model.s.business
+	var drive: Dictionary=model.s.jobs[business.chapters.current.first_order]
+	game.clear_report_links()
+	game.session_panels.set_report_style("CAMPAIGN")
+	game.report_text.set_meta("story",true) # this text is the page, so a small window never folds it away
+	var panels=game.session_panels
+	var title: Label=panels.cell(panels.briefing,L.t("The district runs again"),"ffce78","392912")
+	title.name="Ending"
+	title.add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
+	title.add_theme_font_size_override("font_size",game.hud.figure_body+10)
+	var crew:=HFlowContainer.new()
+	crew.name="Crew"
+	panels.briefing.add_child(crew)
+	var people: Array[String]=[]
+	for worker in model.s.workers:
+		if worker.has("temporary"): continue
+		if worker.has("departed"):
+			people.append(L.f("%s left on shift %d.",[worker.name,int(worker.departed.shift)]))
+			continue
+		var portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
+		portrait.present(worker)
+		crew.add_child(portrait)
+		var past: Array=worker.get("wellbeing",{}).get("career",[])
+		people.append(L.f("%s is still here.",str(worker.name)) if past.is_empty() else "%s: %s" % [worker.name,game.session_panels.milestone(model,past.back())])
+	panels.briefing.show()
+	# The opening is worked out again from the same start, so a save from before this page has it too.
+	var opened=Model.new()
+	opened.start_business(business.origin,business.get("difficulty",1),true)
+	var figures:=func(at) -> Array: return [L.money(int(at.s.cash)),at.s.stations.size(),at.Wellbeing.active_count(at.s.workers)]
+	game.report_text.text="\n\n".join([
+		L.t("THE DISTRICT")+"\n"+L.f("%s arrived at %s. It was due at %s. Every machine that waited for it can start.",[L.job(drive.name),model.clock_at(drive.finished),model.clock_at(drive.due)]),
+		L.t("YOUR PEOPLE")+"\n"+"\n".join(people),
+		L.t("WHAT YOUR CHOICES DID")+"\n"+"\n".join(Model.Chapters.finale_conditions(model).map(func(condition): return L.dynamic(condition.effect))),
+		L.t("THE SHOP")+"\n"+L.f("On the first morning: %s, %d machines, %d people.",figures.call(opened))+"\n"+L.f("Now, after %d shifts: %s, %d machines, %d people.",[int(business.shift)]+figures.call(model))])
+	game.report_link("See the shift report",game.show_report)
+	game.report_link("Return to title",game.shell.open_title)
 	game.open_detail_report()
 
 static func show_board(game) -> void:

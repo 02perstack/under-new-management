@@ -152,6 +152,7 @@ const L = preload("res://game/ui/localization.gd")
 const ConceptIndex=preload("res://game/ui/concept_index.gd")
 const CampaignProgressUI = preload("res://game/ui/campaign_progress_ui.gd")
 const ShiftProblemCard=preload("res://game/ui/shift_problem_card.gd")
+const Farewell=preload("res://game/ui/farewell.gd")
 const Investigation = preload("res://game/ui/investigation.gd")
 const WorkshopGuide=preload("res://game/ui/workshop_guide.gd")
 const InspectorHistory=preload("res://game/ui/inspector_history.gd")
@@ -1153,6 +1154,8 @@ func business_action(method: String) -> void:
 	if not model.s.has("business"): return
 	var previous_shift: int=model.s.business.shift
 	var previous_sector: int=model.s.business.sector
+	var previous_chapter: String=model.s.business.get("chapters",{}).get("current",{}).get("kind","")
+	var were_leaving: bool=model.s.business.get("demand_level","")=="leaving"
 	report_action(Callable(model,method))
 	if model.s.business.shift!=previous_shift:
 		run_started=Time.get_datetime_string_from_system()
@@ -1168,10 +1171,11 @@ func business_action(method: String) -> void:
 		var known: String=ShiftProblemCard.today(model)
 		if not known.is_empty(): set_status(known)
 		if not shift_rituals.pending().is_empty(): shift_rituals.show_handover()
+		Farewell.show(self,int(model.s.business.get("shift_start",0)))
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
-			CampaignProgressUI.show_brief(self)
+		if model.s.business.sector>previous_sector or model.s.business.get("chapters",{}).get("current",{}).get("kind","")!=previous_chapter or (not were_leaving and model.s.business.get("demand_level","")=="leaving"): CampaignProgressUI.show_brief(self)
 	refresh()
 	if model.s.business.shift!=previous_shift: point_at_repair()
 
@@ -1374,6 +1378,7 @@ func refresh() -> void:
 		var chapter=Model.Chapters.brief(model)
 		if not chapter.is_empty():
 			mission.text=L.f("%s · Shift %d\n%s",[L.t(chapter.title),b.shift,chapter_commitment(chapter)])+"\n"+CampaignProgressUI.trust_line(model)
+			if CampaignProgressUI.crisis_line(model)!="": mission.text+="\n"+CampaignProgressUI.crisis_line(model)
 			var known: String=ShiftProblemCard.today(model)
 			if not known.is_empty(): mission.text+="\n"+known
 		if model.is_sandbox():
@@ -1703,9 +1708,15 @@ func clear_pause_notice() -> void:
 	if not pause_notice.is_empty() and status.text==pause_notice: status.text=""
 	pause_notice=""
 
+var out_of_money_shift: int=-1
+
 ## Why the clock should stop after this tick, or "". Cheap reads only: it runs every tick.
 func pause_reason(before: Dictionary) -> String:
 	var now: Dictionary=alert_snapshot()
+	if model.is_campaign() and float(before.cash)>=0 and now.cash<0 and out_of_money_shift!=int(model.s.business.shift):
+		out_of_money_shift=int(model.s.business.shift) # once a shift: small payments can carry the balance over zero and back
+		return L.t("Paused: you have no money left. Look for payments due today, buy nothing, and finish above zero: a shift that ends below zero needs a loan, and on Hard it ends the business.")
+	if now.gone>int(before.gone): return L.t("Paused: somebody has left the company.")
 	var changed: Array=[]
 	if now.faults>int(before.faults) or now.incidents>int(before.incidents): changed.append("critical")
 	if now.holds.any(func(id): return id not in before.holds): changed.append("holds")
@@ -2413,6 +2424,7 @@ func _process(delta) -> void:
 				running=false
 				refresh() # first: it announces a changed shift goal, which must not replace the reason
 				show_pause_notice(pause)
+				Farewell.show(self,int(model.s.minute))
 				if broke and model.is_campaign(): point_at_repair(true,true)
 				if first: ask_about_breakdowns()
 				break
@@ -2474,7 +2486,7 @@ func alert_snapshot() -> Dictionary:
 		if machine.has("holds") or machine.get("stop_work",false) or model.link_outage_active(machine): holds.append(index)
 		worked+=int(machine.get("worked",0))
 		faults+=int(machine.get("broken",false))
-	return {"minute":int(model.s.minute),"worked":worked,"faults":faults,"holds":holds,"training":int(model.s.training),
+	return {"minute":int(model.s.minute),"cash":float(model.s.cash),"gone":model.s.workers.filter(func(worker): return worker.has("departed") and not worker.has("temporary")).size(),"worked":worked,"faults":faults,"holds":holds,"training":int(model.s.training),
 		"completed":int(model.s.completed),"late":int(model.s.late),
 		"orders":model.s.jobs.reduce(func(count,job): return count+int(not job.has("component_for")),0),
 		"incidents":model.s.get("safety_incidents",[]).size()}

@@ -34,13 +34,15 @@ func run() -> void:
 		assert(game.model.s.supply.spend>0)
 		run_shift(game)
 		assert(game.model.shift_ended() and game.model.s.cash<0 and game.model.on_time()==0)
-		assert(game.report_text.text.begins_with("CASH SHORTFALL"))
+		var opening: String="THE BUSINESS HAS FAILED" if difficulty==2 else "CASH SHORTFALL"
+		assert(game.report_text.text.begins_with(opening))
 		assert(report_button(game,"Continue to next shift")==null)
 		assert(report_button(game,"Load an earlier save")!=null)
 		game.load_game(3)
 		game.show_report()
-		assert(game.report_text.text.begins_with("CASH SHORTFALL"))
+		assert(game.report_text.text.begins_with(opening))
 		if difficulty==2:
+			assert(not game.report_text.text.contains("next shift") and game.session_panels.primary_action.text=="Replay from shift opening" and report_button(game,"Start a new campaign")!=null)
 			assert(game.model.campaign_cash_blocker()=="closed")
 			var replay=report_button(game,"Replay from shift opening")
 			assert(replay!=null)
@@ -79,7 +81,8 @@ func run_shift(game) -> void:
 	# The first Run on an empty campaign floor only points to Build; the second runs the shift.
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 40:
-		if not game.running: break
+		if game.session_ended(): break
+		if not game.running: game.play_button.pressed.emit() # the clock stops once when the money runs out (G-104)
 		game._process(game.SECONDS_PER_TICK)
 	assert(game.session_ended())
 

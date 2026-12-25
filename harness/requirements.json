@@ -29164,5 +29164,82 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5706",
+    "description": "A run of shifts below the delivery target costs customers and money, and the player is told first",
+    "acceptance": "failure_costs_tests.gd: the third miss in a row brings fewer orders with a credit for each late one, the report and the brief warn one shift earlier, and one shift on target ends it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/failure_costs_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The sizes of the credit and of the lost demand are chosen values, not measured ones."
+  },
+  {
+    "id": "ACC-5707",
+    "description": "Money below zero is plain to see, stops the clock once, and a failed business is told as an ending",
+    "acceptance": "failure_costs_tests.gd and campaign_cash_ui_tests.gd: the sign stands before the currency, the cash chip changes, the clock stops once a shift, and on Hard the report says the business has failed and offers no next shift.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/localization.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/failure_costs_tests.gd",
+      "tests/campaign_cash_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5708",
+    "description": "A notice, an exhausted crew and a departure are said where the player looks",
+    "acceptance": "people_leaving_tests.gd: a notice is an alert and the first line of the person's page, the evening report names everyone leaving and the exhausted share of the crew, and one goodbye names the reason and the lost skill; temporary workers get none.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/farewell.gd",
+      "game/ui/investigation.gd",
+      "game/ui/session_panels.gd",
+      "game/sim/crew_wellbeing.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/people_leaving_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5709",
+    "description": "The last chapter is announced and the campaign has an ending",
+    "acceptance": "campaign_ending_tests.gd: the evening before the finale says it is next, every new chapter opens with its page, and a won campaign opens on a closing page with the district, the people, the choices and the shop then and now, also from an older save.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/shell.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/campaign_ending_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

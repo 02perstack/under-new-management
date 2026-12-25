@@ -360,6 +360,13 @@ static func depart(model, index: int) -> void:
 			if int(s.crew_plan[kind])==index: s.crew_plan[kind]=-1
 	model.log_f("%s has left the company (%s). Their assignments are released.",[worker.name,worker.departed.cause])
 
+## The people under notice, and whether the owner has agreed something with them yet.
+static func leavers(model) -> Array:
+	return model.s.workers.filter(func(worker): return not departed(worker) and worker.get("wellbeing",{}).has("notice"))
+
+static func exhausted(model) -> Array:
+	return model.s.workers.filter(func(worker): return not departed(worker) and int(worker.get("wellbeing",{}).get("fatigue",0))>=EXHAUSTED)
+
 ## Owner conversation with a worker under notice. commitment: "rest" or "ambition".
 static func retention_talk(model, index: int, commitment: String) -> String:
 	if not enabled(model) or index<0 or index>=model.s.workers.size(): return "Choose a worker."

@@ -1,0 +1,81 @@
+extends "res://tests/test_case.gd"
+## The last chapter has a beginning and an end (G-069, G-070): the evening before says it is next, its shift opens with a
+## briefing that names the outage, and winning opens an ending before the shift report.
+const Model=preload("res://game/sim/simulation.gd")
+const Progress=preload("res://game/ui/campaign_progress_ui.gd")
+const L=preload("res://game/ui/localization.gd")
+var game: Node
+
+func run() -> void:
+	L.install()
+	L.select_locale("en")
+	game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	root.size=Vector2i(1440,900)
+	await process_frame
+	game.shell.launch(1,false)
+	game.report_back.pressed.emit()
+	await briefing()
+	await ending()
+	if failures.is_empty(): print("PASS: campaign ending %d checks: the last chapter opens with its briefing and winning it opens an ending." % checks)
+	game.queue_free()
+	await process_frame
+	quit(0 if failures.is_empty() else 1)
+
+## Ends the shift with every promise of the chapter kept.
+func keep_all() -> void:
+	var model=game.model
+	model.s.minute=model.shift_start()+Model.SHIFT_LENGTH
+	for job in model.s.jobs:
+		if job.status=="Delivered": continue
+		job.status="Delivered"
+		job.finished=mini(int(job.due),int(model.s.minute))
+		model.s.completed+=1
+
+func briefing() -> void:
+	var model=game.model
+	model.s.business.sector=2
+	model.s.business.chapters.best={"fabrication":1,"electrical":1}
+	keep_all()
+	game.business_action("next_business_shift") # the industrial chapter
+	keep_all()
+	check(Progress.finale_line(model).contains("last chapter"),"the evening before says the last chapter is next")
+	game.ghost=model.copy_model()
+	game.show_report()
+	check(game.report_text.text.contains("The next shift is the last chapter"),"on the shift report")
+	game.report_back.pressed.emit()
+	game.business_action("next_business_shift")
+	await process_frame
+	check(model.s.business.chapters.current.kind=="finale","the finale has opened: "+str(model.s.business.chapters.current.kind))
+	var text: String=game.report_text.text
+	check(game.report_panel.visible and not game.running,"its briefing is open and the clock stands still")
+	for part in ["THE LAST CHAPTER","replacement drive","BEFORE YOU PRESS RUN"]: check(text.contains(part),"the briefing says: "+part)
+	if int(model.s.business.chapters.current.outage_minutes)>0: check(text.contains("outage"),"and names the outage: "+text.right(300))
+	check(Progress.finale_line(model)=="","nothing is announced while the finale runs")
+	game.report_back.pressed.emit()
+
+func ending() -> void:
+	var model=game.model
+	var gone: Dictionary=model.s.workers[-1]
+	gone.departed={"minute":int(model.s.minute),"shift":4,"cause":"long shift"}
+	keep_all()
+	game.shell.open_end_report()
+	await process_frame
+	check(game.session_panels.briefing.find_child("Ending",true,false)!=null,"winning opens the ending, not the shift report")
+	var text: String=game.report_text.text
+	for part in ["THE DISTRICT","YOUR PEOPLE","WHAT YOUR CHOICES DID","THE SHOP","%s left on shift 4." % gone.name,"On the first morning: $9,000"]: check(text.contains(part),"the ending says: "+part)
+	var here: Array=model.s.workers.filter(func(worker): return not worker.has("departed"))
+	check(here.all(func(worker): return text.contains(worker.name)) and game.session_panels.briefing.find_child("Crew",true,false).get_child_count()==here.size(),"everyone who stayed is named and shown")
+	game.ghost=model.copy_model()
+	game.show_report()
+	check(game.report_links.get_children().any(func(link): return link is Button and link.text=="See how the campaign ended"),"the shift report leads back to it")
+	root.size=Vector2i(960,600)
+	for page in [Progress.show_brief,Progress.show_ending]:
+		page.call(game)
+		for frame in 3: await process_frame
+		check(game.report_text.is_visible_in_tree(),"the text of the page is open in a small window")
+	root.size=Vector2i(1440,900)
+	L.select_locale("es")
+	Progress.show_ending(game)
+	check(game.report_text.text.contains("TU EQUIPO") and not game.report_text.text.contains("first morning"),"the ending reads in Spanish")
+	L.select_locale("en")
