@@ -89,7 +89,7 @@ static func path(canvas: CanvasItem, model, iso: Callable, zoom: float) -> void:
 	var steps: Dictionary=model.s.get("footfall",{})
 	for tile in steps:
 		var used: float=1.0-exp(-float(steps[tile])/260.0)
-		if used<0.04: continue
+		if used<0.08: continue
 		var cell:=Vector2(int(str(tile).get_slice(",",0)),int(str(tile).get_slice(",",1)))
 		if not model.floor_has(Vector2i(cell)): continue
 		var p: Vector2=iso.call(cell)

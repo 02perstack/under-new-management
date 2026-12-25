@@ -620,7 +620,7 @@ func draw_links_and_batches() -> void:
 		Batched.circle(main,end,3*main.zoom,stripe)
 	if main.keyboard_floor:
 		diamond(main.floor_camera.iso(Vector2(main.hover)),Color(1,1,1,0.16),Color.WHITE)
-	if main.ghost!=null:
+	if main.ghost!=null and (show_ghost or not RealArt.on):
 		for st in main.ghost.s.stations:
 			diamond(main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])),Color(0.4,0.85,0.8,0.04),Color(0.4,0.85,0.8,0.55))
 	var on_tile: Dictionary={}
