@@ -1315,7 +1315,7 @@ func layout_panel(panel: PanelContainer) -> void:
 	# V04: a phone held sideways is short, so its report takes the room beside the tool rail, down to the bottom edge.
 	var phone: bool=UiTheme.phone_window(Vector2i(pixels))
 	var phone_page: bool=phone and panel==host.report_panel and not short_message
-	var font_extra: int=2*host.shell.floor_text_step()
+	var font_extra: int=maxi(2*host.shell.floor_text_step(),UiTheme.menu_growth)
 	size_content(panel,text_scale,font_extra)
 	if panel==host.report_panel: mark_links()
 	var stamp: Button=report_header.get_node_or_null("ShiftStamp") if panel==host.report_panel and report_header!=null else null

@@ -582,7 +582,7 @@ func layout_floor_toolbar() -> void:
 	floor_tools.visible=compact
 	floor_brand.visible=not compact
 	floor_caption.visible=not compact
-	var text_extra: int=2*shell.floor_text_step()
+	var text_extra: int=shell.hud_text_extra()
 	metrics.add_theme_font_size_override("font_size",(28 if compact else 20)+text_extra)
 	status.add_theme_font_size_override("font_size",(20 if compact else 13)+text_extra)
 	overlay_picker.add_theme_font_size_override("font_size",(20 if compact else 14)+text_extra)

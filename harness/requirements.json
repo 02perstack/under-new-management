@@ -29343,7 +29343,7 @@
   {
     "id": "ACC-5715",
     "description": "Restore display defaults resets every option on its page and says so, a pause opens on Resume, and floor text has three steps",
-    "acceptance": "controls_reset_tests.gd settings(): text sizes, motion, grid and the reasons to pause return to standard while the language stays, with a message; the pause opens on Resume in sight, also after the last pause ended on Settings; each floor text step adds at least four points, and the older on or off setting still loads.",
+    "acceptance": "controls_reset_tests.gd settings(): text sizes, motion, grid and the reasons to pause return to standard while the language stays, with a message; the pause opens on Resume in sight, also after the last pause ended on Settings; each floor text step adds at least four points, and the older on or off setting still loads. large_text(): Menu text enlarges the Business desk, the Menu, the top bar and the orders ticket at each step.",
     "release": "v1",
     "owner": "Interface",
     "status": "implemented",
@@ -29356,6 +29356,6 @@
       "tests/hud_review_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Menu text does not reach the floor panels yet (G-213)."
+    "next_action": "None."
   }
 ]

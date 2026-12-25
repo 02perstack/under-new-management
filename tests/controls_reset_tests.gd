@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## The run key runs the clock whatever button has the focus (G-210); the reset covers every option on its page (G-217); a pause opens on
-## Resume (G-215); floor text has three steps (G-214); Build puts an open page away (G-120); catalogue tooltips can be read (G-123);
+## Resume (G-215); floor text has three steps (G-214) and menu text reaches every page (G-213); Build puts an open page away (G-120); catalogue tooltips can be read (G-123);
 ## Find an action knows the Menu and shows the button it opens (G-194).
 const Shell=preload("res://game/ui/shell.gd")
 const Print=preload("res://game/ui/catalogue_print.gd")
@@ -23,6 +23,7 @@ func run() -> void:
 	await run_key(game)
 	await build_over_panel(game)
 	await search(game)
+	await large_text(game)
 	await settings(game)
 	var paper: Theme=Print.theme()
 	var ground: StyleBox=paper.get_stylebox("panel","TooltipPanel")
@@ -79,6 +80,28 @@ func search(game) -> void:
 	for frame in 4: await process_frame
 	check(advance.button.has_focus() and game.business_scroll.get_global_rect().intersects(advance.button.get_global_rect()),"the desk opens on the button")
 	game.hud.close_panels()
+
+## G-213: Menu text reaches the pages, the HUD, the orders and the Menu over the floor, not only the pause menu.
+func large_text(game) -> void:
+	var shell=game.shell
+	var seen: Array=[]
+	for size in Shell.MENU_TEXT_SIZES:
+		shell.settings.set_value("accessibility","menu_text_size",size)
+		shell.apply_settings()
+		game.layout_floor_toolbar()
+		game.open_business()
+		for frame in 3: await process_frame
+		var desk: Button=game.business_panel.find_children("*","Button",true,false).filter(func(b): return b.visible and not b.text.is_empty() and b.name!="BusinessBack")[0]
+		var popup: PopupMenu=game.game_menu.get_popup()
+		popup.popup()
+		await process_frame
+		seen.append([desk.get_theme_font_size("font_size"),popup.get_theme_font_size("font_size"),game.crew_toggle.get_theme_font_size("font_size"),game.hud.ticket_toggle.get_theme_font_size("font_size")])
+		popup.hide()
+		game.hud.close_panels()
+	for part in 4: check(seen[0][part]<seen[1][part] and seen[1][part]<seen[2][part],"Menu text enlarges the %s: %s" % [["Business desk","Menu","top bar","orders ticket"][part],str(seen.map(func(row): return row[part]))])
+	shell.settings.erase_section_key("accessibility","menu_text_size")
+	shell.apply_settings()
+	game.layout_floor_toolbar()
 
 func settings(game) -> void:
 	var shell=game.shell

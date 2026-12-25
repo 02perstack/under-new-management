@@ -1377,6 +1377,11 @@ const RESET_KEYS=[["accessibility","menu_text_size"],["accessibility","floor_tex
 func floor_text_step() -> int:
 	return clampi(int(settings.get_value("accessibility","floor_text",0)),0,2)
 
+## The bars and cards over the floor follow whichever text setting is larger. They share the window with the floor, so they grow by
+## two points a step, where a page grows by four.
+func hud_text_extra() -> int:
+	return 2*maxi(floor_text_step(),MENU_TEXT_SIZES.find(menu_text_size()))
+
 func add_settings_section(title: String) -> void:
 	var label=Label.new()
 	label.text=L.t(title)
@@ -1442,13 +1447,14 @@ func apply_settings() -> void:
 	Engine.max_fps=int(settings.get_value("display","cap",60))
 	apply_audio_settings()
 	var box_size=menu_text_size()
+	UiTheme.menu_growth=box_size-MENU_TEXT_SIZES[0]
 	if theme==null: theme=UiTheme.build()
 	theme.default_font_size=box_size
 	var guide_theme=UiTheme.build(box_size)
 	guide_theme.default_font_size=box_size
 	guide_card.theme=guide_theme
 	update_menu_layout()
-	game.apply_floor_text(2*floor_text_step())
+	game.apply_floor_text(hud_text_extra())
 
 func window_size_index() -> int:
 	var preferred=settings.get_value("display","window_size",2)
