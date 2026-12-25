@@ -49,7 +49,7 @@ func run() -> void:
 func number_checks() -> void:
 	L.select_locale("en")
 	check(L.number(12000)=="12,000" and L.number(1234567)=="1,234,567" and L.number(999)=="999","English groups digits with commas")
-	check(L.money(12000)=="$12,000" and L.money(-1500)=="$-1,500","English money keeps the existing $12,000 form")
+	check(L.money(12000)=="$12,000" and L.money(-1500)=="-$1,500","English money has its sign before the symbol (G-036)")
 	L.select_locale("es")
 	check(L.number(9000)=="9000","Spanish leaves four-digit numbers ungrouped (CLDR es): "+L.number(9000))
 	check(L.number(12000)=="12.000" and L.number(1234567)=="1.234.567","Spanish groups five digits and more with full stops")

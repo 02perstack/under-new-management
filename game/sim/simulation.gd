@@ -283,7 +283,7 @@ const DEMAND_LEVELS={"strong":{"orders":9,"order_percent":4,"bid_percent":4},
 ## G-090: this many shifts in a row below the delivery target and customers leave: fewer orders, and each order of such a
 ## shift that misses its promise costs a credit by difficulty (service_agreement.gd pays it once). One shift on target ends it.
 const LEAVING_AFTER=3
-const LEAVING_CREDIT=[100,250,400]
+const LEAVING_CREDIT=[100,150,400]
 
 ## Closed shifts in a row, the latest first, that missed the delivery target. The history keeps five.
 func missed_in_a_row() -> int:
