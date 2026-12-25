@@ -29406,6 +29406,23 @@
     "next_action": "None."
   },
   {
+    "id": "ACC-5718",
+    "description": "In the market a firm that is often late loses customers until it catches up (T-010)",
+    "acceptance": "market_demand_tests.gd lateness(): a late delivery older than three weeks is forgotten, an order still overdue is not, and a late firm wins fewer than half the orders of an equal firm while some orders go to no firm.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/ui/market_panel.gd"
+    ],
+    "tests": [
+      "tests/market_demand_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
     "id": "ACC-5720",
     "description": "No lesson title carries its review label; every list and lesson shows one badge (T-023)",
     "release": "v1",
@@ -29721,7 +29738,7 @@
     "description": "A case file asks one question on a page, shows its figures in a chart, and leads on to the next case (T-031 to T-036)",
     "release": "v1",
     "owner": "Method modules",
-    "acceptance": "method_cases_tests.gd: one question at a time, a chart in every case in both languages, the count of passed cases and a button to the next.",
+    "acceptance": "method_cases_tests.gd: one question at a time, a chart in every case in both languages, the count of passed cases and a button to the next, in reach without scrolling at 960x600.",
     "status": "implemented",
     "sources": [
       "game/ui/method_cases_ui.gd",

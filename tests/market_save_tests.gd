@@ -191,13 +191,13 @@ func older_rules() -> void:
 	check(await league(opened.market)=="Ranked on Profit after 1 shifts, rules version 2, class seed 0. Equal results share a rank.","a table of shifts played under older rules names those rules: "+shell.message.text)
 	check(opened.market!=null and opened.market.report.rules==2 and range(jobs.size()).all(func(index): return int(opened.market.firms[0].model.s.jobs[index].due)==86+index*20),"it opens with the due times it had")
 	opened.market.advance(Model.SHIFT_LENGTH)
-	check(opened.market.report.rules==3 and opened.market.firms[0].model.validate_state(),"it plays on under the new rules")
+	check(opened.market.report.rules==MarketPanel.Market.RULES and opened.market.firms[0].model.validate_state(),"it plays on under the new rules")
 	check(opened.save_local(),"the resumed market is written")
 	var again=Session.open_local(store.folder).market
-	check((await league(again)).contains("The rules changed from version 2 to version 3 during this market"),"after another restart the table still says that it mixes two rules: "+shell.message.text)
+	check((await league(again)).contains("The rules changed from version 2 to version %d during this market" % MarketPanel.Market.RULES),"after another restart the table still says that it mixes two rules: "+shell.message.text)
 	check(not (await league(MarketPanel.opening())).contains("changed"),"a market under one version does not")
 	L.select_locale("es")
-	check((await league(again)).contains("Las reglas cambiaron de la versión 2 a la versión 3"),"and it says so in Spanish")
+	check((await league(again)).contains("Las reglas cambiaron de la versión 2 a la versión %d" % MarketPanel.Market.RULES),"and it says so in Spanish")
 	L.select_locale("en")
 
 ## The line above the league table of this market.

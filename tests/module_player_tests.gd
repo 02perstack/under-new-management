@@ -239,12 +239,12 @@ func run() -> void:
 	for size in [Vector2i(960,600),Vector2i(1440,900)]: # the chart never pushes an answer out of the page
 		root.size=size
 		for frame in 3: await process_frame
-		var le2: AcceptDialog=Player.open(game,"le2-eight-wastes")
+		var wastes: AcceptDialog=Player.open(game,"le2-eight-wastes")
 		for frame in 3: await process_frame
-		var table=find(le2,"Register")
+		var table=find(wastes,"Register")
 		check(table.grid.size.x<=table.scroll.size.x+1,"ACC-5725: every column of the table is in view at %s: %d of %d" % [size,table.grid.size.x,table.scroll.size.x])
-		check(find(le2,"Beside").visible==(size.x==1440),"ACC-5725: the chart stands beside the work where there is room: %s" % size)
-		le2.queue_free()
+		check(find(wastes,"Beside").visible==(size.x==1440),"ACC-5725: the chart stands beside the work where there is room: %s" % size)
+		wastes.queue_free()
 		for frame in 2: await process_frame
 	var fi4: AcceptDialog=Player.open(game,"fi4-break-even")
 	await process_frame

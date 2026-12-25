@@ -74,6 +74,7 @@ static func show_case(game, id: String, told: bool=false) -> void:
 	var lines: Array[String]=[L.dynamic(data.title)]
 	var given: Array=Cases.answers(model,id)
 	var chart: bool=false
+	var review: String="" # your four answers: under the buttons, so a small window reaches the next case without scrolling
 	if given.size()<Cases.QUESTIONS and told:
 		lines.append(answer_text(data,given,given.size()-1))
 		game.report_link(L.t("Next question"),func(): show_case(game,id)).name="NextQuestion"
@@ -91,7 +92,7 @@ static func show_case(game, id: String, told: bool=false) -> void:
 				show_case(game,id,true))
 	else:
 		# The result goes first (a compact window shows only the first line until Details is opened) and the page returns to the top, so it is read without scrolling (#1222).
-		lines.append_array(range(given.size()).map(func(index): return answer_text(data,given,index)))
+		review="\n\n".join(range(given.size()).map(func(index): return answer_text(data,given,index)))
 		var result: Array[String]=[L.f("Score %d of 8 · %s",[Cases.total(model,id),status(model,id)])]
 		if Cases.passed(model,id):
 			result.append("%s\n%s" % [L.dynamic(Cases.method_name(model,id)),L.dynamic(data.reveal)])
@@ -103,7 +104,7 @@ static func show_case(game, id: String, told: bool=false) -> void:
 			game.report_link(L.t("Try the case again"),func():
 				Cases.retry(game.model,id)
 				show_case(game,id))
-		lines=result.slice(0,1)+lines.slice(0,1)+result.slice(1)+lines.slice(1)
+		lines=result.slice(0,1)+lines+result.slice(1)
 		game.report_scroll.set_deferred("scroll_vertical",0)
 	game.report_link(L.t("My notes"),func(): JournalUi.open(game,"case/"+id))
 	game.report_link(L.t("All case files"),func(): game.inspector_history.up(game,"CASE FILES",func(): show_list(game)))
@@ -112,5 +113,6 @@ static func show_case(game, id: String, told: bool=false) -> void:
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
 	if chart: under.add_child(picture(data.chart))
-	under.visible=chart
+	if not review.is_empty(): game.session_panels.note(under,review)
+	under.visible=chart or not review.is_empty()
 	game.open_detail_report()

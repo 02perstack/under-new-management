@@ -75,6 +75,9 @@ func check_result_and_back(game) -> void:
 				game.report_scroll.scroll_vertical=100000
 				say(game,"the_customer_return",choice)
 				for frame in 4: await process_frame
+			if best:
+				var following: Button=game.report_links.find_child("NextCase",true,false)
+				check(following!=null and game.report_scroll.get_global_rect().encloses(following.get_global_rect()),"ACC-5737: the next case is in reach without scrolling at "+str(size))
 			var line: String="Score %d of 8" % (8 if best else 0)
 			var where := "%s %s" % [str(size),"pass" if best else "fail"]
 			# A compact window folds the report behind Details and shows its first line, so any label may carry it.
@@ -158,6 +161,8 @@ func run() -> void:
 		check(game.report_text.text.contains("Score 8 of 8") and game.report_text.text.contains("Value Stream Mapping"),"after the pass the screen names the method")
 		var following: Array=game.report_links.get_children().filter(func(b): return b.name=="NextCase" and not b.is_queued_for_deletion())
 		check(following.size()==1 and game.report_text.text.contains("1 of 8 passed"),"ACC-5737: a passed case says how many are passed and offers the next one")
+		var reviewed: String="\n".join(game.session_panels.story.find_children("*","Label",true,false).map(func(part): return part.text))
+		for asked_one in asked: check(reviewed.contains(asked_one.prompt),"the review under the buttons keeps every question: "+str(asked_one.prompt))
 		check(Cases.passed(game.model,"where_the_week_goes"),"the screen answers are recorded in the model")
 		L.select_locale("es")
 		CampaignProgressUI.show_board(game)
