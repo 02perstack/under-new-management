@@ -62,3 +62,50 @@ static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vecto
 		canvas.draw_texture_rect_region(tex,Rect2(foot if right else foot-Vector2(size.x,0),size),Rect2(Vector2.ZERO if right else Vector2(tex.get_width()-piece.x,0),piece))
 		done+=PERIOD
 	return true
+
+# --- people ---------------------------------------------------------------------------------------------------
+## A worker is four layers from render_real_people.py: the body in its department's clothes, the skin and the hair as pale
+## layers that take the worker's own colours, and what they wear on their head. In the order of the game's hair styles:
+const HAIR_CUTS=["short02","short01","ponytail01","bob01","afro01","long01","short04","braid01"]
+const WOMEN=["ponytail01","bob01","long01","braid01"]
+const HATS=["hard_hat","hi_vis_hat","cap","welding_helmet","face_shield"]
+const STRIDE=95 # milliseconds for one of the eight walking pictures
+
+## The frame's name for what a worker does; `heading` is the way they move or look on screen.
+static func frame_name(task: String, moving: bool, heading: Vector2, ms: int) -> String:
+	var view: String="toward" if heading.y>0.0 else "away"
+	if task=="Carrying": return "%s_carry%d" % [view,(ms/STRIDE)%8 if moving else 0]
+	if moving: return "%s_walk%d" % [view,(ms/STRIDE)%8]
+	if task in ["Processing","Coaching","Training","Mentoring"]: return "%s_work%d" % [view,(ms/420)%4]
+	return "front_stand0" if heading==Vector2.ZERO else view+"_stand0"
+
+## Draws a worker with their feet at `foot`. False when there is no picture for their clothes, and the drawn figure stands in.
+static func person(canvas: CanvasItem, foot: Vector2, zoom: float, dress: String, look: Dictionary, frame: String, mirror: bool, colours: Dictionary, tint: Color=Color.WHITE) -> bool:
+	if not on: return false
+	var cut: String=HAIR_CUTS[int(look.hair_style)%HAIR_CUTS.size()]
+	var sex: String="f" if cut in WOMEN else "m"
+	var body: String="crew_%s_%s" % [dress,sex]
+	var rec: Dictionary=picture(body)
+	if rec.is_empty() or not rec.frames.has(frame): return false
+	var at: Array=rec.frames[frame]
+	var size: float=0.5*zoom/float(rec.sharp)
+	canvas.draw_set_transform(foot,0.0,Vector2(-size if mirror else size,size))
+	layer(canvas,body,frame,Vector2.ZERO,tint)
+	layer(canvas,body+"_skin",frame,Vector2.ZERO,colours.skin*tint)
+	var held: String=frame.get_slice("_",0)+("_work" if "work" in frame else "_stand")
+	var head:=Vector2(at[6],at[7])
+	layer(canvas,"crew_hair",cut+"_"+held,head,colours.hair*tint,true)
+	var wears: Array=[] if look.ppe.is_empty() else ["ear_defenders","safety_glasses"].filter(func(item): return item in look.ppe)
+	if look.glasses and "safety_glasses" not in wears: wears.append("glasses")
+	if look.headwear in HATS: wears.append(look.headwear)
+	for item in wears: layer(canvas,"crew_headwear","%s_%s_%s" % [item,held,sex],head,tint,true)
+	canvas.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
+	return true
+
+## One layer; those for the head are placed from the middle of the head they were made on to that of this frame.
+static func layer(canvas: CanvasItem, id: String, frame: String, head: Vector2, tint: Color, on_head: bool=false) -> void:
+	var at: Array=picture(id).get("frames",{}).get(frame,[])
+	if at.is_empty(): return # nothing of it shows from this side
+	var place:=Vector2(at[4],at[5])
+	if on_head: place+=head-Vector2(at[6],at[7])
+	canvas.draw_texture_rect_region(texture(id),Rect2(place,Vector2(at[2],at[3])),Rect2(at[0],at[1],at[2],at[3]),tint)

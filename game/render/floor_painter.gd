@@ -21,6 +21,7 @@ static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex):
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
 const RealArt = preload("res://game/render/real_art.gd")
+const OWNER_LOOK={"hair_style":1,"headwear":"hard_hat","glasses":false,"ppe":[]}
 const MachineArt = preload("res://game/render/machine_art.gd")
 const MotionArt = preload("res://game/render/motion_art.gd")
 const SectorArt = preload("res://game/render/sector_art.gd")
@@ -705,12 +706,12 @@ func draw_floor_objects() -> void:
 		else:
 			var w=main.model.s.workers[obj.index]
 			var p=main.floor_camera.worker_screen_position(w)
-			if not main.floor_3d.on: Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
+			if not main.floor_3d.on and not RealArt.on: Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
 			var taking_steps: bool=main.running and not main.reduced_motion and (not w.path.is_empty() or Model.IdleDuties.walking(w)) and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			if w.task in ["Training","Mentoring"] and not taking_steps:
 				step=floori(Time.get_ticks_msec()/340.0)
-			if not main.floor_3d.on: CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
+			if not main.floor_3d.on and not draw_real_worker(w,obj.index,p,taking_steps): CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion and (w.task not in ["Training","Mentoring"] or Practice.present(main.model,w))))
 			# #73: a carried batch shows the same product label as one standing on the floor.
 			if w.task=="Carrying" and int(w.job)>=0:
@@ -720,11 +721,25 @@ func draw_floor_objects() -> void:
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
 
+## The realistic picture of a worker, turned the way they walk or towards the station they work at.
+func draw_real_worker(w: Dictionary, index: int, p: Vector2, moving: bool) -> bool:
+	if not RealArt.on: return false
+	var heading:=Vector2.ZERO
+	if not w.path.is_empty(): heading=main.floor_camera.iso(Vector2(w.path[0][0],w.path[0][1]) if w.path[0] is Array else Vector2(w.path[0]))-p
+	elif int(w.get("station",-1))>=0 and int(w.station)<main.model.s.stations.size():
+		var cell: Array=main.model.s.stations[int(w.station)].cell
+		heading=main.floor_camera.iso(Vector2(cell[0],cell[1]))-p
+	var look: Dictionary=CrewLook.appearance(w)
+	var still: bool=main.reduced_motion or not main.running
+	return RealArt.person(main,p,main.zoom,CrewLook.look_key(w),look,RealArt.frame_name("Processing" if Model.IdleDuties.working(w) else str(w.task),moving,heading,0 if still else Time.get_ticks_msec()+index*170),
+		heading.x<0.0,{"skin":Color(CrewLook.SKIN[int(look.skin)]),"hair":Color(CrewLook.HAIR[int(look.hair_colour)])})
+
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
 func draw_overlays(walls: Array, wall_focus) -> void:
 	var op=main.floor_camera.iso(main.owner_pos)
-	if not main.floor_3d.on: Batched.circle(main,op,8*main.zoom,Color("17272d"))
-	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
+	if RealArt.person(main,op,main.zoom,"logistics",OWNER_LOOK,"front_stand0",false,{"skin":Color(CrewLook.SKIN[2]),"hair":Color(CrewLook.HAIR[0])}): pass
+	elif not main.floor_3d.on: Batched.circle(main,op,8*main.zoom,Color("17272d"))
+	if not RealArt.on and main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
 	if names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
 	if not main.floor_3d.on: main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)

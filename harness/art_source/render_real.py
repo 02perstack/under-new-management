@@ -176,8 +176,8 @@ def shoot(sc, sid, footprint, side, level, out):
 
 def main():
     out, hdri, ids, levels, *rest = sys.argv[sys.argv.index('--') + 1:]
-    sheet = json.load(open(os.path.join(ROOT, 'Art/Machines/sprites.json'), encoding='utf-8'))['machines']; os.makedirs(out, exist_ok=True)
-    for sid in (sorted(sheet) if ids == 'machines' else ids.split(',')):
+    sheet = {**json.load(open(os.path.join(ROOT, 'Art/Floor/sprites.json'), encoding='utf-8'))['sprites'], **json.load(open(os.path.join(ROOT, 'Art/Machines/sprites.json'), encoding='utf-8'))['machines']}; os.makedirs(out, exist_ok=True)
+    for sid in (sorted(k for k in sheet if k[0] == 'm') if ids == 'machines' else ids.split(',')):
         for side in os.environ.get('REAL_SIDES', 'ab'):
             for level in map(int, levels):
                 random.seed(sid); shoot(scene(hdri, int(rest[0]) if rest else 48), sid, sheet[sid]['footprint'], side, level, out)

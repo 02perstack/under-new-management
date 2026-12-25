@@ -11,7 +11,7 @@ FACES = {'top': Matrix(), 'front': Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))), '
 # name: colour, metallic, roughness
 STUFF = {'orange': ('b03f0b', 0, .38), 'green': ('24523f', 0, .4), 'blue': ('183f6b', 0, .38), 'cream': ('cfc9b4', 0, .42), 'grey': ('4b5257', 0, .45), 'light': ('9aa1a3', 0, .45), 'dark': ('1d2023', 0, .5), 'cast': ('5b6063', .55, .55),
          'steel': ('b4b6b6', 1, .28), 'bright': ('d9dad8', 1, .14), 'black': ('141516', 0, .5), 'rubber': ('0e0e0f', 0, .85), 'brass': ('b8903c', 1, .3), 'copper': ('b5653a', 1, .3), 'red': ('b01812', 0, .35), 'yellow': ('d39a08', 0, .4),
-         'white': ('e6e6e0', 0, .4), 'wood': ('a77b4a', 0, .6), 'coolant': ('3f78a8', 0, .45), 'go': ('1d8a3c', 0, .35), 'card': ('a98556', 0, .85), 'screen': ('0a2630', 0, .1), 'mat': ('1c464e', 0, .8), 'shine': ('5f9fae', 0, .2), 'glow': ('fff6e4', 0, .5), 'stone': ('191b1d', 0, .16), 'board': ('0c5a35', 0, .3), 'leaf': ('256b3a', 0, .45), 'violet': ('4a3a78', 0, .4)}
+         'white': ('e6e6e0', 0, .4), 'wood': ('a77b4a', 0, .6), 'coolant': ('3f78a8', 0, .45), 'go': ('1d8a3c', 0, .35), 'carton': ('9a7547', 0, .85), 'tape': ('c7a873', 0, .3), 'strap': ('1c5fa8', 0, .4), 'card': ('a98556', 0, .85), 'screen': ('0a2630', 0, .1), 'mat': ('1c464e', 0, .8), 'shine': ('5f9fae', 0, .2), 'glow': ('fff6e4', 0, .5), 'stone': ('191b1d', 0, .16), 'board': ('0c5a35', 0, .3), 'leaf': ('256b3a', 0, .45), 'violet': ('4a3a78', 0, .4)}
 GLOWS = {'go': ('39e06a', .5), 'shine': ('8fd4e6', .18), 'glow': ('fff6e4', 3.0)}
 
 
@@ -401,4 +401,38 @@ def m62(k):
     k.on('front', .60, -.36, .765).button(0, 0, 'yellow', .010); k.tube([(.60, -.375, .765), (.62, -.40, .70), (.68, -.37, .74), (.70, -.30, .786), (.74, -.24, .788)], .003, 'blue'); k.box(.0, -.2, .27, .30, .16, .44, 'black', .005); k.box(.36, -.2, .27, .66, .16, .40, 'blue', .005)
 
 
-MODELS = {name: f for name, f in globals().items() if name[0] == 'm' and name[1:].isdigit()}
+def pallet(k, x, y, w=1.2, d=1.0):
+    """Four-way wooden pallet with nailed boards."""
+    g = random.Random(int(x * 31 + y * 17))
+    for j in range(3): b = y + (d - .10) * j / 2; k.box(x, b, 0, x + w, b + .10, .022, 'wood', .003); k.box(x, b, .100, x + w, b + .10, .122, 'wood', .003); [k.box(x + (w - .145) * i / 2, b, .022, x + (w - .145) * i / 2 + .145, b + .10, .100, 'wood', .004) for i in range(3)]
+    for i in range(7):
+        a = x + (w - .11) * i / 6 + (g.uniform(-.004, .004) if 0 < i < 6 else 0); k.box(a, y, .122, a + .11, y + d, .144, 'wood', .003); t = k.on('top', 0, 0, .144); [t.cyl((a + q, y + .05 + (d - .10) * j / 2, 0), (a + q, y + .05 + (d - .10) * j / 2, .001), .004, 'steel', n=8, bevel=0) for q in (.03, .08) for j in range(3)]
+
+
+def cartons(k, x, y, z, w, d, h, nx, ny, seed):
+    """One layer of cartons: tape, labels, print and small gaps, as people stack them."""
+    g = random.Random(seed); a, b = w / nx, d / ny
+    for i in range(nx):
+        for j in range(ny):
+            q = g.uniform(-.006, .006); X, Y = x + i * a + .004 + q, y + j * b + .004 + g.uniform(-.006, .006); E, F, Z = X + a - .010, Y + b - .010, z + h - g.uniform(0, .006); k.box(X, Y, z, E, F, Z, g.choice(('card', 'card', 'carton')), .006)
+            m = (X + E) / 2; k.box(m - .025, Y - .0006, z + h * .62, m + .025, F + .0006, Z + .0006, 'tape', 0); f = k.on('front', 0, Y, 0); f.box(E - .15, z + .05, 0, E - .04, z + .13, .0008, 'white', 0); [f.box(E - .14 + .012 * n, z + .06, .0007, E - .134 + .012 * n, z + .10, .0011, 'black', 0) for n in range(8)]
+            r = k.on('right', E, 0, 0); r.box(Y + .05, z + .05, 0, Y + .17, z + .13, .0008, 'white', 0); [r.box(Y + .06 + .012 * n, z + .06, .0007, Y + .066 + .012 * n, z + .10, .0011, 'black', 0) for n in range(8)]; r.slab([(F - .09, z + .06), (F - .06, z + .06), (F - .06, z + .11), (F - .045, z + .11), (F - .075, z + .15), (F - .105, z + .11), (F - .09, z + .11)], 0, .0006, 'dark', 0)
+
+
+def stack(k, layers):
+    """A pallet with one to four layers of cartons, strapped once it is high."""
+    pallet(k, -.60, -.50); cuts = ((3, 2), (2, 2), (3, 2), (4, 2)); h = .36
+    for n in range(layers): c = cuts[n]; cartons(k, -.58, -.48, .146 + n * h, 1.16, .96, h, *(c if n % 2 == 0 else c[::-1]), n + layers)
+    if layers > 2:
+        z = .146 + layers * h + .002
+        for x in (-.28, .28): k.box(x - .008, -.484, .10, x + .008, .484, z, 'strap', .001)
+        for x in (-.585, .575): [k.box(x, y, .146, x + .010, y + .05, z, 'card', 0) for y in (-.485, .435)]
+
+
+def stack1(k): stack(k, 1)
+def stack2(k): stack(k, 2)
+def stack3(k): stack(k, 3)
+def stack4(k): stack(k, 4)
+
+
+MODELS = {name: f for name, f in globals().items() if name[0] == 'm' and name[1:].isdigit() or name[:5] == 'stack' and name[5:].isdigit()}

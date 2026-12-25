@@ -18,6 +18,7 @@ const Batched=preload("res://game/render/batched.gd")
 
 const META_PATH="res://Art/Floor/sprites.json"
 const FOLDER="res://Art/Floor"
+const RealArt=preload("res://game/render/real_art.gd")
 const SpriteArt=preload("res://game/render/sprite_art.gd")
 const Rooms=preload("res://game/sim/room_abilities.gd")
 const Placement=preload("res://game/sim/site_placement.gd")
@@ -148,6 +149,7 @@ static func draw_item(canvas, id: String, cell: Vector2i, size: Vector2i, zoom: 
 	if rec.is_empty() or texture(id)==null: return false
 	var fp: Dictionary=SpriteArt.footprint_corners(canvas,cell,size)
 	var at: Dictionary=SpriteArt.placement(rec,fp.corners,fp.view_size,zoom,base_scale())
+	if tint==Color.WHITE and RealArt.on and RealArt.machine(canvas,id,0,at.top,fp.view_size,Vector2i(int(rec.footprint[0]),int(rec.footprint[1])),zoom): return true
 	SpriteArt.blit(canvas,SpriteArt.pick(canvas,FOLDER,id,at.scale),rec,at.top,at.scale,at.mirror,tint)
 	return true
 
