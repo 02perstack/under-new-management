@@ -447,7 +447,7 @@ func lot_corrective_action() -> void:
 	press("Reopen corrective action")
 	await confirm_action({"Note":"Two failures on the next lot"})
 	check(Model.LotCorrectiveAction.summary(lot).state=="reopened","later evidence reopens the action")
-	check(page().contains("Reopened · Two failures on the next lot") and page().contains("Review opens at minute"),"the report shows the reopening and the next review")
+	check(page().contains("Reopened · Two failures on the next lot") and page().contains("Review opens at "),"the report shows the reopening and the next review")
 	check(model.validate_state(),"the reopened history is valid state")
 
 ## MF-034: the purchasing button opens the supplier comparison on the report page.

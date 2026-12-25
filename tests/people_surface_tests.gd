@@ -391,7 +391,7 @@ func delegation(game) -> void:
 	var text: String=page(game)
 	check(header(game)=="AUDIT TRAIL","the AUDIT TRAIL page is open")
 	for entry in model.s.delegation.audit:
-		check(text.contains("#%d · shift %d · minute %d · %s (%s) · %s %s" % [int(entry.id),int(entry.shift),int(entry.minute),entry.actor,entry.authority,str(entry.action).replace("_"," "),entry.target]),"PX-044 record #%d shows who, when, authority and target" % int(entry.id))
+		check(text.contains("#%d · shift %d · %s · %s (%s) · %s %s" % [int(entry.id),int(entry.shift),L.clock(int(entry.minute)),entry.actor,entry.authority,str(entry.action).replace("_"," "),entry.target]),"PX-044 record #%d shows who, when, authority and target" % int(entry.id))
 		check(entry.before.is_empty() or text.contains(entry.before),"PX-044 record #%d shows the state before" % int(entry.id))
 		collect(entry,model.s.workers.map(func(worker): return worker.name))
 	check(await click_link(game,"Show Dock lead"),"the trail filters by role by mouse")
@@ -457,7 +457,7 @@ func roster(game) -> void:
 	var inspection: Array=gaps.filter(func(gap): return gap.stage=="Inspection")
 	check(not inspection.is_empty() and int(inspection[0].start)==250 and int(inspection[0].end)==290,"the model forecasts the Inspection gap: "+str(gaps))
 	var text: String=page(game)
-	check(text.contains("Inspection uncovered 250m–290m · Ren: approved time off; Sam: reserved: supplier audit · eligible: Sam (release supplier audit)"),"PX-042 the gap's minutes, causes and eligible replacement are shown: "+text)
+	check(text.contains("Inspection uncovered 12:10–12:50 · Ren: approved time off; Sam: reserved: supplier audit · eligible: Sam (release supplier audit)"),"PX-042 the gap's minutes, causes and eligible replacement are shown: "+text)
 	for gap in gaps:
 		for cause in gap.causes: dynamic.append(cause)
 		for entry in gap.eligible: dynamic.append(entry.action)
@@ -485,13 +485,13 @@ func roster(game) -> void:
 	People.reserve_work(model,int(assessors[0]),start,start+30,"tool audit")
 	game.people_surface.show_roster()
 	await settle()
-	check(page(game).contains("%s learning %s · practice ends at minute %d" % [learner.name,stage,start]),"the learner and the practice end are shown")
-	check(await click_link(game,"Book %s's %s sign-off with %s at %dm" % [learner.name,stage,busy.name,start]),"a window with %s is booked by mouse" % busy.name)
-	check(int(learner.sign_off_window.assessor)==int(assessors[0]) and game.status.text.contains("Conflicts: %s (assessor) reserved: tool audit at minute %d" % [busy.name,start]),"PX-046 the assessor's conflict is warned: "+game.status.text)
+	check(page(game).contains("%s learning %s · practice ends at %s" % [learner.name,stage,L.clock(start)]),"the learner and the practice end are shown")
+	check(await click_link(game,"Book %s's %s sign-off with %s at %s" % [learner.name,stage,busy.name,L.clock(start)]),"a window with %s is booked by mouse" % busy.name)
+	check(int(learner.sign_off_window.assessor)==int(assessors[0]) and game.status.text.contains("Conflicts: %s (assessor) reserved: tool audit at %s" % [busy.name,L.clock(start)]),"PX-046 the assessor's conflict is warned: "+game.status.text)
 	dynamic.append(str(model.s.events[0]).substr(6))
-	check(await click_link(game,"Book %s's %s sign-off with %s at %dm" % [learner.name,stage,free.name,start]),"the window is rebooked with %s by mouse" % free.name)
+	check(await click_link(game,"Book %s's %s sign-off with %s at %s" % [learner.name,stage,free.name,L.clock(start)]),"the window is rebooked with %s by mouse" % free.name)
 	check(int(learner.sign_off_window.assessor)==int(assessors[1]) and not game.status.text.contains("Conflicts"),"the new booking replaces the old one with no conflict: "+game.status.text)
-	check(page(game).contains("sign-off %dm–%dm with %s" % [start,start+Practice.SIGN_OFF_MINUTES,free.name]),"PX-046 the booked window shows in the roster")
+	check(page(game).contains("sign-off %s–%s with %s" % [L.clock(start),L.clock(start+Practice.SIGN_OFF_MINUTES),free.name]),"PX-046 the booked window shows in the roster")
 	# The booked learner may be pulled onto a batch when practice ends: the sign-off is rebooked for when
 	# both are free, which the roster board shows as the learner's next window.
 	var start_planned: int=start

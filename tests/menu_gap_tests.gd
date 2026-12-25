@@ -50,7 +50,7 @@ func replay_keeps_previous(game) -> void:
 	check(game.shell.previous_attempt(game.model).get("cash",-1)==first.cash,"restarting an unfinished replay keeps it")
 	play_out(game)
 	game.show_report()
-	check(game.report_text.text.contains("PREVIOUS ATTEMPT (minute %d)" % first.minute) and game.report_text.text.contains("Trade-off against your previous attempt"),"the replayed result shows the previous one, labelled")
+	check(game.report_text.text.contains("PREVIOUS ATTEMPT (%s)" % L.clock(int(first.minute))) and game.report_text.text.contains("Trade-off against your previous attempt"),"the replayed result shows the previous one, labelled")
 
 func business_by_decision(game) -> void:
 	game.launch_business(1)

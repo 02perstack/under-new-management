@@ -236,7 +236,7 @@ func diagnosis() -> Dictionary:
 	var rows: Array=[]
 	for index in main.model.s.stations.size():
 		var seen: Dictionary=samples.get(index,{"busy":0,"starved":0,"blocked":0,"unstaffed":0,"queued":0})
-		rows.append({"id":station_label(index),"cell":main.model.s.stations[index].cell.duplicate(),"busy":seen.busy,"starved":seen.starved,"blocked":seen.blocked,"unstaffed":seen.unstaffed,"queued":seen.queued})
+		rows.append({"id":station_label(index),"cell":main.model.s.stations[index].cell.duplicate(),"busy":seen.busy,"starved":seen.starved,"blocked":seen.blocked,"unstaffed":seen.unstaffed,"queued":seen.get("queued",sampled)})
 	var result: Dictionary=Rules.diagnose(rows,sampled)
 	for index in result.stations.size(): result.stations[index].index=index
 	for index in main.model.s.stations.size():

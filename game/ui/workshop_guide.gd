@@ -681,15 +681,16 @@ func open_changeover_practice(parent: Node) -> void:
 			return
 		var e: Dictionary=assessment.evidence
 		var outcome: String=L.t("Objective met") if assessment.status=="met" else L.t("Objective not met")
+		var own=func(template: String, values: Array) -> String: return L.show(L.raw(template) % values) # this exercise counts from its own start
 		var lines: Array[String]=[L.f("Schedule assessment: %s",outcome),L.t(assessment.option)]
 		var batch_names: Dictionary={"long-a":L.t("First thick-sheet batch"),"urgent":L.t("Urgent thin-sheet batch"),"long-b":L.t("Second thick-sheet batch")}
-		lines.append(L.f("Urgent batch: finishes at minute %d (due minute %d; stopped-setup baseline minute %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
+		lines.append(own.call("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[e.urgent_finish,e.urgent_due,e.baseline_urgent_finish]))
 		lines.append(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[e.machine_minutes,e.baseline_machine_minutes,e.person_minutes,e.baseline_person_minutes]))
 		lines.append(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[e.setup_minutes,e.external_person_minutes]))
 		for row in e.rows:
-			lines.append(L.f("%s: start minute %d, run %d min, finish minute %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
+			lines.append(own.call("%s: start minute %d, run %d min, finish minute %d; stopped setup %d min.",[str(batch_names.get(row.name,row.name)),row.start,row.run_start,row.finish,row.internal_setup]))
 			if row.external_preparation!=null:
-				lines.append(L.f("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
+				lines.append(own.call("External preparation: minute %d to %d.",[row.external_preparation.start,row.external_preparation.finish]))
 		lines.append(L.t("Person-time is moved, not removed. If qualified preparation cannot be completed, this saving is not guaranteed."))
 		if assessment.has("question"): lines.append(L.t(assessment.question))
 		result.text="\n\n".join(lines)

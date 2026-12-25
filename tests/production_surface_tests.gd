@@ -392,7 +392,7 @@ func capability(game, surface) -> void:
 	check(game.report_panel.visible and page(game).begins_with("MACHINE · Small cutter"),"the drawer button opens the routing clipboard on the machine")
 	var lines: String="\n".join(surface.choice_lines(surface.orders()[0],"cut"))
 	check(lines.contains("Cut → Long bar saw · approved alternate"),"the long bar saw is offered as the approved alternate: "+lines)
-	check(lines.contains("machine 50m") and lines.contains("$75") and lines.contains("ETA %dm" % (game.model.s.minute+50)),"with its time, cost and ETA: "+lines)
+	check(lines.contains("machine 50m") and lines.contains("$75") and lines.contains("ETA "+L.clock(int(game.model.s.minute)+50)),"with its time, cost and ETA: "+lines)
 	check(lines.contains("Change against Small cutter: +0m · +$25"),"and the changed cost against the preferred cutter: "+lines)
 	# Run both frame cuts on the long saw so both orders reach the press brakes.
 	for order_id in [0,1]:
@@ -487,8 +487,8 @@ func batches_and_outside(game, surface):
 	var saved: Dictionary=Save.normalize(JSON.parse_string(JSON.stringify(game.model.s)))
 	check(Save.check_state(saved) and saved.production_definition.tasks[task_id].outside.status=="sent" and int(saved.production_definition.tasks[task_id].outside.fee_cents)==2500,"save and load keep the work out with its fee")
 	var due_back: int=int(surface.task(task_id).outside.return_due)
-	check(due_back==game.model.s.minute+480 and page(game).contains("sent outside · due back at %dm" % due_back),"its send status and 480m lead time are shown")
-	check(surface.act(task_id,"receive").contains(str(due_back)),"it cannot return before its lead time")
+	check(due_back==game.model.s.minute+480 and page(game).contains("sent outside · due back at "+L.clock(due_back)),"its send status and 480m lead time are shown")
+	check(surface.act(task_id,"receive").contains(L.clock(due_back)),"it cannot return before its lead time")
 	# #1268: the same work back on its due minute is on time; due a minute earlier, it is late.
 	for case in [[due_back,false],[due_back-1,true]]:
 		var out: Dictionary=surface.task(task_id).duplicate(true)
@@ -499,7 +499,7 @@ func batches_and_outside(game, surface):
 	game.model.s.minute=due_back
 	check(surface.act(task_id,"receive").is_empty() and surface.orders()[4].status=="complete" and int(surface.definition().staging.controls)==2,"it returns, completes the controls and stages them")
 	var returned_text: String=surface.outside_text(surface.task(task_id))
-	check(returned_text.contains("returned late at %dm, due 500m" % due_back)==(due_back>500) and (due_back<=500 or not returned_text.contains("returned from")),"a return after the due time says so: "+returned_text)
+	check(returned_text.contains("returned late at %s, due 16:20" % L.clock(due_back))==(due_back>500) and (due_back<=500 or not returned_text.contains("returned from")),"a return after the due time says so: "+returned_text)
 	proved.append("ACC-1268 outside fee at dispatch, comparison and late return; ACC-174 split vs long batch, grouping vs due dates, machine/labour/elapsed, chosen plan, Zinc Works send/return over 480m")
 
 # #1258: the release preview names setup, first delivery, finish and scrap for one lot against a split.

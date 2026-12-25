@@ -71,7 +71,7 @@ func material_routes() -> void:
 	var routes=LayoutRoutes.new(func(): return branches[0],func(): return branches[1],func(title: String): page.title=title,
 		func(label: String, action: Callable): page.links[label]=action,func(text: String): page.text=text,func(event: Dictionary): page.jumped=event.cell,func(): return false)
 	routes.open()
-	check(page.title=="MATERIAL ROUTES" and page.text.begins_with("Fork a Ghost baseline first"),"#80: without a Ghost the page says what to do first")
+	check(page.title=="MATERIAL ROUTES" and page.text.begins_with("Save a Ghost first"),"#80: without a Ghost the page says what to do first")
 	for index in 2:
 		branches[index]=Model.new()
 		branches[index].s.links=[{"from":[2,2],"to":[5,2]}]

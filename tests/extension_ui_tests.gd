@@ -37,7 +37,7 @@ func run() -> void:
 		exchange.get_child(0).hide() # the file window closes before the question opens
 		exchange.finish({"text":game.portable_save_text()})
 		var question: ConfirmationDialog=game.get_children().filter(func(child): return child is ConfirmationDialog and child.title=="Import portable save").back()
-		assert(question.dialog_text.begins_with("Open %s at minute 0?" % ("Unnamed shift" if named.is_empty() else named)),question.dialog_text)
+		assert(question.dialog_text.begins_with("Open %s at 08:00?" % ("Unnamed shift" if named.is_empty() else named)),question.dialog_text)
 		question.free()
 	game.save_name.text=""
 	var text: String=game.portable_save_text()

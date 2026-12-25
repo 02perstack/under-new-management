@@ -346,10 +346,10 @@ func shortages(game, surface) -> void:
 	var cover: int=-1
 	for option in job1[0].options:
 		if option.kind=="adjust_plan": cover=int(option.start_after)
-	check(press(game,"Order 01: Adjust the plan: start after minute %d when supply arrives." % cover) and status(game)=="Order 01: plan adjusted to start after minute %d." % cover,"adjusting the plan is recorded: "+status(game))
+	check(press(game,"Order 01: Adjust the plan: start after %s when supply arrives." % L.clock(cover)) and status(game)=="Order 01: plan adjusted to start after %s." % L.clock(cover),"adjusting the plan is recorded: "+status(game))
 	await settle(1)
-	check(page(game).contains("SHORTAGE DECISIONS") and page(game).contains("Order 01: plan adjusted to start after minute %d." % cover),"the decision shows on the ledger")
-	check(press(game,"Order 01: Accept a later promise: minute %d." % cover) and int(game.model.s.jobs[0].due)==cover,"a later promise moves Order 01's due minute to %d: %s" % [cover,status(game)])
+	check(page(game).contains("SHORTAGE DECISIONS") and page(game).contains("Order 01: plan adjusted to start after %s." % L.clock(cover)),"the decision shows on the ledger")
+	check(press(game,"Order 01: Accept a later promise: %s." % L.clock(cover)) and int(game.model.s.jobs[0].due)==cover,"a later promise moves Order 01's due minute to %d: %s" % [cover,status(game)])
 	await settle(1)
 	check(surface.shortages("BRKT@1").any(func(row): return row.order=="Job 1" and int(row.due)==cover),"Job 1 is now planned against its later promise: "+str(surface.shortages("BRKT@1")))
 	# Substitute and expedite for Job 2.
@@ -550,7 +550,7 @@ func timed_flow(game) -> void:
 	check(page(game).contains("Open batches (%d): %s" % [int(report.open_count),L.show(", ".join(report.open_ids))]) and page(game).contains("Every batch reconciles"),"the flow report names the open batches:\n"+page(game))
 	check(press(game,"Horizon: 30 min ago"),"horizon choice")
 	var earlier: Dictionary=surface.flow_report()
-	check(int(earlier.horizon)==int(game.model.s.minute)-30 and earlier.reconciled and page(game).contains("TIMED FLOW · horizon minute %d" % int(earlier.horizon)),"the chosen horizon reconciles too: "+str(earlier.get("text","")))
+	check(int(earlier.horizon)==int(game.model.s.minute)-30 and earlier.reconciled and page(game).contains("TIMED FLOW · horizon "+L.clock(int(earlier.horizon))),"the chosen horizon reconciles too: "+str(earlier.get("text","")))
 	surface.set_horizon(0)
 	proved.append("ACC-209 timed flow with open batches reconciles at a chosen horizon")
 

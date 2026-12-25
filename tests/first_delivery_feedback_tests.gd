@@ -71,7 +71,7 @@ func script_lines() -> void:
 	split.ordered_units=40
 	split.shipments=[{"id":"S1","units":20,"amount":500,"invoiced_at":10,"payment_due":55}]
 	text=line(m,split)
-	check(text==("Order 03 released to carrier. 20 of 40 units shipped. %s invoiced; payment due at minute 55." % L.money(500)),"a partial shipment says how much shipped and what is owed: "+text)
+	check(text==("Order 03 released to carrier. 20 of 40 units shipped. %s invoiced; payment due at 08:55." % L.money(500)),"a partial shipment says how much shipped and what is owed: "+text)
 	check(line(m,{"id":4,"component_for":0,"status":"Waiting"}).is_empty(),"a component order has no customer line")
 	L.select_locale("es")
 	text=line(m,job)

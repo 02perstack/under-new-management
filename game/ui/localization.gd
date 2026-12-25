@@ -450,11 +450,12 @@ static func job(name: String) -> String:
 	var out: String=raw(name)
 	return show(out if out!=name else site_name(name))
 
-static func dynamic(text: String) -> String:
-	if text.is_empty() or TranslationServer.get_locale()=="en": return show(hours(clocks(text,text),text))
+## `own_minutes` is for a lesson that counts minutes from its own start: they are not times on the shift clock.
+static func dynamic(text: String, own_minutes: bool=false) -> String:
+	if text.is_empty() or TranslationServer.get_locale()=="en": return show(hours(text if own_minutes else clocks(text,text),text))
 	var lines: PackedStringArray=text.split("\n")
 	for index in lines.size(): lines[index]=line(lines[index])
-	return show(hours(clocks("\n".join(lines),text),text))
+	return show(hours("\n".join(lines) if own_minutes else clocks("\n".join(lines),text),text))
 
 
 const SHORT_DAYS_ES={"Monday":"Lun","Tuesday":"Mar","Wednesday":"Mié","Thursday":"Jue","Friday":"Vie","Saturday":"Sáb","Sunday":"Dom"}

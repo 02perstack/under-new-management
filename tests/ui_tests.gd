@@ -171,7 +171,7 @@ func run_tests() -> void:
 	game.model.s.business.shift=2
 	game.model.s.business.shift_start=220
 	game.refresh()
-	assert(game.mission.text.contains("Close at %dm" % game.model.shift_limit()) and game.model.shift_limit()==440,"mission close minute follows shift_limit: "+game.mission.text)
+	assert(game.mission.text.contains("Close at 15:20") and game.model.shift_limit()==440,"mission close minute follows shift_limit: "+game.mission.text)
 
 	print("PASS: save/load, layout controls, and workshop case launch with matching Ghost.")
 	quit()

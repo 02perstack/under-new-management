@@ -145,7 +145,7 @@ func run() -> void:
 	station.busy=-1
 	station.fixture_ready=game.model.s.minute+12
 	game.refresh()
-	assert(hint.text.contains("Upgrade: new equipment is being commissioned until minute %d." % station.fixture_ready),"commissioning: "+hint.text)
+	assert(hint.text.contains("Upgrade: new equipment is being commissioned until %s." % L.clock(int(station.fixture_ready))),"commissioning: "+hint.text)
 	station.erase("fixture_ready")
 	L.install()
 	L.select_locale("es")

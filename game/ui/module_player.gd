@@ -446,7 +446,7 @@ static func show_result(ctx: Dictionary, feedback: VBoxContainer, result: Dictio
 		var chain: Array=result.network.filter(func(bar): return not bar.open).map(func(bar): return bar.name)
 		feedback.add_child(PageChart.network(L.t("Your plan on the clock"),result.network,minutes))
 		label(L.f("Your plan is done after %s minutes. Steps without spare time: %s." if minutes else "Your plan is done after %s hours. Jobs without spare time: %s.",[L.num(result.network.map(func(bar): return bar.to).max()),", ".join(chain)]),feedback)
-		for bar in result.network: label(L.f("%s: minute %s to %s." if minutes else "%s: hour %s to %s.",[bar.name,L.num(bar.from),L.num(bar.to)]),feedback)
+		for bar in result.network: label(L.show(L.raw("%s: minute %s to %s." if minutes else "%s: hour %s to %s.") % [bar.name,L.num(bar.from),L.num(bar.to)]),feedback)
 	if result.has("line"): # what each station can do with the player's changes: drawn, and written below
 		var periods: Array=[]
 		for bar in result.line: if not bar.period in periods: periods.append(bar.period)

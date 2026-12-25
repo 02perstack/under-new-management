@@ -178,7 +178,7 @@ func desk() -> void:
 	game.refresh()
 	game.operations_desk.show_quality()
 	press(game,"Book the crane for Skid frame")
-	check(game.report_text.text.contains("Lift booked from 0m to 12m"),"the desk books the crane")
+	check(game.report_text.text.contains("Lift booked from 08:00 to 08:12"),"the desk books the crane")
 	game.model=floor_model("moulding")
 	SectorFloor.put_in_place(game.model,"dry")
 	SectorFloor.blend(game.model,game.model.s.jobs[0])

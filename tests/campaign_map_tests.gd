@@ -13,7 +13,7 @@ func run() -> void:
 	await opens_on_the_working_shop(game)
 	var buttons: HBoxContainer=menu.get_child(1)
 	buttons.get_child(3).pressed.emit()
-	assert(menu.get_node("Brief").text.contains("minute 190"))
+	assert(menu.get_node("Brief").text.contains("11:10"))
 	assert(not menu.get_node("Difficulty").visible)
 	assert(menu.get_node("District").selected_site==3)
 	menu.get_node("Launch").pressed.emit()

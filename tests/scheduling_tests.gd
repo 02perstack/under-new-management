@@ -240,12 +240,12 @@ func spanish_messages() -> void:
 	L.install()
 	L.select_locale("es")
 	var samples: Dictionary={
-		"Bracket finishes at minute 70, 10 min late; material constraint: plate@2, 50 min.":"Bracket termina en el minuto 70, 10 min tarde; restricción de material: plate@2, 50 min.",
-		"Tank finishes at minute 540 on time.":"Tank termina en el minuto 540 a tiempo.",
+		"Bracket finishes at minute 70, 10 min late; material constraint: plate@2, 50 min.":"Bracket termina a las 09:10, 10 min tarde; restricción de material: plate@2, 50 min.",
+		"Tank finishes at minute 540 on time.":"Tank termina a las 17:00 a tiempo.",
 		"Brake is the constraint: limited processing capacity, busy 112 of 120 min.":"Brake es la restricción: capacidad de proceso limitada, ocupada 112 de 120 min.",
 		"Weld: starved, waiting for input 70 of 120 min.":"Weld: sin material, esperando entrada 70 de 120 min.",
 	}
 	for english in samples:
 		check(L.dynamic(english)==samples[english],"Spanish: %s -> %s" % [english,L.dynamic(english)])
 	L.select_locale("en")
-	check(L.dynamic("Tank finishes at minute 540 on time.")=="Tank finishes at minute 540 on time.","English stays the source")
+	check(L.dynamic("Tank finishes at minute 540 on time.")=="Tank finishes at 17:00 on time.","in English only the moment changes")

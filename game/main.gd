@@ -75,7 +75,7 @@ var inspected_order: int=-1  ## #325: the order the shared inspector card shows,
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","The walk each person still has · dashed to pick up, solid while carrying", "Finished batches that wait at each machine, and the room for them · point at one for more", "Held and reworked batches show labelled markers", "Batches that wait to be carried · belts, aisles, carts and racks","Which open orders fit each machine · red is a problem, gold is unknown"]
+const FLOOR_LEGENDS=["","The walk each person still has · dashed to pick up, solid while carrying", "Finished batches that wait at each machine, and the room for them · point at one for more", "Held and reworked batches show labelled markers", "Batches that wait to be carried · belts, aisles, carts and racks","Utility points, and which open orders fit each machine · red is a problem, gold is unknown"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
