@@ -436,6 +436,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			# Shift keeps the same machine in hand for the next one.
 			if not main.moving and Input.is_key_pressed(KEY_SHIFT): main.placement_tool.update_placement()
 			else: main.placement_tool.cancel_tool()
+			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
 			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
 			main.set_status(message)
 		else: main.refuse(message)

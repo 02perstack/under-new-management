@@ -981,8 +981,8 @@ func assembly_busy() -> bool:
 	var index: int=game.foreman.station_index("Assembly")
 	return guide_step==2 and index>=0 and (not game.model.station_available(game.model.s.stations[index]) or game.model.station_output_count(index)>0)
 
-## G-024: the one unscripted choice of the first shift. The order pays well and is due soon; whether the shop can carry it
-## as well as its promises is for the player to judge. The Ghost never takes it.
+## G-024: the one unscripted choice of the first shift. The order pays well and can be on time, but as the shop
+## stands another promise is then late (8 of 9 kept). The Ghost never takes it.
 const EXTRA_ORDER={"due":265,"price":1400}
 
 func extra_order_open() -> bool:

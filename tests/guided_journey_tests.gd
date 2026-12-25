@@ -95,6 +95,7 @@ func run() -> void:
 	var tile: Vector2i=game.foreman.move_tile()
 	await click(game.floor_camera.iso(Vector2(tile)))
 	check(shell.guide_step==3,"moving Assembly completes step 3 (step %d)" % shell.guide_step)
+	check(game.status.text.contains("Moved. Shorter walks should help.") and not game.status.text.contains("Ghost"),"G-021: the status line does not name the Ghost before the lesson explains it: "+game.status.text)
 
 	ticket_agrees("after Move")
 	game.speed_picker.select(game.speed_picker.get_item_index(12))
