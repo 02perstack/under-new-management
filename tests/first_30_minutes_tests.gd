@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## placing, ACC-2862 alert notifications stay off the speed buttons after a resize, ACC-2863 one marked first-shift entry,
 ## ACC-2864 the guide names the machine it points at, ACC-2865 the move price shows before the move.
 const L=preload("res://game/ui/localization.gd")
+const Scene3D=preload("res://game/render/workshop_3d_scene.gd")
 const Investigation=preload("res://game/ui/investigation.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const Trend=preload("res://game/sim/performance_trend.gd")
@@ -147,6 +148,7 @@ func run() -> void:
 	await lenses(game)
 	game.queue_free()
 	await settle()
+	Scene3D.unload()
 	if failures.is_empty():
 		print("PASS: first 30 minutes polish %d checks (#1223)." % checks)
 		quit(0)
@@ -225,7 +227,7 @@ func machine_card(game) -> void:
 	var grid: GridContainer=game.hud.machine_actions
 	var shown: Array=grid.get_children().filter(func(button): return button.visible)
 	check(shown.size()>=6 and shown.all(func(button): return not button.text.is_empty()),"every action on the machine card has a word: "+str(shown.map(func(button): return button.text)))
-	check(grid.get_index()<=2,"the actions sit above the lines that wrap, under the name and the state (%d)" % grid.get_index())
+	check(grid.get_index()<=3,"the actions sit above the lines that wrap, under the name, the state and the hint (%d)" % grid.get_index())
 	check(Vector2(ProjectSettings.get_setting("display/mouse_cursor/tooltip_position_offset")).y>=42.0 and float(ProjectSettings.get_setting("gui/timers/tooltip_delay_sec"))>=0.8,"tooltips open below the button, after a pause")
 	game.begin_move()
 	game.floor_callouts.update()

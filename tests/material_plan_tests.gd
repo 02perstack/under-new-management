@@ -245,9 +245,9 @@ func page() -> void:
 	await process_frame
 	var text: String=game.report_text.text
 	check(game.model.s.hash()==before,"opening the page changes nothing")
-	check(text.contains("SHEET STOCK · needed 11") and text.contains("SHORT 7. Buy 8 from Standard by 08:") and text.contains("ELECTRICAL KITS") and text.contains("Enough for every order."),text)
-	check(text.begins_with("Materials short or late: 1 of 2. Buy first: Sheet stock, by 08:"),"the page opens with the answer: "+text.get_slice("\n",0))
-	var buy: Button=link("Buy 8 Sheet stock from Standard by 08:")
+	check(text.contains("SHEET STOCK · needed 11") and text.contains("SHORT 7. Buy 8 from Standard by 09:25") and text.contains("ELECTRICAL KITS") and text.contains("Enough for every order."),text)
+	check(text.begins_with("Materials short or late: 1 of 2. Buy first: Sheet stock, by 09:25"),"the page opens with the answer: "+text.get_slice("\n",0))
+	var buy: Button=link("Buy 8 Sheet stock from Standard by 09:25")
 	check(buy.has_focus(),"the first shortage has keyboard focus")
 	buy.pressed.emit()
 	await process_frame

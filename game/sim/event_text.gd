@@ -1383,6 +1383,7 @@ const MESSAGES={
 	"The order list is full.":"",
 	"%s is not qualified to receive.":"o",
 	"Lot %d is still travelling to %s (ready at minute %d).":"non",
+	"Dispatched. Delivery scheduled at %dm.":"n",
 	"Delegation limits are set for a business, $0 to $100,000.":"",
 	"Cash is negative. Agree a recovery plan before advancing.":"",
 	"Recovery plans are available in campaigns.":"",

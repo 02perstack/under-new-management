@@ -28,7 +28,7 @@ func run() -> void:
 	var lines: Array[String]=ShiftSummary.build(model,ghost,30)
 	var text: String="\n".join(lines)
 	assert(lines[0]=="WHAT YOUR CHANGE ACHIEVED")
-	assert(text.contains("snapshot saved at 08:30"),text)
+	assert(text.contains("saved at 08:30 and played to 09:00"),text)
 	assert(text.contains("Observed: %+d orders on time"%(model.on_time()-ghost.on_time())),text)
 	assert(text.contains("Cost:") and text.contains("does not prove") or text.contains("not attributed"),text)
 	assert(text.contains(Insights.suggestion(model)))

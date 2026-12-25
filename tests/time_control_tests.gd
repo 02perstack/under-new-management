@@ -274,11 +274,12 @@ func an_overdue_order_stops_the_clock_only_by_choice(game) -> void:
 	game.model.s.minute=21
 	check(game.pause_reason(before)=="Paused: orders 01, 02 are past their promised time and have not been delivered.","orders promised for the same minute are all named: "+game.pause_reason(before))
 	game.model.set_due_dates([20,90])
+	game.shell.settings.erase_section_key("time","deadlines")
 	game.model.s.minute=20
 	before=game.alert_snapshot()
 	game.model.s.minute=21
 	game.model.s.late=int(game.model.s.late)+1
 	game.decision_seen=false
 	check(game.pause_reason(before)==game.PAUSE_MESSAGES["deadlines"]+" Paused: order 01 is past its promised time and has not been delivered.","another stop in the same minute does not hide the overdue order: "+game.pause_reason(before))
-	game.shell.settings.set_value("time","overdue",false)
+	game.shell.settings.erase_section_key("time","overdue")
 	game.shell.store_settings()

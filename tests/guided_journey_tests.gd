@@ -152,7 +152,9 @@ func run() -> void:
 	check(game.model.s.completed==8 and game.model.s.late==0,"the goal is reached: %d delivered, %d late at minute %d" % [game.model.s.completed,game.model.s.late,game.model.s.minute])
 	await settle()
 	check(shell.guide_text.text.contains("Did shorter travel improve delivery?"),"the ended shift asks for the conclusion: "+shell.guide_text.text)
-	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor: box %s, open %s, desk %s, drawer %s" % [game.hud.goals_box.visible,game.hud.ticket_open,game.hud.desk_open(),game.active_drawer])
+	check(game.report_panel.visible,"the report opens by itself at the end")
+	await key(KEY_ESCAPE)
+	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor: box %s, open %s, desk %s, drawer %s" % [game.hud.goals_box.visible,game.hud.ticket_open,str(game.hud.dock_panels().filter(func(panel): return panel!=null and panel.visible).map(func(panel): return "%s %s" % [panel.name,game.report_text.text.left(120)])),game.active_drawer])
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()

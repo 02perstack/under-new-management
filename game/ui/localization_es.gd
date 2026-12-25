@@ -11779,5 +11779,6 @@ const MODELS={
 	"Rush promise missed":"No cumpliste el compromiso urgente",
 	"open at close":"sin entregar al cierre",
 	"%s: %s · due %s":"%s: %s · vence a las %s",
+	"Dispatched. Delivery scheduled at %dm.":"Despachado. Entrega programada en el minuto %d.",
 	"your goal, the next step and what this shift does to customer trust.":"tu objetivo, el próximo paso y cómo afecta este turno a la confianza de los clientes.",
 }
