@@ -196,6 +196,7 @@
     "ledger_tests.gd",
     "lesson_3d_tests.gd",
     "lesson_list_tests.gd",
+    "lesson_record_tests.gd",
     "localization_coverage_tests.gd",
     "localization_money_tests.gd",
     "localization_tests.gd",
@@ -2064,6 +2065,10 @@
     },
     "true_causes_tests.gd": {
       "pattern": "PASS: true causes \\d+ checks: the report names the fault that held late orders up",
+      "count": 1
+    },
+    "lesson_record_tests.gd": {
+      "pattern": "PASS: lesson record \\d+ checks: finished lessons reach the learner record and the completion record",
       "count": 1
     }
   }

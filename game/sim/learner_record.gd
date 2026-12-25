@@ -13,6 +13,10 @@ const STATUSES=["completed","abandoned"]
 ## marks an attempt as transfer; finishing shifts never does, and a transfer score is evidence, not proof of learning.
 const EVIDENCE=["practice","transfer"]
 const HAZARD_TEXT_MAX=400
+## Every finished lesson is one attempt with `lesson`: {kind, id, title, result}. The result is what the lesson itself said.
+const LESSON_KINDS={"case":"Case file","module":"Method module","role_day":"Role day","dilemma":"Dilemma"}
+## An attempt at a whole game names its mode; the pages give it a readable name.
+const MODES={"campaign":"Campaign","sandbox":"Sandbox practice","training":"Guided practice"}
 const L=preload("res://game/ui/localization.gd")
 const Report=preload("res://game/sim/experiment_report.gd")
 const Curriculum=preload("res://game/sim/curriculum_catalogue.gd")
@@ -76,6 +80,20 @@ func record_run(scenario: String, outcome, started: String, hints: int=0) -> Str
 	var problem: String=add_attempt({"attempt_id":id,"scenario":scenario,"scenario_version":1,"started":started,"finished":Time.get_datetime_string_from_system(),
 		"status":"completed","outcome_score":outcome,"process_score":null,"rubric_version":null,"hints_used":hints,"reflection":"","achievements":[]})
 	return id if problem.is_empty() and save_record() else ""
+
+## Writes one finished lesson to this device's record. Returns "" or what to tell the player.
+static func keep_lesson(kind: String, id: String, title: String, result: String) -> String:
+	var record=new()
+	var note: String=record.load_record()
+	var now: String=Time.get_datetime_string_from_system()
+	var problem: String=record.add_attempt({"attempt_id":Crypto.new().generate_random_bytes(8).hex_encode(),"scenario":kind+"/"+id,"scenario_version":1,"started":now,"finished":now,
+		"status":"completed","outcome_score":null,"process_score":null,"rubric_version":null,"hints_used":0,"reflection":"","achievements":[],
+		"game_version":str(ProjectSettings.get_setting("application/config/version")),"lesson":{"kind":kind,"id":id,"title":title,"result":result}})
+	return note if problem.is_empty() and record.save_record() else "Could not save the learner record."
+
+## Lesson answers have pages of their own and are never counted as a run of a case.
+static func is_run(a: Dictionary) -> bool:
+	return not a.has("hazard") and not a.has("lesson")
 
 ## Stores an assessor's rubric result with the attempt (#142). `result` is RunRubric.score(); a pending result keeps
 ## process_score null. Earlier assessments stay in `assessments`, so a correction never erases what was first recorded.
@@ -154,6 +172,11 @@ static func _attempt_problem(a: Dictionary) -> String:
 		if not answer is Dictionary or not answer.get("defensible") is bool: return "bad hazard answer"
 		for k in ["lesson","title","response","label"]:
 			if not answer.get(k) is String or answer[k].is_empty() or answer[k].length()>HAZARD_TEXT_MAX: return "bad hazard answer"
+	if a.has("lesson"):
+		var lesson=a.lesson
+		if not lesson is Dictionary or not LESSON_KINDS.has(lesson.get("kind")): return "bad lesson"
+		for k in ["id","title","result"]:
+			if not lesson.get(k) is String or lesson[k].is_empty() or lesson[k].length()>HAZARD_TEXT_MAX: return "bad lesson"
 	var c=a.get("competency",null)
 	if not c is Dictionary or not c.get("verified",null) is bool: return "bad competency"
 	if c.verified and c.get("verified_by",null)==null: return "verified competency needs a human reviewer"
@@ -183,34 +206,49 @@ const PAGE_ATTEMPTS=15
 ## The completion record of one learner record, as lines of text and as a printable page with the same content.
 static func completion_record(record: Dictionary) -> Dictionary:
 	var answers: Array=record.attempts.filter(func(a): return a.has("hazard")) # listed apart: an answer is not a finished case
-	var done: Array=record.attempts.filter(func(a): return a.status=="completed" and not a.has("hazard"))
+	var runs: Array=record.attempts.filter(is_run)
+	var done: Array=runs.filter(func(a): return a.status=="completed")
 	var cases:={}
 	for a in done: cases[a.scenario]=true
 	var title: String="Completion record · %s" % (record.display_name if not record.display_name.is_empty() else "learner "+str(record.learner_id).left(6))
-	var summary: String="%d completed attempts of %d different cases. %d incomplete attempts are not counted." % [done.size(),cases.size(),record.attempts.size()-answers.size()-done.size()]
+	var summary: String="%d completed attempts of %d different cases. %d incomplete attempts are not counted." % [done.size(),cases.size(),runs.size()-done.size()]
 	var hazards:={}
 	for a in answers: hazards.get_or_add(a.hazard.title,[]).append(a)
 	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"defensible" if hazards[name][0].hazard.defensible else "not defensible",hazards[name].size()])
-	var rows: Array=done.slice(-PAGE_ATTEMPTS).map(func(a): return [a.scenario,str(int(a.get("scenario_version",1))),str(a.get("finished","")).left(10),
-		"not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score),
-		"not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)])
+	var finished:={} # one line per lesson: its latest result
+	for a in record.attempts.filter(func(a): return a.has("lesson")): finished.get_or_add(a.scenario,[]).append(a)
+	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [tries[-1].lesson.title,LESSON_KINDS[tries[-1].lesson.kind],tries[-1].lesson.result,str(tries[-1].get("finished","")).left(10),
+		"" if tries.size()==1 else ", finished %d times" % tries.size()])
+	# One line per case, its latest run last; every run an assessor scored keeps a line of its own.
+	var groups:={}
+	for a in done:
+		var key: String=str(a.scenario)+("" if a.get("process_score")==null else "|"+str(a.attempt_id))
+		var group: Array=groups.get(key,[])
+		groups.erase(key)
+		groups[key]=group+[a]
+	var shown: Array=groups.values().slice(-PAGE_ATTEMPTS)
+	var hidden: int=done.size()-shown.reduce(func(sum,group): return sum+group.size(),0)
+	var rows: Array=shown.map(func(group):
+		var a: Dictionary=group[-1]
+		return [str(MODES.get(a.scenario,a.scenario))+("" if group.size()==1 else ", latest of %d" % group.size()),str(int(a.get("scenario_version",1))),str(a.get("finished","")).left(10),
+			"not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score),
+			"not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)])
 	var heads: Array=["Case","Case version","Completed","Game result","Assessed score"]
-	var practised: Array=cases.keys().map(func(case):
-		var found: Array=concepts(case)
-		return "%s: %s" % [case,"; ".join(found) if not found.is_empty() else "no concepts are listed for this case"])
+	var practised: Array=cases.keys().filter(func(case): return not concepts(case).is_empty()).map(func(case): return "%s: %s" % [case,"; ".join(concepts(case))])
 	var notice: String="This is a completion record. It is not proof of accreditation or competence."
 	var transfer: Array=transfer_lines(record)
 	var lines: Array=[title,notice,summary]
-	if done.size()>rows.size(): lines.append("%d earlier attempts are not listed." % (done.size()-rows.size()))
+	if hidden>0: lines.append("%d earlier attempts are not listed." % hidden)
 	for row in rows: lines.append("%s (version %s), completed %s: game result %s, assessed score %s" % row)
-	lines.append("Concepts practised")
-	lines.append_array(practised)
+	if not other.is_empty(): lines.append_array(["Lessons finished"]+other)
+	if not practised.is_empty(): lines.append_array(["Concepts practised"]+practised)
 	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
 	lines.append_array(transfer)
 	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [Report.escape(notice),Report.escape(summary)]]
-	if done.size()>rows.size(): body.append("<p>%d earlier attempts are not listed.</p>" % (done.size()-rows.size()))
+	if hidden>0: body.append("<p>%d earlier attempts are not listed.</p>" % hidden)
 	body.append(table(heads,rows))
-	body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
+	if not other.is_empty(): body.append("<h2>Lessons finished</h2><ul>"+"".join(other.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
+	if not practised.is_empty(): body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
 	if not lessons.is_empty(): body.append("<h2>Hazard lessons answered</h2><ul>"+"".join(lessons.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
 	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))
 	return {"text":"\n".join(lines),"html":printable(title,body)}

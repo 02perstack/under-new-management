@@ -29126,5 +29126,43 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5704",
+    "description": "Finished case files, method modules, role days and dilemmas are written to the learner record",
+    "acceptance": "lesson_record_tests.gd: each kind is kept once when it ends, with its title, result and date, and never before; the completion record lists each lesson and case on one line; lessons do not count as assessed runs; a broken imported lesson is refused.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/learner_record.gd",
+      "game/ui/method_cases_ui.gd",
+      "game/ui/module_player.gd",
+      "game/ui/role_day_ui.gd"
+    ],
+    "tests": [
+      "tests/lesson_record_tests.gd",
+      "tests/learner_record_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The completion record itself is in English only."
+  },
+  {
+    "id": "ACC-5705",
+    "description": "Train others lists the learner record, the cohort view and the team results",
+    "acceptance": "lesson_record_tests.gd pages() and title_doors_tests.gd: each page opens from the door in both languages and leads back to it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/lesson_record_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

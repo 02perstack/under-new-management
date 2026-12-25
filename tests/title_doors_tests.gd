@@ -71,7 +71,7 @@ func run() -> void:
 	check(texts==["Start your first shift","Learn","Play","Train others","Create","Load game","Settings","Credits","Quit"],"Tab order follows the doors: "+str(texts))
 	# Each door's contents. ACC-4669: for a player who has kept no promise yet, Play begins with the guided first shift.
 	var contents={"Learn":["Guided First Shift","Case files","Method modules (draft, not reviewed)","Role days (draft, not reviewed)"],"Play":["Guided First Shift","Casual Factory","Campaign","Industry Circuit","Today's challenge","Sandbox practice","Market"],
-		"Train others":["Workshop scenarios","Run a workshop"],"Create":["Design a site (advanced)","Scenario packs (advanced)","Make a campaign","Brand pack"]}
+		"Train others":["Workshop scenarios","Run a workshop","Learner record","Cohort and course view (instructor)","Team results (class comparison)"],"Create":["Design a site (advanced)","Scenario packs (advanced)","Make a campaign","Brand pack"]}
 	for door in contents:
 		shell.open_title()
 		await settle()

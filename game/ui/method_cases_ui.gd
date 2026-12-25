@@ -7,6 +7,7 @@ const Cases=preload("res://game/sim/method_cases.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 
 static func status(model, id: String) -> String:
@@ -49,7 +50,9 @@ static func show_case(game, id: String) -> void:
 		for index in next.options.size():
 			var choice: int=index
 			game.report_link(L.dynamic(next.options[index].text),func():
-				game.set_status(L.t(Cases.answer(game.model,id,choice)))
+				var said: String=Cases.answer(game.model,id,choice)
+				if said.is_empty() and Cases.finished(game.model,id): said=LearnerRecord.keep_lesson("case",id,str(data.title),"%s, %d of 8" % ["passed" if Cases.passed(game.model,id) else "not passed yet",Cases.total(game.model,id)])
+				game.set_status(L.t(said))
 				show_case(game,id))
 	else:
 		# The result goes first (a compact window shows only the first line until Details is opened) and the page returns to the top, so it is read without scrolling (#1222).

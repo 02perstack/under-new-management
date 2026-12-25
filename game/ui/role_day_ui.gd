@@ -4,6 +4,7 @@ extends RefCounted
 
 const L=preload("res://game/ui/localization.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
+const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const SECTION="role_days" # the best result of each role, kept with the player's settings
 
 ## The five areas of the business, each with its jobs from the first rung up. Every playable role belongs to exactly one.
@@ -62,6 +63,14 @@ static func seen(value: String) -> String:
 	var whole: String=L.dynamic(value)
 	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part)))
 
+## A finished day goes to the learner record. A dilemma has no goals, so only that it was finished is kept.
+static func keep(game, id: String, picks: Array, dilemma: bool) -> void:
+	var role: Dictionary=RoleDay.dilemmas()[id] if dilemma else RoleDay.roles()[id]
+	var goals: Array=[] if dilemma else RoleDay.play(id,picks,false).goals
+	var result: String="finished" if dilemma else "%d of %d goals met" % [goals.filter(func(goal): return goal.met).size(),goals.size()]
+	var problem: String=LearnerRecord.keep_lesson("dilemma" if dilemma else "role_day",id,RoleDay.text(role.title,false),result)
+	if not problem.is_empty(): game.set_status(L.t(problem))
+
 ## `back` leads to the case files for a dilemma (#541), which plays the same way but has no goals, no score and no best.
 static func show_day(game, id: String, picks: Array, back: Callable=Callable()) -> void:
 	var spanish: bool=L.spanish()
@@ -86,7 +95,9 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 		below.append(told.call("Not yours to see",day.view.hidden.map(func(row): return row.why)))
 		for index in day.options.size():
 			var choice: int=index
-			game.report_link(day.options[index],func(): show_day(game,id,picks+[choice],back))
+			game.report_link(day.options[index],func():
+				show_day(game,id,picks+[choice],back)
+				if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma))
 	elif not dilemma:
 		var met: int=day.goals.filter(func(goal): return goal.met).size()
 		var settings: ConfigFile=game.shell.settings
