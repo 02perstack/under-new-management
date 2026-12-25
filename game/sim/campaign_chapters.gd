@@ -49,8 +49,8 @@ const UNEVIDENCED="Delivered as promised. This chapter's responsibility was not 
 const PROGRAMME=[
 	["order","One order to its customer","Deliver a chapter's first order on time."],
 	["plan","Plan a workstation","Commit a commissioning project, then keep the chapter promise."],
-	["delegate","Lead a team","Delegate routine work within a limit at a daily meeting, then keep the chapter promise."],
-	["monitor","Follow up across the floor","Review a daily action against the floor, then keep the chapter promise."],
+	["delegate","Lead a team","Delegate routine work within a limit, have it carried out, then keep the chapter promise."],
+	["monitor","Follow up across the floor","Follow a daily action up until its trouble is gone, then keep the chapter promise."],
 	["approve","Run the business through a disruption","Record a GM decision in the district recovery, then keep its promise."],
 ]
 const MAX_MILESTONES=64
@@ -341,13 +341,13 @@ static func decision(model, verb: String) -> Dictionary:
 			met=not projects.is_empty()
 			evidence="%s planned: %s (%s)." % [projects.back().id,projects.back().capability,projects.back().option] if met else "No investment committed as a commissioning project."
 		"delegate":
-			var delegated: Array=actions.filter(func(action): return action.delegated)
+			var delegated: Array=actions.filter(func(action): return action.delegated and action.has("done_at")) # T-011: done, not only handed out
 			met=business.has("delegation_limit") and not delegated.is_empty()
-			evidence="%d action(s) delegated within a $%d limit." % [delegated.size(),int(business.get("delegation_limit",0))] if met else "No routine response delegated within a set limit."
+			evidence="%d delegated action(s) carried out within a $%d limit." % [delegated.size(),int(business.get("delegation_limit",0))] if met else "No delegated work has been carried out within a set limit."
 		"monitor":
-			var reviewed: Array=business.get("daily_actions",[]).filter(func(action): return action.state!="open")
+			var reviewed: Array=business.get("daily_actions",[]).filter(func(action): return action.state=="closed")
 			met=not reviewed.is_empty()
-			evidence="%d daily action(s) reviewed against the floor." % reviewed.size() if met else "No daily action reviewed."
+			evidence="%d daily action(s) followed up until the trouble was gone." % reviewed.size() if met else "No daily action has been followed up until the trouble was gone."
 		"approve":
 			var decided: Array=actions.filter(func(action): return action.requires_gm)
 			met=not decided.is_empty()

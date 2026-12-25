@@ -4454,7 +4454,7 @@ static func systems() -> Array[Dictionary]:
 		# Hazards, CapitalPlan and Equipment keep this relative order: it is the order their minutes advance in.
 		{name="hazard",valid=func(st): return Hazards.valid_state(st),advance=func(sim): if sim.s.has(Hazards.KEY): Hazards.advance(sim)},
 		{name="capital plan",valid=func(st): return CapitalPlan.valid_state(st),advance=func(sim): if sim.s.has(CapitalPlan.KEY): CapitalPlan.advance(sim)},
-		{name="daily management",valid=func(st): return DailyManagement.valid_actions(st)},
+		{name="daily management",valid=func(st): return DailyManagement.valid_actions(st),advance=func(sim): DailyManagement.advance(sim)},
 		{name="monthly budget",valid=func(st): return BudgetVariance.valid_state(st)},
 		{name="standard cost",valid=func(st): return StandardCost.valid_state(st)},
 		{name="activity pools",valid=func(st): return ActivityCosting.valid_state(st)},

@@ -42,11 +42,12 @@ func run() -> void:
 	check(press("Hire candidate 2"),"hire link before criteria")
 	check(game.model.s.workers.size()==workers,"no hire without a required skill")
 	# Inspection required, Assembly desirable.
-	check(press("Inspection:"),"mark Inspection required")
-	check(press("Assembly:"),"Assembly to required")
-	check(press("Assembly:"),"Assembly to desirable")
+	check(press("I need Inspection"),"G-083 one plain button asks for Inspection")
+	check(press("I need Assembly"),"Assembly to required")
+	check(press("Assembly is required"),"Assembly to desirable")
 	check(game.report_text.text.contains("Required: Inspection") and game.report_text.text.contains("Desirable: Assembly"),game.report_text.text)
 	check(not game.report_text.text.contains("Dani"),"names stay hidden before the hire")
+	check(game.report_text.text.contains("Assembler interested in quality and process design") and game.session_panels.briefing.get_node_or_null("NewHire")==null,"G-083 each candidate says something about their work, and no face is shown")
 	# Candidate 1 (Fabrication, Assembly) lacks Inspection.
 	refused(1,"Candidate does not yet meet the recorded required skills.")
 	check(game.report_text.text.contains("NOT HIRED · Candidate does not yet meet"),"the page says why: "+game.report_text.text)
@@ -70,6 +71,7 @@ func run() -> void:
 	var shown: String=game.report_text.text
 	check(shown.contains("Inspection %d → %d" % [before,before+1]),"coverage change is shown: "+shown)
 	check(shown.contains("Training gap: Noor cannot yet do Assembly"),"the missed desirable skill is a training gap: "+shown)
+	check(shown.contains("Meet Noor. Inspector keen to learn other processes.") and game.session_panels.briefing.get_node_or_null("NewHire")!=null,"G-083 the new colleague is introduced by name and face")
 	check(not shown.contains("Candidate 4 ·"),"the hired candidate leaves the shortlist")
 	var joined: String="Noor joined for $480 and earns $36/hr."
 	check(L.spanish_entry("%s joined for $%d and earns $36/hr.")!="","hire message has Spanish")

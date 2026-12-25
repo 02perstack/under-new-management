@@ -5,6 +5,8 @@ const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 
+const LONG_RUN=5
+
 ## What somebody's notice means now, first on their page, in the alerts and in the evening; "" without one.
 static func notice_line(model, worker: Dictionary) -> String:
 	var notice: Dictionary=worker.get("wellbeing",{}).get("notice",{})
@@ -32,6 +34,11 @@ static func report(main) -> void:
 			[tired.size(),Wellbeing.active_count(model.s.workers),", ".join(tired.map(func(worker): return worker.name))]),UiTheme.WARN_TINT)
 		note.name="CrewState"
 		panels.comparison.move_child(note,at)
+	# T-012: the game has no second crew yet, so the evening says so instead of making it look normal.
+	var straight: int=int(model.s.business.get("shift",1))
+	if straight>=LONG_RUN and int(straight)%LONG_RUN==0:
+		var hours: Label=panels.note(panels.comparison,L.f("This is shift %d in a row for the same crew. Real people need days off by law. Plan rest in the Weekly roster, on the Crew panel.",straight),UiTheme.WARN_TINT)
+		hours.name="LongRun"
 	for worker in Wellbeing.leavers(model):
 		var line: Label=panels.note(panels.comparison,notice_line(model,worker),UiTheme.WARN_TINT)
 		line.name="Leaver"

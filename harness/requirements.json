@@ -30516,5 +30516,72 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5791",
+    "description": "Work delegated at the daily meeting is carried out by its owner within the limit, once, and reported in the evening; the meeting leads its page, with clock times and one button for each limit (G-084)",
+    "acceptance": "quote_actual_tests.gd: the owner orders the missing part, repairs the machine when it is there and spends nothing above the limit or after the shift, and a second meeting orders nothing twice. finance_surface_tests.gd: the meeting comes first, without codes, and each other limit has its own button.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/daily_management.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/quote_actual_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5792",
+    "description": "The programme path shows leading a team only when delegated work was carried out, and following up only when the trouble was gone (T-011)",
+    "acceptance": "campaign_chapters_tests.gd: a meeting that hands out nothing and a review of open actions show nothing; carried-out and cleared actions do.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/campaign_chapters.gd"
+    ],
+    "tests": [
+      "tests/campaign_chapters_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5793",
+    "description": "Hiring asks for a skill with one plain button, gives a line about each candidate's work without name or face, and introduces the person after the hire (G-083)",
+    "acceptance": "hiring_page_tests.gd: one press marks the skill, the comparison shows the line and no name or portrait, and the hired person appears with both.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/hiring_page_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5794",
+    "description": "Every fifth shift in a row the evening report says that real crews need days off and where to plan rest (T-012, first part)",
+    "acceptance": "people_leaving_tests.gd: the note stands on the fifth evening and not on the fourth.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/farewell.gd"
+    ],
+    "tests": [
+      "tests/people_leaving_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A second crew or real days off, after a review by a safety professional."
   }
 ]

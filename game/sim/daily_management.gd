@@ -187,9 +187,35 @@ static func hold_meeting(model) -> Dictionary:
 		record.shift=shift
 		record.minute=int(model.s.minute)
 		record.state="open"
+		if item.delegated and item.kind in CARRIES: record.auto=true
 		actions.append(record)
 	model.s.business.daily_actions=actions
+	hand_over(model)
 	return held
+
+const RETRY_MINUTES=5
+
+## G-084: what the meeting delegated is done by its owner, without the player pressing each one. Work that cannot start yet
+## (the machine is running, the part is on its way) is tried again while the shift runs.
+static func hand_over(model) -> void:
+	if model.shift_ended(): return
+	var actions: Array=model.s.business.get("daily_actions",[])
+	for action in actions:
+		if not action.get("auto",false) or action.has("done_at") or action.state=="closed" or not condition_holds(model,action): continue
+		# A second meeting may list the same trouble again before the first answer has worked.
+		if actions.any(func(other): return other.has("done_at") and other.state!="closed" and other.kind==action.kind and other.ref==action.ref and int(other.shift)==int(action.shift)): continue
+		if action.kind=="material":
+			var kind: int=model.material_kind(model.s.jobs[str(action.ref).get_slice(":",1).to_int()])
+			if model.s.supply.incoming.any(func(delivery): return int(delivery.kind)==kind): continue
+		if action.kind=="breakdown" and int(model.s.supply.get("spares",0))==0 and int(model.s.supply.get("spare_due",0))==0: model.buy_spare()
+		carry_out(model,action.id)
+
+static func advance(model) -> void:
+	if int(model.s.minute)%RETRY_MINUTES==0 and model.s.get("business",{}).has("daily_actions"): hand_over(model)
+
+## What the owners did this shift, for the evening report.
+static func done_this_shift(model) -> Array:
+	return model.s.get("business",{}).get("daily_actions",[]).filter(func(action): return action.get("auto",false) and int(action.get("done_at",-1))>=model.shift_start())
 
 static func condition_holds(model, action: Dictionary) -> bool:
 	var ref: String=action.ref
