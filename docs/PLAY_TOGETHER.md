@@ -24,7 +24,7 @@ Two players share the three duties. With more than three, two people hold the sa
 
 ## Go on another day
 
-Every change is saved on the host's computer. Open **Play together** again: the same codes open the same factory, with the clock stopped. To begin a new one, choose another `folder` on the command line, or move the `shared_factory` folder out of the game's user data folder.
+Every change is saved on the host's computer. Open **Play together** again: the same codes open the same factory, with the clock stopped. If you start a new one, the old factory is kept beside it: its folder in the game's user data folder is renamed to `shared_factory-` and a number.
 
 ## Limits
 

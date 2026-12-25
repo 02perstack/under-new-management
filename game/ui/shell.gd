@@ -606,8 +606,11 @@ func open_shared_factory() -> void:
 		"Start opens a port on your network until you close the page it shows. Windows may ask you to allow it: allow private networks only.","Anybody on that network can read the codes. Use a network you trust, never public Wi-Fi."].map(func(line): return "• "+L.t(line)))
 	menu_box.add_child(facts)
 	if FileAccess.file_exists(CoopHost.FOLDER.path_join("factory.save")): add_action("Open the shared factory again",func(): CoopHost.share(game)).theme_type_variation="AccentButton"
-	else:
-		for count in [2,3,4,6]: add_action(L.f("Start with %d players",[count]),func(): CoopHost.share(game,{"players":str(count)}))
+	for count in [2,3,4,6]: add_action(L.f("Start a new one with %d players",[count]),func(): refuse_or_share(count))
+
+func refuse_or_share(count: int) -> void:
+	if CoopHost.put_aside(): CoopHost.share(game,{"players":str(count)})
+	else: message.text=L.t("The old shared factory could not be put aside. Close its window and try again.")
 
 func open_seeded_challenge() -> void:
 	show_page("seeded_challenge","Seeded fabrication challenge","The same number always opens the same factory. Deliver its three orders on time. Results stay on this device.")

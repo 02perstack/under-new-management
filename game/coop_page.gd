@@ -20,7 +20,7 @@ static func html() -> String:
 const PAGE="""<!doctype html>
 <html lang="__LANG__"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Under New Management</title>
-<style>:root{color-scheme:light}body{font:16px/1.45 system-ui,sans-serif;margin:0 auto;max-width:82rem;padding:1rem;background:#f4efe6;color:#26211c}
+<style>:root{color-scheme:light}[hidden]{display:none!important}p{margin:.3rem 0}body{font:16px/1.45 system-ui,sans-serif;margin:0 auto;max-width:82rem;padding:1rem;background:#f4efe6;color:#26211c}
 h1{font-size:1.3rem;margin:0 0 .5rem}h2{font-size:1rem;margin:0 0 .4rem}button,input{font:inherit;padding:.35rem .7rem;border:2px solid #26211c;border-radius:.5rem;background:#fffaf2;color:inherit}
 button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #1d4ed8;outline-offset:1px}.main{background:#a9431c;color:#fff}
 #game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(16rem,1fr);gap:1rem}@media(max-width:52rem){#game{grid-template-columns:1fr}}
@@ -135,7 +135,7 @@ function pick(cell) {
 function draw() {
   const v = view, player = v.player;
   $("who").textContent = (player ? w("You are player %s: %s.", player, v.duties.map(d => w(names.duties[d])).join(", ")) : w("You are watching.")) + " "
-    + v.players.map((p, i) => w("Player %s", i + 1) + " (" + p.duties.map(d => w(names.duties[d])).join(", ") + "): " + w(p.here ? "here" : "away")).join(" · ");
+    + v.players.map((p, i) => w("Player %s", i + 1) + " (" + p.duties.map(d => w(names.duties[d])).join(", ") + "): " + w(p.here ? "here" : "away")).filter((_, i) => i + 1 !== player).join(" · ");
   $("clock").textContent = [w("Shift %s, %s", v.shift, v.clock), w(v.ended ? "The shift is over." : v.running ? "The clock is running." : "The clock is stopped."), w("Cash") + " " + money(v.cash), w("On time: %s of %s", v.on_time, v.target)].join(" · ");
   $("goal").textContent = (v.won ? w("You have won the campaign.") + " " : "") + v.goal + (v.tomorrow ? " " + w("Tomorrow: %s", v.tomorrow) : "") + (v.save_problem ? " " + v.save_problem : "");
   const ask = (what, answer, name) => button(w("Ask the others: %s", w(names.shared[what])) + (name ? " (" + name + ")" : ""), () => send({ action: "propose", what, answer: answer || "" }), !name && ["start", "next"].includes(what));
@@ -163,7 +163,12 @@ function draw() {
     ...(!moving && machine && mine("supply") ? [button(w("Service it") + " " + money(v.service_cost), () => act("service", { at: chosen }))] : [])]);
   part("supply", [v.stock, v.spares, v.duties], () => [...v.stock.flatMap((s, kind) => {
     const row = el("div"); row.className = "row";
-    if (mine("supply")) row.append(...s.costs.map((cost, supplier) => button(w("Buy from %s for %s", v.suppliers[supplier], money(cost)), () => act("buy", { kind, supplier }))));
+    if (mine("supply")) row.append(...s.costs.map((cost, supplier) => {
+      const b = button(v.suppliers[supplier] + " " + money(cost), () => act("buy", { kind, supplier }));
+      b.title = w("Buy from %s for %s", v.suppliers[supplier], money(cost));
+      b.setAttribute("aria-label", s.name + ": " + b.title);
+      return b;
+    }));
     return [el("div", w("%s: %s in stock, %s on the way", s.name, s.have, s.coming)), row];
   }), ...(mine("supply") ? [button(w("Buy a spare part (%s in stock)", v.spares), () => act("spare"))] : [])]);
   part("crew", [v.crew.map(p => [p.i, p.name, p.task, p.skills]), v.limit, v.duties, v.hire_cost], () => {

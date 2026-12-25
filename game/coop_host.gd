@@ -16,9 +16,15 @@ var chosen: Dictionary={"players":"2","difficulty":"1","port":str(COOP_PORT),"fo
 
 static func shared_requested(args: PackedStringArray=OS.get_cmdline_user_args()) -> bool: return COOP_FLAG in args
 
+## A new factory never writes over the old one: its folder is renamed and stays in the game's data folder.
+static func put_aside(folder: String=FOLDER) -> bool:
+	if not FileAccess.file_exists(folder.path_join("factory.save")): return true
+	return DirAccess.rename_absolute(folder,"%s-%d" % [folder,int(Time.get_unix_time_from_system())])==OK
+
 ## Replaces the game scene with the host. `set` overrides the options of the command line.
 static func share(game: Node, given: Dictionary={}) -> void:
 	game.set_process(false)
+	game.hide() # its last frame would draw a floor it has not got
 	var host=load("res://game/coop_host.gd").new()
 	host.chosen.merge(given,true)
 	game.get_tree().root.add_child.call_deferred(host)

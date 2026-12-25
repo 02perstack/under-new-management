@@ -21,6 +21,7 @@ func run() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func clear() -> void:
+	DirAccess.make_dir_recursive_absolute(FOLDER)
 	for sub in DirAccess.get_directories_at(FOLDER):
 		for name in DirAccess.get_files_at(FOLDER.path_join(sub)): DirAccess.remove_absolute(FOLDER.path_join(sub).path_join(name))
 
@@ -42,7 +43,7 @@ func duties() -> void:
 	check(not ask(three,1,build(0,[1,4])).ok and not ask(three,2,build(0,[1,4])).ok and three.model.s.cash==cash,"a player without the duty changes nothing")
 	check(ask(three,0,build(0,[1,4])).ok and three.model.s.stations.size()==1,"the player with the duty builds")
 	check(ask(three,1,{"action":"do","what":"buy","kind":0,"supplier":0}).ok and three.model.s.supply.incoming.size()==1,"another one buys material")
-	check(ask(three,2,{"action":"do","what":"limit","to":4}).ok and three.model.s.cap==4 and not ask(three,2,{"action":"do","what":"limit","to":4}).ok,"a third one sets the limit, once")
+	check(ask(three,2,{"action":"do","what":"limit","to":5}).ok and three.model.s.cap==5 and not ask(three,2,{"action":"do","what":"limit","to":5}).ok,"a third one sets the limit, once")
 	check(ask(three,2,{"action":"do","what":"train","person":0}).ok and three.model.s.workers[0].training>0,"and teaches people")
 	check(ask(three,0,{"action":"do","what":"move","at":[1,4],"to":[2,4]}).ok and three.model.s.stations[0].cell==[2,4],"a machine is moved by the tile it stands on")
 	check(not ask(three,1,{"action":"do","what":"service","at":[1,4]}).ok,"and is no longer found where it was")
@@ -119,6 +120,9 @@ func resume() -> void:
 	file.store_string("not a factory")
 	file.close()
 	check(Coop.open(FOLDER.path_join("c")) is String and FileAccess.get_file_as_string(FOLDER.path_join("c").path_join("factory.save"))=="not a factory","an unreadable factory is refused and left as it is")
+	check(Host.put_aside(FOLDER.path_join("e")) and not DirAccess.dir_exists_absolute(FOLDER.path_join("e")),"a new factory does not write over the old one")
+	var aside: Array=Array(DirAccess.get_directories_at(FOLDER)).filter(func(name): return name.begins_with("e-"))
+	check(aside.size()==1 and Coop.open(FOLDER.path_join(aside[0])).codes==kept.codes and Host.put_aside(FOLDER.path_join("nothing")),"which is kept beside it")
 	again.store.folder="user://no_such_folder/at_all"
 	unsaved(again,cash)
 

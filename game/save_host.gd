@@ -14,6 +14,7 @@ static func saves_requested(args: PackedStringArray=OS.get_cmdline_user_args()) 
 
 static func start_saves(game: Node) -> void:
 	game.set_process(false)
+	game.hide()
 	game.get_tree().root.add_child.call_deferred(load("res://game/save_host.gd").new())
 	game.queue_free()
 

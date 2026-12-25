@@ -25,13 +25,13 @@ static func show_list(game) -> void:
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
 	game.session_panels.other_floor=true
-	game.report_link(L.t("Your career")+"\n"+L.t("From one job to the next in one company. What you did before comes back to you."),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): load("res://game/ui/career_ui.gd").show_career(game)))
+	game.report_link(L.t("Your career")+" · "+L.t("four jobs in one company"),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): load("res://game/ui/career_ui.gd").show_career(game)))
 	var roles: Dictionary=RoleDay.roles()
 	for area in AREAS:
 		var ids: Array=playable(roles,area)
 		if ids.is_empty(): continue
 		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): show_area(game,area)))
-	game.report_text.text=L.t("Role days (draft, not reviewed)")+"\n\n"+L.t("One working day in one job, on the same business simulation. You choose, and see what your choices caused.")
+	game.report_text.text=L.t("Role days (draft, not reviewed)")
 	game.open_detail_report()
 
 ## What the day is about, in the card of a job: the end of its question, as many whole sentences as fit three lines.

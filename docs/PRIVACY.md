@@ -29,7 +29,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
 | Market against computer rivals: the saved market and its backup | `user://market` |
 | Class market session (instructor only) | `user://market_session` |
-| A factory you share with other players: the save and their codes (the host only) | `user://shared_factory` |
+| A factory you share with other players: the save and their codes (the host only) | `user://shared_factory` (older ones: `shared_factory-*`) |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
 | The last comparison report you exported | `user://factory_comparison.html`, `.json` and `.csv` |
 | Log | `user://logs/godot.log` |

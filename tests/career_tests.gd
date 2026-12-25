@@ -73,8 +73,9 @@ func run() -> void:
 	await settle()
 	game.reset_shift(false)
 	game.shell.close_menu()
+	if game.shell.settings.has_section("career"): game.shell.settings.erase_section("career") # what a stopped run left behind
 	load("res://game/ui/role_day_ui.gd").show_list(game)
-	press(L.t("Your career"))
+	press(L.t("Your career")+" · "+L.t("four jobs in one company"))
 	press("Start as production operator")
 	check(game.report_text.text.contains("Your goals for the day") and not game.report_text.text.contains("From your earlier jobs"),"the first job has no past")
 	# Say nothing about the guard: the day opens no job, and can be played again.
