@@ -12061,7 +12061,7 @@ const MODELS={
 	"Open Build":"Abrir Construir",
 	"Open Orders":"Abrir Pedidos",
 	"Open Business":"Abrir Negocio",
-	"Show or hide the Ghost":"Mostrar u ocultar el Fantasma",
+	"Show or hide the Ghost":"Mostrar u ocultar el Ghost",
 	"INVENTORY LEDGER":"LIBRO DE EXISTENCIAS",
 	"DOCK APPOINTMENTS":"CITAS DE MUELLE",
 	"CONSTRAINT AND FLOW":"RESTRICCIÓN Y FLUJO",
