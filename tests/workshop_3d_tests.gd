@@ -219,7 +219,8 @@ func screen() -> void:
 	game.hud.lens_menu.id_pressed.emit(102)
 	await process_frame
 	var view=game.view_3d
-	check(view!=null and view.is_visible_in_tree(),"Lenses opens the 3D view")
+	check(view!=null and view.is_visible_in_tree() and not view.showing.is_empty(),"3D model drafts opens on the library")
+	view.show_library(false)
 	check(view.scene.figures.size()==Scene.things(game.model).size()+1,"everything on the floor, and you, have a figure")
 	var was: Vector2i=root.size
 	root.size=Vector2i(2560,1600)

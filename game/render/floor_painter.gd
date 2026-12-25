@@ -64,6 +64,8 @@ var caption_rects: Array[Rect2]=[]
 var bar_rects: Array[Rect2]=[]
 var name_rects: Array[Rect2]=[]
 var dock_labels: Array[Rect2]=[]
+## G-034: the round and square problem marks over machines; names and captions stay off them.
+var icon_rects: Array[Rect2]=[]
 var dock_signs: Array=[]
 ## Room names and the middle of the wall each hangs on, rebuilt only when the walls, view or language change.
 var room_names: Array=[]
@@ -423,6 +425,7 @@ func _draw() -> void:
 	station_name_rect=Rect2()
 	bar_rects.clear()
 	name_rects.clear()
+	icon_rects.assign(main.inventory_surface.pictogram_marks().map(main.inventory_surface.pictogram_rect))
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	draw_receiving_and_docks(walls,wall_focus)
@@ -435,7 +438,7 @@ func _draw() -> void:
 func dock_label(at: Vector2,caption: String,size: int,ink: Color) -> void:
 	var extent=main.font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,size)
 	var top=at-Vector2(0,main.font.get_ascent(size))
-	add_sign(below(Rect2(top,extent).grow(3),dock_labels),caption,size,ink)
+	add_sign(below(Rect2(top,extent).grow(3),dock_labels+icon_rects),caption,size,ink)
 
 func add_sign(sign: Rect2, caption: String, size: int, ink: Color) -> void:
 	dock_labels.append(sign)
@@ -452,7 +455,7 @@ func plate_text_extra() -> int: return floor_text_extra()-maxi(0,small_window_ex
 
 func place_name_plates() -> void:
 	if plate_requests.is_empty(): return
-	var taken: Array[Rect2]=dock_labels+caption_rects
+	var taken: Array[Rect2]=dock_labels+caption_rects+icon_rects
 	for name_rect in name_rects: taken.append(name_rect.grow(3))
 	for entry in plate_requests:
 		var extent: Vector2=main.font.get_string_size(entry[1],HORIZONTAL_ALIGNMENT_LEFT,-1,entry[2])
@@ -783,6 +786,27 @@ func floor_light() -> Color:
 func draw_daylight() -> void:
 	var light: Color=floor_light()
 	if light.a>0.0: main.draw_rect(Rect2(Vector2.ZERO,main.size),light)
+	# G-048: the hall is lit at night, the yard is not.
+	var dark: float=float(daylight().alpha)*2.0
+	if dark<=0.0: return
+	for part in yard_shade(): Batched.polygon(main,part,Color(0.02,0.04,0.12,dark))
+
+## The screen without the hall and its back walls, in two halves so that neither has a hole.
+## shortcut: a hall that is not a rectangle counts as its bounding box.
+func yard_shade() -> Array:
+	var to:=Vector2(main.model.site_width(),main.model.site_height())-Vector2.ONE*0.5
+	var hall: PackedVector2Array=[]
+	var rise: float=0.0 if main.wall_view.mode==WallView.DOWN else WallView.FULL_HEIGHT*main.zoom
+	if main.floor_3d.on and rise>0.0: rise=main.floor_3d.Scene.WALL_HEIGHT*31.0*main.zoom*sqrt(2.0)*cos(PI/6)/main.floor_3d.Scene.tile_m(main.model)
+	for corner in [Vector2(-0.5,-0.5),Vector2(to.x,-0.5),to,Vector2(-0.5,to.y)]:
+		var foot: Vector2=main.floor_camera.iso(corner)
+		hall.append_array([foot,foot-Vector2(0,rise)])
+	hall=Geometry2D.convex_hull(hall)
+	var middle: float=clampf(main.floor_camera.iso(to*0.5).x,1.0,main.size.x-1.0)
+	var parts: Array=[]
+	for half in [Rect2(0,0,middle,main.size.y),Rect2(middle,0,main.size.x-middle,main.size.y)]:
+		parts.append_array(Geometry2D.clip_polygons([half.position,Vector2(half.end.x,0),half.end,Vector2(half.position.x,half.end.y)],hall))
+	return parts
 
 
 func draw_outbound_cart(point: Vector2) -> void:
@@ -930,10 +954,10 @@ static func ghost_figures(ghost) -> Dictionary:
 
 func toggle_ghost() -> void:
 	if main.ghost==null:
-		main.refuse(L.t("Fork a Ghost baseline first (Menu, Manage)."))
+		main.refuse(L.t("Save a Ghost first (Menu, Manage)."))
 		return
 	show_ghost=not show_ghost
-	main.set_status(L.t("Ghost layer on: the baseline's people and work are see-through." if show_ghost else "Ghost layer off."))
+	main.set_status(L.t("Ghost layer on: the Ghost's people and work are see-through." if show_ghost else "Ghost layer off."))
 	main.refresh()
 	main.queue_redraw()
 
@@ -951,7 +975,7 @@ func draw_ghost_layer() -> void:
 	for entry in figures.workers:
 		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(entry.cell)))+Vector2(-12,6)*zoom
 		Batched.arc(main,point+Vector2(0,3)*zoom,10*zoom,0,TAU,24,Color(GHOST_LINE,alpha+0.25),2.0,true)
-		CrewLook.draw_worker(main,point,zoom,entry.worker,null,true,{},Color(GHOST_TINT,alpha))
+		CrewLook.draw_worker(main,point,zoom,entry.worker,null,true,{},Color(GHOST_TINT,alpha),true)
 		main.draw_string(main.font,point+Vector2(-16,18)*zoom,L.t("GHOST"),HORIZONTAL_ALIGNMENT_LEFT,-1,maxi(9,int(9*zoom))+floor_text_extra(),Color(GHOST_LINE,1.0))
 
 
@@ -1195,6 +1219,11 @@ func draw_floor_view() -> void:
 				floor_tag(main.floor_camera.iso(Vector2(cell))+Vector2(-32,-30),L.t("HOLD" if marked[cell] else "REWORK"))
 		4:
 			draw_warehouse_overlay()
+			var piles: Dictionary=waiting_batches(main.model)
+			for cell in piles:
+				var spot: Vector2=main.floor_camera.iso(Vector2(cell))
+				diamond(spot,Color(FLOOR_GOLD,0.45),FLOOR_GOLD)
+				floor_tag(spot+Vector2(8,8),L.f("%d to carry",piles[cell]))
 			var site: Dictionary=main.model.s.get("site",{})
 			var aisles=Model.Zones.direction_map(site)
 			for tile in aisles:
@@ -1222,7 +1251,7 @@ func output_full(index: int) -> bool:
 func capacity_text(index: int, detail: bool) -> String:
 	var limit: int=int(main.model.s.stations[index].get("output_buffer",0))
 	var waiting: int=main.model.station_output_count(index)
-	if not detail: return "%d/%d" % [waiting,limit] if limit>0 else str(waiting)
+	if not detail: return L.f("%d done, room for %d",[waiting,limit]) if limit>0 else L.f("%d done",waiting)
 	return L.t(main.model.station_activity(index))+" · "+(L.f("%d/%d out",[waiting,limit]) if limit>0 else L.t("Free output"))
 
 ## Cells the Quality view tags: true where a batch is on hold, false where it was reworked.
@@ -1237,10 +1266,21 @@ static func quality_marks(model) -> Dictionary:
 		marked[cell]=held
 	return marked
 
+## The Logistics view: where batches stand and wait to be moved, and how many.
+static func waiting_batches(model) -> Dictionary:
+	var piles: Dictionary={}
+	for job in model.floor_jobs():
+		if job.status in ["Waiting","Blocked output","Ready to dispatch"]:
+			var cell: Vector2i=model.cell_vec(job.cell)
+			piles[cell]=int(piles.get(cell,0))+1
+	return piles
+
 ## #62: what the open floor view shows; the Quality view says so when there is nothing to tag.
 func lens_legend() -> String:
 	if main.floor_view==3 and quality_marks(main.model).is_empty(): return L.t("No batches on hold or reworked now · inspection tiles are teal")
-	return L.t(main.FLOOR_LEGENDS[main.floor_view])
+	var says: String=L.t(main.FLOOR_LEGENDS[main.floor_view])
+	if main.floor_view==1: says+=" · "+L.f("%d tiles walked so far",int(main.model.s.travel))
+	return says
 
 
 ## HF-21/22/24: supply points, ports, which orders each machine can take and what is in each area.
@@ -1259,7 +1299,10 @@ func draw_services() -> void:
 	for index in model.s.stations.size():
 		var home: Vector2i=model.cell_vec(model.s.stations[index].cell)
 		var colour: Color=WARNING_RED if tags.any(func(tag): return tag.colour==WARNING_RED and tag.at==home) else FLOOR_TEAL
-		diamond(main.floor_camera.iso(Vector2(model.service_cell(index))),Color(colour,0.4),colour)
+		var service: Vector2=main.floor_camera.iso(Vector2(model.service_cell(index)))
+		diamond(service,Color(colour,0.4),colour)
+		var fit: Dictionary=Model.MachineServices.compatibility(model,model.s.stations[index])
+		floor_tag(service+Vector2(8,8),L.f("fits %d of %d orders",[int(fit.waiting)-fit.refused.size(),int(fit.waiting)]))
 	for tag in tags:
 		for cell in tag.cells: diamond(main.floor_camera.iso(Vector2(cell)),Color(tag.colour,0.2),tag.colour)
 		if not tag.text.is_empty(): floor_tag(main.floor_camera.iso(Vector2(tag.at))+Vector2(8,-26),tag.text)
@@ -1316,7 +1359,7 @@ func floor_tag(point: Vector2, caption: String) -> void:
 
 ## Moves a floor caption down until it clears the machine callouts and the names and captions already drawn this frame.
 func reserve_caption(rect: Rect2) -> Rect2:
-	rect=below(rect,caption_rects+dock_labels+main.floor_callouts.last.placed.map(func(spot): return spot.rect))
+	rect=below(rect,caption_rects+dock_labels+icon_rects+main.floor_callouts.last.placed.map(func(spot): return spot.rect))
 	caption_rects.append(rect)
 	return rect
 
@@ -1420,11 +1463,14 @@ func draw_worker_routes() -> void:
 		for tile in worker.path:
 			var next=main.floor_camera.iso(Vector2(main.model.cell_vec(tile)))
 			if worker.task=="To pickup":
-				main.draw_dashed_line(point,next,color,2.0,5.0)
+				main.draw_dashed_line(point,next,UiTheme.INK,6.0,10.0)
+				main.draw_dashed_line(point,next,color,3.5,10.0)
 			else:
-				Batched.line(main,point,next,color,2.0,true)
+				Batched.line(main,point,next,UiTheme.INK,6.0,true)
+				Batched.line(main,point,next,color,3.5,true)
 			point=next
-		Batched.circle(main,point,4.0,color)
+		Batched.circle(main,point,6.0,color)
+		floor_tag(point+Vector2(8,6),L.f("%d tiles",worker.path.size()))
 
 
 func draw_queue_badges() -> void:

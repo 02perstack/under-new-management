@@ -313,15 +313,15 @@ func dialog_focus(game) -> void:
 ## Review from the toolbar, or (compact HUD below 1000 × 625) from the Manage menu: Tab to Manage, Enter
 ## opens it, arrows reach Review, Enter chooses it.
 func review_by_keyboard(game) -> void:
-	var review: Button=game.optional_toolbar.filter(func(button): return button.text in ["Review",L.t("Review")])[0]
+	var review: Button=game.optional_toolbar.filter(func(button): return button.text in ["Shift report",L.t("Shift report")])[0]
 	if review.is_visible_in_tree():
-		await activate(review,"Review")
+		await activate(review,"Shift report")
 		return
 	# #68: Review lives in the business desk, which the Business key opens.
 	if game.business_panel.is_ancestor_of(review):
 		await press(game.shell.shortcut("business"))
 		check(game.business_panel.visible,"the Business key opens the business desk")
-		await activate(review,"Review")
+		await activate(review,"Shift report")
 		return
 	if not await activate(game.floor_tools,"Manage"): return
 	var popup: PopupMenu=game.floor_tools.get_popup()

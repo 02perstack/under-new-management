@@ -30,7 +30,7 @@ func run() -> void:
 	await settle()
 	var slips: Array=CashTiming.slips(model)
 	check(slips.size()==1 and slips[0].amount==int(job.price) and slips[0].due==int(job.payment_due),"the slip is the ledger invoice: %s" % [slips])
-	check(slips[0].left==25 and hud.cash_slip.visible and hud.cash_slip.text=="+%s · paid in 25 min" % L.money(int(job.price)),"the slip says amount and minutes: '%s'" % hud.cash_slip.text)
+	check(slips[0].left==25 and hud.cash_slip.visible and hud.cash_slip.text=="+%s in 25 min" % L.money(int(job.price)),"the slip says amount and minutes: '%s'" % hud.cash_slip.text)
 	var entry: Dictionary=model.s.ledger.entries.filter(func(e): return e.ref=="order:%d" % job.id and e.kind=="invoice").front()
 	check(entry.lines.any(func(l): return l.account=="receivables" and int(l.debit_cents)==int(job.price)*100),"the invoice entry in the ledger matches the slip amount")
 	check(CashTiming.owed(model)==int(job.price) and hud.cash_value.get_parent().get_child(0).text.contains(L.money(int(job.price))),"the cash chip shows the owed amount: %s" % hud.cash_value.get_parent().get_child(0).text)

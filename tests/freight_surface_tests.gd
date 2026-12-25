@@ -137,12 +137,12 @@ func load_of(desk, id: String) -> Dictionary:
 
 func entry_points(game) -> void:
 	game.handle_game_menu(12)
-	check(page(game).begins_with("OUTBOUND DESK · minute 0"),"the game menu opens the OUTBOUND DESK: "+page(game).left(60))
+	check(page(game).begins_with("OUTBOUND DESK · 08:00"),"the game menu opens the OUTBOUND DESK: "+page(game).left(60))
 	check(game.report_panel.visible,"the desk opens on the report clipboard")
 	game.report_panel.hide()
 	game.shipping_button.pressed.emit()
 	check(page(game).begins_with("OUTBOUND DESK"),"the Shipping button opens the desk when the site has no floor shipping plan")
-	check(page(game).contains("Order O1 · Acme Pumps · 10 × BRK rev 1 · due minute 200 · OPEN"),"orders show customer, quantity, item, due minute and outcome")
+	check(page(game).contains("Order O1 · Acme Pumps · 10 × BRK rev 1 · due 11:20 · OPEN"),"orders show customer, quantity, item, due minute and outcome")
 	check(links(game).has("Mark 10 of O1 ready"),"the desk offers production readiness")
 
 func packing(game, desk) -> Dictionary:
@@ -151,10 +151,10 @@ func packing(game, desk) -> Dictionary:
 	for order in [["O2",1],["O3",4],["O4",1],["O5",1]]: check(desk.mark_ready(order[0],order[1])=="Order %s: %d ready to pack." % order,"mark %s ready" % order[0])
 	# MF-017: a small bracket goes through the carton line; a heavy pump needs a crate and a forklift.
 	var bracket: String=desk.pack("O3",4,"PK1")
-	check(bracket=="Packed LD-0001: Carton at Carton bench, ready at minute 3 (3 min).","a 4-bracket order packs in a carton on the carton bench, with its packing minutes: "+bracket)
+	check(bracket=="Packed LD-0001: Carton at Carton bench, ready at 08:03 (3 min).","a 4-bracket order packs in a carton on the carton bench, with its packing minutes: "+bracket)
 	check(desk.pack("O4",1,"PK1","CRT")=="Carton bench cannot pack a crate.","the carton bench cannot build a crate")
 	var crate: String=desk.pack("O4",1,"PK2","CRT")
-	check(crate=="Packed LD-0002: Crate at Heavy pack, ready at minute 30 (30 min).","the pump packs in a crate at the heavy station: "+crate)
+	check(crate=="Packed LD-0002: Crate at Heavy pack, ready at 08:30 (30 min).","the pump packs in a crate at the heavy station: "+crate)
 	var pump: Dictionary=load_of(desk,"LD-0002")
 	check(pump.gross_kg==690 and pump.lift=="forklift" and pump.contents[0].serials==["O4-1"],"the crated pump weighs 690 kg, needs a forklift and carries its serial")
 	var short: String=desk.pack("O5",1,"PK2","CRT")
@@ -181,7 +181,7 @@ func packing(game, desk) -> Dictionary:
 	game.freight_surface.show_load("LD-0005")
 	check(page(game).contains("On hold: label.") and page(game).contains("5 × BRK rev 1 for order O1 lots LOT-B."),"the held load keeps its contents and lot")
 	check(press(game,"Relabel LD-0005") and load_of(desk,"LD-0005").hold.is_empty(),"relabel from the load page releases the hold")
-	check(page(game).contains("minute 3 · relabelled"),"the load history shows the relabel")
+	check(page(game).contains("08:03 · relabelled"),"the load history shows the relabel")
 	proved.append("ACC-230 load contents, weight, place and orders; carton, crate and lift; shortage; packing minutes; label hold")
 	return {"o1":["LD-0004","LD-0005"],"tube":"LD-0003","pump":"LD-0002","bracket":"LD-0001"}
 
@@ -213,9 +213,9 @@ func staging_and_booking(game, desk, _loads: Dictionary) -> String:
 	var mixed: String=desk.book("TRUCK",100,["LD-0004","LD-0005","LD-0003","LD-0001"])
 	check(mixed.contains("Solo Works") ,"a customer that does not consolidate cannot share the shipment: "+mixed)
 	var booked: String=desk.book("TRUCK",100,["LD-0004","LD-0005","LD-0003"])
-	check(booked=="Booked SH-0001 on Line haul: pickup minute 100, ETA minute 160, freight $400.","the booking shows pickup, ETA and freight: "+booked)
+	check(booked=="Booked SH-0001 on Line haul: pickup 09:40, ETA 10:40, freight $400.","the booking shows pickup, ETA and freight: "+booked)
 	desk.show_desk()
-	check(page(game).contains("SH-0001 · Line haul · pickup minute 100 · ETA minute 160 · freight $400 · built") and page(game).contains("3 loads: LD-0004, LD-0005, LD-0003 · orders O1, O2"),
+	check(page(game).contains("SH-0001 · Line haul · pickup 09:40 · ETA 10:40 · freight $400 · built") and page(game).contains("3 loads: LD-0004, LD-0005, LD-0003 · orders O1, O2"),
 		"one shipment lists its loads and the two orders it serves")
 	# HF-11: the built shipment shows where each load sits on the deck, and the axle loads once the carrier has a profile.
 	check(page(game).contains("Deck: LD-0004 0–") and page(game).contains("LD-0003 "),"the desk shows each load's deck position: "+page(game))
@@ -234,7 +234,7 @@ func staging_and_booking(game, desk, _loads: Dictionary) -> String:
 	advance(game,30)
 	check(desk.stage("LD-0002")=="Load LD-0002 moved to outbound staging.","stage the pump crate")
 	var pump_booking: String=desk.book("DED",50,["LD-0002"])
-	check(pump_booking=="Booked SH-0002 on Dedicated truck: pickup minute 50, ETA minute 90, freight $900.","book the pump: "+pump_booking)
+	check(pump_booking=="Booked SH-0002 on Dedicated truck: pickup 08:50, ETA 09:30, freight $900.","book the pump: "+pump_booking)
 	check(desk.start_loading("SH-0002")=="Loading SH-0002.","load the pump crate")
 	advance(game,40)
 	check(desk.finish_loading("SH-0002")=="SH-0002 loaded." and desk.release("SH-0002")=="SH-0002 released and departed through the gate.","the pump leaves")
@@ -242,13 +242,13 @@ func staging_and_booking(game, desk, _loads: Dictionary) -> String:
 	advance(game,80)
 	desk.plan().loader_free_at=95
 	var missed: String=desk.start_loading("SH-0001")
-	check(missed=="Shipment SH-0001 misses the pickup at minute 100: the shared forklift is busy until minute 95, so loading would finish at minute 103.","a busy shared forklift makes the load miss its cutoff: "+missed)
+	check(missed=="Shipment SH-0001 misses the pickup at 09:40: the shared forklift is busy until 09:35, so loading would finish at 09:43.","a busy shared forklift makes the load miss its cutoff: "+missed)
 	advance(game,90)
 	desk.show_desk()
 	var text: String=page(game)
-	check(text.contains("hold: Line haul · ETA minute 240 · freight $550 · O1 late, O2 late"),"holding shows the next slot's ETA, the missed-pickup fee and the late promise: "+text)
-	check(text.contains("partial: Parcel van · ETA minute 180 · freight $640 · O1 on time, O2 late"),"partial shipping shows its ETA, freight and per-order promise")
-	check(text.contains("expedite: Dedicated truck · ETA minute 150 · freight $1,050 · O1 on time, O2 on time"),"expediting shows its service and cash trade-off")
+	check(text.contains("hold: Line haul · ETA 12:00 · freight $550 · O1 late, O2 late"),"holding shows the next slot's ETA, the missed-pickup fee and the late promise: "+text)
+	check(text.contains("partial: Parcel van · ETA 11:00 · freight $640 · O1 on time, O2 late"),"partial shipping shows its ETA, freight and per-order promise")
+	check(text.contains("expedite: Dedicated truck · ETA 10:30 · freight $1,050 · O1 on time, O2 on time"),"expediting shows its service and cash trade-off")
 	check(press(game,"SH-0001: expedite"),"book the expedite from the desk")
 	var shipment: Dictionary=Packaging.find(desk.plan().shipments,"SH-0001")
 	check(shipment.carrier=="DED" and shipment.eta==150 and shipment.freight_cost==1050,"expediting changes carrier, ETA and freight cost")
@@ -267,15 +267,15 @@ func gate_and_delivery(game, desk, _loads: Dictionary, id: String) -> void:
 	desk.relabel("LD-0004")
 	desk.show_desk()
 	check(press(game,"Verify and release SH-0001"),"release after the relabel")
-	check(desk.location(load_of(desk,"LD-0004"))=="outside the gate on SH-0001, ETA minute 150","the load is followed outside the gate")
+	check(desk.location(load_of(desk,"LD-0004"))=="outside the gate on SH-0001, ETA 10:30","the load is followed outside the gate")
 	desk.deliver("SH-0002","M. Okafor")
 	var o4: Array[String]=desk.promise_lines("O4")
-	check(o4[0].ends_with("LATE") and o4.has("  SH-0002 proof of delivery minute 103 (late), signed M. Okafor: 1 received."),"a late delivery is tied to its proof of delivery: "+str(o4))
+	check(o4[0].ends_with("LATE") and o4.has("  SH-0002 proof of delivery 09:43 (late), signed M. Okafor: 1 received."),"a late delivery is tied to its proof of delivery: "+str(o4))
 	check(o4.back()=="  Invoiced $9,000 · paid $0 · credited $0 · balance $9,000","a late delivery is invoiced and still owed")
 	advance(game,140)
 	check(desk.deliver(id,"R. Diaz",{"O1":5})=="SH-0001 delivered; proof of delivery signed by R. Diaz.","proof of delivery with a partial receipt")
 	var o1: Array[String]=desk.promise_lines("O1")
-	check(o1[0].ends_with("PARTIAL") and o1.has("  SH-0001 proof of delivery minute 140 (on time), signed R. Diaz: 5 received."),"five of ten on time is a partial delivery tied to its proof of delivery: "+str(o1))
+	check(o1[0].ends_with("PARTIAL") and o1.has("  SH-0001 proof of delivery 10:20 (on time), signed R. Diaz: 5 received."),"five of ten on time is a partial delivery tied to its proof of delivery: "+str(o1))
 	check(desk.pay("O1",250)=="Payment of $250 recorded on order O1.","record the customer's payment")
 	check(desk.promise_lines("O1").back()=="  Invoiced $250 · paid $250 · credited $0 · balance $0","the order's invoice and payment follow the delivered units")
 	# A refusal: the bracket carton goes by parcel van to a customer who refuses it.
@@ -287,7 +287,7 @@ func gate_and_delivery(game, desk, _loads: Dictionary, id: String) -> void:
 	desk.release("SH-0003")
 	advance(game,185)
 	check(desk.deliver("SH-0003","Gate office",{},true)=="SH-0003 refused by the customer.","the customer refuses the parcel")
-	check(desk.promise_lines("O3").has("  SH-0003 refused at minute 185 (signed Gate office): nothing received."),"a refusal is tied to the order: "+str(desk.promise_lines("O3")))
+	check(desk.promise_lines("O3").has("  SH-0003 refused at 11:05 (signed Gate office): nothing received."),"a refusal is tied to the order: "+str(desk.promise_lines("O3")))
 	# HF-12: the order timeline follows every separate event from ready to payment.
 	var events: Array=desk.order_timeline("O1").map(func(entry): return entry.event)
 	var expected: Array=["ready","packed","staged","missed","loading","loaded","departed","in_transit","delivered"]
@@ -329,7 +329,7 @@ func spanish(game, desk) -> void:
 	L.select_locale("es")
 	desk.show_desk()
 	var text: String=page(game)
-	check(text.begins_with("MESA DE EXPEDICIÓN · minuto ") and text.contains("Producción 17 de 20 lista") and text.contains("PEDIDOS") and text.contains("ENVÍOS") and text.contains("DEVOLUCIONES"),"the desk is in Spanish: "+text.left(200))
+	check(text.begins_with("MESA DE EXPEDICIÓN · ") and text.contains("Producción 17 de 20 lista") and text.contains("PEDIDOS") and text.contains("ENVÍOS") and text.contains("DEVOLUCIONES"),"the desk is in Spanish: "+text.left(200))
 	check(desk.stage("LD-0099")=="Carga desconocida: LD-0099." or not desk.stage("LD-0099").begins_with("Unknown load"),"model messages route through Spanish")
 	var source: String=FileAccess.get_file_as_string("res://game/ui/freight_surface.gd")
 	var literal=RegEx.create_from_string("L\\.(?:t|f)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
@@ -392,7 +392,7 @@ func stock_trace(game, desk) -> void:
 	desk.show_desk()
 	check(press(game,"Record delivery of SH-0001") and int(model.s.finance.receivables)==150,"the delivery is recorded and three frames are invoiced")
 	# Order, load, lot and statement lead to each other.
-	check(press(game,"Timeline for O1") and page(game).contains("SH-0001 · 3 units · invoiced $150 at minute 160") and page(game).contains("statement reference order:0:SH-0001"),"the order page names its invoice: "+page(game))
+	check(press(game,"Timeline for O1") and page(game).contains("SH-0001 · 3 units · invoiced $150 at 10:40") and page(game).contains("statement reference order:0:SH-0001"),"the order page names its invoice: "+page(game))
 	check(press(game,"Open load LD-0001") and page(game).contains("3 × FRAME rev 1 for order O1 lots LOT-%d." % (int(lot.id)+1)),"the load page names order, revision and lot: "+page(game))
 	check(press(game,"Trace "+lot_name) and page(game).contains("Customer shipments: SH-0001") and page(game).contains("Work orders: WO 1"),"the lot page names its work order and truck: "+page(game))
 	check(press(game,"Open load LD-0001") and press(game,"Timeline for O1") and press(game,"Trace this week's revenue") and page(game).contains("order:0:SH-0001 · $150"),"the revenue figure lists the same invoice: "+page(game))

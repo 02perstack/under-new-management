@@ -52,7 +52,7 @@ func verify() -> void:
 	assert(game.model.s.minute==72 and game.ghost.s.minute==72 and not game.running,"Outage pause fires even during fast-forward.")
 	await process_frame
 	assert(guide.heading.text=="Assembly outage" and guide.note_button.text=="Record recovery")
-	await spanish_card(guide,"El montaje está parado hasta el minuto 92.","Registrar la recuperación")
+	await spanish_card(guide,"El montaje está parado hasta las 09:32.","Registrar la recuperación")
 	guide.note_button.pressed.emit()
 	dialog=find_dialog(game,"Recovery")
 	dialog.get_child(0).get_child(1).text="Watch the Assembly queue and keep kit purchasing delegated."
@@ -304,14 +304,14 @@ func verify_changeover_practice(game) -> void:
 		assert(baseline.tooltip_text==L.t(spec.options[0].label) and prepared.tooltip_text==L.t(spec.options[1].label))
 		baseline.pressed.emit()
 		assert(result.text.contains(L.t("Objective not met")))
-		assert(result.text.contains(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[70,65,70])))
+		assert(result.text.contains(L.raw("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).") % [70,65,70]))
 		assert(result.text.contains(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[115,115,115,115])))
 		prepared.pressed.emit()
 		assert(result.text.contains(L.t("Objective met")))
-		assert(result.text.contains(L.f("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).",[61,65,70])))
+		assert(result.text.contains(L.raw("Urgent batch: finishes at minute %d (due %d; stopped-setup baseline %d).") % [61,65,70]))
 		assert(result.text.contains(L.f("Machine occupied: %d min (baseline %d). Person-minutes: %d (baseline %d).",[97,115,115,115])))
 		assert(result.text.contains(L.f("Stopped setup: %d min. External preparation: %d person-minutes.",[27,18])))
-		assert(result.text.contains(L.f("External preparation: minute %d to %d.",[36,45])) and result.text.contains(L.f("External preparation: minute %d to %d.",[52,61])))
+		assert(result.text.contains(L.raw("External preparation: minute %d to %d.") % [36,45]) and result.text.contains(L.raw("External preparation: minute %d to %d.") % [52,61]))
 		assert(not result.text.contains(L.t(spec.question)))
 		var reflection=body.get_children().filter(func(node): return node is CheckButton)[0]
 		reflection.button_pressed=true

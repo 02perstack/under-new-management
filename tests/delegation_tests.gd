@@ -205,7 +205,7 @@ func audit_trail() -> void:
 	for line in lines: check(L.untranslated_parts(line).filter(func(part): return not part in model.s.workers.map(func(worker): return worker.name)).is_empty(),"%s | %s" % [line,L.untranslated_parts(line)])
 	L.install()
 	L.select_locale("es")
-	check(L.dynamic(lines[5])=="#6 · minuto 3 · Jules (titular) · detener el trabajo: Corte · parada desactivada · quedan 500 $ de presupuesto → parada activada · quedan 500 $ de presupuesto","a stop reads in Spanish: "+L.dynamic(lines[5]))
+	check(L.dynamic(lines[5])=="#6 · 08:03 · Jules (titular) · detener el trabajo: Corte · parada desactivada · quedan 500 $ de presupuesto → parada activada · quedan 500 $ de presupuesto","a stop reads in Spanish: "+L.dynamic(lines[5]))
 	check(L.dynamic(lines[6]).contains("Corte desgaste 0 → Corte fuera de servicio 0 min · rechazado: "),"and so does a refusal: "+L.dynamic(lines[6]))
 	L.select_locale("en")
 	check(round_trip(model),"the audit trail survives save and reload")

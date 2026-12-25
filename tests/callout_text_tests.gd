@@ -66,7 +66,7 @@ func measure(game, label: String) -> Dictionary:
 		found.font=spot.get_theme_font_size("font_size")
 		found.texts.append(spot.text.replace("\n"," · "))
 		# The widest one-line callout: a long selected line may use two lines instead.
-		if not spot.text.begins_with(">>"): found.width=maxf(found.width,spot.size.x)
+		if not spot.text.begins_with("Selected"): found.width=maxf(found.width,spot.size.x)
 		found.height=maxf(found.height,spot.size.y)
 		check(spot.get_theme_font_size("font_size")==Status.CALLOUT_FONT+game.floor_text_extra(),"%s: callout font follows the setting (%d)" % [label,spot.get_theme_font_size("font_size")])
 		check(spot.text_overrun_behavior==TextServer.OVERRUN_NO_TRIMMING,"%s: callout text is not trimmed with an ellipsis" % label)

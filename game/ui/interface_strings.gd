@@ -39,7 +39,6 @@ const TEXTS=[
 	"Automatic",
 	"Book commitment",
 	"Check in shipment",
-	"Choose minute %d–%d. Service costs %s when it starts.",
 	"Choose…",
 	"Clear the SPC alarm at %s",
 	"Close workshop guidance",

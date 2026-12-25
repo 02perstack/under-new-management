@@ -248,7 +248,7 @@ func confirm_adoption() -> void:
 			host.fit_site_camera()
 			host.save_game(3)
 			host.refresh()
-			host.set_status(Localization.f("Adopted %s. Ghost retains the comparison baseline.",[Localization.t(entry.name)]))
+			host.set_status(Localization.f("Adopted %s. The Ghost stays as it was.",[Localization.t(entry.name)]))
 			hide()
 			queue_free()
 		confirm.queue_free()

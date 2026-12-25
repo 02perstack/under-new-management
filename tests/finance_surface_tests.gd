@@ -214,8 +214,8 @@ func quotes(game) -> void:
 	for line in estimate.stages:
 		check(text.contains("%s load: %dm committed + this bid = %dm of %dm (%d%%) · qualified %s" % [line.stage,line.committed,line.with_bid,line.capacity,line.percent,", ".join(line.qualified)]),"%s machine load and qualified people" % line.stage)
 	check(text.contains("Sheet stock: %d needed" % estimate.materials[0].units),"materials needed, free and short")
-	check(text.contains("against due %d" % estimate.due) and text.contains("%d other order(s) delayed, %d newly late" % [estimate.delayed.size(),estimate.newly_late]),"delivery against the due date and the orders it delays")
-	check(text.contains("Cash: %s spent before the receipt · invoice at minute %d" % [L.money(int(estimate.cash.spend_before_receipt)),estimate.cash.invoice_at]) and text.contains("at minute %d" % estimate.cash.receipt_at),"cash timing before the receipt")
+	check(text.contains("against due "+L.clock(int(estimate.due))) and text.contains("%d other order(s) delayed, %d newly late" % [estimate.delayed.size(),estimate.newly_late]),"delivery against the due date and the orders it delays")
+	check(text.contains("Cash: %s spent before the receipt · invoice at %s" % [L.money(int(estimate.cash.spend_before_receipt)),L.clock(int(estimate.cash.invoice_at))]) and text.contains("at "+L.clock(int(estimate.cash.receipt_at))),"cash timing before the receipt")
 	check(text.contains("Margin %s" % L.signed_money(int(estimate.margin))),"the margin")
 	check(text.contains("Eligible: you can book this bid for next shift."),"eligibility")
 	check(text.contains("ORDER ECONOMICS") and text.contains("earns the larger margin") and text.contains("earns more per"),"MF-032 the two bids' margin, cash and constraint use")
@@ -226,7 +226,7 @@ func quotes(game) -> void:
 	var effects: Array=Capital.decision_effects(game.model,0)
 	check(effects.size()==3,"three decision effects")
 	for effect in effects:
-		check(text.contains("%s · service: " % effect.decision) and text.contains(L.signed_money(int(effect.contribution))) and text.contains(effect.period),"HF-28 %s: service, contribution, cash and period" % effect.decision)
+		check(text.contains("%s · service: " % effect.decision) and text.contains(L.signed_money(int(effect.contribution))) and text.contains(L.dynamic(effect.period)),"HF-28 %s: service, contribution, cash and period" % effect.decision)
 		dynamic.append_array([effect.service,effect.period])
 	for line in Quote.compare_orders(Quote.economics(estimate),Quote.economics(Quote.preview(game.model,1))): dynamic.append(line)
 	dynamic.append_array(estimate.risks)
@@ -251,10 +251,10 @@ func quotes(game) -> void:
 	text=page(game)
 	check(header(game)=="QUOTE VS ACTUAL" and actual.rows.size()==6,"QUOTE VS ACTUAL is open")
 	for row in actual.rows:
-		check(text.contains("%s: quoted %d · actual %d · variance %+d · %s" % [row.name,row.estimate,row.actual,row.variance,row.explanation]),"%s estimate, actual, variance and explanation" % row.name)
+		check(text.contains("%s: quoted %d · actual %d · variance %+d · %s" % [row.name,row.estimate,row.actual,row.variance,L.dynamic(row.explanation)]),"%s estimate, actual, variance and explanation" % row.name)
 		dynamic.append(row.explanation)
 	quoted_order=int(job.id)
-	check(text.contains("paid at minute %d" % actual.receipt_at) and text.contains("The margin variance equals the price change less the labour and material changes."),"AUD-09 the receipt timing and the margin reconcile")
+	check(text.contains("paid at "+L.clock(int(actual.receipt_at))) and text.contains("The margin variance equals the price change less the labour and material changes."),"AUD-09 the receipt timing and the margin reconcile")
 	proved.append("ACC-261 bid preview with eligibility, cost and consequence; economics; decision effects; booked by mouse; quote vs actual by keyboard")
 
 # ---------------------------------------------------------------- ACC-262 cash forecast
@@ -278,10 +278,10 @@ func cash(game) -> void:
 	check(header(game)=="CASH FORECAST","the forecast page is open")
 	check(text.contains("Forecast close %s " % L.money(roundi(forecast.close))),"the forecast close is rounded the way the card above it is")
 	check(text.contains("EARNED (invoiced on delivery): %s on 1 invoice(s)" % L.money(int(forecast.earned))) and text.contains("awaiting payment"),"earned revenue is the invoice raised on delivery")
-	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at minute %d" % [L.money(int(first.price)),int(first.payment_due)]),"receipts are kept apart, one scheduled")
+	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at %s" % [L.money(int(first.price)),L.clock(int(first.payment_due))]),"receipts are kept apart, one scheduled")
 	check(text.contains("UPCOMING PAYMENTS") and text.contains("payroll ") and text.contains("carrying ") and text.contains("service "),"upcoming payments: payroll, carrying and the planned service")
-	check(not forecast.shortage.is_empty() and text.contains("Cash shortage at minute %d" % forecast.shortage.minute),"the shortage names its minute")
-	check(text.contains(forecast.shortage.cause),"the shortage names its cause: "+forecast.shortage.cause)
+	check(not forecast.shortage.is_empty() and text.contains("Cash shortage at "+L.clock(int(forecast.shortage.minute))),"the shortage names its minute")
+	check(text.contains(L.dynamic(forecast.shortage.cause)),"the shortage names its cause: "+forecast.shortage.cause)
 	check(text.contains("AVAILABLE ACTIONS") and text.contains("Request the one-time"),"the available actions are listed")
 	dynamic.append(forecast.shortage.text)
 	for action in forecast.shortage.actions: dynamic.append(action.text)
@@ -307,16 +307,16 @@ func capital(game) -> void:
 	check(header(game)=="CAPITAL PLAN" and text.contains("Budget: %s cash" % L.money(4000)),"the plan is under the cash budget")
 	for row in rows:
 		check(text.contains(row.label+" · "+row.spend+" · "+L.money(int(row.cash_now))+" now, "+L.money(int(row.per_shift))+" a shift · +%dm capacity" % row.capacity_minutes),"%s: spend, cash now and per shift, capacity" % row.id)
-		check(text.contains(row.resilience) and text.contains("protects "+row.protects) and text.contains("commissioning %dm" % row.commissioning.downtime),"%s: resilience, commissioning and promise" % row.id)
+		check(text.contains(row.resilience) and text.contains("protects "+L.dynamic(row.protects)) and text.contains("commissioning %dm" % row.commissioning.downtime),"%s: resilience, commissioning and promise" % row.id)
 		check(text.contains(L.money(int(row.hits[0].amount))+" "+row.hits[0].type+" "+row.hits[0].when),"%s: when its cost hits" % row.id)
 		dynamic.append_array([row.label,row.resilience,row.protects]+row.commissioning.steps)
 	var compared: Dictionary=Capital.compare(model,"buy","lease",4000)
 	for line in compared.lines:
-		check(text.contains(line),"the comparison line: "+line)
+		check(text.contains(L.dynamic(line)),"the comparison line: "+line)
 		dynamic.append(line)
 	check(compared.crossover_shift>1 and text.contains("viable within the budget"),"two viable options with the crossover shift")
 	check(await click_link(game,"Compare repair and replace"),"another pair is compared by mouse")
-	check(page(game).contains(Capital.compare(model,"repair","replace",4000).lines[0]),"repair and replace side by side")
+	check(page(game).contains(L.dynamic(Capital.compare(model,"repair","replace",4000).lines[0])),"repair and replace side by side")
 	check(await click_link(game,"Plan a commissioning project: buy"),"a buy project is planned by mouse")
 	var project: Dictionary=Capital.find(model,"CP-001")
 	check(not project.is_empty() and project.state=="planned" and not project.owner.is_empty(),"CP-001 is planned with an owner")
@@ -389,7 +389,7 @@ func daily(game) -> void:
 	check(header(game)=="DAILY MANAGEMENT" and text.contains("AT RISK: Order %02d" % (int(plan.at_risk.id)+1)),"the order at risk")
 	check(text.contains("absent "+model.s.workers[3].name),"an absence shows in staffing")
 	for option in plan.options:
-		check(text.contains("  %s · cost %s · coverage " % [option.kind,L.money(int(option.cost))]) and text.contains(option.note),"MF-030 %s: cost, coverage and consequences" % option.kind)
+		check(text.contains("  %s · cost %s · coverage " % [option.kind,L.money(int(option.cost))]) and text.contains(L.dynamic(option.note)),"MF-030 %s: cost, coverage and consequences" % option.kind)
 		dynamic.append(option.note)
 	check(await click_link(game,"Set delegation limit to "),"the delegation limit is set by mouse")
 	check(Daily.limit(model)==1500,"the limit moves to $1,500")
@@ -415,7 +415,7 @@ func daily(game) -> void:
 	model=game.model
 	await open_business_desk(game)
 	check(await click_link(game,"Balanced review"),"the balanced review opens by mouse")
-	check(page(game).contains("Baseline (minute 0)") and page(game).contains("No utilisation gain"),"the shift-opening baseline")
+	check(page(game).contains("Baseline (08:00)") and page(game).contains("No utilisation gain"),"the shift-opening baseline")
 	model.s.cap=24
 	for minute in 30: model.tick()
 	game.finance_surface.show_review()

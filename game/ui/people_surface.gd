@@ -425,7 +425,7 @@ func override(option: Dictionary) -> String:
 func case_line(record: Dictionary) -> String:
 	var subject: String=L.dynamic(Delegation.case_subject(model(),record).trim_prefix(" · "))
 	var owner: String=role_title(record.owner)+("" if record.owner==record.original_owner else " "+L.f("(was %s)",role_title(record.original_owner)))
-	var steps: String=" → ".join(record.sequence.map(func(entry): return L.f("%s %d (%s)",[L.t(entry.step),int(entry.minute),L.dynamic(str(entry.by))])))
+	var steps: String=" → ".join(record.sequence.map(func(entry): return L.f("%s %s (%s)",[L.t(entry.step),L.clock(int(entry.minute)),L.dynamic(str(entry.by))])))
 	var line: String=L.f("%s · %s%s · minute %d · owner %s · %s",[record.id,L.t(record.kind),(" · "+subject) if not subject.is_empty() else "",int(record.minute),owner,L.t(record.state)])
 	if not steps.is_empty(): line+=" · "+steps
 	if record.has("resume_condition"): line+=" · "+L.f("resumed: %s",L.dynamic(str(record.resume_condition)))
@@ -1165,7 +1165,7 @@ func money_and_orders(lines: Array) -> void:
 		var held: String=L.t("no one holding it")
 		for worker in s.workers:
 			if int(worker.job)==index: held=L.f("held by %s",worker.name)
-		lines.append("  "+L.f("Order %02d · %s · %s · due %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
+		lines.append("  "+L.f("Order %02d · %s · %s · due minute %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
 	if open.size()>MAX_REPORT_ORDERS: lines.append("  "+L.f("and %d more",open.size()-MAX_REPORT_ORDERS))
 
 ## Follow the actual owner sprite path, then take a fresh observation on arrival.

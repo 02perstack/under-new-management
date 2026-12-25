@@ -75,7 +75,7 @@ var inspected_order: int=-1  ## #325: the order the shared inspector card shows,
 var build_kind = -1
 var moving = false
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
-const FLOOR_LEGENDS=["","Dashed to pickup · solid while carrying", "Finished batches waiting at each machine · point at one for more", "Held and reworked batches show labelled markers", "Belts, aisles, internal dispatch and rack occupancy","Utility points, machine ports, order fit and area occupancy"]
+const FLOOR_LEGENDS=["","The walk each person still has · dashed to pick up, solid while carrying", "Finished batches that wait at each machine, and the room for them · point at one for more", "Held and reworked batches show labelled markers", "Batches that wait to be carried · belts, aisles, carts and racks","Utility points, and which open orders fit each machine · red is a problem, gold is unknown"]
 var floor_view: int=0
 var overlay_picker: OptionButton
 var overlay_legend: Label
@@ -241,6 +241,7 @@ var business_scroll: ScrollContainer
 var business_text: Label
 var next_difficulty: int=1
 var next_company: String=""
+var names_kept: Array=[]  # the shop whose typed names localization.gd holds
 var next_sign: int=0
 var difficulty_button: Button
 ## Buttons whose text carries locale money or a changing value: [button, Callable returning the text, optional tooltip Callable].
@@ -417,7 +418,7 @@ func _ready() -> void:
 	layout_floor_toolbar()  # #309: place the guide and case cards made after the first layout
 	if DisplayServer.get_name()!="headless" and "--qa" not in OS.get_cmdline_user_args():
 		shell.open_start()
-	set_status("Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.")
+	set_status("Welcome to First Shift. Press Run to observe, or save a Ghost before changing the layout.")
 	Scorm.launch(start_workplace_case,func(): return model,set_status,open_hazard_lesson) # #145: a learning package opens its case
 	if "--qa" in OS.get_cmdline_user_args():
 		for i in range(60): model.tick()
@@ -520,8 +521,8 @@ const TOOL_HELP={
 	"Products":"Open product recipes, routings and which orders use them.",
 	"Shift plan":"Plan the shift: priorities, staffing and what to watch.",
 	"Business":"Contracts, trust, purchasing and the campaign for this site.",
-	"Review":"Read the shift report: on-time orders, cash and what to learn.",
-	"Fork baseline":"Copy the factory as a Ghost baseline, change your plan, then compare the same shift.",
+	"Shift report":"Read the shift report: on-time orders, cash and what to learn.",
+	"Save a Ghost":"Save the factory as a Ghost, change your plan, then compare the same shift.",
 	"Shift priorities":"List overdue orders, shortages and queues in the order to fix them.",
 	"Priorities":"List overdue orders, shortages and queues in the order to fix them.",
 	"Clearance":"Show the clear space around each machine on the floor.",
@@ -715,7 +716,7 @@ func make_toolbar() -> void:
 	floor_brand.tooltip_text="Under New Management: A Matter of Process"
 	floor_brand.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	mode_button=button_at("Enter Build",Rect2(250,32,108,42),func(): placement_tool.set_build_mode(not build_mode))
-	play_button=button_at("Run  [Space]",Rect2(368,32,134,42),toggle_run,true)
+	play_button=button_at("Run  [Space]",Rect2(368,32,134,42),press_run,true)
 	order_button=button_at("Choose order",Rect2(228,32,134,42),func(): casual_mode.open_casual_orders())
 	speed_picker=OptionButton.new()
 	speed_picker.position=Vector2(512,32)
@@ -731,8 +732,8 @@ func make_toolbar() -> void:
 			hud_panels.open_people(hud_panels.first_crew_issue())
 	)
 	optional_toolbar.append(button_at("Business",Rect2(946,32,108,42),hud_panels.open_business))
-	optional_toolbar.append(button_at("Review",Rect2(1064,32,103,42),report_dialogs.show_report))
-	optional_toolbar.append(button_at("Fork baseline",Rect2(1177,32,120,42),fork_baseline))
+	optional_toolbar.append(button_at("Shift report",Rect2(1064,32,103,42),report_dialogs.show_report))
+	optional_toolbar.append(button_at("Save a Ghost",Rect2(1177,32,120,42),fork_baseline))
 	game_menu=MenuButton.new()
 	game_menu.text="Menu"
 	game_menu.focus_mode=Control.FOCUS_ALL
@@ -829,7 +830,7 @@ func make_drawers() -> void:
 ## Floor captions, build tools and the status line.
 func make_floor_labels() -> void:
 	metrics=label_at("",Vector2(320,110),Vector2(790,48),20)
-	compare=label_at("GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.",Vector2(320,166),Vector2(790,64),14,TEAL)
+	compare=label_at("GHOST MODE   /   Save a Ghost, change your plan, compare the same shift.",Vector2(320,166),Vector2(790,64),14,TEAL)
 	floor_caption=label_at("PRODUCTION FLOOR 01",Vector2(320,216),Vector2(230,22),12,MUTED)
 	simple_prompt=label_at("",Vector2(560,216),Vector2(550,22),13,TEAL)
 	simple_prompt.hide()
@@ -1159,7 +1160,6 @@ func business_action(method: String) -> void:
 	report_action(Callable(model,method))
 	if model.s.business.shift!=previous_shift:
 		run_started=Time.get_datetime_string_from_system()
-		reset_speed()
 		ghost=model.copy_model()
 		ghost_taken_at=0
 		opening_shift=model.s.duplicate(true)
@@ -1177,7 +1177,9 @@ func business_action(method: String) -> void:
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 		if model.s.business.sector>previous_sector or model.s.business.get("chapters",{}).get("current",{}).get("kind","")!=previous_chapter or (not were_leaving and model.s.business.get("demand_level","")=="leaving"): CampaignProgressUI.show_brief(self)
 	refresh()
-	if model.s.business.shift!=previous_shift: point_at_repair()
+	if model.s.business.shift==previous_shift: return
+	if model.s.business.shift==2: set_status((ShiftProblemCard.today(model)+" "+L.f("Looking for something? Press %s and type what you want to do.",OS.get_keycode_string(shell.shortcut("find")))).strip_edges()) # G-225
+	point_at_repair()
 
 ## A broken machine stays down until somebody presses Repair, so a new shift and the arrival of a spare part open its card.
 ## At a new shift this comes after refresh(), which announces the goal on the same line.
@@ -1291,6 +1293,11 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 	queue_redraw()
 
 func refresh() -> void:
+	L.today=int(model.calendar_snapshot().day)-1
+	var named: Array=[model.get_instance_id(),model.s.jobs.size(),model.s.workers.size()]
+	if named!=names_kept:
+		names_kept=named
+		L.keep_typed([str(model.s.get("business",{}).get("company","")),str(model.s.get("workplace",{}).get("name",""))]+(model.s.jobs+model.s.workers).map(func(item): return str(item.name)))
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
 	var next_order: int=next_scheduled_order()
@@ -1351,7 +1358,7 @@ func refresh() -> void:
 	elif running: play_button.tooltip_text=L.t("Pause the shift clock so you can plan while no time passes.")
 	else: play_button.tooltip_text=L.t("Start the shift clock so the crew and machines begin working.")
 	if session_ended(): # #62: the clock cannot run again, and the button already opens the report
-		play_button.text="%s  [%s]" % [L.t("Review"),L.t(OS.get_keycode_string(shell.shortcut("run")))]
+		play_button.text="%s  [%s]" % [L.t("Report"),L.t(OS.get_keycode_string(shell.shortcut("run")))]
 		play_button.tooltip_text=L.t("Read the shift report: on-time orders, cash and what to learn.")
 	cap_button.text=L.f("WIP limit: %d",model.s.cap)
 	cap_button.tooltip_text=L.t("Most batches released to the floor at once. Click to step the limit up.")+"\n"+ConceptIndex.label("wip")
@@ -1363,7 +1370,7 @@ func refresh() -> void:
 	metrics.text=L.f("%s %02d:%02d    |    %s cash    |    %d %s   ·   %d open",[L.weekday_short(str(clock.weekday)),clock.hour,clock.minute,L.money(int(model.s.cash)),model.s.completed,completion_label,model.open_orders()])
 	if ghost!=null:
 		compare.text=L.f("GHOST · SAME %dm    Shipped %d vs %d  •  Late %d vs %d\nPlan vs Ghost  •  Cash %s  •  Travel %d vs %d tiles",[model.s.minute,model.s.completed,ghost.s.completed,model.s.late,ghost.s.late,L.signed_money(int(model.s.cash-ghost.s.cash)),model.s.travel,ghost.s.travel])
-	else: compare.text=L.t("GHOST MODE   /   Fork a baseline, change your plan, compare the same shift.")
+	else: compare.text=L.t("GHOST MODE   /   Save a Ghost, change your plan, compare the same shift.")
 	if model.s.get("casual_factory",false) and ghost==null:
 		compare.text=L.f("Casual Factory · Shift %d · %d total shipped",[model.s.business.shift,model.s.completed])
 	var tile_cm: int=model.s.get("site",{}).get("tile_cm",0)
@@ -1658,6 +1665,9 @@ func missing_stations() -> Array[String]:
 
 func toggle_run() -> void:
 	advance_until=-1
+	if not running and shell.holds_clock():
+		refuse("Move Assembly first, then press Run. To play without the lesson, press Close tutorial.")
+		return
 	# An empty campaign floor runs a whole shift with nothing to do: send the player to Build once, then honour a second Run.
 	if not running and not empty_floor_warned and model.is_campaign() and model.s.stations.is_empty() and not session_ended():
 		empty_floor_warned=true
@@ -1703,6 +1713,14 @@ func reset_speed() -> void:
 func show_pause_notice(message: String) -> void:
 	set_status(message)
 	pause_notice=status.text
+	stopped_itself_ms=Time.get_ticks_msec()
+
+const RUN_GUARD_MS=500
+var stopped_itself_ms: int=-RUN_GUARD_MS
+
+## Run by hand. A press meant to stop the clock can land just after it stopped by itself, and must not start it again.
+func press_run() -> void:
+	if running or Time.get_ticks_msec()-stopped_itself_ms>=RUN_GUARD_MS: toggle_run()
 
 func clear_pause_notice() -> void:
 	if not pause_notice.is_empty() and status.text==pause_notice: status.text=""
@@ -1725,16 +1743,23 @@ func pause_reason(before: Dictionary) -> String:
 	for kind in changed:
 		# A skip is for waiting with no decision in it: a hazard or a missed deadline always ends it.
 		var skipped_over: bool=advance_until>=0 and kind!="commitments"
-		if not decision_seen or skipped_over or (kind=="critical" and first_breakdown(before)) or bool(shell.settings.get_value("time","critical" if kind=="holds" else kind,false)):
+		# G-109: a stop the player has switched off stays off; one never touched happens the first time (#429).
+		var setting: String="critical" if kind=="holds" else kind
+		var chosen: bool=shell.settings.has_section_key("time",setting)
+		var first_time: bool=not decision_seen or (kind=="critical" and first_breakdown(before))
+		if skipped_over or (bool(shell.settings.get_value("time",setting,false)) if chosen else first_time):
 			decision_seen=true
 			var more: Array=[report_dialogs.Insights.arrived_late(model) if kind=="deadlines" else "",overdue_reason(before,now)].filter(func(part): return part!="")
 			return PAUSE_MESSAGES[kind] if more.is_empty() else L.t(PAUSE_MESSAGES[kind])+" "+" ".join(more)
 	return overdue_reason(before,now)
 
 ## Owner decision on #429: only by choice, and then once, in the minute after an order's promise. An order that
-## arrives with its promise already past does not stop the clock.
+## arrives with its promise already past does not stop the clock. In a challenge, a player who has not chosen gets one
+## stop, at the first missed promise (G-055): six can fail within seconds at 4x.
 func overdue_reason(before: Dictionary, now: Dictionary) -> String:
-	if not bool(shell.settings.get_value("time","overdue",false)): return ""
+	if shell.settings.has_section_key("time","overdue"):
+		if not bool(shell.settings.get_value("time","overdue",false)): return ""
+	elif not model.is_workplace() or model.s.jobs.any(func(job): return not job.has("component_for") and job.status not in ["Scheduled","Consumed"] and (int(job.finished)>int(job.due) if job.status=="Delivered" else int(job.due)<int(before.minute))): return ""
 	var orders: PackedStringArray=[]
 	for job in model.live_jobs():
 		if int(job.due)<int(before.minute) or int(job.due)>=int(now.minute): continue
@@ -1751,12 +1776,12 @@ func set_speed(value: int) -> void:
 ## #430: a recorded baseline is replaced only after the player agrees; the first capture needs no question.
 func fork_baseline(confirmed: bool=false) -> void:
 	if ghost!=null and ghost.s.minute>0 and not confirmed:
-		shell.confirm_discard(L.f("Replace the saved baseline (minute %d) with minute %d?",[ghost.s.minute,model.s.minute]),fork_baseline.bind(true))
+		shell.confirm_discard(L.f("Replace the Ghost from minute %d with one from minute %d?",[ghost.s.minute,model.s.minute]),fork_baseline.bind(true))
 		return
 	experiment_result={}
 	ghost=model.copy_model()
 	ghost_taken_at=model.s.minute
-	set_status(L.f("Baseline captured at %dm. Change your factory; the baseline keeps its original layout and policy.",model.s.minute))
+	set_status(L.f("Ghost saved at %dm. Change your factory; the Ghost keeps its original layout and rules.",model.s.minute))
 	refresh()
 
 func begin_build(kind: int) -> void: placement_tool.begin_build(kind)
@@ -1857,7 +1882,7 @@ func reset_shift(friday: bool) -> void:
 	if friday:
 		model.start_friday()
 		ghost=model.copy_model()
-		set_status("Friday Rush is paused at minute 24. Baseline captured. Expect the rush order at minute 42.")
+		set_status("Friday Rush is paused at 08:24. The Ghost is saved. Expect the rush order at 08:42.")
 	else:
 		set_status("Fresh shift. Eight orders, four workers, three shared processes.")
 	refresh()
@@ -2284,7 +2309,7 @@ func restore_save_data(data: Dictionary) -> void:
 	accumulator=0
 	reset_time_controls()
 	placement_tool.set_build_mode(false,false)
-	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and baseline restored. Paused for review.")
+	set_status("Recovered the previous save from backup. Paused for review." if data.get("recovered",false) else "Shift and Ghost restored. Paused for review.")
 	shell.restore_guide(data.get("guide_progress",{}))
 	refresh()
 
@@ -2335,6 +2360,19 @@ func pause_for_minimised() -> void:
 	save_game(3)
 	refresh()
 	show_pause_notice("The shift paused because the window was minimised.")
+	stopped_itself_ms=-RUN_GUARD_MS # nobody pressed to stop it, so the next Run is meant
+
+## G-027: the first lesson has no ledger to open, so its costs rise from the floor as they are paid: the material when
+## orders are released, and the wages each half hour.
+func tell_costs(since: int) -> void:
+	if model.s.get("workshop_guide",{}).get("kind","")!="first_shift": return
+	var material: int=0
+	for job in model.s.jobs:
+		if int(job.started)>since: material+=int(job.material)
+	var costs: Array=[]
+	if material>0: costs.append([model.receiving_cell(),"Materials -%s",material])
+	if int(model.s.minute)/30>since/30: costs.append([model.cell_vec(model.s.workers[0].cell),"Wages -%s",int(model.wage_per_minute()*30)])
+	for cost in costs: cost_pops.append({"cell":cost[0],"text":L.f(cost[1],L.money(cost[2])),"at":Time.get_ticks_msec()+1500}) # stands still first, so it can be read
 
 func _process(delta) -> void:
 	floor_signals.watch_frame()
@@ -2364,6 +2402,7 @@ func _process(delta) -> void:
 		var cells_before: Dictionary=MotionArt.job_cells(model)
 		var ticks=0
 		var began: int=Time.get_ticks_usec()
+		var minute_before: int=model.s.minute
 		# One autosave per frame: several triggers can land in the same minute, and each save parses two files.
 		var autosave_due: bool=false
 		while accumulator>=SECONDS_PER_TICK and ticks<MAX_TICKS_PER_FRAME:
@@ -2379,7 +2418,7 @@ func _process(delta) -> void:
 			if not adoption.is_empty() and model.s.minute==adoption.review_at:
 				adoption.observed_on_time=model.on_time()
 				adoption.observed_cash=int(model.s.cash)
-				model.log_event("Adopted plan reached its scheduled review. Open Review to compare with the trial.")
+				model.log_event("Adopted plan reached its scheduled review. Open the shift report to compare with the trial.")
 				autosave_due=true
 			if model.s.get("casual_factory",false): casual_mode.advance_casual_maintenance()
 			var workshop_checkpoint: bool=workshop_guide.after_tick()
@@ -2444,6 +2483,7 @@ func _process(delta) -> void:
 			if workshop_checkpoint:
 				workshop_audio.play_cue("complete")
 				break
+		tell_costs(minute_before)
 		# Time the budget could not simulate is dropped, not owed.
 		if paced: accumulator=minf(accumulator,MAX_TICKS_PER_FRAME*SECONDS_PER_TICK)
 		MotionArt.record_handoffs(cells_before,model,Time.get_ticks_msec()/1000.0,handoffs)
@@ -2696,7 +2736,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Workplace scenario loaded: %s",L.t(model.s.workplace.name)))
+	set_status(L.f("Welcome to %s.",L.t(model.s.workplace.name)))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""

@@ -68,7 +68,7 @@ func run() -> void:
 		model.tick()
 		if not model.within_worker_calendar(model.s.workers[0]): present.append(int(model.s.minute))
 	check(present==range(30,45),"the person is away for exactly the authored 15 minutes: %s" % str(present))
-	check(model.s.events.any(func(event): return str(event).contains("unavailable after a scripted incident")),"the floor log records the absence")
+	check(model.s.events.any(func(event): return str(event).contains("unavailable after an incident")),"the floor log records the absence")
 	check(model.state_problem().is_empty(),"the played state stays valid")
 	check(model.copy_model().s.sandbox_goal.target==75,"the objective survives a copy of the state")
 

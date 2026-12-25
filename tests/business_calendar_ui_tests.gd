@@ -91,7 +91,7 @@ func run() -> void:
 			schedule.pressed.emit()
 			var planned: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Plan preventive service")[0]
 			var start: SpinBox=planned.find_children("*","SpinBox",true,false)[0]
-			start.value=230
+			start.value=230-game.model.s.minute
 			planned.confirmed.emit()
 			await process_frame
 			assert(game.model.s.stations[station].planned_service==230)

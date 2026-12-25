@@ -128,7 +128,9 @@ var guide_goal: Label
 var guide_text: Label
 var guide_replay: Button
 var guide_prediction: Button
-var guide_baseline: Button
+var guide_compare: Button
+var guide_take: Button
+var guide_refuse: Button
 var guided_model
 var guide_step: int=-1
 var guide_edit_minute: int=-1
@@ -898,6 +900,9 @@ func start_guide() -> void:
 	game.reset_shift(false)
 	game.model.set_due_dates(GUIDE_DUES)
 	game.workshop_guide.activate_first_shift()
+	# G-021: the Ghost is taken without a step of its own. The player meets it at the first comparison.
+	game.ghost=game.model.copy_model()
+	game.ghost_taken_at=0
 	guided_model=game.model
 	guide_edit_minute=-1
 	guide_step=0
@@ -920,16 +925,22 @@ func make_guide_card() -> void:
 	guide_text.custom_minimum_size.x=240
 	guide_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(guide_text)
-	var follow=Button.new()
-	follow.name="GuideFollowOrder"
-	follow.text="Follow my first order"
-	follow.pressed.connect(func(): game.inspect_order(0))
-	content.add_child(follow)
-	guide_baseline=Button.new()
-	guide_baseline.text="Save a copy to compare against"
-	guide_baseline.theme_type_variation="AccentButton"
-	guide_baseline.pressed.connect(func(): game.fork_baseline())
-	content.add_child(guide_baseline)
+	guide_compare=Button.new()
+	guide_compare.name="GuideCompare"
+	guide_compare.text="Compare the two results"
+	guide_compare.theme_type_variation="AccentButton"
+	guide_compare.pressed.connect(func(): game.show_report())
+	content.add_child(guide_compare)
+	guide_take=Button.new()
+	guide_take.name="GuideTakeOrder"
+	guide_take.text="Take the order"
+	guide_take.pressed.connect(func(): answer_extra_order(true))
+	content.add_child(guide_take)
+	guide_refuse=Button.new()
+	guide_refuse.name="GuideRefuseOrder"
+	guide_refuse.text="Say no"
+	guide_refuse.pressed.connect(func(): answer_extra_order(false))
+	content.add_child(guide_refuse)
 	guide_prediction=Button.new()
 	guide_prediction.text="Record a prediction"
 	guide_prediction.pressed.connect(func(): game.workshop_guide.open_first_shift_prediction())
@@ -975,21 +986,43 @@ func _process(_delta: float) -> void:
 		stop_guide()
 		return
 	if guide_step==0 and game.selected_station>=0: guide_step=1
-	if guide_step==1 and game.ghost!=null: guide_step=2
+	if game.ghost==null and guide_step<5: game.ghost=game.model.copy_model() # a save from before G-021 may hold none
+	if guide_step==1: guide_step=2
 	if guide_step>=2 and guide_step<5:
-		if game.ghost==null:
-			guide_step=1
+		var edit_minute=committed_guide_edit_minute()
+		if edit_minute<0:
+			guide_step=2
 			guide_edit_minute=-1
 		else:
-			var edit_minute=committed_guide_edit_minute()
-			if edit_minute<0:
-				guide_step=2
-				guide_edit_minute=-1
-			else:
-				guide_edit_minute=edit_minute
-				var watching: bool=guide_step==3
-				guide_step=4 if guide_comparison_ready() else 3
-				hold_guide(watching)
+			guide_edit_minute=edit_minute
+			var watching: bool=guide_step==3
+			guide_step=4 if guide_comparison_ready() else 3
+			hold_guide(watching)
+	update_guide()
+
+## The lesson compares two runs of the same shift, so the clock waits for the move that makes them differ. A machine that
+## is already busy cannot be moved either: a player who ran first was stuck there.
+func holds_clock() -> bool:
+	return guiding() and guide_step<3 and int(game.model.s.minute)==0
+
+## Why Assembly cannot be moved at this minute, for a guided shift that is already running.
+func assembly_busy() -> bool:
+	var index: int=game.foreman.station_index("Assembly")
+	return guide_step==2 and index>=0 and (not game.model.station_available(game.model.s.stations[index]) or game.model.station_output_count(index)>0)
+
+## G-024: the one unscripted choice of the first shift. The order pays well and can be on time, but as the shop
+## stands another promise is then late (8 of 9 kept). The Ghost never takes it.
+const EXTRA_ORDER={"due":265,"price":1400}
+
+func extra_order_open() -> bool:
+	return guide_step==5 and guided_model==game.model and int(game.model.s.minute)<EXTRA_ORDER.due-60 and game.model.s.jobs.size()==GUIDE_DUES.size() \
+		and not game.model.s.get("workshop_guide",{}).get("extra_refused",false)
+
+func answer_extra_order(take: bool) -> void:
+	if not extra_order_open(): return
+	var order: Dictionary=game.model.WorkshopGuideState.answer_extra_order(game.model,EXTRA_ORDER,take)
+	game.set_status(L.f("Order %02d is on the list, due by %s.",[order.id+1,game.model.clock_at(order.due)]) if take else L.t("You said no. The crew keeps to the orders it has."))
+	game.refresh()
 	update_guide()
 
 ## #1216: the watch step runs at 4× at most, and the run stops when there is a comparison to open.
@@ -1003,7 +1036,7 @@ func hold_guide(watching: bool) -> void:
 		game.running=false
 		game.advance_until=-1
 		game.accumulator=0.0
-		game.set_status("Paused: both plans have made the first enclosure. Open Business, then Review, to compare them.")
+		game.set_status("Paused: your first enclosure is assembled. Press Compare the two results on the card.")
 		game.refresh()
 
 func open_end_report() -> void:
@@ -1053,18 +1086,27 @@ func record_ghost_review() -> void:
 func shift_answer(template: String) -> String:
 	return L.f(template,[game.model.on_time(),game.ghost.on_time() if game.ghost!=null else 0])
 
+## The gain of the move in clock times: when the first enclosure left Assembly here and in the Ghost (T-003).
+func assembly_gain() -> String:
+	var mine: int=assembly_minute(game.model)
+	var theirs: int=assembly_minute(game.ghost)
+	var line: String=L.f("Your first enclosure left Assembly at %s. In the Ghost it left at %s.",[game.model.clock_at(mine),game.model.clock_at(theirs)])
+	return line+(" "+L.f("Your move saved %d minutes.",theirs-mine) if theirs>mine else "")
+
 func update_guide() -> void:
 	var instructions=[
-		"1 / 5   Look at a machine\nClick a machine on the floor to see how it is doing.",
-		"2 / 5   Save a copy\nSave a copy to compare against, so you can see what your change does.",
-		"3 / 5   Move a machine\nClick Assembly, press Relocate machine (the four-arrow icon), then pick the taped tile closer to Cutting.",
-		"4 / 5   Run both plans\nBoth plans are running. Watch the first enclosure move from Cutting through Assembly." if game.running
-			else "4 / 5   Run both plans\nPress Run and watch the first enclosure move from Cutting through Assembly.",
-		L.f("5 / 5   Compare the results\nBoth plans finished the first enclosure’s Assembly: at minute %d in your plan and minute %d in the copy you saved. The game calls that copy the Ghost. Open Business, then Review, for the full comparison.",[assembly_minute(game.model),assembly_minute(game.ghost)]),
-		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the saved copy kept %d. Press Review for the next step.") if game.report_dialogs.onward().get("earned",false)
+		"1 / 4   Look at a machine\nClick a machine on the floor to see how it is doing.",
+		"", # saving the copy by hand (G-021); the numbers stay, because saves hold them
+		"2 / 4   Move a machine\nAssembly is busy with an order and cannot move now. Press Run, and pause when it is free." if assembly_busy()
+			else "2 / 4   Move a machine\nClick Assembly, press Move, then pick the taped tile closer to Cutting.",
+		"3 / 4   Run the shift\nThe shift is running. Watch the first enclosure move from Cutting through Assembly." if game.running
+			else "3 / 4   Run the shift\nPress Run and watch the first enclosure move from Cutting through Assembly.",
+		L.t("4 / 4   Compare the results\nThe game also ran the shop as it was before your move. That copy is called the Ghost.")+" "+assembly_gain(),
+		(shift_answer("First Shift complete\nDid shorter travel improve delivery? You kept %d promises and the Ghost kept %d. Press Report for the next step.") if game.report_dialogs.onward().get("earned",false)
 			else "First Shift complete\nDid shorter travel improve delivery? Try another layout to see what changes.") if game.session_ended()
-			else "First Shift complete\nBoth plans are running to the end of the shift. The report then shows how many orders each delivered on time." if game.running
-			else "First Shift complete\nPress Run to finish the shift and see how many orders each plan delivers on time."
+			else L.f("Your call\nA customer asks for one more Field enclosure by %s. It pays %s. It may make another order late.",[game.model.clock_at(EXTRA_ORDER.due),L.money(EXTRA_ORDER.price)]) if extra_order_open()
+			else "Lesson done\nThe shift runs to its end. The report then shows how many orders you and the Ghost delivered on time." if game.running
+			else "Lesson done. Now finish the shift\nPress Run to see how many orders you and the Ghost deliver on time."
 	]
 	# #1218: a finished shift has no step left to ask for, after a run to the end or Continue.
 	var over: bool=guide_step<4 and game.session_ended()
@@ -1072,18 +1114,20 @@ func update_guide() -> void:
 	if guide_text.text!=text:
 		guide_text.text=text
 		guide_card.reset_size.call_deferred() # a shorter step gives the floor its room back
-	guide_baseline.visible=guide_step==1 and not over
+	guide_compare.visible=guide_step==4
+	guide_take.visible=extra_order_open() and not game.session_ended()
+	guide_refuse.visible=guide_take.visible
 	guide_prediction.visible=guide_step==2 and not over
 	guide_replay.visible=guide_step==5 or over
 	if guide_ticket[0]!=game.model or guide_ticket[1]!=guide_step:
 		guide_ticket=[game.model,guide_step]
 		game.hud.sync_goals()
-	guide_goal.text=L.f("Goal: all %d orders on time. So far: %d.",[GUIDE_DUES.size(),game.model.on_time()])
+	guide_goal.text=L.f("Goal: all %d orders on time.\nSo far: %d",[game.model.s.jobs.size(),game.model.on_time()])
 	game.hud.gate_guide()
 	var walking: bool=game.floor_3d!=null and game.floor_3d.walk_pad!=null and game.floor_3d.walk_pad.visible  # the card would lie on the walking buttons
 	guide_card.visible=not visible and not walking and game.active_drawer!="orders" and not game.report_panel.visible and not game.business_panel.visible
 
-const RUSH_BRIEF="Ren needs kits and Inspection cover for the control module due at minute 190. Can you also ship the guard batch, due at minute 217?"
+const RUSH_BRIEF="The control module is due at 11:10. It has no kits. Only one person, Ren, can run Assembly. Sam, who can inspect, is away from 09:05 to 09:30. Can you also ship the guard batch, due at 11:37?"
 
 func open_campaign() -> void:
 	show_page("campaign","Manufacturing district")
@@ -1412,7 +1456,9 @@ func open_display_settings() -> void:
 	)
 	add_settings_section("Pause the clock when")
 	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
-		add_action(L.f(choice[1],L.t("On" if settings.get_value("time",choice[0],false) else "Off")),func():
+		var state: String="First one in a challenge" if choice[0]=="overdue" else "First time only"
+		if settings.has_section_key("time",choice[0]): state="On" if settings.get_value("time",choice[0],false) else "Off"
+		add_action(L.f(choice[1],L.t(state)),func():
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
 	add_action("Restore display defaults",func():

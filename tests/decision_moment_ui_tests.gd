@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## #433 (ACC-2950..2954): from a new Casual Factory, through the real report button and dialog: mark a moment,
 ## try two choices, compare them, survive a restart, carry on with one version and undo that.
 
+const L=preload("res://game/ui/localization.gd")
 const Moment=preload("res://game/ui/decision_moment_ui.gd")
 const Replay=preload("res://game/sim/decision_replay.gd")
 var game
@@ -101,7 +102,7 @@ func run() -> void:
 	var words: String=shown()
 	for part in ["Starting conditions for both","First choice: Keep the current plan","Second choice: Limit work in progress to 2","Orders delivered","How chance is handled","What this cannot show"]:
 		expect(words.contains(part),"ACC-2951: the comparison shows "+part+": "+words)
-	expect(words.contains("first differed at minute") or words.contains("never differed") or words.contains("no logged event differed"),"ACC-2951: the comparison says when the runs first differed: "+words)
+	expect(words.contains("first differed at ") or words.contains("never differed") or words.contains("no logged event differed"),"ACC-2951: the comparison says when the runs first differed: "+words)
 
 	var record: Dictionary=Moment.read()
 	var first: String=Replay.branch(record.moment,"hold").identity
@@ -117,7 +118,7 @@ func run() -> void:
 	expect(Replay.identity(game.model.s)==second,"ACC-2952: the floor is now that version's result")
 	Moment.open(game)
 	await settle()
-	await press(screen(),"Undo carrying on: back to minute %d" % marked)
+	await press(screen(),"Undo carrying on: back to "+L.clock(marked))
 	expect(game.get_node("DecisionMomentQuestion").dialog_text.contains("What it costs"),"ACC-2953: undo states its cost")
 	await confirm()
 	expect(Replay.identity(game.model.s)==floor_before,"ACC-2953: undo puts the earlier floor back")
@@ -130,7 +131,7 @@ func run() -> void:
 		await confirm()
 	Moment.open(game)
 	await settle()
-	await press(screen(),"Undo carrying on: back to minute %d" % marked)
+	await press(screen(),"Undo carrying on: back to "+L.clock(marked))
 	await confirm()
 	expect(Replay.identity(game.model.s)==floor_before,"ACC-2953: undo after carrying on with both versions returns to the player's own floor")
 

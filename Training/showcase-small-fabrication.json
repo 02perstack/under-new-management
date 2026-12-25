@@ -242,7 +242,7 @@
         "direction": "in"
       },
       {
-        "name": "Despatch door",
+        "name": "Dispatch door",
         "cell": [
           14,
           6

@@ -82,7 +82,7 @@ func run_shift(game) -> void:
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 40:
 		if game.session_ended(): break
-		if not game.running: game.play_button.pressed.emit() # the clock stops once when the money runs out (G-104)
+		if not game.running: game.toggle_run() # the clock stops once when the money runs out (G-104)
 		game._process(game.SECONDS_PER_TICK)
 	assert(game.session_ended())
 

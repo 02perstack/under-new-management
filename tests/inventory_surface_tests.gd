@@ -213,7 +213,7 @@ func purchase_lines(game, surface) -> void:
 		await settle(1)
 	var text: String=page(game)
 	check(text.contains("PO 1 BRKT rev 1: 60 usable, 10 held, 30 outstanding of 100 ordered."),"60 usable, 10 held, 30 outstanding:\n"+text)
-	check(text.contains("Feeds Order 01 (Panel batch, due 85), Order 02 (Precision enclosure, due 125)"),"the supplier line links the live jobs it feeds")
+	check(text.contains("Feeds Order 01 (Panel batch, due 09:25), Order 02 (Precision enclosure, due 10:05)"),"the supplier line links the live jobs it feeds")
 	check(text.contains("cash committed $400, received $280, held $40, outstanding $120"),"and the cash committed, held and outstanding")
 	check(text.contains("Flags: early, partial"),"the early, partial delivery is flagged")
 	proved.append("ACC-201 100/70/10 → 60 usable, 10 held, 30 outstanding with jobs and cash")
@@ -338,7 +338,7 @@ func shortages(game, surface) -> void:
 	var kinds: Array=job1[0].options.map(func(option): return option.kind)
 	check(kinds.has("expedite") and kinds.has("substitute") and kinds.has("adjust_plan") and kinds.has("later_promise"),"expedite, substitute, adjust plan and later promise are offered: "+str(kinds))
 	check(page(game).contains(L.dynamic(job1[0].text)),"the affected order is visible on the ledger")
-	for option in job1[0].options: check(link_texts(game).has(L.show("Order 01: "+option.text)),"choice link: "+option.text)
+	for option in job1[0].options: check(link_texts(game).has(L.dynamic("Order 01: "+option.text)),"choice link: "+option.text)
 	# Service risk: BRKT@1's reorder arrives after Northside's 240-minute lead, too late for both jobs.
 	var risk: Dictionary=surface.reorder_advice("BRKT@1")
 	check(not risk.is_empty() and risk.at_risk==["Job 1","Job 2"] and risk.text.contains("service risk: Order 01, Order 02 short before it arrives"),"the reorder names the orders at risk before it arrives: "+str(risk))
@@ -346,10 +346,10 @@ func shortages(game, surface) -> void:
 	var cover: int=-1
 	for option in job1[0].options:
 		if option.kind=="adjust_plan": cover=int(option.start_after)
-	check(press(game,"Order 01: Adjust the plan: start after minute %d when supply arrives." % cover) and status(game)=="Order 01: plan adjusted to start after minute %d." % cover,"adjusting the plan is recorded: "+status(game))
+	check(press(game,"Order 01: Adjust the plan: start after %s when supply arrives." % L.clock(cover)) and status(game)=="Order 01: plan adjusted to start after %s." % L.clock(cover),"adjusting the plan is recorded: "+status(game))
 	await settle(1)
-	check(page(game).contains("SHORTAGE DECISIONS") and page(game).contains("Order 01: plan adjusted to start after minute %d." % cover),"the decision shows on the ledger")
-	check(press(game,"Order 01: Accept a later promise: minute %d." % cover) and int(game.model.s.jobs[0].due)==cover,"a later promise moves Order 01's due minute to %d: %s" % [cover,status(game)])
+	check(page(game).contains("SHORTAGE DECISIONS") and page(game).contains("Order 01: plan adjusted to start after %s." % L.clock(cover)),"the decision shows on the ledger")
+	check(press(game,"Order 01: Accept a later promise: %s." % L.clock(cover)) and int(game.model.s.jobs[0].due)==cover,"a later promise moves Order 01's due minute to %d: %s" % [cover,status(game)])
 	await settle(1)
 	check(surface.shortages("BRKT@1").any(func(row): return row.order=="Job 1" and int(row.due)==cover),"Job 1 is now planned against its later promise: "+str(surface.shortages("BRKT@1")))
 	# Substitute and expedite for Job 2.
@@ -362,7 +362,7 @@ func shortages(game, surface) -> void:
 	await settle(1)
 	var orders_before: int=book(game).orders.size()
 	var expedite: Array=surface.shortages("BRKT@1").filter(func(row): return row.order=="Job 2")[0].options.filter(func(option): return option.kind=="expedite")
-	check(not expedite.is_empty() and press(game,L.show("Order 02: "+expedite[0].text)) and book(game).orders.size()==orders_before+1 and book(game).orders.back().supplier=="Rapid Parts" and book(game).orders.back().jobs==["Job 2"] and int(book(game).orders.back().ordered)==missing,"expediting raises a purchase line from the faster supplier: "+status(game))
+	check(not expedite.is_empty() and press(game,L.dynamic("Order 02: "+expedite[0].text)) and book(game).orders.size()==orders_before+1 and book(game).orders.back().supplier=="Rapid Parts" and book(game).orders.back().jobs==["Job 2"] and int(book(game).orders.back().ordered)==missing,"expediting raises a purchase line from the faster supplier: "+status(game))
 	await settle(1)
 	check(not surface.shortages("BRKT@1").any(func(row): return row.order=="Job 2"),"the expedited line covers Job 2")
 	# An inaccurate count: Rack A holds fewer BRKT@2 than recorded, which shorts both substitute kits.
@@ -550,7 +550,7 @@ func timed_flow(game) -> void:
 	check(page(game).contains("Open batches (%d): %s" % [int(report.open_count),L.show(", ".join(report.open_ids))]) and page(game).contains("Every batch reconciles"),"the flow report names the open batches:\n"+page(game))
 	check(press(game,"Horizon: 30 min ago"),"horizon choice")
 	var earlier: Dictionary=surface.flow_report()
-	check(int(earlier.horizon)==int(game.model.s.minute)-30 and earlier.reconciled and page(game).contains("TIMED FLOW · horizon minute %d" % int(earlier.horizon)),"the chosen horizon reconciles too: "+str(earlier.get("text","")))
+	check(int(earlier.horizon)==int(game.model.s.minute)-30 and earlier.reconciled and page(game).contains("TIMED FLOW · horizon "+L.clock(int(earlier.horizon))),"the chosen horizon reconciles too: "+str(earlier.get("text","")))
 	surface.set_horizon(0)
 	proved.append("ACC-209 timed flow with open batches reconciles at a chosen horizon")
 
@@ -578,6 +578,8 @@ func constraint(game) -> void:
 	s.workers[0].task="Processing"
 	s.workers[0].job=0
 	s.jobs[0].status="Assigned"
+	s.jobs[3].status="Waiting" # T-009: a constraint has work waiting for it
+	s.jobs[3].stage=0
 	s.stations[1].blocked_job=1
 	s.jobs[2].status="Waiting"
 	s.jobs[2].stage=2
@@ -597,7 +599,7 @@ func constraint(game) -> void:
 	check(game.inspector.text.contains("CONSTRAINT · limited processing capacity") and game.inspector.tooltip_text.contains("busy 40 of 40 min"),"the inspector shows the constraint with its evidence: "+game.inspector.text)
 	game.selected_station=2
 	game.refresh()
-	check(game.inspector.text.contains("Cause · qualification shortage"),"and a symptom machine's own cause: "+game.inspector.text)
+	check(game.inspector.text.contains("nobody free can run Inspection"),"and a symptom machine's own cause: "+game.inspector.text)
 	surface.open_flow()
 	check(page(game).contains("Cutting is the constraint: limited processing capacity, busy 40 of 40 min.") and page(game).contains("Inspection: qualification shortage, no qualified operator 40 of 40 min. [busy 0 · starved 0 · blocked 0 · no qualified operator 40 of 40 min]") \
 		and page(game).contains("Assembly: blocked, output full 40 of 40 min.") and page(game).contains("Forming: starved, waiting for input 40 of 40 min."),"the report shows each machine's evidence:\n"+page(game))
@@ -606,6 +608,7 @@ func constraint(game) -> void:
 	s.workers[0].task="Available"
 	s.workers[0].job=-1
 	s.jobs[0].status="Backlog"
+	s.jobs[3].status="Backlog"
 	reset_samples(surface)
 	for minute in 40: surface.sample_stations()
 	check(surface.diagnosis().constraint.id=="Inspection" and surface.diagnosis().constraint.cause=="qualification","a qualification shortage is named as the constraint when it limits the floor")
@@ -709,7 +712,10 @@ func spanish(game) -> void:
 	for word in Ledger.ZONE_KINDS+["early","late","partial","over","wrong","damaged","short","open","issued","released","Release","Dispatch","Assignment",
 		"Inventory ledger","Dock appointments","Scheduling rules","Constraint and flow"]:
 		check(L.has_spanish(word),"no Spanish for "+word)
-	for text in messages: check(L.untranslated_parts(text).is_empty(),"model message without Spanish: %s %s" % [text,str(L.untranslated_parts(text))])
+	var clock:=RegEx.create_from_string("\\b\\d\\d:\\d\\d\\b") # shown texts have clock times, the tables have minutes
+	for shown in messages:
+		var text: String=clock.sub(shown,"minute 1",true)
+		check(L.untranslated_parts(text).is_empty(),"model message without Spanish: %s %s" % [text,str(L.untranslated_parts(text))])
 	L.select_locale("es")
 	surface.open_ledger()
 	check(page(game).contains("LIBRO DE INVENTARIO"),"the ledger reads in Spanish")

@@ -282,7 +282,7 @@ func desk_journey() -> void:
 	# Truck 2 is late: nobody starts loading in time.
 	check(desk.book("TRUCK",80,["LD-0002","LD-0004"]).begins_with("Booked SH-0002"),"truck 2 takes the rest of OA and the first of OB")
 	to_minute(host.model,78)
-	check(desk.start_loading("SH-0002")=="Shipment SH-0002 misses the pickup at minute 80: loading would finish at minute 82.","truck 2 is missed")
+	check(desk.start_loading("SH-0002")=="Shipment SH-0002 misses the pickup at 09:20: loading would finish at 09:22.","truck 2 is missed")
 	refused(host,func(): return desk.deliver("SH-0002","R. Diaz"),"Shipment SH-0002 is not in transit.")
 	refused(host,func(): return desk.release("SH-0002"),"Shipment SH-0002 is not loaded.")
 	to_minute(host.model,81)
@@ -325,7 +325,7 @@ func desk_journey() -> void:
 	check([int(panels.consumed),int(panels.blocked),int(panels.available)]==[11,1,0] and int(Ledger.balances(book,"guard-rail@1").available)==2,"twelve panels: eleven used, one rejected; two rails left: "+str(panels))
 	check(Ledger.reconcile(book).is_empty(),"every unit reconciles")
 	check(model.s.jobs.slice(0,3).all(func(job): return job.status=="Delivered" and int(job.started)<0),"the three floor orders closed without being made twice")
-	check(desk.money_lines("OA").size()==2 and desk.money_lines("OA")[0].ends_with("paid at minute 80 · statement reference order:0:SH-0001"),"the order page names its statement entries: "+str(desk.money_lines("OA")))
+	check(desk.money_lines("OA").size()==2 and desk.money_lines("OA")[0].ends_with("paid at 09:20 · statement reference order:0:SH-0001"),"the order page names its statement entries: "+str(desk.money_lines("OA")))
 	var no_loader: Dictionary=model.s.duplicate(true)
 	no_loader[LoadPlan.KEY].shipments[0].handler=99
 	check(LoadPlan.valid_state(model.s) and not LoadPlan.valid_state(no_loader),"a save whose truck was loaded by nobody on the crew is refused")
@@ -412,4 +412,4 @@ func held_lots_keep_their_order() -> void:
 	check(Desk.new(leaving).release("SH-0001").contains("departed") and Packaging.load_record(leaving.model.s[Packaging.KEY],"LD-0002").state=="departed","the good load leaves")
 	Ledger.lots_in_load(book,"LD-0001")[0].state="finished"
 	host.model.s.minute=81
-	check(desk.release("SH-0001")=="Shipment SH-0001 missed its pickup at minute 80." and desk.rebook("SH-0001","hold")=="SH-0001 rebooked: hold.","a loaded truck released too late can be booked again")
+	check(desk.release("SH-0001")=="Shipment SH-0001 missed its pickup at 09:20." and desk.rebook("SH-0001","hold")=="SH-0001 rebooked: hold.","a loaded truck released too late can be booked again")
