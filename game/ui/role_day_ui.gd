@@ -135,8 +135,8 @@ static func fold(parent: Control, game, body: String, title: String) -> void:
 ## A seen value in the player's language; a list of machines is translated name by name.
 static func seen(value: String) -> String:
 	if value.is_empty(): return "—"
-	var whole: String=L.dynamic(value)
-	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part)))
+	var whole: String=L.dynamic(value,true) # the day's own minutes, as its story tells them
+	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part,true)))
 
 ## A finished day goes to the learner record. A dilemma has no goals, so only that it was finished is kept.
 static func keep(game, id: String, picks: Array, dilemma: bool) -> void:
@@ -157,7 +157,7 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
 	game.session_panels.other_floor=true
 	game.session_panels.directory=true # the story first and as wide as the page, the choices under it
-	var told=func(title: String, entries: Array) -> String: return "" if entries.is_empty() else L.t(title)+"\n"+bullets(entries.map(func(line): return L.dynamic(str(line))))
+	var told=func(title: String, entries: Array) -> String: return "" if entries.is_empty() else L.t(title)+"\n"+bullets(entries.map(func(line): return L.dynamic(str(line),true)))
 	var lines: Array=[]
 	var before: int=0 if day.marks.is_empty() else int(day.marks[-1])
 	var latest: String=told.call("What happened",day.log.slice(before))
@@ -191,10 +191,10 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 		game.session_panels.report_header.text=RoleDay.text(role.title,spanish).to_upper()
 		lines.append(day.debrief) # the explanation is the lesson, so it comes before the list of what was picked (T-074)
 		if not dilemma: lines.append("\n".join(day.goals.map(func(goal): return L.f("Met: %s" if goal.met else "Not met: %s",[goal.text]))))
-		var course: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line)))] # each choice with what followed it: cause beside effect
+		var course: Array=["" if day.marks[0]==0 else "\n".join(day.log.slice(0,day.marks[0]).map(func(line): return "• "+L.dynamic(line,true)))] # each choice with what followed it: cause beside effect
 		for index in picks.size():
 			var news: Array=day.log.slice(day.marks[index],day.marks[index+1] if index+1<picks.size() else day.log.size())
-			course.append("\n".join([str(index+1)+". "+RoleDay.text(role.moments[index].options[picks[index]].text,spanish)]+news.map(func(line): return "   → "+L.dynamic(line))))
+			course.append("\n".join([str(index+1)+". "+RoleDay.text(role.moments[index].options[picks[index]].text,spanish)]+news.map(func(line): return "   → "+L.dynamic(line,true))))
 		lines.append("\n".join([L.t("Your choices, and what followed")]+course.filter(func(part): return not part.is_empty())))
 		# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 		if dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))

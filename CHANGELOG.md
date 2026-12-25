@@ -57,6 +57,17 @@ What will be in the next version. From here on, entries are grouped by version; 
 - In the site designer a smaller floor moves people inside and names them, a machine number off the floor is refused, Preflight lists all blockers, and an unfinished design can be saved.
 - A campaign you made yourself ends with its totals.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
+- The first shift shows one step at a time. It saves the Ghost for you, waits until you have moved Assembly, and says how many minutes the move saved. Then a customer asks for one more order, and you decide.
+- Moments are clock times everywhere: "due 11:10", not "due 190m".
+- One word for one thing: the saved copy is the Ghost, and the evening page is the shift report.
+- The Rush Order says its problem before you start, and stops the clock at the first missed promise. A stopped machine gives its cause and when it runs again, and offers only what will work.
+- Teaching somebody asks first and names the skill, the price and the time. The stock terminal says what the orders need and what is short.
+- A stop you switched off no longer happens. A click that crosses an automatic stop does not start the clock again, and the speed you chose stays for the next shift.
+- An order is at risk only when the forecast says so. **What is happening?** starts with what holds up most orders.
+- Every action on the machine card has a word under it. Tooltips open below the button.
+- The shift report shows one next step and keeps the rest under **More**. It counts promises the same way as the top bar.
+- **Lenses** has three groups, and each lens says what it marks. First person clears the view after three seconds, room walls go down with the others, lorries stay in the yard, and nights are dark.
+- OEE counts broken machines as lost availability. Finance and the Machine board name the same constraint, and a machine that nothing waits for is no longer called one.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

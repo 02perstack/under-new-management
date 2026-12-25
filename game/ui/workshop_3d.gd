@@ -170,7 +170,7 @@ func keep_focus() -> void:
 
 ## Runs the shift, or in a lesson starts and stops the model's movement.
 func toggle_run() -> void:
-	if lesson.is_empty(): main.toggle_run()
+	if lesson.is_empty(): main.press_run()
 	elif not run_button.disabled and run_button.visible:
 		movement.select(1 if str(showing.row.clip).is_empty() else 0)
 		movement.item_selected.emit(movement.selected)

@@ -82,7 +82,7 @@ func run() -> void:
 	await press(game,"Standard cost variances")
 	check(page(game).contains("No order has a frozen standard yet"),"the standard cost page starts empty")
 	await press(game,"Freeze the standard for order")
-	check(page(game).contains("standard frozen at minute 0, not delivered yet") and game.model.s.standard_costs.orders.size()==1,"freezing records a standard and the page lists it")
+	check(page(game).contains("standard frozen at 08:00, not delivered yet") and game.model.s.standard_costs.orders.size()==1,"freezing records a standard and the page lists it")
 	game.finance_surface.open_desk()
 	await settle()
 	await press(game,"Activity costing")
@@ -110,7 +110,7 @@ func run() -> void:
 	await settle()
 	check(page(game).contains("DATED PAYMENTS AND RECEIPTS") and page(game).contains("Wages and safety spending cannot be cut"),"the page lists dated items and the protected spending")
 	await press(game,"Defer planned service")
-	check(page(game).contains("Turnaround plan from minute"),"the chosen plan is shown with its low points")
+	check(page(game).contains("Turnaround plan from "),"the chosen plan is shown with its low points")
 	# Appraisal: approve, let time pass, review realised return from the ledger.
 	game.finance_surface.show_appraisal()
 	await settle()
@@ -124,7 +124,7 @@ func run() -> void:
 	await settle()
 	check(page(game).contains("Realised from the ledger, minutes"),"realised return is read from the ledger")
 	await press(game,"Review realised return")
-	check(page(game).contains("Review at minute"),"a dated review snapshot is shown")
+	check(page(game).contains("Review at "),"a dated review snapshot is shown")
 	check(page(game).contains("this project's own epoch"),"the return is shown for the project's own epoch")
 	# Investment portfolio (#1293): select, see the set, remove.
 	game.finance_surface.show_portfolio()

@@ -31,10 +31,15 @@ func run() -> void:
 	assert(game.shell.guide_goal.text.contains("8 orders on time"),game.shell.guide_goal.text)
 	game.shell.guide_step=4
 	hud.gate_guide()
-	assert(business.visible and hud.new_mark.visible and not game.crew_toggle.visible)
+	assert(not business.visible and not game.crew_toggle.visible)
+	# G-023, G-026: the crew and the orders come back when the lesson is done; the comparison tools after the shift.
+	game.shell.guide_step=5
+	hud.gate_guide()
+	assert(game.crew_toggle.visible and game.orders_toggle.visible and hud.crew_box.visible and not business.visible and not hud.overlay_box.visible and not hud.happening_button.visible)
+	assert(hud.rail.filter(func(button): return button.visible).map(func(button): return button.get_meta("tool"))==["Select","Machines"])
 	game.shell.stop_guide()
 	await process_frame
-	assert(game.crew_toggle.visible and game.orders_toggle.visible and not hud.new_mark.visible)
+	assert(game.crew_toggle.visible and game.orders_toggle.visible and business.visible)
 	assert(hud.rail.all(func(button): return button.visible) and not menu.is_item_disabled(menu.get_item_index(2)))
 	assert(game.replacing_actions.all(func(button): return button.visible))
 

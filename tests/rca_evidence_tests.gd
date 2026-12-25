@@ -74,7 +74,7 @@ func run() -> void:
 	check(floor_model.s.stations[0].broken and int(fault.order)==2 and fault.text.contains("failed after completing"),"the simulation itself logs the fault against order C")
 	floor_model.log_event("Unrelated: the saw was oiled.")
 	game.report_dialogs.show_shift_event_log()
-	press("Pin as evidence: minute 5, "+fault.text.left(20))
+	press("Pin as evidence: 08:05, "+fault.text.left(20))
 	press("Root-cause evidence")
 	press("Start an A3")
 	press("Add evidence")

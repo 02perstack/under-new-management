@@ -237,7 +237,7 @@ static func start_break(model, index: int) -> String:
 static func status(model, worker: Dictionary) -> String:
 	if worker.has("departed"): return "Left the company"
 	if model.window_active(worker.get("personal_leave",[])): return "Away · approved time off"
-	if model.worker_incident_active(worker): return "Unavailable · scripted incident"
+	if model.worker_incident_active(worker): return "Away after an incident"
 	if int(worker.get("shift_change_until",0))>model.s.minute: return "Changing for shift · %dm left" % (int(worker.shift_change_until)-model.s.minute)
 	if not model.roster_window_active(worker): return "Off shift"
 	if model.calendar_break_active(worker): return "Scheduled %s break" % model.calendar_break_type(worker)

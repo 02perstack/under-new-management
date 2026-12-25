@@ -15,7 +15,7 @@
   "stations": [
     {"name": "Primary cutter", "kind": 0, "x": 2, "y": 2},
     {"name": "Second cutter", "kind": 0, "x": 3, "y": 3},
-    {"name": "Assembly bench", "kind": 1, "x": 6, "y": 2, "outages": [[48, 64]]},
+    {"name": "Assembly bench", "kind": 1, "x": 6, "y": 2, "outages": [[48, 64]], "outage_cause": "its drive belt snapped"},
     {"name": "Inspection desk", "kind": 2, "x": 7, "y": 4}
   ],
   "orders": [

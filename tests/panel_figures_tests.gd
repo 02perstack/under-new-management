@@ -74,7 +74,7 @@ func run() -> void:
 	game.show_report()
 	await settle()
 	await figures(game.session_panels.report_totals,"unmatched clocks keep actuals only",3)
-	check(game.session_panels.comparison.get_child(1).text.contains("No matching baseline"),"explain the clock mismatch")
+	check(game.session_panels.comparison.get_child(1).text.contains("No matching Ghost"),"explain the clock mismatch")
 	for minute in 30: game.ghost.tick()
 	game.model.s.completed+=1
 	game.show_report()

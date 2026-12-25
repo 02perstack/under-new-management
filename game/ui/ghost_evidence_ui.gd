@@ -131,7 +131,7 @@ func show_evidence() -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("GHOST EVIDENCE")
 	if main.ghost==null:
-		main.report_text.text=L.t("Fork a Ghost baseline first. Ghost evidence compares your plan with the unchanged baseline over the same horizon.")
+		main.report_text.text=L.t("Save a Ghost first. Ghost evidence compares your plan with the unchanged Ghost over the same time.")
 		return
 	var ledger: Dictionary=Experiment.input_ledger(main.model,main.ghost,horizon())
 	var lines: Array[String]=[L.f("GHOST EVIDENCE · minute %d",int(main.model.s.minute)),L.dynamic(ledger.calibration)]

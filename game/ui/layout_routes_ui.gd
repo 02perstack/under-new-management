@@ -41,7 +41,7 @@ func open() -> void:
 ## ghost_evidence_ui-style page: one line and one jump link per link, largest difference first.
 func show_routes() -> String:
 	begin_page.call("MATERIAL ROUTES")
-	if ghost_of.call()==null: return L.t("Fork a Ghost baseline first. Material routes compare your layout with the unchanged Ghost layout over the same orders.")
+	if ghost_of.call()==null: return L.t("Save a Ghost first. Material routes compare your layout with the unchanged Ghost layout over the same orders.")
 	result=Traffic.compare_links(plan_of.call(),ghost_of.call(),horizon())
 	var lines: Array[String]=[L.f("MATERIAL ROUTES · your layout against the Ghost layout · next %d min",result.minutes)]
 	if result.links.is_empty(): lines.append(L.t("Neither layout has a belt or automated link, so material does not wait on a route."))

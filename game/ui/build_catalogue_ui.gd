@@ -1045,7 +1045,7 @@ func show_detail() -> void:
 	detail_panel.visible=not entry.is_empty()
 	planner_button.visible=not entry.is_empty() and not entry.has("machine")
 	compare_button.visible=not entry.is_empty() and entry.has("machine")
-	compare_label.text=compare_text(compare_ids,host.model)
+	compare_label.text=compare_text(compare_ids,host.model,host.inventory_surface.limit())
 	compare_label.visible=compare_ids.size()>=1
 	if entry.is_empty():
 		place_button.disabled=true
@@ -1314,7 +1314,7 @@ static func compare_rows(ids: Array) -> Array:
 				"ports":{"work_face":1,"output_buffer":int(machine.output_buffer)}})
 	return rows
 
-static func compare_text(ids: Array, model=null) -> String:
+static func compare_text(ids: Array, model=null, limit: Dictionary={}) -> String:
 	var lines: Array=[]
 	for row in compare_rows(ids):
 		lines.append(L.f("%s: %d min · %s · %s kW · 1 operator (tier %d) · %d × %d tiles · out %d",[
@@ -1323,7 +1323,7 @@ static func compare_text(ids: Array, model=null) -> String:
 		var machine: Dictionary=Catalogue.machines().filter(func(m): return str(m.id)==row.id).front()
 		lines[-1]+=" · "+L.f("%d clear tile(s) to service",int(machine.get("service_tiles",1)))
 		if model!=null:
-			var limit: Dictionary=Capital.constraint(model)
+			if limit.is_empty(): limit=Capital.constraint(model)
 			if not limit.is_empty():
 				lines[-1]+=" · "+(L.t("its stage is the bottleneck now: speed pays") if int(limit.kind)==int(machine.stage) else L.f("not the bottleneck now (%s is): extra speed waits",L.t(str(limit.stage))))
 	return "\n".join(lines)

@@ -17931,10 +17931,10 @@
   },
   {
     "id": "ACC-2801",
-    "description": "The next business shift and an adopted factory plan start paused at 1x, whatever speed was selected before (#429)",
+    "description": "The next business shift starts paused at the speed the player chose; an adopted factory plan starts paused at 1x (#429, G-039)",
     "release": "v1",
     "owner": "Time controls",
-    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x; tests/ghost_methods_tests.gd adopts a plan from 60x; both read 1x and paused.",
+    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x, which stays; tests/ghost_methods_tests.gd adopts a plan from 60x and reads 1x; both are paused.",
     "status": "implemented",
     "sources": [
       "game/main.gd",
@@ -29995,6 +29995,320 @@
     "tests": [
       "tests/player_campaign_tests.gd",
       "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5760",
+    "description": "The first shift teaches one step at a time: four numbered steps, one button each, the Ghost taken without asking, no Business page, and a lesson end that says the shift goes on (G-020, G-021, G-023, G-025, G-026, G-028). The clock waits for the move, so Assembly is never too busy to move when the lesson asks for it",
+    "acceptance": "guided_journey_tests.gd: Run before the move is refused with the reason, a click on Cutting leads to the move, and the card and the ticket agree after each step. shift_glance_tests.gd: the crew, orders and machine buttons come when the lesson is done, Business and the lenses after the shift.",
+    "release": "v1",
+    "owner": "Guidance",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/foreman_guide.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/job_ticket.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd",
+      "tests/guided_shift_tests.gd",
+      "tests/shift_glance_tests.gd",
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5761",
+    "description": "After the lesson the first shift asks one open question: take an extra order that pays well and may make another late, or refuse it (G-024)",
+    "acceptance": "guided_journey_tests.gd: the finished lesson offers the order once, both answers close the question, and the card then says what to press.",
+    "release": "v1",
+    "owner": "Guidance",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/sim/workshop_guide_state.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5762",
+    "description": "The first shift shows its costs on the floor as they are paid, and its comparison gives the minutes the move saved before the tiles walked (G-027, T-003)",
+    "acceptance": "guided_journey_tests.gd: the card and the mid-shift report give both times at Assembly and the gain. first_30_minutes_tests.gd: released material and each half hour of wages rise from the floor.",
+    "release": "v1",
+    "owner": "Guidance",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/workshop_guide.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/guided_journey_tests.gd",
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5763",
+    "description": "One word for one thing: the saved copy is the Ghost and the evening page is the shift report, and no screen shows marks or words from the program (G-022, G-032)",
+    "acceptance": "simple_mode_tests.gd and keyboard_journey_tests.gd find the buttons by the new words. caption_soundscape_tests.gd: every caption kind has a plain word. production_surface_tests.gd: machine states read as words.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/status_vocabulary.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/simple_mode_tests.gd",
+      "tests/caption_soundscape_tests.gd",
+      "tests/production_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5764",
+    "description": "A moment on the shift is written as a clock time in English and Spanish, with the weekday when it is another day; lengths of time stay in minutes (G-037)",
+    "acceptance": "localization_tests.gd and order_path_tests.gd: promises read as clock times. first_30_minutes_tests.gd: moments, ranges and other days convert, and lengths do not.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/operations_ui.gd"
+    ],
+    "tests": [
+      "tests/localization_tests.gd",
+      "tests/order_path_tests.gd",
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5765",
+    "description": "The Rush Order says its problem before the clock runs, and a stopped machine is explained by its workplace cause, with only the actions that would be accepted (G-050, G-052, T-004, T-006)",
+    "acceptance": "first_30_minutes_tests.gd rush_order(): the brief agrees with the case on the due time, the kits, the one person at Assembly and Sam's absence; the card names the snapped belt and when it runs again, and offers no cover that the game would refuse.",
+    "release": "v1",
+    "owner": "Scenarios",
+    "status": "implemented",
+    "sources": [
+      "Training/rush-order.json",
+      "game/sim/simulation.gd",
+      "game/sim/scenario_io.gd",
+      "game/sim/save_validation.gd",
+      "game/ui/investigation.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/rush_assessment_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5766",
+    "description": "Teaching a skill names the person, skill, price and time and asks first; the training table and its text use the same figures; the stock terminal says what the orders need and what is short (G-053, G-054, T-005)",
+    "acceptance": "first_30_minutes_tests.gd rush_order(): nothing is paid before the player agrees, the shortfall of kits is on the page, and the missing material is the marked button.",
+    "release": "v1",
+    "owner": "Resources",
+    "status": "implemented",
+    "sources": [
+      "game/ui/hud_panels.gd",
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/supervised_practice_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5767",
+    "description": "Automatic stops follow the player's choices: a stop switched off never happens, a challenge stops at its first missed promise, a click that crosses a stop does not start the clock, and the chosen speed stays for the next shift (G-039, G-055, G-108, G-109)",
+    "acceptance": "time_control_tests.gd: each kind switched off never pauses, not even the first. first_30_minutes_tests.gd: one stop at the first missed promise, half a second of guard after a stop, and the speed kept.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/time_control_tests.gd",
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5768",
+    "description": "An order is at risk only when something stops it or the forecast ends after its promise, and What is happening? starts with what holds up most open orders (G-029, G-038)",
+    "acceptance": "hud_review_tests.gd: due soon alone is no alert. first_30_minutes_tests.gd what_is_happening(): missing kits, a stopped machine and a missing machine are named, the one with the most orders first.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/investigation.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/hud_review_tests.gd",
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5769",
+    "description": "Every action on the machine card has a word and a fixed place, tooltips open below what they explain, and a machine without a qualified person names the skill and opens the crew (G-031, G-033, G-046)",
+    "acceptance": "first_30_minutes_tests.gd machine_card() and figures(): words on every action, the actions above the lines that wrap, and the missing skill named.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/inventory_surface.gd",
+      "project.godot"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5770",
+    "description": "Labels on the floor and the top bar do not cover each other or lose their end; claim marks go when the clock moves on (G-034, G-035, G-049)",
+    "acceptance": "first_30_minutes_tests.gd: no tag lies over the tiles during a move, the clock caption is whole in English and Spanish at 960x600 and 1440x900, and the claim marks go. interface_audio_tests.gd: a payment is told at the door.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/floor_painter.gd",
+      "game/ui/floor_callouts.gd",
+      "game/ui/floor_signals.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/claim_hunt.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/interface_audio_tests.gd",
+      "tests/cash_slip_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5771",
+    "description": "The shift report shows one main step and folds the rest, counts promises the way the top bar does, and says when a shop has turned round (G-200, G-201, G-225)",
+    "acceptance": "report_front_page_tests.gd: at most three links beside the result. first_30_minutes_tests.gd: the recovery line comes for a recovery only.",
+    "release": "v1",
+    "owner": "Reports",
+    "status": "implemented",
+    "sources": [
+      "game/ui/report_dialogs.gd",
+      "game/ui/report_insights.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/report_front_page_tests.gd",
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5772",
+    "description": "The Lenses menu has three groups, every lens marks what it is about and explains the mark with a unit, and the unreviewed model library is for trainers only (G-040, G-041, G-043)",
+    "acceptance": "hud_strip_tests.gd: the three titles, and no model drafts for a player. floor_feel_tests.gd and first_30_minutes_tests.gd lenses(): legends, units and waiting batches.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/hud_strip_tests.gd",
+      "tests/floor_feel_tests.gd",
+      "tests/first_30_minutes_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5773",
+    "description": "First person clears the view after three quiet seconds, Walls down takes the room walls too, a Ghost has one colour, a lorry stays in the yard, and the yard is dark at night (G-042, G-044, G-045, G-047, G-048)",
+    "acceptance": "first_30_minutes_tests.gd lenses(): the buttons leave and come back, no wall is left standing, the Ghost figure has one colour, and the shade covers the yard and leaves the hall. interface_audio_tests.gd: no lorry is drawn over the floor.",
+    "release": "v1",
+    "owner": "Presentation",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_3d.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/render/floor_painter.gd",
+      "game/render/crew_look.gd",
+      "game/ui/floor_signals.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/interface_audio_tests.gd",
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5774",
+    "description": "OEE counts the minutes a machine is broken, in repair or service, or out of use as lost availability (T-007). The definition has not been reviewed by a maintenance or OEE expert",
+    "acceptance": "first_30_minutes_tests.gd figures(): broken machines lower availability, and the count is saved with the game. performance_trend_tests.gd keeps the hand-calculated reference.",
+    "release": "v1",
+    "owner": "Reports",
+    "status": "implemented",
+    "sources": [
+      "game/sim/performance_trend.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/performance_trend_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5775",
+    "description": "Every page names the same constraint, and a machine that no work waits for is never called one: the time spent walking and carrying is named instead (T-008, T-009)",
+    "acceptance": "first_30_minutes_tests.gd figures(): a busy machine without a queue is not the constraint, and Finance takes the stage the Machine board measured.",
+    "release": "v1",
+    "owner": "Reports",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scheduling.gd",
+      "game/sim/capital_plan.gd",
+      "game/ui/inventory_surface.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/first_30_minutes_tests.gd",
+      "tests/scheduling_tests.gd",
+      "tests/finance_surface_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None."

@@ -188,7 +188,7 @@ func floor_plates() -> void:
 	game.floor_camera.show_legend()
 	var station: Dictionary=game.model.s.stations[0]
 	station.output_buffer=3
-	check(painter.capacity_text(0,false)=="%d/3" % game.model.station_output_count(0),"the capacity tag is a short number: "+painter.capacity_text(0,false))
+	check(painter.capacity_text(0,false)=="%d done, room for 3" % game.model.station_output_count(0),"the capacity tag has a unit: "+painter.capacity_text(0,false))
 	check(painter.capacity_text(0,true).contains("/3 out"),"pointing at the machine says more: "+painter.capacity_text(0,true))
 
 func notices_and_toasts() -> void:
@@ -238,7 +238,7 @@ func shift_end() -> void:
 	game.refresh()
 	await settle()
 	check(game.floor_painter.floor_light()!=working and game.floor_painter.floor_light().a>0.0,"#62: an ended shift has evening light")
-	check(game.play_button.text.begins_with("Review") and game.play_button.theme_type_variation=="AccentButton","and its orange button says Review, not Run: "+game.play_button.text)
+	check(game.play_button.text.begins_with("Report") and game.play_button.theme_type_variation=="AccentButton","and its orange button says Report, not Run: "+game.play_button.text)
 	game.play_button.pressed.emit()
 	await settle()
 	check(game.report_panel.visible,"and opens the report")

@@ -146,7 +146,7 @@ static func meeting(model) -> Dictionary:
 		for option in schedule.options:
 			if option.target_on_time and option.made_late.is_empty() and (best.is_empty() or int(option.cost)<int(best.cost)): best=option
 		var target: Dictionary=schedule.at_risk
-		add.call("late_risk","job:%d" % target.id,"Order %02d %s projected at minute %d, due %d" % [target.id+1,target.name,target.finish,target.due],
+		add.call("late_risk","job:%d" % target.id,"Order %02d %s projected at minute %d, due minute %d" % [target.id+1,target.name,target.finish,target.due],
 			owner_for(model,"office"),int(target.due),best.get("note","Choose a recovery option"),int(best.get("cost",0)),not best.is_empty())
 	for index in model.s.stations.size():
 		var station: Dictionary=model.s.stations[index]

@@ -4,7 +4,7 @@
 
 ## A measured tempting upgrade (PX-073)
 
-Open **Train others → Workshop scenarios → The wrong bottleneck**, then **Business → Review → Compare equipment upgrades**. The comparison runs the saved opening four ways for the same 240 simulated minutes. It discloses its shared purchasing, cover-training and material-handling policy. It leaves the live factory unchanged and exports a JSON comparison. Existing Ghost controls remain available to test the player's own intervention.
+Open **Train others → Workshop scenarios → The wrong bottleneck**, then **Business → Shift report → Compare equipment upgrades**. The comparison runs the saved opening four ways for the same 240 simulated minutes. It discloses its shared purchasing, cover-training and material-handling policy. It leaves the live factory unchanged and exports a JSON comparison. Existing Ghost controls remain available to test the player's own intervention.
 
 | Alternative | Investment | Delivered | On time | Closing cash | Lowest cash | Cutting process time |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

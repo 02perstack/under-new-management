@@ -7,8 +7,8 @@ const Dialogs=preload("res://game/ui/dialog_fit.gd")
 
 ## Cost and consequence of the desk actions that carry no note on the desk.
 const OTHER={
-	"Review":"Free · look back at the shift so far.",
-	"Fork baseline":"Free · keeps a copy of the plan to compare a change against.",
+	"Shift report":"Free · look back at the shift so far.",
+	"Save a Ghost":"Free · keeps a copy of the plan to compare a change against.",
 	"Products":"Free to look · a new product plan changes next shift's work.",
 	"Shift plan":"Free to look · changing the plan changes who works when.",
 	"Qualified lead: stop or release selected machine":"Free · a stopped machine does no work until it is released.",

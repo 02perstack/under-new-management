@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 ## display, Q/E/W through real key events, and the HUD zoom buttons with their zoom anchor.
 
 const L=preload("res://game/ui/localization.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
@@ -142,19 +143,29 @@ func at_risk_alert_checks(game) -> void:
 	var job: Dictionary=game.model.s.jobs[0]
 	var due: int=job.due
 	var minute: int=int(game.model.s.minute)
-	for entry in [[minute,"At risk"],[minute+30,"At risk"],[minute+31,""],[minute-1,"Overdue"]]:
+	# G-029: within the last half hour an order is named only when the forecast ends after its promise.
+	var walking: int=Investigation.WALK_MINUTES*game.model.remaining_operations(job).size()
+	for entry in [[19,true],[20,false],[31,false]]:
+		job.due=minute+entry[0]
+		check(Investigation.at_risk(game.model,job,{int(job.id):minute+20-walking})==entry[1],"an order forecast to take 20 minutes and due in %d is at risk: %s" % entry)
+	# The forecast takes orders by due time: with the others out of the way, only this order's own promise changes.
+	var promised: Array=game.model.s.jobs.map(func(other): return int(other.due))
+	for other in game.model.s.jobs: other.due=int(other.due)+1000
+	job.due=minute
+	for entry in [[minute,"At risk"],[minute+31,""],[minute-1,"Overdue"]]:
 		job.due=entry[0]
 		var issues: Array=Investigation.alerts(game).filter(func(alert): return alert.category=="Delivery" and int(alert.index)==int(job.id)).map(func(alert): return alert.issue)
 		check(issues==([] if entry[1]=="" else [entry[1]]),"order due %d at minute %d raises %s: %s" % [entry[0],minute,entry[1],issues])
-	job.due=minute+20
+	job.due=minute+5
 	game.report_dialogs.show_alert_board()
 	check(game.report_links.get_children().any(func(link): return link is Button and link.text.ends_with("At risk")),"the alert board lists the at-risk order")
 	check(game.report_text.text!=L.t("No stoppages or risks right now."),"the board does not say no risks")
 	game.report_panel.hide()
 	game.inspector_history.clear()
+	for index in promised.size(): game.model.s.jobs[index].due=promised[index]
 	job.due=due
 	game.refresh()
-	proved.append("an order due within 30 minutes is on the alert board as At risk")
+	proved.append("an order that is due soon and that the forecast misses is on the alert board as At risk")
 
 # --- ACC-033: tooltips on the visible rail and HUD buttons ---------------------------------------
 

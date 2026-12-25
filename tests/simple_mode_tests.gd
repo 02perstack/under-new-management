@@ -26,7 +26,7 @@ func run() -> void:
 	game.fork_baseline()
 	await settle()
 	check(game.ghost!=null and not SimpleMode.enabled(game),"the full interface starts with a Ghost")
-	for caption in ["Products","Shift plan","Fork baseline","Business","Review"]: check(optional(game,caption).visible,"full interface shows "+caption)
+	for caption in ["Products","Shift plan","Save a Ghost","Business","Shift report"]: check(optional(game,caption).visible,"full interface shows "+caption)
 	for tool in SimpleMode.HIDDEN_TOOLS: check(game.hud.rail_button(tool).visible,"full interface shows "+tool)
 	check(game.hud.speed_chip.visible and not game.simple_prompt.visible,"full interface shows the speed chip and no prompt")
 	var model_before: String=JSON.stringify(game.model.s)
@@ -34,8 +34,8 @@ func run() -> void:
 	var step_before: int=shell.guide_step
 	SimpleMode.set_enabled(game,true)
 	await settle()
-	for caption in ["Products","Shift plan","Fork baseline"]: check(not optional(game,caption).visible,"simple mode hides "+caption)
-	for caption in ["Business","Review"]: check(optional(game,caption).visible,"simple mode keeps "+caption)
+	for caption in ["Products","Shift plan","Save a Ghost"]: check(not optional(game,caption).visible,"simple mode hides "+caption)
+	for caption in ["Business","Shift report"]: check(optional(game,caption).visible,"simple mode keeps "+caption)
 	for tool in SimpleMode.HIDDEN_TOOLS: check(not game.hud.rail_button(tool).visible,"simple mode hides "+tool)
 	check(game.hud.rail_button("Machines").visible and game.hud.rail_button("Select").visible,"simple mode keeps Select and Machines")
 	game.hud.speed_chip.pressed.emit()
@@ -53,7 +53,7 @@ func run() -> void:
 	# The game menu and the settings page both switch back at any time.
 	game.handle_game_menu(18)
 	await settle()
-	check(not SimpleMode.enabled(game) and optional(game,"Fork baseline").visible and game.hud.rail_button("Undo").visible and not game.simple_prompt.visible,"the Menu entry restores the full interface")
+	check(not SimpleMode.enabled(game) and optional(game,"Save a Ghost").visible and game.hud.rail_button("Undo").visible and not game.simple_prompt.visible,"the Menu entry restores the full interface")
 	check(JSON.stringify(game.model.s)==JSON.stringify(game.model.s) and shell.guide_step==step_before and JSON.stringify(game.ghost.s)==ghost_before,"switching off leaves the Ghost and guide step unchanged")
 	shell.open_settings()
 	await settle()

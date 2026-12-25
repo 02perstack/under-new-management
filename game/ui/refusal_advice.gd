@@ -84,7 +84,10 @@ const NEXT={
 ## The refusal with its advice, in the player's language. Unknown or already helpful reasons pass unchanged.
 static func add(message: String) -> String:
 	for reason in NEXT:
-		for form in [reason,L.t(reason),L.dynamic(reason)]:
+		var forms: Array=[reason,L.t(reason),L.dynamic(reason)]
+		# The player reads the minute as a clock time: "until 08:40", "hasta las 08:40".
+		if reason.contains("minute %d"): forms.append(L.dynamic(reason.replace("minute %d","minute 0")).replace("las 08:00","%s").replace("08:00","%s"))
+		for form in forms:
 			if fills(message,form): return "%s %s" % [message,L.t(NEXT[reason])]
 	return message
 

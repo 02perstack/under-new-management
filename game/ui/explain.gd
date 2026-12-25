@@ -27,8 +27,7 @@ static func answer(game, entity: String, index: int, question: String) -> String
 		"why":
 			text=card.cause+" "+(L.f("Affected promise: %s",card.promise) if card.affected>=0 else card.promise)
 		_:
-			var actions: String=", ".join(card.responses.map(func(response): return response.label))
-			text=card.owner+" "+(L.f("Options: %s.",actions) if not actions.is_empty() else L.t("No response is available to you here."))
+			text=card.owner # the actions stand beside it as buttons
 	# Compact layouts show only the first line until Details is opened, so the answer goes there.
 	return "%s: %s\n%s · %s" % [card.name,text,card.heading,card.status]
 

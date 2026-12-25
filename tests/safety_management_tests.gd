@@ -124,7 +124,7 @@ func authorised_work() -> void:
 	check(not links().any(func(b): return b.text=="Signer: %s (change)" % first),"nobody is offered as their own signer")
 	press("Authorise %s for this work" % first)
 	check(Authority.data(m).permits.size()==1 and int(Authority.data(m).permits[0].by)==2,"the record holds the chosen signer")
-	check(page().contains("authorisation: yes, signed by %s at minute" % signer),"the signer is named on the board")
+	check(page().contains("authorisation: yes, signed by %s at " % signer),"the signer is named on the board")
 	press("Try to start work: "+first)
 	check(page().contains("Work may start"),"present, competent and authorised work may start")
 	press("Work: ")

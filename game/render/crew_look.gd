@@ -253,6 +253,19 @@ static func figure_mesh(worker: Dictionary, pose: String, motion: Dictionary, sc
 		_meshes[key]=mesh
 	return mesh
 
+## G-045: the same figure all in white, so that its tint is its only colour.
+static var _flat: Dictionary={}
+static func one_colour(mesh: ArrayMesh) -> ArrayMesh:
+	if not _flat.has(mesh):
+		if _flat.size()>=FIGURE_CACHE_LIMIT: _flat.clear()
+		var parts: Array=mesh.surface_get_arrays(0)
+		var white: PackedColorArray=parts[Mesh.ARRAY_COLOR]
+		white.fill(Color.WHITE)
+		parts[Mesh.ARRAY_COLOR]=white
+		_flat[mesh]=ArrayMesh.new()
+		_flat[mesh].add_surface_from_arrays(mesh.surface_get_primitive_type(0),parts,[],{},mesh.surface_get_format(0)&Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	return _flat[mesh]
+
 static func mesh_from(baked: Array, thin: float) -> ArrayMesh:
 	var points=PackedVector2Array()
 	var colours=PackedColorArray()
@@ -297,12 +310,13 @@ static func mesh_from(baked: Array, thin: float) -> ArrayMesh:
 	return mesh
 
 
-static func draw_worker(canvas: CanvasItem, point: Vector2, zoom: float, worker: Dictionary, texture: Texture2D, procedural: bool=false, motion: Dictionary={}, tint: Color=Color.WHITE) -> void:
+static func draw_worker(canvas: CanvasItem, point: Vector2, zoom: float, worker: Dictionary, texture: Texture2D, procedural: bool=false, motion: Dictionary={}, tint: Color=Color.WHITE, flat: bool=false) -> void:
 	if texture==null or procedural:
 		var scale: float=zoom*REAL_SCALE
 		canvas.draw_set_transform(point+Vector2(0,3)*zoom,0.0,Vector2(scale,scale))
 		# #341: a worker at an idle duty (cleaning, calibrating, tidying) uses the working pose.
-		canvas.draw_mesh(figure_mesh(worker,motion.get("pose",pose_for("Processing" if IdleDuties.working(worker) else str(worker.get("task","")))),motion,scale),null,Transform2D.IDENTITY,tint)
+		var mesh: ArrayMesh=figure_mesh(worker,motion.get("pose",pose_for("Processing" if IdleDuties.working(worker) else str(worker.get("task","")))),motion,scale)
+		canvas.draw_mesh(one_colour(mesh) if flat else mesh,null,Transform2D.IDENTITY,tint)
 		canvas.draw_set_transform(Vector2.ZERO,0.0,Vector2.ONE)
 		return
 	canvas.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*91.0*zoom,Vector2.ONE*91.0*zoom),false)

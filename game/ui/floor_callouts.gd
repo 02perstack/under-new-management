@@ -133,7 +133,7 @@ func update() -> void:
 	ensure_labels()
 	var view: Rect2=main.get_viewport_rect()
 	# #62: an open desk owns the screen; a callout would draw over its figures.
-	var show: bool=not main.floor_3d.eyes and not main.build_mode and not (main.hud!=null and main.hud.desk_open()) and not main.report_panel.visible and (main.shell==null or not main.shell.is_open())
+	var show: bool=not main.floor_3d.eyes and not main.build_mode and not main.moving and not (main.hud!=null and main.hud.desk_open()) and not main.report_panel.visible and (main.shell==null or not main.shell.is_open())
 	# #533: a safety walk is for looking; tags would hide its flags and marks.
 	if main.hud!=null and main.hud.hunts.any(func(walk): return walk.on_floor()): show=false
 	for label in labels+[overflow_label]:
