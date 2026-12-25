@@ -68,7 +68,7 @@ func roster_board() -> void:
 	for index in game.people_roster.item_count: rows.append(game.people_roster.get_item_text(index))
 	check(rows.size()==4,"roster lists every crew member in one control")
 	check(rows[0].contains("Mara") and rows[0].contains("Processing") and rows[0].contains("Cutting"),"working worker shows status and skills: "+rows[0])
-	check(rows[1].contains("Jules") and rows[1].contains("Unavailable"),"absent worker shows unavailable: "+rows[1])
+	check(rows[1].contains("Jules") and rows[1].contains("Away after an incident"),"absent worker shows as away, with the reason: "+rows[1])
 	check(rows[2].contains("Ren") and rows[2].contains("Off shift"),"off-shift worker is distinct: "+rows[2])
 	check(rows[3].contains("Sam") and rows[3].contains("Break"),"worker on break is distinct: "+rows[3])
 	var distinct: Dictionary={}

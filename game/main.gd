@@ -2347,6 +2347,7 @@ func pause_for_minimised() -> void:
 	save_game(3)
 	refresh()
 	show_pause_notice("The shift paused because the window was minimised.")
+	stopped_itself_ms=-RUN_GUARD_MS # nobody pressed to stop it, so the next Run is meant
 
 ## G-027: the first lesson has no ledger to open, so its costs rise from the floor as they are paid: the material when
 ## orders are released, and the wages each half hour.

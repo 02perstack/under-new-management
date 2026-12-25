@@ -11771,5 +11771,6 @@ const MODELS={
 	"%d done":"%d hechos",
 	"fits %d of %d orders":"admite %d de %d pedidos",
 	"Nothing to open here. Look at a machine or a person.":"Aquí no hay nada que abrir. Mira una máquina o a una persona.",
+	"A machine outage cause must be 1–60 characters.":"La causa de la parada de una máquina debe tener de 1 a 60 caracteres.",
 	"your goal, the next step and what this shift does to customer trust.":"tu objetivo, el próximo paso y cómo afecta este turno a la confianza de los clientes.",
 }

@@ -137,6 +137,8 @@ func run() -> void:
 	check(game.running,"a second Run goes ahead without them")
 	game.running=false
 
+	clock_words()
+	await costs(game)
 	await rush_order(game)
 	await machine_card(game)
 	await what_is_happening(game)
@@ -256,6 +258,33 @@ func what_is_happening(game) -> void:
 	await settle()
 	check(Insights.happening(game.model).text.contains("The floor has no machine for: "),"a floor without machines says so: "+Insights.happening(game.model).text)
 
+## G-037, G-032: a moment reads as a clock time; a length, a count and a lesson's own minutes stay as they are.
+func clock_words() -> void:
+	for pair in [["Late: due minute 190, now at 200m.","Late: due 11:10, now at 11:20."],["Cover 10m–20m","Cover 08:10–08:20"],
+		["Offline from minute 30 to 45.","Offline from 08:30 to 08:45."],["Back at minute 1450.","Back at 08:10 (Tue)."],
+		["Repair takes 25m.","Repair takes 25m."],["It is minute 3 of 60.","It is minute 3 of 60."],["12 min walking, 4m setup","12 min walking, 4m setup"]]:
+		check(L.dynamic(pair[0])==pair[1],"%s reads %s" % [pair[0],L.dynamic(pair[0])])
+	check(L.f("Order %02d is due at minute %d.",[1,190])=="Order 01 is due at 11:10.","a template too")
+	check(L.dynamic("Ready at minute 30.",true)=="Ready at minute 30.","a lesson that counts from its own start keeps its minutes")
+	L.select_locale("es")
+	check(L.f("due minute %d",[190]).contains("11:10"),"and in Spanish: "+L.f("due minute %d",[190]))
+	L.select_locale("en")
+
+## G-027.
+func costs(game) -> void:
+	game.shell.start_guide()
+	await settle()
+	var model=game.model
+	model.s.jobs[0].started=20
+	model.s.minute=30
+	game.cost_pops.clear()
+	game.tell_costs(15)
+	var said: Array=game.cost_pops.map(func(pop): return pop.text)
+	check(said==["Materials -"+L.money(int(model.s.jobs[0].material)),"Wages -"+L.money(int(model.wage_per_minute()*30))],"released material and half an hour of wages rise from the floor: "+str(said))
+	game.cost_pops.clear()
+	game.tell_costs(30)
+	check(game.cost_pops.is_empty(),"nothing is said twice")
+
 ## G-039, G-108, G-225.
 func time_controls(game) -> void:
 	await rush(game)
@@ -270,6 +299,18 @@ func time_controls(game) -> void:
 	game.press_run()
 	check(not game.running,"and pausing by hand is never held back")
 	var model=game.model
+	# G-055, G-039: the first missed promise stops the clock once, and Run goes on at the same speed.
+	game.set_speed(12)
+	for id in [1,2]: model.s.jobs[id].due=int(model.s.minute)+1+id*2
+	game.running=true
+	for frame in 20:
+		if game.running: game._process(game.SECONDS_PER_TICK/12.0)
+	check(not game.running and game.status.text.contains("order 02"),"the clock stops at the first missed promise: "+game.status.text)
+	check(game.speed==12 and game.speed_picker.get_selected_id()==12,"the speed is kept")
+	game.toggle_run()
+	for frame in 10: game._process(game.SECONDS_PER_TICK/12.0)
+	check(game.running,"the second missed promise does not stop it")
+	game.running=false
 	model.s.business={"history":[{"on_time":0}]}
 	for index in 6: model.s.jobs[index].merge({"status":"Delivered","finished":10,"due":20},true)
 	check(Insights.turned_round(model).contains("last shift 0, in this one 6"),"a shop that recovers hears about it: "+Insights.turned_round(model))

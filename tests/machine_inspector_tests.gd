@@ -59,7 +59,7 @@ func repair_and_service() -> void:
 	game.report_panel.hide()
 	game.inspector_history.clear()
 	await select_machine(idle)
-	check(maintain().text=="Maintenance…","a working machine's card names the maintenance action: "+maintain().text)
+	check(maintain().text=="Maintain","a working machine's card names the maintenance action: "+maintain().text)
 	if not await press(maintain(),"Maintenance on the card"): return
 	if not await press(link(L.f("Service now · %s",[L.money(model.SERVICE_COST)])),"Service now"): return
 	check(model.s.stations[idle].get("service_left",0)==model.SERVICE_TIME,"the preventive service starts at once")
