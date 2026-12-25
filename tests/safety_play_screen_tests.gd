@@ -145,7 +145,7 @@ func hunt() -> void:
 	m.s[Walk.KEY].closed=false
 	hunt.finish_button.disabled=false
 	hunt.finish_button.pressed.emit()
-	check(hunt.bar_text.text.contains(Walk.NOTHING) and not hunt.bar_text.text.contains("0 of 0"),"ACC-5733: a floor with nothing planted has no score: "+hunt.bar_text.text)
+	check(hunt.bar_text.text.contains(Walk.NOTHING) and not hunt.bar_text.text.contains("0 of 0") and game.status.text=="Walk finished.","ACC-5733: a floor with nothing planted has no score: "+hunt.bar_text.text)
 	hunt.close_button.pressed.emit()
 	check(not hunt.bar.visible and not hunt.section.visible,"closing gives the floor and the card back")
 	game.set_floor_drawer("",false)

@@ -107,6 +107,7 @@ static func show_case(game, id: String, told: bool=false) -> void:
 		game.report_scroll.set_deferred("scroll_vertical",0)
 	game.report_link(L.t("My notes"),func(): JournalUi.open(game,"case/"+id))
 	game.report_link(L.t("All case files"),func(): game.inspector_history.up(game,"CASE FILES",func(): show_list(game)))
+	lines.append(Lessons.page_badge())
 	game.report_text.text="\n\n".join(lines)
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)

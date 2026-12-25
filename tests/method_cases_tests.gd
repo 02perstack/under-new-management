@@ -146,7 +146,7 @@ func run() -> void:
 		var open: Button=game.report_links.get_children().filter(func(b): return b.text.begins_with("Six days for an order that takes under an hour\n"))[0]
 		open.pressed.emit()
 		check(game.report_text.text.contains("2,880 minutes") and not game.report_text.text.contains("Value Stream Mapping"),"the case opens on the problem without the method name")
-		check(game.session_panels.story.is_visible_in_tree() and game.session_panels.story.find_children("*","Control",true,false).any(func(part): return part.get_script()==load("res://game/ui/page_chart.gd")),"ACC-5737: the situation has a picture")
+		check(game.session_panels.story.is_visible_in_tree() and game.session_panels.story.find_children("*","",true,false).any(func(part): return part.get_script()==load("res://game/ui/page_chart.gd")),"ACC-5737: the situation has a picture")
 		var asked: Array=all["where_the_week_goes"].questions
 		check(game.report_text.text.contains(asked[0].prompt) and not game.report_text.text.contains(asked[1].prompt),"ACC-5737: one question stands on the page")
 		var steps := 0

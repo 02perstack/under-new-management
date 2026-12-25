@@ -364,5 +364,6 @@ const TEXT={
 	"Each goal is not yet, partly or secure. Secure means that you did all of it.":"Cada meta está en aún no, parcial o seguro. Seguro significa que la hiciste entera.",
 	"Still to do: %s.":"Falta por hacer: %s.",
 	"You may think: “%s”. In fact: %s":"Quizá pienses: «%s». En realidad: %s",
-	"Click a box, then the box that comes after it. Or use the lists above.":"Haz clic en una caja y luego en la que va después. O usa las listas de arriba."
+	"Click a box, then the box that comes after it. Or use the lists above.":"Haz clic en una caja y luego en la que va después. O usa las listas de arriba.",
+	"Not reviewed: no qualified person has checked this lesson yet.":"Sin revisar: ninguna persona cualificada ha comprobado todavía esta lección."
 }

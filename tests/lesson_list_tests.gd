@@ -119,6 +119,7 @@ func player_with_work(all: Array) -> void:
 	for m in all: done[m.id]={"passed":m.id=="su1-reorder-eoq"}
 	done.clear()
 	for id in List.SAFETY_FIRST: # T-024: safety first, and in this order
+		check(List.builds_on(all.filter(func(m): return m.id==id)[0],all).all(func(other): return done.get(other.id,{"passed":false}).passed),"ACC-5735: %s comes after the lessons it builds on" % id)
 		for m in all: done[m.id]=done.get(m.id,{"passed":false})
 		check(List.next_lesson("new_starter",all,done).id==id,"ACC-5735: a new starter gets %s next, not %s" % [id,List.next_lesson("new_starter",all,done).id])
 		done[id]={"passed":true}

@@ -28,7 +28,7 @@ const TOPICS=[
 
 ## Where each job of role_day_ui.gd begins. None of these builds on another lesson in the list.
 const FIRST={
-	"new_starter":"sa24-machine-guarding","production_operator":"hp9-operator-early-fault-finding","apprentice_tradesperson":"ma6-autonomous-maintenance",
+	"new_starter":"sa1-hierarchy-of-controls","production_operator":"hp9-operator-early-fault-finding","apprentice_tradesperson":"ma6-autonomous-maintenance",
 	"maintenance_technician":"ma12-mtbf-mttr","quality_inspector":"hp27-problem-analysis","storeperson":"su1-reorder-eoq","dispatch_coordinator":"cm5-service-level",
 	"worker_safety_representative":"sa1-hierarchy-of-controls","team_leader":"le13-takt-line-balancing","shift_supervisor":"le16-oee",
 	"production_planner":"pr2-master-schedule","process_engineer":"le13-takt-line-balancing","continuous_improvement_lead":"le2-eight-wastes",
@@ -48,9 +48,9 @@ const FOR_CAUSE={
 	"breakdown":["ma12-mtbf-mttr","hp9-operator-early-fault-finding"],"material":["su1-reorder-eoq","su3-demand-forecasting"],
 	"capacity":["le13-takt-line-balancing"],"wait":["le2-eight-wastes","le13-takt-line-balancing","le19-go-and-see"],"wip":["pr11-wip-limits"]}
 
-## T-024: what a new starter does first, in this order, before the lessons of any topic. A safety professional has not
-## checked the choice.
-const SAFETY_FIRST=["sa24-machine-guarding","sa7-energy-isolation","wa11-mobile-plant-and-people","sa25-electrical-safety","le2-eight-wastes"]
+## T-024: what a new starter does first, before the lessons of any topic. Each stands after the lessons it builds on.
+## A safety professional has not checked the choice.
+const SAFETY_FIRST=["sa1-hierarchy-of-controls","sa24-machine-guarding","sa3-job-safety-analysis","sa7-energy-isolation","le2-eight-wastes"]
 
 static var open_topics: Dictionary={} # the topics the player unfolded, until the game closes
 
@@ -78,6 +78,14 @@ static func short_title(m: Dictionary) -> String: return Module.plain_title(m,Pl
 
 ## T-023: the one mark every list of lessons shows at its head, so that no title has to carry it.
 static func badge() -> String: return L.t("Not reviewed: no qualified person has checked these lessons yet.")
+
+## The same mark on a lesson's own page.
+static func page_badge() -> String: return L.t("Not reviewed: no qualified person has checked this lesson yet.")
+
+## The Learn page reaches the private journal only through these two, so that the menu, which exports things, never reads it.
+static func passed_count() -> int: return Journal.read().practised.keys().filter(func(key): return key.ends_with("/"+PASSED)).size()
+
+static func open_journal(game) -> void: JournalUi.open(game)
 
 ## What the player did: tried in this factory, passed or last practised on this device in any factory.
 static func progress(model, m: Dictionary, practised: Dictionary) -> Dictionary:

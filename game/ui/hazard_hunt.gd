@@ -153,7 +153,7 @@ func finish() -> void:
 	shown=main.model
 	finished_ms=Time.get_ticks_msec()
 	main.workshop_audio.play_cue("confirm")
-	main.set_status(L.t("Walk finished. Press a marked machine to see what was there."))
+	main.set_status(L.t("Walk finished. Press a marked machine to see what was there." if last.total>0 else "Walk finished."))
 	main.refresh()
 	settle()
 

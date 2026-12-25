@@ -29410,7 +29410,7 @@
     "description": "No lesson title carries its review label; every list and lesson shows one badge (T-023)",
     "release": "v1",
     "owner": "Method modules",
-    "acceptance": "module_player_tests.gd: a lesson's title has no label and its page has one. plant_hazard_lesson_tests.gd and dilemma_tests.gd: each list shows the badge.",
+    "acceptance": "module_player_tests.gd: a lesson's title has no label and its page has one. plant_hazard_lesson_tests.gd and dilemma_tests.gd: each list shows the badge. learn_path_tests.gd: the page of every case, role day, dilemma, hazard lesson and module says in both languages that no qualified person has checked it.",
     "status": "implemented",
     "sources": [
       "game/ui/lesson_list.gd",
@@ -29422,7 +29422,7 @@
     "tests": [
       "tests/module_player_tests.gd",
       "tests/plant_hazard_lesson_tests.gd",
-      "tests/dilemma_tests.gd"
+      "tests/learn_path_tests.gd", "tests/dilemma_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None."
@@ -29687,7 +29687,7 @@
     "description": "A new starter begins with four safety modules (T-024)",
     "release": "v1",
     "owner": "Method modules",
-    "acceptance": "lesson_list_tests.gd: the next lesson follows the safety order until all are passed.",
+    "acceptance": "lesson_list_tests.gd: the next lesson follows the safety order until all are passed, and none comes before a lesson it builds on.",
     "status": "implemented",
     "sources": [
       "game/ui/lesson_list.gd"

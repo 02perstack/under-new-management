@@ -23,8 +23,6 @@ const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
 const LessonList=preload("res://game/ui/lesson_list.gd")
-const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
-const Journal=preload("res://game/sim/practice_journal.gd")
 const RoleDay=preload("res://game/sim/role_day.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const CAMPAIGN_PROGRESS_PATH="user://campaign_progress.cfg"
@@ -467,16 +465,15 @@ func open_door(id: String) -> void:
 		"Learn":
 			add_mode("Guided First Shift","Learn to change a layout and compare the result.",start_guide)
 			var hazards=load("res://game/ui/plant_hazard_ui.gd")
-			var practised: Array=Journal.read().practised.keys()
 			var lessons: Array=hazards.player_cases()
 			var days: Array=RoleDayUi.AREAS.reduce(func(all,area): return all+RoleDayUi.playable(RoleDay.roles(),area),[])
 			add_lesson("Plant hazard lessons","A hazard, what is known about it and three answers. Safety comes first.",[lessons.filter(func(entry): return campaign_progress.has_section_key("lesson_basis",str(entry.id))).size(),lessons.size()],"about 5 minutes each",func(): open_learning(func(_game): hazards.show_list(game)))
 			add_lesson("Safety walk","Look for the hazards on a practice floor, then see what you missed.",[],"about 5 minutes",start_safety_walk)
 			add_lesson("Case files","A problem from the floor, four decisions, then the method behind them.",[MethodCasesUi.Cases.cases().keys().filter(func(id): return MethodCasesUi.Cases.passed(game.model,id)).size(),MethodCasesUi.Cases.cases().size()],"about 5 minutes each",func(): open_learning(MethodCasesUi.show_list))
 			add_lesson("Dilemmas","People want something from you that you should perhaps not give. There is no score.",[-1,RoleDay.dilemmas().size()],"about 10 minutes each",func(): open_learning(MethodCasesUi.show_dilemmas))
-			add_lesson("Method modules","A scenario, the work itself, then feedback.",[practised.filter(func(key): return key.ends_with("/"+LessonList.PASSED)).size(),ModulePlayer.Module.list().size()-1],"10 to 30 minutes each",func(): open_learning(ModulePlayer.show_list)) # one file is the example for authors
+			add_lesson("Method modules","A scenario, the work itself, then feedback.",[LessonList.passed_count(),ModulePlayer.Module.list().size()-1],"10 to 30 minutes each",func(): open_learning(ModulePlayer.show_list)) # one file is the example for authors
 			add_lesson("Role days","One working day in one job. You choose, and see what your choices caused.",[days.filter(func(id): return settings.has_section_key(RoleDayUi.SECTION,id)).size(),days.size()],"about 15 minutes each",func(): open_learning(RoleDayUi.show_list))
-			add_action(L.t("My practice journal"),func(): JournalUi.open(game))
+			add_action(L.t("My practice journal"),LessonList.open_journal.bind(game))
 		"Play":
 			var next: String=recommended()
 			match next:

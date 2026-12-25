@@ -2,6 +2,10 @@ extends "res://tests/test_case.gd"
 ## PF-70 and PF-72: the Learn door leads to the guided shift, the case files and the draft method modules,
 ## and the last two open over the floor, not behind a campaign report link.
 const L=preload("res://game/ui/localization.gd")
+const CasesUi=preload("res://game/ui/method_cases_ui.gd")
+const Player=preload("res://game/ui/module_player.gd")
+const Hazards=preload("res://game/ui/plant_hazard_ui.gd")
+const Days=preload("res://game/ui/role_day_ui.gd")
 
 func settle(frames: int=3) -> void:
 	for frame in frames: await process_frame
@@ -29,7 +33,6 @@ func question(game) -> ConfirmationDialog:
 
 ## ACC-5734: Escape goes up one page, not to the Learn menu, and asks in the middle of a day. ACC-5733: the floor is covered.
 func one_step_back(game) -> void:
-	const CasesUi=preload("res://game/ui/method_cases_ui.gd")
 	const RoleDay=preload("res://game/sim/role_day.gd")
 	game.floor_camera.left_at=-1000
 	game.shell.open_learning(CasesUi.show_list)
@@ -73,6 +76,37 @@ func cards(shell) -> Array[String]:
 		if child is Button: found.append(child.text.split("\n")[0])
 	return found
 
+## Every lesson says on its own page, in both languages, that no qualified person has checked it (docs/REVIEW_POLICY.md).
+func not_reviewed(game) -> void:
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		var words: Array=["not reviewed","Nobody has reviewed","has checked this","Not reviewed"] if locale=="en" else ["no revisado","Nadie lo ha revisado","ha revisado esta","Sin revisar"]
+		var says=func(kind: String) -> void:
+			var seen: Array=[game.report_text]+game.session_panels.story.find_children("*","Label",true,false)
+			var told: String=" ".join(seen.filter(func(part): return part.is_visible_in_tree()).map(func(part): return part.text))
+			check(words.any(func(word): return told.contains(word)),"%s says that nobody qualified has checked it (%s): %s" % [kind,locale,told.left(80)])
+		for id in CasesUi.Cases.cases():
+			CasesUi.show_case(game,id)
+			says.call("case "+id)
+		for area in Days.AREAS: for id in Days.playable(Days.RoleDay.roles(),area):
+			Days.show_day(game,id,[])
+			says.call("role day "+id)
+		for id in Days.RoleDay.dilemmas():
+			Days.show_day(game,id,[],CasesUi.show_dilemmas.bind(game))
+			says.call("dilemma "+id)
+		for entry in Hazards.player_cases():
+			Hazards.show_case(game,str(entry.id))
+			says.call("hazard lesson "+str(entry.id))
+		for id in Player.Module.list():
+			var m: Dictionary=Player.Module.load_file(Player.Module.DIR+id+".json").module
+			check(words.any(func(word): return Player.Module.review_label(m,locale).contains(word)),"module %s has the label (%s)" % [id,locale])
+		var page: AcceptDialog=Player.open(game,"sa1-hierarchy-of-controls") # the player writes the label of any module in the same place
+		await settle()
+		check(page.find_children("*","Label",true,false).any(func(part): return part.is_visible_in_tree() and words.any(func(word): return part.text.contains(word))),"a module's own page shows its label ("+locale+")")
+		page.queue_free()
+		await settle()
+	L.select_locale("en")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -100,5 +134,6 @@ func run() -> void:
 	shell.launch(1,false)
 	await settle(6)
 	await one_step_back(game)
+	await not_reviewed(game)
 	if failures.is_empty(): print("PASS: learn path %d checks: PF-70 PF-72 ACC-5733 ACC-5734" % checks)
 	quit(0 if failures.is_empty() else 1)

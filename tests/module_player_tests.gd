@@ -235,6 +235,17 @@ func run() -> void:
 	check(words.call(find(le13,"Summary")).filter(func(line): return line.contains("3.75 stations means 3 will do")).size()==1,"ACC-4861: a mistake met in two cases is named once")
 	le13.queue_free()
 	for frame in 2: await process_frame
+	var was: Vector2i=root.size
+	for size in [Vector2i(960,600),Vector2i(1440,900)]: # the chart never pushes an answer out of the page
+		root.size=size
+		for frame in 3: await process_frame
+		var le2: AcceptDialog=Player.open(game,"le2-eight-wastes")
+		for frame in 3: await process_frame
+		var table=find(le2,"Register")
+		check(table.grid.size.x<=table.scroll.size.x+1,"ACC-5725: every column of the table is in view at %s: %d of %d" % [size,table.grid.size.x,table.scroll.size.x])
+		check(find(le2,"Beside").visible==(size.x==1440),"ACC-5725: the chart stands beside the work where there is room: %s" % size)
+		le2.queue_free()
+		for frame in 2: await process_frame
 	var fi4: AcceptDialog=Player.open(game,"fi4-break-even")
 	await process_frame
 	var grows: Control=find(fi4,"Beside").find_children("*","Control",true,false).filter(func(part): return part.get_script()==load("res://game/ui/page_chart.gd"))[0]
@@ -254,6 +265,7 @@ func run() -> void:
 	plan.enter(first,"make",40.0)
 	check(stock.data.marks[0].value==30.0 and stock.data.marks[1].value==null,"ACC-5725: the plan's stock is drawn row by row: "+str(stock.data.marks[0]))
 	pr2.queue_free()
+	root.size=was
 	for frame in 2: await process_frame
 	var sa4: AcceptDialog=Player.open(game,"sa4-human-performance-learning")
 	await process_frame

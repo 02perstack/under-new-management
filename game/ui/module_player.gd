@@ -21,7 +21,7 @@ const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
 const MARGINS=Vector2i(32,48) # of the screen left free around a lesson
-const SIDE=500 # width of the charts beside the work
+const SIDE=400 # width of the charts beside the work; a table with a rank and two answers still fits next to them
 ## The desks a floor task sends the player to, by the name it quotes (T-061).
 const DESKS={"Safety and quality desk":"operations_desk","Finance desk":"finance_surface","Constraint and flow":"inventory_surface","Inventory ledger":"inventory_surface","Orders":""}
 
@@ -267,13 +267,14 @@ static func render(ctx: Dictionary) -> void:
 	# What was entered so far stays with its case while the lesson is open; a check before the lesson keeps its own.
 	var draft: Dictionary=ctx.get_or_add("drafts",{}).get_or_add(("check " if checking else "")+str(s.id),{})
 	var tried: int=Rubric.attempts_of(Modules.book(model,str(m.id)),str(s.id))
-	var plots: Array=[] # beside the answer; a fish needs the whole width
+	var plots: Array=[] # beside the answer; a fish needs the whole width, and in a small window the table does
+	var small: bool=UiTheme.compact_window(UiTheme.window_pixels(ctx.game.get_window()))
 	var draw_plots:=func(response: Dictionary):
 		var now: Array=Module.charts(m,str(s.id),response,lang())
 		for i in now.size(): plots[i].show_plot(now[i])
 	for one in Module.charts(m,str(s.id),{"state":Module.Reg.new_state(Module.register_spec(m,str(s.id)))},lang()):
 		plots.append(PageChart.plot(one))
-		(body if one.kind=="fish" else ctx.side).add_child(plots[-1])
+		(body if one.kind=="fish" or small else ctx.side).add_child(plots[-1])
 	ctx.side.get_parent().visible=ctx.side.get_child_count()>0
 	match str(task.type):
 		"calculation","chart":
@@ -609,7 +610,6 @@ static func show_pack(ctx: Dictionary) -> void:
 	var view:=RichTextLabel.new()
 	view.name="PackText"
 	view.bbcode_enabled=true
-	view.text=pack_page(text)
 	view.selection_enabled=true
 	view.focus_mode=Control.FOCUS_ALL
 	view.custom_minimum_size=Vector2(760,480)
@@ -617,6 +617,7 @@ static func show_pack(ctx: Dictionary) -> void:
 	view.accessibility_name=dialog.title
 	view.meta_clicked.connect(func(url): OS.shell_open(str(url)))
 	box.add_child(view)
+	view.text=pack_page(text,view.get_theme_font_size("normal_font_size")+5)
 	var told: Label=label("",box)
 	told.name="PackSaved"
 	told.accessibility_live=AccessibilityServer.LIVE_POLITE
@@ -627,9 +628,9 @@ static func show_pack(ctx: Dictionary) -> void:
 	Dialogs.present(ctx.body.get_window(),dialog,Vector2i(960,720))
 
 ## T-059: the pack as a page to read. The file keeps its plain marks.
-static func pack_page(text: String) -> String:
+static func pack_page(text: String, heading: int) -> String:
 	var shown: String=text.replace("[","[lb]")
-	for pair in [["(?m)^#+ (.+)$","[font_size=%d][b]$1[/b][/font_size]" % (UiTheme.BODY_SIZE+5)],["(?m)^( *)- ","$1• "],["\\*\\*(.+?)\\*\\*","[b]$1[/b]"],["(?m)(^|\\s)_(.+?)_$","$1[i]$2[/i]"],["(https?://[^\\s)]+)","[url]$1[/url]"]]:
+	for pair in [["(?m)^#+ (.+)$","[font_size=%d][b]$1[/b][/font_size]" % heading],["(?m)^( *)- ","$1• "],["\\*\\*(.+?)\\*\\*","[b]$1[/b]"],["(?m)(^|\\s)_(.+?)_$","$1[i]$2[/i]"],["(https?://[^\\s)]+)","[url]$1[/url]"]]:
 		shown=RegEx.create_from_string(pair[0]).sub(shown,pair[1],true)
 	return shown
 

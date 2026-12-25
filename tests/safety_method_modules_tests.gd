@@ -357,7 +357,7 @@ func run() -> void:
 	check(leaks.items.all(func(i): return i.ok),"SA2 published leaks: the matrix says 6 and 4, the litres say 26 and 200")
 	check(Module.check_task(sa2,"k1",{"values":{"first_leak":26}},"en").metrics["misconception.trusts_score"],"SA2: trusting the higher score is named")
 	# SA1 and SA3 published case (OSHA 3071, grinding iron castings: 15-pound casting, 20 to 30 an hour; it has no calculation).
-	check(Module.scenario(sa1,"s2").brief.en.contains("15-pound") and Module.scenario(sa1,"s2").brief.en.contains("20 to 30") and sa3.scenarios[1].brief.en.contains("20 to 30"),"the OSHA case states its printed figures")
+	check(Module.scenario(sa1,"o1").brief.en.contains("15-pound") and Module.scenario(sa1,"o1").brief.en.contains("20 to 30") and sa3.scenarios[1].brief.en.contains("20 to 30"),"the OSHA case states its printed figures")
 	check(not Module.check_task(sa1,"o1",{"state":{"cells":{"train.level":3},"order":[]}},"en").metrics["ok.train.level"],"SA1: training scored as engineering is wrong")
 
 	# SA3: the missed step, and the step the procedure left out.
