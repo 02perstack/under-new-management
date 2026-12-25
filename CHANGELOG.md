@@ -102,6 +102,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Seeds are typed as a number of up to nine digits, and a seeded shift has a goal and stars. Today's challenge shows its goal, your best result today and your days in a row.
 - The Industry Circuit opens on its three districts with what you reached in each, says when a district was missed, and ends with the sum of all three.
 - Sandbox practice has $1,000,000, a shift more for every order and three things to try.
+- Settings shows its choices as lists under headings and stays where it stood after a change. Keys are changed by pressing them, and each action has a plain name.
+- Photo mode starts from the Settings page of a paused shift, and the floor colour also shows on the 3D floor. The simple guided mode leaves the desks out of the Menu; Find an action still opens them.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.
