@@ -17,6 +17,8 @@ const MAX_PRICE=100000
 const MAX_ENTRIES=32
 const FIELDS=["price","quality_spend","capacity_change","material_orders"]
 const Draws=preload("res://game/sim/draws.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
+const OrderStatus=preload("res://game/sim/order_status.gd")
 ## The customer markets (#123). Allocation rule: the step's demand splits between markets by weight, then each
 ## market's orders are shared only among the firms that pursue it. A customer pays the firm's price times
 ## `percent` and wants delivery `sooner` minutes before a normal due time.
@@ -218,6 +220,10 @@ static func next_shift(firm: Dictionary) -> String:
 		if worker.has("wellbeing"): worker.wellbeing.erase("notice")
 	firm.checks+=int(quality.first_checks)
 	firm.passes+=int(quality.first_passes)
+	# A year is 260 shifts and the market shows only totals: without this the save grew to 32 MB (G-174).
+	Ledger.close(model.s)
+	for job in model.s.jobs:
+		if OrderStatus.is_settled(job): job.erase("trace")
 	return message
 
 ## Accepts a firm's decision for the current step and applies it, or returns why not. A refusal changes
@@ -296,10 +302,12 @@ static func apply(model, decision: Dictionary) -> String:
 		commands.append(fit_next.bind(model))
 	for order in decision.material_orders:
 		commands.append(model.buy_material.bind(int(order.material),int(order.supplier)))
+	var before: int=model.s.hash()
 	for command in commands:
-		var before: int=model.s.hash()
 		var message: String=command.call()
-		if model.s.hash()==before: return message
+		var after: int=model.s.hash()
+		if after==before: return message
+		before=after
 	return ""
 
 static func fit_next(model) -> String:

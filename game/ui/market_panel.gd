@@ -47,8 +47,8 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	# In the page's note, not rows of their own: the shell keeps keyboard focus by row number.
 	var note: Array[String]=damage(store)
 	note.append(L.f("Shift %d · the market asks for %d orders each shift.",[market.step+1,market.demand]))
-	# Said in the note because the tables are above the scroll once Run has the focus.
-	if market.step==0: note.append(L.t("Set your price and stock, then press Run next shift further down the page."))
+	# Said in the note too: it is always in view, the tables scroll.
+	if market.step==0: note.append(L.t("Set your price and stock, then press Run next shift."))
 	elif not busy and not store.last.is_empty(): note.append(L.f("Last round: you won %d orders, delivered %d and have %s. The full result is at the top of the page.",[store.last.firms[STUDENT].orders,store.last.firms[STUDENT].sales,money(store.last.firms[STUDENT].cash)]))
 	elif not busy and market.report.has("firms"):
 		var mine: Dictionary=market.report.firms[STUDENT]
@@ -57,8 +57,15 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 	elif not store.save_problem.is_empty(): note.append(L.t("This market could not be saved on this computer. You can keep playing, but closing the game loses it."))
 	elif market.step>0: note.append(L.f("Saved after shift %d. Finished rounds: %d.",[market.step,store.rounds]))
 	shell.show_page("market",L.t("Market"),"\n".join(note))
-	# At the top, so a round left running can be stopped after coming back to the page.
-	if busy: shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true))
+	shell.page_scroll["market"]=0 # a new result shows its tables
+	if not shell.page_focus.has("market"): shell.page_focus["market"]=[-1,1] # the page opens on Run
+	# In the bar, always in view (G-171, G-172, G-174): why a decision was refused or how far a round is, and the buttons.
+	var said: Label=label(shell,L.dynamic(notice),shell.page_bar)
+	said.name="Said"
+	said.visible=not notice.is_empty()
+	if busy:
+		var stop: Button=shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true),false,shell.page_bar)
+		stop.pressed.connect(func(): stop.disabled=true)
 	var table=GridContainer.new()
 	table.name="MarketTable"
 	table.columns=COLUMNS.size()
@@ -83,8 +90,7 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 		if market.class_seed!=0: label(shell,L.f("Class seed %d · last shift: demand %d%% of normal, late suppliers: %s.",[market.class_seed,world.demand_percent,L.t("none") if late.is_empty() else late]))
 	if not busy and not store.last.is_empty(): round_table(shell,store.last)
 	var stopped: String=market.report.get("firms",[{}])[STUDENT].get("stopped","")
-	for text in [notice,stopped]:
-		if not text.is_empty(): label(shell,L.dynamic(text))
+	if not stopped.is_empty(): label(shell,L.dynamic(stopped))
 	label(shell,L.t("Your price per order"))
 	# A text field and a list, not SpinBox: Tab does not reach a SpinBox. The market refuses a bad price.
 	var price=LineEdit.new()
@@ -137,22 +143,31 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 			"capacity_change":[],"markets":range(boxes.size()).filter(func(m): return boxes[m].button_pressed)}
 		if upgrade.selected>0: chosen.capacity_change.append({"action":"upgrade","station":upgrade.get_selected_metadata()})
 		return chosen
-	shell.add_action(L.t("Run next shift"),func():
+	# A refused decision leaves the page as it is, with everything the player chose.
+	var refuse=func(why: String):
+		said.text=L.dynamic(why)
+		said.show()
+		shell.update_menu_layout()
+	if not busy: shell.add_action(L.t("Run next shift"),func():
 		var decision: Dictionary=choices.call()
 		decision.material_orders=[]
 		for lot in range(lots.selected): decision.material_orders.append({"material":0,"supplier":0})
 		var refusal: String=market.submit(STUDENT,market.step,decision)
-		if refusal.is_empty():
-			store.last={}
-			market.advance(Model.SHIFT_LENGTH)
-			store.save_local()
-		open(shell,false,refusal)
-		# The first result adds rows above Run, so name its new row: Enter again runs the next shift.
-		shell.page_focus["market"]=[shell.menu_box.get_children().find_custom(func(child): return child is Button and child.text==L.t("Run next shift"))],busy)
+		if not refusal.is_empty():
+			refuse.call(refusal)
+			return
+		store.last={}
+		market.advance(Model.SHIFT_LENGTH)
+		store.save_local()
+		open(shell),false,shell.page_bar).theme_type_variation="AccentButton"
 	for round_kind in [["Play a quarter (%d shifts)",Round.QUARTER_SHIFTS],["Play a year (%d shifts)",Round.YEAR_SHIFTS]]:
 		shell.add_action(L.f(round_kind[0],round_kind[1]),func():
 			var chosen: Dictionary=choices.call()
 			chosen.supplier=supplier.selected
+			var refusal: String=Round.problem(market,STUDENT,chosen)
+			if not refusal.is_empty():
+				refuse.call(refusal)
+				return
 			play_round(shell,market,chosen,round_kind[1]),busy)
 	shell.add_action(L.t("League table"),func(): standings(shell,"profit"),busy)
 	label(shell,L.t("Class seed for the next restart (0: no demand swings or late suppliers)"))
@@ -204,7 +219,6 @@ static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
 	store.running={"shifts":shifts,"from":market.step}
 	store.save_local()
 	open(shell)
-	var progress: Label=label(shell,"")
 	var before: Array=Round.totals(market)
 	var orders: Array=market.firms.map(func(_firm): return 0)
 	var asked: int=0
@@ -215,7 +229,10 @@ static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
 		if not refusal.is_empty(): break
 		asked+=Round.count(market,orders)
 		played=n+1
-		if is_instance_valid(progress): progress.text=L.f("Playing the round: shift %d of %d.",[n+1,shifts])
+		var said: Label=shell.page_bar.get_node_or_null("Said") if shell.screen=="market" else null
+		if said!=null:
+			said.text=L.f("Playing the round: shift %d of %d.",[n+1,shifts])
+			said.show()
 		await shell.get_tree().process_frame
 		while not (shell.is_open() and shell.screen=="market"): await shell.get_tree().process_frame
 		if shell.has_meta("market_stop"): break
@@ -271,9 +288,9 @@ static func cell(table: GridContainer, text: String) -> void:
 	item.text=text
 	table.add_child(item)
 
-static func label(shell, text: String) -> Label:
+static func label(shell, text: String, into: Container=null) -> Label:
 	var item=Label.new()
 	item.text=text
 	item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	shell.menu_box.add_child(item)
+	(shell.menu_box if into==null else into).add_child(item)
 	return item

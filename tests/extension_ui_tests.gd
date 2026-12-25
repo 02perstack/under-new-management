@@ -29,6 +29,17 @@ func run() -> void:
 	game.open_save_panel(true)
 	assert(find_button(game.save_panel,"Export portable save…")!=null)
 	assert(find_button(game.save_panel,"Import portable save…")!=null)
+	# An imported save without a name is called unnamed, not left out of the question.
+	for named in ["","Night shift"]:
+		game.save_name.text=named
+		game.import_portable_save()
+		var exchange: Node=game.get_children().filter(func(child): return child.get("max_bytes")!=null).back()
+		exchange.get_child(0).hide() # the file window closes before the question opens
+		exchange.finish({"text":game.portable_save_text()})
+		var question: ConfirmationDialog=game.get_children().filter(func(child): return child is ConfirmationDialog and child.title=="Import portable save").back()
+		assert(question.dialog_text.begins_with("Open %s at minute 0?" % ("Unnamed shift" if named.is_empty() else named)),question.dialog_text)
+		question.free()
+	game.save_name.text=""
 	var text: String=game.portable_save_text()
 	game.restore_save_data(game.parse_save_text(text))
 	assert(game.model.s.workplace.seeded_challenge.seed==1)

@@ -2,7 +2,7 @@
 
 **For players and trainers.** What is in the current development preview of Under New Management: A Matter of Process, formerly Work in Motion.
 
-This is not a release. Nothing has been published, and no check on the [version 1 checklist](V1_RELEASE_CHECKLIST.md) is complete. Each feature below is in the source, but no person has accepted it on a finished build. Please read the [known limitations](KNOWN_LIMITATIONS.md) too.
+This is not a release. Only a [development preview for browsers](https://02perstack.github.io/under-new-management/) is public, and no check on the [version 1 checklist](V1_RELEASE_CHECKLIST.md) is complete. Each feature below is in the source, but no person has accepted it on a finished build. Please read the [known limitations](KNOWN_LIMITATIONS.md) too.
 
 ## What is in the game
 

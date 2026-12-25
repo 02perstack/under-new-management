@@ -145,11 +145,11 @@ func screen() -> void:
 	MarketPanel.open(shell,true,"",7)
 	await process_frame
 	var button=func(text: String) -> Button:
-		for child in shell.menu_box.get_children():
+		for child in shell.page_bar.get_children()+shell.menu_box.get_children():
 			if child is Button and child.text.begins_with(text) and not child.is_queued_for_deletion(): return child
 		return null
 	button.call("Play a quarter").pressed.emit()
-	check(shell.has_meta("market_busy") and button.call("Run next shift").disabled,"Nothing else can run while a round plays.")
+	check(shell.has_meta("market_busy") and button.call("Run next shift")==null,"Nothing else can run while a round plays.")
 	# A whole quarter takes minutes, so the test stops it; the same shift loop plays either way.
 	for frame in 2: await process_frame
 	shell.open_title()
@@ -160,6 +160,7 @@ func screen() -> void:
 	MarketPanel.open(shell)
 	for frame in 2: await process_frame
 	check(shell.get_meta("market").step>left_at,"The round carries on when the market page is back.")
+	check(shell.page_bar.get_node("Said").text.begins_with("Playing the round: shift "),"The page says how far the round is, also after coming back (G-174).")
 	button.call("Stop the round").pressed.emit()
 	while shell.has_meta("market_busy"): await process_frame
 	await process_frame

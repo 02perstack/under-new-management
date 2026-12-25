@@ -10,12 +10,12 @@ func settle() -> void:
 	for frame in 3: await process_frame
 
 func button(text: String) -> Button:
-	for child in shell.menu_box.get_children():
+	for child in shell.page_bar.get_children()+shell.menu_box.get_children():
 		if child is Button and child.text.begins_with(text): return child
 	return null
 
 func controls(type) -> Array:
-	return shell.menu_box.get_children().filter(func(child): return is_instance_of(child,type))
+	return (shell.menu_box.get_children()+shell.page_bar.get_children()).filter(func(child): return is_instance_of(child,type))
 
 func press(key: Key) -> void:
 	for down in [true,false]:
@@ -81,6 +81,18 @@ func run() -> void:
 	await settle()
 	check(market.step==before and controls(Label).any(func(item): return item.text.contains("Insufficient cash")),
 		"A refused decision shows the reason and does not advance.")
+	# G-171, G-172: the reason stands beside Run, both outside the scrolling part, and what the player chose stays.
+	controls(CheckBox)[0].button_pressed=true
+	controls(OptionButton)[1].select(1)
+	controls(LineEdit)[0].text="812"
+	for run in ["Run next shift","Play a year"]:
+		button(run).pressed.emit()
+		await settle()
+		check(market.step==before and shell.page_bar.get_node("Said").is_visible_in_tree() and shell.page_bar.get_node("Said").text.contains("Insufficient cash"),run+" says why beside the button.")
+		check(controls(CheckBox)[0].button_pressed and controls(OptionButton)[1].selected==1 and controls(LineEdit)[0].text=="812" and not shell.has_meta("market_busy"),run+" keeps the choices it refused.")
+	controls(CheckBox)[0].button_pressed=false
+	controls(OptionButton)[1].select(0)
+	check(shell.shell_panel.get_global_rect().encloses(button("Run next shift").get_global_rect()) and shell.menu_scroll.size.y>150,"Run and the rest of the page are both in view (%d high)." % shell.menu_scroll.size.y)
 
 	controls(LineEdit)[0].text="free"
 	button("Run next shift").pressed.emit()

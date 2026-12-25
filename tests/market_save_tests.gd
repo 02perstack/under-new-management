@@ -16,7 +16,7 @@ func settle() -> void:
 	for frame in 3: await process_frame
 
 func button(text: String) -> Button:
-	for child in shell.menu_box.get_children():
+	for child in shell.page_bar.get_children()+shell.menu_box.get_children():
 		if child is Button and child.text.begins_with(text) and not child.is_queued_for_deletion(): return child
 	return null
 

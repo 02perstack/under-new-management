@@ -2,7 +2,7 @@
 
 **For the owner, and for anyone asking how close the first release is.** It lists what must be true before version 1.0.0 is published, who can confirm each item and what evidence exists.
 
-**Where it stands:** the game is a development preview. Nothing has been published and no release gate has been passed. Automated checks run on every change to the game, but nearly every item below also needs a person to check a finished release candidate.
+**Where it stands:** the game is a development preview. A browser preview is public, nothing has been released and no release gate has been passed. Automated checks run on every change to the game, but nearly every item below also needs a person to check a finished release candidate.
 
 - Current counts of implemented and open requirements are in [known limitations](KNOWN_LIMITATIONS.md). They count work, not acceptance.
 - Every open requirement must appear on this page; `harness/tests/test_release_gates.py` fails if one is missing.

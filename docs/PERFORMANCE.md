@@ -4,15 +4,28 @@
 
 **In short**
 
-- The largest sample site (50 workers, 22 stations) reaches 60 frames a second in the browser only while paused. It runs at about 36 at normal speed and about 14 at 60× speed.
+- The largest sample site (50 workers, 22 stations) reaches 60 frames a second in the browser only while paused. It runs at about 25 to 36 at normal speed and about 14 at 60× speed.
 - The browser build peaked at 198.8 MB of game memory on that site.
-- The browser files were about 48 MB, before compression, when measured in December 2026.
+- The public browser preview downloads about 43 MB. On one laptop it was ready in 10 to 20 seconds and held 60 frames a second on the first floor.
 - A Windows build has been timed only without a screen, so its frame rate is unknown.
 
 These are measurements on single computers, not a promise for yours. No worker count is claimed as supported. No minimum hardware has been set.
 
 ## Method
 `python -m harness.perf_release --target web --sizes <real export folder>` exports a staging copy of the game as a **release** build with `tests/performance_tests.gd` as its main loop, and runs it on `Training/mature-workshop.json` (50 workers, 22 stations). The game packages hold no benchmark. `--target windows` does the same for Windows and needs the Windows export template.
+
+## The public browser preview, 2026-12-25
+Measured at the public address (commits `6e0157a` and `6cced61`) in Chrome 159 and Edge 159, both without a visible window, at 1440 × 900 on one laptop (Intel Iris Xe), one run each.
+
+| Measure | Chrome | Edge |
+|---|---|---|
+| Download (compressed) | 43 MB | 43 MB |
+| First screen, nothing stored yet | 15.5 and 19.5 s | 9.7 and 11.4 s |
+| Title screen and first floor, paused, at 1× and faster | 60 frames a second | 60 frames a second |
+| 50 workers, paused | 60 frames a second | 60 frames a second |
+| 50 workers at 1× | 25 frames a second | 27 frames a second |
+
+The 50-worker figures are lower than the benchmark's 36 below: this is the whole game with its panels, not only the floor. Load time depends mostly on your connection.
 
 ## Browser release build, 2026-12-11
 Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 workers, 22 stations. "Before" is commit `50567ed`, "after" is `943c437`, run back to back. A leftover test process was using one processor core during both; the machine was otherwise quiet (1–7% load at the start of each run). Frames are timed over up to 15 seconds.
