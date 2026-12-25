@@ -29404,5 +29404,21 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5719",
+    "description": "The realistic floor draws machines, people and batches from pictures that follow the work, the wear and the upkeep (G-001, T-118)",
+    "acceptance": "real_floor_tests.gd: a machine goes through its steps with its batch, a batch never looks less finished, and people show what they are doing.",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "status": "open",
+    "sources": [
+      "game/render/real_art.gd"
+    ],
+    "tests": [
+      "tests/real_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Finish the machine pictures, measure the browser version and choose when it is switched on."
   }
 ]
