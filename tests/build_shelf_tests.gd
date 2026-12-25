@@ -8,6 +8,37 @@ func free_tile(game) -> Vector2i:
 			if game.model.place(0,Vector2i(x,y),-1,0,true).is_empty() and SitePlacement.machine_blocker(game.model,Vector2i(x,y),0,Vector2i.ONE,-1).is_empty(): return Vector2i(x,y)
 	return Vector2i(-1,-1)
 
+## #1421: how much of the lower half of the window no control covers.
+func free_lower_half(game) -> float:
+	var all: Vector2=game.ui.size
+	var covers: Array=game.ui.find_children("*","Control",true,false).filter(func(control): return control.is_visible_in_tree() and control.mouse_filter==Control.MOUSE_FILTER_STOP and control.size.x*control.size.y<all.x*all.y*0.9).map(func(control): return control.get_global_rect())
+	var free: int=0
+	for x in 40:
+		for y in 20:
+			var point: Vector2=game.ui.get_global_rect().position+Vector2((x+0.5)/40.0*all.x,(0.5+(y+0.5)/40.0)*all.y)
+			if not covers.any(func(rect): return rect.has_point(point)): free+=1
+	return free/800.0
+
+func the_floor_stays_free(game) -> void:
+	var before: Vector2i=root.size
+	for window in [Vector2i(960,600),Vector2i(1280,800)]:
+		root.size=window
+		game.layout_floor_toolbar()
+		game.placement_tool.open_family(0)
+		for frame in 3: await process_frame
+		var choosing: float=free_lower_half(game)
+		game.begin_build(0)
+		for frame in 3: await process_frame
+		var placing: float=free_lower_half(game)
+		print("FREE %s choosing %.2f placing %.2f" % [window,choosing,placing])
+		check(placing>=0.6 and placing>choosing,"#1421 the lower half of the hall is free while a machine is placed at %s: %.2f, was %.2f" % [window,placing,choosing])
+		game.cancel_tool()
+		for frame in 3: await process_frame
+		check(game.build_tools[0].visible,"#1421 the bar comes back after placing at %s" % window)
+	root.size=before
+	game.layout_floor_toolbar()
+	for frame in 3: await process_frame
+
 ## G-126 to G-128: one short line about the tile, and an answer to every click.
 func placing_a_machine(game) -> void:
 	game.begin_build(0)
@@ -194,6 +225,7 @@ func run() -> void:
 	game.cancel_tool()
 	check(tool.painted.is_empty(),"cancel clears the paint")
 	await placing_a_machine(game)
+	await the_floor_stays_free(game)
 	await the_clock(game)
 	longer_walks(game)
 	game.queue_free()
