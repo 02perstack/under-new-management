@@ -2064,7 +2064,7 @@ func commissioning_readiness() -> Array[Dictionary]:
 		var machines: Array=s.stations.filter(func(st):
 			return st.kind==kind and not st.get("broken",false) and not station_outage_active(st) \
 				and st.get("service_left",0)==0 and st.get("fixture_ready",0)<=s.minute)
-		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills)
+		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills and not worker.has("departed"))
 		checks.append({"ready":not machines.is_empty(),"evidence":"%s equipment: %d ready" % [TYPES[kind],machines.size()],
 			"blocker":"Provide a working %s station out of maintenance, commissioning and stop-work." % TYPES[kind]})
 		var pair: bool=kind==ELECTRICAL and wired_chapter(next_sector)
