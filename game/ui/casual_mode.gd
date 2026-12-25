@@ -851,7 +851,7 @@ func open_casual_orders() -> void:
 		dialog.queue_free()
 	)
 	dialog.add_theme_constant_override("buttons_min_height",target_height)
-	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(800,540))
+	dialog.popup_centered(Vector2i(1300 if compact else 800,0)) # as tall as what it says; More details makes it grow
 
 
 func open_site_setup() -> void:
