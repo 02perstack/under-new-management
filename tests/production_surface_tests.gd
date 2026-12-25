@@ -495,7 +495,7 @@ func batches_and_outside(game, surface):
 		out.outside.due=case[0]
 		check(surface.outside_text(out).contains("misses the due time")==case[1],"before it returns, only the late one misses its due time: "+surface.outside_text(out))
 		check(Routes.receive_outside(out,due_back).is_empty() and out.outside.status=="returned","the work returns at %dm" % due_back)
-		check(surface.outside_text(out)==("returned late at %dm, due %dm" % [due_back,due_back-1] if case[1] else "returned from outside processing"),"an on-time and a late return read apart: "+surface.outside_text(out))
+		check(surface.outside_text(out)==("returned late at %s, due %s" % [L.clock(due_back),L.clock(due_back-1)] if case[1] else "returned from outside processing"),"an on-time and a late return read apart: "+surface.outside_text(out))
 	game.model.s.minute=due_back
 	check(surface.act(task_id,"receive").is_empty() and surface.orders()[4].status=="complete" and int(surface.definition().staging.controls)==2,"it returns, completes the controls and stages them")
 	var returned_text: String=surface.outside_text(surface.task(task_id))

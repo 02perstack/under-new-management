@@ -28,7 +28,7 @@ func script_lines() -> void:
 	var job: Dictionary=m.s.jobs[0]
 	var due: int=int(job.due)
 	var text: String=line(m,job)
-	check(text.begins_with("Your customer is waiting for Order 01,") and text.ends_with("by minute %d." % due),"before work the customer is waiting: "+text)
+	check(text.begins_with("Your customer is waiting for Order 01,") and text.ends_with("by %s." % L.clock(due)),"before work the customer is waiting: "+text)
 	if job.has("route") and job.route.size()>=2:
 		job.status="Waiting"
 		job.route_index=1
@@ -55,7 +55,7 @@ func script_lines() -> void:
 	m.deliver_order(job)
 	m.deliver_order(other)
 	text=line(m,job)
-	check(text==("Order 01 reached the customer on time. %s invoiced; payment due at minute %d." % [L.money(int(job.price)),int(job.payment_due)]),"delivery and invoice in one tick read as one grouped line: "+text)
+	check(text==("Order 01 reached the customer on time. %s invoiced; payment due at %s." % [L.money(int(job.price)),L.clock(int(job.payment_due))]),"delivery and invoice in one tick read as one grouped line: "+text)
 	check(not text.contains("received"),"an invoice is never read as cash")
 	var late: int=int(other.finished)-int(other.due)
 	var other_text: String=line(m,other)

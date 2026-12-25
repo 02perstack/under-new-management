@@ -25,8 +25,8 @@ func run() -> void:
 	var end: String="delivered at "+L.clock(int(late.finished)) if late.status=="Delivered" else "still open at "+L.clock(int(model.s.minute))
 	assert(text.contains(end),text)
 	assert(text.contains("Recorded wait: %s" % preload("res://game/ui/localization.gd").duration(int(late.wait))),text)
-	for line in late.get("trace",[]).slice(-4): assert(text.contains(str(line)),"order record line missing: "+str(line))
-	if late.status!="Delivered": assert(text.contains(model.reason(late)),text)
+	for line in late.get("trace",[]).slice(-4): assert(text.contains(L.dynamic(str(line))),"order record line missing: "+str(line))
+	if late.status!="Delivered": assert(text.contains(L.dynamic(model.reason(late))),text)
 	# Criterion 2: two responses, each stating what it keeps, and neither claimed as the only answer.
 	assert(text.contains("Continue with this plan:") and text.contains("original due minute"),text)
 	assert(text.contains("Try another plan: Replay this shift") and text.contains("previous attempt"),text)

@@ -17931,10 +17931,10 @@
   },
   {
     "id": "ACC-2801",
-    "description": "The next business shift and an adopted factory plan start paused at 1x, whatever speed was selected before (#429)",
+    "description": "The next business shift starts paused at the speed the player chose; an adopted factory plan starts paused at 1x (#429, G-039)",
     "release": "v1",
     "owner": "Time controls",
-    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x; tests/ghost_methods_tests.gd adopts a plan from 60x; both read 1x and paused.",
+    "acceptance": "tests/time_control_tests.gd advances a finished business shift from 60x, which stays; tests/ghost_methods_tests.gd adopts a plan from 60x and reads 1x; both are paused.",
     "status": "implemented",
     "sources": [
       "game/main.gd",

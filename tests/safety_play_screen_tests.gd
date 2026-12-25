@@ -361,7 +361,7 @@ func team() -> void:
 	press("Everyone has shared: go on")
 	check(page().contains("step 2 of 3") and page().contains("These accounts name different hazards"),"the group challenges the evidence together")
 	press("The group is ready: go on")
-	press("minute ")
+	press("08:")
 	press("Team A is done: next team")
 	for text in ["Keep every report","Keep the danger area","Ask the people","Check the conditions","Check later"]: press(text)
 	fill("How will you protect people now?","Keep it stopped and taped off")

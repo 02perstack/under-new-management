@@ -107,6 +107,8 @@ func run() -> void:
 		held=model.s.cash
 		assert(not model.place(0,cell).begins_with("Layout updated") and model.s.cash==held,"a refused placement charges nothing")
 
+	for refusal in ["Service is already scheduled for minute 40.","Load L-1 is still being packed until minute 40."]:
+		assert(Advice.add(L.dynamic(refusal)).ends_with(" 08:40. Run the shift until then."),"a refusal that names a clock time keeps its remedy: "+Advice.add(L.dynamic(refusal)))
 	L.select_locale("es")
 	assert(Advice.add(L.dynamic("Load L-1 is still being packed until minute 40.")).ends_with(L.t("Run the shift until then.")) and Advice.add(L.dynamic("Load L-1 is not in staging.")).ends_with(L.t("Move it to staging first.")),"the remedy follows the Spanish reason")
 	L.select_locale("en")

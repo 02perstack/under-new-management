@@ -789,7 +789,7 @@ func draw_daylight() -> void:
 	# G-048: the hall is lit at night, the yard is not.
 	var dark: float=float(daylight().alpha)*2.0
 	if dark<=0.0: return
-	for part in yard_shade(): main.draw_colored_polygon(part,Color(0.02,0.04,0.12,dark))
+	for part in yard_shade(): Batched.polygon(main,part,Color(0.02,0.04,0.12,dark))
 
 ## The screen without the hall and its back walls, in two halves so that neither has a hole.
 ## shortcut: a hall that is not a rectangle counts as its bounding box.

@@ -52,7 +52,7 @@ func verify() -> void:
 	assert(game.model.s.minute==72 and game.ghost.s.minute==72 and not game.running,"Outage pause fires even during fast-forward.")
 	await process_frame
 	assert(guide.heading.text=="Assembly outage" and guide.note_button.text=="Record recovery")
-	await spanish_card(guide,"El montaje está parado hasta el minuto 92.","Registrar la recuperación")
+	await spanish_card(guide,"El montaje está parado hasta las 09:32.","Registrar la recuperación")
 	guide.note_button.pressed.emit()
 	dialog=find_dialog(game,"Recovery")
 	dialog.get_child(0).get_child(1).text="Watch the Assembly queue and keep kit purchasing delegated."

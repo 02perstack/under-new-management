@@ -40,7 +40,7 @@ func run() -> void:
 		var row: String=""
 		for entry in rows:
 			if entry.begins_with(name+"\n"): row=entry
-		assert(row.contains("Period: this shift, minute 480") and not row.contains("whole session"),name+": "+row)
+		assert(row.contains("Period: this shift, 16:00") and not row.contains("whole session"),name+": "+row)
 
 	# Five orders overdue: the no-late goal is not met, however the shift ended.
 	var goal: Dictionary=Goals.goals(model).filter(func(entry): return entry.id=="no_late_after_mid")[0]
@@ -70,7 +70,7 @@ func run() -> void:
 	assert(Investigation.due_text(model,job)=="due in "+L.duration(155),Investigation.due_text(model,job))
 	model.s.minute=900
 	assert(Investigation.due_text(model,job)=="overdue by "+L.duration(300))
-	assert(Investigation.due_text(model,model.s.jobs[1])=="was due at minute 600")
+	assert(Investigation.due_text(model,model.s.jobs[1])=="was due at 18:00")
 	for key in ["The Ghost has no machines, so it cannot make an order and there is nothing to compare yet.","Ghost: it has no machines yet, so nothing is compared.","%s and %d more","%s · Shift %d\nCustomer promise: %d orders on time this shift · target %d","was due at minute %d","due in %s","overdue by %s","Promise · #%02d %s · %s"]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: report figures")

@@ -31,7 +31,7 @@ func run_tests() -> void:
 	game.set_build_mode(false)
 	assert(not game.build_tools[0].visible and game.pan==saved_pan,"Returning to Live preserves the camera")
 	game.overlay_picker.item_selected.emit(4)
-	assert(game.floor_view==4 and game.overlay_legend.text.contains("internal dispatch"))
+	assert(game.floor_view==4 and game.overlay_legend.text.contains("wait to be carried"))
 	game.toggle_routes()
 	assert(game.floor_view==1 and game.overlay_picker.selected==1)
 	game.toggle_routes()

@@ -83,7 +83,7 @@ func first_shift() -> void:
 	check(link("Next: The Rush Order")!=null and link("Next: The Rush Order").visible and not panels.primary_action.visible,"a missed promise offers the next shift but does not push it")
 	check(game.report_replay.visible and game.report_replay.theme_type_variation=="AccentButton","and Replay stays the main action")
 	var total: int=game.model.s.jobs.size()
-	check(panels.comparison.get_node("ShiftVerdict").text=="You kept %d of %d promises. The saved copy (Ghost) kept %d." % [total-1,total,total],"the result is one sentence: "+panels.comparison.get_node("ShiftVerdict").text)
+	check(panels.comparison.get_node("ShiftVerdict").text=="You kept %d of %d promises. The Ghost kept %d." % [total-1,total,total],"the result is one sentence: "+panels.comparison.get_node("ShiftVerdict").text)
 	check(not panels.comparison.has_node("ShiftCause"),"no cause is invented for an order that has been delivered")
 	var again: String="Play it again with a different question"
 	check(link(again)!=null and not link(again).visible and not game.find_child("TryDifferentDecision",true,false).visible,"a missed promise offers one way to play again, not three")
@@ -105,7 +105,7 @@ func first_shift() -> void:
 	check(game.shell.guide_text.text.contains("You kept %d promises" % total) and game.foreman.speech().contains("next step"),"the guide answers its own question: "+game.shell.guide_text.text)
 	game.show_report()
 	panels.primary_action.pressed.emit()
-	check(dialogs().size()==1 and dialogs()[0].dialog_text.contains("minute 190") and game.model.s.jobs.size()==total,"it says what the next shift asks and changes nothing yet")
+	check(dialogs().size()==1 and dialogs()[0].dialog_text.contains("11:10") and game.model.s.jobs.size()==total,"it says what the next shift asks and changes nothing yet")
 	dialogs()[0].confirmed.emit()
 	await settle()
 	check(game.report_dialogs.is_rush_workshop() and not game.report_panel.visible and not game.shell.is_open(),"agreeing opens The Rush Order on the floor")
@@ -167,7 +167,7 @@ func working_shop() -> void:
 	var why: String=game.session_panels.comparison.get_node("ShiftCause").text
 	var waits: Dictionary=Insights.late_waits(game.model)
 	check(waits[1]>waits[0] and waits[1]>waits[2],"the late orders' own records put Assembly first: "+str(waits))
-	check(why.begins_with("Late orders waited for Assembly while other orders had it: ") and why.contains("still walking there") and why.contains("Try next: Save a copy, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
+	check(why.begins_with("Late orders waited for Assembly while other orders had it: ") and why.contains("still walking there") and why.contains("Try next: Save a Ghost, shorten the walk to Assembly, and compare."),"the front page says so and names one thing to try: "+why)
 	# The advice has to be worth trying: the same shift with Assembly beside Cutting keeps more promises.
 	better.place(1,Vector2i(1,5),1)
 	for minute in better.shift_limit(): better.tick()

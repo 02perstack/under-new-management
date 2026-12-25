@@ -86,7 +86,7 @@ func debrief() -> void:
 	var text: String=Debrief.text(game)
 	var version: String=Debrief.version_of(source(Debrief.SESSION[0]))
 	for part in [str(ProjectSettings.get_setting("application/config/version")),version,"Assembly will keep up","## What was known at the start",
-		"## Shift log, in order","minute 0, Installed Assembly","Orders on time: %d of 8" % game.model.on_time(),"Bought a machine"]:
+		"## Shift log, in order","08:00, Installed Assembly","Orders on time: %d of 8" % game.model.on_time(),"Bought a machine"]:
 		check(text.contains(part),"the timeline has: "+part)
 	check(not text.contains("began Assembly."),"process starts are left out")
 	check(not Debrief.routine("Ren began supervised Assembly practice with Mara.",game.model.TYPES),"a supervised practice decision stays in")

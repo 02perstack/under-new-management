@@ -245,9 +245,9 @@ func page() -> void:
 	await process_frame
 	var text: String=game.report_text.text
 	check(game.model.s.hash()==before,"opening the page changes nothing")
-	check(text.contains("SHEET STOCK · needed 11") and text.contains("SHORT 7. Buy 8 from Standard by minute") and text.contains("ELECTRICAL KITS") and text.contains("Enough for every order."),text)
-	check(text.begins_with("Materials short or late: 1 of 2. Buy first: Sheet stock, by minute"),"the page opens with the answer: "+text.get_slice("\n",0))
-	var buy: Button=link("Buy 8 Sheet stock from Standard by minute")
+	check(text.contains("SHEET STOCK · needed 11") and text.contains("SHORT 7. Buy 8 from Standard by 08:") and text.contains("ELECTRICAL KITS") and text.contains("Enough for every order."),text)
+	check(text.begins_with("Materials short or late: 1 of 2. Buy first: Sheet stock, by 08:"),"the page opens with the answer: "+text.get_slice("\n",0))
+	var buy: Button=link("Buy 8 Sheet stock from Standard by 08:")
 	check(buy.has_focus(),"the first shortage has keyboard focus")
 	buy.pressed.emit()
 	await process_frame
@@ -255,10 +255,10 @@ func page() -> void:
 	check(asked!=null and asked.find_child("PlanSupplier",true,false).selected==0 and int(asked.find_child("PlanQuantity",true,false).value)==1,"the purchase opens with supplier and quantity filled in")
 	check(asked.find_child("PlanSupplier",true,false).has_focus(),"the dialog starts on its first field")
 	var note: Label=asked.find_child("PlanNote",true,false)
-	check(note.text.contains("8 units for $640. Ready at minute 28.") and note.text.contains("Every order gets it in time."),note.text)
+	check(note.text.contains("8 units for $640. Ready at 08:28.") and note.text.contains("Every order gets it in time."),note.text)
 	asked.find_child("PlanSupplier",true,false).select(1)
 	asked.find_child("PlanSupplier",true,false).item_selected.emit(1)
-	check(note.text.contains("$800") and note.text.contains("minute 12"),"another supplier shows its own price and date: %s" % note.text)
+	check(note.text.contains("$800") and note.text.contains("08:12"),"another supplier shows its own price and date: %s" % note.text)
 	asked.canceled.emit()
 	await process_frame
 	check(game.model.s.hash()==before and buy.has_focus(),"cancelling buys nothing and returns to the shortage")
@@ -268,7 +268,7 @@ func page() -> void:
 	dialog().confirmed.emit()
 	await process_frame
 	check(game.model.s.cash==cash-640 and game.model.s.supply.incoming.size()==1,"confirming places one ordinary purchase")
-	check(game.report_text.text.contains("on order 8, next at minute 28") and not game.report_text.text.contains("SHORT"),game.report_text.text)
+	check(game.report_text.text.contains("on order 8, next at 08:28") and not game.report_text.text.contains("SHORT"),game.report_text.text)
 	# Not enough cash for the whole purchase: nothing is bought.
 	game.model=shop([[150,20,0,0]],[0,0,0])
 	set_cash(game.model,700.0)

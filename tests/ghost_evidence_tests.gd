@@ -169,7 +169,7 @@ func timeline(game) -> void:
 	game.ghost_evidence.show_evidence()
 	check(press(game,"Show hand-offs"),"filter from the evidence page")
 	check(page(game).contains("TIMELINE · Plan · Hand-offs · %d events" % handoffs.size()),"the page shows the filtered timeline")
-	var jump_link: String="Jump to minute %d: %s" % [handoff.minute,handoff.order_name]
+	var jump_link: String="Jump to %s: %s" % [L.clock(int(handoff.minute)),handoff.order_name]
 	check(links(game).has(jump_link),"each timeline row offers a jump: "+jump_link)
 	game.tracked_order=-1
 	check(press(game,jump_link),"jump from the timeline row")

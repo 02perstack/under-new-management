@@ -251,7 +251,7 @@ func quotes(game) -> void:
 	text=page(game)
 	check(header(game)=="QUOTE VS ACTUAL" and actual.rows.size()==6,"QUOTE VS ACTUAL is open")
 	for row in actual.rows:
-		check(text.contains("%s: quoted %d · actual %d · variance %+d · %s" % [row.name,row.estimate,row.actual,row.variance,row.explanation]),"%s estimate, actual, variance and explanation" % row.name)
+		check(text.contains("%s: quoted %d · actual %d · variance %+d · %s" % [row.name,row.estimate,row.actual,row.variance,L.dynamic(row.explanation)]),"%s estimate, actual, variance and explanation" % row.name)
 		dynamic.append(row.explanation)
 	quoted_order=int(job.id)
 	check(text.contains("paid at "+L.clock(int(actual.receipt_at))) and text.contains("The margin variance equals the price change less the labour and material changes."),"AUD-09 the receipt timing and the margin reconcile")
@@ -281,7 +281,7 @@ func cash(game) -> void:
 	check(text.contains("RECEIVED this shift: %s" % L.money(0)) and text.contains("Receipt %s due at %s" % [L.money(int(first.price)),L.clock(int(first.payment_due))]),"receipts are kept apart, one scheduled")
 	check(text.contains("UPCOMING PAYMENTS") and text.contains("payroll ") and text.contains("carrying ") and text.contains("service "),"upcoming payments: payroll, carrying and the planned service")
 	check(not forecast.shortage.is_empty() and text.contains("Cash shortage at "+L.clock(int(forecast.shortage.minute))),"the shortage names its minute")
-	check(text.contains(forecast.shortage.cause),"the shortage names its cause: "+forecast.shortage.cause)
+	check(text.contains(L.dynamic(forecast.shortage.cause)),"the shortage names its cause: "+forecast.shortage.cause)
 	check(text.contains("AVAILABLE ACTIONS") and text.contains("Request the one-time"),"the available actions are listed")
 	dynamic.append(forecast.shortage.text)
 	for action in forecast.shortage.actions: dynamic.append(action.text)
@@ -415,7 +415,7 @@ func daily(game) -> void:
 	model=game.model
 	await open_business_desk(game)
 	check(await click_link(game,"Balanced review"),"the balanced review opens by mouse")
-	check(page(game).contains("Baseline (minute 0)") and page(game).contains("No utilisation gain"),"the shift-opening baseline")
+	check(page(game).contains("Baseline (08:00)") and page(game).contains("No utilisation gain"),"the shift-opening baseline")
 	model.s.cap=24
 	for minute in 30: model.tick()
 	game.finance_surface.show_review()

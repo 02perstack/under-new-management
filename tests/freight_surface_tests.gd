@@ -329,7 +329,7 @@ func spanish(game, desk) -> void:
 	L.select_locale("es")
 	desk.show_desk()
 	var text: String=page(game)
-	check(text.begins_with("MESA DE EXPEDICIÓN · minuto ") and text.contains("Producción 17 de 20 lista") and text.contains("PEDIDOS") and text.contains("ENVÍOS") and text.contains("DEVOLUCIONES"),"the desk is in Spanish: "+text.left(200))
+	check(text.begins_with("MESA DE EXPEDICIÓN · ") and text.contains("Producción 17 de 20 lista") and text.contains("PEDIDOS") and text.contains("ENVÍOS") and text.contains("DEVOLUCIONES"),"the desk is in Spanish: "+text.left(200))
 	check(desk.stage("LD-0099")=="Carga desconocida: LD-0099." or not desk.stage("LD-0099").begins_with("Unknown load"),"model messages route through Spanish")
 	var source: String=FileAccess.get_file_as_string("res://game/ui/freight_surface.gd")
 	var literal=RegEx.create_from_string("L\\.(?:t|f)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")

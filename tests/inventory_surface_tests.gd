@@ -578,6 +578,8 @@ func constraint(game) -> void:
 	s.workers[0].task="Processing"
 	s.workers[0].job=0
 	s.jobs[0].status="Assigned"
+	s.jobs[3].status="Waiting" # T-009: a constraint has work waiting for it
+	s.jobs[3].stage=0
 	s.stations[1].blocked_job=1
 	s.jobs[2].status="Waiting"
 	s.jobs[2].stage=2
@@ -606,6 +608,7 @@ func constraint(game) -> void:
 	s.workers[0].task="Available"
 	s.workers[0].job=-1
 	s.jobs[0].status="Backlog"
+	s.jobs[3].status="Backlog"
 	reset_samples(surface)
 	for minute in 40: surface.sample_stations()
 	check(surface.diagnosis().constraint.id=="Inspection" and surface.diagnosis().constraint.cause=="qualification","a qualification shortage is named as the constraint when it limits the floor")

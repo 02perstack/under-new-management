@@ -12,7 +12,7 @@ func run() -> void:
 	the_clock_stops_in_play(game)
 	first_shift_waits_for_minute_71(game)
 	an_advance_never_skips_a_hazard_or_deadline(game)
-	a_new_shift_starts_at_1x(game)
+	a_new_shift_keeps_the_speed(game)
 	an_overdue_order_stops_the_clock_only_by_choice(game)
 	await the_first_breakdown_asks(game)
 	game.queue_free()
@@ -195,15 +195,15 @@ func an_advance_never_skips_a_hazard_or_deadline(game) -> void:
 	game.shell.settings.erase_section_key("time","critical")
 	check("quality hold" in game.pause_reason(before),"a quality hold is a critical event")
 
-## ACC-2801: the next business shift is a new scenario for the clock.
-func a_new_shift_starts_at_1x(game) -> void:
+## ACC-2801, G-039: the next business shift waits for Run, at the speed the player chose.
+func a_new_shift_keeps_the_speed(game) -> void:
 	game.reset_shift(false)
 	game.model.start_business(0)
 	while not game.model.shift_ended(): game.model.tick()
 	set_cash(game.model,5000)
 	fast(game)
 	game.business_action("next_business_shift")
-	check(int(game.model.s.business.shift)==2 and game.speed==1 and game.speed_picker.get_selected_id()==1 and not game.running,"the next shift starts paused at 1x")
+	check(int(game.model.s.business.shift)==2 and game.speed==60 and game.speed_picker.get_selected_id()==60 and not game.running,"the next shift starts paused, at the speed of the last one")
 
 ## ACC-2805 (owner decision C, 17 December 2026): an overdue, undelivered order stops the clock only if the player turns it on.
 func run_until_it_stops(game) -> void:
