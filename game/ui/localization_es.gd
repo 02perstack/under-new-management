@@ -747,6 +747,7 @@ const UI={
 	"Packing complete. Waiting for outbound staging space.":"Embalaje terminado. A la espera de espacio en la zona de salida.",
 	"%s packing and staging · %dm remaining.":"Embalaje y preparación de %s · quedan %d min.",
 	"Waiting for the %s packing station.":"A la espera del puesto de embalaje de %s.",
+	"Dismantled %s. Haulage of a broken machine: $%d.":"Desmontado: %s. Retirada de una máquina averiada: %d $.",
 	"Dismantled %s. Resale credit: $%d.":"%s desmontado. Abono por reventa: %d $.",
 	"The machine body does not fit on open floor.":"El cuerpo de la máquina no cabe en suelo libre.",
 	"The operator work position in front of the machine is blocked.":"El puesto del operador delante de la máquina está bloqueado.",
@@ -4522,7 +4523,6 @@ const PATTERNS=[
 	["^(.+) preventive service planned from minute (\\d+) · (\\$[\\d,]+) when it starts\\.$","Mantenimiento preventivo de {t1} planificado desde el minuto {2} · {t3} al empezar."],
 	["^Relocated station \\((\\$[\\d,]+)\\)\\.$","Puesto reubicado ({t1})."],
 	["^Installed (.+) \\((\\$[\\d,]+)\\)\\.$","Instalado: {t1} ({t2})."],
-	["^Dismantled (.+)\\. Haulage of a broken machine: (\\$[\\d,]+)\\.$","Desmontado: {t1}. Retirada de una máquina averiada: {t2}."],
 	["^Dismantled (.+)\\. Resale credit: (\\$[\\d,]+)\\.$","Desmontado: {t1}. Abono por reventa: {t2}."],
 	# ACC-160..ACC-169: inventory ledger, dock plan, scheduling and timed flow model messages. Add-only.
 	["^Counted (\\d+) of (.+) in (.+) against (\\d+) recorded \\(([+-]\\d+)\\)\\.$","Contadas {1} de {2} en {3} frente a {4} registradas ({5})."],

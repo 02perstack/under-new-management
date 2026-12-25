@@ -3522,8 +3522,10 @@ func dismantle_station(index: int) -> String:
 	if s.get("friday",false): s.interventions-=credit
 	replan_travel()
 	var message="Dismantled %s. Resale credit: %s." % [TYPES[station.kind],dollars(credit)]
-	if credit<0: message="Dismantled %s. Haulage of a broken machine: %s." % [TYPES[station.kind],dollars(-credit)]
-	log_event(message)
+	if credit<0:
+		message="Dismantled %s. Haulage of a broken machine: $%d." % [TYPES[station.kind],-credit]
+		log_f("Dismantled %s. Haulage of a broken machine: $%d.",[TYPES[station.kind],-credit])
+	else: log_event(message)
 	return message
 
 ## Why open records or work keep the machine at `index` in the list, or "".
