@@ -12104,4 +12104,14 @@ const MODELS={
 	"This rule is part of the game and no safety professional has reviewed it.":"Esta regla es parte del juego y ningún profesional de seguridad la ha revisado.",
 	"The wiring bench now has a clean floor and a lamp of its own.":"El banco de cableado tiene ahora un suelo limpio y una lámpara propia.",
 	"Show me the wiring bench":"Enséñame el banco de cableado",
+	# G-065 (draft, not reviewed by a native speaker): the crane bay.
+	"Passed inspection. Waiting for the crane: it lifts one order at a time and is free at minute %d.":"Inspección superada. Espera a la grúa: levanta un pedido cada vez y queda libre en el minuto %d.",
+	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"La zona de la grúa está abierta. Los bastidores pesados salen por ella, de uno en uno.",
+	"Crane lift takes %dm.":"La grúa tarda %d min en levantarlo.",
+	"Its frame is heavy: the crane lifts it out, one order at a time.":"Su bastidor es pesado: la grúa lo saca, un pedido cada vez.",
+	"Industrial frames arrive cut. They go through Assembly and Inspection, and then the crane lifts them out, one order at a time.":"Los bastidores industriales llegan cortados. Pasan por Montaje e Inspección, y luego la grúa los saca, un pedido cada vez.",
+	"A lift takes %d minutes for each frame, and the walk to the bay counts too: a short way from Inspection keeps the crane free.":"Cada bastidor ocupa la grúa %d minutos, y el camino hasta ella también cuenta: si Inspección queda cerca, la grúa se libera antes.",
+	"The hall has grown by a bay on its far side.":"La nave ha crecido por el lado del fondo.",
+	"Show me the crane bay":"Enséñame la zona de la grúa",
+	"The crane bay. Heavy frames leave here, one order at a time.":"La zona de la grúa. Los bastidores pesados salen por aquí, un pedido cada vez.",
 }

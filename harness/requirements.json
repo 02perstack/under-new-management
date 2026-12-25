@@ -31070,5 +31070,59 @@
     ],
     "dependencies": [],
     "next_action": "Look at the area at three window sizes."
+  },
+  {
+    "id": "ACC-5822",
+    "description": "When the industrial chapter opens in a campaign started from this version, the hall grows by a bay of four columns with a crane, and the way out moves to its far wall (G-065).",
+    "acceptance": "The bay opens once, also in a hall with a drawn outline; the widest hall keeps its size. Everybody can walk to the way out, and the shop saves and loads. Campaigns started earlier keep their hall and their steps.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crane_bay.gd",
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/crane_bay_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Look at the bay at three window sizes."
+  },
+  {
+    "id": "ACC-5823",
+    "description": "Heavy industrial frames leave through the one crane, one lift at a time, and the walk to the bay counts (G-065).",
+    "acceptance": "A second frame waits and names the minute the crane is free. A lift takes ten minutes for each frame and is part of the delivery time; an order that needs no crane passes.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crane_bay.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/crane_bay_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety professional reviews the one-lift rule; it is labelled as not reviewed."
+  },
+  {
+    "id": "ACC-5824",
+    "description": "The brief of the industrial chapter explains the crane, leads to the bay, and both floor views show it (G-065).",
+    "acceptance": "The brief names the steps, the lift time and that nobody has reviewed the rule. Its link closes the page and centres the bay. The crane stands over the way out in the drawn and the 3D floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/render/sector_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/crane_bay_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native speaker checks the Spanish."
   }
 ]

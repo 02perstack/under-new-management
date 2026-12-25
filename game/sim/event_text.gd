@@ -1686,6 +1686,9 @@ const MESSAGES={
 	"Receive %d usable %s.":"nt",
 	"Provide a working %s station out of maintenance, commissioning and stop-work.":"t",
 	"Qualify someone for %s.":"t",
+	"Passed inspection. Waiting for the crane: it lifts one order at a time and is free at minute %d.":"n",
+	"The crane bay is open. Heavy frames leave through it, one lift at a time.":"",
+	"Crane lift takes %dm.":"n",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
 }
 

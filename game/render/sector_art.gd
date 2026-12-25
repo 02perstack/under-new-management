@@ -7,6 +7,7 @@ extends RefCounted
 ## only that the three signature sets differ in shape and material.
 const Batched=preload("res://game/render/batched.gd")
 const Catalog=preload("res://game/sim/product_catalog.gd")
+const CraneBay=preload("res://game/sim/crane_bay.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
 ## Sprite ids from Art/Floor. fabrication: sheet and bar stock, hand tools. electrical: small-parts shelving and
 ## flow racks, ESD-quarantine cage. industrial: pallet racking and a finished-goods bay.
@@ -143,6 +144,38 @@ static func draw_topper(canvas, model, station: Dictionary, zoom: float) -> void
 	var cells: Array=model.station_cells(station)
 	for tile in cells: centre+=Vector2(model.cell_vec(tile))
 	draw_boxes(canvas,BOXES["electronics" if wiring_area(model,station) else environment_of(model)],centre/cells.size(),zoom)
+
+
+## G-065: the crane bay of the industrial chapter. The floor gets a dashed edge; the crane stands over everything on it.
+static func draw_bay_floor(canvas, model, zoom: float) -> void:
+	var bay: Rect2=Rect2(CraneBay.bay(model.s))
+	if not bay.has_area(): return
+	var a: Vector2=bay.position-Vector2(0.42,0.42)
+	var b: Vector2=bay.end-Vector2(0.58,0.58)
+	var points: Array=[canvas.iso(a),canvas.iso(Vector2(b.x,a.y)),canvas.iso(b),canvas.iso(Vector2(a.x,b.y))]
+	for side in 4: canvas.draw_dashed_line(points[side],points[(side+1)%4],CRANE,maxf(1.0,3.0*zoom),9.0*zoom)
+
+
+const CRANE=Color("e8b923")
+const CRANE_HEIGHT=92.0
+## The bridge stands over the way out. Its hook hangs low while a frame is on it, high while the crane is free.
+static func draw_crane(canvas, model, zoom: float) -> void:
+	var bay: Rect2=Rect2(CraneBay.bay(model.s))
+	if not bay.has_area(): return
+	var up:=Vector2(0,-CRANE_HEIGHT*zoom)
+	var from: Vector2=bay.position-Vector2(0.4,0.4)
+	var to: Vector2=bay.end-Vector2(0.6,0.6)
+	for x in [from.x,to.x]:
+		for y in [from.y,to.y]: Batched.line(canvas,canvas.iso(Vector2(x,y)),canvas.iso(Vector2(x,y))+up,Color("4a5557"),4.0*zoom,true)
+		Batched.line(canvas,canvas.iso(Vector2(x,from.y))+up,canvas.iso(Vector2(x,to.y))+up,CRANE.darkened(0.25),3.0*zoom,true)
+	var over: Vector2=Vector2(model.dispatch_cell()) if bay.has_point(Vector2(model.dispatch_cell())) else bay.get_center()
+	Batched.line(canvas,canvas.iso(Vector2(from.x,over.y))+up,canvas.iso(Vector2(to.x,over.y))+up,CRANE,7.0*zoom,true)
+	var trolley: Vector2=canvas.iso(over)+up
+	var busy: bool=int(model.s.minute)<int(CraneBay.record(model.s).get("free_at",0))
+	var hook: Vector2=trolley+Vector2(0,(62.0 if busy else 26.0)*zoom)
+	Batched.line(canvas,trolley,hook,Color("20282a"),2.0*zoom,true)
+	Batched.circle(canvas,trolley,5.0*zoom,Color("4a5557"))
+	Batched.circle(canvas,hook,4.0*zoom,CRANE)
 
 
 ## Boxes drawn bottom up, then far to near, with each box's far sides first, so every camera turn reads right.

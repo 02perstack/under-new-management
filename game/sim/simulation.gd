@@ -59,6 +59,7 @@ const Vehicles=preload("res://game/sim/vehicles.gd")
 const IndustryCampaign=preload("res://game/sim/industry_campaign.gd")
 const PlayerCampaign=preload("res://game/sim/player_campaign.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
+const CraneBay=preload("res://game/sim/crane_bay.gd")
 const RoomWorks=preload("res://game/sim/room_works.gd")
 const WorkshopGuideState=preload("res://game/sim/workshop_guide_state.gd")
 const GuidanceLadder=preload("res://game/sim/guidance_ladder.gd")
@@ -1219,7 +1220,7 @@ func advance_logistics() -> void:
 	for job in live_jobs():
 		if job.status=="In transit" and job.delivery_due<=s.minute:
 			deliver_order(job)
-		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and not PublicCrisis.dispatch_waits(s,job) and (next_job.is_empty() or job.due<next_job.due):
+		elif job.status=="Ready to dispatch" and SiteMarket.takes(s,job) and not job.has("outbound_handed") and held_material_lots(job).is_empty() and not PublicCrisis.dispatch_waits(s,job) and not CraneBay.waits(s,job) and (next_job.is_empty() or job.due<next_job.due):
 			next_job=job
 		if job.status=="Delivered" and job.has("payment_due") and not job.has("paid_at") and not job.has("returned_at") and job.payment_due<=s.minute:
 			job.paid_at=s.minute
@@ -1239,7 +1240,11 @@ func advance_logistics() -> void:
 		Shipping.advance(self)
 	elif not next_job.is_empty() and s.finance.next_dispatch<=s.minute and not Maintenance.dispatch_blocked(self):
 		var transfer: int=dispatch_order(next_job)
-		if transfer>=0: s.finance.next_dispatch=s.minute+transfer+DISPATCH_INTERVAL
+		var lift: int=CraneBay.lift_minutes(s,next_job)
+		if transfer>=0 and lift>0:
+			CraneBay.record(s).free_at=s.minute+transfer+lift
+			s.finance.next_dispatch=s.minute+DISPATCH_INTERVAL # what needs no crane may pass
+		elif transfer>=0: s.finance.next_dispatch=s.minute+transfer+DISPATCH_INTERVAL
 
 func dispatch_order(job: Dictionary) -> int:
 	var route: Array=[]
@@ -1255,7 +1260,11 @@ func dispatch_order(job: Dictionary) -> int:
 		transfer=route.size()
 		if transfer>0: job.dispatch_route=[job.cell.duplicate()]+route
 		trace_order(job,"Internal dispatch transfer requires %dm." % transfer)
-	job.delivery_due=s.minute+transfer+TRANSIT_TIME
+	var lift: int=CraneBay.lift_minutes(s,job)
+	if lift>0:
+		job.lift=lift
+		trace_order(job,"Crane lift takes %dm." % lift)
+	job.delivery_due=s.minute+transfer+lift+TRANSIT_TIME
 	trace_order(job,"Dispatched. Delivery scheduled at %dm." % job.delivery_due)
 	return transfer
 
@@ -1932,6 +1941,7 @@ func next_business_shift() -> String:
 				business.expansion_record.accepted_shift=business.shift
 				business.expansion_record.accepted_checks=readiness.map(func(check): return check.evidence)
 			log_event("Commissioned %s." % SECTORS[business.sector])
+			if business.sector==Catalog.INDUSTRIAL_SECTOR: CraneBay.open(self)
 			if business.has("product_plan"):
 				var plan: Dictionary=business.product_plan
 				business.product_plan={"sector":business.sector,"module":0,"quantity":1,"revision":int(plan.revision)+1}
@@ -4364,7 +4374,7 @@ func reason(job: Dictionary) -> String:
 	if job.status=="Ready to dispatch":
 		if PublicCrisis.dispatch_waits(s,job): return PublicCrisis.dispatch_issue(s,job)
 		if s.has("shipping"): return Shipping.order_status(self,job)
-		return "Passed inspection. Waiting for you to send it." if int(s.get("hand_send",-1))==int(job.id) else "Passed inspection. Waiting for dispatch capacity."
+		return "Passed inspection. Waiting for you to send it." if int(s.get("hand_send",-1))==int(job.id) else "Passed inspection. Waiting for the crane: it lifts one order at a time and is free at minute %d." % int(CraneBay.record(s).free_at) if CraneBay.waits(s,job) else "Passed inspection. Waiting for dispatch capacity."
 	if job.status=="In transit": return "Dispatched. Expected delivery at %dm." % job.delivery_due
 	if job.status=="Delivered":
 		var delivery="Delivered at %dm · due %dm" % [job.finished,job.due]
@@ -4584,6 +4594,7 @@ static func systems() -> Array[Dictionary]:
 		{name="safety psychosocial",valid=func(st): return preload("res://game/sim/safety_psychosocial.gd").valid_state(st)},
 		{name="safety walk",valid=func(st): return SafetyWalk.valid_state(st)},
 		{name="claim walk",valid=func(st): return ClaimWalk.valid_state(st)},
+		{name="crane bay",valid=CraneBay.valid},
 		{name="site placement",valid=func(st): return SitePlacement.valid(st)},
 	])
 	return registered

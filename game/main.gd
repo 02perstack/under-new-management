@@ -1226,6 +1226,7 @@ func business_action(method: String) -> void:
 			workshop_audio.play_cue("commission")
 			var bench: int=CampaignProgressUI.wiring_bench(model)
 			if bench>=0 and model.wired_chapter(int(model.s.business.sector)): centre_floor(model.cell_vec(model.s.stations[bench].cell)) # G-065: closing the brief shows what changed in the hall
+			if model.CraneBay.bay(model.s).has_area(): floor_camera.fit_site_camera() # the hall has grown
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 		if model.s.business.sector>previous_sector or model.s.business.get("chapters",{}).get("current",{}).get("kind","")!=previous_chapter or (not were_leaving and model.s.business.get("demand_level","")=="leaving"): CampaignProgressUI.show_brief(self)
 		elif shift_rituals.pending().is_empty(): CampaignProgressUI.show_morning(self)
