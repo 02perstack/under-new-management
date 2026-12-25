@@ -18,4 +18,4 @@
 
 `cases/strategy-policies.json` names the two plans: the stage-price line (`sensible`) and the catalogue median line (`median`). `strategy_policy_tests.gd` plays both for every origin and difficulty and reports service, shifts, closing cash, lowest cash and bridge funding. A plan that is at least as good on every measure and better on one is flagged, and the file must hold an investigation for exactly the flagged cells.
 
-Finding: the stage-price plan dominates origin 0 at difficulties 0 and 2 (service within two points). Other cells are real trade-offs. No balance change was made; whether catalogue machines should give a measurable benefit at an empty-workshop start is an owner decision.
+Finding: where the stage-price plan wins on every measure, the file says why, with the numbers of the last run. In the other cells each plan is better at something. No balance change was made; whether catalogue machines should give a measurable benefit at an empty-workshop start is an owner decision.
