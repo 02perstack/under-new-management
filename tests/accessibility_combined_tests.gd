@@ -100,7 +100,7 @@ func unclipped(node: Node, screen: String) -> void:
 			var lines: float=font.get_multiline_string_size(control.text,HORIZONTAL_ALIGNMENT_LEFT,room,size).y
 			widest=0.0
 			for word in control.text.replace("\n"," ").split(" "): widest=maxf(widest,font.get_string_size(word,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x)
-			check(lines<=rect.size.y+1.0,"%s: the lines of \"%s\" fit its box (%.0f of %.0f px)" % [screen,control.text.left(40),lines,rect.size.y])
+			check(lines<=control.size.y+1.0,"%s: the lines of \"%s\" fit its box (%.0f of %.0f px)" % [screen,control.text.left(40),lines,control.size.y])
 		check(widest<=room+1.0,"%s: \"%s\" fits its box (%.0f of %.0f px; box %.0f, font %d, %s)" % [screen,control.text.left(40),widest,room,rect.size.x,size,control.get_path()])
 	clip_counts[screen]=count
 	check(count>0,"%s: controls were measured" % screen)
