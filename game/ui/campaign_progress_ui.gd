@@ -5,6 +5,8 @@ const L=preload("res://game/ui/localization.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const ProgrammeUi=preload("res://game/ui/programme_ui.gd")
 const Capital=preload("res://game/sim/capital_plan.gd")
+const Farewell=preload("res://game/ui/farewell.gd")
+const RoleDay=preload("res://game/sim/role_day.gd")
 const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
 const FUNDING_TRUST=2
 
@@ -113,7 +115,7 @@ static func finale_line(model) -> String:
 static func next_step(model) -> String:
 	var business: Dictionary=model.s.business
 	var progress: Dictionary=business.get("chapters",{})
-	if progress.get("finished",false): return L.t("The district contract is fulfilled. Keep running the shop as you like.")
+	if progress.get("finished",false): return L.t("The district contract is fulfilled. Keep running the shop, or open the next site.")
 	if business.sector>=Model.SECTORS.size()-1:
 		return L.t("Deliver the district contract this shift.") if progress.get("current",{}).get("kind","")==Model.Chapters.FINALE else L.t("Keep this chapter's promise once, and the district contract opens.")
 	var target: String=L.t(Model.SECTORS[business.sector+1])
@@ -154,6 +156,8 @@ static func show_brief(game) -> void:
 		(crisis_line(model)+"\n\n" if crisis_line(model)!="" else "")+L.t("NEXT STEP")+"\n"+next_step(model)+" "+L.f("Customer trust is %d of 6.",int(business.trust)),
 		L.t("THIS SHIFT")+"\n"+game.chapter_commitment(brief)+" "+trust_line(model),
 		L.t("WHERE TO START")+"\n"+L.t(brief.bridge)+" "+L.t(brief.plan)]
+	var trouble: String=taken_over(model)
+	if not trouble.is_empty(): lines.push_front(trouble)
 	if brief.id==Model.Chapters.FINALE:
 		lines[0]=L.t("THE LAST CHAPTER")+"\n"+L.t(brief.intro)
 		lines[3]=L.t("BEFORE YOU PRESS RUN")+"\n"+L.t(brief.plan)+" "+L.dynamic(brief.extra)
@@ -164,7 +168,85 @@ static func show_brief(game) -> void:
 		game.report_link(L.f("Fund %s expansion · $%d…",[L.t(target),FUNDING_COST]),func(): confirm_funding(game,target))
 	game.report_navigation_link("Review chapter order",func(): show_brief(game),func(): game.inspect_order(brief.primary_id))
 	game.report_navigation_link("Review campaign progress",func(): show_brief(game),func(): show_board(game))
+	next_site_link(game)
 	game.open_detail_report()
+
+## G-073: the Turnaround opens with the trouble that is really in the shop; "" anywhere else and after its first shift.
+static func taken_over(model) -> String:
+	var business: Dictionary=model.s.business
+	var down: int=model.s.stations.find_custom(func(station): return station.get("broken",false))
+	if int(business.origin)!=2 or int(business.shift)!=1 or down<0: return ""
+	var brief: Dictionary=Model.Chapters.brief(model)
+	return L.t("WHAT YOU TOOK OVER")+"\n"+L.f("The last owner is gone. %s has broken down, %d orders are waiting and there is %s in the bank. The customer behind %s has been let down before and is watching you.",
+		[L.dynamic(model.station_name(model.s.stations[down])),model.open_orders(),L.money(int(model.s.cash)),L.job(str(model.s.jobs[brief.primary_id].name))])+" "+L.t("Repair the machine first. The spare part is on the shelf.")
+
+## G-074: every shift opens with its day: the date, what is announced, one person and the promise.
+static func show_morning(game) -> void:
+	var model=game.model
+	if not available(model) or not Model.Chapters.enabled(model): return
+	game.clear_report_links()
+	game.session_panels.set_report_style("CAMPAIGN")
+	game.report_text.set_meta("story",true)
+	var panels=game.session_panels
+	var head: Label=panels.cell(panels.briefing,L.f("Shift %d · %s · %s",[int(model.s.business.shift),L.date_label(model.calendar_snapshot()),model.clock_at(int(model.s.minute))]),"204d49","fff5dc")
+	head.name="Morning"
+	head.add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
+	var news: String=preload("res://game/ui/shift_problem_card.gd").today(model)
+	var lines: Array[String]=[L.t("TODAY")+"\n"+(news if not news.is_empty() else L.t("Nothing unusual is announced."))]
+	var index: int=somebody(model)
+	if index>=0:
+		var portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
+		portrait.present(model.s.workers[index])
+		panels.briefing.add_child(portrait)
+		lines.append(L.t("ON THE FLOOR")+"\n"+about(game,index))
+		game.report_navigation_link(L.f("Talk to %s",str(model.s.workers[index].name)),func(): show_morning(game),func(): game.talk_to_worker(index))
+	panels.briefing.show()
+	lines.append(L.t("THIS SHIFT")+"\n"+game.chapter_commitment(Model.Chapters.brief(model))+" "+trust_line(model))
+	game.report_text.text="\n\n".join(lines)
+	game.report_navigation_link("Review campaign progress",func(): show_morning(game),func(): show_board(game))
+	game.open_detail_report()
+
+## The person the morning names: whoever is leaving, then whoever is exhausted, then everyone in turn. -1 with nobody there.
+static func somebody(model) -> int:
+	var crew: Array=range(model.s.workers.size()).filter(func(at): return not model.s.workers[at].has("departed") and not model.s.workers[at].has("temporary"))
+	if crew.is_empty(): return -1
+	for at in crew: if not Farewell.notice_line(model,model.s.workers[at]).is_empty(): return at
+	var tired: Array=Model.Wellbeing.exhausted(model)
+	for at in crew: if model.s.workers[at] in tired: return at
+	return crew[int(model.s.business.shift)%crew.size()]
+
+static func about(game, index: int) -> String:
+	var model=game.model
+	var worker: Dictionary=model.s.workers[index]
+	var leaving: String=Farewell.notice_line(model,worker)
+	if not leaving.is_empty(): return leaving
+	if worker in Model.Wellbeing.exhausted(model): return L.f("%s starts this shift exhausted and works slower. A rest helps more than another order.",str(worker.name))
+	var past: Array=worker.get("wellbeing",{}).get("career",[])
+	if not past.is_empty(): return "%s: %s." % [worker.name,game.session_panels.milestone(model,past.back()).trim_suffix(".")]
+	return L.f("%s can run %s.",[str(worker.name),", ".join(worker.skills.map(func(kind): return L.t(model.TYPES[int(kind)])))])
+
+## G-072: after the ending there is something to aim for: the next open site, or a site again on another difficulty.
+static func next_site_link(game) -> void:
+	if not game.model.s.business.get("chapters",{}).get("finished",false) and not game.model.business_goal_met(): return
+	var site: int=game.shell.next_site()
+	game.report_link("Open the next site" if site>=0 else "Play a site again on another difficulty",func():
+		game.shell.confirm_discard(L.t("Leave this shop?"),func():
+			if site>=0: game.shell.campaign_selection=site
+			game.shell.open_campaign()))
+
+## G-085: once a chapter somebody wants something from the player that they should perhaps not give.
+static func offer_dilemma(game, head: Array) -> void:
+	var model=game.model
+	if not available(model) or not Model.Chapters.enabled(model): return
+	var progress: Dictionary=model.s.business.chapters
+	var kind: String=progress.current.kind
+	if kind in progress.get("heard",[]): return
+	var id: String=Model.Chapters.DILEMMAS[kind]
+	var dilemma: Dictionary=RoleDay.dilemmas()[id]
+	head.append(L.t("SOMEBODY WANTS A WORD")+"\n"+RoleDay.text(dilemma.question,L.spanish())+" "+L.t("This story plays on a floor of its own. Nothing in your shop changes, and there is no score."))
+	game.report_link(L.f("Listen: %s",RoleDay.text(dilemma.title,L.spanish())),func():
+		Model.Chapters.dilemma_was_heard(model,kind)
+		preload("res://game/ui/role_day_ui.gd").show_day(game,id,[],game.show_report,"Back to shift results"))
 
 ## G-070: the end of the campaign, before its last shift report: the district, the people, the choices, the shop then and now.
 static func show_ending(game) -> void:
@@ -203,6 +285,7 @@ static func show_ending(game) -> void:
 		L.t("YOUR PEOPLE")+"\n"+"\n".join(people),
 		L.t("WHAT YOUR CHOICES DID")+"\n"+"\n".join(Model.Chapters.finale_conditions(model).map(func(condition): return L.dynamic(condition.effect))),
 		L.t("THE SHOP")+"\n"+L.f("On the first morning: %s, %d machines, %d people.",figures.call(opened))+"\n"+L.f("Now, after %d shifts: %s, %d machines, %d people.",[int(business.shift)]+figures.call(model))])
+	next_site_link(game)
 	game.report_link("See the shift report",game.show_report)
 	game.report_link("Return to title",game.shell.open_title)
 	game.open_detail_report()

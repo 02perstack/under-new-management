@@ -137,7 +137,7 @@ static func choose(model, answer: String) -> String:
 	var cost: int=price(model,problem,answer)
 	if cost>0 and model.s.cash<cost: return "You do not have the cash for this."
 	problem.answer=answer
-	return "You leave tomorrow's problem as it is." if answer=="" else "Prepared for tomorrow. You pay when the next shift starts."
+	return "You leave the next shift's problem as it is." if answer=="" else "Prepared. You pay when the next shift starts."
 
 ## Runs once a minute: announces the next problem as the shift closes, and writes down who waits because of today's.
 static func advance(model) -> void:

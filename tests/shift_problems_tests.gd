@@ -249,7 +249,7 @@ func card(evening) -> void:
 	for frame in 6: await process_frame
 	var page=game.session_panels.comparison
 	var shown: Control=page.get_node("TomorrowCard")
-	check(shown.find_child("Announcement",true,false).text.begins_with("TOMORROW: "),"the card says what comes")
+	check(shown.find_child("Announcement",true,false).text.begins_with("NEXT SHIFT: "),"the card says what comes")
 	check(shown.get_global_rect().end.y<=game.report_scroll.get_global_rect().end.y,"the whole card is in view at 1440x900 without scrolling: %s in %s" % [shown.get_global_rect(),game.report_scroll.get_global_rect()])
 	var before: float=game.model.s.cash
 	shown.find_child("TryTomorrow",true,false).pressed.emit()
@@ -268,12 +268,12 @@ func card(evening) -> void:
 	shown=page.get_node("TomorrowCard")
 	check(Problems.tomorrow(game.model).answer=="tonight" and shown.find_child("Answer_tonight",true,false).button_pressed and shown.find_child("Answer_none",true,false).text.contains("On a copy: "),"the choice is marked and the trial is remembered")
 	game.business_action("next_business_shift")
-	check(game.mission.text.contains("serviced last night") and game.status.text.contains("serviced last night"),"the new shift opens with the problem in its briefing: "+game.status.text)
+	check(game.mission.text.contains("serviced before this shift") and game.status.text.contains("serviced before this shift"),"the new shift opens with the problem in its briefing: "+game.status.text)
 	while not game.model.shift_ended():
 		game.model.tick()
 		game.ghost.tick()
 	game.show_report()
 	await process_frame
 	check(game.session_panels.primary_action.visible and game.hud.shift_complete_message().contains("orange button"),"ACC-4665: the status line and the report name the same next step: "+game.hud.shift_complete_message())
-	check(page.get_node("ProblemResult").text.contains("serviced last night"),"the next evening says what the preparation did: "+page.get_node("ProblemResult").text)
+	check(page.get_node("ProblemResult").text.contains("serviced before this shift"),"the next evening says what the preparation did: "+page.get_node("ProblemResult").text)
 	game.queue_free()

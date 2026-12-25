@@ -271,6 +271,11 @@ func start_business(origin: int, difficulty: int=1, chapters_enabled: bool=false
 	if origin==2:
 		s.cap=6
 		for i in range(24): tick()
+		if chapters_enabled: # G-073: the shop is in trouble when you take it over; the part for the repair is on the shelf
+			var idle: Array=range(s.stations.size()).filter(func(at): return not s.workers.any(func(worker): return int(worker.job)>=0 and int(worker.station)==at))
+			if not idle.is_empty():
+				s.stations[idle.back()].broken=true
+				s.supply.spares=maxi(1,int(s.supply.get("spares",0)))
 	log_event("Business opened in %s." % SECTORS[0])
 
 ## Customer demand follows reputation (ACC-075): customer trust and the last shift's on-time record.
@@ -1938,14 +1943,15 @@ func next_business_shift() -> String:
 ## New promises are quoted behind the orders still open, at the pace of a full book: eight a shift. Supported quotes at
 ## five a shift, what the inherited line makes before anybody improves it.
 const PROMISED_A_SHIFT=[5,8,8]
-## Without this a missed shift made every later promise late, whatever the player did. The chapter's two promises stay
-## inside the shift, and the finale's emergency dates are fixed.
+## Without this a missed shift made every later promise late, whatever the player did. The chapter's own promises stay
+## inside the shift, and the finale's dates are fixed, its regular customer's included.
 func promise_behind_open_work(first: int, carried: int) -> void:
 	var wait: int=carried*SHIFT_LENGTH/PROMISED_A_SHIFT[int(s.business.get("difficulty",1))]
 	var chapter: int=first+2 if Chapters.enabled(self) else first
+	var regular: int=int(s.business.chapters.current.get("regular",-1)) if Chapters.enabled(self) else -1
 	for index in range(first,s.jobs.size()):
 		var job: Dictionary=s.jobs[index]
-		if index>=chapter: job.due+=wait
+		if index>=chapter and index!=regular: job.due+=wait
 		elif s.business.chapters.current.kind!=Chapters.FINALE: job.due=mini(job.due+wait,shift_start()+SHIFT_LENGTH)
 
 ## Purchases travel while the shop is closed: the night covers one standard delivery, so an evening order is there when

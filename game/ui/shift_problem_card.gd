@@ -10,12 +10,12 @@ const ANSWERS={
 	"stop":{
 		"":["Leave it","It costs nothing tonight. The machine stops as announced."],
 		"later":["Move it to the end of the shift","The machine stops for the last part of the shift. Orders still open then will wait."],
-		"tonight":["Have it done tonight","A crew services the machine overnight, so nothing stops tomorrow."],
+		"tonight":["Have it done tonight","A crew services the machine before the next shift, so nothing stops."],
 	},
 	"away":{
 		"":["Leave it","It costs nothing tonight. The work waits, or somebody else covers it."],
 		"early":["Pay for a taxi back","A taxi brings them back after a third of the time."],
-		"teach":["Teach %s tonight","An evening course. From tomorrow on, one more person can run this step."],
+		"teach":["Teach %s tonight","A course after this shift. From the next shift on, one more person can run this step."],
 	},
 	"late":{
 		"":["Leave it","It costs nothing tonight. Work starts when the material comes."],
@@ -64,11 +64,11 @@ static func today(model) -> String:
 	if problem.is_empty(): return ""
 	match problem.kind:
 		"stop":
-			if int(problem.minutes)==0: return L.f("Today: %s was serviced last night, so it does not stop.",[name_of(problem)])
+			if int(problem.minutes)==0: return L.f("Today: %s was serviced before this shift, so it does not stop.",[name_of(problem)])
 			return L.f("Today: %s stops from %s to %s.",[name_of(problem),clock(model,int(problem.from)),clock(model,int(problem.from)+int(problem.minutes))])
 		"away":
 			var line: String=L.f("Today: %s is away until %s.",[problem.name,clock(model,int(problem.minutes))])
-			return line+(" "+L.f("%s learned %s last night.",[model.s.workers[int(problem.pupil)].name,step_of(model,problem)]) if problem.answer=="teach" else "")
+			return line+(" "+L.f("%s learned %s before this shift.",[model.s.workers[int(problem.pupil)].name,step_of(model,problem)]) if problem.answer=="teach" else "")
 		"late":
 			if problem.answer=="fetch": return L.f("Today: %s collects the material and is back at minute %d.",[model.s.workers[int(problem.worker)].name,Problems.FETCH_MINUTES])
 			return L.f("Today: everything from %s comes %d minutes late.",[name_of(problem),int(problem.minutes)])
@@ -87,7 +87,7 @@ static func outcome(model) -> String:
 		"stop":
 			about=L.f("Today's stop of %s",[name_of(problem)])
 			var broke: String=" "+L.f("It still broke down later, at %s.",[clock(model,int(problem.broke))]) if problem.has("broke") else ""
-			if int(problem.minutes)==0: return L.f("%s did not happen: the machine was serviced last night, for %s.",[about,L.money(found.paid)])+broke
+			if int(problem.minutes)==0: return L.f("%s did not happen: the machine was serviced before this shift, for %s.",[about,L.money(found.paid)])+broke
 		"away": about=L.f("Today's absence of %s",[problem.name])
 		"late":
 			about=L.f("Today's late lorry of %s",[name_of(problem)])
@@ -170,7 +170,7 @@ static func show(main) -> void:
 		body.add_child(label)
 		return label
 	var news: Array[String]=announcement(main.model,problem)
-	var headline: Label=add.call(L.f("TOMORROW: %s",[news[0]]))
+	var headline: Label=add.call(L.f("NEXT SHIFT: %s",[news[0]]))
 	headline.name="Announcement"
 	headline.add_theme_font_override("font",UiTheme.heading_font())
 	headline.add_theme_font_size_override("font_size",main.hud.figure_body+2)
@@ -199,7 +199,7 @@ static func show(main) -> void:
 		row.add_child(button)
 	var test=Button.new()
 	test.name="TryTomorrow"
-	test.tooltip_text=L.t("Runs tomorrow's shift on a copy for each answer, with the material it needs and nobody stepping in. Your shop does not change.")
+	test.tooltip_text=L.t("Runs the next shift on a copy for each answer, with the material it needs and nobody stepping in. Your shop does not change.")
 	test.pressed.connect(func():
 		if not job.is_empty(): return
 		tried_for=fingerprint(main.model,problem)

@@ -1147,6 +1147,7 @@ func launch_business(origin_cell: int, sandbox: bool=false) -> void:
 	business_panel.hide()
 	set_status(EMPTY_FLOOR_PROMPT if model.s.stations.is_empty() else "Your shop is open. Press Run to start the shift, or click a machine to see what it does.")
 	refresh()
+	if model.s.stations.any(func(station): return station.get("broken",false)): point_at_repair() # the turnaround opens with one down
 
 func open_customer_bids() -> void: hud_panels.open_customer_bids()
 
@@ -1177,6 +1178,7 @@ func business_action(method: String) -> void:
 			workshop_audio.play_cue("commission")
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 		if model.s.business.sector>previous_sector or model.s.business.get("chapters",{}).get("current",{}).get("kind","")!=previous_chapter or (not were_leaving and model.s.business.get("demand_level","")=="leaving"): CampaignProgressUI.show_brief(self)
+		elif shift_rituals.pending().is_empty(): CampaignProgressUI.show_morning(self)
 	refresh()
 	if model.s.business.shift==previous_shift: return
 	if model.s.business.shift==2: set_status((ShiftProblemCard.today(model)+" "+L.f("Looking for something? Press %s and type what you want to do.",OS.get_keycode_string(shell.shortcut("find")))).strip_edges()) # G-225
