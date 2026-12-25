@@ -322,6 +322,7 @@ func casual_source(challenge: String) -> Dictionary:
 
 func casual_contract_minutes(offer: Dictionary) -> int:
 	if offer.has("minutes"): return int(offer.minutes)
+	if PACK_MINUTES.has(offer.name): return PACK_MINUTES[offer.name]
 	if offer.name=="Pump frame" and main.model.s.workplace.name=="Casual Factory": return 115
 	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
 
@@ -372,6 +373,7 @@ func opportunity_board(challenge: String) -> Array:
 		heavy.price=2980
 		heavy.minutes=112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
 		offers.append(heavy)
+	if challenge=="Lean Start" and not main.model.s.jobs.any(func(job): return job.name==BIG_ORDER.name): offers.append(offers[1].merged(BIG_ORDER,true))
 	if reliable_run():
 		var priority: Dictionary=offers[0].duplicate(true)
 		priority.name="Priority brackets"
@@ -379,6 +381,27 @@ func opportunity_board(challenge: String) -> Array:
 		priority.minutes=42
 		offers.append(priority)
 	return offers
+
+## G-157: promises short enough that the line clearance decides which order to take while the filling line stands.
+const PACK_MINUTES={"Breakfast pouch batch":60,"Family pouch batch":75,"Pre-filled pouches":45}
+
+## The stop of the filling line that is still to come or going on; "" without one.
+func clearance_note() -> String:
+	for station in main.model.s.stations:
+		for stop in station.get("outages",[]):
+			if int(stop[1])>int(main.model.s.minute):
+				return L.f("%s stops for line clearance from minute %d to %d. It is minute %d now.",[L.dynamic(main.model.station_name(station)),int(stop[0]),int(stop[1]),int(main.model.s.minute)])
+	return ""
+
+## G-153: the best paid offer of Lean Start. Its material takes nearly all the cash there is, and its customer pays much later.
+const BIG_ORDER={"name":"Conveyor guard set","material":2,"units":5,"operation_minutes":[16,20,8],"price":2600,"minutes":150,"term":300}
+
+## What accepting an offer does to the cash: the material it needs now, what is left, and when the customer pays.
+func cash_effect(offer: Dictionary) -> String:
+	var supply: Dictionary=main.model.s.supply
+	var short: bool=supply.stock[offer.material]<offer.units and not supply.incoming.any(func(delivery): return delivery.kind==offer.material)
+	var cost: int=main.model.material_quote(offer.material,main.model.supplier_for(offer.material)) if short else 0
+	return L.f("Material now: %s. Cash left: %s. The customer pays %s after delivery.",[L.money(cost),L.money(int(main.model.s.cash)-cost),L.duration(int(offer.get("term",Model.PAYMENT_TERM)))])
 
 func reliable_run() -> bool:
 	var finished: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
@@ -488,6 +511,43 @@ func build_floor() -> void:
 func open_staff() -> void:
 	main.hud_panels.open_people()
 
+## G-165: the decision a district opens with. Not now closes the window; Run asks again.
+func ask_district() -> void:
+	main.running=false
+	var circuit=Model.IndustryCampaign
+	var dialog=ConfirmationDialog.new()
+	dialog.name="DistrictDecision"
+	dialog.title=L.t("Decide before the shift starts")
+	dialog.get_ok_button().hide()
+	dialog.cancel_button_text=L.t("Not now")
+	var body=VBoxContainer.new()
+	body.add_theme_constant_override("separation",10)
+	dialog.add_child(body)
+	var question=Label.new()
+	question.text=L.t(circuit.CHOICES[int(main.model.s.industry_circuit.stage)].question)
+	question.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	question.custom_minimum_size.x=560
+	body.add_child(question)
+	for answer in circuit.answers(main.model):
+		var button=Button.new()
+		button.name=answer.id
+		button.text="%s · %s\n%s" % [L.t(answer.name),L.money(int(answer.cost)),L.t(answer.effect)]
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size=Vector2(560,56)
+		button.disabled=main.model.s.cash<int(answer.cost)
+		button.pressed.connect(func():
+			var error: String=circuit.decide(main.model,answer.id)
+			dialog.queue_free()
+			if not error.is_empty(): main.refuse(error)
+			else:
+				main.save_game(3)
+				main.refresh()
+				main.set_status(L.f("Decided: %s. Press Run to start the shift.",[L.t(answer.name)])))
+		body.add_child(button)
+	preload("res://game/ui/dialog_fit.gd").present(main,dialog,Vector2i(620,0))
+	body.get_child(1).grab_focus()
+
+
 func open_casual_orders() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
@@ -579,6 +639,7 @@ func open_casual_orders() -> void:
 	for index in offers.size():
 		picker.add_item(L.t(offers[index].name)+"   /   "+L.money(int(offers[index].price)))
 	picker.set_item_disabled(2,main.model.s.completed==0)
+	if challenge=="Lean Start" and shipped==0: picker.select(maxi(0,offers.find_custom(func(offer): return offer.name==BIG_ORDER.name))) # the tempting one first
 	# G-150: after the first delivery every offer is a card, so the better jobs are not behind "More details".
 	var cards=GridContainer.new()
 	cards.name="OfferCards"
@@ -599,8 +660,10 @@ func open_casual_orders() -> void:
 		card.pressed.connect(func():
 			picker.select(index)
 			picker.item_selected.emit(index))
+		card.disabled=picker.is_item_disabled(index)
+		if challenge=="Lean Start": card.text+="\n"+cash_effect(offers[index])
 		cards.add_child(card)
-	cards.visible=shipped>0
+	cards.visible=shipped>0 or challenge in ["Lean Start","Packaging Changeover"] # G-153: there the choice between the offers is the challenge
 	body.add_child(cards)
 	body.move_child(cards,headline.get_index())
 	body.add_child(picker)
@@ -677,7 +740,7 @@ func open_casual_orders() -> void:
 	outcome_row.move_child(replay,-1)
 	body.add_child(upgrade_row)
 	for control in [picker,details,route,upgrade_row]: control.reparent(more)
-	if shipped>0: picker.hide() # the cards choose; the list stays as what they set
+	if cards.visible: picker.hide() # the cards choose; the list stays as what they set
 	# G-150: the upgrade that the goal asks for is in sight until it is bought.
 	if shipped>0 and challenge=="First Workshop" and not main.model.s.stations.any(func(station): return main.model.station_level(station)>=2): upgrade_row.reparent(body)
 	feedback.hide()
@@ -713,6 +776,7 @@ func open_casual_orders() -> void:
 			if job.finished>=0 and job.finished<=job.due: distinct[job.name]=true
 		track.value=distinct.size()
 		next.text=L.t(casual_goal(challenge))
+		if clearance_note()!="": next.text+="\n"+clearance_note()
 	else:
 		var target=1 if shipped==0 else (3 if shipped<3 else 8)
 		track.max_value=target
@@ -839,8 +903,11 @@ func open_casual_orders() -> void:
 		offer.erase("package")
 		offer.due=main.model.s.minute+casual_contract_minutes(offer)
 		offer.erase("minutes")
+		var term: int=offer.get("term",0)
+		offer.erase("term")
 		var error: String=ScenarioIo.add_order(main.model,offer,0,-1,offer.due)
 		if error.is_empty():
+			if term>0: main.model.s.jobs.back().payment_term=term
 			if main.model.s.supply.stock[offer.material]<offer.units and not main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material):
 				main.model.buy_material(offer.material)
 			main.tracked_order=main.model.s.jobs.size()-1

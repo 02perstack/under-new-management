@@ -7,6 +7,9 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The chapter opens once two people can wire. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.
+- Lean Start has an offer that pays best and takes nearly all your cash. Each offer says what it does to the cash and when the customer pays.
+- The food line, the moulding shop and the test bench show machines of their own instead of a metal saw. In Packaging Changeover the stop of the filling line decides which order to take next.
+- Plastics Moulding and High-Assurance Assembly in the Industry Circuit open with a decision. Pressing Run and nothing else no longer wins them.
 - In a new campaign the hall grows by a crane bay when the industrial chapter opens. Heavy frames arrive cut, are assembled and inspected, and leave through the bay, one lift at a time.
 - A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
 - Campaign progress starts with the next step, three chapter cards and the open checks. Everything else is one press away.

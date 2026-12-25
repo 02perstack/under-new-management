@@ -1737,6 +1737,9 @@ func toggle_run() -> void:
 			set_build_mode(true)
 			refuse(L.f("Orders also need: %s. Place each one before you press Run, or press Run again to go on without.",[", ".join(missing)]))
 			return
+	if not running and Model.IndustryCampaign.undecided(model): # G-165
+		casual_mode.ask_district()
+		return
 	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
 		casual_mode.open_casual_orders()
 		return
