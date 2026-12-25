@@ -30388,5 +30388,78 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5784",
+    "description": "Campaign progress starts with the next step, three chapter cards and the open commissioning checks, and folds the rest behind one link; a new chapter order stops asking to be read once it is read (G-061, G-067)",
+    "acceptance": "campaign_brief_tests.gd: the first page gives the next step and the state of each chapter without the finale, capability and responsibility lists, and the second page has them; another order does not clear the notice, the order itself does, and the mark survives a save.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd",
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5785",
+    "description": "The checks a new sector needs are named before it is funded and in the evening report while they are open, and a material needed for the first time says why (G-064, G-067)",
+    "acceptance": "campaign_brief_tests.gd: the funding question lists every check, the report lists only the open ones with a link to the page that settles the first, and the stock warning names the sector that opens next shift.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/ui/report_dialogs.gd",
+      "game/ui/report_insights.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5786",
+    "description": "The three company ambitions stand side by side with what each brings, costs and measures before one is chosen (G-066)",
+    "acceptance": "campaign_brief_tests.gd: each ambition shows its reward and its drawback, and the first offer listed under an ambition fits it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/campaign_brief_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5787",
+    "description": "A capital project says when it waits for the player and when its trial has ended, and the Capital plan compares its options in one table and leads to Build for a missing machine (G-068, G-136)",
+    "acceptance": "finance_surface_tests.gd: an alert stands while a project can be launched or its trial waits for an answer and clears after it, the finale line tells a running trial from no project, the report says the trial ended, every option has a table row, and the way to Build shows only while the machine is missing.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/capital_plan.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/investigation.gd",
+      "game/ui/report_dialogs.gd"
+    ],
+    "tests": [
+      "tests/finance_surface_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

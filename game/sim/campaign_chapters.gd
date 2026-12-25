@@ -264,6 +264,10 @@ static func finale_summary(model) -> String:
 static func goal_met(model) -> bool:
 	return enabled(model) and model.shift_ended() and model.s.business.chapters.current.kind==FINALE and result(model).complete
 
+## G-067: the player has opened the first order of the sector that opened last.
+static func order_was_read(model) -> void:
+	model.s.business.expansion_record.read=true
+
 static func valid_state(state: Dictionary) -> bool:
 	var business=state.get("business",{})
 	if not business is Dictionary: return false
@@ -469,6 +473,8 @@ static func finale_conditions(model) -> Array:
 	var assembly: int=model.s.stations.filter(func(station): return int(station.kind)==1).size()
 	var proven: Array=model.s.get("capital",{}).get("projects",[]).filter(func(project): return project.state in ["proven","reviewed"])
 	if not proven.is_empty(): rows.append({"choice":"project","effect":"%s is proven in operation; %d Assembly machine(s) share the work." % [proven.back().id,assembly]})
+	elif model.s.get("capital",{}).get("projects",[]).any(func(project): return project.state=="proving"): # G-068: launched is not proven yet, and says so
+		rows.append({"choice":"project","effect":"%s is still in its trial and does not count yet; %d Assembly machine(s)." % [model.s.capital.projects.filter(func(project): return project.state=="proving").back().id,assembly]})
 	else: rows.append({"choice":"project","effect":"No commissioned capacity project; %d Assembly machine(s)." % assembly})
 	var late: int=0
 	for record in business.get("customer_delivery",{}).values(): late+=int(record.delivered)-int(record.on_time)

@@ -127,8 +127,8 @@ static func compare(model, first: String, second: String, budget: int, at_kind: 
 		if (int(a.cash_now)<int(b.cash_now))!=(cost_a<cost_b) and crossover<0: crossover=shift
 	var lines: Array=[]
 	for row in [a,b]:
-		lines.append("%s: %s $%d now, $%d per shift; +%d %s minutes per shift; %s; commissioning %dm downtime; protects %s." % [
-			row.label,row.spend,int(row.cash_now),int(row.per_shift),int(row.capacity_minutes),row.stage,row.resilience,int(row.downtime),row.protects])
+		lines.append("%s: %s %s now, %s per shift; +%d %s minutes per shift; %s; commissioning %dm downtime; protects %s." % [
+			row.label,row.spend,model.dollars(int(row.cash_now)),model.dollars(int(row.per_shift)),int(row.capacity_minutes),row.stage,row.resilience,int(row.downtime),row.protects])
 	if crossover>0: lines.append("The option cheaper now becomes the dearer one from shift %d." % crossover)
 	return {"budget":budget,"options":[a,b],"viable":[int(a.cash_now)<=budget,int(b.cash_now)<=budget],"crossover_shift":crossover,"lines":lines}
 
@@ -447,6 +447,16 @@ static func advance(model) -> void:
 			project.proven_at=int(model.s.minute)
 			project.proven_shift=int(model.s.get("business",{}).get("shift",1))
 			model.log_event("%s proven in operation: %s ran %d trial minutes." % [project.id,project.capability,int(project.acceptance.trial_minutes)])
+
+## G-064, G-068: the projects that stand still until the player acts, as [index, what they wait for].
+static func waiting(model) -> Array:
+	var rows: Array=[]
+	var projects: Array=model.s.get(KEY,{}).get("projects",[])
+	for index in projects.size():
+		var project: Dictionary=projects[index]
+		if project.state=="planned" and project.has("install") and readiness(model,project).all(func(check): return check.ready): rows.append([index,"Ready to launch"])
+		elif project.state=="proving" and project.get("variation",{}).get("state","")=="open": rows.append([index,"The trial waits for your answer"])
+	return rows
 
 ## What the project's own machine contributed. Old machines' work and another project's machine prove nothing.
 static func benefit(model, project: Dictionary, before: float, after: float) -> Dictionary:
