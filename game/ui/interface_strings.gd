@@ -114,7 +114,6 @@ const TEXTS=[
 	"Regional transfer",
 	"Release to production",
 	"Replace the live factory with the opening state of %s? The trial outcome is retained in the comparison.",
-	"Replace the selected save?",
 	"Replay",
 	"Replay challenge",
 	"Replay plan results JSON",

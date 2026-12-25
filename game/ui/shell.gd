@@ -658,8 +658,11 @@ func open_pause() -> void:
 	add_action("Restart shift",func():
 		confirm_discard("Restart from the beginning of this shift?",func(): close_menu(); game.restart())
 	)
-	add_action("Return to main menu",func(): confirm_discard("Return to the main menu?",open_title))
-	add_action("Quit",func(): confirm_discard("Quit Under New Management?",func(): get_tree().quit()))
+	var leave=func(question: String, action: Callable):
+		if game.has_unsaved_progress(): confirm_discard(question,action,"Progress since the last save may be lost.",["Leave","Stay"])
+		else: action.call()
+	add_action("Return to main menu",leave.bind("Return to the main menu?",open_title))
+	add_action("Quit",leave.bind("Quit Under New Management?",func(): get_tree().quit()))
 
 func close_menu() -> void:
 	match screen:
@@ -1237,7 +1240,7 @@ func enter_session() -> void:
 	hide()
 	screen=""
 
-const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":"No backup yet"}
+const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":""} # G-005: no backup yet is no news
 
 ## One description of a save for Continue and Load: name, mode, place, shift and minute, then save time and backup status.
 func save_description(data: Dictionary, include_shift: bool=true) -> String:
@@ -1253,7 +1256,8 @@ func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	if include_shift: parts.append("Shift %d" % business.get("shift",1))
 	parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
 	var status: String=BACKUP_STATUS.get(data.get("backup","none"),BACKUP_STATUS.none)
-	return " · ".join(parts)+"\n"+(str(data.saved_at).replace("T"," ")+" · " if data.has("saved_at") else "")+status
+	var second: Array=[str(data.saved_at).replace("T"," ") if data.has("saved_at") else "",status].filter(func(part): return part!="")
+	return "\n".join([" · ".join(parts)]+([] if second.is_empty() else [" · ".join(second)]))
 
 func open_load() -> void:
 	return_screen=PAUSE if session_open else TITLE
@@ -1306,13 +1310,16 @@ func open_previous() -> void:
 	if return_screen==PAUSE: open_pause()
 	else: open_title()
 
-func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.") -> void:
+func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.", buttons: Array=[]) -> void:
 	var focus=get_viewport().gui_get_focus_owner()
 	var focus_ref=weakref(focus) if focus!=null else null
 	var dialog=ConfirmationDialog.new()
 	dialog.title=title
 	dialog.dialog_text=text
 	dialog.dialog_autowrap=text.length()>60
+	if not buttons.is_empty():
+		dialog.ok_button_text=L.t(buttons[0])
+		dialog.cancel_button_text=L.t(buttons[1])
 	dialog.confirmed.connect(action)
 	dialog.confirmed.connect(dialog.queue_free)
 	var cancel=func():

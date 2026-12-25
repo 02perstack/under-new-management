@@ -1787,8 +1787,12 @@ func switch_scenario() -> void:
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.popup_centered()
 
+## The shift as it was last written to a slot by the player, so that leaving right after saving asks nothing (G-012).
+var saved_state: int=0
+
 ## True when leaving this session now would lose something the player did.
 func has_unsaved_progress() -> bool:
+	if model.s.hash()==saved_state: return false
 	if not opening_shift.is_empty(): return model.s!=opening_shift
 	return model.s.minute>0 or not model.layout_history.is_empty()
 
@@ -1952,7 +1956,8 @@ func open_save_panel(for_save: bool) -> void:
 		if not Company.name_of(data.get("current",{})).is_empty(): label+=" · "+Company.name_of(data.current)
 		label+=" · "+L.t("Empty") if data.is_empty() else " · %dm" % int(data.current.minute)
 		save_selector.add_item(label)
-	save_selector.select(0)
+	var empty: Array=range(3).filter(func(slot): return for_save and read_slot(slot).is_empty())
+	save_selector.select(0 if empty.is_empty() else empty[0]) # G-011: saving offers a free place before it offers to replace
 	update_save_name()
 	save_panel.show()
 	refresh()
@@ -1979,7 +1984,7 @@ func confirm_save_action() -> void:
 		var item_name=save_name.text.strip_edges()
 		var write=saving_slot
 		var dialog=ConfirmationDialog.new()
-		dialog.dialog_text="Replace the selected save?" if write else "Load this save and replace the current unsaved shift?"
+		dialog.dialog_text=L.f("Replace this save?\n%s",[save_selector.get_item_text(slot)]) if write else "Load this save and replace the current unsaved shift?"
 		add_child(dialog)
 		dialog.confirmed.connect(func():
 			if write: save_game(slot,item_name)
@@ -2039,7 +2044,8 @@ func save_game(slot: int=0, item_name: String="") -> bool:
 		refuse("Could not replace the save. Previous save retained. Close programs using the file, or choose another slot.")
 		return false
 	save_checked[paths[0]]=checked
-	if slot!=3: set_status(L.f("√ Saved both timelines to %s at %s.",["%s (%s)" % [slot_label(slot,item_name),shell.describe_save({"current":model.s}).get_slice("\n",0)],Time.get_time_string_from_system().left(5)]))
+	saved_state=model.s.hash()
+	if slot!=3: set_status(L.f("√ Saved to %s at %s.",["%s (%s)" % [slot_label(slot,item_name),shell.describe_save({"current":model.s}).get_slice("\n",0)],Time.get_time_string_from_system().left(5)]))
 	return true
 
 func snapshot_envelope(item_name: String, history: Dictionary) -> Dictionary:
@@ -2248,6 +2254,7 @@ func load_game(slot: int=0) -> void:
 		refuse("No readable save in this slot. Current shift retained. Choose a slot with a saved name." if save_problem.is_empty() else "No readable save in this slot: %s Current shift retained." % save_problem)
 		return
 	restore_save_data(data)
+	saved_state=model.s.hash()
 
 func restore_save_data(data: Dictionary) -> void:
 	advance_until=-1

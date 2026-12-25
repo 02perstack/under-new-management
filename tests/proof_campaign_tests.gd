@@ -290,6 +290,7 @@ func cancel_and_return():
 	await settle()
 	dialogs=shell.get_children().filter(func(node): return node is ConfirmationDialog and not node.is_queued_for_deletion())
 	check(dialogs.size()==1 and dialogs[0].title=="Return to the main menu?","leaving asks for confirmation")
+	check(dialogs.size()!=1 or [dialogs[0].ok_button_text,dialogs[0].cancel_button_text]==["Leave","Stay"],"G-012: the buttons say what they do")
 	if dialogs.size()==1:
 		dialogs[0].hide()
 		dialogs[0].canceled.emit()
