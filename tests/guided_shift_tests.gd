@@ -45,7 +45,7 @@ func run() -> void:
 	assert(game.shell.guide_step==4,"Order history is not a Ghost comparison")
 	game.show_report()
 	assert(game.shell.guide_step==5,"the report completes the guided comparison")
-	assert(game.hud.shift_complete_message().contains("press Restart"),"#1211: Restart is offered once the guide is done")
+	assert(game.hud.shift_complete_message().contains("Press Replay this shift"),"#1211: a replay is offered once the guide is done")
 	print("PASS: committed edit and matched Assembly milestone at %dm. Tiles walked: %d vs %d." % [game.model.s.minute,game.model.s.travel,game.ghost.s.travel])
 	game.report_panel.hide()
 	game.shell.start_guide()
