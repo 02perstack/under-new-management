@@ -41,7 +41,7 @@ func run() -> void:
 			game.restore_save_data({"current":Scenario.parse(FileAccess.get_file_as_string("res://Training/mature-workshop.json")).model.s,"ghost":null,"opening_shift":{},"guide_progress":{}})
 			game.shell.enter_session()
 			game.set_build_mode(true)
-			game.begin_build(1)
+			game.placement_tool.open_family(1)
 			await shot("build-"+tag)
 			game.set_build_mode(false)
 			game.cancel_tool()

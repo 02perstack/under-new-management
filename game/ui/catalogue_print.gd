@@ -8,7 +8,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const INK=UiTheme.INK
 const SEPIA=Color("5b3f2a")
 const MUTED=UiTheme.MUTED
-const FADED=Color("6f6256")
+const FADED=Color("4a3d31")
 const RED=UiTheme.TANGERINE_DARK
 const ORANGE=UiTheme.TANGERINE
 const PEACH=UiTheme.PEACH
@@ -116,7 +116,7 @@ static func theme() -> Theme:
 	for type in ["Label","Button","LineEdit","CardButton","CardButtonOn","ChipButton","ChipButtonOn","AccentButton","TealButton"]:
 		out.set_font("font",type,regular())
 	out.set_font("font","HeadingLabel",bold())
-	out.set_font("font","CaptionLabel",italic())
+	out.set_font("font","CaptionLabel",regular())
 	for type in ["Label","HeadingLabel"]: out.set_color("font_color",type,INK)
 	out.set_color("font_color","CaptionLabel",FADED)
 	var clear:=box(Color.TRANSPARENT,8)

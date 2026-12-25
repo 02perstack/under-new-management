@@ -76,7 +76,7 @@ static func coverage(model, kind: int, excluding: int) -> int:
 	return count
 
 static func course_blocker(model, worker: Dictionary) -> String:
-	if model.shift_ended(): return "Restart the shift to start training."
+	if model.shift_ended(): return model.training_closed()
 	if Practice.ready(worker): return "Sign off supervised practice before starting a course."
 	if worker.job!=-1 or worker.training>0 or worker.get("break_until",0)>model.s.minute: return "Training requires an available worker."
 	return ""

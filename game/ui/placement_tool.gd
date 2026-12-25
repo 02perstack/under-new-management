@@ -27,6 +27,20 @@ func _init(host) -> void:
 	main=host
 
 
+## The bar opens the shelf of one kind of machine; nothing is in hand, or can be bought, until a card is chosen.
+func open_family(kind: int) -> void:
+	var again: bool=main.hud.shelf.family==kind
+	cancel_tool()
+	if not again: main.hud.shelf.family=kind
+	main.refresh()
+
+
+## In Build the hint is the one line about the tool in hand, so the notice line keeps the last answer.
+func say(message: String) -> void:
+	if main.build_mode: main.build_hint.text=message
+	else: main.set_status(message)
+
+
 func choose_machine_hint() -> String:
 	return L.f("Choose a machine. Press %s for keyboard placement.",OS.get_keycode_string(main.shell.floor_shortcut()))
 
@@ -37,6 +51,9 @@ func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
 		keep_plan()
 		if checkpoint and main.shell.session_open: main.save_game(3)
 	var entering: bool=enabled and not main.build_mode
+	var resumes: bool=not enabled and main.build_mode and checkpoint and paused_clock and not main.session_ended()
+	if entering: paused_clock=main.running
+	elif not enabled: paused_clock=false
 	main.build_mode=enabled
 	cancel_tool()
 	if enabled:
@@ -52,7 +69,15 @@ func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
 	if not enabled and main.build_catalogue!=null: main.build_catalogue.hide()
 	if entering: resume_plan()
 	if main.hud!=null and main.hud.compact: main.layout_floor_toolbar()  # #62: a small window gives Live floor a wider button
+	if entering and paused_clock: main.set_status("Paused to build. The clock starts again when you leave Build.")
+	if resumes:
+		main.running=true
+		main.clear_pause_notice()
 	main.refresh()
+
+
+## Build stopped a running clock, so leaving it starts the clock again.
+var paused_clock: bool=false
 
 
 func keep_plan() -> void:
@@ -130,6 +155,7 @@ func begin_move() -> void:
 func cancel_tool() -> void:
 	selecting_region=false
 	painted.clear()
+	if main.hud!=null and main.hud.shelf!=null: main.hud.shelf.family=-1
 	region_start=Vector2i(-1,-1)
 	paste_source={}
 	paste_turns=0
@@ -173,14 +199,17 @@ func update_placement() -> void:
 	main.placement_error=plan.error
 	main.placement_preview=plan.preview
 	main.placement_findings=plan.findings
-	var rotate_key: String=OS.get_keycode_string(main.shell.shortcut("rotate"))
-	var select_hint: String=L.t("Enter places") if main.keyboard_floor else L.f("Click to place or press %s for floor cursor",OS.get_keycode_string(main.shell.floor_shortcut()))
-	var message: String=L.f("%s · %s rotates · Ctrl+Z undoes",[select_hint,rotate_key]) if main.placement_error.is_empty() else L.f("%s  [%s rotates]",[RefusalAdvice.add(L.dynamic(main.placement_error)),rotate_key])
-	if main.moving: message=L.f("Moving costs %s",L.money(SitePlacement.MOVE_COST))+"  ·  "+message
-	if main.build_kind>=0: message+="  ·  "+L.t("Shift places more")
-	if not main.placement_preview.is_empty(): message+="  ·  "+SitePlacement.preview_text(main.placement_preview)
-	if main.build_mode: main.build_hint.text=message
-	main.set_status(message)
+	var cost: int=SitePlacement.MOVE_COST if main.moving else (int(main.pending_template[8]) if main.pending_template.size()>8 else int(main.model.PRICES[kind]))
+	var message: String=L.f("Moving costs %s",L.money(cost)) if main.moving else L.money(cost)
+	if not main.model.floor_has(main.hover): message+=". "+L.t("Choose a floor tile.")
+	elif not main.placement_error.is_empty(): message=L.f("Blocked: %s",RefusalAdvice.add(L.dynamic(main.placement_error)))
+	else:
+		message=L.f("Fits. %s.",message)
+		for finding in main.placement_preview.get("services",[]): message+=" "+L.dynamic(str(finding.text))
+		message+=" "+L.f("%s · %s rotates",[L.t("Enter places") if main.keyboard_floor else L.t("Click to place"),OS.get_keycode_string(main.shell.shortcut("rotate"))])
+		if main.build_kind>=0: message+=" · "+L.t("Shift places more")
+	if main.moving and not main.placement_error.is_empty(): message=L.f("Moving costs %s",L.money(cost))+". "+message
+	say(message)
 	main.queue_redraw()
 
 
@@ -220,7 +249,6 @@ func begin_catalogue_build(spec: Array) -> void:
 	main.pending_template=spec.duplicate()
 	update_placement()
 	main.build_hint.text=L.f("Placing %s (%d × %d tiles). Click a tile or press %s for the floor cursor; R rotates.",[spec[0],main.build_footprint.x,main.build_footprint.y,OS.get_keycode_string(main.shell.floor_shortcut())])
-	main.set_status(main.build_hint.text)
 	main.refresh() # begin_build() refreshed before the machine was in hand, which left the picture shelf over the floor
 
 
@@ -250,7 +278,8 @@ func begin_site_build(id: String) -> void:
 	var dims: Vector2i=SitePlacement.footprint(id,0,main.site_size)
 	main.build_hint.text=L.f(SitePlacement.TEXT.placing,[L.row_text(SitePlacement.row(id),"name"),dims.x,dims.y,
 		L.money(SitePlacement.price(id,dims)),OS.get_keycode_string(main.shell.floor_shortcut())])
-	main.set_status(main.build_hint.text)
+	if drawable() and not main.keyboard_floor: main.build_hint.text=draw_hint()
+	main.refresh()
 
 
 func update_site_placement() -> void:
@@ -260,10 +289,13 @@ func update_site_placement() -> void:
 		return
 	var plan: Dictionary=site_plan(main.model,id,main.hover,main.placement_rotation,main.site_size,main.site_moving)
 	main.placement_error=plan.error
-	var message: String=plan.message
-	if main.build_mode: main.build_hint.text=message
-	main.set_status(message)
+	say(draw_hint() if drawable() and not main.keyboard_floor else str(plan.message))
 	main.queue_redraw()
+
+
+## G-134: a room takes two steps with the mouse, so the hint names both.
+func draw_hint() -> String:
+	return L.f("%s · %s a tile. Paint its tiles on the floor, then press Build.",[L.row_text(SitePlacement.row(main.site_build_id),"name"),L.money(SitePlacement.price(main.site_build_id,Vector2i.ONE))])
 
 
 static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Vector2i, moving: int) -> Dictionary:
@@ -280,15 +312,22 @@ static func site_plan(model, id: String, cell: Vector2i, rotation: int, size: Ve
 func place_site_item(cell: Vector2i) -> void:
 	var message: String
 	var cash: float=main.model.s.cash
+	var walks: Dictionary=SitePlacement.walks(main.model)
 	if main.site_moving>=0: message=SitePlacement.move(main.model,main.site_moving,cell,main.placement_rotation)
 	else: message=SitePlacement.place(main.model,main.site_build_id,cell,main.placement_rotation,main.site_size)
 	if SitePlacement.succeeded(main.model):
 		main.workshop_audio.play_cue("placement")
 		main.floor_camera.pop_cost(cell,cash-float(main.model.s.cash))
 		if main.site_moving>=0 or not Input.is_key_pressed(KEY_SHIFT): cancel_tool()
-		main.set_status(message)
+		main.set_status(with_detour(message,walks))
 	else: main.refuse(message)
 	main.refresh()
+
+
+## G-135: what a change did to the walks, after its own message.
+func with_detour(message: String, before: Dictionary) -> String:
+	var longer: String=SitePlacement.detour(before,SitePlacement.walks(main.model))
+	return message if longer.is_empty() else L.dynamic(message)+" "+longer+" "+L.t("Undo takes it back.")
 
 
 ## Tiles painted for the room being drawn: drags add, right or Ctrl drags erase, Build places them.
@@ -310,9 +349,13 @@ func paint(area: Rect2i, erase: bool) -> void:
 	if painted.is_empty(): message=L.t("Drag across the floor to paint the room.")
 	else:
 		var error: String=paint_error()
-		if not error.is_empty(): message=error
+		if not error.is_empty(): message=L.f("Blocked: %s",error)
+		else:
+			# G-135: tried on a copy, so a wall across the only route is known before it is paid for.
+			var sample=main.model.copy_model()
+			SitePlacement.place(sample,main.site_build_id,span.position,0,span.size,painted.keys())
+			message=(SitePlacement.detour(SitePlacement.walks(main.model),SitePlacement.walks(sample))+" "+message).strip_edges()
 	main.build_hint.text=message
-	main.set_status(message)
 	main.refresh()
 	main.queue_redraw()
 
@@ -340,13 +383,14 @@ func build_painted() -> void:
 	if painted.is_empty(): return
 	var span: Rect2i=span_of(painted.keys())
 	var cash: float=main.model.s.cash
+	var walks: Dictionary=SitePlacement.walks(main.model)
 	var message: String=SitePlacement.place(main.model,main.site_build_id,span.position,0,span.size,painted.keys())
 	if SitePlacement.succeeded(main.model):
 		main.workshop_audio.play_cue("placement")
 		main.floor_camera.pop_cost(span.get_center(),cash-float(main.model.s.cash))
 		painted.clear()
 		if not Input.is_key_pressed(KEY_SHIFT): cancel_tool()
-		main.set_status(message)
+		main.set_status(with_detour(message,walks))
 	else: main.refuse(message)
 	main.refresh()
 

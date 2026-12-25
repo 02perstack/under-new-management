@@ -30671,5 +30671,97 @@
     ],
     "dependencies": [],
     "next_action": "Rent and dearer upgrades need a balance plan the owner has agreed to."
+  },
+  {
+    "id": "ACC-5800",
+    "description": "The Build bar names the lowest price of each kind and opens cards with price, speed and size of work; nothing is in hand until a card is chosen, and the shelf opens the catalogue at that kind (G-121, G-122, G-125)",
+    "acceptance": "build_shelf_tests.gd: the bar reads from $250, the first card is the cheapest with minutes and weight, long names wrap, and the compare button opens the same kind in the catalogue.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/build_shelf.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Quality and life do not differ between machines in the simulation, so a card does not claim them."
+  },
+  {
+    "id": "ACC-5801",
+    "description": "The placement hint is one line that says fits or blocked, the Build bar leaves the floor for every tool in hand, every click is answered, and drawing a room names both steps (G-126, G-127, G-128, G-134)",
+    "acceptance": "build_shelf_tests.gd: the hint starts with Fits or Blocked, bar and shelf hide, a refusal stays while the pointer moves, a click outside the building is answered, and the room hint names Build.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_camera.gd",
+      "game/sim/site_placement.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd",
+      "tests/proof_crowded_build_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5802",
+    "description": "Build says that it paused the clock and starts it again on leaving, and a business with a finished shift is told to continue instead of restarting (G-129, G-131)",
+    "acceptance": "build_shelf_tests.gd: a running clock runs again after Build, a stopped one stays stopped, and building and training after the shift point to the next shift.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd",
+      "game/sim/simulation.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5803",
+    "description": "A build that lengthens the walk from receiving by five steps or more, or cuts it, says so; a painted room says so before it is paid for (G-135)",
+    "acceptance": "build_shelf_tests.gd: a wall across the way names the machine and the extra steps, a short detour is silent and a cut route is named.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_placement.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5804",
+    "description": "Catalogue small print is upright and darker, and room pages say the effect in words instead of a bare multiplier (G-124 first part)",
+    "acceptance": "catalogue_access_tests.gd covers the pages; the look is checked in screenshots.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/catalogue_print.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/catalogue_access_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Own pictures for machines that share one need new art."
   }
 ]

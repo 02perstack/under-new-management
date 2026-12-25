@@ -839,13 +839,15 @@ func make_floor_labels() -> void:
 	rush_promise_button=button_at("Inspect rush order",Rect2(927,708,176,32),report_dialogs.open_pinned_promise)
 	alerts_button=button_at("Alerts",Rect2(927,668,176,32),report_dialogs.open_alert_board)
 	for kind in Model.TYPES.size():
-		var label_for=func(): return "%s %s" % [L.t(Model.TYPES[kind]),L.money(Model.PRICES[kind])]
-		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.begin_build(kind))
-		var tip_for=func(): return L.f("Place one %s machine. Choose a floor tile next.",L.t(Model.TYPES[kind]))
+		var least: int=mini(int(Model.PRICES[kind]),BuildCatalogue.cheapest(kind))
+		var label_for=func(): return L.f("%s from %s",[L.t(Model.TYPES[kind]),L.money(least)])
+		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.open_family(kind))
+		var tip_for=func(): return L.f("Show each %s machine you can buy. Choose one, then a floor tile.",L.t(Model.TYPES[kind]))
 		build_button.tooltip_text=tip_for.call()
 		money_labels.append([build_button,label_for,tip_for])
 		build_tools.append(build_button)
 	build_hint=label_at("",Vector2(320,734),Vector2(800,38),14,INK)
+	build_hint.accessibility_live=AccessibilityServer.LIVE_POLITE
 	event_label=label_at("",Vector2(32,788),Vector2(270,70),12,MUTED)
 	status_panel=panel(Rect2(18,858,1404,32))
 	status=label_at("",Vector2(32,862),Vector2(1372,25),13,GOLD)
@@ -1696,6 +1698,7 @@ func toggle_run() -> void:
 	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
 		casual_mode.open_casual_orders()
 		return
+	placement_tool.paused_clock=false # Run starts the clock itself
 	if build_mode: placement_tool.set_build_mode(false)
 	product_panel.hide()
 	experiment_panel.hide()
