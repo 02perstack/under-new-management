@@ -16,7 +16,7 @@ func run() -> void:
 	await process_frame
 	game.shell.launch(1,false)
 	game.report_back.pressed.emit()
-	game.model.tick()
+	Wellbeing.ensure(game.model)
 	await notice()
 	await evening()
 	await goodbye()
@@ -68,7 +68,7 @@ func evening() -> void:
 	check(crew!=null and crew.text.contains("1 of %d people ended the shift exhausted: %s." % [model.s.workers.size(),model.s.workers[0].name]),"the crew's state stands beside the result")
 	check(crew!=null and crew.get_index()<=1,"at the top, not below the figures")
 	var lines: Array=page.find_children("Leaver*","Label",false,false)
-	check(lines.size()==2 and lines[0].text.contains("last chance") and not lines[1].text.contains("last chance"),"everyone who is leaving is named, with how long there is: %d" % lines.size())
+	check(lines.size()==2 and lines[0].text.contains("time to talk is over") and lines[1].text.contains("last chance"),"everyone who is leaving is named, with how long there is: %s" % [lines.map(func(line): return line.text)])
 	check(game.report_links.get_children().filter(func(link): return link is Button and link.text.begins_with("Talk to ")).size()==2,"with a way to each of them")
 
 func goodbye() -> void:
