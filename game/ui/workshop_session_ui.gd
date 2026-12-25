@@ -10,6 +10,7 @@ const LessonList=preload("res://game/ui/lesson_list.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
 const Dialogs=preload("res://game/ui/dialog_fit.gd")
 const Casual=preload("res://game/ui/casual_mode.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
 const NODE="WorkshopSession"
 
 var game
@@ -197,7 +198,9 @@ func open_lesson() -> void:
 ## Plan beside Ghost for the group to talk about; a lesson has no shift to compare.
 func show_board() -> void:
 	game.running=false
-	if pack.has("scenario") and game.ghost!=null: game.debrief_board.open()
+	if not pack.has("scenario"): return
+	if game.ghost==null: game.set_status(Insights.comparison(game.model,null)) # the group has removed it: say why no board opens
+	else: game.debrief_board.open()
 
 ## What a learner needs before the first decision (T-094): the story, what is known in advance, and the objectives.
 static func brief(entry: Dictionary) -> String:

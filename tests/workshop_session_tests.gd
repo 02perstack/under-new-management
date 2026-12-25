@@ -92,6 +92,19 @@ func steps(game) -> void:
 	await process_frame
 	check(node.step==4 and node.next_step.disabled and game.debrief_board.visible,"the last step opens the debrief board")
 	game.debrief_board.hide()
+	var end=func() -> void: # "End session", confirmed
+		node.confirm_end()
+		var asked: ConfirmationDialog=node.get_children().filter(func(child): return child is ConfirmationDialog)[-1]
+		asked.hide()
+		asked.confirmed.emit()
+	end.call()
+	check(node.is_queued_for_deletion() and game.debrief_board.visible,"ending a session early opens the debrief board (#1424)")
+	game.debrief_board.hide()
+	var kept=game.ghost
+	game.ghost=null
+	end.call()
+	check(not game.debrief_board.visible and game.status.text==load("res://game/ui/report_insights.gd").comparison(game.model,null),"without a Ghost the player hears why no board opens: "+game.status.text)
+	game.ghost=kept
 	Ui.open(game)
 	var dialog=game.get_children().filter(func(child): return child is ConfirmationDialog and child.title=="Run a workshop")[0]
 	check(dialog.find_child("SessionBriefing",true,false).text.contains("Teams with the same code have the same case"),"the code is explained")

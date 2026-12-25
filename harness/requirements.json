@@ -30312,5 +30312,23 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5780",
+    "description": "A window wider than 16:10, such as 1920 x 1080, is filled without black bars, and the game window is as large on a high-density screen as on an ordinary one (G-002, G-003)",
+    "acceptance": "phone_screen_tests.gd: at 1920 x 1080 and other wide sizes the canvas has the window's shape, the picture reaches both edges and every control stands on the screen; a screen at 200% gives a window with twice the pixels, never larger than there is room for. accessibility_combined_tests.gd: nothing is clipped at 1920 x 1080 with the largest text.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/ui_theme.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/phone_screen_tests.gd",
+      "tests/accessibility_combined_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

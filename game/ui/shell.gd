@@ -32,7 +32,7 @@ const CASUAL_PROGRESS_PATH="user://casual_progress.cfg"
 
 const SETTINGS_PATH = "user://shell_settings.cfg"
 const FRAME_CAPS = [0, 30, 60, 120]
-const WINDOW_SIZES = [Vector2i(960,600),Vector2i(1280,800),Vector2i(1440,900),Vector2i(1920,1200)]
+const WINDOW_SIZES = [Vector2i(960,600),Vector2i(1280,800),Vector2i(1440,900),Vector2i(1920,1200),Vector2i(1920,1080)] # a setting keeps the place in this list: add at the end
 const MENU_TEXT_SIZES = [16, 20, 24]
 ## Remappable floor keys, stored as physical key codes (ACC-084). "floor" keeps its own F6/F8 setting.
 const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"centre":KEY_HOME,"floor":KEY_F6,
@@ -1558,17 +1558,23 @@ func window_size_index() -> int:
 	if preferred is int and preferred>=0 and preferred<WINDOW_SIZES.size(): return preferred
 	return 2
 
+## G-002: a window size is meant for a screen at 100%. At 200% it takes twice the pixels, or its text is half as large as
+## everywhere else. Never larger than what the screen has room for.
+static func window_for(wanted: Vector2i, screen_scale: float, room: Vector2i) -> Vector2i:
+	var large: Vector2=Vector2(wanted)*maxf(1.0,screen_scale)
+	return Vector2i(large*minf(1.0,minf(room.x/large.x,room.y/large.y)))
+
 func apply_window_size() -> void:
-	if OS.has_feature("web") or DisplayServer.get_name()=="headless" or not settings.has_section_key("display","window_size"):
-		return
+	if OS.has_feature("web") or DisplayServer.get_name()=="headless": return
 	if get_window().mode!=Window.MODE_WINDOWED: return
 	var window=get_window()
 	var available: Rect2i=DisplayServer.screen_get_usable_rect(window.current_screen)
-	var desired: Vector2i=WINDOW_SIZES[window_size_index()]
 	var limit=available.size-Vector2i(48,80)
-	var scale_factor: float=minf(1.0,minf(float(limit.x)/desired.x,float(limit.y)/desired.y))
-	if scale_factor<=0.0: return
-	window.size=Vector2i(Vector2(desired)*scale_factor)
+	if limit.x<=0 or limit.y<=0: return
+	# Windows gives its scale only as dots per inch.
+	var screen_scale: float=DisplayServer.screen_get_dpi(window.current_screen)/96.0 if OS.has_feature("windows") else DisplayServer.screen_get_scale(window.current_screen)
+	if screen_scale<=1.0 and not settings.has_section_key("display","window_size"): return
+	window.size=window_for(WINDOW_SIZES[window_size_index()],screen_scale,limit)
 	window.position=available.position+(available.size-window.size)/2
 
 func apply_audio_settings() -> void:

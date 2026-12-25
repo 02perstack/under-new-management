@@ -87,8 +87,9 @@ static func show_start(game, id: String) -> void:
 		L.t("Every day has a company of its own. The faces are the ones you know, but here they may do another job."),
 		L.t("No person who does this job has checked this day.")])
 	game.report_text.set_meta("story",true)
-	game.report_link(L.t("Start the day"),func(): show_day(game,id,[]))
+	var start: Button=game.report_link(L.t("Start the day"),func(): show_day(game,id,[]))
 	game.open_detail_report()
+	game.session_panels.pin_report_action(start) # above the text, which in Spanish fills a small window
 	show_people(game,role.cast,role.cast.keys())
 
 static var crew: Array=[] # the four people as they look on the first floor

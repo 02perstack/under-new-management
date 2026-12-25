@@ -279,6 +279,11 @@ static func grid(shell, name: String, columns: Array) -> GridContainer:
 	table.add_theme_constant_override("h_separation",14)
 	for column in columns: cell(table,L.t(column))
 	shell.menu_box.add_child(table)
+	for heading in table.get_children(): # a long heading wraps, or the page is wider than a small window in Spanish
+		var most: float=heading.get_theme_font_size("font_size")*7.0
+		if heading.get_combined_minimum_size().x<=most: continue
+		heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		heading.custom_minimum_size.x=most
 	return table
 
 static func money(amount) -> String:
