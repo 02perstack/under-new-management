@@ -240,6 +240,7 @@ func run() -> void:
 		root.size=size
 		for frame in 3: await process_frame
 		var wastes: AcceptDialog=Player.open(game,"le2-eight-wastes")
+		wastes.size=Vector2i(root.get_visible_rect().size)-Player.MARGINS # a headless popup drops the size it is given; a real window keeps it
 		for frame in 3: await process_frame
 		var table=find(wastes,"Register")
 		check(table.grid.size.x<=table.scroll.size.x+1,"ACC-5725: every column of the table is in view at %s: %d of %d" % [size,table.grid.size.x,table.scroll.size.x])
