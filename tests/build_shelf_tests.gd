@@ -32,7 +32,7 @@ func the_floor_stays_free(game) -> void:
 		var placing: float=free_lower_half(game)
 		print("FREE %s choosing %.2f placing %.2f" % [window,choosing,placing])
 		check(placing>=0.6 and placing>choosing,"#1421 the lower half of the hall is free while a machine is placed at %s: %.2f, was %.2f" % [window,placing,choosing])
-		game.cancel_tool()
+		game.hud.cancel_move_button.pressed.emit()
 		for frame in 3: await process_frame
 		check(game.build_tools[0].visible,"#1421 the bar comes back after placing at %s" % window)
 	root.size=before

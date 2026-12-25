@@ -106,6 +106,7 @@ func undecided_districts(game) -> void:
 	for stage in 3:
 		Circuit.open_district(game,stage)
 		floors[int(game.model.s.get("factory_finish",0))]=true
+		for window in game.find_children("*","ConfirmationDialog",true,false): window.free()
 	assert(floors.size()==3,"G-163: each district has its own floor colour")
 	for stage in [1,2]:
 		for answer in Circuit.CHOICES[stage].answers:
