@@ -12090,6 +12090,8 @@ const MODELS={
 	"This workplace has no such desk.":"Este lugar de trabajo no tiene esa mesa.",
 	# G-065 (draft, not reviewed by a native speaker): the wiring chapter.
 	"Waiting for a live test: nobody is trained in both Electrical and Inspection.":"Esperando la prueba con tensión: nadie tiene formación en Eléctrico y en Inspección a la vez.",
+	"%s crew: %d of %d qualified":"%s, personal cualificado: %d de %d",
+	"Qualify %d people for %s: one alone cannot wire and test every cabinet.":"Forma a %d personas en %s: una sola no puede cablear y probar todos los armarios.",
 	"Live test: %d trained in both Electrical and Inspection":"Prueba con tensión, personas formadas en Eléctrico e Inspección: %d",
 	"Train one person in both Electrical and Inspection for the live test.":"Forma a una persona en Eléctrico y en Inspección para la prueba con tensión.",
 	"Receive %d usable %s.":"Recibe %d unidades utilizables de %s.",

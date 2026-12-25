@@ -31038,7 +31038,7 @@
   {
     "id": "ACC-5820",
     "description": "A finished cabinet is tested with the power on, so only a person trained in both Electrical and Inspection may inspect a wired order (G-065).",
-    "acceptance": "Without such a person the cabinet waits and says why; with one it leaves, and nobody else tests it. The chapter names the need before the money is spent.",
+    "acceptance": "Without such a person the cabinet waits and says why; with one it leaves, and nobody else tests it. The chapter names the need before the money is spent, and asks for two people who can wire, because one alone cannot wire and test every cabinet.",
     "release": "v1",
     "owner": "Interface",
     "status": "implemented",

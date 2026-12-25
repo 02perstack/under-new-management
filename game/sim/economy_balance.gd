@@ -188,9 +188,13 @@ static func prepare_wiring(model) -> void:
 	if not model.s.stations.any(func(station): return int(station.kind)==model.ELECTRICAL) and model.s.cash>=model.PRICES[model.ELECTRICAL]+1000:
 		for cell in [Vector2i(4,6),Vector2i(3,6),Vector2i(5,6),Vector2i(2,6),Vector2i(6,6)]:
 			if model.place(model.ELECTRICAL,cell).begins_with("Layout updated"): break
-	if model.live_testers().is_empty() and not model.s.workers.any(func(worker): return int(worker.training)>0):
+	if model.s.workers.any(func(worker): return int(worker.training)>0): return
+	var wiring: int=model.s.workers.filter(func(worker): return model.ELECTRICAL in worker.skills).size()
+	# An inspector for the live test, and the cutter, who has nothing to cut in this chapter.
+	for skill in ([model.INSPECTION] if model.live_testers().is_empty() else [])+([Catalogue.CUTTING] if wiring<model.WIRING_CREW else []):
 		for index in model.s.workers.size():
-			if model.INSPECTION in model.s.workers[index].skills and model.train(index).begins_with("Training started"): break
+			var worker: Dictionary=model.s.workers[index]
+			if skill in worker.skills and model.ELECTRICAL not in worker.skills and model.train(index).begins_with("Training started"): break
 
 static func place_anywhere(model, machine: Dictionary) -> bool:
 	if model.s.cash<Catalogue.game_price(machine): return false
