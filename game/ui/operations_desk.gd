@@ -44,6 +44,8 @@ const EnvRollup=preload("res://game/sim/environment_rollup.gd")
 const Bullwhip=preload("res://game/sim/bullwhip.gd")
 const BullwhipChart=preload("res://game/ui/bullwhip_chart.gd")
 
+const Status=preload("res://game/ui/status_vocabulary.gd")
+
 const COMPARE_MINUTES=60
 const HORIZON_SHIFTS=3
 const POWER_DRILL_MINUTES=20
@@ -112,7 +114,7 @@ func back_links() -> void:
 	if page!="desk": link(L.t("Safety and quality desk"),open_desk).set_meta("way_back",true)
 
 func station_name(index: int) -> String:
-	return L.dynamic(model().station_name(s().stations[index])) if index>=0 and index<s().stations.size() else L.t("no machine")
+	return L.dynamic(model().station_name(s().stations[index]))+Status.twin_number(model(),index) if index>=0 and index<s().stations.size() else L.t("no machine")
 
 ## The selected machine, else the first one.
 func machine() -> int:
@@ -158,9 +160,7 @@ func hold_causes(index: int) -> String:
 
 ## Two machines can share a name; wiring must say which one.
 func power_name(index: int) -> String:
-	var own: String=station_name(index)
-	var twin: bool=range(s().stations.size()).any(func(i): return i!=index and station_name(i)==own)
-	return "%s #%d" % [own,index+1] if twin else own
+	return station_name(index)
 
 # ---------------------------------------------------------------- desk index
 
@@ -170,6 +170,7 @@ func summary() -> Dictionary:
 	var orders: Array=s().get(Maintenance.KEY,{}).get("orders",[])
 	return {"open_reports":reports.filter(func(record): return not record.has("verified")).size(),
 		"stops":stopped_machines().size(),
+		"broken":s().stations.filter(func(station): return station.get("broken",false)).size(),
 		"areas":s().get(Hazards.KEY,{}).get("areas",[]).size(),
 		"warnings":Hazards.preflight(model()).size(),
 		"ncrs":gates.get("ncrs",[]).filter(func(ncr): return not ncr.get("verification",{}).get("held",false)).size(),
@@ -184,7 +185,7 @@ func open_desk() -> void:
 	var count: Dictionary=summary()
 	var lines: Array=[L.f("SAFETY AND QUALITY DESK · minute %d",int(s().minute))]
 	var groups: Dictionary={
-		"safety":L.f("%d open safety report(s) · %d machine(s) stopped · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.stops,count.areas,count.warnings]),
+		"safety":L.f("%d open safety report(s) · machines: %d broken, %d stopped for safety · %d hazard area(s) · %d preflight warning(s)",[count.open_reports,count.broken,count.stops,count.areas,count.warnings]),
 		"quality":L.f("%d order(s) waiting at a gate · %d open nonconformance(s) · %d gauge(s) out of calibration",[count.sampled,count.ncrs,count.out_of_calibration]),
 		"maintenance":L.f("%d open work order(s) · %d disruption(s) to follow",[count.work_orders,count.disruptions])}
 	var viewing: String=Delegation.responsibility(model())
@@ -194,36 +195,45 @@ func open_desk() -> void:
 		for action in Delegation.ACTIONS:
 			var to: String=Delegation.escalation(model(),action)
 			if not to.is_empty(): lines.append("  "+L.f("%s is outside this responsibility: escalate to %s",[L.t(action.replace("_"," ")),L.dynamic(to)]))
-	for id in Delegation.RESPONSIBILITIES:
-		if id!=viewing:
-			var chosen: String=id
-			link(L.f("View the desk as: %s",L.t(Delegation.RESPONSIBILITIES[id].title)),func(): act(Delegation.choose_responsibility(model(),chosen),open_desk))
 	var stops: Array=stopped_machines()
 	if not stops.is_empty():
 		lines.append("")
 		lines.append(L.t("STOPPED NOW"))
 		for index in stops: lines.append("  "+hold_text(index))
-	link(L.t("Performance trend"),show_performance)
-	link(L.t("Sites"),show_sites)
-	link(L.t("Environment against cost"),show_environment)
-
-	link(L.t("Supply chain: order amplification"),show_bullwhip)
+	heading("Safety")
 	link(L.t("Safety management"),func(): safety_management.open())
 	link(L.t("Safety reports"),show_reports)
-	link(L.t("Check a claim on the floor"),func(): check_claim())
 	link(L.t("Hazards and egress"),show_hazards)
-	link(L.t("Vehicle and pedestrian traffic"),show_traffic)
+	link(L.t("Traffic study"),show_traffic)
+	# G-192: nobody has reviewed this draft, so only a trainer finds it, or a player who has started one.
+	if s().has(crisis.Crisis.KEY) or main.shell.settings.get_value("gameplay","trainer_controls",false): link(L.t("Public crisis (draft)"),func(): crisis.open())
+	heading("Quality")
 	link(L.t("Quality gates"),show_quality)
 	link(L.t("Cost of quality"),show_quality_costs)
 	link(L.t("Process audit"),show_process_audit)
-	link(L.t("Maintenance work orders"),show_maintenance)
-	link(L.t("Business continuity"),show_continuity)
+	link(L.t("Check a claim on the floor"),func(): check_claim())
+	heading("Machines and power")
+	# G-191: without a technician the page can only say that it is closed. Machines are repaired from their own card.
+	if s().has(Maintenance.KEY) or Maintenance.has_technician(model()): link(L.t("Maintenance work orders"),show_maintenance)
 	link(L.t("Power outage and safe restart"),show_power)
-	link(L.t("Public crisis (draft)"),func(): crisis.open())
-	if not NameAfter.active(model()).is_empty(): link(L.t("Problems to solve on this floor"),show_name_after_cases)
-	if s().has(Kaizen.KEY): link(L.t("Kaizen event"),show_kaizen)
-	if s().has(Gemba.KEY): link(L.t("Gemba walk"),show_gemba)
-	if s().has(Inherited.KEY): link(L.t("Inherited opening"),show_inherited)
+	link(L.t("Business continuity"),show_continuity)
+	heading("The whole business")
+	link(L.t("Performance trend"),show_performance)
+	link(L.t("Sites"),show_sites)
+	link(L.t("Environment against cost"),show_environment)
+	link(L.t("Order amplification"),show_bullwhip)
+	var here: Array=[]
+	if not NameAfter.active(model()).is_empty(): here.append(["Problems to solve on this floor",show_name_after_cases])
+	if s().has(Kaizen.KEY): here.append(["Kaizen event",show_kaizen])
+	if s().has(Gemba.KEY): here.append(["Gemba walk",show_gemba])
+	if s().has(Inherited.KEY): here.append(["Inherited opening",show_inherited])
+	if not here.is_empty(): heading("On this floor")
+	for entry in here: link(L.t(entry[0]),entry[1])
+	heading("Another way to look at it")
+	for id in Delegation.RESPONSIBILITIES:
+		if id!=viewing:
+			var chosen: String=id
+			link(L.f("View the desk as: %s",L.t(Delegation.RESPONSIBILITIES[id].title)),func(): act(Delegation.choose_responsibility(model(),chosen),open_desk))
 	back_links()
 	finish(lines)
 

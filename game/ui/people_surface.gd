@@ -112,25 +112,27 @@ func open_desk() -> void:
 	var gaps: Array=People.next_shift_coverage(model())
 	main.session_panels.desk_snapshot([[L.t("Crew"),present_crew().size(),false],
 		[L.t("Delegation"),"%d / %d"%[roles,Delegation.ROLE_ORDER.size()],false],
-		[L.t("Site cases"),open_cases,open_cases>0],[L.t("coverage gap"),gaps.size(),gaps.size()>0]])
+		[L.t("Site cases"),open_cases,open_cases>0],[L.t("Gaps next shift"),gaps.size(),gaps.size()>0]])
 	var lines: Array=[L.f("PEOPLE DESK · shift %d · minute %d · %d people",[shift(),int(model().s.minute),present_crew().size()])]
-	lines.append(L.f("%d of %d roles delegated · %d open site case(s) · %d coverage gap(s) next shift",[roles,Delegation.ROLE_ORDER.size(),open_cases,gaps.size()]))
+	heading("Who works here")
 	if model().s.has("business"): link(L.t("Hiring"),show_hiring)
-	link(L.t("Delegation"),func(): show_delegation())
-	link(L.t("Site cases"),show_cases)
-	link(L.t("Roster board"),show_roster)
-	link(L.t("Floor walk"),func(): show_walk())
-	link(L.t("Crew advice"),show_advice)
 	link(L.t("Skills matrix"),show_skills)
 	link(L.t("Culture"),func():
 		var culture=load("res://game/ui/culture_page.gd").new(main)
 		culture.back=open_desk
 		culture.open())
+	heading("This shift")
+	link(L.t("Roster board"),show_roster)
+	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
+	link(L.t("Crew advice"),show_advice)
+	link(L.t("Floor walk"),func(): show_walk())
+	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
+	link(L.t("Overnight handover"),show_overnight)
+	heading("Who decides, and what they can carry")
+	link(L.t("Delegation"),func(): show_delegation())
+	link(L.t("Site cases"),show_cases)
 	link(L.t("Monthly capacity"),show_capacity)
 	link(L.t("Handling and equipment"),func(): show_handling(main.selected_station))
-	link(L.t("Overnight handover"),show_overnight)
-	link(L.t("Shift huddle"),func(): main.shift_rituals.show_huddle())
-	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	link(L.t("Back to crew"),func():
 		main.report_panel.hide()
 		main.hud_panels.open_people())

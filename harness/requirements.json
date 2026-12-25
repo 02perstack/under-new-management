@@ -30957,5 +30957,64 @@
     ],
     "dependencies": [],
     "next_action": "Keys the floor uses for something else are refused."
+  },
+  {
+    "id": "ACC-5816",
+    "description": "The Business, Finance, People and Safety and quality desks show their actions in named groups, switches say On or Off, and holds, the shift and the game are apart (G-180, G-186, G-187, G-188)",
+    "acceptance": "menu_gap_tests.gd: every heading has a row of its own over its buttons, the quality hold reads Now: Off and then Now: On, and a broken machine is counted as broken, not as stopped for safety.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/business_desk.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The frames of the panels still differ (G-193)."
+  },
+  {
+    "id": "ACC-5817",
+    "description": "A desk the workplace does not have is not in the Menu, a page has the name of its button, and closed or unreviewed pages are left out (G-181, G-182, G-191, G-192)",
+    "acceptance": "menu_gap_tests.gd: the ledger, dock and outbound desks are out of a campaign's Menu; work orders need a technician and the crisis draft needs trainer controls.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd",
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Find an action still lists the missing desks and says that the workplace has none."
+  },
+  {
+    "id": "ACC-5818",
+    "description": "Scheduling rules shows the player's own orders and keeps the worked example on its own page; Ghost evidence keeps provenance for trainers; machines with one name are numbered (G-183, G-184, G-185)",
+    "acceptance": "inventory_surface_tests.gd opens the example by its button; ghost_evidence_tests.gd reads both pages; menu_gap_tests.gd numbers two machines of one name.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/inventory_surface.gd",
+      "game/ui/ghost_evidence_ui.gd",
+      "game/ui/status_vocabulary.gd"
+    ],
+    "tests": [
+      "tests/inventory_surface_tests.gd",
+      "tests/ghost_evidence_tests.gd",
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The number is the machine's place in the list and changes when an earlier machine is dismantled."
   }
 ]

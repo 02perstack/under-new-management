@@ -134,13 +134,17 @@ func show_evidence() -> void:
 		main.report_text.text=L.t("Save a Ghost first. Ghost evidence compares your plan with the unchanged Ghost over the same time.")
 		return
 	var ledger: Dictionary=Experiment.input_ledger(main.model,main.ghost,horizon())
-	var lines: Array[String]=[L.f("GHOST EVIDENCE · minute %d",int(main.model.s.minute)),L.dynamic(ledger.calibration)]
+	var lines: Array[String]=[L.f("GHOST EVIDENCE · minute %d",int(main.model.s.minute))]
+	# G-185: where each input comes from is for the trainer who chose it.
+	var trainer: bool=main.shell.settings.get_value("gameplay","trainer_controls",false) or main.has_node("WorkshopSession")
+	if trainer: lines.append(L.dynamic(ledger.calibration))
 	lines.append(L.f("Horizon: %s, minute %d to %d (%d min)",[L.t(ledger.horizon.kind),int(ledger.horizon.start),int(ledger.horizon.end),int(ledger.horizon.minutes)]))
 	lines.append(L.f("Differs: %s",", ".join(ledger.differing.map(func(name): return L.t(name))) if not ledger.differing.is_empty() else L.t("nothing")))
 	for detail in ledger.details: lines.append("  "+L.dynamic(detail))
-	lines.append(L.f("Held fixed: %s",", ".join(ledger.held_fixed.map(func(name): return L.t(name)))))
-	lines.append(L.t("PROVENANCE"))
-	for row in ledger.provenance: lines.append("  "+L.f("%s: %s",[L.t(row.input),L.t(row.source)]))
+	if trainer:
+		lines.append(L.f("Held fixed: %s",", ".join(ledger.held_fixed.map(func(name): return L.t(name)))))
+		lines.append(L.t("PROVENANCE"))
+		for row in ledger.provenance: lines.append("  "+L.f("%s: %s",[L.t(row.input),L.t(row.source)]))
 	var authored: Array=Report.authored_replay(main.model,main.ghost)
 	if not authored.is_empty():
 		lines.append("")

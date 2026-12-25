@@ -19,6 +19,9 @@ func link(label: String, action: Callable) -> Button:
 	button.focus_mode=Control.FOCUS_ALL
 	return button
 
+func heading(title: String) -> void:
+	main.session_panels.link_heading(title)
+
 var shown_state: int=0
 
 func act(message: String, reopen: Callable) -> void:

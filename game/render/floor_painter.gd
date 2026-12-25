@@ -1021,7 +1021,7 @@ func clear_of_machines(plate: Rect2, point: Vector2) -> Rect2:
 
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	if main.hud!=null and main.hud.hunts.any(func(walk): return walk.near>=0): return  # #533: the card names it, and the plate would lie under the mark
-	var title: String=station_title(station)
+	var title: String=station_title(station)+StatusVocabulary.twin_number(main.model,main.selected_station)
 	var font_size: int=station_name_font_size()
 	# #62: a long name stacks one word per line, so it stays over its own machine.
 	var lines: PackedStringArray=[title]

@@ -24,11 +24,30 @@ const GROUPS=[
 	["FINANCE",["CashOutlook","Free · shows payments due and the cash low point."],
 		["FinanceDesk","Free to look · quotes, forecast and capital plan."],
 		["Request emergency bridge funding","Repaid from surplus cash at shift close · cash arrives now."]],
-	["FLOOR AND SHIFT"]]
+	["HOLDS ON THE FLOOR",["Qualified lead: stop or release selected machine","Free · a stopped machine does no work until it is released."],
+		["Toggle Assembly quality hold","Free · held Assembly work waits until the hold is cleared."],
+		["Review and clear quality hold","Free to record · Assembly resumes once the hold is cleared."],
+		["Pause / resume work release","Free · paused orders stay in the backlog."]],
+	["THE SHIFT",["Run the night unattended to 08:00","The floor runs without you · read the morning report."],
+		["Advance to next shift","Ends this shift · payments fall due and new orders arrive."]],
+	["THIS GAME",["Workplace scenario import","Free · replaces the running game."],
+		["Workshop scenario library","Free to look · opening a case replaces the running game."]]]
+## Actions that need no business of your own.
+const ANYWHERE=["HOLDS ON THE FLOOR","THE SHIFT","THIS GAME"]
+
+## G-180: whether a switch is on now, or "" for an action that is not a switch.
+static func setting(main, key: String) -> String:
+	var state: Dictionary=main.model.s
+	match key:
+		"Toggle lead authority over quality holds": return "On" if state.get("business",{}).get("lead_authority",false) else "Off"
+		"Toggle Assembly quality hold": return "On" if state.get("quality_hold",false) else "Off"
+		"Pause / resume work release": return "Paused" if state.get("release_paused",false) else "Running"
+	return ""
 
 ## Why `key` would be refused now, or "".
 static func blocked(main, key: String) -> String:
 	var model=main.model
+	if GROUPS.any(func(section): return section[0] in ANYWHERE and section.slice(1).any(func(entry): return entry[0]==key)): return ""
 	if not model.s.has("business"): return "Open a business first."
 	var business: Dictionary=model.s.business
 	var lead: int=int(business.get("lead",-1))
@@ -89,7 +108,7 @@ static func group(main, content: Node) -> void:
 			note.set_meta("effect",entry[1])
 			button.set_meta("note",note)
 			content.add_child(note)
-	# Everything ungrouped (floor holds, next shift, imports) stays under the last heading in its own order.
+	# Everything ungrouped (the difficulty, the way back) stays under the last heading in its own order.
 	for key in by_key:
 		var button: Button=by_key[key]
 		if not button.has_meta("note"): content.move_child(button,-1)
@@ -101,4 +120,5 @@ static func refresh(main) -> void:
 		var note: Label=button.get_meta("note")
 		var why: String=blocked(main,note.get_meta("key"))
 		note.visible=button.visible
-		note.text=L.t(note.get_meta("effect"))+("" if why.is_empty() else "\n"+L.f("Not now: %s",L.t(why)))
+		var now: String=setting(main,note.get_meta("key"))
+		note.text=("" if now.is_empty() else L.f("Now: %s",L.t(now))+" · ")+L.t(note.get_meta("effect"))+("" if why.is_empty() else "\n"+L.f("Not now: %s",L.t(why)))
