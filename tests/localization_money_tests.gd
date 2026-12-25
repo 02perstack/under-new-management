@@ -85,21 +85,21 @@ func placement() -> void:
 	L.select_locale("es")
 	game.set_build_mode(true)
 	game.begin_site_build("s00")
-	var text: String=game.status.text
+	var text: String=game.build_hint.text
 	check(text.begins_with("Colocando ") and text.contains("casillas"),"placing hint is Spanish: "+text)
 	spanish_money(text,"placing hint","300\u00a0$")
 	# Blocked placement: receiving stays clear.
 	game.hover=game.model.receiving_cell()
 	game.update_placement()
-	text=game.status.text
-	check(not game.placement_error.is_empty() and text.begins_with("Colocación bloqueada: "),"blocked placement is Spanish: "+text)
+	text=game.build_hint.text
+	check(not game.placement_error.is_empty() and text.begins_with("Bloqueado: "),"blocked placement is Spanish: "+text)
 	check(not text.contains("Keep") and not text.contains("Another"),"blocked reason is Spanish: "+text)
 	# Valid preview, then place.
 	var cell: Vector2i=find_free(game,"s00")
 	check(cell.x>=0,"a free tile exists")
 	game.hover=cell
 	game.update_placement()
-	text=game.status.text
+	text=game.build_hint.text
 	check(text.contains("Intro o clic coloca"),"ready hint is Spanish: "+text)
 	spanish_money(text,"ready hint","300\u00a0$")
 	game.activate_floor_tile(cell)
@@ -141,8 +141,8 @@ func placement() -> void:
 	game.begin_site_build("s00")
 	game.hover=find_free(game,"s00")
 	game.update_placement()
-	text=game.status.text
-	check(text=="Colocación bloqueada: No hay suficiente dinero para este cambio. Espere los cobros de clientes o elija una opción más barata.","cash block is Spanish: "+text)
+	text=game.build_hint.text
+	check(text=="Bloqueado: No hay suficiente dinero para este cambio. Espere los cobros de clientes o elija una opción más barata.","cash block is Spanish: "+text)
 	game.cancel_tool()
 	# Catalogue detail effect line in Spanish.
 	game.model.s.cash=60000
