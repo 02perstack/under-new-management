@@ -149,6 +149,9 @@ func run() -> void:
 	game.place_alert_badges()
 	await settle()
 	check(game.alert_badge(hud.rail_button("Machines"))!=null,"the rail's Machines button carries the machine badge")
+	var rail: Rect2=hud.rail_button("Machines").get_global_rect()
+	var mark: Rect2=game.alert_badge(hud.rail_button("Machines")).get_global_rect()
+	check(mark.position.x>=rail.end.x-10 and mark.position.y<rail.position.y+8 and is_equal_approx(rail.size.x,hud.rail_button("Select").size.x),"G-028: the machine badge hangs on the corner, off the icon and the word: %s on %s" % [mark,rail])
 	game.update_attention(hud.rail_button("Machines"),"Machines",0,"","Inspect machines and their queues.")
 	game.update_attention(game.orders_toggle,"Orders",0,"","Search and inspect active orders.")
 	# Panels dock: one at a time, with the worker card and drawers.

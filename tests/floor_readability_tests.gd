@@ -449,6 +449,11 @@ func foreman_checks() -> void:
 	game.shell.guide_step=2
 	check(foreman.target().tile.x>=0 and not game.model.blocked(foreman.target().tile,foreman.station_index("Assembly")),"the move step tapes a clear floor tile")
 	# ACC-4981: the marks follow the three presses of the move, and nothing says "Press Run" while the plans run.
+	foreman.confirm_text="That is the comparison. Well done."
+	foreman.confirm_until=foreman.clock()+60000
+	foreman.shown_model=null
+	foreman.sync()
+	check(not foreman.confirming(),"praise for the shift before does not greet a new one")
 	await foreman_move(foreman)
 	# Completing a step makes the foreman confirm it, then the next instruction.
 	foreman.now_ms=5000

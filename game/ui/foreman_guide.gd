@@ -52,6 +52,7 @@ func sync() -> void:
 		shown_step=-1
 		shown_model=null
 		return
+	if shown_model!=main.model: confirm_text="" # praise from the shift before says nothing about this one
 	if shown_model==main.model and shown_step>=0 and shell.guide_step>shown_step and not STEPS[mini(shown_step,STEPS.size()-1)].done.is_empty():
 		confirm_text=STEPS[shown_step].done
 		confirm_until=clock()+CONFIRM_MS

@@ -2121,6 +2121,7 @@ func show_caption(cue: String, _text: String, kind: String) -> void:
 		row.label.size=Vector2(caption_area.size.x-28.0,0)
 		caption_rows.append(row)
 	row.ms=now
+	row.model=host.model
 	row.label.text=caption_text(cue,kind)
 	caption_cue=cue
 	caption_kind=kind
@@ -2330,7 +2331,7 @@ func sync_caption(now_ms: int) -> void:
 	if caption_box==null or caption_rows.is_empty(): return
 	var changed: bool=false
 	for row in caption_rows.duplicate():
-		if int(row.shown)>=0 and now_ms>=int(row.until):
+		if row.model!=host.model or int(row.shown)>=0 and now_ms>=int(row.until): # a new shift does not hear the last one
 			caption_rows.erase(row)
 			row.panel.queue_free()
 			changed=true

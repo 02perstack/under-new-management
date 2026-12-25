@@ -739,7 +739,7 @@ func fit_alert_badge(button: Button) -> void:
 	badge.reset_size()
 	var needed: Vector2=badge.get_combined_minimum_size()
 	badge.size=needed
-	if button.has_meta("corner_badge") or button.get_parent() is Container:
+	if button.has_meta("corner_badge") or button.has_meta("tool") or button.get_parent() is Container:
 		# #68: on a strip or rail button, or one a container sizes, the badge sits on the top-right corner and
 		# reserves no margin, because a container would resize the button and place the badge again forever.
 		# Inside the corner, so a strip button at the screen edge never clips its badge. A rail button's icon fills

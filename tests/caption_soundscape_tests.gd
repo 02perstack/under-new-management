@@ -131,6 +131,12 @@ func captions(game) -> void:
 	check(hud.caption_box.visible,"the caption stays while its cue is current")
 	hud.sync_caption(held.until)
 	check(not hud.caption_box.visible,"the caption clears when its time is up")
+	hud.show_caption("late","","warning")
+	var ended=game.model
+	game.model=ended.copy_model()
+	hud.sync_caption(Time.get_ticks_msec())
+	check(hud.caption_rows.is_empty(),"a new shift does not show the caption of the one before")
+	game.model=ended
 	check(not game.workshop_audio.cue_log.any(func(entry): return entry.cue=="cycle"),"ambient machine cycles are not captioned")
 	# Spanish.
 	L.select_locale("es")
