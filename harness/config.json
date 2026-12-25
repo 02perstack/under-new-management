@@ -12,6 +12,9 @@
     "campaign_end_to_end_turnaround_tests.gd": "#1177: one origin of the campaign matrix with the per-minute state check; run without competing game suites."
   },
   "suite_timeouts": {
+    "finance_surface_tests.gd": 240,
+    "phone_screen_tests.gd": 240,
+    "spanish_screens_tests.gd": 240,
     "controller_tests.gd": 30,
     "market_demand_tests.gd": 300,
     "market_round_tests.gd": 300,
