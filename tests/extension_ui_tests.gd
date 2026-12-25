@@ -23,9 +23,22 @@ func run() -> void:
 	assert(game.shell.screen=="seeded_challenge")
 	var start=find_button(game.shell,"Start this seed")
 	assert(start!=null)
-	start.pressed.emit()
+	# G-160: what is not a number is refused in words, and Enter starts.
+	var box: LineEdit=game.shell.menu_box.find_child("SeedNumber",true,false)
+	for wrong in ["-5","abc",""]:
+		box.text=wrong
+		box.text_changed.emit(wrong)
+		assert(start.disabled and game.shell.menu_box.get_children().any(func(node): return node is Label and node.text.contains("up to nine digits")),wrong)
+	assert(box.max_length==9)
+	box.text="1"
+	box.text_changed.emit("1")
+	assert(not start.disabled)
+	box.text_submitted.emit("1")
 	assert(game.model.s.workplace.seeded_challenge.seed==1)
 	assert(game.ghost.s==game.model.s)
+	# G-161: a seeded shift has a goal on its ticket.
+	var aim: Dictionary=load("res://game/ui/job_ticket.gd").objectives(game.model,-1,game.casual_goal,game.casual_goal_met)[0]
+	assert(aim.id=="seeded" and aim.target==3 and aim.progress==0 and aim.state=="active",str(aim))
 	game.open_save_panel(true)
 	assert(find_button(game.save_panel,"Export portable save…")!=null)
 	assert(find_button(game.save_panel,"Import portable save…")!=null)

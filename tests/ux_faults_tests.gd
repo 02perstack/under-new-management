@@ -311,7 +311,7 @@ func main_menu(game) -> void:
 			heading=popup.get_item_text(at)
 			under[heading]=[]
 		else: under.get(heading,[]).append(popup.get_item_id(at))
-	check(under=={"Game":[0,1,2,7,17,4,100],"Desks":[8,9,10,11,12,13,14,15,16],"Help and view":[3,19,18,5,6]},"the Menu has three headed groups: "+str(under))
+	check(under=={"Game":[0,1,2,7,17,4,100],"Desks":[8,9,10,11,12,13,14,15,16].filter(func(id): return not game.desk_missing(id)),"Help and view":[3,19,18,5,6]},"the Menu has three headed groups: "+str(under))
 	check(["Game","Desks","Help and view"].all(func(words): return not Localization.spanish_entry(words).is_empty()),"the headings have Spanish")
 	for flip in 2: # the entries that change their words are found by id, not by place
 		game.handle_game_menu(5)

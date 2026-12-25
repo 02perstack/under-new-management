@@ -411,7 +411,9 @@ func picked_object() -> Dictionary:
 
 
 func activate_floor_tile(cell: Vector2i) -> void:
-	if not main.model.floor_has(cell): return
+	if not main.model.floor_has(cell):
+		if main.build_kind>=0 or main.moving or main.placement_tool.site_tool_active() or not main.pending_paste.is_empty(): main.refuse("That is outside the building. Choose a floor tile.")
+		return
 	if main.placement_tool.selecting_region:
 		main.placement_tool.select_region_corner(cell)
 		return
@@ -429,6 +431,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			return
 		var template_price: int=int(main.pending_template[8]) if not main.moving and main.pending_template.size()>8 else -1
 		var cash: float=main.model.s.cash
+		var walks: Dictionary=SitePlacement.walks(main.model)
 		var message: String=main.model.place(main.build_kind if main.build_kind>=0 else main.model.s.stations[main.selected_station].kind,cell,main.selected_station if main.moving else -1,main.placement_rotation,false,Vector2i.ONE if main.moving else main.build_footprint,template_price)
 		if message.begins_with("Layout updated"):
 			if not main.moving and not main.pending_template.is_empty(): main.placement_tool.apply_catalogue_template(main.pending_template)
@@ -439,7 +442,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			else: main.placement_tool.cancel_tool()
 			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
 			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
-			main.set_status(message)
+			main.set_status(main.placement_tool.with_detour(message,walks))
 		else: main.refuse(message)
 		main.refresh()
 	elif main.walking:

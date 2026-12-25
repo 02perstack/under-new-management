@@ -322,6 +322,7 @@ func casual_source(challenge: String) -> Dictionary:
 
 func casual_contract_minutes(offer: Dictionary) -> int:
 	if offer.has("minutes"): return int(offer.minutes)
+	if PACK_MINUTES.has(offer.name): return PACK_MINUTES[offer.name]
 	if offer.name=="Pump frame" and main.model.s.workplace.name=="Casual Factory": return 115
 	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
 
@@ -335,16 +336,8 @@ func casual_goal(challenge: String) -> String:
 
 
 func casual_goal_met(challenge: String) -> bool:
-	if main.model.s.completed<3: return false
-	match challenge:
-		"Lean Start": return main.model.s.cash>=2000
-		"Express Orders": return main.model.on_time()>=3
-		"Packaging Changeover":
-			var products: Dictionary={}
-			for job in main.model.s.jobs:
-				if job.finished>=0 and job.finished<=job.due: products[job.name]=true
-			return products.size()>=3
-		_: return main.model.s.stations.any(func(station): return main.model.station_level(station)>=2 and station.get("fixture_ready",0)<=main.model.s.minute)
+	var steps: Array=ScenarioStarsUi.Stars.goal_steps(main.model,challenge)
+	return steps[0]>=steps[1]
 
 
 func advance_casual_maintenance() -> void:
@@ -380,6 +373,7 @@ func opportunity_board(challenge: String) -> Array:
 		heavy.price=2980
 		heavy.minutes=112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
 		offers.append(heavy)
+	if challenge=="Lean Start" and not main.model.s.jobs.any(func(job): return job.name==BIG_ORDER.name): offers.append(offers[1].merged(BIG_ORDER,true))
 	if reliable_run():
 		var priority: Dictionary=offers[0].duplicate(true)
 		priority.name="Priority brackets"
@@ -387,6 +381,27 @@ func opportunity_board(challenge: String) -> Array:
 		priority.minutes=42
 		offers.append(priority)
 	return offers
+
+## G-157: promises short enough that the line clearance decides which order to take while the filling line stands.
+const PACK_MINUTES={"Breakfast pouch batch":60,"Family pouch batch":75,"Pre-filled pouches":52}
+
+## The stop of the filling line that is still to come or going on; "" without one.
+func clearance_note() -> String:
+	for station in main.model.s.stations:
+		for stop in station.get("outages",[]):
+			if int(stop[1])>int(main.model.s.minute):
+				return L.f("%s stops for line clearance from minute %d to %d. It is minute %d now.",[L.dynamic(main.model.station_name(station)),int(stop[0]),int(stop[1]),int(main.model.s.minute)])
+	return ""
+
+## G-153: the best paid offer of Lean Start. Its material takes nearly all the cash there is, and its customer pays much later.
+const BIG_ORDER={"name":"Conveyor guard set","material":2,"units":5,"operation_minutes":[16,20,8],"price":2600,"minutes":150,"term":300}
+
+## What accepting an offer does to the cash: the material it needs now, what is left, and when the customer pays.
+func cash_effect(offer: Dictionary) -> String:
+	var supply: Dictionary=main.model.s.supply
+	var short: bool=supply.stock[offer.material]<offer.units and not supply.incoming.any(func(delivery): return delivery.kind==offer.material)
+	var cost: int=main.model.material_quote(offer.material,main.model.supplier_for(offer.material)) if short else 0
+	return L.f("Material now: %s. Cash left: %s. The customer pays %s after delivery.",[L.money(cost),L.money(int(main.model.s.cash)-cost),L.duration(int(offer.get("term",Model.PAYMENT_TERM)))])
 
 func reliable_run() -> bool:
 	var finished: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
@@ -417,6 +432,25 @@ func career_stage() -> int:
 	if state.completed>=3 and state.stations.any(func(m): return main.model.station_level(m)>1 and m.get("fixture_ready",0)<=state.minute): return 2
 	return 1 if state.completed>0 else 0
 
+const CHALLENGES=["First Workshop","Lean Start","Express Orders","Packaging Changeover"]
+const LEVELS=["First customer","Local workshop","Production team","Growing factory","Regional operator","Industrial leader"]
+const LEVEL_GOALS=["Pick an order and watch the crew make it. You can pause to build.","Deliver three orders and finish a Mk 2 upgrade.","Deliver eight orders and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time orders.","Keep all sites staffed and protect delivery promises."]
+
+## G-152: the next step of My workshop, for the card after a win.
+func next_rung() -> String:
+	var stage: int=career_stage()
+	return L.f("My workshop, step %d of %d: %s. Next: %s",[stage+1,LEVELS.size(),L.t(LEVELS[stage]),L.t(LEVEL_GOALS[stage])])
+
+## G-156: where the time of a late order went; "" when it was on time or its contract is not on the board.
+func late_split(job: Dictionary, offers: Array) -> String:
+	var late: int=int(job.finished)-int(job.due)
+	var at: int=offers.find_custom(func(offer): return offer.name==job.name)
+	if late<=0 or at<0: return ""
+	var taken: int=int(job.finished)-(int(job.due)-casual_contract_minutes(offers[at]))
+	var machines: int=0
+	for minutes in offers[at].operation_minutes: machines+=int(minutes)
+	return L.f("%s was %d min late. Of its %d min, the machines worked about %d. The other %d went on walking, carrying and waiting. Put its machines closer together, or make Mk 2 the one it waits for.",[L.job(str(job.name)),late,taken,machines,maxi(0,taken-machines)])
+
 func open_owner_book() -> void:
 	main.running=false
 	main.clear_report_links()
@@ -426,13 +460,11 @@ func open_owner_book() -> void:
 	var page=panels.briefing
 	var state: Dictionary=main.model.s
 	var stage=career_stage()
-	var levels=["First customer","Local workshop","Production team","Growing factory","Regional operator","Industrial leader"]
-	var goals=["Pick an order and watch the crew make it. You can pause to build.","Deliver three orders and finish a Mk 2 upgrade.","Deliver eight orders and build a fourth machine.","Open a second site when you can cover the fit-out and wages.","Deliver on time from three sites and reach twenty on-time orders.","Keep all sites staffed and protect delivery promises."]
 	var band=HBoxContainer.new()
 	page.add_child(band)
-	for i in levels.size():
-		panels.cell(band,"%02d "%(i+1)+L.t(levels[i]),"ffcb69" if i==stage else ("315d53" if i<stage else "d8e3dc"),"fff4d1" if i<stage else "173739")
-	panels.cell(page,L.t("Build a production line here or switch sites before accepting an order.") if state.stations.is_empty() else L.t(goals[stage]),"164744","fff0bf")
+	for i in LEVELS.size():
+		panels.cell(band,"%02d "%(i+1)+L.t(LEVELS[i]),"ffcb69" if i==stage else ("315d53" if i<stage else "d8e3dc"),"fff4d1" if i<stage else "173739")
+	panels.cell(page,L.t("Build a production line here or switch sites before accepting an order.") if state.stations.is_empty() else L.t(LEVEL_GOALS[stage]),"164744","fff0bf")
 	var shortcuts=HBoxContainer.new()
 	page.add_child(shortcuts)
 	for item in [["Build",build_floor],["Sites",main.operations_desk.show_sites],["Crew",open_staff],["Delegation",main.people_surface.show_delegation],["Cash outlook",main.hud_panels.open_cash_outlook]]:
@@ -479,6 +511,43 @@ func build_floor() -> void:
 func open_staff() -> void:
 	main.hud_panels.open_people()
 
+## G-165: the decision a district opens with. Not now closes the window; Run asks again.
+func ask_district() -> void:
+	main.running=false
+	var circuit=Model.IndustryCampaign
+	var dialog=ConfirmationDialog.new()
+	dialog.name="DistrictDecision"
+	dialog.title=L.t("Decide before the shift starts")
+	dialog.get_ok_button().hide()
+	dialog.cancel_button_text=L.t("Not now")
+	var body=VBoxContainer.new()
+	body.add_theme_constant_override("separation",10)
+	dialog.add_child(body)
+	var question=Label.new()
+	question.text=L.t(circuit.CHOICES[int(main.model.s.industry_circuit.stage)].question)
+	question.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	question.custom_minimum_size.x=560
+	body.add_child(question)
+	for answer in circuit.answers(main.model):
+		var button=Button.new()
+		button.name=answer.id
+		button.text="%s · %s\n%s" % [L.t(answer.name),L.money(int(answer.cost)),L.t(answer.effect)]
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size=Vector2(560,56)
+		button.disabled=main.model.s.cash<int(answer.cost)
+		button.pressed.connect(func():
+			var error: String=circuit.decide(main.model,answer.id)
+			dialog.queue_free()
+			if not error.is_empty(): main.refuse(error)
+			else:
+				main.save_game(3)
+				main.refresh()
+				main.set_status(L.f("Decided: %s. Press Run to start the shift.",[L.t(answer.name)])))
+		body.add_child(button)
+	preload("res://game/ui/dialog_fit.gd").present(main,dialog,Vector2i(620,0))
+	body.get_child(1).grab_focus()
+
+
 func open_casual_orders() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
@@ -502,15 +571,18 @@ func open_casual_orders() -> void:
 		dialog.theme.default_font_size=maxi(16,ceili(13.0/maxf(scale_factor,0.1)))
 	var body=VBoxContainer.new()
 	body.name="CasualOrderBody"
-	if compact or scale_factor<0.96:
-		var scroller=ScrollContainer.new()
-		scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-		scroller.follow_focus=true
-		scroller.custom_minimum_size=Vector2(1240 if compact else 610,maxi(260,690-target_height))
-		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		scroller.add_child(body)
-		dialog.add_child(scroller)
-	else: dialog.add_child(body)
+	# G-159: the page grows with its text and scrolls at the height a window always has, so the buttons stay on the screen.
+	var scroller=ScrollContainer.new()
+	scroller.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroller.follow_focus=true
+	var page_width: int=1240 if compact else 760
+	var tallest: int=maxi(260,690-target_height)
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroller.add_child(body)
+	dialog.add_child(scroller)
+	var fit=func(): scroller.custom_minimum_size=Vector2(page_width,minf(tallest,body.get_combined_minimum_size().y+4))
+	body.minimum_size_changed.connect(fit)
+	fit.call()
 	body.add_theme_constant_override("separation",8)
 	var balance=Label.new()
 	var header=DeskTheme.panel_style(Color("184c46"),5,Color("ffbd57"),0,0)
@@ -567,6 +639,33 @@ func open_casual_orders() -> void:
 	for index in offers.size():
 		picker.add_item(L.t(offers[index].name)+"   /   "+L.money(int(offers[index].price)))
 	picker.set_item_disabled(2,main.model.s.completed==0)
+	if challenge=="Lean Start" and shipped==0: picker.select(maxi(0,offers.find_custom(func(offer): return offer.name==BIG_ORDER.name))) # the tempting one first
+	# G-150: after the first delivery every offer is a card, so the better jobs are not behind "More details".
+	var cards=GridContainer.new()
+	cards.name="OfferCards"
+	cards.columns=3
+	cards.add_theme_constant_override("h_separation",8)
+	cards.add_theme_constant_override("v_separation",8)
+	var group=ButtonGroup.new()
+	for index in offers.size():
+		var card=Button.new()
+		card.toggle_mode=true
+		card.button_group=group
+		card.button_pressed=index==picker.selected
+		card.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		card.custom_minimum_size.y=target_height*2
+		var work: int=offers[index].operation_minutes.reduce(func(total, time): return total+int(time),0)
+		card.text="%s\n%s\n%s" % [L.t(offers[index].name),L.money(int(offers[index].price)),L.f("%d min of work, due in %d min",[work,casual_contract_minutes(offers[index])])]
+		card.pressed.connect(func():
+			picker.select(index)
+			picker.item_selected.emit(index))
+		card.disabled=picker.is_item_disabled(index)
+		if challenge=="Lean Start": card.text+="\n"+cash_effect(offers[index])
+		cards.add_child(card)
+	cards.visible=shipped>0 or challenge in ["Lean Start","Packaging Changeover"] # G-153: there the choice between the offers is the challenge
+	body.add_child(cards)
+	body.move_child(cards,headline.get_index())
 	body.add_child(picker)
 	var details=Label.new()
 	details.custom_minimum_size=Vector2(290,160 if compact else 92)
@@ -641,7 +740,34 @@ func open_casual_orders() -> void:
 	outcome_row.move_child(replay,-1)
 	body.add_child(upgrade_row)
 	for control in [picker,details,route,upgrade_row]: control.reparent(more)
+	if cards.visible: picker.hide() # the cards choose; the list stays as what they set
+	# G-150: the upgrade that the goal asks for is in sight until it is bought.
+	if shipped>0 and challenge=="First Workshop" and not main.model.s.stations.any(func(station): return main.model.station_level(station)>=2): upgrade_row.reparent(body)
 	feedback.hide()
+	var late=Label.new()
+	late.name="LateSplit"
+	late.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	late.add_theme_stylebox_override("normal",ticket)
+	late.add_theme_color_override("font_color",Color("25393a"))
+	outcome_row.add_child(late)
+	outcome_row.move_child(late,0)
+	var arrived: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
+	late.text=late_split(arrived.back(),offers) if not arrived.is_empty() else ""
+	late.visible=not late.text.is_empty()
+	# G-151: a win gets its own card, with the way on.
+	var onward=Button.new()
+	onward.name="NextChallenge"
+	onward.custom_minimum_size.y=target_height
+	var following: int=CHALLENGES.find(challenge)+1
+	onward.hide()
+	if following<CHALLENGES.size():
+		onward.text=L.f("Next challenge: %s",L.t(CHALLENGES[following]))
+		onward.pressed.connect(func():
+			dialog.hide()
+			dialog.queue_free()
+			main.start_casual_factory.call_deferred(CHALLENGES[following]))
+	body.add_child(onward)
+	body.move_child(onward,rating.get_index()+1)
 
 	if challenge=="Packaging Changeover":
 		track.max_value=3
@@ -650,6 +776,7 @@ func open_casual_orders() -> void:
 			if job.finished>=0 and job.finished<=job.due: distinct[job.name]=true
 		track.value=distinct.size()
 		next.text=L.t(casual_goal(challenge))
+		if clearance_note()!="": next.text+="\n"+clearance_note()
 	else:
 		var target=1 if shipped==0 else (3 if shipped<3 else 8)
 		track.max_value=target
@@ -664,7 +791,7 @@ func open_casual_orders() -> void:
 		# Stars can be full while the challenge's own goal is not, so say what is left and where to do it.
 		if shipped>=3 and not casual_goal_met(challenge):
 			var upgraded: bool=main.model.s.stations.any(func(station): return main.model.station_level(station)>=2)
-			next.text+="\n"+(L.t("Goal left: open More details and upgrade one machine to Mk 2.") if challenge=="First Workshop" and not upgraded else L.f("Goal still open: %s",[L.t(casual_goal(challenge))]))
+			next.text+="\n"+(L.t("Goal left: upgrade one machine to Mk 2. The button is below.") if challenge=="First Workshop" and not upgraded else L.f("Goal still open: %s",[L.t(casual_goal(challenge))]))
 
 	if shipped==0:
 		# #1346: the first order dialog shows two buttons; what unlocks next and the owner book wait behind "More details".
@@ -744,9 +871,15 @@ func open_casual_orders() -> void:
 			upgrade.text+="\n"+L.f("Cash after purchase %s",L.money(remaining))
 		upgrade.tooltip_text=L.f("Processing is 15%% faster per tier. %s pauses during commissioning.",[L.dynamic(main.model.station_name(station))])
 		replay.visible=complete
+		onward.visible=complete and following<CHALLENGES.size()
+		if complete and not main.model.has_meta("goal_told"):
+			main.model.set_meta("goal_told",true)
+			main.workshop_audio.play_cue("training")
 		rating.visible=ScenarioStarsUi.Stars.finished(main.model)
 		if rating.visible:
-			rating.text=ScenarioStarsUi.summary(main.model)
+			rating.text=(L.t("Goal met")+"\n" if complete else "")+ScenarioStarsUi.summary(main.model)
+			if complete: rating.text+="\n"+next_rung()
+			rating.add_theme_font_size_override("font_size",22 if complete else 18)
 			ScenarioStarsUi.Stars.record(main.model)
 		if complete: main.shell.record_casual_result(challenge,main.model.s.minute)
 	picker.item_selected.connect(func(_index): update.call())
@@ -770,8 +903,11 @@ func open_casual_orders() -> void:
 		offer.erase("package")
 		offer.due=main.model.s.minute+casual_contract_minutes(offer)
 		offer.erase("minutes")
+		var term: int=offer.get("term",0)
+		offer.erase("term")
 		var error: String=ScenarioIo.add_order(main.model,offer,0,-1,offer.due)
 		if error.is_empty():
+			if term>0: main.model.s.jobs.back().payment_term=term
 			if main.model.s.supply.stock[offer.material]<offer.units and not main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material):
 				main.model.buy_material(offer.material)
 			main.tracked_order=main.model.s.jobs.size()-1
@@ -782,7 +918,7 @@ func open_casual_orders() -> void:
 		dialog.queue_free()
 	)
 	dialog.add_theme_constant_override("buttons_min_height",target_height)
-	dialog.popup_centered(Vector2i(1300,710) if compact else Vector2i(650,540))
+	dialog.popup_centered(Vector2i(1300 if compact else 800,0)) # as tall as what it says; More details makes it grow
 
 
 func open_site_setup() -> void:

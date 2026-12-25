@@ -56,6 +56,7 @@ const Vsm=preload("res://game/sim/value_stream.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const L=preload("res://game/ui/localization.gd")
+const Status=preload("res://game/ui/status_vocabulary.gd")
 
 const PITCHES=[2,4,6,8]
 const TARGETS=[0,6,12,24]
@@ -913,9 +914,11 @@ func lot_line(entry: Dictionary) -> String:
 
 # ---------------------------------------------------------------- clipboard pages
 
-func page_start(kind: String) -> void:
+## `title` heads the page when its look (`kind`) belongs to more than one page (G-182: the room has the name of its door).
+func page_start(kind: String, title: String="") -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style(kind)
+	if not title.is_empty(): main.session_panels.report_header.text=L.t(title)
 	shown_state=main.model.s.hash()
 
 func open_page(show: Callable) -> void:
@@ -969,7 +972,7 @@ func tracked(issue: String, success: String) -> String:
 ## The INVENTORY LEDGER clipboard; with a zone, that zone's inspector (its lots and actions) first.
 ## inventory_surface.gd:show_ledger
 func show_ledger(focus_zone: String="") -> void:
-	page_start("STOCK TERMINAL")
+	page_start("STOCK TERMINAL","INVENTORY LEDGER")
 	if not has_ledger():
 		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
 		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
@@ -1461,7 +1464,7 @@ func truck_text(row: Dictionary) -> String:
 
 ## inventory_surface.gd:show_dock
 func show_dock() -> void:
-	page_start("DOCK TERMINAL")
+	page_start("DOCK TERMINAL","DOCK APPOINTMENTS")
 	if not has_ledger():
 		main.report_text.text=L.t("This workplace does not track stock by lot and place. Open the picking shift to practise that.")
 		main.report_dialogs.report_link(L.t("Open the picking shift practice site…"),open_pick_site)
@@ -1652,21 +1655,11 @@ func show_rules() -> void:
 	lines.append(L.f("Assignment · %s",L.t(ASSIGNMENT_NAMES[current.assignment])))
 	lines.append("  "+L.f("Who takes it: %s",made.assignee if not made.assignee.is_empty() else L.t("no one yet")))
 	main.report_dialogs.report_link(L.f("Change release rule (now %s)",release_name),func(): act(set_rule("release",cycle(Rules.RELEASE_RULES,current.release.kind),2),show_rules))
-	var policy: Dictionary=current.get("policy",Policy.default_policy())
-	lines.append(L.f("Release policy · %s",L.t(Policy.label(policy))))
-	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
-	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
-		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at minute %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
-	if policy.kind=="paced":
-		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
-		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
-		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at minute %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
-		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.dynamic(station.name),int(station.blocked),int(station.starved)]))
-		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
-		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_rules))
-	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_rules))
 	main.report_dialogs.report_link(L.f("Change dispatch rule (now %s)",L.t(DISPATCH_NAMES[current.dispatch])),func(): act(set_rule("dispatch",cycle(Rules.DISPATCH_RULES,current.dispatch)),show_rules))
 	main.report_dialogs.report_link(L.f("Change assignment rule (now %s)",L.t(ASSIGNMENT_NAMES[current.assignment])),func(): act(set_rule("assignment",cycle(Rules.ASSIGNMENT_RULES,current.assignment)),show_rules))
+	var policy: Dictionary=current.get("policy",Policy.default_policy())
+	if policy.kind!="push": lines.append(L.f("Release policy · %s",L.t(Policy.label(policy))))
+	main.report_dialogs.report_link(L.t("Release policy: a worked example"),show_policy)
 	lines.append("")
 	lines.append(L.t("CAPACITY PLAN · machines, people, purchased material and shifts"))
 	var plan: Dictionary=capacity_plan()
@@ -1680,6 +1673,25 @@ func show_rules() -> void:
 	lines.append("")
 	lines.append_array(likely_lines())
 	main.report_dialogs.report_link(L.t("Constraint and flow"),show_flow)
+	main.report_text.text="\n".join(lines)
+
+## G-183: the release policies on a small example of their own, away from the player's orders.
+func show_policy() -> void:
+	page_start("SCHEDULING RULES")
+	var policy: Dictionary=rules().get("policy",Policy.default_policy())
+	var lines: Array[String]=[L.f("Release policy · %s",L.t(Policy.label(policy)))]
+	lines.append("  "+L.t("Paired run, 6 A then 6 B, 4 min each, 2 min changeover (teaching fixture, not your orders):"))
+	for row in Policy.compare(Policy.demo_orders(),Policy.demo_policies(policy),Policy.DEMO_SETUP,"A"):
+		lines.append("  "+L.f("%s: WIP %.1f, lead %.1f min, service %d%%, changeovers %d, done at minute %d",[L.t(Policy.label(row.policy)),row.wip,row.lead,int(row.service*100),row.changeovers,row.makespan]))
+	if policy.kind=="paced":
+		var run: Dictionary=Policy.paced_run(Policy.DEMO_LINE,Policy.DEMO_COUNT,int(policy.pitch))
+		lines.append("  "+L.f("Paced line, %d orders through Cut 3 · Bend 6 · Pack 4 min (teaching fixture, not your orders):",[Policy.DEMO_COUNT]))
+		lines.append("  "+L.f("Pitch %d min against the slowest station %d min · last order out at minute %d · waiting to start %d min in all",[int(run.pitch),int(run.slowest),int(run.makespan),int(run.head_wait)]))
+		for station in run.stations: lines.append("    "+L.f("%s: blocked %d min · starved %d min",[L.dynamic(station.name),int(station.blocked),int(station.starved)]))
+		if run.too_fast: lines.append("  "+L.t("The pitch is faster than the slowest station: orders pile up in front of it and output does not rise."))
+		main.report_dialogs.report_link(L.f("Change pitch (now %d min)",int(policy.pitch)),func(): act(set_rule("policy","paced",PITCHES[(PITCHES.find(int(policy.pitch))+1)%PITCHES.size()]),show_policy))
+	main.report_dialogs.report_link(L.f("Change release policy (now %s)",L.t(Policy.label(policy))),func(): act(set_rule("policy",cycle(Policy.KINDS,policy.kind),2 if policy.kind=="push" else 4),show_policy))
+	main.report_dialogs.report_link(L.t("Back to scheduling rules"),show_rules)
 	main.report_text.text="\n".join(lines)
 
 # ---------------------------------------------------------------- constraint and timed flow (PX-064, PX-067)
@@ -1703,7 +1715,7 @@ func flow_report(horizon: int=-1) -> Dictionary:
 
 ## inventory_surface.gd:show_flow
 func show_flow() -> void:
-	page_start("MACHINE BOARD")
+	page_start("MACHINE BOARD","CONSTRAINT AND FLOW")
 	var lines: Array[String]=[L.t("CONSTRAINT")]
 	var result: Dictionary=diagnosis()
 	if result.is_empty(): lines.append("  "+L.t("Run the shift to measure each machine."))
@@ -1711,9 +1723,10 @@ func show_flow() -> void:
 		lines.append("  "+L.dynamic(result.constraint.text))
 		for row in result.stations:
 			var seen: Dictionary=samples.get(int(row.index),{})
-			lines.append("  "+L.dynamic(row.text)+" "+L.f("[busy %d · starved %d · blocked %d · no qualified operator %d of %d min]",[int(seen.get("busy",0)),int(seen.get("starved",0)),int(seen.get("blocked",0)),int(seen.get("unstaffed",0)),sampled]))
+			var number: String=Status.twin_number(main.model,int(row.index))
+			lines.append("  "+(number.strip_edges()+" · " if not number.is_empty() else "")+L.dynamic(row.text)+" "+L.f("[busy %d · starved %d · blocked %d · no qualified operator %d of %d min]",[int(seen.get("busy",0)),int(seen.get("starved",0)),int(seen.get("blocked",0)),int(seen.get("unstaffed",0)),sampled]))
 			var index: int=int(row.index)
-			main.report_dialogs.report_link(L.f("Show %s on the floor",row.id),func(): show_station(index))
+			main.report_dialogs.report_link(L.f("Show %s on the floor",L.dynamic(row.id)+number),func(): show_station(index))
 	lines.append("")
 	var report: Dictionary=flow_report()
 	lines.append(L.f("TIMED FLOW · horizon minute %d",int(report.horizon)))
@@ -1738,8 +1751,8 @@ func show_flow() -> void:
 	main.report_text.text="\n".join(lines)
 
 func open_method(text: String) -> void:
-	page_start("MACHINE BOARD")
-	main.report_dialogs.report_link(L.t("Back to the machine board"),show_flow)
+	page_start("MACHINE BOARD","CONSTRAINT AND FLOW")
+	main.report_dialogs.report_link(L.t("Back to constraint and flow"),show_flow)
 	main.report_text.text=text
 
 ## inventory_surface.gd:toc_rows

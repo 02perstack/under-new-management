@@ -80,8 +80,7 @@ func run() -> void:
 	await settle()
 	var hud=game.hud
 	game.set_build_mode(true)
-	game.build_kind=1
-	game.refresh()
+	game.build_tools[1].pressed.emit()
 	await settle()
 	check(hud.shelf.visible and game.build_tools[0].visible,"choosing a machine keeps the shelf and families")
 	var spec: Array=load("res://game/sim/planner_equipment_templates.gd").all_process()[hud.shelf.cards.get_child(0).get_meta("template")]

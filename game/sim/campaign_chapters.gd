@@ -4,6 +4,7 @@ const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const Units=preload("res://game/sim/units.gd")
 const InheritedOpening=preload("res://game/sim/inherited_opening.gd")
 const Checks=preload("res://game/sim/programme_checks.gd")
+const Catalog=preload("res://game/sim/product_catalog.gd")
 
 const SECTORS=["fabrication","electrical","industrial"]
 const FINALE="finale"
@@ -65,7 +66,7 @@ const FINAL_STAGE=[
 ]
 
 static func start(model, first_order: int) -> void:
-	model.s.business.chapters={"version":1,"current":{},"best":{},"finale_ready":false,"finished":false}
+	model.s.business.chapters={"version":1,"steps":Catalog.CRANE_CHAPTER,"current":{},"best":{},"finale_ready":false,"finished":false}
 	open_shift(model,first_order)
 
 static func enabled(model) -> bool:
@@ -289,6 +290,7 @@ static func valid_state(state: Dictionary) -> bool:
 	if not Units.whole(business.get("origin"),0,STAGES.size()-1): return false
 	var progress=business.chapters
 	if not progress is Dictionary or not Units.whole(progress.get("version"),1,1) or not progress.get("best") is Dictionary: return false
+	if progress.has("steps") and not Units.whole(progress.steps,Catalog.WIRED_CHAPTER,Catalog.CRANE_CHAPTER): return false
 	if not progress.get("finale_ready") is bool or not progress.get("finished") is bool: return false
 	if progress.has("finale_record"):
 		var record=progress.finale_record

@@ -75,7 +75,7 @@ func open() -> void:
 	game.experiment_panel.hide()
 	module_picker.clear()
 	for module in Catalog.MODULES.size():
-		if Catalog.compatible(sector,module):
+		if Catalog.compatible(sector,module,Catalog.chapter_steps(model.s)):
 			module_picker.add_item(Catalog.MODULES[module].name,module)
 	var index: int=module_picker.get_item_index(plan.get("module",0)) if plan.get("sector",-1)==sector else 0
 	module_picker.select(maxi(0,index))

@@ -21,8 +21,8 @@ static func start(model, index: int) -> String:
 	for mentor_index in model.s.workers.size():
 		var mentor: Dictionary=model.s.workers[mentor_index]
 		if mentor_index==index or mentor.has("mentoring_partner"): continue
-		for kind in model.workplace_stages():
-			if kind in learner.skills or not model.available_for_assignment(mentor,kind): continue
+		for kind in model.training_gaps(learner):
+			if not model.available_for_assignment(mentor,kind): continue
 			learner.practice={"kind":kind,"mentor":mentor_index,"remaining":PRACTICE_MINUTES}
 			learner.training=PRACTICE_MINUTES
 			learner.train_kind=kind

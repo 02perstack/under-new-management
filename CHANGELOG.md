@@ -6,6 +6,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The chapter opens once two people can wire. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.
+- Lean Start has an offer that pays best and takes nearly all your cash. Each offer says what it does to the cash and when the customer pays.
+- The seeded and daily challenges and each Industry Circuit district have their own floor colour. Layouts and rankings are unchanged.
+- The food line, the moulding shop and the test bench show machines of their own instead of a metal saw. In Packaging Changeover the stop of the filling line decides which order to take next.
+- Plastics Moulding and High-Assurance Assembly in the Industry Circuit open with a decision. Pressing Run and nothing else no longer wins them.
+- In a new campaign the hall grows by a crane bay when the industrial chapter opens. Heavy frames arrive cut, are assembled and inspected, and leave through the bay, one lift at a time.
 - A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
 - Campaign progress starts with the next step, three chapter cards and the open checks. Everything else is one press away.
 - Before you pay for a new sector, the game lists what it needs to open. The evening report repeats what is still missing, with a link.
@@ -96,6 +102,16 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The shift report shows one next step and keeps the rest under **More**. It counts promises the same way as the top bar.
 - **Lenses** has three groups, and each lens says what it marks. First person clears the view after three seconds, room walls go down with the others, lorries stay in the yard, and nights are dark.
 - OEE counts broken machines as lost availability. Finance and the Machine board name the same constraint, and a machine that nothing waits for is no longer called one.
+- Build shows the lowest price on each family and opens cards with price, speed and size. Nothing is in hand until you choose a card, and the bar leaves the floor while you place.
+- While you place, one line says what fits and what it costs, a refusal stays readable, and a wall or machine that lengthens the walk from receiving says so. Build says that it paused the clock and starts it again.
+- In Casual, one count of the challenge's goal drives the ticket, the win and the stars, so late orders earn none. Offers are cards after the first delivery, a late order says where its time went, and a win names the next challenge.
+- Seeds are typed as a number of up to nine digits, and a seeded shift has a goal and stars. Today's challenge shows its goal, your best result today and your days in a row.
+- The Industry Circuit opens on its three districts with what you reached in each, says when a district was missed, and ends with the sum of all three.
+- Sandbox practice has $1,000,000, a shift more for every order and three things to try.
+- Settings shows its choices as lists under headings and stays where it stood after a change. Keys are changed by pressing them, and each action has a plain name.
+- Photo mode starts from the Settings page of a paused shift, and the floor colour also shows on the 3D floor. The simple guided mode leaves the desks out of the Menu; Find an action still opens them.
+- The Business, Finance, People and Safety and quality desks show their actions in named groups, and switches say whether they are on. A desk your workplace does not have is not in the Menu.
+- Machines with the same name are numbered, on the floor too. Scheduling rules shows your own orders, with the worked example on a page of its own.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

@@ -536,6 +536,7 @@ func draw_receiving_and_docks(walls: Array, wall_focus) -> void:
 		var label: String=L.f("INBOUND · %s",[L.t(str(inbound_truck.phase)).to_upper()])
 		DockTruckArt.draw_at(main,main.floor_camera.iso(Vector2(main.model.cell_vec(inbound_truck.cell))),main.zoom,main.font,
 			{"label":label,"loads":0,"inbound":true})
+	if not main.floor_3d.on: SectorArt.draw_bay_floor(main,main.model,main.zoom)
 	if main.model.s.get("site",{}).has("dispatch"):
 		var dispatch=main.floor_camera.iso(Vector2(main.model.dispatch_cell()))
 		diamond(dispatch,Color(Color("78958d"),clear),Color("32594f"))
@@ -713,6 +714,7 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
 	if names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
+	if not main.floor_3d.on: SectorArt.draw_crane(main,main.model,main.zoom)
 	if not main.floor_3d.on: main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)
 	draw_daylight()
 	draw_ghost_layer()
@@ -1021,7 +1023,7 @@ func clear_of_machines(plate: Rect2, point: Vector2) -> Rect2:
 
 func draw_station_name(point: Vector2, station: Dictionary, level: int) -> void:
 	if main.hud!=null and main.hud.hunts.any(func(walk): return walk.near>=0): return  # #533: the card names it, and the plate would lie under the mark
-	var title: String=station_title(station)
+	var title: String=station_title(station)+StatusVocabulary.twin_number(main.model,main.selected_station)
 	var font_size: int=station_name_font_size()
 	# #62: a long name stacks one word per line, so it stays over its own machine.
 	var lines: PackedStringArray=[title]

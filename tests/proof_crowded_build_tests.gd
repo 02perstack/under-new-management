@@ -87,6 +87,7 @@ func build_controls_stay_reachable() -> void:
 		for x in game.model.site_width():
 			if spot.x<0 and game.model.place(0,Vector2i(x,y),-1,1,true).is_empty() and Placement.machine_blocker(game.model,Vector2i(x,y),1,Vector2i.ONE,-1).is_empty(): spot=Vector2i(x,y)
 	game.build_tools.filter(func(button): return button.tooltip_text.contains("machine"))[0].pressed.emit()
+	game.hud.shelf.cards.get_children().filter(func(card): return not card.has_meta("template"))[0].pressed.emit()
 	game.hud.rotate_button.pressed.emit()
 	check(game.placement_rotation==1,"the Rotate button turns the tool")
 	game.activate_floor_tile(spot)
@@ -94,6 +95,8 @@ func build_controls_stay_reachable() -> void:
 	game.hud.rail_button("Undo").pressed.emit()
 	check(game.model.s.stations.size()==count,"the Undo button removes it")
 	game.build_tools[1].pressed.emit()
+	game.hud.shelf.cards.get_child(0).pressed.emit()
+	check(game.build_kind==1,"a card arms the tool")
 	game.hud.rail_button("Select").pressed.emit()
 	check(game.build_kind<0 and not game.build_mode,"Select cancels the tool")
 

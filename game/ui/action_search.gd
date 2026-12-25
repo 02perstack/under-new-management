@@ -11,14 +11,6 @@ const OTHER={
 	"Save a Ghost":"Free · keeps a copy of the plan to compare a change against.",
 	"Products":"Free to look · a new product plan changes next shift's work.",
 	"Shift plan":"Free to look · changing the plan changes who works when.",
-	"Qualified lead: stop or release selected machine":"Free · a stopped machine does no work until it is released.",
-	"Toggle Assembly quality hold":"Free · held Assembly work waits until the hold is cleared.",
-	"Review and clear quality hold":"Free to record · Assembly resumes once the hold is cleared.",
-	"Pause / resume work release":"Free · paused orders stay in the backlog.",
-	"Run the night unattended to 08:00":"The floor runs without you · read the morning report.",
-	"Advance to next shift":"Ends this shift · payments fall due and new orders arrive.",
-	"Workplace scenario import":"Free · replaces the running game.",
-	"Workshop scenario library":"Free to look · opening a case replaces the running game.",
 }
 
 ## Letters without their Spanish accents, so "nomina" finds "nómina".
@@ -58,6 +50,9 @@ static func index(main) -> Array:
 		if menu.is_item_separator(at) or id==19 or not menu.get_item_submenu_node(at)==null: continue # 19 is this search
 		var name: String=L.t(menu.get_item_text(at))
 		rows.append({"caption":name,"cost":L.t("Also in the Menu."),"why":L.t("Not available now") if menu.is_item_disabled(at) else "","search":fold("%s %s" % [name,menu.get_item_text(at)]),"open":main.handle_game_menu.bind(id)})
+	for entry in main.GAME_MENU[main.DESK_MENU][1]:
+		if menu.get_item_index(entry[1])>=0: continue
+		rows.append({"caption":L.t(entry[0]),"cost":L.t(main.GAME_MENU_TIPS[entry[1]]),"why":L.t("This workplace has no such desk.") if main.desk_missing(entry[1]) else "","search":fold("%s %s" % [L.t(entry[0]),entry[0]]),"open":main.handle_game_menu.bind(entry[1])})
 	for page in [
 		["Change the speed","Free · the + and - keys do the same.","",main.hud.speed_chip.grab_focus],
 		["Count stock (inventory ledger)","Free to count · a difference changes what orders can use.",

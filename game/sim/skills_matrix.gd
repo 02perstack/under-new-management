@@ -99,7 +99,7 @@ static func staffing_options(model, kind: int, minutes: int=60) -> Array:
 	for index in model.s.workers.size():
 		var worker: Dictionary=model.s.workers[index]
 		if worker.has("departed") or kind in worker.skills: continue
-		var gaps: Array=model.workplace_stages().filter(func(skill): return skill not in worker.skills)
+		var gaps: Array=model.training_gaps(worker)
 		if not gaps.is_empty() and int(gaps[0])==kind and worker.skills.size()<MAX_SKILLS:
 			out.append({"action":"train","worker":index,"name":str(worker.name),"minutes":30,"cost":300,"delay_shifts":0})
 	var names: Array=model.s.workers.map(func(worker): return worker.name)

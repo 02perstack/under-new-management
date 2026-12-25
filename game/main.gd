@@ -339,6 +339,45 @@ const GAME_MENU=[["Game",[["Save",0],["Load",1],["Restart",2],["Advance to next 
 	["Desks",[["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]],
 	["Help and view",[["Field guide",3],["Find an action",19],["Simple guided mode",18],["Motion",5],["Grid contrast",6]]]]
 const GAME_MENU_TITLES=110
+const DESK_MENU=1
+
+## G-220: the simple mode leaves the desks out. No chapter asks for one, alerts open them, and Find an action still lists them.
+func desk_hidden(id: int) -> bool: return shell!=null and (SimpleMode.enabled(self) or desk_missing(id))
+
+## G-181: a desk this workplace does not have is not in the Menu.
+func desk_missing(id: int) -> bool:
+	if model==null: return false
+	match id:
+		8,9: return not inventory_surface.has_ledger()
+		12: return not (model.s.has("packaging") and freight_surface.has_desk()) # asked at startup, when the desk is not loaded yet
+	return false
+
+## Fills the Menu again when another set of desks belongs in it. Every entry that stays keeps its text and state.
+func layout_game_menu() -> void:
+	var menu: PopupMenu=game_menu.get_popup()
+	var groups: Array=GAME_MENU.map(func(group): return [group[0],group[1].filter(func(entry): return group!=GAME_MENU[DESK_MENU] or not desk_hidden(entry[1]))])
+	var wanted: Array=[]
+	for group in groups: wanted.append_array(group[1].map(func(entry): return entry[1]))
+	if menu.get_meta("entries",[])==wanted: return
+	menu.set_meta("entries",wanted)
+	var kept: Dictionary={}
+	for index in menu.item_count: kept[menu.get_item_id(index)]=[menu.get_item_text(index),menu.get_item_tooltip(index),menu.is_item_disabled(index)]
+	menu.clear()
+	for at in groups.size():
+		if groups[at][1].is_empty(): continue
+		menu.add_separator(kept.get(GAME_MENU_TITLES+at,[groups[at][0]])[0],GAME_MENU_TITLES+at)
+		for entry in groups[at][1]:
+			var id: int=entry[1]
+			menu.add_item(entry[0],id)
+			if not kept.has(id):
+				if GAME_MENU_TIPS.has(id): menu.set_item_tooltip(menu.item_count-1,L.t(GAME_MENU_TIPS[id]))
+				continue
+			menu.set_item_text(menu.item_count-1,kept[id][0])
+			menu.set_item_tooltip(menu.item_count-1,kept[id][1])
+			menu.set_item_disabled(menu.item_count-1,kept[id][2])
+	var developer=menu.get_node_or_null("DebugMenu")
+	if developer!=null: menu.add_submenu_node_item("Debug menu",developer)
+
 func name_menu_entry(id: int, text: String) -> void: game_menu.get_popup().set_item_text(game_menu.get_popup().get_item_index(id),text)
 
 const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
@@ -748,9 +787,7 @@ func make_toolbar() -> void:
 	game_menu.size=Vector2(95,42)
 	ui.add_child(game_menu)
 	var menu=game_menu.get_popup()
-	for group in GAME_MENU:
-		menu.add_separator(group[0],GAME_MENU_TITLES+GAME_MENU.find(group))
-		for entry in group[1]: menu.add_item(entry[0],entry[1])
+	layout_game_menu()
 	menu.id_pressed.connect(handle_game_menu)
 	# #327, #1223: developer exports live in a debug menu that needs a debug build and `-- --debug-menu`; players never see it.
 	if OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args():
@@ -839,13 +876,15 @@ func make_floor_labels() -> void:
 	rush_promise_button=button_at("Inspect rush order",Rect2(927,708,176,32),report_dialogs.open_pinned_promise)
 	alerts_button=button_at("Alerts",Rect2(927,668,176,32),report_dialogs.open_alert_board)
 	for kind in Model.TYPES.size():
-		var label_for=func(): return "%s %s" % [L.t(Model.TYPES[kind]),L.money(Model.PRICES[kind])]
-		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.begin_build(kind))
-		var tip_for=func(): return L.f("Place one %s machine. Choose a floor tile next.",L.t(Model.TYPES[kind]))
+		var least: int=mini(int(Model.PRICES[kind]),BuildCatalogue.cheapest(kind))
+		var label_for=func(): return L.f("%s from %s",[L.t(Model.TYPES[kind]),L.money(least)])
+		var build_button: Button=button_at(label_for.call(),Rect2(320+kind*200,774,192,38),func(): placement_tool.open_family(kind))
+		var tip_for=func(): return L.f("Show each %s machine you can buy. Choose one, then a floor tile.",L.t(Model.TYPES[kind]))
 		build_button.tooltip_text=tip_for.call()
 		money_labels.append([build_button,label_for,tip_for])
 		build_tools.append(build_button)
 	build_hint=label_at("",Vector2(320,734),Vector2(800,38),14,INK)
+	build_hint.accessibility_live=AccessibilityServer.LIVE_POLITE
 	event_label=label_at("",Vector2(32,788),Vector2(270,70),12,MUTED)
 	status_panel=panel(Rect2(18,858,1404,32))
 	status=label_at("",Vector2(32,862),Vector2(1372,25),13,GOLD)
@@ -1185,6 +1224,9 @@ func business_action(method: String) -> void:
 		Farewell.show(self,int(model.s.business.get("shift_start",0)))
 		if model.s.business.sector>previous_sector:
 			workshop_audio.play_cue("commission")
+			var bench: int=CampaignProgressUI.wiring_bench(model)
+			if bench>=0 and model.wired_chapter(int(model.s.business.sector)): centre_floor(model.cell_vec(model.s.stations[bench].cell)) # G-065: closing the brief shows what changed in the hall
+			if model.CraneBay.bay(model.s).has_area(): floor_camera.fit_site_camera() # the hall has grown
 			set_status(L.f("%s commissioned. The new chapter order is ready to review.",L.t(Model.SECTORS[model.s.business.sector])))
 		if model.s.business.sector>previous_sector or model.s.business.get("chapters",{}).get("current",{}).get("kind","")!=previous_chapter or (not were_leaving and model.s.business.get("demand_level","")=="leaving"): CampaignProgressUI.show_brief(self)
 		elif shift_rituals.pending().is_empty(): CampaignProgressUI.show_morning(self)
@@ -1314,6 +1356,7 @@ func refresh() -> void:
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
 	var next_order: int=next_scheduled_order()
+	layout_game_menu()
 	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
 	name_menu_entry(7,L.t("Advance to next scheduled order") if next_order<0
@@ -1694,9 +1737,13 @@ func toggle_run() -> void:
 			set_build_mode(true)
 			refuse(L.f("Orders also need: %s. Place each one before you press Run, or press Run again to go on without.",[", ".join(missing)]))
 			return
+	if not running and Model.IndustryCampaign.undecided(model): # G-165
+		casual_mode.ask_district()
+		return
 	if not running and model.s.get("casual_factory",false) and model.open_orders()==0 and not session_ended():
 		casual_mode.open_casual_orders()
 		return
+	placement_tool.paused_clock=false # Run starts the clock itself
 	if build_mode: placement_tool.set_build_mode(false)
 	product_panel.hide()
 	experiment_panel.hide()
@@ -2792,7 +2839,7 @@ func start_workplace_case(source: String) -> String:
 	ghost=model.copy_model()
 	opening_shift=model.s.duplicate(true)
 	floor_camera.fit_site_camera()
-	set_status(L.f("Welcome to %s.",L.t(model.s.workplace.name)))
+	set_status(L.f("Welcome to %s.",L.dynamic(L.t(model.s.workplace.name))))
 	if shell.is_open(): shell.enter_session()
 	refresh()
 	return ""

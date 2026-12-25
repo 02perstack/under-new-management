@@ -662,7 +662,7 @@ func panel_walk() -> void:
 		game.cancel_tool()
 		hints.append(texts)
 	check(hints[1].choose.text.begins_with("Elige una máquina"),"Spanish build hint: "+hints[1].choose.text)
-	check(hints[1].placing.text!=hints[0].placing.text and hints[1].keyboard.text.begins_with("Intro coloca"),"Spanish placement hints: %s | %s" % [hints[1].placing.text,hints[1].keyboard.text])
+	check(hints[1].placing.text!=hints[0].placing.text and hints[1].keyboard.text.contains("Intro coloca"),"Spanish placement hints: %s | %s" % [hints[1].placing.text,hints[1].keyboard.text])
 	compare_walk(hints[0],hints[1],names,"build hints")
 	var build_tools: Array=[]
 	for locale in ["en","es"]:

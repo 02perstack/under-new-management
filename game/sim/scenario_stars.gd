@@ -1,14 +1,14 @@
 extends RefCounted
 ## #223/#225: up to three stars per finished scenario (on-time orders, cash, waste), each measured from the run
 ## against a threshold shown to the player, plus the personal best kept per scenario, rules and scenario version.
-## Ratings apply to Casual Factory challenges and The Rush Order only; workshop cases never show them.
+## Ratings apply to Casual Factory and seeded challenges and The Rush Order only; workshop cases never show them.
 const PATH="user://scenario_stars.cfg"
 const RULES_VERSION=1
 const FIRST_PASS_TARGET_PERCENT=90
 const CASH_TARGETS={"Lean Start":2000}
 
 static func applies(model) -> bool:
-	return model.s.get("casual_factory",false) or model.s.get("workplace",{}).get("name","")=="The Rush Order"
+	return model.s.get("casual_factory",false) or model.s.get("workplace",{}).has("seeded_challenge") or model.s.get("workplace",{}).get("name","")=="The Rush Order"
 
 static func scenario(model) -> String: return str(model.s.workplace.name)
 
@@ -42,8 +42,28 @@ static func criteria(model) -> Array:
 		{"key":"cash","value":int(model.s.cash),"need":cash_target(model),"earned":done and int(model.s.cash)>=cash_target(model)},
 		{"key":"waste","value":yield_percent,"need":FIRST_PASS_TARGET_PERCENT,"earned":done and checks>0 and yield_percent>=FIRST_PASS_TARGET_PERCENT}]
 
+## G-154, G-155: how far the challenge's own goal is, as [reached, needed]: the ticket, the win and the stars all read this.
+static func goal_steps(model, challenge: String) -> Array:
+	var delivered: int=mini(3,int(model.s.completed))
+	match challenge:
+		"Lean Start": return [delivered+int(model.s.cash>=CASH_TARGETS[challenge] and delivered==3),4]
+		"Express Orders": return [mini(3,model.on_time()),3]
+		"Packaging Changeover":
+			var products: Dictionary={}
+			for job in model.s.jobs:
+				if job.finished>=0 and job.finished<=job.due: products[job.name]=true
+			return [mini(3,products.size()),3]
+	return [delivered+int(model.s.stations.any(func(station): return model.station_level(station)>=2 and station.get("fixture_ready",0)<=model.s.minute)),4]
+
+static func goal_met(model) -> bool:
+	if not model.s.get("casual_factory",false): return true
+	var name: String=scenario(model)
+	var steps: Array=goal_steps(model,"First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / "))
+	return steps[0]>=steps[1]
+
+## No stars before the goal is met, so they never praise a challenge that was missed.
 static func stars(model) -> int:
-	return criteria(model).filter(func(row): return row.earned).size()
+	return 0 if not goal_met(model) else criteria(model).filter(func(row): return row.earned).size()
 
 static func glyphs(count: int) -> String:
 	return "★".repeat(count)+"☆".repeat(3-count)

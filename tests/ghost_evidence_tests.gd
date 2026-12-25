@@ -131,8 +131,13 @@ func ledger(game) -> void:
 	var measured: Dictionary=JSON.parse_string(Scenario.template())
 	measured.input_sources={"orders":"measured","workers":"measured","process_minutes":"measured"}
 	check(Experiment.calibration(Scenario.parse(JSON.stringify(measured)).model)=="calibrated model: demand, crew and process times are observed","measured demand, crew and time study make a calibrated model")
+	# G-185: a player reads what differs; where each input comes from is on the page of a trainer.
+	game.ghost_evidence.show_evidence()
+	check(page(game).contains("Differs: WIP cap") and not page(game).contains("PROVENANCE") and not page(game).contains("calibrated"),"a player's page leaves the provenance out")
+	game.shell.settings.set_value("gameplay","trainer_controls",true)
 	game.ghost_evidence.show_evidence()
 	var text: String=page(game)
+	game.shell.settings.set_value("gameplay","trainer_controls",false)
 	check(text.contains("Differs: WIP cap") and text.contains("  WIP cap: 4 → 6") and text.contains("Held fixed: Site boundary and dock points") and text.contains("Horizon: fixed horizon, 09:30 to"),"the evidence page shows differing, held-fixed inputs and the horizon")
 	check(text.contains("  Orders (demand): observed") and text.contains("  Process times: estimated") and text.contains("  Scheduled supply and demand events: assumed"),"the evidence page labels each input's provenance")
 	check(press(game,"Check which conclusions survive"),"check robustness from the evidence page")

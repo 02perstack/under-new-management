@@ -30671,5 +30671,529 @@
     ],
     "dependencies": [],
     "next_action": "Rent and dearer upgrades need a balance plan the owner has agreed to."
+  },
+  {
+    "id": "ACC-5800",
+    "description": "The Build bar names the lowest price of each kind and opens cards with price, speed and size of work; nothing is in hand until a card is chosen, and the shelf opens the catalogue at that kind (G-121, G-122, G-125)",
+    "acceptance": "build_shelf_tests.gd: the bar reads from $250, the first card is the cheapest with minutes and weight, long names wrap, and the compare button opens the same kind in the catalogue.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/build_shelf.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Quality and life do not differ between machines in the simulation, so a card does not claim them."
+  },
+  {
+    "id": "ACC-5801",
+    "description": "The placement hint is one line that says fits or blocked, the Build bar leaves the floor for every tool in hand, every click is answered, and drawing a room names both steps (G-126, G-127, G-128, G-134)",
+    "acceptance": "build_shelf_tests.gd: the hint starts with Fits or Blocked, bar and shelf hide, a refusal stays while the pointer moves, a click outside the building is answered, and the room hint names Build.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/floor_camera.gd",
+      "game/sim/site_placement.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd",
+      "tests/proof_crowded_build_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5802",
+    "description": "Build says that it paused the clock and starts it again on leaving, and a business with a finished shift is told to continue instead of restarting (G-129, G-131)",
+    "acceptance": "build_shelf_tests.gd: a running clock runs again after Build, a stopped one stays stopped, and building and training after the shift point to the next shift.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/placement_tool.gd",
+      "game/sim/simulation.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5803",
+    "description": "A build that lengthens the walk from receiving by five steps or more, or cuts it, says so; a painted room says so before it is paid for (G-135)",
+    "acceptance": "build_shelf_tests.gd: a wall across the way names the machine and the extra steps, a short detour is silent and a cut route is named.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/site_placement.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/build_shelf_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5804",
+    "description": "Catalogue small print is upright and darker, and room pages say the effect in words instead of a bare multiplier (G-124 first part)",
+    "acceptance": "catalogue_access_tests.gd covers the pages; the look is checked in screenshots.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/catalogue_print.gd",
+      "game/ui/build_catalogue_ui.gd"
+    ],
+    "tests": [
+      "tests/catalogue_access_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Own pictures for machines that share one need new art."
+  },
+  {
+    "id": "ACC-5805",
+    "description": "The Casual ticket, the win and the stars read one count of the challenge's own goal: late orders and repeated products do not count, and no star shows before the goal is met (G-154, G-155)",
+    "acceptance": "casual_progress_tests.gd: three late Express orders read 0 of 3 with no stars, three of one pouch read 1 of 3. scenario_stars_tests.gd: Lean Start without its cash has no stars and says why.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/scenario_stars.gd",
+      "game/ui/job_ticket.gd",
+      "game/ui/scenario_stars_ui.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/casual_progress_tests.gd",
+      "tests/scenario_stars_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5806",
+    "description": "After the first delivery the Casual dialog shows every offer as a card and the upgrade the goal asks for, names where a late order's time went, and scrolls inside a page that fits the window (G-150, G-156, G-159)",
+    "acceptance": "casual_progress_tests.gd: a card sets the order, the split adds up to the time since the order was accepted, and the dialog stays under 880 pixels with More details open.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/casual_progress_tests.gd",
+      "tests/fabrication_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5807",
+    "description": "A Casual win has its own card with the stars, the next challenge and the next step of My workshop (G-151, G-152)",
+    "acceptance": "casual_progress_tests.gd: a met goal shows Goal met, the next step and a button that starts Lean Start.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An offer that can run Lean Start out of cash needs a balance plan (G-153); own packaging machines need new art (G-157)."
+  },
+  {
+    "id": "ACC-5808",
+    "description": "The seed box takes up to nine digits, refuses anything else in words and starts with Enter; a seeded shift has a goal and stars (G-160, G-161)",
+    "acceptance": "extension_ui_tests.gd: signs, letters and an empty box disable Start with a reason, Enter starts seed 1, and the ticket shows 0 of 3 on time.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/job_ticket.gd",
+      "game/sim/scenario_stars.gd"
+    ],
+    "tests": [
+      "tests/extension_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5809",
+    "description": "Today's challenge shows its goal, your best result today and the days in a row (G-162)",
+    "acceptance": "seeded_challenge_tests.gd: a streak runs over the end of a month and today does not break it before it is played.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/seeded_challenge.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/seeded_challenge_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Other buildings for seeded shifts change the rules of the local rankings and wait for a decision (G-163)."
+  },
+  {
+    "id": "ACC-5810",
+    "description": "The Industry Circuit opens on its three districts with the results so far, the ticket keeps the commitment and says when it was missed, and the end adds up the whole circuit (G-164)",
+    "acceptance": "industry_campaign_tests.gd: only the first district opens at first, a failed one reads as missed on the ticket, the last report sums three districts and the map shows each result.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/industry_campaign.gd",
+      "game/ui/shell.gd",
+      "game/ui/job_ticket.gd"
+    ],
+    "tests": [
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One required decision in each of the plastics and aviation districts is new content (G-165)."
+  },
+  {
+    "id": "ACC-5811",
+    "description": "The sandbox opens with $1,000,000, gives each order a shift more and names three things to try (G-166)",
+    "acceptance": "economy_balance_tests.gd: sandbox dates are one shift after the campaign's, and three ideas are open on the ticket.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/job_ticket.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/economy_balance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5812",
+    "description": "Settings shows its choices as lists under headings, opens with the reasons to pause, and stays where it stood after a change (G-216)",
+    "acceptance": "controls_reset_tests.gd: a setting in the middle of the page is changed and the page does not move; the frame limit and text lists hold every choice.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/controls_reset_tests.gd",
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5813",
+    "description": "Photo mode starts from the Settings page of a paused shift, and the floor colour shows on the 3D floor (G-218, G-219)",
+    "acceptance": "run_camera_tests.gd presses Photo mode on the Settings page: the menu and the interface are hidden. floor_3d_tests.gd: each finish gives the 3D floor its own colour.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/render/workshop_3d_scene.gd"
+    ],
+    "tests": [
+      "tests/run_camera_tests.gd",
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The names and colours are the project's own; nobody has reviewed them for colour-blind players."
+  },
+  {
+    "id": "ACC-5814",
+    "description": "The simple guided mode leaves the desks out of the Menu; Find an action still opens them (G-220)",
+    "acceptance": "simple_mode_tests.gd: no desk is in the Menu, the search lists all nine, and the full interface puts them back under their heading.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/simple_mode.gd",
+      "game/main.gd",
+      "game/ui/action_search.gd"
+    ],
+    "tests": [
+      "tests/simple_mode_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Build bar stays whole."
+  },
+  {
+    "id": "ACC-5815",
+    "description": "The Controls page takes a new key by pressing it and names each action in plain words (G-221)",
+    "acceptance": "keyboard_journey_tests.gd: Tab is refused in words, Escape keeps the old key, J is taken, and a key in use is refused with the name of its action.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/keyboard_journey_tests.gd",
+      "tests/polish_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Keys the floor uses for something else are refused."
+  },
+  {
+    "id": "ACC-5816",
+    "description": "The Business, Finance, People and Safety and quality desks show their actions in named groups, switches say On or Off, and holds, the shift and the game are apart (G-180, G-186, G-187, G-188)",
+    "acceptance": "menu_gap_tests.gd: every heading has a row of its own over its buttons, the quality hold reads Now: Off and then Now: On, and a broken machine is counted as broken, not as stopped for safety.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/business_desk.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/finance_surface.gd",
+      "game/ui/people_surface.gd",
+      "game/ui/operations_desk.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The frames of the panels still differ (G-193)."
+  },
+  {
+    "id": "ACC-5817",
+    "description": "A desk the workplace does not have is not in the Menu, a page has the name of its button, and closed or unreviewed pages are left out (G-181, G-182, G-191, G-192)",
+    "acceptance": "menu_gap_tests.gd: the ledger, dock and outbound desks are out of a campaign's Menu; work orders need a technician and the crisis draft needs trainer controls.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/operations_desk.gd",
+      "game/ui/inventory_surface.gd"
+    ],
+    "tests": [
+      "tests/menu_gap_tests.gd",
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Find an action still lists the missing desks and says that the workplace has none."
+  },
+  {
+    "id": "ACC-5818",
+    "description": "Scheduling rules shows the player's own orders and keeps the worked example on its own page; Ghost evidence keeps provenance for trainers; machines with one name are numbered (G-183, G-184, G-185)",
+    "acceptance": "inventory_surface_tests.gd opens the example by its button; ghost_evidence_tests.gd reads both pages; menu_gap_tests.gd numbers two machines of one name.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/inventory_surface.gd",
+      "game/ui/ghost_evidence_ui.gd",
+      "game/ui/status_vocabulary.gd"
+    ],
+    "tests": [
+      "tests/inventory_surface_tests.gd",
+      "tests/ghost_evidence_tests.gd",
+      "tests/menu_gap_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The number is the machine's place in the list and changes when an earlier machine is dismantled."
+  },
+  {
+    "id": "ACC-5819",
+    "description": "In a campaign started from this version, electrical orders are assembled, wired and inspected instead of cut; campaigns started earlier keep their steps (G-065).",
+    "acceptance": "Every electrical product is wired once, right before Inspection. The step list survives a save, and a campaign without it keeps the old route and asks for no new skill.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/wiring_chapter_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native speaker checks the Spanish."
+  },
+  {
+    "id": "ACC-5820",
+    "description": "A finished cabinet is tested with the power on, so only a person trained in both Electrical and Inspection may inspect a wired order (G-065).",
+    "acceptance": "Without such a person the cabinet waits and says why; with one it leaves, and nobody else tests it. The chapter names the need before the money is spent, and asks for two people who can wire, because one alone cannot wire and test every cabinet.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/wiring_chapter_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety professional reviews the live-test rule; it is labelled as not reviewed."
+  },
+  {
+    "id": "ACC-5821",
+    "description": "When the electrical chapter opens, the wiring bench has a clean floor and a lamp of its own, and the brief leads to it (G-065).",
+    "acceptance": "The area shows at Electrical benches from that chapter on and nowhere else. The brief explains the new step and its link selects the bench on the floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/wiring_chapter_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Look at the area at three window sizes."
+  },
+  {
+    "id": "ACC-5822",
+    "description": "When the industrial chapter opens in a campaign started from this version, the hall grows by a bay of four columns with a crane, and the way out moves to its far wall (G-065).",
+    "acceptance": "The bay opens once, also in a hall with a drawn outline; the widest hall keeps its size. Everybody can walk to the way out, and the shop saves and loads. Campaigns started earlier keep their hall and their steps.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crane_bay.gd",
+      "game/sim/simulation.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/crane_bay_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Look at the bay at three window sizes."
+  },
+  {
+    "id": "ACC-5823",
+    "description": "Heavy industrial frames leave through the one crane, one lift at a time, and the walk to the bay counts (G-065).",
+    "acceptance": "A second frame waits and names the minute the crane is free. A lift takes ten minutes for each frame and is part of the delivery time; an order that needs no crane passes.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/crane_bay.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/crane_bay_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety professional reviews the one-lift rule; it is labelled as not reviewed."
+  },
+  {
+    "id": "ACC-5824",
+    "description": "The brief of the industrial chapter explains the crane, leads to the bay, and both floor views show it (G-065).",
+    "acceptance": "The brief names the steps, the lift time and that nobody has reviewed the rule. Its link closes the page and centres the bay. The crane stands over the way out in the drawn and the 3D floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/campaign_progress_ui.gd",
+      "game/render/sector_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/crane_bay_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native speaker checks the Spanish."
+  },
+  {
+    "id": "ACC-5825",
+    "description": "Lean Start is about cash: its best paid offer needs nearly all of it and pays late, and every offer says what it does to the cash (G-153)",
+    "acceptance": "casual_progress_tests.gd: the offer cards show the material cost, the cash left and the payment time; accepting the default offer three times in a row stops for want of cash; the big order is offered once.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5826",
+    "description": "Plastics Moulding and High-Assurance Assembly open with a decision, and doing nothing misses their commitment (G-165). That the builder may not test is a rule of the game; no quality engineer has reviewed it",
+    "acceptance": "industry_campaign_tests.gd: Run asks before the clock starts, an answer is given once and paid, only one answer of each district keeps every promise, and a save with an unknown answer is refused.",
+    "release": "v1",
+    "owner": "Industry Circuit",
+    "status": "implemented",
+    "sources": [
+      "game/sim/industry_campaign.gd",
+      "game/ui/casual_mode.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer should read the rule about who may test."
+  },
+  {
+    "id": "ACC-5827",
+    "description": "The food, moulding and test shops show machines of their own, and the line clearance of Packaging Changeover decides which order to take (G-157)",
+    "acceptance": "floor_art_tests.gd: each of these machines has a picture other than the saw. casual_progress_tests.gd: the challenge says when the filling line stops; the order that prepares during the stop is on time and the one that needs the line is late.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/render/machine_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/floor_art_tests.gd",
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5828",
+    "description": "The short modes can be told apart by the floor: seeded and daily challenges and each circuit district have their own floor colour (G-163). Layouts stay, because rankings compare them",
+    "acceptance": "seeded_challenge_tests.gd: a challenge has another floor colour than Casual and than the next seed. industry_campaign_tests.gd: the three districts have three floor colours.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/sim/seeded_challenge.gd",
+      "game/sim/industry_campaign.gd"
+    ],
+    "tests": [
+      "tests/seeded_challenge_tests.gd",
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

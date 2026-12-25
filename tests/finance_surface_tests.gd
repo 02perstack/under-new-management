@@ -568,10 +568,10 @@ func game_menu(game) -> void:
 	game.business_panel.hide()
 	await settle()
 	var menu: PopupMenu=game.game_menu.get_popup()
-	for id in [12,13,14]:
+	for id in [13,14]:
 		var index: int=menu.get_item_index(id)
 		check(index>=0 and not menu.get_item_tooltip(index).is_empty(),"menu entry %d has a tooltip: %s" % [id,menu.get_item_tooltip(index) if index>=0 else ""])
-	for entry in [[12,"OUTBOUND DESK"],[13,"GHOST EVIDENCE"],[14,"FINANCE DESK"]]:
+	for entry in [[13,"GHOST EVIDENCE"],[14,"FINANCE DESK"]]:
 		game.report_panel.hide()
 		await settle()
 		game.game_menu.grab_focus()
@@ -590,7 +590,7 @@ func game_menu(game) -> void:
 		await settle(2)
 		check(header(game)==entry[1] and game.report_panel.visible,"Enter opens %s by keyboard: %s" % [entry[1],header(game)])
 	game.report_panel.hide()
-	proved.append("ACC-267 Outbound desk, Ghost evidence and Finance desk menu entries have tooltips and open by keyboard")
+	proved.append("ACC-267 Ghost evidence and Finance desk menu entries have tooltips and open by keyboard")
 
 # ---------------------------------------------------------------- Spanish
 
@@ -613,7 +613,7 @@ func spanish(game) -> void:
 	L.select_locale("es")
 	game.localise_toolbar()
 	var menu: PopupMenu=game.game_menu.get_popup()
-	check(menu.get_item_text(menu.get_item_index(14))=="Mesa de finanzas" and not menu.get_item_tooltip(menu.get_item_index(12)).is_empty() and menu.get_item_tooltip(menu.get_item_index(12))!=game.GAME_MENU_TIPS[12],"the menu entries and tooltips read in Spanish")
+	check(menu.get_item_text(menu.get_item_index(14))=="Mesa de finanzas" and not menu.get_item_tooltip(menu.get_item_index(13)).is_empty() and menu.get_item_tooltip(menu.get_item_index(13))!=game.GAME_MENU_TIPS[13],"the menu entries and tooltips read in Spanish")
 	game.finance_surface.open_desk()
 	check(page(game).begins_with("MESA DE FINANZAS"),"the desk reads in Spanish: "+page(game).left(40))
 	for show in [game.finance_surface.show_quotes,game.finance_surface.show_cash,game.finance_surface.show_capital,game.finance_surface.show_daily,game.finance_surface.show_review]:

@@ -54,7 +54,7 @@ static func estimate(model, skip: Array=[], relieve: Dictionary={}) -> Array:
 			var machines: int=maxi(1,int(row.machines))
 			finish=maxi(finish,int(model.s.minute)+ceili(float(queued[row.kind])/machines))
 			stages.append(int(row.kind))
-		finish+=model.TRANSIT_TIME
+		finish+=model.CraneBay.lift_minutes(model.s,job)+model.TRANSIT_TIME
 		rows.append({"id":int(job.id),"name":job.name,"due":int(job.due),"finish":finish,"late":finish>int(job.due),"price":int(job.price),"stages":stages,
 			"customer":str(job.get("customer",""))})
 	return rows

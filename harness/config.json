@@ -96,6 +96,7 @@
     "controls_wave3_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
+    "crane_bay_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
@@ -441,6 +442,7 @@
     "value_stream_tests.gd",
     "vehicles_tests.gd",
     "warehouse_tests.gd",
+    "wiring_chapter_tests.gd",
     "worker_profile_tests.gd",
     "workplace_catalogue_tests.gd",
     "workshop_3d_tests.gd",
@@ -2112,6 +2114,14 @@
     },
     "escape_keys_tests.gd": {
       "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
+      "count": 1
+    },
+    "wiring_chapter_tests.gd": {
+      "pattern": "PASS: wiring chapter \\d+ checks: electrical orders are wired, the live test needs both skills",
+      "count": 1
+    },
+    "crane_bay_tests.gd": {
+      "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
       "count": 1
     }
   }

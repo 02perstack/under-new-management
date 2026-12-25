@@ -735,7 +735,7 @@ func overnight(game) -> void:
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
 	await settle()
-	check(model.shift_ended(),"the night shift runs to its end on the live clock")
+	check(model.shift_ended(),"the night shift runs to its end on the live clock: minute %d, %s" % [int(model.s.minute),game.status.text])
 	check(scripted.all(func(record): return record.state in ["resumed","verified"] and record.has("responder")),"HC-05 the leads answered the night's cases: "+str(scripted.map(func(record): return [record.state,record.get("responder")])))
 	game.people_surface.open_desk()
 	await settle()
