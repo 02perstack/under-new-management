@@ -19,7 +19,6 @@ const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
-const ScreenArt=preload("res://game/render/screen_art.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
@@ -333,9 +332,11 @@ func open_title() -> void:
 	session_open=false
 	show_page(TITLE,"Under New Management: A Matter of Process","\n".join([str(ProjectSettings.get_setting("application/config/version")),preview_mark()]).strip_edges())
 	var slot=latest_slot()
-	if slot>=0:
-		var data: Dictionary=game.read_slot(slot)
-		title_action("Continue",func(): open_saved(slot),false)
+	var data: Dictionary=game.read_slot(slot) if slot>=0 else {}
+	var market: Dictionary=MarketPanel.latest(int(data.get("modified",-1)))
+	if not market.is_empty(): data=market
+	if not data.is_empty():
+		title_action("Continue",(func(): open_saved(slot)) if market.is_empty() else (func(): MarketPanel.open(self)),false)
 		menu_box.add_child(continue_card(data))
 	else:
 		# Someone who has never saved gets one obvious first step, as well as the four doors.
@@ -375,6 +376,8 @@ func describe_save(data: Dictionary, include_shift: bool=true) -> String:
 		lines.append(" · ".join(parts))
 	return "\n".join(lines)
 
+const GOAL_LINES=2
+
 ## What Continue will open: the floor as you left it beside where you were, like a bookmark.
 func continue_card(data: Dictionary) -> Control:
 	var card=PanelContainer.new()
@@ -397,7 +400,7 @@ func continue_card(data: Dictionary) -> Control:
 	# The shift stays visible even when the save's name fills the summary or the floor is empty.
 	var shift=Label.new()
 	shift.name="SaveShift"
-	shift.text=L.f("Shift %d",int(state.get("business",{}).get("shift",1)))
+	shift.text=L.f("Shift %d",int(data.get("shift",state.get("business",{}).get("shift",1))))
 	shift.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	shift.add_theme_font_size_override("font_size",maxi(13,theme.default_font_size-3))
 	shift.add_theme_color_override("font_color",UiTheme.CREAM)
@@ -413,6 +416,8 @@ func continue_card(data: Dictionary) -> Control:
 		goal.name="SaveUnfinished"
 		goal.text=left_open
 		goal.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		goal.max_lines_visible=GOAL_LINES
+		goal.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		goal.add_theme_color_override("font_color",UiTheme.BUTTER)
 		words.add_child(goal)
 	var note=Label.new()
@@ -426,7 +431,9 @@ func continue_card(data: Dictionary) -> Control:
 		var most: int=2 if UiTheme.window_scale(UiTheme.window_pixels(get_window()))<0.75 else 4  # the buttons below must stay in view
 		var long: bool=note.get_line_count()>most
 		note.max_lines_visible=most if long else -1
-		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING)
+		note.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS if long else TextServer.OVERRUN_NO_TRIMMING
+		# G-004: the longest text's height for every save, so the doors below never move.
+		words.custom_minimum_size.y=(most+GOAL_LINES)*(note.get_line_height()+note.get_theme_constant("line_spacing")))
 	note.tooltip_text=note.text
 	note.mouse_filter=Control.MOUSE_FILTER_PASS
 	note.add_theme_color_override("font_color",UiTheme.CREAM)
@@ -441,7 +448,7 @@ static func unfinished(state: Dictionary) -> String:
 
 const DOORS=[
 	["Learn","Case files and lessons","Begin at the top. The times are estimates. Apart from the first shift, no qualified person has checked these lessons yet."],
-	["Play","Casual to campaign","Casual Factory, the campaign, Industry Circuit and today's challenge."],
+	["Play","Casual to campaign",""],
 	["Train others","Workshop cases","Workshop cases, learner records and results."],
 	["Create","Sites and packs","Site designer and scenario packs. Advanced."]]
 
@@ -534,6 +541,7 @@ func recommend(card: Button) -> void:
 	card.add_theme_font_size_override("font_size",theme.default_font_size+3)
 	card.custom_minimum_size.y=theme.default_font_size*4+18
 	add_start_here(card)
+	card.get_node("StartHere").offset_top=6  # G-007: inside the card, or the top of the list cuts it off
 
 ## Case files and method modules live in the report panel and keep progress on the shift in play, so they open over the floor.
 func open_learning(show: Callable, door: String="Learn") -> void:
@@ -660,8 +668,11 @@ func open_pause() -> void:
 	add_action("Restart shift",func():
 		confirm_discard("Restart from the beginning of this shift?",func(): close_menu(); game.restart())
 	)
-	add_action("Return to main menu",func(): confirm_discard("Return to the main menu?",open_title))
-	add_action("Quit",func(): confirm_discard("Quit Under New Management?",func(): get_tree().quit()))
+	var leave=func(question: String, action: Callable):
+		if game.has_unsaved_progress(): confirm_discard(question,action,"Progress since the last save may be lost.",["Leave","Stay"])
+		else: action.call()
+	add_action("Return to main menu",leave.bind("Return to the main menu?",open_title))
+	add_action("Quit",leave.bind("Quit Under New Management?",func(): get_tree().quit()))
 
 func close_menu() -> void:
 	match screen:
@@ -1139,7 +1150,7 @@ func open_campaign() -> void:
 	for origin in 3:
 		if campaign_progress.get_value("origin_%d"%origin,"completed",false): map.awards.append(origin)
 	for choice in choices: map.site_names.append(choice[0])
-	map.first_site=FIRST_SITE
+	map.first_site=next_site()
 	map.site_selected.connect(select_campaign_site)
 	menu_box.add_child(map)
 	var picker=HBoxContainer.new()
@@ -1175,10 +1186,15 @@ func open_campaign() -> void:
 	difficulty.name="Difficulty"
 	for difficulty_name in ["Supported","Standard","Hard"]: difficulty.add_item(L.f("Difficulty · %s",[L.t(difficulty_name)]))
 	difficulty.select(game.next_difficulty)
-	difficulty.item_selected.connect(func(index): game.next_difficulty=index)
+	difficulty.item_selected.connect(func(index):
+		game.next_difficulty=index
+		explain_difficulty())
 	menu_box.add_child(difficulty)
+	var terms=Label.new()
+	terms.name="DifficultyNote"
+	terms.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	menu_box.add_child(terms)
 	CompanyFields.attach(menu_box,game)
-	ScreenArt.attach(menu_box,"campaign")
 	menu_box.set_meta("campaign_choices",choices)
 	select_campaign_site(campaign_selection)
 	# The keyboard starts on the chosen site, not on the first one drawn.
@@ -1190,17 +1206,31 @@ func select_campaign_site(index: int) -> void:
 	for site_index in menu_box.get_node("Sites").get_child_count():
 		menu_box.get_node("Sites").get_child(site_index).set_pressed_no_signal(site_index==index)
 	var choices: Array=menu_box.get_meta("campaign_choices")
-	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])+(" · "+L.t("Start here") if index==FIRST_SITE else "")
+	menu_box.get_node("BriefHeading").text=L.t(choices[index][0])+(" · "+L.t("Start here") if index==next_site() else "")
 	menu_box.get_node("Brief").text=L.t(choices[index][1])
 	if index==3:
 		menu_box.get_node("Brief").text+="\n"+L.t(rush_progress_text())+"\n"+ScenarioStarsUi.best_text("The Rush Order")
 	else:
 		menu_box.get_node("Brief").text+="\n"+L.dynamic(campaign_origin_progress(index))
 	menu_box.get_node("Difficulty").visible=index<3
+	explain_difficulty()
 	menu_box.get_node("CompanyFields").visible=index<3
 	menu_box.get_node("Launch").text=L.f("Start %s campaign" if index<3 else "Start %s",[L.t(choices[index][0])])
 	message.text=""
 	update_tab_order()
+
+## G-008: the site that carries "Start here": the first one whose contract is still open, or none.
+func next_site() -> int:
+	for origin in [FIRST_SITE,0,2]:
+		if not campaign_progress.get_value("origin_%d"%origin,"completed",false): return origin
+	return -1
+
+## G-009: what the chosen difficulty changes on the chosen site.
+func explain_difficulty() -> void:
+	var level: int=game.next_difficulty
+	menu_box.get_node("DifficultyNote").text=L.t("The Rush Order is the same for everyone, so it has no difficulty to choose.") if campaign_selection==3 else \
+		L.f("You open with %s and need %d orders on time each shift.",[L.money(Model.START_CASH[campaign_selection]+Model.DIFFICULTY_CASH[level]),Model.DELIVERY_TARGETS[level]])+" "+ \
+		L.t("If the cash runs out, the business closes." if level==2 else "If the cash runs out, you can borrow once and then agree a recovery plan.")
 
 func campaign_origin_progress(origin: int) -> String:
 	var key="origin_%d" % origin
@@ -1281,13 +1311,13 @@ func enter_session() -> void:
 	hide()
 	screen=""
 
-const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":"No backup yet"}
+const BACKUP_STATUS={"recovered":"Recovered from backup","kept":"Backup kept","none":""} # G-005: no backup yet is no news
 
 ## One description of a save for Continue and Load: name, mode, place, shift and minute, then save time and backup status.
 func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	var state: Dictionary=data.get("current",{})
 	var business: Dictionary=state.get("business",{})
-	var mode: String={"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
+	var mode: String="Market" if data.has("market") else {"campaign":"Campaign","sandbox":"Sandbox","workplace":"Workshop"}.get(state.get("mode",""),"Friday Rush" if state.get("friday",false) else "First Shift")
 	var parts: Array[String]=[]
 	if not str(data.get("name","")).is_empty(): parts.append(data.name)
 	if business.has("company"): parts.append(str(business.company))
@@ -1295,9 +1325,10 @@ func save_description(data: Dictionary, include_shift: bool=true) -> String:
 	if mode=="Workshop": parts.append(str(state.get("workplace",{}).get("name","")))
 	elif mode=="Campaign": parts.append(Model.SECTORS[clampi(int(business.get("sector",0)),0,Model.SECTORS.size()-1)])
 	if include_shift: parts.append("Shift %d" % business.get("shift",1))
-	parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
+	if mode!="Market": parts.append("Minute %d" % (state.get("minute",0)-business.get("shift_start",0)))
 	var status: String=BACKUP_STATUS.get(data.get("backup","none"),BACKUP_STATUS.none)
-	return " · ".join(parts)+"\n"+(str(data.saved_at).replace("T"," ")+" · " if data.has("saved_at") else "")+status
+	var second: Array=[str(data.saved_at).replace("T"," ") if data.has("saved_at") else "",status].filter(func(part): return part!="")
+	return "\n".join([" · ".join(parts)]+([] if second.is_empty() else [" · ".join(second)]))
 
 func open_load() -> void:
 	return_screen=PAUSE if session_open else TITLE
@@ -1350,13 +1381,16 @@ func open_previous() -> void:
 	if return_screen==PAUSE: open_pause()
 	else: open_title()
 
-func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.") -> void:
+func confirm_discard(title: String, action: Callable, text: String="Progress since the last save may be lost.", buttons: Array=[]) -> void:
 	var focus=get_viewport().gui_get_focus_owner()
 	var focus_ref=weakref(focus) if focus!=null else null
 	var dialog=ConfirmationDialog.new()
 	dialog.title=title
 	dialog.dialog_text=text
 	dialog.dialog_autowrap=text.length()>60
+	if not buttons.is_empty():
+		dialog.ok_button_text=L.t(buttons[0])
+		dialog.cancel_button_text=L.t(buttons[1])
 	dialog.confirmed.connect(action)
 	dialog.confirmed.connect(dialog.queue_free)
 	var cancel=func():

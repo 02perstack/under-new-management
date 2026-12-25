@@ -29439,7 +29439,8 @@
     "tests": [
       "tests/module_player_tests.gd",
       "tests/plant_hazard_lesson_tests.gd",
-      "tests/learn_path_tests.gd", "tests/dilemma_tests.gd"
+      "tests/learn_path_tests.gd",
+      "tests/dilemma_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None."
@@ -30327,6 +30328,63 @@
     "tests": [
       "tests/phone_screen_tests.gd",
       "tests/accessibility_combined_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5781",
+    "description": "The title keeps its buttons in place whatever the save card says, Continue offers the game played last in any mode, the Market included, and saving offers a free slot and leaving after a save asks nothing (G-004 to G-006, G-011 to G-013)",
+    "acceptance": "title_doors_tests.gd: no button moves between a short and a long save name at three window sizes; a market saved last is on the card and opens, an older one is not. save_recovery_tests.gd: the first empty slot is offered and leaving after a save asks nothing.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/market_panel.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd",
+      "tests/save_recovery_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5782",
+    "description": "The Play page has no line that repeats its buttons and shows its Start here mark whole; the district map marks the next open site and says what each difficulty changes (G-007 to G-009)",
+    "acceptance": "title_doors_tests.gd: Play has no footer and the mark lies inside the list. campaign_map_tests.gd: the mark moves to the next site whose contract is open and goes when all are fulfilled; the line gives the opening cash, the on-time target and what happens when the cash runs out, as the campaign applies them. shell_navigation_tests.gd: one map on the page.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/render/campaign_map_art.gd"
+    ],
+    "tests": [
+      "tests/title_doors_tests.gd",
+      "tests/campaign_map_tests.gd",
+      "tests/shell_navigation_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5783",
+    "description": "The Menu on the floor has three headed groups, and the 3D floor stays in view, dimmed, behind the pause menu (G-010, G-015)",
+    "acceptance": "ux_faults_tests.gd: every entry stands under Game, Desks or Help and view, and entries that change their words are found by id. floor_3d_tests.gd: the 3D floor is visible behind the pause menu and its Settings page.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_3d.gd"
+    ],
+    "tests": [
+      "tests/ux_faults_tests.gd",
+      "tests/floor_3d_tests.gd"
     ],
     "dependencies": [],
     "next_action": "None."

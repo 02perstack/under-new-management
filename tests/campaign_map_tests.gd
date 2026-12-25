@@ -128,6 +128,31 @@ func opens_on_the_working_shop(game) -> void:
 	assert(menu.get_node("BriefHeading").text=="Functioning shop · Start here" and sites[1].accessibility_name=="Functioning shop. Start here")
 	assert(root.gui_get_focus_owner()==sites[1],"the keyboard starts on the chosen site")
 	assert(L.spanish_entry("Start here")!="")
+	# G-009: one line says what each difficulty changes, and The Rush Order says why it has none.
+	var choice: OptionButton=menu.get_node("Difficulty")
+	var terms: Label=menu.get_node("DifficultyNote")
+	for level in 3:
+		choice.select(level)
+		choice.item_selected.emit(level)
+		assert(terms.is_visible_in_tree() and terms.text.contains("need %d orders on time" % [3,4,5][level]) and terms.text.contains(["$11,000","$9,000","$8,000"][level]) and terms.text.contains("the business closes")==(level==2),terms.text)
+		var opened=game.Model.new()
+		opened.start_business(1,level)
+		assert(terms.text.contains(L.money(int(opened.s.cash))) and terms.text.contains("need %d orders" % opened.delivery_target()),"the line says what the campaign opens with: "+terms.text)
+	choice.select(1)
+	choice.item_selected.emit(1)
+	game.shell.select_campaign_site(3)
+	assert(not choice.visible and terms.text.contains("the same for everyone"),terms.text)
+	game.shell.select_campaign_site(1)
+	# G-008: Start here moves to the next site whose contract is open, and goes when all are fulfilled.
+	for step in [[1,0],[0,2],[2,-1]]:
+		game.shell.campaign_progress.set_value("origin_%d" % step[0],"completed",true)
+		game.shell.open_campaign()
+		for frame in 2: await process_frame
+		assert(menu.get_node("District").first_site==step[1],"after site %d the mark is on %d" % [step[0],menu.get_node("District").first_site])
+	assert(not menu.get_node("BriefHeading").text.contains("Start here"))
+	for origin in 3: game.shell.campaign_progress.erase_section_key("origin_%d" % origin,"completed")
+	game.shell.open_campaign()
+	for frame in 4: await process_frame
 	menu.get_node("Launch").pressed.emit()
 	assert(game.model.s.business.origin==1 and not game.model.s.stations.is_empty(),"Start opens a shop with machines")
 	game.shell.open_title()

@@ -448,6 +448,16 @@ func tutorial_steps_aside() -> void:
 	game.shell.start_guide()
 	game.shell.close_menu()
 	await frames(6)
+	# G-015: the pause menu dims the floor instead of leaving its labels on black; the title has a picture of its own.
+	game.shell.open_pause()
+	await frames(6)
+	check(floor_3d.visible,"the 3D floor stays behind the pause menu")
+	game.shell.open_settings()
+	await frames(6)
+	check(floor_3d.visible,"and behind Settings opened from it")
+	game.shell.close_menu() # back to the pause menu
+	game.shell.close_menu()
+	await frames(6)
 	check(game.shell.guide_card.visible,"the tutorial card shows on the floor")
 	floor_3d.enter_eyes()
 	floor_3d.using="touch"

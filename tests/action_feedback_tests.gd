@@ -161,7 +161,7 @@ func run() -> void:
 		inbox.inbox.append({"category":row[0],"index":row[1],"open":true,"toast":true})
 	assert(inbox.toasts().map(func(entry): return entry.index)==[3,5,2,1,4],str(inbox.toasts()))
 
-	for key in ["Placement cancelled. Nothing more will be placed or charged.","Move cancelled. The machine stays where it was.","√ Saved both timelines to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
+	for key in ["Placement cancelled. Nothing more will be placed or charged.","Move cancelled. The machine stays where it was.","√ Saved to %s at %s.","Open Menu, choose Main menu, then Play to start a campaign."]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: action feedback")
 	quit()

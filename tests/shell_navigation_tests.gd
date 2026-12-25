@@ -59,8 +59,8 @@ func run() -> void:
 	await settle()
 	assert(menu_fits(shell),"Campaign panel fits a small viewport with extra-large text.")
 	assert(shell.menu_box.get_node("District").size.x<=shell.menu_scroll.size.x)
-	# PX-029: each of the four screens shows its own illustration, which never takes input.
-	illustrated(shell.menu_box,"campaign")
+	# PX-029, G-008: the district map is this page's picture; there is no second, unlabelled map under it.
+	assert(shell.menu_box.get_node("District").is_visible_in_tree() and shell.menu_box.find_child("ScreenIllustration",true,false)==null,"one map on the campaign page")
 	# AUD-05: title-origin cancellation returns to the title; a live shift remains unchanged.
 	shell.open_title()
 	shell.open_door("Play")
