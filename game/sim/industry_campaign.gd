@@ -107,7 +107,7 @@ static func open_stage(game, index: int, cash: int, history: Array) -> bool:
 	game.ghost=game.model.copy_model()
 	game.opening_shift=game.model.s.duplicate(true)
 	game.save_game(3)
-	game.set_status("%s. %s" % [stage.name,stage.commitment])
+	game.set_status("%s. %s" % [game.L.t(stage.name),game.L.t(stage.commitment)])
 	game.refresh()
 	if undecided(game.model): game.casual_mode.ask_district()
 	return true

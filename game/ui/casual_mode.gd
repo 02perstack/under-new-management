@@ -383,7 +383,7 @@ func opportunity_board(challenge: String) -> Array:
 	return offers
 
 ## G-157: promises short enough that the line clearance decides which order to take while the filling line stands.
-const PACK_MINUTES={"Breakfast pouch batch":60,"Family pouch batch":75,"Pre-filled pouches":45}
+const PACK_MINUTES={"Breakfast pouch batch":60,"Family pouch batch":75,"Pre-filled pouches":52}
 
 ## The stop of the filling line that is still to come or going on; "" without one.
 func clearance_note() -> String:
