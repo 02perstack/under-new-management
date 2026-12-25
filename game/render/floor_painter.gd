@@ -20,6 +20,7 @@ const FLOOR_TEAL = UiTheme.FLOOR_TEAL
 static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex): return Color(hex))
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
+const RealArt = preload("res://game/render/real_art.gd")
 const MachineArt = preload("res://game/render/machine_art.gd")
 const MotionArt = preload("res://game/render/motion_art.gd")
 const SectorArt = preload("res://game/render/sector_art.gd")
@@ -251,19 +252,21 @@ func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) ->
 func draw_backdrop(canvas: CanvasItem) -> void:
 	var solid: bool=main.floor_3d.on  # the 3D models stand behind this layer, so only its marks are drawn
 	if main.floor_3d.eyes: return
+	var real: bool=RealArt.on and not solid
 	if not solid: canvas.draw_rect(Rect2(Vector2.ZERO,main.size),UiTheme.GROUND)
 	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
 	main.floor_geometry.prepare(main.model.site_width(),main.model.site_height(),main.model.s.get("site",{}).get("mask",[]),main.wall_view.turn,int(main.model.s.get("factory_finish",0)))
-	if not solid: draw_yard(canvas)
+	if real: draw_real_ground(canvas)
+	elif not solid: draw_yard(canvas)
 	canvas.draw_set_transform(main.origin+main.pan,0.0,Vector2.ONE*main.zoom)
-	if not solid: canvas.draw_mesh(main.floor_geometry.mesh,null)
-	if not solid or main.build_mode or main.strong_grid: canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
+	if not solid and not real: canvas.draw_mesh(main.floor_geometry.mesh,null)
+	if not (solid or real) or main.build_mode or main.strong_grid: canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
 	canvas.draw_set_transform(Vector2.ZERO)
 	if not solid: FloorArt.draw_floors(canvas,main.model,main.zoom)
 	if LENS_WASH.has(main.floor_view):
 		canvas.draw_mesh(main.floor_geometry.mesh,null,Transform2D(0.0,Vector2.ONE*main.zoom,0.0,main.origin+main.pan),LENS_WASH[main.floor_view])
 	# Window light falls only on occupied floor tiles. Cache with the static floor.
-	if not solid and not main.build_mode and not main.strong_grid:
+	if not solid and not real and not main.build_mode and not main.strong_grid:
 		for x in range(main.model.site_width()):
 			for y in range(mini(5,main.model.site_height())):
 				if not main.model.floor_has(Vector2i(x,y)): continue
@@ -295,7 +298,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	if not solid: main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus)
 	# Storage stands against the back walls, so it draws after them and the walls never cut it off.
-	if not solid: SectorArt.draw_dressing(canvas,main.model,main.zoom)
+	if not solid and not real: SectorArt.draw_dressing(canvas,main.model,main.zoom)
 	for structure in main.model.s.get("site",{}).get("structure",[]):
 		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(structure.tile)))
 		match structure.kind:
@@ -325,6 +328,20 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		var p=main.floor_camera.iso(Vector2(-0.6,y))
 		Batched.line(canvas,p+Vector2(-9,0),p+Vector2(0,5),FLOOR_GOLD.darkened(0.3),3,true)
 
+
+## The realistic floor's ground: asphalt all round and concrete inside, both lying still under the camera.
+func draw_real_ground(canvas: CanvasItem) -> void:
+	canvas.texture_repeat=CanvasItem.TEXTURE_REPEAT_ENABLED
+	var view: Vector2=main.wall_view.view_size()
+	var origin: Vector2=main.origin+main.pan
+	RealArt.ground(canvas,"ground_asphalt",Vector2(-40,-40),view+Vector2(40,40),origin,main.zoom)
+	if main.floor_geometry.mask.is_empty(): RealArt.ground(canvas,"ground_concrete",Vector2(-0.5,-0.5),view-Vector2(0.5,0.5),origin,main.zoom)
+	else:
+		for y in main.model.site_height():
+			for x in main.model.site_width():
+				if not main.model.floor_has(Vector2i(x,y)): continue
+				var at: Vector2=main.floor_geometry.view_cell(x,y)
+				RealArt.ground(canvas,"ground_concrete",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom)
 
 ## #73: the yard around the building, with a road beyond the dispatch end.
 func draw_yard(canvas: CanvasItem) -> void:
@@ -638,12 +655,12 @@ func draw_floor_objects() -> void:
 			var st=main.model.s.stations[obj.index]
 			var p=main.floor_camera.iso(Vector2(st.cell[0],st.cell[1]))
 			var c=COLORS[st.kind]
-			var solid: bool=main.floor_3d.on
+			var solid: bool=main.floor_3d.on or RealArt.on
 			if not solid: diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
 			for tile in main.model.station_cells(st):
 				if solid and obj.index==main.selected_station: diamond(main.floor_camera.iso(Vector2(tile)),Color(FLOOR_GOLD,0.18),FLOOR_GOLD)
 				if not solid: diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
-				if not st.has("shape"): machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
+				if not st.has("shape") and not solid: machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
 			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
 			if not solid: SectorArt.draw_mat(main,main.model,st,main.zoom)
 			if st.has("shape"):

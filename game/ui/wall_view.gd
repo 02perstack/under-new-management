@@ -4,6 +4,7 @@ extends RefCounted
 ## to knee-high stubs with a visible top edge; back walls keep windows and signage. Down: every wall
 ## becomes a floor outline. In Up and Cutaway, full walls between the camera and the selected person
 ## drop automatically. All geometry is in cell space; view space is cell space turned by `turn`.
+const RealArt=preload("res://game/render/real_art.gd")
 const Batched=preload("res://game/render/batched.gd")
 
 const UP=0
@@ -200,6 +201,10 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			Batched.line(canvas,start,finish,INK,maxf(2.0,4.0*zoom),true)
 			Batched.line(canvas,start,finish,CAP,maxf(1.0,1.6*zoom),true)
 			continue
+		if RealArt.on:
+			var kind: String="room" if segment.kind=="room" else "out" if front else "back"
+			if lift<FULL_HEIGHT: kind="roomstub" if segment.kind=="room" else "stub"
+			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom): continue
 		var up=Vector2(0,-lift)*zoom
 		var turned=turn_vector(segment.normal)
 		var room: bool=segment.kind=="room"

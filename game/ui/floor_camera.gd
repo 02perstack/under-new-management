@@ -12,7 +12,9 @@ const SitePlacement = preload("res://game/sim/site_placement.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
+const RealArt=preload("res://game/render/real_art.gd")
 const MAX_ZOOM = 1.5
+const REAL_MAX_ZOOM = 3.0 # the realistic pictures are four times as fine
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -735,7 +737,7 @@ func rotate_camera(step: int) -> void:
 func zoom_camera(amount: float, anchor: Vector2=middle(ZOOM_ANCHOR)) -> void:
 	# B5: keep the exact point under the cursor still, not the centre of its tile.
 	var cell: Vector2=floor_point(anchor)
-	main.zoom=clampf(main.zoom+amount,0.7,MAX_ZOOM)
+	main.zoom=clampf(main.zoom+amount,0.7,REAL_MAX_ZOOM if RealArt.on else MAX_ZOOM)
 	main.pan+=anchor-iso(cell)
 	main.queue_redraw()
 
