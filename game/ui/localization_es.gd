@@ -3663,6 +3663,7 @@ const HUD={
 	"Your shop is open. Press Run to start the shift, or click a machine to see what it does.":"Tu taller está abierto. Pulsa Iniciar para empezar el turno, o haz clic en una máquina para ver qué hace.",
 	"Fresh shift. Eight orders, four workers, three shared processes.":"Turno nuevo. Ocho pedidos, cuatro personas, tres procesos compartidos.",
 	"Welcome to First Shift. Press Run to observe, or fork a baseline before changing the layout.":"Te damos la bienvenida al primer turno. Pulsa Iniciar para observar o guarda una referencia antes de cambiar la distribución.",
+	"Change the speed":"Cambiar la velocidad","Free · the + and - keys do the same.":"Gratis · las teclas + y - hacen lo mismo.",
 	"Speed %d×. This changes how fast you watch, not how well the shop works.":"Velocidad %d×. Cambia lo rápido que lo ves, no lo bien que trabaja el taller.",
 	"Order %02d arrived %s late.":"El pedido %02d llegó %s tarde.",
 	"It lost most time before %s.":"Donde más tiempo perdió fue antes de %s.",

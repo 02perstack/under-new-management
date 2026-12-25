@@ -135,6 +135,7 @@ func setup(host) -> void:
 	game=host
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_STOP
+	mouse_force_pass_scroll_events=false # G-016: a list at its end does not zoom the floor behind the menu
 	background=ColorRect.new()
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
