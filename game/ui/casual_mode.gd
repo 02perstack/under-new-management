@@ -426,7 +426,7 @@ func late_split(job: Dictionary, offers: Array) -> String:
 	var taken: int=int(job.finished)-(int(job.due)-casual_contract_minutes(offers[at]))
 	var machines: int=0
 	for minutes in offers[at].operation_minutes: machines+=int(minutes)
-	return L.f("%s was %d min late. Of its %d min, the machines worked about %d. The other %d went on walking, carrying and waiting. Put its machines closer together, or make Mk 2 the one it waits for.",[L.t(str(job.name)),late,taken,machines,maxi(0,taken-machines)])
+	return L.f("%s was %d min late. Of its %d min, the machines worked about %d. The other %d went on walking, carrying and waiting. Put its machines closer together, or make Mk 2 the one it waits for.",[L.job(str(job.name)),late,taken,machines,maxi(0,taken-machines)])
 
 func open_owner_book() -> void:
 	main.running=false
