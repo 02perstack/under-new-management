@@ -30,6 +30,7 @@ func run() -> void:
 	await build_over_panel(game)
 	await search(game)
 	await large_text(game)
+	await settings_stay_put(game)
 	await settings(game)
 	var paper: Theme=Print.theme()
 	var ground: StyleBox=paper.get_stylebox("panel","TooltipPanel")
@@ -114,6 +115,31 @@ func large_text(game) -> void:
 	shell.settings.erase_section_key("accessibility","menu_text_size")
 	shell.apply_settings()
 	game.layout_floor_toolbar()
+
+## G-216: a change keeps the page where it stood, and a list shows every choice.
+func settings_stay_put(game) -> void:
+	var shell=game.shell
+	shell.open_display_settings()
+	for frame in 5: await process_frame
+	var lists: Dictionary={}
+	for picker in shell.menu_box.find_children("*","OptionButton",true,false): lists[picker.get_parent().get_child(0).text]=picker
+	check(lists.has("Frame limit") and lists["Frame limit"].item_count==shell.FRAME_CAPS.size() and lists.has("Menu text") and lists["Menu text"].item_count==3,"lists show every choice: "+str(lists.keys()))
+	var toggle: Button=shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with("Motion: "))[0]
+	toggle.grab_focus()
+	for frame in 2: await process_frame
+	var bar: ScrollBar=shell.menu_scroll.get_v_scroll_bar()
+	check(bar.max_value>bar.page,"the page is longer than its window")
+	shell.menu_scroll.scroll_vertical=int(toggle.position.y-shell.menu_scroll.size.y*0.5)
+	await process_frame
+	var stood: int=shell.menu_scroll.scroll_vertical
+	check(stood>0,"the setting is in the middle of the page")
+	var before: float=toggle.global_position.y
+	toggle.pressed.emit()
+	for frame in 6: await process_frame
+	var again: Button=shell.menu_box.get_children().filter(func(node): return node is Button and node.text.begins_with("Motion: "))[0]
+	check(shell.menu_scroll.scroll_vertical==stood and absf(again.global_position.y-before)<2.0 and again.has_focus(),"the page stays where it was: %d, then %d" % [stood,shell.menu_scroll.scroll_vertical])
+	again.pressed.emit()
+	await process_frame
 
 func settings(game) -> void:
 	var shell=game.shell

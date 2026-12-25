@@ -562,14 +562,18 @@ func set_shadow_reach(metres: float) -> void:
 
 static func finish(id: String, metres: float) -> StandardMaterial3D:
 	var paint: StandardMaterial3D=load("%s/materials/%s/%s.tres" % [FOLDER,id,id]).duplicate()
-	if id=="slab": paint.albedo_color=Color("c2cbcf")  # the warm sun would turn grey concrete to sand
+	if id=="slab": paint.albedo_color=SLABS[0]  # the warm sun would turn grey concrete to sand
 	paint.uv1_triplanar=true
 	paint.uv1_world_triplanar=true
 	paint.uv1_scale=Vector3.ONE/metres
 	return paint
 
+## G-219: the floor finish (Model.set_factory_finish) as the 3D floor shows it: warm, cool and stone.
+const SLABS=[Color("c2cbcf"),Color("9dbdd0"),Color("cdbd9f")]
+
 ## Builds the site once and again only when its plan changes.
 func refresh_shell(model) -> void:
+	finish_cached("slab",5.0).albedo_color=SLABS[clampi(int(model.s.get("factory_finish",0)),0,SLABS.size()-1)]
 	var site: Dictionary=model.s.get("site",{})
 	var key: int=hash([model.site_width(),model.site_height(),site,model.s.get("links",[]).map(func(link): return link.get("route",[])),model.s.stations.map(func(st): return [st.cell,st.get("rotation",0)])])
 	if key==shell_key and shell!=null: return
@@ -757,7 +761,7 @@ var seen: Array=[]
 func follow(main, with_owner_hidden: bool=false) -> bool:
 	var model=main.model
 	var now: Array=[int(model.s.minute),model.get_instance_id(),main.owner_pos,with_owner_hidden,TranslationServer.get_locale(),
-		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY)])]
+		0 if main.running else hash([model.s.stations,model.s.get("site",{}),model.s.workers.size(),model.s.jobs.size(),model.s.get(Hazards.KEY),model.s.get("factory_finish",0)])]
 	if now==seen: return false
 	seen=now
 	var owner: Dictionary={} if with_owner_hidden else {"owner":entry("crew_office",spot(Vector2(main.owner_pos),tile_m(model)),PI,1.0,"Look")}

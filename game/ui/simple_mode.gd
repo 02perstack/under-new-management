@@ -1,5 +1,5 @@
 extends RefCounted
-## #220: the guided simple mode. It hides optional controls (Products, Shift plan, Fork baseline, the Lenses, Undo and Redo tools and the two fastest speeds)
+## #220, G-220: the guided simple mode. It hides the desks in the Menu, optional controls (Products, Shift plan, Fork baseline, the Lenses, Undo and Redo tools and the two fastest speeds)
 ## and adds a one-line next-step prompt. It never hides hazards, badges, Business or Review, and it changes nothing in the
 ## model, the Ghost or the guide step: it only sets control visibility and one label.
 const L=preload("res://game/ui/localization.gd")
@@ -30,6 +30,7 @@ static func apply(game) -> void:
 		if button!=null: button.visible=not simple
 	game.simple_prompt.visible=simple
 	update_prompt(game)
+	game.layout_game_menu()
 
 static func next_step(game) -> String:
 	var model=game.model

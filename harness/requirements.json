@@ -30887,5 +30887,75 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5812",
+    "description": "Settings shows its choices as lists under headings, opens with the reasons to pause, and stays where it stood after a change (G-216)",
+    "acceptance": "controls_reset_tests.gd: a setting in the middle of the page is changed and the page does not move; the frame limit and text lists hold every choice.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/controls_reset_tests.gd",
+      "tests/translation_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5813",
+    "description": "Photo mode starts from the Settings page of a paused shift, and the floor colour shows on the 3D floor (G-218, G-219)",
+    "acceptance": "run_camera_tests.gd presses Photo mode on the Settings page: the menu and the interface are hidden. floor_3d_tests.gd: each finish gives the 3D floor its own colour.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/render/workshop_3d_scene.gd"
+    ],
+    "tests": [
+      "tests/run_camera_tests.gd",
+      "tests/floor_3d_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The names and colours are the project's own; nobody has reviewed them for colour-blind players."
+  },
+  {
+    "id": "ACC-5814",
+    "description": "The simple guided mode leaves the desks out of the Menu; Find an action still opens them (G-220)",
+    "acceptance": "simple_mode_tests.gd: no desk is in the Menu, the search lists all nine, and the full interface puts them back under their heading.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/simple_mode.gd",
+      "game/main.gd",
+      "game/ui/action_search.gd"
+    ],
+    "tests": [
+      "tests/simple_mode_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The Build bar stays whole."
+  },
+  {
+    "id": "ACC-5815",
+    "description": "The Controls page takes a new key by pressing it and names each action in plain words (G-221)",
+    "acceptance": "keyboard_journey_tests.gd: Tab is refused in words, Escape keeps the old key, J is taken, and a key in use is refused with the name of its action.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/keyboard_journey_tests.gd",
+      "tests/polish_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Keys the floor uses for something else are refused."
   }
 ]

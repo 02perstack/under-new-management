@@ -58,6 +58,9 @@ static func index(main) -> Array:
 		if menu.is_item_separator(at) or id==19 or not menu.get_item_submenu_node(at)==null: continue # 19 is this search
 		var name: String=L.t(menu.get_item_text(at))
 		rows.append({"caption":name,"cost":L.t("Also in the Menu."),"why":L.t("Not available now") if menu.is_item_disabled(at) else "","search":fold("%s %s" % [name,menu.get_item_text(at)]),"open":main.handle_game_menu.bind(id)})
+	for entry in main.GAME_MENU[main.DESK_MENU][1]:
+		if menu.get_item_index(entry[1])>=0: continue
+		rows.append({"caption":L.t(entry[0]),"cost":L.t(main.GAME_MENU_TIPS[entry[1]]),"why":"","search":fold("%s %s" % [L.t(entry[0]),entry[0]]),"open":main.handle_game_menu.bind(entry[1])})
 	for page in [
 		["Change the speed","Free · the + and - keys do the same.","",main.hud.speed_chip.grab_focus],
 		["Count stock (inventory ledger)","Free to count · a difference changes what orders can use.",

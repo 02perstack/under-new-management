@@ -34,6 +34,7 @@ func run() -> void:
 	await frames()
 	check(floor_3d.on and floor_3d.visible,"Lenses switches the 3D floor on")
 	await lines_up()
+	await finishes()
 	await sharp()
 	await same_play()
 	await first_person()
@@ -55,6 +56,18 @@ func run() -> void:
 	Scene.unload()
 	print("PASS: floor 3D (%d checks)" % checks if failures.is_empty() else "FAIL: %s" % "\n".join(failures))
 	quit(0 if failures.is_empty() else 1)
+
+## G-219: the finish chosen in Settings colours the 3D floor, and a paused floor shows it at once.
+func finishes() -> void:
+	var seen: Array=[]
+	for finish in game.Model.FACTORY_FINISHES:
+		game.model.set_factory_finish(finish)
+		await frames(3)
+		seen.append(floor_3d.scene.finish_cached("slab",5.0).albedo_color)
+	check(seen[0]!=seen[1] and seen[1]!=seen[2] and seen[0]!=seen[2],"each finish has its own 3D floor: "+str(seen))
+	game.model.s.erase("factory_finish")
+	await frames(3)
+	check(floor_3d.scene.finish_cached("slab",5.0).albedo_color==seen[0],"the first finish is the standard floor")
 
 ## Each tile's model stands under the point the floor's own clicks and labels use, at any turn, zoom and pan.
 func lines_up() -> void:
