@@ -1358,7 +1358,7 @@ func open_display_settings() -> void:
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
 	add_action("Restore display defaults",func():
-		settings.erase_section("display")
+		if settings.has_section("display"): settings.erase_section("display")
 		settings.set_value("display","window_size",2)
 		for row in RESET_KEYS:
 			if settings.has_section_key(row[0],row[1]): settings.erase_section_key(row[0],row[1])
