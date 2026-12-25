@@ -2223,7 +2223,7 @@ func schedule_station_service(index: int, minute: int) -> String:
 	var station: Dictionary=s.stations[index]
 	if station.get("broken",false): return "Repair the station before scheduling preventive service."
 	if minute<=s.minute or minute>service_deadline():
-		return "Choose a start minute between %d and %d." % [s.minute+1,service_deadline()]
+		return "Choose a start from minute %d to %d." % [s.minute+1,service_deadline()]
 	if station.get("service_left",0)>0: return "Wait for the current service to finish."
 	if station.get("planned_service",-1)==minute: return "Service is already scheduled for minute %d." % minute
 	station.planned_service=minute
@@ -2268,6 +2268,15 @@ func station_open_for_work(station: Dictionary, ignore_output_block: bool=false)
 
 func station_outage_active(station: Dictionary) -> bool:
 	return station.has("holds") or station.get("stop_work",false) or link_outage_active(station) or not active_safety_hold(station).is_empty()
+
+## Why a stopped machine stands still and when it is back, in the words of the workplace.
+func outage_text(station: Dictionary) -> String:
+	var name: String=station_name(station)
+	for interval in station.get("outages",[]):
+		if s.minute<interval[0] or s.minute>=interval[1]: continue
+		if station.has("outage_cause"): return "%s is stopped: %s. A technician has it running again at minute %d." % [name,station.outage_cause,interval[1]]
+		return "%s is out of use until minute %d. It starts again by itself." % [name,interval[1]]
+	return "%s is stopped and cannot be used yet." % name
 
 func active_safety_hold(station: Dictionary) -> Dictionary:
 	if not s.has("safety_incidents"): return {}
@@ -2424,7 +2433,7 @@ func clearance_summary() -> String:
 	for index in s.stations.size():
 		longest=maxi(longest,path_between(entry,service_cell(index)).size())
 	var access="none" if narrow.is_empty() else ", ".join(narrow)
-	return "Belt footprint: %d tiles. Longest receiving-to-machine walk: %d tiles. Service points with fewer than two open neighbours: %s. Grid estimates use tile units." % [belt_occupancy().size(),longest,access]
+	return "Longest walk from Receiving to a machine: %d tiles. Machines with only one way to the spot where people stand, or none: %s. Belts cover %d tiles." % [longest,access,belt_occupancy().size()]
 
 func link_diagnostic(index: int) -> String:
 	var link: Dictionary=s.links[index]
@@ -3040,14 +3049,15 @@ func available_for_assignment(worker: Dictionary, kind: int) -> bool:
 	return not routed_worker_reserved(worker) and not CapitalPlan.installing(self,worker) and not LoadPlan.at_dock(self,worker) and worker.job<0 and worker.get("role","") not in SUPPORT_ROLES and worker.task not in ["Dock duty","Inbound dock duty","Equipment duty","To purchasing office",Vehicles.DUTY] and worker.training==0 and worker.get("break_until",0)<=s.minute \
 		and worker.get("trial_absence_until",0)<=s.minute and kind in worker.skills and within_worker_calendar(worker)
 
-func handover_incident(station_index: int) -> String:
-	if shift_ended(): return "Start the next shift before handing work over."
-	if station_index<0 or station_index>=s.stations.size(): return "Select the interrupted machine first."
+## Who can take over an interrupted assignment: {"worker","path"}, or {"refusal"}. Screens ask it before they offer cover.
+func cover_for(station_index: int) -> Dictionary:
+	if shift_ended(): return {"refusal":"Start the next shift before handing work over."}
+	if station_index<0 or station_index>=s.stations.size(): return {"refusal":"Select the interrupted machine first."}
 	var station: Dictionary=s.stations[station_index]
-	if station.busy<0: return "This machine has no interrupted assignment."
+	if station.busy<0: return {"refusal":"This machine has no interrupted assignment."}
 	var original: Dictionary=s.workers[station.busy]
-	if within_worker_calendar(original): return "This assignment is not paused by staff availability."
-	if station_outage_active(station): return "Wait until the machine outage ends before restarting work."
+	if within_worker_calendar(original): return {"refusal":"This assignment is not paused by staff availability."}
+	if station_outage_active(station): return {"refusal":"Wait until the machine outage ends before restarting work."}
 	var job: Dictionary=s.jobs[original.job]
 	var resume: bool=original.task in ["Processing","Resuming"]
 	var pickup: Vector2i=cell_vec(job.cell if original.task!="Carrying" else original.cell)
@@ -3067,12 +3077,23 @@ func handover_incident(station_index: int) -> String:
 		if replacement<0 or candidate.size()<route.size():
 			replacement=index
 			route=candidate
-	if replacement<0: return "No available qualified backup can reach this work."
+	if replacement<0: return {"refusal":"No available qualified backup can reach this work."}
+	return {"worker":replacement,"path":route}
+
+func handover_incident(station_index: int) -> String:
+	var cover: Dictionary=cover_for(station_index)
+	if cover.has("refusal"): return cover.refusal
+	var station: Dictionary=s.stations[station_index]
+	var original: Dictionary=s.workers[station.busy]
+	var job: Dictionary=s.jobs[original.job]
+	var resume: bool=original.task in ["Processing","Resuming"]
+	var pickup: Vector2i=cell_vec(job.cell if original.task!="Carrying" else original.cell)
+	var replacement: int=cover.worker
 	var backup: Dictionary=s.workers[replacement]
 	backup.job=job.id
 	backup.station=station_index
 	backup.task="Resuming" if resume else "To pickup"
-	backup.path=route
+	backup.path=cover.path
 	backup.remaining=original.remaining if resume else 0
 	backup.processing_total=original.get("processing_total",original.remaining) if resume else 0
 	if original.task=="Carrying": job.cell=[pickup.x,pickup.y]
@@ -3472,7 +3493,7 @@ func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, p
 	spend(cost)
 	if s.get("friday",false): s.interventions+=cost
 	log_event("Relocated station (%s)." % dollars(100) if move_index>=0 else "Installed %s (%s)." % [TYPES[kind],dollars(cost)])
-	return "Layout updated. Compare travel and delivery against your baseline."
+	return "Layout updated. Compare travel and delivery against the Ghost."
 
 ## Places a workplace-catalogue machine: charges its game price and applies its processing time,
 ## workpiece limits and output buffer, exactly as the build catalogue does.
@@ -3853,7 +3874,7 @@ func advance_crew() -> Dictionary:
 					if not current_break.is_empty(): log_roster_break(w,"began",current_break)
 		for interval in w.get("incident_absences",[]):
 			if interval[0]==s.minute or interval[1]==s.minute:
-				var message: String="%s is unavailable after a scripted incident." % w.name if interval[0]==s.minute else "%s has returned after a scripted incident." % w.name
+				var message: String="%s is unavailable after an incident." % w.name if interval[0]==s.minute else "%s has returned after an incident." % w.name
 				log_event(message)
 				if w.job>=0: trace_order(s.jobs[w.job],message)
 		if not room_tiles.is_empty() and PlannerRooms.advance_break(self,w,room_tiles): continue
@@ -4304,13 +4325,13 @@ func reason(job: Dictionary) -> String:
 				return "%s is waiting for space to enter a marked aisle." % worker.name
 		for w in s.workers:
 			if w.job==job.id:
-				if worker_incident_active(w): return "%s is temporarily unavailable after a scripted incident." % w.name
+				if worker_incident_active(w): return "%s is temporarily unavailable after an incident." % w.name
 				if not within_worker_calendar(w):
 					var cause: String="on a scheduled %s break" % calendar_break_type(w) if calendar_break_active(w) else "off shift"
 					return "%s is %s. Assign qualified cover to resume this work." % [w.name,cause]
 				var safety_hold=active_safety_hold(s.stations[w.station])
 				if not safety_hold.is_empty(): return "%s stopped: %s. Review the incident before resuming." % [station_name(s.stations[w.station]),safety_hold.hazard]
-				if station_outage_active(s.stations[w.station]): return "%s is offline for a scripted outage." % station_name(s.stations[w.station])
+				if station_outage_active(s.stations[w.station]): return outage_text(s.stations[w.station])
 				return "%s · %s · %s" % [w.name,w.task,TYPES[job.stage]]
 	if job.stage==ASSEMBLY and s.get("quality_hold",false): return "Assembly is held for quality containment."
 	if job.has("workpiece") and not s.stations.any(func(station): return station.kind==job.stage and Parts.compatible(station,job)):
@@ -4474,7 +4495,7 @@ static func systems() -> Array[Dictionary]:
 		{name="culture",valid=func(st): return Culture.valid_state(st)},
 		{name="environment",valid=func(st): return EnvironmentRollup.valid_state(st)},
 		{name="room works",valid=func(st): return RoomWorks.valid_state(st),advance=func(sim): if sim.s.has(RoomWorks.KEY): RoomWorks.advance(sim)},
-		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st)},
+		{name="performance trend",valid=func(st): return PerformanceTrend.valid(st),advance=func(sim): PerformanceTrend.advance(sim)},
 		{name="site market",valid=func(st): return SiteMarket.valid_state(st),advance=func(sim): SiteMarket.advance(sim)},
 		{name="root cause evidence",valid=func(st): return RcaEvidence.valid(st)},
 		{name="method modules",valid=func(st): return MethodModules.valid_state(st)},

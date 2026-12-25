@@ -207,7 +207,7 @@ static func parse(text: String) -> Dictionary:
 	var problem: String=model.state_problem()
 	if not problem.is_empty(): return {"error":"Include all three station types and keep their access tiles connected to receiving in both directions. Check any one-way aisles. %s" % problem}
 	model.s.events.clear()
-	model.log_event("Workplace scenario loaded: "+data.name)
+	model.log_event("The shift opens at "+data.name+".")
 	if data.has("brief") or data.has("objective") or data.has("hints"): model.log_event("Read the case brief on the People desk, Site cases page.")
 	return {"model":model}
 
@@ -279,6 +279,9 @@ static func add_station(model, station) -> Dictionary:
 		var parsed=parse_windows(station.outages,"Machine outages")
 		if parsed.has("error"): return parsed
 		machine.outages=parsed.windows
+	if station.has("outage_cause"):
+		if not valid_name(station.outage_cause): return {"error":"A machine outage cause must be 1–60 characters."}
+		machine.outage_cause=station.outage_cause.strip_edges()
 	model.s.stations.append(machine)
 	return {}
 
@@ -553,7 +556,7 @@ static func apply_optional_inputs(model, data: Dictionary) -> String:
 		locations[cell]=true
 		roster.append({"name":name,"skills":qualifications,"cell":[cell.x,cell.y],"previous":[cell.x,cell.y],
 			"path":[],"job":-1,"station":-1,"task":"Available","remaining":0,"training":0,"train_kind":-1,
-			"worked":0,"note":"Imported staffing input","wage":float(worker.hourly_wage)/60.0})
+			"worked":0,"note":"","wage":float(worker.hourly_wage)/60.0})
 		if worker.has("role"):
 			if not worker.role is String or worker.role not in Model.WORKER_ROLES: return "Worker roles are %s." % ", ".join(Model.WORKER_ROLES)
 			roster.back().role=worker.role

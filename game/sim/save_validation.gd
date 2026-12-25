@@ -219,6 +219,7 @@ static func valid_links_and_stations(state) -> bool:
 		if not coordinate(size) or not Units.whole(size[0],1,6) or not Units.whole(size[1],1,6): return false
 		if not Model.MachineServices.valid_station(station) or (station.has("shape") and not Model.valid_shape(station.shape,size)): return false
 		if not windows(station.get("outages",[])): return false
+		if not station.get("outage_cause","") is String or station.get("outage_cause","").length()>60: return false
 	return true
 
 ## Every worker.

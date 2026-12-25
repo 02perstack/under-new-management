@@ -5,6 +5,7 @@ extends "res://tests/test_case.gd"
 ## display, Q/E/W through real key events, and the HUD zoom buttons with their zoom anchor.
 
 const L=preload("res://game/ui/localization.gd")
+const Daily=preload("res://game/sim/daily_management.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Wellbeing=preload("res://game/sim/crew_wellbeing.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
@@ -142,11 +143,16 @@ func at_risk_alert_checks(game) -> void:
 	var job: Dictionary=game.model.s.jobs[0]
 	var due: int=job.due
 	var minute: int=int(game.model.s.minute)
-	for entry in [[minute,"At risk"],[minute+30,"At risk"],[minute+31,""],[minute-1,"Overdue"]]:
+	# G-029: within the last half hour an order is named only when the forecast ends after its promise.
+	var steps: int=game.model.remaining_operations(job).size()
+	job.due=minute
+	var finish: int=int(Daily.estimate(game.model).filter(func(row): return int(row.id)==int(job.id))[0].finish)+Investigation.WALK_MINUTES*steps
+	check(finish>minute and finish<minute+30,"the first order can be made within half an hour: %d" % finish)
+	for entry in [[minute,"At risk"],[finish-1,"At risk"],[finish,""],[minute+31,""],[minute-1,"Overdue"]]:
 		job.due=entry[0]
 		var issues: Array=Investigation.alerts(game).filter(func(alert): return alert.category=="Delivery" and int(alert.index)==int(job.id)).map(func(alert): return alert.issue)
 		check(issues==([] if entry[1]=="" else [entry[1]]),"order due %d at minute %d raises %s: %s" % [entry[0],minute,entry[1],issues])
-	job.due=minute+20
+	job.due=minute+5
 	game.report_dialogs.show_alert_board()
 	check(game.report_links.get_children().any(func(link): return link is Button and link.text.ends_with("At risk")),"the alert board lists the at-risk order")
 	check(game.report_text.text!=L.t("No stoppages or risks right now."),"the board does not say no risks")
@@ -154,7 +160,7 @@ func at_risk_alert_checks(game) -> void:
 	game.inspector_history.clear()
 	job.due=due
 	game.refresh()
-	proved.append("an order due within 30 minutes is on the alert board as At risk")
+	proved.append("an order that is due soon and that the forecast misses is on the alert board as At risk")
 
 # --- ACC-033: tooltips on the visible rail and HUD buttons ---------------------------------------
 
