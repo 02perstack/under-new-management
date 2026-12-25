@@ -50,7 +50,7 @@ const UI_STRINGS=["Build","BUDGET","SITE","Search machines and capabilities","Se
 	"%d min per batch","%s qualification","%s kW power","%d batches out","Makes possible: %s.","Place · $%s","Place %s for $%s",
 	"Choose a floor tile next. R rotates, Escape cancels.","Open site planner…","Open the site planner",
 	"Racks, vehicles, packing, rooms and site items are laid out in the site planner, which starts a new scenario.",
-	"Laid out in the site planner. Starting a planned site replaces the unsaved shift.","Restart the shift to change the layout.",
+	"Laid out in the site planner. Starting a planned site replaces the unsaved shift.","Continue to the next shift first, then change the layout.",
 	"Not enough cash: $%s needed.","This machine is larger than the floor.","%s packing up to %s kg / %s cm, %s min each",
 	"%s kg, %s cm wide, %s min per tile","%s ×%s","Yes","No","%d × %d tiles · 1 tile = %s m",
 	"Arrows move between cards. Enter goes to Place. Escape returns to the card.",
@@ -709,6 +709,11 @@ static func install_cost(spec: Array) -> int:
 	return int(Simulation.PRICES[int(spec[1])])
 
 
+## The least any machine of this stage costs: the "from" price on the Build bar.
+static func cheapest(kind: int) -> int:
+	return Catalogue.machines(kind).map(func(machine): return Catalogue.game_price(machine)).min()
+
+
 func rebuild_cards() -> void:
 	entries=current_entries()
 	if entries.all(func(entry): return entry.has("machine")):
@@ -881,7 +886,7 @@ func make_card(entry: Dictionary, index: int) -> Button:
 	number.theme_type_variation="CaptionLabel"
 	number.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	number.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	number.text="%s · %s" % [stage_maker[0].capitalize(),L.f("No. %d",(tab_buttons.keys().find(tab)+1)*100+index+1)]
+	number.text="%s · %s" % [stage_maker[0].capitalize().replace("Unm ","UNM "),L.f("No. %d",(tab_buttons.keys().find(tab)+1)*100+index+1)]
 	words.add_child(number)
 	var does=Label.new()
 	does.name="Does"
@@ -926,7 +931,7 @@ func make_card(entry: Dictionary, index: int) -> Button:
 		if row.has("capacity"): tag(tags,L.f("%s slots",L.num(row.capacity)),UiTheme.CREAM,"Capacity")
 		if row.has("capacity_kg"): tag(tags,L.f("%s kg",L.num(row.capacity_kg)),UiTheme.CREAM,"Load")
 		if row.get("licence",false): tag(tags,L.t("Licence"),UiTheme.BUTTER_TINT,"Driver licence needed")
-		if row.has("ability"): tag(tags,"×%s" % L.num(row.multiplier),UiTheme.TEAL_TINT,"Ability multiplier")
+		if row.has("ability") and not row.has("note"): tag(tags,"×%s" % L.num(row.multiplier),UiTheme.TEAL_TINT,"Ability multiplier")
 		if Placement.placeable(str(row.id)): tag(tags,L.money(Placement.price(str(row.id))),UiTheme.TEAL_TINT,"Install cost")
 		spoken=title.text
 		described=does.text
@@ -1081,7 +1086,7 @@ func show_detail() -> void:
 		detail_name.text=L.row_text(row,"name")
 		detail_stage.text=tab_title("site:"+entry.section)
 		for key in row:
-			if key in ["id","name","note"]: continue
+			if key in ["id","name","note"] or (row.has("note") and key in ["ability","multiplier"]): continue # the note says it in words
 			fact_text(field_name(str(key)),field_value(row,str(key)))
 		var id: String=str(row.id)
 		var tiles: Vector2i=Placement.default_size(id)
@@ -1122,7 +1127,7 @@ func fact_text(term: String, value: String) -> void:
 
 
 func place_blocker(spec: Array) -> String:
-	if host.model.shift_ended(): return L.t("Restart the shift to change the layout.")
+	if host.model.shift_ended(): return L.t(host.model.layout_closed())
 	if host.model.s.cash<install_cost(spec): return L.f("Not enough cash: $%s needed.",group_digits(install_cost(spec)))
 	var columns: int=host.model.site_width()
 	var rows: int=host.model.site_height()
@@ -1131,7 +1136,7 @@ func place_blocker(spec: Array) -> String:
 
 
 func site_blocker(cost: int) -> String:
-	if host.model.shift_ended(): return L.t("Restart the shift to change the layout.")
+	if host.model.shift_ended(): return L.t(host.model.layout_closed())
 	if host.model.s.cash<cost: return L.f("Not enough cash: $%s needed.",group_digits(cost))
 	return ""
 

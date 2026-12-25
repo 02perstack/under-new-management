@@ -3492,8 +3492,15 @@ func warehouse_layout_valid(context: Dictionary={}) -> bool:
 		if route_in(context,entry,cell).is_empty() or route_in(context,cell,entry,false).is_empty(): return false
 	return true
 
+## Between shifts nothing can be built. Only a single case is worth restarting; a business goes on to its next shift.
+func layout_closed() -> String:
+	return "Continue to the next shift first, then change the layout." if is_business() else "Restart the shift to change the layout."
+
+func training_closed() -> String:
+	return "Continue to the next shift first, then start training." if is_business() else "Restart the shift to start training."
+
 func place(kind: int, cell: Vector2i, move_index: int = -1, rotation: int = 0, preview: bool = false, dimensions: Vector2i=Vector2i.ONE, price: int = -1) -> String:
-	if shift_ended(): return "Restart the shift to change the layout."
+	if shift_ended(): return layout_closed()
 	if move_index<0 and routed_layout_addition_conflict(str(TYPES[kind])):
 		return "Wait for the station's current work to finish."
 	if dimensions.x<1 or dimensions.y<1 or dimensions.x>6 or dimensions.y>6: return "Choose a machine footprint from 1 to 6 tiles per side."
@@ -3724,7 +3731,7 @@ func replan_travel() -> void:
 			w.path=operational_path(cell_vec(w.cell),target)
 
 func train(index: int) -> String:
-	if shift_ended(): return "Restart the shift to start training."
+	if shift_ended(): return training_closed()
 	var w = s.workers[index]
 	if w.has("departed"): return "%s has left the company." % w.name
 	if Practice.ready(w): return "Sign off supervised practice before starting a course."

@@ -297,6 +297,9 @@ var rotate_button: Button
 const BuildShelf=preload("res://game/ui/build_shelf.gd")
 const SitePlacement=preload("res://game/sim/site_placement.gd")
 var shelf: PanelContainer
+var hint_home: Vector2
+var rooms_home: Vector2
+var tools_depth: float=0.0
 var rooms_button: Button
 var caption_box: Control  ## AlertCaption: the stack of caption rows
 var caption_label: Label  ## the newest caption's text
@@ -1301,12 +1304,14 @@ func layout(is_compact: bool, extra: int) -> void:
 	host.build_hint.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	host.build_hint.autowrap_mode=TextServer.AUTOWRAP_OFF
 	host.build_hint.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
-	shelf.size=Vector2(grid_width,118)
-	shelf.position=Vector2(left,tools_top-tool_size.y-14-shelf.size.y)
+	shelf.position=Vector2(left,tools_top-tool_size.y-14-shelf.fit(body,grid_width))
+	hint_home=host.build_hint.position
+	tools_depth=status_top-10.0-tools_top
 	var cell: Vector2=Vector2(left+(count%per_row)*(tool_size.x+8),tools_top+(count/per_row)*(tool_size.y+8))
 	rotate_slot=Rect2(cell if spare else Vector2(left+grid_width-cell_width,tools_top-tool_size.y-8),Vector2(cell_width,tool_size.y))
 	place(rotate_button,rotate_slot,body)
 	place(rooms_button,Rect2(left+grid_width-(cell_width if spare else cell_width*2.0+8.0),tools_top-tool_size.y-8,cell_width,tool_size.y),body)
+	rooms_home=rooms_button.position
 	# Inspector column and drawers sit under the overlay row.
 	# A phone's card is wider and closer set, because the canvas is no taller there.
 	worker_card.custom_minimum_size.x=(maxi(360,least_text*(23 if phone else 18)) if compact else 284)
@@ -1807,20 +1812,23 @@ func sync() -> void:
 	rotate_button.visible=host.build_mode or host.moving
 	rooms_button.visible=host.build_mode
 	if not host.build_mode or host.build_kind>=0 or host.moving: shelf.rooms_open=false
-	var drawing: bool=host.build_mode and (shelf.rooms_open or SitePlacement.layer(host.site_build_id)=="zone")
+	if not host.build_mode or shelf.rooms_open: shelf.family=-1
 	var painting: bool=not host.placement_tool.painted.is_empty()
 	rooms_button.text=L.f("Build · %s",L.money(host.placement_tool.paint_price())) if painting else L.t("Draw room")
 	# The floor stays clear while a room is being painted.
-	shelf.sync(-1 if painting else (shelf.ROOMS if drawing else (host.build_kind if host.build_mode else -1)))
+	shelf.sync(shelf.ROOMS if shelf.rooms_open else shelf.family)
 	# #1223: once a machine or item is picked, the shelf and family buttons leave the floor until it is placed or cancelled.
-	var placing: bool=host.build_mode and (not host.pending_template.is_empty() or (host.placement_tool.site_tool_active() and not drawing))
+	# G-127: that holds for a room, a plain station and a move too, and the hint drops into their place.
+	var placing: bool=host.build_mode and (host.build_kind>=0 or host.moving or host.placement_tool.site_tool_active())
 	if placing: shelf.hide()
+	host.build_hint.position=hint_home+Vector2(0,tools_depth if placing else 0.0)
+	rooms_button.position=rooms_home+Vector2(0,tools_depth if placing else 0.0)
 	for tool in host.build_tools: tool.visible=host.build_mode and not placing
-	if placing: rooms_button.hide()
+	if placing: rooms_button.visible=painting
 	# A new language or price can need a taller row than the last layout measured.
 	if host.build_mode and host.build_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
 	rotate_button.position=Vector2(1410.0-rotate_slot.size.x+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
-	cancel_move_button.text=L.t("Cancel placement" if placing else "Cancel move")
+	cancel_move_button.text=L.t("Cancel placement" if placing and not host.moving and host.site_moving<0 else "Cancel move")
 	cancel_move_button.visible=card_move or placing
 	cancel_move_button.position=rotate_button.position-Vector2(rotate_slot.size.x+20,0)
 	cancel_move_button.size=Vector2(rotate_slot.size.x+12,rotate_slot.size.y)
@@ -2219,7 +2227,7 @@ func caption_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2]=[]
 	var nodes: Array=[host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.experiment_panel,host.product_panel,
 		host.help_panel,host.save_panel,worker_card,host.orders_drawer[0],host.station_drawer[0]]
-	if host.build_mode: nodes.append_array(shelf.cards.get_children()+host.build_tools+[catalogue_button,rooms_button,rotate_button])
+	if host.build_mode: nodes.append_array(shelf.cards.get_children()+[shelf.compare_button]+host.build_tools+[catalogue_button,rooms_button,rotate_button])
 	nodes.append_array([ghost_button,happening_button,host.alerts_button]+hunts.map(func(walk): return walk.bar))
 	# #1214: nor a floor control. An open desk or report already covers those.
 	if not host.report_panel.visible: nodes.append_array(top_buttons+[host.order_button,host.play_button,speed_box])

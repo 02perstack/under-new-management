@@ -7,6 +7,10 @@ const Templates=preload("res://game/sim/planner_equipment_templates.gd")
 const L=preload("res://game/ui/localization.gd")
 
 var host
+## The kind of machine whose cards are out, or -1.
+var family: int=-1
+var text_size: int=14
+var compare_button: Button
 var cards:=HBoxContainer.new()
 var shown: int=-1
 const ROOMS:=100
@@ -21,9 +25,19 @@ func setup(game) -> void:
 	var scroll:=ScrollContainer.new()
 	scroll.follow_focus=true
 	scroll.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var row:=HBoxContainer.new()
+	row.add_theme_constant_override("separation",8)
+	add_child(row)
+	row.add_child(scroll)
 	cards.add_theme_constant_override("separation",8)
 	scroll.add_child(cards)
+	# G-122: the catalogue has the crew skill, power and side-by-side comparison that a card has no room for.
+	compare_button=Button.new()
+	compare_button.theme_type_variation="AccentButton"
+	compare_button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	compare_button.pressed.connect(func(): host.open_build_catalogue("site:rooms" if shown==ROOMS else "stage:%d" % shown))
+	row.add_child(compare_button)
 
 ## `kind` is the family being placed, or -1 for no shelf.
 func sync(kind: int) -> void:
@@ -31,11 +45,13 @@ func sync(kind: int) -> void:
 	if kind<0:
 		shown=-1
 		return
+	compare_button.text=L.t("Compare in the catalogue")
 	if kind!=shown: fill(kind)
 	for card in cards.get_children():
 		if kind==ROOMS: continue
-		var spec: Array=Templates.all_process()[card.get_meta("template")]
-		card.disabled=not host.build_catalogue.place_blocker(spec).is_empty()
+		var reason: String=host.build_catalogue.site_blocker(host.model.PRICES[kind]) if not card.has_meta("template") else host.build_catalogue.place_blocker(Templates.all_process()[card.get_meta("template")])
+		card.disabled=not reason.is_empty()
+		card.tooltip_text=str(card.get_meta("facts"))+("" if reason.is_empty() else "\n"+reason)
 
 func fill(kind: int) -> void:
 	shown=kind
@@ -51,15 +67,38 @@ func fill(kind: int) -> void:
 			card.tooltip_text=L.f("%s: drag across the floor tiles to draw it.",room_name)
 			card.pressed.connect(func(): host.begin_site_build(id))
 		return
+	# The plain station takes any size of work; the others are cheapest first.
 	var all: Array=Catalogue.machines()
+	var offers: Array=[[int(host.model.PRICES[kind]),-1]]
 	for index in all.size():
-		if int(all[index].stage)!=kind: continue
+		if int(all[index].stage)==kind: offers.append([Catalogue.game_price(all[index]),index])
+	offers.sort()
+	for offer in offers:
+		var index: int=offer[1]
+		if index<0:
+			var plain:=add_card(MachineArt.texture(MachineArt.machine_id({"kind":kind})),"%s\n%s\n%s" % [L.f("Standard %s station",L.t(host.model.TYPES[kind])),L.money(offer[0]),L.f("%d min · any size",int(host.model.DURATIONS[kind]))])
+			plain.set_meta("facts",L.t("Takes work of any weight and length."))
+			plain.pressed.connect(func(): host.placement_tool.begin_build(kind))
+			continue
 		var template: int=Templates.PROCESS.size()+index
 		var spec: Array=Templates.all_process()[template]
-		var card:=add_card(MachineArt.texture(str(all[index].id)),"%s\n%s" % [L.row_text(all[index],"name"),L.money(host.build_catalogue.install_cost(spec))])
+		var card:=add_card(MachineArt.texture(str(all[index].id)),"%s\n%s\n%s" % [L.row_text(all[index],"name"),L.money(offer[0]),L.f("%d min · up to %d kg",[spec[4],spec[5]])])
 		card.set_meta("template",template)
-		card.tooltip_text="%s · %d × %d" % [L.row_text(all[index],"name"),spec[2],spec[3]]
+		card.set_meta("facts","%s · %d × %d · %s" % [L.row_text(all[index],"name"),spec[2],spec[3],L.f("Up to %d kg and %d cm",[spec[5],spec[6]])])
 		card.pressed.connect(func(): host.placement_tool.begin_catalogue_build(spec))
+
+## The shelf follows the Build bar's text size.
+func fit(body: int, width: float) -> float:
+	text_size=body
+	for card in cards.get_children()+[compare_button]: size_card(card)
+	size=Vector2(width,card_height()+18)
+	return size.y
+
+func card_height() -> float: return 52.0+ceilf(text_size*1.4)*4
+
+func size_card(card: Button) -> void:
+	card.custom_minimum_size=Vector2(text_size*12.5,card_height())
+	card.add_theme_font_size_override("font_size",text_size)
 
 func add_card(picture: Texture2D, caption: String) -> Button:
 	var card:=Button.new()
@@ -68,9 +107,8 @@ func add_card(picture: Texture2D, caption: String) -> Button:
 	card.expand_icon=true
 	card.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	card.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
-	card.custom_minimum_size=Vector2(172,100)
-	card.clip_text=true
-	card.add_theme_font_size_override("font_size",14)
+	card.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART # G-125: a long name takes a second line
+	size_card(card)
 	for state in ["normal","hover","pressed","focus","hover_pressed","disabled"]:
 		card.add_theme_color_override("icon_"+state+"_color",Color(1,1,1,0.4) if state=="disabled" else Color.WHITE)
 	cards.add_child(card)

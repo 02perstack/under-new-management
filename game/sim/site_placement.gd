@@ -87,13 +87,13 @@ const TEXT={
 	"tab_subtitle":"%d items · placed on the floor at real size",
 	"place_help":"Choose a floor tile next. R rotates, [ and ] resize rooms and areas, Escape cancels.",
 	"placing":"Placing %s (%d × %d tiles) for %s. Click a tile or press %s for the floor cursor; R rotates, [ ] resize.",
-	"ready":"%s · Enter or click places · R rotates · [ ] resize · Ctrl+Z undoes",
+	"ready":"Fits. %s · Enter or click places · R rotates",
 	"selected":"%s selected · Delete dismantles for a %s refund · M moves it (%s)",
 	"room_selected":"%s selected · click it again or press Delete for room works: resize, renovate, demolish · M moves it (%s)",
 	"moving":"Moving %s · click its new tile · R rotates · Escape cancels",
 	"effect":"Effect: %s",
 	"planner":"Open site planner…",
-	"blocked":"Placement blocked: %s"
+	"blocked":"Blocked: %s"
 }
 
 static func history(model) -> Array:
@@ -364,7 +364,7 @@ static func rect_overlaps(a: Array, b: Array) -> bool:
 
 ## Validates a placement (or a move when ignore_uid>=0). Returns "" or the reason.
 static func check(model, id: String, cell: Vector2i, rotation: int=0, size: Vector2i=Vector2i.ZERO, ignore_uid: int=-1, tiles: Array=[]) -> String:
-	if model.shift_ended(): return L.t("Restart the shift to change the layout.")
+	if model.shift_ended(): return L.t(model.layout_closed())
 	if not placeable(id): return L.t("Choose a catalogue item.")
 	if items(model.s).size()>=MAX_ITEMS and ignore_uid<0: return L.f("This site already has %d placed items.",MAX_ITEMS)
 	var dims: Vector2i=dims_for(model,id,cell,rotation,size)
@@ -1193,9 +1193,39 @@ static func site_preview_text(preview: Dictionary) -> String:
 	if preview.access!=null: parts.append(L.f("access %d steps from receiving",int(preview.steps)) if preview.steps>=0 else L.t("access cannot be reached from receiving"))
 	if not str(preview.door).is_empty(): parts.append(L.f("serves %s",str(preview.door)))
 	if preview.machines>=0: parts.append(L.f("%d machine(s) under it",int(preview.machines)))
-	parts.append(L.f("%d order(s) affected",int(preview.orders)))
-	parts.append(L.f("%d person(s) rerouted",int(preview.people)))
+	if preview.orders>0: parts.append(L.f("%d order(s) affected",int(preview.orders)))
+	if preview.people>0: parts.append(L.f("%d person(s) rerouted",int(preview.people)))
 	return " · ".join(parts)
+
+
+const DETOUR=5
+
+## The steps from receiving to each machine and to dispatch, -1 where nobody can walk.
+static func walks(model) -> Dictionary:
+	var found: Dictionary={}
+	var entry: Vector2i=model.receiving_cell()
+	for index in model.s.stations.size():
+		found[str(index)]={"name":model.station_name(model.s.stations[index]),"steps":walk_steps(model,entry,model.service_cell(index))}
+	found.dispatch={"name":"dispatch","steps":walk_steps(model,entry,model.dispatch_cell())}
+	return found
+
+static func walk_steps(model, from: Vector2i, to: Vector2i) -> int:
+	var path: Array=model.path_between(from,to)
+	return path.size() if from==to or not path.is_empty() else -1
+
+## G-135: the walk that a change made longest, or cut, in one sentence; "" when none grew by DETOUR steps.
+static func detour(before: Dictionary, after: Dictionary) -> String:
+	var worst: int=DETOUR-1
+	var text: String=""
+	for key in before:
+		if not after.has(key) or int(before[key].steps)<0: continue
+		var name: String=L.t("dispatch") if key=="dispatch" else L.dynamic(str(after[key].name))
+		if int(after[key].steps)<0: return L.f("Nobody can walk from receiving to %s any more.",name)
+		var longer: int=int(after[key].steps)-int(before[key].steps)
+		if longer<=worst: continue
+		worst=longer
+		text=L.f("The walk from receiving to %s is now %d steps longer.",[name,longer])
+	return text
 
 
 ## #14: what removing a machine (station>=0) or placed item would do, run on a copy so it agrees with the commit.

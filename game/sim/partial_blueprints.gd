@@ -153,7 +153,7 @@ static func cost(model, blueprint: Dictionary) -> int:
 
 static func paste(model, blueprint: Dictionary, anchor: Vector2i) -> String:
 	if not validate(blueprint): return "Blueprint is missing or invalid."
-	if model.shift_ended(): return "Restart the shift to change the layout."
+	if model.shift_ended(): return model.layout_closed()
 	var area=Rect2i(anchor,vec(blueprint.size))
 	if not Rect2i(Vector2i.ZERO,Vector2i(model.site_width(),model.site_height())).encloses(area): return "Blueprint selection extends outside the floor."
 	var staged=model.copy_model()
