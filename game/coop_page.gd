@@ -145,7 +145,7 @@ function draw() {
     ...(v.proposal.n ? [] : [...v.answers.filter(a => !a.chosen).map(a => ask("answer", a.id, a.name + (a.cost ? " " + money(a.cost) : ""))), ...(v.expand ? [ask("expand")] : []), ...(v.bridge ? [ask("bridge")] : [])])]);
   $("ask").hidden = !v.proposal.n;
   if (v.proposal.n) {
-    const asked = w(names.shared[v.proposal.what]) + (v.proposal.name ? " (" + v.proposal.name + ")" : ""), own = v.proposal.by === player;
+    const asked = w(names.shared[v.proposal.what]) + (v.proposal.name ? " (" + v.proposal.name + (v.proposal.cost ? " " + money(v.proposal.cost) : "") + ")" : ""), own = v.proposal.by === player;
     const text = w("Player %s asks: %s?", v.proposal.by, asked) + (own ? " " + w("Waiting for another player to agree.") : "");
     if ($("question").textContent !== text) $("question").textContent = text;
     const say = yes => send({ action: "reply", proposal: v.proposal.n, yes });
