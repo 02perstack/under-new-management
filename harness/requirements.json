@@ -29282,8 +29282,8 @@
   },
   {
     "id": "ACC-5712",
-    "description": "A machine gives a sign before it breaks down, every broken machine can have a part on its way, and a part costs less than a new machine",
-    "acceptance": "breakdown_choices_tests.gd parts(): two broken machines get two parts, a third order is refused, both arrive, also overnight, and a damaged list is refused; the part costs at most two thirds of the cheapest machine. signs(): the event list says once per machine that it is worn before it fails.",
+    "description": "A machine gives a sign before it breaks down, every broken machine can have a part on its way, a part costs less than a new machine, and a broken machine left standing or hauled away costs money",
+    "acceptance": "breakdown_choices_tests.gd parts(): two broken machines get two parts, a third order is refused, both arrive, also overnight, and a damaged list is refused; the part costs at most two thirds of the cheapest machine. signs(): the event list says once per machine that it is worn before it fails. dead_machines(): a broken machine costs floor space until its repair starts, haulage costs money and can be undone, and the evening report says both prices.",
     "release": "v1",
     "owner": "Interface",
     "status": "implemented",
@@ -29297,7 +29297,7 @@
       "tests/core_model_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The prices and the wear limits are chosen values, not measured ones."
+    "next_action": "The prices are chosen values. In a scripted 12-shift shop, buying the cheapest machine instead of repairing ends with less cash than repairing on Supported and Standard, but still with more on Hard."
   },
   {
     "id": "ACC-5713",

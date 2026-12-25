@@ -81,10 +81,10 @@ static func options(model, kind: int=-1, target: int=-1) -> Array:
 		"capacity_minutes":0,"machines_after":count,"failure_risk":"normal",
 		"downtime":model.REPAIR_TIME if worst.get("broken",false) else model.SERVICE_TIME,
 		"hits":[{"when":"when the work starts","amount":repair_cost,"type":"operating expense"}]})
-	var credit: int=int(model.station_invested(worst)*0.4) if not worst.is_empty() and not worst.get("broken",false) else 0
+	var credit: int=model.resale(worst) if not worst.is_empty() else 0
 	rows.append({"id":"replace","label":"Replace the most worn %s" % stage,"spend":"capital","cash_now":price-credit,"per_shift":carry-roundi(model.station_invested(worst)*model.CARRY_PERCENT/100.0) if not worst.is_empty() else carry,
 		"capacity_minutes":0,"machines_after":maxi(1,count),"failure_risk":"normal","downtime":INSTALL_MINUTES,
-		"hits":[{"when":"on purchase","amount":price,"type":"capital spending"},{"when":"on dismantling the old machine","amount":-credit,"type":"resale credit"}]})
+		"hits":[{"when":"on purchase","amount":price,"type":"capital spending"},{"when":"on dismantling the old machine","amount":-credit,"type":"resale credit" if credit>=0 else "operating expense"}]})
 	rows.append({"id":"buy","label":"Buy a second %s" % stage if count==1 else "Buy another %s" % stage,"spend":"capital","cash_now":price,"per_shift":carry,
 		"capacity_minutes":model.SHIFT_LENGTH,"machines_after":count+1,"failure_risk":risk if count>0 else "normal","downtime":0,
 		"hits":[{"when":"on purchase","amount":price,"type":"capital spending"},{"when":"every minute after, as carrying","amount":carry,"type":"operating expense per shift"}]})

@@ -287,6 +287,9 @@ static func shortages(model) -> Dictionary:
 		# One part repairs one machine; the next one that is down needs its own.
 		var down: Array=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)
 		if down.size()>int(supply.spares): lines.append(L.f("%d machines have broken down and you have %d of the spare parts they need.",[down.size(),int(supply.spares)]))
+	var dead: int=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).size()
+	if dead>0 and not lines.is_empty(): lines.append( # with a spare on the shelf there is nothing to order
+		L.f("%d broken machine(s) stand on the floor. Each costs %s a shift in floor space until you repair it or have it taken away for %s.",[dead,L.money(model.DEAD_FLOOR_COST),L.money(model.REMOVAL_COST)]))
 	return {"lines":lines,"kinds":kinds}
 
 ## The late customer order (delivered late or open past due) that waited longest; {} when none is late.

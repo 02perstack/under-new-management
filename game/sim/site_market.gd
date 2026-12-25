@@ -265,7 +265,7 @@ static func quote(model, offer_id: String, sell: Array=[]) -> Dictionary:
 	for index in model.s.stations.size():
 		if index in sell:
 			var station: Dictionary=model.s.stations[index]
-			result.credit+=0 if station.get("broken",false) else int(model.station_invested(station)*0.4)
+			result.credit+=model.resale(station)
 		else: kept.append(index)
 	result.keep=kept
 	result.sell=sell.duplicate()
@@ -279,6 +279,7 @@ static func quote(model, offer_id: String, sell: Array=[]) -> Dictionary:
 	result.ok=result.error.is_empty()
 	var parts: Array=[L.f("Takes %d minutes with the floor closed",result.minutes),L.f("costs %s to take the site and fit it out",L.money(result.outlay)),
 		L.f("%s to move %d machine(s)",[L.money(result.moving),kept.size()])]
+	if int(result.credit)<0: parts.append(L.f("%s to take broken machines away",L.money(-int(result.credit))))
 	if int(result.credit)>0: parts.append(L.f("%s resale for %d machine(s) sold",[L.money(result.credit),sell.size()]))
 	if int(result.refund)>0: parts.append(L.f("%s returned for the old site",L.money(result.refund)))
 	if int(result.rent)>0: parts.append(L.f("%s rent a shift afterwards",L.money(result.rent)))
