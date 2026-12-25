@@ -50,7 +50,7 @@ const CONTROLS={
 	"wip":["WIP limit","Work-in-progress limit"],
 	"release":["Release rule","Release paced by the constraint"],
 	"buffer":["Station output buffer","Buffer limit between steps"],
-	"baseline":["Fork baseline","Controlled comparison against a baseline"],
+	"baseline":["Save a Ghost","Controlled comparison against the Ghost"],
 	"hold":["Quality hold","Containment of suspect work"],
 	"tooling":["Quick-change tooling","Setup reduction"],
 	"coaching":["Coach the setup","Training and cross-training"],
@@ -84,7 +84,7 @@ static func for_session(model) -> Array:
 		var finale: bool=model.s.business.get("chapters",{}).get("current",{}).get("kind","")=="finale"
 		names=CAMPAIGN_FINALE if finale else CAMPAIGN[int(model.s.business.sector)]
 	elif model.s.get("friday",false): names=["Delivery priorities under a rush order","First-pass quality and rework"]
-	elif model.s.get("workshop_guide",{}).get("kind","")=="first_shift": names=["Layout and walking distance","Controlled comparison against a baseline"]
+	elif model.s.get("workshop_guide",{}).get("kind","")=="first_shift": names=["Layout and walking distance","Controlled comparison against the Ghost"]
 	return names.map(func(name): return L.t(name))
 
 ## A keyboard-focusable, scrollable list; the words "Scenarios" and "Cases" carry the meaning, not colour.

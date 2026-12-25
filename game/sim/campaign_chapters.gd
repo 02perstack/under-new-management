@@ -252,7 +252,7 @@ static func finale_summary(model) -> String:
 	if not progress.finished: return ""
 	var record: Dictionary=progress.get("finale_record",{})
 	if record.is_empty(): return "District contract fulfilled. Continue running the business."
-	var summary: String="District contract %s on shift %d. Emergency drive delivered at minute %d, due at %d. Closed with %d on-time deliveries and $%d cash. The shop remains open." % [
+	var summary: String="District contract %s on shift %d. Emergency drive delivered at minute %d, due at minute %d. Closed with %d on-time deliveries and $%d cash. The shop remains open." % [
 		"mastered" if record.mastered else "fulfilled",record.shift,record.delivered_at,record.due,record.on_time,record.cash]
 	for line in record.get("conditions",[]): summary+=" "+str(line)
 	var outage: Dictionary=record.get("outage",{})

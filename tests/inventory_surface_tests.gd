@@ -213,7 +213,7 @@ func purchase_lines(game, surface) -> void:
 		await settle(1)
 	var text: String=page(game)
 	check(text.contains("PO 1 BRKT rev 1: 60 usable, 10 held, 30 outstanding of 100 ordered."),"60 usable, 10 held, 30 outstanding:\n"+text)
-	check(text.contains("Feeds Order 01 (Panel batch, due 85), Order 02 (Precision enclosure, due 125)"),"the supplier line links the live jobs it feeds")
+	check(text.contains("Feeds Order 01 (Panel batch, due 09:25), Order 02 (Precision enclosure, due 10:05)"),"the supplier line links the live jobs it feeds")
 	check(text.contains("cash committed $400, received $280, held $40, outstanding $120"),"and the cash committed, held and outstanding")
 	check(text.contains("Flags: early, partial"),"the early, partial delivery is flagged")
 	proved.append("ACC-201 100/70/10 → 60 usable, 10 held, 30 outstanding with jobs and cash")

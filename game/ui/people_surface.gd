@@ -1165,7 +1165,7 @@ func money_and_orders(lines: Array) -> void:
 		var held: String=L.t("no one holding it")
 		for worker in s.workers:
 			if int(worker.job)==index: held=L.f("held by %s",worker.name)
-		lines.append("  "+L.f("Order %02d · %s · %s · due %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
+		lines.append("  "+L.f("Order %02d · %s · %s · due minute %d · %s",[int(job.id)+1,L.dynamic(str(job.name)),L.t(str(job.status)),int(job.due),held]))
 	if open.size()>MAX_REPORT_ORDERS: lines.append("  "+L.f("and %d more",open.size()-MAX_REPORT_ORDERS))
 
 ## Follow the actual owner sprite path, then take a fresh observation on arrival.

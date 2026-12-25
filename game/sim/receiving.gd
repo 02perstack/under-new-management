@@ -276,7 +276,7 @@ static func dock_plan(trucks: Array, site: Dictionary) -> Dictionary:
 		total_dwell+=dwell
 		last_usable=maxi(last_usable,usable)
 		rows.append({"id":truck.id,"arrival":arrival,"start":start,"unloaded":unloaded,"usable_at":usable,"dwell":dwell,"waited_for":waited,"receiver":receiver.id,
-			"text":"%s: arrives %d, unloaded %d (dwell %d min), usable at %d%s." % [truck.id,arrival,unloaded,dwell,usable,"" if waited.is_empty() else ", waited for %s" % waited]})
+			"text":"%s: arrives at minute %d, unloaded at minute %d (dwell %d min), usable at minute %d%s." % [truck.id,arrival,unloaded,dwell,usable,"" if waited.is_empty() else ", waited for %s" % waited]})
 	return {"trucks":rows,"total_dwell":total_dwell,"last_usable":last_usable}
 
 static func staging_used(staged: Array, minute: int) -> int:

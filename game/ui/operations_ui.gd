@@ -112,13 +112,17 @@ static func schedule_dialog(game,index: int,last_start: int) -> void:
 	var body=VBoxContainer.new()
 	dialog.add_child(body)
 	var minute=SpinBox.new()
-	minute.min_value=model.s.minute+1
-	minute.max_value=last_start
-	minute.value=clampi(planned,model.s.minute+1,last_start) if planned>=0 else mini(model.s.minute+10,last_start)
-	game.add_dialog_quantity(body,"Start minute",minute)
+	# G-037: a box holds a number, so it asks for the wait; the line below it says the time on the shift clock.
+	var now: int=model.s.minute
+	minute.min_value=1
+	minute.max_value=last_start-now
+	minute.value=clampi(planned-now,1,last_start-now) if planned>=0 else mini(10,last_start-now)
+	game.add_dialog_quantity(body,L.t("Minutes from now"),minute)
 	var feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	feedback.text=L.f("Choose minute %d–%d. Service costs %s when it starts.",[model.s.minute+1,last_start,money(model.SERVICE_COST)])
+	var tell_start=func(_value=0): feedback.text=L.f("The service starts at %s and costs %s. The latest start is %s.",[L.clock(now+int(minute.value)),money(model.SERVICE_COST),L.clock(last_start)])
+	minute.value_changed.connect(tell_start)
+	tell_start.call()
 	body.add_child(feedback)
 	game.session_panels.format_work_dialog(dialog,body,feedback)
 	var opener: Control=game.get_viewport().gui_get_focus_owner()
@@ -129,7 +133,7 @@ static func schedule_dialog(game,index: int,last_start: int) -> void:
 		if game.model!=model or index>=model.s.stations.size():
 			close.call()
 			return
-		var requested: int=int(minute.value)
+		var requested: int=now+int(minute.value)
 		var result: String=model.schedule_station_service(index,requested)
 		if model.s.stations[index].get("planned_service",-1)!=requested:
 			feedback.text=result

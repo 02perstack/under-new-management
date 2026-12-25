@@ -653,12 +653,12 @@ func status_vocabulary(game) -> void:
 	game.hud_panels.show_machine_overview()
 	await settle(1)
 	var rows: Array=link_texts(game)
-	check(rows.any(func(text): return text.begins_with(">> Selected · [ ] Available · Small cutter")),"the selected machine row: "+str(rows))
-	check(rows.any(func(text): return text.begins_with("[X] Repair needed · Long bar saw · !! Critical: Repair needed")),"an outage row with critical severity: "+str(rows))
-	check(rows.any(func(text): return text.begins_with("[=] Output blocked · Press brake 1 · ! Warning: Output blocked")),"a hold row with warning severity: "+str(rows))
+	check(rows.any(func(text): return text.begins_with("Selected · Available · Small cutter")),"the selected machine row: "+str(rows))
+	check(rows.any(func(text): return text.begins_with("Repair needed · Long bar saw · !! Critical: Repair needed")),"an outage row with critical severity: "+str(rows))
+	check(rows.any(func(text): return text.begins_with("Output blocked · Press brake 1 · ! Warning: Output blocked")),"a hold row with warning severity: "+str(rows))
 	game.hud_panels.focus_station(saw)
 	await settle(1)
-	check(game.inspector.text.split("\n")[1].begins_with("[X] Repair needed · !! Critical"),"the inspector leads with the glyph, word and severity: "+game.inspector.text)
+	check(game.inspector.text.split("\n")[1].begins_with("Repair needed · !! Critical"),"the inspector leads with the word and severity: "+game.inspector.text)
 	game.model.s.stations[saw].broken=false
 	game.model.s.stations[brake].erase("blocked_job")
 	game.report_panel.hide()
@@ -760,7 +760,7 @@ func callouts() -> void:
 			if placed.any(func(spot): return spot.kind=="selected"):
 				selected_shown+=1
 				var label: Label=game.floor_callouts.labels[0]
-				check(label.visible and label.get_theme_font_size("font_size")>=14 and label.text.contains(">> Selected"),"the selected callout is a visible 14 px label")
+				check(label.visible and label.get_theme_font_size("font_size")>=14 and label.text.contains("Selected"),"the selected callout is a visible 14 px label")
 			else:
 				check(game.hud.worker_card.visible and game.hud.worker_name.text==L.t(game.model.station_name(game.model.s.stations[index])),"zoom %.2f station %d: with no free floor spot the selected machine stays legible in the inspector" % [zoom,index])
 			alerts_shown+=placed.filter(func(spot): return spot.kind=="alert").size()

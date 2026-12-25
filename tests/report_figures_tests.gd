@@ -71,7 +71,7 @@ func run() -> void:
 	model.s.minute=900
 	assert(Investigation.due_text(model,job)=="overdue by "+L.duration(300))
 	assert(Investigation.due_text(model,model.s.jobs[1])=="was due at minute 600")
-	for key in ["The saved copy (Ghost) has no machines, so it cannot make an order and there is nothing to compare yet.","Baseline: none yet. The saved copy (Ghost) has no machines, so nothing is compared.","%s and %d more","%s · Shift %d\nCustomer promise: %d orders on time this shift · target %d","was due at minute %d","due in %s","overdue by %s","Promise · #%02d %s · %s"]:
+	for key in ["The Ghost has no machines, so it cannot make an order and there is nothing to compare yet.","Ghost: it has no machines yet, so nothing is compared.","%s and %d more","%s · Shift %d\nCustomer promise: %d orders on time this shift · target %d","was due at minute %d","due in %s","overdue by %s","Promise · #%02d %s · %s"]:
 		assert(L.spanish_entry(key)!="","no Spanish for: "+key)
 	print("PASS: report figures")
 	quit()

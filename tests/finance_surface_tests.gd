@@ -214,7 +214,7 @@ func quotes(game) -> void:
 	for line in estimate.stages:
 		check(text.contains("%s load: %dm committed + this bid = %dm of %dm (%d%%) · qualified %s" % [line.stage,line.committed,line.with_bid,line.capacity,line.percent,", ".join(line.qualified)]),"%s machine load and qualified people" % line.stage)
 	check(text.contains("Sheet stock: %d needed" % estimate.materials[0].units),"materials needed, free and short")
-	check(text.contains("against due %d" % estimate.due) and text.contains("%d other order(s) delayed, %d newly late" % [estimate.delayed.size(),estimate.newly_late]),"delivery against the due date and the orders it delays")
+	check(text.contains("against due "+L.clock(int(estimate.due))) and text.contains("%d other order(s) delayed, %d newly late" % [estimate.delayed.size(),estimate.newly_late]),"delivery against the due date and the orders it delays")
 	check(text.contains("Cash: %s spent before the receipt · invoice at minute %d" % [L.money(int(estimate.cash.spend_before_receipt)),estimate.cash.invoice_at]) and text.contains("at minute %d" % estimate.cash.receipt_at),"cash timing before the receipt")
 	check(text.contains("Margin %s" % L.signed_money(int(estimate.margin))),"the margin")
 	check(text.contains("Eligible: you can book this bid for next shift."),"eligibility")

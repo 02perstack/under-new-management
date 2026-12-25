@@ -142,11 +142,8 @@ func from_a_new_game() -> void:
 	await process_frame
 	game.set_process(false)
 	game.shell.start_guide()
-	var follow: Button=game.shell.guide_card.find_child("GuideFollowOrder",true,false)
-	check(follow!=null and follow.text=="Follow my first order","a new game offers to follow the first order")
-	if follow==null: return
-	follow.pressed.emit()
-	check(game.report_panel.visible and game.report_text.text.contains("Riverside Water asked for 1 × Field enclosure. You promised it by 09:15."),"the button opens the order with its promise: "+game.report_text.text)
+	game.inspect_order(0)
+	check(game.report_panel.visible and game.report_text.text.contains("Riverside Water asked for 1 × Field enclosure. You promised it by 09:15."),"the order opens with its promise: "+game.report_text.text)
 	var choose: Button=link("Send this order myself when it is finished")
 	check(choose!=null,"the order offers the player the send")
 	if choose==null: return

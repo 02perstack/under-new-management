@@ -2,7 +2,7 @@
 
 Use these single-shift cases with managers, supervisors, and executives. Allow 30–45 minutes per case. On Windows, extract the ZIP and open **UnderNewManagement.exe** with its PCK beside it. From the title choose **Train others → Workshop scenarios**, select the case, then choose **Start selected case**. For a custom case, use **Business → Workplace scenario import → Open scenario JSON…**, select the file, then choose **Start scenario**. Both routes capture a Ghost baseline at the opening minute. The cases use illustrative costs and timings. Some define their own roster.
 
-On the floor, **Fork baseline**, **Review**, **Receiving**, **Shipping** and **Safety** named below are inside the **Business** desk.
+On the floor, **Save a Ghost**, **Shift report**, **Receiving**, **Shipping** and **Safety** named below are inside the **Business** desk.
 
 1. **Brief (5 minutes).** Assign roles: operations owns delivery, supply owns stock, quality owns containment, and finance owns cash. Give each role its own concern. Ask the group to agree on two measures and one constraint before making a change.
 2. **Predict (5 minutes).** Write the intervention, why it should work, what it could worsen, and what result would change your mind. Record the baseline minute.
@@ -48,14 +48,14 @@ Open **Train others → Workshop scenarios → Your First Shift Away**. Ask the 
 
 1. Before running, use **Record prediction** to name a delivery promise or cash outcome. In **Business**, use **Rotate dispatch lead** to appoint a lead and **Change lead purchasing limit** to set their budget. To buy directly, open **Materials and purchasing**. Use **Record decision** to capture the choice and the commitment it protects.
 2. Assembly stops at minute 72 and returns at minute 92. The workshop pauses at both checkpoints. Inspect the kit order to distinguish stock shortage, fit failure and downtime. Use **Record recovery** to explain the response and then run to shift close.
-3. In **Review**, compare on-time deliveries, closing cash and rework with Ghost. Inspect the electrical orders and use **Record debrief** to link a result to an event and name a follow-up measure. Save the one-page debrief before reopening or replacing the shift.
+3. In **Shift report**, compare on-time deliveries, closing cash and rework with Ghost. Inspect the electrical orders and use **Record debrief** to link a result to an event and name a follow-up measure. Save the one-page debrief before reopening or replacing the shift.
 4. Use **Replay from shift opening** for another plan under identical conditions. Save the completed run first if you want to return to it. Choose **Transfer exercise · The revised ETA** to test the same reasoning with a supplier delay and new order. Ask learners how earlier information or authority would change their action.
 
 ## Save evidence and replay a comparison
 
-- At shift close, open **Business → Review** and choose **Save one-page debrief**. Where the report offers **Save team result file**, save that too. Keep both with your notes.
+- At shift close, open **Business → Shift report** and choose **Save one-page debrief**. Where the report offers **Save team result file**, save that too. Keep both with your notes.
 - The comparison exports (`factory_comparison.json`, the HTML report and the CSV) are developer tools in a debug menu. Players' builds do not show them.
-- To replay an exported trial file, open **Business → Review → Run Ghost experiment → Replay exported comparison → Open JSON file…** during an aligned business or workshop shift with time remaining. Select the file and choose **Replay**. Use **Replay from shift opening** to repeat the workshop itself.
+- To replay an exported trial file, open **Business → Shift report → Run Ghost experiment → Replay exported comparison → Open JSON file…** during an aligned business or workshop shift with time remaining. Select the file and choose **Replay**. Use **Replay from shift opening** to repeat the workshop itself.
 
 ## The Rush Order
 
@@ -118,7 +118,7 @@ Use **Basics** to set a horizon from 220 through 10,080 simulated minutes. In **
 
 In workplace JSON, the horizon is `run_minutes`, weekly shifts are `weekly_availability`. Use `weekly_breaks` for paid breaks and `weekly_unpaid_breaks` for unpaid breaks. Both types must fit inside work hours and cannot overlap. The Weekly roster control can edit either type. Store shifts and breaks as sorted `[start, end]` minute pairs. Midnight on Monday is minute 0 in the roster. The scenario opens Monday at 08:00. Absolute availability and incident absences still apply. When weekly and absolute availability are both present, both must allow the minute. The cash outlook uses scheduled paid minutes, including breaks. This exercise uses fictional operating and pay assumptions.
 
-To compare staffing plans during play, open **Crew → Weekly roster** in a live session. Changes take effect at the current minute. An operator who clocks out retains the active assignment until they return or qualified cover arrives. Existing campaign shift boundaries still close for review, with open work and the weekly roster carrying into the next shift. Fork a baseline before changing the live roster to compare the two plans.
+To compare staffing plans during play, open **Crew → Weekly roster** in a live session. Changes take effect at the current minute. An operator who clocks out retains the active assignment until they return or qualified cover arrives. Existing campaign shift boundaries still close for review, with open work and the weekly roster carrying into the next shift. Save a Ghost before changing the live roster to compare the two plans.
 
 ## Crew development follow-up
 

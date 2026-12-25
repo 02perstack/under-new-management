@@ -11,7 +11,7 @@ const MAX_BYTES=67108864
 static func save_variant(title: String, plan_model, baseline_model) -> String:
 	title=title.strip_edges()
 	if not valid_title(title): return "Enter a variant name of 1–60 characters on one line."
-	if plan_model==null or baseline_model==null: return "Capture a Ghost baseline before saving a variant."
+	if plan_model==null or baseline_model==null: return "Save a Ghost before saving a variant."
 	var payload={"version":1,"engine_version":Experiment.ENGINE_VERSION,"title":title,"plan":plan_model.s,"baseline":baseline_model.s}
 	var validated=restore_models(payload.duplicate(true))
 	if validated.has("error"): return validated.error
@@ -73,7 +73,7 @@ static func read_file(path: String) -> Dictionary:
 static func restore_models(payload: Dictionary) -> Dictionary:
 	Model.migrate_state(payload.get("plan")); Model.migrate_state(payload.get("baseline"))
 	if not SaveValidation.check_state(payload.get("plan")) or not SaveValidation.check_state(payload.get("baseline")):
-		return {"error":"The plan or baseline has invalid factory data."}
+		return {"error":"The plan or the Ghost has invalid factory data."}
 	var plan=Model.new()
 	plan.s=SaveValidation.normalize(payload.plan)
 	var baseline=Model.new()
@@ -81,12 +81,12 @@ static func restore_models(payload: Dictionary) -> Dictionary:
 	var problem: String=plan.state_problem()
 	if problem.is_empty(): problem=baseline.state_problem()
 	if not problem.is_empty():
-		return {"error":"The plan or baseline has an invalid factory state: %s" % problem}
+		return {"error":"The plan or the Ghost has an invalid factory state: %s" % problem}
 	if plan.s.minute!=baseline.s.minute or plan.shift_start()!=baseline.shift_start():
-		return {"error":"Plan and baseline must share the same shift and minute."}
+		return {"error":"The plan and the Ghost must share the same shift and minute."}
 	for field in ["business","workplace","friday"]:
 		if plan.s.has(field)!=baseline.s.has(field):
-			return {"error":"Plan and baseline must come from the same game mode."}
+			return {"error":"The plan and the Ghost must come from the same game mode."}
 	return {"plan":plan,"baseline":baseline}
 
 ## Saves, comparisons and scenarios share one reader: see save_validation.gd.

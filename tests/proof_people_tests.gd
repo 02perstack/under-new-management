@@ -158,7 +158,7 @@ func handover_vs_waiting():
 		var reason_at: int=-1
 		var choice_at: int=-1
 		for index in trail.size():
-			if trail[index].contains("unavailable after a scripted incident") or trail[index].contains("clocked out"): reason_at=index
+			if trail[index].contains("unavailable after an incident") or trail[index].contains("clocked out"): reason_at=index
 			if trail[index].begins_with("Owner assigned Jules to cover Mara on order 01"): choice_at=index
 		check(reason_at>=0 and choice_at>reason_at,"%s: event log shows reason then the owner's handover" % label)
 		check(handed.s.jobs[before.job_id].trace.any(func(line): return str(line).contains("Owner assigned Jules")),"%s: order trace records the handover" % label)
@@ -181,7 +181,7 @@ func handover_vs_waiting():
 	for tick in 12: model.tick()
 	var mara: Dictionary=model.s.workers[0]
 	check(mara.job==0 and mara.station==0 and mara.remaining<=remaining,"waiting keeps the original assignment and progress")
-	check(has_event(model,"Mara has returned after a scripted incident"),"return is logged")
+	check(has_event(model,"Mara has returned after an incident"),"return is logged")
 
 ## HF-18 shift change preserves load, workpiece, machine and recovery owner at carry and processing.
 func shift_rollover_custody() -> void:
