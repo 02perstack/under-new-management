@@ -109,8 +109,11 @@ def pose(rig, kind, t):
         if kind == 'walk': swing(rig, 'upperarm_' + side, 'X', 17 * math.sin(f)); swing(rig, 'lowerarm_' + side, 'X', -14 - 8 * max(0, -math.sin(f)))
         elif kind == 'carry': swing(rig, 'upperarm_' + side, 'X', -14); swing(rig, 'lowerarm_' + side, 'X', -52); swing(rig, 'lowerarm_' + side, 'Z', s * -6)
         elif kind == 'work': reach = math.sin(a + (0 if side == 'l' else 2.2)); swing(rig, 'upperarm_' + side, 'X', -30 - 9 * reach); swing(rig, 'lowerarm_' + side, 'X', -38 + 10 * reach); swing(rig, 'lowerarm_' + side, 'Z', s * -14)
-        else: swing(rig, 'lowerarm_' + side, 'X', -10)
-    if kind == 'work': swing(rig, 'spine_01', 'X', 7); swing(rig, 'neck_01', 'X', 12)
+        elif kind == 'sweep': reach = math.sin(a); swing(rig, 'upperarm_' + side, 'X', (-46 if s > 0 else -24) - 6 * reach); swing(rig, 'lowerarm_' + side, 'X', -48 if s > 0 else -30); swing(rig, 'lowerarm_' + side, 'Z', s * -30); swing(rig, 'upperarm_' + side, 'Z', 10 * reach)
+        else: swing(rig, 'lowerarm_' + side, 'X', -10 if kind == 'stand' else -4)
+    if kind == 'tired': swing(rig, 'spine_01', 'X', 9); swing(rig, 'neck_01', 'X', 16)
+    if kind == 'sweep': swing(rig, 'spine_01', 'Z', 12 * math.sin(a))
+    if kind in ('work', 'sweep'): swing(rig, 'spine_01', 'X', 7); swing(rig, 'neck_01', 'X', 12)
     if walk: swing(rig, 'spine_01', 'X', 3)
 
 
@@ -164,7 +167,7 @@ def head_at(rig, r, u):
 
 
 def frames():
-    out = [(v + '_' + kind + str(i), v, kind, i / n) for v in ('toward', 'away') for kind, n in (('walk', 8), ('carry', 8), ('work', 4), ('stand', 1)) for i in range(n)] + [('front_stand0', 'front', 'stand', 0)]
+    out = [(v + '_' + kind + str(i), v, kind, i / n) for v in ('toward', 'away') for kind, n in (('walk', 8), ('carry', 8), ('work', 4), ('stand', 1), ('sweep', 4), ('tired', 1)) for i in range(n)] + [('front_stand0', 'front', 'stand', 0)]
     want = argv[4].split(',') if len(argv) > 4 else None; return [f for f in out if want is None or f[0] in want]
 
 
@@ -228,15 +231,26 @@ def heads(samples):
     sheet('crew_hair', hair); sheet('crew_headwear', gear)
 
 
+def broom():
+    """Along its own z: the brush at 0, the handle up from it."""
+    k = Kit(stuff()); k.cyl((0, 0, .05), (0, 0, 1.38), .013, 'wood'); k.box(-.19, -.03, .015, .19, .03, .06, 'wood', .006); [k.box(-.185 + .031 * i, -.026, -.05, -.16 + .031 * i, .026, .016, 'dark', .002) for i in range(12)]; return k.made
+
+
 def body(name, samples):
     dress, sex = name.rsplit('_', 1); sc = scene(argv[1], samples); tools(); rig, flesh, wears = person(sex, dress); r, u = aim(sc); worn = flesh.material_slots[0].material; bare = skin(flesh, DRESS[dress][3], True); held = box(); carton = bpy.data.objects.new('carton', None); sc.collection.objects.link(carton); full, tone = {}, {}
     for o in held: o.parent = carton; o.matrix_parent_inverse = Matrix()
+    brush = broom(); stick = bpy.data.objects.new('stick', None); sc.collection.objects.link(stick)
+    for o in brush: o.parent = stick; o.matrix_parent_inverse = Matrix()
     for key, view, kind, t in frames():
         rig.rotation_euler.z = math.radians(TURN[view]); pose(rig, kind, t); ground(rig, wears)
         for o in held: o.hide_render = kind != 'carry'
+        for o in brush: o.hide_render = kind != 'sweep'
+        if kind == 'sweep':
+            hands = [rig.matrix_world @ rig.pose.bones['hand_' + s].tail for s in 'lr']; turn = rig.matrix_world.to_3x3(); tip = rig.location + turn @ Vector((.28 * math.sin(math.tau * t), -.66, 0)); tip.z = .05
+            stick.location = tip; stick.rotation_mode = 'QUATERNION'; stick.rotation_quaternion = ((hands[0] + hands[1]) / 2 - tip).to_track_quat('Z', 'Y')
         if kind == 'carry': hands = [rig.matrix_world @ rig.pose.bones['hand_' + s].tail for s in 'lr']; f = rig.matrix_world.to_3x3() @ Vector((0, -1, 0)); carton.location = (hands[0] + hands[1]) / 2 + f * .07 + Vector((0, 0, .07)); carton.rotation_euler.z = math.radians(TURN[view])
-        paint(flesh, worn); head = head_at(rig, r, u); only([flesh] + wears + held, []); a = shot(sc, True); solid = a[:, :, 3] > .93; a[:, :, 3] = np.where(solid, a[:, :, 3], np.clip((a[:, :, 3] - .1) / .9, 0, 1)); full[key] = (a, head)
-        paint(flesh, bare); only([flesh], wears + held); tone[key] = (shot(sc, False), head)
+        paint(flesh, worn); head = head_at(rig, r, u); only([flesh] + wears + held + brush, []); a = shot(sc, True); solid = a[:, :, 3] > .93; a[:, :, 3] = np.where(solid, a[:, :, 3], np.clip((a[:, :, 3] - .1) / .9, 0, 1)); full[key] = (a, head)
+        paint(flesh, bare); only([flesh], wears + held + brush); tone[key] = (shot(sc, False), head)
     some = np.concatenate([a[a[:, :, 3] > .9][:, :3] for a, _ in tone.values()]); bright = some.sum(1); ref = some[bright >= np.quantile(bright, .8)].mean(0); print('SKIN', ref)
     sheet('crew_' + name, full); sheet('crew_' + name + '_skin', {k: (pale(a, ref), h) for k, (a, h) in tone.items()})
 

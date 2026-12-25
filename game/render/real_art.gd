@@ -31,14 +31,112 @@ static func condition(station: Dictionary, model) -> int:
 	return 2 if wear>=model.SERVICE_INTERVAL else 1 if wear>=model.SERVICE_INTERVAL*0.4 else 0
 
 ## Draws a machine's picture with its footprint's top corner at `top`. False when there is none, and the drawn sprite stands in.
-static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, view_size: Vector2i, footprint: Vector2i, zoom: float) -> bool:
+static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, view_size: Vector2i, footprint: Vector2i, zoom: float, step: int=-1) -> bool:
 	if not on: return false
 	var name: String="%s_%s%d" % [id,"b" if footprint.x!=footprint.y and view_size==Vector2i(footprint.y,footprint.x) else "a",level]
 	var rec: Dictionary=picture(name)
 	if rec.is_empty(): return false
 	var scale: float=0.5*zoom
-	canvas.draw_texture_rect(texture(name),Rect2(top-Vector2(rec.ax,rec.ay)*scale,Vector2(rec.w,rec.h)*scale),false)
+	var corner: Vector2=top-Vector2(rec.ax,rec.ay)*scale
+	if step<0 or not rec.has("work"):
+		canvas.draw_texture_rect(texture(name),Rect2(corner,Vector2(rec.w,rec.h)*scale),false)
+		return true
+	# While it works, the part where something moves comes from the strip beside the picture and the rest from the picture.
+	var hole:=Rect2(rec.work[0],rec.work[1],rec.work[2],rec.work[3])
+	var tex: Texture2D=texture(name)
+	var fine:=Vector2(tex.get_width()/float(rec.w),tex.get_height()/float(rec.h))
+	for part in [Rect2(0,0,rec.w,hole.position.y),Rect2(0,hole.end.y,rec.w,rec.h-hole.end.y),Rect2(0,hole.position.y,hole.position.x,hole.size.y),Rect2(hole.end.x,hole.position.y,rec.w-hole.end.x,hole.size.y)]:
+		if part.size.x>0.0 and part.size.y>0.0: canvas.draw_texture_rect_region(tex,Rect2(corner+part.position*scale,part.size*scale),Rect2(part.position*fine,part.size*fine))
+	var strip: Texture2D=texture(name+"_work")
+	var wide: float=strip.get_width()/float(rec.work[4])
+	canvas.draw_texture_rect_region(strip,Rect2(corner+hole.position*scale,hole.size*scale),Rect2(wide*(step%int(rec.work[4])),0,wide,strip.get_height()))
 	return true
+
+## Which moving picture a machine shows: -1 at rest. A cut, an assembly or a measurement follows the batch's own progress, also while
+## the shift is paused; a press, drill, welder, grinder or soldering iron repeats its stroke while the clock runs.
+const BY_PROGRESS=["m01","m50","m70"]
+static func work_step(id: String, progress: float, ms: int) -> int:
+	if progress<0.0: return -1
+	return clampi(int(progress*4.0),0,3) if id in BY_PROGRESS else (ms/140)%4
+
+## How far a machine's batch is, 0 to 1, or -1 when nobody works at it.
+static func progress(station: Dictionary, model) -> float:
+	var by: int=int(station.get("busy",-1))
+	if by<0 or by>=model.s.workers.size() or model.s.workers[by].task!="Processing" or int(model.s.workers[by].job)<0: return -1.0
+	var w: Dictionary=model.s.workers[by]
+	return clampf(1.0-float(w.remaining)/maxf(1.0,float(w.get("processing_total",model.processing_time(model.s.jobs[w.job])))),0.0,1.0)
+
+# --- the work leaves its marks ------------------------------------------------------------------------------------
+## What a batch looks like at its place in the route: 0 raw bar and sheet, 1 cut blanks, 2 half built, 3 finished, 4 packed.
+static func batch_stage(job: Dictionary) -> int:
+	if job.has("packed_at") or job.status in ["Ready to dispatch","Dispatched"]: return 4
+	var length: int=job.route.size() if job.has("route") else 3
+	var done: int=int(job.get("route_index",0)) if job.has("route") else int(job.stage)
+	return 0 if done<=0 else 4 if done>=length else clampi(1+int(2.0*done/length+0.01),1,3)
+
+static func batch(canvas: CanvasItem, point: Vector2, zoom: float, job: Dictionary, size: float=1.0) -> bool:
+	return machine(canvas,"work%d" % batch_stage(job),0,point-Vector2(0,15.5)*zoom*size,Vector2i.ONE,Vector2i.ONE,zoom*size)
+
+## Places for up to four batches on one tile, back to front.
+const SPOTS=[Vector2(0,-8),Vector2(-15,0),Vector2(15,0),Vector2(0,8)]
+
+## Walking polishes the concrete and carries dirt along: a soft mark on each tile, stronger the more steps it took.
+static func path(canvas: CanvasItem, model, iso: Callable, zoom: float) -> void:
+	var steps: Dictionary=model.s.get("footfall",{})
+	for tile in steps:
+		var used: float=1.0-exp(-float(steps[tile])/260.0)
+		if used<0.04: continue
+		var cell:=Vector2(int(str(tile).get_slice(",",0)),int(str(tile).get_slice(",",1)))
+		if not model.floor_has(Vector2i(cell)): continue
+		var p: Vector2=iso.call(cell)
+		var half:=Vector2(50,25)*zoom # wider than the tile, so neighbours run into one line
+		var mark: int=hash(cell)
+		var uv:=PackedVector2Array([Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)])
+		if mark&1: uv.reverse()
+		var turned:=PackedVector2Array()
+		for i in 4: turned.append(uv[(i+(mark>>1))%4])
+		canvas.draw_primitive(PackedVector2Array([p-Vector2(0,half.y),p+Vector2(half.x,0),p+Vector2(0,half.y),p-Vector2(half.x,0)]),PackedColorArray([Color(1,1,1,0.75*used)]),turned,texture("ground_path"))
+
+## Chips, offcuts and packing round a machine. They grow with its wear, so they are gone after it is serviced.
+const LITTER={0:[0,1,5,0],1:[2,3,5,4],2:[2,4,2,3]} # saw: chips and offcuts; assembly: card, ties and screws; inspection: paper and rags
+static func litter(canvas: CanvasItem, station: Dictionary, model, centre: Vector2, reach: Vector2, zoom: float) -> void:
+	var kinds: Array=LITTER.get(int(station.kind),[0,3,5,4])
+	var seed: int=hash([station.cell[0],station.cell[1],station.kind])
+	for i in mini(14,int(12.0*float(station.get("wear",0))/model.SERVICE_INTERVAL)):
+		var roll: int=hash([seed,i])
+		var angle: float=float(roll%628)/100.0
+		var out: float=0.82+float((roll>>10)%40)/100.0
+		var p: Vector2=centre+Vector2(cos(angle)*reach.x,sin(angle)*reach.y)*out*zoom
+		machine(canvas,"litter%d" % kinds[(roll>>18)%4],0,p-Vector2(0,15.5)*zoom,Vector2i.ONE,Vector2i.ONE,zoom)
+
+## Sun through the windows, on the floor where the hour puts it: low and long at the ends of the day, short and pale at noon.
+## The sun goes round the building, so one wall has the morning and the other the afternoon.
+static func sunlight(canvas: CanvasItem, start: Vector2, finish: Vector2, length: float, hour: float, zoom: float) -> void:
+	if hour<=6.0 or hour>=19.0: return
+	var right: bool=finish.x>start.x
+	if finish.y<start.y:
+		var held: Vector2=start
+		start=finish
+		finish=held
+		right=finish.x>start.x
+	var day: float=(hour-12.5)/6.5 # -1 at sunrise, 1 at sunset
+	var strength: float=clampf(0.75+(-day if right else day)*0.9,0.0,1.0)*(1.0-pow(absf(day),6.0))
+	if strength<=0.02: return
+	var along: Vector2=(finish-start)/length*0.5 # one metre
+	var into: Vector2=(Vector2(-31,15.5) if right else Vector2(31,15.5))*zoom*0.5
+	var height: float=maxf(0.35,1.5*(1.0-absf(day)*0.8)) # how high the sun stands, as a slope
+	var side: float=day*1.1
+	var colour: Color=Color("fff3d9").lerp(Color("ffb765"),absf(day))
+	colour.a=0.34*strength
+	for strip in int(ceil(length/PERIOD)):
+		if WALLS[(strip+(0 if right else 2))%WALLS.size()]=="back3": continue
+		var from: float=strip*PERIOD*2.0+2.6
+		if from+2.8>length*2.0: continue
+		var near: float=1.6/height
+		var far: float=3.1/height
+		var foot: Vector2=start+along*from
+		canvas.draw_primitive(PackedVector2Array([foot+into*near+along*side*near,foot+along*(2.8+side*near)+into*near,foot+along*(2.8+side*far)+into*far,foot+along*side*far+into*far]),
+			PackedColorArray([colour]),PackedVector2Array([Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]),texture("light_pane"))
 
 ## A rectangle of ground, in view tiles, covered with a repeating picture that lies still when the floor is moved.
 static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, origin: Vector2, zoom: float, period: float=GROUND) -> void:
@@ -46,17 +144,22 @@ static func ground(canvas: CanvasItem, id: String, from: Vector2, to: Vector2, o
 	canvas.draw_primitive(PackedVector2Array([axes*from,axes*Vector2(to.x,from.y),axes*to,axes*Vector2(from.x,to.y)]),PackedColorArray([Color.WHITE]),
 		PackedVector2Array([from/period,Vector2(to.x,from.y)/period,to/period,Vector2(from.x,to.y)/period]),texture(id)) # the canvas repeats its textures
 
+## The order of the different stretches of outer wall, so that the same one does not come twice in a row.
+const WALLS=["back","back3","back2","back4"]
+
 ## A wall from `start` to `finish` on screen, `length` tiles long: strips of the repeating picture, each cut at the wall's end.
 static func wall(canvas: CanvasItem, kind: String, start: Vector2, finish: Vector2, length: float, zoom: float) -> bool:
 	var right: bool=finish.x>start.x # along the view's x, else along its y
 	if finish.y<start.y: return wall(canvas,kind,finish,start,length,zoom)
-	var id: String="wall_%s_%s" % [kind,"x" if right else "y"]
-	var rec: Dictionary=picture(id)
-	if rec.is_empty(): return false
-	var tex: Texture2D=texture(id)
+	var axis: String="x" if right else "y"
+	if picture("wall_%s_%s" % [kind,axis]).is_empty(): return false
 	var scale: float=0.5*zoom
 	var done: float=0.0
 	while done<length-0.01:
+		var id: String="wall_%s_%s" % [WALLS[(roundi(done/PERIOD)+(0 if right else 2))%WALLS.size()] if kind=="back" else kind,axis]
+		if picture(id).is_empty(): id="wall_%s_%s" % [kind,axis]
+		var rec: Dictionary=picture(id)
+		var tex: Texture2D=texture(id)
 		var part: float=minf(PERIOD,length-done)/PERIOD
 		var foot: Vector2=start.lerp(finish,done/length)-Vector2(0,rec.above)*scale
 		var size:=Vector2(rec.w*part,rec.h)*scale
@@ -78,6 +181,8 @@ static func frame_name(task: String, moving: bool, heading: Vector2, ms: int) ->
 	var view: String="toward" if heading.y>0.0 else "away"
 	if task=="Carrying": return "%s_carry%d" % [view,(ms/STRIDE)%8 if moving else 0]
 	if moving: return "%s_walk%d" % [view,(ms/STRIDE)%8]
+	if task=="Cleaning": return "%s_sweep%d" % [view,(ms/300)%4]
+	if task=="Tired": return view+"_tired0"
 	if task in ["Processing","Coaching","Training","Mentoring"]: return "%s_work%d" % [view,(ms/420)%4]
 	return "front_stand0" if heading==Vector2.ZERO else view+"_stand0"
 
@@ -88,13 +193,15 @@ static func person(canvas: CanvasItem, foot: Vector2, zoom: float, dress: String
 	var sex: String="f" if cut in WOMEN else "m"
 	var body: String="crew_%s_%s" % [dress,sex]
 	var rec: Dictionary=picture(body)
-	if rec.is_empty() or not rec.frames.has(frame): return false
+	if rec.is_empty(): return false
+	if not rec.frames.has(frame): frame=frame.get_slice("_",0)+"_stand0"
+	if not rec.frames.has(frame): return false
 	var at: Array=rec.frames[frame]
 	var size: float=0.5*zoom/float(rec.sharp)
 	canvas.draw_set_transform(foot,0.0,Vector2(-size if mirror else size,size))
 	layer(canvas,body,frame,Vector2.ZERO,tint)
 	layer(canvas,body+"_skin",frame,Vector2.ZERO,colours.skin*tint)
-	var held: String=frame.get_slice("_",0)+("_work" if "work" in frame else "_stand")
+	var held: String=frame.get_slice("_",0)+("_stand" if "stand" in frame or "walk" in frame or "carry" in frame else "_work")
 	var head:=Vector2(at[6],at[7])
 	layer(canvas,"crew_hair",cut+"_"+held,head,colours.hair*tint,true)
 	var wears: Array=[] if look.ppe.is_empty() else ["ear_defenders","safety_glasses"].filter(func(item): return item in look.ppe)

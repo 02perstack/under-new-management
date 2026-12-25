@@ -10,10 +10,10 @@ Writes OUT_DIR/<id>_<a|b><level>.webp and its size and anchor in OUT_DIR/picture
 """
 import bpy, json, math, os, random, sys
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
-from real_machines import GLOWS, Kit, MODELS, STUFF
+from real_machines import GLOWS, Kit, MODELS, STEPS, STUFF, WORK
 SHARP = float(os.environ.get('REAL_SHARP', 4))          # picture pixels per pixel of the 2x sheet
 K = 31.0 / math.cos(math.radians(45)) * SHARP      # picture pixels per metre seen head on
 MARGIN = 0.6        # metres of room for the shadow
@@ -143,8 +143,11 @@ def shoot(sc, sid, footprint, side, level, out):
                 if name in GLOWS: n.b.inputs['Emission Color'].default_value = rgb(GLOWS[name][0]); n.b.inputs['Emission Strength'].default_value = GLOWS[name][1]
                 paints[name] = aged(n.m, level)
             return paints[name]
-        kit = Kit(stuff); MODELS[sid](kit); new = kit.made
-    else: bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'Art/Foundry/models', sid + '.glb')); new = list(bpy.context.selected_objects)
+        kit = Kit(stuff); MODELS[sid](kit); steps = []
+        if sid in WORK:   # the moving parts at rest, then at each step of the work
+            for t in [None, *range(STEPS.get(sid, 4))]: moving = Kit(stuff); WORK[sid](moving, t); steps.append(moving.made)
+        new = kit.made + [o for made in steps for o in made]
+    else: steps = []; bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, 'Art/Foundry/models', sid + '.glb')); new = list(bpy.context.selected_objects)
     top = bpy.data.objects.new('at', None); sc.collection.objects.link(top)
     for o in new:
         if o.animation_data: o.animation_data_clear()
@@ -155,7 +158,7 @@ def shoot(sc, sid, footprint, side, level, out):
                 if key not in paints: paints[key] = aged(slot.material, level)
                 slot.material = paints[key]
     top.rotation_euler.z = 0 if side == 'a' else math.pi / 2; bpy.context.view_layer.update()
-    pts = [o.matrix_world @ Vector(c) for o in new if made or o.type == 'MESH' for c in o.bound_box]
+    still = [o for o in new if not any(o in made for made in steps[1:])]; pts = [o.matrix_world @ Vector(c) for o in still if made or o.type == 'MESH' for c in o.bound_box]
     low, high = (Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max))
     fit = min(1.0, along * TILE / (high.x - low.x), deep * TILE / (high.y - low.y)); top.scale = (fit,) * 3   # as the 3D floor does
     mid = Vector((along * TILE / 2, -deep * TILE / 2, 0)); top.location = mid - Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, low.z)) * fit
@@ -170,8 +173,22 @@ def shoot(sc, sid, footprint, side, level, out):
     xs, ys = zip(*map(flat, box)); x0, y0 = math.floor(min(xs)), math.floor(min(ys)); w, h = math.ceil(max(xs)) - x0, math.ceil(max(ys)) - y0
     c = sc.camera; c.data.ortho_scale = max(w, h) / K; right, up, back = (c.matrix_world.to_3x3() @ Vector(a) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
     c.location = right * (x0 + w / 2) / K - up * (y0 + h / 2) / K + back * 100
-    name = '%s_%s%d' % (sid, side, level); finish(sc, w, h, os.path.join(out, name))
-    note(out, name, {'w': round(w / SHARP, 1), 'h': round(h / SHARP, 1), 'ax': round(-x0 / SHARP, 1), 'ay': round(-y0 / SHARP, 1)})
+    name = '%s_%s%d' % (sid, side, level); record = {'w': round(w / SHARP, 1), 'h': round(h / SHARP, 1), 'ax': round(-x0 / SHARP, 1), 'ay': round(-y0 / SHARP, 1)}
+
+    def only(n):
+        for i, objects in enumerate(steps):
+            for o in objects: o.hide_render = i != n
+    only(0); finish(sc, w, h, os.path.join(out, name))
+    if steps:   # only the part of the picture where something moves, one step beside the other
+        spots = [flat(o.matrix_world @ Vector(c)) for made in steps for o in made for c in o.bound_box]; gap = .06 * K; xs, ys = zip(*spots)
+        a, b = max(0, int(min(xs) - gap) - x0), max(0, int(min(ys) - gap) - y0); c, d = min(w, int(max(xs) + gap) - x0), min(h, int(max(ys) + gap) - y0); strip = np.zeros((d - b, (c - a) * (len(steps) - 1), 4), np.float32)
+        q = sc.render; q.use_border = True; q.use_crop_to_border = False; q.border_min_x, q.border_max_x, q.border_min_y, q.border_max_y = a / w, c / w, 1 - d / h, 1 - b / h
+        for n in range(1, len(steps)):
+            only(n); finish(sc, w, h, os.path.join(out, '_step')); i = bpy.data.images.load(os.path.join(out, '_step.webp'), check_existing=False); px = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(px)
+            strip[:, (n - 1) * (c - a):n * (c - a)] = px.reshape(h, w, 4)[h - d:h - b, a:c]; bpy.data.images.remove(i)
+        i = bpy.data.images.new('strip', strip.shape[1], strip.shape[0], alpha=True); i.pixels.foreach_set(strip.ravel()); i.file_format = 'WEBP'; i.filepath_raw = os.path.join(out, name + '_work.webp'); i.save(quality=88); os.remove(os.path.join(out, '_step.webp'))
+        record['work'] = [round(v / SHARP, 2) for v in (a, b, c - a, d - b)] + [len(steps) - 1]
+    note(out, name, record)
 
 
 def main():
@@ -180,7 +197,7 @@ def main():
     for sid in (sorted(k for k in sheet if k[0] == 'm') if ids == 'machines' else ids.split(',')):
         for side in os.environ.get('REAL_SIDES', 'ab'):
             for level in map(int, levels):
-                random.seed(sid); shoot(scene(hdri, int(rest[0]) if rest else 48), sid, sheet[sid]['footprint'], side, level, out)
+                random.seed(sid); shoot(scene(hdri, int(rest[0]) if rest else 48), sid, sheet.get(sid, {}).get('footprint', [1, 1]), side, level, out)
 
 
 main()

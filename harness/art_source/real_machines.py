@@ -11,8 +11,8 @@ FACES = {'top': Matrix(), 'front': Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0))), '
 # name: colour, metallic, roughness
 STUFF = {'orange': ('b03f0b', 0, .38), 'green': ('24523f', 0, .4), 'blue': ('183f6b', 0, .38), 'cream': ('cfc9b4', 0, .42), 'grey': ('4b5257', 0, .45), 'light': ('9aa1a3', 0, .45), 'dark': ('1d2023', 0, .5), 'cast': ('5b6063', .55, .55),
          'steel': ('b4b6b6', 1, .28), 'bright': ('d9dad8', 1, .14), 'black': ('141516', 0, .5), 'rubber': ('0e0e0f', 0, .85), 'brass': ('b8903c', 1, .3), 'copper': ('b5653a', 1, .3), 'red': ('b01812', 0, .35), 'yellow': ('d39a08', 0, .4),
-         'white': ('e6e6e0', 0, .4), 'wood': ('a77b4a', 0, .6), 'coolant': ('3f78a8', 0, .45), 'go': ('1d8a3c', 0, .35), 'carton': ('9a7547', 0, .85), 'tape': ('c7a873', 0, .3), 'strap': ('1c5fa8', 0, .4), 'card': ('a98556', 0, .85), 'screen': ('0a2630', 0, .1), 'mat': ('1c464e', 0, .8), 'shine': ('5f9fae', 0, .2), 'glow': ('fff6e4', 0, .5), 'stone': ('191b1d', 0, .16), 'board': ('0c5a35', 0, .3), 'leaf': ('256b3a', 0, .45), 'violet': ('4a3a78', 0, .4)}
-GLOWS = {'go': ('39e06a', .5), 'shine': ('8fd4e6', .18), 'glow': ('fff6e4', 3.0)}
+         'white': ('e6e6e0', 0, .4), 'wood': ('a77b4a', 0, .6), 'coolant': ('3f78a8', 0, .45), 'go': ('1d8a3c', 0, .35), 'carton': ('9a7547', 0, .85), 'tape': ('c7a873', 0, .3), 'strap': ('1c5fa8', 0, .4), 'card': ('a98556', 0, .85), 'screen': ('0a2630', 0, .1), 'mat': ('1c464e', 0, .8), 'shine': ('5f9fae', 0, .2), 'glow': ('fff6e4', 0, .5), 'stone': ('191b1d', 0, .16), 'board': ('0c5a35', 0, .3), 'leaf': ('256b3a', 0, .45), 'violet': ('4a3a78', 0, .4), 'spark': ('ffb347', 0, .5), 'arc': ('eaf4ff', 0, .5), 'foam': ('d8dcd9', 0, .9), 'film': ('b9cdd4', 0, .15)}
+GLOWS = {'go': ('39e06a', .5), 'shine': ('8fd4e6', .18), 'glow': ('fff6e4', 3.0), 'spark': ('ffa030', 14.0), 'arc': ('dcecff', 40.0)}
 
 
 class Kit:
@@ -20,6 +20,12 @@ class Kit:
 
     def on(s, face, x=0, y=0, z=0, turn=0, tilt=0):
         return Kit(s.material, s.m @ Matrix.Translation((x, y, z)) @ FACES[face].to_4x4() @ Matrix.Rotation(math.radians(tilt), 4, 'X') @ Matrix.Rotation(math.radians(turn), 4, 'Z'), s.made)
+
+    def swing(s, p, degrees):
+        """The same place turned around a line along x through p, as a hinged part moves."""
+        p = Vector(p); return Kit(s.material, s.m @ Matrix.Translation(p) @ Matrix.Rotation(math.radians(degrees), 4, 'X') @ Matrix.Translation(-p), s.made)
+
+    def shift(s, x, y, z): return Kit(s.material, s.m @ Matrix.Translation((x, y, z)), s.made)
 
     def keep(s, bm, mat, bevel=0.0, segments=3):
         if bevel:
@@ -127,6 +133,13 @@ class Kit:
             px, py, a, r = min(X, max(x, g.gauss((x + X) / 2, (X - x) / 4))), min(Y, max(y, g.gauss((y + Y) / 2, (Y - y) / 4))), g.uniform(0, 6.3), g.uniform(.003, .007); ax = Vector((math.cos(a), math.sin(a), g.uniform(-.1, .3)))
             s.tube([Vector((px, py, z + r)) + ax * .004 * t + Vector((-math.sin(a) * math.cos(t * 1.6), math.cos(a) * math.cos(t * 1.6), math.sin(t * 1.6))) * r for t in range(g.randint(4, 9))], .0011, g.choice(('bright', 'bright', 'steel', 'copper')))
 
+    def sparks(s, a, d, n, reach, seed):
+        """Bright streaks thrown from a along d, falling as they go."""
+        g = random.Random(seed); a, d = Vector(a), Vector(d).normalized()
+        for i in range(n):
+            v = (d + Vector((g.gauss(0, .28), g.gauss(0, .28), g.gauss(0, .28)))).normalized(); u = g.uniform(.05, 1) * reach; l = g.uniform(.02, .07); at = lambda q: a + v * q - Vector((0, 0, q * q * .9))
+            s.tube([at(u), at(u + l * .5), at(u + l)], g.uniform(.0008, .0018), 'spark')
+
     def dots(s, x, y, X, Y, step, r, mat='black', z=.0006):
         """A field of small round holes, as one part."""
         bm = bmesh.new()
@@ -203,19 +216,6 @@ def m01(k):
     k.box(-.96, -.17, .25, -.93, .17, .285, 'orange', .005); k.cyl((.30, .20, .93), (.54, .20, .93), .010, 'bright'); k.box(.40, -.03, .915, .425, .22, .945, 'cast', .006)
     # pivot, geared head, guard and blade; the blade turns in the y-z plane
     k.box(.02, .20, .835, .34, .34, .95, 'cast', .02); k.box(.03, .22, .93, .085, .33, 1.16, 'cast', .016); k.box(.275, .22, .93, .33, .33, 1.16, 'cast', .016); k.cyl((.0, .275, 1.105), (.36, .275, 1.105), .032, 'steel'); k.on('right', .36, .275, 1.105).cap(0, 0, .018)
-    h = k.on('right', .10, 0, 0)  # x is y, y is z, z is x
-    h.slab([(-.13, 1.10), (-.09, 1.02), (.06, 1.00), (.30, 1.04), (.33, 1.12), (.29, 1.23), (.14, 1.30), (-.06, 1.29), (-.13, 1.21)], .0, .15, 'orange', .02); h.slab([(-.09, 1.12), (-.06, 1.05), (.05, 1.035), (.20, 1.06), (.22, 1.14), (.12, 1.25), (-.04, 1.25), (-.09, 1.19)], .148, .166, 'grey', .008)
-    e = k.on('right', .266, 0, 0); [e.cap(y, z, .008) for y, z in ((-.07, 1.13), (-.045, 1.067), (.05, 1.052), (.185, 1.075), (.2, 1.14), (.11, 1.232), (-.03, 1.232))]; e.plate(.02, 1.10, .11, .07, '26 / 52 RPM', 2); e.cyl((-.03, 1.15, 0), (-.03, 1.15, .012), .02, 'brass'); e.cyl((-.03, 1.15, .012), (-.03, 1.15, .014), .013, 'screen')
-    cy, cz, n = -.015, 1.085, 80; b = k.on('right', .063, 0, 0); teeth = []
-    for i in range(n):
-        for t, q in ((0, .168), (.32, .181), (.42, .181), (.5, .168)): a = -math.tau * (i + t) / n; teeth.append((cy + q * math.cos(a), cz + q * math.sin(a)))
-    b.slab(teeth, 0, .004, 'steel', 0); b.cyl((cy, cz, -.012), (cy, cz, .036), .05, 'steel'); b.cyl((cy, cz, -.022), (cy, cz, -.010), .022, 'dark', n=6)
-    g = [(cy + .202 * math.cos(math.radians(a)), cz + .202 * math.sin(math.radians(a))) for a in range(-8, 199, 6)]; guard = k.on('right', .04, 0, 0); inner = [(cy + .15 * math.cos(math.radians(a)), cz + .15 * math.sin(math.radians(a))) for a in range(198, -9, -6)]
-    guard.slab(g + inner, -.004, .001, 'orange', .001); guard.slab(g + [(cy + .195 * (x - cy) / .202, cz + .195 * (y - cz) / .202) for x, y in g[::-1]], -.004, .06, 'orange', .001); 
-    left = k.on('left', .036, 0, 0); [left.cap(-(cy + .176 * math.cos(math.radians(a))), cz + .176 * math.sin(math.radians(a)), .006) for a in (10, 50, 90, 130, 170)]; left.warn(.015, 1.255, .032, '!')
-    k.motor((.18, .16, 1.275), (0, .5, .86), .088, .30, 'grey'); k.box(.262, .20, 1.36, .325, .30, 1.46, 'grey', .008); k.on('right', .325, .25, 1.41).bolts(-.036, -.036, .036, .036, 2, 2, .004)
-    # pull-down arm with its trigger grip
-    k.tube([(.17, -.09, 1.25), (.17, -.20, 1.33), (.17, -.36, 1.40), (.17, -.47, 1.41)], .013, 'bright'); k.cyl((.17, -.40, 1.405), (.17, -.53, 1.413), .020, 'black'); [k.cyl((.17, -.415 - i * .013, 1.406 + i * .0008), (.17, -.419 - i * .013, 1.406 + i * .0008), .0218, 'black', n=24, bevel=.0008) for i in range(8)]; k.cyl((.17, -.532, 1.413), (.17, -.545, 1.414), .012, 'go')
     # control box on its arm
     k.tube([(.50, .30, .80), (.50, .30, 1.10), (.50, .16, 1.22), (.50, -.02, 1.24)], .021, 'grey'); k.box(.455, .255, .76, .545, .345, .785, 'grey', .004); k.on('top', .5, .3, .785).bolts(-.032, -.032, .032, .032, 2, 2, .006, 'bolt')
     c = k.on('front', .50, -.03, 1.26, tilt=-22); c.box(-.115, -.15, -.09, .115, .15, 0, 'light', .01); c.box(-.103, -.138, -.001, .103, .138, .003, 'dark', .003); c.box(-.075, .035, .002, .075, .118, .006, 'black', .003); c.box(-.066, .043, .005, .066, .110, .0066, 'screen', 0)
@@ -224,7 +224,6 @@ def m01(k):
     c.stop(.062, -.075, .023); c.cyl((-.05, -.08, .002), (-.05, -.08, .016), .019, 'black', n=28); c.box(-.052, -.08, .015, -.048, -.063, .018, 'white', 0); c.bolts(-.094, -.129, .094, .129, 2, 2, .004)
     # hoses, cable and coolant nozzles
     k.tube([(.30, .33, .76), (.34, .41, .95), (.30, .42, 1.20), (.27, .31, 1.38)], .010, 'rubber'); k.tube([(.38, .33, .76), (.42, .39, .98), (.47, .33, 1.05)], .008, 'rubber'); k.tube([(.24, .33, .76), (.20, .43, 1.0), (.10, .38, 1.28), (.09, .12, 1.32)], .007, 'coolant')
-    for y in (.10, -.10): p = [(.09, y * .9, 1.31), (.02, y * 1.25, 1.27), (.005, y * 1.35, 1.12), (.04, y * .95, 1.00)]; k.tube(p, .0075, 'coolant'); [k.cyl(Vector(p[1]).lerp(p[2], i / 6) - Vector((0, 0, .002)), Vector(p[1]).lerp(p[2], i / 6) + Vector((0, 0, .002)), .0105, 'coolant', n=20, bevel=.001) for i in range(7)]; k.cyl(p[3], Vector(p[3]) + Vector((.012, -y * .12, -.022)), .008, 'brass', r2=.004, n=16)
     k.tube([(-.42, .335, .20), (-.47, .42, .10), (-.52, .46, .012), (-.62, .47, .010)], .011, 'rubber'); k.cyl((-.42, .325, .20), (-.42, .355, .20), .018, 'black', n=20)
     # finished pieces in a tray and a rag over the edge
     k.box(.36, -.40, .802, .55, -.08, .808, 'coolant', .003); [k.box(*a, 'coolant', .003) for a in ((.36, -.40, .802, .365, -.08, .86), (.545, -.40, .802, .55, -.08, .86), (.36, -.40, .802, .55, -.395, .86), (.36, -.085, .802, .55, -.08, .86))]
@@ -255,14 +254,10 @@ def m50(k):
     for i in range(12): k.on('top', 0, 0, 1.112).bin(-.90 + i * .151, .19, .138, .15, .085, ('coolant', 'coolant', 'yellow', 'red')[i // 3 % 4], ('steel', 'brass', 'bright', 'copper')[i % 4], i)
     k.vice(-.76, -.30, .90, .14); k.box(-.50, -.36, .90, .24, .06, .906, 'mat', .003)
     # gearbox half built, its cover and the fasteners laid out
-    k.box(-.30, -.21, .906, -.04, -.03, .922, 'cast', .004); k.box(-.28, -.195, .922, -.06, -.045, 1.02, 'cast', .012); t = k.on('top', 0, 0, 1.02); t.box(-.268, -.183, -.001, -.072, -.057, .0008, 'black', 0); t.bolts(-.271, -.186, -.069, -.054, 3, 2, .005)
-    for x, r, m in ((-.215, .046, 'bright'), (-.125, .040, 'brass')):
-        n = 26; t.slab([(x + (r if j % 4 in (1, 2) else r * .88) * math.cos(math.tau * j / (4 * n)), -.12 + (r if j % 4 in (1, 2) else r * .88) * math.sin(math.tau * j / (4 * n))) for j in range(4 * n)], .002, .014, m, 0); t.cyl((x, -.12, .0), (x, -.12, .05), .011, 'bright')
-    k.box(.02, -.22, .906, .20, -.06, .916, 'cast', .004); c = k.on('top', 0, 0, .916); c.bolts(.032, -.208, .188, -.072, 3, 2, .004); c.cyl((.075, -.14, 0), (.075, -.14, .008), .024, 'steel'); c.cyl((.15, -.14, 0), (.15, -.14, .008), .020, 'steel')
     k.on('top', 0, 0, .906).box(-.46, -.33, 0, -.34, -.24, .004, 'black', .002); [k.cyl((-.44 + .022 * i, -.31 + .028 * j, .910), (-.44 + .022 * i, -.31 + .028 * j, .924), .0055, 'bright', n=6) for i in range(5) for j in range(3)]
     # torque driver on its balancer, tablet and coffee
-    k.cyl((.12, .02, 1.90), (.12, .02, 1.83), .006, 'steel'); k.cyl((.10, .02, 1.78), (.14, .02, 1.78), .05, 'yellow'); k.tube([(.12, .02, 1.73), (.12, .02, 1.45)], .0022, 'steel'); k.cyl((.12, .02, 1.45), (.12, .02, 1.28), .021, 'blue', bevel=.005); k.cyl((.12, .02, 1.28), (.12, .02, 1.23), .015, 'dark'); k.cyl((.12, .02, 1.23), (.12, .02, 1.19), .006, 'bright')
-    k.tube([(.12, .02, 1.45), (.16, .06, 1.55), (.17, .20, 1.75), (.14, .25, 1.92)], .005, 'red'); k.monitor(.55, .16, 1.10, .34, .21); k.box(.53, .15, .90, .57, .19, 1.02, 'dark', .004); k.box(.44, .08, .90, .66, .24, .908, 'dark', .004)
+    k.cyl((.12, .02, 1.90), (.12, .02, 1.83), .006, 'steel'); k.cyl((.10, .02, 1.78), (.14, .02, 1.78), .05, 'yellow')
+    k.monitor(.55, .16, 1.10, .34, .21); k.box(.53, .15, .90, .57, .19, 1.02, 'dark', .004); k.box(.44, .08, .90, .66, .24, .908, 'dark', .004)
     k.spin([(0, .004), (.032, .004), (.036, .09), (.040, .09), (.035, 0), (0, 0)], (.84, -.20, .90), (0, 0, 1), 'white'); k.cyl((.84, -.20, .97), (.84, -.20, .972), .036, 'wood', bevel=0)
 
 
@@ -271,7 +266,7 @@ def m70(k):
     bench(k, 1.6, .74, .80, 'light', 'cream', .03); k.drawers(-.74, -.33, -.30, .28, .20, .77, 5, 'cream'); k.box(.0, -.24, .25, .72, .28, .268, 'light', .003); k.box(.10, -.18, .27, .36, .12, .42, 'dark', .008); k.box(.42, -.16, .27, .66, .14, .46, 'wood', .006); k.on('front', .54, -.16, .37).box(-.05, -.01, 0, .05, .02, .012, 'bright', .004)
     k.box(-.40, -.31, .80, .36, .19, .815, 'rubber', .004); k.box(-.42, -.33, .815, .38, .21, .925, 'stone', .006); t = k.on('top', 0, 0, .925)
     # height gauge
-    k.box(.02, .00, .925, .14, .12, .955, 'bright', .008); k.box(.065, .055, .955, .095, .068, 1.42, 'bright', .002); k.on('front', .08, .055, 0).dots(.0, .97, .001, 1.40, .010, .0016, 'black', .0008); k.box(.045, .035, 1.10, .115, .085, 1.19, 'dark', .006); q = k.on('front', .08, .035, 1.145); q.box(-.028, -.012, 0, .028, .026, .003, 'screen', 0); q.text('48.02', 0, .008, .017, 'go', .0036); [q.button(x, -.03, 'yellow', .005) for x in (-.018, .0, .018)]; k.box(-.05, .04, 1.105, .046, .055, 1.122, 'bright', .002); k.slab([(-.05, .04), (-.085, .047), (-.05, .055)], 1.105, 1.112, 'brass', .001); k.box(.055, .045, 1.42, .105, .08, 1.435, 'dark', .003)
+    k.box(.02, .00, .925, .14, .12, .955, 'bright', .008); k.box(.065, .055, .955, .095, .068, 1.42, 'bright', .002); k.on('front', .08, .055, 0).dots(.0, .97, .001, 1.40, .010, .0016, 'black', .0008); k.box(.055, .045, 1.42, .105, .08, 1.435, 'dark', .003)
     # the part under test on two vee blocks
     for x in (-.30, -.12): k.on('right', x, -.02, .925).slab([(-.035, 0), (.035, 0), (.035, .05), (.022, .05), (0, .025), (-.022, .05), (-.035, .05)], 0, .035, 'steel', .002)
     k.cyl((-.34, -.02, .972), (-.04, -.02, .972), .017, 'bright'); k.cyl((-.25, -.02, .972), (-.13, -.02, .972), .026, 'bright'); k.cyl((-.235, -.02, .972), (-.225, -.02, .972), .0268, 'black', bevel=0)
@@ -298,17 +293,17 @@ def m13(k):
         for y in (-.44, .54): k.on('top', x, y, .10).bolt(0, 0, .016)
     k.box(-.36, -.44, .92, .36, .05, .985, 'cast', .006); [k.box(-.361, y, .974, .361, y + .018, .9865, 'black', 0) for y in (-.36, -.20, -.04)]
     # crank, ram and slide
-    k.box(-.33, -.47, 1.56, -.20, -.30, 2.08, 'cast', .012); k.box(.20, -.47, 1.56, .33, -.30, 2.08, 'cast', .012); k.box(-.19, -.50, 1.36, .19, -.30, 1.86, 'steel', .008); f = k.on('front', 0, -.50, 0); f.bolts(-.16, 1.40, .16, 1.60, 3, 2, .010); f.plate(-.10, 1.68, .20, .12, '40 TONNE'); f.cyl((0, 1.98, -.06), (0, 1.98, .02), .115, 'cast', bevel=.01); f.cyl((0, 1.98, .02), (0, 1.98, .05), .055, 'steel'); f.bolts(-.075, 1.905, .075, 2.055, 2, 2, .009)
+    k.box(-.33, -.47, 1.56, -.20, -.30, 2.08, 'cast', .012); k.box(.20, -.47, 1.56, .33, -.30, 2.08, 'cast', .012)
+    f = k.on('front', 0, -.50, 0); f.cyl((0, 1.98, -.06), (0, 1.98, .02), .115, 'cast', bevel=.01); f.cyl((0, 1.98, .02), (0, 1.98, .05), .055, 'steel'); f.bolts(-.075, 1.905, .075, 2.055, 2, 2, .009)
     for x in (-.265, .265): f.on('top', 0, 0, .03).bolts(x, 1.62, x, 2.02, 1, 5, .009)
     # die set and strip
-    k.box(-.22, -.38, .985, .22, -.06, 1.025, 'steel', .004); k.box(-.13, -.30, 1.025, .13, -.12, 1.07, 'dark', .003); k.box(-.21, -.37, 1.29, .21, -.07, 1.33, 'steel', .004); k.box(-.05, -.27, 1.14, .05, -.15, 1.29, 'dark', .003); k.cyl((0, -.21, 1.33), (0, -.21, 1.37), .03, 'steel'); k.cyl((0, -.21, 1.09), (0, -.21, 1.14), .026, 'bright')
+    k.box(-.22, -.38, .985, .22, -.06, 1.025, 'steel', .004); k.box(-.13, -.30, 1.025, .13, -.12, 1.07, 'dark', .003);
     for x in (-.18, .18): k.cyl((x, -.10, 1.02), (x, -.10, 1.30), .017, 'bright'); k.cyl((x, -.10, 1.20), (x, -.10, 1.29), .027, 'brass'); k.on('top', x, -.33, 1.025).bolt(0, 0, .013)
     k.box(-.88, -.255, 1.072, .52, -.165, 1.0745, 'bright', 0); s = k.on('top', 0, 0, 1.0745); [s.cyl((.12 + .075 * i, -.21, 0), (.12 + .075 * i, -.21, .0006), .025, 'black', bevel=0) for i in range(6)]
     # roll feed on the left with the coil end
     k.box(-.80, -.34, .70, -.52, -.08, .98, 'grey', .010); k.box(-.80, -.34, 1.16, -.52, -.08, 1.24, 'grey', .010); [k.box(a, b, .98, a + .03, b + .03, 1.16, 'grey', .003) for a in (-.80, -.55) for b in (-.34, -.11)]; [k.cyl((x, -.30, z), (x, -.12, z), .036, 'steel') for x in (-.72, -.61) for z in (1.035, 1.112)]; k.box(-.74, -.28, .10, -.58, -.14, .70, 'grey', .008); k.box(-.80, -.36, .0, -.52, -.06, .10, 'dark', .008); q = k.on('front', -.66, -.34, .84); q.box(-.10, -.09, 0, .10, .09, .012, 'dark', .004); q.box(-.07, .02, .011, .07, .07, .013, 'screen', 0); q.text('FEED 60', 0, .045, .024, 'go', .0138); [q.button(-.05 + .05 * i, -.04, m, .010) for i, m in enumerate(('go', 'white', 'red'))]
     # flywheel, belt, motor, guard
-    r = k.on('right', .40, 0, 0); r.spin([(0, .05), (.07, .05), (.07, .02), (.26, .02), (.26, 0), (.34, 0), (.34, .11), (.26, .11), (.26, .09), (.07, .09), (.07, .12), (0, .12)], (.10, 1.80, .02), (0, 0, 1), 'cast', 64); [r.cyl((.10 + .165 * math.cos(a), 1.80 + .165 * math.sin(a), .105), (.10 + .165 * math.cos(a), 1.80 + .165 * math.sin(a), .112), .045, 'black', bevel=0) for a in [math.tau * i / 6 for i in range(6)]]; r.cyl((.10, 1.80, .13), (.10, 1.80, .17), .035, 'red', bevel=.006)
-    r.tube([(.10, 2.145, .075), (.30, 2.36, .075), (.37, 2.36, .075)], .013, 'rubber', False); k.motor((.34, .34, 2.32), (-1, 0, 0), .11, .46, 'blue'); k.cyl((.36, .34, 2.32), (.52, .34, 2.32), .06, 'cast'); k.box(-.10, .22, 2.22, .30, .46, 2.25, 'grey', .004)
+    r = k.on('right', .40, 0, 0); r.tube([(.10, 2.145, .075), (.30, 2.36, .075), (.37, 2.36, .075)], .013, 'rubber', False); k.motor((.34, .34, 2.32), (-1, 0, 0), .11, .46, 'blue'); k.cyl((.36, .34, 2.32), (.52, .34, 2.32), .06, 'cast'); k.box(-.10, .22, 2.22, .30, .46, 2.25, 'grey', .004)
     # electrics, light curtain, two-hand control, chute and bin
     e = k.on('right', .40, 0, 0); e.box(.06, .46, 0, .46, 1.16, .17, 'light', .010); d = k.on('right', .57, 0, 0); d.door(.08, .48, .44, 1.14, 'light'); d.warn(.26, .98, .07, '!'); d.plate(.12, .54, .16, .09, 'CLUTCH')
     for x in (-.385, .385): k.box(x - .02, -.60, .98, x + .02, -.55, 1.44, 'yellow', .005); k.on('front', x, -.60, 0).box(-.010, 1.0, 0, .010, 1.42, .001, 'black', 0); k.box(x - .015, -.56, 1.05, x + .015, -.42, 1.08, 'grey', .003)
@@ -328,10 +323,7 @@ def m26(k):
     k.box(-.10, -.26, .945, .10, -.02, .975, 'cast', .006); k.box(-.09, -.075, .975, .09, -.04, 1.03, 'cast', .006); k.box(-.09, -.20, .975, .09, -.165, 1.03, 'cast', .006); k.box(-.06, -.165, .985, .06, -.075, 1.045, 'bright', .003); [k.on('top', x, -.12, 1.045).cyl((0, 0, 0), (0, 0, .0006), .009, 'black', bevel=0) for x in (-.038, .038)]; k.screws((0, -.40, .998), (0, -.20, .998), .010); k.cyl((-.06, -.40, .998), (.06, -.40, .998), .005, 'bright'); k.swarf(-.20, -.34, .20, .02, .947, 110, 8); k.swarf(-.08, -.18, .08, -.05, 1.046, 22, 9)
     # head: casting, belt cover, motor, quill, chuck and drill
     k.on('right', -.135, 0, 0).slab([(-.27, 1.36), (-.10, 1.32), (.24, 1.36), (.26, 1.44), (.26, 1.66), (.20, 1.70), (-.24, 1.70), (-.29, 1.64)], 0, .27, 'blue', .022); k.slab([(-.13, -.30), (.13, -.30), (.17, -.20), (.15, .22), (.09, .36), (-.09, .36), (-.15, .22), (-.17, -.20)], 1.70, 1.80, 'cream', .018); k.on('top', 0, 0, 1.80).bolts(-.08, -.20, .08, .24, 2, 2, .008); k.motor((0, .31, 1.68), (0, 0, -1), .082, .28, 'grey')
-    k.cyl((0, -.12, 1.33), (0, -.12, 1.25), .036, 'bright'); k.cyl((0, -.12, 1.26), (0, -.12, 1.235), .028, 'dark'); k.spin([(0, 0), (.027, 0), (.030, -.02), (.030, -.045), (.016, -.072), (0, -.072)], (0, -.12, 1.235), (0, 0, 1), 'steel'); [k.on('front', .030 * math.sin(a), -.12 - .030 * math.cos(a), 1.205).cyl((0, 0, -.004), (0, 0, .002), .004, 'black', n=10, bevel=0) for a in (0, 1.0, -1.0)]; k.screws((0, -.12, 1.165), (0, -.12, 1.055), .0075, 'bright', 12)
     f = k.on('front', 0, -.285, 0); f.plate(-.10, 1.55, .12, .07, 'DRILL + TAP'); f.button(.055, 1.60, 'go'); f.button(.095, 1.60, 'red'); f.cyl((.075, 1.54, 0), (.075, 1.54, .014), .015, 'black', n=24); f.warn(-.08, 1.47, .045, '!'); f.box(-.01, 1.41, 0, .10, 1.50, .004, 'white', .001); [f.box(0, 1.42 + i * .018, .004, .09, 1.424 + i * .018, .0045, 'dark', 0) for i in range(4)]
-    r = k.on('right', .135, -.09, 1.46); r.cyl((0, 0, 0), (0, 0, .05), .045, 'bright')
-    for a in (.5, .5 + math.tau / 3, .5 + 2 * math.tau / 3): e = Vector((math.cos(a), math.sin(a), 0)); r.cyl(e * .03 + Vector((0, 0, .035)), e * .20 + Vector((0, 0, .065)), .008, 'bright'); r.spin([(0, -.022), (.013, -.016), (.018, 0), (.013, .016), (0, .022)], e * .205 + Vector((0, 0, .066)), (0, 0, 1), 'black', 24)
     k.on('left', -.135, -.02, 1.52).stop(0, 0, .024); k.on('left', -.135, .12, 1.52).plate(-.06, -.05, .12, .09, 'SPEEDS'); k.tube([(.06, .22, 1.40), (.13, .0, 1.30), (.09, -.08, 1.20), (.02, -.10, 1.10)], .007, 'coolant'); k.cyl((.03, -.095, 1.115), (.012, -.105, 1.085), .008, 'brass', r2=.003)
     k.tube([(-.05, .33, 1.42), (-.16, .37, 1.0), (-.18, .36, .3), (-.24, .38, .012), (-.40, .38, .012)], .009, 'rubber')
     # tapping arm folded on the column and a small stand of taps
@@ -345,8 +337,7 @@ def m33(k):
     r = k.on('right', .26, 0, 0); r.door(-.06, .74, .36, 1.54, 'blue'); r.vent(-.03, .18, .33, .60, 13); r.warn(.15, 1.40, .09, '!'); r.plate(.05, .86, .20, .12, '75 kVA'); f = k.on('front', 0, -.10, 0); f.vent(-.18, .16, .18, .46, 9)
     # arms, holders, tips and cylinder
     k.box(-.10, -.18, .80, .10, -.09, .98, 'cast', .012); k.cyl((0, -.16, .89), (0, -.44, .89), .036, 'copper'); k.cyl((0, -.41, .86), (0, -.41, 1.00), .024, 'copper'); k.cyl((0, -.41, 1.00), (0, -.41, 1.035), .016, 'copper', r2=.007); k.box(-.045, -.445, .855, .045, -.375, .925, 'copper', .008); [k.on('front', x, -.445, .89).cap(0, 0, .007) for x in (-.028, .028)]
-    k.box(-.12, -.46, 1.30, .12, -.09, 1.42, 'blue', .016); k.cyl((0, -.41, 1.42), (0, -.41, 1.68), .062, 'light', bevel=.006); [k.cyl((.052 * a, -.41 + .052 * b, 1.42), (.052 * a, -.41 + .052 * b, 1.70), .007, 'bright', n=14) for a in (-1, 1) for b in (-1, 1)]; k.box(-.068, -.478, 1.68, .068, -.342, 1.71, 'dark', .005); k.cyl((0, -.41, 1.30), (0, -.41, 1.15), .025, 'bright'); k.cyl((0, -.41, 1.17), (0, -.41, 1.07), .024, 'copper'); k.cyl((0, -.41, 1.07), (0, -.41, 1.04), .016, 'copper', r2=.007)
-    for i in range(6): k.tube([(-.03 + .012 * i, -.12, 1.08), (-.03 + .012 * i, -.22, 1.02 - .01 * (i % 2)), (-.03 + .012 * i, -.30, 1.10), (-.03 + .012 * i, -.385, 1.12)], .005, 'copper')
+    k.box(-.12, -.46, 1.30, .12, -.09, 1.42, 'blue', .016); k.cyl((0, -.41, 1.42), (0, -.41, 1.68), .062, 'light', bevel=.006); [k.cyl((.052 * a, -.41 + .052 * b, 1.42), (.052 * a, -.41 + .052 * b, 1.70), .007, 'bright', n=14) for a in (-1, 1) for b in (-1, 1)]; k.box(-.068, -.478, 1.68, .068, -.342, 1.71, 'dark', .005)
     for x, z, m in ((-.05, .86, 'coolant'), (.05, .86, 'red'), (-.05, 1.12, 'coolant'), (.05, 1.12, 'red')): k.tube([(x, -.40, z), (x * 2.6, -.36, z - .06), (x * 3.2, -.22, z - .03), (x * 3, -.10, z - .12)], .0065, m); k.cyl((x * .4, -.405, z), (x, -.40, z), .0085, 'brass', n=6)
     # weld timer
     p = k.on('front', .0, -.10, 1.525); p.box(-.21, -.075, 0, .21, .075, .012, 'dark', .005); p.box(-.19, -.02, .011, -.05, .055, .013, 'screen', 0); p.text('8.4 kA', -.12, .032, .026, 'go', .0138); p.text('12 CYC', -.12, 0, .020, 'go', .0138); [p.button(-.01 + .042 * i, .03, m, .011) for i, m in enumerate(('go', 'white', 'yellow'))]; p.stop(.165, -.005, .024); [p.cyl((-.01 + .045 * i, -.035, .012), (-.01 + .045 * i, -.035, .024), .013, 'black', n=24) for i in range(3)]
@@ -395,8 +386,8 @@ def m62(k):
         t.box(w * .35, d * .35, 0, w * .62, d * .72, .004, 'black', .0006); [t.box(w * .35 + i * w * .027, d * .32, 0, w * .35 + i * w * .027 + .0014, d * .75, .0014, 'bright', 0) for i in range(11)]; [t.cyl((w * .8, d * (.25 + .2 * i), 0), (w * .8, d * (.25 + .2 * i), .014), .006, 'blue' if i else 'black', n=20, bevel=.001) for i in range(3)]; t.box(.004, d * .3, 0, .018, d * .7, .012, 'white', .001)
     board(-.08, -.19, .16, .12, 1); [board(-.68 + .19 * i, -.30, .15, .11, 2 + i) for i in range(2)]; board(.22, -.31, .15, .11, 9)
     # soldering station, iron, tip cleaner, fume arm, tools, scope
-    k.box(.36, -.02, .784, .52, .11, .90, 'dark', .008); q = k.on('front', .44, -.02, .85); q.box(-.06, -.005, 0, .02, .035, .001, 'screen', 0); q.text('350', -.02, .015, .028, 'red', .0014); q.cyl((.05, .015, 0), (.05, .015, .014), .015, 'light', n=24); q.button(-.04, -.035, 'go', .007); k.spin([(0, 0), (.045, 0), (.045, .012), (.03, .014), (.018, .06), (.014, .06), (.024, .012), (0, .012)], (.62, -.06, .784), (0, 0, 1), 'dark'); k.cyl((.62, -.06, .80), (.60, -.13, .90), .010, 'blue'); k.tube([(.60, -.13, .90), (.60, -.22, .86), (.52, -.14, .79), (.46, -.03, .80)], .004, 'rubber'); k.cyl((.70, .02, .784), (.70, .02, .81), .032, 'bright'); k.cyl((.70, .02, .806), (.70, .02, .812), .027, 'brass', bevel=0); k.swarf(.68, .0, .72, .04, .811, 14, 2)
-    k.tube([(.78, .30, 1.10), (.74, .22, 1.30), (.60, .02, 1.26), (.52, -.12, 1.08)], .024, 'dark'); k.spin([(.024, .04), (.065, 0), (.069, 0), (.027, .045)], (.51, -.135, 1.045), (.1, .15, 1), 'dark'); k.box(-.40, -.02, .784, -.14, .13, .93, 'light', .008); s = k.on('front', -.27, -.02, .857); s.box(-.12, -.055, 0, .02, .06, .001, 'screen', 0); s.tube([(-.115 + .0065 * i, .005 + .035 * math.sin(i * .9), .0016) for i in range(20)], .0012, 'go'); [s.cyl((.05 + .035 * (i % 2), .04 - .03 * (i // 2), 0), (.05 + .035 * (i % 2), .04 - .03 * (i // 2), .010), .009, 'dark', n=18) for i in range(6)]
+    k.box(.36, -.02, .784, .52, .11, .90, 'dark', .008); q = k.on('front', .44, -.02, .85); q.box(-.06, -.005, 0, .02, .035, .001, 'screen', 0); q.text('350', -.02, .015, .028, 'red', .0014); q.cyl((.05, .015, 0), (.05, .015, .014), .015, 'light', n=24); q.button(-.04, -.035, 'go', .007); k.spin([(0, 0), (.045, 0), (.045, .012), (.03, .014), (.018, .06), (.014, .06), (.024, .012), (0, .012)], (.62, -.06, .784), (0, 0, 1), 'dark'); k.cyl((.70, .02, .784), (.70, .02, .81), .032, 'bright'); k.cyl((.70, .02, .806), (.70, .02, .812), .027, 'brass', bevel=0); k.swarf(.68, .0, .72, .04, .811, 14, 2)
+    k.tube([(.78, .30, 1.10), (.74, .22, 1.30), (.60, .02, 1.26), (.52, -.12, 1.08)], .024, 'dark'); k.spin([(.024, .04), (.065, 0), (.069, 0), (.027, .045)], (.51, -.135, 1.045), (.1, .15, 1), 'dark'); k.box(-.40, -.02, .784, -.14, .13, .93, 'light', .008); s = k.on('front', -.27, -.02, .857); s.box(-.12, -.055, 0, .02, .06, .001, 'screen', 0); [s.cyl((.05 + .035 * (i % 2), .04 - .03 * (i // 2), 0), (.05 + .035 * (i % 2), .04 - .03 * (i // 2), .010), .009, 'dark', n=18) for i in range(6)]
     for i, (m, l) in enumerate((('red', .13), ('yellow', .12), ('blue', .11))): k.cyl((-.32 + .03 * i, -.18, .791), (-.32 + .03 * i, -.18 - l * .45, .791), .007, m, n=14); k.cyl((-.32 + .03 * i, -.18, .791), (-.32 + .03 * i, -.18 + l * .5, .791), .002, 'bright', n=10)
     k.on('front', .60, -.36, .765).button(0, 0, 'yellow', .010); k.tube([(.60, -.375, .765), (.62, -.40, .70), (.68, -.37, .74), (.70, -.30, .786), (.74, -.24, .788)], .003, 'blue'); k.box(.0, -.2, .27, .30, .16, .44, 'black', .005); k.box(.36, -.2, .27, .66, .16, .40, 'blue', .005)
 
@@ -435,4 +426,157 @@ def stack3(k): stack(k, 3)
 def stack4(k): stack(k, 4)
 
 
-MODELS = {name: f for name, f in globals().items() if name[0] == 'm' and name[1:].isdigit() or name[:5] == 'stack' and name[5:].isdigit()}
+def tote(k, x, y, w, d, h, mat):
+    """Open stacking box with a rim, ribs and a label holder."""
+    k.box(x, y, 0, x + w, y + d, .008, mat, .003)
+    for a in ((x, y, x + w, y + .008), (x, y + d - .008, x + w, y + d), (x, y, x + .008, y + d), (x + w - .008, y, x + w, y + d)): k.box(a[0], a[1], 0, a[2], a[3], h, mat, .002)
+    for a in ((x - .012, y - .012, x + w + .012, y + .004), (x - .012, y + d - .004, x + w + .012, y + d + .012), (x - .012, y, x + .004, y + d), (x + w - .004, y, x + w + .012, y + d)): k.box(a[0], a[1], h - .022, a[2], a[3], h, mat, .004)
+    for i in range(1, 6): k.box(x + w * i / 6 - .004, y - .007, .02, x + w * i / 6 + .004, y, h - .02, mat, .001)
+    k.box(x + w * .3, y - .010, h * .3, x + w * .7, y - .006, h * .7, 'white', 0); [k.box(x + w * .33 + i * .014, y - .0106, h * .38, x + w * .33 + i * .014 + .005, y - .0099, h * .6, 'black', 0) for i in range(int(w * .3 / .014))]
+
+
+def dolly(k):
+    """The low trolley under a batch, so that every batch stands on the floor in the same way."""
+    k.box(-.46, -.34, .115, .46, .34, .14, 'grey', .006)
+    for x in (-.38, .38):
+        for y in (-.26, .26): k.cyl((x, y - .014, .05), (x, y + .014, .05), .05, 'rubber', bevel=.006); k.box(x - .03, y - .022, .05, x + .03, y + .022, .117, 'steel', .003)
+    return k.shift(0, 0, .14)
+
+
+def unit(k, x, y, stage):
+    """One enclosure: 0 folded case, 1 with its plate and parts, 2 closed with door, label and lamp."""
+    w, d, h = .24, .17, .20; m = 'light' if stage < 2 else 'cream'
+    k.box(x, y + d - .004, 0, x + w, y + d, h, m, .001); k.box(x, y, 0, x + w, y + d, .004, m, .001); [k.box(a, y, 0, a + .004, y + d, h, m, .001) for a in (x, x + w - .004)]; k.box(x, y, h - .004, x + w, y + d, h, m, .001)
+    f = k.on('front', x, y + d - .01, 0)
+    if stage == 1: f.box(.02, .02, 0, w - .02, h - .02, .004, 'board', .001); [f.box(.035 + .032 * i, .11, .004, .06 + .032 * i, .16, .05, 'dark' if i % 2 else 'blue', .002) for i in range(5)]; [k.tube([(x + .05 + .04 * i, y + .12, .11), (x + .06 + .04 * i, y + .07, .07), (x + .07 + .03 * i, y + .12, .03)], .003, c) for i, c in enumerate(('red', 'yellow', 'coolant'))]
+    if stage == 2: f = k.on('front', x, y, 0); f.box(.004, .004, 0, w - .004, h - .004, .010, 'cream', .003); f.plate(.03, .125, .09, .045, 'UNIT', 2); f.button(.185, .15, 'go', .009); f.button(.155, .15, 'white', .007); f.cyl((w - .025, .08, .010), (w - .025, .08, .022), .010, 'steel'); f.warn(.06, .06, .035)
+
+
+def work0(k):
+    """Raw material: bar, tube and sheet with their protective paper, strapped."""
+    k = dolly(k); g = random.Random(2)
+    for i in range(7): k.cyl((-.55 + g.uniform(-.02, .02), -.28 + .047 * i, .024), (.55, -.28 + .047 * i, .024), .022, 'bright' if i % 3 else 'steel', n=28, bevel=.001)
+    for i in range(5): k.cyl((-.52 + g.uniform(-.02, .02), -.255 + .047 * i, .064), (.54, -.255 + .047 * i, .064), .022, 'steel', n=28, bevel=.001)
+    for i in range(9): k.box(-.42 + g.uniform(-.004, .004), .07, .001 + .0065 * i, .42, .32, .0055 + .0065 * i, 'steel' if i < 8 else 'film', .0008)
+    for x in (-.3, .3): k.box(x - .008, -.31, .085, x + .008, .05, .088, 'strap', .001); k.box(x - .008, .06, .058, x + .008, .33, .061, 'strap', .001)
+    k.box(.05, .13, .0601, .2, .23, .0606, 'white', 0); k.box(.07, .15, .0605, .18, .155, .061, 'black', 0); k.box(.07, .19, .0605, .15, .195, .061, 'black', 0)
+
+
+def work1(k):
+    """Cut blanks in two boxes, swarf still on them."""
+    k = dolly(k); g = random.Random(5); tote(k, -.44, -.30, .42, .60, .20, 'blue'); tote(k, .02, -.30, .42, .60, .20, 'blue')
+    for i in range(34): x, y, z = g.uniform(-.38, -.08), g.uniform(-.24, .24), g.uniform(.09, .18); v = Vector((g.uniform(-1, 1), g.uniform(-1, 1), g.uniform(-.25, .4))).normalized() * .034; p = Vector((x, y, z)); k.cyl(p - v, p + v, .023, 'bright', n=28, bevel=.0015)
+    for j in range(3): [k.box(.05, -.27 + .19 * j, .06 + .010 * i, .41, -.10 + .19 * j, .066 + .010 * i, 'steel', .001) for i in range(12)]
+    k.swarf(-.40, -.26, .40, .26, .185, 30, 7)
+
+
+def work2(k):
+    """Units half built on a foam tray, with a box of parts beside them."""
+    k = dolly(k); k.box(-.45, -.33, 0, .45, .33, .03, 'foam', .006); k = k.shift(0, 0, .03)
+    for i in range(3): unit(k, -.43 + .29 * i, .10, 1)
+    for i in range(2): unit(k, -.43 + .29 * i, -.16, 1 if i else 0)
+    k.bin(.16, -.30, .24, .26, .11, 'yellow', 'brass', 3); k.box(-.40, -.31, 0, -.16, -.19, .003, 'white', 0); k.box(-.38, -.29, .003, -.22, -.285, .0035, 'dark', 0)
+
+
+def work3(k):
+    """Finished units in their foam, checked and tagged."""
+    k = dolly(k); k.box(-.45, -.33, 0, .45, .33, .03, 'foam', .006); k = k.shift(0, 0, .03)
+    for i in range(3):
+        for j in range(2): unit(k, -.42 + .29 * i, .08 - .25 * j, 2); k.on('top', -.42 + .29 * i, .08 - .25 * j, .2).box(.15, .05, 0, .21, .11, .001, 'go', 0)
+
+
+def work4(k):
+    """Packed: labelled cartons, taped and strapped."""
+    k = dolly(k); cartons(k, -.45, -.33, 0, .90, .66, .24, 3, 2, 11); cartons(k, -.45, -.33, .24, .60, .66, .24, 2, 2, 12)
+    k.box(-.158, -.334, -.01, -.142, .334, .482, 'strap', .001)
+
+
+def litter0(k): k.swarf(-.11, -.08, .11, .08, .001, 60, 21)
+def litter1(k): k.swarf(-.07, -.10, .07, .10, .001, 34, 22); [k.cyl((-.05 + .04 * i, .03 * i - .02, .008), (-.03 + .04 * i, .03 * i, .008), .007, 'bright', n=20, bevel=.001) for i in range(3)]
+def litter2(k): k.box(-.07, -.02, 0, .05, .01, .004, 'card', .001); k.on('top', .02, .05, .002, turn=40).box(-.04, -.012, 0, .05, .012, .003, 'card', .001); k.on('top', -.05, .06, 0, turn=-25).box(-.03, -.02, 0, .03, .02, .0008, 'white', 0)
+def litter3(k): [k.tube([(x, y, .003), (x + .03, y + .02 * s, .010), (x + .07, y - .01 * s, .003)], .0014, m) for x, y, s, m in ((-.06, .03, 1, 'black'), (-.02, -.04, -1, 'white'), (.0, .06, 1, 'black'), (-.08, -.03, 1, 'coolant'))]
+def litter4(k): k.on('top', 0, 0, 0, turn=20).box(-.06, -.05, 0, .06, .05, .006, 'coolant', .003); k.on('top', .02, .02, .004, turn=-15).box(-.05, -.03, 0, .04, .03, .008, 'coolant', .004)
+def litter5(k): [k.on('top', x, y, .006).cyl((0, 0, -.006), (0, 0, .004), .010, m, n=6) for x, y, m in ((-.05, .0, 'steel'), (.03, .05, 'brass'), (.06, -.04, 'steel'))]; k.cyl((-.02, -.05, .006), (.03, -.07, .006), .005, 'bright', n=16); k.cyl((.03, -.07, .006), (.036, -.0724, .006), .010, 'bright', n=6)
+
+
+def w01(k, t):
+    """The head comes down through the bar as the cut goes on; t is None while the saw waits."""
+    k = k.swing((0, .275, 1.105), -24 if t is None else (-10, -4, 2, 8)[t]); turn = 0 if t is None else t * .37
+    h = k.on('right', .10, 0, 0)  # x is y, y is z, z is x
+    h.slab([(-.13, 1.10), (-.09, 1.02), (.06, 1.00), (.30, 1.04), (.33, 1.12), (.29, 1.23), (.14, 1.30), (-.06, 1.29), (-.13, 1.21)], .0, .15, 'orange', .02); h.slab([(-.09, 1.12), (-.06, 1.05), (.05, 1.035), (.20, 1.06), (.22, 1.14), (.12, 1.25), (-.04, 1.25), (-.09, 1.19)], .148, .166, 'grey', .008)
+    e = k.on('right', .266, 0, 0); [e.cap(y, z, .008) for y, z in ((-.07, 1.13), (-.045, 1.067), (.05, 1.052), (.185, 1.075), (.2, 1.14), (.11, 1.232), (-.03, 1.232))]; e.plate(.02, 1.10, .11, .07, '26 / 52 RPM', 2); e.cyl((-.03, 1.15, 0), (-.03, 1.15, .012), .02, 'brass'); e.cyl((-.03, 1.15, .012), (-.03, 1.15, .014), .013, 'screen')
+    cy, cz, n = -.015, 1.085, 80; b = k.on('right', .063, 0, 0); teeth = []
+    for i in range(n):
+        for t, q in ((0, .168), (.32, .181), (.42, .181), (.5, .168)): a = -math.tau * (i + t + turn) / n; teeth.append((cy + q * math.cos(a), cz + q * math.sin(a)))
+    b.slab(teeth, 0, .004, 'steel', 0); b.cyl((cy, cz, -.012), (cy, cz, .036), .05, 'steel'); b.cyl((cy, cz, -.022), (cy, cz, -.010), .022, 'dark', n=6)
+    g = [(cy + .202 * math.cos(math.radians(a)), cz + .202 * math.sin(math.radians(a))) for a in range(-8, 199, 6)]; guard = k.on('right', .04, 0, 0); inner = [(cy + .15 * math.cos(math.radians(a)), cz + .15 * math.sin(math.radians(a))) for a in range(198, -9, -6)]
+    guard.slab(g + inner, -.004, .001, 'orange', .001); guard.slab(g + [(cy + .195 * (x - cy) / .202, cz + .195 * (y - cz) / .202) for x, y in g[::-1]], -.004, .06, 'orange', .001); 
+    left = k.on('left', .036, 0, 0); [left.cap(-(cy + .176 * math.cos(math.radians(a))), cz + .176 * math.sin(math.radians(a)), .006) for a in (10, 50, 90, 130, 170)]; left.warn(.015, 1.255, .032, '!')
+    k.motor((.18, .16, 1.275), (0, .5, .86), .088, .30, 'grey'); k.box(.262, .20, 1.36, .325, .30, 1.46, 'grey', .008); k.on('right', .325, .25, 1.41).bolts(-.036, -.036, .036, .036, 2, 2, .004)
+    # pull-down arm with its trigger grip
+    k.tube([(.17, -.09, 1.25), (.17, -.20, 1.33), (.17, -.36, 1.40), (.17, -.47, 1.41)], .013, 'bright'); k.cyl((.17, -.40, 1.405), (.17, -.53, 1.413), .020, 'black'); [k.cyl((.17, -.415 - i * .013, 1.406 + i * .0008), (.17, -.419 - i * .013, 1.406 + i * .0008), .0218, 'black', n=24, bevel=.0008) for i in range(8)]; k.cyl((.17, -.532, 1.413), (.17, -.545, 1.414), .012, 'go')
+    for y in (.10, -.10): p = [(.09, y * .9, 1.31), (.02, y * 1.25, 1.27), (.005, y * 1.35, 1.12), (.04, y * .95, 1.00)]; k.tube(p, .0075, 'coolant'); [k.cyl(Vector(p[1]).lerp(p[2], i / 6) - Vector((0, 0, .002)), Vector(p[1]).lerp(p[2], i / 6) + Vector((0, 0, .002)), .0105, 'coolant', n=20, bevel=.001) for i in range(7)]; k.cyl(p[3], Vector(p[3]) + Vector((.012, -y * .12, -.022)), .008, 'brass', r2=.004, n=16)
+
+
+def w13(k, t):
+    """The slide strokes and the flywheel turns."""
+    up, turn = (.085, 0) if t is None else ((.085, .04, -.012, .04)[t], t * .26); q = k; k = k.shift(0, 0, up)
+    k.box(-.19, -.50, 1.36, .19, -.30, 1.86, 'steel', .008); f = k.on('front', 0, -.50, 0); f.bolts(-.16, 1.40, .16, 1.60, 3, 2, .010); f.plate(-.10, 1.68, .20, .12, '40 TONNE')
+    k.box(-.21, -.37, 1.29, .21, -.07, 1.33, 'steel', .004); k.box(-.05, -.27, 1.14, .05, -.15, 1.29, 'dark', .003); k.cyl((0, -.21, 1.33), (0, -.21, 1.37), .03, 'steel'); k.cyl((0, -.21, 1.09), (0, -.21, 1.14), .026, 'bright')
+    r = q.on('right', .40, 0, 0); r.spin([(0, .05), (.07, .05), (.07, .02), (.26, .02), (.26, 0), (.34, 0), (.34, .11), (.26, .11), (.26, .09), (.07, .09), (.07, .12), (0, .12)], (.10, 1.80, .02), (0, 0, 1), 'cast', 64); [r.cyl((.10 + .165 * math.cos(a), 1.80 + .165 * math.sin(a), .105), (.10 + .165 * math.cos(a), 1.80 + .165 * math.sin(a), .112), .045, 'black', bevel=0) for a in [math.tau * i / 6 + turn for i in range(6)]]; r.cyl((.10, 1.80, .13), (.10, 1.80, .17), .035, 'red', bevel=.006)
+
+
+def w26(k, t):
+    """The quill feeds the turning drill down while the handle comes round."""
+    down = 0 if t is None else (.012, .03, .05, .03)[t]; q = k; k = k.shift(0, 0, -down); q.cyl((0, -.12, 1.33), (0, -.12, 1.24), .034, 'bright')
+    k.cyl((0, -.12, 1.33), (0, -.12, 1.25), .036, 'bright'); k.cyl((0, -.12, 1.26), (0, -.12, 1.235), .028, 'dark'); k.spin([(0, 0), (.027, 0), (.030, -.02), (.030, -.045), (.016, -.072), (0, -.072)], (0, -.12, 1.235), (0, 0, 1), 'steel'); [k.on('front', .030 * math.sin(a), -.12 - .030 * math.cos(a), 1.205).cyl((0, 0, -.004), (0, 0, .002), .004, 'black', n=10, bevel=0) for a in (0, 1.0, -1.0)]; k.screws((0, -.12, 1.165), (0, -.12, 1.055), .0075, 'bright', 12)
+    r = q.on('right', .135, -.09, 1.46); r.cyl((0, 0, 0), (0, 0, .05), .045, 'bright')
+    for a in [.5 - down * 26 + math.tau * i / 3 for i in range(3)]: e = Vector((math.cos(a), math.sin(a), 0)); r.cyl(e * .03 + Vector((0, 0, .035)), e * .20 + Vector((0, 0, .065)), .008, 'bright'); r.spin([(0, -.022), (.013, -.016), (.018, 0), (.013, .016), (0, .022)], e * .205 + Vector((0, 0, .066)), (0, 0, 1), 'black', 24)
+    if t is not None: q.swarf(-.05, -.17, .05, -.07, 1.047, 26, 40 + t)
+
+
+def w33(k, t):
+    """The upper tip closes on the part, and the weld throws sparks."""
+    up = .06 if t in (None, 0) else 0; q = k; k = k.shift(0, 0, up)
+    k.cyl((0, -.41, 1.30), (0, -.41, 1.15), .025, 'bright'); k.cyl((0, -.41, 1.17), (0, -.41, 1.07), .024, 'copper'); k.cyl((0, -.41, 1.07), (0, -.41, 1.04), .016, 'copper', r2=.007)
+    for i in range(6): q.tube([(-.03 + .012 * i, -.12, 1.08), (-.03 + .012 * i, -.22, 1.02 - .01 * (i % 2)), (-.03 + .012 * i, -.30, 1.10), (-.03 + .012 * i, -.385, 1.12 + up)], .005, 'copper')
+    if t is not None: q.box(-.09, -.50, 1.0355, .09, -.34, 1.0385, 'steel', .0005)
+    if t in (1, 2): q.spin([(0, -.012), (.011, -.006), (.014, 0), (.011, .006), (0, .012)], (0, -.41, 1.038), (0, 0, 1), 'arc', 20); q.sparks((0, -.41, 1.038), (0, -1, .35), 34 if t == 1 else 16, .30, 60 + t)
+
+
+def w40(k, t):
+    """A casting on the rest of the right wheel, with its stream of sparks."""
+    if t is None: return
+    k.box(.575, -.185, 1.046, .655, -.088, 1.082, 'steel', .006); k.sparks((.615, -.085, 1.05), (0, -.55, -1), 60, .42, 80 + t)
+
+
+def w50(k, t):
+    """The gearbox goes together: housing, first gear, second gear, cover. The driver comes down for each."""
+    done = 2 if t is None else t; dx, dz = (0, 0) if t is None else ((-.17, -.06), (-.335, -.115), (-.245, -.10), (-.36, -.135))[t]
+    k.box(-.30, -.21, .906, -.04, -.03, .922, 'cast', .004); k.box(-.28, -.195, .922, -.06, -.045, 1.02, 'cast', .012); t = k.on('top', 0, 0, 1.02); t.box(-.268, -.183, -.001, -.072, -.057, .0008, 'black', 0); t.bolts(-.271, -.186, -.069, -.054, 3, 2, .005)
+    for x, r, m in ((-.215, .046, 'bright'), (-.125, .040, 'brass'))[:done]:
+        n = 26; t.slab([(x + (r if j % 4 in (1, 2) else r * .88) * math.cos(math.tau * j / (4 * n)), -.12 + (r if j % 4 in (1, 2) else r * .88) * math.sin(math.tau * j / (4 * n))) for j in range(4 * n)], .002, .014, m, 0); t.cyl((x, -.12, .0), (x, -.12, .05), .011, 'bright')
+    if done < 3:
+        k.box(.02, -.22, .906, .20, -.06, .916, 'cast', .004); c = k.on('top', 0, 0, .916); c.bolts(.032, -.208, .188, -.072, 3, 2, .004); c.cyl((.075, -.14, 0), (.075, -.14, .008), .024, 'steel'); c.cyl((.15, -.14, 0), (.15, -.14, .008), .020, 'steel')
+    else: t = k.on('top', 0, 0, 1.0225); t.box(-.285, -.20, 0, -.055, -.04, .014, 'cast', .005); t.on('top', 0, 0, .014).bolts(-.271, -.186, -.069, -.054, 3, 2, .006, 'bolt'); t.cyl((-.215, -.12, .013), (-.215, -.12, .055), .012, 'bright')
+    k.tube([(.12, .02, 1.73), (.12 + dx, .02 + (-.14 if dx else 0), 1.45 + dz)], .0022, 'steel', False); k.tube([(.12 + dx, .02 + (-.14 if dx else 0), 1.45 + dz), (.16 + dx * .5, .06, 1.55), (.17, .20, 1.75), (.14, .25, 1.92)], .005, 'red'); k = k.shift(dx, -.14 if dx else 0, dz)
+    k.cyl((.12, .02, 1.45), (.12, .02, 1.28), .021, 'blue', bevel=.005); k.cyl((.12, .02, 1.28), (.12, .02, 1.23), .015, 'dark'); k.cyl((.12, .02, 1.23), (.12, .02, 1.19), .006, 'bright')
+
+
+def w62(k, t):
+    """The iron goes from joint to joint and the scope follows the signal."""
+    s = k.on('front', -.27, -.02, .857); n = t or 0; s.tube([(-.115 + .0065 * i, .005 + (.035 - .007 * n) * math.sin(i * (.9 + .25 * n) + n), .0016) for i in range(20)], .0012, 'go')
+    if t is None:
+        k.cyl((.62, -.06, .80), (.60, -.13, .90), .010, 'blue'); k.tube([(.60, -.13, .90), (.60, -.22, .86), (.52, -.14, .79), (.46, -.03, .80)], .004, 'rubber');
+        return
+    x, y = ((.05, -.14), (.02, -.17), (-.03, -.15), (-.05, -.11))[t]; k.cyl((x, y, .794), (x + .03, y - .05, .83), .0025, 'bright', r2=.004); k.cyl((x + .03, y - .05, .83), (x + .085, y - .14, .925), .010, 'blue'); k.tube([(x + .085, y - .14, .925), (x + .20, y - .10, .93), (.40, -.18, .80), (.46, -.03, .80)], .004, 'rubber'); k.cyl((x - .004, y + .004, .7945), (x - .0041, y + .0041, .7995), .004, 'arc', n=12, bevel=0)
+
+
+def w70(k, t):
+    """The height gauge goes to each size on the shaft and shows what it reads."""
+    z, read = (0, '48.02') if t is None else ((.10, '58.41'), (-.02, '47.96'), (-.105, '39.98'), (-.075, '42.01'))[t]; k = k.shift(0, 0, z)
+    k.box(.045, .035, 1.10, .115, .085, 1.19, 'dark', .006); q = k.on('front', .08, .035, 1.145); q.box(-.028, -.012, 0, .028, .026, .003, 'screen', 0); q.text(read, 0, .008, .017, 'go', .0036); [q.button(x, -.03, 'yellow', .005) for x in (-.018, .0, .018)]; k.box(-.05, .04, 1.105, .046, .055, 1.122, 'bright', .002); k.slab([(-.05, .04), (-.085, .047), (-.05, .055)], 1.105, 1.112, 'brass', .001)
+
+MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 'stack', 'work', 'litter') and name[-1].isdigit()}
+WORK = {'m' + name[1:]: f for name, f in globals().items() if name[0] == 'w' and name[1:].isdigit()}   # what moves: f(kit, step 0 to 3, None at rest)
+STEPS = {'m40': 3}

@@ -21,6 +21,7 @@ static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex):
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
 const RealArt = preload("res://game/render/real_art.gd")
+const CrewWellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const OWNER_LOOK={"hair_style":1,"headwear":"hard_hat","glasses":false,"ppe":[]}
 const MachineArt = preload("res://game/render/machine_art.gd")
 const MotionArt = preload("res://game/render/motion_art.gd")
@@ -347,6 +348,16 @@ func draw_real_ground(canvas: CanvasItem) -> void:
 				RealArt.ground(canvas,"ground_concrete",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom)
 				RealArt.ground(canvas,"ground_wear",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom,RealArt.WEAR)
 
+## What the shift does to the floor: worn walking lines, scraps round the machines and the sun as it moves.
+func draw_real_marks(walls: Array) -> void:
+	RealArt.path(main,main.model,main.floor_camera.iso,main.zoom)
+	var clock: Dictionary=main.model.calendar_snapshot()
+	for wall in walls:
+		if wall.kind!="room" and not main.wall_view.faces_camera(wall): RealArt.sunlight(main,main.floor_camera.iso(wall.a),main.floor_camera.iso(wall.b),wall.a.distance_to(wall.b),float(clock.hour)+float(clock.minute)/60.0,main.zoom)
+	for st in main.model.s.stations:
+		var span: Vector2=Vector2(main.model.footprint_size(st))
+		RealArt.litter(main,st,main.model,main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])+(span-Vector2.ONE)*0.5),Vector2(31,15.5)*(0.5+0.35*(span.x+span.y)*0.5+0.15),main.zoom)
+
 ## #73: the yard around the building, with a road beyond the dispatch end.
 func draw_yard(canvas: CanvasItem) -> void:
 	var width: float=main.model.site_width()
@@ -446,6 +457,7 @@ func _draw() -> void:
 	name_rects.clear()
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
+	if RealArt.on: draw_real_marks(walls)
 	draw_receiving_and_docks(walls,wall_focus)
 	draw_links_and_batches()
 	draw_floor_objects()
@@ -611,6 +623,7 @@ func draw_links_and_batches() -> void:
 	if main.ghost!=null:
 		for st in main.ghost.s.stations:
 			diamond(main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])),Color(0.4,0.85,0.8,0.04),Color(0.4,0.85,0.8,0.55))
+	var on_tile: Dictionary={}
 	for j in main.model.floor_jobs():
 		if j.status in ["Waiting","Blocked output","Ready to dispatch"] or (j.status=="Assigned" and main.model.s.workers.any(func(worker): return worker.job==j.id and worker.task=="To pickup")):
 			var p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+Vector2((j.id%3-1)*8,-j.id%2*5)
@@ -621,6 +634,10 @@ func draw_links_and_batches() -> void:
 			if j.has("outbound_cart_progress") and not j.get("outbound_cart_empty",false):
 				draw_outbound_cart(p)
 				p.y-=5*main.zoom
+			if RealArt.on: # batches on one tile stand side by side, then on top of each other
+				var place: int=int(on_tile.get(j.cell,0))
+				on_tile[j.cell]=place+1
+				if not main.handoffs.has(int(j.id)): p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+(RealArt.SPOTS[place%4]-Vector2(0,9*(place/4)))*main.zoom
 			draw_batch(p,54.0,j)
 		elif internal_dispatch(j):
 			var p=dispatch_batch_position(j)
@@ -724,6 +741,12 @@ func draw_floor_objects() -> void:
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
 
+## What the picture shows a worker doing: their task, or their duty between two tasks, or how tired they are.
+func real_task(w: Dictionary) -> String:
+	if Model.IdleDuties.working(w): return "Cleaning" if Model.IdleDuties.label(w)!="Calibrating" else "Processing"
+	if w.task=="Available" and int(w.get("wellbeing",{}).get("fatigue",0))>=CrewWellbeing.TIRED: return "Tired"
+	return str(w.task)
+
 ## The realistic picture of a worker, turned the way they walk or towards the station they work at.
 func draw_real_worker(w: Dictionary, index: int, p: Vector2, moving: bool) -> bool:
 	if not RealArt.on: return false
@@ -734,7 +757,7 @@ func draw_real_worker(w: Dictionary, index: int, p: Vector2, moving: bool) -> bo
 		heading=main.floor_camera.iso(Vector2(cell[0],cell[1]))-p
 	var look: Dictionary=CrewLook.appearance(w)
 	var still: bool=main.reduced_motion or not main.running
-	return RealArt.person(main,p,main.zoom,CrewLook.look_key(w),look,RealArt.frame_name("Processing" if Model.IdleDuties.working(w) else str(w.task),moving,heading,0 if still else Time.get_ticks_msec()+index*170),
+	return RealArt.person(main,p,main.zoom,CrewLook.look_key(w),look,RealArt.frame_name(real_task(w),moving,heading,0 if still else Time.get_ticks_msec()+index*170),
 		heading.x<0.0,{"skin":Color(CrewLook.SKIN[int(look.skin)]),"hair":Color(CrewLook.HAIR[int(look.hair_colour)])})
 
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
@@ -913,7 +936,8 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 		Batched.arc(main,point,radius,0,TAU,24,FLOOR_GOLD,2.5*main.zoom,true)
 	var look: Dictionary=product_look(job)
 	var texture: Texture2D=main.workshop_art.crate
-	if texture!=null and not main.floor_3d.on:
+	if RealArt.on and RealArt.batch(main,point,main.zoom,job,size/54.0*0.8): pass
+	elif texture!=null and not main.floor_3d.on:
 		main.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false,look.get("tint",Color.WHITE))
 	if not look.is_empty(): draw_marker_shape(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look.shape,look.colour)
 	match material_state(main.model,job):

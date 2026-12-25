@@ -539,6 +539,12 @@ func configure_product(job: Dictionary) -> void:
 	job.price*=quantity
 	if quantity>1: job.name+=" ×%d" % quantity
 
+## Steps taken on each tile, kept for the life of the site: the floor shows them as worn walking lines.
+func tread(cell: Array) -> void:
+	var steps: Dictionary=s.get_or_add("footfall",{})
+	var tile: String="%d,%d" % [cell[0],cell[1]]
+	steps[tile]=int(steps.get(tile,0))+1
+
 func advance_operation(job: Dictionary) -> void:
 	var module: int=job.get("product",{}).get("module",0)
 	var components: Array=Catalog.MODULES[module].get("components",[]) if module>=0 and module<Catalog.MODULES.size() else []
@@ -3852,6 +3858,7 @@ func advance_crew() -> Dictionary:
 				if crew_step_allowed(routes,cell_vec(w.cell),next):
 					w.cell=w.path.pop_front()
 					s.travel+=1
+					tread(w.cell)
 				else: w.path=[]
 			if w.path.is_empty(): w.task="Available"
 			continue
@@ -3901,6 +3908,7 @@ func advance_crew() -> Dictionary:
 					continue
 				w.cell=w.path.pop_front()
 				s.travel+=1
+				tread(w.cell)
 			else:
 				var target=cell_vec(job.cell) if w.task=="To pickup" else service_cell(w.station)
 				if cell_vec(w.cell)!=target or restrictions.has(target):
@@ -4500,6 +4508,8 @@ func validate_state() -> bool:
 func state_problem() -> String:
 	if PlannerTerrain.parse(s.get("site",{})).has("error"): return "The site terrain is invalid."
 	if not ItemInventory.valid(s): return "Item inventory records are invalid."
+	var steps=s.get("footfall",{})
+	if not steps is Dictionary or not steps.keys().all(func(tile): return tile is String and tile.split(",").size()==2 and Array(tile.split(",")).all(func(part): return part.is_valid_int()) and Units.whole(steps[tile],0,1000000000)): return "The record of footsteps is invalid."
 	var horizon=s.get("workplace",{}).get("run_minutes",SHIFT_LENGTH)
 	if not Units.whole(horizon,SHIFT_LENGTH,MINUTES_PER_WEEK): return "The run length must be between one shift and one week."
 	if not Practice.valid(s,TYPES.size()): return "Supervised practice records are invalid."

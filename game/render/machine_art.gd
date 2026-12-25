@@ -51,7 +51,8 @@ static func draw(canvas: CanvasItem, station: Dictionary, corners: Array, view_s
 	var sprite: Dictionary=meta().get("machines",{}).get(id,{})
 	if sprite.is_empty() or texture(id)==null: return false
 	var at: Dictionary=placement(sprite,corners,view_size,zoom)
-	if RealArt.on and RealArt.machine(canvas,id,RealArt.condition(station,canvas.model),at.top,view_size,Vector2i(int(sprite.footprint[0]),int(sprite.footprint[1])),zoom): return true
+	if RealArt.on and RealArt.machine(canvas,id,RealArt.condition(station,canvas.model),at.top,view_size,Vector2i(int(sprite.footprint[0]),int(sprite.footprint[1])),zoom,
+		RealArt.work_step(id,RealArt.progress(station,canvas.model),Time.get_ticks_msec() if canvas.running and not canvas.reduced_motion else 0)): return true
 	# Cast shadow, warm skylight and cool reflected light on the lower panels.
 	var tex: Texture2D=SpriteArt.pick(canvas,FOLDER,id,at.scale)
 	var axes=Vector2(-1 if at.mirror else 1,1)*float(at.scale)

@@ -4,7 +4,7 @@ The picture is one period wide on screen, so the game lays it side by side, each
 usage: blender -b --factory-startup -P render_real_walls.py -- OUT_DIR HDRI [SAMPLES] [NAMES]
 Writes OUT_DIR/wall_<name>_<x|y>.webp and its size and foot line in OUT_DIR/pictures.json.
 """
-import json, math, os, sys
+import json, math, os, random, sys
 sys.argv, argv = ['x', '--', '', '', 'none', ''], sys.argv[sys.argv.index('--') + 1:]
 here = os.path.dirname(os.path.abspath(__file__)); source = open(os.path.join(here, 'render_real.py'), encoding='utf-8').read()
 exec(compile(source[:source.index('def main()')].replace('__file__', repr(os.path.join(here, 'render_real.py'))), 'render_real.py', 'exec'))
@@ -31,6 +31,27 @@ def plain(hexa, rough=.45, metal=0.0, glow=0.0):
     return n.m
 
 
+def fittings(kit, name, at):
+    """What hangs on a stretch of wall. `at` turns metres along the wall into the kit's x; everything stays inside the stretch."""
+    f = lambda a, z=0: kit.on('front', at(a), 0, z)
+    if name == 'back':     # fire point beside the window, and a clock
+        q = f(1.2); q.box(-.14, 1.75, 0, .14, 2.03, .006, 'red', .002); q.text('FIRE', 0, 1.92, .07, 'white', .007); q.box(-.05, .95, 0, .05, 1.0, .06, 'dark', .004); q.on('top', 0, 0, .10).cyl((0, .45, 0), (0, .95, 0), .075, 'red', bevel=.02); q.on('top', 0, 0, .10).cyl((0, .95, 0), (0, 1.03, 0), .022, 'black'); q.tube([(0, 1.02, .10), (.11, .96, .12), (.10, .66, .13)], .012, 'rubber'); q.box(-.045, .62, .172, .045, .80, .176, 'white', 0)
+        q = f(6.9); q.cyl((0, 2.55, 0), (0, 2.55, .05), .19, 'dark', n=64); q.cyl((0, 2.55, .05), (0, 2.55, .052), .172, 'white', bevel=0, n=64); [q.box(-.004 + .15 * math.sin(math.tau * i / 12), 2.546 + .15 * math.cos(math.tau * i / 12), .052, .004 + .15 * math.sin(math.tau * i / 12), 2.554 + .15 * math.cos(math.tau * i / 12), .054, 'black', 0) for i in range(12)]
+    if name == 'back2':    # switchgear with its conduits, and a compressed air drop
+        for i, (w, h) in enumerate(((.62, 1.25), (.62, 1.25), (.42, .85))):
+            q = f(.85 + .72 * i + (.0 if i < 2 else -.08), .75 if i < 2 else 1.15); q.box(-w / 2, 0, 0, w / 2, h, .22, 'light', .010); d = q.on('top', 0, 0, .22); d.door(-w / 2 + .03, .04, w / 2 - .03, h - .04, 'light'); d.warn(0, h * .74, .10, '!'); d.plate(-.11, h * .50, .16, .09, 'DB %d' % (i + 1)); [q.tube([(x, h, .10), (x, 3.32 - (.75 if i < 2 else 1.15), .10)], .016, 'steel', False) for x in (-.12, 0, .12)]
+        q = f(6.6); q.tube([(0, 3.3, .12), (0, 1.35, .12)], .022, 'coolant', False); q.cyl((0, 1.15, .12), (0, 1.35, .12), .045, 'shine'); q.cyl((0, 1.37, .12), (0, 1.47, .12), .05, 'dark'); q.on('top', 0, 1.42, .17).dial(0, 0, .035); q.tube([(.02, 1.25, .14), (.25, .9, .2), (.42, 1.2, .16), (.60, .85, .2), (.75, 1.28, .10)], .011, 'yellow'); q.box(.70, 1.27, 0, .80, 1.33, .12, 'steel', .006)
+    if name == 'back3':    # notice boards and a tool shadow board
+        q = f(1.5, 1.35); q.box(-.95, 0, 0, .95, 1.05, .025, 'light', .006); q.box(-.91, .04, .024, .91, 1.01, .027, 'blue', 0); g = random.Random(8)
+        for i in range(6):
+            for j in range(2): x, y = -.86 + .30 * i, .09 + .47 * j; q.box(x, y, .027, x + .22, y + .32, .029, 'white', 0); q.box(x + .02, y + .26, .029, x + .20, y + .29, .030, g.choice(('red', 'leaf', 'dark', 'orange')), 0); [q.box(x + .02 + .035 * n, y + .04, .029, x + .045 + .035 * n, y + .06 + g.uniform(.02, .16), .030, g.choice(('leaf', 'coolant', 'yellow')), 0) for n in range(5)]
+        q = f(6.75, 1.2); q.box(-.85, 0, 0, .85, 1.25, .03, 'yellow', .006); t = q.on('top', 0, 0, .03); [t.spanner(-.75 + .085 * i, 1.12, .36 - .025 * i) for i in range(8)]; [t.driver(.05 + .08 * i, 1.12, .30 - .02 * i, ('red', 'blue', 'dark')[i % 3]) for i in range(6)]; t.cyl((.66, .70, .03), (.66, 1.12, .03), .016, 'wood'); t.box(.58, 1.08, .01, .74, 1.15, .06, 'steel', .01); t.box(-.75, .12, 0, .75, .16, .12, 'steel', .003); [t.cyl((-.6 + .2 * i, .16, .06), (-.6 + .2 * i, .34, .06), .045, ('red', 'light', 'blue', 'yellow')[i % 4], bevel=.006) for i in range(7)]
+    if name == 'back4':    # eyewash, first aid, sign and a hose reel
+        q = f(1.1); q.box(-.16, 1.9, 0, .16, 2.22, .006, 'leaf', .002); q.box(-.10, 2.03, .006, .10, 2.09, .008, 'white', 0); q.box(-.03, 1.96, .006, .03, 2.16, .008, 'white', 0); q.box(-.17, 1.35, 0, .17, 1.72, .12, 'leaf', .012); q.box(-.09, 1.51, .12, .09, 1.56, .122, 'white', 0); q.box(-.025, 1.445, .12, .025, 1.625, .122, 'white', 0)
+        q.on('top', 0, 0, .22).spin([(0, 0), (.13, .03), (.17, .09), (.16, .09), (.12, .045), (0, .02)], (0, .86, 0), (0, 1, 0), 'steel'); q.box(-.03, .5, 0, .03, .9, .08, 'leaf', .006)
+        q = f(6.7, 1.75); q.cyl((0, 0, .05), (0, 0, .08), .30, 'red', n=64); [q.spin([(.19 + .032 * i, -.015), (.205 + .032 * i, 0), (.19 + .032 * i, .015), (.175 + .032 * i, 0), (.19 + .032 * i, -.015)], (0, 0, .11), (0, 0, 1), 'rubber', 56) for i in range(3)]; q.cyl((0, 0, .14), (0, 0, .17), .30, 'red', n=64); q.cyl((0, 0, 0), (0, 0, .2), .05, 'steel'); q.tube([(.24, -.1, .11), (.25, -.5, .12), (.18, -.75, .14)], .016, 'rubber')
+
+
 def wall(name, axis):
     """`along` runs with the wall, `into` is towards the viewer: the room for a back wall, the yard for a near one."""
     place = (lambda a, i, z: (a, -i, z)) if axis == 'x' else (lambda a, i, z: (i, -a, z))
@@ -48,6 +69,7 @@ def wall(name, axis):
         (x, y, z), (X, Y, Z) = a, b
         o = mesh([(x,y,z),(X,y,z),(X,Y,z),(x,Y,z),(x,y,Z),(X,y,Z),(X,Y,Z),(x,Y,Z)], [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)], mat, uv)
         if bevel: q = o.modifiers.new('b', 'BEVEL'); q.width = bevel; q.segments = 2
+    look, name = name, name.rstrip('234')
     long, brick = 3 * PERIOD, lambda v: (v[0], v[2])
     if name in ('room', 'roomstub'):
         top = 2.6 if name == 'room' else .55; paint = Nodes('paint'); paint.b.inputs['Roughness'].default_value = .6
@@ -56,7 +78,7 @@ def wall(name, axis):
     base, green = block('a9aca4', .8), aged(plain('355652'), 1); cap = plain('d9d8d0', .5)
     if name == 'stub': box((0, -.2, 0), (long, 0, .6), base, 0, brick); box((0, -.22, .6), (long, .02, .65), cap, .006); return .7
     H = 3.7; box((0, -.2, 0), (long, 0, 1.1), base, 0, brick); box((0, -.22, 1.1), (long, .06, 1.15), cap, .006); clad = sheet('b7c2bd' if name == 'back' else '7f9aa3')
-    glass, bar = plain('dcebfa', .2, 0, .85) if name == 'back' else plain('24343c', .08, .3), plain('e6e5dd', .4); wins = [(p * PERIOD + 2.6, p * PERIOD + 5.4) for p in range(3)]; low, high = 1.6, 3.1
+    glass, bar = plain('dcebfa', .2, 0, .85) if name == 'back' else plain('24343c', .08, .3), plain('e6e5dd', .4); wins = [] if look == 'back3' else [(p * PERIOD + 2.6, p * PERIOD + 5.4) for p in range(3)]; low, high = 1.6, 3.1
     profile = [(0, 0), (.09, 0), (.12, .045), (.17, .045)]; pitch = .2       # whole pitches in a period, so the pattern repeats
 
     def strip(a, c, z0, z1):  # corrugated sheet; it starts and ends on a pitch line, so no gap shows beside a window
@@ -75,11 +97,20 @@ def wall(name, axis):
         if name == 'back': box((x - .09, 0, 0), (x + .09, .014, H), green, .003); box((x - .006, 0, 0), (x + .006, .18, H), green); box((x - .09, .166, 0), (x + .09, .18, H), green, .003); box((x - .15, 0, 0), (x + .15, .24, .02), green, .004)
     if name == 'back':
         for z, r in ((3.35, .035), (3.46, .02)): box((0, .05, z - r), (long, .05 + 2 * r, z + r), plain('8b9091', .35, .8), r * .9)
-    box((0, -.24, H), (long, .1, H + .07), green, .01); return H + .1
+    box((0, -.24, H), (long, .1, H + .07), green, .01)
+    if name == 'back':
+        paints = {}
+
+        def stuff(n):
+            if n not in paints: q = Nodes(n); c, metal, rough = STUFF[n]; q.b.inputs['Base Color'].default_value = rgb(c); q.b.inputs['Metallic'].default_value = metal; q.b.inputs['Roughness'].default_value = rough; paints[n] = aged(q.m, 1)
+            return paints[n]
+        for p in range(3):   # a kit's front looks to -y, which is the room side of the x wall; the y wall is the same turned by a quarter
+            fittings(Kit(stuff, Matrix.Rotation(0 if axis == 'x' else math.pi / 2, 4, 'Z') @ Matrix.Translation((0, -.02, 0))), look, (lambda a, p=p: p * PERIOD + a) if axis == 'x' else (lambda a, p=p: -p * PERIOD - a))
+    return H + .1
 
 
 for axis in 'xy':
-    for name in (argv[3].split(',') if len(argv) > 3 else ('back', 'out', 'stub', 'room', 'roomstub')):
+    for name in (argv[3].split(',') if len(argv) > 3 else ('back', 'back2', 'back3', 'back4', 'out', 'stub', 'room', 'roomstub')):
         sc = scene(argv[1], int(argv[2]) if len(argv) > 2 else 64); top = wall(name, axis)
         # One period on screen, from the start of the middle one. Room is left above for the wall and below for its shadow.
         flat = 31.0 * SHARP; w, h = round(PERIOD * flat), round(PERIOD * flat / 2 + top * K * math.cos(math.radians(30)) + 1.2 * flat)
