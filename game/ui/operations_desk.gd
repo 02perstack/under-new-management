@@ -1217,6 +1217,7 @@ func show_performance() -> void:
 		var line: String=L.f("%s: %s now",[L.t(pair[1]),Trend.fmt(now,name)])
 		if not book.is_empty(): line+=" · "+L.f("last shift %s (%s)",[Trend.fmt(book.back(),name),L.t(Trend.trend(now,book.back(),name))])
 		lines.append(line)
+		if name=="oee" and now.oee is Dictionary: lines.append("    "+L.f("availability %s · performance %s · quality %s. A broken, serviced or stopped machine lowers availability.",[Trend.percent(now.oee.availability),Trend.percent(now.oee.performance),Trend.percent(now.oee.quality)]))
 		var past: Array=book.slice(maxi(0,book.size()-4)).map(func(row): return Trend.fmt(row,name))
 		if not past.is_empty(): lines.append("    "+L.f("Recent shifts, oldest first: %s",", ".join(past)))
 	lines.append("")

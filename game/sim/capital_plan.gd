@@ -115,8 +115,8 @@ static func option(rows: Array, id: String) -> Dictionary:
 	return {}
 
 ## Two options under one budget: both must be affordable now to be a real choice.
-static func compare(model, first: String, second: String, budget: int) -> Dictionary:
-	var rows: Array=options(model)
+static func compare(model, first: String, second: String, budget: int, at_kind: int=-1) -> Dictionary:
+	var rows: Array=options(model,at_kind)
 	var a: Dictionary=option(rows,first)
 	var b: Dictionary=option(rows,second)
 	if a.is_empty() or b.is_empty(): return {"error":"Choose two of %s." % ", ".join(KINDS)}
@@ -133,16 +133,16 @@ static func compare(model, first: String, second: String, budget: int) -> Dictio
 	return {"budget":budget,"options":[a,b],"viable":[int(a.cash_now)<=budget,int(b.cash_now)<=budget],"crossover_shift":crossover,"lines":lines}
 
 ## HF-28: whether a rush order, an equipment upgrade or an extra shift improves service,
-## contribution or cash, and over which period.
-static func decision_effects(model, bid_index: int=0) -> Array:
+## contribution or cash, and over which period. `at_kind` is the stage measured as the constraint, when there is one.
+static func decision_effects(model, bid_index: int=0, at_kind: int=-1) -> Array:
 	var effects: Array=[]
 	var estimate: Dictionary=Quote.preview(model,bid_index)
 	if not estimate.has("error"):
 		effects.append({"decision":"rush order","service":"%s; %d other order(s) delayed, %d lose on-time delivery" % ["on time" if estimate.on_time else "late",estimate.delayed.size(),estimate.newly_late],
 			"contribution":int(estimate.margin),"cash":-int(estimate.cash.spend_before_receipt),
 			"period":"next shift: spend before the receipt at minute %d" % int(estimate.cash.receipt_at) if int(estimate.cash.receipt_at)>=0 else "next shift: no projected receipt"})
-	var limit: Dictionary=constraint(model)
-	var kind: int=int(limit.get("kind",0))
+	var kind: int=at_kind if at_kind>=0 else int(constraint(model).get("kind",0))
+	var stage: String=model.TYPES[kind]
 	var machines: Array=model.s.stations.filter(func(station): return int(station.kind)==kind)
 	# Average contribution and constraint minutes of the open orders that still need the stage.
 	var contribution: int=0
@@ -161,11 +161,11 @@ static func decision_effects(model, bid_index: int=0) -> Array:
 		var cost: int=model.equipment_upgrade_cost(machines[0])
 		var gained: float=model.SHIFT_LENGTH*machines.size()*0.15/maxf(1.0,standard)
 		var per_shift: int=roundi(gained*average)
-		effects.append({"decision":"upgrade equipment","service":"%s runs 15%% faster: about %.1f more batches a shift" % [limit.stage,gained],
+		effects.append({"decision":"upgrade equipment","service":"%s runs 15%% faster: about %.1f more batches a shift" % [stage,gained],
 			"contribution":per_shift,"cash":-cost,"period":"pays back in %s" % (("%d shift(s)" % ceili(float(cost)/per_shift)) if per_shift>0 else "no shift at current demand")})
 	var shift: Dictionary=option(options(model,kind),"second_shift")
 	var batches: int=mini(floori(float(shift.capacity_minutes)/maxf(1.0,standard)),counted)
-	effects.append({"decision":"add a shift","service":"+%d %s minutes clear up to %d open order(s)" % [int(shift.capacity_minutes),limit.get("stage",""),batches],
+	effects.append({"decision":"add a shift","service":"+%d %s minutes clear up to %d open order(s)" % [int(shift.capacity_minutes),stage,batches],
 		"contribution":batches*average-int(shift.per_shift),"cash":-int(shift.per_shift),"period":"every shift it runs: wages paid that shift, receipts after delivery and terms"})
 	return effects
 
@@ -247,7 +247,7 @@ static func portfolio(model, keys: Array) -> Dictionary:
 		if taken.has(row.kind): conflicts.append(["%s and %s need the %s machines and operators at once.",[taken[row.kind],row.label,row.stage]])
 		else: taken[row.kind]=row.label
 		rows.append(row)
-	if not rows.is_empty() and clock>model.shift_limit(): conflicts.append(["The installer cannot finish %d installations this shift: the last ends at minute %d, after close at %d.",[rows.size(),clock,model.shift_limit()]])
+	if not rows.is_empty() and clock>model.shift_limit(): conflicts.append(["The installer cannot finish %d installations this shift: the last ends at minute %d, after close at minute %d.",[rows.size(),clock,model.shift_limit()]])
 	var useful: int=0
 	for kind in added: useful+=int(added[kind])
 	return {"rows":rows,"cost":cost,"per_shift":per_shift,"available":available,"affordable":cost<=available,"useful":useful,"conflicts":conflicts}
