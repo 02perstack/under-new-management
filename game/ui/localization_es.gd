@@ -3348,6 +3348,7 @@ const UI={
 	"A scenario, the work itself, then feedback. No subject expert has reviewed these yet.":"Un escenario, el trabajo en sí y después la valoración. Ningún experto en la materia los ha revisado todavía.",
 	"Can't afford":"Sin fondos",
 	"Not available":"No disponible",
+	"Also in the Menu.":"También está en el menú.","Restored. Every option on this page is back to its standard.":"Restablecido. Todas las opciones de esta página vuelven a su valor estándar.",
 	"Not available now":"No disponible ahora",
 	"Fastest":"La más rápida",
 	"ORDER FORM":"HOJA DE PEDIDO",

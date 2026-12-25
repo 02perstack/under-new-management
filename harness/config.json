@@ -89,6 +89,7 @@
     "content_pack_tests.gd",
     "control_plan_tests.gd",
     "controller_tests.gd",
+    "controls_reset_tests.gd",
     "controls_wave3_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
@@ -2094,6 +2095,10 @@
     },
     "breakdown_choices_tests.gd": {
       "pattern": "PASS: breakdown choices \\d+ checks: a sign first, parts for every broken machine, honest warnings",
+      "count": 1
+    },
+    "controls_reset_tests.gd": {
+      "pattern": "PASS: controls and reset \\d+ checks: the run key, Build, search and the settings do what they say",
       "count": 1
     }
   }

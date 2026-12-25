@@ -52,6 +52,12 @@ static func index(main) -> Array:
 		if why.is_empty() and button.disabled: why=button.tooltip_text if not button.tooltip_text.is_empty() else L.t("Not available in this mode.")
 		rows.append({"caption":L.t(button.text),"cost":cost,"why":why,"search":fold("%s %s %s" % [L.t(button.text),key,cost]),"button":button})
 	main.business_panel.visible=was
+	var menu: PopupMenu=main.game_menu.get_popup()
+	for at in menu.item_count:
+		var id: int=menu.get_item_id(at)
+		if menu.is_item_separator(at) or id==19 or not menu.get_item_submenu_node(at)==null: continue # 19 is this search
+		var name: String=L.t(menu.get_item_text(at))
+		rows.append({"caption":name,"cost":L.t("Also in the Menu."),"why":L.t("Not available now") if menu.is_item_disabled(at) else "","search":fold("%s %s" % [name,menu.get_item_text(at)]),"open":main.handle_game_menu.bind(id)})
 	for page in [
 		["Count stock (inventory ledger)","Free to count · a difference changes what orders can use.",
 			"" if main.inventory_surface.has_ledger() else "This site keeps no inventory ledger.",main.inventory_surface.open_ledger],
@@ -64,7 +70,8 @@ static func index(main) -> Array:
 ## Every typed word must appear in the caption or cost, in either language's caption.
 static func matching(rows: Array, query: String) -> Array:
 	var words: PackedStringArray=fold(query).split(" ",false)
-	return rows.filter(func(row): return Array(words).all(func(word): return word in row.search))
+	var named: Array=rows.filter(func(row): return Array(words).all(func(word): return word in fold(row.caption)))
+	return named+rows.filter(func(row): return not row in named and Array(words).all(func(word): return word in row.search))
 
 ## Opens the chosen action where it lives: the desk, on that button, or its own page. Nothing is spent by searching.
 static func go(main, row: Dictionary) -> void:
@@ -72,7 +79,11 @@ static func go(main, row: Dictionary) -> void:
 		row.open.call()
 		return
 	main.open_business()
-	row.button.grab_focus.call_deferred()
+	await main.get_tree().process_frame
+	await main.get_tree().process_frame # the desk has its height only then
+	if not row.button.is_visible_in_tree(): return
+	row.button.grab_focus()
+	main.business_scroll.ensure_control_visible(row.button)
 
 static func open(main) -> AcceptDialog:
 	var rows: Array=index(main)

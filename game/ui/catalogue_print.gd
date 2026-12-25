@@ -130,6 +130,8 @@ static func theme() -> Theme:
 	_buttons(out,"ChipButtonOn",chosen,chosen,INK)
 	# Order and Done are the game's own buttons: orange and teal, outlined, with the hard shadow.
 	var game: Theme=UiTheme.build()
+	out.set_stylebox("panel","TooltipPanel",game.get_stylebox("panel","TooltipPanel"))
+	out.set_color("font_color","TooltipLabel",game.get_color("font_color","TooltipLabel"))
 	for type in ["AccentButton","TealButton"]:
 		for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]:
 			if game.has_stylebox(state,type): out.set_stylebox(state,type,game.get_stylebox(state,type))

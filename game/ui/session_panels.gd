@@ -1131,8 +1131,7 @@ func pin_report_action(source: Button) -> void:
 func format_work_dialog(dialog: ConfirmationDialog, body: VBoxContainer, feedback: Label) -> void:
 	var pixels: Vector2=Vector2(UiTheme.window_pixels(host.get_window()))
 	var scale: float=minf(pixels.x/DESIGN_SIZE.x,pixels.y/DESIGN_SIZE.y)
-	var large: bool=host.shell.settings.get_value("accessibility","floor_text",false)
-	var font_size: int=roundi((18.0 if large else 16.0)/clampf(scale,0.44,1.0))
+	var font_size: int=roundi((16.0+2.0*host.shell.floor_text_step())/clampf(scale,0.44,1.0))
 	var theme=Theme.new()
 	theme.default_font_size=font_size
 	theme.set_font_size("title_font_size","Window",font_size)
@@ -1316,7 +1315,7 @@ func layout_panel(panel: PanelContainer) -> void:
 	# V04: a phone held sideways is short, so its report takes the room beside the tool rail, down to the bottom edge.
 	var phone: bool=UiTheme.phone_window(Vector2i(pixels))
 	var phone_page: bool=phone and panel==host.report_panel and not short_message
-	var font_extra=2 if host.shell.settings.get_value("accessibility","floor_text",false) else 0
+	var font_extra: int=2*host.shell.floor_text_step()
 	size_content(panel,text_scale,font_extra)
 	if panel==host.report_panel: mark_links()
 	var stamp: Button=report_header.get_node_or_null("ShiftStamp") if panel==host.report_panel and report_header!=null else null

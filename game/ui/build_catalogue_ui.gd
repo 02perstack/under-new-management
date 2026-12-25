@@ -1170,7 +1170,7 @@ func refit() -> void:
 func layout() -> void:
 	var pixels=Vector2(UiTheme.window_pixels(host.get_window()))
 	compact=UiTheme.compact_window(pixels)
-	font_extra=2*int(host.shell.settings.get_value("accessibility","floor_text",false))
+	font_extra=2*host.shell.floor_text_step()
 	var body_size: int=(22 if compact else 16)+font_extra
 	category_panel.custom_minimum_size.x=300 if compact else 236
 	detail_panel.custom_minimum_size.x=360 if compact else 300
