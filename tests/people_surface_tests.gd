@@ -730,10 +730,12 @@ func overnight(game) -> void:
 	game.speed_picker.item_selected.emit(3)
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 900:
+		# G-102: an empty shelf stops the clock once a shift; this crew carries on without the material.
+		if not game.running and not model.shift_ended() and game.status.text.begins_with("Paused: no order can start without"): game.toggle_run()
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
 	await settle()
-	check(model.shift_ended(),"the night shift runs to its end on the live clock")
+	check(model.shift_ended(),"the night shift runs to its end on the live clock: minute %d, %s" % [int(model.s.minute),game.status.text])
 	check(scripted.all(func(record): return record.state in ["resumed","verified"] and record.has("responder")),"HC-05 the leads answered the night's cases: "+str(scripted.map(func(record): return [record.state,record.get("responder")])))
 	game.people_surface.open_desk()
 	await settle()

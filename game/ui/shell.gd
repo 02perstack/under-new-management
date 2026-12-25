@@ -776,7 +776,7 @@ func finish_page(revision: int) -> void:
 		update_menu_layout()
 	# G-216: only now is the page as tall as it was, so only now can it go back to where it stood.
 	var owner_now=get_viewport().gui_get_focus_owner()
-	if page_scroll.has(screen) and owner_now==selected:
+	if page_scroll.has(screen) and owner_now==selected and menu_scroll.is_ancestor_of(selected):
 		menu_scroll.scroll_vertical=int(page_scroll[screen])
 		menu_scroll.ensure_control_visible(owner_now)
 
