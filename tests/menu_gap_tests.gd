@@ -93,10 +93,14 @@ func desks_with_headings(game) -> void:
 	check([8,9,12].all(func(id): return game.desk_missing(id) and menu.get_item_index(id)<0) and menu.get_item_index(10)>=0,"desks this workplace does not have are not in the Menu")
 	var grid: GridContainer=game.report_links
 	var names=func(): return grid.get_children().filter(func(node): return node is Button and node.visible).map(func(node): return node.text)
-	for desk in [[game.finance_surface.open_desk,["Can I pay?","What earns?","What next?"]],[game.people_surface.open_desk,["Who works here","This shift","Who decides, and what they can carry"]],
+	for desk in [[game.finance_surface.open_desk,["Can I pay?","What earns?","What next?"]],[game.people_surface.open_desk,["Who works here","This shift","Who decides"]],
 			[game.operations_desk.open_desk,["Safety","Quality","Machines and power","The whole business","Another way to look at it"]]]:
 		desk[0].call()
-		for frame in 4: await process_frame
+		for frame in 6: await process_frame
+		var scroll: ScrollContainer=game.report_scroll
+		var first: Control=root.gui_get_focus_owner()
+		check(first!=null and grid.is_ancestor_of(first) and first.get_global_rect().end.y<=scroll.get_global_rect().end.y+1,"the first button is in view")
+		check(scroll.scroll_vertical==0 or first.get_global_rect().end.y>scroll.get_global_rect().end.y-20,"and the page is scrolled no further than that: %d" % scroll.scroll_vertical)
 		var shown: Array=grid.get_children().filter(func(node): return node.visible and not node.is_queued_for_deletion())
 		var heads: Array=shown.filter(func(node): return node.has_meta("group"))
 		check(heads.map(func(node): return node.text)==desk[1],"the desk is in named groups: "+str(heads.map(func(node): return node.text)))

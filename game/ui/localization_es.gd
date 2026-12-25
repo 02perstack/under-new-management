@@ -12063,7 +12063,7 @@ const MODELS={
 	"What next?":"¿Y ahora qué?",
 	"Gaps next shift":"Huecos en el próximo turno",
 	"Who works here":"Quién trabaja aquí",
-	"Who decides, and what they can carry":"Quién decide y cuánto puede asumir",
+	"Who decides":"Quién decide",
 	"%d open safety report(s) · machines: %d broken, %d stopped for safety · %d hazard area(s) · %d preflight warning(s)":"%d informe(s) de seguridad abierto(s) · máquinas: %d averiadas, %d paradas por seguridad · %d zona(s) de peligro · %d aviso(s) previo(s)",
 	"Machines and power":"Máquinas y electricidad",
 	"The whole business":"Todo el negocio",

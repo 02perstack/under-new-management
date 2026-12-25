@@ -52,7 +52,18 @@ func finish(lines: Array) -> void:
 		(func():
 			# A page with a chart opens on it: focusing a link below would scroll the chart away. Focus stays on Back.
 			if main.session_panels.briefing.get_children().any(func(part): return part.get_script()==PageChart): main.report_scroll.scroll_vertical=0
-			elif is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree(): first.grab_focus()).call_deferred()
+			elif is_instance_valid(first) and first.is_inside_tree() and first.is_visible_in_tree():
+				first.grab_focus()
+				settle_scroll(first)).call_deferred()
+
+## A page opens at its top, scrolled only as far as its first button needs once the columns have their final width.
+func settle_scroll(first: Button) -> void:
+	for frame in 3:
+		if not main.is_inside_tree(): return
+		await main.get_tree().process_frame
+	if not is_instance_valid(first) or not first.has_focus(): return
+	main.report_scroll.scroll_vertical=0
+	main.report_scroll.ensure_control_visible(first)
 
 func worker_name(index: int) -> String:
 	return str(model().s.workers[index].name) if index>=0 and index<model().s.workers.size() else L.t("nobody")

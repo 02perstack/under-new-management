@@ -128,7 +128,7 @@ func open_desk() -> void:
 	link(L.t("Floor walk"),func(): show_walk())
 	link(L.t("Shift handover"),func(): main.shift_rituals.show_handover())
 	link(L.t("Overnight handover"),show_overnight)
-	heading("Who decides, and what they can carry")
+	heading("Who decides")
 	link(L.t("Delegation"),func(): show_delegation())
 	link(L.t("Site cases"),show_cases)
 	link(L.t("Monthly capacity"),show_capacity)
