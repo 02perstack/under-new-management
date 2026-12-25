@@ -25,6 +25,8 @@ Measured at the public address (commits `6e0157a` and `6cced61`) in Chrome 159 a
 | 50 workers, paused | 60 frames a second | 60 frames a second |
 | 50 workers at 1× | 25 frames a second | 27 frames a second |
 
+A Market year (260 shifts, four firms) at commit `e7935fc` took just under 7 minutes in Chrome, with other programs busy on the laptop. The save is 9.4 MB, and the storage that Chrome reports for the site grew by 0.7 MB. After a reload the market was offered with all 260 shifts. Resuming it was not tried, and neither was a year in Edge.
+
 The 50-worker figures are lower than the benchmark's 36 below: this is the whole game with its panels, not only the floor. Load time depends mostly on your connection.
 
 ## Browser release build, 2026-12-11
