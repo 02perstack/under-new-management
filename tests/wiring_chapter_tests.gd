@@ -51,6 +51,7 @@ func routes() -> void:
 	check(not Catalog.compatible(1,3,2) and not Catalog.compatible(1,9,2) and Catalog.compatible(1,3) and Catalog.compatible(1,9),"two modules would be the plain product under another name")
 
 func old_campaigns() -> void:
+	check(Catalog.unit_price(opened().s,1)-Catalog.unit_price(opened(true).s,1)==Catalog.WIRING_PAY and Catalog.unit_price(opened().s,0)==Catalog.unit_price(opened(true).s,0),"a wired and tested cabinet pays more; an old campaign keeps its price")
 	var fresh=Model.new()
 	fresh.start_business(0,1,true)
 	check(fresh.s.business.chapters.steps==2 and Save.check_state(fresh.s),"a new campaign has the wiring chapter")

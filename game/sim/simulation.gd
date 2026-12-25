@@ -329,7 +329,7 @@ func configure_contract(first: int, count: int=8) -> void:
 		job.units=2+int(part==2 and business.contract=="Custom")
 		job.name=Catalog.NAMES[business.sector][part]
 		job.spec=part if business.contract=="Custom" else 0
-		job.price=roundi((820+business.sector*180+job.spec*130)*(100+order_percent)/100.0)
+		job.price=roundi((Catalog.unit_price(s,int(business.sector))+job.spec*130)*(100+order_percent)/100.0)
 		job.material=160+business.sector*45+job.spec*35
 		job.due=shift_start()+86+slot*20+business.sector*8 if slot<8 else shift_start()+SHIFT_LENGTH
 		if business.get("demand_level","")=="leaving": job.breach_credit=leaving_credit()

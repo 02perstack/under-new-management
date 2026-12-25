@@ -38,6 +38,12 @@ const WIRING_MINUTES=10 # a cabinet of that chapter; at the 15 of a general Elec
 const ELECTRICAL_SECTOR=1
 ## In the wiring chapter these two are the plain product under another name.
 const NOT_WHEN_WIRED=["Pre-cut hardware","Wired control panel"]
+## What a customer pays for the wiring and the live test on top of a plain cabinet.
+const WIRING_PAY=50
+## The price of one unit before its module, the size of the order and the terms.
+static func unit_price(state: Dictionary, sector: int) -> int:
+	return 820+sector*180+(WIRING_PAY if sector==ELECTRICAL_SECTOR and chapter_steps(state)>=WIRED_CHAPTER else 0)
+
 static func chapter_steps(state: Dictionary) -> int:
 	return int(state.get("business",{}).get("chapters",{}).get("steps",0))
 
@@ -178,5 +184,5 @@ static func _design(model, sector: int, module: int, quantity: int, simplified: 
 		var spent: int=int(row.minutes)+model.CHANGEOVER_TIME
 		stage_minutes[row.kind]=int(stage_minutes.get(row.kind,0))+spent
 		minutes+=spent
-	var price: int=(820+sector*180+MODULES[module].premium-(SIMPLIFICATIONS[module].penalty if simplified else 0))*quantity
+	var price: int=(unit_price(model.s,sector)+MODULES[module].premium-(SIMPLIFICATIONS[module].penalty if simplified else 0))*quantity
 	return {"minutes":minutes,"stage_minutes":stage_minutes,"contribution":price-Quote.bill_cost(model,job)-roundi(minutes*Quote.average_wage(model))}
