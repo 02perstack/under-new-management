@@ -1840,6 +1840,7 @@ func reset_shift(friday: bool) -> void:
 	running=false
 	accumulator=0
 	reset_time_controls()
+	if supplier_picker!=null: supplier_picker.select(0) # T-096: a choice from the last shift would be made already in this one
 	selected_station=-1
 	selected_item=-1
 	selected_worker=-1

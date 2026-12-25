@@ -31,8 +31,10 @@ These work in the current source build and have automated tests. None has been t
 
 | Tool | What it does | Where |
 | --- | --- | --- |
-| Workshop scenarios | More than 40 single-shift cases on flow, quality, stock, dispatch, cash and cover | **Train others → Workshop scenarios** |
-| Timed workshop | One case with objectives and a countdown. Two are ready (20 and 15 minutes), and you can load your own session file | **Train others → Run a workshop** |
+| Your first session | What you need, how long each step takes and what to do | **Train others → Run your first session** |
+| Workshop scenarios | More than 40 single-shift cases on flow, quality, stock, dispatch, cash and cover, each with its topic, group size and planned minutes | **Train others → Workshop scenarios** |
+| Timed workshop | A brief and five timed steps: predict, run, compare, replan, discuss. Two sessions are ready (20 and 15 minutes), and any scenario or method lesson can be one | **Train others → Run a workshop** |
+| One request, three levels | One customer request, decided as supervisor, plant manager and chief executive | **Train others → One request, three levels** |
 | Case files | Eight problems, four decisions each. The game names the method only after the learner passes | **Learn → Case files** |
 | One-page debrief | A printable summary of a shift | The shift report |
 | Class market | Teams run competing firms from a browser on your network | [Classroom guide](CLASSROOM.md) |

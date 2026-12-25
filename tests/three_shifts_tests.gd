@@ -146,7 +146,7 @@ func floor_flow() -> void:
 	game.open_workshop_library()
 	await process_frame
 	var picker=game.find_child("CasePicker",true,false)
-	var titles: Array=range(picker.item_count).map(func(i): return picker.get_item_text(i))
+	var titles: Array=range(picker.item_count).map(func(i): return picker.get_item_text(i).get_slice("\n",0))
 	check("Three shifts: find what limits the work" in titles,"the sequence is in the workshop library")
 	game.queue_free()
 
