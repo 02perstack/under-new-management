@@ -4522,6 +4522,7 @@ const PATTERNS=[
 	["^(.+) preventive service planned from minute (\\d+) · (\\$[\\d,]+) when it starts\\.$","Mantenimiento preventivo de {t1} planificado desde el minuto {2} · {t3} al empezar."],
 	["^Relocated station \\((\\$[\\d,]+)\\)\\.$","Puesto reubicado ({t1})."],
 	["^Installed (.+) \\((\\$[\\d,]+)\\)\\.$","Instalado: {t1} ({t2})."],
+	["^Dismantled (.+)\\. Haulage of a broken machine: (\\$[\\d,]+)\\.$","Desmontado: {t1}. Retirada de una máquina averiada: {t2}."],
 	["^Dismantled (.+)\\. Resale credit: (\\$[\\d,]+)\\.$","Desmontado: {t1}. Abono por reventa: {t2}."],
 	# ACC-160..ACC-169: inventory ledger, dock plan, scheduling and timed flow model messages. Add-only.
 	["^Counted (\\d+) of (.+) in (.+) against (\\d+) recorded \\(([+-]\\d+)\\)\\.$","Contadas {1} de {2} en {3} frente a {4} registradas ({5})."],
@@ -8246,6 +8247,9 @@ const PRODUCTION={
 	"operating expense":"gasto operativo",
 	"capital spending":"inversión de capital",
 	"resale credit":"crédito por reventa",
+	"%s to take broken machines away":"%s por retirar las máquinas averiadas",
+	"Removing %s: it is broken, so haulage costs %s · frees %d tile(s) · Ctrl+Z undoes":"Retirar %s: está averiada, así que el transporte cuesta %s · libera %d casilla(s) · Ctrl+Z deshace",
+	"%d broken machine(s) stand on the floor. Each costs %s a shift in floor space until you repair it or have it taken away for %s.":"Hay %d máquina(s) averiada(s) en la planta. Cada una cuesta %s por turno en espacio hasta que la repares o pagues %s para que se la lleven.",
 	"operating expense per shift":"gasto operativo por turno",
 	"on purchase":"al comprar",
 	"on dismantling the old machine":"al desmontar la máquina antigua",

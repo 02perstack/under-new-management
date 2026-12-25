@@ -18,6 +18,10 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Failing now costs something. After three shifts in a row below the delivery target customers leave: there are fewer orders, and every late one costs a credit. The game warns one shift earlier.
 - The clock stops once when the money runs out, an amount below zero shows as -$513, and on Hard the report says plainly that the business has failed.
 - Somebody who hands in notice is now an alert, stands first on their own page and in the evening report, with the shift they leave and what can still be done. When somebody leaves, the game says goodbye and names the skill the shop loses.
+- A machine says that it is worn before it breaks down. Every broken machine can have a spare part on its way, and the maintenance page says when the part arrives.
+- A broken machine costs the same $150 three ways: once for the part that repairs it, once to have it taken away, or for every shift you leave it standing. The evening report says so.
+- Maintenance you planned no longer stops the clock with an alarm. The evening warning counts the service you booked and names every machine that will not last the next shift.
+- The spare part button shows its price and delivery time, and the supplier list says that it is for materials.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
 
 ## A trainer pack for the hazard lessons (23 December)
