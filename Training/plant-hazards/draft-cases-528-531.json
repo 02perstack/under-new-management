@@ -656,14 +656,14 @@
         },
         {
           "id": "delay-and-mention",
-          "label": "Keep an eye on the colleague during the shift, and talk to them in private when it ends",
+          "label": "Keep an eye on the colleague during the shift, give them the lighter driving jobs, and talk to them in private when it ends",
           "outcome": {"en": "The truck hits someone in an aisle before the shift is over. You had seen the signs at the start of it.", "es": "La carretilla golpea a alguien en un pasillo antes de que acabe el turno. Tú habías visto las señales al empezar."}, "defensible": false,
           "pattern": "delay_and_mention",
           "benefit": "The shift keeps its driver, and the conversation can be put off for now.",
           "cost": "The colleague keeps operating a reach truck while unfit, and the near miss could become an injury.",
           "debrief": "Delaying a fitness concern while equipment is in use leaves the risk running for the rest of the shift.",
           "es": {
-            "label": "Estar pendiente del compañero durante el turno y hablar con él en privado cuando termine",
+            "label": "Estar pendiente del compañero durante el turno, darle los trabajos de conducción más ligeros y hablar con él en privado cuando termine",
             "benefit": "El turno mantiene a su conductor, y la conversación puede aplazarse por ahora.",
             "cost": "La persona sigue manejando una carretilla sin estar en condiciones, y el casi accidente podría acabar en lesión.",
             "debrief": "Aplazar una preocupación de aptitud mientras el equipo está en uso deja el riesgo activo durante el resto del turno."

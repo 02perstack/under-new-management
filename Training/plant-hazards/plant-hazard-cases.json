@@ -174,7 +174,7 @@
     {
      "id": "informal-fix",
      "label": "Let the helper free it while the line is paused, with the operator standing at the stop button",
-     "outcome": {"en": "The press moves when the jam comes free, and it crushes the helper's hand. The press is out of use for much longer than an hour.", "es": "La prensa se mueve al soltarse el atasco y aplasta la mano del ayudante. La prensa queda fuera de uso mucho más de una hora."}, "defensible": false,
+     "outcome": {"en": "The press moves when the jam comes free, and it injures the helper's hand. The press is out of use for much longer than an hour.", "es": "La prensa se mueve al soltarse el atasco y hiere la mano del ayudante. La prensa queda fuera de uso mucho más de una hora."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The press is back soonest.",
      "cost": "Nobody has confirmed the energy is controlled or who is authorised.",
@@ -1053,7 +1053,7 @@
     {
      "id": "move-it-now",
      "label": "Move it now, with two people walking ahead to keep the route clear",
-     "outcome": {"en": "The load tips on the borrowed hoist and someone is crushed. The new machine is damaged, and the floor is closed.", "es": "La carga vuelca en el polipasto prestado y aplasta a alguien. La máquina nueva queda dañada y la nave se cierra."}, "defensible": false,
+     "outcome": {"en": "The load tips on the borrowed hoist and someone is badly hurt. The new machine is damaged, and the floor is closed.", "es": "La carga vuelca en el polipasto prestado y alguien queda malherido. La máquina nueva queda dañada y la nave se cierra."}, "defensible": false,
      "pattern": "keep_running",
      "benefit": "The delivery fee is saved.",
      "cost": "The load and route are unchecked while people work nearby.",

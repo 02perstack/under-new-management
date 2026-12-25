@@ -99,7 +99,7 @@
      "cost": "If the alarm is real, people are still inside when the fire grows.",
      "debrief": "Waiting for confirmation before moving people gambles with the time an evacuation needs. An alarm should never be assumed to be false.",
      "es": {
-      "label": "Tener a todos listos junto a las puertas, enviar a una persona a comprobar el panel y salir cuando se confirme la alarma",
+      "label": "Tener a todos listos junto a las puertas, enviar a una persona a comprobar el panel y salir solo cuando confirme que la alarma es real",
       "benefit": "Los visitantes no se molestan y la tarde mantiene su horario.",
       "cost": "Si la alarma es real, la gente sigue dentro cuando el fuego crece.",
       "debrief": "Esperar la confirmación antes de mover a la gente apuesta con el tiempo que necesita una evacuación. Nunca hay que dar por hecho que una alarma es falsa."
@@ -265,7 +265,7 @@
     },
     {
      "id": "mop-and-reopen",
-     "label": "Have the nearest two people put on gloves and mop up the spill before it reaches the door",
+     "label": "Have the nearest two people put on gloves and mop up the spilled acid before it reaches the door",
      "outcome": {"en": "The new starter is burned by the acid. Some of it reaches the drain, and the bay stays closed far longer than a clean-up would have taken.", "es": "El ácido quema a la persona recién llegada. Una parte llega al desagüe, y la zona queda cerrada mucho más tiempo del que habría llevado una limpieza bien hecha."}, "defensible": false,
      "pattern": "mop_and_reopen",
      "benefit": "The bay reopens and the shift keeps its schedule.",

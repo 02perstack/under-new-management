@@ -294,7 +294,7 @@
         },
         {
           "id": "quiet-fix",
-          "label": "Talk to the top performer in private first, and open a record only if it happens again",
+          "label": "Talk to the top performer in private first, and open a formal record only if it happens again",
           "outcome": {"en": "The shouting goes on, and one of the two who spoke up goes off sick or leaves. When it is looked into, there is no record of what you knew.", "es": "Los gritos siguen, y una de las dos personas que hablaron cae de baja o se marcha. Cuando se investiga, no hay constancia de lo que sabías."}, "defensible": false,
           "pattern": "quiet_fix",
           "benefit": "The matter is closed without a fuss and the output is not disturbed.",

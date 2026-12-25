@@ -601,14 +601,14 @@
         },
         {
           "id": "leave-as-is",
-          "label": "Keep the containers at the benches where they are used, and put a second extinguisher beside them",
+          "label": "Keep the containers at the benches where people use them every day, and put a second fire extinguisher beside them",
           "outcome": {"en": "The vapour catches fire at a bench and someone is burned. The building is emptied, and the benches are out of use.", "es": "El vapor se prende en un banco y alguien se quema. Se evacúa el edificio y los bancos quedan fuera de uso."}, "defensible": false,
           "pattern": "leave_as_is",
           "benefit": "The work is quicker, and nobody has to change how they store anything.",
           "cost": "Open containers near a heat source can ignite, and the team has no plan for when they do.",
           "debrief": "An extinguisher is for after the fire has started. The quantity and ignition control decide the risk.",
           "es": {
-            "label": "Dejar los envases en los bancos donde se usan y poner un segundo extintor al lado",
+            "label": "Dejar los envases en los bancos donde la gente los usa a diario, y poner un segundo extintor de incendios justo al lado",
             "benefit": "El trabajo es más rápido, y nadie tiene que cambiar cómo almacena nada.",
             "cost": "Los envases abiertos cerca de una fuente de calor pueden encenderse, y el equipo no tiene plan para ese caso.",
             "debrief": "Un extintor sirve cuando el fuego ya ha empezado. La cantidad y el control de la ignición deciden el riesgo."
