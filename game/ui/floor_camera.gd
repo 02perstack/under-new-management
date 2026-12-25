@@ -521,7 +521,7 @@ func _input(event) -> void:
 	if event is InputEventJoypadButton:
 		if event.button_index==JOY_BUTTON_X and not main.shell.is_open():
 			main.get_viewport().set_input_as_handled()
-			if event.pressed: main.toggle_run()
+			if event.pressed: main.press_run()
 			return
 		var gamepad=GamepadInput
 		var keyboard_event: InputEventKey=gamepad.to_key(event,main.shell.floor_shortcut())
@@ -535,7 +535,7 @@ func _input(event) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and runs_the_clock(event):
 		main.get_viewport().set_input_as_handled()
-		main.toggle_run()
+		main.press_run()
 		main.queue_redraw()
 		return
 	if event is InputEventKey and event.pressed and not main.shell.is_open() and not main.floor_3d.eyes:
@@ -673,7 +673,7 @@ func _unhandled_key_input(event) -> void:
 				main.selected_station=-1
 				main.placement_tool.cancel_tool()
 				main.refresh()
-		KEY_SPACE: main.toggle_run()
+		KEY_SPACE: main.press_run()
 		# #68: the top strip's buttons have keys.
 		KEY_K: if not event.ctrl_pressed and not main.shell.guiding(): ActionSearch.open(main)
 		KEY_B: if not event.ctrl_pressed: main.mode_button.pressed.emit()

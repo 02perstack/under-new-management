@@ -519,9 +519,10 @@ static func walls(model) -> Array:
 
 # ------------------------------------------------------------------ drawing it
 
+var air:=Environment.new()
+
 func _init() -> void:
 	var world:=WorldEnvironment.new()
-	var air:=Environment.new()
 	air.background_mode=Environment.BG_COLOR
 	air.background_color=Color("b9cdc4")
 	air.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
@@ -639,6 +640,7 @@ func add_wall(wall: Array) -> void:
 	var holder:=Node3D.new()
 	shell.add_child(holder)
 	if not wall[3]:
+		shell_walls.append([holder,Vector2.ZERO,false]) # G-044: goes with Walls down, never for the camera's sake
 		box(holder,Vector3(middle.x,ROOM_HEIGHT*0.5,middle.y),Vector3(run if along_x else 0.12,ROOM_HEIGHT,0.12 if along_x else run),finish_cached("block",3.2))
 		return
 	shell_walls.append([holder,wall[2],false])
@@ -708,6 +710,10 @@ func scatter(id: String, spots: Array, parent: Node3D=null) -> void:
 	var pattern: Node3D=make(id)
 	if pattern==null: return
 	for part in pattern.find_children("*","MeshInstance3D",true,false):
+		if id.begins_with("world_"):
+			for surface in part.mesh.get_surface_count():
+				var glass: Material=part.mesh.surface_get_material(surface)
+				if glass is BaseMaterial3D and glass.resource_name.begins_with("Glazing") and glass not in windows: windows.append(glass)
 		var place: Transform3D=part.transform
 		var above: Node=part.get_parent()
 		while above!=pattern and above is Node3D:
@@ -736,6 +742,15 @@ func show_walls(mode: int, towards_camera: Vector2) -> void:
 	for wall in shell_walls:
 		var near: bool=wall[1].dot(towards_camera)>=0.15
 		wall[0].visible=not near and (wall[2] or mode!=WallView.DOWN)
+
+## G-048: `dark` runs from 0 by day to 1 at night: the sky goes dark and the windows light up.
+var windows: Array=[]
+func set_night(dark: float) -> void:
+	air.background_color=Color("b9cdc4").lerp(Color("0d1626"),dark)
+	for glass in windows:
+		glass.emission_enabled=dark>=0.5
+		glass.emission=Color("ffd98a")
+		glass.emission_energy_multiplier=2.0
 
 var seen: Array=[]
 ## Looks at the simulation again when its minute, its model or something the player changed has moved on. True if it did.
