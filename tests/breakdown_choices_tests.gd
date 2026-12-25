@@ -9,12 +9,15 @@ const Operations=preload("res://game/ui/operations_ui.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func run() -> void:
+	L.install()
+	L.select_locale("en")
 	parts()
 	signs()
 	evening()
 	await screens()
 	for text in ["Order spare part · %s · %s","%s supplier · materials in %s","A spare part is on its way. It arrives at %s.","A spare part is on its way. It is here when the next shift opens."]: check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: breakdown choices %d checks: a sign first, parts for every broken machine, honest warnings" % checks)
+	quit(int(not failures.is_empty()))
 
 func shop():
 	var model=Model.new()
@@ -71,7 +74,10 @@ func evening() -> void:
 	check(not Insights.before_next_shift(model).contains("has run"),"a machine that is serviced tonight is not: "+Insights.before_next_shift(model))
 
 func screens() -> void:
-	var game=await new_game()
+	root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	for frame in 3: await process_frame
 	game.launch_business(1)
 	for frame in 3: await process_frame
 	var model=game.model

@@ -36,6 +36,7 @@ func briefing() -> void:
 	var model=game.model
 	model.s.business.sector=2
 	model.s.business.chapters.best={"fabrication":1,"electrical":1}
+	keep_all()
 	game.business_action("next_business_shift") # the industrial chapter
 	keep_all()
 	check(Progress.finale_line(model).contains("last chapter"),"the evening before says the last chapter is next")

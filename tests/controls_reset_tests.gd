@@ -17,7 +17,12 @@ func press(code: int) -> void:
 	await process_frame
 
 func run() -> void:
-	var game=await new_game()
+	L.install()
+	L.select_locale("en")
+	root.size=Vector2i(1440,900)
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	for frame in 3: await process_frame
 	game.launch_business(1)
 	for frame in 4: await process_frame
 	await run_key(game)
@@ -30,6 +35,7 @@ func run() -> void:
 	check(ground is StyleBoxFlat and absf(ground.bg_color.get_luminance()-paper.get_color("font_color","TooltipLabel").get_luminance())>0.5,"a catalogue tooltip is light on dark")
 	for text in ["Also in the Menu.","Restored. Every option on this page is back to its standard."]: check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: controls and reset %d checks: the run key, Build, search and the settings do what they say" % checks)
+	quit(int(not failures.is_empty()))
 
 func run_key(game) -> void:
 	game.running=false

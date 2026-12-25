@@ -27,8 +27,12 @@ func shop(difficulty: int) -> Model:
 	model.start_business(1,difficulty,true)
 	return model
 
-## Ends the running shift with this many orders on time, whatever the floor did.
+## Ends the running shift with every order delivered and this many of them on time, so that no backlog moves the next promises.
 func close(model, on_time: int) -> void:
+	for job in model.s.jobs:
+		if job.status=="Delivered": continue
+		job.status="Delivered"
+		job.finished=int(job.due)+1
 	model.s.minute=model.shift_start()+Model.SHIFT_LENGTH
 	model.s.completed=on_time
 	model.s.late=0
@@ -63,7 +67,7 @@ func customers_leave() -> void:
 		sandbox.s.minute=sandbox.shift_start()+Model.SHIFT_LENGTH
 		sandbox.s.completed=0
 		sandbox.next_business_shift()
-	check(sandbox.s.business.demand_level!="leaving","nobody leaves in Sandbox, which has no targets")
+	check(sandbox.s.business.get("demand_level","")!="leaving","nobody leaves in Sandbox, which has no targets")
 
 ## The review earned money with 0 orders on time, and could do nothing for some twelve shifts more.
 func doing_nothing_loses() -> void:
