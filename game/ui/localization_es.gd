@@ -120,6 +120,7 @@ const UI={
 	"I have handed in my notice. If something changes, I will think again.":"He presentado mi renuncia. Si algo cambia, me lo pensaré.",
 	"%s has handed in notice and leaves when shift %d starts. Reason: %s.":"%s ha presentado su renuncia y se va cuando empiece el turno %d. Motivo: %s.",
 	"Talk to them next shift and agree something you can keep.":"Habla con esa persona en el próximo turno y acordad algo que puedas cumplir.",
+	"The time to talk is over: nothing was agreed during this shift.":"Ya no hay tiempo para hablar: en este turno no se acordó nada.",
 	"Next shift is the last chance to talk.":"El próximo turno es la última oportunidad de hablar.",
 	"Agree something now. It counts if you keep it before this shift ends.":"Acordad algo ahora. Cuenta si lo cumples antes de que acabe este turno.",
 	"This is the last shift to change that.":"Este es el último turno para cambiarlo.",
