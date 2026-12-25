@@ -6448,6 +6448,7 @@ const POLISH={
 	"%s stock is negative.":"Existencias negativas de %s.",
 	"The site terrain is invalid.":"El terreno del sitio no es válido.",
 	"Item inventory records are invalid.":"Los registros de inventario de artículos no son válidos.",
+	"The record of footsteps is invalid.":"El registro de pasos no es válido.",
 	"The run length must be between one shift and one week.":"La duración debe estar entre un turno y una semana.",
 	"Supervised practice records are invalid.":"Los registros de práctica supervisada no son válidos.",
 	"Flow observation records are invalid.":"Los registros de observación del flujo no son válidos.",

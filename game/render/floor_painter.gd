@@ -738,7 +738,7 @@ func draw_floor_objects() -> void:
 			# #73: a carried batch shows the same product label as one standing on the floor.
 			if w.task=="Carrying" and int(w.job)>=0:
 				var look: Dictionary=product_look(main.model.s.jobs[w.job])
-				if not look.is_empty(): draw_marker_shape(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look.shape,look.colour)
+				if not look.is_empty(): draw_product_mark(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look)
 			for skill in w.skills.size() if not RealArt.on or obj.index==main.selected_worker else 0:
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
@@ -768,7 +768,9 @@ func draw_overlays(walls: Array, wall_focus) -> void:
 	if RealArt.person(main,op,main.zoom,"logistics",OWNER_LOOK,"front_stand0",false,{"skin":Color(CrewLook.SKIN[2]),"hair":Color(CrewLook.HAIR[0])}): pass
 	elif not main.floor_3d.on: Batched.circle(main,op,8*main.zoom,Color("17272d"))
 	if not RealArt.on and main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
-	if names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
+	if RealArt.on:
+		if names_shown(): floor_tag(op+Vector2(-13,10)*main.zoom,L.t("YOU"))
+	elif names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
 	if not main.floor_3d.on: main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)
 	draw_daylight()
@@ -931,6 +933,16 @@ static func material_state(model, job: Dictionary) -> String:
 	return "busy" if job.status in ["Assigned","Automated transfer","In transit"] else "waiting"
 
 
+## The product label of a batch. On the realistic floor it is printed on a paper job ticket.
+func draw_product_mark(centre: Vector2, radius: float, look: Dictionary) -> void:
+	if RealArt.on:
+		var paper:=Rect2(centre-Vector2(0.8,1.0)*radius,Vector2(1.6,2.0)*radius)
+		main.draw_rect(paper,Color("f3f0e6"))
+		Batched.rect(main,paper,Color(MARKER_OUTLINE,0.6),false,maxf(0.5,0.4*main.zoom))
+		radius*=0.5
+	draw_marker_shape(centre,radius,look.shape,look.colour)
+
+
 func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 	if main.tracked_order>=0 and int(job.get("id",-1))==main.tracked_order:
 		var radius=size*0.41*main.zoom
@@ -941,7 +953,7 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 	if RealArt.on and RealArt.batch(main,point,main.zoom,job,size/54.0*0.8): pass
 	elif texture!=null and not main.floor_3d.on:
 		main.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false,look.get("tint",Color.WHITE))
-	if not look.is_empty(): draw_marker_shape(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look.shape,look.colour)
+	if not look.is_empty(): draw_product_mark(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look)
 	match material_state(main.model,job):
 		"held":
 			var at: Vector2=point+Vector2(size*0.22,-size*0.42)*main.zoom
