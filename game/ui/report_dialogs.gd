@@ -1070,8 +1070,8 @@ func is_rush_workshop() -> bool:
 
 
 func rush_result(order: Dictionary) -> String:
-	if order.finished<0: return "open at close"
-	return "minute %d (%s)" % [order.finished,"on time" if order.finished<=order.due else "late"]
+	if order.finished<0: return L.t("open at close")
+	return "%s (%s)" % [L.clock(int(order.finished)),L.t("on time" if order.finished<=order.due else "late")]
 
 
 func append_rush_debrief(lines: Array[String]) -> void:
@@ -1079,9 +1079,8 @@ func append_rush_debrief(lines: Array[String]) -> void:
 	var guard: Dictionary=main.model.s.jobs[4]
 	var on_time: bool=rush.finished>=0 and rush.finished<=rush.due
 	var mastery: bool=on_time and guard.finished>=0 and guard.finished<=guard.due
-	var summary="THE RUSH ORDER · %s\nControl module: %s · due minute %d\nGuard batch: %s · due minute %d" % [
-		"Both promises kept" if mastery else ("Rush promise kept" if on_time else "Rush promise missed"),
-		rush_result(rush),rush.due,rush_result(guard),guard.due]
+	var summary: String=L.f("THE RUSH ORDER · %s",[L.t("Both promises kept" if mastery else ("Rush promise kept" if on_time else "Rush promise missed"))])
+	for order in [rush,guard]: summary+="\n"+L.f("%s: %s · due %s",[L.job(order.name),rush_result(order),L.clock(int(order.due))])
 	var previous: Array=main.shell.campaign_progress.get_value("rush_order","previous",[])
 	if previous.size()==2:
 		summary+=L.f("\nYour earlier run: control module %s · guard batch %s",[rush_result({"finished":int(previous[0]),"due":rush.due}),rush_result({"finished":int(previous[1]),"due":guard.due})])

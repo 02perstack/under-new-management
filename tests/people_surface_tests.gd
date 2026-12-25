@@ -431,10 +431,10 @@ func cases(game) -> void:
 	await settle()
 	var text: String=page(game)
 	for record in records:
-		check(text.contains(record.id+" · ") and text.contains("fired %d (site)" % int(record.fired_at)) and text.contains("responded %d (%s)" % [int(record.responded_at),record.responder]),"%s shows its timed sequence" % record.id)
+		check(text.contains(record.id+" · ") and text.contains("fired %s (site)" % L.clock(int(record.fired_at))) and text.contains("responded %s (%s)" % [L.clock(int(record.responded_at)),record.responder]),"%s shows its timed sequence" % record.id)
 		dynamic.append(str(record.resume_condition))
 		dynamic.append(Delegation.case_subject(model,record).trim_prefix(" · "))
-	check(text.contains("owner General manager (was Dock lead)") and text.contains("escalated %d (Dock lead)" % int(escalated.escalated_at)),"the escalation shows its original owner")
+	check(text.contains("owner General manager (was Dock lead)") and text.contains("escalated %s (Dock lead)" % L.clock(int(escalated.escalated_at))),"the escalation shows its original owner")
 	check(text.contains("COMPARE THE LATEST TWO") and text.contains("escalated yes") and text.contains("escalated no") and text.contains("Prevention: "+Delegation.PREVENTION.absence),"HF-29 two cases are compared with escalation and prevention")
 	check(await click_link(game,"Verify SC-001 as Floor lead"),"the floor case is verified by mouse")
 	check(await click_link(game,"Verify SC-002 as Quality lead"),"the quality case is verified by mouse")
