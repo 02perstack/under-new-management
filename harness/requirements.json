@@ -29357,5 +29357,29 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5716",
+    "description": "Escape goes back one step at a time, the speed has keys, and the keyboard focus is visible",
+    "acceptance": "escape_keys_tests.gd escape(): one Escape closes a desk while a tooltip is open, one press too many does not open the pause menu, Escape deselects a machine, leaves Build and goes from a page up to its desk without going round in a circle. speed(): + and - change the speed one step, Tab goes from Run to the speed, and the focus ring has its own colour and a light edge. wheel_and_question(): scrolling past the end of the settings leaves the camera alone, and an open question gets Escape back after a click outside it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/ui_theme.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/shell.gd",
+      "game/ui/action_search.gd"
+    ],
+    "tests": [
+      "tests/escape_keys_tests.gd",
+      "tests/keyboard_journey_tests.gd",
+      "tests/theme_contrast_tests.gd",
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]
