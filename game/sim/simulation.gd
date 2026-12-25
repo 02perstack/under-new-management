@@ -2065,8 +2065,9 @@ func commissioning_readiness() -> Array[Dictionary]:
 		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills)
 		checks.append({"ready":not machines.is_empty(),"evidence":"%s equipment: %d ready" % [TYPES[kind],machines.size()],
 			"blocker":"Provide a working %s station out of maintenance, commissioning and stop-work." % TYPES[kind]})
-		checks.append({"ready":not crew.is_empty(),"evidence":"%s crew: %d qualified" % [TYPES[kind],crew.size()],
-			"blocker":"Qualify someone for %s." % TYPES[kind]})
+		var pair: bool=kind==ELECTRICAL and wired_chapter(next_sector)
+		checks.append({"ready":crew.size()>=(WIRING_CREW if pair else 1),"evidence":"%s crew: %d qualified" % [TYPES[kind],crew.size()] if not pair else "%s crew: %d of %d qualified" % [TYPES[kind],crew.size(),WIRING_CREW],
+			"blocker":"Qualify someone for %s." % TYPES[kind] if not pair else "Qualify %d people for %s: one alone cannot wire and test every cabinet." % [WIRING_CREW,TYPES[kind]]})
 	if wired_chapter(next_sector):
 		var testers: int=live_testers().size()
 		checks.append({"ready":testers>0,"crew":true,"evidence":"Live test: %d trained in both Electrical and Inspection" % testers,
@@ -2075,6 +2076,7 @@ func commissioning_readiness() -> Array[Dictionary]:
 
 ## G-065: a finished cabinet is tested with the power on, so Inspection of a wired order needs somebody trained in both.
 ## A game rule. No safety professional has reviewed it.
+const WIRING_CREW=2 # with one, that person does all the wiring and all the testing, and the chapter cannot be kept
 func wired_chapter(sector: int) -> bool:
 	return sector==Catalog.ELECTRICAL_SECTOR and Catalog.chapter_steps(s)>=Catalog.WIRED_CHAPTER
 
@@ -2085,12 +2087,13 @@ func live_testers() -> Array:
 	return s.workers.filter(func(worker): return not worker.has("departed") and ELECTRICAL in worker.skills and INSPECTION in worker.skills)
 
 ## What a person can still learn here, in the order courses teach it. In a wiring campaign a step nobody knows comes
-## first, then the wiring an inspector needs before anybody can do the live test.
+## first, then the wiring until enough people know it and somebody can do the live test.
 func training_gaps(worker: Dictionary) -> Array:
 	var gaps: Array=workplace_stages().filter(func(kind): return kind not in worker.skills)
 	if Catalog.chapter_steps(s)<Catalog.WIRED_CHAPTER: return gaps
 	var first: Array=gaps.filter(func(kind): return not s.workers.any(func(other): return not other.has("departed") and (kind in other.skills or (other.training>0 and int(other.get("train_kind",-1))==kind))))
-	if ELECTRICAL in gaps and INSPECTION in worker.skills and live_testers().is_empty(): first=[ELECTRICAL]
+	var wiring: int=s.workers.filter(func(other): return not other.has("departed") and (ELECTRICAL in other.skills or (other.training>0 and int(other.get("train_kind",-1))==ELECTRICAL))).size()
+	if ELECTRICAL in gaps and (wiring<WIRING_CREW or (INSPECTION in worker.skills and live_testers().is_empty())): first=[ELECTRICAL]
 	return first+gaps.filter(func(kind): return kind not in first)
 
 func fund_expansion() -> String:

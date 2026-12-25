@@ -79,6 +79,11 @@ func before_it_opens() -> void:
 	check(live.call().ready,"one person with both skills is enough")
 	model.s.workers[2].departed=1
 	check(not live.call().ready,"somebody who has left does not count")
+	model.s.workers[2].erase("departed")
+	var crew=func(): return model.commissioning_readiness().filter(func(entry): return entry.evidence.begins_with("Electrical crew"))[0]
+	check(not crew.call().ready and crew.call().evidence=="Electrical crew: 1 of 2 qualified","one person cannot wire and test every cabinet: "+crew.call().evidence)
+	model.s.workers[0].skills=[0,7]
+	check(crew.call().ready,"two can")
 
 func who_may_test() -> void:
 	var model: Model=opened()
@@ -107,6 +112,8 @@ func training_order() -> void:
 	check(model.training_gaps(model.s.workers[2])[0]==7,"an inspector learns wiring first while nobody can do the live test")
 	check(model.compare_development(2).process=="Electrical","the course card names the same step")
 	model.s.workers[2].skills=[1,2,7]
+	check(model.training_gaps(model.s.workers[1])[0]==7,"then a second person learns wiring")
+	model.s.workers[0].skills=[0,7]
 	check(model.training_gaps(model.s.workers[1])==[2,7],"afterwards the order is the usual one")
 
 func the_screens() -> void:
@@ -134,7 +141,7 @@ func the_screens() -> void:
 	var text: String=OrderPath.text(game.model,order(game.model))
 	check(text.contains("connects the wires") and text.contains("tests it with the power on") and not text.contains("cuts the sheet"),"the order's story names the new steps: "+text)
 	TranslationServer.set_locale("es")
-	for line in ["Qualify someone for Electrical.","Provide a working Electrical station out of maintenance, commissioning and stop-work.","Live test: 0 trained in both Electrical and Inspection","Waiting for a live test: nobody is trained in both Electrical and Inspection."]:
+	for line in ["Qualify someone for Electrical.","Provide a working Electrical station out of maintenance, commissioning and stop-work.","Live test: 0 trained in both Electrical and Inspection","Electrical crew: 1 of 2 qualified","Qualify 2 people for Electrical: one alone cannot wire and test every cabinet.","Waiting for a live test: nobody is trained in both Electrical and Inspection."]:
 		check(L.dynamic(line)!=line and not L.dynamic(line).contains("Electrical"),"Spanish: "+L.dynamic(line))
 	TranslationServer.set_locale("en")
 	game.queue_free()
