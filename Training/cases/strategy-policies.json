@@ -35,12 +35,6 @@
    "why": "After campaign late deliveries began invoicing at 70%, catalogue purchases consume more working cash. Keeping $1,800 available for operations means deferring the median machines. In the deterministic Supported run, the stage-price plan kept 56/69 promises in eight shifts; median kept 65/81 in nine. Closing cash was $28,613 versus $15,883 and lowest cash $3,606 versus $1,991. Neither needed a bridge.",
    "verdict": "Stage price dominates this particular turnaround strategy on all measured dimensions. The median plan remains viable, purchases every planned machine, and does not need extra owner capital. The catalogue line offers a service trade-off on Standard, so this is not universal dominance.",
    "action": "Retain the 70% late-delivery consequence and opening cash; teach deferring capital until operating cash is available. Retest both plans on the frozen candidate and have the owner play the turnaround."
-  },
-  "2/2": {
-   "dominant": "sensible",
-   "why": "Hard turnaround has no bridge and 70% invoices for late deliveries. Reserving $1,800 for operations prevents the median line from exhausting cash, but delays planned equipment. Stage price kept 62/72 promises in nine shifts; median kept 65/94 in eleven. Closing cash was $26,893 versus $15,056 and lowest cash $1,976 versus $1,492. Neither needed a bridge.",
-   "verdict": "Stage price dominates this scripted Hard plan on measured service share, time and cash. The median line fulfils the contract within twelve shifts and remains solvent without reducing the late penalty or introducing a subsidy.",
-   "action": "Keep the commercial penalty and the existing equipment prices and difficulty rules. Revisit with the owner during the turnaround play-through; do not treat the more expensive catalogue as automatically advantageous."
   }
  }
 }
