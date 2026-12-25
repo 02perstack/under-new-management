@@ -7,6 +7,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
+- Quitting lets go of the loaded 3D models, which used to leave hundreds of warnings in the log.
 - Ending a workshop without a Ghost now says why no debrief board opens. The button that starts a role day stands above the text.
 - A campaign opens with a page that says the goal, the next step, this shift's promise and where to start. Customer trust stands on the top bar and opens that page again.
 - The order ticket starts open when the shift has a goal, and gives the promise as a clock time. The shift report says why customer trust rose or fell, and why a shift did or did not count toward an expansion.
