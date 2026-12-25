@@ -344,13 +344,7 @@ func spanish_journey(game) -> void:
 		await press(KEY_ESCAPE,3)
 	check(shell.is_open(),"Escape reaches the pause menu")
 	if not await choose_text("Return to main menu"): return
-	for step in 30:
-		var owner: Control=active_window().gui_get_focus_owner()
-		if owner is Button and owner==active_window().get_ok_button(): break
-		key(KEY_TAB)
-		await process_frame
-	await press(KEY_ENTER,6)
-	check(shell.screen=="title","Return to main menu reaches the title after confirming")
+	check(active_window()==root and shell.screen=="title","G-012 Return to main menu asks nothing right after saving")
 	if not await choose_text("Continue"): return
 	check(not shell.is_open() and int(game.model.s.minute)==carried,"Continue resumes the saved floor at minute %d" % carried)
 	await review_by_keyboard(game)
