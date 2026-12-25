@@ -22,6 +22,11 @@ What will be in the next version. From here on, entries are grouped by version; 
 - A broken machine costs the same $150 three ways: once for the part that repairs it, once to have it taken away, or for every shift you leave it standing. The evening report says so.
 - Maintenance you planned no longer stops the clock with an alarm. The evening warning counts the service you booked and names every machine that will not last the next shift.
 - The spare part button shows its price and delivery time, and the supplier list says that it is for materials.
+- The run key (Space, unless you changed it) always starts or stops the clock while the floor is in front, whatever button you used last.
+- Menu text now also enlarges the top bar, the desks, the orders and the Menu. Floor text has three steps.
+- Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
+- Build puts an open page away first. Tooltips in the build catalogue can be read again.
+- Find an action also finds the pages in the Menu, and shows you the button it found.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
 
 ## A trainer pack for the hazard lessons (23 December)

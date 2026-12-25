@@ -1038,10 +1038,11 @@ func layout(is_compact: bool, extra: int) -> void:
 		line.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	cash_slip.add_theme_font_size_override("font_size",caption if compact else 12)
 	var chip_widths: Array=[130.0,188.0,120.0] if compact else [126.0,163.0,148.0]
-	if compact:
-		# #62: a chip is as wide as its caption.
+	# #62: a chip is as wide as its caption, also in a large window with large text (G-213).
+	if compact or extra>0:
 		var chip_margin: float=chips[1].get_theme_stylebox("panel").get_minimum_size().x+2.0
 		var words: Array=[L.f("SHIFT %d",[88]),L.t("CASH"),L.t("ON TIME")]
+		if not compact: words=[L.f("%s · SHIFT %d",["WED",88]),L.t("CASH"),L.f("ON TIME · %d OPEN",[88])]
 		for index in 3: chip_widths[index]=maxf(chip_widths[index],clock_caption.get_theme_font("font").get_string_size(words[index],HORIZONTAL_ALIGNMENT_LEFT,-1,caption).x+chip_margin)
 	for index in range(1,chips.size()):
 		var width: float=chip_widths[index-1]
@@ -1225,6 +1226,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	caption_area=Rect2(caption_left,minf(status_top-10,bottom-map_size.y-8),1420+wide-caption_left,body)
 	arrange_captions()
 	var tool_size: Vector2=Vector2(220,maxf(54.0,target)) if compact else Vector2(196,UiTheme.TARGET)
+	tool_size.x+=4*extra # larger text needs wider buttons
 	# #43: the tool grid wraps before the camera buttons and mini-map.
 	var per_row: int=clampi(int((camera_box.position.x-left)/(tool_size.x+8)),3,5)
 	# #62: a long name or price wraps to a second line, so the rows are as tall as the tallest tool.
