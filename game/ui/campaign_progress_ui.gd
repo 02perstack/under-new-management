@@ -245,7 +245,7 @@ static func offer_dilemma(game, head: Array) -> void:
 	var dilemma: Dictionary=RoleDay.dilemmas()[id]
 	head.append(L.t("SOMEBODY WANTS A WORD")+"\n"+RoleDay.text(dilemma.question,L.spanish())+" "+L.t("This story plays on a floor of its own. Nothing in your shop changes, and there is no score."))
 	game.report_link(L.f("Listen: %s",RoleDay.text(dilemma.title,L.spanish())),func():
-		if kind not in progress.get("heard",[]): progress.get_or_add("heard",[]).append(kind)
+		Model.Chapters.dilemma_was_heard(model,kind)
 		preload("res://game/ui/role_day_ui.gd").show_day(game,id,[],game.show_report,"Back to shift results"))
 
 ## G-070: the end of the campaign, before its last shift report: the district, the people, the choices, the shop then and now.
