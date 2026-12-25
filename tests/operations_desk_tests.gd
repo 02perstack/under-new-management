@@ -544,7 +544,7 @@ func performance_trend() -> void:
 func order_amplification() -> void:
 	fresh()
 	game.operations_desk.open_desk()
-	press("Supply chain")
+	press("Order amplification")
 	check(page().contains("ORDER AMPLIFICATION") and page().contains("Supplier: order variance 6561") and page().contains("reconcile every period: yes"),"the alternating demand shows the reference amplification")
 	press("Switch customer demand")
 	check(page().contains("amplification vs customer undefined") and page().contains("Supplier: order variance 0"),"constant demand shows an undefined ratio, not zero")

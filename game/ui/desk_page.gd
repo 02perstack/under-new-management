@@ -56,14 +56,19 @@ func finish(lines: Array) -> void:
 				first.grab_focus()
 				settle_scroll(first)).call_deferred()
 
-## A page opens at its top, scrolled only as far as its first button needs once the columns have their final width.
+## A page opens at its top, scrolled only as far as its first button needs. The columns get their final width a frame or
+## two later, so it looks again then, unless somebody scrolled in between.
 func settle_scroll(first: Button) -> void:
-	for frame in 3:
-		if not main.is_inside_tree(): return
+	var at: int=-1
+	for frame in 2:
 		await main.get_tree().process_frame
-	if not is_instance_valid(first) or not first.has_focus(): return
-	main.report_scroll.scroll_vertical=0
-	main.report_scroll.ensure_control_visible(first)
+		if not is_instance_valid(main) or not main.is_inside_tree(): return
+		if not is_instance_valid(first) or not first.has_focus(): return
+		var scroll: ScrollContainer=main.report_scroll
+		if at>=0 and scroll.scroll_vertical!=at: return
+		scroll.scroll_vertical=0
+		scroll.ensure_control_visible(first)
+		at=scroll.scroll_vertical
 
 func worker_name(index: int) -> String:
 	return str(model().s.workers[index].name) if index>=0 and index<model().s.workers.size() else L.t("nobody")

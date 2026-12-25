@@ -349,7 +349,7 @@ func desk_missing(id: int) -> bool:
 	if model==null: return false
 	match id:
 		8,9: return not inventory_surface.has_ledger()
-		12: return not freight_surface.has_desk()
+		12: return not (model.s.has("packaging") and freight_surface.has_desk()) # asked at startup, when the desk is not loaded yet
 	return false
 
 ## Fills the Menu again when another set of desks belongs in it. Every entry that stays keeps its text and state.

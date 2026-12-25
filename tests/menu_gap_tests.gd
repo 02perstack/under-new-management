@@ -15,6 +15,7 @@ func check(ok: bool, message: String) -> void:
 func run() -> void:
 	L.install()
 	L.select_locale("en")
+	root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
