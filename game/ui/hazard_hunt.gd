@@ -27,6 +27,7 @@ var buttons: Dictionary={}
 var reason: LineEdit
 var bar: PanelContainer
 var bar_text: Label
+var bar_title: Label
 var finish_button: Button
 var close_button: Button
 ## The walk whose debrief stands on the floor, and the model it belongs to.
@@ -98,10 +99,18 @@ func build(stack: VBoxContainer, root: Control) -> void:
 	var row:=HBoxContainer.new()
 	row.add_theme_constant_override("separation",12)
 	bar.add_child(row)
+	var words:=VBoxContainer.new()
+	words.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	row.add_child(words)
+	bar_title=Label.new() # the answer in one line, above its reasons
+	bar_title.name=prefix+"Title"
+	bar_title.add_theme_font_override("font",UiTheme.heading_font())
+	bar_title.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	bar_title.hide()
+	words.add_child(bar_title)
 	bar_text=Label.new()
-	bar_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	bar_text.size_flags_vertical=Control.SIZE_SHRINK_CENTER
-	row.add_child(bar_text)
+	words.add_child(bar_text)
 	finish_button=Button.new()
 	finish_button.name=prefix+"HuntFinish"
 	finish_button.theme_type_variation="AccentButton"
@@ -203,7 +212,6 @@ func tally() -> void:
 
 ## The kind missed most often says where to look next time.
 func advice() -> String:
-	if result.total==0: return L.t("The game had no evidence of a hazard on this floor. That is not the same as safe.")
 	if result.missed.is_empty(): return L.t("Nothing missed. Walk again when the floor has changed.")
 	var count: Dictionary={}
 	for row in result.missed: count[row.category]=int(count.get(row.category,0))+1
@@ -224,9 +232,10 @@ func sync() -> void:
 func fill_bar(on: bool) -> void:
 	if on: bar_text.text=L.f("Safety walk · Notes: %d",main.model.s[Walk.KEY].notes.size())
 	else:
-		bar_text.text=L.f("You found %d of %d.",[result.found,result.total])
-		if last.has("before"): bar_text.text+=" "+L.f("The walk before: %d of %d.",[last.before,last.before_total])
-		bar_text.text+=" "+advice()
+		if result.total==0: bar_text.text=L.t(Walk.NOTHING) # T-015: nothing to find is not a score
+		else: bar_text.text=L.f("You found %d of %d.",[result.found,result.total])
+		if last.get("before_total",0)>0: bar_text.text+=" "+L.f("The walk before: %d of %d.",[last.before,last.before_total])
+		if result.total>0: bar_text.text+=" "+advice()
 	finish_button.text=L.t("Finish" if on else "Walk again")
 	close_button.text=L.t("Close")
 	close_button.visible=not on
@@ -300,6 +309,7 @@ func target() -> float:
 func place_bar() -> void:
 	var hud=main.hud
 	var size: int=maxi(20,hud.least_text+1) if hud.compact else 14
+	bar_title.add_theme_font_size_override("font_size",size+4+hud.text_extra)
 	for control in [bar_text,finish_button,close_button]: control.add_theme_font_size_override("font_size",size+hud.text_extra)
 	for button in [finish_button,close_button]:
 		button.custom_minimum_size.y=target()

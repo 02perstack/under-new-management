@@ -48,6 +48,7 @@ func run() -> void:
 	Walk.note(empty,0,"materials","I think it smells odd")
 	var nothing: Dictionary=Walk.finish(empty)
 	check(nothing.score==0 and nothing.total==0 and nothing.not_found==1,"reporting is never penalised")
+	check(L.has_spanish(Walk.NOTHING) and Walk.NOTHING.contains("no planted hazards"),"ACC-5733: a floor with nothing planted has a line of its own, in both languages")
 	var source: String=FileAccess.get_file_as_string("res://game/sim/safety_walk.gd")
 	for banned in ["minute)-","elapsed","seconds","speed","randf","randi","shuffle"]: check(not source.contains(banned),"no time or chance term: "+banned)
 	# Save and load.
