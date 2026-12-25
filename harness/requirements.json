@@ -30464,7 +30464,7 @@
   },
   {
     "id": "ACC-5788",
-    "description": "The district recovery is won with the emergency drive and one named regular order on time, and the ending leads to the next open site (G-071, G-072)",
+    "description": "The district recovery is won with the emergency drive and, except on Supported, one named regular order on time, and the ending leads to the next open site (G-071, G-072)",
     "acceptance": "campaign_chapters_tests.gd: the drive alone, or with the regular order late, does not fulfil the finale and both on time do; a finale saved before the rule keeps its promise and a damaged order number is refused. campaign_ending_tests.gd: the ending has one link to the next site, asks before it leaves the shop and opens the map on that site.",
     "release": "v1",
     "owner": "Interface",
