@@ -21,7 +21,7 @@ static func mark_order_read(model, id: int) -> void:
 
 ## G-064: what the next sector needs before it opens, one line a check.
 static func checklist(model, only_open: bool=false) -> String:
-	return "\n".join(model.commissioning_readiness().filter(func(check): return not (only_open and check.ready)).map(func(check): return L.show(("Ready · " if check.ready else "Open · ")+check.evidence)))
+	return "\n".join(model.commissioning_readiness().filter(func(check): return not (only_open and check.ready)).map(func(check): return L.dynamic(("Ready · " if check.ready else "Open · ")+check.evidence)))
 
 ## The page that settles the first open check, as [button, action]; [] when every check is ready.
 static func readiness_page(game) -> Array:
@@ -552,11 +552,11 @@ static func confirm_funding(game,target: String) -> void:
 	var fund=func():
 		game.business_action("fund_expansion")
 		show_board(game)
-	var details="Commit $%d now. Cash after funding: $%d. The new sector opens once the shift and commissioning requirements are met." % [FUNDING_COST,int(game.model.s.cash)-FUNDING_COST]
+	var details: String=L.f("Commit %s now. Cash after funding: %s. The new sector opens once the shift and commissioning requirements are met.",[L.money(FUNDING_COST),L.money(int(game.model.s.cash)-FUNDING_COST)])
 	# G-064: the checks are named before the money is spent.
 	var needs: String=checklist(game.model) # empty in a save from before these checks
 	if not needs.is_empty(): needs="\n\n"+L.t("It opens after two good shifts, when all of these are ready. A project in the Capital plan is not one of them.")+"\n"+needs
-	confirm(game,"Fund "+target,"Fund expansion",L.show(details)+needs,fund)
+	confirm(game,L.f("Fund %s",L.t(target)),L.t("Fund expansion"),details+needs,fund)
 
 static func upgrade_equipment(game, index: int) -> void:
 	var model=game.model
@@ -570,8 +570,8 @@ static func upgrade_equipment(game, index: int) -> void:
 	var example={"id":0,"stage":station.kind,"spec":0}
 	var current_time: int=model.station_processing_time(station,example)
 	var future_time: int=model.station_processing_time(future,example)
-	var details="Representative cycle: %dm to %dm. Actual cycle time depends on the batch. The machine is offline until commissioning ends." % [current_time,future_time]
-	confirm(game,model.equipment_upgrade_quote(index),"Begin upgrade",details,func():
+	var details: String=L.f("Representative cycle: %dm to %dm. Actual cycle time depends on the batch. The machine is offline until commissioning ends.",[current_time,future_time])
+	confirm(game,L.dynamic(model.equipment_upgrade_quote(index)),L.t("Begin upgrade"),details,func():
 		if game.model!=model: return
 		game.set_status(model.upgrade_equipment(index))
 		game.refresh()
