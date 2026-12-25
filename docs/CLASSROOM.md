@@ -84,6 +84,7 @@ The window shows the address students open, and your instructor code. Join as in
 
 - **Roles:** Sales sets price and customer markets; Operations buys the fixture and machine upgrade; Purchasing picks the supplier. Several students may share a code.
 - **Late orders** are paid 70% of their price (#1105), so cutting price to win volume you cannot deliver on time costs money.
+- **Late firms lose customers** (rules version 4). Customers judge the last three weeks of deliveries and what is still overdue. Below 75% on time, part of a firm's new orders goes to no firm, until it catches up.
 - **A team that sends nothing** keeps its last price, markets and supplier.
 - **Rounds** run when you press the button. A 30-firm quarter takes about 6 minutes, and pages answer slowly meanwhile.
 - **Saving:** every accepted decision and every finished round. Start again with the same `folder` to continue; the saved teams, rivals, seed and round length are kept. A host stopped mid-round reopens at the last finished round. Use a new folder for a new class.
