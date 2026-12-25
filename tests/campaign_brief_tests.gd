@@ -173,6 +173,7 @@ func the_ambitions() -> void:
 	var cells: Array=game.session_panels.briefing.get_node("Ambitions").get_children().map(func(cell): return cell.text)
 	for id in Model.Hoshin.AMBITIONS:
 		check(Model.Hoshin.AMBITIONS[id].drawback in cells and Progress.AMBITION_REWARDS[id] in cells,"%s shows both sides: %s" % [id,cells])
+	for title in Progress.MEASURE_NAMES.values(): check(not preload("res://game/ui/localization.gd").spanish_entry(title).is_empty(),"the measure has a Spanish name: "+title)
 	# The reward must be what the offers then do: the first one listed fits the ambition.
 	for id in Model.Hoshin.AMBITIONS:
 		Model.Hoshin.choose_ambition(game.model,id)
@@ -190,6 +191,25 @@ func the_checks() -> void:
 	var asked: String="\n".join(root.find_children("*","ConfirmationDialog",true,false).filter(func(dialog): return dialog.title.begins_with("Fund ")).map(func(dialog): return "\n".join(dialog.find_children("*","Label",true,false).map(func(label): return label.text))))
 	for need in needs: check(asked.contains(need.evidence),"the question names: "+need.evidence)
 	for dialog in root.find_children("*","ConfirmationDialog",true,false): if dialog.title.begins_with("Fund "): dialog.canceled.emit()
+	L.select_locale("es")
+	Progress.confirm_funding(game,"Electrical assembly")
+	await process_frame
+	var spanish: Array=root.find_children("*","ConfirmationDialog",true,false).filter(func(dialog): return dialog.title=="Financiar Montaje eléctrico")
+	check(spanish.size()==1 and spanish[0].ok_button_text=="Financiar la ampliación","the question is asked in Spanish")
+	for dialog in spanish:
+		var body: String="\n".join(dialog.find_children("*","Label",true,false).map(func(label): return label.text))
+		for word in ["Commit","available","ready","qualified","Ready","Open"]: check(not body.contains(word),"no English in the question: "+body)
+		dialog.canceled.emit()
+	var fresh=Model.new()
+	fresh.start_business(1,1,true)
+	var evening=game.model
+	game.model=fresh
+	Progress.upgrade_equipment(game,0)
+	var upgrade: Array=root.find_children("*","ConfirmationDialog",true,false).filter(func(dialog): return dialog.ok_button_text=="Empezar la mejora")
+	check(upgrade.size()==1 and upgrade[0].title.begins_with("Mejorar a Mk 2"),"the upgrade question is asked in Spanish: %s" % [upgrade.map(func(dialog): return dialog.title)])
+	for dialog in upgrade: dialog.canceled.emit()
+	game.model=evening
+	L.select_locale("en")
 	game.model.s.business.project=2
 	game.show_report()
 	await process_frame
