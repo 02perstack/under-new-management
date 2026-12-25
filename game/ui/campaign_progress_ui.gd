@@ -471,7 +471,9 @@ static func confirm_funding(game,target: String) -> void:
 		show_board(game)
 	var details="Commit $%d now. Cash after funding: $%d. The new sector opens once the shift and commissioning requirements are met." % [FUNDING_COST,int(game.model.s.cash)-FUNDING_COST]
 	# G-064: the checks are named before the money is spent.
-	confirm(game,"Fund "+target,"Fund expansion",L.show(details)+"\n\n"+L.t("It opens after two good shifts, when all of these are ready. A project in the Capital plan is not one of them.")+"\n"+checklist(game.model),fund)
+	var needs: String=checklist(game.model) # empty in a save from before these checks
+	if not needs.is_empty(): needs="\n\n"+L.t("It opens after two good shifts, when all of these are ready. A project in the Capital plan is not one of them.")+"\n"+needs
+	confirm(game,"Fund "+target,"Fund expansion",L.show(details)+needs,fund)
 
 static func upgrade_equipment(game, index: int) -> void:
 	var model=game.model
