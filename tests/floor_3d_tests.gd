@@ -468,6 +468,7 @@ func tutorial_steps_aside() -> void:
 	game.shell.open_settings()
 	await frames(6)
 	check(floor_3d.visible,"and behind Settings opened from it")
+	game.shell.close_menu() # back to the pause menu
 	game.shell.close_menu()
 	await frames(6)
 	check(game.shell.guide_card.visible,"the tutorial card shows on the floor")

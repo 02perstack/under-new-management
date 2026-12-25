@@ -1028,10 +1028,11 @@ func payment_percent(job: Dictionary, minute: int) -> int:
 func later_date(id: int) -> Dictionary:
 	if not is_campaign() or id<0 or id>=s.jobs.size(): return {"error":"Dates are agreed with campaign customers."}
 	var job: Dictionary=s.jobs[id]
-	if job.has("component_for") or OrderStatus.is_finished(job) or job.status=="Scheduled" or str(job.get("customer","")).is_empty() or not job.get("shipments",[]).is_empty(): return {"error":"This order has no date to move."}
+	if job.has("component_for") or OrderStatus.is_finished(job) or job.status=="Scheduled" or not job.get("shipments",[]).is_empty(): return {"error":"This order has no date to move."}
 	if Chapters.enabled(self):
 		var current: Dictionary=s.business.chapters.current
 		if id in [int(current.first_order),int(current.first_order)+1,int(current.get("regular",-1))]: return {"error":"The chapter depends on this date. The customer will not move it."}
+	if str(job.get("customer","")).is_empty(): return {"error":"This order has no date to move."}
 	if job.get("renegotiated",false): return {"error":"The customer has moved this date once and will not do it again."}
 	if s.minute>=int(job.due): return {"error":"The promised time has passed. Deliver as soon as you can."}
 	for row in DailyManagement.estimate(self):
