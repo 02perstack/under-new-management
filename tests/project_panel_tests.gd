@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 ## ACC-910: a player completes PDCA, DMAIC, A3 and 8D through the screen's own inputs and buttons, links
 ## evidence, and the finished projects survive a save. Nothing here calls ProjectRecord.step or link.
 
+const L=preload("res://game/ui/localization.gd")
 const R=preload("res://game/sim/project_record.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const SaveValidation=preload("res://game/sim/save_validation.gd")
@@ -40,7 +41,7 @@ func begin(label: String) -> void:
 	press("Improvement projects")
 	press("Start %s project" % label)
 	var list: Array=game.model.s[R.KEY]
-	press("Open %d · %s" % [list.size(),list[-1].title])
+	press("Open %d · %s" % [list.size(),L.dynamic(list[-1].title)])
 
 func run() -> void:
 	root.size=Vector2i(1440,900)

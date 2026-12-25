@@ -436,6 +436,7 @@ func activate_floor_tile(cell: Vector2i) -> void:
 			# Shift keeps the same machine in hand for the next one.
 			if not main.moving and Input.is_key_pressed(KEY_SHIFT): main.placement_tool.update_placement()
 			else: main.placement_tool.cancel_tool()
+			if main.shell.guiding() and main.shell.guide_step<4: message="Moved. Shorter walks should help." # G-021: the Ghost is explained at the comparison
 			if main.keyboard_floor: message+=" Enter inspects the placed machine. Tab returns to tools."
 			main.set_status(message)
 		else: main.refuse(message)
@@ -521,7 +522,7 @@ func _input(event) -> void:
 	if event is InputEventJoypadButton:
 		if event.button_index==JOY_BUTTON_X and not main.shell.is_open():
 			main.get_viewport().set_input_as_handled()
-			if event.pressed: main.toggle_run()
+			if event.pressed: main.press_run()
 			return
 		var gamepad=GamepadInput
 		var keyboard_event: InputEventKey=gamepad.to_key(event,main.shell.floor_shortcut())
@@ -535,7 +536,7 @@ func _input(event) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and runs_the_clock(event):
 		main.get_viewport().set_input_as_handled()
-		main.toggle_run()
+		main.press_run()
 		main.queue_redraw()
 		return
 	if event is InputEventKey and event.pressed and not main.shell.is_open() and not main.floor_3d.eyes:
@@ -674,7 +675,7 @@ func _unhandled_key_input(event) -> void:
 				main.selected_station=-1
 				main.placement_tool.cancel_tool()
 				main.refresh()
-		KEY_SPACE: main.toggle_run()
+		KEY_SPACE: main.press_run()
 		# #68: the top strip's buttons have keys.
 		KEY_K: if not event.ctrl_pressed and not main.shell.guiding(): ActionSearch.open(main)
 		KEY_B: if not event.ctrl_pressed: main.mode_button.pressed.emit()

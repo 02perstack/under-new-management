@@ -129,7 +129,7 @@ func late_supplier() -> void:
 	game.show_report()
 	link("different question").pressed.emit()
 	await process_frame
-	check(game.report_text.text.contains("Electrical kits delivery still on its way at minute 14 comes 36 minutes later. The first run did not have this delay."),"#435: the delay is declared before the question is chosen: "+game.report_text.text)
+	check(game.report_text.text.contains("Electrical kits delivery still on its way at 08:14 comes 36 minutes later. The first run did not have this delay."),"#435: the delay is declared before the question is chosen: "+game.report_text.text)
 	var choice: Button=link("supplier is late")
 	check(choice!=null,"#435: a shift that needs a delivery offers a late supplier")
 	if choice==null: return

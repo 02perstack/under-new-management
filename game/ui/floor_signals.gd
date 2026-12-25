@@ -17,8 +17,6 @@ const FADE_SECONDS=3.0
 const ICON_SIZE=24.0
 ## #60: how long an order effect and its notice stay.
 const NEWS_SECONDS=3.0
-## Trucks that leave closer together than this would be drawn over each other, so one truck stands for them.
-const TRUCK_GAP_MS=1400
 ## Statuses that stay on screen even when nothing is selected.
 const IMPORTANT=["NOTICE","EXHAUSTED","AWAY","LEAD"]
 
@@ -263,7 +261,6 @@ func watch() -> Array:
 	for job in model.s.jobs:
 		if job.has("component_for"): continue
 		var order: String="%02d" % (int(job.id)+1)
-		if job.status in ["In transit","Delivered"]: tell(found,"truck",job,"")
 		if job.status=="Delivered" and not told.has("delivered:%d:" % int(job.id)):
 			var text: String=L.f("Order %s delivered",order)
 			if not credit: text+=" · +"+L.money(int(job.price))
@@ -279,7 +276,7 @@ func watch() -> Array:
 				tell(found,"risk",job,L.f("Order %s at risk","%02d" % (int(row.id)+1)))
 	if learning: found=[]
 	for event in found:
-		if event.kind!="truck" or not effects.any(func(other): return other.kind=="truck" and int(event.since)-int(other.since)<TRUCK_GAP_MS): effects.append(event)
+		effects.append(event)
 		if event.kind=="paid": main.workshop_audio.play_cue("cash")
 		elif event.kind=="risk": main.workshop_audio.play_cue("risk")
 	age_notices()
@@ -303,10 +300,11 @@ func news_alpha(event: Dictionary) -> float:
 	if left<=0.0: return 0.0
 	return 1.0 if main.reduced_motion else minf(left,1.0)
 
-## Good news at the bottom centre: deliveries and payments. Problems stay on the floor.
+## A late delivery at the bottom centre. Problems stay on the floor.
 func update_notice() -> void:
 	# An on-time delivery is told by its caption and by the stamp at the door, which names the cash; a third line said nothing new.
-	var good: Array=effects.filter(func(event): return event.kind=="paid" or (event.kind=="delivered" and not event.on_time))
+	# G-034: a payment is told at the door and on the cash chip; a line across the floor hid the people working there.
+	var good: Array=effects.filter(func(event): return event.kind=="delivered" and not event.on_time)
 	if notice==null:
 		if good.is_empty() or main.ui==null: return
 		notice=Label.new()
@@ -352,11 +350,11 @@ func floor_news() -> Array:
 	for group in groups.values():
 		match group.kind:
 			"delivered": group.text=L.t("ON TIME")+(" ×%d" % group.count if group.count>1 else " · #%02d" % group.order)+(" · +"+L.money(int(group.amount)) if group.amount>0 else "")
-			"paid": group.text="+"+L.money(int(group.amount))
+			"paid": group.text="+"+L.money(int(group.amount))+(" · #%02d" % group.order if group.count==1 else "")
 			"risk": if group.count>1: group.text=L.f("%d orders at risk",group.count)
 	return groups.values()
 
-## The truck leaving, the ON TIME stamp and cash at dispatch; the at-risk sign over the order's machine.
+## The ON TIME stamp and cash at dispatch; the at-risk sign over the order's machine. The lorry is the yard's own (floor_painter.gd:yard_trucks).
 func draw_effects() -> void:
 	var model=main.model
 	var door: Vector2=main.floor_camera.iso(Vector2(model.dispatch_cell()))

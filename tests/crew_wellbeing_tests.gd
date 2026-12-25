@@ -309,7 +309,7 @@ func ui_surfaces_and_save_round_trip() -> void:
 	game.model.s.workers[jules].wellbeing.request={"shift":1,"text":"a school play","start":150,"end":190,"status":"pending"}
 	game.talk_to_worker(jules)
 	await process_frame
-	check(game.report_text.text.contains("Request: 150m–190m away for a school play · pending"),"Crew Clipboard shows the open request")
+	check(game.report_text.text.contains("Request: 10:30–11:10 away for a school play · pending"),"Crew Clipboard shows the open request")
 	var approve: Button=report_button(game,"Approve time away")
 	check(approve!=null and report_button(game,"Decline the request")!=null,"approve and decline actions offered")
 	if approve!=null:

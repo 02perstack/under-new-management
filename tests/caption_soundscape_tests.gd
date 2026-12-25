@@ -76,21 +76,21 @@ func captions(game) -> void:
 	var station: Dictionary=game.model.s.stations[0]
 	var fault: Dictionary=push(game,func(): station.broken=true,"fault")
 	station.erase("broken")
-	check(fault.text=="(!!) URGENT · Fault: a machine has stopped." and fault.kind=="urgent","an urgent fault reads with a shape mark and a kind word: "+str(fault.text))
+	check(fault.text=="URGENT · Fault: a machine has stopped." and fault.kind=="urgent","an urgent fault reads with a kind word: "+str(fault.text))
 	var late: Dictionary=push(game,func():
 		game.model.s.completed+=1
 		game.model.s.late+=1,"late")
-	check(late.text=="(!) WARNING · Late delivery: the order missed its promise.","a late delivery has its own caption, not the fault's: "+str(late.text))
+	check(late.text=="WARNING · Late delivery: the order missed its promise.","a late delivery has its own caption, not the fault's: "+str(late.text))
 	var delivery: Dictionary=push(game,func(): game.model.s.completed+=1,"delivery")
-	check(delivery.text=="(+) DONE · Delivery shipped on time.","an on-time delivery has its own caption")
+	check(delivery.text=="DONE · Delivery shipped on time.","an on-time delivery has its own caption")
 	var training: Dictionary=push(game,func(): game.model.s.training+=1,"training")
-	check(training.text=="(+) DONE · Training complete.","training completion is captioned")
+	check(training.text=="DONE · Training complete.","training completion is captioned")
 	var minute: int=game.model.s.minute
 	var commission: Dictionary=push(game,func():
 		station.fixture_ready=minute+1
 		game.model.s.minute=minute+1,"commission")
 	game.model.s.minute=minute
-	check(commission.text=="(i) NOTE · Equipment commissioned.","commissioning is captioned")
+	check(commission.text=="NOTE · Equipment commissioned.","commissioning is captioned")
 	station.erase("fixture_ready")
 	game.model.s.completed-=2
 	game.model.s.late-=1
@@ -111,17 +111,16 @@ func captions(game) -> void:
 	check(game.workshop_audio.cue_log.back().cue=="ui","a pushed click on an interface button sounds")
 	check(not game.hud.caption_rows.any(func(row): return row.cue=="ui") and not game.hud.captions_shown.any(func(entry): return entry.cue=="ui"),"a selection produces no banner")
 	game.placement_tool.set_build_mode(false)
-	# Distinct meaning without colour: every captioned kind has its own mark and word.
-	var marks: Array=FloorHud.CAPTION_MARKS.values().map(func(pair): return pair[0])
-	var words: Array=FloorHud.CAPTION_MARKS.values().map(func(pair): return pair[1])
+	# Distinct meaning without colour: every captioned kind has its own word.
+	var words: Array=FloorHud.CAPTION_WORDS.values()
 	var unique=func(values: Array) -> bool:
 		var seen: Dictionary={}
 		for value in values: seen[value]=true
 		return seen.size()==values.size()
-	check(unique.call(marks) and unique.call(words),"every caption kind has a distinct shape mark and word")
+	check(unique.call(words),"every caption kind has a distinct word")
 	for cue in WorkshopAudio.EVENT_CUES:
 		var kind: String=WorkshopAudio.EVENT_CUES[cue].kind
-		if kind!="ambient": check(FloorHud.CAPTION_MARKS.has(kind),"cue %s's kind has a caption mark" % cue)
+		if kind!="ambient": check(FloorHud.CAPTION_WORDS.has(kind),"cue %s's kind has a caption word" % cue)
 	# Timing: the caption holds for its kind's time and then clears; urgent holds longest.
 	var hud=game.hud
 	OS.delay_msec(200)
@@ -132,15 +131,21 @@ func captions(game) -> void:
 	check(hud.caption_box.visible,"the caption stays while its cue is current")
 	hud.sync_caption(held.until)
 	check(not hud.caption_box.visible,"the caption clears when its time is up")
+	hud.show_caption("late","","warning")
+	var ended=game.model
+	game.model=ended.copy_model()
+	hud.sync_caption(Time.get_ticks_msec())
+	check(hud.caption_rows.is_empty(),"a new shift does not show the caption of the one before")
+	game.model=ended
 	check(not game.workshop_audio.cue_log.any(func(entry): return entry.cue=="cycle"),"ambient machine cycles are not captioned")
 	# Spanish.
 	L.select_locale("es")
 	OS.delay_msec(200)
 	game.workshop_audio.play_cue("fault")
-	check(hud.caption_label.text=="(!!) URGENTE · Avería: una máquina se ha parado.","the caption is in Spanish: "+hud.caption_label.text)
+	check(hud.caption_label.text=="URGENTE · Avería: una máquina se ha parado.","the caption is in Spanish: "+hud.caption_label.text)
 	L.select_locale("en")
 	hud.localise()
-	check(hud.caption_label.text=="(!!) URGENT · Fault: a machine has stopped.","switching language updates a showing caption")
+	check(hud.caption_label.text=="URGENT · Fault: a machine has stopped.","switching language updates a showing caption")
 	game.shell.settings.set_value("audio","muted",false)
 	game.shell.apply_audio_settings()
 	proved.append("ACC-238 muted pushed events and click captioned at the same moment, mark and word, timed, Spanish")

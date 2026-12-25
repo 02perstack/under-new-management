@@ -13,8 +13,8 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 ## #432 Stage 57: the recorded reason an order waits, as the end of "is waiting for ...".
 const WAITING_FOR={"Output blocked":"space for its finished output","Material held":"its held material to be released","Waiting for materials":"materials"}
 
-## The five guided steps in the player's words (the foreman says the same on the floor).
-const GUIDE_GOALS=["Click a machine to see how it is doing","Save a copy to compare against","Move Assembly closer to Cutting","Run both plans","Compare the results in Business, then Review"]
+## The guided steps in the player's words (the foreman says the same on the floor), by the step each one finishes.
+const GUIDE_GOALS={0:"Click a machine to see how it is doing",2:"Move Assembly closer to Cutting",3:"Run the shift",4:"Compare the results"}
 
 static var case_files: Dictionary={}
 
@@ -36,7 +36,7 @@ static func case_file(name: String) -> String:
 static func objectives(model, guide_step: int, casual_goal: Callable, casual_goal_met: Callable) -> Array:
 	var out: Array=[]
 	if guide_step>=0:
-		for step in GUIDE_GOALS.size():
+		for step in GUIDE_GOALS:
 			out.append(goal("guide_%d" % step,GUIDE_GOALS[step],[],0,0,"met" if guide_step>step else "active"))
 	var workplace: String=str(model.s.get("workplace",{}).get("name",""))
 	if model.s.get("casual_factory",false):

@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## Only the clock is sped up. Limitation: injected events in a headless window, not a person at a real display.
 
 const L=preload("res://game/ui/localization.gd")
+const Investigation=preload("res://game/ui/investigation.gd")
 
 var game
 
@@ -52,9 +53,9 @@ func button(parent: Node, text: String) -> Button:
 
 ## #1218: the job ticket ticks exactly the steps the guide has passed, with no refresh from another action.
 func ticket_agrees(when: String) -> void:
-	var goals: Array=preload("res://game/ui/job_ticket.gd").GUIDE_GOALS
-	var ticked: int=goals.filter(func(goal): return game.hud.goals_label.text.contains("[x] DONE · "+goal)).size()
-	check(ticked==game.shell.guide_step,"the ticket agrees with the guide %s (%d ticked, step %d)" % [when,ticked,game.shell.guide_step])
+	var goals: Dictionary=preload("res://game/ui/job_ticket.gd").GUIDE_GOALS
+	var ticked: Array=goals.keys().filter(func(at): return game.hud.goals_label.text.contains("[x] DONE · "+goals[at]))
+	check(ticked==goals.keys().filter(func(at): return at<game.shell.guide_step),"the ticket agrees with the guide %s (%s ticked, step %d)" % [when,ticked,game.shell.guide_step])
 
 func machine(name: String) -> Vector2:
 	var foreman=game.foreman
@@ -78,15 +79,14 @@ func run() -> void:
 	for control in [game.crew_toggle,game.orders_toggle,game.hud.happening_button,game.hud.ghost_button,game.optional_toolbar[0]]:
 		check(not control.is_visible_in_tree(),"#432: later trade-offs wait for their step: "+str(control.name))
 	check(not game.hud.goals_label.is_visible_in_tree() and not game.hud.next_goal.visible and game.hud.ticket_toggle.is_visible_in_tree(),"#432: the guide gives the step; the job ticket waits folded, one click away")
+	check(shell.guide_text.text.begins_with("1 / 4") and shell.guide_goal.text.contains("\n"),"the card counts four steps and gives the score a line of its own: "+shell.guide_goal.text)
+	# The lesson compares two layouts, so nothing runs until Assembly has moved (a busy Assembly could not move at all).
+	await press(game.play_button,"Run before the move")
+	check(not game.running and game.status.text.contains("Move Assembly first"),"Run waits for the move and says why: "+game.status.text)
 	await click(machine("Cutting"))
-	check(shell.guide_step==1,"clicking Cutting completes step 1 (step %d)" % shell.guide_step)
+	check(shell.guide_step==2 and game.ghost!=null and game.ghost.s.minute==0,"clicking Cutting leads straight to the move; the Ghost is already saved (step %d)" % shell.guide_step)
 	ticket_agrees("after clicking Cutting")
 	check(not game.hud.card_hint.is_visible_in_tree(),"#69/#432: the guide hides those actions, so the card does not explain them: "+game.hud.card_hint.text)
-	# This step by keyboard: focus the button, then Enter.
-	shell.guide_baseline.grab_focus()
-	await key(KEY_ENTER)
-	check(shell.guide_step==2,"saving a copy completes step 2")
-	ticket_agrees("after saving a copy")
 	await click(machine("Assembly"))
 	var move: Button=null
 	for found in game.find_children("*","Button",true,false):
@@ -95,6 +95,7 @@ func run() -> void:
 	var tile: Vector2i=game.foreman.move_tile()
 	await click(game.floor_camera.iso(Vector2(tile)))
 	check(shell.guide_step==3,"moving Assembly completes step 3 (step %d)" % shell.guide_step)
+	check(game.status.text.contains("Moved. Shorter walks should help.") and not game.status.text.contains("Ghost"),"G-021: the status line does not name the Ghost before the lesson explains it: "+game.status.text)
 
 	ticket_agrees("after Move")
 	game.speed_picker.select(game.speed_picker.get_item_index(12))
@@ -108,16 +109,41 @@ func run() -> void:
 	check(game.speed==4,"the watch step runs at 4x (%dx)" % game.speed)
 	while game.running and Time.get_ticks_msec()-started<60000: await process_frame
 	check(shell.guide_step==4 and not game.running and not game.session_ended(),"the run stops for the compare step (step %d at minute %d)" % [shell.guide_step,game.model.s.minute])
-	check(shell.guide_text.text.contains("the copy you saved. The game calls that copy the Ghost."),"#432: the word Ghost is explained once the player has watched it run: "+shell.guide_text.text)
-	check(shell.assembly_minute(game.model)<shell.assembly_minute(game.ghost) and shell.guide_text.text.contains("at minute %d in your plan and minute %d in the copy" % [shell.assembly_minute(game.model),shell.assembly_minute(game.ghost)]),"the shorter handoff shows as an earlier Assembly finish: "+shell.guide_text.text)
+	check(shell.guide_text.text.contains("That copy is called the Ghost."),"#432: the word Ghost is explained once the player has watched it run: "+shell.guide_text.text)
+	var gain: int=shell.assembly_minute(game.ghost)-shell.assembly_minute(game.model)
+	check(gain>0 and shell.guide_text.text.contains("left Assembly at %s. In the Ghost it left at %s. Your move saved %d minutes." % [game.model.clock_at(shell.assembly_minute(game.model)),game.model.clock_at(shell.assembly_minute(game.ghost)),gain]),"the card gives both times on the shift clock and the gain: "+shell.guide_text.text)
 	shell.guide_step=5
 	shell.update_guide()
-	check(shell.guide_text.text.contains("Press Run to finish the shift"),"mid-shift the finished guide says what to press: "+shell.guide_text.text)
+	check(shell.extra_order_open() and shell.guide_take.is_visible_in_tree() and shell.guide_text.text.contains("one more Field enclosure by 12:25"),"G-024: the finished lesson offers one order to take or refuse: "+shell.guide_text.text)
+	# The choice is real: the extra order can be kept, and it costs another promise; without it all eight are kept.
+	for take in [true,false]:
+		var plan=game.model.copy_model()
+		if take: plan.WorkshopGuideState.answer_extra_order(plan,shell.EXTRA_ORDER,true)
+		var called: Array=[]
+		while not plan.shift_ended() and int(plan.s.minute)<480:
+			if not take and plan.s.jobs[0].finished<0 and Investigation.at_risk(plan,plan.s.jobs[0],{}): called.append(int(plan.s.minute))
+			plan.tick()
+		check(plan.on_time()==8 and plan.s.late==int(take) and plan.s.jobs.back().finished<=plan.s.jobs.back().due,"G-024: extra order %s: %d kept, %d late" % [take,plan.on_time(),plan.s.late])
+		check(called.is_empty(),"G-029: an order in good hands that arrives on time is never called at risk: "+str(called))
 	shell.guide_step=4
 	shell.update_guide()
+	var opening_due: int=int(game.model.s.jobs[0].due)
+	game.model.s.jobs[0].due=int(game.model.s.minute) # G-029: only an order that cannot make it is at risk, and here all of them can
+	game.refresh()
 	var late: Array=game.alert_inbox.inbox.filter(func(entry): return entry.open and entry.category=="Delivery")
 	check(not late.is_empty(),"an order is at risk at the compare step")
 	check(game.alert_inbox.toasts().all(func(entry): return entry.category!="Delivery") and (game.alert_inbox.stack==null or not game.alert_inbox.stack.is_visible_in_tree()),"#432: only the guide speaks; the risk waits in Alerts: "+str(game.alert_inbox.toasts()))
+	game.model.s.jobs[0].due=opening_due
+	# The comparison by keyboard: focus the button, then Enter.
+	shell.guide_compare.grab_focus()
+	await key(KEY_ENTER)
+	check(game.report_panel.visible and shell.guide_step==5,"Compare the two results opens the report and completes the lesson (step %d)" % shell.guide_step)
+	var told: String=game.session_panels.comparison.find_children("*","Label",true,false).filter(func(label): return label.is_visible_in_tree()).map(func(label): return label.text).reduce(func(a,b): return a+"\n"+b,"")
+	check((told+game.report_text.text).contains("Your move saved %d minutes." % gain),"T-003: the report gives the gain first")
+	await key(KEY_ESCAPE)
+	ticket_agrees("after Compare")
+	await press(shell.guide_refuse,"Say no")
+	check(not shell.guide_take.visible and shell.guide_text.text.contains("Press Run to see how many orders"),"after the answer the card says what to press: "+shell.guide_text.text)
 	game.speed_picker.select(game.speed_picker.get_item_index(60))
 	game.speed_picker.item_selected.emit(game.speed_picker.selected)
 	await press(game.play_button,"Run again")
@@ -125,25 +151,11 @@ func run() -> void:
 	while game.running and game.model.s.completed<8 and Time.get_ticks_msec()-started<60000: await process_frame
 	Engine.time_scale=1.0
 	check(game.model.s.completed==8 and game.model.s.late==0,"the goal is reached: %d delivered, %d late at minute %d" % [game.model.s.completed,game.model.s.late,game.model.s.minute])
-	check(shell.guide_step==4,"both plans reach the compare step (step %d)" % shell.guide_step)
 	await settle()
-	check(shell.guide_step==4,"the report that opens by itself does not tick Compare (step %d)" % shell.guide_step)
-	# Going into a detail page and back re-renders the same automatic report; that is still not the player's Review.
-	await press(game.report_links.get_node_or_null("MoreTools"),"More tools")
-	await press(button(game.report_panel,"How these numbers are worked out"),"How these numbers are worked out")
-	await press(button(game.report_panel,"Back to previous view"),"Back to previous view")
-	check(game.report_panel.visible and shell.guide_step==4,"Back to the automatic report does not tick Compare (step %d)" % shell.guide_step)
-	game.report_panel.hide()
-	await settle()
-	await press(game.optional_toolbar[0],"Business")
-	var review: Button=button(game.business_panel,"Review")
-	await press(review,"Review")
-	check(shell.guide_step==5,"reviewing the shift completes the guide (step %d)" % shell.guide_step)
-	game.report_panel.hide()
-	await settle()
-	ticket_agrees("after Review")
 	check(shell.guide_text.text.contains("Did shorter travel improve delivery?"),"the ended shift asks for the conclusion: "+shell.guide_text.text)
-	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor")
+	check(game.report_panel.visible,"the report opens by itself at the end")
+	await key(KEY_ESCAPE)
+	check(game.hud.goals_box.is_visible_in_tree() and not game.hud.ticket_open,"#432 #62: the job ticket is there once the guide is done, folded off the floor: box %s, open %s, desk %s, drawer %s" % [game.hud.goals_box.visible,game.hud.ticket_open,str(game.hud.dock_panels().filter(func(panel): return panel!=null and panel.visible).map(func(panel): return "%s %s" % [panel.name,game.report_text.text.left(120)])),game.active_drawer])
 	# #1218: retry, then Continue on a shift that ended before the guide did.
 	shell.start_guide()
 	await settle()

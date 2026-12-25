@@ -476,7 +476,7 @@ func draw_spans() -> void:
 		var bar:=Rect2(x.call(row.from),y-words*0.45,maxf(3.0,x.call(row.to)-x.call(row.from)),words*0.9)
 		if row.open: draw_rect(bar.grow(-1.0),INKS[1],false,2.0)
 		else: draw_rect(bar,INKS[0])
-		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.f(data.get("bar","minute %d to %d"),[row.from,row.to])]])
+		hits.append([bar.grow(4.0),"%s · %s" % [row.name,L.show(L.raw(data.get("bar","minute %d to %d")) % [row.from,row.to])]]) # the axis counts minutes too
 	for minute in data.waits: mark(2,Vector2(x.call(minute),area.end.y),INKS[2])
 
 func draw_parts() -> void:

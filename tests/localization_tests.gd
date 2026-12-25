@@ -121,7 +121,7 @@ func sweep(game) -> Array[String]:
 		shell.update_guide()
 		var words: String=shown(shell.guide_text)
 		if words.begins_with("Shift over"): out.append("guide: "+words)
-		for english in ["Look at","Save a copy","Move a machine","Run both","Compare the","First Shift complete"]:
+		for english in ["Look at","Move a machine","Run the shift","Compare the","Lesson done","Your call","Assembly at"]:
 			check.call(not words.contains(english),"guide step: "+words.replace("\n"," / "))
 	shell.stop_guide()
 	game.launch_business(1)

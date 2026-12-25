@@ -65,7 +65,7 @@ func run() -> void:
 	stored.reflection.text="y".repeat(Reflection.LIMIT+1)
 	check(not SaveValidation.check_state(stored),"an oversized stored reflection fails validation")
 	game.show_report()
-	check(game.report_text.text.contains("Reflection (minute %d): %s" % [model.s.reflection.minute,answer]),"the debrief report shows the reflection")
+	check(game.report_text.text.contains("Reflection (%s): %s" % [L.clock(int(model.s.reflection.minute)),answer]),"the debrief report shows the reflection")
 	check(before==[model.on_time(),model.s.cash,model.s.late,model.s.completed],"the reflection changes no result")
 	var sandbox=load("res://game/sim/simulation.gd").new()
 	check(not Reflection.offered(sandbox),"a model without a workshop guide is never asked")

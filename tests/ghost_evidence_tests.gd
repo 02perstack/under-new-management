@@ -106,7 +106,7 @@ func authored_case(game) -> void:
 	check(rows.size()==2 and rows.all(func(row): return row.plan==row.ghost and row.plan!="not replayed" and row.plan!="pending"),"both authored events replay on both branches: "+str(rows))
 	check(rows[0].plan.begins_with("Supplier delay:") and rows[1].plan.begins_with("Rush order received: Priority replacement"),"the replayed events are the authored supplier delay and rush order")
 	game.handle_game_menu(13)
-	check(page(game).contains("AUTHORED EVENTS ON BOTH BRANCHES") and page(game).contains("minute 35 · rush_order · plan: Rush order received: Priority replacement"),"the evidence page lists the authored events per branch")
+	check(page(game).contains("AUTHORED EVENTS ON BOTH BRANCHES") and page(game).contains("08:35 · rush_order · plan: Rush order received: Priority replacement"),"the evidence page lists the authored events per branch")
 	var report: Dictionary=Report.capture(game.model,game.ghost,{"minutes":60})
 	var html: String=Report.html(report)
 	check(html.contains("<th scope=\"row\">Orders (demand)</th><td>observed</td>") and html.contains("<th scope=\"row\">Process times</th><td>estimated</td>")
@@ -133,7 +133,7 @@ func ledger(game) -> void:
 	check(Experiment.calibration(Scenario.parse(JSON.stringify(measured)).model)=="calibrated model: demand, crew and process times are observed","measured demand, crew and time study make a calibrated model")
 	game.ghost_evidence.show_evidence()
 	var text: String=page(game)
-	check(text.contains("Differs: WIP cap") and text.contains("  WIP cap: 4 → 6") and text.contains("Held fixed: Site boundary and dock points") and text.contains("Horizon: fixed horizon, minute 90 to"),"the evidence page shows differing, held-fixed inputs and the horizon")
+	check(text.contains("Differs: WIP cap") and text.contains("  WIP cap: 4 → 6") and text.contains("Held fixed: Site boundary and dock points") and text.contains("Horizon: fixed horizon, 09:30 to"),"the evidence page shows differing, held-fixed inputs and the horizon")
 	check(text.contains("  Orders (demand): observed") and text.contains("  Process times: estimated") and text.contains("  Scheduled supply and demand events: assumed"),"the evidence page labels each input's provenance")
 	check(press(game,"Check which conclusions survive"),"check robustness from the evidence page")
 	await study_done(game)
@@ -169,7 +169,7 @@ func timeline(game) -> void:
 	game.ghost_evidence.show_evidence()
 	check(press(game,"Show hand-offs"),"filter from the evidence page")
 	check(page(game).contains("TIMELINE · Plan · Hand-offs · %d events" % handoffs.size()),"the page shows the filtered timeline")
-	var jump_link: String="Jump to minute %d: %s" % [handoff.minute,handoff.order_name]
+	var jump_link: String="Jump to %s: %s" % [L.clock(int(handoff.minute)),handoff.order_name]
 	check(links(game).has(jump_link),"each timeline row offers a jump: "+jump_link)
 	game.tracked_order=-1
 	check(press(game,jump_link),"jump from the timeline row")
@@ -243,7 +243,7 @@ func spanish(game) -> void:
 	L.select_locale("es")
 	game.ghost_evidence.show_evidence()
 	var text: String=page(game)
-	check(text.begins_with("PRUEBAS DE GHOST · minuto ") and text.contains("Difiere: Límite de WIP") and text.contains("DÓNDE SE INVIERTE LA RECOMENDACIÓN") and text.contains("Se invierte entre 0 y 1: empate, después Ghost preferido."),"the evidence page is in Spanish: "+text.left(300))
+	check(text.begins_with("PRUEBAS DE GHOST · "+L.clock(int(game.model.s.minute))) and text.contains("Difiere: Límite de WIP") and text.contains("DÓNDE SE INVIERTE LA RECOMENDACIÓN") and text.contains("Se invierte entre 0 y 1: empate, después Ghost preferido."),"the evidence page is in Spanish: "+text.left(300))
 	var literal=RegEx.create_from_string("L\\.(?:t|f)\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
 	var missing: Array=[]
 	for path in ["game/ui/ghost_evidence_ui.gd","game/ui/floor_hud.gd"]:

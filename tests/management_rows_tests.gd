@@ -66,7 +66,7 @@ func standard_change() -> void:
 	game.report_dialogs.show_report()
 	press("Improvement projects")
 	press("Start Standard work change project")
-	press("Open 1 · "+game.model.s[R.KEY][0].title)
+	press("Open 1 · "+L.dynamic(game.model.s[R.KEY][0].title))
 	var baseline: Dictionary={"kind":"lean_flow","department":"assembly","standard":"Release three orders at a time","change_owner":"Floor lead","effort":"45"}
 	enter(baseline)
 	press("Record baseline")

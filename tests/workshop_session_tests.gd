@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 ## ACC-1232 (#65): two machines open identical sessions, and the wall-clock limit stops the shift.
 
+const L=preload("res://game/ui/localization.gd")
 const Session=preload("res://game/sim/workshop_session.gd")
 const Ui=preload("res://game/ui/workshop_session_ui.gd")
 
@@ -71,7 +72,7 @@ func steps(game) -> void:
 	var pack: Dictionary=node.pack
 	check(node.find_child("SessionBriefPage",true,false)!=null,"the brief opens with the session")
 	var brief: String=Ui.brief(pack)
-	check(brief.contains("You start with ") and brief.contains("The first is due at minute ") and brief.contains(str(pack.objectives[0])),"the brief gives the opening facts and the objectives: "+brief)
+	check(brief.contains("You start with ") and brief.contains("The first is due at %s." % L.clock(int(pack.scenario.orders.map(func(order): return order.due).min()))) and brief.contains(str(pack.objectives[0])),"the brief gives the opening facts and the objectives: "+brief)
 	var late: String=Ui.brief(Session.prepared(1))
 	check(late.begins_with("Test whether buying ahead protects delivery"),"the brief opens with the story of the case: "+late)
 	check(Session.STEPS.reduce(func(sum,step): return sum+int(step[1]),0)==100,"the steps share all of the time")

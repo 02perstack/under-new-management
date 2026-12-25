@@ -8,6 +8,14 @@ const KEEP=12
 const Flow=preload("res://game/sim/flow_metrics.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
 const Gates=preload("res://game/sim/quality_gates.gd")
+const Units=preload("res://game/sim/units.gd")
+
+## Once a minute: a machine that is broken, under repair or service, or out of use loses availability (T-007).
+## Where work orders are in use they keep their own downtime.
+static func advance(model) -> void:
+	if model.s.has(Maintenance.KEY): return
+	for station in model.s.stations:
+		if station.get("broken",false) or int(station.get("service_left",0))>0 or model.station_outage_active(station): station.down=int(station.get("down",0))+1
 
 ## Running totals the next window is measured against.
 static func totals(model) -> Dictionary:
@@ -18,6 +26,7 @@ static func totals(model) -> Dictionary:
 	if s.has(Maintenance.KEY):
 		for order in s[Maintenance.KEY].orders: downtime+=int(order.downtime)
 		slow=int(Maintenance.hazard(model).slow)
+	else: downtime=s.stations.reduce(func(sum, machine): return sum+int(machine.get("down",0)),0)
 	return {"worked":s.stations.reduce(func(sum, machine): return sum+int(machine.worked),0),"downtime":downtime,"slow":slow,
 		"rework":int(quality.get("rework_minutes",0)),"checks":int(quality.get("first_checks",0)),"passes":int(quality.get("first_passes",0))}
 
@@ -34,8 +43,9 @@ static func measure(model) -> Dictionary:
 	var planned: int=model.s.stations.size()*int(flow.elapsed)
 	var run: int=now.worked-was.worked
 	var oee=null
-	if planned>0 and run>0:
-		oee=Maintenance.oee(planned,now.downtime-was.downtime,run,now.slow-was.slow,now.rework-was.rework)
+	var down: int=now.downtime-was.downtime
+	if planned>0 and (run>0 or down>0):
+		oee=Maintenance.oee(planned,down,run,now.slow-was.slow,now.rework-was.rework)
 	var checks: int=now.checks-was.checks
 	var due: int=0
 	var met: int=0
@@ -98,6 +108,7 @@ static func chart(model) -> Dictionary:
 	return {"valid":true,"center":center,"base":base,"points":points}
 
 static func valid(state: Dictionary) -> bool:
+	if state.stations.any(func(station): return not Units.whole(station.get("down",0),0,2147483647)): return false
 	if not state.has(KEY): return true
 	if not state[KEY] is Array or state[KEY].size()>KEEP: return false
 	for row in state[KEY]:
