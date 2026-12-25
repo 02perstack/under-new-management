@@ -135,7 +135,7 @@ $("download").addEventListener("click", async () => {
   if (!answer.ok || !answer.save) return;
   const link = el("a");
   link.href = URL.createObjectURL(new Blob([answer.save], { type: "application/json" }));
-  link.download = "work-in-motion-save.json";
+  link.download = "under-new-management-save.json";
   link.click();
   URL.revokeObjectURL(link.href);
 });

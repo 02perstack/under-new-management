@@ -2,7 +2,7 @@
 
 **For players and facilitators with a problem.** Common fixes first, then how to report a bug safely.
 
-Version: build20-dev, a development preview. Nothing has been published yet, so these steps apply to a copy run from source or built locally.
+Version: build20-dev, a development preview. These steps apply to the [browser preview](https://02perstack.github.io/under-new-management/) and to a copy run from source or built locally. There is no release yet.
 
 ## Common problems
 - **Continue is missing or a save won't load.** Continue appears once a save can be read. The game keeps a backup copy and shows "Recovered from backup" when it uses it. It rejects invalid or hand-edited saves instead of loading them. Copy your save folder first (see [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md)), then try importing a portable save.

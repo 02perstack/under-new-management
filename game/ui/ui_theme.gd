@@ -24,7 +24,8 @@ const LEAF=Color("7bc96f")
 const LEAF_TINT=Color("e6f2dc")
 const STONE=Color("d5dadd")
 const GROUND=Color("dce8cf")
-const FOCUS=Color("1f6e67")
+const FOCUS=Color("1747c9")
+const TEAL_MID=Color("1f6e67")
 
 ## Shared floor presentation colours.
 const FLOOR_INK=Color("e6eee9")
@@ -142,10 +143,13 @@ static func sink(style: StyleBoxFlat) -> StyleBoxFlat:
 static func focus_style(radius: int=14) -> StyleBoxFlat:
 	var style=StyleBoxFlat.new()
 	style.draw_center=false
+	# G-212: no button outline or panel is this blue, and the light edge keeps it visible on dark panels.
 	style.border_color=FOCUS
 	style.set_border_width_all(4)
 	style.set_corner_radius_all(radius)
 	style.set_expand_margin_all(4)
+	style.shadow_color=CREAM
+	style.shadow_size=2
 	return style
 
 
@@ -228,7 +232,7 @@ static func style_control_icons(theme: Theme, text_size: int) -> void:
 		theme.set_icon("checked"+state,"CheckButton",picture(track % [ink,on,33,ink,off],Vector2i(side*2,side),Vector2(44,22)))
 	var knob: String="<circle cx='11' cy='11' r='%s' fill='#%s' stroke='#%s' stroke-width='%s'/>"
 	theme.set_icon("grabber","HSlider",picture(knob % [8,CREAM.to_html(false),INK.to_html(false),2.6],square))
-	theme.set_icon("grabber_highlight","HSlider",picture(knob % [9.5,FOCUS.to_html(false),FOCUS.to_html(false),3]+knob % [6.5,CREAM.to_html(false),INK.to_html(false),2.2],square))
+	theme.set_icon("grabber_highlight","HSlider",picture(knob % [9.5,TEAL_MID.to_html(false),TEAL_MID.to_html(false),3]+knob % [6.5,CREAM.to_html(false),INK.to_html(false),2.2],square))
 	theme.set_icon("grabber_disabled","HSlider",picture(knob % [8,SAND.to_html(false),MUTED.to_html(false),2.6],square))
 	var cross: String="<path d='M5 5 L17 17 M17 5 L5 17' fill='none' stroke='#%s' stroke-width='3.4' stroke-linecap='round'/>"
 	theme.set_icon("close","Window",picture(cross % INK.to_html(false),Vector2i(18,18)))
@@ -262,7 +266,7 @@ static func style_controls(theme: Theme) -> void:
 		for state in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color"]:
 			theme.set_color(state,type,INK)
 		theme.set_color("font_disabled_color",type,MUTED)
-	theme.set_color("font_color","LinkButton",FOCUS)
+	theme.set_color("font_color","LinkButton",TEAL_MID)
 	theme.set_color("font_hover_color","LinkButton",TEAL_DARK)
 	theme.set_color("font_color","Label",INK)
 	theme.set_color("font_shadow_color","Label",Color.TRANSPARENT)
@@ -381,9 +385,11 @@ static func style_hud_variations(theme: Theme, base_size: int) -> void:
 	_button_states(theme,"AccentButton",TANGERINE,Color("f08c55"),INK)
 	theme.set_stylebox("disabled","AccentButton",button_style(SAND,"disabled"))
 	theme.set_type_variation("TealButton","Button")
-	_button_states(theme,"TealButton",TEAL_DARK,FOCUS,CREAM)
+	_button_states(theme,"TealButton",TEAL_DARK,TEAL_MID,CREAM)
 	theme.set_type_variation("ChipButton","Button")
 	_chip_states(theme,"ChipButton",SAND,INK)
+	theme.set_type_variation("BackButton","Button") # quieter than an action, but outlined: without it the way back looked switched off (G-189)
+	_button_states(theme,"BackButton",SAND,CREAM,INK)
 	theme.set_type_variation("ChipButtonOn","Button")
 	_chip_states(theme,"ChipButtonOn",INK,CREAM)
 	theme.set_type_variation("ChipButtonAccent","Button")

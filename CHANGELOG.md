@@ -27,6 +27,13 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
 - Build puts an open page away first. Tooltips in the build catalogue can be read again.
 - Find an action also finds the pages in the Menu, and shows you the button it found.
+- The newest checked work can be played in a browser: https://02perstack.github.io/under-new-management/. It is a development preview, not a release.
+- In the Market, Run, the reason a decision was refused and the progress of a round are always in view, and a refused decision keeps your choices. A year plays about three times faster and its save no longer grows to tens of megabytes.
+- Exported files are named after the game, and importing a save without a name says so.
+- Escape goes back one step at a time: from a page to its desk, out of Build, and off a selected machine. One press too many while you back out no longer opens the pause menu.
+- The + and - keys change the speed, and Tab reaches the speed button straight after Run.
+- The focus ring is a strong blue with a light edge, so you can see it on every bar and page. The way back on a page no longer looks switched off.
+- Scrolling past the end of a page no longer moves the camera, and an open question keeps the keyboard when you click beside it.
 - The last chapter is announced the evening before and opens with its own page. When the campaign is won, a closing page shows the district, your people, what your choices did, and the shop on the first morning and now.
 
 ## A trainer pack for the hazard lessons (23 December)

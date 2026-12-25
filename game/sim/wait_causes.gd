@@ -8,9 +8,13 @@ const KINDS=["broken","stopped","away","material","missing","people","queue","wa
 
 static func advance(model) -> void:
 	var here: Dictionary={} # step -> cause this minute, worked out once for all orders
+	var short: Dictionary={} # the same for the materials an order needs: a long market has many orders and stock lots
 	for job in model.floor_jobs():
 		if job.status=="Backlog":
-			if model.s.has("supply") and not model.material_shortage(job).is_empty(): note(job,int(model.remaining_operations(job)[0]),"material")
+			if not model.s.has("supply"): continue
+			var needs=job.id if model.ItemInventory.enabled(model.s,job) else model.order_bill(job)
+			if not short.has(needs): short[needs]=not model.material_shortage(job).is_empty()
+			if short[needs]: note(job,int(model.remaining_operations(job)[0]),"material")
 		elif job.status=="Waiting" and not job.has("vehicle") and not job.has("gate_due"):
 			var route: Array=model.remaining_operations(job)
 			if route.is_empty(): continue

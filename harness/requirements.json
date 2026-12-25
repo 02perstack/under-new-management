@@ -29357,5 +29357,52 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5716",
+    "description": "Escape goes back one step at a time, the speed has keys, and the keyboard focus is visible",
+    "acceptance": "escape_keys_tests.gd escape(): one Escape closes a desk while a tooltip is open, one press too many does not open the pause menu, Escape deselects a machine, leaves Build and goes from a page up to its desk without going round in a circle. speed(): + and - change the speed one step, Tab goes from Run to the speed, and the focus ring has its own colour and a light edge. wheel_and_question(): scrolling past the end of the settings leaves the camera alone, and an open question gets Escape back after a click outside it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/floor_hud.gd",
+      "game/ui/ui_theme.gd",
+      "game/ui/session_panels.gd",
+      "game/ui/shell.gd",
+      "game/ui/action_search.gd"
+    ],
+    "tests": [
+      "tests/escape_keys_tests.gd",
+      "tests/keyboard_journey_tests.gd",
+      "tests/theme_contrast_tests.gd",
+      "tests/report_styles_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5717",
+    "description": "A market year stays quick and small, and the market page always shows how to run it, how far a round is and why a decision was refused (G-171, G-172, G-174)",
+    "acceptance": "market_tests.gd history(): after a closed shift a firm's journal is one opening entry with the same balances, and settled orders keep no diary. market_screen_tests.gd: a refused shift or round says why beside the button, outside the scrolling part, and keeps every choice. market_round_tests.gd: the page says how far a round is, also after coming back to it.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market.gd",
+      "game/sim/ledger.gd",
+      "game/sim/wait_causes.gd",
+      "game/sim/market_round.gd",
+      "game/ui/market_panel.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/market_tests.gd",
+      "tests/market_screen_tests.gd",
+      "tests/market_round_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

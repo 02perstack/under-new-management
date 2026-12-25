@@ -14,13 +14,23 @@ const YEAR_SHIFTS=4*QUARTER_SHIFTS
 static func totals(market) -> Array:
 	return market.firms.map(func(firm): return {"sales":Market.delivered_orders(firm.model),"results":Market.market_results(firm.model),"on_time":Market.on_time_counts(firm.model)})
 
+static func for_shift(market, index: int, choices: Dictionary, first: bool) -> Dictionary:
+	var decision: Dictionary={"price":choices.price,"quality_spend":choices.quality_spend if first else 0,
+		"capacity_change":choices.capacity_change if first else [],"markets":choices.markets,"material_orders":[]}
+	for lot in range(Rivals.lots_needed(market.firms[index].model)): decision.material_orders.append({"material":0,"supplier":choices.supplier})
+	return decision
+
+## Why a round with these choices cannot start, without changing anything.
+static func problem(market, index: int, choices: Dictionary) -> String:
+	var decision: Dictionary=for_shift(market,index,choices,true)
+	var shape: String=Market.shape_problem(decision)
+	return shape if not shape.is_empty() else Market.preview(market.firms[index].model,decision)
+
 ## One shift of a round. choices: price, quality_spend, capacity_change, markets and supplier. Machines and
 ## fixtures are bought in the first shift; every shift orders the sheet stock the open orders need from the
 ## chosen supplier, and goes without when the firm cannot pay. Returns why the first shift was refused.
 static func shift(market, index: int, choices: Dictionary, first: bool) -> String:
-	var decision: Dictionary={"price":choices.price,"quality_spend":choices.quality_spend if first else 0,
-		"capacity_change":choices.capacity_change if first else [],"markets":choices.markets,"material_orders":[]}
-	for lot in range(Rivals.lots_needed(market.firms[index].model)): decision.material_orders.append({"material":0,"supplier":choices.supplier})
+	var decision: Dictionary=for_shift(market,index,choices,first)
 	var refusal: String=market.submit(index,market.step,decision)
 	if not refusal.is_empty() and not first:
 		decision.material_orders=[]

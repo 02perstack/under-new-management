@@ -318,7 +318,7 @@ func spanish_journey(game) -> void:
 	check(dialogs.size()==1 and dialogs[0].visible,"Enter opens the export file dialog")
 	if dialogs.size()!=1: return
 	var file_dialog: FileDialog=dialogs[0]
-	var path: String=OS.get_user_data_dir().path_join("work-in-motion-save.json")
+	var path: String=OS.get_user_data_dir().path_join("under-new-management-save.json")
 	DirAccess.remove_absolute(path)
 	file_dialog.current_dir=OS.get_user_data_dir()
 	file_dialog.current_file=path.get_file()

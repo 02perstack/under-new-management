@@ -59,6 +59,7 @@ static func index(main) -> Array:
 		var name: String=L.t(menu.get_item_text(at))
 		rows.append({"caption":name,"cost":L.t("Also in the Menu."),"why":L.t("Not available now") if menu.is_item_disabled(at) else "","search":fold("%s %s" % [name,menu.get_item_text(at)]),"open":main.handle_game_menu.bind(id)})
 	for page in [
+		["Change the speed","Free · the + and - keys do the same.","",main.hud.speed_chip.grab_focus],
 		["Count stock (inventory ledger)","Free to count · a difference changes what orders can use.",
 			"" if main.inventory_surface.has_ledger() else "This site keeps no inventory ledger.",main.inventory_surface.open_ledger],
 		["Approve overtime (People desk)","Paid time · overtime costs wages and adds to a person's load.",

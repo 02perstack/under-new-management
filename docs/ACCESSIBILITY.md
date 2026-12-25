@@ -10,7 +10,7 @@
 
 | Feature | Evidence |
 |---|---|
-| Keyboard-only core loop: title, Sandbox practice, floor cursor select and inspect, build, run, review, save, resume. The test clears the focus before it presses Space ([faults](#known-faults)) | `tests/keyboard_journey_tests.gd`, and with sound muted `tests/muted_keyboard_tests.gd` |
+| Keyboard-only core loop: title, Sandbox practice, floor cursor select and inspect, build, run, review, save, resume. | `tests/keyboard_journey_tests.gd`, and with sound muted `tests/muted_keyboard_tests.gd` |
 | Remapping keys | `tests/keyboard_journey_tests.gd` |
 | Focus moves into dialogs and tab cycles stay inside them | `tests/keyboard_journey_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
@@ -27,11 +27,6 @@
 
 Found in play in December 2026 and confirmed in the source. They are tracked in [#42](https://github.com/02perstack/under-new-management/issues/42).
 
-- **Space:** the Run button shows `[Space]`, but when another button has the focus, Space presses that button.
-- **Speed:** no key changes the speed, and Tab reaches the speed button only after everything else.
-- **Focus ring:** hard to see on the cream top bar.
-- **Menu text:** the larger sizes change the menus and settings. The top bar, desks, crew and order pages keep their size.
-- **Restore display defaults** resets the window, but not text sizes, motion or grid contrast.
 - **Spanish in a small window:** the cash and on-time boxes are cut off ([#1423](https://github.com/02perstack/under-new-management/issues/1423)).
 
 ## Partly covered

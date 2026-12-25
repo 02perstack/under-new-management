@@ -21,6 +21,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const Company=preload("res://game/sim/company.gd")
 const GamepadInput=preload("res://game/ui/gamepad_input.gd")
 const ZOOM_ANCHOR=Vector2(720,470)
+const SessionPanels=preload("res://game/ui/session_panels.gd")
 
 var main
 ## PX-035: the tile last picked and which of its stacked objects is active (cycled by clicking again or C).
@@ -484,7 +485,21 @@ func activate_floor_tile(cell: Vector2i) -> void:
 		main.refresh()
 
 
+## A tooltip swallows the Escape that closes it, and a click outside an open question takes the keys away from it
+## (G-190, G-158). Both get the key a second time, where the player meant it.
+func redirected(event: InputEventKey) -> bool:
+	var windows: Array=main.get_viewport().get_embedded_subwindows().filter(func(window): return window.visible)
+	var questions: Array=windows.filter(func(window): return window is AcceptDialog)
+	if not questions.is_empty() and event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_TAB]:
+		questions.back().grab_focus()
+		main.get_viewport().set_input_as_handled()
+	elif event.keycode!=KEY_ESCAPE or not windows.any(func(window): return window.theme_type_variation=="TooltipPanel"): return false
+	main.get_viewport().push_input.call_deferred(event.duplicate())
+	return true
+
+
 func _input(event) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and redirected(event): return
 	if event is InputEventKey and event.keycode==KEY_ALT and not event.echo:
 		main.queue_redraw()
 	main.floor_3d.note_input(event)
@@ -600,6 +615,21 @@ func keep_floor_cursor_in_view() -> void:
 	main.pan+=Vector2(clampf(point.x,left,right),clampf(point.y,290.0,718.0))-point
 
 
+## One Escape too many while backing out of pages does not open the pause menu (G-014).
+const BACKING_OUT=400
+var left_at: int=-BACKING_OUT
+
+
+## Escape on a page under a desk presses that page's own way back (G-189).
+func up_one_page() -> bool:
+	if not main.report_panel.visible: return false
+	for link in main.report_links.get_children():
+		if link is Button and link.is_visible_in_tree() and not link.disabled and not link.is_queued_for_deletion() and SessionPanels.way_back(link):
+			link.pressed.emit()
+			return true
+	return false
+
+
 func _unhandled_key_input(event) -> void:
 	if not event.pressed or event.echo: return
 	if photo_hidden.size()>0:
@@ -652,8 +682,10 @@ func _unhandled_key_input(event) -> void:
 		KEY_P: if not event.ctrl_pressed: main.crew_toggle.pressed.emit()
 		KEY_O: if not event.ctrl_pressed: main.orders_toggle.pressed.emit()
 		KEY_U: if not event.ctrl_pressed: main.optional_toolbar[0].pressed.emit()
+		KEY_EQUAL,KEY_PLUS,KEY_KP_ADD: main.hud.step_speed(1)
+		KEY_MINUS,KEY_KP_SUBTRACT: main.hud.step_speed(-1)
 		KEY_ESCAPE:
-			if main.inspector_history.back(main): return
+			if main.inspector_history.back(main) or up_one_page(): return
 			if main.build_catalogue.visible:
 				main.build_catalogue.close()
 				return
@@ -662,9 +694,13 @@ func _unhandled_key_input(event) -> void:
 			for overlay in [main.save_panel,main.help_panel,main.report_panel,main.business_panel,main.inventory_panel,main.experiment_panel,main.people_panel,main.product_panel]: overlay.hide()
 			main.placement_tool.cancel_by_player()
 			main.set_floor_drawer("",false)
-			if not had_overlay: main.shell.open_pause()
+			main.selected_station=-1
+			main.refresh()
+			if had_overlay: left_at=Time.get_ticks_msec()
+			elif main.build_mode: main.set_build_mode(false)
+			elif Time.get_ticks_msec()-left_at>=BACKING_OUT: main.shell.open_pause()
 			# #42: after the panels' own focus restore, a keyboard close never leaves focus nowhere; Run is the fallback.
-			elif not main.keyboard_floor: (func(): if main.get_viewport().gui_get_focus_owner()==null and main.play_button.is_visible_in_tree(): main.play_button.grab_focus()).call_deferred()
+			if had_overlay and not main.keyboard_floor: (func(): if main.get_viewport().gui_get_focus_owner()==null and main.play_button.is_visible_in_tree(): main.play_button.grab_focus()).call_deferred()
 		KEY_BRACKETLEFT: main.placement_tool.resize_site_tool(Vector2i(0,-1) if event.shift_pressed else Vector2i(-1,0))
 		KEY_BRACKETRIGHT: main.placement_tool.resize_site_tool(Vector2i(0,1) if event.shift_pressed else Vector2i(1,0))
 		KEY_DELETE:

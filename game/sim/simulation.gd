@@ -795,7 +795,7 @@ func material_shortage(job: Dictionary) -> String:
 func usable_stock(kind: int) -> int:
 	var available: int=s.supply.stock[kind]
 	for lot in s.supply.get("lots",[]):
-		if lot.kind==kind and not lot_can_issue(lot): available-=lot.remaining
+		if lot.remaining>0 and lot.kind==kind and not lot_can_issue(lot): available-=lot.remaining
 	return available
 
 func lot_can_issue(lot: Dictionary) -> bool:
