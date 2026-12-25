@@ -36,7 +36,7 @@ const FIRST={
 	"customer_service_officer":"cm5-service-level","sales_representative":"fi4-break-even","estimator":"fi4-break-even","procurement_officer":"su1-reorder-eoq",
 	"commercial_manager":"fi4-break-even","supply_chain_manager":"su3-demand-forecasting",
 	"accounts_officer":"fi4-break-even","finance_controller":"fi4-break-even","internal_auditor":"hp12-target-gaming","people_adviser":"hop27-human-performance",
-	"environmental_officer":"hp3-precursor-severity","safety_adviser":"hp4-critical-control-verification","safety_consultant":"hp12-target-gaming",
+	"environmental_officer":"hp3-precursor-severity","safety_adviser":"sa2-risk-matrix","safety_consultant":"hp12-target-gaming",
 	"small_business_owner":"fi4-break-even","department_manager":"le16-oee","warehouse_manager":"su1-reorder-eoq","maintenance_manager":"ma1-asset-criticality",
 	"quality_manager":"qu1-control-charts","plant_manager":"hp11-safety-quality-cost-tradeoff","operations_director":"hp12-target-gaming",
 	"chief_people_officer":"hp8-bad-news-up","chief_commercial_officer":"cm5-service-level","chief_technology_officer":"le16-oee",
