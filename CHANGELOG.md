@@ -15,7 +15,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The Capital plan compares its options in one table and leads to Build when a project still lacks its machine.
 - Every shift of a campaign opens with its day: the date, what is announced, one person of the crew and the promise.
 - The Turnaround opens with its trouble: one machine is down, its spare part is on the shelf, and the brief says what you took over.
-- The last chapter also asks for one named regular order on time, not only the emergency drive. A last chapter that is already open keeps its old promise.
+- The last chapter also asks for one named regular order on time, not only the emergency drive. Supported keeps the milder promise. A last chapter that is already open keeps its old promise.
 - After the ending the game leads to the next open site, or to a site again on another difficulty.
 - Once in each chapter the evening offers one of the six dilemmas. It plays on a floor of its own and changes nothing in your shop.
 - The stock terminal opens with the total that covers the next shift, names each sort of broken machine once, and keeps its buttons in place while you order. The supplier list shows what speed costs, how often a supplier was late, and that it buys nothing overnight.
