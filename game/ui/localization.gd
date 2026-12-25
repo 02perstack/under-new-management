@@ -245,10 +245,10 @@ static func clock(minute: int) -> String:
 ## G-037: composed text writes a moment as "minute 190" or "due 190m"; the player reads it as a time on the shift clock.
 ## The English text says which numbers are moments: lengths, "minute 3 of 60" and the periods in the books keep their minutes.
 ## shortcut: reads finished text, so a new way to write a moment needs adding here, and a translation pack keeps its minutes.
-## What a player typed stays as typed: `names`, and the names in this shop that look like a moment, are held out (#1448).
-static func clocks(shown: String, english: String, names: Array=[]) -> String:
+## Names a player typed for this shop stay as typed (#1448).
+static func clocks(shown: String, english: String) -> String:
 	if not has_moment(english): return shown
-	var held: Array=(names+typed_names).filter(func(name): return english.contains(name))
+	var held: Array=typed_names.filter(func(name): return english.contains(name))
 	for index in held.size():
 		shown=shown.replace(held[index],char(0xE000+index))
 		english=english.replace(held[index],char(0xE000+index))
@@ -330,9 +330,7 @@ static func t(english: String) -> String:
 static func f(template: String, values) -> String:
 	var entry=numbered_entry(template)
 	var english: String=template % values
-	# A text that goes in finished is a name, or was translated on its own, so only the template and its numbers are read.
-	var names: Array=(values if values is Array else [values]).filter(func(value): return value is String and has_moment(value)) if has_moment(english) else []
-	return show(hours(clocks(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),english,names),english))
+	return show(hours(clocks(raw(template) % values if entry.is_empty() else fill_numbered(entry,values),english),english))
 
 static func numbered_entry(template: String) -> Dictionary:
 	if locale_packs.is_empty(): return {}

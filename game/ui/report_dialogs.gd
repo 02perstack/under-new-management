@@ -1510,7 +1510,7 @@ func show_teaching_notes() -> void:
 			lines.append(L.f("Objective: %s",L.t(entry.objective)))
 			lines.append(L.f("Watch for: %s",L.t(entry.watch_for)))
 			for question in entry.questions: lines.append("· "+L.t(question))
-			lines.append(L.f("Example answer: %s",L.t(entry.example_answer)))
+			lines.append(L.t("Example answer: %s") % L.t(entry.example_answer)) # a case counts its own minutes
 	report_link("Learner record and teaching notes",show_learner_record)
 	report_link("Back to shift results",show_report)
 	main.report_text.text="
