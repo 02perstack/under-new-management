@@ -175,6 +175,14 @@ def journey(player):
     check(stored and 'smoke-pack' in stored[0], 'the imported scenario pack is not in browser storage')
     yield 'import a scenario pack'
 
+    # The same browser at another address, as docs/SELF_HOSTING.md gives each client organisation one (#152).
+    page.goto(player.marked)
+    player.started()
+    player.wait(3000)
+    shared = [key for key, text in page.evaluate(USERFS_JS).items() if 'smoke-pack' in text or 'Smoke rush' in text]
+    check(not shared, f'a second address sees what was stored at the first: {shared}')
+    yield 'a second address in the same browser sees nothing of the first'
+
 
 def failure_notice(player, text):
     player.page.wait_for_function('t => document.body.innerText.includes(t)', arg=text, timeout=120000)

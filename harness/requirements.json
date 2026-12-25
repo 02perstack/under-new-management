@@ -31280,5 +31280,22 @@
     ],
     "dependencies": [],
     "next_action": "Composed texts are covered by localization_coverage_tests.gd. No native speaker has reviewed the Spanish."
+  },
+  {
+    "id": "ACC-5834",
+    "description": "#152: browser editions served from two addresses share nothing in one browser, so each client organisation gets its own",
+    "acceptance": "harness/web_smoke.py: after a session at the first address, the same browser opens the second and finds none of its data.",
+    "release": "v1",
+    "owner": "Browser edition",
+    "status": "implemented",
+    "sources": [
+      "docs/SELF_HOSTING.md",
+      "harness/web_smoke.py"
+    ],
+    "tests": [
+      "harness/tests/test_web_smoke.py"
+    ],
+    "dependencies": [],
+    "next_action": "Two ports on this computer stand for two organisations. No provider has deployed it yet."
   }
 ]
