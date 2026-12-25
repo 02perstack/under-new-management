@@ -29,6 +29,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Find an action also finds the pages in the Menu, and shows you the button it found.
 - The newest checked work can be played in a browser: https://02perstack.github.io/under-new-management/. It is a development preview, not a release.
 - In the Market, Run, the reason a decision was refused and the progress of a round are always in view, and a refused decision keeps your choices. A year plays about three times faster and its save no longer grows to tens of megabytes.
+- The Market page fits a small window in Spanish.
 - In the Market, a firm that is often late now loses customers until it catches up. Results are not comparable with earlier markets (rules version 4).
 - Exported files are named after the game, and importing a save without a name says so.
 - Escape goes back one step at a time: from a page to its desk, out of Build, and off a selected machine. One press too many while you back out no longer opens the pause menu.
