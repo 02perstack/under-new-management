@@ -150,7 +150,9 @@ func run() -> void:
 	finish()
 	quit(1)
 
+var finished: bool=false
 func finish() -> void:
+	finished=true
 	# The profile is shared by later runs: leave the defaults behind.
 	var settings:=ConfigFile.new()
 	settings.load(Shell.SETTINGS_PATH)
@@ -162,6 +164,7 @@ func finish() -> void:
 	else: print("FAIL: %d of %d muted keyboard checks failed." % [failures.size(),checks])
 
 func _finalize() -> void:
+	if not finished and not quit_expected: push_error("The game quit before the journey ended, after %d checks: %s" % [checks,failures])
 	if quit_expected:
 		proved.append("ACC-2898 Quit asks first, Escape returns focus to Quit, confirming quits")
 		finish()
@@ -359,6 +362,7 @@ func spanish_journey(game) -> void:
 		if shell.is_open(): break
 		await press(KEY_ESCAPE,3)
 	check(shell.is_open(),"Escape reaches the pause menu after the replay")
+	game.model.tick() # G-012: Quit asks only when a minute would be lost
 	if not await choose_text("Quit"): return
 	check(active_window() is ConfirmationDialog,"Quit asks first")
 	await press(KEY_ESCAPE,6)
