@@ -3855,6 +3855,7 @@ const HUD={
 	"Receiving is full. Free intake space for the next shipment.":"Recepción está llena. Libera espacio para el próximo envío.",
 	"Stock locations, capacity and lot moves":"Ubicaciones, capacidad y movimientos de lotes",
 	"Save":"Guardar","Load":"Cargar","Restart":"Reiniciar","Field guide":"Guía de campo","Friday Rush":"Urgencia del viernes","Motion":"Movimiento",
+	"Motion: smooth":"Movimiento: fluido","Motion: reduced":"Movimiento: reducido","Grid contrast: normal":"Contraste de la cuadrícula: normal","Grid contrast: high":"Contraste de la cuadrícula: alto",
 	"Grid contrast":"Contraste de la cuadrícula","Advance to next scheduled order":"Avanzar al siguiente pedido programado",
 	# Overlays, rail, camera and mini-map
 	"Floor":"Planta","Flow":"Flujo","%s overlay":"Capa %s",
