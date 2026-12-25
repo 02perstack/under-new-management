@@ -24,11 +24,15 @@ const OrderStatus=preload("res://game/sim/order_status.gd")
 ## `percent` and wants delivery `sooner` minutes before a normal due time.
 const MARKETS=[{"name":"Trade accounts","weight":3,"percent":100,"sooner":0},{"name":"Urgent buyers","weight":2,"percent":120,"sooner":20}]
 ## Shared outside events (#131). A new RULES number means two results are not comparable.
-const RULES=3 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price. 3: due times a shop can meet unaided
+const RULES=4 # 2: a late order pays Model.MARKET_LATE_PERCENT of its price. 3: due times a shop can meet unaided. 4: late firms lose customers
 ## A shift's orders fall due one at a time from FIRST_DUE. Campaign orders come 20 minutes apart, which a player meets
 ## by stepping in; nobody can in a market, where the starting shop finishes one about every 30 minutes.
 const FIRST_DUE=86
 const DUE_EVERY=45
+## Customers judge a firm on what it delivered in the last three weeks of five shifts, and on what they still wait for.
+const MEMORY=15*Model.SHIFT_LENGTH
+## A firm on time less often than this loses part of its new orders: those customers give up and go to no firm (T-010).
+const EXPECTED_RATE=0.75
 const SWING_PERCENT=25
 const LATE_CHANCE=0.1
 const LATE_MINUTES=110
@@ -81,7 +85,7 @@ func advance(minutes: int) -> Array[String]:
 	if not world.late.is_empty():
 		for firm in firms: delay(firm.model,world.late)
 	var asked: int=roundi(demand*world.demand_percent/100.0)
-	var pull: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),on_time_rate(firm.model)))
+	var pull: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),recent_rate(firm.model)))
 	var by_market: Array[int]=share(asked,MARKETS.map(func(m): return float(m.weight)))
 	var won: Array=firms.map(func(_firm): return [])
 	var markets: Array=[]
@@ -89,6 +93,7 @@ func advance(minutes: int) -> Array[String]:
 		var shares: Array[int]=share(by_market[m],range(firms.size()).map(func(i): return pull[i] if m in firms[i].markets else 0.0))
 		var taken: int=0
 		for i in range(firms.size()):
+			shares[i]=roundi(shares[i]*minf(1.0,1.0-EXPECTED_RATE+recent_rate(firms[i].model)))
 			won[i].append(shares[i])
 			taken+=shares[i]
 		markets.append({"demand":by_market[m],"unmet":by_market[m]-taken})
@@ -141,19 +146,21 @@ static func first_pass_yield(firm: Dictionary) -> float:
 	var checks: int=firm.checks+int(open.first_checks)
 	return UNKNOWN_RATE if checks==0 else float(firm.passes+int(open.first_passes))/checks
 
-## [orders delivered by their due minute, orders delivered or past due]
-static func on_time_counts(model) -> Array[int]:
+## [orders delivered by their due minute, orders delivered or past due], leaving out what was delivered before `since`.
+static func on_time_counts(model, since: int=0) -> Array[int]:
 	var eligible: int=0
 	var met: int=0
 	for job in model.s.jobs:
 		var delivered: bool=job.status=="Delivered"
-		if job.has("component_for") or (not delivered and job.due>=model.s.minute): continue
+		if job.has("component_for") or (not delivered and job.due>=model.s.minute) or (delivered and job.finished<since): continue
 		eligible+=1
 		if delivered and job.finished<=job.due: met+=1
 	return [met,eligible]
 
-static func on_time_rate(model) -> float:
-	var counts: Array[int]=on_time_counts(model)
+static func recent_rate(model) -> float: return on_time_rate(model,int(model.s.minute)-MEMORY)
+
+static func on_time_rate(model, since: int=0) -> float:
+	var counts: Array[int]=on_time_counts(model,since)
 	return UNKNOWN_RATE if counts[1]==0 else float(counts[0])/counts[1]
 
 static func delivered_orders(model) -> int:

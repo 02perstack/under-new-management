@@ -35,6 +35,7 @@ func allocation() -> void:
 	var model=Model.new()
 	model.start_business(1)
 	check(Market.on_time_rate(model)==Market.UNKNOWN_RATE,"No eligible order yet counts as the declared rate.")
+	lateness()
 	check(Market.first_pass_yield({"model":model,"checks":0,"passes":0})==Market.UNKNOWN_RATE,"No inspection yet counts as the declared rate.")
 	check(Market.first_pass_yield({"model":model,"checks":4,"passes":3})==0.75,"Yield counts inspections of closed shifts.")
 
@@ -115,3 +116,21 @@ func rivals() -> void:
 	Rivals.play(poor,0)
 	check(poor.firms[0].decisions[0].material_orders.is_empty() and poor.firms[0].model.s.cash==10 and poor.firms[0].model.s.supply.incoming.is_empty(),
 		"A refused purchase leaves a price-only decision and no free stock or cash.")
+
+## T-010: customers forgive after three weeks, but an order they still wait for counts, and a late firm wins fewer orders.
+func lateness() -> void:
+	var market=Market.new()
+	for firm in 2: market.add_firm(1)
+	var late=market.firms[0].model
+	late.s.minute=Market.MEMORY+500
+	var job=func(status: String, finished: int): return {"status":status,"due":100,"finished":finished}
+	late.s.jobs=[job.call("Delivered",300)]
+	check(Market.on_time_rate(late)==0.0 and Market.recent_rate(late)==Market.UNKNOWN_RATE,"A late delivery from long ago is forgotten.")
+	late.s.jobs=[job.call("Waiting",0)]
+	check(Market.recent_rate(late)==0.0,"An order the customer still waits for is not forgotten.")
+	var fresh=Market.new()
+	for firm in 2: fresh.add_firm(1)
+	fresh.firms[0].model.s.jobs=[{"status":"Delivered","due":-5,"finished":0,"payment_due":0,"paid_at":0}]
+	fresh.advance(0)
+	var rows: Array=fresh.report.firms
+	check(rows[0].orders*2<rows[1].orders and fresh.report.unmet>0 and rows[0].orders+rows[1].orders+fresh.report.unmet==fresh.report.demand,"A late firm wins far fewer orders and some go to no firm (%d, %d, %d)." % [rows[0].orders,rows[1].orders,fresh.report.unmet])
