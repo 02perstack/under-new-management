@@ -29,10 +29,11 @@ func run() -> void:
 	await journey(game)
 	check(game.reduced_motion and game.floor_text_extra()>0 and AudioServer.is_bus_mute(0),"the settings, muted sound included, hold through the whole loop")
 	await screens(game,"")
-	root.size=Shell.WINDOW_SIZES.back()
-	game.shell.update_menu_layout()
-	game.layout_floor_toolbar()
-	await screens(game," at %d × %d" % [Shell.WINDOW_SIZES.back().x,Shell.WINDOW_SIZES.back().y])
+	for large in Shell.WINDOW_SIZES.slice(3):
+		root.size=large
+		game.shell.update_menu_layout()
+		game.layout_floor_toolbar()
+		await screens(game," at %d × %d" % [large.x,large.y])
 	shell.settings.set_value("accessibility","menu_text_size",Shell.MENU_TEXT_SIZES[0])
 	shell.settings.set_value("accessibility","floor_text",false)
 	shell.apply_settings()

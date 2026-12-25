@@ -14,7 +14,7 @@
 | Remapping keys | `tests/keyboard_journey_tests.gd` |
 | Focus moves into dialogs and tab cycles stay inside them | `tests/keyboard_journey_tests.gd` |
 | Largest menu text (24 px, from 16, 20 or 24), large floor text and reduced motion on together: no clipped buttons or labels on the title, the floor, Build and the shift report, in English | `tests/accessibility_combined_tests.gd` |
-| The same screens in the smallest and largest supported window (960 × 600 and 1920 × 1200) | `tests/accessibility_combined_tests.gd` |
+| The same screens in the smallest and largest supported window (960 × 600, 1920 × 1200 and 1920 × 1080) | `tests/accessibility_combined_tests.gd` |
 | Catalogue and crew panels reachable without a mouse | `tests/catalogue_access_tests.gd`, `tests/crew_access_tests.gd` |
 | With reduced motion, first person moves in steps instead of gliding | `tests/floor_3d_tests.gd` |
 | Captions for alert sounds, with a shape and a word, in English and Spanish | `tests/caption_soundscape_tests.gd` |

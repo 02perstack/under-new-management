@@ -6,7 +6,8 @@ const L=preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const PHONES=[Vector2i(844,390),Vector2i(932,430)]
 const DESKTOPS=[Vector2i(1440,900),Vector2i(1280,720),Vector2i(960,600),Vector2i(800,600),Vector2i(390,844)]
-const WIDE_PAGES=[Vector2i(1920,950),Vector2i(1366,650),Vector2i(2560,950)]
+const Shell=preload("res://game/ui/shell.gd")
+const WIDE_PAGES=[Vector2i(1920,1080),Vector2i(1920,950),Vector2i(1366,650),Vector2i(2560,950)]
 
 var game
 
@@ -436,21 +437,23 @@ func run() -> void:
 	await settle()
 	game.shell.close_menu()
 	await check_turn_notice()
-	check(PHONES.all(UiTheme.phone_window) and not DESKTOPS.any(UiTheme.phone_window),"only a phone held sideways gets the wider canvas")
+	check(PHONES.all(UiTheme.phone_window) and not DESKTOPS.any(UiTheme.phone_window),"only a phone held sideways counts as a phone")
+	var room: Vector2i=Vector2i(2832,1792)
+	check(Shell.window_for(Vector2i(960,600),2.0,room)==Vector2i(1920,1200) and Shell.window_for(Vector2i(960,600),1.0,room)==Vector2i(960,600),"G-002: a screen at 200% gives a window twice the pixels")
+	var most: Vector2i=Shell.window_for(Vector2i(1440,900),2.0,room)
+	check(most.x<=room.x and most.y<=room.y and most.x>2700,"G-002: and never more than there is room for: "+str(most))
 	for window in PHONES+DESKTOPS:
 		game.launch_business(1)
-		await check_canvas(window,window in PHONES)
+		await check_canvas(window,window.x*900>window.y*1440)
 		await check_floor(window)
 		await check_machine_drag(window)
-	# #46: a browser window wider than 16:10 is filled the same way; the other builds keep the canvas above.
-	UiTheme.fill_wide=true
+	# #46, G-003: any other window wider than 16:10 is filled the same way.
 	for window in WIDE_PAGES:
 		game.launch_business(1)
 		await check_canvas(window,true)
 		await check_floor(window)
 		await check_machine_drag(window)
 	await check_canvas(Vector2i(1440,900),false)
-	UiTheme.fill_wide=false
 	for window in PHONES:
 		game.launch_business(1)
 		for minute in 150: game.model.tick()
