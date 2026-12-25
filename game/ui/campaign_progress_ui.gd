@@ -15,7 +15,7 @@ static func new_order_unread(business: Dictionary) -> bool:
 
 ## Any way of opening that order counts as reading it.
 static func mark_order_read(model, id: int) -> void:
-	if available(model) and new_order_unread(model.s.business) and id==int(Model.Chapters.brief(model).get("primary_id",-1)): model.s.business.expansion_record.read=true
+	if available(model) and new_order_unread(model.s.business) and id==int(Model.Chapters.brief(model).get("primary_id",-1)): Model.Chapters.order_was_read(model)
 
 ## G-064: what the next sector needs before it opens, one line a check.
 static func checklist(model, only_open: bool=false) -> String:
