@@ -127,6 +127,8 @@ func journey(game) -> void:
 	await activate(game.mode_button,"Build")
 	check(game.build_mode,"Enter on Build opens build mode")
 	await activate(game.build_tools.filter(func(tool): return tool.is_visible_in_tree() and tool.text.begins_with(L.t(model.TYPES[0])))[0] if game.build_tools.any(func(tool): return tool.is_visible_in_tree() and tool.text.begins_with(L.t(model.TYPES[0]))) else null,"the first machine tool")
+	check(game.hud.shelf.visible and game.hud.shelf.family==0 and game.build_kind<0,"Enter opens the shelf of cutting machines")
+	await activate(game.hud.shelf.cards.get_children().filter(func(card): return card is Button and card.is_visible_in_tree() and not card.disabled)[0],"the first machine")
 	check(game.build_kind==0,"Enter picks the machine to place")
 	await press(game.shell.floor_shortcut())
 	var placed: bool=false
