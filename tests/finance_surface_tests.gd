@@ -165,10 +165,12 @@ func run_shift(game) -> void:
 	game.decision_seen=true # #429 first-moment pause is covered by time_control_tests
 	if not game.running: game.play_button.pressed.emit()
 	for frame in 600:
+		# G-102: an empty shelf stops the clock once a shift; this player carries on without the material.
+		if not game.running and not game.session_ended() and game.status.text.begins_with("Paused: no order can start without"): game.toggle_run()
 		if not game.running: break
 		game._process(game.SECONDS_PER_TICK)
 	await settle()
-	check(game.session_ended(),"the shift is played to its end")
+	check(game.session_ended(),"the shift is played to its end: "+game.status.text)
 
 func open_business_desk(game) -> void:
 	game.report_panel.hide()
@@ -552,6 +554,9 @@ func recovery(game) -> void:
 	check(not page(game).begins_with("CASH SHORTFALL") and find_link(game,"Continue to next shift")!=null,"the report now continues the campaign")
 	var shift: int=int(model.s.business.shift)
 	check(await click_link(game,"Continue to next shift"),"continue by mouse")
+	var empty_shelf: Node=game.get_node_or_null("StartWithoutStock") # G-102: asked first when nothing can be made
+	if empty_shelf!=null: empty_shelf.get_cancel_button().pressed.emit()
+	await settle()
 	check(int(model.s.business.shift)==shift+1,"the campaign continues to the next shift")
 	proved.append("ACC-266 Standard player negative after the bridge agrees a recovery plan by pushed click and continues")
 
