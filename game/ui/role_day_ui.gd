@@ -25,6 +25,7 @@ static func show_list(game) -> void:
 	game.session_panels.set_report_style("ROLE DAYS")
 	game.session_panels.directory=true
 	game.session_panels.other_floor=true
+	game.report_link(L.t("Your career")+"\n"+L.t("From one job to the next in one company. What you did before comes back to you."),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): load("res://game/ui/career_ui.gd").show_career(game)))
 	var roles: Dictionary=RoleDay.roles()
 	for area in AREAS:
 		var ids: Array=playable(roles,area)
@@ -64,7 +65,7 @@ static func show_area(game, area: Array) -> void:
 static func way_out(game, caption: String, to: Callable) -> void:
 	var from: String=game.inspector_history.entries.back().get("page","") if game.inspector_history.has_entries(game) else ""
 	if from=="ROLE AREA": return
-	if from!="DILEMMAS":
+	if from not in ["DILEMMAS","CAREER"]:
 		if game.inspector_history.has_entries(game) and game.inspector_history.entries.back().get("caption","")==caption: return
 		game.inspector_history.push(game,to)
 	game.inspector_history.entries.back().caption=caption
@@ -140,20 +141,22 @@ static func seen(value: String) -> String:
 	return whole if whole!=value else ", ".join(Array(value.split(", ")).map(func(part): return L.dynamic(part,true)))
 
 ## A finished day goes to the learner record. A dilemma has no goals, so only that it was finished is kept.
-static func keep(game, id: String, picks: Array, dilemma: bool) -> void:
+static func keep(game, id: String, picks: Array, dilemma: bool, carried: Dictionary={}) -> void:
 	var role: Dictionary=RoleDay.dilemmas()[id] if dilemma else RoleDay.roles()[id]
-	var goals: Array=[] if dilemma else RoleDay.play(id,picks,false).goals
+	var goals: Array=[] if dilemma else RoleDay.play(id,picks,false,carried).goals
 	var result: String="finished" if dilemma else "%d of %d goals met" % [goals.filter(func(goal): return goal.met).size(),goals.size()]
 	var problem: String=LearnerRecord.keep_lesson("dilemma" if dilemma else "role_day",id,RoleDay.text(role.title,false),result)
 	if not problem.is_empty(): game.set_status(L.t(problem))
 
 ## `back` leads to the case files for a dilemma (#541), which plays the same way but has no goals, no score and no best.
-static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas") -> void:
+## In a career (#540) `job` holds what the player brings along, what to do with the finished day, and the way back.
+static func show_day(game, id: String, picks: Array, back: Callable=Callable(), home: String="All dilemmas", job: Dictionary={}) -> void:
 	var spanish: bool=L.spanish()
 	var dilemma: bool=back.is_valid()
 	var role: Dictionary=RoleDay.dilemmas()[id] if dilemma else RoleDay.roles()[id]
-	var day: Dictionary=RoleDay.play(id,picks,spanish)
-	way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
+	var day: Dictionary=RoleDay.play(id,picks,spanish,job.get("setup",{}))
+	if job.is_empty(): way_out(game,L.t(home if dilemma else "All role days"),back if dilemma else func(): show_list(game))
+	else: way_out(game,L.t("Your career"),job.back)
 	game.clear_report_links()
 	game.session_panels.set_report_style("CASE FILE" if dilemma else "ROLE DAYS")
 	game.session_panels.other_floor=true
@@ -179,8 +182,11 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 		for index in day.options.size():
 			var choice: int=index
 			game.report_link(day.options[index],func():
-				show_day(game,id,picks+[choice],back,home)
-				if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma))
+				show_day(game,id,picks+[choice],back,home,job)
+				if picks.size()+1==role.moments.size(): keep(game,id,picks+[choice],dilemma,job.get("setup",{})))
+	elif not job.is_empty():
+		job.done.call(picks,day)
+		lines.append(L.f("Goals met: %d of %d.",[day.goals.filter(func(goal): return goal.met).size(),day.goals.size()]))
 	elif not dilemma:
 		var met: int=day.goals.filter(func(goal): return goal.met).size()
 		var settings: ConfigFile=game.shell.settings
@@ -200,8 +206,9 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable(), 
 		# T-037: the figures can reward a lie, so the page asks before anybody closes it.
 		if dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 		lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
-		game.report_link(L.t("Play the day again"),func(): show_day(game,id,[],back,home))
-		if dilemma: game.report_link(L.t(home),back)
+		if job.is_empty(): game.report_link(L.t("Play the day again"),func(): show_day(game,id,[],back,home))
+		if not job.is_empty(): game.report_link(L.t("Your career"),func(): game.inspector_history.up(game,"CAREER",job.back))
+		elif dilemma: game.report_link(L.t(home),back)
 		else: game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)

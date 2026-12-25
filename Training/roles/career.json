@@ -1,0 +1,346 @@
+{
+	"version": 1,
+	"note": "#540: which role days follow each other in one company, and what each leaves behind for the later ones. A line in `carry` holds when the figure of the day, or the choice of `help`, is in range; its `setup` is laid over the opening of the later day. No number here is a score.",
+	"start": "production_operator",
+	"jobs": {
+		"production_operator": {
+			"needs": 2,
+			"up": [
+				"team_leader"
+			],
+			"aside": [
+				"quality_inspector"
+			]
+		},
+		"quality_inspector": {
+			"needs": 3,
+			"up": [
+				"team_leader"
+			],
+			"aside": []
+		},
+		"team_leader": {
+			"needs": 3,
+			"up": [
+				"shift_supervisor"
+			],
+			"aside": [
+				"production_planner"
+			],
+			"help": {
+				"prompt": {
+					"en": "Mara agrees that you are ready for another job. Ren will lead your crew after you. You have two weeks left. How do you use them?",
+					"es": "Mara está de acuerdo en que estás para otro puesto. Ren dirigirá tu equipo después de ti. Te quedan dos semanas. ¿Cómo las usas?"
+				},
+				"options": [
+					{
+						"text": {
+							"en": "Let Ren lead the crew already, and stand beside them at the assembly machine",
+							"es": "Deja que Ren dirija ya el equipo y quédate a su lado en la máquina de montaje"
+						},
+						"after": {
+							"en": "Ren made two mistakes, and put both right. Your own list for the new job stayed empty.",
+							"es": "Ren cometió dos errores y corrigió los dos. Tu propia lista para el nuevo puesto se quedó vacía."
+						}
+					},
+					{
+						"text": {
+							"en": "Prepare for your new job, and give Ren a file with everything in it",
+							"es": "Prepara tu nuevo puesto y dale a Ren una carpeta con todo"
+						},
+						"after": {
+							"en": "The file has forty pages. Ren thanked you and put it in the drawer.",
+							"es": "La carpeta tiene cuarenta páginas. Ren te dio las gracias y la guardó en el cajón."
+						}
+					}
+				]
+			}
+		},
+		"production_planner": {
+			"needs": 3,
+			"up": [
+				"plant_manager"
+			],
+			"aside": []
+		},
+		"shift_supervisor": {
+			"needs": 3,
+			"up": [
+				"plant_manager"
+			],
+			"aside": [
+				"production_planner"
+			],
+			"help": {
+				"prompt": {
+					"en": "Before you leave, somebody has to learn your job. Jules wants it, and is unsure. You have one week. What do you do with it?",
+					"es": "Antes de irte, alguien tiene que aprender tu trabajo. Jules lo quiere, pero duda. Tienes una semana. ¿Qué haces con ella?"
+				},
+				"options": [
+					{
+						"text": {
+							"en": "Go round the machines with Jules every morning, and let them decide what is serviced",
+							"es": "Recorre las máquinas con Jules cada mañana y deja que decida qué se revisa"
+						},
+						"after": {
+							"en": "By Friday Jules asked the questions and you only nodded. Two customers waited for an answer from you.",
+							"es": "El viernes Jules hacía las preguntas y tú solo asentías. Dos clientes se quedaron esperando tu respuesta."
+						}
+					},
+					{
+						"text": {
+							"en": "Finish your own work first: the customers come before the handover",
+							"es": "Termina antes tu propio trabajo: los clientes van antes que el relevo"
+						},
+						"after": {
+							"en": "Every customer has an answer. Jules has your telephone number.",
+							"es": "Todos los clientes tienen respuesta. Jules tiene tu número de teléfono."
+						}
+					}
+				]
+			}
+		},
+		"plant_manager": {
+			"needs": 2,
+			"up": [],
+			"aside": []
+		}
+	},
+	"carry": [
+		{
+			"from": "production_operator",
+			"to": [
+				"team_leader"
+			],
+			"fact": "told_at_once",
+			"at_least": 1,
+			"setup": {
+				"voice": {
+					"2": 54
+				}
+			},
+			"text": {
+				"en": "Ren remembers that you spoke up about the loose guard at once, and tells you things more easily.",
+				"es": "Ren recuerda que avisaste enseguida de la protección suelta, y te cuenta las cosas con más facilidad."
+			}
+		},
+		{
+			"from": "production_operator",
+			"to": [
+				"team_leader"
+			],
+			"fact": "told_at_once",
+			"at_most": 0,
+			"setup": {
+				"voice": {
+					"2": 44
+				}
+			},
+			"text": {
+				"en": "Ren remembers that you saw the loose guard and said nothing, and keeps things from you.",
+				"es": "Ren recuerda que viste la protección suelta y no dijiste nada, y te oculta cosas."
+			}
+		},
+		{
+			"from": "quality_inspector",
+			"to": [
+				"team_leader"
+			],
+			"fact": "voice_2",
+			"at_least": 55,
+			"setup": {
+				"voice": {
+					"2": 58
+				}
+			},
+			"text": {
+				"en": "You asked Ren how the machine was set up instead of blaming them. Ren trusts you with bad news.",
+				"es": "Le preguntaste a Ren cómo ajustó la máquina en vez de culparle. Ren te confía las malas noticias."
+			}
+		},
+		{
+			"from": "quality_inspector",
+			"to": [
+				"team_leader"
+			],
+			"fact": "voice_2",
+			"at_most": 54,
+			"setup": {
+				"voice": {
+					"2": 42
+				}
+			},
+			"text": {
+				"en": "Ren still remembers your report on the crooked hole, and is careful with what they tell you.",
+				"es": "Ren aún recuerda tu informe sobre el agujero desviado y mide lo que te cuenta."
+			}
+		},
+		{
+			"from": "team_leader",
+			"to": [
+				"shift_supervisor",
+				"production_planner"
+			],
+			"fact": "learner_ready",
+			"at_least": 1,
+			"setup": {
+				"skills": {
+					"3": [
+						0
+					]
+				}
+			},
+			"text": {
+				"en": "Sam can cut metal, because you taught them. Mara is no longer the only one at that machine.",
+				"es": "Sam sabe cortar metal porque le enseñaste. Mara ya no está sola en esa máquina."
+			}
+		},
+		{
+			"from": "team_leader",
+			"to": [
+				"shift_supervisor",
+				"production_planner"
+			],
+			"fact": "learner_ready",
+			"at_most": 0,
+			"setup": {},
+			"text": {
+				"en": "Nobody finished teaching Sam to cut metal. It still depends on Mara.",
+				"es": "Nadie terminó de enseñar a Sam a cortar metal. Sigue dependiendo de Mara."
+			}
+		},
+		{
+			"from": "team_leader",
+			"to": [
+				"production_planner"
+			],
+			"fact": "setup_fixed",
+			"at_most": 0,
+			"setup": {
+				"wear": {
+					"1": 30
+				}
+			},
+			"text": {
+				"en": "The clamp you left for later wore the assembly machine down before anybody looked at it.",
+				"es": "La mordaza que dejaste para luego desgastó la máquina de montaje antes de que nadie la mirara."
+			}
+		},
+		{
+			"from": "team_leader",
+			"to": [
+				"shift_supervisor"
+			],
+			"help": 0,
+			"setup": {
+				"skills": {
+					"2": [
+						1
+					]
+				},
+				"sheets": 22
+			},
+			"text": {
+				"en": "Ren knows the assembly machine better than you do now. You had no time to look at your own stock: it is lower than usual.",
+				"es": "Ren conoce ya la máquina de montaje mejor que tú. No tuviste tiempo de mirar tu propio almacén: hay menos material que de costumbre."
+			}
+		},
+		{
+			"from": "shift_supervisor",
+			"to": [
+				"plant_manager"
+			],
+			"fact": "voice_3",
+			"at_least": 51,
+			"setup": {
+				"voice": {
+					"3": 45
+				}
+			},
+			"text": {
+				"en": "Sam has not forgotten how you talked about coming in late. When something is wrong, Sam comes to you.",
+				"es": "Sam no ha olvidado cómo hablasteis de sus retrasos. Cuando algo va mal, Sam acude a ti."
+			}
+		},
+		{
+			"from": "shift_supervisor",
+			"to": [
+				"plant_manager"
+			],
+			"fact": "voice_3",
+			"at_most": 50,
+			"setup": {
+				"voice": {
+					"3": 32
+				}
+			},
+			"text": {
+				"en": "Sam has not forgotten how you talked about coming in late, and keeps quiet when something is wrong.",
+				"es": "Sam no ha olvidado cómo hablasteis de sus retrasos, y calla cuando algo va mal."
+			}
+		},
+		{
+			"from": "shift_supervisor",
+			"to": [
+				"plant_manager"
+			],
+			"help": 0,
+			"setup": {
+				"wear": {
+					"2": 110
+				},
+				"dues_by": -6
+			},
+			"text": {
+				"en": "Jules looks after the machines the way you showed them. Two customers who waited for you now want their orders sooner.",
+				"es": "Jules cuida las máquinas como le enseñaste. Dos clientes a los que hiciste esperar quieren ahora sus pedidos antes."
+			}
+		},
+		{
+			"from": "shift_supervisor",
+			"to": [
+				"plant_manager"
+			],
+			"help": 1,
+			"setup": {
+				"wear": {
+					"2": 145
+				}
+			},
+			"text": {
+				"en": "Nobody showed Jules what a tired machine sounds like. The inspection machine is worse than anyone says.",
+				"es": "Nadie le enseñó a Jules cómo suena una máquina cansada. La máquina de inspección está peor de lo que dicen."
+			}
+		},
+		{
+			"from": "production_planner",
+			"to": [
+				"plant_manager"
+			],
+			"fact": "promise_true",
+			"at_least": 1,
+			"setup": {
+				"dues_by": 10
+			},
+			"text": {
+				"en": "Your numbers came true, so customers accept the dates you give them: ten minutes more for every order.",
+				"es": "Tus números se cumplieron, así que los clientes aceptan las fechas que das: diez minutos más por pedido."
+			}
+		},
+		{
+			"from": "production_planner",
+			"to": [
+				"plant_manager"
+			],
+			"fact": "promise_true",
+			"at_most": 0,
+			"setup": {
+				"dues_by": -6
+			},
+			"text": {
+				"en": "Your number did not come true, and customers now ask for every order a little earlier, to be safe.",
+				"es": "Tu número no se cumplió, y ahora los clientes piden cada pedido un poco antes, por si acaso."
+			}
+		}
+	]
+}
