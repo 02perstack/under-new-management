@@ -114,6 +114,8 @@ func run() -> void:
 		for i in 4: await process_frame
 		for goal in RoleDay.roles()[ID].play_goals: check(game.report_text.text.contains(RoleDay.text(goal.text,spanish)),"T-071: the day's goals are known before it starts, in "+locale)
 		check(people()==["Ren\n"+RoleDay.text(RoleDay.roles()[ID].cast.Ren,spanish)],"T-072: the first page shows who is there: "+str(people()))
+		var start: Button=game.session_panels.primary_action
+		check(start.is_visible_in_tree() and start.text==L.t("Start the day") and start.get_parent().get_child(1)==start,"the start of the day stands above the text, in reach without scrolling, in "+locale)
 		press(L.t("Start the day"))
 		for moment in SAFE.size():
 			await process_frame

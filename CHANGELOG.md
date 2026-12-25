@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- Ending a workshop without a Ghost now says why no debrief board opens. The button that starts a role day stands above the text.
 - A campaign opens with a page that says the goal, the next step, this shift's promise and where to start. Customer trust stands on the top bar and opens that page again.
 - The order ticket starts open when the shift has a goal, and gives the promise as a clock time. The shift report says why customer trust rose or fell, and why a shift did or did not count toward an expansion.
 - The shift report names what orders really waited for: a broken or stopped machine, missing material, a missing person, a queue or a long walk. It advises a shorter walk only where walking took a large part of the wait.
