@@ -144,9 +144,21 @@ static func advance(model) -> void:
 	if not model.Chapters.enabled(model): return
 	var now: Dictionary=record(model).get("now",{})
 	if not now.is_empty(): watch(model,now)
+	if now.get("kind","")=="stop": watch_machine(model,now)
 	if not model.shift_ended() or int(record(model).get("next",{}).get("shift",0))>int(model.s.business.shift): return
 	var problem: Dictionary=forecast(model)
 	if not problem.is_empty(): model.s.business.get_or_add(KEY,{}).next=problem
+
+## The announced stop is maintenance, so the machine leaves it serviced (G-094). A breakdown later in the shift is written
+## down, because the report may not say that a service kept the machine running when it did not (T-002).
+static func watch_machine(model, now: Dictionary) -> void:
+	var at: int=int(now.station)
+	if at>=model.s.stations.size() or int(model.s.stations[at].kind)!=int(now.step): return
+	var station: Dictionary=model.s.stations[at]
+	var into: int=int(model.s.minute)-model.shift_start()
+	if station.get("broken",false):
+		if not now.has("broke"): now.broke=into
+	elif int(now.minutes)>0 and into==int(now.from)+int(now.minutes): station.wear=0
 
 ## The orders today's problem can hold up: those that still need the step when it begins.
 static func watch(model, now: Dictionary) -> void:
@@ -192,15 +204,16 @@ static func apply(model, problem: Dictionary) -> void:
 	match problem.kind:
 		"stop":
 			if problem.answer=="later": problem.from=model.SHIFT_LENGTH-int(problem.minutes)
-			if problem.answer=="tonight": problem.minutes=0
+			# After an unattended night the machine may stand elsewhere in the list, or be gone.
+			var at: int=int(problem.station)
+			if at>=model.s.stations.size() or int(model.s.stations[at].kind)!=int(problem.step): at=model.s.stations.find_custom(func(st): return int(st.kind)==int(problem.step))
+			if at<0 or problem.answer=="tonight": problem.minutes=0
+			if at<0: return
+			problem.station=at
+			var station: Dictionary=model.s.stations[at]
+			if problem.answer=="tonight":
+				if not station.get("broken",false): station.wear=0
 			else:
-				# After an unattended night the machine may stand elsewhere in the list, or be gone.
-				var at: int=int(problem.station)
-				if at>=model.s.stations.size() or int(model.s.stations[at].kind)!=int(problem.step): at=model.s.stations.find_custom(func(st): return int(st.kind)==int(problem.step))
-				if at<0:
-					problem.minutes=0
-					return
-				var station: Dictionary=model.s.stations[at]
 				var start: int=model.shift_start()+int(problem.from)
 				var windows: Array=station.get("outages",[])
 				windows.append([start,start+int(problem.minutes)])
@@ -319,6 +332,6 @@ static func valid_problem(state: Dictionary, problem, shift: int, open: bool) ->
 	if not FIELDS[problem.kind].all(func(field): return Units.whole(problem.get(field),0,100000)): return false
 	if int(problem.get("step",0))>=WorkplaceCatalogue.STAGE_NAMES.size() or maxi(int(problem.get("worker",0)),int(problem.get("pupil",0)))>=state.workers.size(): return false
 	if problem.kind=="late" and (int(problem.supplier)>2 or int(problem.material)>2 or int(problem.lots)>2 or not state.has("supply")): return false
-	if not Units.whole(problem.get("order",0),0,state.jobs.size()-1): return false
+	if not Units.whole(problem.get("order",0),0,state.jobs.size()-1) or not Units.whole(problem.get("broke",0),0,100000): return false
 	if open and not Units.whole(problem.get("paid"),0,1000000): return false
 	return not open or (problem.get("hit") is Array and problem.hit.all(func(id): return Units.whole(id,0,state.jobs.size()-1)))

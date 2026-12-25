@@ -8,6 +8,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 
 - A campaign opens with a page that says the goal, the next step, this shift's promise and where to start. Customer trust stands on the top bar and opens that page again.
 - The order ticket starts open when the shift has a goal, and gives the promise as a clock time. The shift report says why customer trust rose or fell, and why a shift did or did not count toward an expansion.
+- The shift report names what orders really waited for: a broken or stopped machine, missing material, a missing person, a queue or a long walk. It advises a shorter walk only where walking took a large part of the wait.
+- Overnight service now prevents the breakdown it was paid to prevent. If the machine still breaks later in the shift, the report says when.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

@@ -4,6 +4,7 @@ extends RefCounted
 ## Reads the model only; it never changes it.
 
 const L=preload("res://game/ui/localization.gd")
+const WaitCauses=preload("res://game/sim/wait_causes.gd")
 
 ## Customer orders that count towards "N of M on time": delivered ones and open ones already past due.
 static func totals(model) -> Dictionary:
@@ -56,19 +57,64 @@ static func cause(model) -> String:
 		return L.f("%d of %d missed orders had no material.",[starved.size(),late_orders(model).size()])+" "+L.dynamic(model.reason(starved[0]))+"\n"+L.f("Try next: %s",L.t("Save a copy, buy the missing material earlier and compare." if before_next_shift(model).is_empty() else "Order what the next shift needs"))
 	var open: String="" if worst.status=="Delivered" else suggestion(model)
 	if open.contains("\n"): return open
+	var known: String=told(model)
+	if not known.is_empty(): return known
 	var waits: Dictionary=late_waits(model)
 	var longest: int=longest_wait(waits)
 	if longest<0: return open
-	var step: String=L.t(model.TYPES[longest])
-	return L.f("Late orders lost most time before %s: %s in all, compared with the quickest order.",[step,L.duration(waits[longest])])+"\n"+L.f("Try next: %s",L.f("Save a copy, shorten the walk to %s, and compare.",step))
+	return L.f("Late orders lost most time before %s: %s in all, compared with the quickest order.",[L.t(model.TYPES[longest]),L.duration(waits[longest])])+" "+L.t("The record does not say why.")
 
-## What cause() names, in one word: a word of holdup(), "wait" for time lost before a step, "" for no known cause.
+## Walking gets the advice when it is at least this share of the time a machine was taken by other orders. A chosen value.
+const WALK_SHARE=1.0/3.0
+
+## What the late orders themselves noted while they waited (wait_causes.gd): {"step","kind","minutes","walk"}, {} when that explains
+## nothing. A machine is taken while its person walks to it and while it works, so those two count as one wait. A fault comes before the normal queue when it held a late order for at least as long as that order was late.
+static func story(model, orders: Array) -> Dictionary:
+	var minutes: Dictionary={}
+	var explained: Dictionary={}
+	var walks: Dictionary={}
+	for job in orders:
+		var late_by: int=(int(job.finished) if job.status=="Delivered" else int(model.s.minute))-int(job.due)
+		for key in job.get("held",{}):
+			var taken: String=key.replace("walk","queue")
+			if taken!=key: walks[taken]=int(walks.get(taken,0))+int(job.held[key])
+			minutes[taken]=int(minutes.get(taken,0))+int(job.held[key])
+			if key.get_slice(":",1) in WaitCauses.FAULTS and int(job.held[key])>=late_by: explained[key]=int(explained.get(key,0))+1
+	var best: String=""
+	for key in minutes:
+		if best=="" or [explained.get(key,0),minutes[key]]>[explained.get(best,0),minutes[best]]: best=key
+	if best=="" or minutes[best]<LATE_WAIT_MINUTES: return {}
+	var walk: int=int(walks.get(best,0))
+	return {"step":int(best.get_slice(":",0)),"kind":"walk" if walk>=minutes[best]*WALK_SHARE else best.get_slice(":",1),"minutes":minutes[best],"walk":walk}
+
+## Each cause in a sentence, and one thing to try against it. %s is the step, then the time.
+const STORIES={
+	"broken":["Late orders waited for %s while it was broken down: %s in all.","Service %s before it wears out, and keep a spare part in stock."],
+	"stopped":["Late orders waited for %s while it was stopped: %s in all.","Plan the work around the next stop of %s, or add a second machine there."],
+	"away":["Late orders waited for %s while nobody who can run it was there: %s in all.","Train a second person for %s."],
+	"material":["Late orders waited for material before %s: %s in all.","Save a copy, buy the missing material earlier and compare."],
+	"missing":["Late orders waited for %s, which the floor does not have: %s in all.","Place the missing machines in Build, then run the shift."],
+	"people":["Late orders waited for %s while everyone who can run it was busy: %s in all.","Save a copy, give %s another qualified person and compare."],
+	"queue":["Late orders waited for %s while other orders had it: %s in all.","Save a copy, add a machine for %s, and compare."],
+	"walk":["Late orders waited for %s while other orders had it: %s in all, %s of it while its person was still walking there.","Save a copy, shorten the walk to %s, and compare."],
+	"buffer":["Late orders waited for %s while its output was full: %s in all.","Save a copy, give the full buffer more space and compare."]}
+
+static func told(model) -> String:
+	var found: Dictionary=story(model,late_orders(model))
+	if found.is_empty(): return ""
+	var step: String=L.t(model.TYPES[found.step])
+	var next: String=STORIES[found.kind][1]
+	return L.f(STORIES[found.kind][0],[step,L.duration(found.minutes)]+([L.duration(found.walk)] if found.kind=="walk" else []))+"\n"+L.f("Try next: %s",L.f(next,step) if next.contains("%s") else L.t(next))
+
+## What cause() names, in one word: a word of holdup(), "stopped", "wait" for time lost to walking, "" for no known cause.
 static func cause_kind(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return ""
 	if not without_material(model).is_empty(): return "material"
 	var kind: String="" if worst.status=="Delivered" else holdup(model,worst)
-	return kind if kind!="" or longest_wait(late_waits(model))<0 else "wait"
+	if kind in ["missing","breakdown"]: return kind
+	var found: Dictionary=story(model,late_orders(model))
+	return kind if found.is_empty() else str({"broken":"breakdown","away":"people","queue":"capacity","walk":"wait"}.get(found.kind,found.kind))
 
 ## Shorter than this, the time lost before a step does not explain a late order.
 const LATE_WAIT_MINUTES=10
@@ -263,7 +309,7 @@ static func arrived_late(model) -> String:
 		if job.status=="Delivered" and (last.is_empty() or job.finished>last.finished): last=job
 	if last.is_empty(): return ""
 	var line: String=L.f("Order %02d arrived %s late.",[int(last.id)+1,L.duration(int(last.finished-last.due))])
-	var step: int=longest_wait(late_waits(model,int(last.id)))
+	var step: int=int(story(model,[last]).get("step",longest_wait(late_waits(model,int(last.id)))))
 	return line if step<0 else line+" "+L.f("It lost most time before %s.",[L.t(model.TYPES[step])])
 
 ## #431: the missed promise traced to what its record holds, then two responses with what each keeps.
@@ -324,7 +370,9 @@ static func suggestion(model) -> String:
 	var worst: Dictionary=worst_late(model)
 	if worst.is_empty(): return L.t("No order is late, so there is no delay to experiment on.")
 	var lead: String=L.f("Biggest delay: %s, %s waiting.",[L.job(worst.name),L.duration(int(worst.wait))])
-	if worst.status=="Delivered": return lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
+	var known: String=told(model)
+	if worst.status=="Delivered": return lead+" "+known if not known.is_empty() else lead+" "+L.t("It has been delivered and the cause of its wait was not recorded, so no experiment is suggested.")
+	if not known.is_empty() and holdup(model,worst) not in ["missing","breakdown"]: return lead+" "+known
 	var reason: String=model.reason(worst)
 	var stage: String=L.t(model.TYPES[worst.stage]) if worst.stage<model.TYPES.size() else ""
 	var advice: String=""

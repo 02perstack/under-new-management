@@ -86,7 +86,8 @@ static func outcome(model) -> String:
 	match problem.kind:
 		"stop":
 			about=L.f("Today's stop of %s",[name_of(problem)])
-			if int(problem.minutes)==0: return L.f("%s did not happen: the machine was serviced last night, for %s.",[about,L.money(found.paid)])
+			var broke: String=" "+L.f("It still broke down later, at %s.",[clock(model,int(problem.broke))]) if problem.has("broke") else ""
+			if int(problem.minutes)==0: return L.f("%s did not happen: the machine was serviced last night, for %s.",[about,L.money(found.paid)])+broke
 		"away": about=L.f("Today's absence of %s",[problem.name])
 		"late":
 			about=L.f("Today's late lorry of %s",[name_of(problem)])
