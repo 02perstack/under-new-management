@@ -273,13 +273,16 @@ static func shortages(model) -> Dictionary:
 			kinds.append(kind)
 			lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
 	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
-		for station in model.s.stations:
+		for index in model.s.stations.size():
+			var station: Dictionary=model.s.stations[index]
+			var wear: int=int(next.s.stations[index].get("wear",0)) if index<next.s.stations.size() else 0 # tonight's service is done by then
+			var usual: int=int(station.get("worked",0))/maxi(1,int(model.s.business.shift))
 			# A repair underway has used the spare, and a service resets wear.
 			if int(station.get("service_left",0))>0: continue
 			var name: String=L.dynamic(model.station_name(station))
 			if station.get("broken",false): lines.append(L.f("%s has broken down and you have no spare part. It stays stopped until you order one and repair it.",name))
-			elif int(station.get("wear",0))*2>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
-				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,int(station.get("wear",0)),model.FAILURE_WEAR]))
+			elif maxi(wear*2,wear+usual)>=model.FAILURE_WEAR and not model.s.has(model.Maintenance.KEY):
+				lines.append(L.f("%s has run %d of the %d minutes after which it can break down, and you have no spare part.",[name,wear,model.FAILURE_WEAR]))
 	elif int(supply.get("spare_due",0))==0:
 		# One part repairs one machine; the next one that is down needs its own.
 		var down: Array=model.s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)

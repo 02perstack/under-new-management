@@ -151,7 +151,7 @@ const SERVICE_TIME = 16
 const SERVICE_COST = 120
 const FAILURE_WEAR = 165
 const REPAIR_TIME = 26
-const SPARE_COST = 220
+const SPARE_COST = 150 # authored: well below the cheapest new machine ($250), or a broken one is never worth repairing
 const FIXTURE_COST = 450
 const FIXTURE_INSTALL_TIME = 12
 const QUALITY_REVIEW_TIME = 12
@@ -1946,6 +1946,7 @@ func travel_overnight() -> void:
 	if not s.has("supply"): return
 	for delivery in s.supply.incoming: delivery.arrival=maxi(s.minute,delivery.arrival-SUPPLY_LEAD)
 	if s.supply.get("spare_due",0)>0: s.supply.spare_due=maxi(s.minute,s.supply.spare_due-SUPPLY_LEAD)
+	if s.supply.has("spare_later"): s.supply.spare_later=s.supply.spare_later.map(func(due): return maxi(s.minute,int(due)-SUPPLY_LEAD))
 
 ## Minutes into the next shift at which something arriving at this minute is here; -1 while the shop is open.
 func minutes_after_opening(arrival: int) -> int:
@@ -1963,10 +1964,20 @@ func receive_overnight() -> void:
 	receive_spare()
 
 func receive_spare() -> void:
-	if s.supply.get("spare_due",0)==0 or s.supply.spare_due>s.minute: return
-	s.supply.spare_due=0
-	s.supply.spares=s.supply.get("spares",0)+1
-	log_event("Spare part received.")
+	while s.supply.get("spare_due",0)>0 and s.supply.spare_due<=s.minute:
+		var later: Array=s.supply.get("spare_later",[])
+		s.supply.spare_due=0 if later.is_empty() else int(later.pop_front())
+		if later.is_empty(): s.supply.erase("spare_later")
+		s.supply.spares=s.supply.get("spares",0)+1
+		log_event("Spare part received.")
+
+func spares_coming() -> int:
+	return int(s.supply.get("spare_due",0)>0)+s.supply.get("spare_later",[]).size()
+
+## One part may always be on its way. More only for machines that are down and have no part yet, so nobody orders twice by mistake.
+func spare_wanted() -> bool:
+	var down: int=s.stations.filter(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0).size()
+	return spares_coming()==0 or down>int(s.supply.get("spares",0))+spares_coming()
 
 func business_goal_met() -> bool:
 	if Chapters.enabled(self): return Chapters.goal_met(self)
@@ -2631,10 +2642,11 @@ func station_name(station: Dictionary) -> String:
 
 func buy_spare() -> String:
 	if not s.has("supply"): return "Spare parts are available in business campaigns."
-	if s.supply.get("spare_due",0)>0: return "A spare part is already on order."
+	if not spare_wanted(): return "A spare part is already on order."
 	if s.cash<SPARE_COST: return "Insufficient cash for a spare part. Wait for customer payments or choose a cheaper option."
 	spend(SPARE_COST)
-	s.supply.spare_due=s.minute+SUPPLY_LEAD
+	if s.supply.get("spare_due",0)==0: s.supply.spare_due=s.minute+SUPPLY_LEAD
+	else: s.supply.get_or_add("spare_later",[]).append(s.minute+SUPPLY_LEAD)
 	log_event("Ordered a spare part.")
 	return "Spare part ordered. "+arrival_text(SUPPLY_LEAD)
 
@@ -3941,6 +3953,7 @@ func advance_crew() -> Dictionary:
 			if s.has("supply"):
 				var station: Dictionary=s.stations[w.station]
 				station.wear=station.get("wear",0)+1
+				if station.wear==SERVICE_INTERVAL and not s.has(Maintenance.KEY): log_f("%s is worn: it works slower now and can break down after about %d more minutes of work. A service costs $%d.",[station_name(station),FAILURE_WEAR-SERVICE_INTERVAL,SERVICE_COST])
 			if w.remaining<=0:
 				var finished_station: Dictionary=s.stations[w.station]
 				if w.has("development_goals"): Crew.record_development_operation(self,w,job,finished_station.kind)

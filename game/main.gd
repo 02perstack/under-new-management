@@ -1042,7 +1042,7 @@ func make_inventory_panel() -> void:
 	inventory_content.add_child(inventory_stock)
 	var spare=Button.new()
 	spare.name="SparePartButton"
-	var spare_label=func(): return L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+	var spare_label=func(): return L.f("Order spare part · %s · %s",[L.money(Model.SPARE_COST),L.duration(Model.SUPPLY_LEAD)])
 	spare.text=spare_label.call()
 	money_labels.append([spare,spare_label])
 	spare.pressed.connect(func(): report_action(model.buy_spare); hud_panels.refresh_inventory())
@@ -1094,7 +1094,7 @@ func make_inventory_panel() -> void:
 	inventory_panel.hide()
 
 func supplier_label(supplier: Dictionary) -> String:
-	return L.f("%s supplier · %s delivery",[L.t(str(supplier.name)),L.duration(int(supplier.lead))])
+	return L.f("%s supplier · materials in %s",[L.t(str(supplier.name)),L.duration(int(supplier.lead))])
 
 func difficulty_label() -> String:
 	return L.f("New campaign difficulty: %s",L.t(Model.DIFFICULTIES[next_difficulty]))
@@ -2481,9 +2481,11 @@ func alert_snapshot() -> Dictionary:
 	var faults: int=0
 	# Which machines are stopped, not how many: one can restart as another stops. Safety holds count as incidents.
 	var holds: Array=[-1] if model.s.get("quality_hold",false) else []
+	var known: Dictionary=model.ShiftProblems.record(model).get("now",{}) # announced yesterday and answered: news, but nothing to decide
+	var announced: int=int(known.station) if known.get("kind","")=="stop" else -1
 	for index in model.s.stations.size():
 		var machine: Dictionary=model.s.stations[index]
-		if machine.has("holds") or machine.get("stop_work",false) or model.link_outage_active(machine): holds.append(index)
+		if machine.has("holds") or machine.get("stop_work",false) or (model.link_outage_active(machine) and index!=announced): holds.append(index)
 		worked+=int(machine.get("worked",0))
 		faults+=int(machine.get("broken",false))
 	return {"minute":int(model.s.minute),"cash":float(model.s.cash),"gone":model.s.workers.filter(func(worker): return worker.has("departed") and not worker.has("temporary")).size(),"worked":worked,"faults":faults,"holds":holds,"training":int(model.s.training),

@@ -29279,5 +29279,44 @@
     ],
     "dependencies": [],
     "next_action": "A second set of questions for the retry is content work and is not written."
+  },
+  {
+    "id": "ACC-5712",
+    "description": "A machine gives a sign before it breaks down, every broken machine can have a part on its way, and a part costs less than a new machine",
+    "acceptance": "breakdown_choices_tests.gd parts(): two broken machines get two parts, a third order is refused, both arrive, also overnight, and a damaged list is refused; the part costs at most two thirds of the cheapest machine. signs(): the event list says once per machine that it is worn before it fails.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/sim/event_text.gd",
+      "game/sim/save_validation.gd"
+    ],
+    "tests": [
+      "tests/breakdown_choices_tests.gd",
+      "tests/core_model_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The prices and the wear limits are chosen values, not measured ones."
+  },
+  {
+    "id": "ACC-5713",
+    "description": "Announced maintenance does not stop the clock, and the screens say what a spare part costs, when it comes and which machines will not last the next shift",
+    "acceptance": "breakdown_choices_tests.gd evening(): a machine serviced tonight is not named, one that will not last the next shift is. screens(): the announced stop is no alarm and another stop is; the maintenance board says when the part arrives and does not offer a second; the button names price and time; the supplier list says it is for materials.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/main.gd",
+      "game/ui/report_insights.gd",
+      "game/ui/operations_ui.gd",
+      "game/ui/hud_panels.gd"
+    ],
+    "tests": [
+      "tests/breakdown_choices_tests.gd",
+      "tests/next_shift_warning_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

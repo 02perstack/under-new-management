@@ -163,6 +163,7 @@ static func watch_machine(model, now: Dictionary) -> void:
 ## The orders today's problem can hold up: those that still need the step when it begins.
 static func watch(model, now: Dictionary) -> void:
 	if int(now.minutes)==0 or int(model.s.minute)-model.shift_start()!=int(now.from): return
+	if now.kind=="stop": model.log_f("The announced service of %s has begun. The machine is back at %s.",[model.station_name(model.s.stations[int(now.station)]),model.clock_at(int(model.s.minute)+int(now.minutes))])
 	for job in model.s.jobs:
 		if job.status in ["Delivered","Consumed","In transit"]: continue
 		var needs: bool=int(now.step) in model.remaining_operations(job) if now.has("step") else (now.kind=="rush" or job.status=="Backlog" and not model.material_shortage(job).is_empty())

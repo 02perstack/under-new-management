@@ -157,6 +157,7 @@ static func valid_core(state) -> bool:
 			if not totals is Array or totals.size()!=Model.MATERIALS.size(): return false
 			for value in totals:
 				if not Units.whole(value,0,2147483647): return false
+		if not state.supply.get("spare_later",[]) is Array or not state.supply.get("spare_later",[]).all(func(due): return Units.whole(due,1,2147483647)): return false
 		if not state.supply.get("incoming") is Array or not numbers(state.supply,["spend"]): return false
 		if not SupplierPerformance.valid_supply(state.supply,int(state.minute)): return false
 		for delivery in state.supply.incoming:
