@@ -147,6 +147,10 @@ func verify_finale_and_continuation(game, model, mode: String, slot: int) -> boo
 		printerr(mode,": finale report or continuation control unavailable.")
 		return false
 	continue_button.pressed.emit()
+	var asked: Node=game.get_node_or_null("StartWithoutStock") # this player closes the shift with an empty shelf, so the game asks first
+	if asked!=null:
+		asked.get_cancel_button().pressed.emit()
+		asked.free()
 	var business: Dictionary=game.model.s.business
 	var current: Dictionary=business.chapters.current
 	if business.shift!=record.shift+1 or current.kind!=Model.Chapters.SECTORS.back() or business.chapters.finale_record!=record:

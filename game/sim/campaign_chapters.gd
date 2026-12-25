@@ -99,7 +99,9 @@ static func open_shift(model, first_order: int) -> void:
 	mastery.name=definition[3]
 	mastery.due=model.shift_start()+(205 if kind==FINALE else 180+business.sector*10)
 	if kind==FINALE:
-		current.regular=first_order+2 # G-071: a regular customer counts too, not only the emergency drive
+		if int(business.get("difficulty",1))>0: # Supported forgives a costly start, so there the drive is enough
+			current.regular=first_order+2 # G-071: a regular customer counts too, not only the emergency drive
+			model.s.jobs[current.regular].due=model.shift_start()+200 # between the two drives, so it can be kept inside the shift
 		apply_finale_disruption(model,current)
 	model.trace_order(primary,"Chapter commitment: %s." % definition[0])
 	model.trace_order(mastery,"Optional mastery commitment: %s." % definition[0])
