@@ -1638,7 +1638,9 @@ func start_next_shift(from_report: bool=false) -> void:
 		main.inspector_history.push(main,show_report,null)
 		main.hud_panels.open_inventory())
 	# Closing the window is no answer; only the button starts the shift.
-	dialog.get_cancel_button().pressed.connect(go)
+	dialog.get_cancel_button().pressed.connect(func():
+		dialog.hide() # the new shift may open a window of its own, such as a goodbye
+		go.call())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered(Vector2i(520,220))
 

@@ -35,6 +35,7 @@ static func added_stages(module: int) -> Array:
 ## before the wiring chapter; they keep those steps to their end. 2: electrical orders are wired instead of cut.
 ## 3: a heavy frame arrives cut, and leaves through the crane bay (crane_bay.gd).
 const WIRED_CHAPTER=2
+const WIRING_MINUTES=10 # a cabinet of that chapter; at the 15 of a general Electrical job one bench cannot follow eight orders a shift
 const CRANE_CHAPTER=3
 const ELECTRICAL_SECTOR=1
 const INDUSTRIAL_SECTOR=2
@@ -114,11 +115,12 @@ static func item_definition(sector: int, module: int, revision: int, stage_names
 	var ops: Array=[]
 	var last_assembly: String=""
 	var steps: Array=route_for(sector,module,simplified,chapter)
+	var wired: bool=chapter>=WIRED_CHAPTER and sector==ELECTRICAL_SECTOR
 	for index in steps.size():
 		var kind: int=int(steps[index])
 		var name: String=stage_names[kind]
 		var op: Dictionary={"id":"%s-%d" % [name.to_lower(),index+1],"name":name,"capability":name.to_lower(),
-			"predecessors":[] if ops.is_empty() else [ops.back().id],"time":{"cycle":int(stage_minutes[kind]),"source":"assumed"}}
+			"predecessors":[] if ops.is_empty() else [ops.back().id],"time":{"cycle":WIRING_MINUTES if wired and kind==Catalogue.ELECTRICAL else int(stage_minutes[kind]),"source":"assumed"}}
 		if kind==Catalogue.ASSEMBLY: last_assembly=op.id
 		if kind==Catalogue.INSPECTION:
 			op.check=true
