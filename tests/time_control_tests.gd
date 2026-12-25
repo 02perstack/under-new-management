@@ -89,11 +89,14 @@ func first_moment_pauses_then_follows_choice(game) -> void:
 		var earlier: Dictionary=before.duplicate()
 		earlier[kind[0]]-=1
 		game.decision_seen=false
+		if game.shell.settings.has_section_key("time",kind[1]): game.shell.settings.erase_section_key("time",kind[1])
 		check(game.pause_reason(earlier)==game.PAUSE_MESSAGES[kind[1]],"the first %s pauses" % kind[0])
 		check(game.pause_reason(earlier).is_empty(),"a later %s does not pause unless chosen" % kind[0])
 		game.shell.settings.set_value("time",kind[1],true)
 		check(game.pause_reason(earlier)==game.PAUSE_MESSAGES[kind[1]],"a chosen %s pauses every time" % kind[0])
 		game.shell.settings.set_value("time",kind[1],false)
+		game.decision_seen=false
+		check(game.pause_reason(earlier).is_empty(),"a %s the player switched off never pauses, not even the first" % kind[0])
 
 func the_clock_stops_in_play(game) -> void:
 	game.reset_shift(true)
@@ -189,6 +192,7 @@ func an_advance_never_skips_a_hazard_or_deadline(game) -> void:
 	before=game.alert_snapshot()
 	game.model.s.quality_hold=true
 	game.decision_seen=false
+	game.shell.settings.erase_section_key("time","critical")
 	check("quality hold" in game.pause_reason(before),"a quality hold is a critical event")
 
 ## ACC-2801: the next business shift is a new scenario for the clock.
@@ -219,7 +223,7 @@ func an_overdue_order_stops_the_clock_only_by_choice(game) -> void:
 	for kind in ["commitments","deadlines","critical"]: game.shell.settings.set_value("time",kind,false)
 	check(not game.shell.settings.has_section_key("time","overdue"),"nobody has chosen the overdue stop yet")
 	var button: Button=setting_button(game)
-	check(button!=null and button.text.ends_with("Off"),"Settings offers the overdue stop, off by default")
+	check(button!=null and button.text.ends_with("First one in a challenge"),"Settings offers the overdue stop, and says what happens until the player chooses")
 	if button==null: return
 	game.shell.visible=false
 	game.reset_shift(false)

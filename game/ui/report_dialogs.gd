@@ -1532,7 +1532,7 @@ func replay_rush_with_absence() -> void:
 	var source=JSON.parse_string(FileAccess.get_file_as_string("res://Training/rush-order.json"))
 	source.workers[3].incident_absences[0][1]+=10
 	var error=main.start_workplace_case(JSON.stringify(source))
-	if error.is_empty(): main.set_status("Replay: Sam returns at minute 100. Both plans use this absence.")
+	if error.is_empty(): main.set_status("Replay: Sam is away until 09:40, ten minutes longer. Both plans use this absence.")
 	else: main.refuse(error)
 
 
@@ -1621,18 +1621,18 @@ const REPORT_TOOLS=["Improvement projects","Debrief board","Compare material rou
 	"Review chapter order","Review campaign progress","Learner record and teaching notes","Open shift event log","How these numbers are worked out"]
 var report_tools_open: bool=false
 
+## G-200: a finished shift with a main button folds everything else, except links marked "lead": the ways on.
 func fold_tools() -> void:
-	var names: Array=REPORT_TOOLS.duplicate()
-	# After a missed promise "Replay this shift" is the way to play again; a second, similar button only raises the question which.
-	if main.session_ended() and main.report_replay.visible and int(Insights.attempt(main.model).late)>0: names.append(ReplayQuestion.LABEL)
-	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and (link.text in names or names.any(func(name): return link.text==L.t(name))))
+	var led: bool=main.session_ended() and (main.session_panels.primary_action.visible or main.report_replay.visible) and main.model.campaign_cash_blocker().is_empty()
+	var tools: Array=main.report_links.get_children().filter(func(link): return link is Button and not link.has_meta("lead") and \
+		(led and link.visible or REPORT_TOOLS.any(func(name): return link.text in [name,L.t(name)])))
 	if tools.size()<2: return
-	var toggle: Button=report_link(L.f("More tools (%d)",[tools.size()]),func(): pass)
+	var toggle: Button=report_link(L.f("More (%d)",[tools.size()]),func(): pass)
 	toggle.name="MoreTools"
 	toggle.set_meta("navigates",true)
 	var show_tools=func():
 		for tool in tools: tool.visible=report_tools_open
-		toggle.text=L.t("Fewer tools") if report_tools_open else L.f("More tools (%d)",[tools.size()])
+		toggle.text=L.t("Show less") if report_tools_open else L.f("More (%d)",[tools.size()])
 	toggle.pressed.connect(func():
 		report_tools_open=not report_tools_open
 		show_tools.call()
@@ -1816,12 +1816,15 @@ func show_report() -> void:
 		head.append(warning)
 		report_navigation_link("Order what the next shift needs",show_report,main.hud_panels.open_inventory)
 		order_link=main.report_links.get_child(-1)
+		order_link.set_meta("lead",true)
 	if main.session_ended():
 		head.append(Insights.promises(Insights.attempt(main.model)))
 		main.report_replay.visible=not main.model.s.has("business") or not main.opening_shift.is_empty()
 	if main.session_ended():
 		head.append(Insights.lateness(main.model,main.ghost,main.shell.previous_attempt(main.model)))
 		head.append("\n".join(ShiftSummary.build(main.model,main.ghost,main.ghost_taken_at)))
+		var better: String=Insights.turned_round(main.model)
+		if not better.is_empty(): head.push_front(better)
 		var recovery: String=Insights.recovery(main.model,main.report_replay.visible,main.opening_shift)
 		if not recovery.is_empty(): head.append(recovery)
 		offer_celebration()
@@ -1832,6 +1835,7 @@ func show_report() -> void:
 	load("res://game/ui/lesson_list.gd").add_report_link(main)
 	ReplayQuestion.add_link(main)
 	# A next shift without materials ships nothing on time, so then ordering is the big button and Continue the first link.
+	if next_shift_link!=null: next_shift_link.set_meta("lead",true)
 	if next_shift_link!=null and order_link!=null: main.report_links.move_child(next_shift_link,0)
 	var build_link: Button=null
 	if next_shift_link!=null and not main.missing_stations().is_empty():
@@ -1845,6 +1849,7 @@ func show_report() -> void:
 	var step: Dictionary=onward()
 	if not step.is_empty() and not main.session_panels.primary_action.visible:
 		var step_link: Button=report_link(step.label,step.go)
+		step_link.set_meta("lead",true)
 		main.report_links.move_child(step_link,0)
 		if step.earned: main.session_panels.pin_report_action(step_link)
 	if main.session_ended():
@@ -1872,6 +1877,7 @@ func offer_celebration() -> void:
 	settings.save(main.shell.SETTINGS_PATH)
 	var banner=report_link(ShiftSummary.celebration_text()+" "+L.t("(press to dismiss)"),func(): pass)
 	banner.name="Celebration"
+	banner.set_meta("lead",true)
 	banner.theme_type_variation="AccentButton"
 	banner.icon=main.hud.hud_icon("OnTime",30)
 	main.report_links.move_child(banner,0)
@@ -1901,6 +1907,8 @@ func show_happening() -> void:
 	clear_report_links()
 	main.session_panels.set_report_style("WHAT IS HAPPENING")
 	main.report_text.text=reading.text
+	var measured: Dictionary=main.inventory_surface.diagnosis()
+	if not reading.has("over") and not measured.is_empty() and measured.constraint.cause=="travel": main.report_text.text+="\n"+L.dynamic(measured.constraint.text)
 	var signs: Array[Dictionary]=Explain.warnings(main.model)
 	if not signs.is_empty():
 		main.report_text.text+="\n\n"+L.t("EARLY SIGNS")+"\n"+"\n".join(signs.map(func(found): return found.text))

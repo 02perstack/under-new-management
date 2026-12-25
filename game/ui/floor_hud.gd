@@ -21,11 +21,12 @@ const WorkshopAudio=preload("res://game/audio/workshop_audio.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
 const SimpleMode=preload("res://game/ui/simple_mode.gd")
 const CashTiming=preload("res://game/sim/cash_timing.gd")
+const Insights=preload("res://game/ui/report_insights.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 const IdleDuties=preload("res://game/sim/idle_duties.gd")
 ## Alert captions (PX-087): every captioned cue shows here the moment it plays, muted or not. A shape mark
 ## and a kind word carry the meaning, so it never depends on colour; urgent cues hold longest.
-const CAPTION_MARKS={"urgent":["(!!)","URGENT"],"warning":["(!)","WARNING"],"success":["(+)","DONE"],"info":["(i)","NOTE"],"interface":["(>)","INTERFACE"]}
+const CAPTION_WORDS={"urgent":"URGENT","warning":"WARNING","success":"DONE","info":"NOTE","interface":"INTERFACE"}
 const CAPTION_SECONDS={"urgent":4.0,"warning":3.5,"success":2.5,"info":2.5,"interface":1.2}
 const CAPTION_FILL={"urgent":UiTheme.WARN_TINT,"warning":UiTheme.BUTTER_TINT,"success":UiTheme.LEAF_TINT,"info":UiTheme.TEAL_TINT,"interface":UiTheme.CREAM}
 ## PX-087: simultaneous captions stack, one row per cue (a repeat restarts its row), the most urgent
@@ -36,16 +37,17 @@ const CAPTION_RANK={"urgent":0,"warning":1,"success":2,"info":3,"interface":4}
 const CAPTION_SLOTS=8
 const CAPTION_GAP=6.0
 const CREW_RIGHT=1206.0
-const MANAGE_HELP="Shift plan, products, fork a Ghost baseline and other tools."
+const MANAGE_HELP="Shift plan, products, save a Ghost and other tools."
 ## Camera buttons: node name and accessible name (ACC-030 routes the names through L).
 const CAMERA=[["RotateLeft","Rotate camera left (Q)"],["RotateRight","Rotate camera right (E)"],["ZoomOut","Zoom out"],["ZoomIn","Zoom in"]]
 const WORKER_ACTIONS=["Talk","Crew file","Close"]
 const WORKER_GLYPHS=["Talk","Crew","Close"]
 ## #325: the machine's actions as [main.gd member, icon]. The card shows a proxy for each that the player can use now.
-const MACHINE_ACTIONS=[["station_investigate_button","Investigate"],["station_queue_button","Orders"],["station_order_button","Batch"],
-	["station_safety_button","Safety"],["handover_button","Crew"],["station_service_button","Maintain"],["upgrade_button","Upgrade"],
-	["station_buffer_button","Buffer"],["station_relocate_button","Move"],["station_dismantle_button","Dismantle"],
-	["production_button","Routes"]]
+## #325: [main.gd member, icon, word under it]. Those that are always there come first, so the rest never move them (G-031).
+const MACHINE_ACTIONS=[["station_investigate_button","Investigate","Why?"],["station_queue_button","Orders","Queue"],["production_button","Routes","Routes"],
+	["station_service_button","Maintain","Maintain"],["station_buffer_button","Buffer","Output"],["station_relocate_button","Move","Move"],
+	["station_dismantle_button","Dismantle","Remove"],["upgrade_button","Upgrade","Upgrade"],["station_order_button","Batch","Batch"],
+	["station_safety_button","Safety","Safety"],["handover_button","Crew","Cover"],["crew_toggle","Talk","Open Crew"]]
 ## #68: the five buttons on the right of the top strip, as [main.gd member, icon, name, help, shortcut action].
 const TOP_BUTTONS=[["mode_button","Build","Build","Open the Build controls","build"],["crew_toggle","Crew","Crew","Crew, skills, and floor observations.","crew"],
 	["orders_toggle","Orders","Orders","Search and inspect active orders.","orders"],["business_button","Business","Business","Contracts, trust, purchasing and floor reports.","business"],
@@ -178,7 +180,7 @@ var brand_chip: PanelContainer
 var clock_caption: Label
 var clock_value: Label
 var cash_value: Label
-var cash_slip: Label  ## #320: the next unpaid delivery's "+$900 · paid in 25 min"
+var cash_slip: Label  ## #320: the next unpaid delivery's "+$900 in 25 min"
 var ontime_caption: Label
 var ontime_value: Label
 var change_marker: ChangeMarker
@@ -262,7 +264,7 @@ var worker_buttons: Array[Button]=[]
 ## #325: the card is one inspector for a worker, a machine or nothing; `card_kind` says which it shows.
 var card_kind: String=""
 var worker_section: Array[Control]=[]
-var machine_actions: HFlowContainer
+var machine_actions: GridContainer
 var machine_proxies: Array[Button]=[]
 var card_hint: Label
 var hunt: HazardHunt  ## #533: the safety walk played on the floor
@@ -389,12 +391,22 @@ func build_top_strip() -> void:
 	speed_chip.focus_mode=Control.FOCUS_ALL
 	speed_chip.theme_type_variation="ChipButton"
 	speed_chip.pressed.connect(cycle_speed)
+	speed_chip.draw.connect(draw_speed_steps)
 	speed_box.add_child(speed_chip)
 	host.speed_picker.hide()
 
 ## The rates the chip cycles: simple mode offers only the two slowest, as its buttons did before.
 func speed_rates() -> Array:
 	return [1,4] if SimpleMode.enabled(host) else SPEEDS
+
+## G-039: one mark for each speed there is, filled up to the one in use.
+func draw_speed_steps() -> void:
+	var rates: Array=speed_rates()
+	var at: int=rates.find(host.speed_picker.get_selected_id())
+	var wide: float=minf(7.0,(speed_chip.size.x-10.0)/rates.size()-2.0)
+	var left_edge: float=(speed_chip.size.x-(wide+2.0)*rates.size()+2.0)*0.5
+	for index in rates.size():
+		speed_chip.draw_rect(Rect2(left_edge+(wide+2.0)*index,speed_chip.size.y-11.0,wide,4.0),UiTheme.INK if index<=at else Color(UiTheme.INK,0.25))
 
 func cycle_speed() -> void:
 	var rates: Array=speed_rates()
@@ -467,20 +479,22 @@ func build_lens_menu() -> void:
 	lens_menu=PopupMenu.new()
 	lens_menu.name="LensMenu"
 	root.add_child(lens_menu)
-	for index in host.FLOOR_VIEWS.size(): lens_menu.add_radio_check_item(host.FLOOR_VIEWS[index],index)
-	lens_menu.add_separator()
-	lens_menu.add_item("Walls",101)
-	lens_menu.add_item("Clearance",100)
-	lens_menu.add_item("Safety walk",105)
-	lens_menu.add_item("Check a claim",106)
+	# G-040: how you look at the floor, what it marks, and things to do on it.
+	lens_menu.add_separator("Views",LENS_TITLES)
 	if Workshop3D.Scene.available():
 		lens_menu.add_check_item("3D floor",103)
 		lens_menu.add_item("First person",104)
-		lens_menu.add_item("3D view",102)
+	lens_menu.add_item("Walls",101)
+	lens_menu.add_separator("Lenses",LENS_TITLES+1)
+	for index in host.FLOOR_VIEWS.size(): lens_menu.add_radio_check_item(host.FLOOR_VIEWS[index],index)
+	lens_menu.add_item("Clearance",100)
+	lens_menu.add_separator("Activities",LENS_TITLES+2)
+	lens_menu.add_item("Safety walk",105)
+	lens_menu.add_item("Check a claim",106)
 	lens_menu.id_pressed.connect(func(id: int):
 		if id==100: host.clearance_button.pressed.emit()
 		elif id==101: host.cycle_walls()
-		elif id==102: Workshop3D.open(host)
+		elif id==102: Workshop3D.open(host).show_library(true)
 		elif id==103:
 			host.floor_3d.set_on(not host.floor_3d.wanted)
 			host.floor_camera.save_view_settings()
@@ -490,7 +504,9 @@ func build_lens_menu() -> void:
 		else: host.set_floor_view(id)
 		sync())
 
+const LENS_TITLES=110
 func open_lens_menu() -> void:
+	for index in 3: lens_menu.set_item_text(lens_menu.get_item_index(LENS_TITLES+index),L.t(["Views","Lenses","Activities"][index]))
 	for index in host.FLOOR_VIEWS.size():
 		lens_menu.set_item_text(lens_menu.get_item_index(index),L.t(host.FLOOR_VIEWS[index]))
 		lens_menu.set_item_checked(lens_menu.get_item_index(index),index==host.floor_view)
@@ -504,8 +520,12 @@ func open_lens_menu() -> void:
 	lens_menu.set_item_text(lens_menu.get_item_index(106),L.t("Stop checking the claim" if claims.walking() else "Check a claim"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(106),L.t("Somebody says why an order waits. Walk to the machines, sort what you see from what you are told, then decide whether it is true. There is no clock on this."))
 	lens_menu.set_item_disabled(lens_menu.get_item_index(106),hunt.walking())
-	if lens_menu.get_item_index(102)>=0:
-		for entry in [[102,"3D view"],[103,"3D floor"],[104,"First person"]]: lens_menu.set_item_text(lens_menu.get_item_index(entry[0]),L.t(entry[1]))
+	# G-043: the unreviewed models are a tool for trainers and makers, not a player's view.
+	var drafts: int=lens_menu.get_item_index(102)
+	if drafts>=0: lens_menu.remove_item(drafts)
+	if Workshop3D.Scene.available() and host.shell.settings.get_value("gameplay","trainer_controls",false): lens_menu.add_item(L.t("3D model drafts"),102)
+	if lens_menu.get_item_index(103)>=0:
+		for entry in [[103,"3D floor"],[104,"First person"]]: lens_menu.set_item_text(lens_menu.get_item_index(entry[0]),L.t(entry[1]))
 		lens_menu.set_item_checked(lens_menu.get_item_index(103),host.floor_3d.wanted)
 	var button: Button=rail_button("Lenses")
 	var at: Rect2=button.get_global_rect()
@@ -843,7 +863,8 @@ func make_worker_card() -> void:
 		button.pressed.connect(worker_actions[index])
 		actions.add_child(button)
 		worker_buttons.append(button)
-	machine_actions=HFlowContainer.new()
+	machine_actions=GridContainer.new()
+	machine_actions.columns=3
 	machine_actions.name="MachineActions"
 	machine_actions.add_theme_constant_override("h_separation",6)
 	machine_actions.add_theme_constant_override("v_separation",6)
@@ -874,6 +895,7 @@ func build_inspector() -> void:
 		node.reparent(drawer_store,false)
 	host.inspector.reparent(stack,false)
 	stack.move_child(host.inspector,worker_now.get_parent().get_index()+1)
+	stack.move_child(machine_actions,1) # above the readouts, whose lines wrap and would push the buttons about
 	host.inspector.position=Vector2.ZERO
 	host.inspector.custom_minimum_size=Vector2.ZERO
 	host.inspector.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -886,10 +908,8 @@ func build_inspector() -> void:
 		proxy.name="Inspect"+action[1]
 		proxy.theme_type_variation="IconButton"
 		proxy.icon=hud_icon(action[1],22)
-		proxy.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-		proxy.custom_minimum_size=Vector2(42,42)
+		word_under_icon(proxy,action[2])
 		proxy.set_meta("source",source)
-		if source==host.station_service_button: proxy.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT
 		proxy.pressed.connect(func(): source.pressed.emit())
 		machine_actions.add_child(proxy)
 		machine_proxies.append(proxy)
@@ -897,8 +917,7 @@ func build_inspector() -> void:
 	close.name="InspectClose"
 	close.theme_type_variation="IconButton"
 	close.icon=hud_icon("Close",22)
-	close.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	close.custom_minimum_size=Vector2(42,42)
+	word_under_icon(close,"Close")
 	close.pressed.connect(close_inspector)
 	machine_actions.add_child(close)
 	machine_proxies.append(close)
@@ -907,6 +926,13 @@ func build_inspector() -> void:
 	hunts=[hunt,claims]
 	for walk in hunts: walk.build(stack,root)
 
+
+func word_under_icon(button: Button, word: String) -> void:
+	button.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment=VERTICAL_ALIGNMENT_TOP
+	button.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size=Vector2(42,48)
+	button.set_meta("word",word)
 
 func move_action() -> Button: return machine_actions.get_node("InspectMove")
 
@@ -1046,12 +1072,11 @@ func layout(is_compact: bool, extra: int) -> void:
 		line.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 	cash_slip.add_theme_font_size_override("font_size",caption if compact else 12)
 	var chip_widths: Array=[130.0,188.0,120.0] if compact else [126.0,163.0,148.0]
-	# #62: a chip is as wide as its caption, also in a large window with large text (G-213).
-	if compact or extra>0:
-		var chip_margin: float=chips[1].get_theme_stylebox("panel").get_minimum_size().x+2.0
-		var words: Array=[L.f("SHIFT %d",[88]),L.t("CASH"),L.t("ON TIME")]
-		if not compact: words=[L.f("%s · SHIFT %d",["WED",88]),L.t("CASH"),L.f("ON TIME · %d OPEN",[88])]
-		for index in 3: chip_widths[index]=maxf(chip_widths[index],clock_caption.get_theme_font("font").get_string_size(words[index],HORIZONTAL_ALIGNMENT_LEFT,-1,caption).x+chip_margin)
+	# #62: a chip is as wide as its longest caption (G-213, G-035).
+	var chip_margin: float=chips[1].get_theme_stylebox("panel").get_minimum_size().x+2.0
+	var longest: Array=[L.f("SHIFT %d",[88]),L.t("CASH"),L.t("ON TIME")]
+	if not compact: longest=[L.f("%s · SHIFT %d",["WED",88])+" · "+L.t("EVENING"),L.f("CASH · %s OWED",L.money(88888)),L.f("ON TIME · %d OPEN",[88])]
+	for index in 3: chip_widths[index]=maxf(chip_widths[index],clock_caption.get_theme_font("font").get_string_size(longest[index],HORIZONTAL_ALIGNMENT_LEFT,-1,caption).x+chip_margin)
 	for index in range(1,chips.size()):
 		var width: float=chip_widths[index-1]
 		place(chips[index],Rect2(x,top,width,row_height))
@@ -1071,7 +1096,7 @@ func layout(is_compact: bool, extra: int) -> void:
 	var captions=[host.play_button.text]
 	if host.shell!=null:
 		var key_name=L.t(OS.get_keycode_string(host.shell.shortcut("run")))
-		for action in ["Run","Pause","Review"]: captions.append("%s  [%s]" % [L.t(action),key_name])
+		for action in ["Run","Pause","Report"]: captions.append("%s  [%s]" % [L.t(action),key_name])
 	for caption_text in captions:
 		run_width=maxf(run_width,host.play_button.get_theme_font("font").get_string_size(caption_text,HORIZONTAL_ALIGNMENT_LEFT,-1,body).x+56.0)
 	var speed_width: float=maxf(56.0,target) if compact else 44.0
@@ -1596,6 +1621,7 @@ func sync_machine_card() -> void:
 	worker_notice_box.visible=not issue.is_empty()
 	if not issue.is_empty(): worker_notice.text=Status.state_text(issue) if Status.STATES.has(issue) else L.t(issue)
 	for proxy in machine_proxies:
+		proxy.text=L.t(proxy.get_meta("word"))
 		if not proxy.has_meta("source"):
 			proxy.visible=not empty
 			UiTheme.set_accessible(proxy,L.t("Close"),L.t("Close the inspector and clear the selection."))
@@ -1604,8 +1630,10 @@ func sync_machine_card() -> void:
 		var source: Button=proxy.get_meta("source")
 		proxy.visible=not empty and source.visible and not source.disabled
 		var caption: String=source.text.strip_edges()
-		# #1352: the repair and service path is named on the card, not left to a wrench icon.
-		if source==host.station_service_button: proxy.text=L.t(caption)
+		# G-046: a machine that stands for want of a qualified person offers the way to one.
+		if source==host.crew_toggle: proxy.visible=proxy.visible and host.inventory_surface.lacks_people(host.selected_station)
+		# #1352: a machine that is down says so on the button.
+		if source==host.station_service_button and host.model.s.stations[host.selected_station].get("broken",false): proxy.text=L.t(caption)
 		proxy.tooltip_text=caption+("\n"+source.tooltip_text if not source.tooltip_text.is_empty() and source.tooltip_text!=caption else "")
 		UiTheme.set_accessible(proxy,caption,source.tooltip_text)
 	if not empty: fill_machine_readouts(host.selected_station,issue)
@@ -1629,6 +1657,9 @@ func unavailable_reasons(index: int) -> PackedStringArray:
 		elif int(station.get("fixture_ready",0))>model.s.minute: out.append(L.f("Upgrade: new equipment is being commissioned until minute %d.",[int(station.fixture_ready)]))
 		elif not model.station_available(station): out.append(L.t("Upgrade: the machine is not available yet. Wait for it, or clear what is stopping it."))
 		elif model.s.cash<cost: out.append(L.f("Upgrade: costs %s and you have %s. Wait for customer payments.",[L.money(cost),L.money(int(model.s.cash))]))
+	if host.hud_panels.machine_issue(index)=="Assignment interrupted":
+		var cover: Dictionary=model.cover_for(index)
+		if cover.has("refusal"): out.append(L.f("Cover: %s",L.dynamic(cover.refusal)))
 	if not model.s.has("supply"): out.append(L.t("Maintain: this scenario has no maintenance. Start a campaign from the main menu to manage it."))
 	return out
 
@@ -1730,8 +1761,9 @@ func sync() -> void:
 	change_marker.sync()
 	sync_cash_slip()
 	ontime_caption.text=L.t("ON TIME") if compact else L.f("ON TIME · %d OPEN",host.model.open_orders())
-	ontime_value.text="%d / %d" % [host.model.on_time(),host.model.s.completed]
-	ontime_value.get_parent().get_parent().tooltip_text=L.f("%d of %d delivered orders on time · %d open · %s cash",[host.model.on_time(),host.model.s.completed,host.model.open_orders(),L.money(int(host.model.s.cash))])
+	var promises: Dictionary=Insights.totals(host.model) # G-201: the same count as the shift report
+	ontime_value.text="%d / %d" % [promises.on_time,promises.due]
+	ontime_value.get_parent().get_parent().tooltip_text=L.f("Promises kept: %d of %d orders delivered or overdue · %d open · %s cash",[promises.on_time,promises.due,host.model.open_orders(),L.money(int(host.model.s.cash))])
 	localise()
 	for index in overlay_chips.size():
 		var on: bool=index==host.floor_view
@@ -1805,21 +1837,19 @@ func sync() -> void:
 	hint_shortcuts()
 
 
-## #57: the first shift starts with Run, Select and Build; Business appears, marked new, when the foreman
-## reaches it. Everything returns when the guide ends or is closed.
+## #57, G-026: the first shift starts with Run, Select and Build. Crew, Orders and Machines come when the lesson is done, for
+## the rest of the shift; Business, the lenses and the comparison tools when the shift is over. Everything returns when the guide is closed.
 var gated: Array[Control]=[]
-var new_mark: Label
 
 func gate_guide() -> void:
 	if host==null or host.shell==null or happening_button==null: return
 	var guiding: bool=host.shell.guiding()
-	var business: Button=host.optional_toolbar[0]
 	var hide: Array=[]
-	if guiding:
-		hide=[host.crew_toggle,host.orders_toggle,overlay_box,crew_box,happening_button,ghost_button]
-		hide.append_array(rail.filter(func(button): return button.get_meta("tool")!="Select"))
+	if host.shell.guide_step>=0 and host.shell.guided_model==host.model and (guiding or not host.session_ended()):
+		hide=[host.optional_toolbar[0],overlay_box,happening_button,ghost_button]
+		if guiding: hide.append_array([host.crew_toggle,host.orders_toggle,crew_box])
+		hide.append_array(rail.filter(func(button): return button.get_meta("tool")!="Select" and (guiding or button.get_meta("tool")!="Machines")))
 		hide.append_array(host.replacing_actions)
-		if host.shell.guide_step<4: hide.append(business)
 	var previous: Array=gated.duplicate()
 	for control in previous:
 		if not control in hide: control.visible=true
@@ -1832,17 +1862,6 @@ func gate_guide() -> void:
 	if not machine_proxies.is_empty() and move_action().theme_type_variation!=look: move_action().theme_type_variation=look
 	var menu: PopupMenu=host.game_menu.get_popup()
 	for id in host.shell.GUIDE_BLOCKED_MENU: menu.set_item_disabled(menu.get_item_index(id),guiding)
-	var fresh: bool=guiding and host.shell.guide_step==4
-	if fresh and new_mark==null:
-		new_mark=Label.new()
-		new_mark.name="NewTool"
-		new_mark.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		new_mark.add_theme_color_override("font_color",UiTheme.INK)
-		new_mark.add_theme_stylebox_override("normal",UiTheme.button_style(UiTheme.BUTTER,"normal",4))
-		business.add_child(new_mark)
-	if new_mark!=null:
-		new_mark.visible=fresh
-		new_mark.text=L.t("NEW")
 
 
 ## #72: the shift's goals above the notices, shown with the notices. A goal that appears, or is met or missed,
@@ -1891,7 +1910,7 @@ func sync_goals() -> void:
 	next_goal.text="" if ticket_open or guiding else (promise_line if not promise_line.is_empty() else first_active_line(goals))
 	if next_goal.text.is_empty(): next_goal.hide()
 	ticket_toggle.icon=hud_icon("Orders",18,UiTheme.CREAM,UiTheme.TEAL_DARK)
-	ticket_toggle.text=("v " if ticket_open else "> ")+header
+	ticket_toggle.text=header+("  ▲" if ticket_open else "  ▼")
 	UiTheme.set_accessible(ticket_toggle,L.t("Order ticket"),L.t("Show or hide the current objectives."))
 	goals_box.visible=not host.build_mode and host.active_drawer!="orders" and not desk_open()
 	UiTheme.set_accessible(goals_box,L.t("Order ticket"),"
@@ -2016,7 +2035,7 @@ func layout_floor_shortcuts() -> void:
 func shift_complete_message() -> String:
 	if host.report_dialogs.onward().get("earned",false): return "Shift complete. The orange button in the report is your next step."
 	if host.shell.guiding():
-		if host.shell.guide_step>=3: return "Shift complete. Close the report, then open Business and Review to compare the two plans."
+		if host.shell.guide_step>=3: return "Shift complete. The report compares your shift with the Ghost."
 		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."
 	if host.model.is_campaign() and not host.report_dialogs.is_rush_workshop() and host.model.campaign_cash_blocker().is_empty():
 		return "Shift complete. The orange button in the report is your next step."
@@ -2330,10 +2349,9 @@ func sync_caption(now_ms: int) -> void:
 		changed=true
 	if changed or caption_rows.any(func(row): return int(row.shown)>=0) and free_caption_slot(caption_rows.filter(func(row): return int(row.shown)>=0))!=caption_slot: arrange_captions()
 
-## Mark, kind word and the cue's caption in the current language, e.g. "(!!) URGENT · Fault: a machine has stopped."
+## Kind word and the cue's caption in the current language, e.g. "URGENT · Fault: a machine has stopped."
 static func caption_text(cue: String, kind: String) -> String:
-	var mark: Array=CAPTION_MARKS.get(kind,["(i)","NOTE"])
-	return "%s %s · %s" % [mark[0],L.t(mark[1]),WorkshopAudio.caption(cue)]
+	return "%s · %s" % [L.t(CAPTION_WORDS.get(kind,"NOTE")),WorkshopAudio.caption(cue)]
 
 ## The caption rows on screen, top to bottom, as {"cue","kind","text","rect","label"}.
 func visible_captions() -> Array:
@@ -2392,7 +2410,7 @@ func sync_cash_slip() -> void:
 	cash_slip.visible=not slips.is_empty()
 	if not slips.is_empty():
 		var extra: String="" if slips.size()==1 else " (+%d)" % (slips.size()-1)
-		cash_slip.text=L.f("+%s · paid in %d min%s",[L.money(slips[0].amount),slips[0].left,extra]) if slips[0].left>0 else L.f("+%s · paid now",L.money(slips[0].amount))
+		cash_slip.text=L.f("+%s in %d min%s",[L.money(slips[0].amount),slips[0].left,extra]) if slips[0].left>0 else L.f("+%s · paid now",L.money(slips[0].amount))
 		# #62: the small chip has room for the amount and the minutes; the tooltip keeps the rest.
 		if compact: cash_slip.text="+%s · %dm" % [L.money(slips[0].amount),slips[0].left]
 	var recent: Dictionary=CashTiming.recent(model)
@@ -2451,7 +2469,7 @@ func iconize() -> void:
 			if "accessibility_name" in button: button.set("accessibility_name",name)
 	if campaign_button!=null: UiTheme.set_accessible(campaign_button,campaign_button.text.replace("\n",", "),L.t("Campaign")+": "+L.t("your goal, the next step and what this shift does to customer trust."))
 	host.play_button.icon=hud_icon("Investigate" if host.session_ended() else ("Pause" if host.running else "Play"),22,UiTheme.INK,UiTheme.INK)
-	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()),L.t("Free · the + and - keys do the same."))
+	if speed_chip!=null: UiTheme.set_accessible(speed_chip,L.f("Speed %d×",host.speed_picker.get_selected_id()),L.f("Steps: %s.",[", ".join(speed_rates().map(func(rate): return "%d×" % rate))])+" "+L.t("Free · the + and - keys do the same."))
 
 var figure_body: int=14
 
@@ -2537,7 +2555,7 @@ func sync_figures() -> void:
 		var business: Dictionary=s.business
 		# Under the desk's title, above its actions.
 		var desk: Node=host.business_text.get_parent()
-		var title: Array=desk.get_children().filter(func(node): return node is Label and node.text=="OPERATIONS DESK")
+		var title: Array=desk.get_children().filter(func(node): return node is Label and node.text=="BUSINESS")
 		set_figures(figure_row("business",desk,title.front().get_index()+1 if not title.is_empty() else 0),[
 			[L.money(int(s.cash)),L.t("Cash")],["%d / 6" % int(business.get("trust",0)),L.t("Customer trust")],
 			["%d / %d" % [model.on_time(),s.completed],L.t("On time")],[str(int(business.get("shift",1))),L.t("Shift")]])
@@ -2554,8 +2572,8 @@ func sync_figures() -> void:
 				peak=maxi(peak,bond)
 			set_figures(figure_row("crew",host.people_text.get_parent(),host.people_text.get_index()),[
 				[str(person.skills.size()),L.t("Qualified processes")],
-				[str(person.get("wellbeing",{}).get("career",[]).size()),L.t("Recorded milestones")],
-				[str(peers),L.t("Colleagues with rapport")],[str(peak),L.t("Peak rapport")]])
+				[str(person.get("wellbeing",{}).get("career",[]).size()),L.t("Career milestones")],
+				[str(peers),L.t("Colleagues with rapport")],[str(peak),L.t("Closest working bond")]])
 	if figure_rows.has("orders"):
 		var late_now: int=0
 		var due_soon: int=0

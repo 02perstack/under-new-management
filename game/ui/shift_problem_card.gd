@@ -100,7 +100,7 @@ static func outcome(model) -> String:
 			return about+(" "+L.f("Regular orders that may be late because of it: %d.",[found.late]) if found.late>0 else "")
 	var line: String=L.f("%s: no late order can be traced to it.",[about])
 	# An order late by more than the problem lasted would have been late anyway.
-	if found.late>0: line=L.f("%s may have made %d orders late, by less than the problem lasted. Lost: %s.",[about,found.late,L.money(found.lost)])
+	if found.late>0: line=L.f("%s may have caused late orders: %d. None was later than the problem was long. Lost: %s.",[about,found.late,L.money(found.lost)])
 	return line+(" "+L.f("You had paid %s to prepare.",[L.money(found.paid)]) if found.paid>0 else "")
 
 ## The words of one answer's button.

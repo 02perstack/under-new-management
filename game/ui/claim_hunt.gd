@@ -12,7 +12,9 @@ func _init(host) -> void:
 	prefix="Claim"
 
 func walking() -> bool: return Claim.active(main.model)
-func debriefing() -> bool: return shown!=null and shown==main.model and main.model.s.get(Claim.KEY,{}).get("verdict","") in ["true","wrong"]
+## G-049: the marks are the answer to look at; they go when the clock moves on, and make room for any other page.
+var ruled_at: int=-1
+func debriefing() -> bool: return int(main.model.s.minute)==ruled_at and main.active_drawer in ["","machine"] and shown!=null and shown==main.model and main.model.s.get(Claim.KEY,{}).get("verdict","") in ["true","wrong"]
 func sorts() -> Dictionary: return SORT_NAMES
 func book() -> Dictionary: return main.model.s[Claim.KEY]
 func notes_at(station: int) -> Array: return Claim.notes_at(main.model,station)
@@ -57,6 +59,7 @@ func toggle() -> void:
 func decide(verdict: String) -> void:
 	Claim.rule(main.model,verdict)
 	shown=main.model
+	ruled_at=int(main.model.s.minute)
 	finished_ms=Time.get_ticks_msec()
 	main.workshop_audio.play_cue("confirm")
 	main.set_status(L.t("Press a marked machine to see what was there."))

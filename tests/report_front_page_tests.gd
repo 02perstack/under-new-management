@@ -44,7 +44,7 @@ func run() -> void:
 	await no_material()
 	await tools()
 	await door()
-	for text in ["You kept %d of %d promises.","You kept all %d promises.","The saved copy (Ghost) kept %d.","Next: The Rush Order","Next: run your own shop","More tools (%d)","Fewer tools","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","The record does not say why.","Save a copy, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
+	for text in ["You kept %d of %d promises.","You kept all %d promises.","The Ghost kept %d.","Next: The Rush Order","Next: run your own shop","More (%d)","Show less","Next shift: place the missing machines","Go on to the next shift and place the missing machines in Build.","Late orders lost most time before %s: %s in all, compared with the quickest order.","The record does not say why.","Save a Ghost, shorten the walk to %s, and compare.","%d orders at risk","The floor has no machine for: %s.","An order that arrives late pays %d%% of its price.","Waiting for %s: the floor has no machine for it.","%d of %d missed orders had no material."]:
 		check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: report front page, %d checks" % checks)
 	else:
@@ -207,11 +207,11 @@ func tools() -> void:
 	var record: Button=link("Learner record and teaching notes")
 	check(not record.visible and not link("Open shift event log").visible,"records and exports start folded")
 	var shown: int=game.report_links.get_children().filter(func(node): return node is Button and node.visible).size()
-	check(shown<=6,"at most six links beside the result, not %d" % shown)
+	check(shown<=3,"at most three links beside the result, not %d" % shown)
 	for name in ["RunExperiment","RecordExperiment"]:
 		check(not game.find_child(name,true,false).visible,"%s stays away from a finished shift, where it could only refuse" % name)
 	toggle.pressed.emit()
-	check(record.visible and toggle.text=="Fewer tools","one press shows them all")
+	check(record.visible and toggle.text=="Show less","one press shows them all")
 	link("How these numbers are worked out").pressed.emit()
 	await settle()
 	game.inspector_history.back(game)
@@ -224,7 +224,7 @@ func tools() -> void:
 	L.select_locale("es")
 	game.shell.open_end_report()
 	await settle()
-	check(game.report_links.get_node("MoreTools").text=="Más herramientas ("+folded,"the same tools fold in Spanish: "+game.report_links.get_node("MoreTools").text)
+	check(game.report_links.get_node("MoreTools").text=="Más ("+folded,"the same tools fold in Spanish: "+game.report_links.get_node("MoreTools").text)
 	L.select_locale("en")
 	game.report_panel.hide()
 
@@ -254,7 +254,8 @@ func door() -> void:
 	for index in range(3,6):
 		jobs[index].status="In transit"
 		jobs[index].delivery_due=int(game.model.s.minute)+game.model.TRANSIT_TIME
-	check(signals.watch().filter(func(event): return event.kind=="truck").size()>=3 and signals.effects.filter(func(event): return event.kind=="truck").size()==1,"orders that leave together share one truck")
+	signals.watch()
+	check(game.floor_painter.yard_trucks(game.model,float(game.model.s.minute)).filter(func(truck): return not truck.get("inbound",false)).size()==1,"orders that leave together share one truck")
 	game.model.s.business.shift+=1
 	signals.watch()
 	check(signals.effects.is_empty(),"the next shift starts without yesterday's news")

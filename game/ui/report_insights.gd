@@ -46,7 +46,16 @@ static func verdict(model, ghost) -> String:
 	var line: String=L.f("You kept %d of %d promises.",[kept,total])
 	if kept==total: line=L.f("You kept all %d promises.",[total]) if total>1 else L.t("You kept your promise.")
 	if ghost==null or ghost.s.minute!=model.s.minute or ghost.s.stations.is_empty() or same_run(model,ghost): return line
-	return line+" "+L.f("The saved copy (Ghost) kept %d.",[int(attempt(ghost).kept_count)])
+	return line+" "+L.f("The Ghost kept %d.",[int(attempt(ghost).kept_count)])
+
+## G-225: a shop that kept few promises in the last shift and most of them in this one hears about it; "" otherwise.
+static func turned_round(model) -> String:
+	var history: Array=model.s.get("business",{}).get("history",[])
+	if history.is_empty(): return ""
+	var before: int=int(history[0].on_time)
+	var now: Dictionary=totals(model)
+	if now.on_time*2<now.due or now.on_time<before+3 or before*2>now.on_time: return ""
+	return L.f("The shop has turned round: promises kept in the last shift %d, in this one %d.",[before,now.on_time])
 
 ## Why the late orders were late and one thing to try, for the top of a finished shift; "" when no order was late or the record does not say.
 static func cause(model) -> String:
@@ -54,7 +63,7 @@ static func cause(model) -> String:
 	if worst.is_empty(): return ""
 	var starved: Array=without_material(model)
 	if not starved.is_empty():
-		return L.f("%d of %d missed orders had no material.",[starved.size(),late_orders(model).size()])+" "+L.dynamic(model.reason(starved[0]))+"\n"+L.f("Try next: %s",L.t("Save a copy, buy the missing material earlier and compare." if before_next_shift(model).is_empty() else "Order what the next shift needs"))
+		return L.f("%d of %d missed orders had no material.",[starved.size(),late_orders(model).size()])+" "+L.dynamic(model.reason(starved[0]))+"\n"+L.f("Try next: %s",L.t("Save a Ghost, buy the missing material earlier and compare." if before_next_shift(model).is_empty() else "Order what the next shift needs"))
 	var open: String="" if worst.status=="Delivered" else suggestion(model)
 	if open.contains("\n"): return open
 	var known: String=told(model)
@@ -92,12 +101,12 @@ const STORIES={
 	"broken":["Late orders waited for %s while it was broken down: %s in all.","Service %s before it wears out, and keep a spare part in stock."],
 	"stopped":["Late orders waited for %s while it was stopped: %s in all.","Plan the work around the next stop of %s, or add a second machine there."],
 	"away":["Late orders waited for %s while nobody who can run it was there: %s in all.","Train a second person for %s."],
-	"material":["Late orders waited for material before %s: %s in all.","Save a copy, buy the missing material earlier and compare."],
+	"material":["Late orders waited for material before %s: %s in all.","Save a Ghost, buy the missing material earlier and compare."],
 	"missing":["Late orders waited for %s, which the floor does not have: %s in all.","Place the missing machines in Build, then run the shift."],
-	"people":["Late orders waited for %s while everyone who can run it was busy: %s in all.","Save a copy, give %s another qualified person and compare."],
-	"queue":["Late orders waited for %s while other orders had it: %s in all.","Save a copy, add a machine for %s, and compare."],
-	"walk":["Late orders waited for %s while other orders had it: %s in all, %s of it while its person was still walking there.","Save a copy, shorten the walk to %s, and compare."],
-	"buffer":["Late orders waited for %s while its output was full: %s in all.","Save a copy, give the full buffer more space and compare."]}
+	"people":["Late orders waited for %s while everyone who can run it was busy: %s in all.","Save a Ghost, give %s another qualified person and compare."],
+	"queue":["Late orders waited for %s while other orders had it: %s in all.","Save a Ghost, add a machine for %s, and compare."],
+	"walk":["Late orders waited for %s while other orders had it: %s in all, %s of it while its person was still walking there.","Save a Ghost, shorten the walk to %s, and compare."],
+	"buffer":["Late orders waited for %s while its output was full: %s in all.","Save a Ghost, give the full buffer more space and compare."]}
 
 static func told(model) -> String:
 	var found: Dictionary=story(model,late_orders(model))
@@ -161,8 +170,8 @@ static func bar(count: int, of: int) -> String:
 
 ## Plan and Ghost on one scale, only when both have run the same number of minutes.
 static func comparison(model, ghost) -> String:
-	if ghost==null: return L.t("No saved copy (Ghost), so there is nothing to compare.")
-	if ghost.s.stations.is_empty(): return L.t("The saved copy (Ghost) has no machines, so it cannot make an order and there is nothing to compare yet.")
+	if ghost==null: return L.t("No Ghost is saved, so there is nothing to compare.")
+	if ghost.s.stations.is_empty(): return L.t("The Ghost has no machines, so it cannot make an order and there is nothing to compare yet.")
 	if ghost.s.minute!=model.s.minute: return L.f("Ghost is at minute %d and the plan at minute %d, so they are not compared.",[ghost.s.minute,model.s.minute])
 	var scale: int=maxi(totals(model).due,totals(ghost).due)
 	return L.f("Plan   %s  %d on time",[bar(model.on_time(),scale),model.on_time()])+"\n"+L.f("Ghost  %s  %d on time",[bar(ghost.on_time(),scale),ghost.on_time()])
@@ -386,11 +395,11 @@ static func suggestion(model) -> String:
 	match holdup(model,worst):
 		"missing": return lead+" "+L.f("The floor has no machine for: %s.",[", ".join(missing_stations(model,[worst]))])+"\n"+L.f("Try next: %s",L.t("Go on to the next shift and place the missing machines in Build." if model.shift_ended() and model.is_campaign() and model.campaign_cash_blocker()!="closed" else "Place the missing machines in Build, then run the shift."))
 		"breakdown": return lead+" "+L.dynamic(stopped(model,worst))+"\n"+L.f("Try next: %s",L.t("Keep a spare part in stock and repair the machine as soon as it fails. More capacity will not help while it is down."))
-		"wip": advice=L.t("Save a copy, raise the work-in-progress limit and compare.")
-		"people": advice=L.f("Save a copy, give %s another qualified person and compare.",stage)
-		"capacity": advice=L.f("Save a copy, shorten the walk to %s or add a machine there, and compare.",stage)
-		"buffer": advice=L.t("Save a copy, give the full buffer more space and compare.")
-		"material": advice=L.t("Save a copy, buy the missing material earlier and compare.")
+		"wip": advice=L.t("Save a Ghost, raise the work-in-progress limit and compare.")
+		"people": advice=L.f("Save a Ghost, give %s another qualified person and compare.",stage)
+		"capacity": advice=L.f("Save a Ghost, shorten the walk to %s or add a machine there, and compare.",stage)
+		"buffer": advice=L.t("Save a Ghost, give the full buffer more space and compare.")
+		"material": advice=L.t("Save a Ghost, buy the missing material earlier and compare.")
 	if advice.is_empty(): return lead+" "+L.dynamic(reason)+" "+L.t("No experiment is suggested for this cause.")
 	return lead+" "+L.dynamic(reason)+"\n"+L.f("Try next: %s",advice)
 
@@ -447,8 +456,44 @@ static func figures(model, ghost) -> Dictionary:
 		add.call("Customer promise",L.f("%d of %d = orders delivered on time ÷ the on-time deliveries this difficulty asks for. Each closed shift line repeats that shift's on-time count and closing cash.",[model.on_time(),model.delivery_target()]),"orders",counted_over,"order book and shift history")
 	if String(model.s.get("workplace",{}).get("name",""))=="The Rush Order" and model.s.jobs.size()>4:
 		add.call("Rush promises",L.f("Control module is due at minute %d and the guard batch at minute %d. A promise is kept when the order finishes by its due minute.",[int(model.s.jobs[0].due),int(model.s.jobs[4].due)]),"minutes",all,"order book")
-	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the saved copy")
+	if ghost!=null: add.call("Against Ghost",L.f("On time %d − %d; tiles walked %d − %d; cash %s − %s. Plan minus Ghost.",[model.on_time(),ghost.on_time(),model.s.travel,ghost.s.travel,L.money(int(model.s.cash)),L.money(int(ghost.s.cash))]),"orders, tiles and dollars",L.f("plan at minute %d, Ghost at minute %d",[model.s.minute,ghost.s.minute]),"the Ghost")
 	return rows
+
+## What holds up open orders now, the cause with the most promises first (G-038): [{"kind","step","jobs"}]. Ordinary queues are not here.
+static func held_up(model) -> Array:
+	var found: Dictionary={}
+	var blocked: Dictionary={} # step -> cause, worked out once
+	for job in model.s.jobs:
+		if job.has("component_for") or not job.status in ["Backlog","Waiting","Assigned"] or model.ClaimWalk.hides(model,job): continue
+		var causes: Array=[]
+		if job.status=="Backlog" and model.s.has("supply") and not model.material_shortage(job).is_empty(): causes.append([-1,"material"])
+		for step in model.remaining_operations(job):
+			if not blocked.has(step): blocked[step]=blockage(model,int(step))
+			if blocked[step]!="": causes.append([int(step),blocked[step]])
+		for cause in causes: found.get_or_add(cause,{"kind":cause[1],"step":cause[0],"jobs":[]}).jobs.append(job)
+	var rows: Array=found.values()
+	for row in rows: row.jobs.sort_custom(func(a,b): return a.due<b.due if a.due!=b.due else a.id<b.id)
+	rows.sort_custom(func(a,b): return a.jobs.size()>b.jobs.size() if a.jobs.size()!=b.jobs.size() else a.jobs[0].due<b.jobs[0].due)
+	return rows
+
+static func blockage(model, step: int) -> String:
+	var cause: String=WaitCauses.cause(model,step)
+	if cause in ["missing","broken","stopped","away"]: return cause
+	var machines: Array=range(model.s.stations.size()).filter(func(index): return int(model.s.stations[index].kind)==step)
+	var from: Vector2i=model.receiving_cell()
+	return "route" if machines.all(func(index): return from!=model.service_cell(index) and model.operational_path(from,model.service_cell(index)).is_empty()) else ""
+
+static func held_line(model, row: Dictionary) -> String:
+	var step: String="" if row.step<0 else L.t(model.TYPES[row.step])
+	var why: String=""
+	match row.kind:
+		"material": why=L.dynamic(model.reason(row.jobs[0]))
+		"missing": why=L.f("The floor has no machine for: %s.",[step])
+		"broken": why=L.dynamic(model.breakdown_reason(row.step))
+		"away": why=L.f("Nobody who can run %s is here now.",[step])
+		"route": why=L.f("Nobody can walk from Receiving to %s: something blocks the way.",[step])
+		"stopped": why=L.dynamic(model.outage_text(model.s.stations.filter(func(station): return int(station.kind)==row.step and model.station_outage_active(station))[0]))
+	return why+" "+L.f("Open orders held up by this: %d of %d. The first one due is %s.",[row.jobs.size(),model.open_orders(),L.job(row.jobs[0].name)])
 
 ## Two sentences about the floor now: where most work waits, and the recorded reason the first of it waits.
 ## A long queue is reported as a queue; it is not called the bottleneck.
@@ -462,6 +507,11 @@ static func happening(model) -> Dictionary:
 		if not late.is_empty(): next=" "+L.f("Look into this late order first: %s.",L.job(late.name))
 		elif int(result.due)>0 and int(result.on_time)==int(result.due): next=" "+L.t("Every promise was kept. The shift report shows what to improve next.")
 		return {"text":L.f("The shift is over. %d of %d orders were delivered on time.",[model.on_time(),result.due])+next,"station":-1,"job":int(late.get("id",-1)),"over":true}
+	var held: Array=held_up(model)
+	if not held.is_empty():
+		var worst: Dictionary=held[0]
+		return {"text":(L.t("The clock has not started.")+" " if int(model.s.minute)==0 else "")+"\n".join(held.slice(0,3).map(func(row): return held_line(model,row))),
+			"station":model.s.stations.find_custom(func(station): return int(station.kind)==worst.step),"job":int(worst.jobs[0].id)}
 	var queues: Dictionary={}
 	var waiting: Array=model.s.jobs.filter(func(job): return job.status in ["Waiting","Blocked output"])
 	if waiting.is_empty(): waiting=model.s.jobs.filter(func(job): return job.status=="Backlog" and not job.has("component_for"))
