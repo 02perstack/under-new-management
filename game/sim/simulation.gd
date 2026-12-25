@@ -35,6 +35,7 @@ const QuoteModel=preload("res://game/sim/quote_model.gd")
 const CustomerAccount=preload("res://game/sim/customer_account.gd")
 const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const SalesPipeline=preload("res://game/sim/sales_pipeline.gd")
+const MarketPlan=preload("res://game/sim/market_plan.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const BudgetVariance=preload("res://game/sim/budget_variance.gd")
@@ -529,8 +530,7 @@ func extra_stages(plan: Dictionary) -> Array:
 		if kind>=CORE_STAGES and kind not in stages: stages.append(kind)
 	return stages
 
-func configure_product(job: Dictionary) -> void:
-	var plan: Dictionary=s.business.product_plan
+func configure_product(job: Dictionary, plan: Dictionary=s.business.product_plan) -> void:
 	var use_plan: bool=plan.sector==job.sector
 	var module: int=plan.module if use_plan else 0
 	var quantity: int=plan.quantity if use_plan else 1
@@ -1984,6 +1984,7 @@ func next_business_shift() -> String:
 	receive_overnight()
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
+	MarketPlan.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
 
