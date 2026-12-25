@@ -518,6 +518,11 @@ func _input(event) -> void:
 		main.shell.open_title()
 		main.get_viewport().set_input_as_handled()
 		return
+	if event is InputEventKey and event.pressed and not event.echo and runs_the_clock(event):
+		main.get_viewport().set_input_as_handled()
+		main.toggle_run()
+		main.queue_redraw()
+		return
 	if event is InputEventKey and event.pressed and not main.shell.is_open() and not main.floor_3d.eyes:
 		var has_overlay: bool=[main.report_panel,main.people_panel,main.inventory_panel,main.business_panel,main.help_panel,main.product_panel,main.experiment_panel,main.save_panel,main.build_catalogue,main.blueprint_panel].any(func(panel): return panel.visible)
 		if has_overlay: return
@@ -525,6 +530,16 @@ func _input(event) -> void:
 			set_keyboard_floor(not main.keyboard_floor)
 			main.get_viewport().set_input_as_handled()
 		elif main.keyboard_floor and handle_floor_cursor(event): main.get_viewport().set_input_as_handled()
+
+
+## The run key belongs to the clock while the floor is in front: a focused button would take Space first and open its page again (G-210).
+## In an open panel, and where text is typed, the key keeps its usual meaning.
+func runs_the_clock(event: InputEventKey) -> bool:
+	if main.shell.is_open() or main.floor_3d.eyes or photo_hidden.size()>0 or event.ctrl_pressed or event.alt_pressed: return false
+	if main.shell.event_key(event)!=main.shell.shortcut("run"): return false
+	if main.blueprint_panel.visible or main.build_catalogue.visible or main.hud==null or main.hud.desk_open(): return false
+	var focused: Control=main.get_viewport().gui_get_focus_owner()
+	return not (focused is LineEdit or focused is TextEdit)
 
 
 func set_keyboard_floor(enabled: bool, restore_focus: bool=true) -> void:

@@ -95,9 +95,9 @@ func small_window_extra() -> int:
 	return maxi(0,main.hud.least_text-15) if main.hud!=null else 0
 
 
-## The Larger floor text setting, plus what a small window adds so machine, crew and waiting labels stay readable (#62).
+## The floor text setting, plus what a small window adds so machine, crew and waiting labels stay readable (#62).
 func floor_text_extra() -> int:
-	return small_window_extra()+(4 if main.shell!=null and bool(main.shell.settings.get_value("accessibility","floor_text",false)) else 0)
+	return small_window_extra()+(4*main.shell.floor_text_step() if main.shell!=null else 0)
 
 
 ## Station name captions on the floor: zoom-scaled, plus the Larger floor text setting.

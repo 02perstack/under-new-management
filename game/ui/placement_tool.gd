@@ -40,6 +40,7 @@ func set_build_mode(enabled: bool, checkpoint: bool=true) -> void:
 	main.build_mode=enabled
 	cancel_tool()
 	if enabled:
+		if main.hud!=null: main.hud.close_panels()
 		main.running=false
 		main.walking=false
 	main.mode_button.text=L.t("Live floor" if enabled else "Build")
@@ -206,6 +207,7 @@ func layout_history_step(forward: bool) -> void:
 func open_build_catalogue(start_tab: String="") -> void:
 	if main.keyboard_floor: main.floor_camera.set_keyboard_floor(false,false)
 	if not main.build_mode: set_build_mode(true)
+	elif main.hud!=null: main.hud.close_panels()
 	main.build_catalogue.open(start_tab)
 
 

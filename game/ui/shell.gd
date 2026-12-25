@@ -598,6 +598,8 @@ func open_pause() -> void:
 		if session_open: game.save_game(3)
 		var focus=get_viewport().gui_get_focus_owner()
 		live_focus=weakref(focus) if focus!=null else null
+		page_focus.erase(PAUSE)
+		page_scroll.erase(PAUSE)
 	session_open=true
 	show_page(PAUSE,"Shift paused")
 	add_action("Resume",close_menu).theme_type_variation="AccentButton" # the one thing most people want here
@@ -1347,8 +1349,8 @@ func open_display_settings() -> void:
 	add_action(L.f("Menu text: %s",L.t(["Standard","Large","Extra large"][index])),func():
 		change_setting("accessibility","menu_text_size",MENU_TEXT_SIZES[(index+1)%MENU_TEXT_SIZES.size()])
 	)
-	add_action(L.f("Floor text: %s",L.t("Larger" if settings.get_value("accessibility","floor_text",false) else "Standard")),func():
-		change_setting("accessibility","floor_text",not settings.get_value("accessibility","floor_text",false))
+	add_action(L.f("Floor text: %s",L.t(["Standard","Large","Extra large"][floor_text_step()])),func():
+		change_setting("accessibility","floor_text",(floor_text_step()+1)%3)
 	)
 	add_settings_section("Pause the clock when")
 	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
@@ -1356,12 +1358,29 @@ func open_display_settings() -> void:
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
 	add_action("Restore display defaults",func():
-		settings.erase_section("display")
+		if settings.has_section("display"): settings.erase_section("display")
 		settings.set_value("display","window_size",2)
+		for row in RESET_KEYS:
+			if settings.has_section_key(row[0],row[1]): settings.erase_section_key(row[0],row[1])
+		if game.reduced_motion: game.toggle_motion()
+		if game.strong_grid: game.toggle_grid_contrast()
 		store_settings()
 		apply_window_size()
 		open_display_settings()
+		message.text=L.t("Restored. Every option on this page is back to its standard.")
 	)
+
+## What Restore display defaults clears besides the window: text sizes and the reasons to pause. Language, currency and keys stay.
+const RESET_KEYS=[["accessibility","menu_text_size"],["accessibility","floor_text"],["time","commitments"],["time","deadlines"],["time","overdue"],["time","critical"]]
+
+## Floor text: 0 standard, 1 large, 2 extra large. Settings from before three steps hold true for large.
+func floor_text_step() -> int:
+	return clampi(int(settings.get_value("accessibility","floor_text",0)),0,2)
+
+## The bars and cards over the floor follow whichever text setting is larger. They share the window with the floor, so they grow by
+## two points a step, where a page grows by four.
+func hud_text_extra() -> int:
+	return 2*maxi(floor_text_step(),MENU_TEXT_SIZES.find(menu_text_size()))
 
 func add_settings_section(title: String) -> void:
 	var label=Label.new()
@@ -1428,13 +1447,14 @@ func apply_settings() -> void:
 	Engine.max_fps=int(settings.get_value("display","cap",60))
 	apply_audio_settings()
 	var box_size=menu_text_size()
+	UiTheme.menu_growth=box_size-MENU_TEXT_SIZES[0]
 	if theme==null: theme=UiTheme.build()
 	theme.default_font_size=box_size
 	var guide_theme=UiTheme.build(box_size)
 	guide_theme.default_font_size=box_size
 	guide_card.theme=guide_theme
 	update_menu_layout()
-	game.apply_floor_text(2 if settings.get_value("accessibility","floor_text",false) else 0)
+	game.apply_floor_text(hud_text_extra())
 
 func window_size_index() -> int:
 	var preferred=settings.get_value("display","window_size",2)

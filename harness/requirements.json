@@ -29318,5 +29318,44 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5714",
+    "description": "The run key runs the clock whatever button has the focus, and Build, tooltips and Find an action do what they say",
+    "acceptance": "controls_reset_tests.gd run_key(): Space starts or stops the clock with the focus on Run, Build or Crew, types a space in a text field and does not reach past an open page. build_over_panel(): Build puts the open page away. search(): Finance desk and Scheduling rules are found and opened, and the Business desk opens on the button that was chosen. Catalogue tooltips are light on dark.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/ui/placement_tool.gd",
+      "game/ui/action_search.gd",
+      "game/ui/catalogue_print.gd"
+    ],
+    "tests": [
+      "tests/controls_reset_tests.gd",
+      "tests/action_search_tests.gd",
+      "tests/keyboard_journey_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5715",
+    "description": "Restore display defaults resets every option on its page and says so, a pause opens on Resume, and floor text has three steps",
+    "acceptance": "controls_reset_tests.gd settings(): text sizes, motion, grid and the reasons to pause return to standard while the language stays, with a message; the pause opens on Resume in sight, also after the last pause ended on Settings; each floor text step adds at least four points, and the older on or off setting still loads. large_text(): Menu text enlarges the Business desk, the Menu, the top bar and the orders ticket at each step.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/render/floor_painter.gd"
+    ],
+    "tests": [
+      "tests/controls_reset_tests.gd",
+      "tests/hud_review_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

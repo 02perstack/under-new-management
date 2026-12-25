@@ -583,9 +583,12 @@ static func text_theme(size: int) -> Theme:
 		set_text_size(_text_themes[size],size)
 	return _text_themes[size]
 
+## What the Menu text setting adds to every page, dialog and menu over the floor: 0, 4 or 8 (G-213). The shell sets it.
+static var menu_growth: int=0
+
 ## The body size that keeps text as large on screen as it is at full size, like the menus and reports.
 static func body_size(pixels: Vector2i) -> int:
-	return roundi(BODY_SIZE/clampf(window_scale(pixels),0.5,1.0)) if compact_window(pixels) else BODY_SIZE
+	return (roundi(BODY_SIZE/clampf(window_scale(pixels),0.5,1.0)) if compact_window(pixels) else BODY_SIZE)+menu_growth
 
 ## #62: the smallest text a small window should use: about 11 pixels on screen, or less where the canvas has no room
 ## for it. A phone held sideways has the wider canvas, so it can take larger type. 0 at full size.
