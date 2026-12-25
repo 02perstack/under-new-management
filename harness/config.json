@@ -125,6 +125,7 @@
     "eightd_method_tests.gd",
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
+    "escape_keys_tests.gd",
     "executive_desk_tests.gd",
     "experiment_evidence_tests.gd",
     "extension_ui_tests.gd",
@@ -2102,6 +2103,10 @@
     },
     "controls_reset_tests.gd": {
       "pattern": "PASS: controls and reset \\d+ checks: the run key, Build, search and the settings do what they say",
+      "count": 1
+    },
+    "escape_keys_tests.gd": {
+      "pattern": "PASS: escape and keys \\d+ checks: one step back at a time, speed keys, the wheel and open questions",
       "count": 1
     }
   }
