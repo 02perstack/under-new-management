@@ -1307,6 +1307,7 @@ func set_floor_drawer(drawer: String, toggle: bool=true) -> void:
 	queue_redraw()
 
 func refresh() -> void:
+	if has_node("NothingLeft") and model.shift_ended(): get_node("NothingLeft").queue_free() # an unanswered offer must not cover the report
 	L.today=int(model.calendar_snapshot().day)-1
 	var named: Array=[model.get_instance_id(),model.s.jobs.size(),model.s.workers.size()]
 	if named!=names_kept:
