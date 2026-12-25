@@ -35,7 +35,7 @@ func run() -> void:
 	var paper: Theme=Print.theme()
 	var ground: StyleBox=paper.get_stylebox("panel","TooltipPanel")
 	check(ground is StyleBoxFlat and absf(ground.bg_color.get_luminance()-paper.get_color("font_color","TooltipLabel").get_luminance())>0.5,"a catalogue tooltip is light on dark")
-	for text in ["Also in the Menu.","Restored. Every option on this page is back to its standard."]: check(L.spanish_entry(text)!="","no Spanish for: "+text)
+	for text in ["Also in the Menu.","Restored. Every option on this page is back to its standard.","Motion: smooth","Motion: reduced","Grid contrast: normal","Grid contrast: high"]: check(L.spanish_entry(text)!="","no Spanish for: "+text)
 	if failures.is_empty(): print("PASS: controls and reset %d checks: the run key, Build, search and the settings do what they say" % checks)
 	quit(int(not failures.is_empty()))
 
