@@ -141,6 +141,9 @@ func investigate(entity: String, index: int) -> void:
 	if entity=="traveler":
 		inspect_order(index)
 		return
+	if entity=="project":
+		main.finance_surface.show_capital()
+		return
 	var limit: int=main.model.s.stations.size() if entity=="machine" else (main.model.s.workers.size() if entity=="person" else main.model.s.jobs.size())
 	if index<0 or index>=limit: return
 	var card: Dictionary=Investigation.card(main,entity,index)
@@ -241,6 +244,7 @@ static func order_settlement(job: Dictionary) -> String:
 
 func inspect_order(id: int, queue_kind: int=-1):
 	if id<0 or id>=main.model.s.jobs.size(): return
+	CampaignProgressUI.mark_order_read(main.model,id)
 	clear_report_links()
 	main.inspected_order=id
 	var job: Dictionary=main.model.s.jobs[id]
@@ -1830,6 +1834,7 @@ func show_report() -> void:
 	var head: Array[String]=[Insights.headline(main.model)]
 	if main.session_ended() and main.model.is_campaign() and main.model.campaign_cash_blocker().is_empty():
 		head.append("\n".join([CampaignProgressUI.trust_line(main.model),CampaignProgressUI.qualifying_line(main.model),CampaignProgressUI.crisis_line(main.model),CampaignProgressUI.finale_line(main.model)]).strip_edges())
+		CampaignProgressUI.report_projects(main,head)
 	var failed: bool=main.session_ended() and main.model.campaign_cash_blocker()=="closed" # G-104: nothing may point at a next shift
 	var warning: String="" if failed else Insights.before_next_shift(main.model)
 	var order_link: Button=null

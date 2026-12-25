@@ -4,8 +4,45 @@ const Model=preload("res://game/sim/simulation.gd")
 const L=preload("res://game/ui/localization.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const ProgrammeUi=preload("res://game/ui/programme_ui.gd")
+const Capital=preload("res://game/sim/capital_plan.gd")
 const FUNDING_COST=preload("res://game/sim/simulation.gd").EXPANSION_COST
 const FUNDING_TRUST=2
+
+## G-067: a sector opened with this shift and its order has not been read yet.
+static func new_order_unread(business: Dictionary) -> bool:
+	var record: Dictionary=business.get("expansion_record",{})
+	return business.shift>1 and record.get("accepted_shift",-1)==business.shift-1 and not record.get("read",false)
+
+## Any way of opening that order counts as reading it.
+static func mark_order_read(model, id: int) -> void:
+	if available(model) and new_order_unread(model.s.business) and id==int(Model.Chapters.brief(model).get("primary_id",-1)): model.s.business.expansion_record.read=true
+
+## G-064: what the next sector needs before it opens, one line a check.
+static func checklist(model, only_open: bool=false) -> String:
+	return "\n".join(model.commissioning_readiness().filter(func(check): return not (only_open and check.ready)).map(func(check): return L.show(("Ready · " if check.ready else "Open · ")+check.evidence)))
+
+## The page that settles the first open check, as [button, action]; [] when every check is ready.
+static func readiness_page(game) -> Array:
+	var first: int=game.model.commissioning_readiness().find_custom(func(check): return not check.ready)
+	if first<0: return []
+	if first==0: return ["Check materials and purchasing",game.open_inventory]
+	return ["Review crew qualifications",game.open_people] if first%2==0 else ["Review machines",game.show_machine_overview]
+
+## G-064, G-068: the evening says which checks are open, which project waits for the player and which trial ended.
+static func report_projects(game, head: Array) -> void:
+	var model=game.model
+	var business: Dictionary=model.s.business
+	if business.project>0:
+		var page: Array=readiness_page(game)
+		if not page.is_empty():
+			head.append(L.f("BEFORE %s CAN OPEN",L.t(Model.SECTORS[business.sector+1]).to_upper())+"\n"+checklist(model,true))
+			game.report_navigation_link(page[0],game.show_report,page[1])
+	var lines: Array[String]=[]
+	for row in Capital.waiting(model): lines.append("%s: %s." % [model.s.capital.projects[row[0]].id,L.t(row[1])])
+	if not lines.is_empty(): game.report_navigation_link("Open the Capital plan",game.show_report,game.finance_surface.show_capital)
+	for project in model.s.get(Capital.KEY,{}).get("projects",[]):
+		if int(project.get("proven_shift",-1))==int(business.shift): lines.append(L.f("%s finished its trial: %s is proven in operation.",[project.id,L.dynamic(project.capability)]))
+	if not lines.is_empty(): head.append(L.t("YOUR PROJECTS")+"\n"+"\n".join(lines))
 
 static func available(model) -> bool:
 	return model.is_campaign()
@@ -14,8 +51,7 @@ static func milestone(model) -> String:
 	if not available(model): return ""
 	var business: Dictionary=model.s.business
 	if business.get("chapters",{}).get("finished",false): return L.t("District contract fulfilled")
-	var record: Dictionary=business.get("expansion_record",{})
-	if record.get("accepted_shift",-1)==business.shift-1 and business.shift>1:
+	if new_order_unread(business):
 		return L.f("%s commissioned · Read the new order",L.t(Model.SECTORS[business.sector]))
 	if business.project>0:
 		var sector: String=L.t(Model.SECTORS[business.sector+1])
@@ -171,21 +207,20 @@ static func show_ending(game) -> void:
 	game.report_link("Return to title",game.shell.open_title)
 	game.open_detail_report()
 
-static func show_board(game) -> void:
+## G-061: the next step on top, the chapters as cards and the open checks. `full` adds everything else the campaign keeps.
+static func show_board(game, full: bool=false) -> void:
 	var model=game.model
 	if not available(model): return
 	game.clear_report_links()
 	game.session_panels.set_report_style("CAMPAIGN PROGRESS")
 	var business: Dictionary=model.s.business
 	var brief: Dictionary=Model.Chapters.brief(model)
-	var lines: Array[String]=[milestone(model),"%s · Shift %d · Customer trust %d/6" % [Model.SECTORS[business.sector],business.shift,business.trust]]
+	var here: Callable=func(): show_board(game,full)
+	var lines: Array[String]=[milestone(model),L.t("NEXT STEP")+"\n"+next_step(model),"%s · Shift %d · Customer trust %d/6" % [Model.SECTORS[business.sector],business.shift,business.trust]]
 	if not brief.is_empty():
 		lines.append(brief.commitment)
-		game.report_navigation_link("Review chapter order",func(): show_board(game),func(): game.inspect_order(brief.primary_id))
-	var path: String=programme_text(game)
-	if not path.is_empty(): lines.append(path)
-	var record: Dictionary=business.get("expansion_record",{})
-	var just_commissioned: bool=record.get("accepted_shift",-1)==business.shift-1 and business.shift>1
+		game.report_navigation_link("Review chapter order",here,func(): game.inspect_order(brief.primary_id))
+	var just_commissioned: bool=new_order_unread(business)
 	var panels=game.session_panels
 	var ribbon=panels.cell(panels.briefing,milestone(model),"ffce78" if just_commissioned or model.business_goal_met() else "204d49","392912" if just_commissioned or model.business_goal_met() else "fff5dc")
 	ribbon.add_theme_font_override("font",preload("res://game/ui/ui_theme.gd").heading_font())
@@ -195,23 +230,17 @@ static func show_board(game) -> void:
 	for idx in Model.SECTORS.size():
 		var fill="ffdb88" if idx==business.sector else ("c5e9d9" if idx<business.sector else "ece7df")
 		var marker="> " if idx==business.sector else ("+ " if idx<business.sector else "")
-		panels.cell(stages,marker+"%02d  "%(idx+1)+L.t(Model.SECTORS[idx]),fill,"203636")
+		var state: String=L.t("You are here") if idx==business.sector else L.t("Done")
+		if idx>business.sector: state=L.f("Good shifts still needed: %d",business.project) if business.project>0 and idx==business.sector+1 else L.f("Opens with customer trust %d and %s",[FUNDING_TRUST,L.money(FUNDING_COST)]) if idx==business.sector+1 else L.f("After %s",L.t(Model.SECTORS[idx-1]))
+		panels.cell(stages,marker+"%02d  "%(idx+1)+L.t(Model.SECTORS[idx])+"\n"+state,fill,"203636")
 	panels.briefing.show()
 	if business.project>0:
 		var checks: Array[Dictionary]=model.commissioning_readiness()
 		var ready: int=checks.filter(func(check): return check.ready).size()
 		if not checks.is_empty():
-			var readiness: Array[String]=["Commissioning readiness · %d/%d checks ready" % [ready,checks.size()]]
-			for check in checks:
-				readiness.append(("Ready · " if check.ready else "Open · ")+check.evidence)
-			lines.append("\n".join(readiness))
-			var first_open: int=checks.find_custom(func(check): return not check.ready)
-			if first_open==0:
-				game.session_panels.pin_report_action(navigation_button(game,"Check materials and purchasing",game.open_inventory))
-			elif first_open>0 and first_open%2==0:
-				game.session_panels.pin_report_action(navigation_button(game,"Review crew qualifications",game.open_people))
-			elif first_open>0:
-				game.session_panels.pin_report_action(navigation_button(game,"Review machines",game.show_machine_overview))
+			lines.append("Commissioning readiness · %d/%d checks ready" % [ready,checks.size()]+"\n"+checklist(model))
+			var page: Array=readiness_page(game)
+			if not page.is_empty(): game.session_panels.pin_report_action(navigation_button(game,page[0],page[1]))
 		var qualifier: String="A qualifying shift keeps the chapter promise and meets its delivery target." if not brief.is_empty() else "A qualifying shift meets its on-time delivery target."
 		lines.append(qualifier+" The last qualifying shift also needs the commissioning checks.")
 	elif just_commissioned and not brief.is_empty():
@@ -222,25 +251,26 @@ static func show_board(game) -> void:
 		lines.append("Funding requires $%d and customer trust %d/6. Cash available $%d." % [FUNDING_COST,FUNDING_TRUST,int(model.s.cash)])
 		if business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST:
 			game.session_panels.pin_report_action(game.report_link(L.f("Fund %s expansion · $%d…",[L.t(str(target)),FUNDING_COST]),func(): confirm_funding(game,target)))
-		else:
-			var missing: Array[String]=[]
-			if business.trust<FUNDING_TRUST: missing.append("Earn %d more trust by completing qualifying shifts" % (FUNDING_TRUST-business.trust))
-			if model.s.cash<FUNDING_COST: missing.append("Raise $%d more cash" % ceili(FUNDING_COST-model.s.cash))
-			lines.append("Next step · "+". ".join(missing)+".")
-	game.report_navigation_link(L.t("Case files: problems to solve"),func(): show_board(game),func(): MethodCasesUi.show_list(game))
-	game.report_navigation_link(L.t("Company history"),func(): show_board(game),func(): show_history(game))
+	for project in Capital.waiting(model): lines.append("%s: %s." % [model.s.capital.projects[project[0]].id,L.t(project[1])])
+	game.report_navigation_link(L.t("Company ambition"),here,func(): show_ambitions(game))
+	game.report_navigation_link(L.t("Case files: problems to solve"),here,func(): MethodCasesUi.show_list(game))
+	game.report_navigation_link(L.t("Company history"),here,func(): show_history(game))
+	if not full: game.report_navigation_link(L.t("Everything about this campaign"),here,func(): show_board(game,true))
 	var finale: String=Model.Chapters.finale_summary(model)
 	if not finale.is_empty(): lines.append(finale)
 	var ambition: Array[String]=ambition_lines(model)
 	if not ambition.is_empty(): lines.append("\n".join(ambition))
-	ambition_links(game)
-	lines.append_array(chapter_lines(game))
+	if full:
+		var path: String=programme_text(game)
+		if not path.is_empty(): lines.append(path)
+		lines.append_array(chapter_lines(game))
+	elif business.sector==Model.SECTORS.size()-1 and Model.Chapters.enabled(model): lines.append(finale_text(model))
 	var customer_history: String=model.customer_delivery_summary()
 	if not customer_history.is_empty():
-		lines.append("Repeat customer promises\n"+customer_history)
-		game.report_navigation_link("Review available customer bids",func(): show_board(game),game.open_customer_bids)
+		if full: lines.append("Repeat customer promises\n"+customer_history)
+		game.report_navigation_link("Review available customer bids",here,game.open_customer_bids)
 	var review: String=model.expansion_review_summary()
-	if not review.is_empty() and business.project==0: lines.append(review)
+	if full and not review.is_empty() and business.project==0: lines.append(review)
 	game.report_text.text=L.show("\n\n".join(lines))
 	game.open_detail_report()
 	# The ribbon above already shows the milestone.
@@ -262,16 +292,41 @@ static func ambition_lines(model) -> Array[String]:
 
 const MEASURE_NAMES={"throughput":"Orders delivered","schedule_attainment":"On-time delivery","first_pass_yield":"First-pass yield","open_incidents":"Open safety incidents","culture:commitments":"Commitments kept","culture:absences":"Sick absences"}
 
-static func ambition_links(game) -> void:
+const AMBITION_REWARDS={"volume":"Quick offers are listed first.","craft":"Offers that pay well are listed first.","people":"Offers with more time are listed first."}
+
+## G-066: what each ambition brings and costs, side by side, before one is chosen.
+static func show_ambitions(game) -> void:
 	var model=game.model
 	if not model.s.has("business"): return
+	game.clear_report_links()
+	game.session_panels.set_report_style("COMPANY AMBITION")
+	var panels=game.session_panels
+	var table=GridContainer.new()
+	table.name="Ambitions"
+	table.columns=4
+	panels.briefing.add_child(table)
+	for title in ["Ambition","What it brings","What it costs","What the review measures"]: panels.cell(table,L.t(title),"204d49","fff5dc")
+	for id in Model.Hoshin.AMBITIONS:
+		var spec: Dictionary=Model.Hoshin.AMBITIONS[id]
+		var fill: String="ffdb88" if id==Model.Hoshin.ambition(model) else "ece7df"
+		for text in [L.t(spec.title),L.t(AMBITION_REWARDS[id]),L.t(spec.drawback),", ".join(spec.measures.map(func(measure): return L.t(MEASURE_NAMES[measure])))]: panels.cell(table,text,fill,"203636")
+	panels.briefing.show()
+	var lines: Array[String]=[L.t("An ambition sorts the customer offers and adds its measures to the period review. No price changes, and every offer stays open to you.")]
+	var held: Array[String]=ambition_lines(model)
+	if not held.is_empty(): lines.append("\n".join(held))
+	game.report_text.text="\n\n".join(lines)
+	ambition_links(game)
+	game.open_detail_report()
+
+static func ambition_links(game) -> void:
+	var model=game.model
 	for id in Model.Hoshin.AMBITIONS:
 		if id==Model.Hoshin.ambition(model): continue
 		var chosen: String=id
 		var cost: String=L.t("Changing restarts the count of shifts held.") if Model.Hoshin.ambition(model)!="" else ""
 		game.report_link(L.f("Choose ambition: %s",L.t(Model.Hoshin.AMBITIONS[id].title))+(" · "+cost if not cost.is_empty() else ""),func():
 			game.set_status(L.dynamic(Model.Hoshin.choose_ambition(model,chosen)))
-			show_board(game))
+			show_ambitions(game))
 
 ## #1304: the company story, setbacks beside achievements, each row linking to the page that holds its record.
 static func history_lines(model) -> Array[String]:
@@ -369,11 +424,8 @@ static func chapter_lines(game) -> Array[String]:
 		var chosen: String=kind
 		game.report_link(L.f("Replay %s next shift",L.t(title)),func():
 			game.set_status(L.dynamic(Model.Chapters.request_replay(model,chosen)))
-			show_board(game))
-	var finale: Array[String]=[L.t("FINALE CONDITIONS · shaped by earlier choices")]
-	for row in Model.Chapters.finale_conditions(model): finale.append(L.f("· %s: %s",[L.t(row.choice),L.dynamic(row.effect)]))
-	lines.append("
-".join(finale))
+			show_board(game,true))
+	lines.append(finale_text(model))
 	var unlocks: Array[String]=[L.t("AVAILABLE CAPABILITIES")]
 	for row in Model.Chapters.unlocks(model):
 		unlocks.append(L.f("· %s · %s · %s",[L.dynamic(row.label),L.t("available") if row.available else L.t("not yet needed"),L.dynamic(row.why)]))
@@ -385,6 +437,9 @@ static func chapter_lines(game) -> Array[String]:
 	lines.append("
 ".join(unlocks))
 	return lines
+
+static func finale_text(model) -> String:
+	return "\n".join([L.t("FINALE CONDITIONS · shaped by earlier choices")]+Model.Chapters.finale_conditions(model).map(func(row): return L.f("· %s: %s",[L.t(row.choice),L.dynamic(row.effect)])))
 
 ## ACC-1544 (PX-055): the way to act on a capability whose need is visible now.
 static func act_link(game, id: String) -> void:
@@ -398,7 +453,7 @@ static func act_link(game, id: String) -> void:
 					said=model.install_fixture(index)
 					if model.s.stations[index].get("fixture",false): break
 				game.set_status(L.dynamic(said))
-				show_board(game))
+				show_board(game,true))
 		"second_machine": navigation_button(game,L.t("Plan the extra machine in the Capital plan"),game.finance_surface.show_capital)
 		"purchasing_authority": navigation_button(game,L.t("Open purchasing"),func():
 			game.report_panel.hide()
@@ -415,7 +470,8 @@ static func confirm_funding(game,target: String) -> void:
 		game.business_action("fund_expansion")
 		show_board(game)
 	var details="Commit $%d now. Cash after funding: $%d. The new sector opens once the shift and commissioning requirements are met." % [FUNDING_COST,int(game.model.s.cash)-FUNDING_COST]
-	confirm(game,"Fund "+target,"Fund expansion",L.show(details),fund)
+	# G-064: the checks are named before the money is spent.
+	confirm(game,"Fund "+target,"Fund expansion",L.show(details)+"\n\n"+L.t("It opens after two good shifts, when all of these are ready. A project in the Capital plan is not one of them.")+"\n"+checklist(game.model),fund)
 
 static func upgrade_equipment(game, index: int) -> void:
 	var model=game.model

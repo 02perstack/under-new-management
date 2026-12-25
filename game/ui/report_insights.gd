@@ -280,7 +280,9 @@ static func shortages(model) -> Dictionary:
 		var have: int=model.usable_stock(kind)
 		if need[kind]>have+coming:
 			kinds.append(kind)
-			lines.append(L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming]))
+			var line: String=L.f("%s: next shift's orders need %d. You have %d and %d on order.",[L.t(model.MATERIALS[kind]),need[kind],have,coming])
+			if int(next.s.business.sector)>int(model.s.business.sector) and kind==int(next.s.business.sector): line+=" "+L.f("%s opens next shift, and its orders use them.",L.t(model.SECTORS[kind])) # G-067
+			lines.append(line)
 	if int(supply.get("spares",0))==0 and int(supply.get("spare_due",0))==0:
 		for index in model.s.stations.size():
 			var station: Dictionary=model.s.stations[index]

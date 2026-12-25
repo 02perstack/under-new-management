@@ -129,6 +129,7 @@ static func valid_core(state) -> bool:
 			var record=business.expansion_record
 			if not valid_counter_record(record,["cost","funded_shift","target_sector","baseline_on_time","accepted_shift"]): return false
 			if not Units.whole(record.target_sector,1,Model.SECTORS.size()-1) or not numbers(record,["baseline_cash"]): return false
+			if record.has("read") and not record.read is bool: return false
 			if record.has("accepted_checks"):
 				if record.accepted_shift<=0 or not record.accepted_checks is Array or record.accepted_checks.size()>1+2*Model.TYPES.size(): return false
 				for evidence in record.accepted_checks:

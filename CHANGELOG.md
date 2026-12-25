@@ -7,6 +7,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
 - A wide window, such as 1920 × 1080, is filled without black bars, and 1920 × 1080 is in the list of window sizes. On a screen that Windows enlarges, the game window grows with it.
+- Campaign progress starts with the next step, three chapter cards and the open checks. Everything else is one press away.
+- Before you pay for a new sector, the game lists what it needs to open. The evening report repeats what is still missing, with a link.
+- The three company ambitions stand side by side, each with what it brings and what it costs, before you choose.
+- The notice about a new chapter order goes away once you have read that order. A material that is needed for the first time says why.
+- An alert tells you when a capital project can be launched and when its trial waits for your answer. The evening report says when a trial has ended.
+- The Capital plan compares its options in one table and leads to Build when a project still lacks its machine.
 - Behind the pause menu the 3D floor stays in view, dimmed.
 - On the title, the buttons keep their place whatever the save card says, and Continue also offers a Market game when that was played last.
 - The Menu on the floor has three headed groups: Game, Desks, and Help and view.

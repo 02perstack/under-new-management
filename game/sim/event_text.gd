@@ -218,7 +218,7 @@ const TEMPLATES=[
 	"Cash shortage at minute %d: %s of $%d by minute %d; the next receipt ($%d) arrives at minute %d.",
 	"Measure set, but the target no longer improves on today's %d: revise it by catch-ball.",
 	"%s is out of calibration. Calibrate it before testing; results from it are not valid.",
-	"%s: %s $%d now, $%d per shift; +%d %s minutes per shift; %s; commissioning %dm downtime; protects %s.",
+	"%s: %s %s now, %s per shift; +%d %s minutes per shift; %s; commissioning %dm downtime; protects %s.",
 	"Each site mask row needs exactly %d characters, using . for floor and # for no floor.",
 	"A hand cart is limited to %d kg and %d cm; this load needs a pallet truck or forklift.",
 	"Insufficient cash for the %s. Wait for customer payments or choose a cheaper option.",

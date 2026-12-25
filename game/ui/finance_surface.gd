@@ -541,6 +541,25 @@ func option_line(row: Dictionary, budget: int) -> String:
 		"; ".join(row.commissioning.steps.map(func(step): return L.dynamic(step))),L.dynamic(row.protects),"; ".join(hits),
 		L.t("within budget") if int(row.cash_now)<=budget else L.t("over budget")])
 
+## G-136: the answers to the constraint side by side, one row each. The full terms stand below the page's own text.
+func options_table(rows: Array, budget: int) -> void:
+	var panels=main.session_panels
+	var table=GridContainer.new()
+	table.name="CapitalOptions"
+	table.columns=6
+	panels.briefing.add_child(table)
+	for title in ["Option","Cost now","Cost each shift","Minutes added each shift","Machines after","Failure risk"]: panels.cell(table,L.t(title),"245540","ffffff")
+	for row in rows:
+		var over: bool=int(row.cash_now)>budget
+		var fill: String="ffe0a6" if over else "f3f7ee"
+		panels.cell(table,L.dynamic(row.label),fill,"253c45")
+		panels.cell(table,L.money(int(row.cash_now))+(" · "+L.t("over budget") if over else ""),fill,"253c45",true)
+		panels.cell(table,L.money(int(row.per_shift)),fill,"253c45",true)
+		panels.cell(table,"+%d" % int(row.capacity_minutes),fill,"253c45",true)
+		panels.cell(table,str(int(row.machines_after)),fill,"253c45",true)
+		panels.cell(table,L.t(row.failure_risk),fill,"253c45")
+	panels.briefing.show()
+
 ## CAPITAL PLAN. finance_surface.gd:show_capital
 func show_capital() -> void:
 	begin("CAPITAL PLAN","capital")
@@ -548,8 +567,10 @@ func show_capital() -> void:
 	var limit: Dictionary=main.inventory_surface.limit()
 	var lines: Array=[L.f("Budget: %s cash · constraint %s",[L.money(budget),L.t(limit.get("stage",""))])]
 	var plan: Dictionary=Capital.schedule(model())
+	var rows: Array=Capital.options(model(),int(limit.get("kind",-1)))
+	options_table(rows,budget)
+	lines.append(L.t("Planning a project buys nothing. Get the machine in Build, book an installer here, then launch the project."))
 	lines.append_array(schedule_lines(plan))
-	for row in Capital.options(model(),int(limit.get("kind",-1))): lines.append(option_line(row,budget))
 	var chosen: Array=PAIRS[pair%PAIRS.size()]
 	var compared: Dictionary=Capital.compare(model(),chosen[0],chosen[1],budget,int(limit.get("kind",-1)))
 	lines.append("")
@@ -596,6 +617,10 @@ func show_capital() -> void:
 				for delay in [0,30]:
 					var start: int=int(model().s.minute)+delay
 					link(L.f("%s: %s installs from minute %d",[id,str(worker.name),start]),func(): act(Capital.book_installer(model(),id,person,start),show_capital))
+		if project.state=="planned" and not model().shift_ended() and Capital.readiness(model(),project).any(func(check): return check.check=="equipment" and not check.ready):
+			link(L.f("Get the machine for %s in Build first",id),func():
+				main.report_panel.hide()
+				main.open_build_catalogue())
 		if project.state=="planned": link(L.f("Launch %s",id),func(): act(Capital.launch(model(),id),show_capital))
 		elif project.state=="proving" and project.has("approved"):
 			for row in [["continue","Continue %s"],["reapprove","Re-approve %s"],["stop","Stop %s"]]:
@@ -610,6 +635,9 @@ func show_capital() -> void:
 		elif project.state=="proven": link(L.f("Review %s",id),func():
 			var review: Dictionary=Capital.review(model(),id)
 			act(review.error if review.has("error") else review.text,show_capital))
+	lines.append("")
+	lines.append(L.t("EACH OPTION IN FULL"))
+	for row in rows: lines.append(option_line(row,budget))
 	back_links()
 	finish(lines)
 	main.session_panels.add_chart(schedule_chart(plan),L.t("No project is open, so there is no plan to draw. Plan a commissioning project below: its steps then stand here on a clock, with the ones that have no spare time marked."),schedule_next(plan))
