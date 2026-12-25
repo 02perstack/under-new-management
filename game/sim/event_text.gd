@@ -1676,6 +1676,7 @@ const MESSAGES={
 	"%s keeps its %s hold":"tt",
 	"%s scored %s, below the case floor of %s":"tnn",
 	"mean %s is below %s":"nn",
+	"Seeded Fabrication %d":"n",
 	"%s available: %d of %d required":"tnn",
 	"%s equipment: %d ready":"tn",
 	"%s crew: %d qualified":"tn",

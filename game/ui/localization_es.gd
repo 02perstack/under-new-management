@@ -11833,7 +11833,7 @@ const MODELS={
 	"BUSINESS":"NEGOCIO",
 	"Shift complete. Open the shift report to see how it went.":"Turno terminado. Abre el informe del turno para ver cómo fue.",
 	"Report":"Informe",
-	"Welcome to %s.":"Te damos la bienvenida a %s.",
+	"Seeded Fabrication %d":"Fabricación con semilla %d","Welcome to %s.":"Te damos la bienvenida a %s.",
 	"Career milestones":"Hitos de carrera",
 	"Closest working bond":"Mejor vínculo de trabajo",
 	"Away after an incident":"Ausente tras un incidente",
