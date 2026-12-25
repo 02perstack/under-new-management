@@ -430,7 +430,7 @@ func goals_checks(game) -> void:
 	model.s.mode="sandbox"
 	game.refresh()
 	await settle(1)
-	check(not hud.goals_label.text.contains("[ ]"),"Sandbox shows no shift goals: "+hud.goals_label.text)
+	check(Array(hud.goals_label.text.split("\n")).all(func(line): return not line.contains("[ ]") or line.contains("Try it: ")),"Sandbox shows things to try and no shift goals: "+hud.goals_label.text)
 	model.s=saved
 	game.refresh()
 	await settle(1)
