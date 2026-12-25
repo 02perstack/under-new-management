@@ -1201,7 +1201,8 @@
 								"es": "Hacer menos: bajar la producción a lo que permiten los controles y avisar a planificación"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "entry",

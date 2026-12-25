@@ -1199,7 +1199,8 @@
 								"es": "nada: otra regla la supera en las tres"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

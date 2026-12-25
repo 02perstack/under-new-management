@@ -617,7 +617,8 @@
 								"es": "Escalar el patrón repetido y verificar la acción correctiva"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "times_seen",

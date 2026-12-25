@@ -895,7 +895,8 @@
 					"label": {
 						"en": "Stock rule",
 						"es": "Regla de existencias"
-					}
+					},
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1213,7 +1214,8 @@
 					"label": {
 						"en": "Stock rule",
 						"es": "Regla de existencias"
-					}
+					},
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1450,7 +1452,8 @@
 								"es": "Mantener poco: comprar bajo pedido o por llamada"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

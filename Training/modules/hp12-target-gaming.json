@@ -1268,7 +1268,8 @@
 								"es": "Unidades hechas según la demanda, con límite de trabajo en curso"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "guard",
@@ -1313,7 +1314,8 @@
 								"es": "Sin control"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

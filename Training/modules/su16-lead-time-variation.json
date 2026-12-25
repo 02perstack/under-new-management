@@ -946,7 +946,8 @@
 								"es": "Dejar fuera: otra forma de entrega"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1222,7 +1223,8 @@
 								"es": "Pagar una entrega más regular, colchón del 95%"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

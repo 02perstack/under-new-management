@@ -1669,7 +1669,8 @@
 								"es": "Prometer la cifra del estado que paga más"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

@@ -541,7 +541,8 @@
 								"es": "El personal de primera línea no siguió el procedimiento"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "evidence",
@@ -820,7 +821,8 @@
 								"es": "Cerrar la caseta: nadie dentro mientras la unidad funcione (quita la exposición)"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "proof",
@@ -924,7 +926,8 @@
 								"es": "Pedir al ingeniero que se asegure antes de plantear estas cosas"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "note",

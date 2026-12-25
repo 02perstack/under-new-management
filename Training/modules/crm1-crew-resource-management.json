@@ -1216,7 +1216,8 @@
 								"es": "Actuar según el primer informe"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

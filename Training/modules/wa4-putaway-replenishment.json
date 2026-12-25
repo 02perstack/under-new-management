@@ -1184,7 +1184,8 @@
 								"es": "Nada por ahora"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1786,7 +1787,8 @@
 								"es": "No hace falta para esta oleada"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

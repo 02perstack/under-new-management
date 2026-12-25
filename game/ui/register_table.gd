@@ -21,6 +21,7 @@ var refused: String="" ## why the last entry was not taken; the check says it on
 var grid: GridContainer
 var feedback: VBoxContainer
 var controls: Dictionary={}
+var tries: int=0 ## how often this case was tried: lists marked "mixed" stand in another order each time
 var marks: bool=true ## false: no check button and no marks, for a check before the lesson
 
 func setup(register_spec: Dictionary, existing_state: Dictionary={}) -> void:
@@ -118,7 +119,9 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 				for n in range(int(scale.get("min",1)),int(scale.get("max",5))+1):
 					options.append({"value":n,"text":"%d · %s" % [n,tx(scale.get("labels",{}).get(str(n),""))] if scale.get("labels",{}).has(str(n)) else str(n)})
 			else:
-				for ch in col.choices: options.append({"value":str(ch.id),"text":tx(ch.label)})
+				for at in Text.mixed(col.choices.size(),[spec.get("id",""),col_id,tries]) if col.get("mixed",false) else range(col.choices.size()):
+					var ch: Dictionary=col.choices[at]
+					options.append({"value":str(ch.id),"text":tx(ch.label)})
 			for o in options:
 				picker.add_item(o.text)
 				picker.set_item_metadata(picker.item_count-1,o.value)

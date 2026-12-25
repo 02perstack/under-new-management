@@ -117,7 +117,8 @@ static func _not_done(task: Dictionary, register: Dictionary, out: Dictionary, l
 		if asked.size()<2: continue
 		var hit: Array=asked.filter(func(k): return out.metrics["ok."+k])
 		if hit.size()<asked.size()/2.0 if _one_answer(answers,asked) else _one_answer(answers,hit): return Text.pick({"en":"%s: one answer for every row would have got as much right. Look for the rows that differ.","es":"%s: la misma respuesta en todas las filas habría acertado lo mismo. Busca las filas que son distintas."},lang) % Text.pick(c.label,lang)
-	if out.get("criteria",[]).any(func(c): return not c.ok) and task.criteria.any(func(c): return str(c.kind)!="filled" and not out.metrics["crit."+str(c.id)]): return Text.pick({"en":"A goal of the plan is not met.","es":"El plan no cumple uno de sus objetivos."},lang)
+	if out.get("criteria",[]).any(func(c): return not c.ok): return Text.pick({"en":"A goal of the plan is not met.","es":"El plan no cumple uno de sus objetivos."},lang)
+	if not out.get("empty",[]).is_empty(): return Text.pick({"en":"Still empty: %s.","es":"Todavía vacío: %s."},lang) % _row_names(out.empty,lang)
 	return ""
 
 ## Whether one and the same answer would be right in all these cells.
@@ -179,6 +180,8 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 	if task.has("floor") and not cells.is_empty(): out["floor"]=_places_on_floor(task.floor,register,response.state,lang)
 	var met: Array=Consequence.criteria(spec,list,cells,Reg.rows(register).map(func(r): return str(r.id)),out.get("consequence",{}))
 	out["criteria"]=[]
+	var totals: Array=list.filter(func(c): return str(c.kind)=="total") # an empty row that changes no total still leaves the plan unfinished
+	out["empty"]=Reg.rows(register).filter(func(r): return totals.any(func(c): return Reg.value_of(register,response.state,str(r.id),str(c.column))==null)).map(func(r): return Text.pick(r.label,lang))
 	var figure: Callable=_figure.bind(lang)
 	for i in list.size():
 		var ok: bool=met[i].ok
@@ -186,6 +189,11 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 		var value=null # one figure for the whole plan, to set beside the rivals'
 		var parts: Array=[] # the figures it is the sum of
 		match str(list[i].kind):
+			"filled":
+				var needed: int=int(list[i].get("min_length",1))
+				var short: Array=Reg.rows(register).filter(func(r): return str(cells.get(Reg.key(str(r.id),str(list[i].column)),"")).strip_edges().length()<needed).map(func(r): return Text.pick(r.label,lang))
+				if not short.is_empty(): shown=" "+Text.pick({"en":"Too short: %s. Write at least %d characters.","es":"Demasiado corto: %s. Escribe al menos %d caracteres."},lang) % [_row_names(short,lang),needed]
+				else: shown=" "+Text.pick({"en":"The game only checks that it is written. Your trainer judges what it says.","es":"El juego solo comprueba que está escrito. Tu formador valora lo que dice."},lang)
 			"total","group_total":
 				ok=_totals_ok(list[i],register,response.state)
 				var sums: Dictionary=_sums(list[i],register,response.state)
@@ -267,8 +275,32 @@ static func _consequence(task: Dictionary, register: Dictionary, response: Dicti
 					# the first gap is closed and a later one is not
 					var before: Array=Stats.project(float(list[i].opening),list[i].receipts,list[i].payments)
 					if list[i].has("first_gap") and not ok and first_low(weeks,list[i].min)>first_low(before,list[i].min): out.metrics["misconception."+str(list[i].first_gap)]=true
+		var empty: Array=[] if ok else _empty_rows(list[i],register,response.state,lang)
+		if not empty.is_empty(): shown=" "+Text.pick({"en":"Still empty: %s.","es":"Todavía vacío: %s."},lang) % _row_names(empty,lang)
 		out.metrics["crit."+str(list[i].id)]=ok
-		out.criteria.append({"id":met[i].id,"ok":ok,"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
+		out.criteria.append({"id":met[i].id,"ok":ok,"open":not empty.is_empty(),"text":Text.pick(list[i].text,lang)+shown,"explain":"" if ok or not empty.is_empty() else Text.pick(list[i].why,lang),"parts":parts+[{"name":Text.pick(list[i].text,lang),"value":value}]})
+
+## The rows a goal still needs before it can be judged. A total leaves out the rows that cannot change it. A written reason
+## names its short rows itself, and stock issues count an empty row as nothing issued.
+static func _empty_rows(c: Dictionary, register: Dictionary, state: Dictionary, lang: String) -> Array:
+	var kind: String=str(c.kind)
+	if kind in ["filled","issue_lots"]: return []
+	var columns: Array=c.get("uses",{}).keys()+c.get("items",[]).map(func(x): return x.column)
+	if c.has("column"): columns.append(c.column)
+	if kind in ["within_hours","mandatory","loss_within"]: columns=["task"]
+	if columns.is_empty(): columns=Reg.columns(register).filter(func(x): return str(x.kind) in ["choice","score","number"]).map(func(x): return x.id)
+	return Reg.rows(register).filter(func(r):
+		if kind=="mandatory" and not c.rows.any(func(id): return str(id)==str(r.id)): return false
+		return columns.any(func(x): return Reg.value_of(register,state,str(r.id),str(x))==null) and _settled(c,register,str(r.id))==null).map(func(r): return Text.pick(r.label,lang))
+
+static func _row_names(labels: Array, lang: String) -> String:
+	return ", ".join(labels) if labels.size()<4 else Text.pick({"en":"%d rows","es":"%d filas"},lang) % labels.size()
+
+## What a row adds to a total when every choice adds the same, so the total does not have to wait for it; null when it matters.
+static func _settled(c: Dictionary, register: Dictionary, row: String):
+	if str(c.kind)!="total" or c.get("amounts",{}).is_empty(): return null
+	var adds: Array=Reg.column(register,str(c.column)).get("choices",[]).map(func(x): return float(c.amounts[row].get(str(x.id),INF)))
+	return adds[0] if not adds.is_empty() and adds.min()==adds.max() else null
 
 ## The player's plan beside the task's `rivals` (what a plain rule would do), each measured by the same criteria:
 ## {answers: [names], rows: [{name, values, shown}]}, or {} when the task has no rivals or the plan is not complete.
@@ -289,7 +321,7 @@ static func compared(module: Dictionary, scenario_id: String, response: Dictiona
 ## total: the sum over every row of `column` (a number or computed column, or `amounts` {row: {choice: n}} for a choice
 ## column, or `each` {row: price} for a number) lies between `min` and `max`. group_total: rows given the same choice in `column` add up to no more than `max`
 ## (`amounts` {row: n}: a station's work, a person's hours), and each `before` pair [a, b] puts a no later than b in the
-## column's own order of choices. A row left empty never passes. `show` prints the player's own total beside a total.
+## column's own order of choices. A plan with an empty row never passes. `show` prints the player's own total beside a total.
 static func _totals_ok(c: Dictionary, register: Dictionary, state: Dictionary) -> bool:
 	var col: String=str(c.column)
 	var sums: Dictionary=_sums(c,register,state)
@@ -300,14 +332,18 @@ static func _totals_ok(c: Dictionary, register: Dictionary, state: Dictionary) -
 	var steps: Array=Reg.column(register,col).choices.map(func(x): return str(x.id))
 	return c.before.all(func(p): return steps.find(str(Reg.value_of(register,state,str(p[0]),col)))<=steps.find(str(Reg.value_of(register,state,str(p[1]),col))))
 
-## What a total ("all") or group_total (one sum per choice) adds up to; {} while a row is empty.
+## What a total ("all") or group_total (one sum per choice) adds up to; {} while a row that can change it is empty.
 static func _sums(c: Dictionary, register: Dictionary, state: Dictionary) -> Dictionary:
 	var col: String=str(c.column)
 	var amounts: Dictionary=c.get("amounts",{})
 	var sums: Dictionary={}
 	for r in Reg.rows(register):
 		var given=Reg.value_of(register,state,str(r.id),col)
-		if given==null: return {}
+		if given==null:
+			var settled=_settled(c,register,str(r.id))
+			if settled==null: return {}
+			sums["all"]=float(sums.get("all",0.0))+settled
+			continue
 		if str(c.kind)=="group_total": sums[str(given)]=float(sums.get(str(given),0.0))+float(amounts[str(r.id)])
 		else: sums["all"]=float(sums.get("all",0.0))+float(amounts[str(r.id)].get(str(given),INF) if not amounts.is_empty() else float(given)*float(c.get("each",{}).get(str(r.id),1.0)))
 	return sums

@@ -1194,7 +1194,8 @@
 								"es": "Puerta cerrada: nadie a pie mientras circulan carretillas"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",

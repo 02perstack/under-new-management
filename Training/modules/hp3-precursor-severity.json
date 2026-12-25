@@ -441,7 +441,8 @@
 								"es": "Cambiar la forma de envolver los palés"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",

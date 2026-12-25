@@ -1376,7 +1376,8 @@
 								"es": "Pedir que llegue más tarde"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

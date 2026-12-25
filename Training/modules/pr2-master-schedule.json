@@ -1078,7 +1078,8 @@
 								"es": "Pedir a la dirección de planta que abra una semana congelada"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

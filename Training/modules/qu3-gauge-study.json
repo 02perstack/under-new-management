@@ -955,7 +955,8 @@
 								"es": "Solo piezas buenas de un lote"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "operators",

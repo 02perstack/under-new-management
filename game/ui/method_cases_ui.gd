@@ -8,6 +8,7 @@ const RoleDay=preload("res://game/sim/role_day.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
+const Text=preload("res://game/sim/module_text.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 
 static func status(model, id: String) -> String:
@@ -47,7 +48,7 @@ static func show_case(game, id: String) -> void:
 	if given.size()<Cases.QUESTIONS:
 		var next: Dictionary=data.questions[given.size()]
 		lines.append("%s: %s" % [L.dynamic(next.criterion),L.dynamic(next.prompt)])
-		for index in next.options.size():
+		for index in Text.mixed(next.options.size(),[id,given.size(),int(model.s.get(Cases.KEY,{}).get(id,{}).get("tries",0))]):
 			var choice: int=index
 			game.report_link(L.dynamic(next.options[index].text),func():
 				var said: String=Cases.answer(game.model,id,choice)

@@ -3913,7 +3913,8 @@
 								"es": "Con un elogio, para que duela menos"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",
@@ -3952,7 +3953,8 @@
 								"es": "No hace falta"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "words",

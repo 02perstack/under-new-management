@@ -73,7 +73,7 @@ func check_result_and_back(game) -> void:
 			for frame in 4: await process_frame
 			for choice in pick("the_customer_return",best):
 				game.report_scroll.scroll_vertical=100000
-				game.report_links.get_child(choice).pressed.emit()
+				say(game,"the_customer_return",choice)
 				for frame in 4: await process_frame
 			var line: String="Score %d of 8" % (8 if best else 0)
 			var where := "%s %s" % [str(size),"pass" if best else "fail"]
@@ -103,6 +103,11 @@ func pick(id: String, best: bool) -> Array:
 		out.append(chosen)
 	return out
 
+## Presses an answer by its words: the list is mixed, so its place says nothing (T-030).
+func say(game, id: String, choice: int) -> void:
+	var words: String=Cases.cases()[id].questions[Cases.answers(game.model,id).size()].options[choice].text
+	game.report_links.get_children().filter(func(b): return b.text==words and not b.is_queued_for_deletion())[0].pressed.emit()
+
 func play(model, id: String, choices: Array) -> void:
 	for choice in choices: check(Cases.answer(model,id,choice).is_empty(),id+": answer accepted")
 
@@ -131,7 +136,7 @@ func run() -> void:
 		check(game.report_text.text.contains("2,880 minutes") and not game.report_text.text.contains("Value Stream Mapping"),"the case opens on the problem without the method name")
 		var steps := 0
 		for choice in pick("where_the_week_goes",true):
-			game.report_links.get_child(choice).pressed.emit()
+			say(game,"where_the_week_goes",choice)
 			steps+=1
 			check(steps==4 or not game.report_text.text.contains("Value Stream Mapping"),"the name stays hidden through question %d" % steps)
 		check(game.report_text.text.contains("Score 8 of 8") and game.report_text.text.contains("Value Stream Mapping"),"after the pass the screen names the method")

@@ -129,6 +129,7 @@ answer:  {cells: {"row.col": {accept: [4,5] or [{min,max}], why: text, errors: {
 ```
 
 - Computed columns: `product`, `sum`, `weighted_sum`, `max`.
+- `"mixed": true` on a choice column shows its choices in an order that changes with every try. Use it for actions and statements; leave scales, places, dates and other lists with an order of their own as they are.
 - `accept` lists every answer you will accept. Add alternatives where experts differ (for example severity 4 or 5).
 - An `errors` entry may also name a misconception, as calculation errors do: `errors: {"none": {"en": "...", "es": "...", "misconception": "rare_means_ignore"}}`. That exact answer then records `misconception.rare_means_ignore`. Use this instead of `ok.<row>.<col>` = false, which any wrong or empty answer sets.
 - Cells not listed in `answer.cells` are not scored (free notes, judgement calls).

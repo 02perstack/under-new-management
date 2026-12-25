@@ -910,7 +910,8 @@
 								"es": "Dar un aviso por escrito"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "check",

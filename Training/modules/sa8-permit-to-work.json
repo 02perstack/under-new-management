@@ -986,7 +986,8 @@
 								"es": "No hace falta pensarlo"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

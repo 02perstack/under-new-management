@@ -2383,7 +2383,8 @@
 								"es": "Parar la línea y revisarla entera (8 h)"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

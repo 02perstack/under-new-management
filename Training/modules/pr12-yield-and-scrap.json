@@ -1546,7 +1546,8 @@
 								"es": "Preguntar al equipo si va mejor"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

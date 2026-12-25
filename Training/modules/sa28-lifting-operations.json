@@ -779,7 +779,8 @@
 								"es": "Calculado a ojo por su tamaño"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "hoist",
@@ -817,7 +818,8 @@
 								"es": "Un polipasto de 1000 kg con inspección vigente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "sling",
@@ -893,7 +895,8 @@
 								"es": "A media mañana, mover despacio junto a la gente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "lead",
@@ -931,7 +934,8 @@
 								"es": "El repartidor"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "stop",
@@ -1007,7 +1011,8 @@
 								"es": "Calculado a ojo por su tamaño"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "hoist",
@@ -1045,7 +1050,8 @@
 								"es": "Un polipasto de 500 kg con inspección vigente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "sling",
@@ -1121,7 +1127,8 @@
 								"es": "A media mañana, mover despacio junto a la gente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "lead",
@@ -1159,7 +1166,8 @@
 								"es": "El repartidor"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "stop",

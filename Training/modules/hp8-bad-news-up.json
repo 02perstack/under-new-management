@@ -1615,7 +1615,8 @@
 								"es": "Prometer que nada de esto podrá usarse jamás contra nadie"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "reason",

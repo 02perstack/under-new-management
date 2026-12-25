@@ -1057,7 +1057,8 @@
 								"es": "Una pregunta abierta"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [
@@ -1294,7 +1295,8 @@
 								"es": "Cambiar el plan: citas, almacén o quién responde (100 $, 2 h por semana)"
 							}
 						}
-					]
+					],
+					"mixed": true
 				},
 				{
 					"id": "owner",
@@ -1447,7 +1449,8 @@
 								"es": "Una pregunta abierta"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"rows": [

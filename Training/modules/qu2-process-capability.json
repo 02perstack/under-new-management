@@ -1043,7 +1043,8 @@
 								"es": "Consultar la tolerancia al diseño y al cliente"
 							}
 						}
-					]
+					],
+					"mixed": true
 				}
 			],
 			"answer": {
