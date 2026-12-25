@@ -10,7 +10,7 @@ const UI={
 	# #432, #1223: first shift, casual goals and market results
 	"NO BUSINESS OPEN\nStart one from the title screen: Play, then Campaign.":"NINGÚN NEGOCIO ABIERTO\nEmpieza uno desde la pantalla de título: Jugar y luego Campaña.",
 	"Orders also need: %s. Place each one before you press Run, or press Run again to go on without.":"Los pedidos también necesitan: %s. Coloca cada máquina antes de pulsar Iniciar, o pulsa Iniciar otra vez para seguir sin ellas.",
-	"Goal left: open More details and upgrade one machine to Mk 2.":"Falta para el objetivo: abre Más detalles y mejora una máquina a Mk 2.",
+	"Goal left: upgrade one machine to Mk 2. The button is below.":"Falta para el objetivo: mejora una máquina a Mk 2. El botón está abajo.",
 	"Goal still open: %s":"Objetivo pendiente: %s",
 	"NEXT SHIFT: %s":"PRÓXIMO TURNO: %s",
 	"You had paid %s to prepare.":"Habías pagado %s para prepararte.",
@@ -12016,4 +12016,7 @@ const MODELS={
 	"Paused to build. The clock starts again when you leave Build.":"En pausa para construir. El reloj sigue cuando salgas de Construir.",
 	"Continue to the next shift first, then change the layout.":"Pasa primero al siguiente turno y luego cambia la distribución.","Continue to the next shift first, then start training.":"Pasa primero al siguiente turno y luego empieza la formación.",
 	"The walk from receiving to %s is now %d steps longer.":"El camino de recepción a %s tiene ahora %d pasos más.","Nobody can walk from receiving to %s any more.":"Ya nadie puede ir andando de recepción a %s.","Undo takes it back.":"Deshacer lo revierte.",
+	"My workshop, step %d of %d: %s. Next: %s":"Mi taller, paso %d de %d: %s. Siguiente: %s","Next challenge: %s":"Siguiente reto: %s","%d min of work, due in %d min":"%d min de trabajo, plazo de %d min",
+	"%s was %d min late. Of its %d min, the machines worked about %d. The other %d went on walking, carrying and waiting. Put its machines closer together, or make Mk 2 the one it waits for.":"%s llegó %d min tarde. De sus %d min, las máquinas trabajaron unos %d. Los otros %d se fueron en caminar, transportar y esperar. Acerca sus máquinas o mejora a Mk 2 la que hace esperar.",
+	"The stars count once the goal is met.":"Las estrellas cuentan cuando alcanzas el objetivo.",
 }

@@ -4,6 +4,7 @@ extends RefCounted
 ## ({id,text,args,progress,target,state}) plus an optional short `reason` for a missed goal. Read-only: it never
 ## writes to the model, so it cannot change balance, saves or determinism.
 
+const Stars=preload("res://game/sim/scenario_stars.gd")
 const ShiftGoals=preload("res://game/sim/shift_goals.gd")
 const TeachingNotes=preload("res://game/sim/teaching_notes.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -42,9 +43,9 @@ static func objectives(model, guide_step: int, casual_goal: Callable, casual_goa
 	if model.s.get("casual_factory",false):
 		var challenge: String="First Workshop" if workplace=="Casual Factory" else workplace.trim_prefix("Casual Factory / ")
 		var done: bool=casual_goal_met.call(challenge)
-		var finished: int=int(model.s.completed)
-		out.append(goal("casual","%s"%casual_goal.call(challenge),[],mini(finished,3),3,"met" if done else ("missed" if finished>=3 else "active"),
-			"" if finished<3 or done else "3 delivered, but the goal is not reached"))
+		# The goal stays open until it is met: another delivery can still reach it.
+		var steps: Array=Stars.goal_steps(model,challenge)
+		out.append(goal("casual","%s"%casual_goal.call(challenge),[],steps[0],steps[1],"met" if done else "active"))
 	elif not workplace.is_empty():
 		var file: String=case_file(workplace)
 		var note: Dictionary=TeachingNotes.for_scenario(file) if not file.is_empty() else {}

@@ -98,6 +98,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - OEE counts broken machines as lost availability. Finance and the Machine board name the same constraint, and a machine that nothing waits for is no longer called one.
 - Build shows the lowest price on each family and opens cards with price, speed and size. Nothing is in hand until you choose a card, and the bar leaves the floor while you place.
 - While you place, one line says what fits and what it costs, a refusal stays readable, and a wall or machine that lengthens the walk from receiving says so. Build says that it paused the clock and starts it again.
+- In Casual, one count of the challenge's goal drives the ticket, the win and the stars, so late orders earn none. Offers are cards after the first delivery, a late order says where its time went, and a win names the next challenge.
 
 ## A trainer pack for the hazard lessons (23 December)
 - Each answer in a hazard lesson is kept in the learner record on your own device, without a score.

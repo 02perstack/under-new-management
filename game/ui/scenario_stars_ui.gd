@@ -14,7 +14,7 @@ static func lines(model) -> Array[String]:
 	return out
 
 static func summary(model) -> String:
-	return L.f("Stars %s",Stars.glyphs(Stars.stars(model)))+"\n"+"\n".join(lines(model))
+	return L.f("Stars %s",Stars.glyphs(Stars.stars(model)))+"\n"+("" if Stars.goal_met(model) else L.t("The stars count once the goal is met.")+"\n")+"\n".join(lines(model))
 
 static func best_text(name: String) -> String:
 	var best: int=Stars.best(name)

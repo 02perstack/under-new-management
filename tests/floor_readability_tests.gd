@@ -566,7 +566,7 @@ func ticket_checks() -> void:
 	game.refresh()
 	await settle()
 	var casual: Array=ticket()
-	check(casual.size()==1 and casual[0].id=="casual" and casual[0].target==3 and casual[0].state=="active","a Casual Factory challenge's goal stays on the ticket: "+str(casual.map(func(g): return g.id)))
+	check(casual.size()==1 and casual[0].id=="casual" and casual[0].target==4 and casual[0].state=="active","a Casual Factory challenge's goal, three orders and the upgrade, stays on the ticket: "+str(casual.map(func(g): return g.id)))
 	check(hud.goals_box.is_visible_in_tree() and hud.goals_label.text.contains("Deliver three orders"),"and shows on the floor: "+hud.goals_label.text)
 	# Workshop case objective.
 	check(game.start_workplace_case(FileAccess.get_file_as_string("res://Training/late-kit.json")).is_empty(),"a workshop case loads")
