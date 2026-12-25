@@ -1511,6 +1511,9 @@ func open_display_settings() -> void:
 		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
 			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor
 			game.floor_camera.enter_photo_mode())
+	add_choice("Floor pictures",["3D","Drawn","Realistic (unfinished)"],game.floor_camera.floor_look(),func(index: int):
+		game.floor_camera.set_floor_look(index)
+		open_display_settings()) # without the 3D models the choice falls back
 	add_settings_section("Readability and motion")
 	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
 	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
@@ -1524,6 +1527,7 @@ func open_display_settings() -> void:
 			if settings.has_section_key(row[0],row[1]): settings.erase_section_key(row[0],row[1])
 		if game.reduced_motion: game.toggle_motion()
 		if game.strong_grid: game.toggle_grid_contrast()
+		game.floor_camera.set_floor_look(0)
 		store_settings()
 		apply_window_size()
 		open_display_settings()

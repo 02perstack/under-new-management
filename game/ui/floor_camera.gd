@@ -118,6 +118,17 @@ func toggle_grid_contrast() -> void:
 	save_view_settings()
 
 
+## The floor's look: 0 the 3D floor, 1 the drawn pictures, 2 the realistic ones (real_art.gd).
+func floor_look() -> int:
+	return 0 if main.floor_3d.wanted else 2 if RealArt.on else 1
+
+
+func set_floor_look(look: int) -> void:
+	RealArt.on=look==2
+	main.floor_3d.set_on(look==0)
+	save_view_settings()
+
+
 func update_view_labels() -> void:
 	var menu: PopupMenu=main.game_menu.get_popup()
 	menu.set_item_text(menu.get_item_index(5),"Motion: reduced" if main.reduced_motion else "Motion: smooth")
@@ -131,6 +142,7 @@ func save_view_settings() -> void:
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
 	settings.set_value("view","floor_3d",main.floor_3d.wanted)
+	settings.set_value("view","real_floor",RealArt.on)
 	if settings.save(VIEW_SETTINGS_PATH)!=OK:
 		main.set_status("View preference changed for this session. Could not save it.")
 

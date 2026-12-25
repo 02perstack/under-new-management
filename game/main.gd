@@ -803,6 +803,7 @@ func make_toolbar() -> void:
 	if view_settings.load(VIEW_SETTINGS_PATH)==OK:
 		reduced_motion=view_settings.get_value("view","reduced_motion",false)==true
 		strong_grid=view_settings.get_value("view","strong_grid",false)==true
+	FloorCamera.RealArt.on=view_settings.get_value("view","real_floor",false)==true
 	# Without a screen (tests, servers) there is nothing to draw it on; tests switch it on themselves.
 	floor_3d.set_on(view_settings.get_value("view","floor_3d",true)==true and DisplayServer.get_name()!="headless")
 	floor_camera.update_view_labels()

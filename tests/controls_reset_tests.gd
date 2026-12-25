@@ -155,6 +155,8 @@ func settings(game) -> void:
 	for key in ["commitments","deadlines","overdue","critical"]: shell.settings.set_value("time",key,true)
 	if not game.reduced_motion: game.toggle_motion()
 	if not game.strong_grid: game.toggle_grid_contrast()
+	game.floor_camera.set_floor_look(2)
+	check(game.floor_camera.floor_look()==2 and not game.floor_3d.wanted,"the realistic floor can be chosen, and the 3D floor makes room for it")
 	shell.open_pause()
 	for frame in 4: await process_frame
 	var focused: Control=root.gui_get_focus_owner()
@@ -172,6 +174,7 @@ func settings(game) -> void:
 	await process_frame
 	check(shell.menu_text_size()==Shell.MENU_TEXT_SIZES[0] and shell.floor_text_step()==0,"both text sizes are standard again")
 	check(not game.reduced_motion and not game.strong_grid,"motion and grid are standard again")
+	check(game.floor_camera.floor_look()!=2,"the realistic floor is off again")
 	check(["commitments","deadlines","overdue","critical"].all(func(key): return not shell.settings.get_value("time",key,false)),"the reasons to pause are standard again")
 	check(shell.settings.get_value("accessibility","locale","")=="en","the language stays")
 	check(shell.message.text.begins_with("Restored."),"and the page says so: "+shell.message.text)
