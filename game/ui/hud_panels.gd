@@ -521,11 +521,11 @@ func refresh_inventory() -> void:
 	lines.append(L.f("Spare parts: %d on hand%s",[supply.get("spares",0),(L.t(" · one more when the next shift opens") if main.model.minutes_after_opening(int(supply.spare_due))==0 else L.f(" · arriving in %s",L.duration(int(spare_eta)))) if spare_eta>0 else ""]))
 	var spare_button: Button=main.warehouse_inventory_button.get_parent().get_node_or_null("SparePartButton")
 	if spare_button!=null:
-		spare_button.disabled=supply.get("spare_due",0)>0
+		spare_button.disabled=not main.model.spare_wanted()
 		# During a shift, a machine that is down and has no part on the way is the one thing to buy for.
 		var stopped: bool=short.is_empty() and not spare_button.disabled and int(supply.get("spares",0))==0 and main.model.s.stations.any(func(station): return station.get("broken",false) and int(station.get("service_left",0))==0)
 		spare_button.theme_type_variation="AccentButton" if stopped or (short.get("kinds",[0]).is_empty() and not short.lines.is_empty()) else ""
-		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s",L.money(Model.SPARE_COST))
+		spare_button.text=L.t("Spare part on order") if spare_button.disabled else L.f("Order spare part · %s · %s",[L.money(Model.SPARE_COST),L.duration(Model.SUPPLY_LEAD)])
 	main.inventory_text.text="\n".join(lines) if lead.is_empty() else lead
 	main.inventory_stock.text="" if lead.is_empty() else "\n".join(lines)
 	main.inventory_stock.visible=not lead.is_empty()

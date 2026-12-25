@@ -48,6 +48,7 @@
     "bottleneck_changeover_modules_tests.gd",
     "brand_pack_tests.gd",
     "breakdown_cause_tests.gd",
+    "breakdown_choices_tests.gd",
     "budget_variance_tests.gd",
     "bug_sweep_tests.gd",
     "build_shelf_tests.gd",
@@ -2092,6 +2093,10 @@
     },
     "no_pass_by_clicking_tests.gd": {
       "pattern": "PASS: no pass by clicking \\d+ checks: one verdict, empty rows named, mixed lists, entries kept",
+      "count": 1
+    },
+    "breakdown_choices_tests.gd": {
+      "pattern": "PASS: breakdown choices \\d+ checks: a sign first, parts for every broken machine, honest warnings",
       "count": 1
     }
   }

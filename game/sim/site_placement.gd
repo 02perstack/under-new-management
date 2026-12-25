@@ -1229,6 +1229,7 @@ static func removal_preview(model, station: int, uid: int=-1) -> Dictionary:
 
 static func removal_text(preview: Dictionary) -> String:
 	if not preview.ok: return L.f("Cannot remove: %s",L.dynamic(str(preview.reason)))
+	if int(preview.credit)<0: return L.f("Removing %s: it is broken, so haulage costs %s · frees %d tile(s) · Ctrl+Z undoes",[L.dynamic(str(preview.name)),L.money(-int(preview.credit)),preview.cells.size()])
 	if not str(preview.effect).is_empty(): return L.f("Removing %s: frees %d tile(s) · credit %s · the site loses what it does (%s) · Ctrl+Z undoes",
 		[L.dynamic(str(preview.name)),preview.cells.size(),L.money(int(preview.credit)),str(preview.effect)])
 	return L.f("Removing %s: frees %d tile(s) · credit %s · %d order(s) wait for this process · %d such machine(s) remain · %d belt end(s) cut · Ctrl+Z undoes",

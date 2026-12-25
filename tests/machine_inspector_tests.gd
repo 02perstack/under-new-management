@@ -40,7 +40,7 @@ func repair_and_service() -> void:
 	if not await press(maintain(),"Repair on the card"): return
 	if not await press(link("Order a spare part"),"Order a spare part on the board"): return
 	var spare: Button=game.warehouse_inventory_button.get_parent().get_node("SparePartButton")
-	check(spare.text==L.f("Order spare part · %s",L.money(model.SPARE_COST)) and game.hud_panels.main.inventory_panel.get_global_rect().encloses(spare.get_global_rect()),"the first view of the Stock Terminal shows the spare part and its cost")
+	check(spare.text==L.f("Order spare part · %s · %s",[L.money(model.SPARE_COST),L.duration(model.SUPPLY_LEAD)]) and game.hud_panels.main.inventory_panel.get_global_rect().encloses(spare.get_global_rect()),"the first view of the Stock Terminal shows the spare part and its cost")
 	var cash: int=model.s.cash
 	if not await press(spare,"the spare-part purchase"): return
 	check(spare.disabled and model.s.cash==cash-model.SPARE_COST,"one order is charged and a second cannot be placed")

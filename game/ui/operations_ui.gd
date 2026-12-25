@@ -44,6 +44,9 @@ static func maintenance_report(game, index: int) -> void:
 		lines.append("%s in progress · %dm remaining" % ["Repair" if broken else "Maintenance",work_left])
 	elif broken:
 		lines.append("Repair required · %d spare parts on hand" % model.s.supply.get("spares",0))
+		if model.spares_coming()>0:
+			var opening: bool=model.minutes_after_opening(int(model.s.supply.spare_due))==0
+			lines.append(L.t("A spare part is on its way. It is here when the next shift opens.") if opening else L.f("A spare part is on its way. It arrives at %s.",[model.clock_at(int(model.s.supply.spare_due))]))
 	else:
 		lines.append("Wear %dm · Cycle slows from %dm of use" % [station.get("wear",0),model.SERVICE_INTERVAL])
 	if planned>=0:
@@ -74,7 +77,8 @@ static func maintenance_report(game, index: int) -> void:
 			if not blocked.is_empty():
 				lines.append(L.dynamic(blocked))
 				game.report_navigation_link(L.t("Authorised work"),func(): maintenance_report(game,index),func(): authorise_service(game,index))
-			if broken and not has_spare:
+			if broken and not has_spare and not model.spare_wanted(): pass # the part is on its way
+			elif broken and not has_spare:
 				game.report_navigation_link("Order a spare part",func(): maintenance_report(game,index),game.open_inventory)
 				game.session_panels.pin_report_action(game.report_links.get_child(-1))
 			elif not blocked.is_empty(): pass

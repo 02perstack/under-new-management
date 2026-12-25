@@ -450,7 +450,7 @@ func daily_meeting() -> void:
 	model.s.stations[0].wear=Model.SERVICE_INTERVAL
 	model.s.stations[1].broken=true
 	model.s.quality_hold=true
-	check(Daily.set_limit(model,200).contains("$200"),"a delegation limit")
+	check(Daily.set_limit(model,140).contains("$140"),"a delegation limit between a service and a spare part")
 	var meeting: Dictionary=Daily.meeting(model)
 	var by_kind: Dictionary={}
 	for item in meeting.items: by_kind[item.kind]=item

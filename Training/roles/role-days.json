@@ -5543,8 +5543,8 @@
         {
           "at": 8,
           "prompt": {
-            "en": "The shelf will be empty now. Another part costs $220 and takes about half an hour to arrive. You may not spend company money yourself.",
-            "es": "Ahora el estante se queda vacío. Otra pieza cuesta 220 $ y tarda una media hora en llegar. Tú no puedes gastar dinero de la empresa."
+            "en": "The shelf will be empty now. Another part costs $150 and takes about half an hour to arrive. You may not spend company money yourself.",
+            "es": "Ahora el estante se queda vacío. Otra pieza cuesta 150 $ y tarda una media hora en llegar. Tú no puedes gastar dinero de la empresa."
           },
           "options": [
             {
@@ -5553,8 +5553,8 @@
                 "es": "Ver primero si se puede arreglar la pieza vieja"
               },
               "after": {
-                "en": "You take the old part to the bench. It might save $220.",
-                "es": "Te llevas la pieza vieja al banco. Quizá ahorre 220 $."
+                "en": "You take the old part to the bench. It might save $150.",
+                "es": "Te llevas la pieza vieja al banco. Quizá ahorre 150 $."
               },
               "do": [
                 {
@@ -7205,8 +7205,8 @@
         {
           "at": 150,
           "prompt": {
-            "en": "Sam, at goods-in, stands at your desk, embarrassed. He ordered a spare part by phone this morning, for $220, without asking you. There is no order on paper, and the bill is here. \"I did not want the cutting machine to stand still. Will I be in trouble?\"",
-            "es": "Sam, de recepción, está junto a tu mesa, avergonzado. Esta mañana pidió por teléfono un repuesto de 220 $ sin preguntarte. No hay ningún pedido por escrito, y la factura ya está aquí. «No quería que se parara la máquina de corte. ¿Voy a tener problemas?»"
+            "en": "Sam, at goods-in, stands at your desk, embarrassed. He ordered a spare part by phone this morning, for $150, without asking you. There is no order on paper, and the bill is here. \"I did not want the cutting machine to stand still. Will I be in trouble?\"",
+            "es": "Sam, de recepción, está junto a tu mesa, avergonzado. Esta mañana pidió por teléfono un repuesto de 150 $ sin preguntarte. No hay ningún pedido por escrito, y la factura ya está aquí. «No quería que se parara la máquina de corte. ¿Voy a tener problemas?»"
           },
           "options": [
             {
