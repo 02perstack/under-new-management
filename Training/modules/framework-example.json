@@ -516,8 +516,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Consistent",
-							"es": "Coherente"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Ranking follows the player's own scores.",
@@ -539,8 +539,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Defensible",
-							"es": "Defendible"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Ranking also matches an accepted order.",

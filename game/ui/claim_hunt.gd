@@ -112,20 +112,22 @@ func tally() -> void:
 
 func fill_bar(on: bool) -> void:
 	var walk: Dictionary=book()
+	bar_title.visible=not on
 	if on:
 		bar_text.text=L.f(Claim.BAR,[L.t(Claim.REPORT) if walk.who==Claim.REPORT else walk.who,L.job(walk.order),ruling(walk.claim)])
 		if walk.claim.cause in ["material","held"]: bar_text.text+=" "+L.f("Its first step is %s.",L.dynamic(Claim.place(main.model,int(walk.claim.kind))))
 		if int(walk.minute)!=int(main.model.s.minute): bar_text.text+=" "+L.f("You see it as it was at minute %d.",int(walk.minute))
 	else:
 		var so: bool=Claim.is_true(walk)
-		var words: Array=[L.t("The claim is true." if so else "The claim is wrong.")]
+		bar_title.text=L.t("The claim is true." if so else "The claim is wrong.")
+		var words: Array=[]
 		if not result.right: words.append(L.t("You ruled the other way."))
 		elif result.proof and result.mixed: words.append(L.t("You ruled right and saw the proof, but you also took a word or a guess for a fact."))
 		elif result.proof: words.append(L.t("You ruled right, and you can prove it."))
 		else: words.append(L.t("You ruled right, but you only have somebody's word for it." if result.hearsay else "You ruled right, but without a fact that proves it."))
 		if not so: words.append(L.f("What holds the order: %s",ruling(walk.truth)))
 		words.append(L.f("Proven so far: %d of %d.",[int(walk.proven),int(walk.count)]))
-		bar_text.text=" ".join(words)
+		bar_text.text="\n".join(words)
 	finish_button.text=L.t("It is true" if on else "Next claim")
 	close_button.text=L.t("It is wrong" if on else "Close")
 	close_button.show()

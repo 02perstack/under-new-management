@@ -25,6 +25,7 @@ func lessons() -> Array:
 func play_a_case(game, id: String, wanted: int) -> void:
 	CasesUi.show_case(game,id)
 	for question in Cases.cases()[id].questions:
+		if question!=Cases.cases()[id].questions[0]: press(game,L.t("Next question")) # one question stands on a page (T-032)
 		var option: Array=question.options.filter(func(one): return int(one.score)==wanted)
 		press(game,L.dynamic((option[0] if not option.is_empty() else question.options[0]).text))
 

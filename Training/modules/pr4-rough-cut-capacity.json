@@ -1848,7 +1848,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan is not turned into hours, or a full week is called free.",
@@ -1858,8 +1858,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Most hours are right, and week 3 is stopped.",
@@ -1881,8 +1881,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Every week and both departments are right.",
@@ -1907,7 +1907,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The plan is compared with hours that exist only on paper.",
@@ -1917,8 +1917,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Finds the proven hours and corrects the short week.",
@@ -1936,8 +1936,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Also sees that the plan is over, and that one person cannot be counted twice.",
@@ -1962,7 +1962,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "The paint line is too full in some week.",
@@ -1972,8 +1972,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "The paint line fits every week and every order is delivered.",
@@ -1999,8 +1999,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Assembly, the store and the painters' rest hold too.",
@@ -2045,7 +2045,7 @@
 						"level": 0,
 						"name": {
 							"en": "Not yet",
-							"es": "Todavía no"
+							"es": "Aún no"
 						},
 						"descriptor": {
 							"en": "Says yes without looking at the hours of the limiting step.",
@@ -2055,8 +2055,8 @@
 					{
 						"level": 1,
 						"name": {
-							"en": "Sound",
-							"es": "Correcto"
+							"en": "Partly",
+							"es": "Parcial"
 						},
 						"descriptor": {
 							"en": "Refuses what does not help the paint line and protects its service.",
@@ -2078,8 +2078,8 @@
 					{
 						"level": 2,
 						"name": {
-							"en": "Strong",
-							"es": "Sólido"
+							"en": "Secure",
+							"es": "Seguro"
 						},
 						"descriptor": {
 							"en": "Every request gets the right hours and the right answer.",

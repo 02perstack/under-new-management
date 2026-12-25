@@ -11,7 +11,10 @@
 	"review": {
 		"state": "draft",
 		"reviewer": "",
-		"date": ""
+		"date": "",
+		"law_checked": "2026-12-21",
+		"check_again": "2027-01-31",
+		"owner": ""
 	},
 	"prior_knowledge": {
 		"en": "Percentages and simple multiplication. What a weekly cap is. What a notice deadline is. Reading a rule that depends on the place where the claim is made.",
@@ -303,20 +306,20 @@
 					{
 						"id": "record_route",
 						"label": {
-							"en": "Record the incident privately, arrange care, give the claim form now, get the written notice started and confirm the state with the insurer and a qualified reviewer.",
-							"es": "Registrar el incidente con confidencialidad, facilitar atención, entregar ya el formulario, iniciar el aviso escrito y confirmar el estado con la aseguradora y un revisor cualificado."
+							"en": "Record it, arrange care, hand over the claim form now, and ask the insurer which state applies.",
+							"es": "Registrarlo, facilitar atención, entregar ya el formulario y preguntar a la aseguradora qué estado aplica."
 						},
 						"level": 2,
 						"why": {
-							"en": "Nothing is lost whichever state governs, and nobody has to guess.",
-							"es": "No se pierde nada rija el estado que rija, y nadie tiene que adivinar."
+							"en": "Nothing is lost whichever state governs, and nobody has to guess. Keep the record private, get the written notice started, and have a qualified reviewer confirm the state.",
+							"es": "No se pierde nada rija el estado que rija, y nadie tiene que adivinar. Guarda el registro con confidencialidad, inicia el aviso escrito y que un revisor cualificado confirme el estado."
 						}
 					},
 					{
 						"id": "later",
 						"label": {
-							"en": "There are 30 days, so deal with it at the month end.",
-							"es": "Hay 30 días, así que se verá a fin de mes."
+							"en": "Note it in the diary. There are 30 days, so deal with it at the month end.",
+							"es": "Anotarlo en la agenda. Hay 30 días, así que se verá a fin de mes."
 						},
 						"level": 0,
 						"why": {

@@ -193,8 +193,8 @@
           {
             "id": "swap",
             "label": {
-              "en": "Move the Rev C parts to fixture 2 and the Rev B parts to fixture 1, then run both shifts",
-              "es": "Pasar las piezas Rev C al fixture 2 y las Rev B al fixture 1, y probar ambos turnos"
+              "en": "Swap them: Rev C on fixture 2, Rev B on fixture 1, both shifts",
+              "es": "Intercambiarlas: Rev C en el fixture 2, Rev B en el fixture 1, ambos turnos"
             },
             "level": 2,
             "why": {
@@ -205,8 +205,8 @@
           {
             "id": "rerun_old",
             "label": {
-              "en": "Re-run Rev B on both shifts",
-              "es": "Repetir la Rev B en ambos turnos"
+              "en": "Run Rev B again on both shifts to confirm that it still passes",
+              "es": "Repetir la Rev B en ambos turnos para confirmar que sigue pasando"
             },
             "level": 1,
             "why": {
@@ -217,8 +217,8 @@
           {
             "id": "retrain",
             "label": {
-              "en": "Retrain operators on night shift",
-              "es": "Reentrenar a los operarios del turno de noche"
+              "en": "Retrain the night-shift operators, then count leaks for a week",
+              "es": "Reentrenar al turno de noche y contar las fugas durante una semana"
             },
             "level": 0,
             "why": {
@@ -465,8 +465,8 @@
         {
           "id": "cross",
           "label": {
-            "en": "Scan the same printed labels, and the old labels, under day and night conditions and log every attempt",
-            "es": "Leer las mismas etiquetas impresas, y las antiguas, en condiciones de día y de noche y registrar cada intento"
+            "en": "Scan old and new labels under day and night conditions, and log each try",
+            "es": "Leer etiquetas antiguas y nuevas en condiciones de día y de noche, y anotar cada intento"
           },
           "level": 2,
           "why": {
@@ -477,8 +477,8 @@
         {
           "id": "retrain",
           "label": {
-            "en": "Retrain the night-shift staff on scanning",
-            "es": "Reentrenar al personal de noche en el escaneo"
+            "en": "Retrain the night-shift staff on scanning, and count the failures again",
+            "es": "Reentrenar al personal de noche en el escaneo y volver a contar los fallos"
           },
           "level": 1,
           "why": {
@@ -489,8 +489,8 @@
         {
           "id": "scrap",
           "label": {
-            "en": "Withdraw the new label layout now",
-            "es": "Retirar ya la nueva disposición de etiqueta"
+            "en": "Withdraw the new label layout now, and go back to the old one",
+            "es": "Retirar ya la nueva etiqueta y volver a la antigua"
           },
           "level": 0,
           "why": {

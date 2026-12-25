@@ -11,7 +11,10 @@
 	"review": {
 		"state": "draft",
 		"reviewer": "",
-		"date": ""
+		"date": "",
+		"law_checked": "2026-12-21",
+		"check_again": "2027-01-31",
+		"owner": ""
 	},
 	"prior_knowledge": {
 		"en": "Total cost of ownership (#708). Incoterms and customs basics (#719). Percentages. Adding up a landed cost.",

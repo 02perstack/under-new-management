@@ -517,9 +517,11 @@ func open_lens_menu() -> void:
 	lens_menu.set_item_text(lens_menu.get_item_index(105),L.t("Safety walk"))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(105),L.t("Walk the floor and look for hazards. While you walk, the game hides its hazard marks and evidence. There is no clock on this, and noting something that turns out to be fine costs nothing."))
 	lens_menu.set_item_disabled(lens_menu.get_item_index(105),hunt.walking() or claims.walking())
-	lens_menu.set_item_text(lens_menu.get_item_index(106),L.t("Stop checking the claim" if claims.walking() else "Check a claim"))
+	# T-017: offered only while somebody has a claim to check, and it says so.
+	var claim_now: bool=claims.walking() or not host.model.ClaimWalk.waiting(host.model).is_empty()
+	lens_menu.set_item_text(lens_menu.get_item_index(106),L.t("Stop checking the claim" if claims.walking() else ("Check a claim" if claim_now else "Check a claim (no order waits for one now)")))
 	lens_menu.set_item_tooltip(lens_menu.get_item_index(106),L.t("Somebody says why an order waits. Walk to the machines, sort what you see from what you are told, then decide whether it is true. There is no clock on this."))
-	lens_menu.set_item_disabled(lens_menu.get_item_index(106),hunt.walking())
+	lens_menu.set_item_disabled(lens_menu.get_item_index(106),hunt.walking() or not claim_now)
 	# G-043: the unreviewed models are a tool for trainers and makers, not a player's view.
 	var drafts: int=lens_menu.get_item_index(102)
 	if drafts>=0: lens_menu.remove_item(drafts)
@@ -1005,6 +1007,7 @@ static func hud_icon(caption: String, pixels: int=22, ink: Color=UiTheme.INK, fi
 		"Move": plot.call([Vector2(11,3),Vector2(11,19)]); plot.call([Vector2(3,11),Vector2(19,11)]); plot.call([Vector2(8,6),Vector2(11,3),Vector2(14,6)]); plot.call([Vector2(8,16),Vector2(11,19),Vector2(14,16)]); plot.call([Vector2(6,8),Vector2(3,11),Vector2(6,14)]); plot.call([Vector2(16,8),Vector2(19,11),Vector2(16,14)])
 		"Dismantle": plot.call([Vector2(5,6),Vector2(17,6)]); plot.call([Vector2(9,6),Vector2(9,3),Vector2(13,3),Vector2(13,6)]); plot.call([Vector2(6,6),Vector2(7,19),Vector2(15,19),Vector2(16,6)])
 		"Close": plot.call([Vector2(5,5),Vector2(17,17)]); plot.call([Vector2(17,5),Vector2(5,17)])
+		"Lock": plot.call([Vector2(5,10),Vector2(17,10),Vector2(17,19),Vector2(5,19),Vector2(5,10)]); plot.call([Vector2(7,10),Vector2(7,6),Vector2(9,3),Vector2(13,3),Vector2(15,6),Vector2(15,10)])
 		"Talk": plot.call([Vector2(3,4),Vector2(19,4),Vector2(19,14),Vector2(10,14),Vector2(6,18),Vector2(6,14),Vector2(3,14),Vector2(3,4)])
 		_: plot.call([Vector2(11,2),Vector2(20,11),Vector2(11,20),Vector2(2,11),Vector2(11,2)]); plot.call([Vector2(11,8),Vector2(11,14)]); plot.call([Vector2(8,11),Vector2(14,11)])
 	var fills: String=""

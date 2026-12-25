@@ -15,7 +15,7 @@ static func subject(about: String) -> String:
 	match about.get_slice("/",0):
 		"module":
 			var loaded: Dictionary=Module.load_file(Module.DIR+id+".json")
-			return Text.pick(loaded.module.title,"es" if L.spanish() else "en") if loaded.has("module") else ""
+			return Module.plain_title(loaded.module,"es" if L.spanish() else "en") if loaded.has("module") else ""
 		"case":
 			return L.dynamic(str(Cases.cases().get(id,{}).get("title","")))
 		"hazard":

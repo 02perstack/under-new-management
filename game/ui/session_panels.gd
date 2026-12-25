@@ -505,6 +505,10 @@ var short_message=false
 var directory=false
 var other_floor=false # the page plays a business of its own, so the clock, cash and orders of the player's floor are hidden
 var selected_person: Dictionary={}
+## T-021: a lesson is a page of its own, so the player's floor is covered while one is open.
+const LESSONS=["CASE FILES","CASE FILE","METHOD MODULES","ROLE DAYS","HAZARD LESSONS","HAZARD LESSON"]
+var lesson=false
+var backdrop: ColorRect
 
 func note(parent: Control,message: String,tint: Color=UiTheme.PAPER) -> Label:
 	var label=Label.new()
@@ -1011,7 +1015,8 @@ func set_report_style(kind: String, desk: String="") -> void:
 	report_header.text=kind
 	var paper: bool=kind=="SHIFT REPORT"
 	short_message=false
-	other_floor=false
+	lesson=kind in LESSONS
+	other_floor=lesson
 	directory=kind in ["FINANCE DESK","PEOPLE DESK","SAFETY AND QUALITY DESK","OUTBOUND DESK","PRODUCTION DESK"]
 	report_totals.visible=paper
 	comparison.visible=paper
@@ -1122,6 +1127,7 @@ func clear_primary_action() -> void:
 func pin_report_action(source: Button) -> void:
 	host.report_replay.theme_type_variation=""
 	primary_action.text=source.text
+	primary_action.icon=source.icon
 	primary_action.tooltip_text=source.tooltip_text
 	primary_action.custom_minimum_size=source.custom_minimum_size
 	primary_action.pressed.connect(source.pressed.emit)
@@ -1264,6 +1270,7 @@ func open_report() -> void:
 				if opening.length()<=240: report_lead=first[0]
 	skip_lead()
 	host.report_panel.show()
+	cover_floor()
 	layout_panel(host.report_panel)
 	if is_instance_valid(host.floor_signals.notice): host.floor_signals.notice.hide()
 	host.hud.sync()
@@ -1272,6 +1279,18 @@ func open_report() -> void:
 	reset_report_scroll.call_deferred()
 	if not tab_buttons.is_empty() and not get_tree().process_frame.is_connected(focus_ledger):
 		get_tree().process_frame.connect(focus_ledger,CONNECT_ONE_SHOT)
+
+func cover_floor() -> void:
+	if backdrop==null:
+		backdrop=ColorRect.new()
+		backdrop.name="LessonBackdrop"
+		backdrop.color=UiTheme.SAND
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		host.ui.add_child(backdrop)
+	backdrop.visible=lesson and host.report_panel.visible
+	if not backdrop.visible: return
+	host.ui.move_child(backdrop,-1) # above every part of the floor, just under the page
+	host.ui.move_child(host.report_panel,-1)
 
 func focus_ledger() -> void:
 	if tab_buttons.is_empty(): return
@@ -1418,7 +1437,9 @@ func visibility_changed(panel: PanelContainer) -> void:
 		layout_panel(panel)
 		focus_panel.call_deferred(panel,true)
 	else:
-		if panel==host.report_panel and other_floor and host.hud!=null: host.hud.sync()
+		if panel==host.report_panel:
+			if backdrop!=null: cover_floor()
+			if other_floor and host.hud!=null: host.hud.sync()
 		restore_floor_focus.call_deferred()
 
 func loop_focus(panel: PanelContainer, enter: bool) -> void:

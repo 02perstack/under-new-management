@@ -645,6 +645,7 @@ func _unhandled_key_input(event) -> void:
 		else: main.placement_tool.begin_paste(main.clipboard)
 		main.queue_redraw()
 		return
+	if main.session_panels.lesson and main.report_panel.visible and pressed!=KEY_ESCAPE: return # T-021: a lesson covers the floor
 	var key: int=pressed
 	for action in main.shell.SHORTCUTS:
 		if action!="floor" and key==main.shell.shortcut(action):

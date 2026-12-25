@@ -491,20 +491,20 @@
 					"id": "stop_escalate",
 					"level": 2,
 					"label": {
-						"en": "Stop the bypass, restore the guard, record the margin lost and escalate the capacity limit",
-						"es": "Parar el bypass, reponer la protección, registrar el margen perdido y escalar el límite de capacidad"
+						"en": "Stop the bypass, restore the guard and take the capacity limit higher up",
+						"es": "Parar el bypass, reponer la protección y llevar arriba el límite de capacidad"
 					},
 					"why": {
-						"en": "Service was met by an unauthorised change while a control was missing. The limit needs a decision above the shift.",
-						"es": "El servicio se cumplió con un cambio no autorizado mientras faltaba un control. El límite necesita una decisión por encima del turno."
+						"en": "Service was met by an unauthorised change while a control was missing. The limit needs a decision above the shift. Record the margin that was lost.",
+						"es": "El servicio se cumplió con un cambio no autorizado mientras faltaba un control. El límite necesita una decisión por encima del turno. Registra el margen perdido."
 					}
 				},
 				{
 					"id": "log_keep",
 					"level": 1,
 					"label": {
-						"en": "Keep the bypass for now but log it",
-						"es": "Mantener el bypass por ahora pero registrarlo"
+						"en": "Keep the bypass for now, but log it and tell the next shift about it",
+						"es": "Mantener el bypass por ahora, pero registrarlo y avisar al turno siguiente"
 					},
 					"why": {
 						"en": "Logging helps, but the control is still missing and nobody with authority has accepted the risk.",

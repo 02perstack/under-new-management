@@ -7,6 +7,7 @@
   "method_name": "Theory of Constraints",
   "title": "The faster machine that shipped nothing extra",
   "situation": "Three machines run in line: Cutting (4 min per unit), Assembly (8) and Inspection (5). The 420-minute shift should ship 70 units to meet demand but ships 52. Cutting is the newest and fastest machine, parts pile up beside Assembly, and the operators want a second Cutting machine for $1,800.",
+  "chart": {"title": "Minutes for one unit", "labels": ["Cutting", "Assembly", "Inspection"], "values": [4, 8, 5]},
   "questions": [
    {
     "criterion": "Prediction",
@@ -102,6 +103,7 @@
   "method_name": "Value Stream Mapping",
   "title": "Six days for an order that takes under an hour",
   "situation": "A kit of 10 control modules takes 6 working days (2,880 minutes at 480 a day) from order to ship. Adding up the hands-on time at every step gives 54 minutes. Management says: make everyone work faster.",
+  "chart": {"title": "Minutes from order to dispatch", "labels": ["The whole order", "Hands-on work"], "values": [2880, 54]},
   "questions": [
    {
     "criterion": "Prediction",
@@ -196,11 +198,12 @@
   "method": "tpm",
   "method_name": "Total Productive Maintenance",
   "title": "The press that stops a little, all day",
-  "situation": "A press is planned for 420 minutes a shift but runs 357: 63 minutes lost, 45 to two breakdowns and 18 to minor jams. Two maintenance technicians have a three-day backlog. Operators say: it is a maintenance problem, not ours.",
+  "situation": "A press is planned for 420 minutes a shift but runs 357: 63 minutes lost, 45 to two breakdowns and 18 to minor jams. Two maintenance technicians have a three-day backlog. Operators say: it is a maintenance problem, not ours. The site rule for every hand on the press: stop it, lock it off and check that it cannot start.",
+  "chart": {"title": "Minutes in one shift of 420", "labels": ["Running", "Breakdowns", "Minor jams"], "values": [357, 45, 18]},
   "questions": [
    {
     "criterion": "Prediction",
-    "prompt": "If operators spend 10 minutes at start of shift cleaning and inspecting the press, what do you predict over several weeks?",
+    "prompt": "If operators spend 10 minutes at the start of each shift cleaning and inspecting the press, stopped and locked off, what do you predict over several weeks?",
     "options": [
      {
       "score": 2,
@@ -251,13 +254,13 @@
      },
      {
       "score": 0,
-      "text": "Run it until it fails and repair it then, to keep the run time as high as possible.",
-      "why": "That is exactly the pattern producing two breakdowns a shift."
+      "text": "Operators clean and lubricate the press while it runs, so that the care costs no run time.",
+      "why": "Never on a running press: hands, rags and tools near moving parts can be caught. Stop it, lock it off and check that it cannot start. The minutes are part of the job."
      },
      {
       "score": 2,
-      "text": "Operators do the routine care to a written standard; technicians do the skilled work.",
-      "why": "Cleaning, lubrication and tightening to a written standard go to those at the machine, and skilled time goes where it is needed."
+      "text": "Operators do the routine care to a written standard that starts with lock-off; technicians do the skilled work.",
+      "why": "Cleaning, lubrication and tightening go to those at the machine, trained for it. Step one of the standard is stop, lock off and check that it cannot start. Skilled time goes where it is needed."
      }
     ]
    },
@@ -292,6 +295,7 @@
   "method_name": "DMAIC",
   "title": "The defect rate that fell, and the one that came back",
   "situation": "A weld station made 20 defects in 200 parts last month (10%): 2 in 100 of part A and 18 in 100 of part B. A new fixture is fitted. This month: 8 defects in 200 parts (4%), but the mix was 170 of part A and 30 of part B. The manager wants the saving banked.",
+  "chart": {"title": "Parts made", "labels": ["Last month: part A", "Last month: part B", "This month: part A", "This month: part B"], "values": [100, 100, 170, 30]},
   "questions": [
    {
     "criterion": "Prediction",
@@ -387,6 +391,7 @@
   "method_name": "A3 problem solving",
   "title": "The late-kit meeting that ended with a purchase request",
   "situation": "Only 62% of line kits reach assembly on time against a 95% goal. The planner proposes buying two weeks of stock of every part ($2,400). Nobody has looked at the late kits themselves.",
+  "chart": {"title": "Kits on time, per cent", "labels": ["Now"], "values": [62], "line": {"name": "Goal", "at": 95}},
   "questions": [
    {
     "criterion": "Prediction",
@@ -425,14 +430,14 @@
      },
      {
       "score": 2,
-      "text": "Trace the 14 late kits and see which parts each one was missing.",
-      "why": "Going to the evidence narrows the problem from everything to three bins: 11 lack the same three fasteners, whose bins have no reorder point."
+      "text": "Trace each late kit and see which parts it was missing.",
+      "why": "Going to the evidence narrows the problem from every part to the few that were really missing."
      }
     ]
    },
    {
     "criterion": "Trade-off",
-    "prompt": "Which countermeasure goes on the page?",
+    "prompt": "The trace is done: 11 of the 14 late kits lacked the same three fasteners, and their three bins have no reorder point. Which countermeasure goes on the page?",
     "options": [
      {
       "score": 1,
@@ -482,6 +487,7 @@
   "method_name": "8D problem solving",
   "title": "The customer whose line stopped because of our parts",
   "situation": "A customer returns 12 of 300 housings with a cracked boss and says its assembly line is stopping. All 12 came from lot L-418, cast on the night shift when the die temperature setpoint was changed; 600 pieces from other lots had no cracks.",
+  "chart": {"title": "Cracked housings", "labels": ["Lot L-418", "Other lots"], "values": [12, 0]},
   "questions": [
    {
     "criterion": "Prediction",
@@ -576,7 +582,8 @@
   "method": "pdca",
   "method_name": "PDCA",
   "title": "The label change that 'seemed to help'",
-  "situation": "A label printer misreads 20 in 200 packs (10%). Someone proposes a new label template with a scan check at the pack bench and wants to run it for a week and see.",
+  "situation": "A label printer misreads 20 in 200 packs (10%). Someone proposes a new label template with a scan check at the pack bench and wants to run it for a week and see. This shop has a rule for trials: a result counts only when it is more than three standard errors from today's rate. A standard error is how far a sample usually strays by chance alone. For 200 packs at 10% it is 2.1 points, so the limit is 10 - 6.4 = 3.6%. Two standard errors would be an easier test, with a limit of 5.8%. Choose the test before the trial, never after it.",
+  "chart": {"title": "Misread packs in 200", "labels": ["Before the trial"], "values": [20], "line": {"name": "Limit", "at": 7.3}},
   "questions": [
    {
     "criterion": "Prediction",
@@ -595,7 +602,7 @@
      {
       "score": 2,
       "text": "A locked prediction: 3% or less over 200 packs.",
-      "why": "Against a baseline of 20/200, a result below the 3.6% noise limit can be told apart from luck. 'Below 10%' could happen by chance."
+      "why": "3% is below the 3.6% limit, so by the shop's own rule it would count. 'Below 10%' could easily happen by chance."
      }
     ]
    },
@@ -606,7 +613,7 @@
      {
       "score": 1,
       "text": "It worked: the misread rate more than halved, from 10% to 4%.",
-      "why": "Better, yes, but 4% is above the 3.6% limit, so it could be chance."
+      "why": "Better, yes, and promising. But 4% is above the 3.6% limit that was set before the trial, so by the shop's rule it is not shown yet."
      },
      {
       "score": 0,
@@ -616,7 +623,7 @@
      {
       "score": 2,
       "text": "The prediction was missed, so the gain is not shown by this trial.",
-      "why": "Right: read the result against the locked prediction and the noise. 4% is above the 3.6% limit, so it could be chance."
+      "why": "Right: read the result against the prediction and the limit you locked. 4% is about 2.8 standard errors below 10%: a real hint, but short of the three this shop asks for. Not shown is not the same as no gain, so a larger trial is worth its cost."
      }
     ]
    },
@@ -672,6 +679,7 @@
   "method_name": "Hoshin Kanri",
   "title": "Seventy to ninety: whose job is it?",
   "situation": "The owner wants on-time delivery up from 70% to 90% this quarter without hurting quality or safety. Operations asks for 40 qualified person-hours to do it, Quality asks for 30, and the shared pool holds 60.",
+  "chart": {"title": "Person-hours", "labels": ["Operations asks", "Quality asks", "The shared pool"], "values": [40, 30, 60]},
   "questions": [
    {
     "criterion": "Prediction",

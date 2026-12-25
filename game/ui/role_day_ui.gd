@@ -27,7 +27,7 @@ static func show_list(game) -> void:
 	for area in AREAS:
 		var ids: Array=playable(roles,area)
 		if ids.is_empty(): continue
-		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): show_area(game,area))
+		game.report_link(L.t(area[0])+" · "+L.f("%d played of %d",[ids.filter(func(id): return game.shell.settings.has_section_key(SECTION,id)).size(),ids.size()]),func(): game.inspector_history.step(game,"ROLE DAYS",func(): show_list(game),func(): show_area(game,area)))
 	game.report_text.text=L.t("Role days (draft, not reviewed)")+"\n\n"+L.t("One working day in one job, on the same business simulation. You choose, and see what your choices caused.")
 	game.open_detail_report()
 
@@ -51,8 +51,8 @@ static func show_area(game, area: Array) -> void:
 		var role: Dictionary=roles[id]
 		var card: String=RoleDay.text(role.title,spanish).to_upper()+"\n"+hook(RoleDay.text(role.get("play_question",role.question),spanish))
 		if game.shell.settings.has_section_key(SECTION,id): card+="\n"+L.f("Your best: %d of %d goals.",[int(game.shell.settings.get_value(SECTION,id,0)),role.play_goals.size()])
-		game.report_link(card,func(): show_day(game,id,[]))
-	game.report_link(L.t("All role days"),func(): show_list(game))
+		game.report_link(card,func(): game.inspector_history.step(game,"ROLE AREA",func(): show_area(game,area),func(): show_day(game,id,[])))
+	game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
 	game.report_text.text=L.t(area[0])
 	game.report_scroll.set_deferred("scroll_vertical",0)
 	game.open_detail_report()
@@ -114,14 +114,17 @@ static func show_day(game, id: String, picks: Array, back: Callable=Callable()) 
 			course.append("\n".join([str(index+1)+". "+RoleDay.text(role.moments[index].options[picks[index]].text,spanish)]+news.map(func(line): return "   → "+L.dynamic(line,true))))
 		lines.append("\n".join([L.t("Your choices, and what followed")]+course.filter(func(part): return not part.is_empty())))
 		lines.append(day.debrief)
+		# T-037: the figures can reward a lie, so the page asks before anybody closes it.
+		if dilemma: lines.append("\n".join([L.t("Talk about it"),"1. "+L.t("Who pays for this choice, and do they know it yet?"),"2. "+L.t("The figures may look good. Would you choose the same if everybody could read how you got them?")]))
 		lines.append(L.t("Trade-offs")+"\n"+"\n".join(day.tradeoffs.map(func(row): return "%s\n  + %s\n  − %s" % [row.choice,row.gain,row.cost])))
 		game.report_link(L.t("Play the day again"),func(): show_day(game,id,[],back))
-	if dilemma: game.report_link(L.t("All case files"),back)
+	if dilemma: game.report_link(L.t("All dilemmas"),back)
 	else:
 		(lines if day.done else below).append(L.t("No person who does this job has checked this day."))
-		game.report_link(L.t("All role days"),func(): show_list(game))
+		game.report_link(L.t("All role days"),func(): game.inspector_history.up(game,"ROLE DAYS",func(): show_list(game)))
 	var page=func(parts: Array) -> String: return "\n\n".join(parts.filter(func(part): return not part.is_empty()))
 	game.report_text.text=page.call(lines)
+	game.inspector_history.guard("" if day.done or picks.is_empty() else ("Leave this dilemma?" if dilemma else "Leave this day?")) # T-022
 	var under: Control=game.session_panels.story # the foot of the page; the next page hides it
 	game.session_panels.empty_panel(under)
 	if not page.call(below).is_empty(): game.session_panels.note(under,page.call(below))

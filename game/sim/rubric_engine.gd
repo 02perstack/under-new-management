@@ -13,6 +13,8 @@ extends RefCounted
 ## A rubric whose outcomes are not all assessed shows pending, not a total (as run_rubric.gd does for runs).
 const Text=preload("res://game/sim/module_text.gd")
 const MAX_ATTEMPTS=60
+## T-056: one scale for every lesson, whatever the goal: the lowest level, the ones between and the highest.
+const SCALE=[{"en":"Not yet","es":"Aún no"},{"en":"Partly","es":"Parcial"},{"en":"Secure","es":"Seguro"}]
 const OPS=["eq","neq","gt","gte","lt","lte","in"]
 
 static func new_book() -> Dictionary:
@@ -231,6 +233,7 @@ static func rubric_issue(module: Dictionary) -> String:
 			var l: Dictionary=levels[i]
 			if int(l.get("level",-1))!=i: return "rubric: outcome %s levels must run 0, 1, 2 ... in order" % id
 			if not Text.has_english(l.get("name","")) or not Text.has_english(l.get("descriptor","")): return "rubric: outcome %s level %d needs a name and descriptor" % [id,i]
+			if l.name!=SCALE[0 if i==0 else (2 if i==levels.size()-1 else 1)]: return "rubric: outcome %s level %d must be called %s" % [id,i,SCALE[0 if i==0 else (2 if i==levels.size()-1 else 1)].en]
 			if i==0:
 				if l.has("when"): return "rubric: outcome %s level 0 is the default and takes no condition" % id
 				continue
