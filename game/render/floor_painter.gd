@@ -550,8 +550,8 @@ func draw_receiving_and_docks(walls: Array, wall_focus) -> void:
 	plate_requests.clear()
 	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
 	var clear: float=0.0 if main.floor_3d.on else 1.0
-	diamond(receiving,Color(Color("737853"),clear),FLOOR_GOLD)
-	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
+	diamond(receiving,Color(Color("737853"),0.0 if RealArt.on else clear),FLOOR_GOLD)
+	if not RealArt.stock(main,receiving,main.zoom,main.model.s.get("supply",{}).get("stock",[]).reduce(func(sum,n): return sum+int(n),0)): draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
 	var dock_size: int=maxi(11+floor_text_extra(),main.hud.figure_body)
 	var receiving_text: String=L.t("Receiving").to_upper()
 	var dock_width=main.font.get_string_size(receiving_text,HORIZONTAL_ALIGNMENT_LEFT,-1,dock_size).x
@@ -682,7 +682,7 @@ func draw_floor_objects() -> void:
 				if solid and obj.index==main.selected_station: diamond(main.floor_camera.iso(Vector2(tile)),Color(FLOOR_GOLD,0.18),FLOOR_GOLD)
 				if not solid: diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
 				if not st.has("shape") and not solid: machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
-			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
+			if not RealArt.on or main.build_mode or obj.index==main.selected_station: diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
 			if not solid: SectorArt.draw_mat(main,main.model,st,main.zoom)
 			if st.has("shape"):
 				# HC-11: the catalogue sprite fills the whole box, so a shaped machine is built from its own tiles.
@@ -1139,8 +1139,8 @@ func machine_state(index: int) -> String:
 
 
 func draw_station_status(point: Vector2, activity: String, state: String="") -> void:
-	var radius: float=5.0*main.zoom
-	Batched.circle(main,point,radius+2.0*main.zoom,LABEL_INK)
+	var radius: float=(3.4 if RealArt.on else 5.0)*main.zoom
+	Batched.circle(main,point,radius+(1.2 if RealArt.on else 2.0)*main.zoom,LABEL_INK)
 	var diagonal=Vector2.ONE*radius*0.65
 	if state=="failed":
 		Batched.circle(main,point,radius+0.6*main.zoom,NOTICE_RED)

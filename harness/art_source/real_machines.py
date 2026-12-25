@@ -420,6 +420,7 @@ def stack(k, layers):
         for x in (-.585, .575): [k.box(x, y, .146, x + .010, y + .05, z, 'card', 0) for y in (-.485, .435)]
 
 
+def stack0(k): pallet(k, -.60, -.50)   # nothing left on it
 def stack1(k): stack(k, 1)
 def stack2(k): stack(k, 2)
 def stack3(k): stack(k, 3)
@@ -489,6 +490,31 @@ def work4(k):
     """Packed: labelled cartons, taped and strapped."""
     k = dolly(k); cartons(k, -.45, -.33, 0, .90, .66, .24, 3, 2, 11); cartons(k, -.45, -.33, .24, .60, .66, .24, 2, 2, 12)
     k.box(-.158, -.334, -.01, -.142, .334, .482, 'strap', .001)
+
+
+def van0(k):
+    """Box-bodied delivery van that heads for +x: cab, glass, wheels, lamps, roller door, load bed rail."""
+    z = .34; k.box(-2.1, -.62, z, 1.95, .62, z + .14, 'dark', .02); k.box(-2.12, -.88, z + .14, .72, .88, 2.32, 'white', .03)
+    for x, X in ((-2.14, -2.08), (.68, .74)): k.box(x, -.90, z + .12, X, .90, 2.34, 'light', .012)
+    for y in (-.895, .875): k.box(-2.12, y, z + .12, .72, y + .02, z + .20, 'light', .004); k.box(-2.12, y, 2.26, .72, y + .02, 2.34, 'light', .004)
+    k.on('left', -2.14, 0, 0).box(-.78, z + .20, 0, .78, 2.22, .02, 'steel', .004); [k.on('left', -2.14, 0, 0).box(-.77, z + .24 + i * .105, .02, .77, z + .33 + i * .105, .032, 'light', .008) for i in range(18)]; k.on('left', -2.14, 0, 0).box(-.10, z + .30, .03, .10, z + .34, .07, 'dark', .006)
+    # cab: side outline from the box to the bumper, with its glass set in
+    side = [(.76, z + .02), (1.98, z + .02), (2.06, z + .14), (2.06, .86), (1.98, 1.02), (1.66, 1.14), (1.30, 1.98), (1.18, 2.06), (.76, 2.06)]; f = k.on('front', 0, .80, 0); f.slab(side, 0, 1.60, 'blue', .05)
+    glass = [(.92, 1.20), (1.56, 1.20), (1.26, 1.90), (.92, 1.90)]
+    for y in (-.803, .797): k.on('front', 0, y + .006, 0).slab(glass, 0, .008, 'screen', .012)
+    k.on('front', 0, .70, 0).slab([(1.675, 1.165), (1.700, 1.175), (1.345, 1.955), (1.320, 1.945)], 0, 1.40, 'screen', .008)
+    d = k.on('front', 0, -.80, 0); d.tube([(.86, z + .22, .002), (.86, 1.96, .002), (1.27, 1.96, .002), (1.62, 1.16, .002), (1.60, .74, .002), (1.42, z + .30, .002), (.86, z + .22, .002)], .005, 'black', False); d.box(.92, 1.02, 0, 1.08, 1.06, .022, 'black', .006)
+    for y, s in ((-.80, -1), (.80, 1)): k.box(1.46, y + (s * .02 if s > 0 else -.20), 1.16, 1.54, y + (.20 if s > 0 else -.02), 1.50, 'black', .02)
+    r = k.on('right', 2.06, 0, 0); r.box(-.78, z, -.04, .78, z + .24, .05, 'dark', .03); r.box(-.42, .66, -.01, .42, .82, .012, 'black', .01); [r.box(-.40, .675 + .034 * i, .01, .40, .69 + .034 * i, .02, 'light', .002) for i in range(4)]; r.box(-.22, z + .06, .05, .22, z + .16, .056, 'white', .002); r.text('UNM 001', 0, z + .11, .09, 'black', .058)
+    for y in (-.60, .60): r.box(y - .15, .66, -.02, y + .15, .84, .014, 'bright', .02); r.cyl((y, .75, .012), (y, .75, .020), .062, 'white'); r.box(y - .13, z + .06, .045, y + .13, z + .12, .058, 'tape', .006)
+    for x in (1.42, -1.35):
+        for y, s in ((-.74, -1), (.74, 1)):
+            k.cyl((x, y - .11, .345), (x, y + .11, .345), .345, 'rubber', bevel=.04, n=56); k.cyl((x, y + s * .085, .345), (x, y + s * .114, .345), .215, 'light', bevel=.01); k.cyl((x, y + s * .11, .345), (x, y + s * .125, .345), .075, 'dark')
+            [k.cyl((x + .13 * math.cos(q), y + s * .112, .345 + .13 * math.sin(q)), (x + .13 * math.cos(q), y + s * .124, .345 + .13 * math.sin(q)), .013, 'steel', n=6) for q in [math.tau * i / 6 for i in range(6)]]
+            k.on('front', x, y + (-.115 if s < 0 else .13), 0).slab([(.44 * math.cos(math.radians(q)), .36 + .42 * math.sin(math.radians(q))) for q in range(0, 181, 12)] + [(.37 * math.cos(math.radians(q)), .35 + .37 * math.sin(math.radians(q))) for q in range(180, -1, -12)], 0, .02, 'black', .002)
+    # what is painted on the box
+    p = k.on('front', -.70, -.88, 0); p.box(-1.40, 1.16, 0, 1.40, 1.30, .002, 'orange', 0); p.box(-1.40, 1.34, 0, 1.40, 1.38, .002, 'dark', 0); p.text('DISTRICT FREIGHT', 0, 1.72, .27, 'dark', .002); p.box(-.62, z + .24, 0, .62, z + .30, .03, 'steel', .004)
+    k.box(.10, -.60, 2.32, .50, -.20, 2.42, 'light', .02); [k.box(1.0 + .0, y - .05, 2.05, 1.08, y + .05, 2.085, 'yellow', .01) for y in (-.5, .5)]
 
 
 def litter0(k): k.swarf(-.11, -.08, .11, .08, .001, 60, 21)
@@ -577,6 +603,6 @@ def w70(k, t):
     z, read = (0, '48.02') if t is None else ((.10, '58.41'), (-.02, '47.96'), (-.105, '39.98'), (-.075, '42.01'))[t]; k = k.shift(0, 0, z)
     k.box(.045, .035, 1.10, .115, .085, 1.19, 'dark', .006); q = k.on('front', .08, .035, 1.145); q.box(-.028, -.012, 0, .028, .026, .003, 'screen', 0); q.text(read, 0, .008, .017, 'go', .0036); [q.button(x, -.03, 'yellow', .005) for x in (-.018, .0, .018)]; k.box(-.05, .04, 1.105, .046, .055, 1.122, 'bright', .002); k.slab([(-.05, .04), (-.085, .047), (-.05, .055)], 1.105, 1.112, 'brass', .001)
 
-MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 'stack', 'work', 'litter') and name[-1].isdigit()}
+MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 'stack', 'work', 'litter', 'van') and name[-1].isdigit()}
 WORK = {'m' + name[1:]: f for name, f in globals().items() if name[0] == 'w' and name[1:].isdigit()}   # what moves: f(kit, step 0 to 3, None at rest)
 STEPS = {'m40': 3}

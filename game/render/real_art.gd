@@ -77,6 +77,10 @@ static func batch_stage(job: Dictionary) -> int:
 static func batch(canvas: CanvasItem, point: Vector2, zoom: float, job: Dictionary, size: float=1.0) -> bool:
 	return machine(canvas,"work%d" % batch_stage(job),0,point-Vector2(0,15.5)*zoom*size,Vector2i.ONE,Vector2i.ONE,zoom*size)
 
+## The pallet at receiving is as full as the store: empty, or one layer of cartons for every six units of material.
+static func stock(canvas: CanvasItem, point: Vector2, zoom: float, units: int) -> bool:
+	return machine(canvas,"stack%d" % clampi(ceili(units/6.0),0,4),0,point-Vector2(0,15.5)*zoom,Vector2i.ONE,Vector2i.ONE,zoom)
+
 ## Places for up to four batches on one tile, back to front.
 const SPOTS=[Vector2(0,-8),Vector2(-15,0),Vector2(15,0),Vector2(0,8)]
 
