@@ -25,13 +25,21 @@ static func card(p: Dictionary) -> String:
 ## The card plus every recorded step, so the starting point and the measured result stay readable.
 static func detail(p: Dictionary) -> String:
 	var text: String=card(p)
-	for entry in p.steps:
+	for index in p.steps.size():
+		var entry: Dictionary=p.steps[index]
+		var asked: Dictionary={} # the step's own fields, as the form showed them
+		for field in fields(p.merged({"steps":p.steps.slice(0,index)},true),int(entry.minute)): asked[field[0]]=field
 		var parts: Array[String]=[]
 		for key in entry.data:
-			var value: String=R.method("standard").measured_text(R.txt(R.step_data(p,"baseline"),"kind"),entry.data[key]) if p.method=="standard" and key=="measured" else shown(entry.data[key])
-			parts.append("%s: %s" % [str(key).replace("_"," "),value])
+			var field: Array=asked.get(key,["","",""])
+			var value: String=R.method("standard").measured_text(R.txt(R.step_data(p,"baseline"),"kind"),entry.data[key]) if p.method=="standard" and key=="measured" else (L.t(choice_text(entry.data[key])) if field[2]=="choice" else shown(entry.data[key]))
+			# without the label's hint on how to type the value
+			parts.append("%s: %s" % [L.dynamic(field[1] if field[1]!="" else str(key).replace("_"," ")).get_slice(":",0).get_slice(" (",0),value])
 		text+=L.f("\n\n%s (minute %d)\n%s",[L.t(str(entry.step)),int(entry.minute),"\n".join(parts)])
 	return text
+
+static func choice_text(value) -> String:
+	return ("yes" if value else "no") if value is bool else str(value).replace("_"," ")
 
 static func shown(value) -> String:
 	if value is float and value==floorf(value): return str(int(value))
@@ -101,7 +109,7 @@ static func parse(kind: String, text: String):
 
 static func add_label(main, text: String) -> void:
 	var label:=Label.new()
-	label.text=text
+	label.text=L.dynamic(text) # some labels name what the player typed
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	main.report_links.add_child(label)
 
@@ -121,7 +129,7 @@ static func add_choice(main, key: String, label: String, choices: Array) -> Opti
 	pick.accessibility_name=label
 	pick.add_item("Choose…")
 	for value in choices:
-		pick.add_item(("yes" if value else "no") if value is bool else str(value).replace("_"," "))
+		pick.add_item(choice_text(value))
 		pick.set_item_metadata(pick.item_count-1,value)
 	main.report_links.add_child(pick)
 	return pick
@@ -136,7 +144,7 @@ static func show(dialogs, main) -> void:
 			show(dialogs,main))
 	var list: Array=main.model.s.get(R.KEY,[])
 	for id in list.size():
-		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.t(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
+		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.dynamic(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
 	main.report_text.text="\n\n".join(lines(main.model))
 	dialogs.open_detail_report()
 

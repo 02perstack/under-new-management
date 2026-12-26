@@ -104,7 +104,7 @@ func refresh_list() -> void:
 	var group=category.get_item_metadata(category.selected)
 	for issue in findings:
 		if group!=null and issue.group!=group: continue
-		var label="%s · %s · %s" % ["Blocker" if issue.blocking else "Review",issue.group,issue.text]
+		var label=L.dynamic("%s · %s · %s" % ["Blocker" if issue.blocking else "Review",issue.group,issue.text])
 		list.add_item(label)
 		list.set_item_tooltip(list.item_count-1,label)
 		list.set_item_metadata(list.item_count-1,issue)

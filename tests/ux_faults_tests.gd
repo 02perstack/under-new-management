@@ -145,6 +145,23 @@ func dialogs(game) -> void:
 		dialog.hide()
 		dialog.queue_free()
 		await settle()
+	# G-222: the longest page, in Spanish and in the small window.
+	var designer: Node=root.find_child("SiteEditor",true,false)
+	Localization.select_locale("es")
+	root.size=Vector2i(960,600)
+	await settle(8)
+	for kind in ["links","stations"]:
+		designer.open_equipment_editor(kind)
+		await settle(8)
+		var page: ConfirmationDialog=designer.get_children().filter(func(node): return node is ConfirmationDialog and node.visible).back()
+		var room: Vector2=root.get_visible_rect().size
+		check(page.position.y>=0 and page.position.y+page.size.y<=room.y and page.position.x+page.size.x<=room.x,"960x600, Spanish: %s fits, %s %s in %s" % [kind,page.position,page.size,room])
+		page.hide()
+		page.queue_free()
+		await settle()
+	Localization.select_locale("en")
+	root.size=Vector2i(1440,900)
+	await settle(8)
 	var setup=shown_dialog("Site designer")
 	if setup!=null:
 		setup.hide()

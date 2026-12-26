@@ -56,7 +56,7 @@ func setup(host, scenario: Dictionary, floor_plan, button: Control) -> void:
 		var kinds=["Cutting","Assembly","Inspection"]
 		var kind=machine.get("kind")
 		var machine_name: String=str(machine.get("name",kinds[int(kind)] if Units.whole(kind,0,2) else "Machine"))
-		stations.append("%d · %s (%s, %s)" % [index+1,machine_name,machine.get("x","?"),machine.get("y","?")])
+		stations.append("%d · %s (%s, %s)" % [index+1,L.t(machine_name),str(machine.get("x","?")).trim_suffix(".0"),str(machine.get("y","?")).trim_suffix(".0")])
 	title="Safety incident schedule"
 	ok_button_text="Apply incidents"
 	dialog_hide_on_ok=false
@@ -144,7 +144,7 @@ func refresh_schedule() -> void:
 	indices.sort_custom(func(a,b): return a<b if entries[a].minute==entries[b].minute else entries[a].minute<entries[b].minute)
 	for index in indices:
 		var record: Dictionary=entries[index]
-		var label="%03dm · %s · %s · %dm to verify" % [record.minute,record.hazard,stations[int(record.station)],record.control_minutes]
+		var label=L.f("%03dm · %s · %s · %dm to verify",[record.minute,L.t(record.hazard),stations[int(record.station)],record.control_minutes])
 		schedule.add_item(label)
 		schedule.set_item_metadata(schedule.item_count-1,index)
 		schedule.set_item_tooltip(schedule.item_count-1,label)
