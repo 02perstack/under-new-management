@@ -3,6 +3,7 @@ extends Container
 ## diamond, so the keyboard and a screen reader reach it; this container draws what stands there behind them.
 ## It answers the few questions the floor's drawing code asks of a running shift (site_width, floor_has, s.site).
 signal pointed(cell: Vector2i, point: Vector2, phase: String)
+signal played(minute: int)
 
 const MachineArt=preload("res://game/render/machine_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
@@ -36,6 +37,13 @@ var shift=Vector2i.ZERO
 var underlay_drawing: Callable
 ## Set while the building's outline is worked out: a wall inside it is drawn as a block, not as a hole with a rim.
 var inner_as_floor: bool=false
+## A tested shift: its minutes as recorded, the one shown now, and what the floor shows about it afterwards.
+var frames: Array=[]
+var minute: float=0.0
+var pace: float=0.0
+var layer: String=""
+var walked: Dictionary={}
+var notes: Dictionary={}
 var geometry=FloorGeometry.new()
 var walls=WallView.new()
 
@@ -64,6 +72,8 @@ func cell_at(point: Vector2) -> Vector2i:
 
 func _get_minimum_size() -> Vector2:
 	return Vector2((columns+rows)*HALF.x,(columns+rows)*HALF.y+HEADROOM+FOOTROOM)*zoom
+
+func _ready() -> void: set_process(false)
 
 func _notification(what: int) -> void:
 	if what!=NOTIFICATION_SORT_CHILDREN: return
@@ -163,6 +173,36 @@ func show_plan(plan: Dictionary, zone_tiles: Dictionary, structure_tiles: Dictio
 	structure=structure_tiles
 	queue_redraw()
 
+## Plays the recorded minutes in 4 to 12 seconds; at rest it shows the last one.
+func play(film: Array, still: bool=false) -> void:
+	frames=film
+	minute=float(film.size()-1) if still else 0.0
+	pace=0.0 if still or film.size()<2 else (film.size()-1)/clampf(film.size()/18.0,4.0,12.0)
+	set_process(pace>0.0)
+	queue_redraw()
+	played.emit(int(minute))
+
+func stop_play() -> void:
+	frames=[]
+	layer=""
+	set_process(false)
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if frames.is_empty(): return
+	minute=minf(minute+delta*pace,frames.size()-1.0)
+	if minute>=frames.size()-1.0:
+		pace=0.0
+		set_process(false)
+	queue_redraw()
+	played.emit(int(minute))
+
+## Where a person is on the plan: at their start, or walking along in the film.
+func crew_at(index: int) -> Vector2:
+	if frames.is_empty() or index>=frames[0].crew.size(): return Vector2(corner(draft.workers[index]))
+	var now: int=int(minute)
+	return frames[now].crew[index][0].lerp(frames[mini(now+1,frames.size()-1)].crew[index][0],minute-now)
+
 func diamond(cell: Vector2, fill: Color, edge: Color=Color.TRANSPARENT, line: float=2.0) -> void:
 	var at: Vector2=iso(cell)
 	var corners=PackedVector2Array([at-Vector2(0,HALF.y)*zoom,at+Vector2(HALF.x,0)*zoom,at+Vector2(0,HALF.y)*zoom,at-Vector2(HALF.x,0)*zoom])
@@ -179,12 +219,12 @@ func block(cell: Vector2, height: float, share: float, face: Color, top: Color) 
 	draw_colored_polygon(PackedVector2Array([at+Vector2(0,-side.y)+up,at+Vector2(side.x,0)+up,at+Vector2(0,side.y)+up,at+Vector2(-side.x,0)+up]),top)
 
 ## A name on a small plate, centred on a point.
-func plate(at: Vector2, words: String) -> void:
+func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM) -> void:
 	var font: Font=get_theme_default_font()
 	var size: int=roundi(get_theme_default_font_size()*0.8)
 	var wide: float=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 	var box=Rect2(at-Vector2(wide/2.0+5.0,size*0.7),Vector2(wide+10.0,size*1.35))
-	draw_style_box(UiTheme.panel_style(UiTheme.CREAM,4,Color.TRANSPARENT,1,0),box)
+	draw_style_box(UiTheme.panel_style(fill,4,Color.TRANSPARENT,1,0),box)
 	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 
 func station_name(item: Dictionary) -> String:
@@ -203,6 +243,9 @@ func _draw() -> void:
 		for y in int(region.bounds[3]):
 			for x in int(region.bounds[2]): diamond(Vector2(int(region.bounds[0])+x,int(region.bounds[1])+y),Color("8f8a76",0.5))
 	for cell in zones: diamond(cell,Color(ZONE_TINTS[zones[cell]],0.42),ZONE_TINTS[zones[cell]].darkened(0.25),1.0)
+	if layer=="walking" and not walked.is_empty():
+		var most: float=walked.values().max()
+		for cell in walked: diamond(cell,Color("e8743b",0.12+0.68*walked[cell]/most))
 	for index in get_child_count():
 		if get_child(index).text not in ["S","H","A","U"]: continue
 		var size: int=roundi(get_theme_default_font_size()*0.9)
@@ -231,10 +274,15 @@ func draw_items() -> void:
 			var item: Dictionary=draft[kind][index]
 			var moved: bool=picked==[kind,index]
 			var at: Vector2i=corner(item)+(shift if moved else Vector2i.ZERO)
+			if kind=="workers" and not frames.is_empty():
+				var seen: Dictionary=item.duplicate()
+				if index<frames[0].crew.size(): seen.task=frames[int(minute)].crew[index][1]
+				order.append([crew_at(index).x+crew_at(index).y,kind,crew_at(index),seen,false])
+				continue
 			order.append([at.x+at.y+(size_of(item).x+size_of(item).y-2)/2.0,kind,at,item,moved])
 	order.sort_custom(func(a,b): return a[0]<b[0])
 	for entry in order:
-		var cell: Vector2i=entry[2]
+		var cell=entry[2]
 		match entry[1]:
 			"wall": block(cell,34,1.0,WallView.WALL_FACE,WallView.CAP)
 			"column": block(cell,40,0.4,Color("b0a893"),Color("d8d2c2"))
@@ -256,7 +304,9 @@ func draw_names() -> void:
 	for index in items(draft,"stations").size():
 		var item: Dictionary=draft.stations[index]
 		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
-		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),station_name(item))
+		var words: String=station_name(item)
+		if layer=="machines" and notes.has(index): words+=" · "+notes[index]
+		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if not frames.is_empty() and index in frames[int(minute)].busy else UiTheme.CREAM)
 	plate(iso(receiving_cell()),L.t("Entry"))
 	plate(iso(dispatch_cell()),L.t("Exit"))
 	if picked.size()==2 and picked[0]=="workers" and picked[1]<items(draft,"workers").size():

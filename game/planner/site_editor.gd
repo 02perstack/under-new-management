@@ -23,6 +23,8 @@ const ProductEditor=preload("res://game/planner/scenario_product_editor.gd")
 const ReceivingEditor=preload("res://game/planner/scenario_receiving_editor.gd")
 const LayoutFiles=preload("res://game/planner/scenario_planner.gd")
 const SitePlan=preload("res://game/planner/site_plan.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const TestPanel=preload("res://game/planner/layout_trial_panel.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
 const Basics=preload("res://game/planner/scenario_basics_editor.gd")
 const CaseEditor=preload("res://game/planner/scenario_case_editor.gd")
@@ -66,6 +68,8 @@ var pages: Dictionary={}
 var side: ScrollContainer
 var details: VBoxContainer
 var tools=ButtonGroup.new()
+var test_button: Button
+var test: TestPanel
 ## The next tile chosen is where the picked thing goes.
 var moving: bool=false
 var grab=Vector2i.ZERO
@@ -141,6 +145,7 @@ func brush_key() -> String:
 	return BRUSH_ORDER[brush.selected] if brush.selected<BRUSH_ORDER.size() else str(brush.get_item_metadata(brush.selected))
 
 func use_tool(key: String) -> void:
+	test.close()
 	brush.select(brush_index(key))
 	measure_start=Vector2i(-1,-1)
 	moving=false
@@ -347,10 +352,16 @@ func build_plan_grid() -> void:
 	redo_button.text="Redo edit"
 	redo_button.pressed.connect(func(): restore_draft(redo_drafts,undo_drafts,true))
 	plan_tools.add_child(redo_button)
-	source.text_changed.connect(update_draft_history)
+	source.text_changed.connect(func():
+		update_draft_history()
+		LayoutTest.keep(source.text))
 	update_draft_history()
 	dimension_summary=Label.new()
 	plan_tools.add_child(dimension_summary)
+	test_button=tool_button(plan_tools,"TestLayout","Test this layout")
+	test_button.theme_type_variation="AccentButton"
+	test_button.tooltip_text="Plays one shift of this plan on a copy and compares it with your last version."
+	test_button.pressed.connect(func(): test.start())
 	var work=HBoxContainer.new()
 	add_child(work)
 	rail=VBoxContainer.new()
@@ -379,6 +390,9 @@ func build_plan_grid() -> void:
 	panel.add_child(details)
 	feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	test=TestPanel.new(self)
+	work.add_child(test)
+	add_child(test.strip)
 	add_child(feedback)
 
 func open_underlay_settings() -> void:
@@ -2183,6 +2197,12 @@ func write_draft(draft: Dictionary) -> void:
 	if undo_drafts.size()>32: undo_drafts.pop_front()
 	show_draft(text)
 
+## Another plan in the place of this one, as one step to undo.
+func open_plan(text: String) -> void:
+	undo_drafts.append({"before":source.text,"after":text})
+	redo_drafts.clear()
+	show_draft(text)
+
 func restore_draft(history: Array[Dictionary], reverse: Array[Dictionary], redo: bool) -> void:
 	if history.is_empty(): return
 	var edit: Dictionary=history.back()
@@ -2200,6 +2220,7 @@ func update_draft_history() -> void:
 func show_draft(text: String) -> void:
 	measure_start=Vector2i(-1,-1)
 	source.text=text
+	LayoutTest.keep(text)
 	update_draft_history()
 	feedback.text=""
 	preflight_tile=Vector2i(-1,-1)
@@ -2207,6 +2228,7 @@ func show_draft(text: String) -> void:
 	draw_grid()
 
 func draw_grid() -> void:
+	test.close()
 	var draft=read_draft()
 	if draft.is_empty(): return
 	var site: Dictionary=draft.site
@@ -2280,6 +2302,7 @@ func draw_grid() -> void:
 ## The mouse on the plan: a press picks or paints, a drag moves or keeps painting, letting go ends it.
 func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
 	var tool: String=brush_key()
+	test.close()
 	if phase=="release":
 		var shift: Vector2i=grid.shift
 		grid.shift=Vector2i.ZERO

@@ -1,5 +1,6 @@
 extends Node
 
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const Farewell=preload("res://game/ui/farewell.gd")
@@ -1076,6 +1077,7 @@ func set_report_style(kind: String, desk: String="") -> void:
 		# Offered only where they work: a trial needs time left in the shift, a decision needs a trial, and a finished shift only has a moment marked earlier.
 		if action.name=="RunExperiment": action.visible=can_export and not host.session_ended() and host.ghost!=null and host.model.s.has("supply")
 		if action.name=="TryDifferentDecision": action.visible=can_export and (not host.session_ended() or FileAccess.file_exists(DecisionMomentUi.PATH))
+		if action.name=="BackToPlan": action.visible=can_export and LayoutTest.on_floor(host.model)
 		if action.name=="RecordExperiment": action.visible=can_export and host.ghost!=null and not host.experiment_result.is_empty()
 	var terminal: bool=kind in ["STOCK TERMINAL","DOCK TERMINAL","SHIPPING TERMINAL"]
 	if kind=="MAINTENANCE WORK ORDERS":

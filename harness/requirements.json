@@ -31557,5 +31557,56 @@
     ],
     "dependencies": [],
     "next_action": "Player check of the designer with people who have not seen it."
+  },
+  {
+    "id": "ACC-5849",
+    "description": "The site designer can test a layout: it plays the simulated shift on the plan and reports orders on time, the minute the last order is out, steps walked and what the machines cost (#1417).",
+    "acceptance": "Two layouts of one plan give different steps; the same plan gives the same result twice; the test ends when the last order is out; the finding names a tile on the floor; a plan that cannot start says why and nothing plays.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5850",
+    "description": "A tested layout is compared with the version tested before it, and the player keeps building or goes back to it (#1417).",
+    "acceptance": "Each measure shows the change and whether it is better; going back restores the earlier plan as one step that can be undone; the replay can be skipped, and shows at once when movement is off; one floor layer shows at a time.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5851",
+    "description": "The site designer keeps the player's plan, also after it was tried on the floor (#1417).",
+    "acceptance": "Closing and opening the designer shows the last plan; after Try it now the menu and the report offer Back to my plan; opening another plan or a new one can be undone.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
   }
 ]

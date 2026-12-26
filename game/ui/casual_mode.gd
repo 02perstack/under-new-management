@@ -18,6 +18,7 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Session=preload("res://game/sim/workshop_session.gd")
 
 var main
@@ -955,14 +956,18 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	input.name="ScenarioJSON"
 	input.text=scenario_io.template()
 	var editor: Control
+	var start_plan: String=""
 	if site_setup:
 		var draft: Dictionary=JSON.parse_string(input.text)
 		draft.name="Custom workshop"
 		draft.site={"width":12,"height":10,"receiving":[0,5],"dispatch":[11,8],"mask":["............","............","............","............","............","............","............","............","............","............"]}
-		input.text=JSON.stringify(draft,"\t")
+		start_plan=JSON.stringify(draft,"\t")
+		var kept: String=LayoutTest.kept()
+		input.text=kept if not kept.is_empty() else start_plan
 		editor=SiteEditor.new()
 		content.add_child(editor)
 		editor.setup(input)
+		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"
 		raw.text="Edit scenario JSON"
@@ -993,8 +998,8 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			if not checked.is_empty():
 				error.text=checked
 				return
-		input.text=result.text
-		if is_instance_valid(editor): editor.draw_grid()
+		if is_instance_valid(editor): editor.open_plan(result.text)
+		else: input.text=result.text
 		error.text=""
 	))
 	files.add_child(browse)
@@ -1011,6 +1016,13 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		)
 	)
 	files.add_child(save)
+	if site_setup:
+		var fresh=Button.new()
+		fresh.name="NewPlan"
+		fresh.text="New plan"
+		fresh.tooltip_text="Starts again from the first workshop. Undo edit brings this plan back."
+		fresh.pressed.connect(func(): editor.open_plan(start_plan))
+		files.add_child(fresh)
 	files.add_theme_constant_override("separation",12)
 	var opener=main.get_viewport().gui_get_focus_owner()
 	var close=func():
@@ -1023,6 +1035,9 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		if not message.is_empty():
 			error.text=message
 			return
+		if site_setup:
+			LayoutTest.keep(input.text)
+			main.set_status(L.t("This is your plan. To change it, open the menu and choose “Back to my plan”."))
 		dialog.hide()
 		dialog.queue_free()
 	)
