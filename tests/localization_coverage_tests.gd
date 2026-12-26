@@ -816,7 +816,7 @@ func live_ui_walk() -> void:
 ## G-222: lines that came up in English, one or two of each kind, with real values. message_templates_tests.gd checks
 ## that every message template reads back with its own values.
 const WAS_ENGLISH=["Upgrade equipment","Undo tile","Hand cart","Order value ($)","Provide both workpiece limits, or set both to zero.","Pallet rack",
-	"Order 3 · Bracket needs a Cutting machine that fits 40 kg and 90 cm.","2 carrier pickups are cancelled. The first available pickup is minute 90.",
+	"Order 3 · Panel batch needs a Cutting machine that fits 40 kg and 90 cm.","2 carrier pickups are cancelled. The first available pickup is minute 90.",
 	"Average work in progress: 4.5.","2 of 3 goals met","Kingman G/G/1, ca=1.00 cs=0.50; workers shared across processes, so hours are an upper bound",
 	"Month 2 closed: forecast 40, actual 44 (error +4), 3 unmet carried forward.","Load stability: Pallet stacked to 2.4 m (scenario limit 1.8 m).",
 	"Difference: +1 on time · +0 delivered · +400 cash · -0.5 average WIP","Estimated operating result $+120 · Cash movement $-40",
@@ -833,15 +833,16 @@ func cases_and_projects() -> void:
 	for method in ProjectPanel.NAMES:
 		check(ProjectPanel.start(model,method)=="","a project starts: "+method)
 		var project: Dictionary=model.s[ProjectPanel.R.KEY][-1]
-		check(L.untranslated_parts(str(project.title)).is_empty(),"project title in Spanish: "+str(project.title))
+		check(L.dynamic(str(project.title))!=str(project.title) and L.untranslated_parts(str(project.title)).all(func(part): return part in ["PDCA","DMAIC","A3","8D"]),"project title in Spanish: "+str(project.title))
 		for step in ProjectPanel.R.method(method).STEPS:
+			check(not L.spanish_entry(step).is_empty(),"%s: the step '%s' has a Spanish name" % [method,step])
 			for field in ProjectPanel.fields(project,5):
 				if field[2]=="fixed": continue
 				var words: Array=[field[1]]
 				if field[2]=="choice": words+=field[3].map(func(value): return ("yes" if value else "no") if value is bool else str(value).replace("_"," "))
 				seen.append_array(words)
 				for text in words: check(text in ["ID"] or not L.spanish_entry(text).is_empty() or L.dynamic(text)!=text,"%s, %s: '%s' in Spanish" % [method,step,text])
-			project.steps.append({"step":step,"minute":0,"data":{"metric":"Assembly","hypothesis":"Assembly"}})
+			project.steps.append({"step":step,"minute":0,"data":{"metric":"Assembly","hypothesis":"Assembly","evidence":[["E1","Assembly"]]}})
 	check("Metric" in seen and "Leader" in seen and seen.size()>60,"every project showed its fields (%d)" % seen.size())
 	# a button, a field or a list row shows Spanish only when its exact text is in the tables
 	for text in ["Remove order","Machine","Hazard","Receiving capacity","Transfer (min)","0° · south","East →","Payload (kg)"]:

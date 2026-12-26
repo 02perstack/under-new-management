@@ -1722,17 +1722,15 @@ func open_equipment_editor(kind: String, preferred: int=-1) -> void:
 	dialog.ok_button_text="Apply changes"
 	dialog.dialog_hide_on_ok=false
 	add_child(dialog)
-	# The shape and port fields make the machine page taller than the window, so it scrolls.
+	# Both pages can be taller than a small window, so they scroll.
 	var body=VBoxContainer.new()
-	if kind=="stations":
-		var scroll=ScrollContainer.new()
-		scroll.custom_minimum_size=Vector2(520,420)
-		scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.follow_focus=true
-		dialog.add_child(scroll)
-		body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-		scroll.add_child(body)
-	else: dialog.add_child(body)
+	var scroll=ScrollContainer.new()
+	scroll.custom_minimum_size=Vector2(520,420)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	dialog.add_child(scroll)
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
 	var picker=OptionButton.new()
 	picker.name="EquipmentPicker"
 	body.add_child(picker)
@@ -1770,6 +1768,7 @@ func open_equipment_editor(kind: String, preferred: int=-1) -> void:
 		var updated=update_equipment(latest,kind,picker.selected,controls,remove.button_pressed)
 		if not updated.is_empty():
 			status.text=Sound.refused(self,updated)
+			scroll.set_deferred("scroll_vertical",int(body.size.y)) # the message stands at the end of the page
 			return
 		write_draft(latest)
 		dialog.queue_free()

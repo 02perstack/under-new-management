@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- The window for belts and handoffs fits a small screen, and a recorded improvement project names its values as the form does.
 - About 700 more texts are in Spanish: the case list, improvement projects, messages of the factory, and the designer of your own factory. No native speaker has read them yet.
 - More of the Spanish game is in Spanish: machine, material, area and operation names inside longer lines, in the work orders, the site designer, the traffic study and the warehouse.
 - Every panel on the floor has its close button at the top right, Back at the bottom left, and a report's main button at the bottom right.

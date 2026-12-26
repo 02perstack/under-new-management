@@ -1048,7 +1048,7 @@ const MESSAGES={
 	"%s: %s worked %s minutes per minute before launch and %s after.":"otnn",
 	"Load stability: %s stacked to %s m (scenario limit %s m).":"tnn",
 	"Starting cash difference: %s":"t",
-	"Difference: %s on time · %s delivered · %s cash · %s average WIP":"nntn",
+	"Difference: %s on time · %s delivered · %s cash · %s average WIP":"nnnn",
 	"Takt is %s min (%d min over %d units). This sequence: cycle %d min, standard stock %d unit(s).":"nnnnn",
 	"Takt is %s min (%d min over %d units). This sequence: cycle %d min but %s, standard stock %d unit(s).":"nnnntn",
 	"Simulated dimensional check. Tolerance ±%d µm.":"n",
