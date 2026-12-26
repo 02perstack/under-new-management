@@ -164,7 +164,7 @@ def shoot(sc, sid, footprint, side, level, out):
     fit = 1.0 if free else min(1.0, along * TILE / (high.x - low.x), deep * TILE / (high.y - low.y)); top.scale = (fit,) * 3   # as the 3D floor does
     mid = Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, 0)) if free else Vector((along * TILE / 2, -deep * TILE / 2, 0)); top.location = Vector() if free else mid - Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, low.z)) * fit
     bpy.context.view_layer.update(); half = (high - low) * fit / 2; tall = high.z if free else half.z * 2
-    if free and sid[4:].split('_')[0] in ('carriage', 'over', 'front', 'floor', 'panel'): next(o for o in sc.objects if o.is_shadow_catcher).hide_render = True   # layers of a vehicle whose body has the shadow
+    if free and sid[4:].split('_')[0] in ('carriage', 'over', 'front', 'floor', 'panel'): sc.objects["Plane"].hide_render = True   # layers of a vehicle whose body has the shadow
     if level >= 2:
         w = min(half.x, 1.0); r = 0.55 if level == 2 else 0.95
         if side == 'a': oil(level, mid.x - w * r - .3, max(mid.y - half.y - r * .8, -deep * TILE), mid.x + w * r, mid.y - half.y + r)
