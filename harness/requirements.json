@@ -31677,5 +31677,21 @@
     ],
     "dependencies": [],
     "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5864",
+    "description": "Every floor panel has the same frame whatever its material: close at the top right corner, Back at the bottom left, and the report's main action at the bottom right.",
+    "acceptance": "Eight panels at three window sizes: the close button is fully on the screen at the corner and a click closes the panel; Back is at the bottom left; the report's main action stands on the line of Back at the right; closing forgets the pages behind it.",
+    "release": "v1",
+    "owner": "UI and accessibility",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/panel_frame_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Separate windows (dialogs) keep the frame of the operating system."
   }
 ]

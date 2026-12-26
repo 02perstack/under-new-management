@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- Every panel on the floor has its close button at the top right, Back at the bottom left, and a report's main button at the bottom right.
 - Test a layout in the site designer: watch a fast shift on your own floor, then see what got better or worse than your last version, and keep it or go back. Your plan is kept, and after a try the menu brings you back to it.
 - Machines come from a row of pictures in the site designer: drag one in, and the plan shows where it fits. R turns, C copies and Delete removes. Mistakes, such as a machine nobody can work, are marked on the plan with a button that fixes them.
 - A new plan in the site designer can start from a small workshop, a full one, an empty hall or one of three challenges. The designer keeps your best time, steps and cost for each challenge (draft).

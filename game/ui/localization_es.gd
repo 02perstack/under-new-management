@@ -12468,6 +12468,7 @@ const MODELS={
 	"Bracket batch":"Lote de soportes",
 	"Shelf batch":"Lote de estantes",
 	"Cover batch":"Lote de cubiertas",
+	"Close and return to the floor":"Cerrar y volver a la planta",
 	"This decision is closed.":"Esta decisión ya está cerrada.",
 	"You cannot pay for this.":"No puedes pagarlo.",
 	"Decision for this district: %s.":"Decisión para este distrito: %s.",

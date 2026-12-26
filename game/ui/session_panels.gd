@@ -937,6 +937,7 @@ func pin_backs() -> void:
 			[host.product_panel,"ProductBack"],[host.help_panel,guide_back]]:
 		var back: Button=pair[1] if pair[1] is Button else pair[0].find_child(pair[1],true,false)
 		UiTheme.pin_back(pair[0],back)
+		corner_close(pair[0])
 		if not pair[0] in [host.report_panel,host.people_panel]: continue
 		var line=Label.new()
 		line.name="ResultLine"
@@ -946,6 +947,52 @@ func pin_backs() -> void:
 		back.get_parent().move_child(line,back.get_index())
 		pair[0].visibility_changed.connect(line.hide)
 		result_lines[pair[0]]=line
+	seat_primary()
+
+## G-193: whatever a panel is made of, its close button sits on the top right corner and leads straight to the floor; Back
+## at the bottom left goes one page back. The holder fills the panel without taking room; the button stands half outside it.
+func corner_close(panel: PanelContainer) -> void:
+	var holder=Control.new()
+	holder.name="CloseHolder"
+	holder.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	panel.add_child(holder)
+	var close=Button.new()
+	close.name="PanelClose"
+	close.icon=preload("res://game/ui/floor_hud.gd").hud_icon("Close",20)
+	close.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	close.size=Vector2.ONE*UiTheme.TARGET
+	for state in ["normal","hover","pressed"]:
+		var round_box: StyleBoxFlat=UiTheme.button_style(UiTheme.CREAM,state,UiTheme.TARGET/2)
+		round_box.set_content_margin_all(4)
+		close.add_theme_stylebox_override(state,round_box)
+	close.tooltip_text=L.t("Close and return to the floor")
+	UiTheme.set_accessible(close,L.t("Close"),L.t("Close and return to the floor"))
+	close.pressed.connect(func():
+		host.inspector_history.clear()
+		panel.hide())
+	holder.add_child(close)
+	var place=func():
+		var scale_in: Vector2=holder.get_global_transform().get_scale()
+		var corner: Vector2=panel.global_position+Vector2(panel.size.x,0)*scale_in-close.size*scale_in*0.6
+		# A panel at the edge of the window keeps the whole button on the screen.
+		var limit: Vector2=host.ui.global_position+host.ui.size*host.ui.get_global_transform().get_scale()-close.size*scale_in
+		close.global_position=corner.clamp(host.ui.global_position,limit)
+	holder.resized.connect(place)
+	panel.item_rect_changed.connect(place,CONNECT_DEFERRED)
+	panel.visibility_changed.connect(place,CONNECT_DEFERRED)
+
+## The report's main action stands at the bottom right, on the line of Back.
+func seat_primary() -> void:
+	var foot=HBoxContainer.new()
+	foot.name="ReportFoot"
+	var frame: Node=host.report_back.get_parent()
+	frame.add_child(foot)
+	host.report_back.reparent(foot)
+	var gap=Control.new()
+	gap.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	gap.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	foot.add_child(gap)
+	primary_action.reparent(foot)
 
 func answering() -> bool:
 	return result_lines.values().any(func(line): return line.visible)

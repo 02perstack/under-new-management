@@ -262,6 +262,7 @@
     "packaging_tests.gd",
     "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
+    "panel_frame_tests.gd",
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
@@ -1287,6 +1288,10 @@
     },
     "panel_figures_tests.gd": {
       "pattern": "PASS: each management panel opens with large key figures",
+      "count": 1
+    },
+    "panel_frame_tests.gd": {
+      "pattern": "PASS: panel frame, \\d+ checks",
       "count": 1
     },
     "panel_layout_tests.gd": {
