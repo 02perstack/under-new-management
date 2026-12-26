@@ -90,6 +90,20 @@ func back(host, sure: bool=false) -> bool:
 	finish_back.call_deferred(weakref(host),weakref(focus),entry.scroll,revision,entry.model)
 	return true
 
+## The close button of a panel leaves every page at once: to the menu when the pages came from there (`home` in the
+## first entry), else to the floor. A page that asks before Back leaves it asks here too.
+func leave(host, panel: Control, sure: bool=false) -> void:
+	var question: String=entries.back().get("ask","") if has_entries(host) else ""
+	if not sure and not question.is_empty():
+		host.shell.confirm_discard(L.t(question),func(): leave(host,panel,true),L.t("What you chose so far in it is lost."))
+		return
+	if panel==host.report_panel and has_entries(host) and entries[0].get("home",false):
+		entries.resize(1)
+		back(host,true)
+		return
+	clear()
+	panel.hide()
+
 func finish_back(host_ref: WeakRef, focus_ref: WeakRef, scroll: int, restored_revision: int, model_ref: WeakRef) -> void:
 	var host=host_ref.get_ref()
 	if not is_instance_valid(host) or revision!=restored_revision or model_ref.get_ref()!=host.model: return

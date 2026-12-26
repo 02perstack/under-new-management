@@ -965,12 +965,10 @@ func corner_close(panel: PanelContainer) -> void:
 		var round_box: StyleBoxFlat=UiTheme.button_style(UiTheme.CREAM,state,UiTheme.TARGET/2)
 		round_box.set_content_margin_all(4)
 		close.add_theme_stylebox_override(state,round_box)
-	var words=func(): UiTheme.set_accessible(close,L.t("Close"),L.t("Close and return to the floor"))
-	words.call()
-	panel.visibility_changed.connect(words) # the language may have changed since the panel was last open
-	close.pressed.connect(func():
-		host.inspector_history.clear()
-		panel.hide())
+	# In English: the engine shows both in the language of the moment, also when it changes while the panel is open.
+	close.tooltip_text="Close"
+	close.accessibility_name="Close"
+	close.pressed.connect(func(): host.inspector_history.leave(host,panel))
 	holder.add_child(close)
 	var place=func():
 		var scale_in: Vector2=holder.get_global_transform().get_scale()

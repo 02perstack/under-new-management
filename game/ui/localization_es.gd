@@ -12468,7 +12468,7 @@ const MODELS={
 	"Bracket batch":"Lote de soportes",
 	"Shelf batch":"Lote de estantes",
 	"Cover batch":"Lote de cubiertas",
-	"Close and return to the floor":"Cerrar y volver a la planta",
+	"Complex custom orders use an extra base material per unit.":"Los pedidos a medida complejos usan un material base más por unidad.",
 	"This decision is closed.":"Esta decisión ya está cerrada.",
 	"You cannot pay for this.":"No puedes pagarlo.",
 	"Decision for this district: %s.":"Decisión para este distrito: %s.",

@@ -76,5 +76,33 @@ func run() -> void:
 	game.inspector_history.push(game,func(): game.show_report(),game.report_back)
 	game.report_panel.find_child("PanelClose",true,false).pressed.emit()
 	check(not game.report_panel.visible and not game.inspector_history.back(game),"the close button forgets the pages behind it")
+	# From the menu, the close button goes back to the menu; a day in progress asks first, as Back does.
+	const Days=preload("res://game/ui/role_day_ui.gd")
+	var day: String="production_operator"
+	game.shell.open_title()
+	game.shell.open_learning(func(host): Days.show_start(host,day))
+	await settle()
+	game.report_panel.find_child("PanelClose",true,false).pressed.emit()
+	await settle()
+	check(not game.report_panel.visible and game.shell.is_open() and game.shell.screen=="door_Learn","closing a role day from the menu returns to the menu: "+str(game.shell.screen))
+	game.shell.open_learning(func(host): Days.show_start(host,day))
+	Days.show_day(game,day,[0])
+	await settle()
+	game.report_panel.find_child("PanelClose",true,false).pressed.emit()
+	await settle()
+	var asked: Array=game.find_children("*","ConfirmationDialog",true,false).filter(func(dialog): return dialog.visible)
+	check(game.report_panel.visible and asked.size()==1 and asked[0].title=="Leave this day?","a day in progress is not thrown away without asking: %d" % asked.size())
+	if asked.size()==1: asked[0].get_ok_button().pressed.emit()
+	await settle()
+	check(not game.report_panel.visible and game.shell.screen=="door_Learn","after yes the menu is back")
+
+	# In Spanish no English is left between the words of the Products panel, for either kind of contract.
+	L.select_locale("es")
+	for contract in ["Repeat","Custom"]:
+		game.model.s.business.contract=contract
+		game.product_panel.refresh_preview()
+		for word in ["Cutting","Assembly","Inspection","Sheet stock","Metal fabrication","orders"]:
+			check(not game.product_panel.detail.text.contains(word),"%s products in Spanish show %s: %s" % [contract,word,game.product_panel.detail.text])
+	L.select_locale("en")
 	if failures.is_empty(): print("PASS: panel frame, %d checks: one close button, one Back and one place for the main action." % checks)
 	quit(0 if failures.is_empty() else 1)
