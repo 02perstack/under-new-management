@@ -48,6 +48,7 @@ func heading(words: String) -> void:
 
 func card(key: String, caption: String, brief: String, plan: String, below: String="") -> void:
 	var row=HBoxContainer.new()
+	row.add_theme_constant_override("separation",12)
 	body.add_child(row)
 	var words=Label.new()
 	words.text=L.t(brief)+("" if below.is_empty() else "\n"+below)

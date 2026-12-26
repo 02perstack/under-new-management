@@ -2,6 +2,7 @@ extends "res://tests/test_case.gd"
 
 ## T-110, T-111, ACC-5847, ACC-5848: the site designer shows the plan as the floor, and what you pick beside it.
 const Editor=preload("res://game/planner/site_editor.gd")
+const Localization=preload("res://game/ui/localization.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 
 var editor: Editor
@@ -133,6 +134,14 @@ func easier() -> void:
 	check(plan().stations.size()==5,"Delete removes what is picked.")
 	key(KEY_Z,true)
 	check(plan().stations.size()==6,"Ctrl+Z brings it back.")
+	check(editor.grid.station_name({"kind":0,"name":"Old Bertha"})=="Old Bertha","A made-up name stays.")
+	Localization.select_locale("es")
+	check(editor.grid.station_name({"kind":0,"name":"Cold saw"})!="Cold saw" and editor.grid.station_name({"kind":0})=="Corte","Machines have their Spanish names on the plan.")
+	Localization.select_locale("en")
+	var standard: Dictionary=JSON.parse_string(Scenario.template())
+	standard.erase("workers")
+	editor.open_plan(JSON.stringify(standard))
+	check(editor.problems.is_empty(),"A plan without people gets the standard crew, so nothing is missing.")
 	var sick: Dictionary=JSON.parse_string(Scenario.template())
 	for worker in sick.workers: worker.skills=[0,2]
 	editor.open_plan(JSON.stringify(sick))

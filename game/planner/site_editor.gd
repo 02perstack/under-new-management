@@ -42,8 +42,9 @@ const Units=preload("res://game/sim/units.gd")
 const AISLE_DIRECTIONS=["both","east","west","south","north"]
 const AISLE_SYMBOLS={"both":"A","east":"E","west":"W","south":"S","north":"N"}
 const CM_PER_FOOT=30.48
-const PLAN_HEIGHT=404.0
-const TRAY_HEIGHT=128.0
+## The plan takes what the page leaves it, but never less than this.
+const PLAN_HEIGHT=300.0
+const TRAY_HEIGHT=104.0
 ## T-111: a few groups of tools under the plan replace the wall of buttons, and what is rarely needed sits under More.
 ## Each lists the tools that work on the plan: brush key, caption.
 const GROUPS=[
@@ -51,7 +52,7 @@ const GROUPS=[
 	["People",[["pick","Select or move"],["person","Add a person"]]],
 	["Building",[["floor","Floor on or off"],["wall","Wall"],["column","Column"],["door","Inner door"],["receiving","Entry"],["dispatch","Exit"],["measure","Measure"]]],
 	["Areas",[["storage","Storage area"],["handoff","Handoff area"],["aisle","Aisle area"],["erase","Clear area"]]],
-	["More",[["pick","Select or move"]]]]
+	["More",[]]]
 ## The steps of an order that the row of machine pictures offers a machine for.
 const CARD_STAGES=3
 const BRUSH_ORDER=["floor","receiving","dispatch","storage","handoff","aisle","erase"]
@@ -168,8 +169,9 @@ func use_tool(key: String) -> void:
 func show_group(caption: String) -> void:
 	for key in pages: pages[key].visible=key==caption
 	for button in rail.get_children(): button.set_pressed_no_signal(button.name==caption.replace(" ",""))
-	pages[caption].find_children("*","Button",true,false)[0].button_pressed=true
-	use_tool(GROUPS.filter(func(row): return row[0]==caption)[0][1][0][0])
+	var choices: Array=GROUPS.filter(func(row): return row[0]==caption)[0][1]
+	if not choices.is_empty(): pages[caption].find_children("Tool_*","Button",true,false)[0].button_pressed=true
+	use_tool(choices[0][0] if not choices.is_empty() else "pick")
 	link_focus()
 
 ## Tab leaves the plan for the open group, Shift+Tab for the list of groups. The arrow keys move inside the plan.
@@ -226,7 +228,14 @@ func build_machine_cards() -> void:
 	shelf.name="MachineCards"
 	shelf.follow_focus=true
 	shelf.vertical_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	pages["Machines"].add_child(shelf)
+	shelf.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	var line=HBoxContainer.new()
+	pages["Machines"].add_child(line)
+	var select: Control=pages["Machines"].get_child(0) # stays in view while the cards scroll
+	select.reparent(line,false)
+	select.size_flags_vertical=Control.SIZE_SHRINK_CENTER
+	select.custom_minimum_size.x=get_theme_default_font_size()*9.0
+	line.add_child(shelf)
 	var row=HBoxContainer.new()
 	shelf.add_child(row)
 	var stage: int=-1
@@ -237,14 +246,14 @@ func build_machine_cards() -> void:
 			heading.text=Scenario.Model.TYPES[stage]
 			heading.add_theme_font_override("font",UiTheme.strong_font())
 			row.add_child(heading)
-		var card: Button=tool_button(row,"Card_"+str(machine.id),"%s\n%s · %s" % [L.t(str(machine.name)),L.f("%d min",int(machine.minutes)),L.money(int(machine.cost))])
+		var card: Button=tool_button(row,"Card_"+str(machine.id),"%s\n%s · %s" % [L.machine_name(machine),L.f("%d min",int(machine.minutes)),L.money(int(machine.cost))])
 		card.icon=MachineArt.texture(str(machine.id))
-		card.expand_icon=true
+		card.add_theme_constant_override("icon_max_width",56)
 		card.toggle_mode=true
 		card.button_group=tools
-		card.custom_minimum_size=Vector2(get_theme_default_font_size()*13.0,64)
+		card.custom_minimum_size.y=64
 		card.alignment=HORIZONTAL_ALIGNMENT_LEFT
-		card.tooltip_text=str(machine.capability)
+		card.tooltip_text=L.machine_capability(machine)
 		card.pressed.connect(func(): use_tool("machine:"+str(machine.id)))
 		card.gui_input.connect(func(event: InputEvent): carry(card,"machine:"+str(machine.id),event))
 
@@ -433,6 +442,7 @@ func build_plan_grid() -> void:
 	test_button.tooltip_text="Plays one shift of this plan on a copy and compares it with your last version."
 	test_button.pressed.connect(func(): test.start())
 	var work=HBoxContainer.new()
+	work.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	add_child(work)
 	grid_scroll=ScrollContainer.new()
 	grid_scroll.follow_focus=true
@@ -443,6 +453,8 @@ func build_plan_grid() -> void:
 	grid.underlay_drawing=draw_underlay
 	grid.pointed.connect(point_at)
 	grid.ghost_problem=ghost_problem
+	grid.size_flags_horizontal=Control.SIZE_EXPAND|Control.SIZE_SHRINK_CENTER
+	grid.size_flags_vertical=Control.SIZE_EXPAND|Control.SIZE_SHRINK_CENTER
 	grid_scroll.add_child(grid)
 	grid_scroll.resized.connect(func(): grid.fit(grid_scroll.size))
 	side=ScrollContainer.new()
@@ -452,7 +464,11 @@ func build_plan_grid() -> void:
 	work.add_child(side)
 	var panel=VBoxContainer.new()
 	panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	side.add_child(panel)
+	var edge=MarginContainer.new() # keeps the words clear of the scroll bar
+	edge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	edge.add_theme_constant_override("margin_right",14)
+	side.add_child(edge)
+	edge.add_child(panel)
 	details=VBoxContainer.new()
 	details.name="Details"
 	panel.add_child(details)
@@ -1893,7 +1909,7 @@ func item_label(kind: String,item: Dictionary) -> String:
 
 ## Its own name, or the work it does: "Cutting" (T-114).
 func machine_name(item: Dictionary) -> String:
-	return str(item.get("name",L.t(Scenario.Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+	return grid.station_name(item)
 
 func place(value) -> String:
 	return str(int(value)) if value is float or value is int else "?"
@@ -2331,6 +2347,7 @@ func draw_grid() -> void:
 	preflight_target=null
 	if grid.lay_out(columns,mini(site.mask.size(),24)):
 		for index in grid.get_child_count(): grid.get_child(index).pressed.connect(edit_tile.bind(Vector2i(index%columns,int(index/float(columns)))))
+		grid.fit(grid_scroll.size)
 		link_focus()
 	var zone_result=Zones.parse(site)
 	var marked=Zones.tiles({"zones":zone_result.get("zones",{})})
@@ -2588,7 +2605,8 @@ func find_problems(draft: Dictionary) -> Array:
 	var skills: Array=[]
 	for worker in SitePlan.items(draft,"workers"):
 		for skill in worker.get("skills",[]): skills.append(int(skill))
-	for index in SitePlan.items(draft,"stations").size():
+	# A plan without people gets the standard crew, who can do every step.
+	for index in (SitePlan.items(draft,"stations").size() if draft.has("workers") else 0):
 		var item: Dictionary=draft.stations[index]
 		var kind: int=int(item.get("kind",0))
 		if kind in skills or kind<0 or kind>=CARD_STAGES: continue
@@ -2617,7 +2635,9 @@ func add_problem(draft: Dictionary, row: Dictionary) -> void:
 	var people: Array=range(draft.workers.size())
 	people.sort_custom(func(a,b): return draft.workers[a].get("skills",[]).size()<draft.workers[b].get("skills",[]).size())
 	var pupil: int=people[0]
-	tool_button(details,"Teach",L.f("Teach %s",[str(draft.workers[pupil].get("name",""))])).pressed.connect(func():
+	var teach: Button=tool_button(details,"Teach",L.f("Teach %s",[str(draft.workers[pupil].get("name",""))]))
+	teach.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	teach.pressed.connect(func():
 		change_person(pupil,func(worker): worker.skills.append(row.skill)))
 
 ## Its minutes and, once the plan holds together, the walk from the step before it.
@@ -2634,7 +2654,7 @@ func machine_facts(draft: Dictionary, index: int) -> String:
 	for other in model.s.stations.size():
 		if int(model.s.stations[other].kind)!=kind-1: continue
 		var path: Array=model.path_between(model.service_cell(other),model.service_cell(index))
-		if not path.is_empty(): steps.append([path.size(),L.t(model.station_name(model.s.stations[other]))])
+		if not path.is_empty(): steps.append([path.size(),LayoutTest.shown_name(model.station_name(model.s.stations[other]))])
 	if steps.is_empty(): return words
 	steps.sort()
 	return words+"\n"+L.f("%d steps from %s",[steps[0][0],steps[0][1]])
