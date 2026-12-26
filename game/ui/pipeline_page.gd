@@ -1,6 +1,8 @@
 extends RefCounted
 ## #1272: the sales pipeline page. The model (sales_pipeline.gd) decides; this shows it and passes the choice on.
 const Pipeline=preload("res://game/sim/sales_pipeline.gd")
+const Plan=preload("res://game/sim/market_plan.gd")
+const Catalog=preload("res://game/sim/product_catalog.gd")
 const L=preload("res://game/ui/localization.gd")
 
 static func open(main) -> void:
@@ -13,6 +15,7 @@ static func open(main) -> void:
 	main.add_child(dialog)
 	var scroll=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(620,420)
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED # long captions wrap instead
 	dialog.add_child(scroll)
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -22,14 +25,50 @@ static func open(main) -> void:
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
 
-static func fill(main, content: VBoxContainer) -> void:
+static func clear(content: VBoxContainer) -> void:
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
+
+## #196: the customer groups, the marketing money and the player's own product.
+static func fill_groups(main, content: VBoxContainer) -> void:
+	clear(content)
+	var model=main.model
+	var plan: Dictionary=Plan.plan(model)
+	var product: Dictionary=plan.get("product",{})
+	_way(content,"Back to the enquiries",func(): fill(main,content))
+	var act=func(caption: String, action: Callable): _button(main,content,caption,action,fill_groups)
+	_text(content,L.t("Your own product"))
+	if product.is_empty(): _text(content,L.f("None yet. Developing one costs %s, and %s each shift while it is on sale. It takes one shift, grows, and ages.",[L.money(Plan.DEVELOP_COST),L.money(Plan.SUPPORT_COST)]))
+	else:
+		var now: Dictionary=Plan.phase(product)
+		_text(content,L.f("%s for %s · %s · customers pay %d%% · %s each shift",[L.t(Catalog.MODULES[int(product.module)].name),L.t(Plan.Pipeline.GROUPS[int(product.group)].name),L.t(now.name),now.price,L.money(Plan.SUPPORT_COST)]))
+		if Plan.can_renew(product): act.call(L.f("Renew it for %s: it grows again",[L.money(Plan.RENEW_COST)]),Plan.renew.bind(model))
+		act.call(L.t("Withdraw it"),Plan.withdraw.bind(model))
+	if int(plan.get("aim",-1))>=0: act.call(L.t("Look for every customer again"),Plan.aim.bind(model,-1))
+	for group in Plan.Pipeline.GROUPS.size():
+		var kind: Dictionary=Plan.Pipeline.GROUPS[group]
+		var brought: Dictionary=Plan.result(model,group)
+		content.add_child(HSeparator.new())
+		_text(content,L.t(kind.name)+(" · "+L.t("your search looks for them") if int(plan.get("aim",-1))==group else ""))
+		_text(content,L.t(kind.about))
+		_text(content,L.f("So far: %s earned · %d of %d orders on time · %d enquiries for %s of marketing",[L.money(brought.revenue),brought.on_time,brought.delivered,int(plan.get("found",[0,0,0])[group]),L.money(int(plan.get("spent",[0,0,0])[group]))]))
+		if int(plan.get("aim",-1))!=group: act.call(L.f("Search among them: %s",[L.t(kind.name)]),Plan.aim.bind(model,group))
+		if int(plan.get("paid",0))==0:
+			for level in Plan.MARKETING.size(): act.call(L.f("%s to them: %s",[L.t(Plan.MARKETING[level].name),L.money(Plan.MARKETING[level].cost)]),Plan.advertise.bind(model,group,level))
+		elif int(plan.group)==group: _text(content,L.t("Marketing paid. It brings its enquiries with the next shift."))
+		if product.is_empty():
+			for module in Plan.ideas(model,group):
+				var extra: Array=Catalog.added_stages(module).map(func(stage): return L.t(model.TYPES[stage]))
+				act.call(L.f("Develop for them: %s",[L.t(Catalog.MODULES[module].name)])+("" if extra.is_empty() else " · "+L.f("needs %s",[", ".join(extra)])),Plan.develop.bind(model,group,module))
+
+static func fill(main, content: VBoxContainer) -> void:
+	clear(content)
 	var model=main.model
 	var book: Dictionary=Pipeline.open(model)
 	_text(content,Pipeline.time_line(book))
 	_text(content,Pipeline.load_line(model))
+	_way(content,"Customer groups, marketing and your own product",func(): fill_groups(main,content))
 	_button(main,content,"Find new enquiries (30m)",Pipeline.search.bind(model))
 	for enquiry in book.enquiries:
 		content.add_child(HSeparator.new())
@@ -43,11 +82,29 @@ static func _text(content: VBoxContainer, text: String) -> void:
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(label)
 
-static func _button(main, content: VBoxContainer, caption: String, action: Callable) -> void:
+static func _way(content: VBoxContainer, caption: String, open_page: Callable) -> void:
 	var button=Button.new()
 	button.text=caption
+	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	button.pressed.connect(func():
+		open_page.call()
+		focus_first(content))
+	content.add_child(button)
+
+## The pressed button is gone after a refill, so the keyboard starts again at the top.
+static func focus_first(content: VBoxContainer) -> void:
+	for child in content.get_children():
+		if child is Button:
+			child.grab_focus.call_deferred()
+			return
+
+static func _button(main, content: VBoxContainer, caption: String, action: Callable, page: Callable=fill) -> void:
+	var button=Button.new()
+	button.text=caption
+	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(func():
 		main.set_status(action.call())
-		fill(main,content)
+		page.call(main,content)
+		focus_first(content)
 		main.refresh())
 	content.add_child(button)

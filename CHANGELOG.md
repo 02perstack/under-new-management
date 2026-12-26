@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- The sales pipeline knows three kinds of customer. You can aim your search at one, pay for marketing, and develop a product of your own that grows, ages, and can be renewed or withdrawn.
 - Two to six players can run one factory on their own network, each with a duty of their own. What concerns everybody needs a second player who agrees. Others can watch. The factory is saved, and the same codes open it again. See [Play together](docs/PLAY_TOGETHER.md).
 - Role days can be played as a career: four jobs in one company, where a good day opens the next job, you help the person who takes over from you, and what you did comes back later (draft).
 - The people next door notice how you run the business. You can warn them before a loud night or invite them in, and what they think changes what a new hire costs (fictional balance).

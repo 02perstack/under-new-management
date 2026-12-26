@@ -31427,5 +31427,41 @@
     ],
     "dependencies": [],
     "next_action": "Plain HTTP. No independent security review."
+  },
+  {
+    "id": "ACC-5842",
+    "description": "#196: a commercial manager sees three kinds of customer with their size, price, haste and payment, aims the sales search at one, and pays for marketing that brings enquiries of that kind with the next shift; the dearer campaign brings less for each dollar and the same group tires of it",
+    "acceptance": "tests/market_plan_tests.gd: a search finds only its group, no group is best in everything, and over 60 companies marketing in turn brings at least a fifth more than to one group.",
+    "release": "v1",
+    "owner": "Commercial",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_plan.gd",
+      "game/sim/sales_pipeline.gd",
+      "game/ui/pipeline_page.gd"
+    ],
+    "tests": [
+      "tests/market_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Fictional balance. Nobody who sells for a living has checked it."
+  },
+  {
+    "id": "ACC-5843",
+    "description": "#196: a commercial manager develops one product a customer group asks for; it is new, grows, matures and declines, changes its enquiries and price on the way, and can be renewed once or withdrawn",
+    "acceptance": "tests/market_plan_tests.gd: all phases, the product's own route and material in its orders, one renewal, an accepted order after the product is withdrawn, and damaged saves refused.",
+    "release": "v1",
+    "owner": "Commercial",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_plan.gd",
+      "game/sim/sales_pipeline.gd",
+      "game/ui/pipeline_page.gd"
+    ],
+    "tests": [
+      "tests/market_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Fictional balance. Nobody who sells for a living has checked it."
   }
 ]

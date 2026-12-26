@@ -223,6 +223,7 @@
     "market_late_pay_tests.gd",
     "market_oracle_tests.gd",
     "market_performance_tests.gd",
+    "market_plan_tests.gd",
     "market_round_tests.gd",
     "market_save_tests.gd",
     "market_screen_tests.gd",
@@ -2142,6 +2143,10 @@
     },
     "coop_session_tests.gd": {
       "pattern": "PASS: shared factory \\d+ checks",
+      "count": 1
+    },
+    "market_plan_tests.gd": {
+      "pattern": "PASS: market plan",
       "count": 1
     }
   }

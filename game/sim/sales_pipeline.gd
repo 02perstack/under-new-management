@@ -3,6 +3,7 @@ extends RefCounted
 ## page is first opened. Won offers become orders at the next shift; unattended enquiries are lost and post nothing.
 const Draws=preload("res://game/sim/draws.gd")
 const Units=preload("res://game/sim/units.gd")
+const Catalog=preload("res://game/sim/product_catalog.gd")
 const QuoteModel=preload("res://game/sim/quote_model.gd")
 
 const SALES_MINUTES=60
@@ -16,6 +17,12 @@ const OFFER=2
 const WON=3
 const ADVANCE=[0.8,0.7]
 const FIND_CHANCE=0.75
+## #196: what kind of customer each name is, and what that kind asks for: units, price of a unit in $50, spare time in
+## 5 minutes, minutes until it pays, and the modules it would buy as a product of your own (product_catalog.gd).
+const GROUPS=[
+	{"name":"Repair shops","about":"One unit, urgent and well paid. They pay soon.","customers":["Harbor Tools","Quay Marine"],"units":[1,1],"price":[14,18],"lead":[8,14],"term":10,"wants":[3,1,2]},
+	{"name":"Equipment makers","about":"Two or three units at the usual price and in the usual time.","customers":["Alder Works","Peak Fittings"],"units":[2,3],"price":[10,16],"lead":[12,24],"term":25,"wants":[6,7,2,4]},
+	{"name":"Public buyers","about":"Three units at a low price, with time to spare. They pay late.","customers":["Birch Rail"],"units":[3,3],"price":[9,12],"lead":[30,44],"term":45,"wants":[8,5,1]}]
 const NAMES=["Harbor Tools","Alder Works","Peak Fittings","Quay Marine","Birch Rail"]
 
 ## The pipeline, created with two enquiries on first use. Empty outside a campaign.
@@ -23,16 +30,21 @@ static func open(model) -> Dictionary:
 	if not model.campaign_bids_available(): return {}
 	if not model.s.business.has("pipeline"):
 		model.s.business.pipeline={"seed":int(model.s.get("class_seed",1)),"next":0,"searches":0,"follow":0,"search":0,"lost":0,"enquiries":[]}
-		for i in 2: _add(model.s.business.pipeline)
+		for i in 2: add(model.s.business.pipeline)
 	return model.s.business.pipeline
 
-static func _add(book: Dictionary) -> Dictionary:
+static func add(book: Dictionary, group: int=-1) -> Dictionary:
 	var id: int=int(book.next)
 	var roll=func(part: String, low: int, high: int) -> int:
 		return low+int(Draws.unit(int(book.seed),"pipeline "+part,"enquiry",id)*(high-low+1))
 	var units: int=roll.call("units",1,3)
 	var enquiry: Dictionary={"id":id,"name":NAMES[roll.call("name",0,NAMES.size()-1)],"units":units,"price":units*roll.call("price",10,16)*50,
 		"lead":units*40+roll.call("lead",12,24)*5,"term":[10,25,45][roll.call("term",0,2)],"stage":0,"idle":0,"touched":false}
+	if group>=0: # the same draws, read in the group's own ranges
+		var kind: Dictionary=GROUPS[group]
+		units=roll.call("units",kind.units[0],kind.units[1])
+		enquiry.merge({"name":kind.customers[roll.call("name",0,kind.customers.size()-1)],"units":units,"price":units*roll.call("price",kind.price[0],kind.price[1])*50,
+			"lead":units*40+roll.call("lead",kind.lead[0],kind.lead[1])*5,"term":kind.term},true)
 	book.next=id+1
 	book.enquiries.append(enquiry)
 	return enquiry
@@ -66,7 +78,7 @@ static func search(model) -> String:
 	book.search=int(book.search)+SEARCH_MINUTES
 	book.searches=int(book.searches)+1
 	if not Draws.chance(FIND_CHANCE,int(book.seed),"pipeline search","search",int(book.searches)): return "No new enquiry found this time."
-	return "Found a new enquiry from %s." % _add(book).name
+	return "Found a new enquiry from %s." % add(book,int(model.s.business.get("market_plan",{}).get("aim",-1))).name
 
 static func accept(model, id: int) -> String:
 	var book: Dictionary=open(model)
@@ -82,6 +94,10 @@ static func job_for(model, enquiry: Dictionary) -> Dictionary:
 	var job: Dictionary=model.new_order(model.s.jobs.size(),0)
 	job.merge({"name":str(enquiry.name)+" service batch","customer":enquiry.name,"sector":int(model.s.business.sector),"units":int(enquiry.units),
 		"due":model.shift_start()+int(enquiry.lead),"price":int(enquiry.price),"payment_term":int(enquiry.term)},true)
+	if enquiry.has("module"): # an order for the player's own product, at the price of the offer
+		job.sector=int(enquiry.sector)
+		model.configure_product(job,{"sector":job.sector,"module":int(enquiry.module),"quantity":1,"revision":1})
+		job.price=int(enquiry.price)
 	return job
 
 ## The most loaded stage with these enquiries added to open work: {"stage","percent"}.
@@ -140,8 +156,9 @@ static func valid(state: Dictionary) -> bool:
 	for field in ["seed","next","searches","follow","search","lost"]:
 		if not Units.whole(book.get(field),0,2147483647): return false
 	for enquiry in book.enquiries:
-		if not enquiry is Dictionary or enquiry.size()!=9 or enquiry.get("name") not in NAMES or not enquiry.get("touched") is bool: return false
+		if not enquiry is Dictionary or enquiry.size()!=(11 if enquiry.has("module") else 9) or enquiry.get("name") not in NAMES or not enquiry.get("touched") is bool: return false
 		for field in ["id","units","price","lead","term","stage","idle"]:
 			if not Units.whole(enquiry.get(field),0,10000000): return false
+		if enquiry.has("module") and (not Units.whole(enquiry.module,1,Catalog.MODULES.size()-1) or not Units.whole(enquiry.get("sector"),0,2) or int(enquiry.sector) not in Catalog.MODULES[int(enquiry.module)].sectors): return false
 		if int(enquiry.stage)>WON or int(enquiry.units)<1: return false
 	return true
