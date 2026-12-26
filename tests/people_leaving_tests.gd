@@ -99,7 +99,7 @@ func goodbye() -> void:
 	var helper: Dictionary=model.s.workers[1]
 	helper.temporary=true
 	helper.departed={"minute":model.s.minute,"shift":2,"cause":"end of hire"}
-	Farewell.show(game,int(model.s.minute))
+	Farewell.show(game,game.model,int(model.s.minute))
 	check(game.find_children("Farewell*","AcceptDialog",false,false).filter(func(dialog): return dialog.title.contains(helper.name)).is_empty(),"hired help whose time is over gets no farewell")
 
 func spanish() -> void:

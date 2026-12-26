@@ -1,18 +1,19 @@
 extends RefCounted
 ## #1272: the sales pipeline page. The model (sales_pipeline.gd) decides; this shows it and passes the choice on.
+## `current` returns the model of the open game; `done` gets what the model said after each choice (#80).
 const Pipeline=preload("res://game/sim/sales_pipeline.gd")
 const Plan=preload("res://game/sim/market_plan.gd")
 const Catalog=preload("res://game/sim/product_catalog.gd")
 const L=preload("res://game/ui/localization.gd")
 
-static func open(main) -> void:
-	if Pipeline.open(main.model).is_empty():
-		main.refuse("Customer bids are available in campaign businesses.")
+static func open(parent: Node, current: Callable, refuse: Callable, done: Callable) -> void:
+	if Pipeline.open(current.call()).is_empty():
+		refuse.call("Customer bids are available in campaign businesses.")
 		return
 	var dialog=AcceptDialog.new()
 	dialog.title="Sales pipeline"
 	dialog.ok_button_text="Close"
-	main.add_child(dialog)
+	parent.add_child(dialog)
 	var scroll=ScrollContainer.new()
 	scroll.custom_minimum_size=Vector2(620,420)
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED # long captions wrap instead
@@ -20,7 +21,7 @@ static func open(main) -> void:
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroll.add_child(content)
-	fill(main,content)
+	fill(current,done,content)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.popup_centered()
@@ -31,13 +32,13 @@ static func clear(content: VBoxContainer) -> void:
 		child.queue_free()
 
 ## #196: the customer groups, the marketing money and the player's own product.
-static func fill_groups(main, content: VBoxContainer) -> void:
+static func fill_groups(current: Callable, done: Callable, content: VBoxContainer) -> void:
 	clear(content)
-	var model=main.model
+	var model=current.call()
 	var plan: Dictionary=Plan.plan(model)
 	var product: Dictionary=plan.get("product",{})
-	_way(content,"Back to the enquiries",func(): fill(main,content))
-	var act=func(caption: String, action: Callable): _button(main,content,caption,action,fill_groups)
+	_way(content,"Back to the enquiries",func(): fill(current,done,content))
+	var act=func(caption: String, action: Callable): _button(current,done,content,caption,action,fill_groups)
 	_text(content,L.t("Your own product"))
 	if product.is_empty(): _text(content,L.f("None yet. Developing one costs %s, and %s each shift while it is on sale. It takes one shift, grows, and ages.",[L.money(Plan.DEVELOP_COST),L.money(Plan.SUPPORT_COST)]))
 	else:
@@ -62,19 +63,19 @@ static func fill_groups(main, content: VBoxContainer) -> void:
 				var extra: Array=Catalog.added_stages(module).map(func(stage): return L.t(model.TYPES[stage]))
 				act.call(L.f("Develop for them: %s",[L.t(Catalog.MODULES[module].name)])+("" if extra.is_empty() else " · "+L.f("needs %s",[", ".join(extra)])),Plan.develop.bind(model,group,module))
 
-static func fill(main, content: VBoxContainer) -> void:
+static func fill(current: Callable, done: Callable, content: VBoxContainer) -> void:
 	clear(content)
-	var model=main.model
+	var model=current.call()
 	var book: Dictionary=Pipeline.open(model)
 	_text(content,Pipeline.time_line(book))
 	_text(content,Pipeline.load_line(model))
-	_way(content,"Customer groups, marketing and your own product",func(): fill_groups(main,content))
-	_button(main,content,"Find new enquiries (30m)",Pipeline.search.bind(model))
+	_way(content,"Customer groups, marketing and your own product",func(): fill_groups(current,done,content))
+	_button(current,done,content,"Find new enquiries (30m)",Pipeline.search.bind(model))
 	for enquiry in book.enquiries:
 		content.add_child(HSeparator.new())
 		_text(content,Pipeline.enquiry_line(model,enquiry))
-		if int(enquiry.stage)<Pipeline.OFFER: _button(main,content,"Follow up (20m)",Pipeline.follow_up.bind(model,int(enquiry.id)))
-		elif int(enquiry.stage)==Pipeline.OFFER: _button(main,content,"Accept offer",Pipeline.accept.bind(model,int(enquiry.id)))
+		if int(enquiry.stage)<Pipeline.OFFER: _button(current,done,content,"Follow up (20m)",Pipeline.follow_up.bind(model,int(enquiry.id)))
+		elif int(enquiry.stage)==Pipeline.OFFER: _button(current,done,content,"Accept offer",Pipeline.accept.bind(model,int(enquiry.id)))
 
 static func _text(content: VBoxContainer, text: String) -> void:
 	var label=Label.new()
@@ -98,13 +99,14 @@ static func focus_first(content: VBoxContainer) -> void:
 			child.grab_focus.call_deferred()
 			return
 
-static func _button(main, content: VBoxContainer, caption: String, action: Callable, page: Callable=fill) -> void:
+static func _button(current: Callable, done: Callable, content: VBoxContainer, caption: String, action: Callable, page: Callable=fill) -> void:
 	var button=Button.new()
 	button.text=caption
 	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var shown=current.call()
 	button.pressed.connect(func():
-		main.set_status(action.call())
-		page.call(main,content)
+		var said: String=action.call() if current.call()==shown else "" # a page of an older game changes nothing
+		page.call(current,done,content)
 		focus_first(content)
-		main.refresh())
+		if not said.is_empty(): done.call(said))
 	content.add_child(button)

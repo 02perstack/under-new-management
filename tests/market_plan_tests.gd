@@ -3,7 +3,6 @@ extends "res://tests/test_case.gd"
 const Model=preload("res://game/sim/simulation.gd")
 const Plan=preload("res://game/sim/market_plan.gd")
 const Pipeline=preload("res://game/sim/sales_pipeline.gd")
-const Page=preload("res://game/ui/pipeline_page.gd")
 const L=preload("res://game/ui/localization.gd")
 
 func business(run_seed: int=1):
@@ -150,7 +149,7 @@ func page() -> void:
 		L.select_locale(locale)
 		root.size=Vector2i(960,600) if locale=="es" else Vector2i(1440,900)
 		await process_frame
-		Page.open(game)
+		game.open_sales_pipeline()
 		await process_frame
 		await press(game,L.t("Customer groups, marketing and your own product"))
 		var words: String="\n".join(game.find_children("*","Label",true,false).map(func(label): return label.text))
