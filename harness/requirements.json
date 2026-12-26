@@ -31124,5 +31124,41 @@
     ],
     "dependencies": [],
     "next_action": "A native speaker checks the Spanish."
+  },
+  {
+    "id": "ACC-5856",
+    "description": "Lesson OP3 teaches shift handover: what gets lost, which handovers are risky, what a log line needs and how to check that it was understood.",
+    "acceptance": "The published shares left after five handovers are reproduced; exactly the plans that fit the sheet's 15 minutes and see both dangers pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op3-shift-handover.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5857",
+    "description": "Lesson OP4 teaches calling for help: when the line stops, how long people wait, how to read a week of calls and who is called when.",
+    "acceptance": "The published waits of 1, 4, 9 and 19 and the example of 1333 are reproduced; every time, wait and ladder limit follows from the sheet; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op4-andon-escalation.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
   }
 ]

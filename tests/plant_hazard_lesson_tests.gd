@@ -53,6 +53,8 @@ const SOURCED=[
 	"ma7-condition-based",
 	"ma8-monitoring-technique",
 	"ma9-pm-optimisation",
+	"op3-shift-handover",
+	"op4-andon-escalation",
 	"pj1-critical-path",
 	"pe2-grow-coaching",
 	"pe3-feedback-on-a-mistake",

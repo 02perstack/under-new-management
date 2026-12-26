@@ -504,8 +504,8 @@ The approved source list is in [METHOD_MODULES.md](../METHOD_MODULES.md#approved
 |---|---|---|---|---|---|---|---|
 | OP1 | Tiered daily meetings | B | 2 | production supervisor, operations manager | Run tiers of daily meetings and escalate | PE23 Communication: shift handover, huddles, tier meetings | huddle.gd runs a start-of-shift huddle from real exceptions. Partial: one tier only, no escalation between tiers. |
 | OP2 | SQDCP boards | B | 2 | production supervisor, operations manager | Build a board of safety, quality, delivery, cost and people | OP1 Tiered daily meetings | Nothing built. |
-| OP3 | Shift handover and logbooks | B | 2 | production supervisor | Pass a clear handover | PE23 Communication: shift handover, huddles, tier meetings | handover.gd (see PE23). Good base; no pack. |
-| OP4 | Escalation and andon response | B | 2 | production supervisor | Escalate fast | OP1 Tiered daily meetings | Name appears in 4 files; I did not open them, so I cannot say it meets the bar. |
+| OP3 | Shift handover and logbooks | B | 2 | production supervisor | Pass a clear handover | PE23 Communication: shift handover, huddles, tier meetings | handover.gd (see PE23): the player writes a handover on the floor. Draft module built (`Training/modules/op3-shift-handover.json`), not reviewed. |
+| OP4 | Escalation and andon response | B | 2 | production supervisor | Escalate fast | OP1 Tiered daily meetings | Draft module built (`Training/modules/op4-andon-escalation.json`), not reviewed. |
 | OP5 | Visual job and status boards | C | 2 | production supervisor | Show job status | LE18 Visual management | Nothing built. |
 | OP6 | Standard meeting agendas and action tracking | C | 2 | production supervisor | Track actions | PE24 Meeting effectiveness | Nothing built. |
 | OP7 | Problem-solving huddles | B | 2 | production supervisor | Run a quick problem huddle | MA15 Root cause analysis | huddle.gd (see OP1). Partial. |
