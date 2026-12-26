@@ -12415,7 +12415,7 @@ const MODELS={
 	"Show me where":"Muéstrame dónde",
 	"Keep building":"Seguir construyendo",
 	"Back to the last version":"Volver a la versión anterior",
-	"%s never left. %s":"%s no llegó a salir. %s",
+	"%s was not delivered before closing time. %s":"%s no se entregó antes del cierre. %s",
 	"%s was at work for %d of the %d minutes. Orders cannot leave faster than it works.":"%s trabajó %d de los %d minutos. Los pedidos no pueden salir más rápido de lo que trabaja.",
 	"No machine was busy all the time. The crew spent %d minutes walking between them.":"Ninguna máquina estuvo ocupada todo el tiempo. El equipo pasó %d minutos caminando entre ellas.",
 	"New plan":"Plano nuevo",
