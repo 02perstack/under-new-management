@@ -1,0 +1,3844 @@
+{
+	"id": "da16-is-is-not",
+	"kind": "method_module",
+	"method_id": "DA16",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Root Cause with Data: Is and Is Not (DA16)",
+		"es": "Causa raíz con datos: es y no es (DA16)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages on a calculator. What a root cause is (MA15). Helpful: Pareto analysis (DA1).",
+		"es": "Porcentajes con calculadora. Qué es una causa raíz (MA15). Ayuda el análisis de Pareto (DA1)."
+	},
+	"outcomes": [
+		{
+			"id": "describe",
+			"bloom": "analyse",
+			"text": {
+				"en": "Describe a problem by what it is and what it is not, and pick comparisons that are close enough to teach something.",
+				"es": "Describir un problema por lo que es y lo que no es, y elegir comparaciones lo bastante cercanas para aprender algo."
+			}
+		},
+		{
+			"id": "split",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn counts into rates, split them, and notice when a total misleads or a group is too small.",
+				"es": "Convertir cantidades en tasas, separarlas y notar cuándo engaña un total o un grupo es demasiado pequeño."
+			}
+		},
+		{
+			"id": "test",
+			"bloom": "analyse",
+			"text": {
+				"en": "Hold every suspected cause against every fact, and tell what is out from what only needs one more assumption.",
+				"es": "Contrastar cada sospecha con cada hecho y distinguir lo que queda fuera de lo que solo necesita una suposición más."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan cheap tests that can prove a suspicion wrong, one change at a time.",
+				"es": "Planear pruebas baratas que puedan refutar una sospecha, con un solo cambio cada vez."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide by the evidence when somebody senior already knows the culprit.",
+				"es": "Decidir según las pruebas cuando alguien con más mando ya sabe quién es el culpable."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "The University of Edinburgh, Information Services Group, ITIL team, 'Problem Analysis: Insensibly one begins to twist facts', 17 May 2019 (staff blog)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://blogs.ed.ac.uk/itiltattle/2019/05/17/problem-analysis-insensibly-one-begins-to-twist-facts/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Udine, creativity laboratory handbook, 'Kepner & Tregoe Methods', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://create-labgest.uniud.it/Handbook/techniques/List/Kepner.php",
+			"jurisdiction": "Italy",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Toronto, Department of Statistics, SCI 199Y, 'Confounding variables and Simpson's paradox', course notes",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.utstat.toronto.edu/reid/sta442f/2009/Simpson.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Illinois Urbana-Champaign, Data Science Discovery, 'Simpson's Paradox', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://discovery.cs.illinois.edu/learn/Basics-of-Data-Science-with-Python/Simpsons-Paradox/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Calvin University, Math 143, 'Simpson's Paradox: UC-Berkeley Graduate Admissions, 1973', course page, 2001",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://sites.calvin.edu/scofield/courses/m143/materials/activities/uc-berkeley_graduate_admissions.shtml",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "De Anza College, M. A. Geraghty, 'Inferential Statistics and Probability', section 3.6.3, 'Correlation vs. Causation', open textbook",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://stats.libretexts.org/Bookshelves/Introductory_Statistics/Inferential_Statistics_and_Probability_-_A_Holistic_Approach_(Geraghty)/03:_Descriptive_Statistics/3.06:_Bivariate_Data/3.6.03:_Correlation_vs._Causation",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Norwegian Institute of Public Health, G. Kapperud, 'Outbreaks of Food- and Waterborne Diseases: Guidelines for investigation and response', 6 September 2018",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.fhi.no/globalassets/dokumenterfiler/rapporter/2018/guidelines-for-investigation-of-outbreaks-of-food--and-waterborne-diseases.pdf",
+			"jurisdiction": "Norway",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "California Department of Food and Agriculture, M. Hajmeer, PHR 250, 'Investigation of Foodborne Diseases', course handout, 2006",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.cdfa.ca.gov/ahfss/Animal_Health/PHR250/2006/15006Inv.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "National Institute of Standards and Technology, e-Handbook of Statistical Methods, section 5.3.3.2, 'Randomized block designs', no edition stated",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/pri/section3/pri332.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "One cause or several? The Udine handbook would like a single clear favourite, and asks whether it is the only cause. The Edinburgh team looks for the cause that best explains the evidence, and allows for something that is true only if something else happens as well. The Norwegian guide counts it in favour of an explanation if it needs no extra assumptions. This lesson keeps suspects open that need an assumption, but tests them later.",
+			"es": "¿Una causa o varias? El manual de Udine prefiere una única favorita clara y pregunta si es la única causa. El equipo de Edimburgo busca la causa que mejor explica las pruebas y admite que algo solo valga si además ocurre otra cosa. La guía noruega cuenta a favor de una explicación que no necesite suposiciones añadidas. Esta lección deja abiertas las sospechas que necesitan una suposición, pero las prueba más tarde."
+		},
+		{
+			"en": "Even a famous table is not the same everywhere. For the six largest majors at Berkeley, Toronto prints 2,691 men and Calvin 2,681. The shares hardly change, and nor does the lesson. For the whole university, Toronto gives 44 against 35 of 100, and Illinois 44 against 34.5. So write down where a count comes from.",
+			"es": "Ni siquiera una tabla famosa es igual en todas partes. Para las seis carreras más grandes de Berkeley, Toronto da 2.691 hombres y Calvin 2.681. Las proporciones apenas cambian, y la enseñanza tampoco. Para toda la universidad, Toronto da 44 frente a 35 de cada 100, e Illinois 44 frente a 34,5. Por eso, anota de dónde sale un recuento."
+		},
+		{
+			"en": "Does the split tell the whole truth? Illinois concludes that the bias goes away once you split by major. Toronto says more carefully that, major by major, there did not seem to be any. Neither explains why some majors were so much harder to get into. A split answers one question and often raises the next.",
+			"es": "¿Cuenta toda la verdad la separación? Illinois concluye que el sesgo desaparece al separar por carreras. Toronto dice, con más cautela, que carrera por carrera no parecía haberlo. Ninguna explica por qué era tan difícil entrar en algunas. Separar responde a una pregunta y muchas veces plantea la siguiente."
+		},
+		{
+			"en": "Difference or ratio? The Californian handout looks for the greatest difference or the greatest ratio. In its example, 73 of 100 who ate turkey fell ill, and 8 of 100 who did not: 65 points, or nine times as many. The Norwegian guide works with the ratio and wants to know, too, how far chance could shift it. This lesson compares the two rates and sets very small groups aside.",
+			"es": "¿Diferencia o cociente? El material de California busca la mayor diferencia o el mayor cociente. En su ejemplo enfermaron 73 de cada 100 que comieron pavo y 8 de cada 100 que no: 65 puntos, o nueve veces más. La guía noruega trabaja con el cociente y quiere saber además cuánto podría moverlo el azar. Esta lección compara las dos tasas y deja aparte los grupos muy pequeños."
+		},
+		{
+			"en": "Split afterwards or arrange it beforehand? Illinois splits data that are already there. NIST would rather keep the known disturbances the same from the start, and spread the rest at random. Splitting afterwards costs nothing, but it can only use what somebody has written down. That is why case 4 ends in tests.",
+			"es": "¿Separar después u organizarlo antes? Illinois separa datos que ya existen. El NIST prefiere mantener iguales desde el principio las perturbaciones conocidas y repartir el resto al azar. Separar después no cuesta nada, pero solo sirve lo que alguien ha anotado. Por eso el caso 4 acaba en pruebas."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A problem described by what it is and is not, rates instead of counts, totals that turn round, groups that are too small, suspects held against facts, tests that can clear a suspect, and a decision against a firm opinion.",
+				"es": "Un problema descrito por lo que es y lo que no es, tasas en vez de cantidades, totales que se dan la vuelta, grupos demasiado pequeños, sospechas contrastadas con hechos, pruebas que pueden descartar una sospecha y una decisión frente a una opinión firme."
+			},
+			{
+				"en": "All clips, tops, guests, people and costs are the lesson’s own. Only the Berkeley table is published. How long your granulate has to dry is in its data sheet.",
+				"es": "Todos los cierres, tableros, invitados, personas y costes son de la lección. Solo la tabla de Berkeley está publicada. Cuánto tiene que secarse tu granulado lo dice su ficha técnica."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Why-chains and fishbones (MA15), Pareto and scatter charts (QU9), containment of bad parts (QU13), the ordinary range of a count and long trials (LE8), planned experiments with several factors, and what to do at once when people fall ill.",
+				"es": "Cadenas de porqués y espinas de pescado (MA15), gráficos de Pareto y de dispersión (QU9), cómo retener piezas malas (QU13), el margen normal de un recuento y las pruebas largas (LE8), los experimentos planificados con varios factores y qué hacer enseguida cuando enferma alguien."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "“Too few” is judged here by eye: if one single part changes the rate a great deal, the group is too small. For close calls, work out the ordinary range (LE8).",
+				"es": "Aquí «muy pocos» se juzga a ojo: si una sola pieza cambia mucho la tasa, el grupo es demasiado pequeño. En los casos dudosos, calcula el margen normal (LE8)."
+			},
+			{
+				"en": "Correlation means that two things rise and fall together. The De Anza textbook has ice cream and shark attacks: both go up on hot days, and neither causes the other. In the plant, the third thing is the machine.",
+				"es": "Correlación significa que dos cosas suben y bajan juntas. El libro de De Anza habla de los helados y los ataques de tiburón: ambos aumentan los días de calor, y ninguno causa el otro. En la planta, esa tercera cosa es la máquina."
+			},
+			{
+				"en": "Where the method stops working: if two causes act only together, or if the fault was always there, “since when” leads nowhere. And if somebody is in danger, act first and compare later.",
+				"es": "Dónde deja de valer el método: si dos causas solo actúan juntas, o si el fallo ha existido siempre, «desde cuándo» no lleva a nada. Y si hay alguien en peligro, primero actúa y compara después."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Is and is not",
+				"es": "Es y no es"
+			},
+			"brief": {
+				"en": "Table tops come off line 2 with scratches. The team has written eight lines on the board. In each, the first half says what the problem is, the second what it is not, although it could have been. Say which question each line answers, and what the comparison is worth.",
+				"es": "De la línea 2 salen tableros de mesa con arañazos. El equipo ha escrito ocho líneas en la pizarra. En cada una, la primera mitad dice qué es el problema, y la segunda, qué no es aunque podría serlo. Di a qué pregunta responde cada línea y cuánto vale la comparación."
+			},
+			"sheet": [
+				{
+					"en": "A good “is not” is a close relative: nearly everything is the same, only the fault is missing. Then the few differences that are left are worth looking at.",
+					"es": "Un buen «no es» es un pariente cercano: casi todo es igual, solo falta el fallo. Entonces vale la pena mirar las pocas diferencias que quedan."
+				},
+				{
+					"en": "“Is not” is a fact, too. Somebody must have looked.",
+					"es": "«No es» también es un hecho. Alguien tiene que haberlo mirado."
+				},
+				{
+					"en": "What describes the fault itself. Where means the machine, line or place. When means the date or the time of day.",
+					"es": "Qué describe el fallo en sí. Dónde es la máquina, la línea o el lugar. Cuándo es la fecha o la hora del día."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has written down who checks the tops, and whether that is always the same person.",
+				"es": "Nadie ha anotado quién revisa los tableros ni si es siempre la misma persona."
+			},
+			"task": {
+				"type": "register",
+				"register": "pairs"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "More faults, or only more parts?",
+				"es": "¿Más fallos o solo más piezas?"
+			},
+			"brief": {
+				"en": "A plant makes nylon clips for storage boxes. Since May, more of them crack when the box is first closed. The raw counts are here. Work out where the rate really differs. The last three figures come from a famous case in which a total misled a whole university.",
+				"es": "Una planta hace cierres de nailon para cajas de almacenaje. Desde mayo se agrietan más al cerrar la caja por primera vez. Aquí están los recuentos sin tratar. Calcula dónde es distinta de verdad la tasa. Las tres últimas cifras vienen de un caso famoso en el que un total engañó a toda una universidad."
+			},
+			"sheet": [
+				{
+					"en": "Rate = cracked / made x 100. That is how many of 100 clips crack. One decimal is enough.",
+					"es": "Tasa = agrietados / hechos x 100. Es decir, cuántos de cada 100 cierres se agrietan. Basta con un decimal."
+				},
+				{
+					"en": "Granulate is the plastic in grains that the machines melt. Two kinds are in use: the old one and a new, cheaper one. Machine 5 ran for one afternoon to make samples, and the second table leaves it out.",
+					"es": "El granulado es el plástico en granos que funden las máquinas. Se usan dos: el viejo y uno nuevo, más barato. La máquina 5 solo funcionó una tarde para hacer muestras, y la segunda tabla no la incluye."
+				},
+				{
+					"en": "Third table: applications to graduate school at the University of California, Berkeley, as the University of Toronto prints them. In the total, 44 of 100 men were admitted and 30 of 100 women. A total that turns round when you split it is known as Simpson’s paradox.",
+					"es": "Tercera tabla: solicitudes de posgrado en la Universidad de California en Berkeley, tal como las publica la Universidad de Toronto. En total se admitió a 44 de cada 100 hombres y a 30 de cada 100 mujeres. Un total que se da la vuelta al separarlo se conoce como paradoja de Simpson."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has written down how hard each box was closed. And the percentages from Berkeley are rounded, so your last figure is only good to about one point.",
+				"es": "Nadie ha anotado con cuánta fuerza se cerró cada caja. Y los porcentajes de Berkeley están redondeados, así que tu última cifra solo es exacta hasta un punto, más o menos."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "one",
+						"label": {
+							"en": "Machine 1: cracked clips of 100",
+							"es": "Máquina 1: cierres agrietados de cada 100"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "240 / 24,000 x 100 = 1. The second-highest count, and a perfectly usual rate: this machine simply makes the most.",
+							"es": "240 / 24.000 x 100 = 1. Es la segunda cifra más alta y una tasa de lo más normal: esta máquina es la que más produce, nada más."
+						},
+						"errors": [
+							{
+								"near": 240,
+								"tolerance": 1,
+								"misconception": "most_faults",
+								"why": {
+									"en": "That is the count. Out of how many?",
+									"es": "Eso es la cantidad. ¿De cuántos?"
+								}
+							}
+						]
+					},
+					{
+						"id": "four",
+						"label": {
+							"en": "Machine 4: cracked clips of 100",
+							"es": "Máquina 4: cierres agrietados de cada 100"
+						},
+						"expect": {
+							"value": 3.4
+						},
+						"tolerance": 0.06,
+						"why": {
+							"en": "135 / 4,000 x 100 ≈ 3.4. Of the four large ones it has the fewest cracked clips, and still it is more than three times as bad as machine 1.",
+							"es": "135 / 4.000 x 100 ≈ 3,4. De las cuatro grandes es la que tiene menos cierres agrietados, y aun así va más de tres veces peor que la máquina 1."
+						},
+						"errors": [
+							{
+								"near": 135,
+								"tolerance": 1,
+								"misconception": "most_faults",
+								"why": {
+									"en": "That is the count. This machine makes only 4,000 clips.",
+									"es": "Eso es la cantidad. Esta máquina solo hace 4.000 cierres."
+								}
+							}
+						]
+					},
+					{
+						"id": "five",
+						"label": {
+							"en": "Machine 5 has the worst rate of all: 4 of 100. What would it be if a single clip fewer had cracked?",
+							"es": "La máquina 5 tiene la peor tasa de todas: 4 de cada 100. ¿Cuál sería si se hubiera agrietado un solo cierre menos?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "1 / 50 x 100 = 2. A single clip halves the rate. Fifty clips are too few to judge a machine.",
+							"es": "1 / 50 x 100 = 2. Un solo cierre deja la tasa en la mitad. Cincuenta cierres son pocos para juzgar una máquina."
+						},
+						"errors": [
+							{
+								"near": 4,
+								"tolerance": 0.02,
+								"why": {
+									"en": "That is with both cracked clips. Take one away.",
+									"es": "Eso es con los dos cierres agrietados. Quita uno."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.02,
+								"why": {
+									"en": "One clip fewer is not one of 100 fewer: only 50 were made.",
+									"es": "Un cierre menos no es uno menos de cada 100: solo se hicieron 50."
+								}
+							}
+						]
+					},
+					{
+						"id": "new",
+						"label": {
+							"en": "New granulate, all four machines together: cracked clips of 100",
+							"es": "Granulado nuevo, las cuatro máquinas juntas: cierres agrietados de cada 100"
+						},
+						"expect": {
+							"value": 2.5
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "(45 + 330) / (5,000 + 10,000) x 100 = 2.5. For the old granulate it is 430 / 37,000 x 100 ≈ 1.2. In the total, the new one looks twice as bad.",
+							"es": "(45 + 330) / (5.000 + 10.000) x 100 = 2,5. Con el viejo son 430 / 37.000 x 100 ≈ 1,2. En el total, el nuevo parece el doble de malo."
+						},
+						"errors": [
+							{
+								"near": 2.1,
+								"tolerance": 0.02,
+								"why": {
+									"en": "That is the average of 0.9 and 3.3. But twice as many clips were made on machines 3 and 4. Add up the clips first.",
+									"es": "Eso es la media de 0,9 y 3,3. Pero en las máquinas 3 y 4 se hizo el doble de cierres. Suma primero los cierres."
+								}
+							},
+							{
+								"near": 375,
+								"tolerance": 1,
+								"misconception": "most_faults",
+								"why": {
+									"en": "That is the count. Out of how many?",
+									"es": "Eso es la cantidad. ¿De cuántos?"
+								}
+							}
+						]
+					},
+					{
+						"id": "old",
+						"label": {
+							"en": "Old granulate, on machines 3 and 4 only: cracked clips of 100",
+							"es": "Granulado viejo, solo en las máquinas 3 y 4: cierres agrietados de cada 100"
+						},
+						"expect": {
+							"value": 3.75
+						},
+						"tolerance": 0.06,
+						"why": {
+							"en": "75 / 2,000 x 100 = 3.75, against 3.3 with the new one. On machines 1 and 2 it is 1.0 against 0.9. On neither pair is the new granulate worse. It only ran mostly where more clips crack anyway.",
+							"es": "75 / 2.000 x 100 = 3,75, frente a 3,3 con el nuevo. En las máquinas 1 y 2 es 1,0 frente a 0,9. En ninguna de las dos parejas es peor el nuevo. Solo se usó sobre todo donde ya se agrietan más."
+						},
+						"errors": [
+							{
+								"near": 1.2,
+								"tolerance": 0.05,
+								"misconception": "total_tells_all",
+								"why": {
+									"en": "That is the total over all four machines. Take only machines 3 and 4.",
+									"es": "Eso es el total de las cuatro máquinas. Toma solo las máquinas 3 y 4."
+								}
+							}
+						]
+					},
+					{
+						"id": "majors",
+						"label": {
+							"en": "Berkeley: in how many of the six majors was a larger share of the women admitted than of the men?",
+							"es": "Berkeley: ¿en cuántas de las seis carreras se admitió a una proporción mayor de mujeres que de hombres?"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "In A, B, D and F. In C and E it was the men, by 3 and 4 points. And yet the total says 44 against 30.",
+							"es": "En A, B, D y F. En C y E fue la de los hombres, por 3 y 4 puntos. Y aun así el total dice 44 frente a 30."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "total_tells_all",
+								"why": {
+									"en": "That is what the total suggests. Now read it line by line.",
+									"es": "Eso es lo que sugiere el total. Ahora léelo línea por línea."
+								}
+							},
+							{
+								"near": 2,
+								"tolerance": 0,
+								"why": {
+									"en": "Those are the majors in which it was the men.",
+									"es": "Esas son las carreras en las que fue la de los hombres."
+								}
+							}
+						]
+					},
+					{
+						"id": "easy",
+						"label": {
+							"en": "Berkeley: of 100 women, how many applied to A or B, the two majors that were easy to get into?",
+							"es": "Berkeley: de cada 100 mujeres, ¿cuántas pidieron plaza en A o B, las dos carreras en las que era fácil entrar?"
+						},
+						"expect": {
+							"value": 7
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "(108 + 25) / 1,835 x 100 ≈ 7. Of the men it was 1,385 of 2,691, more than half. That is where the total comes from.",
+							"es": "(108 + 25) / 1.835 x 100 ≈ 7. De los hombres fueron 1.385 de 2.691, más de la mitad. De ahí sale el total."
+						},
+						"errors": [
+							{
+								"near": 133,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is the number of women. Now of 100.",
+									"es": "Ese es el número de mujeres. Ahora, de cada 100."
+								}
+							},
+							{
+								"near": 51.5,
+								"tolerance": 0.6,
+								"why": {
+									"en": "Those are the men.",
+									"es": "Esos son los hombres."
+								}
+							}
+						]
+					},
+					{
+						"id": "spread",
+						"label": {
+							"en": "Berkeley: if the women had spread over the six majors as the men did, how many of 100 would have been admitted?",
+							"es": "Berkeley: si las mujeres se hubieran repartido entre las seis carreras como los hombres, ¿a cuántas de cada 100 se habría admitido?"
+						},
+						"expect": {
+							"value": 51.5
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "825 x 0.82 + 560 x 0.68 + 325 x 0.34 + 417 x 0.35 + 191 x 0.24 + 373 x 0.07 ≈ 1,386. Of 2,691 that is between 51 and 52 of 100, more than the men’s 44. Same shares in each major, only spread differently.",
+							"es": "825 x 0,82 + 560 x 0,68 + 325 x 0,34 + 417 x 0,35 + 191 x 0,24 + 373 x 0,07 ≈ 1.386. De 2.691 son entre 51 y 52 de cada 100, más que las 44 de los hombres. Las mismas proporciones en cada carrera, solo que repartidas de otra manera."
+						},
+						"errors": [
+							{
+								"near": 30,
+								"tolerance": 0.5,
+								"misconception": "total_tells_all",
+								"why": {
+									"en": "That is the total as it was. Now take the men’s numbers of applicants and the women’s shares.",
+									"es": "Eso es el total tal como fue. Ahora toma las solicitudes de los hombres y las proporciones de las mujeres."
+								}
+							},
+							{
+								"near": 41.7,
+								"tolerance": 0.4,
+								"why": {
+									"en": "That is the plain average of six percentages. But the majors are not equally large.",
+									"es": "Eso es la media simple de seis porcentajes. Pero las carreras no son igual de grandes."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Clips made and cracked, 4 to 15 May",
+						"es": "Cierres hechos y agrietados, del 4 al 15 de mayo"
+					},
+					"columns": [
+						{
+							"en": "Machine",
+							"es": "Máquina"
+						},
+						{
+							"en": "Made",
+							"es": "Hechos"
+						},
+						{
+							"en": "Cracked",
+							"es": "Agrietados"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Machine 1",
+								"es": "Máquina 1"
+							},
+							24000,
+							240
+						],
+						[
+							{
+								"en": "Machine 2",
+								"es": "Máquina 2"
+							},
+							16000,
+							160
+						],
+						[
+							{
+								"en": "Machine 3",
+								"es": "Máquina 3"
+							},
+							8000,
+							270
+						],
+						[
+							{
+								"en": "Machine 4",
+								"es": "Máquina 4"
+							},
+							4000,
+							135
+						],
+						[
+							{
+								"en": "Machine 5",
+								"es": "Máquina 5"
+							},
+							50,
+							2
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "The same clips by granulate: cracked of made",
+						"es": "Los mismos cierres según el granulado: agrietados de hechos"
+					},
+					"columns": [
+						{
+							"en": "Granulate",
+							"es": "Granulado"
+						},
+						{
+							"en": "Machines 1 and 2",
+							"es": "Máquinas 1 y 2"
+						},
+						{
+							"en": "Machines 3 and 4",
+							"es": "Máquinas 3 y 4"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "New",
+								"es": "Nuevo"
+							},
+							{
+								"en": "45 of 5,000",
+								"es": "45 de 5.000"
+							},
+							{
+								"en": "330 of 10,000",
+								"es": "330 de 10.000"
+							}
+						],
+						[
+							{
+								"en": "Old",
+								"es": "Viejo"
+							},
+							{
+								"en": "355 of 35,000",
+								"es": "355 de 35.000"
+							},
+							{
+								"en": "75 of 2,000",
+								"es": "75 de 2.000"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Berkeley, autumn 1973: the six largest majors",
+						"es": "Berkeley, otoño de 1973: las seis carreras más grandes"
+					},
+					"columns": [
+						{
+							"en": "Major",
+							"es": "Carrera"
+						},
+						{
+							"en": "Men: applicants",
+							"es": "Hombres: solicitudes"
+						},
+						{
+							"en": "Men: % admitted",
+							"es": "Hombres: % admitidos"
+						},
+						{
+							"en": "Women: applicants",
+							"es": "Mujeres: solicitudes"
+						},
+						{
+							"en": "Women: % admitted",
+							"es": "Mujeres: % admitidas"
+						}
+					],
+					"rows": [
+						[
+							"A",
+							825,
+							62,
+							108,
+							82
+						],
+						[
+							"B",
+							560,
+							63,
+							25,
+							68
+						],
+						[
+							"C",
+							325,
+							37,
+							593,
+							34
+						],
+						[
+							"D",
+							417,
+							33,
+							375,
+							35
+						],
+						[
+							"E",
+							191,
+							28,
+							393,
+							24
+						],
+						[
+							"F",
+							373,
+							6,
+							341,
+							7
+						],
+						[
+							{
+								"en": "Total",
+								"es": "Total"
+							},
+							2691,
+							44,
+							1835,
+							30
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What fits, and what only fits a little?",
+				"es": "¿Qué encaja y qué encaja solo un poco?"
+			},
+			"brief": {
+				"en": "Everybody in the plant has a suspect. Now each one has to explain three facts, and each fact has two halves: where it is, and where it is not. Read the table, then judge all seven.",
+				"es": "En la planta, cada cual tiene su sospecha. Ahora cada una tiene que explicar tres hechos, y cada hecho tiene dos mitades: dónde es y dónde no es. Lee la tabla y después juzga las siete."
+			},
+			"sheet": [
+				{
+					"en": "First work out from the table where and when more than the usual 1 of 100 crack.",
+					"es": "Primero calcula con la tabla dónde y cuándo se agrieta más de lo habitual, que es 1 de cada 100."
+				},
+				{
+					"en": "The clips are of nylon. Nylon draws water from the air, and if it is moulded damp, it turns brittle. That is why it goes through a dryer first. Dryer A, for machines 1 and 2, runs day and night.",
+					"es": "Los cierres son de nailon. El nailon absorbe agua del aire y, si se moldea húmedo, sale quebradizo. Por eso pasa antes por un secador. El secador A, el de las máquinas 1 y 2, funciona día y noche."
+				},
+				{
+					"en": "A suspect is out as soon as one fact speaks against it. It is still open if it needs an assumption that nobody has checked.",
+					"es": "Una sospecha queda fuera en cuanto un hecho habla en contra. Sigue abierta si necesita una suposición que nadie ha comprobado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "“About 8:00” is as exact as it gets: cracked clips are counted by the hour, not by the minute.",
+				"es": "«Hacia las 8:00» es lo más exacto que hay: los cierres agrietados se cuentan por horas, no por minutos."
+			},
+			"task": {
+				"type": "register",
+				"register": "suspects"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Cracked clips, by hour of the day",
+						"es": "Cierres agrietados, según la hora del día"
+					},
+					"columns": [
+						{
+							"en": "Machines",
+							"es": "Máquinas"
+						},
+						{
+							"en": "6:00 to 8:00",
+							"es": "6:00 a 8:00"
+						},
+						{
+							"en": "8:00 to 14:00",
+							"es": "8:00 a 14:00"
+						},
+						{
+							"en": "14:00 to 22:00",
+							"es": "14:00 a 22:00"
+						},
+						{
+							"en": "All hours, two weeks before",
+							"es": "Todas las horas, dos semanas antes"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "1 and 2",
+								"es": "1 y 2"
+							},
+							{
+								"en": "50 of 5,000",
+								"es": "50 de 5.000"
+							},
+							{
+								"en": "150 of 15,000",
+								"es": "150 de 15.000"
+							},
+							{
+								"en": "200 of 20,000",
+								"es": "200 de 20.000"
+							},
+							{
+								"en": "400 of 40,000",
+								"es": "400 de 40.000"
+							}
+						],
+						[
+							{
+								"en": "3 and 4",
+								"es": "3 y 4"
+							},
+							{
+								"en": "300 of 1,500",
+								"es": "300 de 1.500"
+							},
+							{
+								"en": "45 of 4,500",
+								"es": "45 de 4.500"
+							},
+							{
+								"en": "60 of 6,000",
+								"es": "60 de 6.000"
+							},
+							{
+								"en": "120 of 12,000",
+								"es": "120 de 12.000"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Which test can prove you wrong?",
+				"es": "¿Qué prueba puede quitarte la razón?"
+			},
+			"brief": {
+				"en": "Three suspects are left: timer, chiller, mould spray. On Wednesday afternoon the customer wants to know the cause. You have two mornings, because the clips crack only until 8:00. Choose the tests. Several plans work.",
+				"es": "Quedan tres sospechas: temporizador, enfriador y desmoldante. El miércoles por la tarde el cliente quiere saber la causa. Tienes dos mañanas, porque los cierres solo se agrietan hasta las 8:00. Elige las pruebas. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Machine 3 makes 100 clips each morning until 8:00. On every one of the past ten mornings between 15 and 26 of them cracked. If the cause is gone, about 1 is left.",
+					"es": "La máquina 3 hace 100 cierres cada mañana hasta las 8:00. En cada una de las diez mañanas pasadas se agrietaron entre 15 y 26. Si la causa desaparece, queda más o menos 1."
+				},
+				{
+					"en": "You may spend $160. A reading changes nothing on the machine, so it can run alongside the test of another suspect. After a test, everything goes back to the way it was.",
+					"es": "Puedes gastar 160 $. Una medición no cambia nada en la máquina, así que puede hacerse a la vez que la prueba de otra sospecha. Después de cada prueba, todo vuelve a estar como antes."
+				},
+				{
+					"en": "Fill in the second column for every line, even for ideas you leave out. It asks for the result that would clear the suspect, not for the one you expect.",
+					"es": "Rellena la segunda columna en todas las líneas, también en las ideas que descartes. Pregunta por el resultado que libraría de sospecha, no por el que esperas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Tuesday is never quite like Wednesday: weather and people change. That is why such a large difference is a help here.",
+				"es": "Un martes nunca es igual que un miércoles: cambian el tiempo y la gente. Por eso ayuda que la diferencia sea tan grande."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "first",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 1,
+								"wed": 0
+							},
+							"chill": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"spray": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"moist": {
+								"no": 0,
+								"tue": 1,
+								"wed": 0
+							},
+							"temp": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"all": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"lab": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"more": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "On Tuesday the strongest suspect is put to the test.",
+							"es": "El martes se pone a prueba la sospecha más fuerte."
+						},
+						"why": {
+							"en": "Which suspect explained all three facts in case 3? Two of the eight ideas can clear it.",
+							"es": "¿Qué sospecha explicaba los tres hechos en el caso 3? Dos de las ocho ideas pueden descartarla."
+						}
+					},
+					{
+						"id": "chiller",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"chill": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1
+							},
+							"spray": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"moist": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"temp": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1
+							},
+							"all": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"lab": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"more": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "By Wednesday the chiller could be cleared.",
+							"es": "Antes del miércoles por la tarde se podría descartar el enfriador."
+						},
+						"why": {
+							"en": "Nobody has measured it so far. Which two ideas would show that it is not to blame?",
+							"es": "Hasta ahora nadie lo ha medido. ¿Qué dos ideas mostrarían que no es el culpable?"
+						}
+					},
+					{
+						"id": "mould",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"chill": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"spray": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1
+							},
+							"moist": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"temp": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"all": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"lab": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"more": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "By Wednesday the mould spray could be cleared.",
+							"es": "Antes del miércoles por la tarde se podría descartar el desmoldante."
+						},
+						"why": {
+							"en": "There is only one idea that says anything about it. Does it have a morning?",
+							"es": "Solo hay una idea que diga algo sobre él. ¿Tiene su mañana?"
+						}
+					},
+					{
+						"id": "tue",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 1,
+								"wed": 0
+							},
+							"chill": {
+								"no": 0,
+								"tue": 1,
+								"wed": 0
+							},
+							"spray": {
+								"no": 0,
+								"tue": 1,
+								"wed": 0
+							},
+							"moist": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"temp": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"all": {
+								"no": 0,
+								"tue": 3,
+								"wed": 0
+							},
+							"lab": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"more": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							}
+						},
+						"max": 1,
+						"text": {
+							"en": "On Tuesday you change one thing at most.",
+							"es": "El martes cambias una cosa como mucho."
+						},
+						"why": {
+							"en": "If two things are different and the cracks stop, which one was it? Readings change nothing: they can run alongside.",
+							"es": "Si dos cosas son distintas y las grietas desaparecen, ¿cuál fue? Las mediciones no cambian nada: pueden hacerse a la vez."
+						}
+					},
+					{
+						"id": "wed",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 1
+							},
+							"chill": {
+								"no": 0,
+								"tue": 0,
+								"wed": 1
+							},
+							"spray": {
+								"no": 0,
+								"tue": 0,
+								"wed": 1
+							},
+							"moist": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"temp": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"all": {
+								"no": 0,
+								"tue": 0,
+								"wed": 3
+							},
+							"lab": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"more": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							}
+						},
+						"max": 1,
+						"text": {
+							"en": "On Wednesday you change one thing at most.",
+							"es": "El miércoles cambias una cosa como mucho."
+						},
+						"why": {
+							"en": "If two things are different and the cracks stop, which one was it? Readings change nothing: they can run alongside.",
+							"es": "Si dos cosas son distintas y las grietas desaparecen, ¿cuál fue? Las mediciones no cambian nada: pueden hacerse a la vez."
+						}
+					},
+					{
+						"id": "idle",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"chill": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"spray": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"moist": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"temp": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"all": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0
+							},
+							"lab": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1
+							},
+							"more": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing is done that can clear nobody by Wednesday.",
+							"es": "No se hace nada que no pueda descartar a nadie antes del miércoles."
+						},
+						"why": {
+							"en": "Look at your second column: where does it say that no result could?",
+							"es": "Mira tu segunda columna: ¿dónde dice que ningún resultado podría?"
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"timer": {
+								"no": 0,
+								"tue": 40,
+								"wed": 40
+							},
+							"chill": {
+								"no": 0,
+								"tue": 45,
+								"wed": 45
+							},
+							"spray": {
+								"no": 0,
+								"tue": 20,
+								"wed": 20
+							},
+							"moist": {
+								"no": 0,
+								"tue": 90,
+								"wed": 90
+							},
+							"temp": {
+								"no": 0,
+								"tue": 15,
+								"wed": 15
+							},
+							"all": {
+								"no": 0,
+								"tue": 120,
+								"wed": 120
+							},
+							"lab": {
+								"no": 0,
+								"tue": 800,
+								"wed": 800
+							},
+							"more": {
+								"no": 0,
+								"tue": 50,
+								"wed": 50
+							}
+						},
+						"max": 160,
+						"show": true,
+						"text": {
+							"en": "It costs $160 at most.",
+							"es": "Cuesta 160 $ como mucho."
+						},
+						"why": {
+							"en": "Which suspect can be cleared more cheaply?",
+							"es": "¿Qué sospecha se puede descartar más barato?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line says who does it and what the result is for, or why not.",
+							"es": "Cada línea dice quién lo hace y para qué sirve el resultado, o por qué no."
+						},
+						"why": {
+							"en": "Could the night crew work from it without asking you?",
+							"es": "¿Podría trabajar con ello el equipo de noche sin preguntarte?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "The manager knows the culprit",
+				"es": "La dirección ya sabe quién es el culpable"
+			},
+			"brief": {
+				"en": "“I told you so: cheap granulate!” says the plant manager. “Cracks since 4 May, granulate since 4 May. On Friday it all goes back.” The results of your two mornings are in. What do you propose?",
+				"es": "«Ya lo decía yo: ¡granulado barato!», se oye desde la dirección de planta. «Grietas desde el 4 de mayo, granulado desde el 4 de mayo. El viernes se devuelve todo». Ya tienes los resultados de tus dos mañanas. ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "Tuesday, timer bridged: 1 of 100 clips cracked. Wednesday, timer back in, no mould spray: 21 of 100. The new granulate ran on both mornings.",
+					"es": "Martes, temporizador puenteado: se agrietó 1 de 100 cierres. Miércoles, temporizador otra vez en marcha, sin desmoldante: 21 de 100. Las dos mañanas se usó el granulado nuevo."
+				},
+				{
+					"en": "The cooling water was just as cold at 6:00 as at 8:30.",
+					"es": "El agua de refrigeración estaba tan fría a las 6:00 como a las 8:30."
+				},
+				{
+					"en": "Over all machines, 2.5 of 100 clips crack with the new granulate and 1.2 with the old. Pair by pair: 0.9 against 1.0 on machines 1 and 2, and 3.3 against 3.8 on machines 3 and 4.",
+					"es": "Con todas las máquinas juntas se agrietan 2,5 de cada 100 cierres con el granulado nuevo y 1,2 con el viejo. Pareja por pareja: 0,9 frente a 1,0 en las máquinas 1 y 2, y 3,3 frente a 3,8 en la 3 y la 4."
+				},
+				{
+					"en": "Sending the granulate back costs $18,000. The timer saves $9 of electricity a night.",
+					"es": "Devolver el granulado cuesta 18.000 $. El temporizador ahorra 9 $ de electricidad por noche."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The timer was out on one single morning. That is strong, because the fault came back with it. But it is one morning.",
+				"es": "El temporizador estuvo fuera una sola mañana. Es un indicio fuerte, porque el fallo volvió con él. Pero es una mañana."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "send",
+						"level": 0,
+						"label": {
+							"en": "Send the granulate back. The cracks began on the very day it arrived, and in the total it is twice as bad as the old one",
+							"es": "Devolver el granulado. Las grietas empezaron el mismo día en que llegó, y en el total es el doble de malo que el viejo"
+						},
+						"why": {
+							"en": "Both are true, and neither proves it. The same day saw a timer, a spray and a new colleague. And the total only shows on which machines the granulate was used. You would pay $18,000, and on Monday at 6:00 the clips would crack again.",
+							"es": "Las dos cosas son ciertas, y ninguna lo demuestra. Ese mismo día llegaron un temporizador, un desmoldante y una persona nueva. Y el total solo muestra en qué máquinas se usó el granulado. Pagarías 18.000 $, y el lunes a las 6:00 los cierres se volverían a agrietar."
+						}
+					},
+					{
+						"id": "show",
+						"level": 2,
+						"label": {
+							"en": "Take the timer out and keep the granulate. Show the manager the split by machine and hour, and let 100 clips a morning be counted for two weeks",
+							"es": "Quitar el temporizador y quedarse con el granulado. Enseñar a la dirección las cifras por máquina y hora, y contar 100 cierres cada mañana durante dos semanas"
+						},
+						"why": {
+							"en": "The timer fits all three facts, and the fault went and came back with it. The split answers the manager’s own argument, instead of only contradicting it. And if you are wrong after all, the count will show it.",
+							"es": "El temporizador encaja con los tres hechos, y el fallo se fue y volvió con él. Las cifras separadas responden al argumento de la dirección, en vez de limitarse a contradecirla. Y si al final te equivocas, el recuento lo mostrará."
+						}
+					},
+					{
+						"id": "both",
+						"level": 0,
+						"label": {
+							"en": "Do both, to be on the safe side: take the timer out and send the granulate back. Then the cracks are bound to stop",
+							"es": "Hacer las dos cosas, para ir sobre seguro: quitar el temporizador y devolver el granulado. Así seguro que desaparecen las grietas"
+						},
+						"why": {
+							"en": "They would stop. But the plant would pay $18,000 for something the figures have cleared, and would go on believing for years that cheap granulate cracks.",
+							"es": "Desaparecerían. Pero la planta pagaría 18.000 $ por algo que las cifras han descartado, y seguiría años creyendo que el granulado barato se agrieta."
+						}
+					},
+					{
+						"id": "quiet",
+						"level": 1,
+						"label": {
+							"en": "Take the timer out today and say nothing about the granulate. When the cracks have stopped, the matter will settle itself",
+							"es": "Quitar hoy el temporizador y no decir nada del granulado. Cuando ya no haya grietas, el asunto se resolverá solo"
+						},
+						"why": {
+							"en": "The cause is dealt with, that is right. But the granulate goes back on Friday, because nobody has shown the manager the figures. You have them: say so today.",
+							"es": "La causa queda resuelta, eso está bien. Pero el viernes se devuelve el granulado, porque nadie le ha enseñado las cifras a la dirección. Las tienes tú: dilo hoy."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the party",
+			"es": "Caso nuevo: la fiesta"
+		},
+		"brief": {
+			"en": "100 people were at an anniversary party, and 44 fell ill that night. The host is sure that it was the chicken: “Nearly all the ill ones ate it!” Everybody was asked, the healthy ones, too. Work on your own.",
+			"es": "En una fiesta de aniversario había 100 personas, y 44 enfermaron esa noche. Quien organizó la fiesta lo tiene claro, fue el pollo: «¡Casi todas las que enfermaron lo comieron!». Se ha preguntado a todo el mundo, también a quienes no enfermaron. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "For each dish, work out how many of 100 fell ill: among those who ate it, and among those who did not. One decimal is enough. Health offices call this the attack rate.",
+				"es": "Para cada plato, calcula cuántas personas de cada 100 enfermaron: entre quienes lo comieron y entre quienes no. Basta con un decimal. En salud pública se llama tasa de ataque."
+			},
+			{
+				"en": "The second table splits the guests once more: first by cream cake, then by the other dish. Mushrooms and bread are not in it, because one side would be almost empty.",
+				"es": "La segunda tabla vuelve a separar a los invitados: primero por la tarta de nata y después por el otro plato. No incluye las setas ni el pan, porque un lado quedaría casi vacío."
+			},
+			{
+				"en": "The berry sauce stood beside the cake.",
+				"es": "La salsa de frutos rojos estaba al lado de la tarta."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Some people no longer remember exactly what they ate. Four fell ill without having eaten any cake, as far as they know. The laboratory answers in three days.",
+			"es": "Hay quien ya no recuerda bien lo que comió. Cuatro personas enfermaron sin haber comido tarta, que ellas sepan. El laboratorio responde en tres días."
+		},
+		"task": {
+			"type": "register",
+			"register": "party"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Fell ill, of those who ate it and those who did not",
+					"es": "Enfermaron, de quienes lo comieron y de quienes no"
+				},
+				"columns": [
+					{
+						"en": "Dish",
+						"es": "Plato"
+					},
+					{
+						"en": "Ate it",
+						"es": "Lo comieron"
+					},
+					{
+						"en": "Did not eat it",
+						"es": "No lo comieron"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Cream cake",
+							"es": "Tarta de nata"
+						},
+						{
+							"en": "40 of 50",
+							"es": "40 de 50"
+						},
+						{
+							"en": "4 of 50",
+							"es": "4 de 50"
+						}
+					],
+					[
+						{
+							"en": "Berry sauce",
+							"es": "Salsa de frutos rojos"
+						},
+						{
+							"en": "28 of 40",
+							"es": "28 de 40"
+						},
+						{
+							"en": "16 of 60",
+							"es": "16 de 60"
+						}
+					],
+					[
+						{
+							"en": "Roast chicken",
+							"es": "Pollo asado"
+						},
+						{
+							"en": "40 of 90",
+							"es": "40 de 90"
+						},
+						{
+							"en": "4 of 10",
+							"es": "4 de 10"
+						}
+					],
+					[
+						{
+							"en": "Potato salad",
+							"es": "Ensaladilla"
+						},
+						{
+							"en": "27 of 60",
+							"es": "27 de 60"
+						},
+						{
+							"en": "17 of 40",
+							"es": "17 de 40"
+						}
+					],
+					[
+						{
+							"en": "Mushrooms",
+							"es": "Setas"
+						},
+						{
+							"en": "2 of 3",
+							"es": "2 de 3"
+						},
+						{
+							"en": "42 of 97",
+							"es": "42 de 97"
+						}
+					],
+					[
+						{
+							"en": "Bread",
+							"es": "Pan"
+						},
+						{
+							"en": "43 of 98",
+							"es": "43 de 98"
+						},
+						{
+							"en": "1 of 2",
+							"es": "1 de 2"
+						}
+					]
+				]
+			},
+			{
+				"title": {
+					"en": "The same guests, with and without cream cake",
+					"es": "Los mismos invitados, con y sin tarta de nata"
+				},
+				"columns": [
+					{
+						"en": "Dish",
+						"es": "Plato"
+					},
+					{
+						"en": "Cake and this dish",
+						"es": "Tarta y este plato"
+					},
+					{
+						"en": "Cake, without this dish",
+						"es": "Tarta, sin este plato"
+					},
+					{
+						"en": "No cake, but this dish",
+						"es": "Sin tarta, pero este plato"
+					},
+					{
+						"en": "Neither",
+						"es": "Ninguno de los dos"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Berry sauce",
+							"es": "Salsa de frutos rojos"
+						},
+						{
+							"en": "28 of 35",
+							"es": "28 de 35"
+						},
+						{
+							"en": "12 of 15",
+							"es": "12 de 15"
+						},
+						{
+							"en": "0 of 5",
+							"es": "0 de 5"
+						},
+						{
+							"en": "4 of 45",
+							"es": "4 de 45"
+						}
+					],
+					[
+						{
+							"en": "Roast chicken",
+							"es": "Pollo asado"
+						},
+						{
+							"en": "36 of 45",
+							"es": "36 de 45"
+						},
+						{
+							"en": "4 of 5",
+							"es": "4 de 5"
+						},
+						{
+							"en": "4 of 45",
+							"es": "4 de 45"
+						},
+						{
+							"en": "0 of 5",
+							"es": "0 de 5"
+						}
+					],
+					[
+						{
+							"en": "Potato salad",
+							"es": "Ensaladilla"
+						},
+						{
+							"en": "24 of 30",
+							"es": "24 de 30"
+						},
+						{
+							"en": "16 of 20",
+							"es": "16 de 20"
+						},
+						{
+							"en": "3 of 30",
+							"es": "3 de 30"
+						},
+						{
+							"en": "1 of 20",
+							"es": "1 de 20"
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"pairs": {
+			"id": "pairs",
+			"title": {
+				"en": "Eight lines about scratched table tops",
+				"es": "Ocho líneas sobre tableros arañados"
+			},
+			"columns": [
+				{
+					"id": "question",
+					"kind": "choice",
+					"width": 200,
+					"label": {
+						"en": "Which question does it answer?",
+						"es": "¿A qué pregunta responde?"
+					},
+					"choices": [
+						{
+							"id": "what",
+							"label": {
+								"en": "What?",
+								"es": "¿Qué?"
+							}
+						},
+						{
+							"id": "where",
+							"label": {
+								"en": "Where?",
+								"es": "¿Dónde?"
+							}
+						},
+						{
+							"id": "when",
+							"label": {
+								"en": "When?",
+								"es": "¿Cuándo?"
+							}
+						},
+						{
+							"id": "many",
+							"label": {
+								"en": "How many?",
+								"es": "¿Cuántos?"
+							}
+						}
+					]
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What is wrong with the comparison?",
+						"es": "¿Qué le falla a la comparación?"
+					},
+					"choices": [
+						{
+							"id": "close",
+							"label": {
+								"en": "Nothing: it is close, and somebody has looked",
+								"es": "Nada: es cercana y alguien lo ha mirado"
+							}
+						},
+						{
+							"id": "far",
+							"label": {
+								"en": "Too far away: nearly everything is different there",
+								"es": "Queda muy lejos: allí casi todo es distinto"
+							}
+						},
+						{
+							"id": "blind",
+							"label": {
+								"en": "Nobody has looked there",
+								"es": "Allí no ha mirado nadie"
+							}
+						},
+						{
+							"id": "blame",
+							"label": {
+								"en": "A culprit is already in it",
+								"es": "Ya trae un culpable"
+							}
+						},
+						{
+							"id": "vague",
+							"label": {
+								"en": "There is no figure to compare",
+								"es": "No hay ninguna cifra que comparar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "face",
+					"label": {
+						"en": "IS: long scratches on the top face. IS NOT: on the underside, which was checked on the same tops",
+						"es": "ES: arañazos largos en la cara de arriba. NO ES: en la de abajo, revisada en los mismos tableros"
+					}
+				},
+				{
+					"id": "chairs",
+					"label": {
+						"en": "IS: on line 2. IS NOT: at the chair factory in the next town",
+						"es": "ES: en la línea 2. NO ES: en la fábrica de sillas del pueblo de al lado"
+					}
+				},
+				{
+					"id": "line",
+					"label": {
+						"en": "IS: on line 2. IS NOT: on line 1, with the same wood, the same varnish and the same check",
+						"es": "ES: en la línea 2. NO ES: en la línea 1, con la misma madera, el mismo barniz y la misma revisión"
+					}
+				},
+				{
+					"id": "late",
+					"label": {
+						"en": "IS: on the early shift. IS NOT: on the late shift, from which there are no reports. Tops are checked only in the morning",
+						"es": "ES: en el turno de mañana. NO ES: en el de tarde, del que no hay avisos. Los tableros solo se revisan por la mañana"
+					}
+				},
+				{
+					"id": "since",
+					"label": {
+						"en": "IS: since Tuesday, 10 March. IS NOT: on the ten days before, 120 tops checked each day",
+						"es": "ES: desde el martes 10 de marzo. NO ES: en los diez días anteriores, con 120 tableros revisados al día"
+					}
+				},
+				{
+					"id": "share",
+					"label": {
+						"en": "IS: 8 of 100 tops, one scratch each. IS NOT: every top, or several scratches on one",
+						"es": "ES: 8 de cada 100 tableros, un arañazo en cada uno. NO ES: todos los tableros, ni varios arañazos en uno"
+					}
+				},
+				{
+					"id": "lots",
+					"label": {
+						"en": "IS: far too many tops. IS NOT: the usual handful",
+						"es": "ES: demasiados tableros. NO ES: los pocos de siempre"
+					}
+				},
+				{
+					"id": "wrapper",
+					"label": {
+						"en": "IS: scratches from Milan’s careless wrapping. IS NOT: scratches from anybody else’s wrapping",
+						"es": "ES: arañazos por el embalaje descuidado de Milan. NO ES: arañazos por el embalaje de otra persona"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"face.question": {
+						"accept": [
+							"what"
+						],
+						"why": {
+							"en": "It describes the fault itself.",
+							"es": "Describe el fallo en sí."
+						},
+						"errors": {
+							"where": {
+								"en": "It does say where on the top. But that belongs to the look of the fault. “Where” asks for the machine, the line, the place.",
+								"es": "Dice en qué cara, sí. Pero eso forma parte del aspecto del fallo. «Dónde» pregunta por la máquina, la línea, el lugar."
+							}
+						}
+					},
+					"face.verdict": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "Both sides went through the same line. So what touches only the top?",
+							"es": "Las dos caras pasaron por la misma línea. Entonces, ¿qué toca solo la de arriba?"
+						}
+					},
+					"chairs.question": {
+						"accept": [
+							"where"
+						],
+						"why": {
+							"en": "Two places.",
+							"es": "Dos lugares."
+						}
+					},
+					"chairs.verdict": {
+						"accept": [
+							"far"
+						],
+						"why": {
+							"en": "Other goods, other machines, other people. A hundred differences explain nothing.",
+							"es": "Otros productos, otras máquinas, otra gente. Cien diferencias no explican nada."
+						},
+						"errors": {
+							"close": {
+								"en": "It is true that there are no scratches there. But what would you learn from it?",
+								"es": "Es verdad que allí no hay arañazos. Pero ¿qué aprenderías con eso?",
+								"misconception": "any_contrast"
+							}
+						}
+					},
+					"line.question": {
+						"accept": [
+							"where"
+						],
+						"why": {
+							"en": "Two lines in the same hall.",
+							"es": "Dos líneas de la misma nave."
+						}
+					},
+					"line.verdict": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "Wood, varnish and check are the same. What is left that could differ? Very little, and that is the point.",
+							"es": "Madera, barniz y revisión son iguales. ¿Qué queda que pueda ser distinto? Muy poco, y de eso se trata."
+						}
+					},
+					"late.question": {
+						"accept": [
+							"when"
+						],
+						"why": {
+							"en": "Two parts of the day.",
+							"es": "Dos partes del día."
+						}
+					},
+					"late.verdict": {
+						"accept": [
+							"blind"
+						],
+						"why": {
+							"en": "No report is not the same as no scratch. Look first, then write it down.",
+							"es": "Que no haya avisos no quiere decir que no haya arañazos. Primero mira, después escríbelo."
+						},
+						"errors": {
+							"close": {
+								"en": "Who would have reported a scratch in the evening?",
+								"es": "¿Quién habría avisado de un arañazo por la tarde?",
+								"misconception": "not_looked_is_not"
+							}
+						}
+					},
+					"since.question": {
+						"accept": [
+							"when"
+						],
+						"why": {
+							"en": "A day on which it began.",
+							"es": "El día en que empezó."
+						}
+					},
+					"since.verdict": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "1,200 tops without a scratch, and then it starts. What was changed around 10 March?",
+							"es": "1.200 tableros sin un arañazo, y de pronto empieza. ¿Qué se cambió hacia el 10 de marzo?"
+						}
+					},
+					"share.question": {
+						"accept": [
+							"many"
+						],
+						"why": {
+							"en": "A share, and how many on each piece.",
+							"es": "Una proporción, y cuántos en cada pieza."
+						}
+					},
+					"share.verdict": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "92 of 100 come through the same line unhurt. So the cause strikes only now and then.",
+							"es": "92 de cada 100 pasan por la misma línea sin daño. Así que la causa solo actúa de vez en cuando."
+						}
+					},
+					"lots.question": {
+						"accept": [
+							"many"
+						],
+						"why": {
+							"en": "It wants to say how many.",
+							"es": "Quiere decir cuántos."
+						}
+					},
+					"lots.verdict": {
+						"accept": [
+							"vague"
+						],
+						"why": {
+							"en": "How many of how many? Without that, you cannot tell whether it grows or shrinks.",
+							"es": "¿Cuántos de cuántos? Sin eso no sabes si crece o baja."
+						}
+					},
+					"wrapper.question": {
+						"accept": [
+							"what"
+						],
+						"why": {
+							"en": "It wants to describe the fault, but describes a person.",
+							"es": "Quiere describir el fallo, pero describe a una persona."
+						}
+					},
+					"wrapper.verdict": {
+						"accept": [
+							"blame"
+						],
+						"why": {
+							"en": "Whoever writes it like that will look only at Milan. Write “scratches”, and leave open where they come from.",
+							"es": "Quien lo escribe así solo mirará a Milan. Escribe «arañazos» y deja abierto de dónde vienen."
+						},
+						"errors": {
+							"close": {
+								"en": "How do you know that they come from the wrapping?",
+								"es": "¿Cómo sabes que vienen del embalaje?",
+								"misconception": "culprit_in_problem"
+							}
+						}
+					}
+				}
+			}
+		},
+		"suspects": {
+			"id": "suspects",
+			"title": {
+				"en": "Seven suspects, three facts",
+				"es": "Siete sospechas, tres hechos"
+			},
+			"columns": [
+				{
+					"id": "machine",
+					"kind": "choice",
+					"width": 205,
+					"label": {
+						"en": "Does it explain why 3 and 4, and not 1 and 2?",
+						"es": "¿Explica por qué la 3 y la 4, y no la 1 y la 2?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "if",
+							"label": {
+								"en": "With an assumption",
+								"es": "Con una suposición"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				},
+				{
+					"id": "hour",
+					"kind": "choice",
+					"width": 205,
+					"label": {
+						"en": "Why until 8:00, and not later?",
+						"es": "¿Por qué hasta las 8:00 y no después?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "if",
+							"label": {
+								"en": "With an assumption",
+								"es": "Con una suposición"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				},
+				{
+					"id": "since",
+					"kind": "choice",
+					"width": 205,
+					"label": {
+						"en": "Why since 4 May, and not before?",
+						"es": "¿Por qué desde el 4 de mayo y no antes?"
+					},
+					"choices": [
+						{
+							"id": "yes",
+							"label": {
+								"en": "Yes",
+								"es": "Sí"
+							}
+						},
+						{
+							"id": "if",
+							"label": {
+								"en": "With an assumption",
+								"es": "Con una suposición"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "No",
+								"es": "No"
+							}
+						}
+					]
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "So?",
+						"es": "¿Entonces?"
+					},
+					"choices": [
+						{
+							"id": "all",
+							"label": {
+								"en": "It explains everything: test it first",
+								"es": "Lo explica todo: se prueba primero"
+							}
+						},
+						{
+							"id": "extra",
+							"label": {
+								"en": "Still open, but it needs an assumption",
+								"es": "Sigue abierta, pero necesita una suposición"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Out: a fact speaks against it",
+								"es": "Fuera: hay un hecho en contra"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gran",
+					"label": {
+						"en": "New granulate: in use since 4 May, on all four machines, at all hours",
+						"es": "Granulado nuevo: se usa desde el 4 de mayo, en las cuatro máquinas y a todas horas"
+					}
+				},
+				{
+					"id": "nadia",
+					"label": {
+						"en": "Nadia: new since 4 May, runs machines 3 and 4 from 6:00 to 14:00",
+						"es": "Nadia: en la planta desde el 4 de mayo, lleva las máquinas 3 y 4 de 6:00 a 14:00"
+					}
+				},
+				{
+					"id": "mould",
+					"label": {
+						"en": "Moulds: those of machines 3 and 4 are old and worn",
+						"es": "Moldes: los de las máquinas 3 y 4 son viejos y están gastados"
+					}
+				},
+				{
+					"id": "hall",
+					"label": {
+						"en": "Cold hall: all four machines stand in it. It is cold until about 8:00, and in April it was even colder",
+						"es": "Nave fría: en ella están las cuatro máquinas. Hace frío hasta las 8:00, más o menos, y en abril hacía aún más"
+					}
+				},
+				{
+					"id": "chill",
+					"label": {
+						"en": "Chiller: cools machines 3 and 4. It starts at 6:00, as ever, and its water is right from about 8:00. Nobody has measured whether it has become weaker",
+						"es": "Enfriador: enfría las máquinas 3 y 4. Arranca a las 6:00, como siempre, y su agua está a punto hacia las 8:00. Nadie ha medido si ahora rinde menos"
+					}
+				},
+				{
+					"id": "spray",
+					"label": {
+						"en": "Mould spray: since 4 May the night crew sprays the moulds of machines 3 and 4 at 5:45. Nobody knows how long it stays on",
+						"es": "Desmoldante: desde el 4 de mayo, el equipo de noche rocía a las 5:45 los moldes de las máquinas 3 y 4. Nadie sabe cuánto dura"
+					}
+				},
+				{
+					"id": "timer",
+					"label": {
+						"en": "Timer: since 4 May it switches dryer B off from 22:00 to 6:00. Dryer B feeds machines 3 and 4 and needs two hours to get the granulate dry",
+						"es": "Temporizador: desde el 4 de mayo apaga el secador B de 22:00 a 6:00. El secador B alimenta las máquinas 3 y 4 y necesita dos horas para secar el granulado"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gran.machine": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "All four machines run on it, but only two of them crack more.",
+							"es": "Lo usan las cuatro máquinas, pero solo dos agrietan más."
+						}
+					},
+					"gran.hour": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "It runs all day long. After 8:00 it is no trouble at all.",
+							"es": "Se usa todo el día. Después de las 8:00 no da ningún problema."
+						}
+					},
+					"gran.since": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It came on 4 May, the very day it began. That is one fact of three.",
+							"es": "Llegó el 4 de mayo, justo el día en que empezó. Es un hecho de tres."
+						}
+					},
+					"gran.verdict": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "The date fits, the machines and the hours do not. And case 2 has shown: pair by pair, it is not worse than the old one.",
+							"es": "La fecha encaja; las máquinas y las horas, no. Y el caso 2 lo ha mostrado: pareja por pareja, no es peor que el viejo."
+						},
+						"errors": {
+							"all": {
+								"en": "It began on the same day. So did Nadia, the mould spray and the timer.",
+								"es": "Empezó el mismo día. También Nadia, el desmoldante y el temporizador.",
+								"misconception": "same_day_same_cause"
+							},
+							"extra": {
+								"en": "This is no longer about an unchecked assumption: machines 1 and 2 run on it as well, at 1 of 100.",
+								"es": "Aquí ya no se trata de una suposición sin comprobar: las máquinas 1 y 2 también lo usan, con 1 de cada 100."
+							}
+						}
+					},
+					"nadia.machine": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Nadia runs machines 3 and 4.",
+							"es": "Nadia lleva las máquinas 3 y 4."
+						}
+					},
+					"nadia.hour": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Nadia stays until 14:00. From 8:00 to 14:00 only 45 of 4,500 crack, which is 1 of 100, as everywhere.",
+							"es": "Nadia está hasta las 14:00. De 8:00 a 14:00 solo se agrietan 45 de 4.500, 1 de cada 100, como en todas partes."
+						}
+					},
+					"nadia.since": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The first day at work was 4 May.",
+							"es": "Su primer día fue el 4 de mayo."
+						}
+					},
+					"nadia.verdict": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Two facts fit, and the third clears Nadia. Without the split by hours nobody would have noticed.",
+							"es": "Encajan dos hechos, y el tercero deja a Nadia fuera de sospecha. Sin separar por horas, nadie lo habría visto."
+						},
+						"errors": {
+							"all": {
+								"en": "Machines and date fit. What about the hours after 8:00?",
+								"es": "Las máquinas y la fecha encajan. ¿Y las horas a partir de las 8:00?",
+								"misconception": "one_fact_is_enough"
+							}
+						}
+					},
+					"mould.machine": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "They are the moulds of machines 3 and 4.",
+							"es": "Son los moldes de las máquinas 3 y 4."
+						}
+					},
+					"mould.hour": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "A worn mould is just as worn at 10:00.",
+							"es": "Un molde gastado está igual de gastado a las 10:00."
+						}
+					},
+					"mould.since": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Wear comes slowly. Here it went from 1 to more than 3 of 100 from one day to the next.",
+							"es": "El desgaste llega despacio. Aquí se pasó de 1 a más de 3 de cada 100 de un día para otro."
+						}
+					},
+					"mould.verdict": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Two of three facts speak against it.",
+							"es": "Dos de los tres hechos están en contra."
+						},
+						"errors": {
+							"all": {
+								"en": "They are the right machines. But why only until 8:00, and why only since May?",
+								"es": "Son las máquinas correctas. Pero ¿por qué solo hasta las 8:00, y por qué solo desde mayo?",
+								"misconception": "one_fact_is_enough"
+							}
+						}
+					},
+					"hall.machine": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "All four stand in the same cold hall.",
+							"es": "Las cuatro están en la misma nave fría."
+						}
+					},
+					"hall.hour": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It is cold until about 8:00.",
+							"es": "Hace frío hasta las 8:00, más o menos."
+						}
+					},
+					"hall.since": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "In April the mornings were even colder, and nothing cracked.",
+							"es": "En abril las mañanas eran aún más frías, y no se agrietaba nada."
+						}
+					},
+					"hall.verdict": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "It fits the hours beautifully, and nothing else.",
+							"es": "Encaja de maravilla con las horas, y con nada más."
+						},
+						"errors": {
+							"all": {
+								"en": "The hours fit. But machines 1 and 2 are just as cold.",
+								"es": "Las horas encajan. Pero las máquinas 1 y 2 están igual de frías.",
+								"misconception": "one_fact_is_enough"
+							}
+						}
+					},
+					"chill.machine": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It cools only machines 3 and 4.",
+							"es": "Solo enfría las máquinas 3 y 4."
+						}
+					},
+					"chill.hour": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Its water is right only from about 8:00 on.",
+							"es": "El agua no está a punto hasta las 8:00, más o menos."
+						}
+					},
+					"chill.since": {
+						"accept": [
+							"if"
+						],
+						"why": {
+							"en": "It has always started at 6:00. It fits only if it has become weaker since May, and nobody has measured that.",
+							"es": "Siempre ha arrancado a las 6:00. Solo encaja si desde mayo rinde menos, y eso no lo ha medido nadie."
+						}
+					},
+					"chill.verdict": {
+						"accept": [
+							"extra"
+						],
+						"why": {
+							"en": "Nothing speaks against it. But you have to add something that nobody knows.",
+							"es": "No hay nada en contra. Pero tienes que añadir algo que nadie sabe."
+						},
+						"errors": {
+							"all": {
+								"en": "Since when has it been weaker? Has anybody measured it?",
+								"es": "¿Desde cuándo rinde menos? ¿Lo ha medido alguien?",
+								"misconception": "assumption_is_free"
+							},
+							"out": {
+								"en": "Not proven is not the same as disproved. No fact speaks against it yet.",
+								"es": "No demostrado no es lo mismo que refutado. Todavía no hay ningún hecho en contra."
+							}
+						}
+					},
+					"spray.machine": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Only the moulds of 3 and 4 are sprayed.",
+							"es": "Solo se rocían los moldes de la 3 y la 4."
+						}
+					},
+					"spray.hour": {
+						"accept": [
+							"if"
+						],
+						"why": {
+							"en": "It fits only if the spray stays on for two hours. Nobody knows that.",
+							"es": "Solo encaja si el desmoldante dura dos horas. Eso no lo sabe nadie."
+						}
+					},
+					"spray.since": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It has been done since 4 May.",
+							"es": "Se hace desde el 4 de mayo."
+						}
+					},
+					"spray.verdict": {
+						"accept": [
+							"extra"
+						],
+						"why": {
+							"en": "Nothing speaks against it. But you have to add something that nobody knows.",
+							"es": "No hay nada en contra. Pero tienes que añadir algo que nadie sabe."
+						},
+						"errors": {
+							"all": {
+								"en": "Does it stay on for two hours? Then somebody would have to know that.",
+								"es": "¿Dura dos horas? Entonces alguien tendría que saberlo.",
+								"misconception": "assumption_is_free"
+							},
+							"out": {
+								"en": "Not proven is not the same as disproved. No fact speaks against it yet.",
+								"es": "No demostrado no es lo mismo que refutado. Todavía no hay ningún hecho en contra."
+							}
+						}
+					},
+					"timer.machine": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "Dryer B feeds only machines 3 and 4.",
+							"es": "El secador B solo alimenta las máquinas 3 y 4."
+						}
+					},
+					"timer.hour": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "It starts at 6:00 and needs two hours. Until 8:00 the granulate is still damp.",
+							"es": "Arranca a las 6:00 y necesita dos horas. Hasta las 8:00 el granulado sigue húmedo."
+						}
+					},
+					"timer.since": {
+						"accept": [
+							"yes"
+						],
+						"why": {
+							"en": "The timer was fitted on 4 May.",
+							"es": "El temporizador se puso el 4 de mayo."
+						}
+					},
+					"timer.verdict": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "Machines, hours and date, without a single extra assumption. That is still no proof, but it is the best place to start.",
+							"es": "Máquinas, horas y fecha, sin una sola suposición añadida. Todavía no es una prueba, pero es el mejor sitio para empezar."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Two mornings, eight ideas",
+				"es": "Dos mañanas, ocho ideas"
+			},
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "When?",
+						"es": "¿Cuándo?"
+					},
+					"choices": [
+						{
+							"id": "no",
+							"label": {
+								"en": "Not at all",
+								"es": "No se hace"
+							}
+						},
+						{
+							"id": "tue",
+							"label": {
+								"en": "Tuesday",
+								"es": "Martes"
+							}
+						},
+						{
+							"id": "wed",
+							"label": {
+								"en": "Wednesday",
+								"es": "Miércoles"
+							}
+						}
+					]
+				},
+				{
+					"id": "proof",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What result would clear the suspect?",
+						"es": "¿Qué resultado descartaría la sospecha?"
+					},
+					"choices": [
+						{
+							"id": "still",
+							"label": {
+								"en": "The clips keep cracking as before",
+								"es": "Los cierres se siguen agrietando igual"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "At 6:00 the reading is as good as at 8:30",
+								"es": "A las 6:00 la lectura es tan buena como a las 8:30"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No result by Wednesday could",
+								"es": "Ningún resultado antes del miércoles podría"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "Who does it, and what do you do with the result? Or: why not?",
+						"es": "¿Quién lo hace y qué haces con el resultado? O bien: ¿por qué no?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "timer",
+					"label": {
+						"en": "Timer: bridge it, so that dryer B runs through the night ($40)",
+						"es": "Temporizador: puentearlo, para que el secador B funcione toda la noche (40 $)"
+					}
+				},
+				{
+					"id": "chill",
+					"label": {
+						"en": "Chiller: start it at 4:00 ($45)",
+						"es": "Enfriador: arrancarlo a las 4:00 (45 $)"
+					}
+				},
+				{
+					"id": "spray",
+					"label": {
+						"en": "Mould spray: leave it out ($20)",
+						"es": "Desmoldante: no rociar (20 $)"
+					}
+				},
+				{
+					"id": "moist",
+					"label": {
+						"en": "Moisture: measure the granulate in front of machine 3 at 6:00 and at 8:30 ($90)",
+						"es": "Humedad: medir el granulado antes de la máquina 3 a las 6:00 y a las 8:30 (90 $)"
+					}
+				},
+				{
+					"id": "temp",
+					"label": {
+						"en": "Thermometer: measure the cooling water of machine 3 at 6:00 and at 8:30 ($15)",
+						"es": "Termómetro: medir el agua de refrigeración de la máquina 3 a las 6:00 y a las 8:30 (15 $)"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "All three: timer, chiller and spray changed at once ($120)",
+						"es": "Las tres cosas: cambiar a la vez temporizador, enfriador y desmoldante (120 $)"
+					}
+				},
+				{
+					"id": "lab",
+					"label": {
+						"en": "Laboratory: have cracked clips examined, answer in ten days ($800)",
+						"es": "Laboratorio: hacer analizar cierres agrietados, respuesta en diez días (800 $)"
+					}
+				},
+				{
+					"id": "more",
+					"label": {
+						"en": "Count: 100 more clips with everything as it is ($50)",
+						"es": "Recuento: 100 cierres más, sin cambiar nada (50 $)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"timer.proof": {
+						"accept": [
+							"still"
+						],
+						"why": {
+							"en": "If the granulate stays dry all night and the clips still crack, it was not the timer.",
+							"es": "Si el granulado pasa toda la noche seco y los cierres se siguen agrietando, no era el temporizador."
+						}
+					},
+					"chill.proof": {
+						"accept": [
+							"still"
+						],
+						"why": {
+							"en": "If the water is right from the start and the clips still crack, it was not the chiller.",
+							"es": "Si el agua está a punto desde el principio y los cierres se siguen agrietando, no era el enfriador."
+						}
+					},
+					"spray.proof": {
+						"accept": [
+							"still"
+						],
+						"why": {
+							"en": "No spray, and they still crack: then it was not the spray.",
+							"es": "Sin desmoldante y se siguen agrietando: entonces no era eso."
+						}
+					},
+					"moist.proof": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "If the granulate is just as dry at 6:00 as at 8:30, damp granulate cannot be the reason. You need not change anything for this.",
+							"es": "Si a las 6:00 el granulado está tan seco como a las 8:30, la humedad no puede ser el motivo. Para esto no hay que cambiar nada."
+						}
+					},
+					"temp.proof": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "If the water is just as cold at 6:00 as at 8:30, the chiller is cleared. For $15.",
+							"es": "Si a las 6:00 el agua está tan fría como a las 8:30, el enfriador queda descartado. Por 15 $."
+						}
+					},
+					"all.proof": {
+						"accept": [
+							"still"
+						],
+						"why": {
+							"en": "Then all three would be cleared in one go. But if the cracks stop, which is more likely, you know only that it was one of the three.",
+							"es": "Entonces quedarían descartadas las tres de una vez. Pero si las grietas desaparecen, que es lo más probable, solo sabes que fue una de las tres."
+						}
+					},
+					"lab.proof": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It may well tell you something. But the answer comes a week too late, and it costs more than all the others together.",
+							"es": "Puede que te diga algo. Pero la respuesta llega una semana tarde y cuesta más que todo lo demás junto."
+						}
+					},
+					"more.proof": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Another 100 clips will show what you know already. No suspect is cleared by that.",
+							"es": "Otros 100 cierres mostrarán lo que ya sabes. Con eso no se descarta ninguna sospecha."
+						},
+						"errors": {
+							"still": {
+								"en": "They will, and what then? Nothing has been changed, so nothing is cleared.",
+								"es": "Seguirán igual, ¿y qué? No se ha cambiado nada, así que no se descarta nada.",
+								"misconception": "more_of_the_same"
+							}
+						}
+					}
+				}
+			}
+		},
+		"party": {
+			"id": "party",
+			"title": {
+				"en": "Six dishes, 100 guests",
+				"es": "Seis platos, 100 invitados"
+			},
+			"columns": [
+				{
+					"id": "ate",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 160,
+					"label": {
+						"en": "Ate it: ill of 100",
+						"es": "Lo comieron: enfermos de cada 100"
+					}
+				},
+				{
+					"id": "not",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 170,
+					"label": {
+						"en": "Did not eat it: ill of 100",
+						"es": "No lo comieron: enfermos de cada 100"
+					}
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What do the figures say?",
+						"es": "¿Qué dicen las cifras?"
+					},
+					"choices": [
+						{
+							"id": "source",
+							"label": {
+								"en": "Most likely the source: it makes the difference by itself",
+								"es": "Lo más probable es que sea el origen: marca la diferencia por sí solo"
+							}
+						},
+						{
+							"id": "along",
+							"label": {
+								"en": "It only looks guilty: it was eaten with something else",
+								"es": "Solo parece culpable: se comió junto con otra cosa"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "No real difference",
+								"es": "No hay diferencia de verdad"
+							}
+						},
+						{
+							"id": "few",
+							"label": {
+								"en": "Too few people on one side to tell",
+								"es": "Hay muy poca gente en un lado para saberlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "cake",
+					"label": {
+						"en": "Cream cake",
+						"es": "Tarta de nata"
+					}
+				},
+				{
+					"id": "sauce",
+					"label": {
+						"en": "Berry sauce",
+						"es": "Salsa de frutos rojos"
+					}
+				},
+				{
+					"id": "chicken",
+					"label": {
+						"en": "Roast chicken",
+						"es": "Pollo asado"
+					}
+				},
+				{
+					"id": "potato",
+					"label": {
+						"en": "Potato salad",
+						"es": "Ensaladilla"
+					}
+				},
+				{
+					"id": "mush",
+					"label": {
+						"en": "Mushrooms",
+						"es": "Setas"
+					}
+				},
+				{
+					"id": "bread",
+					"label": {
+						"en": "Bread",
+						"es": "Pan"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"cake.ate": {
+						"accept": [
+							{
+								"min": 79.94,
+								"max": 80.06
+							}
+						],
+						"why": {
+							"en": "40 / 50 x 100 = 80.",
+							"es": "40 / 50 x 100 = 80."
+						}
+					},
+					"cake.not": {
+						"accept": [
+							{
+								"min": 7.94,
+								"max": 8.06
+							}
+						],
+						"why": {
+							"en": "4 / 50 x 100 = 8.",
+							"es": "4 / 50 x 100 = 8."
+						}
+					},
+					"sauce.ate": {
+						"accept": [
+							{
+								"min": 69.94,
+								"max": 70.06
+							}
+						],
+						"why": {
+							"en": "28 / 40 x 100 = 70.",
+							"es": "28 / 40 x 100 = 70."
+						}
+					},
+					"sauce.not": {
+						"accept": [
+							{
+								"min": 26.61,
+								"max": 26.73
+							}
+						],
+						"why": {
+							"en": "16 / 60 x 100 ≈ 26.7.",
+							"es": "16 / 60 x 100 ≈ 26,7."
+						}
+					},
+					"chicken.ate": {
+						"accept": [
+							{
+								"min": 44.38,
+								"max": 44.5
+							}
+						],
+						"why": {
+							"en": "40 / 90 x 100 ≈ 44.4.",
+							"es": "40 / 90 x 100 ≈ 44,4."
+						}
+					},
+					"chicken.not": {
+						"accept": [
+							{
+								"min": 39.94,
+								"max": 40.06
+							}
+						],
+						"why": {
+							"en": "4 / 10 x 100 = 40.",
+							"es": "4 / 10 x 100 = 40."
+						}
+					},
+					"potato.ate": {
+						"accept": [
+							{
+								"min": 44.94,
+								"max": 45.06
+							}
+						],
+						"why": {
+							"en": "27 / 60 x 100 = 45.",
+							"es": "27 / 60 x 100 = 45."
+						}
+					},
+					"potato.not": {
+						"accept": [
+							{
+								"min": 42.44,
+								"max": 42.56
+							}
+						],
+						"why": {
+							"en": "17 / 40 x 100 = 42.5.",
+							"es": "17 / 40 x 100 = 42,5."
+						}
+					},
+					"mush.ate": {
+						"accept": [
+							{
+								"min": 66.61,
+								"max": 66.73
+							}
+						],
+						"why": {
+							"en": "2 / 3 x 100 ≈ 66.7.",
+							"es": "2 / 3 x 100 ≈ 66,7."
+						}
+					},
+					"mush.not": {
+						"accept": [
+							{
+								"min": 43.24,
+								"max": 43.36
+							}
+						],
+						"why": {
+							"en": "42 / 97 x 100 ≈ 43.3.",
+							"es": "42 / 97 x 100 ≈ 43,3."
+						}
+					},
+					"bread.ate": {
+						"accept": [
+							{
+								"min": 43.82,
+								"max": 43.94
+							}
+						],
+						"why": {
+							"en": "43 / 98 x 100 ≈ 43.9.",
+							"es": "43 / 98 x 100 ≈ 43,9."
+						}
+					},
+					"bread.not": {
+						"accept": [
+							{
+								"min": 49.94,
+								"max": 50.06
+							}
+						],
+						"why": {
+							"en": "1 / 2 x 100 = 50.",
+							"es": "1 / 2 x 100 = 50."
+						}
+					},
+					"cake.verdict": {
+						"accept": [
+							"source"
+						],
+						"why": {
+							"en": "80 against 8. And of those who ate cake without sauce, 12 of 15 fell ill: just as many of 100.",
+							"es": "80 frente a 8. Y de quienes comieron tarta sin salsa enfermaron 12 de 15: también 80 de cada 100."
+						},
+						"errors": {
+							"along": {
+								"en": "Look at the cake without sauce: 12 of 15. And the sauce without cake: 0 of 5.",
+								"es": "Mira la tarta sin salsa: 12 de 15. Y la salsa sin tarta: 0 de 5."
+							}
+						}
+					},
+					"sauce.verdict": {
+						"accept": [
+							"along"
+						],
+						"why": {
+							"en": "70 against 27 sounds bad. But among those who ate cake it is 80 with sauce and 80 without. The sauce was poured over the cake.",
+							"es": "70 frente a 27 suena mal. Pero entre quienes comieron tarta son 80 con salsa y 80 sin ella. La salsa se echaba sobre la tarta."
+						},
+						"errors": {
+							"source": {
+								"en": "Look at the second table. How did those fare who ate the cake without the sauce?",
+								"es": "Mira la segunda tabla. ¿Cómo les fue a quienes comieron la tarta sin salsa?",
+								"misconception": "total_tells_all"
+							}
+						}
+					},
+					"chicken.verdict": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "44 against 40. Of the 44 who fell ill, 40 had eaten chicken. But so had almost everybody else.",
+							"es": "44 frente a 40. De las 44 personas enfermas, 40 habían comido pollo. Pero también casi todas las demás."
+						},
+						"errors": {
+							"source": {
+								"en": "40 of the 44 ate it, that is true. How many of the healthy ones did?",
+								"es": "Lo comieron 40 de las 44, es verdad. ¿Y cuántas de las sanas?",
+								"misconception": "most_faults"
+							}
+						}
+					},
+					"potato.verdict": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "45 against 42.5. That is no difference worth following.",
+							"es": "45 frente a 42,5. No es una diferencia que merezca seguirse."
+						}
+					},
+					"mush.verdict": {
+						"accept": [
+							"few"
+						],
+						"why": {
+							"en": "Only three people ate them. One fewer who fell ill, and it would be 33 instead of 67.",
+							"es": "Solo las comieron tres personas. Con una enferma menos serían 33 en vez de 67."
+						},
+						"errors": {
+							"source": {
+								"en": "67 of 100 sounds like a lot. But it was two people.",
+								"es": "67 de cada 100 suena a mucho. Pero fueron dos personas.",
+								"misconception": "few_is_proof"
+							}
+						}
+					},
+					"bread.verdict": {
+						"accept": [
+							"few"
+						],
+						"why": {
+							"en": "Only two did not eat any. When nearly everybody has eaten something, there is nobody left to compare with.",
+							"es": "Solo dos no lo comieron. Cuando casi todo el mundo ha comido algo, no queda con quién comparar."
+						},
+						"errors": {
+							"same": {
+								"en": "44 against 50, but the 50 is one of two people. That clears nothing.",
+								"es": "44 frente a 50, pero ese 50 es una de dos personas. Con eso no se descarta nada."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "describe",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes any contrast, or a culprit, for a description of the problem.",
+							"es": "Toma cualquier contraste, o un culpable, por la descripción del problema."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees what is too far away, what nobody has checked, and where a culprit is already written in.",
+							"es": "Ve qué queda demasiado lejos, qué no ha comprobado nadie y dónde ya hay un culpable escrito."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.chairs.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.late.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wrapper.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.line.verdict",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also places every line under its question and judges every comparison rightly.",
+							"es": "También pone cada línea en su pregunta y juzga bien todas las comparaciones."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "split",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Goes by counts or by the total.",
+							"es": "Se guía por las cantidades o por el total."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works with rates and splits the total by machine.",
+							"es": "Trabaja con tasas y separa el total por máquinas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.one",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.four",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.new",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.old",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also recognises a group that is too small, and explains why a total turns round.",
+							"es": "También reconoce un grupo demasiado pequeño y explica por qué un total se da la vuelta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.one",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.four",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.five",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.new",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.old",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.majors",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.easy",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.spread",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "test",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "One fact that fits is enough for a verdict.",
+							"es": "Con un hecho que encaje le basta para condenar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the suspect that explains everything, and clears the granulate and Nadia.",
+							"es": "Encuentra la sospecha que lo explica todo y descarta el granulado y a Nadia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.timer.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gran.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.nadia.verdict",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also keeps apart what is out and what only needs an assumption, fact by fact.",
+							"es": "También separa, hecho por hecho, lo que queda fuera de lo que solo necesita una suposición."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The tests cannot clear a suspect, or nobody could say which change it was.",
+							"es": "Las pruebas no pueden descartar nada, o nadie sabría qué cambio fue."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Every suspect can be cleared, the strongest one first.",
+							"es": "Se puede descartar cada sospecha, empezando por la más fuerte."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.first",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.chiller",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.mould",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also changes one thing at a time, wastes nothing, stays within the money, and names the result that would clear each suspect.",
+							"es": "Además cambia una sola cosa cada vez, no malgasta nada, se ajusta al dinero y nombra el resultado que descartaría cada sospecha."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.first",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.chiller",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.mould",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.tue",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.wed",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.idle",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Follows the date, the total or the firmest voice.",
+							"es": "Sigue la fecha, el total o la voz más firme."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Removes the cause that the tests have shown.",
+							"es": "Elimina la causa que han mostrado las pruebas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also shows the split figures to the person who decides, and checks whether it lasts.",
+							"es": "También enseña las cifras separadas a quien decide y comprueba si dura."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "split",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cake.ate",
+								"eq": true
+							},
+							{
+								"metric": "ok.cake.not",
+								"eq": true
+							},
+							{
+								"metric": "ok.chicken.ate",
+								"eq": true
+							},
+							{
+								"metric": "ok.chicken.not",
+								"eq": true
+							},
+							{
+								"metric": "ok.chicken.verdict",
+								"eq": true
+							},
+							{
+								"metric": "ok.mush.verdict",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "test",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cake.verdict",
+								"eq": true
+							},
+							{
+								"metric": "ok.sauce.verdict",
+								"eq": true
+							},
+							{
+								"metric": "ok.bread.verdict",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "not_looked_is_not",
+			"title": {
+				"en": "Nobody has reported it, so it is not there",
+				"es": "Nadie ha avisado, así que allí no pasa"
+			},
+			"explain": {
+				"en": "Perhaps nobody has looked. “Is not” is worth something only if somebody checked in the same way.",
+				"es": "Quizá no ha mirado nadie. «No es» solo vale algo si alguien lo ha comprobado de la misma manera."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.not_looked_is_not",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_contrast",
+			"title": {
+				"en": "Any place without the fault will do for comparison",
+				"es": "Para comparar vale cualquier sitio sin el fallo"
+			},
+			"explain": {
+				"en": "If everything is different there, the comparison explains nothing. Look for the closest relative that does not have the fault.",
+				"es": "Si allí todo es distinto, la comparación no explica nada. Busca el pariente más cercano que no tenga el fallo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_contrast",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "culprit_in_problem",
+			"title": {
+				"en": "The problem is the person who caused it",
+				"es": "El problema es quien lo ha causado"
+			},
+			"explain": {
+				"en": "Then the search is over before it has begun. Describe what can be seen, and leave the reason open.",
+				"es": "Entonces la búsqueda termina antes de empezar. Describe lo que se ve y deja abierto el motivo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.culprit_in_problem",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "most_faults",
+			"title": {
+				"en": "Where most faults are counted, there is the cause",
+				"es": "Donde se cuentan más fallos está la causa"
+			},
+			"explain": {
+				"en": "Whoever makes the most has the most faults, too. Always ask: out of how many? And how many of those without the fault?",
+				"es": "Quien más produce también tiene más fallos. Pregunta siempre: ¿de cuántos? ¿Y cuántos de los que no tienen el fallo?"
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.most_faults",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "total_tells_all",
+			"title": {
+				"en": "The total says who is worse",
+				"es": "El total dice quién es peor"
+			},
+			"explain": {
+				"en": "A total mixes unequal groups. Split it by whatever else differs. Sometimes it even turns round.",
+				"es": "Un total mezcla grupos desiguales. Sepáralo por lo que también sea distinto. A veces hasta se da la vuelta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.total_tells_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "few_is_proof",
+			"title": {
+				"en": "The highest rate is the culprit",
+				"es": "La tasa más alta es la culpable"
+			},
+			"explain": {
+				"en": "With three people or fifty parts, a single one moves the rate a long way. Count more before you judge.",
+				"es": "Con tres personas o cincuenta piezas, una sola mueve mucho la tasa. Cuenta más antes de juzgar."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.few_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "same_day_same_cause",
+			"title": {
+				"en": "It began on the same day, so that was it",
+				"es": "Empezó el mismo día, así que fue eso"
+			},
+			"explain": {
+				"en": "On that day other things changed, too. A date is one fact. The cause must also explain where it is, and where it is not.",
+				"es": "Ese día cambiaron también otras cosas. Una fecha es un hecho. La causa tiene que explicar además dónde pasa y dónde no."
+			},
+			"exposed_by": [
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_day_same_cause",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "send"
+					}
+				]
+			}
+		},
+		{
+			"id": "one_fact_is_enough",
+			"title": {
+				"en": "It fits, so it is true",
+				"es": "Encaja, así que es verdad"
+			},
+			"explain": {
+				"en": "Nearly every suspect fits something. What counts is the fact that does not fit.",
+				"es": "Casi todas las sospechas encajan con algo. Lo que cuenta es el hecho que no encaja."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_fact_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "assumption_is_free",
+			"title": {
+				"en": "It would explain everything, if only …",
+				"es": "Lo explicaría todo, si además…"
+			},
+			"explain": {
+				"en": "Every “if” is something you still have to check. Until then the suspect is open, but not proven.",
+				"es": "Cada «si» es algo que todavía tienes que comprobar. Hasta entonces la sospecha sigue abierta, pero no demostrada."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.assumption_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_of_the_same",
+			"title": {
+				"en": "More data always help",
+				"es": "Tener más datos siempre ayuda"
+			},
+			"explain": {
+				"en": "Not if they can only say the same again. Ask before each test: which result would change my mind?",
+				"es": "No, si solo pueden repetir lo mismo. Antes de cada prueba, pregúntate: ¿qué resultado me haría cambiar de opinión?"
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_of_the_same",
+						"eq": true
+					},
+					{
+						"metric": "pick.more.when",
+						"eq": "tue"
+					},
+					{
+						"metric": "pick.more.when",
+						"eq": "wed"
+					}
+				]
+			}
+		},
+		{
+			"id": "all_at_once",
+			"title": {
+				"en": "Change everything at once, then it is sure to work",
+				"es": "Cambiarlo todo a la vez, así seguro que funciona"
+			},
+			"explain": {
+				"en": "Perhaps it will. But you will not know why, and you will pay for things that had nothing to do with it.",
+				"es": "Puede que funcione. Pero no sabrás por qué, y pagarás cosas que no tenían nada que ver."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.all.when",
+						"eq": "tue"
+					},
+					{
+						"metric": "pick.all.when",
+						"eq": "wed"
+					},
+					{
+						"metric": "choice",
+						"eq": "both"
+					}
+				]
+			}
+		},
+		{
+			"id": "dear_is_better",
+			"title": {
+				"en": "The laboratory will tell us",
+				"es": "Ya nos lo dirá el laboratorio"
+			},
+			"explain": {
+				"en": "A dear test is not better if its answer comes too late. Often a thermometer is enough to clear a suspect.",
+				"es": "Una prueba cara no es mejor si la respuesta llega tarde. Muchas veces basta un termómetro para descartar una sospecha."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.lab.when",
+						"eq": "tue"
+					},
+					{
+						"metric": "pick.lab.when",
+						"eq": "wed"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 135,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: when did everybody at work agree on a culprit, and it was something else?",
+					"es": "Para empezar: ¿cuándo estabais de acuerdo en el trabajo sobre el culpable y al final era otra cosa?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 in pairs. Then write one good line of your own about a problem at your work.",
+					"es": "Caso 1 en parejas. Después escribid una buena línea propia sobre un problema de vuestro trabajo."
+				}
+			},
+			{
+				"minutes": 35,
+				"activity": {
+					"en": "Case 2 alone, then compare. Explain the Berkeley table to each other without using a single number.",
+					"es": "Caso 2 por separado y después comparad. Explicaos la tabla de Berkeley sin usar ni un número."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in groups: everybody defends one suspect, the others look for the fact that clears it.",
+					"es": "Caso 3 en grupos: cada persona defiende una sospecha y las demás buscan el hecho que la descarta."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 alone, then swap plans. Which result would change your mind?",
+					"es": "Caso 4 por separado y después cambiad los planes. ¿Qué resultado os haría cambiar de opinión?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: play the talk with the plant manager. You have one minute and one table.",
+					"es": "Caso 5: representad la conversación con la dirección de planta. Tenéis un minuto y una tabla."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one figure at work that you will ask “out of how many?” about tomorrow.",
+					"es": "Cierre: nombrad una cifra de vuestro trabajo sobre la que mañana preguntaréis «¿de cuántos?»."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Nadia started on the day the cracks began. What would have happened if nobody had split the figures by hours? And who tells Nadia now?",
+				"es": "Nadia empezó el día en que aparecieron las grietas. ¿Qué habría pasado si nadie hubiera separado las cifras por horas? ¿Y quién se lo dice ahora?"
+			},
+			{
+				"en": "In the Californian example, 73 of 100 who ate the dressing fell ill, and 30 of 100 who did not. Among those who ate turkey it was 73 with dressing and 75 without. What do you conclude?",
+				"es": "En el ejemplo de California enfermaron 73 de cada 100 que comieron el relleno y 30 de cada 100 que no. Entre quienes comieron pavo fueron 73 con relleno y 75 sin él. ¿Qué concluyes?"
+			},
+			{
+				"en": "How do you tell a superior that the figures speak against them, so that they can still agree with you afterwards?",
+				"es": "¿Cómo le dices a alguien con más mando que las cifras le llevan la contraria, de modo que después aún pueda darte la razón?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; problem solving; applied statistics; introductory epidemiology",
+				"es": "Gestión de la calidad; resolución de problemas; estadística aplicada; introducción a la epidemiología"
+			}
+		],
+		"reading": [
+			{
+				"cite": "The University of Edinburgh, Information Services Group, ITIL team, 'Problem Analysis: Insensibly one begins to twist facts', 17 May 2019 (staff blog)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Udine, creativity laboratory handbook, 'Kepner & Tregoe Methods', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Toronto, Department of Statistics, SCI 199Y, 'Confounding variables and Simpson's paradox', course notes",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Illinois Urbana-Champaign, Data Science Discovery, 'Simpson's Paradox', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Calvin University, Math 143, 'Simpson's Paradox: UC-Berkeley Graduate Admissions, 1973', course page, 2001",
+				"status": "confirmed"
+			},
+			{
+				"cite": "De Anza College, M. A. Geraghty, 'Inferential Statistics and Probability', section 3.6.3, 'Correlation vs. Causation', open textbook",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Norwegian Institute of Public Health, G. Kapperud, 'Outbreaks of Food- and Waterborne Diseases: Guidelines for investigation and response', 6 September 2018",
+				"status": "confirmed"
+			},
+			{
+				"cite": "California Department of Food and Agriculture, M. Hajmeer, PHR 250, 'Investigation of Foodborne Diseases', course handout, 2006",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Institute of Standards and Technology, e-Handbook of Statistical Methods, section 5.3.3.2, 'Randomized block designs', no edition stated",
+				"status": "confirmed"
+			}
+		]
+	}
+}

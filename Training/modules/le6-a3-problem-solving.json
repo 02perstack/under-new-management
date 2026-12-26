@@ -1,0 +1,4161 @@
+{
+	"id": "le6-a3-problem-solving",
+	"kind": "method_module",
+	"method_id": "LE6",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "A Problem on One Page: the A3 (LE6)",
+		"es": "Un problema en una página: el A3 (LE6)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages, and reading a table. It helps to know the lesson on root causes (MA15), but you do not need it.",
+		"es": "Porcentajes y leer una tabla. Ayuda conocer la lección sobre causa raíz (MA15), pero no hace falta."
+	},
+	"outcomes": [
+		{
+			"id": "current",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the current condition from raw data, and the gap to a goal with a date.",
+				"es": "Calcular la situación actual con datos sin tratar y la distancia hasta un objetivo con fecha."
+			}
+		},
+		{
+			"id": "links",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read an A3 as a story and find the first box that does not follow from the one before.",
+				"es": "Leer un A3 como una historia y encontrar el primer recuadro que no se sigue del anterior."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Put together countermeasures that act on proven causes, and weigh effect, cost and risk.",
+				"es": "Reunir contramedidas que actúen sobre causas demostradas y sopesar efecto, coste y riesgo."
+			}
+		},
+		{
+			"id": "check",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge at the follow-up whether the result has come, and not only whether the work was done.",
+				"es": "Valorar en el seguimiento si ha llegado el resultado, y no solo si se hizo el trabajo."
+			}
+		},
+		{
+			"id": "coach",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the question that lets the writer of an A3 find the weak point.",
+				"es": "Elegir la pregunta que permita a quien escribe un A3 encontrar el punto flojo."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Myers, J. S. (University of Pennsylvania), Harrison, R. V. and Kin, J. M. (University of Michigan), 'A3 Content Guide', 5 December 2019",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://chips.med.upenn.edu/wp-content/uploads/sites/94/sites/94/2020/09/A3-Content-Guide-3.3.20.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Montana State University, Sobek, D. K. and Jimmerson, C., 'A3 Reports: Tool for Process Improvement', conference paper, 2004",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.montana.edu/dsobek/a3/ioc-grant/documents/IERC_2004.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Montana State University, Sobek, D. K., 'A Case Study in A3 Problem-Solving: Long Patient Transportation Times', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.montana.edu/dsobek/a3/casestudy.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Montana State University, Ghosh, M. and Sobek, D. K., 'Effective Metaroutines for Organizational Problem Solving', working paper, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.montana.edu/dsobek/a3/ioc-grant/documents/Metaroutines_workingpaper.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Wisconsin-Madison (published on its continuing education site ICEP), 'A3 Quick Start Guide' with coaching questions, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ce.icep.wisc.edu/sites/default/files/media/2026-04/A3%20Quick%20Start%20Guide%20%282%29.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of California San Francisco, Enterprise Strategy & Transformation, 'Coaching and Advice', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://est.ucsf.edu/community-practice/Ci-Lean-Tools/coaching-certification/coaching",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of South Carolina, Organizational Excellence, 'A3 Problem Solving' template, version 2.0",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://sc.edu/about/offices_and_divisions/organizational_excellence/documents/problem_solving_template_a3_landscape.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Royal United Hospitals Bath NHS Foundation Trust, 'Bath Improvement System: A3 Thinking', slides, no date printed",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.ruh.nhs.uk/patients/improving_together/documents/A3_problem_solving_slides.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Goal first, or cause first? The guide from Pennsylvania and Michigan puts the goal before the analysis. Sobek and Jimmerson analyse first and draw the target condition afterwards. This lesson puts the goal first and tests at the plan whether it can be reached.",
+			"es": "¿Primero el objetivo o la causa? La guía de Pensilvania y Míchigan pone el objetivo antes del análisis. Sobek y Jimmerson analizan primero y dibujan después la situación deseada. Esta lección pone antes el objetivo y comprueba en el plan si se puede alcanzar."
+		},
+		{
+			"en": "Is “we lack …” a cause? The guide from Pennsylvania and Michigan says no: a missing countermeasure is not a root cause. Slides of the hospitals in Bath do give a cause that begins with “Lack of”. This lesson follows the first, because such a cause allows only one solution.",
+			"es": "¿Es «nos falta…» una causa? La guía de Pensilvania y Míchigan dice que no: una contramedida que falta no es una causa raíz. Unas diapositivas de los hospitales de Bath sí dan una causa que empieza por «Falta de». Esta lección sigue a la primera, porque una causa así solo admite una solución."
+		},
+		{
+			"en": "Does the results box belong on the page? At Toyota, Sobek and Jimmerson write, a separate report follows. In their hospital work they left space for the results on the same page, to keep it simple. This lesson does the same.",
+			"es": "¿Van los resultados en la misma página? En Toyota, escriben Sobek y Jimmerson, se hace un informe aparte. En su trabajo en hospitales dejaron sitio para los resultados en la misma página, para que fuera sencillo. Esta lección hace lo mismo."
+		},
+		{
+			"en": "Does an A3 really help? Ghosh and Sobek looked at 18 cases in one hospital. The ten that followed every step improved by 77% to 100%, the others by 17% to 60%. But that is a small number of cases, and one of the two researchers had helped to adapt the method for hospitals. It shows a link, not a proof.",
+			"es": "¿Sirve de verdad un A3? Ghosh y Sobek estudiaron 18 casos en un hospital. Los diez que siguieron todos los pasos mejoraron entre un 77% y un 100%; los demás, entre un 17% y un 60%. Pero son pocos casos, y una de las dos personas que los estudiaron había ayudado a adaptar el método para hospitales. Muestra una relación, no una prueba."
+		},
+		{
+			"en": "Always only ask? The slides from Bath advise patience and not offering the answer outright. This lesson adds a limit of its own: where somebody is in danger, you say at once what has to be done, and ask afterwards.",
+			"es": "¿Siempre solo preguntar? Las diapositivas de Bath aconsejan paciencia y no dar la respuesta sin más. Esta lección añade un límite propio: si alguien está en peligro, di enseguida lo que hay que hacer y pregunta después."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "The current condition from raw data, a goal with a date, links between the boxes, countermeasures compared, reading a follow-up, and questions for the writer.",
+				"es": "La situación actual con datos sin tratar, un objetivo con fecha, la relación entre los recuadros, comparar contramedidas, leer un seguimiento y preguntas para quien escribe."
+			},
+			{
+				"en": "All figures and names are the lesson’s own, except those of the hospital in cases 1 and 4. The limit of 50 pieces, the risk points and “name the first box that breaks” are this lesson’s way of working. None of the sources sets them as a rule.",
+				"es": "Todas las cifras y los nombres son de la lección, salvo los del hospital en los casos 1 y 4. El límite de 50 piezas, los puntos de riesgo y «señala el primer recuadro que falla» son la forma de trabajar de esta lección. Ninguna fuente los pone como regla."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How to find a root cause (MA15), the first ten minutes at the spot (OP7), DMAIC and process capability (LE8), and drawing the process (LE1).",
+				"es": "Cómo encontrar una causa raíz (MA15), los primeros diez minutos en el lugar (OP7), DMAIC y la capacidad del proceso (LE8), y dibujar el proceso (LE1)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Here the effects of the options simply add up. In real life one countermeasure often takes something away from another. A real A3 also has drawings and is written again many times.",
+				"es": "Aquí lo que evita cada opción simplemente se suma. En la realidad, una contramedida a menudo le quita efecto a otra. Un A3 real también lleva dibujos y se vuelve a escribir muchas veces."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What is it today?",
+				"es": "¿Cómo está hoy?"
+			},
+			"brief": {
+				"en": "A plant builds and paints doors. “Nearly everything leaves late,” says the sales office. “Now and then one,” says the paint shop. You write an A3: one page that takes a problem from today’s figures to the follow-up. For the first box you need no opinions, but a count.",
+				"es": "Una planta fabrica y pinta puertas. «Casi todo sale tarde», dice ventas. «Alguna de vez en cuando», dice pintura. Tú escribes un A3: una página que lleva un problema desde las cifras de hoy hasta el seguimiento. Para el primer recuadro no necesitas opiniones, sino un recuento."
+			},
+			"sheet": [
+				{
+					"en": "An order is late if it left after the promised day.",
+					"es": "Un pedido sale tarde si salió después del día prometido."
+				},
+				{
+					"en": "The gap is the distance from today to the goal. Between two shares it is given in percentage points: from 20% to 25% it is 5.",
+					"es": "La distancia va de hoy al objetivo. Entre dos partes se da en puntos porcentuales: de 20% a 25% son 5."
+				},
+				{
+					"en": "The customer wants 90% on time by 30 June.",
+					"es": "El cliente quiere un 90% a tiempo, a más tardar el 30 de junio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "20 orders are one month. The log names the longest wait, but not the reason for it.",
+				"es": "20 pedidos son un mes. El registro dice qué espera fue la más larga, pero no por qué."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "late",
+						"label": {
+							"en": "How many of the 20 orders left late?",
+							"es": "¿Cuántos de los 20 pedidos salieron tarde?"
+						},
+						"expect": {
+							"value": 8
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Eight orders left after the promised day. Two left early, and early is not late.",
+							"es": "Ocho pedidos salieron después del día prometido. Dos salieron antes, y eso no es tarde."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0.1,
+								"why": {
+									"en": "You also counted the two that left early.",
+									"es": "Has contado también los dos que salieron antes."
+								}
+							},
+							{
+								"near": 12,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Those are the ones that were on time.",
+									"es": "Esos son los que salieron a tiempo."
+								}
+							}
+						]
+					},
+					{
+						"id": "ontime",
+						"label": {
+							"en": "What share left on time, in %?",
+							"es": "¿Qué parte salió a tiempo, en %?"
+						},
+						"expect": {
+							"value": 60
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "12 of 20 are 60%. This figure goes into the first box.",
+							"es": "12 de 20 son el 60%. Esta cifra va en el primer recuadro."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the share that was late. The goal speaks of orders on time, so use the same figure.",
+									"es": "Esa es la parte que salió tarde. El objetivo habla de pedidos a tiempo: usa la misma cifra."
+								}
+							}
+						]
+					},
+					{
+						"id": "gap",
+						"label": {
+							"en": "The goal is 90% on time by 30 June. How big is the gap, in percentage points?",
+							"es": "El objetivo es 90% a tiempo, a más tardar el 30 de junio. ¿Qué distancia falta, en puntos porcentuales?"
+						},
+						"expect": {
+							"value": 30
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "90 - 60 = 30 percentage points.",
+							"es": "90 - 60 = 30 puntos porcentuales."
+						},
+						"errors": [
+							{
+								"near": 50,
+								"tolerance": 0.1,
+								"misconception": "points_or_percent",
+								"why": {
+									"en": "90 is 50% more than 60, that is true. But percentage points are simply the difference between two shares.",
+									"es": "90 es un 50% más que 60, eso es verdad. Pero los puntos porcentuales son solo la diferencia entre dos partes."
+								}
+							},
+							{
+								"near": 10,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is what may still be late once the goal is reached.",
+									"es": "Eso es lo que aún puede salir tarde cuando se alcance el objetivo."
+								}
+							}
+						]
+					},
+					{
+						"id": "paint",
+						"label": {
+							"en": "How many of the late orders waited longest at the paint booth?",
+							"es": "¿Cuántos de los pedidos que salieron tarde esperaron más en la cabina de pintura?"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Six of eight, or 75%. The other two waited for hinges.",
+							"es": "Seis de ocho, el 75%. Los otros dos esperaron bisagras."
+						},
+						"errors": [
+							{
+								"near": 9,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Nine orders waited there, but three of them still left on time. The page is about the late ones.",
+									"es": "Nueve esperaron allí, pero tres salieron a tiempo de todos modos. La página trata de los que salieron tarde."
+								}
+							}
+						]
+					},
+					{
+						"id": "best",
+						"label": {
+							"en": "Suppose those orders had left on time. What share would then have been on time, in %?",
+							"es": "Supón que esos pedidos hubieran salido a tiempo. ¿Qué parte habría salido a tiempo, en %?"
+						},
+						"expect": {
+							"value": 90
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "12 + 6 = 18 of 20, which is 90%. Everything at the booth would have to work out, with nothing to spare. So the page needs the hinges too.",
+							"es": "12 + 6 = 18 de 20, el 90%. En la cabina tendría que salir todo bien, sin ningún margen. Por eso la página también necesita las bisagras."
+						},
+						"errors": [
+							{
+								"near": 75,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the share of the late orders. The question is about all 20.",
+									"es": "Esa es la parte de los que salieron tarde. La pregunta es sobre los 20."
+								}
+							},
+							{
+								"near": 100,
+								"tolerance": 0.1,
+								"why": {
+									"en": "The two orders that waited for hinges would still be late.",
+									"es": "Los dos pedidos que esperaron bisagras seguirían saliendo tarde."
+								}
+							}
+						]
+					},
+					{
+						"id": "may",
+						"label": {
+							"en": "In a quarter you ship 60 orders. At most how many may be late if 90% are to be on time?",
+							"es": "En un trimestre salen 60 pedidos. ¿Cuántos pueden salir tarde como máximo si el 90% debe salir a tiempo?"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "10% of 60 are 6. That is a figure you can count at the follow-up.",
+							"es": "El 10% de 60 son 6. Esa cifra se puede contar en el seguimiento."
+						},
+						"errors": [
+							{
+								"near": 54,
+								"tolerance": 0.1,
+								"why": {
+									"en": "So many must be on time.",
+									"es": "Esos tienen que salir a tiempo."
+								}
+							},
+							{
+								"near": 24,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is how many it would be if nothing changed: 40% of 60.",
+									"es": "Esos serían si nada cambiara: el 40% de 60."
+								}
+							}
+						]
+					},
+					{
+						"id": "hospital",
+						"label": {
+							"en": "From a hospital’s real A3: from call to arrival a patient’s transport took 56 minutes on average. The trip itself took 5. How many minutes were something else?",
+							"es": "De un A3 real de un hospital: desde el aviso hasta la llegada, el traslado de un paciente duraba 56 minutos de media. El trayecto en sí duraba 5. ¿Cuántos minutos eran otra cosa?"
+						},
+						"expect": {
+							"value": 51
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "56 - 5 = 51 minutes of preparation and messages that came late or incomplete. Many had blamed the porters and their coffee breaks. The figures told another story.",
+							"es": "56 - 5 = 51 minutos de preparación y de avisos tardíos o incompletos. Mucha gente culpaba al personal de traslados y sus pausas para el café. Las cifras contaban otra historia."
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the trip itself. What is left of the 56 minutes?",
+									"es": "Eso es el trayecto. ¿Qué queda de los 56 minutos?"
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The 20 orders of last month",
+						"es": "Los 20 pedidos del mes pasado"
+					},
+					"columns": [
+						{
+							"en": "Order",
+							"es": "Pedido"
+						},
+						{
+							"en": "Promised for day",
+							"es": "Prometido para el día"
+						},
+						{
+							"en": "Left on day",
+							"es": "Salió el día"
+						},
+						{
+							"en": "Waited longest for",
+							"es": "Lo que más esperó"
+						}
+					],
+					"rows": [
+						[
+							1,
+							3,
+							3,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							2,
+							3,
+							5,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							3,
+							4,
+							4,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							4,
+							5,
+							5,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							5,
+							6,
+							9,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							6,
+							7,
+							6,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							7,
+							8,
+							8,
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							}
+						],
+						[
+							8,
+							10,
+							12,
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							}
+						],
+						[
+							9,
+							10,
+							10,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							10,
+							11,
+							14,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							11,
+							12,
+							12,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							12,
+							13,
+							13,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							13,
+							14,
+							14,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							14,
+							17,
+							19,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							15,
+							18,
+							18,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							16,
+							19,
+							18,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							17,
+							20,
+							24,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						],
+						[
+							18,
+							21,
+							22,
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							}
+						],
+						[
+							19,
+							24,
+							24,
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							}
+						],
+						[
+							20,
+							25,
+							28,
+							{
+								"en": "Paint booth",
+								"es": "Cabina de pintura"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Where does the story break?",
+				"es": "¿Dónde se rompe la historia?"
+			},
+			"brief": {
+				"en": "Nine colleagues lay their pages on your desk. Read each one like a story: does each box follow from the one before? Name the first that does not, and the question you would ask the writer.",
+				"es": "Nueve colegas dejan sus páginas en tu mesa. Lee cada una como una historia: ¿se sigue cada recuadro del anterior? Señala el primero que no encaja y la pregunta que le harías a quien la escribió."
+			},
+			"sheet": [
+				{
+					"en": "On the left stands what you have found out: current condition, goal, cause. On the right stands what you will try: countermeasure, plan, follow-up.",
+					"es": "A la izquierda está lo que has averiguado: situación actual, objetivo, causa. A la derecha, lo que vas a probar: contramedida, plan, seguimiento."
+				},
+				{
+					"en": "The goal says how much and by when, in the same figure as today. The cause is proven and explains most of the cases. The countermeasure acts on this cause. The follow-up measures the first figure again.",
+					"es": "El objetivo dice cuánto y para cuándo, con la misma cifra que hoy. La causa está demostrada y explica la mayoría de los casos. La contramedida actúa sobre esa causa. El seguimiento vuelve a medir la primera cifra."
+				},
+				{
+					"en": "“We have no …” is mostly a solution in disguise. Ask what goes wrong without it.",
+					"es": "«No tenemos…» suele ser una solución disfrazada. Pregunta qué va mal sin eso."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The pages are shortened, and the plan is left out. Several boxes may be weak. Look for the first.",
+				"es": "Las páginas están resumidas y falta el plan. Puede haber varios recuadros flojos. Busca el primero."
+			},
+			"task": {
+				"type": "register",
+				"register": "pages"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Nine short A3s",
+						"es": "Nueve A3 resumidos"
+					},
+					"columns": [
+						{
+							"en": "Page",
+							"es": "Página"
+						},
+						{
+							"en": "Left half",
+							"es": "Mitad izquierda"
+						},
+						{
+							"en": "Right half",
+							"es": "Mitad derecha"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Parcels",
+								"es": "Paquetes"
+							},
+							{
+								"en": "Today: 60 of 400 parcels came back damaged. Goal: at most 20 of 400 by 30 September. Cause: a corner stuck out of the box in 52 of the 60, there are photos.",
+								"es": "Hoy: 60 de 400 paquetes volvieron dañados. Objetivo: como mucho 20 de 400, a más tardar el 30 de septiembre. Causa: en 52 de los 60 una esquina sobresalía de la caja, hay fotos."
+							},
+							{
+								"en": "Countermeasure: the packers take a course on lifting carefully. Follow-up: count the damaged parcels in October.",
+								"es": "Contramedida: el personal de embalaje hace un curso para levantar con cuidado. Seguimiento: contar los paquetes dañados en octubre."
+							}
+						],
+						[
+							{
+								"en": "Picking",
+								"es": "Preparación"
+							},
+							{
+								"en": "Today: picking an order takes 14 minutes, 50 were timed. Goal: 10 minutes by 1 June. Cause: 9 of the 14 minutes are walking, because the most wanted articles lie at the back.",
+								"es": "Hoy: preparar un pedido lleva 14 minutos, se midieron 50. Objetivo: 10 minutos, a más tardar el 1 de junio. Causa: 9 de los 14 minutos son caminar, porque los artículos más pedidos están al fondo."
+							},
+							{
+								"en": "Countermeasure: the 30 most wanted articles move to the front. Follow-up: on 8 June, check that all 30 have been moved.",
+								"es": "Contramedida: los 30 artículos más pedidos pasan delante. Seguimiento: el 8 de junio, comprobar que se han movido los 30."
+							}
+						],
+						[
+							{
+								"en": "Lorries",
+								"es": "Camiones"
+							},
+							{
+								"en": "Today: 10 of 50 lorries left late in April. Goal: every invoice is sent within 2 days, by 1 July. Cause: 8 of the 10 stood loaded and waited for their papers.",
+								"es": "Hoy: 10 de 50 camiones salieron tarde en abril. Objetivo: cada factura sale en 2 días como máximo, a más tardar el 1 de julio. Causa: 8 de los 10 estaban cargados y esperaban los papeles."
+							},
+							{
+								"en": "Countermeasure: the papers are printed when loading begins. Follow-up: count the late lorries in July.",
+								"es": "Contramedida: los papeles se imprimen al empezar la carga. Seguimiento: contar en julio los camiones que salen tarde."
+							}
+						],
+						[
+							{
+								"en": "Cabinets",
+								"es": "Armarios"
+							},
+							{
+								"en": "Today: a screw is missing in 12 of 150 cabinets. Goal: at most 3 of 150 by week 24. Cause: there is no camera that checks the screws.",
+								"es": "Hoy: falta un tornillo en 12 de 150 armarios. Objetivo: como mucho 3 de 150, a más tardar en la semana 24. Causa: no hay ninguna cámara que revise los tornillos."
+							},
+							{
+								"en": "Countermeasure: buy a camera. Follow-up: count the missing screws in week 25.",
+								"es": "Contramedida: comprar una cámara. Seguimiento: contar los tornillos que faltan en la semana 25."
+							}
+						],
+						[
+							{
+								"en": "Moulds",
+								"es": "Moldes"
+							},
+							{
+								"en": "Today: changing a mould takes 95 minutes, the average of 12 changes. Goal: 55 minutes by 1 May. Cause: 40 of the 95 minutes are spent looking for clamps, timed at 6 changes.",
+								"es": "Hoy: cambiar un molde lleva 95 minutos, la media de 12 cambios. Objetivo: 55 minutos, a más tardar el 1 de mayo. Causa: 40 de los 95 minutos se van en buscar mordazas, medido en 6 cambios."
+							},
+							{
+								"en": "Countermeasure: the clamps hang on the mould’s own trolley. Follow-up: time the first 12 changes in May.",
+								"es": "Contramedida: las mordazas cuelgan del carro de cada molde. Seguimiento: medir los 12 primeros cambios de mayo."
+							}
+						],
+						[
+							{
+								"en": "Boards",
+								"es": "Tableros"
+							},
+							{
+								"en": "Today: 18 of 300 boards were cut too short. Goal: at most 3 of 300 by week 16. Cause: the night shift probably measures in a hurry.",
+								"es": "Hoy: 18 de 300 tableros se cortaron demasiado cortos. Objetivo: como mucho 3 de 300, a más tardar en la semana 16. Causa: el turno de noche seguramente mide con prisas."
+							},
+							{
+								"en": "Countermeasure: the night shift measures every board twice. Follow-up: count the short boards in week 17.",
+								"es": "Contramedida: el turno de noche mide cada tablero dos veces. Seguimiento: contar los tableros cortos en la semana 17."
+							}
+						],
+						[
+							{
+								"en": "Quotations",
+								"es": "Ofertas"
+							},
+							{
+								"en": "Today: a quotation takes 9 days, the average of 40. Goal: much faster, as soon as possible. Cause: for 6 of the 9 days it lies waiting for a second signature.",
+								"es": "Hoy: una oferta tarda 9 días, la media de 40. Objetivo: mucho más rápido, lo antes posible. Causa: 6 de los 9 días espera una segunda firma."
+							},
+							{
+								"en": "Countermeasure: small quotations go out with one signature. Follow-up: the average of the next 40.",
+								"es": "Contramedida: las ofertas pequeñas salen con una sola firma. Seguimiento: la media de las 40 siguientes."
+							}
+						],
+						[
+							{
+								"en": "Chairs",
+								"es": "Sillas"
+							},
+							{
+								"en": "Today: 20 of 500 chairs wobble. Goal: at most 5 of 500 by 1 July. Cause: the glue was too old in 2 of the 20, the date is on the tub.",
+								"es": "Hoy: 20 de 500 sillas cojean. Objetivo: como mucho 5 de 500, a más tardar el 1 de julio. Causa: en 2 de las 20 la cola estaba caducada, la fecha está en el bote."
+							},
+							{
+								"en": "Countermeasure: old glue is thrown away every Monday. Follow-up: count the chairs that wobble in July.",
+								"es": "Contramedida: cada lunes se tira la cola caducada. Seguimiento: contar en julio las sillas que cojean."
+							}
+						],
+						[
+							{
+								"en": "Forklift",
+								"es": "Carretilla"
+							},
+							{
+								"en": "Today: we have no second forklift. Goal: a second forklift by 1 August. Cause: there was never any money for it.",
+								"es": "Hoy: no tenemos una segunda carretilla. Objetivo: una segunda carretilla, a más tardar el 1 de agosto. Causa: nunca hubo dinero para eso."
+							},
+							{
+								"en": "Countermeasure: ask the plant manager for the money. Follow-up: is the forklift here?",
+								"es": "Contramedida: pedir el dinero a la dirección de planta. Seguimiento: ¿ha llegado la carretilla?"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "The right half",
+				"es": "La mitad derecha"
+			},
+			"brief": {
+				"en": "Back to your doors. You have counted a whole quarter: 24 of 60 orders were late, and you know four proven causes. Choose an option for each cause, or none, and compare effect, cost and risk. Several plans are right.",
+				"es": "Volvemos a tus puertas. Has contado un trimestre entero: 24 de 60 pedidos salieron tarde, y conoces cuatro causas demostradas. Elige para cada causa una opción, o ninguna, y compara efecto, coste y riesgo. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "The goal: at most 6 late orders a quarter. So 18 have to go.",
+					"es": "El objetivo: como mucho 6 pedidos con retraso por trimestre. Es decir, hay que evitar 18."
+				},
+				{
+					"en": "You have $2,500 for the quarter, and you accept 1 risk point at most.",
+					"es": "Tienes 2.500 $ para el trimestre y aceptas 1 punto de riesgo como máximo."
+				},
+				{
+					"en": "A countermeasure acts on the cause. Whoever only catches up on delays pays again every quarter.",
+					"es": "Una contramedida actúa sobre la causa. Quien solo recupera retrasos paga otra vez cada trimestre."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "How many late orders each option avoids is an estimate. That is why the follow-up belongs to the plan.",
+				"es": "Lo que evita cada opción es una estimación. Por eso el seguimiento forma parte del plan."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "effect",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"colour": {
+								"none": 0,
+								"a": 8,
+								"b": 8,
+								"c": 9,
+								"d": 9
+							},
+							"form": {
+								"none": 0,
+								"a": 4,
+								"b": 1,
+								"c": 4,
+								"d": 3
+							},
+							"filter": {
+								"none": 0,
+								"a": 4,
+								"b": 3,
+								"c": 4,
+								"d": 2
+							},
+							"hinges": {
+								"none": 0,
+								"a": 4,
+								"b": 6,
+								"c": 5,
+								"d": 2
+							}
+						},
+						"min": 18,
+						"show": true,
+						"text": {
+							"en": "It avoids at least 18 late orders a quarter, so that at most 6 are left.",
+							"es": "Evita al menos 18 retrasos por trimestre, así que quedan 6 como mucho."
+						},
+						"why": {
+							"en": "24 were late, 6 may be. Add up what your options avoid. Which cause have you left out?",
+							"es": "Salieron tarde 24 y pueden ser 6. Suma lo que evitan tus opciones. ¿Qué causa has dejado fuera?"
+						}
+					},
+					{
+						"id": "cause",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"colour": {
+								"none": 0,
+								"a": 0,
+								"b": 1,
+								"c": 1,
+								"d": 1
+							},
+							"form": {
+								"none": 0,
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"filter": {
+								"none": 0,
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"hinges": {
+								"none": 0,
+								"a": 0,
+								"b": 1,
+								"c": 1,
+								"d": 1
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "For the two biggest causes, colour change and hinges, it acts on the cause.",
+							"es": "En las dos causas mayores, cambio de color y bisagras, actúa sobre la causa."
+						},
+						"why": {
+							"en": "Saturdays and taxis catch up on delays. The booth is still cleaned 8 times a day, and the box still runs empty.",
+							"es": "Los sábados y los taxis recuperan retrasos. La cabina se sigue limpiando 8 veces al día y la caja se sigue vaciando."
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"colour": {
+								"none": 0,
+								"a": 3000,
+								"b": 400,
+								"c": 1000,
+								"d": 300
+							},
+							"form": {
+								"none": 0,
+								"a": 900,
+								"b": 50,
+								"c": 0,
+								"d": 700
+							},
+							"filter": {
+								"none": 0,
+								"a": 0,
+								"b": 500,
+								"c": 1100,
+								"d": 150
+							},
+							"hinges": {
+								"none": 0,
+								"a": 1800,
+								"b": 200,
+								"c": 600,
+								"d": 100
+							}
+						},
+						"max": 2500,
+						"show": true,
+						"text": {
+							"en": "It costs $2,500 at most in the quarter.",
+							"es": "Cuesta como mucho 2.500 $ en el trimestre."
+						},
+						"why": {
+							"en": "Where does a cheaper option help nearly as much?",
+							"es": "¿Dónde sirve casi igual una opción más barata?"
+						}
+					},
+					{
+						"id": "risk",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"colour": {
+								"none": 0,
+								"a": 0,
+								"b": 1,
+								"c": 0,
+								"d": 3
+							},
+							"form": {
+								"none": 0,
+								"a": 0,
+								"b": 0,
+								"c": 3,
+								"d": 0
+							},
+							"filter": {
+								"none": 0,
+								"a": 3,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"hinges": {
+								"none": 0,
+								"a": 0,
+								"b": 3,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"max": 1,
+						"show": true,
+						"text": {
+							"en": "It carries at most 1 risk point.",
+							"es": "Lleva como mucho 1 punto de riesgo."
+						},
+						"why": {
+							"en": "An option with 3 points moves the harm to somebody else: to people’s lungs, or to the customer.",
+							"es": "Una opción con 3 puntos traslada el daño a otra persona: a los pulmones de alguien o al cliente."
+						}
+					},
+					{
+						"id": "see",
+						"kind": "filled",
+						"column": "see",
+						"min_length": 25,
+						"text": {
+							"en": "Each line says who, by when, and which figure shows the result.",
+							"es": "Cada línea dice quién, para cuándo y qué cifra muestra el resultado."
+						},
+						"why": {
+							"en": "“Will be done” is no follow-up. Write a name, a day and what you will count. If you choose none, say why.",
+							"es": "«Se hará» no es un seguimiento. Escribe un nombre, un día y qué vas a contar. Si no eliges ninguna, di por qué."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Four options for each cause",
+						"es": "Cuatro opciones para cada causa"
+					},
+					"columns": [
+						{
+							"en": "Cause",
+							"es": "Causa"
+						},
+						{
+							"en": "Option",
+							"es": "Opción"
+						},
+						{
+							"en": "Late orders avoided",
+							"es": "Retrasos evitados"
+						},
+						{
+							"en": "Cost",
+							"es": "Coste"
+						},
+						{
+							"en": "Risk points",
+							"es": "Puntos de riesgo"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Colour change",
+								"es": "Cambio de color"
+							},
+							{
+								"en": "A: Work on Saturdays too",
+								"es": "A: Trabajar también los sábados"
+							},
+							8,
+							{
+								"en": "$3,000",
+								"es": "3.000 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Colour change",
+								"es": "Cambio de color"
+							},
+							{
+								"en": "B: Paint each day from light to dark",
+								"es": "B: Pintar cada día de claro a oscuro"
+							},
+							8,
+							{
+								"en": "$400",
+								"es": "400 $"
+							},
+							{
+								"en": "1: a dark door may wait until the afternoon",
+								"es": "1: una puerta oscura quizá espere hasta la tarde"
+							}
+						],
+						[
+							{
+								"en": "Colour change",
+								"es": "Cambio de color"
+							},
+							{
+								"en": "C: Second set of hoses, cleaned while the booth runs",
+								"es": "C: Segundo juego de mangueras, se limpia mientras la cabina funciona"
+							},
+							9,
+							{
+								"en": "$1,000",
+								"es": "1.000 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Colour change",
+								"es": "Cambio de color"
+							},
+							{
+								"en": "D: Stronger solvent that cleans faster",
+								"es": "D: Disolvente más fuerte que limpia más rápido"
+							},
+							9,
+							{
+								"en": "$300",
+								"es": "300 $"
+							},
+							{
+								"en": "3: fumes, nobody has tested the air",
+								"es": "3: vapores, nadie ha medido el aire"
+							}
+						],
+						[
+							{
+								"en": "Order form",
+								"es": "Hoja de pedido"
+							},
+							{
+								"en": "A: The form cannot be sent without a colour",
+								"es": "A: La hoja no se puede enviar sin color"
+							},
+							4,
+							{
+								"en": "$900",
+								"es": "900 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Order form",
+								"es": "Hoja de pedido"
+							},
+							{
+								"en": "B: An e-mail that reminds the sales office",
+								"es": "B: Un correo que lo recuerda a ventas"
+							},
+							1,
+							{
+								"en": "$50",
+								"es": "50 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Order form",
+								"es": "Hoja de pedido"
+							},
+							{
+								"en": "C: No colour given? Then paint it white",
+								"es": "C: ¿Sin color? Pues se pinta de blanco"
+							},
+							4,
+							{
+								"en": "$0",
+								"es": "0 $"
+							},
+							{
+								"en": "3: a wrong door cannot be sold",
+								"es": "3: una puerta equivocada no se puede vender"
+							}
+						],
+						[
+							{
+								"en": "Order form",
+								"es": "Hoja de pedido"
+							},
+							{
+								"en": "D: The sales office checks every order in the evening",
+								"es": "D: Ventas revisa cada pedido por la tarde"
+							},
+							3,
+							{
+								"en": "$700",
+								"es": "700 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Filter",
+								"es": "Filtro"
+							},
+							{
+								"en": "A: Run without the filter until the shift ends",
+								"es": "A: Seguir sin filtro hasta el final del turno"
+							},
+							4,
+							{
+								"en": "$0",
+								"es": "0 $"
+							},
+							{
+								"en": "3: paint dust in the air people breathe",
+								"es": "3: polvo de pintura en el aire que se respira"
+							}
+						],
+						[
+							{
+								"en": "Filter",
+								"es": "Filtro"
+							},
+							{
+								"en": "B: Change it every second Friday",
+								"es": "B: Cambiarlo cada dos viernes"
+							},
+							3,
+							{
+								"en": "$500",
+								"es": "500 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Filter",
+								"es": "Filtro"
+							},
+							{
+								"en": "C: A gauge with a red mark: change it before it blocks",
+								"es": "C: Un indicador con marca roja: cambiarlo antes de que se atasque"
+							},
+							4,
+							{
+								"en": "$1,100",
+								"es": "1.100 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Filter",
+								"es": "Filtro"
+							},
+							{
+								"en": "D: A spare filter beside the booth",
+								"es": "D: Un filtro de repuesto junto a la cabina"
+							},
+							2,
+							{
+								"en": "$150",
+								"es": "150 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							},
+							{
+								"en": "A: Fetch them by taxi whenever they run out",
+								"es": "A: Traerlas en taxi cada vez que se acaben"
+							},
+							4,
+							{
+								"en": "$1,800",
+								"es": "1.800 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							},
+							{
+								"en": "B: Switch to a cheaper supplier with fast delivery",
+								"es": "B: Cambiar a un proveedor más barato y rápido"
+							},
+							6,
+							{
+								"en": "$200",
+								"es": "200 $"
+							},
+							{
+								"en": "3: nobody has tested whether these hinges hold",
+								"es": "3: nadie ha probado si estas bisagras aguantan"
+							}
+						],
+						[
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							},
+							{
+								"en": "C: Two boxes: when one is empty, order; meanwhile use the other",
+								"es": "C: Dos cajas: cuando una se vacía, se pide; mientras, se usa la otra"
+							},
+							5,
+							{
+								"en": "$600",
+								"es": "600 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Hinges",
+								"es": "Bisagras"
+							},
+							{
+								"en": "D: Phone the supplier every Monday",
+								"es": "D: Llamar al proveedor cada lunes"
+							},
+							2,
+							{
+								"en": "$100",
+								"es": "100 $"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Done, or better?",
+				"es": "¿Hecho o mejor?"
+			},
+			"brief": {
+				"en": "Three months later you look at the pages again. Most writers had improved them first. Work out for each page how much of the gap is closed, look at how much of the plan was done, and decide what comes next.",
+				"es": "Tres meses después vuelves a mirar las páginas. Casi todo el mundo las había mejorado antes. Calcula en cada una qué parte de la distancia se ha cerrado, mira cuánto del plan se hizo y decide qué toca ahora."
+			},
+			"sheet": [
+				{
+					"en": "Gap closed = (before - now) / (before - goal). For “60 of 400”, work out the share first.",
+					"es": "Distancia cerrada = (antes - ahora) / (antes - objetivo). Con «60 de 400», calcula primero la parte en %."
+				},
+				{
+					"en": "There are two questions: did we do it, and did it help? Only both together tell you something about the cause.",
+					"es": "Hay dos preguntas: ¿lo hicimos? ¿Y sirvió? Solo las dos juntas te dicen algo sobre la causa."
+				},
+				{
+					"en": "A share from fewer than 50 pieces can easily be luck.",
+					"es": "Una parte calculada con menos de 50 piezas puede ser suerte."
+				},
+				{
+					"en": "The hospital from case 1 had set itself 30 minutes. Two months later it was 14.7. It went on measuring for two more years: 11, then 11.5, then 9.15.",
+					"es": "El hospital del caso 1 se había propuesto 30 minutos. Dos meses después eran 14,7. Siguió midiendo dos años más: 11, luego 11,5 y luego 9,15."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has noted what else changed in the plant during these months.",
+				"es": "Nadie ha anotado qué más cambió en la planta durante estos meses."
+			},
+			"task": {
+				"type": "register",
+				"register": "review"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The pages, three months later",
+						"es": "Las páginas, tres meses después"
+					},
+					"columns": [
+						{
+							"en": "Page",
+							"es": "Página"
+						},
+						{
+							"en": "Steps done",
+							"es": "Pasos hechos"
+						},
+						{
+							"en": "Before",
+							"es": "Antes"
+						},
+						{
+							"en": "Goal",
+							"es": "Objetivo"
+						},
+						{
+							"en": "Now",
+							"es": "Ahora"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Parcels",
+								"es": "Paquetes"
+							},
+							{
+								"en": "All 3",
+								"es": "Los 3"
+							},
+							{
+								"en": "60 of 400",
+								"es": "60 de 400"
+							},
+							{
+								"en": "20 of 400",
+								"es": "20 de 400"
+							},
+							{
+								"en": "30 of 300",
+								"es": "30 de 300"
+							}
+						],
+						[
+							{
+								"en": "Picking",
+								"es": "Preparación"
+							},
+							{
+								"en": "All 2",
+								"es": "Los 2"
+							},
+							{
+								"en": "14 minutes",
+								"es": "14 minutos"
+							},
+							{
+								"en": "10 minutes",
+								"es": "10 minutos"
+							},
+							{
+								"en": "10 minutes, 50 timed",
+								"es": "10 minutos, 50 medidos"
+							}
+						],
+						[
+							{
+								"en": "Cabinets",
+								"es": "Armarios"
+							},
+							{
+								"en": "All 2",
+								"es": "Los 2"
+							},
+							{
+								"en": "12 of 150",
+								"es": "12 de 150"
+							},
+							{
+								"en": "3 of 150",
+								"es": "3 de 150"
+							},
+							{
+								"en": "16 of 200",
+								"es": "16 de 200"
+							}
+						],
+						[
+							{
+								"en": "Boards",
+								"es": "Tableros"
+							},
+							{
+								"en": "1 of 4",
+								"es": "1 de 4"
+							},
+							{
+								"en": "18 of 300",
+								"es": "18 de 300"
+							},
+							{
+								"en": "3 of 300",
+								"es": "3 de 300"
+							},
+							{
+								"en": "12 of 200",
+								"es": "12 de 200"
+							}
+						],
+						[
+							{
+								"en": "Quotations",
+								"es": "Ofertas"
+							},
+							{
+								"en": "0 of 3",
+								"es": "0 de 3"
+							},
+							{
+								"en": "9 days",
+								"es": "9 días"
+							},
+							{
+								"en": "4 days",
+								"es": "4 días"
+							},
+							{
+								"en": "4 days, the average of 40",
+								"es": "4 días, la media de 40"
+							}
+						],
+						[
+							{
+								"en": "Moulds",
+								"es": "Moldes"
+							},
+							{
+								"en": "All 4",
+								"es": "Los 4"
+							},
+							{
+								"en": "95 minutes",
+								"es": "95 minutos"
+							},
+							{
+								"en": "55 minutes",
+								"es": "55 minutos"
+							},
+							{
+								"en": "45 minutes, the average of 12",
+								"es": "45 minutos, la media de 12"
+							}
+						],
+						[
+							{
+								"en": "Chairs",
+								"es": "Sillas"
+							},
+							{
+								"en": "All 2",
+								"es": "Los 2"
+							},
+							{
+								"en": "20 of 500",
+								"es": "20 de 500"
+							},
+							{
+								"en": "5 of 500",
+								"es": "5 de 500"
+							},
+							{
+								"en": "0 of 10",
+								"es": "0 de 10"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Ten minutes with Tomás",
+				"es": "Diez minutos con Tomás"
+			},
+			"brief": {
+				"en": "Tomás leads a shift and brings you his first A3. The figures and the goal are good. Under “Cause” it says: “The painters forget the list with the colour changes.” You think you know what is behind it: the list hangs in the office. What do you say?",
+				"es": "Tomás dirige un turno y te trae su primer A3. Las cifras y el objetivo están bien. En «Causa» pone: «En pintura se olvidan de la lista de cambios de color». Crees saber qué hay detrás: la lista está colgada en la oficina. ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "The follow-up of the page is due in five weeks. Nobody is in danger.",
+					"es": "El seguimiento de la página toca dentro de cinco semanas. Nadie está en peligro."
+				},
+				{
+					"en": "There are about four colour changes on each shift.",
+					"es": "En cada turno hay unos cuatro cambios de color."
+				},
+				{
+					"en": "Tomás says he has “heard it from several people”.",
+					"es": "Tomás dice que se lo «ha oído a varias personas»."
+				},
+				{
+					"en": "An A3 has two results: a solved problem, and a person who solves the next one better.",
+					"es": "Un A3 tiene dos resultados: un problema resuelto y una persona que resuelve mejor el siguiente."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Your own guess has not been checked either.",
+				"es": "Tu propia suposición tampoco se ha comprobado."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "tell",
+						"level": 0,
+						"label": {
+							"en": "“The list hangs in the office, where no painter sees it. Hang it at the booth, and your page is finished.”",
+							"es": "«La lista está en la oficina, donde nadie de pintura la ve. Cuélgala junto a la cabina y tu página está lista.»"
+						},
+						"why": {
+							"en": "Quick, and perhaps even right. But you have not seen it either, and next time Tomás will come to you before he looks.",
+							"es": "Rápido, y quizá hasta cierto. Pero tú tampoco lo has visto, y la próxima vez Tomás vendrá a ti antes de mirar."
+						}
+					},
+					{
+						"id": "lead",
+						"level": 0,
+						"label": {
+							"en": "“Don’t you think it could be that the list hangs in the wrong place, where no painter ever sees it?”",
+							"es": "«¿No crees que puede ser que la lista esté en mal sitio, donde nadie de pintura la ve?»"
+						},
+						"why": {
+							"en": "It has a question mark, but it is your answer. Tomás can only say yes.",
+							"es": "Lleva signos de interrogación, pero es tu respuesta. Tomás solo puede decir que sí."
+						}
+					},
+					{
+						"id": "think",
+						"level": 1,
+						"label": {
+							"en": "“How do you know that they forget it? Think it over again, and come back when you have an answer.”",
+							"es": "«¿Cómo sabes que se les olvida? Piénsalo otra vez y vuelve cuando tengas una respuesta.»"
+						},
+						"why": {
+							"en": "The right question, and it stays his page. But he will find no answer at his desk, and without a day it can take weeks.",
+							"es": "Es la pregunta correcta, y la página sigue siendo suya. Pero en el escritorio no encontrará la respuesta, y sin un día fijado puede tardar semanas."
+						}
+					},
+					{
+						"id": "look",
+						"level": 2,
+						"label": {
+							"en": "“What did you see at the booth when a change was missed? Watch the next three, and we talk again on Thursday at ten.”",
+							"es": "«¿Qué viste en la cabina cuando se pasó por alto un cambio? Mira los tres próximos y volvemos a hablar el jueves a las diez.»"
+						},
+						"why": {
+							"en": "You ask for what he saw, send him to the place and fix a day. If it is the list, he will find it himself. If it is something else, you both learn.",
+							"es": "Preguntas por lo que vio, lo mandas al lugar y fijas un día. Si es la lista, la encontrará él. Si es otra cosa, aprendéis los dos."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the town hall",
+			"es": "Caso nuevo: el ayuntamiento"
+		},
+		"brief": {
+			"en": "In a town hall seven offices have each written an A3. For each one, work out the gap, name the first box that does not follow, and choose your question. Work on your own.",
+			"es": "En un ayuntamiento, siete oficinas han escrito un A3 cada una. En cada uno, calcula la distancia, señala el primer recuadro que no encaja y elige tu pregunta. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "The gap is today’s share minus the goal, in percentage points. Work out the share first.",
+				"es": "La distancia es la parte de hoy menos el objetivo, en puntos porcentuales. Calcula primero la parte en %."
+			},
+			{
+				"en": "Goal: how much, by when, in the same figure. Cause: proven, and it explains most cases. Countermeasure: acts on the cause. Follow-up: the first figure again.",
+				"es": "Objetivo: cuánto, para cuándo, con la misma cifra. Causa: demostrada y explica la mayoría de los casos. Contramedida: actúa sobre la causa. Seguimiento: otra vez la primera cifra."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The pages are shortened. How the offices counted is not written there.",
+			"es": "Las páginas están resumidas. No pone cómo contó cada oficina."
+		},
+		"task": {
+			"type": "register",
+			"register": "offices"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Seven short A3s",
+					"es": "Siete A3 resumidos"
+				},
+				"columns": [
+					{
+						"en": "Page",
+						"es": "Página"
+					},
+					{
+						"en": "Left half",
+						"es": "Mitad izquierda"
+					},
+					{
+						"en": "Right half",
+						"es": "Mitad derecha"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Library",
+							"es": "Biblioteca"
+						},
+						{
+							"en": "Today: 60 of 400 books came back late. Goal: 10% by 1 May. Cause: 41 of the 60 were due on a day when the library is closed, the loan list shows it.",
+							"es": "Hoy: 60 de 400 libros se devolvieron tarde. Objetivo: 10%, a más tardar el 1 de mayo. Causa: 41 de los 60 vencían un día en que la biblioteca cierra, lo muestra la lista de préstamos."
+						},
+						{
+							"en": "Countermeasure: no loan ends on a closing day any more. Follow-up: on 1 May, check that the loan program has been changed.",
+							"es": "Contramedida: ningún préstamo vence ya en un día de cierre. Seguimiento: el 1 de mayo, comprobar que se ha cambiado el programa de préstamos."
+						}
+					],
+					[
+						{
+							"en": "Swimming pool",
+							"es": "Piscina"
+						},
+						{
+							"en": "Today: 45 of 150 lockers are broken. Goal: 10% by 1 June. Cause: sand jams the lock in 38 of the 45, they were opened.",
+							"es": "Hoy: 45 de 150 taquillas están rotas. Objetivo: 10%, a más tardar el 1 de junio. Causa: en 38 de las 45 la arena atasca la cerradura, se abrieron para verlo."
+						},
+						{
+							"en": "Countermeasure: a poster asks guests to treat the lockers gently. Follow-up: count the broken lockers in June.",
+							"es": "Contramedida: un cartel pide tratar bien las taquillas. Seguimiento: contar en junio las taquillas rotas."
+						}
+					],
+					[
+						{
+							"en": "Parks",
+							"es": "Parques"
+						},
+						{
+							"en": "Today: 16 of 80 young trees have dried out. Goal: 5% by 30 September. Cause: the gardeners surely forget the streets at the edge of town.",
+							"es": "Hoy: 16 de 80 árboles jóvenes se han secado. Objetivo: 5%, a más tardar el 30 de septiembre. Causa: seguro que el equipo de jardinería se olvida de las calles de las afueras."
+						},
+						{
+							"en": "Countermeasure: the gardeners sign a watering list. Follow-up: count the dry trees in October.",
+							"es": "Contramedida: el equipo de jardinería firma una lista de riego. Seguimiento: contar en octubre los árboles secos."
+						}
+					],
+					[
+						{
+							"en": "Registry office",
+							"es": "Registro civil"
+						},
+						{
+							"en": "Today: 90 of 300 people waited for more than 30 minutes. Goal: 10% by 1 July. Cause: 66 of the 90 came on a Monday before ten, the ticket machine shows it.",
+							"es": "Hoy: 90 de 300 personas esperaron más de 30 minutos. Objetivo: 10%, a más tardar el 1 de julio. Causa: 66 de las 90 vinieron un lunes antes de las diez, lo muestra la máquina de turnos."
+						},
+						{
+							"en": "Countermeasure: a third counter opens on Monday mornings. Follow-up: in July, count again who waits for more than 30 minutes.",
+							"es": "Contramedida: los lunes por la mañana abre una tercera ventanilla. Seguimiento: en julio, volver a contar quién espera más de 30 minutos."
+						}
+					],
+					[
+						{
+							"en": "Parking permits",
+							"es": "Permisos de aparcamiento"
+						},
+						{
+							"en": "Today: 30 of 200 permits had a mistake in them. Goal: 3%, as soon as we can. Cause: in 25 of the 30 the number plate was copied wrongly by hand.",
+							"es": "Hoy: 30 de 200 permisos tenían algún error. Objetivo: 3%, en cuanto podamos. Causa: en 25 de los 30 la matrícula se copió mal a mano."
+						},
+						{
+							"en": "Countermeasure: the plate comes straight from the application. Follow-up: count the mistakes in the next 200 permits.",
+							"es": "Contramedida: la matrícula se toma directamente de la solicitud. Seguimiento: contar los errores en los 200 permisos siguientes."
+						}
+					],
+					[
+						{
+							"en": "Refuse collection",
+							"es": "Recogida de basura"
+						},
+						{
+							"en": "Today: 40 of 500 bins were not emptied. Goal: 2% by 1 April. Cause: the town does not have a third lorry.",
+							"es": "Hoy: 40 de 500 cubos se quedaron sin vaciar. Objetivo: 2%, a más tardar el 1 de abril. Causa: el ayuntamiento no tiene un tercer camión."
+						},
+						{
+							"en": "Countermeasure: buy a third lorry. Follow-up: count the full bins in April.",
+							"es": "Contramedida: comprar un tercer camión. Seguimiento: contar en abril los cubos sin vaciar."
+						}
+					],
+					[
+						{
+							"en": "Nursery",
+							"es": "Escuela infantil"
+						},
+						{
+							"en": "Today: 50 of 250 lunches came back uneaten. Goal: 8% by 1 June. Cause: 38 of the 50 were on days with only one dish, the tally shows it.",
+							"es": "Hoy: 50 de 250 comidas volvieron sin tocar. Objetivo: 8%, a más tardar el 1 de junio. Causa: 38 de las 50 fueron en días con un solo plato, lo muestra el recuento."
+						},
+						{
+							"en": "Countermeasure: the children choose between two dishes every morning. Follow-up: in June, ask the parents how friendly the kitchen is.",
+							"es": "Contramedida: cada mañana se puede elegir entre dos platos. Seguimiento: en junio, preguntar a las familias si la cocina es amable."
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"pages": {
+			"id": "pages",
+			"title": {
+				"en": "Nine pages",
+				"es": "Nueve páginas"
+			},
+			"columns": [
+				{
+					"id": "box",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "First box that does not follow",
+						"es": "Primer recuadro que no encaja"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Current condition",
+								"es": "Situación actual"
+							}
+						},
+						{
+							"id": "goal",
+							"label": {
+								"en": "Goal",
+								"es": "Objetivo"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Cause",
+								"es": "Causa"
+							}
+						},
+						{
+							"id": "act",
+							"label": {
+								"en": "Countermeasure",
+								"es": "Contramedida"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Follow-up",
+								"es": "Seguimiento"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "None, the page holds",
+								"es": "Ninguno, la página se sostiene"
+							}
+						}
+					]
+				},
+				{
+					"id": "ask",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you ask the writer?",
+						"es": "¿Qué le preguntas a quien escribe?"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "“What did you count or see yourself?”",
+								"es": "«¿Qué has contado o visto tú?»"
+							}
+						},
+						{
+							"id": "solve",
+							"label": {
+								"en": "“What goes wrong, if you leave the solution out?”",
+								"es": "«¿Qué va mal, si dejas fuera la solución?»"
+							}
+						},
+						{
+							"id": "when",
+							"label": {
+								"en": "“How much, and by when?”",
+								"es": "«¿Cuánto y para cuándo?»"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "“Is that the same figure as at the start?”",
+								"es": "«¿Es la misma cifra que al principio?»"
+							}
+						},
+						{
+							"id": "explain",
+							"label": {
+								"en": "“How many of the cases does that explain?”",
+								"es": "«¿Cuántos de los casos explica eso?»"
+							}
+						},
+						{
+							"id": "acts",
+							"label": {
+								"en": "“Which cause does it act on?”",
+								"es": "«¿Sobre qué causa actúa?»"
+							}
+						},
+						{
+							"id": "result",
+							"label": {
+								"en": "“Which figure will show that it helped?”",
+								"es": "«¿Qué cifra mostrará que ha servido?»"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No question, it all follows",
+								"es": "Ninguna, todo encaja"
+							}
+						},
+						{
+							"id": "tell",
+							"label": {
+								"en": "None: I say what belongs there",
+								"es": "Ninguna: digo yo lo que va ahí"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "parcels",
+					"label": {
+						"en": "Parcels",
+						"es": "Paquetes"
+					}
+				},
+				{
+					"id": "picking",
+					"label": {
+						"en": "Picking",
+						"es": "Preparación"
+					}
+				},
+				{
+					"id": "lorries",
+					"label": {
+						"en": "Lorries",
+						"es": "Camiones"
+					}
+				},
+				{
+					"id": "cabinets",
+					"label": {
+						"en": "Cabinets",
+						"es": "Armarios"
+					}
+				},
+				{
+					"id": "moulds",
+					"label": {
+						"en": "Moulds",
+						"es": "Moldes"
+					}
+				},
+				{
+					"id": "boards",
+					"label": {
+						"en": "Boards",
+						"es": "Tableros"
+					}
+				},
+				{
+					"id": "quotes",
+					"label": {
+						"en": "Quotations",
+						"es": "Ofertas"
+					}
+				},
+				{
+					"id": "chairs",
+					"label": {
+						"en": "Chairs",
+						"es": "Sillas"
+					}
+				},
+				{
+					"id": "forklift",
+					"label": {
+						"en": "Forklift",
+						"es": "Carretilla"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"parcels.box": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "The corner sticks out however carefully you lift. The cause is proven, but nothing on the page acts on it.",
+							"es": "La esquina sobresale por mucho cuidado que tengas al levantar. La causa está demostrada, pero nada en la página actúa sobre ella."
+						},
+						"errors": {
+							"none": {
+								"en": "Every box is sensible by itself. Now read from the cause to the countermeasure: what does the course do about the corner?",
+								"es": "Cada recuadro por separado tiene sentido. Ahora lee de la causa a la contramedida: ¿qué hace el curso con la esquina?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"parcels.ask": {
+						"accept": [
+							"acts"
+						],
+						"why": {
+							"en": "The writer will look back to the box before, and there the answer already stands.",
+							"es": "Quien escribe mirará el recuadro anterior, y ahí ya está la respuesta."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"picking.box": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "Moving the articles is the work. The page set out to bring 14 minutes down to 10, and nobody times that again.",
+							"es": "Mover los artículos es el trabajo. La página quería bajar de 14 minutos a 10, y eso nadie lo vuelve a medir."
+						},
+						"errors": {
+							"none": {
+								"en": "On 8 June you know that 30 articles have moved. Do you also know how long picking takes?",
+								"es": "El 8 de junio sabes que se han movido 30 artículos. ¿Sabes también cuánto lleva preparar un pedido?",
+								"misconception": "done_is_result"
+							}
+						}
+					},
+					"picking.ask": {
+						"accept": [
+							"result"
+						],
+						"why": {
+							"en": "Then “time 50 orders again” comes by itself.",
+							"es": "Entonces «medir otra vez 50 pedidos» sale solo."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"lorries.box": {
+						"accept": [
+							"goal"
+						],
+						"why": {
+							"en": "Today’s figure counts late lorries, the goal counts invoices. A good goal, but for another page.",
+							"es": "La cifra de hoy cuenta camiones que salen tarde; el objetivo, facturas. Es un buen objetivo, pero para otra página."
+						},
+						"errors": {
+							"none": {
+								"en": "It has a figure and a date. But what has an invoice to do with a late lorry?",
+								"es": "Tiene cifra y fecha. Pero ¿qué tiene que ver una factura con un camión que sale tarde?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"lorries.ask": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "Goal and follow-up must measure what the first box measures.",
+							"es": "El objetivo y el seguimiento deben medir lo mismo que el primer recuadro."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							},
+							"when": {
+								"en": "It has both. The question is what it measures.",
+								"es": "Tiene las dos cosas. La cuestión es qué mide."
+							}
+						}
+					},
+					"cabinets.box": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "“There is no camera” is a wish to buy, written as a cause. Screws are not missing because nobody films them.",
+							"es": "«No hay cámara» es un deseo de compra escrito como causa. Los tornillos no faltan porque nadie los filme."
+						},
+						"errors": {
+							"none": {
+								"en": "It fits so neatly because the cause was written to fit the camera.",
+								"es": "Encaja tan bien porque la causa se escribió para que encajara con la cámara.",
+								"misconception": "solution_first"
+							}
+						}
+					},
+					"cabinets.ask": {
+						"accept": [
+							"solve"
+						],
+						"why": {
+							"en": "A cause can be seen when it happens: the bag holds one screw too few, say, or the driver slips.",
+							"es": "Una causa se puede ver cuando ocurre: por ejemplo, en la bolsa falta un tornillo o el destornillador resbala."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"moulds.box": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "40 minutes of searching fall away, 95 becomes 55, and in May the same thing is timed again.",
+							"es": "Desaparecen 40 minutos de búsqueda, 95 pasan a ser 55, y en mayo se vuelve a medir lo mismo."
+						}
+					},
+					"moulds.ask": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Say that you find it clear, and what you liked. That is coaching too.",
+							"es": "Di que lo ves claro y qué te ha gustado. Eso también es acompañar."
+						}
+					},
+					"boards.box": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "“Probably” is a guess. Nobody has said how many of the 18 come from the night shift.",
+							"es": "«Seguramente» es una suposición. Nadie ha dicho cuántos de los 18 son del turno de noche."
+						},
+						"errors": {
+							"none": {
+								"en": "Guess and countermeasure go together well. But does anybody know that it was the night shift?",
+								"es": "La suposición y la contramedida combinan bien. Pero ¿alguien sabe que fue el turno de noche?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"boards.ask": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Sorted by shift and by saw, the 18 boards will show where to look.",
+							"es": "Ordenados por turno y por sierra, los 18 tableros mostrarán dónde mirar."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							},
+							"explain": {
+								"en": "Good, but one step early. First: has anybody looked at all?",
+								"es": "Buena, pero un paso antes de tiempo. Primero: ¿alguien lo ha mirado siquiera?"
+							}
+						}
+					},
+					"quotes.box": {
+						"accept": [
+							"goal"
+						],
+						"why": {
+							"en": "Neither a figure nor a day. In June anyone can say it has been reached, or that it has not.",
+							"es": "Ni cifra ni día. En junio cualquiera puede decir que se ha alcanzado, o que no."
+						},
+						"errors": {
+							"none": {
+								"en": "How will you know on 1 June whether “much faster” has been reached?",
+								"es": "¿Cómo sabrás el 1 de junio si se ha alcanzado «mucho más rápido»?",
+								"misconception": "wish_is_goal"
+							}
+						}
+					},
+					"quotes.ask": {
+						"accept": [
+							"when"
+						],
+						"why": {
+							"en": "“4 days by 1 June” would be an answer.",
+							"es": "«4 días, a más tardar el 1 de junio» sería una respuesta."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"chairs.box": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "It is true, and proven. But it explains 2 of 20 chairs. With the other 18 the goal is out of reach.",
+							"es": "Es verdad y está demostrado. Pero explica 2 de 20 sillas. Con las otras 18 no se llega al objetivo."
+						},
+						"errors": {
+							"none": {
+								"en": "The date on the tub is a fact. Now count: how many of the 20 chairs does it explain?",
+								"es": "La fecha del bote es un hecho. Ahora cuenta: ¿cuántas de las 20 sillas explica?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"chairs.ask": {
+						"accept": [
+							"explain"
+						],
+						"why": {
+							"en": "The writer counts, and goes on looking.",
+							"es": "Quien escribe cuenta y sigue buscando."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							},
+							"seen": {
+								"en": "That has been answered: the date was read on two tubs. What is missing is the other 18.",
+								"es": "Eso ya está respondido: se leyó la fecha en dos botes. Lo que falta son las otras 18."
+							}
+						}
+					},
+					"forklift.box": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "The first box already holds the solution. What waits, how long and how often? Nobody can tell from this page.",
+							"es": "El primer recuadro ya contiene la solución. ¿Qué espera, cuánto y cada cuánto? Con esta página no se sabe."
+						},
+						"errors": {
+							"none": {
+								"en": "It all follows, because the page starts at its end.",
+								"es": "Todo encaja porque la página empieza por el final.",
+								"misconception": "solution_first"
+							}
+						}
+					},
+					"forklift.ask": {
+						"accept": [
+							"solve"
+						],
+						"why": {
+							"en": "Perhaps lorries wait an hour for unloading. Then other ways would come to mind too.",
+							"es": "Quizá los camiones esperan una hora para descargar. Entonces se te ocurrirían también otros caminos."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Right half of your page",
+				"es": "Mitad derecha de tu página"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 150,
+					"label": {
+						"en": "Which option?",
+						"es": "¿Qué opción?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "None",
+								"es": "Ninguna"
+							}
+						},
+						{
+							"id": "a",
+							"label": {
+								"en": "A",
+								"es": "A"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "B",
+								"es": "B"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "C",
+								"es": "C"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "D",
+								"es": "D"
+							}
+						}
+					]
+				},
+				{
+					"id": "see",
+					"kind": "text",
+					"width": 380,
+					"label": {
+						"en": "Who does it by when, and which figure will show that it helped?",
+						"es": "¿Quién lo hace, para cuándo, y qué cifra mostrará que ha servido?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "colour",
+					"label": {
+						"en": "Colour change: doors are painted as they come in, so the booth is cleaned 8 times a day. 10 late orders",
+						"es": "Cambio de color: las puertas se pintan según llegan, así que la cabina se limpia 8 veces al día. 10 pedidos con retraso"
+					}
+				},
+				{
+					"id": "form",
+					"label": {
+						"en": "Order form: it can be sent off without a colour. 4 late orders",
+						"es": "Hoja de pedido: se puede enviar sin poner el color. 4 pedidos con retraso"
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Filter: it is changed only when it is blocked and the booth stops. 4 late orders",
+						"es": "Filtro: solo se cambia cuando está atascado y la cabina se para. 4 pedidos con retraso"
+					}
+				},
+				{
+					"id": "hinges",
+					"label": {
+						"en": "Hinges: they are ordered only when the box is empty. 6 late orders",
+						"es": "Bisagras: solo se piden cuando la caja está vacía. 6 pedidos con retraso"
+					}
+				}
+			]
+		},
+		"review": {
+			"id": "review",
+			"title": {
+				"en": "Seven follow-ups",
+				"es": "Siete seguimientos"
+			},
+			"columns": [
+				{
+					"id": "closed",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 180,
+					"label": {
+						"en": "How much of the gap is closed, in %?",
+						"es": "¿Qué parte de la distancia se ha cerrado, en %?"
+					}
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What comes next?",
+						"es": "¿Qué toca ahora?"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Make it the standard, and go on measuring",
+								"es": "Convertirlo en la norma y seguir midiendo"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "Keep it, and tackle the next cause",
+								"es": "Mantenerlo y atacar la causa siguiente"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Go back to the cause, it was the wrong one",
+								"es": "Volver a la causa: no era esa"
+							}
+						},
+						{
+							"id": "do",
+							"label": {
+								"en": "First do what was planned",
+								"es": "Primero hacer lo planeado"
+							}
+						},
+						{
+							"id": "else",
+							"label": {
+								"en": "Find out what else has changed",
+								"es": "Averiguar qué más ha cambiado"
+							}
+						},
+						{
+							"id": "count",
+							"label": {
+								"en": "Count more before you judge",
+								"es": "Contar más antes de juzgar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "parcels",
+					"label": {
+						"en": "Parcels",
+						"es": "Paquetes"
+					}
+				},
+				{
+					"id": "picking",
+					"label": {
+						"en": "Picking",
+						"es": "Preparación"
+					}
+				},
+				{
+					"id": "cabinets",
+					"label": {
+						"en": "Cabinets",
+						"es": "Armarios"
+					}
+				},
+				{
+					"id": "boards",
+					"label": {
+						"en": "Boards",
+						"es": "Tableros"
+					}
+				},
+				{
+					"id": "quotes",
+					"label": {
+						"en": "Quotations",
+						"es": "Ofertas"
+					}
+				},
+				{
+					"id": "moulds",
+					"label": {
+						"en": "Moulds",
+						"es": "Moldes"
+					}
+				},
+				{
+					"id": "chairs",
+					"label": {
+						"en": "Chairs",
+						"es": "Sillas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"parcels.closed": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "15% before, 5% as the goal, 10% now: 5 of 10 points.",
+							"es": "15% antes, 5% de objetivo, 10% ahora: 5 de 10 puntos."
+						},
+						"errors": {
+							"33": {
+								"en": "10% is a third less than 15%. But the question is how much of the way to 5% is behind you.",
+								"es": "10% es un tercio menos que 15%. Pero la pregunta es qué parte del camino hasta el 5% llevas hecha.",
+								"misconception": "points_or_percent"
+							}
+						}
+					},
+					"parcels.next": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "It works, but it does not carry you all the way. Something else damages parcels as well.",
+							"es": "Funciona, pero no lleva hasta el final. Hay algo más que daña los paquetes."
+						},
+						"errors": {
+							"keep": {
+								"en": "All steps are done, but 10% still come back. The goal was 5%.",
+								"es": "Todos los pasos están hechos, pero aún vuelve el 10%. El objetivo era el 5%.",
+								"misconception": "done_is_result"
+							},
+							"back": {
+								"en": "Half the gap is closed. So the cause was a real one, only not the only one.",
+								"es": "La mitad de la distancia está cerrada. Así que la causa era real, solo que no la única."
+							}
+						}
+					},
+					"picking.closed": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "From 14 to 10, just as planned.",
+							"es": "De 14 a 10, justo lo planeado."
+						}
+					},
+					"picking.next": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "Done, and reached. Now make sure it stays that way when the most wanted articles change.",
+							"es": "Hecho y alcanzado. Ahora procura que siga así cuando cambien los artículos más pedidos."
+						}
+					},
+					"cabinets.closed": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "12 of 150 are 8%, and 16 of 200 are 8% too.",
+							"es": "12 de 150 son el 8%, y 16 de 200 también."
+						}
+					},
+					"cabinets.next": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "The camera is up, and as many screws are missing as before. It sees the gap, but does not prevent it.",
+							"es": "La cámara está puesta y faltan tantos tornillos como antes. Ve el hueco, pero no lo evita."
+						},
+						"errors": {
+							"keep": {
+								"en": "Everything was done, on time even. And the figure has not moved.",
+								"es": "Se hizo todo, incluso a tiempo. Y la cifra no se ha movido.",
+								"misconception": "done_is_result"
+							},
+							"more": {
+								"en": "There is nothing to keep yet: nothing has improved.",
+								"es": "Aún no hay nada que mantener: nada ha mejorado."
+							}
+						}
+					},
+					"boards.closed": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "18 of 300 are 6%, and 12 of 200 are 6% too.",
+							"es": "18 de 300 son el 6%, y 12 de 200 también."
+						}
+					},
+					"boards.next": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "One of four steps. You cannot say yet whether the idea is any good.",
+							"es": "Uno de cuatro pasos. Todavía no se puede decir si la idea sirve."
+						},
+						"errors": {
+							"back": {
+								"en": "The countermeasure has hardly been tried. Ask what gets in the way of the other three steps.",
+								"es": "La contramedida casi no se ha probado. Pregunta qué frena los otros tres pasos.",
+								"misconception": "undone_is_wrong"
+							}
+						}
+					},
+					"quotes.closed": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "From 9 to 4, the whole way.",
+							"es": "De 9 a 4, todo el camino."
+						}
+					},
+					"quotes.next": {
+						"accept": [
+							"else"
+						],
+						"why": {
+							"en": "None of the three steps has been done. Something else helped: perhaps fewer enquiries came in. If that ends, the 9 days are back.",
+							"es": "No se ha hecho ninguno de los tres pasos. Ha ayudado otra cosa: quizá llegaron menos consultas. Si eso se acaba, vuelven los 9 días."
+						},
+						"errors": {
+							"keep": {
+								"en": "What would you make the standard? Nothing has been changed.",
+								"es": "¿Qué convertirías en norma? No se ha cambiado nada.",
+								"misconception": "better_is_ours"
+							},
+							"do": {
+								"en": "Perhaps later. First you want to know why it is faster already.",
+								"es": "Quizá después. Primero quieres saber por qué ya va más rápido."
+							}
+						}
+					},
+					"moulds.closed": {
+						"accept": [
+							125
+						],
+						"why": {
+							"en": "50 minutes less, and 40 were planned: 50 / 40 = 125%.",
+							"es": "50 minutos menos, y estaban previstos 40: 50 / 40 = 125%."
+						}
+					},
+					"moulds.next": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "Better than planned. Write down why, others change moulds too.",
+							"es": "Mejor de lo previsto. Anota por qué: hay más gente que cambia moldes."
+						}
+					},
+					"chairs.closed": {
+						"accept": [
+							{
+								"min": 133,
+								"max": 134
+							}
+						],
+						"why": {
+							"en": "4% before, 1% as the goal, 0% now: 4 of 3 points, or 133%. On paper.",
+							"es": "4% antes, 1% de objetivo, 0% ahora: 4 de 3 puntos, un 133%. Sobre el papel."
+						}
+					},
+					"chairs.next": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "Ten chairs. Even at the old 4%, two batches of ten out of three have no chair that wobbles.",
+							"es": "Diez sillas. Incluso con el 4% de antes, en dos de cada tres lotes de diez no cojea ninguna."
+						},
+						"errors": {
+							"keep": {
+								"en": "0% looks perfect. But of only 10 chairs, you would expect none before the change as well.",
+								"es": "El 0% parece perfecto. Pero con solo 10 sillas, tampoco antes del cambio esperarías ninguna.",
+								"misconception": "few_is_proof"
+							}
+						}
+					}
+				}
+			}
+		},
+		"offices": {
+			"id": "offices",
+			"title": {
+				"en": "Seven pages from the town hall",
+				"es": "Siete páginas del ayuntamiento"
+			},
+			"columns": [
+				{
+					"id": "gap",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Gap in percentage points",
+						"es": "Distancia en puntos porcentuales"
+					}
+				},
+				{
+					"id": "box",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "First box that does not follow",
+						"es": "Primer recuadro que no encaja"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Current condition",
+								"es": "Situación actual"
+							}
+						},
+						{
+							"id": "goal",
+							"label": {
+								"en": "Goal",
+								"es": "Objetivo"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Cause",
+								"es": "Causa"
+							}
+						},
+						{
+							"id": "act",
+							"label": {
+								"en": "Countermeasure",
+								"es": "Contramedida"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Follow-up",
+								"es": "Seguimiento"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "None, the page holds",
+								"es": "Ninguno, la página se sostiene"
+							}
+						}
+					]
+				},
+				{
+					"id": "ask",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you ask the writer?",
+						"es": "¿Qué le preguntas a quien escribe?"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "“What did you count or see yourself?”",
+								"es": "«¿Qué has contado o visto tú?»"
+							}
+						},
+						{
+							"id": "solve",
+							"label": {
+								"en": "“What goes wrong, if you leave the solution out?”",
+								"es": "«¿Qué va mal, si dejas fuera la solución?»"
+							}
+						},
+						{
+							"id": "when",
+							"label": {
+								"en": "“How much, and by when?”",
+								"es": "«¿Cuánto y para cuándo?»"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "“Is that the same figure as at the start?”",
+								"es": "«¿Es la misma cifra que al principio?»"
+							}
+						},
+						{
+							"id": "explain",
+							"label": {
+								"en": "“How many of the cases does that explain?”",
+								"es": "«¿Cuántos de los casos explica eso?»"
+							}
+						},
+						{
+							"id": "acts",
+							"label": {
+								"en": "“Which cause does it act on?”",
+								"es": "«¿Sobre qué causa actúa?»"
+							}
+						},
+						{
+							"id": "result",
+							"label": {
+								"en": "“Which figure will show that it helped?”",
+								"es": "«¿Qué cifra mostrará que ha servido?»"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No question, it all follows",
+								"es": "Ninguna, todo encaja"
+							}
+						},
+						{
+							"id": "tell",
+							"label": {
+								"en": "None: I say what belongs there",
+								"es": "Ninguna: digo yo lo que va ahí"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "library",
+					"label": {
+						"en": "Library",
+						"es": "Biblioteca"
+					}
+				},
+				{
+					"id": "pool",
+					"label": {
+						"en": "Swimming pool",
+						"es": "Piscina"
+					}
+				},
+				{
+					"id": "trees",
+					"label": {
+						"en": "Parks",
+						"es": "Parques"
+					}
+				},
+				{
+					"id": "registry",
+					"label": {
+						"en": "Registry office",
+						"es": "Registro civil"
+					}
+				},
+				{
+					"id": "permits",
+					"label": {
+						"en": "Parking permits",
+						"es": "Permisos de aparcamiento"
+					}
+				},
+				{
+					"id": "bins",
+					"label": {
+						"en": "Refuse collection",
+						"es": "Recogida de basura"
+					}
+				},
+				{
+					"id": "lunch",
+					"label": {
+						"en": "Nursery",
+						"es": "Escuela infantil"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"library.gap": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "60 of 400 are 15%. 15 - 10 = 5 percentage points.",
+							"es": "60 de 400 son el 15%. 15 - 10 = 5 puntos porcentuales."
+						}
+					},
+					"pool.gap": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "45 of 150 are 30%. 30 - 10 = 20 percentage points.",
+							"es": "45 de 150 son el 30%. 30 - 10 = 20 puntos porcentuales."
+						}
+					},
+					"trees.gap": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "16 of 80 are 20%. 20 - 5 = 15 percentage points.",
+							"es": "16 de 80 son el 20%. 20 - 5 = 15 puntos porcentuales."
+						},
+						"errors": {
+							"75": {
+								"en": "From 20% to 5% is a drop by 75%. In percentage points it is the plain difference.",
+								"es": "De 20% a 5% es una bajada del 75%. En puntos porcentuales es la simple diferencia.",
+								"misconception": "points_or_percent"
+							}
+						}
+					},
+					"registry.gap": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "90 of 300 are 30%. 30 - 10 = 20 percentage points.",
+							"es": "90 de 300 son el 30%. 30 - 10 = 20 puntos porcentuales."
+						}
+					},
+					"permits.gap": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "30 of 200 are 15%. 15 - 3 = 12 percentage points.",
+							"es": "30 de 200 son el 15%. 15 - 3 = 12 puntos porcentuales."
+						},
+						"errors": {
+							"80": {
+								"en": "From 15% to 3% is a drop by 80%. In percentage points it is the plain difference.",
+								"es": "De 15% a 3% es una bajada del 80%. En puntos porcentuales es la simple diferencia.",
+								"misconception": "points_or_percent"
+							}
+						}
+					},
+					"bins.gap": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "40 of 500 are 8%. 8 - 2 = 6 percentage points.",
+							"es": "40 de 500 son el 8%. 8 - 2 = 6 puntos porcentuales."
+						},
+						"errors": {
+							"75": {
+								"en": "From 8% to 2% is a drop by 75%. In percentage points it is the plain difference.",
+								"es": "De 8% a 2% es una bajada del 75%. En puntos porcentuales es la simple diferencia.",
+								"misconception": "points_or_percent"
+							}
+						}
+					},
+					"lunch.gap": {
+						"accept": [
+							12
+						],
+						"why": {
+							"en": "50 of 250 are 20%. 20 - 8 = 12 percentage points.",
+							"es": "50 de 250 son el 20%. 20 - 8 = 12 puntos porcentuales."
+						},
+						"errors": {
+							"60": {
+								"en": "From 20% to 8% is a drop by 60%. In percentage points it is the plain difference.",
+								"es": "De 20% a 8% es una bajada del 60%. En puntos porcentuales es la simple diferencia.",
+								"misconception": "points_or_percent"
+							}
+						}
+					},
+					"library.box": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "The program is the work. The page is about late books, so count late books.",
+							"es": "El programa es el trabajo. La página trata de libros que se devuelven tarde: cuenta esos libros."
+						},
+						"errors": {
+							"none": {
+								"en": "The program can be changed, and the books still come back late.",
+								"es": "El programa puede estar cambiado y los libros seguir llegando tarde.",
+								"misconception": "done_is_result"
+							}
+						}
+					},
+					"library.ask": {
+						"accept": [
+							"result"
+						],
+						"why": {
+							"en": "The answer is in the first box: how many of 400 came back late?",
+							"es": "La respuesta está en el primer recuadro: ¿cuántos de 400 se devolvieron tarde?"
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"pool.box": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "A poster keeps no sand out of the lock.",
+							"es": "Un cartel no impide que entre arena en la cerradura."
+						},
+						"errors": {
+							"none": {
+								"en": "A poster is never wrong. But what does it do about the sand?",
+								"es": "Un cartel nunca está de más. Pero ¿qué hace con la arena?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"pool.ask": {
+						"accept": [
+							"acts"
+						],
+						"why": {
+							"en": "The cause was found with care. Now the countermeasure has to meet it.",
+							"es": "La causa se buscó con cuidado. Ahora la contramedida tiene que ir a por ella."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"trees.box": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "“Surely” means that nobody has looked. Perhaps the soil is too hard, or they are the wrong trees.",
+							"es": "«Seguro que» significa que nadie lo ha mirado. Quizá el suelo es demasiado duro o los árboles no son los adecuados."
+						},
+						"errors": {
+							"none": {
+								"en": "The list fits the reproach. But does the reproach fit the 16 trees?",
+								"es": "La lista encaja con el reproche. Pero ¿encaja el reproche con los 16 árboles?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"trees.ask": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Where do the 16 trees stand, and how dry is the soil there?",
+							"es": "¿Dónde están los 16 árboles y cómo de seca está allí la tierra?"
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"registry.box": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Counted, a goal with a day, a cause that explains 66 of 90, a countermeasure for just that morning, and the same count again.",
+							"es": "Hay un recuento, un objetivo con fecha, una causa que explica 66 de 90, una contramedida para esa misma mañana y otra vez el mismo recuento."
+						}
+					},
+					"registry.ask": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Say what is good about it. Others can learn from this page.",
+							"es": "Di qué tiene de bueno. Otras personas pueden aprender de esta página."
+						}
+					},
+					"permits.box": {
+						"accept": [
+							"goal"
+						],
+						"why": {
+							"en": "The figure is there, the day is missing.",
+							"es": "La cifra está; falta el día."
+						},
+						"errors": {
+							"none": {
+								"en": "“As soon as we can” never comes to an end, and so it is never missed.",
+								"es": "«En cuanto podamos» no se acaba nunca, y por eso nunca se incumple.",
+								"misconception": "wish_is_goal"
+							}
+						}
+					},
+					"permits.ask": {
+						"accept": [
+							"when"
+						],
+						"why": {
+							"en": "Without a day, nobody has to begin.",
+							"es": "Sin un día, nadie tiene que empezar."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"bins.box": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "A lorry that is missing is a wish. Which bins were left standing, on which days, in which streets?",
+							"es": "Un camión que falta es un deseo. ¿Qué cubos se quedaron sin vaciar, qué días y en qué calles?"
+						},
+						"errors": {
+							"none": {
+								"en": "Without the lorry there would be no cause on this page. That is the sign.",
+								"es": "Sin el camión no habría ninguna causa en esta página. Esa es la señal.",
+								"misconception": "solution_first"
+							}
+						}
+					},
+					"bins.ask": {
+						"accept": [
+							"solve"
+						],
+						"why": {
+							"en": "Perhaps cars block two streets. Then a third lorry would be stuck there too.",
+							"es": "Quizá los coches bloquean dos calles. Entonces un tercer camión también se quedaría atascado."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							}
+						}
+					},
+					"lunch.box": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "A friendly kitchen is a fine thing. But the page is about lunches that nobody eats.",
+							"es": "Una cocina amable está muy bien. Pero la página trata de comidas que nadie se come."
+						},
+						"errors": {
+							"none": {
+								"en": "Asking parents is good. Does the answer tell you how many lunches come back?",
+								"es": "Preguntar a las familias está bien. ¿La respuesta te dice cuántas comidas vuelven?",
+								"misconception": "all_true"
+							}
+						}
+					},
+					"lunch.ask": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "Count the uneaten lunches again, then it can be compared.",
+							"es": "Vuelve a contar las comidas sin tocar y se podrá comparar."
+						},
+						"errors": {
+							"tell": {
+								"en": "Then it is your page. Ask the question that lets the writer find it.",
+								"es": "Entonces la página es tuya. Haz la pregunta que le permita encontrarlo.",
+								"misconception": "coach_answers"
+							},
+							"result": {
+								"en": "Nearly. A measure of the result is there, only it is a different one from the start.",
+								"es": "Casi. Hay una medida del resultado, solo que es distinta de la del principio."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "current",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The current condition is an opinion.",
+							"es": "La situación actual es una opinión."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Counts the late orders and works out share and gap.",
+							"es": "Cuenta los pedidos que salen tarde y calcula la parte y la distancia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.late",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ontime",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.gap",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also knows where they waited, and whether the goal is within reach.",
+							"es": "También sabe dónde esperaron y si el objetivo está al alcance."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.late",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ontime",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.gap",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.paint",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.best",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.may",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hospital",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "links",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Each box is read by itself.",
+							"es": "Cada recuadro se lee por separado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the wish, the guess, the countermeasure beside the cause and the follow-up without a result.",
+							"es": "Encuentra el deseo, la suposición, la contramedida que no toca la causa y el seguimiento sin resultado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.parcels.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.picking.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.boards.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.quotes.box",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all nine pages correctly.",
+							"es": "Valora bien las nueve páginas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.parcels.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.picking.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.lorries.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cabinets.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.moulds.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.boards.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.quotes.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.chairs.box",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.forklift.box",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Measures that do not reach the goal or miss the cause.",
+							"es": "Medidas que no llegan al objetivo o no tocan la causa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Reaches the goal, and acts on the biggest causes.",
+							"es": "Alcanza el objetivo y actúa sobre las causas mayores."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.effect",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.cause",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also stays within money and risk, and names who, when and which figure.",
+							"es": "Además respeta el dinero y el riesgo, y dice quién, cuándo y qué cifra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:crit.effect",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.cause",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.risk",
+									"eq": true
+								},
+								{
+									"metric": "s3:crit.see",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "check",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Done counts as solved.",
+							"es": "Lo hecho pasa por resuelto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tells work and result apart.",
+							"es": "Distingue el trabajo del resultado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.parcels.closed",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.cabinets.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.boards.next",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.picking.next",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Works out every gap, and also doubts a good figure when it has to be doubted.",
+							"es": "Calcula cada distancia y también duda de una buena cifra cuando toca."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "coach",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Gives the answer.",
+							"es": "Da la respuesta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Asks, and the page stays with the writer.",
+							"es": "Pregunta, y la página sigue siendo de quien la escribe."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								},
+								{
+									"metric": "s2:ok.quotes.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.boards.ask",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Asks the question that fits the weak box, and sends the writer to look.",
+							"es": "Hace la pregunta que corresponde al recuadro flojo y manda a mirar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								},
+								{
+									"metric": "s2:ok.parcels.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.picking.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.lorries.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.cabinets.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.moulds.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.boards.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.quotes.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.chairs.ask",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.forklift.ask",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "current",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.library.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.trees.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.permits.gap",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "links",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.pool.box",
+								"eq": true
+							},
+							{
+								"metric": "ok.trees.box",
+								"eq": true
+							},
+							{
+								"metric": "ok.registry.box",
+								"eq": true
+							},
+							{
+								"metric": "ok.permits.box",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "check",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.library.box",
+								"eq": true
+							},
+							{
+								"metric": "ok.lunch.box",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "coach",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.pool.ask",
+								"eq": true
+							},
+							{
+								"metric": "ok.trees.ask",
+								"eq": true
+							},
+							{
+								"metric": "ok.permits.ask",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "all_true",
+			"title": {
+				"en": "Every box is right, so the page is right",
+				"es": "Cada recuadro está bien, así que la página está bien"
+			},
+			"explain": {
+				"en": "Boxes can be true and still have nothing to do with each other. Read from one to the next and say “so”.",
+				"es": "Los recuadros pueden ser verdad y no tener nada que ver entre sí. Lee de uno a otro y di «por eso»."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_true",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "solution_first",
+			"title": {
+				"en": "We know the solution, now we write the page",
+				"es": "Ya sabemos la solución, ahora escribimos la página"
+			},
+			"explain": {
+				"en": "Then the cause is written to fit the solution. Leave the solution out and ask what goes wrong.",
+				"es": "Entonces la causa se escribe para que encaje con la solución. Deja fuera la solución y pregunta qué va mal."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.solution_first",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wish_is_goal",
+			"title": {
+				"en": "Better, faster, soon: that is a goal",
+				"es": "Mejor, más rápido, pronto: eso es un objetivo"
+			},
+			"explain": {
+				"en": "A goal can be missed. It needs a figure and a day.",
+				"es": "Un objetivo se puede incumplir. Necesita una cifra y un día."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wish_is_goal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "points_or_percent",
+			"title": {
+				"en": "Percent and percentage points are the same",
+				"es": "Por ciento y puntos porcentuales son lo mismo"
+			},
+			"explain": {
+				"en": "From 60% to 90% is 30 percentage points, but 50% more. Say which of the two you mean.",
+				"es": "De 60% a 90% hay 30 puntos porcentuales, pero un 50% más. Di cuál de los dos quieres decir."
+			},
+			"exposed_by": [
+				"s1",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.points_or_percent",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "done_is_result",
+			"title": {
+				"en": "All steps are done, so it is solved",
+				"es": "Todos los pasos están hechos, así que está resuelto"
+			},
+			"explain": {
+				"en": "Done is what you did. The result is what the figure does. Measure again what stands in the first box.",
+				"es": "Hecho es lo que hiciste tú. El resultado es lo que hace la cifra. Vuelve a medir lo que está en el primer recuadro."
+			},
+			"exposed_by": [
+				"s2",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.done_is_result",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "better_is_ours",
+			"title": {
+				"en": "The figure is better, so our idea worked",
+				"es": "La cifra es mejor, así que nuestra idea funcionó"
+			},
+			"explain": {
+				"en": "First look at whether the idea was carried out at all. If not, something else helped.",
+				"es": "Mira primero si la idea se llevó a cabo. Si no, ha ayudado otra cosa."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.better_is_ours",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "undone_is_wrong",
+			"title": {
+				"en": "Nothing has improved, so the idea was wrong",
+				"es": "Nada ha mejorado, así que la idea era mala"
+			},
+			"explain": {
+				"en": "An idea that was hardly tried has not failed. First do it, then judge it.",
+				"es": "Una idea que apenas se ha probado no ha fracasado. Primero hazla y luego júzgala."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.undone_is_wrong",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "few_is_proof",
+			"title": {
+				"en": "None out of ten, so it is solved",
+				"es": "Ninguna de diez, así que está resuelto"
+			},
+			"explain": {
+				"en": "If a fault is rare, a small count often shows none, even without any countermeasure. Count more.",
+				"es": "Si un fallo es raro, un recuento pequeño a menudo no muestra ninguno, incluso sin contramedida. Cuenta más."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.few_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "catching_up",
+			"title": {
+				"en": "Work more, and the delay is gone",
+				"es": "Trabajar más, y el retraso desaparece"
+			},
+			"explain": {
+				"en": "That catches up on the delay, quarter after quarter. The cause goes on making a new one.",
+				"es": "Eso recupera el retraso, un trimestre tras otro. La causa sigue creando otro nuevo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.colour.do",
+						"eq": "a"
+					},
+					{
+						"metric": "pick.hinges.do",
+						"eq": "a"
+					}
+				]
+			}
+		},
+		{
+			"id": "risk_is_free",
+			"title": {
+				"en": "Big effect, small price, so we take it",
+				"es": "Mucho efecto, poco precio: nos lo quedamos"
+			},
+			"explain": {
+				"en": "The price is paid elsewhere: by the people who breathe it, or by the customer. Compare the risk too.",
+				"es": "El precio se paga en otra parte: quien lo respira o el cliente. Compara también el riesgo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.colour.do",
+						"eq": "d"
+					},
+					{
+						"metric": "pick.form.do",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.filter.do",
+						"eq": "a"
+					},
+					{
+						"metric": "pick.hinges.do",
+						"eq": "b"
+					}
+				]
+			}
+		},
+		{
+			"id": "coach_answers",
+			"title": {
+				"en": "I know the answer, so I say it",
+				"es": "Sé la respuesta, así que la digo"
+			},
+			"explain": {
+				"en": "Perhaps you are wrong, and then nobody has looked. Perhaps you are right, and then nobody but you has learned to look.",
+				"es": "Quizá te equivocas, y entonces nadie ha mirado. Quizá aciertas, y entonces solo tú sabes mirar."
+			},
+			"exposed_by": [
+				"s2",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.coach_answers",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "tell"
+					},
+					{
+						"metric": "choice",
+						"eq": "lead"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 110,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person writes one problem at work as a single sentence with a figure. Whoever has no figure writes down where to get it.",
+					"es": "Para empezar: cada persona escribe un problema del trabajo en una sola frase con una cifra. Quien no tenga cifra apunta dónde conseguirla."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Colour the late orders in the table first, then calculate.",
+					"es": "Caso 1 por separado. Primero marcad en la tabla los pedidos que salieron tarde, después calculad."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 in pairs. One reads the page aloud and says “so” between the boxes, the other says stop.",
+					"es": "Caso 2 en parejas. Una persona lee la página en voz alta y dice «por eso» entre los recuadros; la otra dice «alto»."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 alone. Then compare two plans that both fit: which one still helps in a year?",
+					"es": "Caso 3 por separado. Después comparad dos planes que valgan: ¿cuál sigue sirviendo dentro de un año?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 in groups. For each page say first “done or not”, then “better or not”.",
+					"es": "Caso 4 en grupos. En cada página decid primero «hecho o no» y luego «mejor o no»."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5 as a role play: one is Tomás, one asks. Who gave an answer away?",
+					"es": "Caso 5 como juego de roles: una persona es Tomás y otra pregunta. ¿A quién se le ha escapado una respuesta?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: turn your sentence from the start into three boxes: today, goal, gap.",
+					"es": "Cierre: convertid vuestra frase del principio en tres recuadros: hoy, objetivo, distancia."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A page is beautiful, with drawings and colours, but the problem is still there. What was the page good for?",
+				"es": "Una página es preciosa, con dibujos y colores, pero el problema sigue ahí. ¿Para qué ha servido?"
+			},
+			{
+				"en": "Your own boss brings you an A3 whose cause is a guess. Do you ask the same question as you would ask a colleague?",
+				"es": "Tu propia jefa te trae un A3 cuya causa es una suposición. ¿Le haces la misma pregunta que a un colega?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Lean management; quality management; problem solving; leading and developing people",
+				"es": "Gestión lean; gestión de la calidad; resolución de problemas; dirigir y desarrollar a personas"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Myers, J. S. (University of Pennsylvania), Harrison, R. V. and Kin, J. M. (University of Michigan), 'A3 Content Guide', 5 December 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Montana State University, Sobek, D. K. and Jimmerson, C., 'A3 Reports: Tool for Process Improvement', conference paper, 2004",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Montana State University, Sobek, D. K., 'A Case Study in A3 Problem-Solving: Long Patient Transportation Times', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Montana State University, Ghosh, M. and Sobek, D. K., 'Effective Metaroutines for Organizational Problem Solving', working paper, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Wisconsin-Madison (published on its continuing education site ICEP), 'A3 Quick Start Guide' with coaching questions, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of California San Francisco, Enterprise Strategy & Transformation, 'Coaching and Advice', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of South Carolina, Organizational Excellence, 'A3 Problem Solving' template, version 2.0",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Royal United Hospitals Bath NHS Foundation Trust, 'Bath Improvement System: A3 Thinking', slides, no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

@@ -9,6 +9,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 - The window for belts and handoffs fits a small screen, and a recorded improvement project names its values as the form does.
 - About 700 more texts are in Spanish: the case list, improvement projects, messages of the factory, and the designer of your own factory. No native speaker has read them yet.
 - More of the Spanish game is in Spanish: machine, material, area and operation names inside longer lines, in the work orders, the site designer, the traffic study and the warehouse.
+- With the largest text, the machine buttons in Build no longer cover each other, the field guide grows with it, and the Products window stays on the screen.
 - Every panel on the floor has its close button at the top right, Back at the bottom left, and a report's main button at the bottom right.
 - Test a layout in the site designer: watch a fast shift on your own floor, then see what got better or worse than your last version, and keep it or go back. Your plan is kept, and after a try the menu brings you back to it.
 - Machines come from a row of pictures in the site designer: drag one in, and the plan shows where it fits. R turns, C copies and Delete removes. Mistakes, such as a machine nobody can work, are marked on the plan with a button that fixes them.
@@ -79,6 +80,9 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Build puts an open page away first. Tooltips in the build catalogue can be read again.
 - Find an action also finds the pages in the Menu, and shows you the button it found.
 - Seven new lessons on daily management, all not reviewed: daily meetings that pass problems on, a board that helps the team, handing over a shift, calling for help, a board that shows where every job is, agendas and actions that get done, and short huddles about one problem.
+- Two lessons on solving problems, both not reviewed: a problem on one page (the A3), and improving step by step with evidence (DMAIC).
+- Two lessons on figures and on speaking up, both not reviewed: figures you can believe (cleaning a log, one word with two meanings, goals that are met but should not count), and what happens to a person after a mistake, so that people still report the next one.
+- Three lessons on looking closely, all not reviewed: what can go wrong in a step and what to stop first (process FMEA), how many are inside and how long they take (Little's law and queues), and finding a cause by comparing what is with what is not.
 - Six more lessons, all not reviewed: comparing costs with a standard, planning maintenance work before it gets a date, rosters with overtime, finding the root cause of a failure that keeps coming back, a skills matrix that shows where only one person can do a job, and what to do with faulty goods so that the fault does not come back.
 - In a small window a long question or a long answer in a lesson wraps, so no part of the page is cut off.
 - Tables in lessons use the free width of the page, stay inside a small window, and show whole numbers without ".0".

@@ -543,6 +543,10 @@ func open_lens_menu() -> void:
 func dock_panels() -> Array[Control]:
 	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]
 
+## #62: a new language, price or text size can need a taller row than the last layout measured.
+func fit_tools() -> void:
+	if host.build_mode and bar_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
+
 func desk_open() -> bool:
 	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
 
@@ -739,6 +743,7 @@ func build_map_and_status() -> void:
 	catalogue_button=host.button_at(L.t("Catalogue…"),Rect2(0,0,10,10),func(): host.open_build_catalogue())
 	catalogue_button.theme_type_variation="AccentButton"
 	host.build_tools.append(catalogue_button)
+	for tool in host.build_tools: tool.resized.connect(fit_tools,CONNECT_DEFERRED) # a wrapped name grows its button a frame later
 	shelf=BuildShelf.new()
 	host.ui.add_child(shelf)
 	shelf.setup(host)
@@ -1829,8 +1834,7 @@ func sync() -> void:
 	rooms_button.position=rooms_home+Vector2(0,tools_depth if placing else 0.0)
 	for tool in host.build_tools: tool.visible=host.build_mode and not placing and tool in bar_tools
 	if placing: rooms_button.visible=painting
-	# A new language or price can need a taller row than the last layout measured.
-	if host.build_mode and bar_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
+	fit_tools()
 	rotate_button.position=Vector2(1410.0-rotate_slot.size.x+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing and not host.moving and host.site_moving<0 else "Cancel move")
 	cancel_move_button.visible=card_move or placing
