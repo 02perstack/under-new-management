@@ -321,7 +321,10 @@ func draw_names() -> void:
 	plate(iso(receiving_cell()),L.t("Entry"))
 	plate(iso(dispatch_cell()),L.t("Exit"))
 	var order: Array=range(items(draft,"stations").size())
-	var first=func(index): return picked==["stations",index] or tile_at(corner(draft.stations[index])).is_hovered()
+	var under: Array=[]
+	for index in get_child_count():
+		if get_child(index).is_hovered(): under=standing(draft,Vector2i(index%columns,int(index/float(columns))))
+	var first=func(index): return ["stations",index] in [picked,under]
 	for index in order.filter(first)+order.filter(func(index): return not first.call(index)):
 		var item: Dictionary=draft.stations[index]
 		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
