@@ -31178,5 +31178,23 @@
     ],
     "dependencies": [],
     "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5859",
+    "description": "Lesson OP2 teaches a daily board for safety, quality, delivery, cost and people: which figures belong there, how to tell the usual up and down from a change, and how to build a board that leads to action.",
+    "acceptance": "Every figure follows from the sheet; the published signals (outside three steps, eight days on one side) are applied to each row; exactly the boards that fit eight minutes, are fresh and are written by the team pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op2-daily-board.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
   }
 ]

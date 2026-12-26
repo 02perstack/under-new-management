@@ -1,12 +1,13 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules OP1 (daily meetings), OP3 (shift handover) and OP4 (calling for help and passing it on), ACC-5856 to ACC-5858.
+## Method modules OP1 (daily meetings), OP2 (daily board), OP3 (shift handover) and OP4 (calling for help and passing it on), ACC-5856 to ACC-5859.
 ## Each published figure is asserted here as printed, and every answer of a lesson is worked out again from its own sheet.
 
 func run() -> void:
 	op1()
+	op2()
 	op3()
 	op4()
-	if failures.is_empty(): print("PASS: daily management modules %d checks: ACC-5856 ACC-5857 ACC-5858" % checks)
+	if failures.is_empty(): print("PASS: daily management modules %d checks: ACC-5856 ACC-5857 ACC-5858 ACC-5859" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func near(a: float, b: float, by: float=0.001) -> bool: return absf(a-b)<=by
@@ -43,6 +44,53 @@ func op1() -> void:
 		if good!=["time","voice","place","say"].all(func(c): return marked["crit."+c]): wrong+=1
 		if good: fits.append(cells)
 	check(wrong==0 and fits.size()==4,"OP1 s4: %d agendas fit, %d judged differently" % [fits.size(),wrong])
+	all_slips_named(m)
+	finish(m,file,p,{"s4":fits[0]})
+
+func op2() -> void:
+	var file:="op2-daily-board.json"
+	var p: Dictionary=Walk.walk(self,file,5)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	var want: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(near(want.quality,188/200.0*100) and near(want.week,(10+45+20)/100.0*100) and near(want.cost,10*60/200.0) and want.people==2,"OP2 s1: the figures follow from the notes")
+	# s3: North Carolina's two signals, a day outside three steps and eight days on one side, applied to the rows as they are written.
+	var labels: Dictionary={}
+	for row in Module.register_spec(m,"s3").rows: labels[row.id]=row.label.en
+	var read: Dictionary=right_cells(m,"s3")
+	for case in [["a",[92],88,100,94],["b",[84],88,100,94],["c",[96],88,100,94],["d",[93,91,92,93,90,92,93,91],88,100,94],["f",[100],90,98,94]]:
+		check(case[1].all(func(day): return labels[case[0]].contains(str(day))),"OP2 s3 %s: the row shows these days" % case[0])
+		var outside: bool=case[1].any(func(day): return day<case[2] or day>case[3])
+		var one_side: bool=case[1].size()>=8 and (case[1].all(func(day): return day<case[4]) or case[1].all(func(day): return day>case[4]))
+		check(read[case[0]+".see"]==("signal" if outside or one_side else "usual"),"OP2 s3 %s: read by the rule" % case[0])
+	# f1: the same rule on the ten days of the sheet.
+	var days: Array=[41,37,46,39,54,35,47,40,38,42]
+	check(m.follow_up_case.sheet[2].en.contains(", ".join(days.map(func(day): return str(day)))),"OP2 f1: the sheet shows the ten days")
+	var tail: Dictionary=Walk.right(m.follow_up_case)
+	check(tail.low==40-3*4 and tail.high==40+3*4 and tail.red==days.filter(func(day): return day>45).size() and tail.search==days.filter(func(day): return day<28 or day>52).size() and near(tail.share,1380/1500.0*100),"OP2 f1: range, red days, days worth a search and share")
+	for sid in ["s2","s3"]: slips(m,sid)
+	# s4: all 1024 ways to fill the board, judged from the minutes on the buttons.
+	var rows: Array=["s","q","d","c","p"]
+	var minutes: Dictionary={"hand":2,"list":1,"table":6,"month":0}
+	for option in Module.register_spec(m,"s4").columns[0].choices: check(option.label.en.ends_with("(%d min)" % minutes[option.id]),"OP2 s4: the button shows its minutes: "+option.id)
+	var fits: Array=[]
+	var wrong: int=0
+	for n in 1024:
+		var cells: Dictionary={}
+		var how: Array=[]
+		var left: int=n
+		for row in rows:
+			how.append(minutes.keys()[left%4])
+			left=left/4
+			cells[row+".how"]=how.back()
+			cells[row+".red"]="owner"
+			cells[row+".say"]="Parts good the first time"
+		var good: bool=how.reduce(func(sum,h): return sum+minutes[h],0)<=8 and not "month" in how and how.filter(func(h): return h in ["hand","table"]).size()>=3
+		var marked: Dictionary=judge(m,"s4",cells)
+		if good!=["time","fresh","own","act","say"].all(func(c): return marked["crit."+c]): wrong+=1
+		if good: fits.append(cells)
+	check(wrong==0 and fits.size()==10,"OP2 s4: %d boards fit, %d judged differently" % [fits.size(),wrong])
+	check(not judge(m,"s4",fits[0].merged({"q.red":"mail"},true))["crit.act"],"OP2 s4: a message alone is no action")
 	all_slips_named(m)
 	finish(m,file,p,{"s4":fits[0]})
 

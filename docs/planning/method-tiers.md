@@ -503,7 +503,7 @@ The approved source list is in [METHOD_MODULES.md](../METHOD_MODULES.md#approved
 | ID | Method | Tier | Wave | Mainly trains | Player decision and result | Needs first | What the repo has, and does it meet the bar |
 |---|---|---|---|---|---|---|---|
 | OP1 | Tiered daily meetings | B | 2 | production supervisor, operations manager | Run tiers of daily meetings and escalate | PE23 Communication: shift handover, huddles, tier meetings | huddle.gd runs a start-of-shift huddle from real exceptions. One tier only on the floor. Draft module built (`Training/modules/op1-daily-meetings.json`), not reviewed. |
-| OP2 | SQDCP boards | B | 2 | production supervisor, operations manager | Build a board of safety, quality, delivery, cost and people | OP1 Tiered daily meetings | Nothing built. |
+| OP2 | SQDCP boards | B | 2 | production supervisor, operations manager | Build a board of safety, quality, delivery, cost and people | OP1 Tiered daily meetings | Draft module built (`Training/modules/op2-daily-board.json`), not reviewed. |
 | OP3 | Shift handover and logbooks | B | 2 | production supervisor | Pass a clear handover | PE23 Communication: shift handover, huddles, tier meetings | handover.gd (see PE23): the player writes a handover on the floor. Draft module built (`Training/modules/op3-shift-handover.json`), not reviewed. |
 | OP4 | Escalation and andon response | B | 2 | production supervisor | Escalate fast | OP1 Tiered daily meetings | Draft module built (`Training/modules/op4-andon-escalation.json`), not reviewed. |
 | OP5 | Visual job and status boards | C | 2 | production supervisor | Show job status | LE18 Visual management | Nothing built. |
