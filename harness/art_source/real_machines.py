@@ -2252,6 +2252,182 @@ def w78(k, t):
     if t is not None: f.tube([(-.20 + .1 * i, -.12 + .16 * (1 - math.exp(-.7 * i)), .002) for i in range(n + 1)], .0026, 'orange'); f.tube([(-.20 + .1 * i, -.10 + .03 * i, .002) for i in range(n + 1)], .0022, 'shine')
 
 
-MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 'stack', 'work', 'litter', 'van') and name[-1].isdigit()}
+# --- storage and shipping: nothing moves, so one picture for each way they stand --------------------------------------
+def load(k, x, y, z, seed):
+    """A pallet with one of four loads, its low corner at x, y, z."""
+    q = k.shift(x + .60, y + .50, z); pallet(q, -.60, -.50); n = seed % 4
+    if n == 0: [cartons(q, -.58, -.48, .146 + .36 * i, 1.16, .96, .36, 3, 2, seed + i) for i in range(2)]
+    elif n == 1: q.box(-.56, -.46, .146, .56, .46, .96, 'white', .03); q.box(-.565, -.465, .50, .565, .465, .56, 'strap', .001)
+    elif n == 2: q.box(-.56, -.46, .146, .56, .46, .80, 'wood', .006); [q.box(-.57, -.47, z, .57, .47, z + .08, 'carton', .003) for z in (.16, .43, .71)]; [q.box(x - .04, -.475, .146, x + .04, .475, .80, 'carton', .003) for x in (-.5, .5)]
+    else: [tote(q.shift(0, 0, .146 + .31 * i), -.58 + .59 * j, -.46, .56, .92, .30, ('blue', 'grey', 'green')[(seed + i + j) % 3]) for i in range(2) for j in range(2)]
+
+
+def uprights(k, xs, y, Y, h, mat='blue'):
+    """Rack frames: two perforated posts with zigzag braces, foot plates and a yellow guard in front."""
+    for x in xs:
+        for b in (y, Y - .08): k.box(x - .045, b, .01, x + .045, b + .08, h, mat, .004); k.box(x - .08, b - .03, 0, x + .08, b + .11, .012, 'steel', .002); f = k.on('front', x, b, 0); [f.box(-.012, .12 + .10 * i, 0, .012, .16 + .10 * i, .001, 'black', 0) for i in range(int((h - .2) / .10))]
+        n = max(2, int(h / .9)); s = (h - .3) / n; [k.cyl((x, y + .06 if i % 2 else Y - .06, .15 + s * i), (x, Y - .06 if i % 2 else y + .06, .15 + s * (i + 1)), .014, mat, n=10) for i in range(n)]; k.box(x - .07, y - .10, 0, x + .07, y - .05, .40, 'yellow', .010)
+
+
+def s00(k):
+    """Selective pallet rack: one bay with four levels of mixed loads."""
+    uprights(k, (-1.30, 1.30), -.50, .50, 5.6)
+    for n, z in enumerate((1.50, 2.95, 4.40)): [k.box(-1.26, y, z - .13, 1.26, y + .05, z, 'orange', .004) for y in (-.50, .45)]; f = k.on('front', 0, -.50, 0); [f.box(x - .09, z - .10, 0, x + .09, z - .03, .002, 'white', 0) for x in (-.62, .62)]; [f.text('A-%d%d' % (n + 2, j + 1), x, z - .065, .045, 'black', .003) for j, x in enumerate((-.62, .62))]
+    for n, z in enumerate((.0, 1.50, 2.95, 4.40)): [load(k, x, -.50, z, n * 2 + j) for j, x in enumerate((-1.23, .03)) if (n, j) != (3, 1)]
+    f = k.on('front', 0, -.51, 0); f.box(-.40, 1.38, .0, .0, 1.49, .004, 'yellow', 0); f.text('MAX 2 T', -.20, 1.435, .06, 'black', .005)
+
+
+def s01(k):
+    """Drive-in rack: three lanes with rails, pallets behind each other."""
+    xs = (-2.90, -.97, .97, 2.90); uprights(k, xs, -1.35, .0, 5.6, 'green'); [(k.box(x - .045, 1.27, .01, x + .045, 1.35, 5.6, 'green', .004), k.box(x - .02, -.05, 5.50, x + .02, 1.30, 5.56, 'green', .003)) for x in xs]
+    for z in (1.60, 3.40): [k.box(x + s, -1.35, z - .07, x + s + .10, 1.35, z, 'orange', .004) for x in xs for s in (-.13, .03) if -2.95 < x + s < 2.95]
+    [k.box(-2.94, y, 5.56, 2.94, y + .06, 5.64, 'green', .004) for y in (-1.35, 1.29)]; [k.box(x - .16, -1.35, .0, x - .10, 1.30, .14, 'yellow', .010) for x in xs[1:]]; [k.box(x + .10, -1.35, .0, x + .16, 1.30, .14, 'yellow', .010) for x in xs[:-1]]
+    for i in range(3): x = -1.94 + 1.94 * i; [load(k.shift(x, 0, 0), -.60, y, z, (1, 2, 0)[i]) for z in (0, 1.60, 3.40) for y in ((-1.25, .10) if (i, z) != (1, 0) else (.10,))]
+
+
+def s02(k):
+    """Cantilever rack: arms with bar, tube and angle by length."""
+    for x in (-2.1, -.7, .7, 2.1): k.box(x - .07, .30, .0, x + .07, .52, 2.95, 'blue', .008); k.box(x - .07, -.60, .0, x + .07, .30, .16, 'blue', .008); [k.on('right', x - .04, 0, 0).slab([(-.55, z), (.30, z - .02), (.30, z - .16), (-.55, z - .06)], 0, .08, 'orange', .006) for z in (.95, 1.65, 2.35)]; [k.box(x - .04, -.58, z, x + .04, -.54, z + .08, 'yellow', .004) for z in (.16, .95, 1.65, 2.35)]
+    [k.box(-2.1, .46, z, 2.1, .50, z + .06, 'blue', .004) for z in (.5, 1.4, 2.6)]
+    [k.cyl((-2.44 + .02 * (i % 3), -.46 + .10 * (i % 7) + .05 * (i // 7), .205 + .086 * (i // 7)), (2.36 + .02 * (i % 4), -.46 + .10 * (i % 7) + .05 * (i // 7), .205 + .086 * (i // 7)), .048, 'steel', n=26) for i in range(14)]
+    for z, r, m, n in ((.95, .035, 'bright', 18), (1.65, .024, 'copper', 22)): [k.tube([(-2.36 + .02 * (i % 3), -.48 + r * 2.1 * (i % 9), z + r + r * 1.8 * (i // 9)), (2.30 + .02 * (i % 4), -.48 + r * 2.1 * (i % 9), z + r + r * 1.8 * (i // 9))], r, m, False) for i in range(n)]
+    [k.box(-2.3, -.50 + .13 * i, 2.35, 2.3, -.40 + .13 * i, 2.42, 'steel', .004) for i in range(5)]; [k.box(-2.0, -.44 + .13 * i, 2.42, 2.0, -.36 + .13 * i, 2.48, 'cast', .004) for i in range(3)]; f = k.on('front', 0, .30, 0); [f.box(-1.55 + 1.4 * i, .60, 0, -1.25 + 1.4 * i, .78, .003, 'white', 0) for i in range(3)]; [f.text(w, -1.40 + 1.4 * i, .69, .080, 'black', .004) for i, w in enumerate(('BAR', 'TUBE', 'ANGLE'))]
+
+
+def s03(k):
+    """Sheet rack: drawers with sheet, one pulled out, offcuts standing beside it."""
+    for x in (-1.46, 1.10): [k.box(x - .05, y - .05, 0, x + .05, y + .05, 1.90, 'grey', .006) for y in (-.62, .70)]; k.box(x - .04, -.60, 1.82, x + .04, .68, 1.90, 'grey', .005)
+    [k.box(-1.44, y, 1.82, 1.08, y + .08, 1.90, 'grey', .005) for y in (-.66, .66)]
+    for i, m in enumerate(('steel', 'bright', 'copper', 'steel', 'bright', 'cast')): z = .18 + .28 * i; y = -.20 if i == 3 else 0; k.box(-1.40, -.64 + y, z, 1.04, .66 + y, z + .05, 'orange', .005); [k.box(-1.36, -.58 + y, z + .052 + .009 * j, .98 - .02 * j, .60 + y, z + .059 + .009 * j, m, 0) for j in range(4 + i % 3 * 3)]; f = k.on('front', 0, -.64 + y, 0); [f.box(a, z + .012, 0, a + .16, z + .034, .02, 'black', .004) for a in (-1.0, .5)]; f.box(-.30, z + .006, 0, .0, z + .044, .003, 'white', 0); f.text('%d MM' % (i + 1), -.15, z + .025, .030, 'black', .004)
+    k.box(1.20, -.60, .0, 1.56, .66, .06, 'grey', .006); [k.box(1.22 + .10 * i, -.58, .06, 1.24 + .10 * i, .62, .70, 'grey', .003) for i in range(4)]; [k.on('right', 1.255 + .025 * i + .012 * (i // 3), 0, 0).slab([(-.52 + .04 * (i % 4), .06), (.40 + .03 * (i % 5), .06), (.40 + .03 * (i % 5), .80 + .12 * (i % 3)), (-.52 + .04 * (i % 4), 1.0 - .06 * (i % 4))], 0, .006, ('steel', 'bright', 'copper')[i % 3], 0) for i in range(9)]
+
+
+def s04(k):
+    """Bin shelving: six shelves of open bins with parts and labels."""
+    [k.box(x - .015, y, .0, x + .015, y + .03, 1.96, 'grey', .003) for x in (-.485, .485) for y in (-.25, .22)]; k.box(-.48, .238, .06, .48, .244, 1.94, 'light', 0)
+    for i in range(6): z = .08 + .31 * i; k.box(-.48, -.25, z, .48, .245, z + .02, 'light', .003); [bin_at(k, -.455 + .232 * j, -.24, z + .02, ('blue', 'red', 'yellow', 'blue')[(i + j // 2) % 4], ('steel', 'brass', 'copper', 'bright')[(i * 3 + j) % 4], i * 5 + j) for j in range(4)]
+
+
+def bin_at(k, x, y, z, mat, fill, seed):
+    """A picking bin with a cut-away front, .21 by .42, heaped with small parts."""
+    g = random.Random(seed); k.box(x, y, z, x + .21, y + .42, z + .008, mat, .002); [k.on('right', a, 0, 0).slab([(y, z), (y + .42, z), (y + .42, z + .19), (y + .12, z + .19), (y, z + .09)], 0, .006, mat, .001) for a in (x, x + .204)]; k.box(x, y, z, x + .21, y + .006, z + .09, mat, .002); k.box(x, y + .414, z, x + .21, y + .42, z + .19, mat, .002); k.box(x + .05, y - .003, z + .025, x + .16, y, z + .065, 'white', 0)
+    k.box(x + .008, y + .008, z + .008, x + .202, y + .41, z + .07, 'dark', 0); [k.cyl(p, p + Vector((g.uniform(-.02, .02), g.uniform(-.02, .02), g.uniform(-.004, .014))), g.uniform(.009, .014), fill, n=8, bevel=0) for p in [Vector((x + g.uniform(.03, .18), y + g.uniform(.03, .38), z + g.uniform(.07, .10))) for _ in range(34)]]
+
+
+def s05(k):
+    """Carton flow rack: sloping roller lanes, cartons slide to the front."""
+    [k.box(x - .03, y - .03, .0, x + .03, y + .03, 1.96 if y > 0 else 1.84, 'green', .004) for x in (-1.16, 0, 1.16) for y in (-.56, .56)]; [k.box(-1.16, y - .02, 1.80 + (.10 if y > 0 else 0), 1.16, y + .02, 1.85 + (.10 if y > 0 else 0), 'green', .003) for y in (-.56, .56)]; g = random.Random(4)
+    for i in range(4):
+        q = k.swing((0, -.56, .22 + .44 * i), 6); z = .22 + .44 * i; q.box(-1.13, -.60, z - .06, 1.13, -.56, z + .06, 'green', .004); q.box(-1.13, .54, z - .06, 1.13, .58, z, 'green', .004); [q.box(-1.13 + .565 * j, -.56, z - .04, -1.11 + .565 * j, .54, z + .02, 'yellow', .003) for j in range(5)]; [q.cyl((-1.11, -.52 + .07 * j, z), (1.11, -.52 + .07 * j, z), .014, 'bright', n=12, bevel=0) for j in range(16)]; f = q.on('front', 0, -.60, 0)
+        for j in range(4): x = -1.08 + .565 * j; h = g.uniform(.20, .28); [q.box(x, -.54 + .37 * n, z + .016, x + .46, -.20 + .37 * n, z + .016 + h, 'carton', .006) for n in range(3 - (i * 3 + j) % 3)]; q.box(x + .21, -.541, z + .02, x + .25, -.20, z + .018 + h, 'tape', 0); f.box(x + .14, z - .035, 0, x + .32, z + .035, .002, 'white', 0); [f.box(x + .16 + .016 * n, z - .02, .002, x + .167 + .016 * n, z + .02, .003, 'black', 0) for n in range(8)]
+
+
+def s06(k):
+    """Mezzanine: steel platform with stairs, rail and shelving below and above."""
+    [k.box(x - .08, y - .08, 0, x + .08, y + .08, 2.60, 'blue', .008) for x in (-2.7, 0, 2.7) for y in (-1.75, 1.75)]; k.box(-2.86, -1.90, 2.60, 2.86, 1.90, 2.80, 'orange', .008); k.box(-2.88, -1.92, 2.80, 2.88, 1.92, 2.84, 'light', .003); f = k.on('front', 0, -1.90, 0); f.text('MAX 500 KG / M2', -.4, 2.70, .13, 'black', .001)
+    def shelf(x, y, z, w, n):
+        [k.box(a - .02, b - .02, z, a + .02, b + .02, z + .10 + .55 * n, 'light', .003) for a in (x, x + w) for b in (y, y + .60)]; g = random.Random(int(x * 10 + z))
+        for i in range(n): h = z + .12 + .55 * i; k.box(x, y, h, x + w, y + .60, h + .025, 'light', .003); c = int(w / .46); [k.box(x + .05 + .46 * j, y + .04, h + .025, x + .44 + .46 * j, y + .54, h + .025 + g.uniform(.24, .42), g.choice(('carton', 'carton', 'blue', 'grey')), .008) for j in range(c) if g.random() > .12]
+    [shelf(x, y, 0, w, 4) for x, y, w in ((-2.60, -1.60, 2.45), (-2.60, -.35, 2.45), (-2.60, .95, 2.45), (.12, -.35, 2.45), (.12, .95, 2.45))]; [shelf(x, y, 2.84, 2.45, 3) for x in (-2.60, .12) for y in (-.10, 1.05)]
+    # rail with toe board, stairs at the right front
+    for a, b in (((-2.84, -1.88), (1.60, -1.88)), ((-2.84, -1.88), (-2.84, 1.88)), ((2.84, -1.88), (2.84, 1.88))): a, b = Vector((*a, 0)), Vector((*b, 0)); [k.cyl(a + Vector((0, 0, z)), b + Vector((0, 0, z)), .022, 'yellow', n=16) for z in (3.35, 3.88)]; n = int((b - a).length / 1.1); [k.cyl(a + (b - a) * i / n + Vector((0, 0, 2.84)), a + (b - a) * i / n + Vector((0, 0, 3.90)), .022, 'yellow', n=16) for i in range(n + 1)]
+    for i in range(11): k.box(2.84 - .118 * i - .26, -1.88, .14 + .236 * i, 2.84 - .118 * i, -1.20, .17 + .236 * i, 'light', .002)   # steep stairs under the gap in the rail
+    [k.on('front', 0, y, 0).slab([(2.84, .0), (2.62, .0), (1.32, 2.60), (1.54, 2.60)], 0, .04, 'yellow', .004) for y in (-1.88, -1.18)]
+
+
+def s07(k):
+    """Floor stack lane: painted lane with five loads one behind the other."""
+    [k.box(-2.98, y, .0, 2.98, y + .06, .003, 'yellow', 0) for y in (-.62, .56)]; [k.box(x, -.62, .0, x + .06, .62, .003, 'yellow', 0) for x in (-2.98, 2.92)]; [load(k, -2.85 + 1.32 * i, -.50, 0, (0, 1, 0, 3)[i]) for i in range(4)]; k.on('top', 2.62, 0, .003).text('07', 0, 0, .30, 'yellow', .001)
+
+
+def s08(k):
+    """Tool cabinet: drawers with labels, top tray with sockets, vice and a box."""
+    k.drawers(-.58, -.28, -.01, .28, .10, .92, 6, 'red'); k.drawers(.01, -.28, .58, .28, .10, .92, 4, 'red'); k.box(-.60, -.30, .92, .60, .30, .96, 'wood', .006); k.box(-.56, -.24, .0, .56, .24, .10, 'dark', .004); k.box(-.60, .27, .96, .60, .30, 1.28, 'light', .003); p = k.on('front', 0, .27, 0); p.dots(-.56, 1.0, .56, 1.24, .04, .005); [p.spanner(-.50 + .065 * i, 1.25, .22 - .014 * i) for i in range(8)]; [p.driver(.10 + .055 * i, 1.24, .20 - .01 * i, m) for i, m in enumerate(('red', 'yellow', 'blue', 'green', 'red', 'yellow'))]
+    k.vice(.40, -.10, .96); k.box(-.52, -.20, .96, -.12, .12, 1.0, 'dark', .006); [k.cyl((-.48 + .06 * (i % 6), -.15 + .09 * (i // 6), 1.0), (-.48 + .06 * (i % 6), -.15 + .09 * (i // 6), 1.03 + .008 * (i % 3)), .014 + .002 * (i % 4), 'bright', n=18) for i in range(18)]
+
+
+def s09(k):
+    """Quarantine cage: mesh walls, locked gate, red sign, held goods with tags."""
+    k.box(-1.48, -.98, .0, 1.48, .98, .004, 'red', 0); k.box(-1.42, -.92, .004, 1.42, .92, .006, 'grey', 0); X, Y = 1.46, .96; ps = [(-X, -Y), (-.40, -Y), (.50, -Y), (X, -Y), (X, Y), (0, Y), (-X, Y)]; [k.box(x - .03, y - .03, 0, x + .03, y + .03, 2.18, 'red', .004) for x, y in ps]
+    for a, b in zip(ps, ps[1:] + ps[:1]):
+        a, b = Vector((*a, 0)), Vector((*b, 0)); d = (b - a); n = int(d.length / .10); [k.cyl(a + Vector((0, 0, z)), b + Vector((0, 0, z)), .014, 'red', n=12) for z in (.10, 1.10, 2.14)]; [k.cyl(a + d * i / n + Vector((0, 0, .10)), a + d * i / n + Vector((0, 0, 2.14)), .0035, 'dark', n=6, bevel=0) for i in range(1, n)]; [k.cyl(a + Vector((0, 0, .10 + .10 * i)), b + Vector((0, 0, .10 + .10 * i)), .0035, 'dark', n=6, bevel=0) for i in range(1, 20)]
+    f = k.on('front', 0, -Y - .035, 0); f.box(-1.30, 1.36, 0, -.56, 1.80, .01, 'white', .003); f.box(-1.30, 1.64, .010, -.56, 1.80, .012, 'red', 0); f.text('QUARANTINE', -.93, 1.72, .090, 'white', .013); f.text('DO NOT USE', -.93, 1.50, .085, 'black', .011); f.box(.38, 1.0, -.01, .48, 1.16, .03, 'dark', .006); f.cyl((.43, .96, .03), (.43, .96, .045), .026, 'brass', n=24)
+    load(k, -1.25, -.45, 0, 0); load(k, .05, -.40, 0, 2); tote(k, .90, .50, .44, .36, .30, 'red'); [k.box(x, y, z, x + .12, y + .004, z + .16, 'red', 0) for x, y, z in ((-.70, -.435, .50), (.55, -.372, .40))]
+
+
+def s10(k):
+    """Hazmat cabinet: yellow double doors, one open on shelves of cans and bottles, warning plates, sump."""
+    k.box(-.60, .24, .06, .60, .30, 1.78, 'yellow', .004); [k.box(a, -.26, .06, a + .04, .24, 1.78, 'yellow', .004) for a in (-.60, .56)]; k.box(-.56, -.26, 1.72, .56, .24, 1.78, 'yellow', .004); k.box(-.56, -.26, .06, .56, .24, .14, 'yellow', .004); [k.foot(x, y, .06) for x in (-.52, .52) for y in (-.20, .24)]; k.box(.0, -.30, .15, .59, -.262, 1.71, 'yellow', .006); f = k.on('front', .30, -.30, 0); f.warn(0, 1.38, .24); f.box(-.22, .98, 0, .22, 1.14, .002, 'red', 0); f.text('FLAMMABLE', 0, 1.06, .062, 'white', .003); f.box(-.25, .84, 0, -.21, 1.0, .022, 'black', .005); f.vent(-.18, .24, .18, .36, 4)
+    k.box(-.63, -.86, .15, -.595, -.27, 1.71, 'yellow', .006); g = random.Random(3)
+    for i, z in enumerate((.50, .90, 1.30)): k.box(-.55, -.22, z, .55, .235, z + .02, 'light', .003)
+    for z in (.14, .52, .92, 1.32): [k.cyl((-.46 + .16 * j, -.08 + .16 * (j % 2), z), (-.46 + .16 * j, -.08 + .16 * (j % 2), z + g.uniform(.16, .26)), .062, g.choice(('red', 'coolant', 'white', 'steel', 'orange')), n=28, bevel=.008) for j in range(4)]
+
+
+def s11(k):
+    """Finished-goods bay: marked floor with six wrapped loads, rail and sign."""
+    [k.box(-1.98, y, .0, 1.98, y + .07, .003, 'go', 0) for y in (-1.48, 1.41)]; [k.box(x, -1.41, .0, x + .07, 1.41, .003, 'go', 0) for x in (-1.98, 1.91)]; [load(k, -1.86 + 1.27 * i, -1.32 + 1.36 * j, 0, 1 if (i + j) % 3 == 1 else 0) for i in range(3) for j in range(2) if (i, j) != (2, 0)]; k.on('top', 1.28, -.80, .003).text('OUT', 0, 0, .34, 'go', .001)
+
+
+def h08(k):
+    """Jib crane on its own post: long arm, trolley, chain hoist with a hook and control."""
+    k.cyl((-1.55, 0, 0), (-1.55, 0, .04), .42, 'dark', n=56); [k.on('top', -1.55, 0, .04).bolt(.33 * math.cos(a), .33 * math.sin(a), .022) for a in [math.tau * i / 8 for i in range(8)]]; k.cyl((-1.55, 0, .04), (-1.55, 0, 3.30), .15, 'yellow', n=56); k.cyl((-1.55, 0, 3.30), (-1.55, 0, 3.85), .19, 'yellow', n=56, bevel=.01); k.box(-1.60, -.05, 3.34, 1.94, .05, 3.60, 'yellow', .004); [k.box(-1.60, -.10, z, 1.94, .10, z + .02, 'yellow', .003) for z in (3.33, 3.59)]; k.tube([(-1.45, 0, 3.80), (.2, 0, 3.62)], .035, 'yellow', False); f = k.on('front', 0, -.05, 0); f.text('SWL 500 KG', .1, 3.47, .16, 'black', .001)
+    k.box(.92, -.13, 3.20, 1.28, .13, 3.33, 'dark', .008); k.box(.94, -.14, 2.86, 1.26, .14, 3.20, 'orange', .02); k.motor((1.26, 0, 3.03), (1, 0, 0), .09, .18, 'grey'); [k.tube([(1.10 + a, 0, 2.86), (1.10 + a * .4, 0, 1.78)], .010, 'steel', False) for a in (-.05, .05)]; k.box(1.04, -.05, 1.62, 1.16, .05, 1.80, 'yellow', .012); k.tube([(1.10, 0, 1.62), (1.10, 0, 1.54), (1.16, 0, 1.46), (1.10, 0, 1.39), (1.03, 0, 1.45)], .018, 'steel'); k.tube([(.98, -.10, 2.86), (.90, -.14, 2.2), (.90, -.14, 1.55)], .010, 'black'); k.box(.86, -.18, 1.26, .94, -.10, 1.55, 'yellow', .012); q = k.on('front', .90, -.18, 0); q.stop(0, 1.50, .020); q.button(0, 1.42, 'white', .014); q.button(0, 1.35, 'dark', .014)
+    [k.cyl((-1.55, 0, .30 + .24 * i), (-1.55, 0, .42 + .24 * i), .1515, 'black', n=56, bevel=0) for i in range(5)]
+
+
+def h09(k):
+    """Roller conveyor: side frames, rollers, stands and two cartons on their way."""
+    [k.box(-.99, y, .66, .99, y + .05, .80, 'blue', .005) for y in (-.35, .30)]; [k.cyl((-.95 + .1 * i, -.30, .765), (-.95 + .1 * i, .30, .765), .032, 'bright', n=24) for i in range(20)]; [(k.leg(x, y, .68, 'grey', .024), k.box(x - .02, -.33, .30, x + .02, .33, .34, 'grey', .003)) for x in (-.80, .80) for y in (-.325, .325)]; [k.on('front', -.95 + .1 * i, -.35, .765).cyl((0, 0, 0), (0, 0, .008), .010, 'dark', n=6) for i in range(20)]
+    [k.cyl((-.99, y, .92), (.99, y, .92), .012, 'yellow', n=14) for y in (-.33, .33)]; [k.cyl((x, y, .80), (x, y, .92), .010, 'yellow', n=12) for x in (-.9, 0, .9) for y in (-.33, .33)]; [(k.box(x, -.22, .798, x + .46, .20, .798 + h, 'carton', .006), k.box(x + .20, -.221, .80, x + .26, .201, .7985 + h, 'tape', 0), k.on('front', x + .10, -.2205, .90).box(-.06, -.04, 0, .06, .05, .001, 'white', 0)) for x, h in ((-.80, .28), (.18, .22))]
+
+
+def p00(k):
+    """Packing bench: card and filler under it, paper roll, tape, scale, screen, open carton with a part."""
+    bench(k, 1.96, .88, .90, 'blue', 'wood', .05); k.box(-.90, -.36, .25, .90, .36, .268, 'light', .003); [k.box(-.86 + .035 * i, -.30, .268, -.84 + .035 * i, .30, .74 - .02 * (i % 4), 'carton', .001) for i in range(20)]; tote(k.shift(0, 0, .268), .10, -.30, .70, .56, .34, 'grey'); [k.box(x - .02, .38, .90, x + .02, .42, 1.80, 'grey', .003) for x in (-.94, .94)]; k.box(-.94, .20, 1.50, .94, .42, 1.525, 'light', .004); [k.box(-.88 + .32 * i, .22, 1.525, -.60 + .32 * i, .40, 1.66 + .03 * (i % 3), 'carton', .006) for i in range(5)]; k.lamp(-.80, .80, .06, 1.76, .40)
+    k.cyl((-.88, .26, 1.16), (-.36, .26, 1.16), .10, 'card', n=48); k.cyl((-.92, .26, 1.16), (-.32, .26, 1.16), .02, 'bright'); k.box(.56, .30, .90, .62, .36, 1.14, 'dark', .003); k.monitor(.59, .28, 1.22, .36, .24)
+    [k.box(*a, 'carton', .003) for a in ((-.26, -.30, .90, .26, .12, .908), (-.26, -.30, .90, -.252, .12, 1.18), (.252, -.30, .90, .26, .12, 1.18), (-.26, -.30, .90, .26, -.292, 1.18), (-.26, .112, .90, .26, .12, 1.18))]; [k.on('top', 0, y, 1.18, tilt=t).box(-.25, min(0, s * .20), 0, .25, max(0, s * .20), .006, 'carton', .001) for y, s, t in ((-.30, -1, 28), (.12, 1, -28))]; k.box(-.22, -.26, .908, .22, .08, 1.0, 'white', .02); k.cyl((0, -.09, 1.0), (0, -.09, 1.09), .10, 'steel', n=48)
+    k.box(.42, -.34, .90, .82, -.02, .94, 'dark', .006); k.box(.43, -.33, .94, .81, -.03, .952, 'steel', .003); k.on('right', -.56, -.24, .96).spin([(.032, 0), (.055, 0), (.055, .05), (.032, .05), (.032, 0)], (0, 0, 0), (0, 0, 1), 'tape', 36); k.box(-.80, -.34, .90, -.62, -.10, .94, 'red', .008)
+
+
+def p01(k):
+    """Crating station: crate half built on trestles, timber rack, saw, nail gun with its hose, compressor."""
+    [k.box(x - .05, -.70, .0, x + .05, .50, .50, 'wood', .006) for x in (-.95, .35)]; q = k.shift(-.30, -.10, .50); q.box(-1.0, -.62, 0, 1.0, .62, .10, 'wood', .005); [q.box(-1.0, y, .10, 1.0, y + .03, .80, 'wood', .004) for y in (-.62, .59)]; q.box(-1.0, -.59, .10, -.97, .59, .80, 'wood', .004); [q.box(x, -.65, .06, x + .09, -.62, .80, 'carton', .004) for x in (-.98, -.05, .88)]; q.box(-1.0, -.65, .70, 1.0, -.622, .80, 'carton', .004); q.on('front', .42, -.621, .40).text('FRAGILE', 0, 0, .14, 'red', .001); q.box(-.60, -.36, .10, .50, .30, .52, 'steel', .02); q.cyl((-.05, -.02, .52), (-.05, -.02, .74), .16, 'blue', n=48)
+    [k.box(x, 1.10, .0, x + .06, 1.48, 1.30, 'grey', .004) for x in (-1.90, .10)]; [k.box(-1.90, 1.10, z, .16, 1.48, z + .05, 'grey', .004) for z in (.20, .62, 1.04)]; [k.box(-1.88 + .02 * (i % 3), 1.12 + .09 * (i % 4), z + .05 + .035 * (i // 4), .10 + .03 * (i % 2), 1.20 + .09 * (i % 4), z + .083 + .035 * (i // 4), 'wood', .002) for z in (.20, .62, 1.04) for i in range(10)]
+    bench(k.shift(1.40, .90, 0), 1.10, .90, .84, 'blue', 'steel', .04); r = k.shift(1.40, .90, .84); r.box(-.30, -.20, 0, .30, .24, .05, 'orange', .008); r.on('right', -.02, .02, .14).cyl((0, 0, 0), (0, 0, .004), .16, 'bright', n=60, bevel=0); r.box(-.10, -.06, .16, .10, .22, .30, 'orange', .02); k.cyl((1.10, -1.10, .36), (1.74, -1.10, .36), .20, 'red', n=52, bevel=.03); k.motor((1.28, -1.10, .64), (1, 0, 0), .09, .30, 'dark'); [k.cyl((x, -1.24, .08), (x + .04, -1.24, .08), .08, 'rubber') for x in (1.18, 1.60)]; k.tube([(1.12, -1.10, .40), (.9, -1.2, .05), (.6, -1.0, .03), (.45, -.85, .30), (.40, -.72, .62)], .010, 'coolant'); k.box(.30, -.86, .60, .46, -.76, .78, 'dark', .012)
+
+
+def p02(k):
+    """Pallet wrapper: turntable with a wrapped load, mast with the film carriage, ramp and control."""
+    k.cyl((-.25, 0, .0), (-.25, 0, .07), .84, 'grey', n=88, bevel=.006); k.cyl((-.25, 0, .07), (-.25, 0, .085), .80, 'steel', n=88); k.box(-.55, -1.08, .0, .05, -.80, .03, 'steel', .004); load(k.shift(0, 0, .085), -.85, -.50, 0, 0); k.box(-.84, -.49, .24, .34, .49, .70, 'film', .02); k.box(.62, -.22, .0, 1.16, .30, .16, 'blue', .008); k.box(.76, -.14, .16, 1.06, .22, 2.56, 'blue', .012); l = k.on('left', .76, .04, 0); l.box(-.05, .24, 0, .05, 2.46, .004, 'dark', 0)
+    k.box(.52, -.26, .62, .76, .20, 1.22, 'light', .010); k.cyl((.60, -.32, .66), (.60, -.32, 1.18), .075, 'white', n=44); k.cyl((.60, -.32, .62), (.60, -.32, 1.22), .025, 'dark'); k.box(.40, -.325, .68, .60, -.322, 1.16, 'film', 0); f = k.on('front', .91, -.14, 0); f.box(-.11, 1.36, 0, .11, 1.52, .002, 'screen', 0); [f.button(-.07 + .07 * i, 1.28, m, .014) for i, m in enumerate(('go', 'white', 'red'))]; f.stop(0, 1.16, .024); f.warn(0, 1.96, .13)
+
+
+def p03(k):
+    """Weigh and label station: floor scale with a carton, desk with screen, label printer and roll."""
+    k.box(-.78, -.66, .0, .16, .26, .08, 'steel', .006); k.on('top', 0, 0, .08).dots(-.74, -.62, .12, .22, .06, .006, 'grey'); k.box(-.60, -.50, .08, -.02, .08, .56, 'carton', .008); k.box(-.34, -.501, .09, -.28, .081, .561, 'tape', 0); f = k.on('front', -.16, -.50, 0); f.box(-.10, .30, 0, .08, .46, .001, 'white', 0); [f.box(-.08 + .018 * i, .32, .001, -.072 + .018 * i, .38, .002, 'black', 0) for i in range(8)]
+    k.box(-.72, .30, .0, -.64, .38, 1.10, 'grey', .004); k.box(-.82, .24, 1.02, -.52, .30, 1.24, 'dark', .008); k.on('front', -.67, .24, 0).text('12.4 KG', 0, 1.13, .062, 'go', .001); k.box(.26, -.20, .80, .80, .66, .84, 'wood', .005); [k.leg(x, y, .80, 'blue', .020) for x in (.30, .76) for y in (-.15, .60)]; k.box(.34, .28, .84, .62, .56, 1.06, 'light', .014); k.box(.38, .24, .92, .58, .28, .94, 'white', 0); k.cyl((.38, .42, 1.12), (.58, .42, 1.12), .07, 'white', n=40); k.box(.54, .06, .84, .60, .12, 1.0, 'dark', .003); k.monitor(.57, .02, 1.10, .32, .22); k.box(.40, -.16, .84, .70, -.04, .856, 'dark', .004)
+
+
+def p04(k):
+    """Strapping station: arch over a roller table with a strapped load, coil, control."""
+    [k.box(-1.22, y, .40, 1.22, y + .06, .54, 'blue', .005) for y in (-.62, .56)]; [k.cyl((-1.14 + .12 * i, -.56, .50), (-1.14 + .12 * i, .56, .50), .038, 'bright', n=24) for i in range(20)]; [k.leg(x, y, .42, 'grey', .030) for x in (-1.1, 0, 1.1) for y in (-.59, .59)]
+    q = k.shift(.10, 0, .54); pallet(q, -.60, -.50); [cartons(q, -.58, -.48, .146 + .36 * i, 1.16, .96, .36, 3, 2, 5 + i) for i in range(2)]; [q.box(x, -.487, .06, x + .016, .487, .872, 'strap', .001) for x in (-.30, .30)]
+    [k.box(-.16, y, .10, .14, y + .14, 2.06, 'yellow', .010) for y in (-.86, .72)]; k.box(-.16, -.86, 2.06, .14, .86, 2.20, 'yellow', .010); f = k.on('front', 0, -.86, 0); f.warn(0, 1.56, .14); f.box(-.09, 1.18, 0, .10, 1.36, .002, 'screen', 0); [f.button(-.06 + .06 * i, 1.08, m, .013) for i, m in enumerate(('go', 'white', 'red'))]; f.stop(0, .96, .022); k.on('front', .62, -.74, .42).spin([(.05, -.14), (.30, -.14), (.30, -.12), (.24, -.12), (.24, -.02), (.30, -.02), (.30, 0), (.05, 0), (.05, -.14)], (0, 0, 0), (0, 0, 1), 'strap', 56); k.box(.58, -.72, .0, .66, -.62, .42, 'grey', .004)
+
+
+def p05(k):
+    """Outbound staging lane: three marked places, two with wrapped and labelled loads, sign on its post."""
+    for i in range(3): x = -2.94 + 1.98 * i; [k.box(x, y, .0, x + 1.92, y + .06, .003, 'white', 0) for y in (-.58, .52)]; [k.box(a, -.52, .0, a + .06, .52, .003, 'white', 0) for a in (x, x + 1.86)]; k.on('top', x + 1.66, -.30, .003).text(str(i + 1), 0, 0, .26, 'white', .001)
+    load(k, -2.76, -.50, 0, 0); load(k, -.78, -.50, 0, 1); [k.on('front', x, -.485, .55).box(-.10, -.08, 0, .10, .10, .002, 'white', 0) for x in (-2.0, -.10)]; k.cyl((2.86, .46, 0), (2.86, .46, 1.92), .025, 'grey'); k.box(2.50, .43, 1.46, 2.96, .45, 1.92, 'blue', .004); f = k.on('front', 2.73, .43, 0); f.text('DOCK', 0, 1.80, .11, 'white', .001); f.text('OUT', 0, 1.62, .14, 'white', .001)
+
+
+def y05(k):
+    """Gatehouse: small cabin with windows round, roof, barrier, lamp and a sign."""
+    k.box(-1.30, -1.05, .0, 1.10, 1.05, .14, 'stone', .008); k.box(-1.20, -.95, .14, 1.0, .95, 1.02, 'cream', .010); [k.box(x, y, 1.02, x + .10, y + .10, 2.46, 'blue', .005) for x in (-1.20, .90) for y in (-.95, .85)]; k.box(-1.10, -.92, 1.02, .90, -.90, 2.46, 'screen', 0); k.box(.955, -.85, 1.02, .975, .85, 2.46, 'screen', 0); k.box(-1.175, -.85, 1.02, -1.155, .85, 2.46, 'screen', 0); k.box(-1.10, .88, 1.02, .90, .93, 2.46, 'cream', 0); [k.box(x, -.945, 1.02, x + .05, -.89, 2.46, 'blue', .003) for x in (-.36, .30)]; k.box(-1.20, -.99, .98, 1.04, -.90, 1.05, 'blue', .005)
+    k.box(-1.42, -1.17, 2.46, 1.22, 1.17, 2.62, 'grey', .012); k.box(-1.36, -1.11, 2.62, 1.16, 1.11, 2.66, 'dark', .006); f = k.on('front', -.10, -1.17, 0); f.text('GATE', 0, 2.54, .12, 'white', .001); r = k.on('right', 1.0, 0, 0); r.door(-.30, .16, .50, 1.0, 'blue'); k.box(-.80, -.99, 1.055, -.44, -.97, 1.30, 'white', 0)
+    k.box(1.22, -1.12, .0, 1.46, -.88, 1.0, 'yellow', .012); k.on('front', 1.34, -1.12, 0).warn(0, .60, .14); b = k.on('right', 1.46, -1.0, .88, turn=78); b.box(-.10, -.05, 0, 1.90, .05, .05, 'white', .006); [b.box(.20 + .36 * i, -.051, -.001, .38 + .36 * i, .051, .051, 'red', .006) for i in range(5)]
+
+
+MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 's', 'p', 'h', 'y', 'stack', 'work', 'litter', 'van') and name[-1].isdigit()}
 WORK = {'m' + name[1:]: f for name, f in globals().items() if name[0] == 'w' and name[1:].isdigit()}   # what moves: f(kit, step 0 to 3, None at rest)
 STEPS = {'m40': 3}
