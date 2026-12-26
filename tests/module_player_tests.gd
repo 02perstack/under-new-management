@@ -288,6 +288,19 @@ func run() -> void:
 	check(find(ma3,"Facts").get_child_count()==28 and text_of(ma3).contains("Spray of hot oil"),"ACC-5725: the failures stand in a table")
 	ma3.queue_free()
 	for frame in 2: await process_frame
+	var pe10: AcceptDialog=Player.open(game,"pe10-rosters-and-overtime")
+	find(pe10,"scenario_s5").pressed.emit()
+	for frame in 3: await process_frame
+	var hours: Array=find(pe10,"Facts").get_children().map(func(l): return l.text)
+	check(hours.has("30") and not hours.any(func(t): return t.ends_with(".0")),"ACC-5725: a whole number in a table has no decimals")
+	find(pe10,"scenario_s3").pressed.emit()
+	for frame in 3: await process_frame
+	var advice: Control=find(pe10,"Facts")
+	check(advice.get_child(3).size.x>advice.get_child(3).get_theme_font_size("font_size")*30,"ACC-5725: one long column uses the free width")
+	check(advice.get_global_rect().end.x<=find(pe10,"TaskRibbon").get_parent().get_parent().get_global_rect().end.x+1.0,"ACC-5725: the table stays on the page")
+	ma3=pe10
+	ma3.queue_free()
+	for frame in 2: await process_frame
 	await floor_tasks(game)
 	# A long question and a long answer wrap in a small window; neither pushes the page past its right edge.
 	L.select_locale("es")

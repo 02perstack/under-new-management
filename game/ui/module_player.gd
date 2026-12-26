@@ -414,13 +414,21 @@ static func facts_table(table: Dictionary, parent: Control) -> void:
 	grid.columns=table.columns.size()
 	grid.add_theme_constant_override("h_separation",18)
 	parent.add_child(grid)
+	var font: Font=parent.get_theme_font("font","Label")
+	var size: int=parent.get_theme_font_size("font_size","Label")
+	var shown:=func(cell) -> String: return L.num(cell) if cell is float else Text.pick(cell,lang())
+	# A column keeps to 15 letters' width. Long texts share what the short columns leave of a page in the smallest window.
+	var widest: Array=range(table.columns.size()).map(func(n): return table.rows.map(func(row): return font.get_string_size(shown.call(row[n]),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x).max())
+	var long: Array=widest.filter(func(x): return x>size*15.0)
+	var left: float=size*48.0-18*widest.size()
+	for x in widest: if x<=size*15.0: left-=x
+	var room: float=maxf(size*15.0,left/maxi(1,long.size()))
 	for row in [table.columns]+table.rows:
 		for cell in row:
 			var l:=Label.new()
-			l.text=Text.pick(cell,lang())
+			l.text=shown.call(cell)
 			grid.add_child(l)
-			var size: int=l.get_theme_font_size("font_size")
-			var most: float=size*(6.0 if row==table.columns else 15.0)
+			var most: float=size*6.0 if row==table.columns else room
 			if row==table.columns: l.add_theme_font_override("font",UiTheme.heading_font())
 			l.size_flags_vertical=Control.SIZE_SHRINK_END if row==table.columns else Control.SIZE_SHRINK_BEGIN
 			if l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>most:
