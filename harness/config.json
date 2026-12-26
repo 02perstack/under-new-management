@@ -2157,7 +2157,7 @@
       "count": 1
     },
     "site_plan_tests.gd": {
-      "pattern": "PASS: ACC-5847 ACC-5848 site designer plan [0-9]+ checks",
+      "pattern": "PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan [0-9]+ checks",
       "count": 1
     },
     "layout_test_tests.gd": {

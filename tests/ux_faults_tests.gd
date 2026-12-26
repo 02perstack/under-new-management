@@ -72,14 +72,14 @@ func planner_order(game) -> void:
 		var hidden: int=editor.grid.get_children().filter(func(tile): return not seen.encloses(tile.get_global_rect())).size()
 		check(editor.grid.get_child_count()==120 and hidden==0,"V14: every plan tile shows without scrolling at %s, %d hidden" % [where,hidden])
 		check(scroller.get_h_scroll_bar().max_value<=scroller.get_h_scroll_bar().page,"V14: the planner fits its width at "+where)
-		check(editor.rail.get_child_count()==7,"T-111: seven named tool groups at "+where)
+		check(editor.rail.get_child_count()==5,"T-111: four named tool groups and More at "+where)
 		for open in editor.rail.get_children():
 			open.pressed.emit()
 			await settle(3)
 			var page: Control=editor.pages[open.text]
-			check(open.get_global_rect().end.x<=editor.grid_scroll.get_global_rect().position.x and scroller.get_global_rect().encloses(open.get_global_rect()),"T-111: %s is in view beside the plan at %s" % [open.text,where])
+			check(open.get_global_rect().position.y>=editor.grid_scroll.get_global_rect().end.y and scroller.get_global_rect().encloses(open.get_global_rect()),"T-111: %s is in view under the plan at %s" % [open.text,where])
 			check(page.is_visible_in_tree() and editor.pages.values().filter(func(other): return other.visible).size()==1 and page.find_children("*","Button",true,false).size()>=3,"T-111: %s opens its own tools" % open.text)
-			check(editor.side.get_child(0).size.x<=editor.side.size.x and scroller.get_global_rect().encloses(editor.side.get_global_rect()),"T-111: the tools of %s fit at %s" % [open.text,where])
+			check(editor.tray.get_child(0).size.x<=editor.tray.size.x and scroller.get_global_rect().encloses(editor.tray.get_global_rect()),"T-111: the tools of %s fit at %s" % [open.text,where])
 			check(editor.grid.get_child(0).find_next_valid_focus()==page.find_children("*","Button",true,false)[0],"V14: Tab goes from the plan to the first tool at "+where)
 		var setup: Window=scroller.get_window()
 		setup.hide()

@@ -951,7 +951,8 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	scroller.add_child(content)
 	var explanation=Label.new()
 	explanation.text="Draw your factory. Trying it replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
-	content.add_child(explanation)
+	if not site_setup: content.add_child(explanation)
+	else: dialog.get_ok_button().tooltip_text=explanation.text
 	var input=TextEdit.new()
 	input.name="ScenarioJSON"
 	input.text=scenario_io.template()
@@ -975,7 +976,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			input.visible=show
 			if show: scroller.ensure_control_visible.call_deferred(input)
 		)
-		content.add_child(raw)
+		editor.pages["More"].add_child(raw)
 		input.hide()
 	input.custom_minimum_size=Vector2(660,230 if site_setup else 350)
 	content.add_child(input)
