@@ -31267,5 +31267,59 @@
     ],
     "dependencies": [],
     "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5866",
+    "description": "Lesson OP5 teaches a board that shows where every job is: what an old board costs, what belongs on a card, how to find stuck and half-finished jobs, and how to design a board that stays right.",
+    "acceptance": "Every figure follows from the sheet and the published example is reproduced; each card is read by the rules on the page; exactly the boards that fit, need no colour, can be read from afar and stay fresh pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op5-job-status-boards.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5867",
+    "description": "Lesson OP6 teaches agendas and action lists: what needs a meeting, what makes an action usable, how much is closed on time, and what to do with an action that is moved again and again.",
+    "acceptance": "The published figures are reproduced; the shares and ages are worked out again from the list on the page; exactly the six agendas that fit the time and put the urgent points first pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op6-agendas-and-actions.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5868",
+    "description": "Lesson OP7 teaches a short huddle about one problem: say it as a gap from normal, hold back what may be faulty, choose between a fix, a huddle and a longer method, give out three jobs and check whether the change was the reason.",
+    "acceptance": "The gap and the held goods are worked out again from the checks on the page; exactly the plans with one able person for each job pass; danger and problems that keep coming back need the longer method; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op7-problem-huddles.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher, a safety expert and a native Spanish reader must check the lesson."
   }
 ]

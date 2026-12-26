@@ -2126,7 +2126,7 @@
       "count": 1
     },
     "daily_management_modules_tests.gd": {
-      "pattern": "PASS: daily management modules \\d+ checks: ACC-5856 ACC-5857 ACC-5858 ACC-5859",
+      "pattern": "PASS: daily management modules \\d+ checks: ACC-5856 ACC-5857 ACC-5858 ACC-5859 ACC-5866 ACC-5867 ACC-5868",
       "count": 1
     }
   }
