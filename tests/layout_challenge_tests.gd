@@ -17,6 +17,7 @@ func check(condition: bool, message: String) -> void:
 		push_error(message)
 
 func _initialize() -> void:
+	if not preload("res://tests/test_case.gd").isolated_profile(self): return
 	rules()
 	solved()
 	records()
