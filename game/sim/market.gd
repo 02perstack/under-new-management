@@ -49,6 +49,10 @@ var demand: int=0
 var report: Dictionary={}
 ## One seed for the class sets demand swings and late suppliers. 0: none.
 var class_seed: int=0
+## G-175: the year played in quarters, kept by market_season.gd, and what its event does to every firm this quarter:
+## {demand_percent, weights, late, cut {policy: money}}. Both empty in a class market.
+var season: Dictionary={}
+var outside: Dictionary={}
 
 func add_firm(origin: int, difficulty: int=1, policy: String="") -> int:
 	var model=Model.new()
@@ -82,11 +86,15 @@ func advance(minutes: int) -> Array[String]:
 	for index in range(firms.size()):
 		if not firms[index].policy.is_empty(): Rivals.play(self,index)
 	var world: Dictionary=events(class_seed,step)
+	if not outside.is_empty():
+		world.demand_percent=roundi(world.demand_percent*int(outside.get("demand_percent",100))/100.0)
+		for supplier in outside.get("late",[]):
+			if not supplier in world.late: world.late.append(supplier)
 	if not world.late.is_empty():
 		for firm in firms: delay(firm.model,world.late)
 	var asked: int=roundi(demand*world.demand_percent/100.0)
 	var pull: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),recent_rate(firm.model)))
-	var by_market: Array[int]=share(asked,MARKETS.map(func(m): return float(m.weight)))
+	var by_market: Array[int]=share(asked,outside.get("weights",MARKETS.map(func(m): return float(m.weight))))
 	var won: Array=firms.map(func(_firm): return [])
 	var markets: Array=[]
 	for m in range(MARKETS.size()):

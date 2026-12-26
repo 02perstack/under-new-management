@@ -229,6 +229,7 @@
     "market_screen_tests.gd",
     "market_session_tests.gd",
     "market_tests.gd",
+    "market_year_tests.gd",
     "material_lot_tests.gd",
     "material_plan_tests.gd",
     "measured_floor_tests.gd",
@@ -2147,6 +2148,10 @@
     },
     "market_plan_tests.gd": {
       "pattern": "PASS: market plan",
+      "count": 1
+    },
+    "market_year_tests.gd": {
+      "pattern": "PASS: ACC-5845 ACC-5846 market year \\d+ checks",
       "count": 1
     }
   }

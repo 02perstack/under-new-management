@@ -14,9 +14,14 @@ static func play(market, index: int) -> void:
 	var firm: Dictionary=market.firms[index]
 	if firm.decisions.has(market.step): return
 	var wanted: Dictionary=decide(firm.policy,firm.model,market.report,index)
+	var cut: int=int(market.outside.get("cut",{}).get(firm.policy,0))
+	wanted.price-=cut
 	# Refused (for example no cash, or the machine is busy): ask again with the spending left out.
 	var refusal: String=market.submit(index,market.step,wanted)
-	if not refusal.is_empty(): market.submit(index,market.step,decide(firm.policy,firm.model,market.report,index,refusal))
+	if refusal.is_empty(): return
+	wanted=decide(firm.policy,firm.model,market.report,index,refusal)
+	wanted.price-=cut
+	market.submit(index,market.step,wanted)
 
 static func decide(policy: String, model, public: Dictionary, index: int, refusal: String="") -> Dictionary:
 	var rule: Dictionary=POLICIES[policy]

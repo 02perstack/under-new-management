@@ -69,6 +69,19 @@ static func parts(heading: String, split: Array):
 	for i in split.size(): chart.legend.append([i,1,"%s %s (%s)" % [split[i][0],L.duration(int(split[i][1])),percent(float(split[i][1])/maxi(1,total))]])
 	return chart
 
+## How one total of orders splits between firms: [name, count].
+static func shares(heading: String, split: Array):
+	var total: int=split.reduce(func(sum,part): return sum+int(part[1]),0)
+	var chart=new("parts",heading,{"parts":split,"total":total})
+	for i in split.size(): chart.legend.append([i,1,"%s %s" % [split[i][0],percent(float(split[i][1])/maxi(1,total))]])
+	return chart
+
+## Money over time, one line a firm. `rows` are {"label","values"}, one amount per name.
+static func cash(heading: String, names: Array, rows: Array):
+	var chart=new("cash",heading,{"rows":rows})
+	for i in names.size(): chart.legend.append([i,i,names[i]+" "+L.money(roundi(rows.back().values[i]))])
+	return chart
+
 ## Who can do what: `rows` are {"name","cells"}, `counts` how many can do each column, `least` how many are wanted.
 static func matrix(heading: String, columns: Array, rows: Array, counts: Array, least: int):
 	var chart=new("matrix",heading,{"columns":columns,"rows":rows,"counts":counts,"least":least})
@@ -240,6 +253,7 @@ func _draw() -> void:
 	match kind:
 		"trend","control": draw_shifts()
 		"readings": draw_readings()
+		"cash": draw_cash()
 		"plot": draw_plot()
 		"spans": draw_spans()
 		"parts": draw_parts()
@@ -288,6 +302,26 @@ func draw_shifts() -> void:
 			if i>0 and rows[i-1].values[s]!=null: draw_line(spot.call(i-1,rows[i-1].values[s]),at,INKS[s],2.0,true)
 			mark(s,at,INKS[s])
 			remember(at,percent(rows[i].values[s]))
+
+func draw_cash() -> void:
+	var every: Array=[]
+	for row in data.rows: every+=row.values
+	var steps: Array=scale_marks(every.min(),maxf(every.max(),every.min()+1.0))
+	var left: float=steps.reduce(func(most,at): return maxf(most,text_width(L.money(roundi(at)))),0.0)+14.0
+	var area:=Rect2(left,top()+line_height()*0.4,size.x-left-words,size.y-top()-line_height()*1.8)
+	var high=func(value: float) -> float: return area.end.y-area.size.y*(value-steps[0])/(steps.back()-steps[0])
+	for at in steps:
+		draw_line(Vector2(area.position.x,high.call(at)),Vector2(area.end.x,high.call(at)),GRID,1.0)
+		write(L.money(roundi(at)),Vector2(0.0,high.call(at)+words*0.35),left-8.0,HORIZONTAL_ALIGNMENT_RIGHT,UiTheme.MUTED)
+	var slot: float=area.size.x/data.rows.size()
+	for i in data.rows.size():
+		write(data.rows[i].label,Vector2(area.position.x+slot*i,area.end.y+line_height()*0.95),slot,HORIZONTAL_ALIGNMENT_CENTER,UiTheme.MUTED)
+	for s in legend.size():
+		for i in data.rows.size():
+			var at:=Vector2(area.position.x+slot*(i+0.5),high.call(data.rows[i].values[s]))
+			if i>0: draw_line(Vector2(at.x-slot,high.call(data.rows[i-1].values[s])),at,INKS[s],2.0,true)
+			mark(s,at,INKS[s])
+			remember(at,L.money(roundi(data.rows[i].values[s])))
 
 func draw_readings() -> void:
 	var values: Array=data.values

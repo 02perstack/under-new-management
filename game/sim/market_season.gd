@@ -1,0 +1,158 @@
+extends RefCounted
+## G-175: a market year in four quarters. Each quarter opens with one event that hits every firm and three answers for
+## the player; the quarter then runs shift by shift like any round. An answer only uses decisions a round already has:
+## price, supplier, fixture, upgrade, extra stock and customer markets, plus the supplier's agreed price.
+##
+## market.season = {done, year_cash, history, steel_until, contract_until} and, while a quarter runs,
+## {event, answer, choices, left, before, profit, orders, asked, markets}. A quarter number counts from 0.
+## market.outside holds what the event does to every firm; Market.advance reads it.
+
+const Market=preload("res://game/sim/market.gd")
+const Round=preload("res://game/sim/market_round.gd")
+const Standings=preload("res://game/sim/market_standings.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const Ledger=preload("res://game/sim/ledger.gd")
+const Draws=preload("res://game/sim/draws.gd")
+
+const QUARTERS=4
+## More events than quarters, taken in turn: no event comes twice within a year.
+const EVENTS=["cutter","steel","strike","rush","slack"]
+const OUTSIDE={"cutter":{"cut":{"price cutter":100}},"steel":{},"strike":{"late":["Standard"]},"rush":{"demand_percent":120,"weights":[2,3]},"slack":{"demand_percent":75}}
+const PRICE_STEP=60
+const STEEL_PERCENT=125
+const CONTRACT_FEE=2500
+const EXTRA_LOTS=6
+
+static func quarter(market) -> int: return int(market.season.get("done",0))
+
+static func running(market) -> bool: return int(market.season.get("left",0))>0
+
+## The event of the quarter that runs or comes next. Class number 0 keeps the written order.
+static func event(market) -> String:
+	var order: Array=EVENTS.duplicate()
+	if market.class_seed!=0: order.sort_custom(func(a,b): return Draws.unit(market.class_seed,"market quarter",a,0)<Draws.unit(market.class_seed,"market quarter",b,0))
+	return order[quarter(market)%order.size()]
+
+## The machine an upgrade answer would improve: the least improved one, Assembly first. -1: all at their best.
+static func weakest(model) -> int:
+	var best: int=-1
+	for index in range(model.s.stations.size()):
+		var station: Dictionary=model.s.stations[index]
+		if model.station_level(station)>=3: continue
+		if best<0 or rank(model,station)<rank(model,model.s.stations[best]): best=index
+	return best
+
+static func rank(model, station: Dictionary) -> int: return model.station_level(station)*2+int(station.kind!=Model.ASSEMBLY)
+
+## Three answers, each {id, price, quality_spend, capacity_change, markets, supplier, extra_lots, fee} or with `off`: why not now.
+static func answers(market, index: int=0) -> Array:
+	var firm: Dictionary=market.firms[index]
+	var model=firm.model
+	var make=func(id: String, change: Dictionary={}) -> Dictionary:
+		return {"id":id,"price":int(firm.price),"quality_spend":0,"capacity_change":[],"markets":firm.markets.duplicate(),"supplier":0,"extra_lots":0,"fee":0}.merged(change,true)
+	var dearer: Dictionary=make.call("raise",{"price":mini(Market.MAX_PRICE,int(firm.price)+PRICE_STEP)})
+	var cheaper: Dictionary=make.call("lower",{"price":maxi(100,int(firm.price)-PRICE_STEP)})
+	var machine: int=weakest(model)
+	var upgrade: Dictionary=make.call("upgrade",{"capacity_change":[{"action":"upgrade","station":machine}]})
+	if machine<0: upgrade.off="Every machine is at its best already."
+	match event(market):
+		"steel": return [dearer,make.call("keep"),make.call("sign",{"fee":CONTRACT_FEE})]
+		"cutter":
+			var fixture: Dictionary=make.call("fixture",{"quality_spend":Model.FIXTURE_COST})
+			if not model.s.stations.any(func(station): return station.kind==Model.ASSEMBLY and not station.get("fixture",false)): fixture.off="Every Assembly station already has a fit fixture, or there is none."
+			return [cheaper,fixture,make.call("urgent",{"markets":[1]})]
+		"strike": return [make.call("express",{"supplier":1}),make.call("stock",{"extra_lots":EXTRA_LOTS}),make.call("wait")]
+		"rush": return [make.call("urgent",{"markets":[1]}),upgrade,dearer]
+	return [cheaper,make.call("keep"),upgrade]
+
+static func buys(choices: Dictionary) -> bool:
+	return int(choices.quality_spend)>0 or not choices.capacity_change.is_empty() or int(choices.get("extra_lots",0))>0
+
+## Why this answer cannot be taken now, or "". A firm without cash can still take every answer that buys nothing.
+static func problem(market, choices: Dictionary, index: int=0) -> String:
+	if choices.has("off"): return choices.off
+	if int(choices.fee)>float(market.firms[index].model.s.cash): return "Insufficient cash for this contract. Choose another answer."
+	return Round.problem(market,index,choices) if buys(choices) else ""
+
+## Opens the next quarter with one of its answers. Returns why it could not, with nothing changed.
+static func begin(market, pick: int, index: int=0) -> String:
+	if running(market): return "This quarter is still running."
+	var choices: Dictionary=answers(market,index)[pick]
+	var refusal: String=problem(market,choices,index)
+	if not refusal.is_empty(): return refusal
+	var season: Dictionary=market.season
+	var now: int=quarter(market)
+	if now%QUARTERS==0 or not season.has("history"):
+		season.history=[]
+		season.year_cash=market.firms.map(func(firm): return float(firm.model.s.cash))
+	season.event=event(market)
+	if season.event=="steel": season.steel_until=now-now%QUARTERS+QUARTERS
+	market.outside=OUTSIDE[season.event].duplicate(true)
+	season.merge({"answer":pick,"choices":choices,"left":Round.QUARTER_SHIFTS,"before":Round.totals(market),"asked":0,"markets":market.firms[index].markets.duplicate(),
+		"profit":market.firms.map(func(firm): return Standings.profit(firm.model)),"orders":market.firms.map(func(_firm): return 0)},true)
+	if choices.id=="sign":
+		season.contract_until=now+QUARTERS
+		var model=market.firms[index].model
+		Ledger.move(model,choices.fee,"materials","cash","supply_contract","market:%d" % now)
+		model.s.finance.expenses+=choices.fee
+	terms(market,index)
+	return ""
+
+## Purchases happen in the quarter's first shift only, also when the quarter was stopped and goes on later.
+static func fresh(market) -> bool: return int(market.season.left)==Round.QUARTER_SHIFTS and buys(market.season.choices)
+
+## What Standard asks each firm for steel this quarter.
+static func terms(market, index: int=0) -> void:
+	var now: int=quarter(market)
+	for i in range(market.firms.size()):
+		var model=market.firms[i].model
+		var agreed: Dictionary=model.s.supply.get("agreements",{})
+		var signed: bool=i==index and now<int(market.season.get("contract_until",0))
+		if not signed and now<int(market.season.get("steel_until",0)):
+			agreed[Model.SUPPLIERS[0].name]={"percent":STEEL_PERCENT,"lead":Model.SUPPLIERS[0].lead,"min_lots":0,"from":int(model.s.minute),"period":0,"lots":0}
+		else: agreed.erase(Model.SUPPLIERS[0].name)
+		if agreed.is_empty(): model.s.supply.erase("agreements")
+		else: model.s.supply.agreements=agreed
+
+## After every shift of the market, whoever ran it. The last shift of the quarter closes it.
+static func count(market, index: int=0) -> void:
+	if not running(market): return
+	var season: Dictionary=market.season
+	season.asked+=Round.count(market,season.orders)
+	season.left-=1
+	if season.left>0: return
+	var result: Dictionary=Round.result(market,season.before,season.orders,season.asked,Round.QUARTER_SHIFTS)
+	for i in range(result.firms.size()):
+		result.firms[i].profit=Standings.profit(market.firms[i].model)-season.profit[i]
+		result.firms[i].price=market.firms[i].price
+	season.history.append({"quarter":quarter(market),"event":season.event,"answer":season.choices.id,"firms":result.firms})
+	market.firms[index].markets=season.markets # serving one market was this quarter's answer, not a habit
+	season.done=quarter(market)+1
+	for key in ["event","answer","choices","left","before","profit","orders","asked","markets"]: season.erase(key)
+	market.outside={}
+	terms(market,index)
+
+## The one thing worth asking about the last quarter, from its own figures: {about, ...}. {} before the first quarter ends.
+static func lesson(market, index: int=0) -> Dictionary:
+	var history: Array=market.season.get("history",[])
+	if history.is_empty(): return {}
+	var firms: Array=history.back().firms
+	var everyone: Array=range(firms.size())
+	var top=func(field: String) -> int: return everyone.reduce(func(best,i): return i if float(firms[i][field] if firms[i][field]!=null else 0.0)>float(firms[best][field] if firms[best][field]!=null else 0.0) else best,0)
+	var each=func(i: int) -> float: return (firms[i].revenue-firms[i].cost)/maxf(1.0,firms[i].sales)
+	var richest: int=top.call("profit")
+	var busiest: int=top.call("sales")
+	if firms[richest].sales<firms[busiest].sales and each.call(richest)>each.call(busiest):
+		return {"about":"margin","best":richest,"other":busiest,"best_each":each.call(richest),"other_each":each.call(busiest)}
+	var punctual: int=top.call("on_time")
+	if punctual!=index and firms[index].on_time!=null and firms[punctual].on_time-firms[index].on_time>=0.1 and firms[index].orders<firms[punctual].orders:
+		return {"about":"late","best":punctual,"best_rate":firms[punctual].on_time,"rate":firms[index].on_time}
+	var winner: int=top.call("orders")
+	return {"about":"orders","best":winner,"orders":firms[winner].orders,"price":firms[winner].price,"on_time":firms[winner].on_time}
+
+## The firms by the cash they added in the year so far, best first.
+static func year_table(market) -> Array:
+	var start: Array=market.season.get("year_cash",[])
+	var rows: Array=range(start.size()).map(func(i): return {"firm":i,"gain":float(market.season.history.back().firms[i].cash)-start[i]})
+	rows.sort_custom(func(a,b): return a.gain>b.gain if a.gain!=b.gain else a.firm<b.firm)
+	return rows

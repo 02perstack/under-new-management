@@ -1,0 +1,248 @@
+extends RefCounted
+## G-170, G-175: the market's front page. A year is four quarters; each opens with one event and three answers, on the
+## rivals' faces, a share bar and a cash line instead of tables. The rules live in game/sim/market_season.gd. Every figure
+## and the player's own decisions stay one press away on market_panel.gd, the class number on the settings page here.
+
+const Panel=preload("res://game/ui/market_panel.gd")
+const Season=preload("res://game/sim/market_season.gd")
+const Market=preload("res://game/sim/market.gd")
+const Round=preload("res://game/sim/market_round.gd")
+const Standings=preload("res://game/sim/market_standings.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const L=preload("res://game/ui/localization.gd")
+
+const STUDENT=0
+## The people behind the four firms; the game draws a face from a name and a department.
+const FACES=[{"name":"Alex Reed","department":"office"},{"name":"Rita Cole","department":"logistics"},{"name":"Henry Voss","department":"quality"},{"name":"Nora Lind","department":"assembly"}]
+const EVENTS={
+	"cutter":["Price cutter starts a sale","Its price drops by about %s for this quarter, and buyers compare."],
+	"steel":["Steel gets dearer","Your supplier Standard asks %d%% more until the year ends. Your rivals pay it too."],
+	"strike":["The drivers are on strike","Everything from Standard arrives almost two hours late this quarter."],
+	"rush":["Everybody needs it now","This quarter brings a fifth more orders, and most of them are urgent."],
+	"slack":["A quiet quarter","Customers order a quarter less than usual."]}
+
+static func open(shell, notice: String="", restart: bool=false, class_seed: int=0) -> void:
+	var market=Panel.ready_market(shell,restart,class_seed,func(): open(shell))
+	if market==null: return
+	var store=shell.get_meta("market_store")
+	var busy: bool=shell.has_meta("market_busy")
+	var running: bool=Season.running(market)
+	var now: int=Season.quarter(market)
+	var note: Array[String]=Panel.damage(store)
+	note.append(L.f("Year %d · quarter %d of %d",[now/Season.QUARTERS+1,now%Season.QUARTERS+1,Season.QUARTERS]))
+	if not store.save_problem.is_empty(): note.append(L.t("This market could not be saved on this computer. You can keep playing, but closing the game loses it."))
+	shell.show_page("market_year",L.t("Market"),"\n".join(note))
+	shell.page_scroll["market_year"]=0 # a new quarter starts at its result
+	if running: shell.page_focus["market_year"]=[-1,1] # Stop, or play on
+	else: shell.page_focus.erase("market_year")
+	var said: Label=Panel.label(shell,L.dynamic(notice),shell.page_bar)
+	said.name="Said"
+	said.visible=not notice.is_empty()
+	if now>0 and not running: result_card(shell,market)
+	shell.menu_box.add_child(faces(shell,market))
+	var halves=HBoxContainer.new()
+	halves.name="Halves"
+	halves.add_theme_constant_override("separation",14)
+	if now>0 or market.report.has("firms"): halves.add_child(charts(market))
+	shell.menu_box.add_child(halves)
+	var group=ButtonGroup.new()
+	halves.add_child(event_card(shell,market,group,busy))
+	if busy:
+		var stop: Button=shell.add_action(L.t("Stop the round after this shift"),func(): shell.set_meta("market_stop",true),false,shell.page_bar)
+		stop.pressed.connect(func(): stop.disabled=true)
+	elif running:
+		shell.add_action(L.f("Play the rest of the quarter (%d shifts)",int(market.season.left)),func(): play(shell,market),false,shell.page_bar).theme_type_variation="AccentButton"
+	else:
+		shell.add_action(L.t("Play the quarter"),func():
+			var chosen=group.get_pressed_button()
+			var refusal: String="Choose one of the three answers first." if chosen==null else Season.begin(market,int(chosen.get_meta("answer")))
+			if refusal.is_empty(): play(shell,market)
+			else:
+				said.text=L.dynamic(refusal)
+				said.show()
+				shell.update_menu_layout(),false,shell.page_bar).theme_type_variation="AccentButton"
+	shell.add_action(L.t("All figures and your own decisions"),func(): Panel.open(shell))
+	shell.add_action(L.t("Market settings"),func(): settings(shell),busy)
+
+static func play(shell, market) -> void:
+	var season: Dictionary=market.season
+	var choices: Dictionary=season.choices.duplicate(true)
+	if int(season.left)<Round.QUARTER_SHIFTS: # stopped halfway: what was changed meanwhile stands
+		choices.price=int(market.firms[STUDENT].price)
+		choices.markets=market.firms[STUDENT].markets
+	Panel.play_round(shell,market,choices,int(season.left),Season.fresh(market))
+
+## Four people with their price. The one who earned most last quarter smiles.
+static func faces(shell, market) -> Control:
+	var row=GridContainer.new()
+	row.name="Faces"
+	row.columns=4
+	row.add_theme_constant_override("h_separation",10)
+	var history: Array=market.season.get("history",[])
+	var earned: Array=history.back().firms.map(func(firm): return firm.profit) if not history.is_empty() else []
+	for i in range(market.firms.size()):
+		var card=PanelContainer.new()
+		card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		card.add_theme_stylebox_override("panel",UiTheme.panel_style(UiTheme.BUTTER_TINT if i==STUDENT else Color.WHITE,12,PageChart.INKS[i],2,0))
+		var lines=VBoxContainer.new()
+		lines.add_theme_constant_override("separation",0)
+		card.add_child(lines)
+		var portrait=preload("res://game/ui/floor_hud.gd").CrewPortrait.new()
+		var person: Dictionary=FACES[i].duplicate()
+		if not earned.is_empty(): person.wellbeing={"morale":85 if earned[i]==earned.max() else (45 if earned[i]==earned.min() else 65)}
+		portrait.present(person)
+		portrait.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+		lines.add_child(portrait)
+		say(lines,L.t(Panel.NAMES[i]),true)
+		say(lines,L.f("Price %s",Panel.money(market.firms[i].price)))
+		if not earned.is_empty(): say(lines,L.f("Earned %s",Panel.money(earned[i])))
+		row.add_child(card)
+	return row
+
+static func say(into: Container, text: String, strong: bool=false, centre: bool=true) -> Label:
+	var line=Label.new()
+	line.text=text
+	line.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if centre: line.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	if strong: line.add_theme_font_override("font",UiTheme.heading_font())
+	into.add_child(line)
+	return line
+
+static func card(into_name: String, fill: Color=Color.WHITE) -> Array:
+	var frame=PanelContainer.new()
+	frame.name=into_name
+	frame.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	frame.add_theme_stylebox_override("panel",UiTheme.panel_style(fill,12,UiTheme.INK,2,0))
+	var lines=VBoxContainer.new()
+	lines.add_theme_constant_override("separation",6)
+	frame.add_child(lines)
+	return [frame,lines]
+
+static func charts(market) -> Control:
+	var column=VBoxContainer.new()
+	column.name="Charts"
+	column.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation",8)
+	var names: Array=Panel.NAMES.map(func(firm): return L.t(firm))
+	var history: Array=market.season.get("history",[])
+	var orders: Array=(history.back().firms if not history.is_empty() else market.report.firms).map(func(firm): return int(firm.orders))
+	if orders.max()>0: column.add_child(PageChart.shares(L.t("Share of orders"),range(4).map(func(i): return [names[i],orders[i]])))
+	if not history.is_empty():
+		var rows: Array=[{"label":L.t("Year start"),"values":market.season.year_cash}]
+		for entry in history: rows.append({"label":L.f("Quarter %d",int(entry.quarter)%Season.QUARTERS+1),"values":entry.firms.map(func(firm): return float(firm.cash))})
+		column.add_child(PageChart.cash(L.t("Cash, by quarter"),names,rows))
+	return column
+
+static func event_card(shell, market, group: ButtonGroup, busy: bool) -> Control:
+	var parts: Array=card("Event",UiTheme.BUTTER_TINT)
+	var lines: VBoxContainer=parts[1]
+	var id: String=Season.event(market)
+	var about: String=EVENTS[id][1]
+	say(lines,L.t(EVENTS[id][0]),true,false)
+	say(lines,L.f(about,Panel.money(Season.OUTSIDE.cutter.cut["price cutter"])) if id=="cutter" else (L.f(about,Season.STEEL_PERCENT-100) if id=="steel" else L.t(about)),false,false)
+	if Season.running(market):
+		say(lines,L.f("Your answer: %s",answer_text(market,market.season.choices)[0]),true,false)
+		if not busy: say(lines,L.f("Shifts played in this quarter: %d of %d.",[Round.QUARTER_SHIFTS-int(market.season.left),Round.QUARTER_SHIFTS]),false,false)
+		return parts[0]
+	var answers: Array=Season.answers(market)
+	for i in range(answers.size()):
+		var words: Array=answer_text(market,answers[i])
+		var refusal: String=Season.problem(market,answers[i])
+		var option=CheckBox.new() # in a group these are radio buttons
+		option.button_group=group
+		option.set_meta("answer",i)
+		option.text=words[0]
+		option.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		option.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+		option.disabled=not refusal.is_empty()
+		var why: String=words[1] if refusal.is_empty() else L.dynamic(refusal)
+		UiTheme.set_accessible(option,words[0],why)
+		lines.add_child(option)
+		var indent=MarginContainer.new()
+		indent.add_theme_constant_override("margin_left",30)
+		lines.add_child(indent)
+		say(indent,why,false,false)
+	return parts[0]
+
+## [what the answer does, what it is likely to bring]
+static func answer_text(market, choices: Dictionary) -> Array:
+	var price: String=Panel.money(choices.price)
+	var machine: Array=[]
+	if not choices.capacity_change.is_empty() and int(choices.capacity_change[0].station)>=0:
+		var model=market.firms[STUDENT].model
+		var station: Dictionary=model.s.stations[int(choices.capacity_change[0].station)]
+		machine=[L.dynamic(model.station_name(station)),Panel.money(model.equipment_upgrade_cost(station))]
+	match choices.id:
+		"raise": return [L.f("Raise your price to %s",price),L.t("You earn more on each order. Some buyers go elsewhere.")]
+		"lower": return [L.f("Lower your price to %s",price),L.t("More buyers choose you, and you earn less on each order.")]
+		"keep": return [L.f("Keep %s and change nothing",price),L.t("Nobody leaves because of your price. You carry the quarter yourself.")]
+		"sign": return [L.f("Sign for a year at today’s steel price: %s now",Panel.money(choices.fee)),L.t("No rise for four quarters. It pays if enough of the year is left.")]
+		"fixture": return [L.f("Keep %s and fit a fixture at Assembly: %s",[price,Panel.money(Model.FIXTURE_COST)]),L.t("Fewer parts fail inspection. Buyers look at quality as well as price.")]
+		"urgent": return [L.t("Serve only the urgent buyers this quarter"),L.t("They pay 20% more and want it sooner. The other orders go to your rivals.")]
+		"express": return [L.t("Buy from Express this quarter"),L.t("The steel comes on time and costs 25% more.")]
+		"stock": return [L.f("Fill the shelf today: %d extra lots, %s",[choices.extra_lots,Panel.money(int(choices.extra_lots)*market.firms[STUDENT].model.material_quote(0,0))]),L.t("A reserve keeps the machines fed while trucks are late. It ties up cash.")]
+		"wait": return [L.t("Wait for Standard"),L.t("It costs nothing extra. Orders may run late, and a late order pays less.")]
+	if machine.is_empty(): return [L.t("Upgrade a machine"),""]
+	return [L.f("Upgrade a machine: %s, %s",machine),L.t("It works faster from now on, in every later quarter too.")]
+
+## The last quarter's question; the answer waits behind a button. After the fourth quarter also how the year ended.
+static func result_card(shell, market) -> void:
+	var parts: Array=card("Result")
+	var lines: VBoxContainer=parts[1]
+	var done: int=Season.quarter(market)
+	var history: Array=market.season.get("history",[])
+	if done%Season.QUARTERS==0:
+		var table: Array=Season.year_table(market)
+		var place: int=range(table.size()).filter(func(i): return table[i].firm==STUDENT)[0]
+		say(lines,L.f("Year %d is over. You are number %d of %d.",[done/Season.QUARTERS,place+1,table.size()]),true,false)
+		say(lines,L.f("Cash added this year: %s.",", ".join(table.map(func(row): return "%s %s" % [L.t(Panel.NAMES[row.firm]),Panel.money(row.gain)]))),false,false)
+	if history.is_empty(): return
+	var mine: Dictionary=history.back().firms[STUDENT]
+	say(lines,L.f("Last quarter you won %d orders, delivered %d and earned %s.",[mine.orders,mine.sales,Panel.money(mine.profit)]),false,false)
+	var words: Array=lesson_text(Season.lesson(market))
+	say(lines,words[0],true,false)
+	var answer: Label=say(lines,words[1],false,false)
+	answer.name="Answer"
+	answer.hide()
+	var show_it=Button.new()
+	show_it.text=L.t("Show the answer")
+	show_it.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	show_it.pressed.connect(func():
+		answer.show()
+		show_it.hide()
+		var next=lines.get_parent().get_parent().find_child("Event",true,false)
+		var first: Array=next.find_children("*","CheckBox",true,false).filter(func(option): return not option.disabled) if next!=null else []
+		if not first.is_empty(): first[0].grab_focus()
+		shell.update_menu_layout())
+	lines.add_child(show_it)
+	shell.menu_box.add_child(parts[0])
+
+static func lesson_text(lesson: Dictionary) -> Array:
+	var best: String=L.t(Panel.NAMES[lesson.best])
+	match lesson.about:
+		"margin": return [L.f("%s delivered fewer orders than %s and earned the most. Why?",[best,L.t(Panel.NAMES[lesson.other])]),
+			L.f("Each order left it %s after material and direct work, against %s. What an order leaves counts for more than how many there are.",[Panel.money(lesson.best_each),Panel.money(lesson.other_each)])]
+		"late": return [L.f("%s won more orders than you. Price is not the whole reason. What else?",best),
+			L.f("It delivered %s of its orders on time and you %s. Buyers remember the last three weeks, and a late order pays less.",[Panel.percent(lesson.best_rate),Panel.percent(lesson.rate)])]
+	return [L.f("%s won the most orders. What did buyers see?",best),
+		L.f("They compare three things: price (%s), quality at inspection, and orders on time (%s). A gain in one can pay for a loss in another.",[Panel.money(lesson.price),Panel.percent(lesson.on_time)])]
+
+## The class number and the trainer's measures, away from the player's choices (G-170).
+static func settings(shell) -> void:
+	var market=shell.get_meta("market")
+	shell.show_page("market_settings",L.t("Market settings"),L.t("For a class: with the same number every player gets the same events in the same order."))
+	Panel.label(shell,L.t("Class number for the next market (0: the usual order, no demand swings or late suppliers)"))
+	var field=LineEdit.new()
+	field.accessibility_name=L.t("Class number")
+	field.text=str(market.class_seed)
+	shell.menu_box.add_child(field)
+	shell.add_action(L.t("Start a new market with this number"),func():
+		var asked: Variant=L.typed_whole(field.text)
+		var wanted: int=0 if asked==null else asked
+		if market.step==0: open(shell,"",true,wanted)
+		else: Panel.start_over(shell,wanted,func(): open(shell,"",true,wanted)))
+	Panel.label(shell,L.t("Rank the four firms by one measure:"))
+	for measure in Standings.MEASURES:
+		shell.add_action(L.t(Panel.MEASURE_NAMES[measure]),func(): Panel.standings(shell,measure),market.step==0)
