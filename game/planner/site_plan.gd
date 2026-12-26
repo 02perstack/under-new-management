@@ -54,6 +54,7 @@ var ghost_problem: Callable
 var warnings: Array=[]
 var geometry=FloorGeometry.new()
 var walls=WallView.new()
+var plates: Array[Rect2]=[]
 
 class Tile extends Button:
 	## Only the diamond answers to the mouse; the corners of the rectangle belong to the neighbours.
@@ -229,11 +230,14 @@ func block(cell: Vector2, height: float, share: float, face: Color, top: Color) 
 	draw_colored_polygon(PackedVector2Array([at+Vector2(0,-side.y)+up,at+Vector2(side.x,0)+up,at+Vector2(0,side.y)+up,at+Vector2(-side.x,0)+up]),top)
 
 ## A name on a small plate, centred on a point.
-func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM) -> void:
+## A name gives way to the names already drawn; the machine under the pointer or picked is named first.
+func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM, gives_way: bool=false) -> void:
 	var font: Font=get_theme_default_font()
 	var size: int=roundi(get_theme_default_font_size()*0.8)
 	var wide: float=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
 	var box=Rect2(at-Vector2(wide/2.0+5.0,size*0.7),Vector2(wide+10.0,size*1.35))
+	if gives_way and plates.any(func(other): return other.grow(-1.0).intersects(box)): return
+	plates.append(box)
 	draw_style_box(UiTheme.panel_style(fill,4,Color.TRANSPARENT,1,0),box)
 	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 
@@ -313,14 +317,20 @@ func draw_items() -> void:
 				CrewLook.draw_worker(self,iso(cell),zoom,entry[3],null)
 
 func draw_names() -> void:
-	for index in items(draft,"stations").size():
+	plates.clear()
+	plate(iso(receiving_cell()),L.t("Entry"))
+	plate(iso(dispatch_cell()),L.t("Exit"))
+	var order: Array=range(items(draft,"stations").size())
+	var under: Array=[]
+	for index in get_child_count():
+		if get_child(index).is_hovered(): under=standing(draft,Vector2i(index%columns,int(index/float(columns))))
+	var first=func(index): return ["stations",index] in [picked,under]
+	for index in order.filter(first)+order.filter(func(index): return not first.call(index)):
 		var item: Dictionary=draft.stations[index]
 		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
 		var words: String=station_name(item)
 		if layer=="machines" and notes.has(index): words+=" · "+notes[index]
-		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if not frames.is_empty() and index in frames[int(minute)].busy else UiTheme.CREAM)
-	plate(iso(receiving_cell()),L.t("Entry"))
-	plate(iso(dispatch_cell()),L.t("Exit"))
+		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if not frames.is_empty() and index in frames[int(minute)].busy else UiTheme.CREAM,true)
 	if picked.size()==2 and picked[0]=="workers" and picked[1]<items(draft,"workers").size():
 		plate(iso(corner(draft.workers[picked[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[picked[1]].get("name","")))
 	if floor_or_wall(marked): diamond(marked,Color("f4bb61",0.35),Color("c9503c"),4.0)

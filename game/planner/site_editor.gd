@@ -26,6 +26,7 @@ const SitePlan=preload("res://game/planner/site_plan.gd")
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const TestPanel=preload("res://game/planner/layout_trial_panel.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
+const Challenges=preload("res://game/sim/layout_challenges.gd")
 const Checks=preload("res://game/sim/scenario_preflight.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
@@ -2556,6 +2557,13 @@ func show_details(draft: Dictionary) -> void:
 	Nodes.clear_children(details)
 	if grid.picked.is_empty() or grid.picked[1]>=SitePlan.items(draft,grid.picked[0]).size():
 		grid.picked=[]
+		var challenge: Dictionary=Challenges.of(draft)
+		if not challenge.is_empty():
+			var task=Label.new()
+			task.name="Challenge"
+			task.text=L.t(challenge.name)+"\n"+Challenges.task(challenge)
+			task.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			details.add_child(task)
 		if brush_key()=="pick" and show_problems(draft): return
 		var hint=Label.new()
 		hint.text="Click a tile to place it. R turns it, the right button lets go."

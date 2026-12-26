@@ -19,6 +19,7 @@ const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
 const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const LayoutStart=preload("res://game/planner/layout_start_dialog.gd")
 const Session=preload("res://game/sim/workshop_session.gd")
 
 var main
@@ -1024,8 +1025,11 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		var fresh=Button.new()
 		fresh.name="NewPlan"
 		fresh.text="New plan"
-		fresh.tooltip_text="Starts again from the first workshop. Undo edit brings this plan back."
-		fresh.pressed.connect(func(): editor.open_plan(start_plan))
+		fresh.tooltip_text="Choose a floor to start from, or a challenge."
+		fresh.pressed.connect(func():
+			var start=LayoutStart.new(editor,start_plan)
+			dialog.add_child(start)
+			start.popup_centered())
 		files.add_child(fresh)
 	files.add_theme_constant_override("separation",12)
 	var opener=main.get_viewport().gui_get_focus_owner()
