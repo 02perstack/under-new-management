@@ -289,7 +289,24 @@ func run() -> void:
 	ma3.queue_free()
 	for frame in 2: await process_frame
 	await floor_tasks(game)
+	# A long question and a long answer wrap in a small window; neither pushes the page past its right edge.
 	L.select_locale("es")
+	var before: Vector2i=root.size
+	root.size=Vector2i(960,600)
+	for frame in 4: await process_frame
+	for id in ["op1-daily-meetings","op4-andon-escalation"]:
+		var narrow: AcceptDialog=Player.open(game,id)
+		for page_tab in ["scenario_s1","scenario_s2","scenario_s3"]:
+			find(narrow,page_tab).pressed.emit()
+			for frame in 6: await process_frame
+			var sheet: ScrollContainer=narrow.find_children("*","ScrollContainer",true,false)[0]
+			check(sheet.get_child(0).size.x<=sheet.size.x+1.0,"%s %s fits a small window: %d in %d" % [id,page_tab,sheet.get_child(0).size.x,sheet.size.x])
+			for asked in sheet.find_children("*","Label",true,false).filter(func(l): return l.is_visible_in_tree() and l.text.length()>40):
+				check(asked.size.x>=200,"%s %s: no text squeezed into a strip: %s" % [id,page_tab,asked.text.left(40)])
+		narrow.queue_free()
+		await process_frame
+	root.size=before
+	for frame in 4: await process_frame
 	var es: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
 	text=" ".join(es.find_children("*","Label",true,false).map(func(l): return l.text))

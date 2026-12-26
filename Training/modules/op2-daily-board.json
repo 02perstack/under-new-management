@@ -617,7 +617,13 @@
 							"es": "¿Podría alguien de otro equipo contarlo igual?"
 						}
 					}
-				]
+				],
+				"same_answer": {
+					"red": {
+						"en": "A bad number helps only if somebody acts on it, whatever it counts. So every column gets a name and a day.",
+						"es": "Un número malo solo sirve si alguien hace algo, cuente lo que cuente. Por eso cada columna lleva un nombre y un día."
+					}
+				}
 			}
 		},
 		{
@@ -658,8 +664,8 @@
 						"id": "show",
 						"level": 2,
 						"label": {
-							"en": "We leave it as it is, put a name and a day beside the third red one, and someone from the team explains the board to the visitors",
-							"es": "Lo dejamos como está, ponemos un nombre y un día en la tercera roja y alguien del equipo explica el tablero a la visita"
+							"en": "It stays. The third red one gets a name and a day, and the team explains the board",
+							"es": "Se queda. La tercera roja recibe un nombre y un día, y el equipo explica el tablero"
 						},
 						"why": {
 							"en": "A visitor who sees three problems, each with a name and a day, sees a plant that knows itself. And the team learns that honest numbers are wanted.",
