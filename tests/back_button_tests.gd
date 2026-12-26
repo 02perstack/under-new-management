@@ -38,8 +38,9 @@ func panel_checks(window: Vector2i) -> void:
 		for other in panels.values(): other.hide()
 		panel.show()
 		await settle(3)
-		var back: Button=panel.get_node_or_null("BackFrame/"+String(panel.get_node("BackFrame").get_child(-1).name)) if panel.has_node("BackFrame") else null
-		check(back!=null and back.has_meta("pinned_back"),"%s panel has a pinned Back at %s" % [label,window])
+		var pinned: Array=panel.find_children("*","Button",true,false).filter(func(b): return b.has_meta("pinned_back"))
+		var back: Button=pinned[0] if pinned.size()==1 else null
+		check(back!=null and panel.has_node("BackFrame") and panel.get_node("BackFrame").is_ancestor_of(back),"%s panel has a pinned Back at %s" % [label,window])
 		if back==null: continue
 		check(back.is_visible_in_tree(),"%s Back is visible at %s" % [label,window])
 		var node: Node=back.get_parent()

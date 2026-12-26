@@ -965,8 +965,9 @@ func corner_close(panel: PanelContainer) -> void:
 		var round_box: StyleBoxFlat=UiTheme.button_style(UiTheme.CREAM,state,UiTheme.TARGET/2)
 		round_box.set_content_margin_all(4)
 		close.add_theme_stylebox_override(state,round_box)
-	close.tooltip_text=L.t("Close and return to the floor")
-	UiTheme.set_accessible(close,L.t("Close"),L.t("Close and return to the floor"))
+	var words=func(): UiTheme.set_accessible(close,L.t("Close"),L.t("Close and return to the floor"))
+	words.call()
+	panel.visibility_changed.connect(words) # the language may have changed since the panel was last open
 	close.pressed.connect(func():
 		host.inspector_history.clear()
 		panel.hide())
@@ -1473,7 +1474,8 @@ func size_content(parent: Node, text_scale: float, font_extra: int) -> void:
 				child.set_meta(FONT_META,child.get_theme_font_size("font_size"))
 				if child is BaseButton: child.add_theme_stylebox_override("focus",focus_ring)
 			child.add_theme_font_size_override("font_size",roundi((int(child.get_meta(FONT_META))+font_extra)*text_scale))
-		if (child is Label and child!=report_header and child.name!="Value") or (child is Button and not child is OptionButton and not child.has_meta("pinned_back") and not child.get_parent() is HFlowContainer):
+		# The main action shares Back's row: wrapped there, it would be one letter wide.
+		if (child is Label and child!=report_header and child.name!="Value") or (child is Button and not child is OptionButton and not child.has_meta("pinned_back") and child!=primary_action and not child.get_parent() is HFlowContainer):
 			child.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		size_content(child,text_scale,font_extra)
 
