@@ -8,6 +8,7 @@ What will be in the next version. From here on, entries are grouped by version; 
 
 - Test a layout in the site designer: watch a fast shift on your own floor, then see what got better or worse than your last version, and keep it or go back. Your plan is kept, and after a try the menu brings you back to it.
 - Machines come from a row of pictures in the site designer: drag one in, and the plan shows where it fits. R turns, C copies and Delete removes. Mistakes, such as a machine nobody can work, are marked on the plan with a button that fixes them.
+- A new plan in the site designer can start from a small workshop, a full one, an empty hall or one of three challenges. The designer keeps your best time, steps and cost for each challenge (draft).
 - The site designer draws your plan as the floor the game plays on. Click a machine or a person to change it, drag to move it, and drag to paint walls, floor and areas. Seven groups beside the plan replace the rows of buttons. Plans you saved earlier still open.
 - The Market is played in four quarters a year. Each opens with one event, such as a strike or dearer steel, and three answers. Your rivals have faces, a share bar and a cash line replace the tables, and each quarter ends with a question about its result. All figures and the shift-by-shift play stay one press away.
 - The sales pipeline knows three kinds of customer. You can aim your search at one, pay for marketing, and develop a product of your own that grows, ages, and can be renewed or withdrawn.

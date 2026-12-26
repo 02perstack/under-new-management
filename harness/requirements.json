@@ -31643,5 +31643,39 @@
     ],
     "dependencies": [],
     "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5854",
+    "description": "The site designer has three optional challenges with a fixed hall, crew and orders, and keeps the player's own best time, steps and cost for each (#1417).",
+    "acceptance": "No starting floor reaches its own goal; each goal is reached by known layouts with different machines; changing orders, crew, hall, shop rules or a machine's own minutes does not count; a record changes only when it is beaten.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_challenges.gd",
+      "game/planner/layout_start_dialog.gd"
+    ],
+    "tests": [
+      "tests/layout_challenge_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check of whether the challenges are too easy or too hard."
+  },
+  {
+    "id": "ACC-5855",
+    "description": "A new plan starts from a small workshop, a fabrication workshop, an empty hall or a challenge (#1417).",
+    "acceptance": "Each choice opens its floor in the designer, can be undone, and an empty hall is kept as an unfinished plan.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_challenges.gd",
+      "game/planner/layout_start_dialog.gd"
+    ],
+    "tests": [
+      "tests/layout_challenge_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
   }
 ]
