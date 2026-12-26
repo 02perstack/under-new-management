@@ -8,11 +8,14 @@ const Model=preload("res://game/sim/simulation.gd")
 const Round=preload("res://game/sim/market_round.gd")
 const Standings=preload("res://game/sim/market_standings.gd")
 const Session=preload("res://game/sim/market_session.gd")
+const Season=preload("res://game/sim/market_season.gd")
 const L=preload("res://game/ui/localization.gd")
 
 const NAMES=["Your firm","Price cutter","Quality leader","Steady follower"]
 const COLUMNS=["Firm","Price","New orders","Share","Delivered","Open","Cash"]
 const STUDENT=0
+## The pages that show a round being played: the front page (market_year.gd) and this one.
+const PAGES=["market","market_year"]
 const MAX_LOTS=8
 
 const MEASURE_NAMES={"profit":"Profit","cash":"Cash","delivery":"On time","quality":"First pass"}
@@ -39,19 +42,24 @@ static func latest(than: int) -> Dictionary:
 
 ## The market lives on the shell, so leaving the page and coming back keeps it. Its store writes it to disk after
 ## every finished shift step or round, and the first visit after a restart offers it back.
-static func open(shell, restart: bool=false, notice: String="", class_seed: int=0) -> void:
+static func ready_market(shell, restart: bool, class_seed: int, then: Callable):
 	if not shell.has_meta("market_store"): shell.set_meta("market_store",Session.open_local(folder))
 	var store=shell.get_meta("market_store")
 	if not restart and not shell.has_meta("market") and store.market!=null:
-		offer(shell,store)
-		return
+		offer(shell,store,then)
+		return null
 	if restart or not shell.has_meta("market"):
 		store.market=opening(class_seed)
 		store.last={}
 		store.rounds=0
 		store.running={}
 		shell.set_meta("market",store.market)
-	var market=shell.get_meta("market")
+	return shell.get_meta("market")
+
+static func open(shell, restart: bool=false, notice: String="", class_seed: int=0) -> void:
+	var market=ready_market(shell,restart,class_seed,func(): open(shell))
+	if market==null: return
+	var store=shell.get_meta("market_store")
 	var model=market.firms[STUDENT].model
 	var busy: bool=shell.has_meta("market_busy")
 	# In the page's note, not rows of their own: the shell keeps keyboard focus by row number.
@@ -169,6 +177,7 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 			return
 		store.last={}
 		market.advance(Model.SHIFT_LENGTH)
+		Season.count(market)
 		store.save_local()
 		open(shell),false,shell.page_bar).theme_type_variation="AccentButton"
 	for round_kind in [["Play a quarter (%d shifts)",Round.QUARTER_SHIFTS],["Play a year (%d shifts)",Round.YEAR_SHIFTS]]:
@@ -181,20 +190,13 @@ static func open(shell, restart: bool=false, notice: String="", class_seed: int=
 				return
 			play_round(shell,market,chosen,round_kind[1]),busy)
 	shell.add_action(L.t("League table"),func(): standings(shell,"profit"),busy)
-	label(shell,L.t("Class seed for the next restart (0: no demand swings or late suppliers)"))
-	var seed_field=LineEdit.new()
-	seed_field.accessibility_name=L.t("Class seed")
-	seed_field.text=str(market.class_seed)
-	shell.menu_box.add_child(seed_field)
 	shell.add_action(L.t("Restart from the same opening"),func():
-		var asked: Variant=L.typed_whole(seed_field.text)
-		var wanted: int=0 if asked==null else asked
-		if market.step==0: open(shell,true,"",wanted)
-		else: start_over(shell,wanted),busy)
+		if market.step==0: open(shell,true,"",market.class_seed)
+		else: start_over(shell,market.class_seed),busy)
 
 ## Nothing on disk changes until the new market runs, so closing the game first still offers the old one.
-static func start_over(shell, class_seed: int=0) -> void:
-	shell.confirm_discard(L.t("Start a new market?"),func(): open(shell,true,"",class_seed),L.t("The new market replaces the saved one when you run its first shift or round."))
+static func start_over(shell, class_seed: int=0, then: Callable=Callable()) -> void:
+	shell.confirm_discard(L.t("Start a new market?"),then if then.is_valid() else func(): open(shell,true,"",class_seed),L.t("The new market replaces the saved one when you run its first shift or round."))
 
 ## What happened to a saved market that could not be read. Said once.
 static func damage(store) -> Array[String]:
@@ -208,7 +210,7 @@ static func damage(store) -> Array[String]:
 	return lines
 
 ## The first visit after a restart: the saved market, where it stands, and the choice.
-static func offer(shell, store) -> void:
+static func offer(shell, store, then: Callable) -> void:
 	var note: Array[String]=damage(store)
 	note.append(L.f("A saved market is on this computer. Shifts played: %d. Rounds finished: %d.",[store.market.step,store.rounds]))
 	if not store.running.is_empty():
@@ -217,35 +219,38 @@ static func offer(shell, store) -> void:
 	shell.add_action(L.t("Resume the saved market"),func():
 		store.running={}
 		shell.set_meta("market",store.market)
-		open(shell)).theme_type_variation="AccentButton"
-	shell.add_action(L.t("Start a new market"),func(): start_over(shell))
+		then.call()).theme_type_variation="AccentButton"
+	shell.add_action(L.t("Start a new market"),func(): start_over(shell,0,func():
+		ready_market(shell,true,0,then)
+		then.call()))
 
 ## One shift a frame, so the screen stays live while a round plays. A shift can take over a second, so the round
 ## waits while any other page or the floor is showing.
-static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
+static func play_round(shell, market, choices: Dictionary, shifts: int, purchases: bool=true) -> void:
 	var store=shell.get_meta("market_store")
 	shell.set_meta("market_busy",true)
 	shell.remove_meta("market_stop")
 	# Written before the round, so a game closed in the middle reopens here and can say a round was lost.
 	store.running={"shifts":shifts,"from":market.step}
 	store.save_local()
-	open(shell)
+	refresh(shell)
 	var before: Array=Round.totals(market)
 	var orders: Array=market.firms.map(func(_firm): return 0)
 	var asked: int=0
 	var refusal: String=""
 	var played: int=0
 	for n in range(shifts):
-		refusal=Round.shift(market,STUDENT,choices,n==0)
+		refusal=Round.shift(market,STUDENT,choices,n==0 and purchases)
 		if not refusal.is_empty(): break
 		asked+=Round.count(market,orders)
+		Season.count(market)
 		played=n+1
-		var said: Label=shell.page_bar.get_node_or_null("Said") if shell.screen=="market" else null
+		var said: Label=shell.page_bar.get_node_or_null("Said") if shell.screen in PAGES else null
 		if said!=null:
 			said.text=L.f("Playing the round: shift %d of %d.",[n+1,shifts])
 			said.show()
 		await shell.get_tree().process_frame
-		while not (shell.is_open() and shell.screen=="market"): await shell.get_tree().process_frame
+		while not (shell.is_open() and shell.screen in PAGES): await shell.get_tree().process_frame
 		if shell.has_meta("market_stop"): break
 	shell.remove_meta("market_busy")
 	store.running={}
@@ -254,7 +259,11 @@ static func play_round(shell, market, choices: Dictionary, shifts: int) -> void:
 		store.rounds+=1
 	elif played>0: store.last={}
 	store.save_local()
-	if shell.screen=="market": open(shell,false,refusal)
+	if shell.screen in PAGES: refresh(shell,refusal)
+
+static func refresh(shell, notice: String="") -> void:
+	if shell.screen=="market": open(shell,false,notice)
+	else: load("res://game/ui/market_year.gd").open(shell,notice) # it preloads this file
 
 static func round_table(shell, round: Dictionary) -> void:
 	label(shell,L.f("Result of the last round, %d shifts:",round.shifts))

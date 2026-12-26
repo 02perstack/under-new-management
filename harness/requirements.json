@@ -31481,5 +31481,46 @@
     ],
     "dependencies": [],
     "next_action": "Go on with the next panels that take the main scene."
+  },
+  {
+    "id": "ACC-5845",
+    "description": "A market year is four quarters: each opens with one event that hits every firm and three answers, and ends with one question about its own figures (G-175)",
+    "acceptance": "market_year_tests.gd events(), answers(), ends(), lessons(): no event comes twice within four quarters for any class number; rush, slack, cutter, steel and strike change demand, prices, supplier terms and deliveries for every firm; each answer changes only its own price, supplier, stock, machine or customer market; an answer that cannot be paid or done is refused and changes nothing; the quarter closes with its result and the steel price goes back when the year ends; the question fits the figures.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_season.gd",
+      "game/sim/market.gd",
+      "game/sim/market_rivals.gd",
+      "game/sim/market_round.gd",
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_year_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Sizes of the events were set by playing each answer from the same opening; no player has tried them yet."
+  },
+  {
+    "id": "ACC-5846",
+    "description": "The market opens on four faces with prices, a share bar and a cash line; tables and the class number stand on pages of their own (G-170)",
+    "acceptance": "market_year_tests.gd screen(): the Play door's page shows four faces, one event and three answers and no form; it asks for an answer first; the keyboard alone takes one and plays; a stopped quarter is saved and goes on after a restart; the result shows a share bar, a cash line and a question whose answer comes on request; the table and the class number are one press away and Back returns; every event fits in English and Spanish at two text sizes.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_year.gd",
+      "game/ui/market_panel.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/market_year_tests.gd",
+      "tests/market_screen_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not tried the page with a screen reader."
   }
 ]

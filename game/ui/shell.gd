@@ -21,6 +21,7 @@ const CoopHost=preload("res://game/coop_host.gd")
 const SeededChallenge=preload("res://game/sim/seeded_challenge.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
 const MarketPanel=preload("res://game/ui/market_panel.gd")
+const MarketYear=preload("res://game/ui/market_year.gd")
 const MethodCasesUi=preload("res://game/ui/method_cases_ui.gd")
 const RoleDayUi=preload("res://game/ui/role_day_ui.gd")
 const ModulePlayer=preload("res://game/ui/module_player.gd")
@@ -337,7 +338,7 @@ func open_title() -> void:
 	var market: Dictionary=MarketPanel.latest(int(data.get("modified",-1)))
 	if not market.is_empty(): data=market
 	if not data.is_empty():
-		title_action("Continue",(func(): open_saved(slot)) if market.is_empty() else (func(): MarketPanel.open(self)),false)
+		title_action("Continue",(func(): open_saved(slot)) if market.is_empty() else (func(): MarketYear.open(self)),false)
 		menu_box.add_child(continue_card(data))
 	else:
 		# Someone who has never saved gets one obvious first step, as well as the four doors.
@@ -501,7 +502,7 @@ func open_door(id: String) -> void:
 			var today: Dictionary=Time.get_date_dict_from_system()
 			add_mode("Today's challenge",daily_text(today),func(): game.start_seeded_challenge(SeededChallenge.daily_seed(today)))
 			add_mode("Sandbox practice",L.f("A working shop with %s and an extra shift for every order. Three ideas to try.",L.money(1000000)),func(): launch(1,true))
-			add_mode("Market","Sell against three computer rivals.",func(): MarketPanel.open(self))
+			add_mode("Market","Sell against three computer rivals.",func(): MarketYear.open(self))
 			if not OS.has_feature("web"): add_mode("Play together","Two to six players run one factory on your own network.",open_shared_factory)
 		"Train others":
 			add_mode("Run your first session","What you need, how long it takes and what to do.",func(): open_learning(FirstSession.show,"Train others"))
@@ -728,12 +729,16 @@ func open_pause() -> void:
 func close_menu() -> void:
 	match screen:
 		LANDING: open_title()
-		"campaign","casual_start","market","circuit","shared_factory": open_door("Play")
+		"campaign","casual_start","market_year","circuit","shared_factory": open_door("Play")
 		"credits","door_Learn","door_Play","door_Train others","door_Create": open_title()
 		"seeded_challenge": open_casual_start()
 		"controls","display","audio": open_settings()
 		"settings","load": open_previous()
 		"market_standings": MarketPanel.open(self)
+		"market":
+			if has_meta("market"): MarketYear.open(self)
+			else: open_door("Play") # the offer to resume a saved market
+		"market_settings": MarketYear.open(self)
 		PAUSE:
 			hide()
 			screen=""
@@ -829,6 +834,9 @@ func update_menu_layout() -> void:
 	if screen.begins_with("door_"):
 		target_width=minf(690*text_scale,available_width)
 		target_height=minf(520*text_scale,logical_size.y-285)
+	if screen=="market_year":
+		target_width=minf(1000*text_scale,available_width)
+		target_height=minf(620*text_scale,logical_size.y-200)
 	if screen in ["settings","casual_start"]:
 		target_height=minf(570*text_scale,logical_size.y-260)
 	if screen==TITLE:

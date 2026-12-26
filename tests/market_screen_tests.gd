@@ -31,6 +31,9 @@ func start() -> void:
 	await settle()
 	button(L.t("Market")).pressed.emit()
 	await settle()
+	check(shell.screen=="market_year","The Play door opens the year (G-175).")
+	button(L.t("All figures and your own decisions")).pressed.emit()
+	await settle()
 
 ## A restart asks first once a shift has been played (#166).
 func restart() -> void:
@@ -47,7 +50,7 @@ func run() -> void:
 	await settle()
 	shell=game.shell
 	await start()
-	check(shell.screen=="market" and shell.has_meta("market"),"The Play door opens the market.")
+	check(shell.screen=="market" and shell.has_meta("market"),"One press away stands the page with every figure.")
 	var market=shell.get_meta("market")
 	check(market.firms.size()==4 and market.firms[0].policy.is_empty() and market.firms.slice(1).all(func(firm): return not firm.policy.is_empty()),
 		"One learner and three rivals.")
@@ -131,7 +134,7 @@ func run() -> void:
 			else:
 				shell.back_button.pressed.emit()
 				await settle()
-			check(shell.screen==("door_Play" if page=="market" else "market"),("Escape" if escape else "Back")+" goes back one page from "+page)
+			check(shell.screen==("market_year" if page=="market" else "market"),("Escape" if escape else "Back")+" goes back one page from "+page)
 
 	L.select_locale("es")
 	MarketPanel.open(shell)

@@ -166,6 +166,9 @@ func run() -> void:
 	shell.menu_box.get_children().filter(func(c): return c is Button and c.text=="Continue")[0].pressed.emit()
 	await settle()
 	check(shell.screen=="market","G-006 Continue opens the market")
+	shell.menu_box.get_children().filter(func(c): return c is Button and c.text=="Resume the saved market")[0].pressed.emit()
+	await settle()
+	check(shell.screen=="market_year","Resuming it opens the year (G-175)")
 	DirAccess.remove_absolute(path)
 	Panel.folder="user://market"
 	# G-007: no line repeats the Play buttons, and the Start here mark is whole.
