@@ -9,6 +9,7 @@ func run() -> void:
 	machines()
 	batches()
 	people()
+	pictures()
 	if failures.is_empty(): print("PASS: real floor %d checks: footsteps, moving machines, batches and people follow the shift" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -63,3 +64,23 @@ func people() -> void:
 	check(RealArt.frame_name("Cleaning",false,Vector2.DOWN,0)=="toward_sweep0","somebody who cleans sweeps")
 	check(RealArt.frame_name("Tired",false,Vector2.UP,0)=="away_tired0","an exhausted person shows it")
 	check(RealArt.frame_name("Carrying",true,Vector2.DOWN,95)=="toward_carry1","a carrier walks with the box")
+
+## A missing picture is not an error in the game: the old drawing stands in, and one drawn machine among real ones looks wrong.
+func pictures() -> void:
+	var gone: Array=[]
+	for sheet in ["res://Art/Machines/sprites.json","res://Art/Floor/sprites.json"]:
+		var sprites: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(sheet))
+		for id in sprites.get("machines",{}):
+			var size: Array=sprites.machines[id].footprint
+			for way in ["a"] if size[0]==size[1] else ["a","b"]:
+				for level in 4:
+					var rec: Dictionary=RealArt.picture("%s_%s%d" % [id,way,level])
+					if rec.is_empty() or not rec.has("work"): gone.append("%s_%s%d" % [id,way,level])
+		for id in sprites.get("vehicles",{}):
+			for way in ["a","b","c","d"]:
+				for full in ["empty","loaded"]:
+					if RealArt.picture("%s_%s_%s0" % [id,full,way]).is_empty() and RealArt.picture("%s_carriage_%s_%s0" % [id,full,way]).is_empty(): gone.append("%s %s %s" % [id,full,way])
+	check(gone.is_empty(),"every machine and vehicle has its realistic picture for each condition and each way it stands: "+str(gone))
+	for id in RealArt.LAYERS:
+		check(RealArt.LAYERS[id].all(func(order): return ["driver","load"].all(func(part): return order.has(part) or order.has("+"+part))) and RealArt.DRIVER.has(id),"%s shows its driver and its load from both sides" % id)
+	check([Vector2(2,1),Vector2(2,-1),Vector2(-2,-1),Vector2(-2,1)].map(RealArt.side)==["a","b","c","d"],"a vehicle turns with its heading")

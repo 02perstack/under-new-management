@@ -159,6 +159,9 @@ static func draw_at(canvas, id: String, at: Vector2, zoom: float, mirror: bool, 
 	if modelled(canvas,tint): return true
 	var rec: Dictionary=sprite(id)
 	if rec.is_empty() or texture(id)==null: return false
+	if tint==Color.WHITE and rec.get("kind","")=="dock":
+		var outside: bool=rec.view=="outside"
+		if RealArt.turned(canvas,id,RealArt.side(Vector2(1.0 if mirror==outside else -1.0,1.0 if outside else -1.0)),at,zoom): return true
 	var scale: float=base_scale()*zoom
 	SpriteArt.blit(canvas,SpriteArt.pick(canvas,FOLDER,id,scale),rec,at,scale,mirror,tint)
 	return true
@@ -170,6 +173,7 @@ static func draw_vehicle(canvas, vehicle: String, centre: Vector2, screen_dir: V
 		lift_m: float=0.0, operator: bool=false) -> bool:
 	var view: Dictionary=vehicle_view(vehicle,screen_dir,loaded)
 	if view.is_empty() or sprite(view.body).is_empty(): return false
+	if not modelled(canvas,Color.WHITE) and RealArt.vehicle(canvas,vehicle,centre,screen_dir,zoom,loaded,lift_m,operator): return true
 	var scale: float=base_scale()*zoom
 	var raised: Vector2=centre-Vector2(0,maxf(0.0,lift_m-0.1)*float(meta().get("height_px_per_m",37.2))*scale)
 	var info: Dictionary=meta().vehicles[vehicle]

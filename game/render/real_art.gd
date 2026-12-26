@@ -66,6 +66,55 @@ static func progress(station: Dictionary, model) -> float:
 	var w: Dictionary=model.s.workers[by]
 	return clampf(1.0-float(w.remaining)/maxf(1.0,float(w.get("processing_total",model.processing_time(model.s.jobs[w.job])))),0.0,1.0)
 
+# --- vehicles and dock doors ------------------------------------------------------------------------------------------
+## They have a picture for each way they can head on the screen: a right-down, b right-up, c left-up, d left-down.
+static func side(out: Vector2) -> String:
+	if out.y<0.0: return "b" if out.x>0.0 else "c"
+	return "a" if out.x>=0.0 else "d"
+
+## One picture with the vehicle's middle, or the door's sill, at `at`.
+static func turned(canvas: CanvasItem, id: String, heads: String, at: Vector2, zoom: float) -> bool:
+	if not on: return false
+	var name: String="%s_%s0" % [id,heads]
+	var rec: Dictionary=picture(name)
+	if rec.is_empty(): return false
+	var scale: float=0.5*zoom
+	canvas.draw_texture_rect(texture(name),Rect2(at-Vector2(rec.ax,rec.ay)*scale,Vector2(rec.w,rec.h)*scale),false)
+	return true
+
+## The layers of a vehicle from back to front when it comes towards the camera and when it goes away from it. "driver" is the
+## person, "load" what it carries; those with a + ride up with the forks.
+const LAYERS={
+	"h00":[["driver","load"],["load","driver"]],"h01":[["driver","load"],["load","driver"]],"h02":[["driver","load"],["load","driver"]],
+	"h03":[["body","driver","front","over","+load"],["+load","front","body","driver","over"]],
+	"h04":[["body","driver","front","over","+load"],["+load","front","body","driver","over"]],
+	"h05":[["body","+panel","+floor","+driver","+load"],["+load","+floor","+driver","+panel","body"]],
+	"h06":[["load","driver","front"],["load","driver"]]}
+## Where the driver is, in metres before the vehicle's middle and above the floor, and the picture of the pose.
+const DRIVER={"h00":[-0.93,0.0,"walk0"],"h01":[-1.35,0.0,"walk0"],"h02":[-1.5,0.0,"walk0"],"h03":[-0.75,0.85,"sit0"],"h04":[-0.9,0.42,"ride0"],"h05":[0.05,0.19,"stand0"],"h06":[1.68,0.53,"sit0"]}
+const DRIVER_LOOK={"ppe":["safety_glasses"],"glasses":false,"headwear":"","hair_style":0}
+const DRIVER_COLOURS={"skin":Color("a06a47"),"hair":Color("2a2420")}
+const HEIGHT=37.97 # picture units a metre of height takes
+
+static func vehicle(canvas: CanvasItem, id: String, centre: Vector2, heading: Vector2, zoom: float, loaded: bool, lift_m: float, driven: bool) -> bool:
+	if not on: return false
+	var heads: String=side(heading)
+	var full: String="loaded" if loaded else "empty"
+	var lifts: bool=not picture("%s_carriage_%s_%s0" % [id,full,heads]).is_empty()
+	if not lifts and picture("%s_%s_%s0" % [id,full,heads]).is_empty(): return false
+	var away: bool=heads in ["b","c"]
+	var forward:=Vector2(31.0 if heads in ["a","b"] else -31.0,-15.5 if away else 15.5)*0.5*zoom
+	var up:=Vector2(0,maxf(0.0,lift_m-0.1)*HEIGHT*0.5*zoom)
+	for layer_name in LAYERS.get(id,[["load"],["load"]])[1 if away else 0]:
+		var part: String=layer_name.trim_prefix("+")
+		var at: Vector2=centre-up if layer_name.begins_with("+") else centre
+		if part!="driver":
+			turned(canvas,"%s_%s" % [id,part if part!="load" else "carriage_"+full if lifts else full],heads,at,zoom)
+		elif driven:
+			var stands: Array=DRIVER[id]
+			person(canvas,at+forward*float(stands[0])-Vector2(0,float(stands[1])*HEIGHT*0.5*zoom),zoom,"logistics",DRIVER_LOOK,"%s_%s" % ["away" if away else "toward",stands[2]],heading.x<0.0,DRIVER_COLOURS)
+	return true
+
 # --- the work leaves its marks ------------------------------------------------------------------------------------
 ## What a batch looks like at its place in the route: 0 raw bar and sheet, 1 cut blanks, 2 half built, 3 finished, 4 packed.
 static func batch_stage(job: Dictionary) -> int:
@@ -205,7 +254,7 @@ static func person(canvas: CanvasItem, foot: Vector2, zoom: float, dress: String
 	canvas.draw_set_transform(foot,0.0,Vector2(-size if mirror else size,size))
 	layer(canvas,body,frame,Vector2.ZERO,tint)
 	layer(canvas,body+"_skin",frame,Vector2.ZERO,colours.skin*tint)
-	var held: String=frame.get_slice("_",0)+("_stand" if "stand" in frame or "walk" in frame or "carry" in frame else "_work")
+	var held: String=frame.get_slice("_",0)+("_work" if "work" in frame or "sweep" in frame or "tired" in frame else "_stand")
 	var head:=Vector2(at[6],at[7])
 	layer(canvas,"crew_hair",cut+"_"+held,head,colours.hair*tint,true)
 	var wears: Array=[] if look.ppe.is_empty() else ["ear_defenders","safety_glasses"].filter(func(item): return item in look.ppe)

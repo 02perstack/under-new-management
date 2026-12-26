@@ -6,6 +6,7 @@ Same projection as render_sprites.py: 31 px per metre of its 2x sheet along a fl
 
 usage: blender -b --factory-startup -P render_real.py -- OUT_DIR HDRI IDS LEVELS [SAMPLES]
    IDS: m10,m24 or "machines"; LEVELS: 0123
+Vehicles and dock doors have four sides (REAL_SIDES=abcd: they head right-down, right-up, left-up, left-down) and their own middle as the anchor.
 Writes OUT_DIR/<id>_<a|b><level>.webp and its size and anchor in OUT_DIR/pictures.json.
 """
 import bpy, json, math, os, random, sys
@@ -13,7 +14,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE)); sys.path.insert(0, HERE)
-from real_machines import GLOWS, Kit, MODELS, STEPS, STUFF, WORK
+from real_machines import GLOWS, Kit, MODELS, STEPS, STUFF, VEHICLES, WORK
 SHARP = float(os.environ.get('REAL_SHARP', 4))          # picture pixels per pixel of the 2x sheet
 K = 31.0 / math.cos(math.radians(45)) * SHARP      # picture pixels per metre seen head on
 MARGIN = 0.6        # metres of room for the shadow
@@ -157,19 +158,20 @@ def shoot(sc, sid, footprint, side, level, out):
                 key = slot.material.name
                 if key not in paints: paints[key] = aged(slot.material, level)
                 slot.material = paints[key]
-    top.rotation_euler.z = 0 if side == 'a' else math.pi / 2; bpy.context.view_layer.update()
+    free = sid in VEHICLES; top.rotation_euler.z = 'abcd'.index(side) * math.pi / 2; bpy.context.view_layer.update()
     still = [o for o in new if not any(o in made for made in steps[1:])]; pts = [o.matrix_world @ Vector(c) for o in still if made or o.type == 'MESH' for c in o.bound_box]
     low, high = (Vector([f(p[i] for p in pts) for i in range(3)]) for f in (min, max))
-    fit = min(1.0, along * TILE / (high.x - low.x), deep * TILE / (high.y - low.y)); top.scale = (fit,) * 3   # as the 3D floor does
-    mid = Vector((along * TILE / 2, -deep * TILE / 2, 0)); top.location = mid - Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, low.z)) * fit
-    bpy.context.view_layer.update(); half = (high - low) * fit / 2
+    fit = 1.0 if free else min(1.0, along * TILE / (high.x - low.x), deep * TILE / (high.y - low.y)); top.scale = (fit,) * 3   # as the 3D floor does
+    mid = Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, 0)) if free else Vector((along * TILE / 2, -deep * TILE / 2, 0)); top.location = Vector() if free else mid - Vector(((low.x + high.x) / 2, (low.y + high.y) / 2, low.z)) * fit
+    bpy.context.view_layer.update(); half = (high - low) * fit / 2; tall = high.z if free else half.z * 2
+    if free and sid[4:].split('_')[0] in ('carriage', 'over', 'front', 'floor', 'panel'): next(o for o in sc.objects if o.is_shadow_catcher).hide_render = True   # layers of a vehicle whose body has the shadow
     if level >= 2:
         w = min(half.x, 1.0); r = 0.55 if level == 2 else 0.95
         if side == 'a': oil(level, mid.x - w * r - .3, max(mid.y - half.y - r * .8, -deep * TILE), mid.x + w * r, mid.y - half.y + r)
         else: oil(level, mid.x + half.x - r, mid.y - w * r - .3, min(mid.x + half.x + r * .8, along * TILE), mid.y + w * r)
     s2, sin, cos = math.sqrt(0.5), 0.5, math.sqrt(0.75)
     flat = lambda p: ((p[0] + p[1]) * s2 * K, -((p[1] - p[0]) * s2 * sin + p[2] * cos) * K)   # picture pixels right and down of the origin
-    box = [(mid.x + i * (half.x + MARGIN), mid.y + j * (half.y + MARGIN), z) for i in (-1, 1) for j in (-1, 1) for z in (0, half.z * 2)]
+    box = [(mid.x + i * (half.x + MARGIN), mid.y + j * (half.y + MARGIN), z) for i in (-1, 1) for j in (-1, 1) for z in (0, tall)]
     xs, ys = zip(*map(flat, box)); x0, y0 = math.floor(min(xs)), math.floor(min(ys)); w, h = math.ceil(max(xs)) - x0, math.ceil(max(ys)) - y0
     c = sc.camera; c.data.ortho_scale = max(w, h) / K; right, up, back = (c.matrix_world.to_3x3() @ Vector(a) for a in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
     c.location = right * (x0 + w / 2) / K - up * (y0 + h / 2) / K + back * 100

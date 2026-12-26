@@ -108,6 +108,8 @@ def pose(rig, kind, t):
             hip = 19 * math.sin(f) + 3; knee = 6 + 42 * max(0.0, math.cos(f + .35)) ** 1.5; swing(rig, 'thigh_' + side, 'X', -hip); swing(rig, 'calf_' + side, 'X', knee); swing(rig, 'foot_' + side, 'X', -max(-8, min(20, knee - hip - 4)) * .6)
         if kind == 'walk': swing(rig, 'upperarm_' + side, 'X', 17 * math.sin(f)); swing(rig, 'lowerarm_' + side, 'X', -14 - 8 * max(0, -math.sin(f)))
         elif kind == 'carry': swing(rig, 'upperarm_' + side, 'X', -14); swing(rig, 'lowerarm_' + side, 'X', -52); swing(rig, 'lowerarm_' + side, 'Z', s * -6)
+        elif kind == 'sit': swing(rig, 'thigh_' + side, 'X', -84); swing(rig, 'calf_' + side, 'X', 70); swing(rig, 'upperarm_' + side, 'X', -22); swing(rig, 'lowerarm_' + side, 'X', -34); swing(rig, 'lowerarm_' + side, 'Z', s * -30)
+        elif kind == 'ride': swing(rig, 'upperarm_' + side, 'X', -14); swing(rig, 'lowerarm_' + side, 'X', -40); swing(rig, 'lowerarm_' + side, 'Z', s * -30)
         elif kind == 'work': reach = math.sin(a + (0 if side == 'l' else 2.2)); swing(rig, 'upperarm_' + side, 'X', -30 - 9 * reach); swing(rig, 'lowerarm_' + side, 'X', -38 + 10 * reach); swing(rig, 'lowerarm_' + side, 'Z', s * -14)
         elif kind == 'sweep': reach = math.sin(a); swing(rig, 'upperarm_' + side, 'X', (-46 if s > 0 else -24) - 6 * reach); swing(rig, 'lowerarm_' + side, 'X', -48 if s > 0 else -30); swing(rig, 'lowerarm_' + side, 'Z', s * -30); swing(rig, 'upperarm_' + side, 'Z', 10 * reach)
         else: swing(rig, 'lowerarm_' + side, 'X', -10 if kind == 'stand' else -4)
@@ -166,8 +168,11 @@ def head_at(rig, r, u):
     p = rig.matrix_world @ rig.pose.bones['head'].tail; return p.dot(r) * K, -p.dot(u) * K
 
 
+DRIVES, DRIVER = (('sit', 1), ('ride', 1)), False   # in a seat (the foot point is .25 under it) and in the hole of a cab, which hides the legs; only the logistics clothes have them
+
+
 def frames():
-    out = [(v + '_' + kind + str(i), v, kind, i / n) for v in ('toward', 'away') for kind, n in (('walk', 8), ('carry', 8), ('work', 4), ('stand', 1), ('sweep', 4), ('tired', 1)) for i in range(n)] + [('front_stand0', 'front', 'stand', 0)]
+    out = [(v + '_' + kind + str(i), v, kind, i / n) for v in ('toward', 'away') for kind, n in (('walk', 8), ('carry', 8), ('work', 4), ('stand', 1), ('sweep', 4), ('tired', 1), *(DRIVES if DRIVER else ())) for i in range(n)] + [('front_stand0', 'front', 'stand', 0)]
     want = argv[4].split(',') if len(argv) > 4 else None; return [f for f in out if want is None or f[0] in want]
 
 
@@ -237,19 +242,21 @@ def broom():
 
 
 def body(name, samples):
-    dress, sex = name.rsplit('_', 1); sc = scene(argv[1], samples); tools(); rig, flesh, wears = person(sex, dress); r, u = aim(sc); worn = flesh.material_slots[0].material; bare = skin(flesh, DRESS[dress][3], True); held = box(); carton = bpy.data.objects.new('carton', None); sc.collection.objects.link(carton); full, tone = {}, {}
+    global DRIVER; dress, sex = name.rsplit('_', 1); DRIVER = dress == 'logistics'; sc = scene(argv[1], samples); tools(); rig, flesh, wears = person(sex, dress); r, u = aim(sc); worn = flesh.material_slots[0].material; bare = skin(flesh, DRESS[dress][3], True); held = box(); carton = bpy.data.objects.new('carton', None); sc.collection.objects.link(carton); full, tone = {}, {}
     for o in held: o.parent = carton; o.matrix_parent_inverse = Matrix()
+    bpy.ops.mesh.primitive_cube_add(size=1); cab = bpy.context.object; cab.scale = (.60, .60, .76); cab.location.z = .38; cab.is_holdout = True; cab.visible_shadow = False
     brush = broom(); stick = bpy.data.objects.new('stick', None); sc.collection.objects.link(stick)
     for o in brush: o.parent = stick; o.matrix_parent_inverse = Matrix()
     for key, view, kind, t in frames():
-        rig.rotation_euler.z = math.radians(TURN[view]); pose(rig, kind, t); ground(rig, wears)
+        rig.rotation_euler.z = math.radians(TURN[view]); pose(rig, kind, t); ground(rig, wears); cab.hide_render = kind != 'ride'
+        if kind == 'sit': rig.location.z -= (rig.matrix_world @ rig.pose.bones['pelvis'].head).z - .35; bpy.context.view_layer.update()
         for o in held: o.hide_render = kind != 'carry'
         for o in brush: o.hide_render = kind != 'sweep'
         if kind == 'sweep':
             hands = [rig.matrix_world @ rig.pose.bones['hand_' + s].tail for s in 'lr']; turn = rig.matrix_world.to_3x3(); tip = rig.location + turn @ Vector((.28 * math.sin(math.tau * t), -.66, 0)); tip.z = .05
             stick.location = tip; stick.rotation_mode = 'QUATERNION'; stick.rotation_quaternion = ((hands[0] + hands[1]) / 2 - tip).to_track_quat('Z', 'Y')
         if kind == 'carry': hands = [rig.matrix_world @ rig.pose.bones['hand_' + s].tail for s in 'lr']; f = rig.matrix_world.to_3x3() @ Vector((0, -1, 0)); carton.location = (hands[0] + hands[1]) / 2 + f * .07 + Vector((0, 0, .07)); carton.rotation_euler.z = math.radians(TURN[view])
-        paint(flesh, worn); head = head_at(rig, r, u); only([flesh] + wears + held + brush, []); a = shot(sc, True); solid = a[:, :, 3] > .93; a[:, :, 3] = np.where(solid, a[:, :, 3], np.clip((a[:, :, 3] - .1) / .9, 0, 1)); full[key] = (a, head)
+        paint(flesh, worn); head = head_at(rig, r, u); only([flesh] + wears + held + brush, []); a = shot(sc, kind not in ('sit', 'ride')); solid = a[:, :, 3] > .93; a[:, :, 3] = np.where(solid, a[:, :, 3], np.clip((a[:, :, 3] - .1) / .9, 0, 1)); full[key] = (a, head)
         paint(flesh, bare); only([flesh], wears + held + brush); tone[key] = (shot(sc, False), head)
     some = np.concatenate([a[a[:, :, 3] > .9][:, :3] for a, _ in tone.values()]); bright = some.sum(1); ref = some[bright >= np.quantile(bright, .8)].mean(0); print('SKIN', ref)
     sheet('crew_' + name, full); sheet('crew_' + name + '_skin', {k: (pale(a, ref), h) for k, (a, h) in tone.items()})

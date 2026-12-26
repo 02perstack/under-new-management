@@ -2428,6 +2428,166 @@ def y05(k):
     k.box(1.22, -1.12, .0, 1.46, -.88, 1.0, 'yellow', .012); k.on('front', 1.34, -1.12, 0).warn(0, .60, .14); b = k.on('right', 1.46, -1.0, .88, turn=78); b.box(-.10, -.05, 0, 1.90, .05, .05, 'white', .006); [b.box(.20 + .36 * i, -.051, -.001, .38 + .36 * i, .051, .051, 'red', .006) for i in range(5)]
 
 
-MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 's', 'p', 'h', 'y', 'stack', 'work', 'litter', 'van') and name[-1].isdigit()}
+# --- what drives, and the doors it drives to: x runs forward, the middle of the vehicle stands on 0, 0 ---------------------
+def tyre(k, x, y, r, w, hub='light'):
+    """A wheel that rolls along x, its middle at y."""
+    k.cyl((x, y - w / 2, r), (x, y + w / 2, r), r, 'rubber', n=56, bevel=min(.02, w / 5)); k.cyl((x, y - w / 2 - .004, r), (x, y + w / 2 + .004, r), r * .58, hub, n=40, bevel=.004); k.cyl((x, y - w / 2 - .012, r), (x, y + w / 2 + .012, r), r * .2, 'dark', n=20)
+
+
+def side(k, W, outline, mat, r=.02):
+    """An outline seen from the side (x, z), as wide as W around the middle."""
+    k.on('front', 0, W / 2, 0).slab(outline, 0, W, mat, r)
+
+
+def forks(k, x, X, z, gap, w=.12, mat='dark'):
+    for s in (-1, 1): y = s * gap; k.box(x, y - w / 2, z, X - .18, y + w / 2, z + .045, mat, .004); k.on('front', 0, y + w / 2, 0).slab([(X - .18, z), (X, z), (X, z + .012), (X - .18, z + .045)], 0, w, mat, .002); k.box(x - .03, y - w / 2, z, x + .02, y + w / 2, z + .55, mat, .004)
+
+
+def v00(k, loaded):
+    """Hand cart: deck on four castors, bent handle, two or three cartons."""
+    k.box(-.37, -.29, .16, .57, .29, .195, 'blue', .008); k.box(-.36, -.28, .195, .56, .28, .20, 'rubber', 0); [(tyre(k, x, y, .07, .04), k.box(x - .03, y - .035, .13, x + .03, y + .035, .165, 'steel', .003)) for x in (-.27, .46) for y in (-.22, .22)]; k.tube([(-.36, -.25, .17), (-.42, -.25, .95), (-.46, -.25, 1.06), (-.46, .25, 1.06), (-.42, .25, .95), (-.36, .25, .17)], .017, 'red'); k.cyl((-.39, -.25, .55), (-.39, .25, .55), .012, 'red')
+    if loaded: [(k.box(x, y, z, X, Y, Z, 'carton', .006), k.box((x + X) / 2 - .03, y - .001, z + .002, (x + X) / 2 + .03, Y + .001, Z + .001, 'tape', 0)) for x, y, z, X, Y, Z in ((-.32, -.25, .20, .08, .24, .52), (.11, -.25, .20, .53, .22, .50), (-.24, -.20, .52, .40, .20, .76))]
+
+
+def v01(k, loaded):
+    """Pallet jack: hydraulic head, two forks with rollers, handle."""
+    k.box(-.42, -.30, .06, -.16, .30, .24, 'red', .02); k.cyl((-.32, 0, .20), (-.32, 0, .46), .06, 'red', n=36); k.cyl((-.32, 0, .46), (-.32, 0, .50), .035, 'bright'); [tyre(k, -.38, s * .07, .09, .05, 'cream') for s in (-1, 1)]; [k.box(-.18, s * .27 - .08, .05, .97, s * .27 + .08, .10, 'red', .010) for s in (-1, 1)]; [tyre(k, .84, s * .27, .04, .09, 'cream') for s in (-1, 1)]
+    k.tube([(-.36, 0, .44), (-.52, 0, .70), (-.82, 0, 1.06)], .020, 'red', False); k.tube([(-.82, 0, 1.06), (-.86, -.15, 1.12), (-.96, -.15, 1.18), (-.99, 0, 1.19), (-.96, .15, 1.18), (-.86, .15, 1.12), (-.82, 0, 1.06)], .015, 'black'); k.box(-.90, -.02, 1.09, -.84, .02, 1.17, 'yellow', .006)
+    if loaded: load(k, -.16, -.50, .09, 0)
+
+
+def v02(k, loaded):
+    """Electric pallet truck: motor hood with a display, tiller, forks."""
+    side(k, .72, [(-.62, .06), (-.08, .06), (-.08, .78), (-.16, .92), (-.52, .92), (-.62, .74)], 'yellow', .03); k.box(-.64, -.38, .05, -.06, .38, .16, 'dark', .015); k.box(-.50, -.30, .915, -.16, .30, .935, 'dark', .008); k.on('top', -.34, .10, .935).box(-.07, -.07, 0, .07, .07, .004, 'screen', 0); k.on('top', -.34, -.16, .935).stop(0, 0, .03); f = k.on('front', -.35, -.36, 0); f.text('EPT 20', 0, .56, .11, 'black', .001); f.vent(-.18, .24, .18, .40, 4); [tyre(k, -.46, s * .34, .08, .06) for s in (-1, 1)]
+    [k.box(-.08, s * .27 - .08, .05, 1.10, s * .27 + .08, .11, 'dark', .010) for s in (-1, 1)]; [tyre(k, .98, s * .27, .045, .09, 'cream') for s in (-1, 1)]; k.tube([(-.56, 0, .30), (-.72, 0, .62), (-1.0, 0, 1.06)], .026, 'dark', False); k.box(-1.10, -.11, 1.03, -.96, .11, 1.12, 'dark', .02); k.box(-1.12, -.05, 1.05, -1.09, .05, 1.10, 'red', .006); [k.tube([(-1.0, s * .10, 1.08), (-1.06, s * .22, 1.11), (-1.12, s * .22, 1.12), (-1.13, s * .08, 1.10)], .013, 'black') for s in (-1, 1)]
+    if loaded: load(k, -.04, -.50, .10, 1)
+
+
+def v03(k):
+    """Counterbalance forklift: counterweight, hood with the seat, dash, wheels, mast."""
+    side(k, 1.02, [(-1.70, .42), (-1.60, .22), (-1.16, .16), (-1.16, 1.04), (-1.50, 1.06), (-1.68, .92)], 'dark', .05); side(k, 1.06, [(-1.16, .22), (.34, .22), (.34, .42), (.26, .52), (-.24, .52), (-.30, .86), (-1.16, .98)], 'orange', .03); k.box(-1.02, -.34, .94, -.42, .34, 1.0, 'dark', .02); f = k.on('front', 0, -.53, 0); f.text('2.5 T', -.72, .70, .16, 'white', .001); f.box(-.20, .30, 0, .22, .40, .03, 'dark', .006); f.vent(-1.10, .40, -.92, .60, 5); b = k.on('front', 0, .53, 0)
+    for x, r, w in ((-1.18, .26, .20), (.10, .32, .24)): [tyre(k, x, s * .50, r, w, 'cream') for s in (-1, 1)]
+    # seat, dash, wheel, levers
+    k.box(-.98, -.25, 1.0, -.48, .25, 1.10, 'black', .03); k.on('front', 0, .24, 0).slab([(-1.04, 1.06), (-.92, 1.06), (-1.0, 1.58), (-1.10, 1.58)], 0, .48, 'black', .03)
+    r = k.on('left', -1.70, 0, 0); [r.box(y - .07, .74, -.03, y + .07, .82, .012, 'red', .006) for y in (-.38, .38)]; r.text('UNM', 0, .62, .15, 'white', .006)
+
+
+def v03_front(k):
+    """What stands before the driver: dash with wheel and levers, the outer mast."""
+    side(k, .90, [(.10, .50), (.30, .50), (.34, 1.02), (.16, 1.10)], 'dark', .02); k.tube([(.16, 0, 1.0), (-.10, 0, 1.24)], .022, 'black', False); w = k.on('top', -.12, 0, 1.25); w.spin([(.13, 0), (.145, .012), (.16, 0), (.145, -.012), (.13, 0)], (0, 0, 0), (-.68, 0, .74), 'black', 44); [k.cyl((.20, -.18 - .06 * i, 1.08), (.16, -.18 - .06 * i, 1.22), .007, 'bright', n=10) for i in range(3)]; [k.cyl((.16, -.18 - .06 * i, 1.22), (.155, -.18 - .06 * i, 1.245), .015, ('red', 'black', 'yellow')[i], n=16) for i in range(3)]
+    # outer mast with its chains, hoses and tilt rams
+    for s in (-1, 1): k.box(.42, s * .36 - .045, .10, .56, s * .36 + .045, 2.26, 'dark', .006); k.cyl((.30, s * .44, .46), (.46, s * .44, .62), .03, 'bright'); k.cyl((.46, s * .20, .20), (.46, s * .20, 2.10), .032, 'bright', n=24)
+    [k.box(.42, -.36, z, .50, .36, z + .08, 'dark', .005) for z in (.24, 2.18)]; [k.box(.52, y - .012, .30, .53, y + .012, 2.18, 'steel', .001) for y in (-.09, .09)]
+
+
+def v03_over(k):
+    """The overhead guard, drawn over the driver: posts, bars, lamp."""
+    for s in (-1, 1): k.tube([(-1.02, s * .48, .98), (-1.0, s * .48, 1.9), (-.86, s * .48, 2.14), (.0, s * .48, 2.16), (.14, s * .48, 2.06), (.32, s * .48, 1.0)], .030, 'dark')
+    [k.box(-.88 + .125 * i, -.47, 2.13, -.85 + .125 * i, .47, 2.18, 'dark', .004) for i in range(8)]; k.cyl((-.86, .36, 2.18), (-.86, .36, 2.27), .05, 'orange', n=30, bevel=.01); [k.box(.12, s * .40 - .05, 1.96, .20, s * .40 + .05, 2.05, 'bright', .01) for s in (-1, 1)]
+
+
+def carriage(k, x, W, X, loaded, kind):
+    """What the mast lifts: inner rails, plate with the guard, two forks and the load. It rides at .10 when it is down."""
+    for s in (-1, 1): k.box(x - .10, s * (W * .26) - .03, .60, x - .03, s * (W * .26) + .03, 1.80, 'steel', .004)
+    [k.box(x, -W * .43, z, x + .05, W * .43, z + .10, 'dark', .005) for z in (.18, .52)]; [k.box(x + .01, y - .014, .28, x + .04, y + .014, 1.12, 'dark', .003) for y in [W * (-.42 + .14 * i) for i in range(7)]]; k.box(x, -W * .43, 1.10, x + .05, W * .43, 1.14, 'dark', .004); forks(k, x + .08, X, .10, .25)
+    if loaded: load(k, x + .12, -.50, .145, kind)
+
+
+def v04(k):
+    """Reach truck: cabin body with a side entrance, two straddle legs, tall mast."""
+    side(k, 1.14, [(-1.475, .14), (-.18, .14), (-.18, .92), (-.50, 1.18), (-1.30, 1.18), (-1.475, .96)], 'blue', .03); k.box(-1.20, -.34, 1.17, -.60, .34, 1.186, 'black', .003); [k.box(*q, 'dark', .008) for q in ((-1.24, -.38, 1.17, -1.18, .38, 1.21), (-.62, -.38, 1.17, -.57, .38, 1.21), (-1.18, -.38, 1.17, -.62, -.33, 1.21), (-1.18, .33, 1.17, -.62, .38, 1.21))]; f = k.on('front', 0, -.57, 0); f.text('REACH', -.40, .74, .12, 'white', .001); f.box(-1.44, .20, 0, -.20, .27, .004, 'yellow', 0); k.box(-.56, -.44, 1.10, -.26, .40, 1.24, 'dark', .02); k.on('top', -.42, -.20, 1.24).box(-.08, -.10, 0, .08, .10, .006, 'screen', 0); w = k.on('top', -.44, .10, 1.24); w.wheel(0, 0, .13, .03); [tyre(k, -1.18, s * .46, .17, .12) for s in (-1, 1)]
+    for s in (-1, 1): k.box(-.20, s * .53 - .07, .06, 1.10, s * .53 + .07, .22, 'blue', .012); tyre(k, .98, s * .53, .10, .10, 'cream')
+
+
+def v04_front(k):
+    for s in (-1, 1): k.box(.00, s * .32 - .05, .12, .13, s * .32 + .05, 2.62, 'dark', .006); k.cyl((.04, s * .18, .22), (.04, s * .18, 2.40), .028, 'bright', n=24)
+    [k.box(.0, -.33, z, .08, .33, z + .08, 'dark', .005) for z in (.30, 2.54)]; [k.box(.10, y - .012, .30, .11, y + .012, 2.50, 'steel', .001) for y in (-.08, .08)]
+
+
+def v04_over(k):
+    for x, y in ((-1.34, -.50), (-1.34, .50), (-.36, .50), (-.36, -.50)): k.box(x - .03, y - .03, 1.14, x + .03, y + .03, 2.24, 'dark', .008)
+    [k.box(-1.40, -.56 + .148 * i, 2.22, -.30, -.52 + .148 * i, 2.27, 'dark', .004) for i in range(8)]; [k.box(x, -.56, 2.21, x + .05, .56, 2.275, 'dark', .005) for x in (-1.40, -.35)]; k.cyl((-1.26, .40, 2.27), (-1.26, .40, 2.35), .045, 'orange', n=30, bevel=.01)
+
+
+def v05(k):
+    """Order picker: battery body, legs and the tall mast."""
+    side(k, .96, [(-1.525, .10), (-.48, .10), (-.48, 1.0), (-.60, 1.08), (-1.44, 1.08), (-1.525, .98)], 'orange', .03); f = k.on('front', 0, -.48, 0); f.vent(-1.36, .56, -.94, .86, 7); f.text('PICKER', -.80, .40, .11, 'white', .001); f.warn(-.66, .74, .12); r = k.on('left', -1.525, 0, 0); r.vent(-.30, .30, .30, .80, 9); [r.box(y - .06, .88, 0, y + .06, .94, .010, 'red', .004) for y in (-.36, .36)]
+    for s in (-1, 1): k.box(-.48, s * .43 - .06, .06, .98, s * .43 + .06, .20, 'orange', .012); tyre(k, .84, s * .43, .09, .09, 'cream'); k.box(-.46, s * .33 - .05, .10, -.34, s * .33 + .05, 3.48, 'dark', .006); k.cyl((-.42, s * .20, .20), (-.42, s * .20, 3.20), .028, 'bright', n=24)
+    [k.box(-.46, -.34, z, -.38, .34, z + .08, 'dark', .005) for z in (.9, 2.1, 3.42)]; [k.box(-.36, y - .012, .30, -.35, y + .012, 3.40, 'steel', .001) for y in (-.08, .08)]; k.cyl((-1.32, .30, 1.08), (-1.32, .30, 1.17), .045, 'orange', n=30, bevel=.01); tyre(k, -1.10, 0, .13, .12)
+
+
+def v05_floor(k): k.box(-.34, -.45, .12, .42, .45, .18, 'dark', .010); k.box(-.32, -.43, .18, .40, .43, .19, 'rubber', .002)
+
+
+def v05_panel(k):
+    k.box(-.34, -.45, .19, -.29, .45, 1.10, 'orange', .012); k.box(-.29, -.24, .76, -.06, .24, 1.04, 'dark', .02); t = k.on('top', -.17, 0, 1.04); t.box(-.06, -.05, 0, .06, .08, .006, 'screen', 0); t.stop(.0, -.15, .028); t.button(.0, .16, 'go', .016)
+
+
+def v05_carriage(k, loaded):
+    """The rail before the driver, the forks and the load."""
+    for y in (-.43, .43): k.tube([(-.30, y, 1.12), (.34, y, 1.12), (.39, y, 1.06), (.39, y, .19)], .019, 'yellow'); k.cyl((-.30, y, .66), (.39, y, .66), .014, 'yellow', n=16)
+    [k.cyl((.39, -.43, z), (.39, .43, z), .016, 'yellow', n=16) for z in (.66, 1.08)]; forks(k, .44, 1.50, .12, .24)
+    if loaded: load(k, .46, -.50, .165, 3)
+
+
+def v06_front(k):
+    side(k, .70, [(2.34, .66), (2.62, .66), (2.50, 1.02), (2.36, 1.02)], 'dark', .02); w = k.on('top', 2.28, 0, 1.06); w.spin([(.12, 0), (.134, .011), (.148, 0), (.134, -.011), (.12, 0)], (0, 0, 0), (-.6, 0, .8), 'black', 40); k.tube([(2.38, 0, .94), (2.28, 0, 1.06)], .018, 'black', False)
+
+
+def v06(k, loaded):
+    """Tugger train: tractor with a seat and two shelf trolleys."""
+    side(k, .92, [(1.42, .14), (2.86, .14), (2.90, .46), (2.72, .66), (2.34, .70), (2.28, .40), (1.98, .40), (1.94, .68), (1.42, .68)], 'green', .03); k.box(1.46, -.28, .68, 1.94, .28, .78, 'black', .025); k.on('front', 0, .27, 0).slab([(1.40, .74), (1.50, .74), (1.44, 1.20), (1.35, 1.20)], 0, .54, 'black', .025); v06_front(k)
+    [tyre(k, x, s * .41, .19, .13, 'cream') for x in (1.70, 2.58) for s in (-1, 1)]; r = k.on('right', 2.88, 0, 0); [r.cyl((y, .42, -.02), (y, .42, .02), .05, 'bright', n=30) for y in (-.32, .32)]; k.cyl((2.62, .28, .69), (2.62, .28, .94), .010, 'dark'); k.cyl((2.62, .28, .94), (2.62, .28, 1.02), .04, 'orange', n=28, bevel=.01); f = k.on('front', 0, -.46, 0); f.text('T-1', 1.68, .56, .12, 'white', .001)
+    for n, x in enumerate((-2.75, -.75)):
+        k.box(x, -.48, .24, x + 1.6, .48, .29, 'light', .006); [tyre(k, a, s * .40, .10, .05) for a in (x + .22, x + 1.38) for s in (-1, 1)]; [k.box(a, b, .29, a + .04, b + .04, 1.24, 'light', .004) for a in (x, x + 1.56) for b in (-.48, .44)]; [k.box(x, -.48, z, x + 1.6, .48, z + .03, 'light', .004) for z in (.76, 1.20)]; k.tube([(x + 1.6, 0, .27), (x + 2.0 if n == 0 else 1.44, 0, .27)], .020, 'dark', False); k.on('front', x + .8, -.482, .78).box(-.12, -.05, 0, .12, .03, .003, 'white', 0)
+        if loaded: g = random.Random(n + 2); [tote(k.shift(0, 0, z), x + .07 + .50 * i, -.42 + .43 * j, .46, .38, .28, g.choice(('blue', 'blue', 'red', 'yellow', 'grey'))) for z in (.29, .79) for i in range(3) for j in range(2)]
+
+
+def v07(k, loaded):
+    """Rigid box truck, 7.5 m: cab, box body, chassis, roller door and tail lift at the back."""
+    W = 2.36; k.box(-3.70, -.45, .62, 3.30, .45, .84, 'dark', .02); k.box(-3.75, -W / 2, 1.0, 1.55, W / 2, 3.46, 'white', .03); k.box(-3.75, -W / 2 - .01, .90, 1.55, W / 2 + .01, 1.02, 'light', .008); [k.box(-3.76, s * (W / 2) - .012, 3.38, 1.56, s * (W / 2) + .012, 3.47, 'light', .004) for s in (-1, 1)]
+    for s, face in ((-1, 'front'), (1, 'back')): f = k.on(face, -1.1, s * W / 2, 0); f.box(-2.55, 1.30, 0, 2.55, 1.62, .003, 'blue', 0); f.text('UNDER NEW MANAGEMENT', 0, 2.30, .34, 'blue', .002)
+    side(k, 2.26, [(1.72, .50), (3.70, .50), (3.75, .72), (3.75, 1.30), (3.68, 1.52), (3.42, 2.56), (3.26, 2.68), (1.72, 2.68)], 'blue', .06); k.on('front', 0, 1.02, 0).slab([(3.70, 1.56), (3.725, 1.57), (3.475, 2.52), (3.45, 2.51)], 0, 2.04, 'screen', .008)
+    for y in (-1.135, 1.127): k.on('front', 0, y + .008, 0).slab([(2.50, 1.58), (3.52, 1.58), (3.30, 2.42), (2.50, 2.42)], 0, .012, 'screen', .004); k.on('front', 0, y + .008, 0).tube([(2.42, .80, .012 if y < 0 else -.004), (2.42, 2.5, .012 if y < 0 else -.004), (3.36, 2.5, .012 if y < 0 else -.004), (3.60, 1.5, .012 if y < 0 else -.004), (3.56, 1.2, .012 if y < 0 else -.004)], .006, 'black', False)
+    [k.box(3.40, s * 1.26 - .08, 1.70, 3.50, s * 1.26 + .08, 2.16, 'black', .02) for s in (-1, 1)]; r = k.on('right', 3.75, 0, 0); r.box(-1.12, .42, -.06, 1.12, .74, .06, 'dark', .03); [r.box(y - .17, .84, -.02, y + .17, 1.02, .016, 'bright', .02) for y in (-.86, .86)]; [r.box(-.55, 1.02 + .06 * i, -.01, .55, 1.05 + .06 * i, .012, 'black', .003) for i in range(5)]; r.box(-.26, .50, .06, .26, .62, .066, 'white', .002); r.text('UNM 075', 0, .56, .10, 'black', .068)
+    for x in (2.70, -1.95): [tyre(k, x, s * 1.0, .46, .28, 'light') for s in (-1, 1)]; [k.box(x - .55, s * 1.05 - .14, .94, x + .55, s * 1.05 + .14, .985, 'black', .01) for s in (-1, 1)]
+    k.box(-.90, -1.10, .50, .10, -.70, .84, 'bright', .06); b = k.on('left', -3.75, 0, 0); b.box(-1.08, 1.06, 0, 1.08, 3.34, .02, 'steel', .004); [b.box(-1.06, 1.10 + .11 * i, .02, 1.06, 1.20 + .11 * i, .032, 'light', .006) for i in range(20)]; b.box(-1.10, .56, .02, 1.10, 1.02, .08, 'grey', .010); [b.box(y - .10, .60, .08, y + .10, .74, .095, 'red', .008) for y in (-.92, .92)]
+
+
+def v08(k, loaded):
+    """Articulated truck: 13.6 m curtain-side trailer, rear doors at the dock, tractor in front."""
+    W = 2.50; k.box(-8.80, -W / 2, 1.24, 4.80, W / 2, 1.38, 'dark', .01); k.box(-8.78, -W / 2 + .02, 1.38, 4.78, W / 2 - .02, 3.86, 'white', .02); k.box(-8.80, -W / 2, 3.86, 4.80, W / 2, 3.98, 'light', .015); [k.box(a, -W / 2, 1.38, b, W / 2, 3.90, 'light', .01) for a, b in ((-8.80, -8.70), (4.70, 4.80))]
+    for s, face in ((-1, 'front'), (1, 'back')):
+        f = k.on(face, -2.0, s * (W / 2 - .02), 0); [f.box(-6.6 + .66 * i, 1.42, 0, -6.57 + .66 * i, 3.84, .012, 'light', .004) for i in range(21)]; [f.box(-6.45 + .66 * i, 1.24, .012, -6.40 + .66 * i, 1.52, .026, 'strap', .003) for i in range(20)]; f.box(-6.66, 3.0, .001, 6.66, 3.12, .004, 'strap', 0); f.text('NORTHLINE FREIGHT', 0, 2.36, .62, 'strap', .013)
+    [k.box(-7.4, s * .45 - .06, .86, 4.0, s * .45 + .06, 1.24, 'dark', .01) for s in (-1, 1)]; [[tyre(k, x, s * 1.02, .50, .34, 'light') for s in (-1, 1)] for x in (-6.7, -5.4, -4.1)]; [k.box(1.9, s * .95 - .05, .10, 2.05, s * .95 + .05, 1.24, 'steel', .01) for s in (-1, 1)]; [k.box(-3.2, s * 1.18 - .02, z, 1.5, s * 1.18 + .02, z + .12, 'light', .006) for s in (-1, 1) for z in (.55, .85)]
+    b = k.on('left', -8.80, 0, 0); [b.box(a, 1.42, 0, c, 3.84, .03, 'white', .008) for a, c in ((-1.22, -.01), (.01, 1.22))]; [b.cyl((y, 1.46, .05), (y, 3.80, .05), .018, 'bright', n=16) for y in (-.85, -.30, .30, .85)]; b.box(-1.24, .86, 0, 1.24, 1.22, .06, 'dark', .01); [b.box(y - .20, .96, .06, y + .20, 1.10, .075, 'red', .01) for y in (-.92, .92)]; b.box(-.30, .97, .06, .30, 1.09, .066, 'white', .002)
+    # tractor
+    k.box(3.2, -.45, .70, 8.6, .45, .98, 'dark', .02); side(k, 2.44, [(6.55, .50), (8.70, .50), (8.80, .80), (8.78, 1.70), (8.66, 2.0), (8.52, 3.10), (8.30, 3.36), (7.30, 3.74), (6.55, 3.74)], 'strap', .07); k.on('front', 0, 1.10, 0).slab([(8.68, 1.98), (8.705, 1.99), (8.565, 3.02), (8.54, 3.01)], 0, 2.20, 'screen', .008); [k.on('front', 0, y + .008, 0).slab([(7.55, 1.96), (8.52, 1.96), (8.42, 2.90), (7.55, 2.90)], 0, .012, 'screen', .004) for y in (-1.225, 1.217)]; [k.box(8.42, s * 1.36 - .09, 2.0, 8.54, s * 1.36 + .09, 2.70, 'black', .03) for s in (-1, 1)]
+    r = k.on('right', 8.80, 0, 0); r.box(-1.20, .36, -.08, 1.20, .78, .05, 'dark', .04); [r.box(y - .22, .86, -.03, y + .22, 1.06, .012, 'bright', .02) for y in (-.92, .92)]; [r.box(-.66, 1.12 + .08 * i, -.02, .66, 1.16 + .08 * i, .006, 'black', .003) for i in range(7)]; [[tyre(k, x, s * 1.02, .50, w, 'light') for s in (-1, 1)] for x, w in ((8.0, .32), (4.9, .44))]; [k.cyl((5.4, s * .98, .72), (6.4, s * .98, .72), .30, 'bright', n=44, bevel=.03) for s in (-1, 1)]; k.cyl((6.40, .9, 1.0), (6.40, .9, 3.5), .08, 'bright', n=30)
+
+
+def dock_inside(k):
+    """Leveller with its side stripes, and guard posts."""
+    k.box(-1.98, -1.50, .0, .02, 1.50, .012, 'grey', .003); t = k.on('top', 0, 0, .012); [t.box(-1.90 + .10 * i, -1.36 + .24 * j + .06 * (i % 2), 0, -1.86 + .10 * i, -1.26 + .24 * j + .06 * (i % 2), .003, 'steel', 0) for i in range(18) for j in range(11)]; [[t.box(-1.98 + .25 * i, y, 0, -1.86 + .25 * i, y + .09, .002, 'yellow', 0) for i in range(8)] for y in (-1.50, 1.41)]; [(k.cyl((-.55, s * 2.0, 0), (-.55, s * 2.0, 1.05), .085, 'yellow', n=40, bevel=.03), [k.cyl((-.55, s * 2.0, z), (-.55, s * 2.0, z + .10), .087, 'black', n=40, bevel=0) for z in (.50, .78)]) for s in (-1, 1)]
+
+
+def dock(k, way, outside):
+    """Dock door in a wall that stands on x 0 to .3: with leveller and lamps, or from outside with shelter, bumpers and wheel guides.
+    The other side is left out, because it would show beside the wall that the game draws on."""
+    word, mat = {'in': ('IN', 'carton'), 'out': ('OUT', 'go'), 'both': ('IN / OUT', 'strap')}[way]
+    [k.box(.0, a, .0, .30, b, 4.60, 'light', .010) for a, b in ((-2.60, -1.70), (1.70, 2.60))]; k.box(.0, -1.70, 4.10, .30, 1.70, 4.60, 'light', .010); [k.box(.10 + .012 * (i % 2), -1.70, .46 * i, .16 + .012 * (i % 2), 1.70, .46 * i + .45, 'white', .008) for i in range(9)]; [k.box(.05, s * 1.66 - .05, .0, .22, s * 1.66 + .05, 4.10, 'grey', .006) for s in (-1, 1)]
+    n = k.on('left', .10, 0, 0); [n.box(-1.30 + .90 * i, 1.98, 0, -.60 + .90 * i, 2.24, .008, 'screen', .003) for i in range(3)]; n.box(-1.68, .02, 0, 1.68, .16, .01, 'black', .003); [n.box(-1.68 + .28 * i, .02, .010, -1.54 + .28 * i, .16, .011, 'yellow', 0) for i in range(12)]; n = k.on('left', .0, 0, 0); [n.box(a, 0, 0, b, .90, .006, 'yellow', .002) for a, b in ((-2.60, -1.72), (1.72, 2.60))]
+    n.box(-.85, 4.14, 0, .85, 4.54, .05, mat, .008); n.text(word, 0, 4.33, .30, 'white', .052); n.box(-2.10, 2.10, 0, -1.85, 2.72, .06, 'dark', .012); [n.cyl((-1.975, z, .06), (-1.975, z, .085), .075, m, n=36) for z, m in ((2.55, 'red'), (2.28, 'go'))]; n.box(1.92, 1.02, 0, 2.24, 1.50, .12, 'light', .012); q = n.shift(2.08, 0, .12); q.button(-.06, 1.38, 'go', .022); q.button(.06, 1.38, 'white', .022); q.stop(0, 1.18, .034)
+    if not outside: return dock_inside(k)
+    # outside: foam shelter, bumpers, number, wheel guides
+    [k.box(.30, s * 1.75 - .22, .80, .86, s * 1.75 + .22, 4.36, 'black', .05) for s in (-1, 1)]; k.box(.30, -1.97, 3.86, .88, 1.97, 4.42, 'black', .05); o = k.on('right', .86, 0, 0); [[o.box(s * 1.75 - .03, 1.1 + .45 * i, 0, s * 1.75 + .03, 1.38 + .45 * i, .002, 'yellow', 0) for i in range(6)] for s in (-1, 1)]; o = k.on('right', .88, 0, 0); o.box(-.75, 3.96, 0, .75, 4.32, .012, mat, .004); o.text(word, 0, 4.13, .28, 'white', .014)
+    [k.box(.30, s * 1.05 - .16, .55, .52, s * 1.05 + .16, 1.02, 'rubber', .03) for s in (-1, 1)]; k.box(.30, -1.45, 1.04, .50, 1.45, 1.12, 'steel', .005); [k.tube([(1.0, s * 1.62, .10), (4.0, s * 1.62, .10), (4.4, s * 1.80, .10)], .08, 'yellow') for s in (-1, 1)]
+
+
+VEHICLES = {**{'%s_%s' % (n, w): (lambda k, f=f, w=w: f(k, w == 'loaded')) for n, f in (('h00', v00), ('h01', v01), ('h02', v02), ('h06', v06), ('p06', v07), ('p07', v08)) for w in ('empty', 'loaded')},
+            'h03_body': v03, 'h03_front': v03_front, 'h03_over': v03_over, 'h04_body': v04, 'h04_front': v04_front, 'h04_over': v04_over, 'h05_body': v05, 'h05_floor': v05_floor, 'h05_panel': v05_panel, 'h06_front': v06_front, **{'h03_carriage_' + w: (lambda k, w=w: carriage(k, .58, 1.10, 1.70, w == 'loaded', 0)) for w in ('empty', 'loaded')},
+            **{'h04_carriage_' + w: (lambda k, w=w: carriage(k, .20, 1.04, 1.44, w == 'loaded', 1)) for w in ('empty', 'loaded')}, **{'h05_carriage_' + w: (lambda k, w=w: v05_carriage(k, w == 'loaded')) for w in ('empty', 'loaded')},
+            **{n + o: (lambda k, way=way, o=o: dock(k, way, bool(o))) for n, way in (('y00', 'in'), ('y01', 'out'), ('y02', 'both')) for o in ('', '_outside')}}
+MODELS = {name: f for name, f in globals().items() if name.rstrip('0123456789') in ('m', 's', 'p', 'h', 'y', 'stack', 'work', 'litter', 'van') and name[-1].isdigit()} | VEHICLES
 WORK = {'m' + name[1:]: f for name, f in globals().items() if name[0] == 'w' and name[1:].isdigit()}   # what moves: f(kit, step 0 to 3, None at rest)
 STEPS = {'m40': 3}
