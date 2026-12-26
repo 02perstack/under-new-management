@@ -101,7 +101,7 @@ static func parse(kind: String, text: String):
 
 static func add_label(main, text: String) -> void:
 	var label:=Label.new()
-	label.text=text
+	label.text=L.dynamic(text) # some labels name what the player typed
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	main.report_links.add_child(label)
 
@@ -136,7 +136,7 @@ static func show(dialogs, main) -> void:
 			show(dialogs,main))
 	var list: Array=main.model.s.get(R.KEY,[])
 	for id in list.size():
-		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.t(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
+		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.dynamic(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
 	main.report_text.text="\n\n".join(lines(main.model))
 	dialogs.open_detail_report()
 

@@ -6,6 +6,7 @@ extends "res://tests/test_case.gd"
 ## events and customer memory produced by the real simulation have untranslated parts.
 ## English stays the fallback for anything without a key.
 
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const InventorySurface=preload("res://game/ui/inventory_surface.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const ValueStream=preload("res://game/sim/value_stream.gd")
@@ -51,6 +52,7 @@ func run() -> void:
 	pieces()
 	composed_lines()
 	event_templates()
+	cases_and_projects()
 	wall_and_fallback()
 	crew_and_customer_text()
 	await spanish_screen()
@@ -810,6 +812,35 @@ func live_ui_walk() -> void:
 	L.select_locale("en")
 	game.queue_free()
 	await settle()
+
+## G-222: lines that came up in English, one or two of each kind, with real values. message_templates_tests.gd checks
+## that every message template reads back with its own values.
+const WAS_ENGLISH=["Upgrade equipment","Undo tile","Hand cart","Order value ($)","Provide both workpiece limits, or set both to zero.","Pallet rack",
+	"Order 3 · Bracket needs a Cutting machine that fits 40 kg and 90 cm.","2 carrier pickups are cancelled. The first available pickup is minute 90.",
+	"Average work in progress: 4.5.","2 of 3 goals met","Kingman G/G/1, ca=1.00 cs=0.50; workers shared across processes, so hours are an upper bound",
+	"Month 2 closed: forecast 40, actual 44 (error +4), 3 unmet carried forward.","Load stability: Pallet stacked to 2.4 m (scenario limit 1.8 m).",
+	"Difference: +1 on time · +0 delivered · +400 cash · -0.5 average WIP","Estimated operating result $+120 · Cash movement $-40",
+	"3 completed attempts of 2 different cases. 1 incomplete attempts are not counted.","Arrival in 12m.","Booked Mara for next shift."]
+
+## G-222: every case of the Casual list and every field of the improvement projects is in Spanish too.
+func cases_and_projects() -> void:
+	L.select_locale("es")
+	for line in WAS_ENGLISH: check(L.dynamic(line)!=line and L.untranslated_parts(line).is_empty(),"in Spanish: %s -> %s" % [line,L.dynamic(line)])
+	for case in preload("res://game/ui/casual_mode.gd").built_in_cases():
+		check(L.untranslated_parts(case[2]).is_empty(),"the Casual case %s is described in Spanish: %s" % [case[0],case[2].left(90)])
+	var model=business()
+	for method in ProjectPanel.NAMES:
+		ProjectPanel.start(model,method)
+		var project: Dictionary=model.s[ProjectPanel.R.KEY][-1]
+		check(L.untranslated_parts(str(project.title)).is_empty(),"project title in Spanish: "+str(project.title))
+		for step in ProjectPanel.R.method(method).STEPS:
+			for field in ProjectPanel.fields(project,5):
+				if field[2]=="fixed": continue
+				var words: Array=[field[1]]
+				if field[2]=="choice": words+=field[3].map(func(value): return ("yes" if value else "no") if value is bool else str(value).replace("_"," "))
+				for text in words: check(L.untranslated_parts(text).is_empty(),"%s, %s: '%s' in Spanish" % [method,step,text])
+			project.steps.append({"step":step,"minute":0,"data":{"metric":"Assembly","hypothesis":"Assembly"}})
+	L.select_locale("en")
 
 ## E5: every declared event template has Spanish with the same placeholders in order, a logged line
 ## translates through its template (no regex table entry), and crew wellbeing logs only through templates.

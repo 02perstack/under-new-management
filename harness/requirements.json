@@ -32000,5 +32000,60 @@
     ],
     "dependencies": [],
     "next_action": "A specialist in occupational health, one in employment law and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5883",
+    "description": "The Casual case list, the improvement projects, buttons, menus and finance and people screens that still came up in English are in Spanish.",
+    "acceptance": "localization_coverage_tests.gd cases_and_projects(): every case text, every project field and choice, and the sample lines in WAS_ENGLISH are in Spanish; message_templates_tests.gd: every message template reads back with its own values.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd",
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish speaker must read the new texts."
+  },
+  {
+    "id": "ACC-5884",
+    "description": "Messages of the factory that still came up in English are in Spanish: orders, deliveries, stock, machines, quality, handovers, budgets and the learner record.",
+    "acceptance": "localization_coverage_tests.gd WAS_ENGLISH shows real lines in Spanish; message_templates_tests.gd: every message template has Spanish with the same values, and its line reads back through it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd",
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish speaker must read the new texts."
+  },
+  {
+    "id": "ACC-5885",
+    "description": "The designer of your own factory is in Spanish: fields, buttons, equipment templates, checks and its messages. Errors in a machine catalogue file stay in English, for the person who writes the file.",
+    "acceptance": "localization_coverage_tests.gd WAS_ENGLISH shows designer texts in Spanish; message_templates_tests.gd checks its composed messages.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd",
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish speaker must read the new texts."
   }
 ]

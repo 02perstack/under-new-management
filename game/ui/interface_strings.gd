@@ -98,7 +98,6 @@ const TEXTS=[
 	"Preparing %d paired trials…",
 	"Previous",
 	"Processing is 15%% faster per tier. %s pauses during commissioning.",
-	"Progress since the last save may be lost.",
 	"Purchasing backup",
 	"Put away",
 	"Quick-change tooling · ",
