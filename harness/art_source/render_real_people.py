@@ -130,7 +130,7 @@ def aim(sc):
 
 def shot(sc, floor):
     """One render as an array, top row first; the floor only catches the shadow."""
-    plane = next(o for o in sc.objects if o.is_shadow_catcher); plane.hide_render = plane.hide_viewport = not floor; plane.visible_camera = floor; path = os.path.join(argv[0], '_shot.png'); sc.render.filepath = path; bpy.ops.render.render(write_still=True)
+    plane = sc.objects["Plane"]; plane.hide_render = plane.hide_viewport = not floor; plane.visible_camera = floor; path = os.path.join(argv[0], '_shot.png'); sc.render.filepath = path; bpy.ops.render.render(write_still=True)
     i = bpy.data.images.load(path); a = np.empty(W * H * 4, np.float32); i.pixels.foreach_get(a); bpy.data.images.remove(i); a = a.reshape(H, W, 4)[::-1].copy()
     if not floor: a[:, :, 3] = np.clip((a[:, :, 3] - .25) / .75, 0, 1)   # what was cut out leaves a faint shadow
     return a
