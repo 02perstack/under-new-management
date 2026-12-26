@@ -90,6 +90,7 @@ func run() -> void:
 		check(ResourceLoader.exists("res://tests/role_day_%s_tests.gd" % suite),"the %s days have a suite" % suite)
 	for area in Ui.AREAS: for day in Ui.playable(RoleDay.roles(),area): check(played.count(day)==1,"the %s day is played by exactly one suite" % day)
 
+	root.size=Vector2i(960,600) # the smallest window the game supports
 	game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	for i in 4: await process_frame
@@ -115,7 +116,7 @@ func run() -> void:
 		for goal in RoleDay.roles()[ID].play_goals: check(game.report_text.text.contains(RoleDay.text(goal.text,spanish)),"T-071: the day's goals are known before it starts, in "+locale)
 		check(people()==["Ren\n"+RoleDay.text(RoleDay.roles()[ID].cast.Ren,spanish)],"T-072: the first page shows who is there: "+str(people()))
 		var start: Button=game.session_panels.primary_action
-		check(start.is_visible_in_tree() and start.text==L.t("Start the day") and start.get_parent().get_child(1)==start,"the start of the day stands above the text, in reach without scrolling, in "+locale)
+		check(start.is_visible_in_tree() and start.text==L.t("Start the day") and not game.report_scroll.is_ancestor_of(start) and root.get_visible_rect().encloses(start.get_global_rect()),"the start of the day is on the screen, outside the text that scrolls, in %s: %s in %s" % [locale,start.get_global_rect(),root.get_visible_rect()])
 		press(L.t("Start the day"))
 		for moment in SAFE.size():
 			await process_frame

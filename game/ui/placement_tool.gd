@@ -36,6 +36,13 @@ func open_family(kind: int) -> void:
 
 
 ## In Build the hint is the one line about the tool in hand, so the notice line keeps the last answer.
+func open_room_works(uid: int) -> void:
+	RoomWorksUi.open(main,func(): return main.model,uid,func(said: String, began: bool):
+		main.set_status(said)
+		if began: main.workshop_audio.play_cue("placement")
+		main.refresh()
+		main.queue_redraw())
+
 func say(message: String) -> void:
 	if main.build_mode: main.build_hint.text=message
 	else: main.set_status(message)
@@ -114,7 +121,7 @@ func dismantle_selected() -> void:
 	if main.selected_item>=0 and main.selected_station<0:
 		var chosen: int=SitePlacement.find(main.model.s,main.selected_item)
 		if chosen>=0 and main.model.s.site_items[chosen].effect=="room":
-			RoomWorksUi.open(main,main.selected_item)
+			open_room_works(main.selected_item)
 			return
 		var item_result: String=SitePlacement.dismantle(main.model,main.selected_item)
 		if SitePlacement.succeeded(main.model):
@@ -416,7 +423,7 @@ func select_site_item(uid: int, previous: int=-1) -> void:
 		main.set_status(L.f(SitePlacement.TEXT.room_selected,[SitePlacement.shown_label(item),L.money(SitePlacement.MOVE_COST)]))
 		main.refresh()
 		main.queue_redraw()
-		if again: RoomWorksUi.open(main,uid)
+		if again: open_room_works(uid)
 		return
 	main.set_status(L.f(SitePlacement.TEXT.selected,[SitePlacement.shown_label(item),
 		L.money(SitePlacement.refund(item)),L.money(SitePlacement.MOVE_COST)])+"  ·  "+SitePlacement.removal_text(SitePlacement.removal_preview(main.model,-1,uid)))

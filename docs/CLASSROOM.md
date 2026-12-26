@@ -61,7 +61,7 @@ Each team runs a firm and competes for the same customers. Students join from a 
 
 ![The market screen with customer markets, orders, sales and cost figures](media/market.png)
 
-That is the single-player market. Students see a simpler web page.
+That is the page with every figure in the single-player market. Students see a simpler web page.
 
 ```
 UnderNewManagement.exe -- --market-host teams=6 rivals=2

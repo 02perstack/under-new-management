@@ -1,0 +1,3473 @@
+{
+	"id": "ma18-work-planning-and-scheduling",
+	"kind": "method_module",
+	"method_id": "MA18",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Work Planning and Scheduling: Wrench Time (MA18)",
+		"es": "Planificar y programar el trabajo: tiempo de llave (MA18)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and simple division. You need not be able to repair anything.",
+		"es": "Porcentajes y divisiones sencillas. No hace falta saber reparar nada."
+	},
+	"outcomes": [
+		{
+			"id": "count",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out wrench time and the backlog in crew weeks from a day’s observations and the hours of a week.",
+				"es": "Calcular el tiempo de llave y las semanas de trabajo pendiente a partir de las observaciones de un día y las horas de una semana."
+			}
+		},
+		{
+			"id": "ready",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell planning from scheduling, and say what a job still lacks before it can get a date.",
+				"es": "Distinguir planificar de programar y decir qué le falta a un trabajo antes de ponerle fecha."
+			}
+		},
+		{
+			"id": "learn",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare actual with planned hours and decide what changes in the next plan.",
+				"es": "Comparar las horas reales con las previstas y decidir qué cambia en el próximo plan."
+			}
+		},
+		{
+			"id": "week",
+			"bloom": "create",
+			"text": {
+				"en": "Build a week from ready jobs that leaves room for urgent work and uses one stop for several jobs.",
+				"es": "Montar una semana con trabajos listos que deje sitio a las urgencias y aproveche una parada para varios trabajos."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether good schedule compliance really means that more work gets done.",
+				"es": "Valorar si un buen cumplimiento del programa significa de verdad que se hace más trabajo."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "San José State University, Facilities Development & Operations, 'Supervisor Work Order Scheduling Procedure', MO-002 (1), 16 April 2025",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www2.sjsu.edu/fdo/docs/procedures/Supervisor_Work_Order_Scheduling_Procedure.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of North Carolina at Greensboro, Facilities Operations, 'Work Order Standard Operating Practice', 30-0001, 30 July 2018",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://fac.uncg.edu/wp-content/uploads/2023/09/Work-Order-SOP-Revision-7-30-18.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Ohio University, Facilities Management and Safety, 'FM Work Order Priority', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ohio.edu/facilities/fm-work-order-priority",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Waterloo, Shahtaheri, M., 'Setting Target Rates for Construction Activity Analysis Categories', thesis, 2012 (only the summary was read)",
+			"status": "confirmed",
+			"type": "thesis",
+			"url": "https://uwspace.uwaterloo.ca/items/b17a0b3f-2326-48ca-a8f4-73981a9dd00c",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NASA, NPR 8831.2F, 'Facilities Maintenance and Operations Management', sections 3.4 and 5.7, 2015 with change 1 of 2016 (check whether a newer edition applies)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Pacific Northwest National Laboratory, 'O&M Best Practices: Applying Key Performance Indicators', December 2020",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.pnnl.gov/projects/om-best-practices/applying-key-performance-indicators",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Sandia National Laboratories, Ussery, T., 'Development of Formal Weekly Scheduling for Facilities Maintenance', SAND2011-6079C, slides, 31 August 2011",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osti.gov/servlets/purl/1106180",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Berger, D., article on wrench time, Plant Services, 30 June 2006",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://www.plantservices.com/articles/2006/170/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Palmer, D., 'Why wrench time can be a terrible metric', Plant Services, 5 January 2022",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://www.plantservices.com/planned-maintenance/planning-and-scheduling/article/11288255/why-wrench-time-can-be-a-terrible-metric",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What wrench time is usual? This is disputed, and the evidence is weak. In the same trade magazine David Berger (2006) reports 30% to 50% from experts he does not name, and Doc Palmer (2022) speaks of about 35% from studies he considers sound, with 55% as a good value. We could not open any university study that settles it for maintenance. So compare a crew only with itself, before and after a change.",
+			"es": "¿Qué tiempo de llave es habitual? Se discute, y las pruebas son débiles. En la misma revista técnica, David Berger (2006) recoge entre un 30% y un 50% de expertos a los que no nombra, y Doc Palmer (2022) habla de un 35%, más o menos, según estudios que considera sólidos, con un 55% como buen valor. No pudimos abrir ningún estudio universitario que lo aclare para el mantenimiento. Por eso, compara un equipo solo consigo mismo, antes y después de un cambio."
+		},
+		{
+			"en": "Should it be measured at all? Sandia National Laboratories took a sample before it introduced weekly schedules and another afterwards. Palmer, who wrote a handbook on planning, warns that the figure can tempt people to look busy and says nothing about whether the right job was done well. A thesis from Waterloo, about building sites, calls 100% neither feasible nor advisable.",
+			"es": "¿Hay que medirlo siquiera? Los Laboratorios Nacionales Sandia tomaron una muestra antes de introducir programas semanales y otra después. Palmer, autor de un manual de planificación, avisa de que la cifra puede tentar a la gente a parecer ocupada y no dice si se hizo bien el trabajo correcto. Una tesis de Waterloo, sobre obras de construcción, considera que el 100% no es ni posible ni aconsejable."
+		},
+		{
+			"en": "How full should a week be? Sandia’s goal was to schedule 100% of the available hours. The PNNL laboratory names more than 90%. This lesson leaves a quarter free, because in its example urgent jobs took that much. Use your own share from the last weeks.",
+			"es": "¿Cómo de llena debe estar una semana? El objetivo de Sandia era programar el 100% de las horas disponibles. El laboratorio PNNL habla de más del 90%. Esta lección deja libre una cuarta parte, porque en su ejemplo las urgencias se llevaban eso. Usa tu propia proporción de las últimas semanas."
+		},
+		{
+			"en": "What is backlog? PNNL counts only work that is past its required date. Sandia measures the backlog of each crew in weeks. This lesson counts all open work, in crew weeks. Ask which of these is meant before you compare two figures.",
+			"es": "¿Qué es el trabajo pendiente? PNNL cuenta solo lo que ha pasado de su fecha límite. Sandia mide en semanas lo pendiente de cada equipo. Esta lección cuenta todo el trabajo abierto, en semanas de equipo. Pregunta a qué se refieren antes de comparar dos cifras."
+		},
+		{
+			"en": "Who schedules? At Sandia, planners and schedulers prepare the week and the supervisor assigns the jobs. At San José State the supervisor schedules, for each technician and each day. In a small crew one person does it all. Then it helps to do the two tasks at different times.",
+			"es": "¿Quién programa? En Sandia, quienes planifican y programan preparan la semana, y quien supervisa asigna los trabajos. En la Universidad Estatal de San José programa quien supervisa, para cada persona y cada día. En un equipo pequeño lo hace todo una sola persona. Entonces ayuda hacer las dos tareas en momentos distintos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Wrench time from observations, backlog in crew weeks, what a complete job plan contains, a week with room for urgent work, schedule compliance, and learning from actual hours.",
+				"es": "El tiempo de llave a partir de observaciones, lo pendiente en semanas de equipo, qué contiene un plan de trabajo completo, una semana con sitio para urgencias, el cumplimiento del programa y aprender de las horas reales."
+			},
+			{
+				"en": "The hours on a work order are no wrench time. At the University of North Carolina at Greensboro, for example, driving, fetching parts and paperwork are booked on the order as well.",
+				"es": "Las horas anotadas en una orden no son tiempo de llave. En la Universidad de Carolina del Norte en Greensboro, por ejemplo, también se anotan ahí los viajes, la recogida de piezas y el papeleo."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "How energy is isolated (SA7) and how a permit works (SA8). Which job is more important (MA1, MA19), and large shutdowns (MA17).",
+				"es": "Cómo se aísla la energía (SA7) y cómo funciona un permiso (SA8). Qué trabajo es más importante (MA1, MA19) y las grandes paradas (MA17)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "All figures and firms are the lesson’s own, except the 1,000 looks. Different trades and skills are left out, and hours are treated as if anybody could do any job. The limit of 20% comes from NASA, which suggests it for work that takes longer. Here it is used in both directions.",
+				"es": "Todas las cifras y empresas son de la lección, salvo las 1.000 miradas. No se distinguen oficios ni conocimientos: las horas se tratan como si cualquiera pudiera hacer cualquier trabajo. El límite del 20% es de la NASA, que lo propone para trabajos que exigen más de lo previsto. Aquí se usa en ambos sentidos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Where does the day go?",
+				"es": "¿Adónde se va el día?"
+			},
+			"brief": {
+				"en": "A maintenance crew of six. Everybody is busy, and still the pile of open jobs grows. For one day, somebody has looked 200 times at what people are doing at that moment. Work out what the looks say, and what they mean for the pile.",
+				"es": "Un equipo de mantenimiento de seis personas. Todo el mundo está ocupado y, aun así, el montón de trabajos crece. Durante un día alguien ha mirado 200 veces qué hacía la gente en ese momento. Calcula qué dicen las miradas y qué significan para el montón."
+			},
+			"sheet": [
+				{
+					"en": "Wrench time is the share of the paid day in which somebody works on the job itself, with the tools. Waiting, walking and fetching do not count. It measures how well the work is prepared, not how hard people work.",
+					"es": "El tiempo de llave es la parte de la jornada pagada en que alguien trabaja en la tarea misma, con las herramientas. Esperar, caminar y buscar no cuentan. Mide lo bien preparado que está el trabajo, no cuánto se esfuerza la gente."
+				},
+				{
+					"en": "Six people at 40 hours are 240 paid hours a week. On average 40 go to holidays and training, and 40 to urgent jobs.",
+					"es": "Seis personas a 40 horas son 240 horas pagadas a la semana. De media, 40 se van en vacaciones y formación, y 40 en urgencias."
+				},
+				{
+					"en": "Backlog in crew weeks = hours of open work / hours a week that are free for it. 640 hours are open, and 170 new ones come in each week.",
+					"es": "Pendiente en semanas de equipo = horas de trabajo abierto / horas semanales libres para hacerlo. Hay 640 horas abiertas y cada semana entran 170 nuevas."
+				},
+				{
+					"en": "For the last figure: if the share with the tools grows by a quarter, the crew also finishes a quarter more.",
+					"es": "Para la última cifra: si la parte con las herramientas crece una cuarta parte, el equipo también termina una cuarta parte más."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "It was one single day. With 200 looks, chance alone can shift the 32% by six or seven points up or down.",
+				"es": "Fue un solo día. Con 200 miradas, el azar por sí solo puede mover el 32% seis o siete puntos arriba o abajo."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "sample",
+						"label": {
+							"en": "To practise, an example from a trade magazine: 1,000 looks, and in 300 of them somebody is on the tools. What is the wrench time, in %?",
+							"es": "Para practicar, un ejemplo de una revista técnica: 1.000 miradas y en 300 alguien está con las herramientas. ¿Cuál es el tiempo de llave, en %?"
+						},
+						"expect": {
+							"value": 30
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "300 / 1,000 = 30%, the figure the magazine gives. The share of the looks stands for the share of the time.",
+							"es": "300 / 1.000 = 30%, la cifra que da la revista. La parte de las miradas representa la parte del tiempo."
+						},
+						"errors": [
+							{
+								"near": 70,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the rest: everything that is not work with the tools.",
+									"es": "Eso es el resto: todo lo que no es trabajo con las herramientas."
+								}
+							}
+						]
+					},
+					{
+						"id": "wrench",
+						"label": {
+							"en": "And the wrench time of this crew, in %?",
+							"es": "¿Y el tiempo de llave de este equipo, en %?"
+						},
+						"expect": {
+							"value": 32.0
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "64 / 200 = 32%. Not even a third of the paid day goes to the machine itself.",
+							"es": "64 / 200 = 32%. Ni un tercio de la jornada pagada llega a la máquina."
+						},
+						"errors": [
+							{
+								"near": 58,
+								"tolerance": 0.1,
+								"misconception": "busy_is_wrench",
+								"why": {
+									"en": "You counted fetching as well. It is honest work, but no machine gets better from it.",
+									"es": "Has contado también las búsquedas. Es trabajo honrado, pero ninguna máquina mejora con eso."
+								}
+							},
+							{
+								"near": 34.4,
+								"tolerance": 0.1,
+								"why": {
+									"en": "You left out the breaks. Here all 200 looks count, because the whole paid day counts.",
+									"es": "Has dejado fuera los descansos. Aquí cuentan las 200 miradas, porque cuenta toda la jornada pagada."
+								}
+							}
+						]
+					},
+					{
+						"id": "better",
+						"label": {
+							"en": "From now on, the parts lie ready for planned jobs. 16 of the looks move from “fetching” to “with the tools”. What is the wrench time then, in %?",
+							"es": "A partir de ahora, las piezas de los trabajos planificados están preparadas. 16 de las miradas pasan de «buscando» a «con las herramientas». ¿Cuál es entonces el tiempo de llave, en %?"
+						},
+						"expect": {
+							"value": 40.0
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "(64 + 16) / 200 = 40%. Nobody works faster. There is only less to run after.",
+							"es": "(64 + 16) / 200 = 40%. Nadie trabaja más rápido. Solo hay menos que ir a buscar."
+						},
+						"errors": [
+							{
+								"near": 48,
+								"tolerance": 0.1,
+								"why": {
+									"en": "16 looks are 8 points here, because there are 200 of them.",
+									"es": "16 miradas son aquí 8 puntos, porque hay 200."
+								}
+							},
+							{
+								"near": 58,
+								"tolerance": 0.1,
+								"misconception": "busy_is_wrench",
+								"why": {
+									"en": "That would be all the fetching. Only 16 of the 52 looks move.",
+									"es": "Eso sería contar todas las búsquedas. Solo cambian 16 de las 52 miradas."
+								}
+							}
+						]
+					},
+					{
+						"id": "weeks",
+						"label": {
+							"en": "The backlog: how many crew weeks of work are waiting?",
+							"es": "El trabajo pendiente: ¿cuántas semanas de equipo están esperando?"
+						},
+						"expect": {
+							"value": 4.0
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "240 - 40 - 40 = 160 hours a week for planned jobs. 640 / 160 = 4 weeks.",
+							"es": "240 - 40 - 40 = 160 horas a la semana para trabajos planificados. 640 / 160 = 4 semanas."
+						},
+						"errors": [
+							{
+								"near": 2.67,
+								"tolerance": 0.02,
+								"misconception": "paid_is_free",
+								"why": {
+									"en": "You divided by all paid hours. Some of them go to holidays, training and urgent jobs.",
+									"es": "Has dividido entre todas las horas pagadas. Una parte se va en vacaciones, formación y urgencias."
+								}
+							},
+							{
+								"near": 3.2,
+								"tolerance": 0.02,
+								"misconception": "paid_is_free",
+								"why": {
+									"en": "The urgent jobs are missing. They come every week, only nobody knows which.",
+									"es": "Faltan las urgencias. Llegan cada semana, solo que nadie sabe cuáles."
+								}
+							}
+						]
+					},
+					{
+						"id": "later",
+						"label": {
+							"en": "If nothing changes: how many crew weeks are waiting after 8 weeks?",
+							"es": "Si nada cambia: ¿cuántas semanas de equipo esperan dentro de 8 semanas?"
+						},
+						"expect": {
+							"value": 4.5
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "170 hours come in, 160 get done: 10 more a week. 640 + 80 = 720 hours, and 720 / 160 = 4.5 weeks.",
+							"es": "Entran 170 horas y se hacen 160: 10 más cada semana. 640 + 80 = 720 horas, y 720 / 160 = 4,5 semanas."
+						},
+						"errors": [
+							{
+								"near": 720,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Those are the hours. Divide them by the 160 hours of a week.",
+									"es": "Esas son las horas. Divídelas entre las 160 horas de una semana."
+								}
+							},
+							{
+								"near": 12.5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Work gets done in these weeks too, 160 hours each.",
+									"es": "En esas semanas también se hace trabajo, 160 horas en cada una."
+								}
+							}
+						]
+					},
+					{
+						"id": "after",
+						"label": {
+							"en": "And with the better wrench time: how many hours are waiting after 8 weeks?",
+							"es": "Y con el tiempo de llave mejorado: ¿cuántas horas esperan dentro de 8 semanas?"
+						},
+						"expect": {
+							"value": 400.0
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "40 instead of 32 is a quarter more, so 160 x 1.25 = 200 planned hours get done each week. That is 30 more than come in: 640 - 8 x 30 = 400.",
+							"es": "40 en vez de 32 es una cuarta parte más, así que cada semana se hacen 160 x 1,25 = 200 horas planificadas. Son 30 más de las que entran: 640 - 8 x 30 = 400."
+						},
+						"errors": [
+							{
+								"near": 617.6,
+								"tolerance": 0.5,
+								"why": {
+									"en": "32 to 40 is 8 points, but a quarter more. Divide 40 by 32.",
+									"es": "De 32 a 40 hay 8 puntos, pero es una cuarta parte más. Divide 40 entre 32."
+								}
+							},
+							{
+								"near": 880,
+								"tolerance": 0.5,
+								"why": {
+									"en": "The backlog shrinks: 200 hours get done, 170 come in.",
+									"es": "El trabajo pendiente baja: se hacen 200 horas y entran 170."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "200 looks on one day, at random times",
+						"es": "200 miradas en un día, a horas al azar"
+					},
+					"columns": [
+						{
+							"en": "What the person was doing",
+							"es": "Qué hacía la persona"
+						},
+						{
+							"en": "Looks",
+							"es": "Miradas"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Working on the job with the tools",
+								"es": "Trabajando en la tarea con las herramientas"
+							},
+							64
+						],
+						[
+							{
+								"en": "Fetching parts and tools",
+								"es": "Buscando piezas y herramientas"
+							},
+							52
+						],
+						[
+							{
+								"en": "Waiting until the machine is released",
+								"es": "Esperando a que liberen la máquina"
+							},
+							34
+						],
+						[
+							{
+								"en": "Walking between jobs",
+								"es": "Caminando de una tarea a otra"
+							},
+							22
+						],
+						[
+							{
+								"en": "Looking for drawings or asking what is meant",
+								"es": "Buscando planos o preguntando qué hay que hacer"
+							},
+							14
+						],
+						[
+							{
+								"en": "Breaks",
+								"es": "Descansos"
+							},
+							14
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Ready for a date?",
+				"es": "¿Listo para una fecha?"
+			},
+			"brief": {
+				"en": "Nine slips of paper lie on the desk, and everybody wants a date. But a date is only worth something once the job is planned. What is still missing, and whose turn is it?",
+				"es": "Hay nueve notas en la mesa y todo el mundo quiere una fecha. Pero una fecha solo vale algo cuando el trabajo está planificado. ¿Qué falta todavía y a quién le toca?"
+			},
+			"sheet": [
+				{
+					"en": "Planning answers: what, with what, how long and with how many people, which permit. Scheduling answers: who and when.",
+					"es": "Planificar responde a: qué, con qué, cuánto dura y con cuántas personas, qué permiso. Programar responde a: quién y cuándo."
+				},
+				{
+					"en": "A job is ready for a date when nothing is missing from the plan. If something is missing, the planner has the next step.",
+					"es": "Un trabajo está listo para tener fecha cuando al plan no le falta nada. Si falta algo, el siguiente paso es de quien planifica."
+				},
+				{
+					"en": "An emergency, with danger to people or great damage, goes past planning and scheduling.",
+					"es": "Una emergencia, con peligro para las personas o un daño grande, no pasa por la planificación ni por el programa."
+				},
+				{
+					"en": "Dangerous work needs the permit that your workplace and the law require. If a slip says nothing about a permit, none is needed for this job here.",
+					"es": "El trabajo peligroso necesita el permiso que exigen tu empresa y la ley. Si una nota no dice nada de permisos, aquí ese trabajo no lo necesita."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The slips were written in a hurry, by nine different people.",
+				"es": "Las notas se escribieron con prisa, y son de nueve personas distintas."
+			},
+			"task": {
+				"type": "register",
+				"register": "ask"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What did the week teach us?",
+				"es": "¿Qué nos enseñó la semana?"
+			},
+			"brief": {
+				"en": "Seven jobs are done, and the hours are on the sheet. Work out by how much each one missed its plan. Then decide what you change, so that the next plan is better.",
+				"es": "Hay siete trabajos terminados y las horas están en la hoja. Calcula cuánto se desvió cada uno de su plan. Después decide qué cambias para que el próximo plan sea mejor."
+			},
+			"sheet": [
+				{
+					"en": "Deviation = (actual - plan) / plan. In this lesson, up to 20% either way is a good estimate, and you leave the plan alone.",
+					"es": "Desvío = (real - plan) / plan. En esta lección, hasta un 20% en ambos sentidos es una buena estimación y el plan se deja como está."
+				},
+				{
+					"en": "Change the hours only if the work itself takes longer or shorter, and not just once.",
+					"es": "Cambia las horas solo si el trabajo en sí dura más o menos, y no solo una vez."
+				},
+				{
+					"en": "If time was lost with waiting or fetching, the hours are right and something was missing from the preparation.",
+					"es": "Si el tiempo se perdió esperando o buscando, las horas están bien y lo que falló fue la preparación."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The remarks are short, and one job has none. Ask the crew if you are not sure.",
+				"es": "Los comentarios son breves y un trabajo no tiene ninguno. Pregunta al equipo si tienes dudas."
+			},
+			"task": {
+				"type": "register",
+				"register": "actual"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Build the week",
+				"es": "Monta la semana"
+			},
+			"brief": {
+				"en": "The crew is in the bakery on three days. Seven jobs are waiting. Decide what is done when, and what is left for later. Several weeks are right.",
+				"es": "El equipo está en la panadería industrial tres días. Esperan siete trabajos. Decide qué se hace y cuándo, y qué se deja para más tarde. Valen varias semanas."
+			},
+			"sheet": [
+				{
+					"en": "In the last ten weeks, urgent jobs took about a quarter of the hours. Leave that quarter free on each day.",
+					"es": "En las últimas diez semanas las urgencias se llevaron más o menos una cuarta parte de las horas. Deja libre esa cuarta parte cada día."
+				},
+				{
+					"en": "The oven can stop on Wednesday or on Thursday. On Tuesday it has to bake. Each stop costs four hours of baking.",
+					"es": "El horno puede parar el miércoles o el jueves. El martes tiene que hornear. Cada parada cuesta cuatro horas de horneado."
+				},
+				{
+					"en": "First what has a fixed date, then what belongs in the same stop, then fill up with ready jobs.",
+					"es": "Primero lo que tiene fecha fija, luego lo que cabe en la misma parada y después se completa con trabajos listos."
+				},
+				{
+					"en": "Dangerous work goes on the schedule only when the permit that your workplace and the law require has been granted.",
+					"es": "El trabajo peligroso solo entra en el programa cuando se ha concedido el permiso que exigen tu empresa y la ley."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "A quarter is an average. Some weeks have twice as many urgent jobs, some have none.",
+				"es": "Una cuarta parte es una media. Hay semanas con el doble de urgencias y otras sin ninguna."
+			},
+			"task": {
+				"type": "register",
+				"register": "week",
+				"criteria": [
+					{
+						"id": "due",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 0,
+								"wed": 1,
+								"thu": 1
+							},
+							"burner": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"lift": {
+								"no": 0,
+								"tue": 1,
+								"wed": 0,
+								"thu": 0
+							},
+							"pump": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"fan": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "What has a fixed date keeps it: the lift with its inspector, and the chain this week, on a day when the oven can stop.",
+							"es": "Lo que tiene fecha la cumple: el montacargas con su inspección y la cadena esta semana, un día en que el horno pueda parar."
+						},
+						"why": {
+							"en": "Put in first what cannot move. The oven has to bake on Tuesday.",
+							"es": "Pon primero lo que no se puede mover. El martes el horno tiene que hornear."
+						}
+					},
+					{
+						"id": "ready",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"burner": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1,
+								"thu": 0
+							},
+							"lift": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"pump": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"fan": {
+								"no": 0,
+								"tue": 1,
+								"wed": 1,
+								"thu": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Only jobs that are ready on that day are in the week.",
+							"es": "En la semana solo hay trabajos que ese día estén listos."
+						},
+						"why": {
+							"en": "Is the part really there on that day? Has the permit been granted?",
+							"es": "¿Está de verdad la pieza ese día? ¿Se ha concedido el permiso?"
+						}
+					},
+					{
+						"id": "stop",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 1,
+								"wed": 2,
+								"thu": 4
+							},
+							"burner": {
+								"no": 0,
+								"tue": -1,
+								"wed": -2,
+								"thu": -4
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"lift": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"pump": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							},
+							"fan": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 0
+							}
+						},
+						"min": 0,
+						"max": 0,
+						"text": {
+							"en": "Both oven jobs are done in the same stop.",
+							"es": "Los dos trabajos del horno van en la misma parada."
+						},
+						"why": {
+							"en": "Every stop costs four hours of baking. Two jobs, one stop.",
+							"es": "Cada parada cuesta cuatro horas de horneado. Dos trabajos, una parada."
+						}
+					},
+					{
+						"id": "tue",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 10,
+								"wed": 0,
+								"thu": 0
+							},
+							"burner": {
+								"no": 0,
+								"tue": 6,
+								"wed": 0,
+								"thu": 0
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 8,
+								"wed": 0,
+								"thu": 0
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 8,
+								"wed": 0,
+								"thu": 0
+							},
+							"lift": {
+								"no": 0,
+								"tue": 6,
+								"wed": 0,
+								"thu": 0
+							},
+							"pump": {
+								"no": 0,
+								"tue": 10,
+								"wed": 0,
+								"thu": 0
+							},
+							"fan": {
+								"no": 0,
+								"tue": 8,
+								"wed": 0,
+								"thu": 0
+							}
+						},
+						"max": 18,
+						"show": true,
+						"text": {
+							"en": "Tuesday: at most three quarters of the hours are given away, the rest stays free for urgent work.",
+							"es": "Martes: se reparten como mucho tres cuartas partes de las horas; el resto queda libre para urgencias."
+						},
+						"why": {
+							"en": "24 hours are there. Three quarters of that is your limit.",
+							"es": "Hay 24 horas. Tu límite son tres cuartas partes de eso."
+						}
+					},
+					{
+						"id": "wed",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 0,
+								"wed": 10,
+								"thu": 0
+							},
+							"burner": {
+								"no": 0,
+								"tue": 0,
+								"wed": 6,
+								"thu": 0
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 8,
+								"thu": 0
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 8,
+								"thu": 0
+							},
+							"lift": {
+								"no": 0,
+								"tue": 0,
+								"wed": 6,
+								"thu": 0
+							},
+							"pump": {
+								"no": 0,
+								"tue": 0,
+								"wed": 10,
+								"thu": 0
+							},
+							"fan": {
+								"no": 0,
+								"tue": 0,
+								"wed": 8,
+								"thu": 0
+							}
+						},
+						"max": 24,
+						"show": true,
+						"text": {
+							"en": "Wednesday: at most three quarters of the hours are given away, the rest stays free for urgent work.",
+							"es": "Miércoles: se reparten como mucho tres cuartas partes de las horas; el resto queda libre para urgencias."
+						},
+						"why": {
+							"en": "32 hours are there. Three quarters of that is your limit.",
+							"es": "Hay 32 horas. Tu límite son tres cuartas partes de eso."
+						}
+					},
+					{
+						"id": "thu",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 10
+							},
+							"burner": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 6
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 8
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 8
+							},
+							"lift": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 6
+							},
+							"pump": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 10
+							},
+							"fan": {
+								"no": 0,
+								"tue": 0,
+								"wed": 0,
+								"thu": 8
+							}
+						},
+						"max": 18,
+						"show": true,
+						"text": {
+							"en": "Thursday: at most three quarters of the hours are given away, the rest stays free for urgent work.",
+							"es": "Jueves: se reparten como mucho tres cuartas partes de las horas; el resto queda libre para urgencias."
+						},
+						"why": {
+							"en": "24 hours are there. Three quarters of that is your limit.",
+							"es": "Hay 24 horas. Tu límite son tres cuartas partes de eso."
+						}
+					},
+					{
+						"id": "full",
+						"kind": "total",
+						"column": "day",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"tue": 10,
+								"wed": 10,
+								"thu": 10
+							},
+							"burner": {
+								"no": 0,
+								"tue": 6,
+								"wed": 6,
+								"thu": 6
+							},
+							"slicer": {
+								"no": 0,
+								"tue": 8,
+								"wed": 8,
+								"thu": 8
+							},
+							"mixer": {
+								"no": 0,
+								"tue": 8,
+								"wed": 8,
+								"thu": 8
+							},
+							"lift": {
+								"no": 0,
+								"tue": 6,
+								"wed": 6,
+								"thu": 6
+							},
+							"pump": {
+								"no": 0,
+								"tue": 10,
+								"wed": 10,
+								"thu": 10
+							},
+							"fan": {
+								"no": 0,
+								"tue": 8,
+								"wed": 8,
+								"thu": 8
+							}
+						},
+						"min": 40,
+						"show": true,
+						"text": {
+							"en": "At least 40 hours of ready jobs are in the week.",
+							"es": "En la semana hay al menos 40 horas de trabajos listos."
+						},
+						"why": {
+							"en": "A thin week is always kept, but the backlog grows. Which ready job still fits?",
+							"es": "Una semana floja siempre se cumple, pero el trabajo pendiente crece. ¿Qué trabajo listo cabe todavía?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 10,
+						"text": {
+							"en": "Every job has a short reason.",
+							"es": "Cada trabajo tiene un motivo breve."
+						},
+						"why": {
+							"en": "Write it so that the crew understands the day.",
+							"es": "Escríbelo de forma que el equipo entienda el día."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Jobs that are waiting (hours for all people together)",
+						"es": "Trabajos en espera (horas de todas las personas juntas)"
+					},
+					"columns": [
+						{
+							"en": "Job",
+							"es": "Trabajo"
+						},
+						{
+							"en": "Hours",
+							"es": "Horas"
+						},
+						{
+							"en": "What the plan says",
+							"es": "Qué dice el plan"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Oven: chain",
+								"es": "Horno: cadena"
+							},
+							10,
+							{
+								"en": "Ready. Oven must stand still. Due this week.",
+								"es": "Listo. El horno debe estar parado. Vence esta semana."
+							}
+						],
+						[
+							{
+								"en": "Oven: burner",
+								"es": "Horno: quemador"
+							},
+							6,
+							{
+								"en": "Ready. Oven must stand still.",
+								"es": "Listo. El horno debe estar parado."
+							}
+						],
+						[
+							{
+								"en": "Slicer: blades",
+								"es": "Cortadora: cuchillas"
+							},
+							8,
+							{
+								"en": "Ready. Any day.",
+								"es": "Listo. Cualquier día."
+							}
+						],
+						[
+							{
+								"en": "Mixer: seal",
+								"es": "Mezcladora: retén"
+							},
+							8,
+							{
+								"en": "Seal arrives on Wednesday evening. Any day after that.",
+								"es": "El retén llega el miércoles por la tarde. Cualquier día después."
+							}
+						],
+						[
+							{
+								"en": "Goods lift: inspection",
+								"es": "Montacargas: inspección"
+							},
+							6,
+							{
+								"en": "Ready. The inspector is booked for Tuesday and comes only then.",
+								"es": "Listo. La inspección externa está reservada para el martes y solo puede ese día."
+							}
+						],
+						[
+							{
+								"en": "Pump: bearing",
+								"es": "Bomba: rodamiento"
+							},
+							10,
+							{
+								"en": "Ready. Any day.",
+								"es": "Listo. Cualquier día."
+							}
+						],
+						[
+							{
+								"en": "Roof fan",
+								"es": "Ventilador del techo"
+							},
+							8,
+							{
+								"en": "Parts here. Permit for work at height: applied for, no answer yet.",
+								"es": "Piezas aquí. Permiso para trabajo en altura: solicitado, sin respuesta."
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Hours the crew is there, after holidays and training",
+						"es": "Horas de presencia del equipo, sin vacaciones ni formación"
+					},
+					"columns": [
+						{
+							"en": "Tuesday",
+							"es": "Martes"
+						},
+						{
+							"en": "Wednesday",
+							"es": "Miércoles"
+						},
+						{
+							"en": "Thursday",
+							"es": "Jueves"
+						}
+					],
+					"rows": [
+						[
+							24,
+							32,
+							24
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "One hundred per cent",
+				"es": "Cien por cien"
+			},
+			"brief": {
+				"en": "Eight weeks ago a crew was told off because it finished only part of its weekly schedule. Now it reports 100%, week after week. The plant manager is delighted. You have the other figures as well. What do you suggest?",
+				"es": "Hace ocho semanas riñeron a un equipo porque solo terminaba una parte de su programa semanal. Ahora informa de un 100%, semana tras semana. La dirección está encantada. Tú tienes también las demás cifras. ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "Schedule compliance = scheduled jobs that were finished in their week / jobs that were scheduled for it.",
+					"es": "Cumplimiento del programa = trabajos programados que se terminaron en su semana / trabajos programados para ella."
+				},
+				{
+					"en": "Before: 20 jobs scheduled each week, 14 of them finished. Now: 10 scheduled, 10 finished. Each job takes about 10 hours.",
+					"es": "Antes: 20 trabajos programados por semana, 14 terminados. Ahora: 10 programados, 10 terminados. Cada trabajo son unas 10 horas."
+				},
+				{
+					"en": "14 new jobs come in each week, as before. The crew has 160 hours a week for planned work, as before.",
+					"es": "Cada semana entran 14 trabajos nuevos, igual que antes. El equipo tiene 160 horas a la semana para trabajo planificado, igual que antes."
+				},
+				{
+					"en": "The backlog was 640 hours. Now it is 960.",
+					"es": "Había 640 horas pendientes. Ahora hay 960."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody wrote down why 6 of the 20 jobs were not finished in the old days.",
+				"es": "Nadie apuntó por qué antes no se terminaban 6 de los 20 trabajos."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "target",
+						"level": 0,
+						"label": {
+							"en": "100% is the proof. We make it the target for all the other crews too",
+							"es": "El 100% es la prueba. Lo ponemos como objetivo también a los demás equipos"
+						},
+						"why": {
+							"en": "The crew kept every promise because it promised half as much: 10 jobs instead of 20. It finished 10 instead of 14, and the backlog went from 4 weeks to 6. As a target, the figure would teach the other crews the same trick.",
+							"es": "El equipo cumplió todo porque prometió la mitad: 10 trabajos en vez de 20. Terminó 10 en vez de 14, y lo pendiente pasó de 4 semanas a 6. Como objetivo, la cifra enseñaría el mismo truco a los demás equipos."
+						}
+					},
+					{
+						"id": "beside",
+						"level": 2,
+						"label": {
+							"en": "We put hours scheduled and backlog beside it, fill the week again, and ask what stopped each missed job",
+							"es": "Ponemos al lado las horas programadas y lo pendiente, volvemos a llenar la semana y preguntamos qué frenó cada trabajo"
+						},
+						"why": {
+							"en": "One figure can be made to look good. All three together cannot, or not easily. And the reasons behind the 6 missed jobs of before were the useful part: a missing tool, a machine not released. That is what you can change.",
+							"es": "Una sola cifra se puede maquillar. Las tres a la vez, no tan fácilmente. Y lo útil eran los motivos de los 6 trabajos que antes no salían: una herramienta que falta, una máquina sin liberar. Eso sí lo puedes cambiar."
+						}
+					},
+					{
+						"id": "backlog",
+						"level": 1,
+						"label": {
+							"en": "We drop schedule compliance and steer by the backlog in crew weeks alone",
+							"es": "Dejamos el cumplimiento y nos guiamos solo por las semanas de trabajo pendiente"
+						},
+						"why": {
+							"en": "The backlog does show the problem: 4 weeks became 6. But it says nothing about why jobs do not get done. And it can be made to look good too: delete old jobs, or write smaller estimates.",
+							"es": "Lo pendiente sí muestra el problema: de 4 semanas a 6. Pero no dice por qué no salen los trabajos. Y también se puede maquillar: borrar trabajos viejos o estimar menos horas."
+						}
+					},
+					{
+						"id": "speed",
+						"level": 0,
+						"label": {
+							"en": "We measure the wrench time of each person and praise the best one every Friday",
+							"es": "Medimos el tiempo de llave de cada persona y felicitamos a la mejor cada viernes"
+						},
+						"why": {
+							"en": "Wrench time shows how well parts, tools, stops and information come together. A single person can hardly change that. Whoever is measured in this way will hold a wrench when you come by.",
+							"es": "El tiempo de llave muestra lo bien que se coordinan piezas, herramientas, paradas e información. Una sola persona apenas puede cambiarlo. Si se mide así, la gente tendrá una llave en la mano cuando pases."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the town’s parks",
+			"es": "Caso nuevo: los parques municipales"
+		},
+		"brief": {
+			"en": "A town looks after its parks with seven small teams. Each was observed for a day. For each team, work out the wrench time and the backlog, and say what would help first. Work on your own.",
+			"es": "Un ayuntamiento cuida sus parques con siete equipos pequeños. A cada uno se le observó un día. Calcula para cada equipo el tiempo de llave y lo pendiente, y di qué ayudaría primero. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Wrench time = looks with the tools / all looks.",
+				"es": "Tiempo de llave = miradas con las herramientas / todas las miradas."
+			},
+			{
+				"en": "Backlog in crew weeks = open hours / hours a week that are left after urgent jobs.",
+				"es": "Pendiente en semanas de equipo = horas abiertas / horas semanales que quedan tras las urgencias."
+			},
+			{
+				"en": "What, with what, how long, which permit: that is planning. Who, when and in which order: that is scheduling.",
+				"es": "Qué, con qué, cuánto dura, qué permiso: eso es planificar. Quién, cuándo y en qué orden: eso es programar."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "40 to 60 looks are few. They show where time is lost, not the exact share. The looks that are not explained were breaks and short walks.",
+			"es": "De 40 a 60 miradas son pocas. Muestran dónde se pierde el tiempo, no la proporción exacta. Las miradas sin explicación fueron descansos y trayectos cortos a pie."
+		},
+		"task": {
+			"type": "register",
+			"register": "parks"
+		}
+	},
+	"registers": {
+		"ask": {
+			"id": "ask",
+			"title": {
+				"en": "Nine slips of paper",
+				"es": "Nueve notas"
+			},
+			"columns": [
+				{
+					"id": "gap",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What is still missing?",
+						"es": "¿Qué falta todavía?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, the plan is complete",
+								"es": "Nada, el plan está completo"
+							}
+						},
+						{
+							"id": "what",
+							"label": {
+								"en": "What exactly is to be done",
+								"es": "Qué hay que hacer exactamente"
+							}
+						},
+						{
+							"id": "with",
+							"label": {
+								"en": "Part or tool not here",
+								"es": "La pieza o la herramienta no está"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "How long, with how many people",
+								"es": "Cuánto dura y con cuántas personas"
+							}
+						},
+						{
+							"id": "permit",
+							"label": {
+								"en": "The permit",
+								"es": "El permiso"
+							}
+						}
+					]
+				},
+				{
+					"id": "who",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "Whose turn is it?",
+						"es": "¿A quién le toca?"
+					},
+					"choices": [
+						{
+							"id": "plan",
+							"label": {
+								"en": "Planner: complete the plan",
+								"es": "Quien planifica: completar el plan"
+							}
+						},
+						{
+							"id": "sched",
+							"label": {
+								"en": "Scheduler: set day and people",
+								"es": "Quien programa: fijar día y personas"
+							}
+						},
+						{
+							"id": "now",
+							"label": {
+								"en": "Crew: go at once",
+								"es": "El equipo: ir enseguida"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "belt",
+					"label": {
+						"en": "Change the belt on conveyor 2. Belt on the shelf with the job’s name on it, steps and tools on the sheet, two people, 4 hours.",
+						"es": "Cambiar la banda del transportador 2. La banda está en el estante con el nombre del trabajo; pasos y herramientas en la hoja; dos personas, 4 horas."
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Fan in hall 3: “Is making a noise, please repair.” Two people, 3 hours.",
+						"es": "Ventilador de la nave 3: «Hace ruido, reparar, por favor.» Dos personas, 3 horas."
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Swap pump 4. Steps on the sheet, two people, 5 hours. The seal is ordered, no delivery date yet.",
+						"es": "Cambiar la bomba 4. Pasos en la hoja, dos personas, 5 horas. El retén está pedido, aún sin fecha de entrega."
+					}
+				},
+				{
+					"id": "tank",
+					"label": {
+						"en": "Weld a bracket inside the tank. Bracket on the shelf, steps on the sheet, two people, 6 hours. “We’ll sort out the permit that morning.”",
+						"es": "Soldar un soporte dentro del depósito. Soporte en el estante, pasos en la hoja, dos personas, 6 horas. «El permiso lo arreglamos esa mañana.»"
+					}
+				},
+				{
+					"id": "valve",
+					"label": {
+						"en": "Replace the air valve on press 1. Valve on the shelf, steps and tools on the sheet. “Won’t take long.”",
+						"es": "Cambiar la válvula de aire de la prensa 1. Válvula en el estante, pasos y herramientas en la hoja. «No se tarda nada.»"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "A hose on press 3 has burst, oil is running across the walkway. New hose on the shelf, steps on the sheet, one person, 1 hour.",
+						"es": "Ha reventado una manguera de la prensa 3 y el aceite corre por el paso. Manguera nueva en el estante, pasos en la hoja, una persona, 1 hora."
+					}
+				},
+				{
+					"id": "lamps",
+					"label": {
+						"en": "Change the lamps under the roof. Lamps and platform are here, steps on the sheet, two people, 3 hours. The permit for work at height is agreed for any day this week.",
+						"es": "Cambiar las lámparas del techo. Lámparas y plataforma están aquí, pasos en la hoja, dos personas, 3 horas. El permiso para trabajo en altura está acordado para cualquier día de esta semana."
+					}
+				},
+				{
+					"id": "gear",
+					"label": {
+						"en": "Change the gear oil in the mixer. Oil here, steps and tools on the sheet, one person, 2 hours. The mixer only stands still on Wednesday from 14:00.",
+						"es": "Cambiar el aceite del reductor de la mezcladora. Aceite aquí, pasos y herramientas en la hoja, una persona, 2 horas. La mezcladora solo para el miércoles desde las 14:00."
+					}
+				},
+				{
+					"id": "blade",
+					"label": {
+						"en": "Change the scraper blades. Blades on the shelf, steps and tools on the sheet, one person, 2 hours. Nobody has been named yet.",
+						"es": "Cambiar las cuchillas rascadoras. Cuchillas en el estante, pasos y herramientas en la hoja, una persona, 2 horas. Aún no se ha asignado a nadie."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"belt.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "What, with what, how long: it is all there. The work is not dangerous enough for a permit here.",
+							"es": "Qué, con qué, cuánto dura: está todo. Aquí el trabajo no es tan peligroso como para necesitar permiso."
+						}
+					},
+					"belt.who": {
+						"accept": [
+							"sched"
+						],
+						"why": {
+							"en": "Planned and ready. Now somebody has to say who and when.",
+							"es": "Planificado y listo. Ahora alguien tiene que decir quién y cuándo."
+						},
+						"errors": {
+							"plan": {
+								"en": "The planner is finished here. Who does it, and on which day, is the other job.",
+								"es": "Quien planifica ya ha terminado. Quién lo hace y qué día es la otra tarea.",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					},
+					"fan.gap": {
+						"accept": [
+							"what"
+						],
+						"why": {
+							"en": "A noise is a sign, not a job. Bearing, blade or a loose sheet? Somebody must go and look first.",
+							"es": "Un ruido es una señal, no un trabajo. ¿Rodamiento, aspa o una chapa suelta? Primero alguien tiene que ir a mirar."
+						},
+						"errors": {
+							"none": {
+								"en": "Which part would you lay ready? From “noise” nobody can tell.",
+								"es": "¿Qué pieza prepararías? Con «ruido» nadie lo sabe.",
+								"misconception": "request_is_plan"
+							}
+						}
+					},
+					"fan.who": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "Look at the fan, then write down what is to be done, and with what.",
+							"es": "Mirar el ventilador y escribir qué hay que hacer y con qué."
+						},
+						"errors": {
+							"sched": {
+								"en": "Then two people stand in front of a fan on Tuesday and begin by searching.",
+								"es": "Entonces dos personas estarán el martes delante de un ventilador y empezarán por buscar.",
+								"misconception": "request_is_plan"
+							}
+						}
+					},
+					"pump.gap": {
+						"accept": [
+							"with"
+						],
+						"why": {
+							"en": "Ordered is not on the shelf. NASA’s rules for its own buildings fix a date only once the material is there.",
+							"es": "Pedido no es lo mismo que en el estante. Las normas de la NASA para sus edificios solo fijan fecha cuando el material ha llegado."
+						},
+						"errors": {
+							"none": {
+								"en": "Put it on Monday, and on Monday it stands open without a seal.",
+								"es": "Prográmalo para el lunes, y el lunes estará abierta y sin retén.",
+								"misconception": "ordered_is_here"
+							}
+						}
+					},
+					"pump.who": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "Find out the delivery date. Until then the job waits, marked “waiting for part”.",
+							"es": "Averiguar la fecha de entrega. Hasta entonces el trabajo espera, marcado como «pendiente de pieza»."
+						},
+						"errors": {
+							"sched": {
+								"en": "No date can be right as long as nobody knows when the seal comes.",
+								"es": "Ninguna fecha puede ser buena mientras nadie sepa cuándo llega el retén.",
+								"misconception": "ordered_is_here"
+							}
+						}
+					},
+					"tank.gap": {
+						"accept": [
+							"permit"
+						],
+						"why": {
+							"en": "Dangerous work needs the permit that your workplace and the law require, and it is settled before the day.",
+							"es": "El trabajo peligroso necesita el permiso que exigen tu empresa y la ley, y se resuelve antes de ese día."
+						},
+						"errors": {
+							"none": {
+								"en": "And if the answer that morning is no? Two people are standing there, and so is the pressure to begin.",
+								"es": "¿Y si esa mañana la respuesta es no? Habrá dos personas esperando, y también la presión por empezar.",
+								"misconception": "permit_on_the_day"
+							}
+						}
+					},
+					"tank.who": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "The permit belongs in the plan, like the bracket.",
+							"es": "El permiso es parte del plan, igual que el soporte."
+						},
+						"errors": {
+							"sched": {
+								"en": "A date before the permit turns the permit into a formality.",
+								"es": "Poner fecha antes que el permiso convierte el permiso en un trámite.",
+								"misconception": "permit_on_the_day"
+							}
+						}
+					},
+					"valve.gap": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Without hours and people nobody can put it into a week.",
+							"es": "Sin horas ni personas, nadie puede encajarlo en una semana."
+						},
+						"errors": {
+							"none": {
+								"en": "“Not long” is no number. Is that 20 minutes or a morning?",
+								"es": "«Nada» no es un número. ¿Son 20 minutos o una mañana?",
+								"misconception": "request_is_plan"
+							}
+						}
+					},
+					"valve.who": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "An honest estimate is enough: how long did it take last time?",
+							"es": "Basta una estimación honrada: ¿cuánto se tardó la última vez?"
+						},
+						"errors": {
+							"sched": {
+								"en": "How much room would you leave for it on Tuesday?",
+								"es": "¿Cuánto sitio le dejarías el martes?",
+								"misconception": "request_is_plan"
+							}
+						}
+					},
+					"hose.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Everything is there. But that is not the question now.",
+							"es": "Está todo. Pero ahora la cuestión no es esa."
+						}
+					},
+					"hose.who": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Oil on a walkway does not wait for a weekly schedule. That is what the free hours are for. Making the press and the walkway safe comes first, as your workplace prescribes.",
+							"es": "El aceite en un paso no espera a un programa semanal. Para eso están las horas libres. Lo primero es dejar seguros la prensa y el paso, como manda tu empresa."
+						},
+						"errors": {
+							"sched": {
+								"en": "By tomorrow somebody will have slipped. Real emergencies go past the schedule.",
+								"es": "Mañana ya habrá resbalado alguien. Las emergencias de verdad no pasan por el programa."
+							},
+							"plan": {
+								"en": "The plan is complete, and the oil is running.",
+								"es": "El plan está completo, y el aceite corre."
+							}
+						}
+					},
+					"lamps.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The permit is agreed, the platform is here.",
+							"es": "El permiso está acordado y la plataforma está aquí."
+						},
+						"errors": {
+							"permit": {
+								"en": "Read the last sentence again: it is agreed.",
+								"es": "Vuelve a leer la última frase: está acordado."
+							}
+						}
+					},
+					"lamps.who": {
+						"accept": [
+							"sched"
+						],
+						"why": {
+							"en": "Any day this week will do. Choose one.",
+							"es": "Vale cualquier día de esta semana. Elige uno."
+						},
+						"errors": {
+							"plan": {
+								"en": "What is still to be planned? Only the day is open.",
+								"es": "¿Qué queda por planificar? Solo falta el día.",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					},
+					"gear.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "When the mixer stands still is no gap in the plan. It limits the day.",
+							"es": "Saber cuándo para la mezcladora no es un hueco en el plan. Es un límite para elegir el día."
+						}
+					},
+					"gear.who": {
+						"accept": [
+							"sched"
+						],
+						"why": {
+							"en": "Wednesday, 14:00. The scheduler puts it there, together with whatever else that stop allows.",
+							"es": "Miércoles, 14:00. Quien programa lo pone ahí, junto con lo demás que permita esa parada."
+						},
+						"errors": {
+							"plan": {
+								"en": "The question is when. That is the scheduler’s.",
+								"es": "La pregunta es cuándo. Eso le toca a quien programa.",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					},
+					"blade.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "A name is no part of the plan. The plan says one person, not which one.",
+							"es": "Un nombre no forma parte del plan. El plan dice una persona, no cuál."
+						}
+					},
+					"blade.who": {
+						"accept": [
+							"sched"
+						],
+						"why": {
+							"en": "Who and when: that is scheduling.",
+							"es": "Quién y cuándo: eso es programar."
+						},
+						"errors": {
+							"plan": {
+								"en": "The planner says how many. The scheduler says who.",
+								"es": "Quien planifica dice cuántas personas. Quien programa dice quién.",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					}
+				}
+			}
+		},
+		"actual": {
+			"id": "actual",
+			"title": {
+				"en": "Last week, seven jobs",
+				"es": "La semana pasada, siete trabajos"
+			},
+			"columns": [
+				{
+					"id": "off",
+					"kind": "number",
+					"min": -100,
+					"max": 999,
+					"width": 190,
+					"label": {
+						"en": "Off by how much, in % of the plan? (minus = faster)",
+						"es": "¿Cuánto se desvía, en % del plan? (menos = más rápido)"
+					}
+				},
+				{
+					"id": "learn",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you change for next time?",
+						"es": "¿Qué cambias para la próxima vez?"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Leave the plan as it is",
+								"es": "Dejar el plan como está"
+							}
+						},
+						{
+							"id": "time",
+							"label": {
+								"en": "Change the hours in the plan",
+								"es": "Cambiar las horas del plan"
+							}
+						},
+						{
+							"id": "fix",
+							"label": {
+								"en": "Keep the hours, add what was missing",
+								"es": "Dejar las horas y añadir lo que faltó"
+							}
+						},
+						{
+							"id": "once",
+							"label": {
+								"en": "One-off: note it, change nothing",
+								"es": "Caso único: anotarlo sin cambiar nada"
+							}
+						},
+						{
+							"id": "push",
+							"label": {
+								"en": "Tell the crew to work faster",
+								"es": "Pedir al equipo que vaya más rápido"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "chain",
+					"label": {
+						"en": "Drive chain: planned 10 h, took 11 h. No remarks.",
+						"es": "Cadena: plan 10 h, real 11 h. Sin comentarios."
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Pump seal: planned 5 h, took 8 h. Went back to the workshop twice, the puller was not on the list: 3 hours.",
+						"es": "Retén de la bomba: plan 5 h, real 8 h. Dos viajes al taller, el extractor no estaba en la lista: 3 horas."
+					}
+				},
+				{
+					"id": "filter",
+					"label": {
+						"en": "Filter housing: planned 4 h, took 6 h. With the tools the whole time. The new model has 16 screws, the old one had 8. Third time that it took 6.",
+						"es": "Carcasa del filtro: plan 4 h, real 6 h. Todo el rato con las herramientas. El modelo nuevo lleva 16 tornillos, el antiguo llevaba 8. Es la tercera vez que se tarda 6."
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Fan motor: planned 10 h, took 15 h. Power cut in the whole street: 5 hours.",
+						"es": "Motor del ventilador: plan 10 h, real 15 h. Corte de luz en toda la calle: 5 horas."
+					}
+				},
+				{
+					"id": "lights",
+					"label": {
+						"en": "Hall lights: planned 6 h, took 3 h. Since we have had the new platform, always 3.",
+						"es": "Luces de la nave: plan 6 h, real 3 h. Desde que tenemos la plataforma nueva, siempre 3."
+					}
+				},
+				{
+					"id": "table",
+					"label": {
+						"en": "Lifting table: planned 20 h, took 22 h. One bolt was stuck.",
+						"es": "Mesa elevadora: plan 20 h, real 22 h. Un tornillo estaba agarrotado."
+					}
+				},
+				{
+					"id": "gearbox",
+					"label": {
+						"en": "Gearbox: planned 8 h, took 12 h. The line went on running, nobody had told production: 4 hours of waiting.",
+						"es": "Reductor: plan 8 h, real 12 h. La línea siguió en marcha, nadie había avisado a producción: 4 horas de espera."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"chain.off": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "(11 - 10) / 10 = 10%.",
+							"es": "(11 - 10) / 10 = 10%."
+						},
+						"errors": {
+							"9.1": {
+								"en": "You divided by 11. Compare with the plan, so divide by 10.",
+								"es": "Has dividido entre 11. Compara con el plan: divide entre 10."
+							}
+						}
+					},
+					"seal.off": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "(8 - 5) / 5 = 60%.",
+							"es": "(8 - 5) / 5 = 60%."
+						},
+						"errors": {
+							"37.5": {
+								"en": "You divided by 8. Compare with the plan, so divide by 5.",
+								"es": "Has dividido entre 8. Compara con el plan: divide entre 5."
+							}
+						}
+					},
+					"filter.off": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "(6 - 4) / 4 = 50%.",
+							"es": "(6 - 4) / 4 = 50%."
+						},
+						"errors": {
+							"33.3": {
+								"en": "You divided by 6. Compare with the plan, so divide by 4.",
+								"es": "Has dividido entre 6. Compara con el plan: divide entre 4."
+							}
+						}
+					},
+					"motor.off": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "(15 - 10) / 10 = 50%.",
+							"es": "(15 - 10) / 10 = 50%."
+						},
+						"errors": {
+							"33.3": {
+								"en": "You divided by 15. Compare with the plan, so divide by 10.",
+								"es": "Has dividido entre 15. Compara con el plan: divide entre 10."
+							}
+						}
+					},
+					"lights.off": {
+						"accept": [
+							-50
+						],
+						"why": {
+							"en": "(3 - 6) / 6 = -50%.",
+							"es": "(3 - 6) / 6 = -50%."
+						},
+						"errors": {
+							"50": {
+								"en": "It was faster than planned, so there is a minus in front.",
+								"es": "Se tardó menos de lo previsto, así que lleva un menos delante.",
+								"misconception": "only_late_counts"
+							}
+						}
+					},
+					"table.off": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "(22 - 20) / 20 = 10%.",
+							"es": "(22 - 20) / 20 = 10%."
+						},
+						"errors": {
+							"9.1": {
+								"en": "You divided by 22. Compare with the plan, so divide by 20.",
+								"es": "Has dividido entre 22. Compara con el plan: divide entre 20."
+							}
+						}
+					},
+					"gearbox.off": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "(12 - 8) / 8 = 50%.",
+							"es": "(12 - 8) / 8 = 50%."
+						},
+						"errors": {
+							"33.3": {
+								"en": "You divided by 12. Compare with the plan, so divide by 8.",
+								"es": "Has dividido entre 12. Compara con el plan: divide entre 8."
+							}
+						}
+					},
+					"chain.learn": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "10% off is a good estimate. No plan hits the hour.",
+							"es": "Un 10% de desvío es una buena estimación. Ningún plan acierta la hora exacta."
+						},
+						"errors": {
+							"time": {
+								"en": "Then you would rewrite every plan every week. Up to 20% you leave it.",
+								"es": "Entonces reescribirías cada plan cada semana. Hasta un 20% se deja."
+							}
+						}
+					},
+					"seal.learn": {
+						"accept": [
+							"fix"
+						],
+						"why": {
+							"en": "The work took 5 hours, as planned. Put the puller on the list, and the 3 hours are gone.",
+							"es": "El trabajo duró 5 horas, como estaba previsto. Pon el extractor en la lista y las 3 horas desaparecen."
+						},
+						"errors": {
+							"time": {
+								"en": "Then next time 8 hours are planned, and the two trips to the workshop are planned with them for ever.",
+								"es": "Entonces la próxima vez habrá 8 horas previstas, y los dos viajes al taller quedarán previstos para siempre.",
+								"misconception": "pad_the_hours"
+							},
+							"push": {
+								"en": "They were quick enough. They were sent off without the puller.",
+								"es": "Fueron lo bastante rápido. Se les envió sin el extractor.",
+								"misconception": "wrench_is_effort"
+							}
+						}
+					},
+					"filter.learn": {
+						"accept": [
+							"time"
+						],
+						"why": {
+							"en": "The work itself has grown, and it has shown three times. Write down 6 hours and 16 screws.",
+							"es": "El trabajo en sí ha crecido, y se ha visto tres veces. Apunta 6 horas y 16 tornillos."
+						},
+						"errors": {
+							"push": {
+								"en": "Twice as many screws, with the tools the whole time. What should be faster?",
+								"es": "El doble de tornillos, todo el rato con las herramientas. ¿Qué tendría que ir más rápido?",
+								"misconception": "wrench_is_effort"
+							},
+							"fix": {
+								"en": "Nothing was missing here. The estimate is from the old model.",
+								"es": "Aquí no faltó nada. La estimación es del modelo antiguo."
+							}
+						}
+					},
+					"motor.learn": {
+						"accept": [
+							"once"
+						],
+						"why": {
+							"en": "Without the power cut it took 10 hours. The estimate is right.",
+							"es": "Sin el corte de luz fueron 10 horas. La estimación es buena."
+						},
+						"errors": {
+							"time": {
+								"en": "Do you expect a power cut every time?",
+								"es": "¿Esperas un corte de luz cada vez?",
+								"misconception": "pad_the_hours"
+							},
+							"fix": {
+								"en": "What would you put on the list? The street’s electricity?",
+								"es": "¿Qué pondrías en la lista? ¿La electricidad de la calle?"
+							}
+						}
+					},
+					"lights.learn": {
+						"accept": [
+							"time"
+						],
+						"why": {
+							"en": "Too many hours are wrong as well. Three hours stand empty in the week every time.",
+							"es": "Que sobren horas también es un error. Cada vez quedan tres horas vacías en la semana."
+						},
+						"errors": {
+							"keep": {
+								"en": "Nobody complains, but every time three hours are blocked in which another job could be done.",
+								"es": "Nadie se queja, pero cada vez se bloquean tres horas en las que cabría otro trabajo.",
+								"misconception": "only_late_counts"
+							},
+							"once": {
+								"en": "“Always” is no one-off.",
+								"es": "«Siempre» no es un caso único.",
+								"misconception": "only_late_counts"
+							}
+						}
+					},
+					"table.learn": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "2 hours sounds like a lot, but it is 10% of 20.",
+							"es": "2 horas parecen muchas, pero son el 10% de 20."
+						},
+						"errors": {
+							"time": {
+								"en": "Look at the share, not at the hours: 10%.",
+								"es": "Mira el porcentaje, no las horas: 10%."
+							}
+						}
+					},
+					"gearbox.learn": {
+						"accept": [
+							"fix"
+						],
+						"why": {
+							"en": "The work took 8 hours. What was missing was a word with production. Write “agree the stop” into the plan.",
+							"es": "El trabajo duró 8 horas. Faltó avisar a producción. Escribe en el plan «acordar la parada»."
+						},
+						"errors": {
+							"time": {
+								"en": "Then the waiting is planned in. Next time they will wait again.",
+								"es": "Entonces la espera queda prevista. La próxima vez volverán a esperar.",
+								"misconception": "pad_the_hours"
+							},
+							"push": {
+								"en": "Nobody can wait faster.",
+								"es": "Nadie puede esperar más rápido.",
+								"misconception": "wrench_is_effort"
+							}
+						}
+					}
+				}
+			}
+		},
+		"week": {
+			"id": "week",
+			"title": {
+				"en": "Your week",
+				"es": "Tu semana"
+			},
+			"columns": [
+				{
+					"id": "day",
+					"kind": "choice",
+					"width": 210,
+					"label": {
+						"en": "When?",
+						"es": "¿Cuándo?"
+					},
+					"choices": [
+						{
+							"id": "no",
+							"label": {
+								"en": "Not this week",
+								"es": "Esta semana no"
+							}
+						},
+						{
+							"id": "tue",
+							"label": {
+								"en": "Tuesday",
+								"es": "Martes"
+							}
+						},
+						{
+							"id": "wed",
+							"label": {
+								"en": "Wednesday",
+								"es": "Miércoles"
+							}
+						},
+						{
+							"id": "thu",
+							"label": {
+								"en": "Thursday",
+								"es": "Jueves"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 330,
+					"label": {
+						"en": "Why there? One short sentence",
+						"es": "¿Por qué ahí? Una frase corta"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "chain",
+					"label": {
+						"en": "Oven: chain, 10 h",
+						"es": "Horno: cadena, 10 h"
+					}
+				},
+				{
+					"id": "burner",
+					"label": {
+						"en": "Oven: burner, 6 h",
+						"es": "Horno: quemador, 6 h"
+					}
+				},
+				{
+					"id": "slicer",
+					"label": {
+						"en": "Slicer: blades, 8 h",
+						"es": "Cortadora: cuchillas, 8 h"
+					}
+				},
+				{
+					"id": "mixer",
+					"label": {
+						"en": "Mixer: seal, 8 h",
+						"es": "Mezcladora: retén, 8 h"
+					}
+				},
+				{
+					"id": "lift",
+					"label": {
+						"en": "Goods lift: inspection, 6 h",
+						"es": "Montacargas: inspección, 6 h"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Pump: bearing, 10 h",
+						"es": "Bomba: rodamiento, 10 h"
+					}
+				},
+				{
+					"id": "fan",
+					"label": {
+						"en": "Roof fan, 8 h",
+						"es": "Ventilador del techo, 8 h"
+					}
+				}
+			]
+		},
+		"parks": {
+			"id": "parks",
+			"title": {
+				"en": "Seven teams, one day each",
+				"es": "Siete equipos, un día cada uno"
+			},
+			"columns": [
+				{
+					"id": "share",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 150,
+					"label": {
+						"en": "Wrench time in %",
+						"es": "Tiempo de llave en %"
+					}
+				},
+				{
+					"id": "weeks",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Backlog in crew weeks",
+						"es": "Pendiente en semanas de equipo"
+					}
+				},
+				{
+					"id": "step",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What helps first?",
+						"es": "¿Qué ayuda primero?"
+					},
+					"choices": [
+						{
+							"id": "plan",
+							"label": {
+								"en": "Planner: put what was missing into the plan",
+								"es": "Quien planifica: poner en el plan lo que faltó"
+							}
+						},
+						{
+							"id": "sched",
+							"label": {
+								"en": "Scheduler: change the day or the order",
+								"es": "Quien programa: cambiar el día o el orden"
+							}
+						},
+						{
+							"id": "push",
+							"label": {
+								"en": "Ask the team to work faster",
+								"es": "Pedir al equipo que vaya más rápido"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Nothing for now",
+								"es": "Nada por ahora"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "hedge",
+					"label": {
+						"en": "Hedges: 40 looks, 12 with the tools. 20 times on the way to the depot, for fuel and blades that were on no list. Open: 90 h. Paid: 40 h a week, 10 of them go to urgent jobs.",
+						"es": "Setos: 40 miradas, 12 con las herramientas. 20 veces de camino al depósito municipal, por combustible y cuchillas que no estaban en ninguna lista. Pendiente: 90 h. Pagadas: 40 h a la semana, 10 de ellas para urgencias."
+					}
+				},
+				{
+					"id": "bench",
+					"label": {
+						"en": "Benches: 50 looks, 20 with the tools. 24 times in the van: five parks on Monday, and the same five again on Thursday. Open: 160 h. Paid: 80 h a week, 16 of them go to urgent jobs.",
+						"es": "Bancos: 50 miradas, 20 con las herramientas. 24 veces en la furgoneta: cinco parques el lunes y los mismos cinco otra vez el jueves. Pendiente: 160 h. Pagadas: 80 h a la semana, 16 de ellas para urgencias."
+					}
+				},
+				{
+					"id": "swing",
+					"label": {
+						"en": "Swing: 40 looks, 10 with the tools. 22 times running after the right chain. Nobody had noted which one fits. Open: 120 h. Paid: 40 h a week, 10 of them go to urgent jobs.",
+						"es": "Columpio: 40 miradas, 10 con las herramientas. 22 veces buscando la cadena correcta. Nadie había apuntado cuál va bien. Pendiente: 120 h. Pagadas: 40 h a la semana, 10 de ellas para urgencias."
+					}
+				},
+				{
+					"id": "pitch",
+					"label": {
+						"en": "Football pitch: 60 looks, 24 with the tools. 30 times waiting for school sports to end. On Wednesdays the pitch is empty. Open: 140 h. Paid: 80 h a week, 10 of them go to urgent jobs.",
+						"es": "Campo de fútbol: 60 miradas, 24 con las herramientas. 30 veces esperando a que acabara la clase de deporte. Los miércoles el campo está vacío. Pendiente: 140 h. Pagadas: 80 h a la semana, 10 de ellas para urgencias."
+					}
+				},
+				{
+					"id": "tree",
+					"label": {
+						"en": "Street trees: 50 looks, 10 with the tools. 35 times waiting: the permit to close the road had not been applied for. Open: 240 h. Paid: 80 h a week, 20 of them go to urgent jobs.",
+						"es": "Árboles de la calle: 50 miradas, 10 con las herramientas. 35 veces esperando: no se había solicitado el permiso para cortar la calle. Pendiente: 240 h. Pagadas: 80 h a la semana, 20 de ellas para urgencias."
+					}
+				},
+				{
+					"id": "fountain",
+					"label": {
+						"en": "Fountain: 40 looks, 26 with the tools. The rest was breaks, two short walks and a question to the team leader. Open: 35 h. Paid: 40 h a week, 5 of them go to urgent jobs.",
+						"es": "Fuente: 40 miradas, 26 con las herramientas. El resto fueron descansos, dos trayectos cortos a pie y una pregunta a quien dirige el equipo. Pendiente: 35 h. Pagadas: 40 h a la semana, 5 de ellas para urgencias."
+					}
+				},
+				{
+					"id": "path",
+					"label": {
+						"en": "Paths: 50 looks, 15 with the tools. 25 times looking for the place. The order says “repair path”. Open: 150 h. Paid: 40 h a week, 10 of them go to urgent jobs.",
+						"es": "Caminos: 50 miradas, 15 con las herramientas. 25 veces buscando el sitio. La orden dice «reparar camino». Pendiente: 150 h. Pagadas: 40 h a la semana, 10 de ellas para urgencias."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"hedge.share": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "12 / 40 = 30%.",
+							"es": "12 / 40 = 30%."
+						},
+						"errors": {
+							"80": {
+								"en": "You counted the running about as well. The team was busy, but not at the job.",
+								"es": "Has contado también las idas y venidas. El equipo estaba ocupado, pero no en la tarea.",
+								"misconception": "busy_is_wrench"
+							}
+						}
+					},
+					"bench.share": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "20 / 50 = 40%.",
+							"es": "20 / 50 = 40%."
+						},
+						"errors": {
+							"88": {
+								"en": "You counted the running about as well. The team was busy, but not at the job.",
+								"es": "Has contado también las idas y venidas. El equipo estaba ocupado, pero no en la tarea.",
+								"misconception": "busy_is_wrench"
+							}
+						}
+					},
+					"swing.share": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "10 / 40 = 25%.",
+							"es": "10 / 40 = 25%."
+						},
+						"errors": {
+							"80": {
+								"en": "You counted the running about as well. The team was busy, but not at the job.",
+								"es": "Has contado también las idas y venidas. El equipo estaba ocupado, pero no en la tarea.",
+								"misconception": "busy_is_wrench"
+							}
+						}
+					},
+					"pitch.share": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "24 / 60 = 40%.",
+							"es": "24 / 60 = 40%."
+						}
+					},
+					"tree.share": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "10 / 50 = 20%.",
+							"es": "10 / 50 = 20%."
+						}
+					},
+					"fountain.share": {
+						"accept": [
+							65
+						],
+						"why": {
+							"en": "26 / 40 = 65%.",
+							"es": "26 / 40 = 65%."
+						}
+					},
+					"path.share": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "15 / 50 = 30%.",
+							"es": "15 / 50 = 30%."
+						},
+						"errors": {
+							"80": {
+								"en": "You counted the running about as well. The team was busy, but not at the job.",
+								"es": "Has contado también las idas y venidas. El equipo estaba ocupado, pero no en la tarea.",
+								"misconception": "busy_is_wrench"
+							}
+						}
+					},
+					"hedge.weeks": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "40 - 10 = 30 hours a week. 90 / 30 = 3.",
+							"es": "40 - 10 = 30 horas a la semana. 90 / 30 = 3."
+						},
+						"errors": {
+							"2.25": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"bench.weeks": {
+						"accept": [
+							2.5
+						],
+						"why": {
+							"en": "80 - 16 = 64 hours a week. 160 / 64 = 2.5.",
+							"es": "80 - 16 = 64 horas a la semana. 160 / 64 = 2,5."
+						},
+						"errors": {
+							"2": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"swing.weeks": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "40 - 10 = 30 hours a week. 120 / 30 = 4.",
+							"es": "40 - 10 = 30 horas a la semana. 120 / 30 = 4."
+						},
+						"errors": {
+							"3": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"pitch.weeks": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "80 - 10 = 70 hours a week. 140 / 70 = 2.",
+							"es": "80 - 10 = 70 horas a la semana. 140 / 70 = 2."
+						},
+						"errors": {
+							"1.75": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"tree.weeks": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "80 - 20 = 60 hours a week. 240 / 60 = 4.",
+							"es": "80 - 20 = 60 horas a la semana. 240 / 60 = 4."
+						},
+						"errors": {
+							"3": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"fountain.weeks": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "40 - 5 = 35 hours a week. 35 / 35 = 1.",
+							"es": "40 - 5 = 35 horas a la semana. 35 / 35 = 1."
+						},
+						"errors": {
+							"0.875": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"path.weeks": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "40 - 10 = 30 hours a week. 150 / 30 = 5.",
+							"es": "40 - 10 = 30 horas a la semana. 150 / 30 = 5."
+						},
+						"errors": {
+							"3.75": {
+								"en": "You divided by all paid hours. The urgent jobs take their share every week.",
+								"es": "Has dividido entre todas las horas pagadas. Las urgencias se llevan su parte cada semana.",
+								"misconception": "paid_is_free"
+							}
+						}
+					},
+					"hedge.step": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "A list: fuel, blades, how many. Then the van is loaded once.",
+							"es": "Una lista: combustible, cuchillas, cuántas. Así la furgoneta se carga una sola vez."
+						},
+						"errors": {
+							"push": {
+								"en": "Faster to the depot and back? The list was missing.",
+								"es": "¿Más rápido al depósito y de vuelta? Faltaba la lista.",
+								"misconception": "wrench_is_effort"
+							},
+							"sched": {
+								"en": "On any other day the blades would be missing too. That is a matter of “with what”.",
+								"es": "Cualquier otro día también faltarían las cuchillas. Es cuestión de «con qué».",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					},
+					"bench.step": {
+						"accept": [
+							"sched"
+						],
+						"why": {
+							"en": "Put the jobs in one park on one day. Nothing is wrong with the plans.",
+							"es": "Junta en un día los trabajos de un mismo parque. A los planes no les falta nada."
+						},
+						"errors": {
+							"plan": {
+								"en": "Every single job was well prepared. Only the order of the days costs the driving.",
+								"es": "Cada trabajo estaba bien preparado. Lo que cuesta viajes es el orden de los días.",
+								"misconception": "plan_is_schedule"
+							},
+							"push": {
+								"en": "Should they drive faster?",
+								"es": "¿Tienen que conducir más rápido?",
+								"misconception": "wrench_is_effort"
+							}
+						}
+					},
+					"swing.step": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "“With what” was missing: type and length of the chain.",
+							"es": "Faltaba el «con qué»: tipo y longitud de la cadena."
+						},
+						"errors": {
+							"push": {
+								"en": "They ran all day. Nobody had told them which chain.",
+								"es": "Corrieron todo el día. Nadie les había dicho qué cadena.",
+								"misconception": "wrench_is_effort"
+							},
+							"sched": {
+								"en": "On which day would the right chain be known?",
+								"es": "¿Qué día se sabría cuál es la cadena correcta?",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					},
+					"pitch.step": {
+						"accept": [
+							"sched"
+						],
+						"why": {
+							"en": "Move it to Wednesday. That is all.",
+							"es": "Pásalo al miércoles. Nada más."
+						},
+						"errors": {
+							"plan": {
+								"en": "What, with what, how long: it was all there. The day was wrong.",
+								"es": "Qué, con qué, cuánto dura: estaba todo. El día no era el bueno.",
+								"misconception": "plan_is_schedule"
+							},
+							"push": {
+								"en": "Nobody can hurry up a school class by mowing.",
+								"es": "Nadie acelera una clase de deporte segando más rápido.",
+								"misconception": "wrench_is_effort"
+							}
+						}
+					},
+					"tree.step": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "The permit is part of the plan. Without it, the job does not go on the schedule.",
+							"es": "El permiso es parte del plan. Sin él, el trabajo no entra en el programa."
+						},
+						"errors": {
+							"push": {
+								"en": "They were not allowed to begin.",
+								"es": "No tenían permiso para empezar.",
+								"misconception": "wrench_is_effort"
+							},
+							"sched": {
+								"en": "Without an application, the road stays open on every day.",
+								"es": "Sin solicitud, la calle sigue abierta cualquier día.",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					},
+					"fountain.step": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "No waiting, no fetching. Nobody holds a tool for 100% of a day. Look where more is lost.",
+							"es": "Ni esperas ni búsquedas. Nadie tiene una herramienta en la mano el 100% del día. Mira dónde se pierde más."
+						},
+						"errors": {
+							"push": {
+								"en": "Breaks, ways and questions belong to a good day. 100% would be neither possible nor wise.",
+								"es": "Los descansos, los caminos y las preguntas son parte de un buen día. El 100% no sería ni posible ni sensato.",
+								"misconception": "full_is_goal"
+							}
+						}
+					},
+					"path.step": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "“What” was missing: which path, which spot, how deep the hole.",
+							"es": "Faltaba el «qué»: qué camino, qué punto, qué profundidad tiene el hoyo."
+						},
+						"errors": {
+							"push": {
+								"en": "They looked for the spot 25 times. A cross on the map would do.",
+								"es": "Buscaron el sitio 25 veces. Bastaría una cruz en el mapa.",
+								"misconception": "wrench_is_effort"
+							},
+							"sched": {
+								"en": "On another day they would search as well.",
+								"es": "Otro día también buscarían.",
+								"misconception": "plan_is_schedule"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "count",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Being busy counts as wrench time.",
+							"es": "Estar ocupado cuenta como tiempo de llave."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the wrench time and the crew weeks.",
+							"es": "Halla el tiempo de llave y las semanas de equipo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.sample",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wrench",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.weeks",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also shows what better preparation does to the backlog.",
+							"es": "También muestra qué le hace a lo pendiente una mejor preparación."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.sample",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.wrench",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.better",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.weeks",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.later",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.after",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "ready",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Every request gets a date.",
+							"es": "Toda petición recibe una fecha."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds what is missing and leaves who and when to the scheduler.",
+							"es": "Encuentra lo que falta y deja quién y cuándo a quien programa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.fan.gap",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pump.gap",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.tank.gap",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.valve.gap",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.gap",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.who",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.fan.who",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.gear.who",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all nine jobs correctly, the emergency too.",
+							"es": "Valora bien los nueve trabajos, también la emergencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "learn",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The hours are changed, whatever the reason.",
+							"es": "Se cambian las horas, sea cual sea el motivo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Separates longer work from lost time.",
+							"es": "Distingue el trabajo más largo del tiempo perdido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.chain.learn",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.seal.learn",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.filter.learn",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gearbox.learn",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also spots the one-off and the plan that is too long.",
+							"es": "También detecta el caso único y el plan demasiado largo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "week",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The week is full of jobs that cannot begin.",
+							"es": "La semana está llena de trabajos que no pueden empezar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Only ready jobs, fixed dates kept, room left on every day.",
+							"es": "Solo trabajos listos, fechas cumplidas y sitio libre cada día."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.due",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.ready",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.tue",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.wed",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.thu",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also one stop for both oven jobs, enough work in the week, and a reason for each job.",
+							"es": "Además, una parada para los dos trabajos del horno, trabajo suficiente en la semana y un motivo para cada uno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.due",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.ready",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.tue",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.wed",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.thu",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.stop",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.full",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "One good figure is taken as proof.",
+							"es": "Una buena cifra se toma como prueba."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that the backlog tells another story.",
+							"es": "Ve que lo pendiente cuenta otra historia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads the figures together and asks for the reasons.",
+							"es": "Lee las cifras juntas y pregunta por los motivos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "count",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.hedge.share",
+								"eq": true
+							},
+							{
+								"metric": "ok.bench.share",
+								"eq": true
+							},
+							{
+								"metric": "ok.path.share",
+								"eq": true
+							},
+							{
+								"metric": "ok.hedge.weeks",
+								"eq": true
+							},
+							{
+								"metric": "ok.bench.weeks",
+								"eq": true
+							},
+							{
+								"metric": "ok.tree.weeks",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "ready",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.hedge.step",
+								"eq": true
+							},
+							{
+								"metric": "ok.bench.step",
+								"eq": true
+							},
+							{
+								"metric": "ok.pitch.step",
+								"eq": true
+							},
+							{
+								"metric": "ok.tree.step",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "busy_is_wrench",
+			"title": {
+				"en": "Whoever is busy is working on the job",
+				"es": "Quien está ocupado está trabajando en la tarea"
+			},
+			"explain": {
+				"en": "Fetching and walking are work too, but nothing gets repaired by them. Count only the time at the job itself.",
+				"es": "Buscar y caminar también es trabajo, pero así no se repara nada. Cuenta solo el tiempo en la tarea misma."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.busy_is_wrench",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrench_is_effort",
+			"title": {
+				"en": "Low wrench time means people are slow",
+				"es": "Poco tiempo de llave significa que la gente es lenta"
+			},
+			"explain": {
+				"en": "It shows what people have to wait for and run after. That is a matter of preparation, not of effort.",
+				"es": "Muestra qué tiene que esperar y buscar la gente. Es cuestión de preparación, no de esfuerzo."
+			},
+			"exposed_by": [
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrench_is_effort",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "speed"
+					}
+				]
+			}
+		},
+		{
+			"id": "paid_is_free",
+			"title": {
+				"en": "Every paid hour can be given to a job",
+				"es": "Toda hora pagada se puede dar a un trabajo"
+			},
+			"explain": {
+				"en": "Holidays, training and urgent jobs take their share every week. Take it off first.",
+				"es": "Vacaciones, formación y urgencias se llevan su parte cada semana. Réstala primero."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.paid_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "request_is_plan",
+			"title": {
+				"en": "A request is already a plan",
+				"es": "Una petición ya es un plan"
+			},
+			"explain": {
+				"en": "“Makes a noise” and “won’t take long” leave the crew to find out on the day. Write down what, with what and how long.",
+				"es": "«Hace ruido» y «no se tarda nada» obligan al equipo a averiguarlo ese día. Escribe qué, con qué y cuánto dura."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.request_is_plan",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ordered_is_here",
+			"title": {
+				"en": "Ordered is as good as here",
+				"es": "Pedido es como si ya estuviera"
+			},
+			"explain": {
+				"en": "A job gets its date when the part is on the shelf, or for a day after it has safely arrived.",
+				"es": "Un trabajo recibe su fecha cuando la pieza está en el estante, o para un día posterior a su llegada segura."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ordered_is_here",
+						"eq": true
+					},
+					{
+						"metric": "pick.mixer.day",
+						"eq": "tue"
+					},
+					{
+						"metric": "pick.mixer.day",
+						"eq": "wed"
+					}
+				]
+			}
+		},
+		{
+			"id": "permit_on_the_day",
+			"title": {
+				"en": "The permit can be sorted out that morning",
+				"es": "El permiso se arregla esa misma mañana"
+			},
+			"explain": {
+				"en": "Then the crew is standing there and everybody wants to begin. The permit belongs in the plan, before there is a date.",
+				"es": "Entonces el equipo ya está allí y todo el mundo quiere empezar. El permiso va en el plan, antes de poner fecha."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.permit_on_the_day",
+						"eq": true
+					},
+					{
+						"metric": "pick.fan.day",
+						"eq": "tue"
+					},
+					{
+						"metric": "pick.fan.day",
+						"eq": "wed"
+					},
+					{
+						"metric": "pick.fan.day",
+						"eq": "thu"
+					}
+				]
+			}
+		},
+		{
+			"id": "plan_is_schedule",
+			"title": {
+				"en": "Planning and scheduling are the same",
+				"es": "Planificar y programar son lo mismo"
+			},
+			"explain": {
+				"en": "Planning: what, with what, how long, which permit. Scheduling: who and when. A new date does not cure a bad plan, nor the other way round.",
+				"es": "Planificar: qué, con qué, cuánto dura, qué permiso. Programar: quién y cuándo. Una fecha nueva no arregla un mal plan, ni al revés."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.plan_is_schedule",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pad_the_hours",
+			"title": {
+				"en": "It took longer, so plan more hours",
+				"es": "Tardó más, así que se prevén más horas"
+			},
+			"explain": {
+				"en": "Then the waiting becomes part of the plan. First ask where the time went.",
+				"es": "Entonces la espera pasa a formar parte del plan. Pregunta primero adónde se fue el tiempo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pad_the_hours",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_late_counts",
+			"title": {
+				"en": "Finished early is always fine",
+				"es": "Terminar antes siempre está bien"
+			},
+			"explain": {
+				"en": "Hours that nobody needs block the week for another job.",
+				"es": "Las horas que nadie necesita bloquean la semana para otro trabajo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_late_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "full_is_goal",
+			"title": {
+				"en": "The goal is 100% wrench time",
+				"es": "La meta es un 100% de tiempo de llave"
+			},
+			"explain": {
+				"en": "Breaks, ways and questions are part of good work. Take away the waiting and the searching, not the thinking.",
+				"es": "Los descansos, los caminos y las preguntas son parte del buen trabajo. Quita las esperas y las búsquedas, no el pensar."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.full_is_goal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "kept_is_good",
+			"title": {
+				"en": "100% of the schedule means a good week",
+				"es": "Un 100% del programa significa una buena semana"
+			},
+			"explain": {
+				"en": "Whoever promises little keeps everything. Look at the hours scheduled and at the backlog as well.",
+				"es": "Quien promete poco lo cumple todo. Mira también las horas programadas y lo pendiente."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "target"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person thinks of a repair, at work or at home, and writes down how much of the time went into the repair itself.",
+					"es": "Para empezar: cada persona piensa en una reparación, en el trabajo o en casa, y escribe cuánto tiempo fue de reparación de verdad."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then colour a bar of 200 looks: what could better preparation take away?",
+					"es": "Caso 1 por separado. Después colorea una barra de 200 miradas: ¿qué podría quitar una mejor preparación?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs: one is the planner, the other the scheduler. Each slip goes to one of them.",
+					"es": "Caso 2 en parejas: una persona planifica y la otra programa. Cada nota va a una de las dos."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in pairs. For each job, say aloud where the time went before you change any hours.",
+					"es": "Caso 3 en parejas. En cada trabajo decid en voz alta adónde se fue el tiempo antes de cambiar horas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 alone. Then an “urgent job” of 6 hours is called out for Wednesday: whose week can take it?",
+					"es": "Caso 4 por separado. Después se anuncia una «urgencia» de 6 horas para el miércoles: ¿qué semana la aguanta?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your suggestion to the plant manager in two sentences, without blaming the crew.",
+					"es": "Caso 5: decid vuestra propuesta a la dirección en dos frases, sin culpar al equipo."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Your crew hears that somebody will count what people are doing. What do you say beforehand, and what do you promise?",
+				"es": "Tu equipo se entera de que alguien va a contar qué hace la gente. ¿Qué dices antes y qué prometes?"
+			},
+			{
+				"en": "A crew always finishes its schedule. Is that a good sign or a bad one? What else do you need to know?",
+				"es": "Un equipo siempre termina su programa. ¿Es buena o mala señal? ¿Qué más necesitas saber?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance management; operations planning; facilities management",
+				"es": "Gestión del mantenimiento; planificación de operaciones; gestión de instalaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "San José State University, Facilities Development & Operations, 'Supervisor Work Order Scheduling Procedure', MO-002 (1), 16 April 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of North Carolina at Greensboro, Facilities Operations, 'Work Order Standard Operating Practice', 30-0001, 30 July 2018",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Ohio University, Facilities Management and Safety, 'FM Work Order Priority', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Waterloo, Shahtaheri, M., 'Setting Target Rates for Construction Activity Analysis Categories', thesis, 2012 (only the summary was read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NASA, NPR 8831.2F, 'Facilities Maintenance and Operations Management', sections 3.4 and 5.7, 2015 with change 1 of 2016 (check whether a newer edition applies)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Pacific Northwest National Laboratory, 'O&M Best Practices: Applying Key Performance Indicators', December 2020",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Sandia National Laboratories, Ussery, T., 'Development of Formal Weekly Scheduling for Facilities Maintenance', SAND2011-6079C, slides, 31 August 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Berger, D., article on wrench time, Plant Services, 30 June 2006",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Palmer, D., 'Why wrench time can be a terrible metric', Plant Services, 5 January 2022",
+				"status": "confirmed"
+			}
+		]
+	}
+}

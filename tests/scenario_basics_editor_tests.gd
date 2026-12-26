@@ -20,9 +20,9 @@ func verify() -> bool:
 	await process_frame
 	game.open_site_setup()
 	await process_frame
-	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	opener=panel.find_child("ScenarioBasics",true,false)
-	editor=opener.get_parent().get_parent()
+	editor=opener.find_parent("SiteEditor")
 	source=editor.source
 	assert(editor.aisle_limit.prefix.is_empty())
 	var aisle_row=editor.aisle_limit.get_parent()

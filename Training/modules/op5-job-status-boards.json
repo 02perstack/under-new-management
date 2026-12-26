@@ -1,0 +1,2952 @@
+{
+	"id": "op5-job-status-boards",
+	"kind": "method_module",
+	"method_id": "OP5",
+	"tier": "C",
+	"wave": 2,
+	"title": {
+		"en": "A Board That Shows Where Every Job Is (OP5)",
+		"es": "Un tablero que muestra dónde está cada trabajo (OP5)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Minutes, hours and averages. How a job passes through several steps.",
+		"es": "Minutos, horas y medias. Cómo pasa un trabajo por varios pasos."
+	},
+	"outcomes": [
+		{
+			"id": "cost",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out how old the news on a board is, and what looking and asking cost.",
+				"es": "Calcular lo vieja que es la información de un tablero y cuánto cuesta buscar y preguntar."
+			}
+		},
+		{
+			"id": "card",
+			"bloom": "analyse",
+			"text": {
+				"en": "Choose what belongs on a card, what makes a column, and what stays off the board.",
+				"es": "Elegir qué va en la tarjeta, qué forma una columna y qué no va en el tablero."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the jobs that are stuck, too long in one place, or finished only on the board.",
+				"es": "Encontrar los trabajos atascados, los que llevan demasiado en un sitio y los terminados solo en el tablero."
+			}
+		},
+		{
+			"id": "build",
+			"bloom": "create",
+			"text": {
+				"en": "Design a board that everybody can read from afar and that stays right all day.",
+				"es": "Diseñar un tablero que todos lean de lejos y que esté al día en todo momento."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what to do when nobody keeps the board up to date.",
+				"es": "Decidir qué hacer cuando nadie mantiene el tablero al día."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Rasmussen, R., Fleron, B., Hertzum, M. and Simonsen, J. (Roskilde University), 'Implementation of Electronic Whiteboards at Two Emergency Departments', Information Systems Research in Scandinavia, 33, 2010",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://rucforsk.ruc.dk/ws/portalfiles/portal/32684357/Implementation+of+Electronic+Whiteboards+at+Two+Emergency+Departments.pdf",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Hertzum, M. (University of Copenhagen) and Simonsen, J. (Roskilde University), 'Visual overview, oral detail: The use of an emergency-department whiteboard', International Journal of Human-Computer Studies, 82, 2015, accepted manuscript",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://rucforsk.ruc.dk/ws/files/55679121/IJHCS2015_postprint.pdf",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Saunders, G. (University of St Andrews, Digital Communications), 'How do you know when you're done?', 31 August 2016",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://digitalcommunications.wp.st-andrews.ac.uk/2016/08/31/how-do-you-know-when-youre-done/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Washington, Accessible Technology, 'Visual characteristics', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.washington.edu/accesstech/guide/visual/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "National Eye Institute, 'Color Blindness', page updated 5 November 2025",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/color-blindness",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NHS Improving Quality, 'The Productive Endoscopy Unit: Operational Status at a Glance', March 2015",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.england.nhs.uk/improvement-hub/wp-content/uploads/sites/44/2020/06/productive-endoscopy-operational-status-at-a-glance.pdf",
+			"jurisdiction": "England",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Wright, A. (Government Digital Service), 'How we use Kanban on the GOV.UK Publishing Platform team', 15 February 2017",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://insidegovuk.blog.gov.uk/2017/02/15/how-we-use-kanban-on-the-gov-uk-publishing-platform-team",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Colour. One of the English examples gives each treatment room only red, amber or green. The Danish hospitals show how urgent a patient is with a number and a colour. The University of Washington advises against colour alone, and about 1 man in 12 sees colours differently. This lesson always asks for a word, a sign or a place as well.",
+			"es": "El color. Uno de los ejemplos ingleses da a cada sala solo rojo, ámbar o verde. Los hospitales daneses muestran la urgencia con un número y un color. La Universidad de Washington desaconseja usar solo el color, y cerca de 1 de cada 12 hombres ve los colores de otra manera. Esta lección pide siempre también una palabra, un signo o un sitio."
+		},
+		{
+			"en": "Does a board replace talking? The English guide wants people to find the information without asking. Hertzum and Simonsen saw that people still talk about the details, and that this catches mistakes on the board. We use the board for the overview, and talk for the rest.",
+			"es": "¿Sustituye el tablero a la conversación? La guía inglesa quiere que la información se encuentre sin preguntar. Hertzum y Simonsen vieron que la gente sigue hablando de los detalles y que así se descubren errores del tablero. Aquí el tablero da la visión de conjunto, y lo demás se habla."
+		},
+		{
+			"en": "A screen or a whiteboard? In the Danish study the screen was changed 64 times an hour, the whiteboard 35 times. The authors warn that the screen also had more fields. On both, news sometimes came late when people were busy.",
+			"es": "¿Pantalla o pizarra? En el estudio danés la pantalla se cambió 64 veces por hora y la pizarra 35. Quienes firman el estudio advierten que la pantalla también tenía más campos. En las dos, los cambios llegaban a veces tarde cuando había mucho trabajo."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "What an old board costs, what belongs on a card, reading a board, designing one, and keeping it right.",
+				"es": "Qué cuesta un tablero anticuado, qué va en una tarjeta, cómo leer un tablero, diseñarlo y mantenerlo al día."
+			},
+			{
+				"en": "The 14 and 5 instruments, the 40 minutes and the 312 hours are printed in the English guide. All other figures of the cases are the lesson’s own.",
+				"es": "Los 14 y 5 instrumentos, los 40 minutos y las 312 horas están en la guía inglesa. Las demás cifras de los casos son de la lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Key figures of the day (OP2), how to work out a limit on open jobs (PR11), the order of jobs on a machine (PR6), signs and marks on the floor (LE18), and planning software.",
+				"es": "Las cifras del día (OP2), cómo calcular un límite de trabajos abiertos (PR11), el orden de los trabajos en una máquina (PR6), las señales y marcas del suelo (LE18) y los programas de planificación."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Jobs move evenly through the shift, and each question takes the same time. In real life both come in bunches.",
+				"es": "Los trabajos avanzan de forma regular durante el turno y cada pregunta dura lo mismo. En la realidad, ambas cosas llegan a rachas."
+			},
+			{
+				"en": "Where the method stops working: hundreds of small jobs at once, or work that is in the next step after a few minutes. Then a card costs more than it tells. Never rely on a board for danger: a locked-out machine needs a lock, not a card.",
+				"es": "Dónde deja de valer el método: cientos de trabajos pequeños a la vez, o trabajos que cambian de paso en pocos minutos. Entonces una tarjeta cuesta más de lo que dice. Y nunca te fíes de un tablero ante un peligro: una máquina bloqueada necesita un candado, no una tarjeta."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What does an old board cost?",
+				"es": "¿Cuánto cuesta un tablero anticuado?"
+			},
+			"brief": {
+				"en": "A workshop builds gates, railings and stairs. Until last month the board was written once a shift. Now every card moves with its job. Compare the two.",
+				"es": "Un taller hace puertas, barandillas y escaleras. Hasta el mes pasado, el tablero se escribía una vez por turno. Ahora cada tarjeta se mueve con su trabajo. Compara."
+			},
+			"sheet": [
+				{
+					"en": "A shift lasts from 6:00 to 14:00. There are 12 jobs in the shop. Together they move 30 times a shift, evenly spread.",
+					"es": "El turno va de 6:00 a 14:00. Hay 12 trabajos en el taller. En total cambian de paso 30 veces por turno, de forma regular."
+				},
+				{
+					"en": "Before: at 6:00 somebody wrote the whole board, in 12 minutes. 24 times a shift somebody looked for a job for 5 minutes and then took 2 minutes of a colleague’s time.",
+					"es": "Antes: a las 6:00 alguien escribía todo el tablero, en 12 minutos. 24 veces por turno alguien buscaba un trabajo durante 5 minutos y luego le quitaba 2 minutos a otra persona."
+				},
+				{
+					"en": "Now: moving a card takes 20 seconds and happens 4 minutes after the job has moved, on average. People still have to look and ask 4 times a shift.",
+					"es": "Ahora: mover una tarjeta lleva 20 segundos y se hace, de media, 4 minutos después de mover el trabajo. Todavía hay que buscar y preguntar 4 veces por turno."
+				},
+				{
+					"en": "A real case: in an English hospital unit, the team that cleans the instruments was the last to hear when a patient was not coming. In one week it prepared 14 instruments for nothing, 40 minutes each. Then whoever heard it first wrote it on their list at once. In the week after that it was 5.",
+					"es": "Un caso real: en una unidad de un hospital inglés, el equipo que limpia los instrumentos era el último en saber que un paciente no vendría. En una semana preparó 14 instrumentos para nada, 40 minutos cada uno. Después, quien se enteraba primero lo apuntaba enseguida en su lista. En la semana siguiente fueron 5."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody timed the 5 minutes with a watch; people estimated them. And the hospital counted only one week before and one week after.",
+				"es": "Nadie midió los 5 minutos con reloj; la gente los estimó. Y el hospital contó solo una semana antes y otra después."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "ask",
+						"label": {
+							"en": "Before: minutes lost to asking, each shift",
+							"es": "Antes: minutos perdidos en preguntas, por turno"
+						},
+						"expect": {
+							"value": 168
+						},
+						"tolerance": 0.4,
+						"why": {
+							"en": "24 x (5 + 2) = 168 minutes, almost three hours.",
+							"es": "24 x (5 + 2) = 168 minutos, casi tres horas."
+						},
+						"errors": [
+							{
+								"near": 120,
+								"tolerance": 0.4,
+								"misconception": "asking_is_free",
+								"why": {
+									"en": "The person who is asked stops working too: 2 more minutes each time.",
+									"es": "A quien le preguntan también deja de trabajar: 2 minutos más cada vez."
+								}
+							},
+							{
+								"near": 48,
+								"tolerance": 0.4,
+								"why": {
+									"en": "Those are only the minutes of the person who is asked. Add the 5 minutes of looking.",
+									"es": "Esos son solo los minutos de quien responde. Suma los 5 minutos de búsqueda."
+								}
+							}
+						]
+					},
+					{
+						"id": "age",
+						"label": {
+							"en": "Before: you look at the board at any moment of the shift. How many minutes old is it, on average?",
+							"es": "Antes: miras el tablero en cualquier momento del turno. ¿Cuántos minutos tiene, de media?"
+						},
+						"expect": {
+							"value": 240.0
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "It is 0 minutes old at the start and 480 at the end. The middle is 240: four hours.",
+							"es": "Tiene 0 minutos al empezar y 480 al acabar. En medio, 240: cuatro horas."
+						},
+						"errors": [
+							{
+								"near": 480,
+								"tolerance": 1,
+								"why": {
+									"en": "That is its age at the end of the shift. At the start it was 0.",
+									"es": "Esa es su edad al final del turno. Al principio era 0."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "board_is_true",
+								"why": {
+									"en": "It was right at 6:00. From then on it grows old, whatever happens on the floor.",
+									"es": "Era correcto a las 6:00. Desde entonces envejece, pase lo que pase en el taller."
+								}
+							}
+						]
+					},
+					{
+						"id": "missed",
+						"label": {
+							"en": "Before: how many moves are missing on the board at 10:00?",
+							"es": "Antes: ¿cuántos cambios de sitio le faltan al tablero a las 10:00?"
+						},
+						"expect": {
+							"value": 15.0
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "4 of 8 hours, so 15 of the 30 moves. There are only 12 jobs, so hardly a card is still right.",
+							"es": "4 de 8 horas, o sea, 15 de los 30 cambios. Solo hay 12 trabajos, así que casi ninguna tarjeta sigue bien."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "board_is_true",
+								"why": {
+									"en": "It was written today. But since 6:00 the jobs have moved on, and nobody has told the board.",
+									"es": "Se escribió hoy. Pero desde las 6:00 los trabajos han avanzado y nadie se lo ha dicho al tablero."
+								}
+							},
+							{
+								"near": 30,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the whole shift. At 10:00 half of it is over.",
+									"es": "Eso es el turno entero. A las 10:00 ha pasado la mitad."
+								}
+							}
+						]
+					},
+					{
+						"id": "wrong",
+						"label": {
+							"en": "Now: for how many minutes of the shift is one card wrong, on average?",
+							"es": "Ahora: ¿durante cuántos minutos del turno está mal una tarjeta, de media?"
+						},
+						"expect": {
+							"value": 10.0
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "30 moves / 12 jobs = 2.5 moves for each card. 2.5 x 4 = 10 minutes of 480.",
+							"es": "30 cambios / 12 trabajos = 2,5 cambios por tarjeta. 2,5 x 4 = 10 minutos de 480."
+						},
+						"errors": [
+							{
+								"near": 120,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is all 12 cards together. Divide by 12.",
+									"es": "Eso son las 12 tarjetas juntas. Divide por 12."
+								}
+							},
+							{
+								"near": 4,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is for one move. Each card moves 2.5 times.",
+									"es": "Eso es por un cambio. Cada tarjeta cambia 2,5 veces."
+								}
+							}
+						]
+					},
+					{
+						"id": "save",
+						"label": {
+							"en": "Minutes saved each shift, all in all",
+							"es": "Minutos ahorrados por turno, en total"
+						},
+						"expect": {
+							"value": 142.0
+						},
+						"tolerance": 0.4,
+						"why": {
+							"en": "Before: 168 + 12 = 180. Now: 4 x 7 = 28 for asking and 30 x 20 seconds = 10 for the cards, together 38. 180 - 38 = 142.",
+							"es": "Antes: 168 + 12 = 180. Ahora: 4 x 7 = 28 en preguntas y 30 x 20 segundos = 10 en tarjetas, en total 38. 180 - 38 = 142."
+						},
+						"errors": [
+							{
+								"near": 152,
+								"tolerance": 0.4,
+								"why": {
+									"en": "Moving the cards takes time as well: 30 x 20 seconds = 10 minutes.",
+									"es": "Mover las tarjetas también lleva tiempo: 30 x 20 segundos = 10 minutos."
+								}
+							},
+							{
+								"near": 130,
+								"tolerance": 0.4,
+								"why": {
+									"en": "Nobody writes the whole board at 6:00 any more. That saves another 12 minutes.",
+									"es": "Ya nadie escribe el tablero entero a las 6:00. Eso ahorra otros 12 minutos."
+								}
+							},
+							{
+								"near": 140,
+								"tolerance": 0.4,
+								"why": {
+									"en": "That is the asking alone. Count the writing before and the cards now as well.",
+									"es": "Eso son solo las preguntas. Cuenta también lo que se escribía antes y las tarjetas de ahora."
+								}
+							}
+						]
+					},
+					{
+						"id": "scopes",
+						"label": {
+							"en": "The English hospital unit: hours of work saved in a year of 52 weeks",
+							"es": "La unidad del hospital inglés: horas de trabajo ahorradas en un año de 52 semanas"
+						},
+						"expect": {
+							"value": 312.0
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "14 - 5 = 9 instruments a week. 9 x 40 minutes = 6 hours. 6 x 52 = 312 hours, as the unit itself worked out.",
+							"es": "14 - 5 = 9 instrumentos por semana. 9 x 40 minutos = 6 horas. 6 x 52 = 312 horas, lo mismo que calculó la unidad."
+						},
+						"errors": [
+							{
+								"near": 485,
+								"tolerance": 2,
+								"why": {
+									"en": "That is what all 14 cost in a year. 5 are still prepared for nothing.",
+									"es": "Eso cuestan los 14 en un año. Todavía se preparan 5 para nada."
+								}
+							},
+							{
+								"near": 6,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is one week. A year has 52.",
+									"es": "Eso es una semana. El año tiene 52."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What belongs on a card?",
+				"es": "¿Qué va en una tarjeta?"
+			},
+			"brief": {
+				"en": "Everybody has an idea for the new board. Decide where each thing goes and which question it answers.",
+				"es": "Cada cual tiene una idea para el nuevo tablero. Decide dónde va cada cosa y a qué pregunta responde."
+			},
+			"sheet": [
+				{
+					"en": "Whoever walks past should find the answer to five questions in about three seconds: Which job is it? Where is it? Whom do I ask? Is it stuck? What comes next?",
+					"es": "Quien pasa por delante debe encontrar en unos tres segundos la respuesta a cinco preguntas: ¿Qué trabajo es? ¿Dónde está? ¿A quién pregunto? ¿Está atascado? ¿Qué va después?"
+				},
+				{
+					"en": "Each job has a folder that travels with it. The board hangs in the hall, where visitors pass too.",
+					"es": "Cada trabajo tiene una carpeta que viaja con él. El tablero está en la nave, por donde también pasan visitas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "No list fits every shop. If people keep asking the same thing, it is missing on the board.",
+				"es": "Ninguna lista vale para todos los talleres. Si la gente pregunta siempre lo mismo, es que falta en el tablero."
+			},
+			"task": {
+				"type": "register",
+				"register": "card"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Six cards on Wednesday",
+				"es": "Seis tarjetas el miércoles"
+			},
+			"brief": {
+				"en": "It is 7:30. You have two minutes at the board before the first phone call. Which cards need you?",
+				"es": "Son las 7:30. Tienes dos minutos ante el tablero antes de la primera llamada. ¿Qué tarjetas te necesitan?"
+			},
+			"sheet": [
+				{
+					"en": "Usual time in a step: Cut 1 day, Weld 3 days, Paint 2 days, Check 1 day.",
+					"es": "Tiempo habitual en cada paso: Cortar 1 día, Soldar 3 días, Pintar 2 días, Revisar 1 día."
+				},
+				{
+					"en": "The rule of this shop: a job is finished when it is checked and packed and its papers are ready.",
+					"es": "La regla de este taller: un trabajo está terminado cuando está revisado, embalado y con sus papeles."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The usual times are averages. A large staircase may need four days of welding and still be fine.",
+				"es": "Los tiempos habituales son medias. Una escalera grande puede necesitar cuatro días de soldadura sin que pase nada."
+			},
+			"task": {
+				"type": "register",
+				"register": "read"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Design your board",
+				"es": "Diseña tu tablero"
+			},
+			"brief": {
+				"en": "Five things must be seen on it. For each one, choose how people see it, when it is changed, and write down your rule. Several boards work.",
+				"es": "En él se deben ver cinco cosas. Para cada una, elige cómo se ve y cuándo se cambia, y escribe tu regla. Valen varios tableros."
+			},
+			"sheet": [
+				{
+					"en": "The board is 120 cm wide.",
+					"es": "El tablero mide 120 cm de ancho."
+				},
+				{
+					"en": "From the paint booth, 10 metres away, you can see where a card hangs and whether a space is empty. You cannot read any words. From there people must see where each job is and which step is full.",
+					"es": "Desde la cabina de pintura, a 10 metros, se ve dónde cuelga una tarjeta y si queda un hueco. No se puede leer ninguna palabra. Desde allí hay que ver dónde está cada trabajo y qué paso está lleno."
+				},
+				{
+					"en": "One of the welders cannot tell red from green. In all, about 1 man in 12 sees colours differently.",
+					"es": "Una de las personas que sueldan no distingue el rojo del verde. En general, cerca de 1 de cada 12 hombres ve los colores de otra manera."
+				},
+				{
+					"en": "Whoever moves a job has only a moment: three things to change at the board, not more.",
+					"es": "Quien mueve un trabajo solo tiene un momento: tres cosas que cambiar en el tablero, no más."
+				},
+				{
+					"en": "The team draws one space for each job a step may hold. If all spaces are taken, the step is full, and no new job goes in.",
+					"es": "El equipo dibuja un hueco por cada trabajo que admite un paso. Si todos los huecos están ocupados, el paso está lleno y no entra ningún trabajo más."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows yet whether 120 cm will do when work picks up. Start with paper and tape, and buy later.",
+				"es": "Nadie sabe aún si bastarán 120 cm cuando haya más trabajo. Empieza con papel y cinta, y compra después."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "width",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"where": {
+								"place": 30,
+								"word": 10,
+								"colour": 5,
+								"office": 0
+							},
+							"stuck": {
+								"place": 30,
+								"word": 10,
+								"colour": 5,
+								"office": 0
+							},
+							"next": {
+								"place": 30,
+								"word": 10,
+								"colour": 5,
+								"office": 0
+							},
+							"full": {
+								"place": 30,
+								"word": 10,
+								"colour": 5,
+								"office": 0
+							},
+							"done": {
+								"place": 30,
+								"word": 10,
+								"colour": 5,
+								"office": 0
+							}
+						},
+						"max": 120,
+						"show": true,
+						"text": {
+							"en": "It fits on the board: 120 cm at most.",
+							"es": "Cabe en el tablero: 120 cm como mucho."
+						},
+						"why": {
+							"en": "Which of the five would a word on a magnet do for?",
+							"es": "¿Para cuál de las cinco cosas bastaría una palabra en un imán?"
+						}
+					},
+					{
+						"id": "floor",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"where": {
+								"place": 1,
+								"word": 1,
+								"colour": 1,
+								"office": 0
+							},
+							"stuck": {
+								"place": 1,
+								"word": 1,
+								"colour": 1,
+								"office": 0
+							},
+							"next": {
+								"place": 1,
+								"word": 1,
+								"colour": 1,
+								"office": 0
+							},
+							"full": {
+								"place": 1,
+								"word": 1,
+								"colour": 1,
+								"office": 0
+							},
+							"done": {
+								"place": 1,
+								"word": 1,
+								"colour": 1,
+								"office": 0
+							}
+						},
+						"min": 5,
+						"text": {
+							"en": "Everybody on the floor can see all five.",
+							"es": "En el taller todos pueden ver las cinco cosas."
+						},
+						"why": {
+							"en": "Who walks to the office to look? Most people will go and ask instead.",
+							"es": "¿Quién va a la oficina a mirar? La mayoría irá a preguntar."
+						}
+					},
+					{
+						"id": "signal",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"where": {
+								"place": 1,
+								"word": 1,
+								"colour": 0,
+								"office": 1
+							},
+							"stuck": {
+								"place": 1,
+								"word": 1,
+								"colour": 0,
+								"office": 1
+							},
+							"next": {
+								"place": 1,
+								"word": 1,
+								"colour": 0,
+								"office": 1
+							},
+							"full": {
+								"place": 1,
+								"word": 1,
+								"colour": 0,
+								"office": 1
+							},
+							"done": {
+								"place": 1,
+								"word": 1,
+								"colour": 0,
+								"office": 1
+							}
+						},
+						"min": 5,
+						"text": {
+							"en": "Nothing depends on telling red from green.",
+							"es": "Nada depende de distinguir el rojo del verde."
+						},
+						"why": {
+							"en": "What does the welder see who cannot tell red from green? Add a word, a sign or a place.",
+							"es": "¿Qué ve la persona que suelda y no distingue el rojo del verde? Añade una palabra, un signo o un sitio."
+						}
+					},
+					{
+						"id": "far",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"where": {
+								"place": 1,
+								"word": 0,
+								"colour": 0,
+								"office": 0
+							},
+							"stuck": {
+								"place": 0,
+								"word": 0,
+								"colour": 0,
+								"office": 0
+							},
+							"next": {
+								"place": 0,
+								"word": 0,
+								"colour": 0,
+								"office": 0
+							},
+							"full": {
+								"place": 1,
+								"word": 0,
+								"colour": 0,
+								"office": 0
+							},
+							"done": {
+								"place": 0,
+								"word": 0,
+								"colour": 0,
+								"office": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "From the paint booth you can see where each job is and which step is full.",
+							"es": "Desde la cabina de pintura se ve dónde está cada trabajo y qué paso está lleno."
+						},
+						"why": {
+							"en": "Words cannot be read from there. A card in a column, or an empty space, can be seen.",
+							"es": "Desde allí no se leen palabras. Una tarjeta en su columna o un hueco vacío sí se ven."
+						}
+					},
+					{
+						"id": "fresh",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"where": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							},
+							"stuck": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							},
+							"next": {
+								"move": 1,
+								"morning": 1,
+								"month": 0
+							},
+							"full": {
+								"move": 0,
+								"morning": 0,
+								"month": 0
+							},
+							"done": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							}
+						},
+						"min": 4,
+						"text": {
+							"en": "Place, stuck and finished are right at any moment, and the order at least every day.",
+							"es": "El sitio, los atascos y lo terminado están bien en todo momento, y el orden al menos cada día."
+						},
+						"why": {
+							"en": "What would the board of case 1 say at 10:00?",
+							"es": "¿Qué diría a las 10:00 el tablero del caso 1?"
+						}
+					},
+					{
+						"id": "hand",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"where": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							},
+							"stuck": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							},
+							"next": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							},
+							"full": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							},
+							"done": {
+								"move": 1,
+								"morning": 0,
+								"month": 0
+							}
+						},
+						"max": 3,
+						"show": true,
+						"text": {
+							"en": "Whoever moves a job has three things to change, not more.",
+							"es": "Quien mueve un trabajo cambia tres cosas, no más."
+						},
+						"why": {
+							"en": "What does not change with every move? The order and the limit can wait for a quieter moment.",
+							"es": "¿Qué no cambia con cada movimiento? El orden y el límite pueden esperar a un momento más tranquilo."
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 15,
+						"text": {
+							"en": "Every line has a rule in one sentence.",
+							"es": "Cada línea tiene su regla en una frase."
+						},
+						"why": {
+							"en": "Would somebody new do it in the same way after reading your sentence?",
+							"es": "¿Lo haría igual alguien nuevo después de leer tu frase?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Three weeks later",
+				"es": "Tres semanas después"
+			},
+			"brief": {
+				"en": "The board looks good, but people have begun to ask around again. This morning you compared it with the floor. What do you do?",
+				"es": "El tablero queda bien, pero la gente vuelve a preguntar por el taller. Esta mañana lo has comparado con la realidad. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "5 of 12 cards hang in the wrong place. 4 of the 5 jobs came out of painting.",
+					"es": "5 de 12 tarjetas están en el sitio equivocado. 4 de esos 5 trabajos salieron de pintura."
+				},
+				{
+					"en": "The board hangs beside your desk. From the paint booth that is 40 metres there and 40 back. Everybody else passes it anyway.",
+					"es": "El tablero está junto a tu mesa. Desde pintura son 40 metros de ida y 40 de vuelta. Las demás personas pasan por delante de todas formas."
+				},
+				{
+					"en": "Jobs still move 30 times in 8 hours. A salesman has offered a screen for $3,000. Somebody has to type in every move.",
+					"es": "Los trabajos siguen cambiando de paso 30 veces en 8 horas. Un vendedor ha ofrecido una pantalla por 3.000 $. Alguien tiene que escribir cada cambio."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One morning is a small sample. Tomorrow it could be three wrong cards, or seven.",
+				"es": "Una sola mañana es poca cosa. Mañana podrían ser tres tarjetas mal puestas, o siete."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "near",
+						"level": 2,
+						"label": {
+							"en": "Hang the board on the way out of painting. Whoever moves a job moves its card",
+							"es": "Colgar el tablero a la salida de pintura. Quien mueve un trabajo mueve su tarjeta"
+						},
+						"why": {
+							"en": "Four of the five wrong cards come from the people with the longest way. Now they pass the board anyway. Count the wrong cards each morning, and you see whether it helps.",
+							"es": "Cuatro de las cinco tarjetas mal puestas son de quienes tienen el camino más largo. Ahora pasan por delante de todas formas. Cuenta cada mañana las tarjetas mal puestas y verás si funciona."
+						}
+					},
+					{
+						"id": "round",
+						"level": 1,
+						"label": {
+							"en": "Walk round yourself every four hours and put all the cards right",
+							"es": "Dar tú una vuelta cada cuatro horas y corregir todas las tarjetas"
+						},
+						"why": {
+							"en": "Better than now. But before each round up to 15 moves are missing again, and when you are ill the board stops.",
+							"es": "Mejor que ahora. Pero antes de cada vuelta vuelven a faltar hasta 15 cambios, y si te pones mal, el tablero se para."
+						}
+					},
+					{
+						"id": "screen",
+						"level": 0,
+						"label": {
+							"en": "Accept the offer: a large screen for $3,000 in the same place",
+							"es": "Aceptar la oferta: una pantalla grande por 3.000 $ en el mismo sitio"
+						},
+						"why": {
+							"en": "The screen shows what somebody types in. The way from the paint booth stays just as long. A screen can help later, if people can change it where they work.",
+							"es": "La pantalla muestra lo que alguien escribe. El camino desde pintura sigue igual de largo. Más adelante puede ayudar, si se puede cambiar desde el puesto de trabajo."
+						}
+					},
+					{
+						"id": "notice",
+						"level": 0,
+						"label": {
+							"en": "Put up a notice: whoever forgets a card gets a written warning",
+							"es": "Colgar un aviso: quien olvide una tarjeta recibe una amonestación"
+						},
+						"why": {
+							"en": "People are not careless. For each card they walk 80 metres. After a warning, cards are moved to look right, not to be right.",
+							"es": "No es descuido. Por cada tarjeta andan 80 metros. Tras una amonestación, las tarjetas se mueven para quedar bien, no para que sean ciertas."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the animal clinic",
+			"es": "Caso nuevo: la clínica veterinaria"
+		},
+		"brief": {
+			"en": "It is 11:00. A clinic keeps a board with one card for each animal. Read it. Work on your own.",
+			"es": "Son las 11:00. Una clínica tiene un tablero con una tarjeta por animal. Léelo. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Usual minutes: waiting room 30, examination 20, laboratory 60, before an operation 60.",
+				"es": "Minutos habituales: sala de espera 30, consulta 20, laboratorio 60, antes de operar 60."
+			},
+			{
+				"en": "Finished means: examined, medicine handed over and paid.",
+				"es": "Terminado significa: visto, con las medicinas entregadas y pagado."
+			},
+			{
+				"en": "The time on a card is written whenever the card is moved.",
+				"es": "La hora de la tarjeta se escribe cada vez que se mueve."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Two clocks in the clinic differ by five minutes. For this board that does not matter.",
+			"es": "Dos relojes de la clínica se llevan cinco minutos. Para este tablero da igual."
+		},
+		"task": {
+			"type": "register",
+			"register": "clinic"
+		}
+	},
+	"registers": {
+		"card": {
+			"id": "card",
+			"title": {
+				"en": "Nine suggestions",
+				"es": "Nueve propuestas"
+			},
+			"columns": [
+				{
+					"id": "place",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "Where does it go?",
+						"es": "¿Dónde va?"
+					},
+					"choices": [
+						{
+							"id": "card",
+							"label": {
+								"en": "On the job’s card",
+								"es": "En la tarjeta del trabajo"
+							}
+						},
+						{
+							"id": "column",
+							"label": {
+								"en": "As the columns of the board",
+								"es": "Como columnas del tablero"
+							}
+						},
+						{
+							"id": "away",
+							"label": {
+								"en": "Not on this board",
+								"es": "No va en este tablero"
+							}
+						}
+					]
+				},
+				{
+					"id": "asks",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "Which question does it answer?",
+						"es": "¿A qué pregunta responde?"
+					},
+					"choices": [
+						{
+							"id": "which",
+							"label": {
+								"en": "Which job is it?",
+								"es": "¿Qué trabajo es?"
+							}
+						},
+						{
+							"id": "where",
+							"label": {
+								"en": "Where is it?",
+								"es": "¿Dónde está?"
+							}
+						},
+						{
+							"id": "who",
+							"label": {
+								"en": "Whom do I ask?",
+								"es": "¿A quién pregunto?"
+							}
+						},
+						{
+							"id": "stuck",
+							"label": {
+								"en": "Is it stuck?",
+								"es": "¿Está atascado?"
+							}
+						},
+						{
+							"id": "next",
+							"label": {
+								"en": "What comes next?",
+								"es": "¿Qué va después?"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "None of the five",
+								"es": "Ninguna de las cinco"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "name",
+					"label": {
+						"en": "Job number and what it is: “Gate 214, two wings”",
+						"es": "Número y qué es: «Puerta 214, dos hojas»"
+					}
+				},
+				{
+					"id": "step",
+					"label": {
+						"en": "The steps of the work: cut, weld, paint, check, finished",
+						"es": "Los pasos del trabajo: cortar, soldar, pintar, revisar, terminado"
+					}
+				},
+				{
+					"id": "who",
+					"label": {
+						"en": "Who is working on it now",
+						"es": "Quién trabaja en él ahora"
+					}
+				},
+				{
+					"id": "due",
+					"label": {
+						"en": "The day it must leave",
+						"es": "El día en que debe salir"
+					}
+				},
+				{
+					"id": "since",
+					"label": {
+						"en": "The day it came into this step",
+						"es": "El día en que entró en este paso"
+					}
+				},
+				{
+					"id": "wait",
+					"label": {
+						"en": "What it is waiting for",
+						"es": "A qué está esperando"
+					}
+				},
+				{
+					"id": "good",
+					"label": {
+						"en": "Share of parts that were good yesterday",
+						"es": "Parte de las piezas que ayer salieron bien"
+					}
+				},
+				{
+					"id": "drawing",
+					"label": {
+						"en": "The full drawing with every measure",
+						"es": "El plano completo con todas las medidas"
+					}
+				},
+				{
+					"id": "phone",
+					"label": {
+						"en": "The customer’s address and phone number",
+						"es": "La dirección y el teléfono del cliente"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"name.place": {
+						"accept": [
+							"card"
+						],
+						"why": {
+							"en": "Short, and large enough to read from a few steps away.",
+							"es": "Corto, y en letra grande para leerlo a unos pasos."
+						}
+					},
+					"name.asks": {
+						"accept": [
+							"which"
+						],
+						"why": {
+							"en": "Nobody can talk about a card without a name.",
+							"es": "Nadie puede hablar de una tarjeta sin nombre."
+						}
+					},
+					"step.place": {
+						"accept": [
+							"column"
+						],
+						"why": {
+							"en": "In the order in which the work is done. The place of a card then says it all, without a word.",
+							"es": "En el orden en que se hace el trabajo. Así el sitio de la tarjeta lo dice todo, sin palabras."
+						},
+						"errors": {
+							"card": {
+								"en": "Then you must read 12 cards to find out what is in welding. As columns you see it at once.",
+								"es": "Entonces hay que leer 12 tarjetas para saber qué hay en soldadura. En columnas se ve enseguida."
+							}
+						}
+					},
+					"step.asks": {
+						"accept": [
+							"where"
+						],
+						"why": {
+							"en": "The column is the place of the job.",
+							"es": "La columna es el sitio del trabajo."
+						}
+					},
+					"who.place": {
+						"accept": [
+							"card"
+						],
+						"why": {
+							"en": "Initials or a photo magnet will do.",
+							"es": "Bastan las iniciales o un imán con foto."
+						}
+					},
+					"who.asks": {
+						"accept": [
+							"who"
+						],
+						"why": {
+							"en": "The board gives the overview. For the details you go to this person.",
+							"es": "El tablero da la visión de conjunto. Para los detalles se va a esta persona."
+						}
+					},
+					"due.place": {
+						"accept": [
+							"card"
+						],
+						"why": {
+							"en": "With it, the cards of a column can hang in the right order.",
+							"es": "Con él, las tarjetas de una columna pueden colgar en el orden correcto."
+						}
+					},
+					"due.asks": {
+						"accept": [
+							"next"
+						],
+						"why": {
+							"en": "Which card is on top? As a rule, the one that has to leave first.",
+							"es": "¿Qué tarjeta va arriba? Por regla general, la que sale antes."
+						}
+					},
+					"since.place": {
+						"accept": [
+							"card"
+						],
+						"why": {
+							"en": "One date, written when the card comes into the column.",
+							"es": "Una fecha, escrita cuando la tarjeta entra en la columna."
+						},
+						"errors": {
+							"away": {
+								"en": "It is the only thing that shows a job nobody is talking about.",
+								"es": "Es lo único que muestra un trabajo del que nadie habla."
+							}
+						}
+					},
+					"since.asks": {
+						"accept": [
+							"stuck"
+						],
+						"why": {
+							"en": "Nine days in welding, when three are usual: something holds it up.",
+							"es": "Nueve días en soldadura cuando lo normal son tres: algo lo frena."
+						},
+						"errors": {
+							"where": {
+								"en": "The column says where. The date says how long it has been there.",
+								"es": "La columna dice dónde. La fecha dice desde cuándo."
+							},
+							"next": {
+								"en": "That is told by the day it must leave. This date shows how long it has been standing.",
+								"es": "Eso lo dice el día de salida. Esta fecha muestra cuánto lleva parado."
+							}
+						}
+					},
+					"wait.place": {
+						"accept": [
+							"card"
+						],
+						"why": {
+							"en": "A few words: “no paint”, “customer to choose the lock”.",
+							"es": "Unas palabras: «falta pintura», «el cliente elige la cerradura»."
+						}
+					},
+					"wait.asks": {
+						"accept": [
+							"stuck"
+						],
+						"why": {
+							"en": "It says that the job is stuck, and on what.",
+							"es": "Dice que el trabajo está atascado, y por qué."
+						}
+					},
+					"good.place": {
+						"accept": [
+							"away"
+						],
+						"why": {
+							"en": "A good number for the daily board with the team’s key figures. It says nothing about one job.",
+							"es": "Buen número para el tablero diario con las cifras del equipo. No dice nada de un trabajo concreto."
+						},
+						"errors": {
+							"card": {
+								"en": "Would it help anybody to find gate 214?",
+								"es": "¿Ayudaría a alguien a encontrar la puerta 214?",
+								"misconception": "more_is_better"
+							}
+						}
+					},
+					"good.asks": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It is about a day, not about a job.",
+							"es": "Trata de un día, no de un trabajo."
+						}
+					},
+					"drawing.place": {
+						"accept": [
+							"away"
+						],
+						"why": {
+							"en": "It stays in the folder that travels with the job. A crowded card is no longer read in passing.",
+							"es": "Se queda en la carpeta que viaja con el trabajo. Una tarjeta llena ya no se lee al pasar."
+						},
+						"errors": {
+							"card": {
+								"en": "Everything on the card means nothing seen at a glance. Who needs the measures has the folder.",
+								"es": "Todo en la tarjeta significa que nada se ve de un vistazo. Quien necesita las medidas tiene la carpeta.",
+								"misconception": "more_is_better"
+							}
+						}
+					},
+					"drawing.asks": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It says how to build the job, not how it stands.",
+							"es": "Dice cómo se hace el trabajo, no cómo va."
+						},
+						"errors": {
+							"which": {
+								"en": "The number and three words are enough for that.",
+								"es": "Para eso bastan el número y tres palabras."
+							}
+						}
+					},
+					"phone.place": {
+						"accept": [
+							"away"
+						],
+						"why": {
+							"en": "Every visitor walks past this board. The office has the number.",
+							"es": "Todas las visitas pasan por delante del tablero. La oficina tiene el número."
+						},
+						"errors": {
+							"card": {
+								"en": "It would be handy. But every visitor can read it, and the number of the job leads to it anyway.",
+								"es": "Sería cómodo. Pero lo puede leer cualquier visita, y con el número de trabajo se encuentra igual.",
+								"misconception": "more_is_better"
+							}
+						}
+					},
+					"phone.asks": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "You need it to call the customer, not to see how the job stands.",
+							"es": "Sirve para llamar al cliente, no para ver cómo va el trabajo."
+						},
+						"errors": {
+							"who": {
+								"en": "For questions about the work you ask whoever has the job, not the customer.",
+								"es": "Para preguntas sobre el trabajo se habla con quien lo tiene, no con el cliente."
+							}
+						}
+					}
+				}
+			}
+		},
+		"read": {
+			"id": "read",
+			"title": {
+				"en": "Six cards on Wednesday morning",
+				"es": "Seis tarjetas el miércoles por la mañana"
+			},
+			"columns": [
+				{
+					"id": "see",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What do you see?",
+						"es": "¿Qué ves?"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Moves as usual",
+								"es": "Avanza como siempre"
+							}
+						},
+						{
+							"id": "slow",
+							"label": {
+								"en": "Too long in one place, and nobody says why",
+								"es": "Demasiado tiempo en un sitio, y nadie dice por qué"
+							}
+						},
+						{
+							"id": "stuck",
+							"label": {
+								"en": "Stuck, and the card says why",
+								"es": "Atascado, y la tarjeta dice por qué"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Marked finished, but it is not",
+								"es": "Marcado como terminado, pero no lo está"
+							}
+						},
+						{
+							"id": "done",
+							"label": {
+								"en": "Really finished",
+								"es": "Terminado de verdad"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "first",
+							"label": {
+								"en": "Make it the first job today",
+								"es": "Ponerlo el primero hoy"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Go there today and ask what holds it up",
+								"es": "Ir hoy y preguntar qué lo frena"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "Write a name and a time beside the reason",
+								"es": "Escribir un nombre y una hora junto al motivo"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Move the card back to the open work",
+								"es": "Devolver la tarjeta al trabajo pendiente"
+							}
+						},
+						{
+							"id": "down",
+							"label": {
+								"en": "Take the card down",
+								"es": "Quitar la tarjeta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "gate",
+					"label": {
+						"en": "Gate 214: in Weld for 2 days. Leaves in 6 days. No note",
+						"es": "Puerta 214: en Soldar desde hace 2 días. Sale en 6 días. Sin nota"
+					}
+				},
+				{
+					"id": "stairs",
+					"label": {
+						"en": "Stairs 209: in Weld for 9 days. Leaves in 10 days. No note",
+						"es": "Escalera 209: en Soldar desde hace 9 días. Sale en 10 días. Sin nota"
+					}
+				},
+				{
+					"id": "fence",
+					"label": {
+						"en": "Fence 217: in Paint for 1 day. Leaves in 4 days. Note: “Customer has not chosen the colour”",
+						"es": "Valla 217: en Pintar desde hace 1 día. Sale en 4 días. Nota: «El cliente no ha elegido el color»"
+					}
+				},
+				{
+					"id": "rail",
+					"label": {
+						"en": "Railing 205: in Finished for 3 days. Leaves in 2 days. Note: “One bracket still to weld”",
+						"es": "Barandilla 205: en Terminado desde hace 3 días. Sale en 2 días. Nota: «Falta soldar un soporte»"
+					}
+				},
+				{
+					"id": "wing",
+					"label": {
+						"en": "Gate 211: in Check since this morning. Leaves tomorrow. No note",
+						"es": "Puerta 211: en Revisar desde esta mañana. Sale mañana. Sin nota"
+					}
+				},
+				{
+					"id": "frame",
+					"label": {
+						"en": "Frame 206: in Finished since yesterday. Checked, packed, papers ready. Collected at 7:00 today",
+						"es": "Marco 206: en Terminado desde ayer. Revisado, embalado y con papeles. Recogido hoy a las 7:00"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"gate.see": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "2 days, and 3 are usual in welding.",
+							"es": "2 días, y en soldadura lo normal son 3."
+						},
+						"errors": {
+							"slow": {
+								"en": "Welding usually takes 3 days. This card has been there for 2.",
+								"es": "Soldar suele llevar 3 días. Esta tarjeta lleva 2."
+							}
+						}
+					},
+					"gate.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "A good board also shows what you need not worry about.",
+							"es": "Un buen tablero también muestra de qué no hay que preocuparse."
+						},
+						"errors": {
+							"ask": {
+								"en": "Everything is as usual here. Your time is needed at another card.",
+								"es": "Aquí todo va como siempre. Tu tiempo hace falta en otra tarjeta."
+							}
+						}
+					},
+					"stairs.see": {
+						"accept": [
+							"slow"
+						],
+						"why": {
+							"en": "9 days, and 3 are usual. Something holds it up, and nobody has written it down.",
+							"es": "9 días, y lo normal son 3. Algo lo frena, y nadie lo ha apuntado."
+						},
+						"errors": {
+							"ok": {
+								"en": "No note only means that nobody wrote one. Compare the days with the usual ones.",
+								"es": "Sin nota solo significa que nadie la ha escrito. Compara los días con los habituales.",
+								"misconception": "no_note_no_problem"
+							},
+							"stuck": {
+								"en": "It may well be stuck. But the card does not say why: that is the trouble.",
+								"es": "Puede que esté atascado. Pero la tarjeta no dice por qué: ese es el problema."
+							}
+						}
+					},
+					"stairs.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Paint and check still need 3 days. If you find out today, there is time to act.",
+							"es": "Pintar y revisar aún necesitan 3 días. Si te enteras hoy, hay tiempo de actuar."
+						},
+						"errors": {
+							"leave": {
+								"en": "Ten days sound like plenty. But this job has not moved for nine.",
+								"es": "Diez días parecen muchos. Pero este trabajo lleva nueve sin moverse.",
+								"misconception": "no_note_no_problem"
+							},
+							"name": {
+								"en": "Beside which reason? First you have to know what holds it up.",
+								"es": "¿Junto a qué motivo? Primero hay que saber qué lo frena."
+							}
+						}
+					},
+					"fence.see": {
+						"accept": [
+							"stuck"
+						],
+						"why": {
+							"en": "Only 1 day, but the painters cannot begin. The note says why.",
+							"es": "Solo 1 día, pero en pintura no pueden empezar. La nota dice por qué."
+						},
+						"errors": {
+							"ok": {
+								"en": "One day is not long. But without a colour nothing will happen tomorrow either.",
+								"es": "Un día no es mucho. Pero sin color, mañana tampoco pasará nada.",
+								"misconception": "note_is_enough"
+							}
+						}
+					},
+					"fence.do": {
+						"accept": [
+							"name"
+						],
+						"why": {
+							"en": "“Ana calls the customer by 11:00.” Then the note will be gone tomorrow.",
+							"es": "«Ana llama al cliente antes de las 11:00». Así la nota ya no estará mañana."
+						},
+						"errors": {
+							"leave": {
+								"en": "The reason is there, but who takes care of it? A note does not call the customer.",
+								"es": "El motivo está, pero ¿quién se ocupa? Una nota no llama al cliente.",
+								"misconception": "note_is_enough"
+							},
+							"ask": {
+								"en": "You already know what holds it up. What is missing is somebody who takes care of it.",
+								"es": "Ya sabes qué lo frena. Falta alguien que se ocupe."
+							}
+						}
+					},
+					"rail.see": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "A bracket is missing. Finished means that nothing is left to do.",
+							"es": "Falta un soporte. Terminado significa que no queda nada por hacer."
+						},
+						"errors": {
+							"done": {
+								"en": "It hangs in the last column. But read the note, and the rule for “finished”.",
+								"es": "Está en la última columna. Pero lee la nota y la regla de «terminado».",
+								"misconception": "last_column"
+							},
+							"stuck": {
+								"en": "Nothing keeps anybody from welding the bracket. But everybody thinks the job is finished.",
+								"es": "Nada impide soldar el soporte. Pero todos creen que el trabajo está terminado."
+							}
+						}
+					},
+					"rail.do": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "Back to Weld. In the last column nobody will look for work.",
+							"es": "De vuelta a Soldar. En la última columna nadie busca trabajo."
+						},
+						"errors": {
+							"down": {
+								"en": "Then the bracket is forgotten until the customer finds out.",
+								"es": "Entonces el soporte se olvida hasta que lo descubre el cliente.",
+								"misconception": "last_column"
+							},
+							"leave": {
+								"en": "It has hung there for 3 days, and nobody has welded the bracket.",
+								"es": "Lleva ahí 3 días y nadie ha soldado el soporte.",
+								"misconception": "last_column"
+							}
+						}
+					},
+					"wing.see": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "It came this morning, and checking usually takes a day.",
+							"es": "Llegó esta mañana, y revisar suele llevar un día."
+						}
+					},
+					"wing.do": {
+						"accept": [
+							"first"
+						],
+						"why": {
+							"en": "It leaves tomorrow. No other card on the board has so little time.",
+							"es": "Sale mañana. Ninguna otra tarjeta del tablero tiene tan poco tiempo."
+						},
+						"errors": {
+							"leave": {
+								"en": "It moves as usual, but look at the day it leaves.",
+								"es": "Avanza como siempre, pero mira qué día sale."
+							}
+						}
+					},
+					"frame.see": {
+						"accept": [
+							"done"
+						],
+						"why": {
+							"en": "Checked, packed, papers ready, collected. Nothing is left.",
+							"es": "Revisado, embalado, con papeles y recogido. No queda nada."
+						},
+						"errors": {
+							"open": {
+								"en": "What would still be left to do?",
+								"es": "¿Qué quedaría por hacer?"
+							}
+						}
+					},
+					"frame.do": {
+						"accept": [
+							"down"
+						],
+						"why": {
+							"en": "What is gone makes room for what is still coming.",
+							"es": "Lo que ya salió deja sitio a lo que viene."
+						},
+						"errors": {
+							"leave": {
+								"en": "After a month 40 old cards hang there, and nobody finds the new ones.",
+								"es": "Al cabo de un mes cuelgan 40 tarjetas viejas y nadie encuentra las nuevas."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your board",
+				"es": "Tu tablero"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "How do people see it?",
+						"es": "¿Cómo se ve?"
+					},
+					"choices": [
+						{
+							"id": "place",
+							"label": {
+								"en": "A place of its own on the board (30 cm)",
+								"es": "Un sitio propio en el tablero (30 cm)"
+							}
+						},
+						{
+							"id": "word",
+							"label": {
+								"en": "A magnet with a word or sign (10 cm)",
+								"es": "Un imán con una palabra o un signo (10 cm)"
+							}
+						},
+						{
+							"id": "colour",
+							"label": {
+								"en": "A magnet, red or green (5 cm)",
+								"es": "Un imán, rojo o verde (5 cm)"
+							}
+						},
+						{
+							"id": "office",
+							"label": {
+								"en": "Only on the office computer (0 cm)",
+								"es": "Solo en el ordenador de la oficina (0 cm)"
+							}
+						}
+					]
+				},
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "When is it changed, and by whom?",
+						"es": "¿Cuándo se cambia y quién lo hace?"
+					},
+					"choices": [
+						{
+							"id": "move",
+							"label": {
+								"en": "At once, by whoever moves the job",
+								"es": "En el momento, quien mueve el trabajo"
+							}
+						},
+						{
+							"id": "morning",
+							"label": {
+								"en": "Every morning, by the team",
+								"es": "Cada mañana, el equipo"
+							}
+						},
+						{
+							"id": "month",
+							"label": {
+								"en": "Once a month, by you",
+								"es": "Una vez al mes, tú"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 320,
+					"label": {
+						"en": "Your rule in one sentence",
+						"es": "Tu regla en una frase"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "where",
+					"label": {
+						"en": "Where each job is",
+						"es": "Dónde está cada trabajo"
+					}
+				},
+				{
+					"id": "stuck",
+					"label": {
+						"en": "That a job is stuck, and why",
+						"es": "Que un trabajo está atascado, y por qué"
+					}
+				},
+				{
+					"id": "next",
+					"label": {
+						"en": "Which job comes next",
+						"es": "Qué trabajo va después"
+					}
+				},
+				{
+					"id": "full",
+					"label": {
+						"en": "How many jobs a step may hold at most",
+						"es": "Cuántos trabajos admite un paso como máximo"
+					}
+				},
+				{
+					"id": "done",
+					"label": {
+						"en": "That a job is really finished",
+						"es": "Que un trabajo está terminado de verdad"
+					}
+				}
+			]
+		},
+		"clinic": {
+			"id": "clinic",
+			"title": {
+				"en": "Six cards at 11:00",
+				"es": "Seis tarjetas a las 11:00"
+			},
+			"columns": [
+				{
+					"id": "old",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 210,
+					"label": {
+						"en": "Minutes since the card was moved",
+						"es": "Minutos desde que se movió la tarjeta"
+					}
+				},
+				{
+					"id": "see",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What do you see?",
+						"es": "¿Qué ves?"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Moves as usual",
+								"es": "Avanza como siempre"
+							}
+						},
+						{
+							"id": "slow",
+							"label": {
+								"en": "Too long in one place, and nobody says why",
+								"es": "Demasiado tiempo en un sitio, y nadie dice por qué"
+							}
+						},
+						{
+							"id": "stuck",
+							"label": {
+								"en": "Stuck, and the card says why",
+								"es": "Atascado, y la tarjeta dice por qué"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Marked finished, but it is not",
+								"es": "Marcado como terminado, pero no lo está"
+							}
+						},
+						{
+							"id": "wrong",
+							"label": {
+								"en": "The card is out of date",
+								"es": "La tarjeta está anticuada"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Go there today and ask what holds it up",
+								"es": "Ir hoy y preguntar qué lo frena"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "Write a name and a time beside the reason",
+								"es": "Escribir un nombre y una hora junto al motivo"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Move the card back to the open work",
+								"es": "Devolver la tarjeta al trabajo pendiente"
+							}
+						},
+						{
+							"id": "fix",
+							"label": {
+								"en": "Find out where it is, and correct the card",
+								"es": "Averiguar dónde está y corregir la tarjeta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "rex",
+					"label": {
+						"en": "Rex (dog): Examination since 10:50. No note",
+						"es": "Rex (perro): Consulta desde las 10:50. Sin nota"
+					}
+				},
+				{
+					"id": "luna",
+					"label": {
+						"en": "Luna (cat): Laboratory since 8:40. No note",
+						"es": "Luna (gata): Laboratorio desde las 8:40. Sin nota"
+					}
+				},
+				{
+					"id": "coco",
+					"label": {
+						"en": "Coco (rabbit): Laboratory since 10:20. No note",
+						"es": "Coco (conejo): Laboratorio desde las 10:20. Sin nota"
+					}
+				},
+				{
+					"id": "nala",
+					"label": {
+						"en": "Nala (cat): Before operation since 9:30. Note: “Owner has not signed yet”",
+						"es": "Nala (gata): Antes de operar desde las 9:30. Nota: «Aún falta la firma»"
+					}
+				},
+				{
+					"id": "max",
+					"label": {
+						"en": "Max (dog): Finished since 10:30. Note: “Tablets still to be handed over”",
+						"es": "Max (perro): Terminado desde las 10:30. Nota: «Falta entregar las pastillas»"
+					}
+				},
+				{
+					"id": "bella",
+					"label": {
+						"en": "Bella (dog): Waiting room since 9:00. No note. You look: the waiting room is empty",
+						"es": "Bella (perra): Sala de espera desde las 9:00. Sin nota. Miras: la sala está vacía"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"rex.old": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "From 10:50 to 11:00.",
+							"es": "De las 10:50 a las 11:00."
+						}
+					},
+					"rex.see": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "10 minutes, and 20 are usual.",
+							"es": "10 minutos, y lo normal son 20."
+						}
+					},
+					"rex.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Everything runs. Look at the others.",
+							"es": "Todo va bien. Mira las demás."
+						}
+					},
+					"luna.old": {
+						"accept": [
+							140
+						],
+						"why": {
+							"en": "From 8:40 to 11:00: 2 hours and 20 minutes.",
+							"es": "De las 8:40 a las 11:00: 2 horas y 20 minutos."
+						},
+						"errors": {
+							"260": {
+								"en": "An hour has 60 minutes, so you cannot subtract 840 from 1100.",
+								"es": "Una hora tiene 60 minutos: no se puede restar 840 de 1100."
+							},
+							"220": {
+								"en": "2 hours are 120 minutes. Plus 20 makes 140.",
+								"es": "2 horas son 120 minutos. Más 20 son 140."
+							}
+						}
+					},
+					"luna.see": {
+						"accept": [
+							"slow"
+						],
+						"why": {
+							"en": "140 minutes, and 60 are usual. No one has written why.",
+							"es": "140 minutos, y lo normal son 60. Nadie ha escrito por qué."
+						},
+						"errors": {
+							"ok": {
+								"en": "No note only means that nobody wrote one. Compare the minutes.",
+								"es": "Sin nota solo significa que nadie la ha escrito. Compara los minutos.",
+								"misconception": "no_note_no_problem"
+							}
+						}
+					},
+					"luna.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Perhaps the sample was never sent. In an hour that would cost the whole day.",
+							"es": "Quizá la muestra nunca salió. Dentro de una hora costaría el día entero."
+						},
+						"errors": {
+							"leave": {
+								"en": "She has waited more than twice the usual time, and nobody has noticed.",
+								"es": "Lleva más del doble de lo normal y nadie se ha dado cuenta.",
+								"misconception": "no_note_no_problem"
+							}
+						}
+					},
+					"coco.old": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "From 10:20 to 11:00.",
+							"es": "De las 10:20 a las 11:00."
+						},
+						"errors": {
+							"80": {
+								"en": "An hour has 60 minutes, so you cannot subtract 1020 from 1100.",
+								"es": "Una hora tiene 60 minutos: no se puede restar 1020 de 1100."
+							}
+						}
+					},
+					"coco.see": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "40 minutes, and 60 are usual in the laboratory.",
+							"es": "40 minutos, y en el laboratorio lo normal son 60."
+						},
+						"errors": {
+							"slow": {
+								"en": "Longer than Rex, but the laboratory usually takes 60 minutes.",
+								"es": "Más que Rex, pero en el laboratorio lo normal son 60 minutos."
+							}
+						}
+					},
+					"coco.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "The same column as Luna, but no reason to ask.",
+							"es": "La misma columna que Luna, pero ningún motivo para preguntar."
+						}
+					},
+					"nala.old": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "From 9:30 to 11:00.",
+							"es": "De las 9:30 a las 11:00."
+						},
+						"errors": {
+							"170": {
+								"en": "An hour has 60 minutes, so you cannot subtract 930 from 1100.",
+								"es": "Una hora tiene 60 minutos: no se puede restar 930 de 1100."
+							}
+						}
+					},
+					"nala.see": {
+						"accept": [
+							"stuck"
+						],
+						"why": {
+							"en": "Longer than usual, and here the note says why.",
+							"es": "Más de lo normal, y aquí la nota dice por qué."
+						},
+						"errors": {
+							"slow": {
+								"en": "Too long, yes. But here the card does say why.",
+								"es": "Demasiado, sí. Pero aquí la tarjeta sí dice por qué."
+							}
+						}
+					},
+					"nala.do": {
+						"accept": [
+							"name"
+						],
+						"why": {
+							"en": "“Leo calls the owner by 11:15.” Otherwise the note still hangs there in the evening.",
+							"es": "«Leo llama a la familia antes de las 11:15». Si no, la nota seguirá ahí por la tarde."
+						},
+						"errors": {
+							"leave": {
+								"en": "The reason has been there for 90 minutes. Who is getting the signature?",
+								"es": "El motivo lleva ahí 90 minutos. ¿Quién consigue la firma?",
+								"misconception": "note_is_enough"
+							},
+							"ask": {
+								"en": "You know what holds it up. Who takes care of it, and by when?",
+								"es": "Ya sabes qué lo frena. ¿Quién se ocupa y para cuándo?"
+							}
+						}
+					},
+					"max.old": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "From 10:30 to 11:00.",
+							"es": "De las 10:30 a las 11:00."
+						},
+						"errors": {
+							"70": {
+								"en": "An hour has 60 minutes, so you cannot subtract 1030 from 1100.",
+								"es": "Una hora tiene 60 minutos: no se puede restar 1030 de 1100."
+							}
+						}
+					},
+					"max.see": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Finished means that the medicine has been handed over. It has not.",
+							"es": "Terminado significa que se han entregado las medicinas. Aún no."
+						},
+						"errors": {
+							"ok": {
+								"en": "It hangs in the last column. But read the note.",
+								"es": "Está en la última columna. Pero lee la nota.",
+								"misconception": "last_column"
+							}
+						}
+					},
+					"max.do": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "Otherwise Max goes home without his tablets.",
+							"es": "Si no, Max se va a casa sin sus pastillas."
+						},
+						"errors": {
+							"leave": {
+								"en": "In the last column nobody looks for work any more.",
+								"es": "En la última columna ya nadie busca trabajo.",
+								"misconception": "last_column"
+							}
+						}
+					},
+					"bella.old": {
+						"accept": [
+							120
+						],
+						"why": {
+							"en": "From 9:00 to 11:00. That is the age of the card, not her waiting time.",
+							"es": "De las 9:00 a las 11:00. Es la edad de la tarjeta, no lo que ella ha esperado."
+						}
+					},
+					"bella.see": {
+						"accept": [
+							"wrong"
+						],
+						"why": {
+							"en": "She has moved on, but nobody has moved her card.",
+							"es": "Ella ya no está ahí, pero nadie ha movido su tarjeta."
+						},
+						"errors": {
+							"slow": {
+								"en": "By the card, yes. But you have just seen that she is not there.",
+								"es": "Según la tarjeta, sí. Pero acabas de ver que no está ahí.",
+								"misconception": "board_is_true"
+							},
+							"ok": {
+								"en": "The board is not the clinic. Trust what you have seen.",
+								"es": "El tablero no es la clínica. Fíate de lo que has visto.",
+								"misconception": "board_is_true"
+							}
+						}
+					},
+					"bella.do": {
+						"accept": [
+							"fix"
+						],
+						"why": {
+							"en": "And ask how it came about: why could nobody move the card?",
+							"es": "Y pregunta cómo ha pasado: ¿por qué nadie pudo mover la tarjeta?"
+						},
+						"errors": {
+							"leave": {
+								"en": "The next vet will look for her in an empty room too.",
+								"es": "La próxima veterinaria también la buscará en una sala vacía.",
+								"misconception": "board_is_true"
+							},
+							"ask": {
+								"en": "There is nobody left in the waiting room to ask. Find Bella first.",
+								"es": "En la sala de espera ya no hay a quién preguntar. Primero encuentra a Bella."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "cost",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The board is trusted because it was written today, or only one side of the asking is counted.",
+							"es": "Se fía del tablero porque se escribió hoy, o cuenta solo a una de las dos personas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out the time lost to asking and the age of the board.",
+							"es": "Calcula el tiempo perdido en preguntas y la edad del tablero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.ask",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.age",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also weighs what is saved against the work of moving the cards.",
+							"es": "También compara lo ahorrado con el trabajo de mover las tarjetas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "card",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Everything goes on the card.",
+							"es": "Todo va en la tarjeta."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The steps are the columns, and the drawing stays off the board.",
+							"es": "Los pasos son las columnas, y el plano no va en el tablero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.step.place",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.drawing.place",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every item has its place and answers a question.",
+							"es": "Cada cosa tiene su sitio y responde a una pregunta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "What has no note counts as fine, and the last column as finished.",
+							"es": "Lo que no tiene nota se da por bueno, y la última columna por terminada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the job that has stood too long and the one that is not finished.",
+							"es": "Encuentra el trabajo que lleva demasiado tiempo y el que no está terminado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.stairs.see",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.rail.see",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads all six cards and does what each one needs.",
+							"es": "Lee las seis tarjetas y hace lo que pide cada una."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "build",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The board relies on colour alone, or it is soon out of date.",
+							"es": "El tablero depende solo del color, o pronto está anticuado."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Everybody can read it, and it is right at any moment.",
+							"es": "Todos pueden leerlo, y está bien en todo momento."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.floor",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.signal",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fresh",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also fits, can be read from afar and is quick to change.",
+							"es": "Además cabe, se lee de lejos y se cambia deprisa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.width",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.floor",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.signal",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.far",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fresh",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hand",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Buys a screen or blames people.",
+							"es": "Compra una pantalla o culpa a la gente."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The board is put right again.",
+							"es": "El tablero vuelve a estar bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The board comes to where the jobs move, so that it stays right.",
+							"es": "El tablero va adonde se mueven los trabajos, y así sigue bien."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.luna.see",
+								"eq": true
+							},
+							{
+								"metric": "ok.max.see",
+								"eq": true
+							},
+							{
+								"metric": "ok.nala.do",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "cost",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.luna.old",
+								"eq": true
+							},
+							{
+								"metric": "ok.bella.see",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "asking_is_free",
+			"title": {
+				"en": "Just ask, it only takes a moment",
+				"es": "Pregunta, es un momento"
+			},
+			"explain": {
+				"en": "Each question costs two people time: whoever looks, and whoever is stopped in the middle of the work.",
+				"es": "Cada pregunta quita tiempo a dos personas: a quien busca y a quien interrumpe su trabajo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.asking_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "board_is_true",
+			"title": {
+				"en": "It is on the board, so it is true",
+				"es": "Está en el tablero, así que es verdad"
+			},
+			"explain": {
+				"en": "A board shows the moment at which somebody last changed it. Look at the time, and at the floor.",
+				"es": "Un tablero muestra el momento en que alguien lo cambió por última vez. Mira la hora y mira el taller."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.board_is_true",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_is_better",
+			"title": {
+				"en": "The more on a card, the better",
+				"es": "Cuanto más ponga la tarjeta, mejor"
+			},
+			"explain": {
+				"en": "Whatever does not answer one of the questions hides the answers.",
+				"es": "Lo que no responde a una de las preguntas tapa las respuestas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_better",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_note_no_problem",
+			"title": {
+				"en": "No note, no problem",
+				"es": "Sin nota, sin problema"
+			},
+			"explain": {
+				"en": "Stuck jobs are often quiet. Compare the time in the step with the usual time.",
+				"es": "Los trabajos atascados suelen callar. Compara el tiempo en el paso con el habitual."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_note_no_problem",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "note_is_enough",
+			"title": {
+				"en": "The reason is on the card, so it is taken care of",
+				"es": "El motivo está en la tarjeta, así que ya se ocupan"
+			},
+			"explain": {
+				"en": "A reason without a name and a time stays there.",
+				"es": "Un motivo sin nombre ni hora se queda ahí."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.note_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "last_column",
+			"title": {
+				"en": "In the last column, so it is finished",
+				"es": "Está en la última columna, así que está terminado"
+			},
+			"explain": {
+				"en": "Finished needs a rule that everybody knows. If anything is left to do, the card goes back.",
+				"es": "Terminado necesita una regla que todos conozcan. Si queda algo por hacer, la tarjeta vuelve atrás."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.last_column",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "colour_says_it",
+			"title": {
+				"en": "Red and green say it all",
+				"es": "El rojo y el verde lo dicen todo"
+			},
+			"explain": {
+				"en": "About 1 man in 12 sees colours differently, most often red and green. Add a word, a sign or a place.",
+				"es": "Cerca de 1 de cada 12 hombres ve los colores de otra manera, sobre todo el rojo y el verde. Añade una palabra, un signo o un sitio."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.where.how",
+						"eq": "colour"
+					},
+					{
+						"metric": "pick.stuck.how",
+						"eq": "colour"
+					},
+					{
+						"metric": "pick.next.how",
+						"eq": "colour"
+					},
+					{
+						"metric": "pick.full.how",
+						"eq": "colour"
+					},
+					{
+						"metric": "pick.done.how",
+						"eq": "colour"
+					}
+				]
+			}
+		},
+		{
+			"id": "later_will_do",
+			"title": {
+				"en": "We can catch up on the cards later",
+				"es": "Las tarjetas se ponen al día luego"
+			},
+			"explain": {
+				"en": "Until then everybody acts on what is no longer true. Twenty seconds at once are cheaper.",
+				"es": "Hasta entonces todos actúan según algo que ya no es cierto. Veinte segundos en el momento salen más baratos."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.where.when",
+						"eq": "morning"
+					},
+					{
+						"metric": "pick.where.when",
+						"eq": "month"
+					},
+					{
+						"metric": "pick.stuck.when",
+						"eq": "morning"
+					},
+					{
+						"metric": "pick.stuck.when",
+						"eq": "month"
+					},
+					{
+						"metric": "pick.done.when",
+						"eq": "morning"
+					},
+					{
+						"metric": "pick.done.when",
+						"eq": "month"
+					}
+				]
+			}
+		},
+		{
+			"id": "screen_keeps_itself",
+			"title": {
+				"en": "A screen keeps itself up to date",
+				"es": "Una pantalla se actualiza sola"
+			},
+			"explain": {
+				"en": "Somebody still has to enter each move. First make that easy.",
+				"es": "Alguien tiene que seguir apuntando cada cambio. Primero hazlo fácil."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "screen"
+					}
+				]
+			}
+		},
+		{
+			"id": "people_are_careless",
+			"title": {
+				"en": "Wrong cards come from careless people",
+				"es": "Las tarjetas mal puestas son culpa del descuido"
+			},
+			"explain": {
+				"en": "Look at the way to the board and at the moment. What makes it hard?",
+				"es": "Mira el camino hasta el tablero y el momento. ¿Qué lo hace difícil?"
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "notice"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: ten jobs on sticky notes. One person moves them through the room, another keeps the board. After three minutes, compare.",
+					"es": "Para empezar: diez trabajos en notas adhesivas. Una persona los mueve por la sala y otra lleva el tablero. A los tres minutos, comparad."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. First guess how old the board is on average.",
+					"es": "Caso 1 por separado. Adivinad primero qué edad tiene el tablero de media."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs, with a real card made of paper.",
+					"es": "Caso 2 en parejas, con una tarjeta de papel de verdad."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3: two minutes in silence, then compare which cards you would go to.",
+					"es": "Caso 3: dos minutos en silencio; luego comparad a qué tarjetas iríais."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then hang the sketches up and read them from ten metres away.",
+					"es": "Caso 4 por separado. Después colgad los bocetos y leedlos a diez metros."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: decide, and say what you would count next week.",
+					"es": "Caso 5: decidid y decid qué contaríais la semana que viene."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: write the rule for “finished” of your own work in one sentence.",
+					"es": "Cierre: escribe en una frase la regla de «terminado» de tu propio trabajo."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What does “finished” mean where you work? Would the person who takes over your work say the same?",
+				"es": "¿Qué significa «terminado» en tu trabajo? ¿Diría lo mismo quien lo recibe después?"
+			},
+			{
+				"en": "Which question do people ask you most often? Could a board answer it, and who would have to change it?",
+				"es": "¿Qué te preguntan más a menudo? ¿Podría responderlo un tablero, y quién tendría que cambiarlo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; visual management; flow of work",
+				"es": "Supervisión de operaciones; gestión visual; flujo de trabajo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Rasmussen, R., Fleron, B., Hertzum, M. and Simonsen, J. (Roskilde University), 'Implementation of Electronic Whiteboards at Two Emergency Departments', Information Systems Research in Scandinavia, 33, 2010",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Hertzum, M. (University of Copenhagen) and Simonsen, J. (Roskilde University), 'Visual overview, oral detail: The use of an emergency-department whiteboard', International Journal of Human-Computer Studies, 82, 2015, accepted manuscript",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Saunders, G. (University of St Andrews, Digital Communications), 'How do you know when you're done?', 31 August 2016",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Washington, Accessible Technology, 'Visual characteristics', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Eye Institute, 'Color Blindness', page updated 5 November 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NHS Improving Quality, 'The Productive Endoscopy Unit: Operational Status at a Glance', March 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Wright, A. (Government Digital Service), 'How we use Kanban on the GOV.UK Publishing Platform team', 15 February 2017",
+				"status": "confirmed"
+			}
+		]
+	}
+}

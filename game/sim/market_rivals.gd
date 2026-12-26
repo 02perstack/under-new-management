@@ -14,9 +14,14 @@ static func play(market, index: int) -> void:
 	var firm: Dictionary=market.firms[index]
 	if firm.decisions.has(market.step): return
 	var wanted: Dictionary=decide(firm.policy,firm.model,market.report,index)
+	var cut: int=int(market.outside.get("cut",{}).get(firm.policy,0))
+	wanted.price-=cut
 	# Refused (for example no cash, or the machine is busy): ask again with the spending left out.
 	var refusal: String=market.submit(index,market.step,wanted)
-	if not refusal.is_empty(): market.submit(index,market.step,decide(firm.policy,firm.model,market.report,index,refusal))
+	if refusal.is_empty(): return
+	wanted=decide(firm.policy,firm.model,market.report,index,refusal)
+	wanted.price-=cut
+	market.submit(index,market.step,wanted)
 
 static func decide(policy: String, model, public: Dictionary, index: int, refusal: String="") -> Dictionary:
 	var rule: Dictionary=POLICIES[policy]
@@ -35,12 +40,12 @@ static func decide(policy: String, model, public: Dictionary, index: int, refusa
 	for lot in range(lots_needed(model)): decision.material_orders.append({"material":0,"supplier":0})
 	return decision
 
-## Lots that cover the open orders plus the next book of orders, less stock held and on the way.
-static func lots_needed(model) -> int:
-	var units: int=16
+## Lots that cover the open orders plus the next book of orders, less stock held and on the way, and a reserve in lots.
+static func lots_needed(model, reserve: int=0) -> int:
+	var units: int=16+reserve*model.SUPPLY_LOT
 	for job in model.s.jobs:
 		if job.status=="Backlog": units+=int(job.get("units",1))
 	units-=int(model.s.supply.stock[0])
 	for delivery in model.s.supply.incoming:
 		if delivery.kind==0: units-=int(delivery.units)
-	return clampi(ceili(float(units)/model.SUPPLY_LOT),0,MAX_LOTS)
+	return clampi(ceili(float(units)/model.SUPPLY_LOT),0,MAX_LOTS+reserve)

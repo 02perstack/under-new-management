@@ -1,0 +1,3872 @@
+{
+	"id": "qu4-process-fmea",
+	"kind": "method_module",
+	"method_id": "QU4",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Process FMEA: Stop Faults before They Leave (QU4)",
+		"es": "AMFE de proceso: parar los fallos antes de que salgan (QU4)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. Helpful: the risk matrix (SA2) and FMECA for machines (MA3).",
+		"es": "Porcentajes. Ayudan: la matriz de riesgos (SA2) y el AMFEC de máquinas (MA3)."
+	},
+	"outcomes": [
+		{
+			"id": "chain",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell the failure of a step from its effect on the customer, its cause and its controls.",
+				"es": "Distinguir el fallo de un paso de su efecto en el cliente, su causa y sus controles."
+			}
+		},
+		{
+			"id": "score",
+			"bloom": "apply",
+			"text": {
+				"en": "Score severity, occurrence and detection from a scale and from counts, and see when a check is worth nothing.",
+				"es": "Puntuar gravedad, ocurrencia y detección con una escala y con recuentos, y ver cuándo un control no vale nada."
+			}
+		},
+		{
+			"id": "rank",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Show with figures where S x O x D misleads, and look at severity first.",
+				"es": "Mostrar con cifras dónde engaña G x O x D y mirar primero la gravedad."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan that treats what can hurt people at the cause and stays within the money.",
+				"es": "Escribir un plan que corte en la causa lo que puede hacer daño y que no se pase de dinero."
+			}
+		},
+		{
+			"id": "proof",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Lower a score only when there is proof for it.",
+				"es": "Bajar una puntuación solo cuando hay una prueba."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "St. Kliment Ohridski University Bitola, F. Anackovski, I. Kuzmanov and R. Pasic, 'Action Priority in new FMEA as factor for Resources Management in Risk Reduction', International Journal of Scientific & Engineering Research 12(4), 2021 (university repository)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://eprints.uklo.edu.mk/id/eprint/6566/1/Action%20Priority%20in%20new%20FMEA%20as%20factor%20for%20Resources%20Management%20in%20Risk%20Reduction.pdf",
+			"jurisdiction": "North Macedonia",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Twente, H. Besten, 'Failure Modes and Effects Analysis: The application of a cost-based FMEA', bachelor thesis, no date printed, sections 2.6 and 2.7",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://essay.utwente.nl/fileshare/file/64876/Besten_BA_MB.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Pennsylvania State University, IE497 Biomedical Engineering, 'Failure Modes and Effects Analysis (FMEA)', slides, spring 2008",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.engr.psu.edu/cim/IE497/IE497Failure%20Modes%20and%20Effects%20Analysis%20(FMEA).ppt",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NPTEL (National Programme on Technology Enhanced Learning), course 112101005, module 5 'Design for Reliability and Quality', lecture 1 'Failure Mode and Effect Analysis', steps 7 to 10, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://archive.nptel.ac.in/content/storage2/courses/112101005/modules/lec5-1/1.7.html",
+			"jurisdiction": "India",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "VHA National Center for Patient Safety, 'Healthcare Failure Modes and Affects Analysis (HFMEA) Guidebook', January 2021",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://patientsafety.va.gov/PATIENTSAFETY/docs/joe/HFMEA-Guidebook-January2021.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Sandia National Laboratories, J. E. See, 'Visual Inspection: A Review of the Literature', report SAND2012-8590, October 2012",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.osti.gov/servlets/purl/1055636",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "M. Barsalou, 'Investigation into a Potential Reduction of FMEA Efforts Using Action Priority', Management and Production Engineering Review 13(4), 2022, pp. 59-71",
+			"status": "confirmed",
+			"type": "journal article",
+			"url": "https://journals.pan.pl//Content/125641/PDF/6_833_int.pdf",
+			"jurisdiction": "Poland",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Does the product still count? The Penn State slides and the NPTEL lecture multiply the three scores and work on the high numbers first. The Bitola paper reports that the car industry’s handbook of 2019 has replaced the product by an “action priority”: severity weighs most, then occurrence, then detection. The Twente thesis objects that the scores are ranks, and that multiplying ranks makes no sense. This lesson shows the product so that you recognise it, and reads severity first.",
+			"es": "¿Sigue valiendo el producto? Las diapositivas de Penn State y la clase de NPTEL multiplican las tres puntuaciones y empiezan por los números altos. El artículo de Bitola cuenta que el manual de la industria del automóvil de 2019 ha sustituido el producto por una «prioridad de acción»: pesa más la gravedad, después la ocurrencia y después la detección. La tesis de Twente objeta que las puntuaciones son puestos, y que multiplicar puestos no tiene sentido. Esta lección enseña el producto para que lo reconozcas, y lee primero la gravedad."
+		},
+		{
+			"en": "May you act from a fixed number up? Barsalou reports that 100 has been recommended, that some customers demand a limit, and that others advise against any. The example there: 10 x 6 x 2 and 2 x 6 x 10 both give 120, once with danger to life and once not. The VHA guidebook has a limit on its own scale, 8 of 16. But below it the team still has to ask whether this one step can bring down the whole process.",
+			"es": "¿Se puede actuar a partir de un número fijo? Barsalou cuenta que se ha recomendado 100, que algunos clientes exigen un límite y que otras voces lo desaconsejan. Su ejemplo: 10 x 6 x 2 y 2 x 6 x 10 dan 120, una vez con peligro de muerte y otra no. La guía de la VHA tiene un límite en su propia escala, 8 de 16. Pero por debajo el equipo aún debe preguntar si ese único paso puede hacer caer todo el proceso."
+		},
+		{
+			"en": "Does the newer way save work? In 10,000 simulated lines, Barsalou found no difference in the number of actions compared with a limit of 100, if high and medium priority were both treated. There were fewer only if high priority alone was treated. What changes is which lines come first.",
+			"es": "¿Ahorra trabajo la forma nueva? En 10.000 líneas simuladas, Barsalou no encontró diferencia en el número de medidas frente a un límite de 100, si se trataban la prioridad alta y la media. Solo había menos si se trataba únicamente la alta. Lo que cambia es qué líneas van primero."
+		},
+		{
+			"en": "Does detection belong in it at all? The Twente thesis quotes authors who want to leave it out: a better check does not prevent anything. The VHA guidebook does not score it, but asks whether the danger is so obvious that it is noticed in time. The Bitola paper keeps it, with the least weight.",
+			"es": "¿Debe estar la detección? La tesis de Twente cita a autores que quieren quitarla: un control mejor no evita nada. La guía de la VHA no la puntúa, sino que pregunta si el peligro salta tanto a la vista que se nota a tiempo. El artículo de Bitola la mantiene, con el menor peso."
+		},
+		{
+			"en": "What is a second look worth? The VHA guidebook counts double checks among the weak actions. The Sandia review finds that repeated looks help with critical faults, provided that they are independent, up to about six. It also says that errors of 20 to 30 of 100 are often quoted, and that looking at every piece does not find everything either.",
+			"es": "¿Cuánto vale una segunda mirada? La guía de la VHA cuenta la doble comprobación entre las medidas débiles. La revisión de Sandia ve que repetir la mirada ayuda con los fallos críticos si son miradas independientes, hasta unas seis. También dice que a menudo se citan errores de 20 a 30 de cada 100, y que mirar todas las piezas tampoco lo encuentra todo."
+		},
+		{
+			"en": "Can an action lower the severity? The NPTEL lecture first says that any of the three scores can be lowered, and then that severity should not change unless the failure has been done away with. This lesson keeps to the second. And must something always be done? By the Bitola paper, even at high priority a team may explain in writing why today’s controls are enough. In case 4 this lesson is stricter, because a child can get hurt.",
+			"es": "¿Puede una medida bajar la gravedad? La clase de NPTEL dice primero que se puede bajar cualquiera de las tres, y después que la gravedad no debería cambiar si el fallo no se ha eliminado. Esta lección sigue lo segundo. ¿Y siempre hay que hacer algo? Según el artículo de Bitola, incluso con prioridad alta el equipo puede explicar por escrito por qué bastan los controles de hoy. En el caso 4 esta lección es más estricta, porque un niño puede hacerse daño."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Failure, effect, cause and controls of a step; three scores from a scale and from counts; what S x O x D hides; checks that come too late or were never tested; a plan with costs; and new scores after an action.",
+				"es": "Fallo, efecto, causa y controles de un paso; tres puntuaciones con una escala y con recuentos; lo que esconde G x O x D; controles que llegan tarde o nunca se han probado; un plan con costes; y nuevas puntuaciones después de una medida."
+			},
+			{
+				"en": "All scales are the lesson’s own and stand in no handbook. All products, counts, tests and costs are made up. If your customer prescribes a scale, use that one.",
+				"es": "Todas las escalas son de esta lección y no están en ningún manual. Todos los productos, recuentos, pruebas y costes son inventados. Si tu cliente exige una escala, usa la suya."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "The FMEA of a design, FMECA for machines (MA3), the tables of the car industry’s handbook, how to lead the meeting, critical controls at work (HP4), and what the law demands for toys, children’s furniture and medicines.",
+				"es": "El AMFE de un diseño, el AMFEC de máquinas (MA3), las tablas del manual de la industria del automóvil, cómo dirigir la reunión, los controles críticos en el trabajo (HP4) y lo que exige la ley para juguetes, muebles infantiles y medicamentos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every failure has one effect and one cause here. In a real FMEA each often has several, and each gets its own line.",
+				"es": "Aquí cada fallo tiene un efecto y una causa. En un AMFE de verdad suele haber varios, y cada uno lleva su línea."
+			},
+			{
+				"en": "One person scores here. In practice a team does it, with people from the step itself. Where two scores are far apart, the talk about it is worth more than the average.",
+				"es": "Aquí puntúa una sola persona. En la práctica lo hace un equipo, con gente del propio paso. Si dos puntuaciones están muy lejos, vale más hablarlo que hacer la media."
+			},
+			{
+				"en": "Where the method stops working: it only knows failures that somebody has thought of, and looks at each by itself. If a dangerous product is already with customers, do not score: stop it and act.",
+				"es": "Dónde deja de valer el método: solo conoce los fallos en los que alguien ha pensado, y mira cada uno por separado. Si un producto peligroso ya está en manos de clientes, no puntúes: páralo y actúa."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Ten cards on the table",
+				"es": "Diez tarjetas sobre la mesa"
+			},
+			"brief": {
+				"en": "A factory makes high chairs for small children. The team wants to write an FMEA, a failure mode and effects analysis: what can go wrong in each step, what comes of it, and what do we do about it? Everybody has written cards. Sort them.",
+				"es": "Una fábrica hace tronas, las sillas altas para niños pequeños. El equipo quiere escribir un AMFE, un análisis de modos de fallo y sus efectos: qué puede salir mal en cada paso, qué pasa entonces y qué hacemos. Cada persona ha escrito tarjetas. Ordénalas."
+			},
+			"sheet": [
+				{
+					"en": "Always start from the step named on the card. The failure is what the step gets wrong. The effect is what the customer gets to feel. The cause is why it comes about.",
+					"es": "Parte siempre del paso que nombra la tarjeta. El fallo es lo que el paso hace mal. El efecto es lo que nota el cliente. La causa es por qué ocurre."
+				},
+				{
+					"en": "Some controls keep the fault from arising. Others find it once it is there.",
+					"es": "Unos controles evitan que aparezca el fallo. Otros lo encuentran cuando ya está ahí."
+				},
+				{
+					"en": "Severity belongs to the effect. Occurrence belongs to the cause and to whatever prevents it. Detection belongs to the controls that find.",
+					"es": "La gravedad es del efecto. La ocurrencia es de la causa y de lo que la evita. La detección es de los controles que encuentran."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The cards name one cause each. Whether it is the only one, nobody has looked into yet.",
+				"es": "Cada tarjeta nombra una causa. Si es la única, todavía no lo ha mirado nadie."
+			},
+			"task": {
+				"type": "register",
+				"register": "cards"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Three scores for every line",
+				"es": "Tres puntuaciones por línea"
+			},
+			"brief": {
+				"en": "The high chair again. Now the six failures get their scores. Use the scale, not your feeling. The table multiplies for you.",
+				"es": "Otra vez la trona. Ahora los seis fallos reciben sus puntos. Usa la escala, no la intuición. La tabla multiplica por ti."
+			},
+			"sheet": [
+				{
+					"en": "Severity: the worst that can reasonably happen, however rare it is.",
+					"es": "Gravedad: lo peor que puede pasar dentro de lo razonable, por raro que sea."
+				},
+				{
+					"en": "Occurrence: how many come out of the step faulty, before any check. Work it out for 10,000.",
+					"es": "Ocurrencia: cuántas salen mal del paso, antes de cualquier control. Calcúlalo para 10.000."
+				},
+				{
+					"en": "Detection: how many of 100 faulty ones today’s check finds before the chair leaves. For the test, 40 bad pieces were slipped in on purpose.",
+					"es": "Detección: cuántas de cada 100 malas encuentra el control de hoy antes de que salga la trona. Para la prueba se colaron a propósito 40 piezas malas."
+				},
+				{
+					"en": "In all three a high score is bad.",
+					"es": "En las tres, muchos puntos es malo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Forty pieces are a small test, and the people knew that a test was on. What was counted is only what somebody found: there may be more.",
+				"es": "Cuarenta piezas son una prueba pequeña, y la gente sabía que había una prueba. Lo contado es solo lo que alguien encontró: puede haber más."
+			},
+			"task": {
+				"type": "register",
+				"register": "fmea"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Six failures of the high chair",
+						"es": "Seis fallos de la trona"
+					},
+					"columns": [
+						{
+							"en": "Failure",
+							"es": "Fallo"
+						},
+						{
+							"en": "What comes of it",
+							"es": "Qué pasa después"
+						},
+						{
+							"en": "Faulty, of 20,000 made",
+							"es": "Malas, de 20.000 hechas"
+						},
+						{
+							"en": "The check today, before the chair leaves",
+							"es": "El control de hoy, antes de que salga"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Strap: not sewn on all the way across",
+								"es": "Correa: no está cosida de lado a lado"
+							},
+							{
+								"en": "Mostly the second strap holds. If not, the child falls out, head first",
+								"es": "Casi siempre aguanta la otra correa. Si no, el niño se cae de cabeza"
+							},
+							6,
+							{
+								"en": "Eva pulls on every strap. Test: 38 of 40 bad ones found",
+								"es": "Eva tira de cada correa. Prueba: encuentra 38 de 40 malas"
+							}
+						],
+						[
+							{
+								"en": "Hinge: the metal edge stays sharp",
+								"es": "Bisagra: el canto de metal se queda afilado"
+							},
+							{
+								"en": "Mostly nobody touches it. If somebody does, the finger needs stitches",
+								"es": "Casi nunca la toca nadie. Si alguien la toca, hay que coserle el dedo"
+							},
+							30,
+							{
+								"en": "Somebody runs a glove over every hinge. Never tested. “We have never found one”",
+								"es": "Alguien pasa un guante por cada bisagra. Nunca se ha probado. «Nunca hemos encontrado ninguna»"
+							}
+						],
+						[
+							{
+								"en": "Booklet: it is in the wrong language",
+								"es": "Instrucciones: están en otro idioma"
+							},
+							{
+								"en": "The family has to ask for another booklet and waits",
+								"es": "La familia tiene que pedir otras instrucciones y esperar"
+							},
+							50,
+							{
+								"en": "Nobody looks. Every family that is affected calls",
+								"es": "Nadie mira. Todas las familias afectadas llaman"
+							}
+						],
+						[
+							{
+								"en": "Bag: one screw is missing",
+								"es": "Bolsa: falta un tornillo"
+							},
+							{
+								"en": "The family waits a week for the screw",
+								"es": "La familia espera una semana por el tornillo"
+							},
+							120,
+							{
+								"en": "Every bag is weighed. Test: 10 of 40 bad ones found",
+								"es": "Se pesa cada bolsa. Prueba: encuentra 10 de 40 malas"
+							}
+						],
+						[
+							{
+								"en": "Seat: it is scratched",
+								"es": "Asiento: está rayado"
+							},
+							{
+								"en": "It looks bad. The chair is used all the same",
+								"es": "Queda feo. La trona se usa igual"
+							},
+							900,
+							{
+								"en": "Two people look at every seat. Test: 20 of 40 bad ones found",
+								"es": "Dos personas miran cada asiento. Prueba: encuentran 20 de 40 malos"
+							}
+						],
+						[
+							{
+								"en": "Tray: it does not click in",
+								"es": "Bandeja: no encaja"
+							},
+							{
+								"en": "Without the tray the chair cannot be used",
+								"es": "Sin la bandeja, la trona no se puede usar"
+							},
+							10,
+							{
+								"en": "Every tray is clicked in once. Test: 34 of 40 bad ones found",
+								"es": "Cada bandeja se encaja una vez. Prueba: se encuentran 34 de 40 malas"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "The scale of this lesson",
+						"es": "La escala de esta lección"
+					},
+					"columns": [
+						{
+							"en": "Score",
+							"es": "Puntos"
+						},
+						{
+							"en": "Severity: the effect",
+							"es": "Gravedad: el efecto"
+						},
+						{
+							"en": "Occurrence: faulty of 10,000",
+							"es": "Ocurrencia: malas de cada 10.000"
+						},
+						{
+							"en": "Detection: before it leaves",
+							"es": "Detección: antes de que salga"
+						}
+					],
+					"rows": [
+						[
+							10,
+							{
+								"en": "Somebody can die or be badly hurt",
+								"es": "Alguien puede morir o quedar malherido"
+							},
+							{
+								"en": "1,000 or more",
+								"es": "1.000 o más"
+							},
+							{
+								"en": "Nobody looks, or only after the customer has it, or nobody has ever tested the check",
+								"es": "Nadie mira, o se ve cuando ya lo tiene el cliente, o nadie ha probado nunca el control"
+							}
+						],
+						[
+							9,
+							{
+								"en": "Somebody can be hurt and need a doctor",
+								"es": "Alguien puede hacerse daño y necesitar un médico"
+							},
+							"500-999",
+							{
+								"en": "0-19 of 100 found",
+								"es": "Se encuentran 0-19 de 100"
+							}
+						],
+						[
+							8,
+							{
+								"en": "between the two",
+								"es": "entre las dos"
+							},
+							"200-499",
+							"20-39"
+						],
+						[
+							7,
+							{
+								"en": "The product cannot be used",
+								"es": "El producto no se puede usar"
+							},
+							"100-199",
+							"40-59"
+						],
+						[
+							6,
+							{
+								"en": "between the two",
+								"es": "entre las dos"
+							},
+							"50-99",
+							"60-69"
+						],
+						[
+							5,
+							{
+								"en": "The customer has to wait or to put something right",
+								"es": "El cliente tiene que esperar o arreglar algo"
+							},
+							"20-49",
+							"70-79"
+						],
+						[
+							4,
+							{
+								"en": "between the two",
+								"es": "entre las dos"
+							},
+							"10-19",
+							"80-89"
+						],
+						[
+							3,
+							{
+								"en": "The customer is annoyed, but uses it as it is",
+								"es": "Al cliente le molesta, pero lo usa así"
+							},
+							"5-9",
+							"90-97"
+						],
+						[
+							2,
+							{
+								"en": "between the two",
+								"es": "entre las dos"
+							},
+							"1-4",
+							"98-100"
+						],
+						[
+							1,
+							{
+								"en": "Nobody notices",
+								"es": "Nadie lo nota"
+							},
+							{
+								"en": "fewer than 1",
+								"es": "menos de 1"
+							},
+							{
+								"en": "The fault cannot arise unnoticed: the machine stops",
+								"es": "El fallo no puede pasar sin verse: la máquina se para"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What the product hides",
+				"es": "Lo que esconde el producto"
+			},
+			"brief": {
+				"en": "The team for the rocking horse has multiplied its scores, too, and works down the list from the top. Work out what that does.",
+				"es": "El equipo del caballo balancín también ha multiplicado sus puntos y va por la lista de arriba abajo. Calcula a qué lleva eso."
+			},
+			"sheet": [
+				{
+					"en": "The product of the three scores is called the risk priority number, RPN for short. Many teams still sort by it, and act from a fixed number up.",
+					"es": "El producto de las tres puntuaciones se llama número de prioridad de riesgo, NPR (en inglés, RPN). Muchos equipos siguen ordenando por él y actúan a partir de un número fijo."
+				},
+				{
+					"en": "Newer guidance looks at severity first, then at occurrence, and at detection last. It asks how urgently something has to be done, not how large a number is.",
+					"es": "Las guías más nuevas miran primero la gravedad, después la ocurrencia y por último la detección. Preguntan qué urgencia hay de hacer algo, no cómo de grande es un número."
+				},
+				{
+					"en": "The part of the scale that you need here: 60 to 69 of 100 found is detection 6, 40 to 59 is detection 7.",
+					"es": "La parte de la escala que necesitas aquí: si se encuentran de 60 a 69 de cada 100, la detección es 6; de 40 a 59, es 7."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The counts come from one year. If the supplier of the glass eyes changes, they no longer hold.",
+				"es": "Los recuentos son de un solo año. Si cambia el proveedor de los ojos de cristal, ya no valen."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "hidden",
+						"label": {
+							"en": "The team acts “from 100 up”. How many failures with severity 9 or 10 are left out?",
+							"es": "El equipo actúa «a partir de 100». ¿Cuántos fallos con gravedad 9 o 10 se quedan fuera?"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "The handle: 90, and a child gets hurt. The dented box with its 120 is on the list.",
+							"es": "El asidero: 90, y un niño se hace daño. La caja abollada, con sus 120, sí entra."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "limit_decides",
+								"why": {
+									"en": "Look down to the lines below 100. How severe are they?",
+									"es": "Mira las líneas por debajo de 100. ¿Cuánta gravedad tienen?"
+								}
+							},
+							{
+								"near": 2,
+								"tolerance": 0,
+								"why": {
+									"en": "The eye has 120 and is above the limit. The rocker has severity 7.",
+									"es": "El ojo tiene 120 y pasa del límite. El balancín tiene gravedad 7."
+								}
+							}
+						]
+					},
+					{
+						"id": "place",
+						"label": {
+							"en": "Sort by severity first. In which place is the handle now?",
+							"es": "Ordena primero por gravedad. ¿En qué puesto queda ahora el asidero?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Eye 10, handle 9, rocker 7. By the product the handle was fifth.",
+							"es": "Ojo 10, asidero 9, balancín 7. Según el producto, el asidero era quinto."
+						},
+						"errors": [
+							{
+								"near": 5,
+								"tolerance": 0,
+								"why": {
+									"en": "That is its place by the product. Now read only the column of severity.",
+									"es": "Ese es su puesto según el producto. Ahora lee solo la columna de gravedad."
+								}
+							}
+						]
+					},
+					{
+						"id": "swap",
+						"label": {
+							"en": "Rein: in a new test the check finds 23 of 40 bad ones instead of 26. What is the product now?",
+							"es": "Rienda: en otra prueba, el control encuentra 23 de 40 malas en vez de 26. ¿Cuánto da ahora el producto?"
+						},
+						"expect": {
+							"value": 175
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "26 of 40 is 65 of 100, score 6. 23 of 40 is 57.5, score 7. 5 x 5 x 7 = 175. Three pieces fewer, and the rein is ahead of the paint.",
+							"es": "26 de 40 son 65 de 100, 6 puntos. 23 de 40 son 57,5, 7 puntos. 5 x 5 x 7 = 175. Tres piezas menos, y la rienda pasa por delante de la pintura."
+						},
+						"errors": [
+							{
+								"near": 150,
+								"tolerance": 0,
+								"why": {
+									"en": "That is the old one. 23 of 40 is 57.5 of 100: look up the new score for detection.",
+									"es": "Ese es el de antes. 23 de 40 son 57,5 de 100: busca la nueva puntuación de detección."
+								}
+							},
+							{
+								"near": 125,
+								"tolerance": 0,
+								"why": {
+									"en": "Fewer are found, so the score for detection goes up, not down.",
+									"es": "Se encuentran menos, así que la detección suma puntos, no los pierde."
+								}
+							}
+						]
+					},
+					{
+						"id": "next",
+						"label": {
+							"en": "The highest product is 1,000. Which is the next one below it?",
+							"es": "El producto más alto es 1.000. ¿Cuál es el siguiente por debajo?"
+						},
+						"expect": {
+							"value": 900
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "10 x 10 x 9 = 900. Between them there is nothing. Of the 1,000 numbers only 120 can come up at all.",
+							"es": "10 x 10 x 9 = 900. En medio no hay nada. De los 1.000 números solo pueden salir 120."
+						},
+						"errors": [
+							{
+								"near": 999,
+								"tolerance": 0,
+								"misconception": "product_is_amount",
+								"why": {
+									"en": "Three scores from 1 to 10 never give 999. The product is not a ruler with even steps.",
+									"es": "Con tres puntuaciones de 1 a 10 nunca sale 999. El producto no es una regla con pasos iguales."
+								}
+							}
+						]
+					},
+					{
+						"id": "eye",
+						"label": {
+							"en": "Glass eye: 8 of 10,000 are loose, the check finds 85 of 100. How many of 100,000 horses reach a child like that?",
+							"es": "Ojo de cristal: 8 de 10.000 están sueltos y el control encuentra 85 de 100. De 100.000 caballos, ¿cuántos llegan así a un niño?"
+						},
+						"expect": {
+							"value": 12
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "80 loose ones, of which 15 of 100 slip through: 12.",
+							"es": "80 sueltos, y se escapan 15 de cada 100: 12."
+						},
+						"errors": [
+							{
+								"near": 80,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That many come about. The check still finds 85 of 100 of them.",
+									"es": "Esos son los que se producen. El control todavía encuentra 85 de cada 100."
+								}
+							},
+							{
+								"near": 68,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Those are the ones that are found.",
+									"es": "Esos son los que se encuentran."
+								}
+							},
+							{
+								"near": 1.2,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is for 10,000 horses.",
+									"es": "Eso es para 10.000 caballos."
+								}
+							}
+						]
+					},
+					{
+						"id": "paint",
+						"label": {
+							"en": "Paint: 120 of 10,000 flake, the check finds 25 of 100. How many of 100,000 horses reach a child like that?",
+							"es": "Pintura: 120 de 10.000 se desconchan y el control encuentra 25 de 100. De 100.000 caballos, ¿cuántos llegan así a un niño?"
+						},
+						"expect": {
+							"value": 900
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "1,200 x 75 / 100 = 900.",
+							"es": "1.200 x 75 / 100 = 900."
+						},
+						"errors": [
+							{
+								"near": 300,
+								"tolerance": 1,
+								"why": {
+									"en": "Those are the ones that are found.",
+									"es": "Esos son los que se encuentran."
+								}
+							},
+							{
+								"near": 90,
+								"tolerance": 1,
+								"why": {
+									"en": "That is for 10,000 horses.",
+									"es": "Eso es para 10.000 caballos."
+								}
+							}
+						]
+					},
+					{
+						"id": "times",
+						"label": {
+							"en": "So how many times as many horses with flaking paint get out as with a loose eye?",
+							"es": "Entonces, ¿cuántas veces más caballos con la pintura mal salen que con un ojo suelto?"
+						},
+						"expect": {
+							"value": 75
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "900 / 12 = 75. The products say 168 and 120, that is 1.4. They cannot tell you how much more, nor that a child chokes on one and not on the other.",
+							"es": "900 / 12 = 75. Los productos dicen 168 y 120, o sea, 1,4. No te dicen cuánto más, ni que con uno se ahoga un niño y con el otro no."
+						},
+						"errors": [
+							{
+								"near": 1.4,
+								"tolerance": 0.05,
+								"misconception": "product_is_amount",
+								"why": {
+									"en": "You have divided the products. They are made of ranks, not of horses.",
+									"es": "Has dividido los productos. Están hechos de puestos, no de caballos."
+								}
+							}
+						]
+					},
+					{
+						"id": "looks",
+						"label": {
+							"en": "A second person now looks at the eyes, too. Of 15 loose ones that the first missed, they find 5. How many of 100 loose eyes get through?",
+							"es": "Ahora mira los ojos también otra persona. De 15 sueltos que se le escaparon a la primera, encuentra 5. De 100 ojos sueltos, ¿cuántos se escapan?"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "15 - 5 = 10. What one person overlooks is often hard for the next one to see, too.",
+							"es": "15 - 5 = 10. Lo que se le escapa a una persona suele ser difícil de ver también para la siguiente."
+						},
+						"errors": [
+							{
+								"near": 2.25,
+								"tolerance": 0.3,
+								"misconception": "two_looks",
+								"why": {
+									"en": "You have given the second person the 85 of 100 again. But they only get the difficult ones.",
+									"es": "Le has dado a la segunda persona otra vez los 85 de 100. Pero solo le tocan los difíciles."
+								}
+							},
+							{
+								"near": 5,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That many the second person finds. How many are left?",
+									"es": "Esos los encuentra la segunda persona. ¿Cuántos quedan?"
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The rocking horse, sorted by the product",
+						"es": "El caballo balancín, ordenado por el producto"
+					},
+					"columns": [
+						{
+							"en": "Failure",
+							"es": "Fallo"
+						},
+						{
+							"en": "S",
+							"es": "G"
+						},
+						"O",
+						"D",
+						{
+							"en": "S x O x D",
+							"es": "G x O x D"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Paint: it flakes off",
+								"es": "Pintura: se desconcha"
+							},
+							3,
+							7,
+							8,
+							168
+						],
+						[
+							{
+								"en": "Rein: it tears",
+								"es": "Rienda: se rompe"
+							},
+							5,
+							5,
+							6,
+							150
+						],
+						[
+							{
+								"en": "Glass eye: it comes off, a small child can choke on it",
+								"es": "Ojo de cristal: se suelta y un niño pequeño puede ahogarse"
+							},
+							10,
+							3,
+							4,
+							120
+						],
+						[
+							{
+								"en": "Box: it is dented",
+								"es": "Caja: llega abollada"
+							},
+							2,
+							6,
+							10,
+							120
+						],
+						[
+							{
+								"en": "Handle: it breaks, the child is hurt",
+								"es": "Asidero: se rompe y el niño se hace daño"
+							},
+							9,
+							2,
+							5,
+							90
+						],
+						[
+							{
+								"en": "Rocker: it is crooked, the horse cannot be used",
+								"es": "Balancín: está torcido y el caballo no se puede usar"
+							},
+							7,
+							2,
+							3,
+							42
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "$12,000 for six lines",
+				"es": "12.000 $ para seis líneas"
+			},
+			"brief": {
+				"en": "The high chair again. You have $12,000. Decide for each line: leave it, check better, or remove the cause. Several plans work.",
+				"es": "Otra vez la trona. Tienes 12.000 $. Decide en cada línea: dejarla, controlar mejor o quitar la causa. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Severity 9 or 10: a child can get hurt. That line needs an action, whatever the product says.",
+					"es": "Gravedad 9 o 10: un niño puede hacerse daño. Esa línea necesita una medida, diga lo que diga el producto."
+				},
+				{
+					"en": "A line may also stay as it is. Then write down why, so that nobody takes it for forgotten.",
+					"es": "Una línea también puede quedarse como está. Entonces anota por qué, para que nadie crea que se ha olvidado."
+				},
+				{
+					"en": "The numbers under “Today” follow from case 2. The hinge check was never tested, so nothing is counted as found.",
+					"es": "Las cifras de «Hoy» salen del caso 2. El control de la bisagra nunca se ha probado, así que no se cuenta nada como encontrado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "What the new ways will bring is what the suppliers promise. Nobody has tried them in this factory yet.",
+				"es": "Lo que darán las formas nuevas es lo que prometen los proveedores. En esta fábrica aún no las ha probado nadie."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "severe",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"strap": {
+								"leave": 0,
+								"check": 1,
+								"cause": 1
+							},
+							"hinge": {
+								"leave": 0,
+								"check": 1,
+								"cause": 1
+							},
+							"book": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"bag": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"scratch": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"tray": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "Nothing that can hurt a child is left as it is.",
+							"es": "No se deja como está nada que pueda hacer daño a un niño."
+						},
+						"why": {
+							"en": "Two lines have severity 9 or 10. One of them has the smallest product of all. Have you treated both?",
+							"es": "Dos líneas tienen gravedad 9 o 10. Una de ellas tiene el producto más pequeño de todos. ¿Has tratado las dos?"
+						}
+					},
+					{
+						"id": "first",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"strap": {
+								"leave": 0,
+								"check": 0,
+								"cause": 1
+							},
+							"hinge": {
+								"leave": 0,
+								"check": 0,
+								"cause": 1
+							},
+							"book": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"bag": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"scratch": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"tray": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "What can hurt a child is stopped at the cause and not only looked for.",
+							"es": "Lo que puede hacer daño a un niño se corta en la causa, no solo se busca."
+						},
+						"why": {
+							"en": "Even a good check lets some through, and a fall cannot be taken back. What keeps the fault from arising?",
+							"es": "Hasta un buen control deja pasar alguno, y una caída no tiene vuelta atrás. ¿Qué evita que aparezca el fallo?"
+						}
+					},
+					{
+						"id": "wait",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"strap": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"hinge": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"book": {
+								"leave": 25.0,
+								"check": 1.0,
+								"cause": 0.0
+							},
+							"bag": {
+								"leave": 45.0,
+								"check": 3.0,
+								"cause": 0.9
+							},
+							"scratch": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							},
+							"tray": {
+								"leave": 0,
+								"check": 0,
+								"cause": 0
+							}
+						},
+						"max": 30,
+						"show": true,
+						"text": {
+							"en": "Of 10,000 families, 30 at most have to wait for a screw or a booklet.",
+							"es": "De 10.000 familias, como mucho 30 tienen que esperar por un tornillo o por las instrucciones."
+						},
+						"why": {
+							"en": "Today it is 45 + 25 = 70. Which of the two weighs more, and what is the cheapest way there?",
+							"es": "Hoy son 45 + 25 = 70. ¿Cuál de los dos pesa más, y cuál es la forma más barata?"
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"strap": {
+								"leave": 0,
+								"check": 1500,
+								"cause": 4000
+							},
+							"hinge": {
+								"leave": 0,
+								"check": 1000,
+								"cause": 5000
+							},
+							"book": {
+								"leave": 0,
+								"check": 500,
+								"cause": 2000
+							},
+							"bag": {
+								"leave": 0,
+								"check": 1000,
+								"cause": 4500
+							},
+							"scratch": {
+								"leave": 0,
+								"check": 2000,
+								"cause": 1500
+							},
+							"tray": {
+								"leave": 0,
+								"check": 800,
+								"cause": 3000
+							}
+						},
+						"max": 12000,
+						"show": true,
+						"text": {
+							"en": "It costs $12,000 at most.",
+							"es": "Cuesta como mucho 12.000 $."
+						},
+						"why": {
+							"en": "You cannot do everything. Which line may stay as it is, with a good reason?",
+							"es": "No puedes hacerlo todo. ¿Qué línea puede quedarse como está, con un buen motivo?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line names who and by when, or the reason for leaving it.",
+							"es": "Cada línea dice quién y para cuándo, o el motivo para dejarla."
+						},
+						"why": {
+							"en": "Would somebody who was not at the meeting understand it in three months?",
+							"es": "Dentro de tres meses, ¿lo entendería alguien que no estuvo en la reunión?"
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What there is to choose from",
+						"es": "Entre qué puedes elegir"
+					},
+					"columns": [
+						{
+							"en": "Failure",
+							"es": "Fallo"
+						},
+						{
+							"en": "Severity",
+							"es": "Gravedad"
+						},
+						{
+							"en": "S x O x D",
+							"es": "G x O x D"
+						},
+						{
+							"en": "Check better",
+							"es": "Controlar mejor"
+						},
+						{
+							"en": "Remove the cause",
+							"es": "Quitar la causa"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Strap",
+								"es": "Correa"
+							},
+							10,
+							60,
+							{
+								"en": "A camera over the seam: $1,500",
+								"es": "Una cámara sobre la costura: 1.500 $"
+							},
+							{
+								"en": "A sensor stops the machine before the thread runs out: $4,000",
+								"es": "Un sensor para la máquina antes de que se acabe el hilo: 4.000 $"
+							}
+						],
+						[
+							{
+								"en": "Hinge",
+								"es": "Bisagra"
+							},
+							9,
+							360,
+							{
+								"en": "A tester instead of the glove: $1,000",
+								"es": "Un comprobador en vez del guante: 1.000 $"
+							},
+							{
+								"en": "The edge is folded over instead of filed down: $5,000",
+								"es": "El canto se dobla en vez de limarlo: 5.000 $"
+							}
+						],
+						[
+							{
+								"en": "Booklet",
+								"es": "Instrucciones"
+							},
+							5,
+							250,
+							{
+								"en": "Scan the code on the booklet: $500",
+								"es": "Escanear el código de las instrucciones: 500 $"
+							},
+							{
+								"en": "One booklet with every language: $2,000",
+								"es": "Un solo folleto con todos los idiomas: 2.000 $"
+							}
+						],
+						[
+							{
+								"en": "Bag",
+								"es": "Bolsa"
+							},
+							5,
+							240,
+							{
+								"en": "Scales that notice one screw: $1,000",
+								"es": "Una báscula que nota un solo tornillo: 1.000 $"
+							},
+							{
+								"en": "A machine that counts the screws: $4,500",
+								"es": "Una máquina que cuenta los tornillos: 4.500 $"
+							}
+						],
+						[
+							{
+								"en": "Seat",
+								"es": "Asiento"
+							},
+							3,
+							168,
+							{
+								"en": "A better lamp for the two people: $2,000",
+								"es": "Una lámpara mejor para las dos personas: 2.000 $"
+							},
+							{
+								"en": "Felt between the seats: $1,500",
+								"es": "Fieltro entre los asientos: 1.500 $"
+							}
+						],
+						[
+							{
+								"en": "Tray",
+								"es": "Bandeja"
+							},
+							7,
+							84,
+							{
+								"en": "Click in every tray twice: $800",
+								"es": "Encajar dos veces cada bandeja: 800 $"
+							},
+							{
+								"en": "A new mould for the clip: $3,000",
+								"es": "Un molde nuevo para el cierre: 3.000 $"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Of 10,000 chairs, how many reach a family with the fault?",
+						"es": "De 10.000 tronas, ¿cuántas llegan a una familia con el fallo?"
+					},
+					"columns": [
+						{
+							"en": "Failure",
+							"es": "Fallo"
+						},
+						{
+							"en": "Today",
+							"es": "Hoy"
+						},
+						{
+							"en": "Check better",
+							"es": "Controlar mejor"
+						},
+						{
+							"en": "Remove the cause",
+							"es": "Quitar la causa"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Strap",
+								"es": "Correa"
+							},
+							0.15,
+							0.06,
+							0.03
+						],
+						[
+							{
+								"en": "Hinge",
+								"es": "Bisagra"
+							},
+							15,
+							3,
+							0.3
+						],
+						[
+							{
+								"en": "Booklet",
+								"es": "Instrucciones"
+							},
+							25,
+							1,
+							0
+						],
+						[
+							{
+								"en": "Bag",
+								"es": "Bolsa"
+							},
+							45,
+							3,
+							0.9
+						],
+						[
+							{
+								"en": "Seat",
+								"es": "Asiento"
+							},
+							225,
+							90,
+							45
+						],
+						[
+							{
+								"en": "Tray",
+								"es": "Bandeja"
+							},
+							0.75,
+							0.25,
+							0.15
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "From 360 to 27",
+				"es": "De 360 a 27"
+			},
+			"brief": {
+				"en": "The edge of the hinge is folded over now. Tomorrow a large customer looks at the FMEA and wants to see no number above 100. The head of production proposes new scores for the hinge: 9 x 1 x 3 = 27 instead of 9 x 4 x 10 = 360. What do you say?",
+				"es": "El canto de la bisagra ya se dobla. Mañana un cliente importante mira el AMFE y no quiere ver ningún número por encima de 100. La jefatura de producción propone nuevos puntos para la bisagra: 9 x 1 x 3 = 27 en vez de 9 x 4 x 10 = 360. ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "Since the change 600 hinges have been made. None of them was sharp. Before, it was 15 of 10,000.",
+					"es": "Desde el cambio se han hecho 600 bisagras. Ninguna estaba afilada. Antes eran 15 de cada 10.000."
+				},
+				{
+					"en": "The glove check is still the same. Nobody has tested it yet.",
+					"es": "El control con el guante sigue igual. Nadie lo ha probado todavía."
+				},
+				{
+					"en": "The factory makes about 1,000 hinges a week.",
+					"es": "La fábrica hace unas 1.000 bisagras a la semana."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 600 hinges come from one batch of metal. Another batch may bend differently.",
+				"es": "Las 600 bisagras son de una sola partida de metal. Otra partida puede doblarse de otra manera."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "close",
+						"level": 0,
+						"label": {
+							"en": "Agree: occurrence 1, detection 3. 0 of 600 is a clean result, and 27 is far below 100. The line can be closed",
+							"es": "De acuerdo: ocurrencia 1, detección 3. 0 de 600 es un resultado limpio, y 27 está muy por debajo de 100. La línea se cierra"
+						},
+						"why": {
+							"en": "With the old edge you would have expected 0.9 sharp hinges in 600. So 0 proves next to nothing. And nobody has tested the glove yet: where does the 3 come from?",
+							"es": "Con el canto de antes esperarías 0,9 bisagras afiladas en 600. Así que 0 no demuestra casi nada. Y el guante sigue sin probarse: ¿de dónde sale el 3?"
+						}
+					},
+					{
+						"id": "mild",
+						"level": 0,
+						"label": {
+							"en": "Lower the severity from 9 to 5 as well. In all these years not one family has reported a cut finger",
+							"es": "Bajar también la gravedad de 9 a 5. En todos estos años, ninguna familia ha avisado de un corte en el dedo"
+						},
+						"why": {
+							"en": "Severity asks what a sharp edge does if one gets through. It still cuts just as deep. That it has not happened, or that nobody has told you, belongs to occurrence at most.",
+							"es": "La gravedad pregunta qué hace un canto afilado si se escapa uno. Sigue cortando igual. Que no haya pasado, o que nadie lo haya contado, es como mucho cosa de la ocurrencia."
+						}
+					},
+					{
+						"id": "proof",
+						"level": 2,
+						"label": {
+							"en": "Leave 9, 4 and 10 for now and say why. Put 40 sharp hinges through the check, count 4,000 new ones, then score again",
+							"es": "Dejar por ahora 9, 4 y 10 y decir por qué. Pasar 40 bisagras afiladas por el control, contar 4.000 nuevas y volver a puntuar"
+						},
+						"why": {
+							"en": "Now each score gets its own proof: the test for detection, the count for occurrence. With the old edge you would expect 6 sharp ones in 4,000. If there are none, that means something. The customer sees an open line with a date, and that is honest.",
+							"es": "Así cada puntuación tiene su prueba: el ensayo para la detección, el recuento para la ocurrencia. Con el canto de antes esperarías 6 afiladas en 4.000. Si no hay ninguna, eso sí dice algo. El cliente ve una línea abierta con fecha, y eso es honrado."
+						}
+					},
+					{
+						"id": "half",
+						"level": 1,
+						"label": {
+							"en": "Lower only the occurrence to 1, because 600 have been counted. Leave detection at 10 until the glove has been tested",
+							"es": "Bajar solo la ocurrencia a 1, porque se han contado 600. Dejar la detección en 10 hasta que se pruebe el guante"
+						},
+						"why": {
+							"en": "You are right about the glove. But 600 is too few for something so rare. Even with the old edge, two counts in five would show no sharp hinge at all.",
+							"es": "Con el guante tienes razón. Pero 600 son pocas para algo tan raro. Incluso con el canto de antes, en dos de cada cinco recuentos no saldría ninguna afilada."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hospital pharmacy",
+			"es": "Caso nuevo: la farmacia del hospital"
+		},
+		"brief": {
+			"en": "A hospital pharmacy packs boxes with medicines for the wards. Score the five failures, and say what has to come first for each. Work on your own.",
+			"es": "La farmacia de un hospital prepara cajas de medicamentos para las plantas. Puntúa los cinco fallos y di qué toca primero en cada uno. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Severity: the worst that can reasonably happen. Occurrence: faulty out of 10,000, before the check. Detection: how many of 100 are found before the patient has it.",
+				"es": "Gravedad: lo peor que puede pasar dentro de lo razonable. Ocurrencia: cajas con fallo de cada 10.000, antes del control. Detección: cuántas de cada 100 se encuentran antes de que lleguen al paciente."
+			},
+			{
+				"en": "In all three a high score is bad. For the tests, 40 faulty boxes were slipped in on purpose.",
+				"es": "En las tres, muchos puntos es malo. Para las pruebas se colaron a propósito 40 cajas con fallo."
+			},
+			{
+				"en": "In the last column each answer comes up at least once. Where nobody knows whether a check works, find that out first: it takes an afternoon.",
+				"es": "En la última columna cada respuesta sale al menos una vez. Donde nadie sabe si un control funciona, averígualo primero: es cosa de una tarde."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Only what somebody reported was counted. In a hospital that is hardly ever everything.",
+			"es": "Solo se ha contado lo que alguien comunicó. En un hospital, eso casi nunca es todo."
+		},
+		"task": {
+			"type": "register",
+			"register": "pharmacy"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Five failures when boxes are packed for the wards",
+					"es": "Cinco fallos al preparar cajas para las plantas"
+				},
+				"columns": [
+					{
+						"en": "Failure",
+						"es": "Fallo"
+					},
+					{
+						"en": "What comes of it",
+						"es": "Qué pasa después"
+					},
+					{
+						"en": "Faulty, of 20,000 boxes",
+						"es": "Con fallo, de 20.000 cajas"
+					},
+					{
+						"en": "The check today",
+						"es": "El control de hoy"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Strong drops",
+							"es": "Gotas fuertes"
+						},
+						{
+							"en": "Mostly a nurse notices. If not, the patient can die",
+							"es": "Casi siempre alguien de enfermería se da cuenta. Si no, el paciente puede morir"
+						},
+						4,
+						{
+							"en": "A scanner reads every bottle. Test: 38 of 40 wrong ones found",
+							"es": "Un lector comprueba cada frasco. Prueba: encuentra 38 de 40 equivocados"
+						}
+					],
+					[
+						{
+							"en": "Children’s syrup",
+							"es": "Jarabe infantil"
+						},
+						{
+							"en": "The child gets worse and has to be treated",
+							"es": "El niño empeora y hay que tratarlo"
+						},
+						30,
+						{
+							"en": "A second person reads the label. Test: 10 of 40 wrong ones found",
+							"es": "Otra persona lee la etiqueta. Prueba: encuentra 10 de 40 equivocadas"
+						}
+					],
+					[
+						{
+							"en": "Allergy",
+							"es": "Alergia"
+						},
+						{
+							"en": "The patient gets a bad rash and has to be treated",
+							"es": "Al paciente le sale una erupción fuerte y hay que tratarlo"
+						},
+						10,
+						{
+							"en": "The computer is meant to warn. No warning in two years, never tried out",
+							"es": "El ordenador debería avisar. En dos años, ningún aviso; nunca se ha probado"
+						}
+					],
+					[
+						{
+							"en": "Vaccine",
+							"es": "Vacuna"
+						},
+						{
+							"en": "It no longer works. The patient has to be vaccinated again",
+							"es": "Ya no hace efecto. Hay que volver a vacunar al paciente"
+						},
+						16,
+						{
+							"en": "On Monday somebody reads off how warm it was last week. By then the vaccine has been given",
+							"es": "El lunes alguien lee la temperatura de la semana pasada. Para entonces la vacuna ya está puesta"
+						}
+					],
+					[
+						{
+							"en": "Box",
+							"es": "Caja"
+						},
+						{
+							"en": "A nurse has to fetch it. The patient notices nothing",
+							"es": "Alguien de enfermería tiene que ir a buscarla. El paciente no nota nada"
+						},
+						600,
+						{
+							"en": "A list at the door. Test: 32 of 40 late boxes noticed",
+							"es": "Una lista en la puerta. Prueba: se notan 32 de 40 cajas tardías"
+						}
+					]
+				]
+			},
+			{
+				"title": {
+					"en": "The scale of this lesson, for patients",
+					"es": "La escala de esta lección, para pacientes"
+				},
+				"columns": [
+					{
+						"en": "Score",
+						"es": "Puntos"
+					},
+					{
+						"en": "Severity: the effect",
+						"es": "Gravedad: el efecto"
+					},
+					{
+						"en": "Occurrence: faulty of 10,000",
+						"es": "Ocurrencia: malas de cada 10.000"
+					},
+					{
+						"en": "Detection: before it leaves",
+						"es": "Detección: antes de que salga"
+					}
+				],
+				"rows": [
+					[
+						10,
+						{
+							"en": "The patient can die",
+							"es": "El paciente puede morir"
+						},
+						{
+							"en": "1,000 or more",
+							"es": "1.000 o más"
+						},
+						{
+							"en": "Nobody looks, or only after the customer has it, or nobody has ever tested the check",
+							"es": "Nadie mira, o se ve cuando ya lo tiene el cliente, o nadie ha probado nunca el control"
+						}
+					],
+					[
+						9,
+						{
+							"en": "The patient is harmed and has to be treated",
+							"es": "El paciente sufre un daño y hay que tratarlo"
+						},
+						"500-999",
+						{
+							"en": "0-19 of 100 found",
+							"es": "Se encuentran 0-19 de 100"
+						}
+					],
+					[
+						8,
+						{
+							"en": "between the two",
+							"es": "entre las dos"
+						},
+						"200-499",
+						"20-39"
+					],
+					[
+						7,
+						{
+							"en": "The treatment does not work",
+							"es": "El tratamiento no hace efecto"
+						},
+						"100-199",
+						"40-59"
+					],
+					[
+						6,
+						{
+							"en": "between the two",
+							"es": "entre las dos"
+						},
+						"50-99",
+						"60-69"
+					],
+					[
+						5,
+						{
+							"en": "The patient has to wait for the treatment",
+							"es": "El paciente tiene que esperar el tratamiento"
+						},
+						"20-49",
+						"70-79"
+					],
+					[
+						4,
+						{
+							"en": "between the two",
+							"es": "entre las dos"
+						},
+						"10-19",
+						"80-89"
+					],
+					[
+						3,
+						{
+							"en": "Extra work, the patient notices nothing",
+							"es": "Trabajo de más, el paciente no nota nada"
+						},
+						"5-9",
+						"90-97"
+					],
+					[
+						2,
+						{
+							"en": "between the two",
+							"es": "entre las dos"
+						},
+						"1-4",
+						"98-100"
+					],
+					[
+						1,
+						{
+							"en": "Nobody notices",
+							"es": "Nadie lo nota"
+						},
+						{
+							"en": "fewer than 1",
+							"es": "menos de 1"
+						},
+						{
+							"en": "The fault cannot arise unnoticed: the machine stops",
+							"es": "El fallo no puede pasar sin verse: la máquina se para"
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"cards": {
+			"id": "cards",
+			"title": {
+				"en": "Ten cards from the meeting",
+				"es": "Diez tarjetas de la reunión"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What is it?",
+						"es": "¿Qué es?"
+					},
+					"choices": [
+						{
+							"id": "mode",
+							"label": {
+								"en": "Failure: how this step goes wrong",
+								"es": "Fallo: cómo sale mal este paso"
+							}
+						},
+						{
+							"id": "effect",
+							"label": {
+								"en": "Effect: what the customer gets to feel",
+								"es": "Efecto: lo que nota el cliente"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Cause: why the step goes wrong",
+								"es": "Causa: por qué sale mal el paso"
+							}
+						},
+						{
+							"id": "stop",
+							"label": {
+								"en": "Control that prevents it",
+								"es": "Control que lo evita"
+							}
+						},
+						{
+							"id": "find",
+							"label": {
+								"en": "Control that finds it",
+								"es": "Control que lo encuentra"
+							}
+						}
+					]
+				},
+				{
+					"id": "score",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "Which score does it count for?",
+						"es": "¿Para qué puntuación cuenta?"
+					},
+					"choices": [
+						{
+							"id": "sev",
+							"label": {
+								"en": "Severity: how bad?",
+								"es": "Gravedad: ¿es muy malo?"
+							}
+						},
+						{
+							"id": "occ",
+							"label": {
+								"en": "Occurrence: how often?",
+								"es": "Ocurrencia: ¿cada cuánto?"
+							}
+						},
+						{
+							"id": "det",
+							"label": {
+								"en": "Detection: do we find it in time?",
+								"es": "Detección: ¿lo encontramos a tiempo?"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "None: it is the line that gets the scores",
+								"es": "Ninguna: es la línea que recibe los puntos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "thread",
+					"label": {
+						"en": "Sewing: “The thread runs out, and the machine goes on running”",
+						"es": "Coser: «Se acaba el hilo y la máquina sigue en marcha»"
+					}
+				},
+				{
+					"id": "falls",
+					"label": {
+						"en": "Sewing: “The strap comes off, and the child falls out of the chair”",
+						"es": "Coser: «Se suelta la correa y el niño se cae de la trona»"
+					}
+				},
+				{
+					"id": "seam",
+					"label": {
+						"en": "Sewing: “The strap is not sewn on all the way across”",
+						"es": "Coser: «La correa no queda cosida de lado a lado»"
+					}
+				},
+				{
+					"id": "pull",
+					"label": {
+						"en": "Sewing: “Eva pulls hard on every strap before it goes into the box”",
+						"es": "Coser: «Eva tira con fuerza de cada correa antes de meterla en la caja»"
+					}
+				},
+				{
+					"id": "sensor",
+					"label": {
+						"en": "Sewing: “A sensor stops the machine before the thread runs out”",
+						"es": "Coser: «Un sensor para la máquina antes de que se acabe el hilo»"
+					}
+				},
+				{
+					"id": "build",
+					"label": {
+						"en": "Packing: “A family cannot finish building the chair and waits a week for a screw”",
+						"es": "Embalar: «Una familia no puede terminar de montar la trona y espera una semana por un tornillo»"
+					}
+				},
+				{
+					"id": "scales",
+					"label": {
+						"en": "Packing: “Every bag of screws is weighed”",
+						"es": "Embalar: «Se pesa cada bolsa de tornillos»"
+					}
+				},
+				{
+					"id": "blunt",
+					"label": {
+						"en": "Hinge: “The tool that takes off the sharp edge is blunt”",
+						"es": "Bisagra: «La herramienta que quita el filo está gastada»"
+					}
+				},
+				{
+					"id": "sharp",
+					"label": {
+						"en": "Hinge: “The metal edge stays sharp”",
+						"es": "Bisagra: «El canto de metal se queda afilado»"
+					}
+				},
+				{
+					"id": "change",
+					"label": {
+						"en": "Hinge: “The tool is changed after every 500 hinges, blunt or not”",
+						"es": "Bisagra: «La herramienta se cambia cada 500 bisagras, esté gastada o no»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"thread.kind": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "It explains how a seam that is too short comes about.",
+							"es": "Explica cómo sale una costura demasiado corta."
+						},
+						"errors": {
+							"mode": {
+								"en": "The step is “sew on the strap”. What is wrong with the strap afterwards? That is the failure. This is the reason.",
+								"es": "El paso es «coser la correa». ¿Qué tiene mal la correa después? Eso es el fallo. Esto es el motivo.",
+								"misconception": "cause_is_failure"
+							}
+						}
+					},
+					"thread.score": {
+						"accept": [
+							"occ"
+						],
+						"why": {
+							"en": "How often the thread runs out decides how often the seam is bad.",
+							"es": "Cada cuánto se acaba el hilo decide cada cuánto sale mal la costura."
+						}
+					},
+					"falls.kind": {
+						"accept": [
+							"effect"
+						],
+						"why": {
+							"en": "That is what happens to the child. Nobody in the sewing room sees it.",
+							"es": "Eso le pasa al niño. En el taller de costura no lo ve nadie."
+						},
+						"errors": {
+							"mode": {
+								"en": "That is what comes of it. What did the sewing step get wrong?",
+								"es": "Eso es la consecuencia. ¿Qué salió mal en el paso de coser?",
+								"misconception": "effect_is_failure"
+							}
+						}
+					},
+					"falls.score": {
+						"accept": [
+							"sev"
+						],
+						"why": {
+							"en": "Severity belongs to the effect, however rare it is.",
+							"es": "La gravedad es del efecto, por raro que sea."
+						}
+					},
+					"seam.kind": {
+						"accept": [
+							"mode"
+						],
+						"why": {
+							"en": "The step should sew the strap on, and it did not do so properly.",
+							"es": "El paso debía coser la correa, y no lo hizo bien."
+						},
+						"errors": {
+							"cause": {
+								"en": "It is the reason why the child falls, that is true. But seen from this step it is the failure: ask “why?” once more, and you are at the thread.",
+								"es": "Es verdad que por eso se cae el niño. Pero visto desde este paso es el fallo: pregunta otra vez «¿por qué?» y llegas al hilo."
+							}
+						}
+					},
+					"seam.score": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The failure is the line. Its effect, its cause and its controls get the scores.",
+							"es": "El fallo es la línea. Los puntos los reciben su efecto, su causa y sus controles."
+						}
+					},
+					"pull.kind": {
+						"accept": [
+							"find"
+						],
+						"why": {
+							"en": "The seam is already bad, and Eva finds it. She makes no seam better.",
+							"es": "La costura ya está mal y Eva la encuentra. No mejora ninguna costura."
+						},
+						"errors": {
+							"stop": {
+								"en": "The bad strap already exists when Eva pulls on it.",
+								"es": "La correa mala ya existe cuando Eva tira de ella."
+							}
+						}
+					},
+					"pull.score": {
+						"accept": [
+							"det"
+						],
+						"why": {
+							"en": "How many bad ones Eva finds decides the score.",
+							"es": "Los puntos dependen de cuántas malas encuentra Eva."
+						}
+					},
+					"sensor.kind": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "The bad seam does not come about at all.",
+							"es": "La costura mala ni siquiera llega a existir."
+						},
+						"errors": {
+							"find": {
+								"en": "What does the sensor find? No bad strap. It keeps the cause away.",
+								"es": "¿Qué encuentra el sensor? Ninguna correa mala. Lo que hace es evitar la causa.",
+								"misconception": "prevent_is_check"
+							}
+						}
+					},
+					"sensor.score": {
+						"accept": [
+							"occ"
+						],
+						"why": {
+							"en": "Whoever prevents the cause makes the fault rarer. What gets through is found no better than before.",
+							"es": "Quien evita la causa hace que el fallo sea más raro. Lo que se escapa no se encuentra mejor que antes."
+						},
+						"errors": {
+							"det": {
+								"en": "The sensor makes the fault rarer. It does not look for bad straps.",
+								"es": "El sensor hace que el fallo sea más raro. No busca correas malas.",
+								"misconception": "prevent_is_check"
+							}
+						}
+					},
+					"build.kind": {
+						"accept": [
+							"effect"
+						],
+						"why": {
+							"en": "That is what the family gets to feel.",
+							"es": "Es lo que nota la familia."
+						},
+						"errors": {
+							"mode": {
+								"en": "That is at the family’s home. What went wrong while packing? A screw is missing from the bag.",
+								"es": "Eso pasa en casa de la familia. ¿Qué salió mal al embalar? Falta un tornillo en la bolsa.",
+								"misconception": "effect_is_failure"
+							}
+						}
+					},
+					"build.score": {
+						"accept": [
+							"sev"
+						],
+						"why": {
+							"en": "Annoying, but nobody gets hurt. That is what severity tells apart.",
+							"es": "Es molesto, pero nadie se hace daño. Eso es lo que distingue la gravedad."
+						}
+					},
+					"scales.kind": {
+						"accept": [
+							"find"
+						],
+						"why": {
+							"en": "The screw is already missing when the bag is weighed.",
+							"es": "Cuando se pesa la bolsa, el tornillo ya falta."
+						}
+					},
+					"scales.score": {
+						"accept": [
+							"det"
+						],
+						"why": {
+							"en": "Whether the scales notice one missing screw has to be tried out.",
+							"es": "Si la báscula nota que falta un tornillo, hay que probarlo."
+						}
+					},
+					"blunt.kind": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "A blunt tool leaves the edge as it is.",
+							"es": "Una herramienta gastada deja el canto como estaba."
+						},
+						"errors": {
+							"mode": {
+								"en": "The blunt tool is the reason. What is wrong with the hinge?",
+								"es": "La herramienta gastada es el motivo. ¿Qué tiene mal la bisagra?",
+								"misconception": "cause_is_failure"
+							}
+						}
+					},
+					"blunt.score": {
+						"accept": [
+							"occ"
+						],
+						"why": {
+							"en": "The more often it is blunt, the more sharp hinges there are.",
+							"es": "Cuanto más a menudo esté gastada, más bisagras afiladas habrá."
+						}
+					},
+					"sharp.kind": {
+						"accept": [
+							"mode"
+						],
+						"why": {
+							"en": "The step should take off the sharp edge. The edge is still there.",
+							"es": "El paso debía quitar el filo. El filo sigue ahí."
+						},
+						"errors": {
+							"effect": {
+								"en": "Who gets to feel it? Only the cut in the finger is the effect.",
+								"es": "¿Quién lo nota? El efecto es el corte en el dedo."
+							}
+						}
+					},
+					"sharp.score": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Again the line itself.",
+							"es": "Otra vez es la línea misma."
+						}
+					},
+					"change.kind": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "The tool does not get blunt in the first place.",
+							"es": "La herramienta ni siquiera llega a gastarse."
+						},
+						"errors": {
+							"find": {
+								"en": "Nobody looks at a hinge here. The cause is taken away beforehand.",
+								"es": "Aquí nadie mira una bisagra. Se quita antes la causa.",
+								"misconception": "prevent_is_check"
+							}
+						}
+					},
+					"change.score": {
+						"accept": [
+							"occ"
+						],
+						"why": {
+							"en": "Fewer blunt tools, fewer sharp edges.",
+							"es": "Menos herramientas gastadas, menos cantos afilados."
+						},
+						"errors": {
+							"det": {
+								"en": "Changing the tool finds no sharp hinge. It makes them rarer.",
+								"es": "Cambiar la herramienta no encuentra ninguna bisagra afilada. Hace que haya menos.",
+								"misconception": "prevent_is_check"
+							}
+						}
+					}
+				}
+			}
+		},
+		"fmea": {
+			"id": "fmea",
+			"title": {
+				"en": "Your FMEA",
+				"es": "Tu AMFE"
+			},
+			"columns": [
+				{
+					"id": "s",
+					"kind": "number",
+					"min": 1,
+					"max": 10,
+					"width": 110,
+					"label": {
+						"en": "Severity (S)",
+						"es": "Gravedad (G)"
+					}
+				},
+				{
+					"id": "o",
+					"kind": "number",
+					"min": 1,
+					"max": 10,
+					"width": 110,
+					"label": {
+						"en": "Occurrence (O)",
+						"es": "Ocurrencia (O)"
+					}
+				},
+				{
+					"id": "d",
+					"kind": "number",
+					"min": 1,
+					"max": 10,
+					"width": 110,
+					"label": {
+						"en": "Detection (D)",
+						"es": "Detección (D)"
+					}
+				},
+				{
+					"id": "rpn",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"s",
+						"o",
+						"d"
+					],
+					"width": 120,
+					"label": {
+						"en": "S x O x D",
+						"es": "G x O x D"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "strap",
+					"label": {
+						"en": "Strap: not sewn on all the way across",
+						"es": "Correa: no está cosida de lado a lado"
+					}
+				},
+				{
+					"id": "hinge",
+					"label": {
+						"en": "Hinge: the metal edge stays sharp",
+						"es": "Bisagra: el canto de metal se queda afilado"
+					}
+				},
+				{
+					"id": "book",
+					"label": {
+						"en": "Booklet: it is in the wrong language",
+						"es": "Instrucciones: están en otro idioma"
+					}
+				},
+				{
+					"id": "bag",
+					"label": {
+						"en": "Bag: one screw is missing",
+						"es": "Bolsa: falta un tornillo"
+					}
+				},
+				{
+					"id": "scratch",
+					"label": {
+						"en": "Seat: it is scratched",
+						"es": "Asiento: está rayado"
+					}
+				},
+				{
+					"id": "tray",
+					"label": {
+						"en": "Tray: it does not click in",
+						"es": "Bandeja: no encaja"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"strap.s": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "A fall on the head: 10. That the second strap mostly holds makes the fall rarer, not milder.",
+							"es": "Una caída de cabeza: 10. Que casi siempre aguante la otra correa hace la caída más rara, no más leve."
+						},
+						"errors": {
+							"1": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"3": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"5": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							}
+						}
+					},
+					"strap.d": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "38 of 40 is 95 of 100: score 3.",
+							"es": "38 de 40 son 95 de 100: 3 puntos."
+						},
+						"errors": {
+							"8": {
+								"en": "A high score is bad here. Eva finds nearly all, so the score is low.",
+								"es": "Aquí muchos puntos es malo. Eva las encuentra casi todas, así que la puntuación es baja."
+							},
+							"9": {
+								"en": "A high score is bad here. Eva finds nearly all, so the score is low.",
+								"es": "Aquí muchos puntos es malo. Eva las encuentra casi todas, así que la puntuación es baja."
+							}
+						}
+					},
+					"strap.o": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "6 of 20,000 is 3 of 10,000: score 2.",
+							"es": "6 de 20.000 son 3 de 10.000: 2 puntos."
+						},
+						"errors": {
+							"3": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"hinge.s": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "A cut that has to be stitched needs a doctor: 9.",
+							"es": "Un corte con puntos necesita un médico: 9."
+						},
+						"errors": {
+							"1": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"3": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"5": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							}
+						}
+					},
+					"hinge.d": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "Nobody knows what the glove finds. A check that was never tested counts as none: 10.",
+							"es": "Nadie sabe qué encuentra el guante. Un control nunca probado cuenta como si no existiera: 10."
+						},
+						"errors": {
+							"1": {
+								"en": "The glove goes over every hinge, yes. But has it ever found a sharp one that somebody had put there on purpose?",
+								"es": "El guante pasa por todas, sí. Pero ¿ha encontrado alguna vez una afilada puesta a propósito?",
+								"misconception": "check_exists"
+							},
+							"2": {
+								"en": "The glove goes over every hinge, yes. But has it ever found a sharp one that somebody had put there on purpose?",
+								"es": "El guante pasa por todas, sí. Pero ¿ha encontrado alguna vez una afilada puesta a propósito?",
+								"misconception": "check_exists"
+							},
+							"3": {
+								"en": "The glove goes over every hinge, yes. But has it ever found a sharp one that somebody had put there on purpose?",
+								"es": "El guante pasa por todas, sí. Pero ¿ha encontrado alguna vez una afilada puesta a propósito?",
+								"misconception": "check_exists"
+							},
+							"4": {
+								"en": "The glove goes over every hinge, yes. But has it ever found a sharp one that somebody had put there on purpose?",
+								"es": "El guante pasa por todas, sí. Pero ¿ha encontrado alguna vez una afilada puesta a propósito?",
+								"misconception": "check_exists"
+							},
+							"5": {
+								"en": "The glove goes over every hinge, yes. But has it ever found a sharp one that somebody had put there on purpose?",
+								"es": "El guante pasa por todas, sí. Pero ¿ha encontrado alguna vez una afilada puesta a propósito?",
+								"misconception": "check_exists"
+							}
+						}
+					},
+					"hinge.o": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "30 of 20,000 is 15 of 10,000: score 4.",
+							"es": "30 de 20.000 son 15 de 10.000: 4 puntos."
+						},
+						"errors": {
+							"5": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"book.s": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The family waits: 5.",
+							"es": "La familia espera: 5."
+						}
+					},
+					"book.d": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The family finds it. Then it is too late: 10.",
+							"es": "Lo encuentra la familia. Entonces ya es tarde: 10."
+						},
+						"errors": {
+							"1": {
+								"en": "Every wrong booklet comes to light, but at the family’s home. Detection counts only what is found before.",
+								"es": "Todas las instrucciones equivocadas salen a la luz, pero en casa de la familia. La detección solo cuenta lo que se encuentra antes.",
+								"misconception": "found_anyway"
+							},
+							"2": {
+								"en": "Every wrong booklet comes to light, but at the family’s home. Detection counts only what is found before.",
+								"es": "Todas las instrucciones equivocadas salen a la luz, pero en casa de la familia. La detección solo cuenta lo que se encuentra antes.",
+								"misconception": "found_anyway"
+							},
+							"3": {
+								"en": "Every wrong booklet comes to light, but at the family’s home. Detection counts only what is found before.",
+								"es": "Todas las instrucciones equivocadas salen a la luz, pero en casa de la familia. La detección solo cuenta lo que se encuentra antes.",
+								"misconception": "found_anyway"
+							}
+						}
+					},
+					"book.o": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "50 of 20,000 is 25 of 10,000: score 5.",
+							"es": "50 de 20.000 son 25 de 10.000: 5 puntos."
+						},
+						"errors": {
+							"6": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"bag.s": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "The family waits: 5.",
+							"es": "La familia espera: 5."
+						}
+					},
+					"bag.d": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "10 of 40 is 25 of 100: score 8. The scales hardly notice a single small screw.",
+							"es": "10 de 40 son 25 de 100: 8 puntos. La báscula apenas nota un solo tornillo pequeño."
+						},
+						"errors": {
+							"3": {
+								"en": "A high score is bad here. The check finds few, so the score is high.",
+								"es": "Aquí muchos puntos es malo. El control encuentra pocas, así que la puntuación es alta."
+							},
+							"2": {
+								"en": "A high score is bad here. The check finds few, so the score is high.",
+								"es": "Aquí muchos puntos es malo. El control encuentra pocas, así que la puntuación es alta."
+							}
+						}
+					},
+					"bag.o": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "120 of 20,000 is 60 of 10,000: score 6.",
+							"es": "120 de 20.000 son 60 de 10.000: 6 puntos."
+						},
+						"errors": {
+							"7": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"scratch.s": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Annoyed, but it is used: 3.",
+							"es": "Molesta, pero se usa: 3."
+						}
+					},
+					"scratch.d": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "20 of 40 is 50 of 100: score 7. And that with two people.",
+							"es": "20 de 40 son 50 de 100: 7 puntos. Y eso con dos personas."
+						}
+					},
+					"scratch.o": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "900 of 20,000 is 450 of 10,000: score 8.",
+							"es": "900 de 20.000 son 450 de 10.000: 8 puntos."
+						},
+						"errors": {
+							"9": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"tray.s": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "It cannot be used: 7.",
+							"es": "No se puede usar: 7."
+						}
+					},
+					"tray.d": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "34 of 40 is 85 of 100: score 4.",
+							"es": "34 de 40 son 85 de 100: 4 puntos."
+						}
+					},
+					"tray.o": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "10 of 20,000 is 5 of 10,000: score 3.",
+							"es": "10 de 20.000 son 5 de 10.000: 3 puntos."
+						},
+						"errors": {
+							"4": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your plan",
+				"es": "Tu plan"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 200,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it as it is",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Check better",
+								"es": "Controlar mejor"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Remove the cause",
+								"es": "Quitar la causa"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 360,
+					"label": {
+						"en": "Who does it, and by when? Or: why may it stay as it is?",
+						"es": "¿Quién lo hace y para cuándo? O bien: ¿por qué puede quedarse así?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "strap",
+					"label": {
+						"en": "Strap: not sewn on all the way across",
+						"es": "Correa: no está cosida de lado a lado"
+					}
+				},
+				{
+					"id": "hinge",
+					"label": {
+						"en": "Hinge: the metal edge stays sharp",
+						"es": "Bisagra: el canto de metal se queda afilado"
+					}
+				},
+				{
+					"id": "book",
+					"label": {
+						"en": "Booklet: it is in the wrong language",
+						"es": "Instrucciones: están en otro idioma"
+					}
+				},
+				{
+					"id": "bag",
+					"label": {
+						"en": "Bag: one screw is missing",
+						"es": "Bolsa: falta un tornillo"
+					}
+				},
+				{
+					"id": "scratch",
+					"label": {
+						"en": "Seat: it is scratched",
+						"es": "Asiento: está rayado"
+					}
+				},
+				{
+					"id": "tray",
+					"label": {
+						"en": "Tray: it does not click in",
+						"es": "Bandeja: no encaja"
+					}
+				}
+			]
+		},
+		"pharmacy": {
+			"id": "pharmacy",
+			"title": {
+				"en": "The FMEA of the pharmacy",
+				"es": "El AMFE de la farmacia"
+			},
+			"columns": [
+				{
+					"id": "s",
+					"kind": "number",
+					"min": 1,
+					"max": 10,
+					"width": 110,
+					"label": {
+						"en": "Severity (S)",
+						"es": "Gravedad (G)"
+					}
+				},
+				{
+					"id": "o",
+					"kind": "number",
+					"min": 1,
+					"max": 10,
+					"width": 110,
+					"label": {
+						"en": "Occurrence (O)",
+						"es": "Ocurrencia (O)"
+					}
+				},
+				{
+					"id": "d",
+					"kind": "number",
+					"min": 1,
+					"max": 10,
+					"width": 110,
+					"label": {
+						"en": "Detection (D)",
+						"es": "Detección (D)"
+					}
+				},
+				{
+					"id": "rpn",
+					"kind": "computed",
+					"op": "product",
+					"of": [
+						"s",
+						"o",
+						"d"
+					],
+					"width": 120,
+					"label": {
+						"en": "S x O x D",
+						"es": "G x O x D"
+					}
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What comes first?",
+						"es": "¿Qué toca primero?"
+					},
+					"choices": [
+						{
+							"id": "act",
+							"label": {
+								"en": "The harm is grave: remove the cause",
+								"es": "El daño es grave: quitar la causa"
+							}
+						},
+						{
+							"id": "try",
+							"label": {
+								"en": "Nobody knows whether the check works: try it out",
+								"es": "Nadie sabe si el control funciona: probarlo"
+							}
+						},
+						{
+							"id": "move",
+							"label": {
+								"en": "The check comes too late: do it earlier",
+								"es": "El control llega tarde: hacerlo antes"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it, and write down why",
+								"es": "Dejarlo y anotar por qué"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "strong",
+					"label": {
+						"en": "Strong drops: they lie in the box in place of the weak ones, and the bottles look alike",
+						"es": "Gotas fuertes: están en la caja en lugar de las suaves, y los frascos se parecen"
+					}
+				},
+				{
+					"id": "syrup",
+					"label": {
+						"en": "Children’s syrup: the label gives twice the dose",
+						"es": "Jarabe infantil: la etiqueta indica el doble de dosis"
+					}
+				},
+				{
+					"id": "allergy",
+					"label": {
+						"en": "Allergy: the warning is missing on the box",
+						"es": "Alergia: falta el aviso en la caja"
+					}
+				},
+				{
+					"id": "fridge",
+					"label": {
+						"en": "Vaccine: it has got too warm",
+						"es": "Vacuna: se ha calentado demasiado"
+					}
+				},
+				{
+					"id": "late",
+					"label": {
+						"en": "Box: it leaves an hour late",
+						"es": "Caja: sale una hora tarde"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"strong.s": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "The patient can die: 10. That a nurse mostly notices does not make the drops milder.",
+							"es": "El paciente puede morir: 10. Que casi siempre alguien se dé cuenta no hace las gotas más suaves."
+						},
+						"errors": {
+							"1": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"3": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"5": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							},
+							"7": {
+								"en": "That is what mostly happens. Severity asks for the worst that can reasonably happen.",
+								"es": "Eso es lo que pasa casi siempre. La gravedad pregunta por lo peor que puede pasar dentro de lo razonable.",
+								"misconception": "usual_effect"
+							}
+						}
+					},
+					"strong.d": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "38 of 40 is 95 of 100: 3.",
+							"es": "38 de 40 son 95 de 100: 3."
+						}
+					},
+					"strong.next": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "Severity 10, and 5 of 100 slip past the scanner. The product of 60 is the smallest here, and yet this line comes first: two bottles that look different.",
+							"es": "Gravedad 10, y al lector se le escapan 5 de cada 100. El producto, 60, es el más pequeño, y aun así esta línea va primero: dos frascos que se distingan bien."
+						},
+						"errors": {
+							"leave": {
+								"en": "Because 60 is the smallest number? Read the column of severity.",
+								"es": "¿Porque 60 es el número más pequeño? Lee la columna de gravedad.",
+								"misconception": "limit_decides"
+							},
+							"try": {
+								"en": "It has been tried out: 38 of 40. What about the 2 it missed?",
+								"es": "Ya se ha probado: 38 de 40. ¿Y los 2 que se le escaparon?"
+							}
+						}
+					},
+					"strong.o": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "4 of 20,000 is 2 of 10,000: score 2.",
+							"es": "4 de 20.000 son 2 de 10.000: 2 puntos."
+						}
+					},
+					"syrup.s": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "The child is harmed and has to be treated: 9.",
+							"es": "El niño sufre un daño y hay que tratarlo: 9."
+						}
+					},
+					"syrup.d": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "10 of 40 is 25 of 100: 8. Whoever expects a right label reads a right one.",
+							"es": "10 de 40 son 25 de 100: 8. Quien espera una etiqueta correcta lee una correcta."
+						},
+						"errors": {
+							"3": {
+								"en": "A high score is bad here. The check finds few, so the score is high.",
+								"es": "Aquí muchos puntos es malo. El control encuentra pocas, así que la puntuación es alta."
+							},
+							"2": {
+								"en": "A high score is bad here. The check finds few, so the score is high.",
+								"es": "Aquí muchos puntos es malo. El control encuentra pocas, así que la puntuación es alta."
+							}
+						}
+					},
+					"syrup.next": {
+						"accept": [
+							"act"
+						],
+						"why": {
+							"en": "The check has been tested, and it is weak. A third person reading would not help much. Print the dose straight from the prescription.",
+							"es": "El control se ha probado y es flojo. Que lea una tercera persona no ayudaría mucho. Mejor imprimir la dosis directamente de la receta."
+						},
+						"errors": {
+							"try": {
+								"en": "That has been done: 10 of 40. You know enough to act.",
+								"es": "Ya se ha hecho: 10 de 40. Sabes lo suficiente para actuar."
+							}
+						}
+					},
+					"syrup.o": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "30 of 20,000 is 15 of 10,000: score 4.",
+							"es": "30 de 20.000 son 15 de 10.000: 4 puntos."
+						},
+						"errors": {
+							"5": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"allergy.s": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "Harmed and treated: 9.",
+							"es": "Daño y tratamiento: 9."
+						}
+					},
+					"allergy.d": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "Two years without a warning can mean two things: no fault, or a warning that is switched off. Never tested: 10.",
+							"es": "Dos años sin avisos pueden significar dos cosas: ningún fallo, o un aviso apagado. Nunca probado: 10."
+						},
+						"errors": {
+							"1": {
+								"en": "The computer is there. But has anybody ever seen it warn?",
+								"es": "El ordenador está ahí. Pero ¿alguien lo ha visto avisar alguna vez?",
+								"misconception": "check_exists"
+							},
+							"2": {
+								"en": "The computer is there. But has anybody ever seen it warn?",
+								"es": "El ordenador está ahí. Pero ¿alguien lo ha visto avisar alguna vez?",
+								"misconception": "check_exists"
+							},
+							"3": {
+								"en": "The computer is there. But has anybody ever seen it warn?",
+								"es": "El ordenador está ahí. Pero ¿alguien lo ha visto avisar alguna vez?",
+								"misconception": "check_exists"
+							},
+							"4": {
+								"en": "The computer is there. But has anybody ever seen it warn?",
+								"es": "El ordenador está ahí. Pero ¿alguien lo ha visto avisar alguna vez?",
+								"misconception": "check_exists"
+							},
+							"5": {
+								"en": "The computer is there. But has anybody ever seen it warn?",
+								"es": "El ordenador está ahí. Pero ¿alguien lo ha visto avisar alguna vez?",
+								"misconception": "check_exists"
+							}
+						}
+					},
+					"allergy.next": {
+						"accept": [
+							"try"
+						],
+						"why": {
+							"en": "An afternoon with a made-up patient shows whether the computer warns. Only then do you know what is needed.",
+							"es": "Una tarde con un paciente inventado muestra si el ordenador avisa. Solo entonces sabes qué hace falta."
+						},
+						"errors": {
+							"leave": {
+								"en": "No warning in two years. Is that good news, or is the warning switched off?",
+								"es": "Ningún aviso en dos años. ¿Es buena noticia, o está apagado?",
+								"misconception": "check_exists"
+							},
+							"act": {
+								"en": "That may well come next. But first find out in an afternoon whether the warning works at all.",
+								"es": "Puede que toque después. Pero primero averigua en una tarde si el aviso funciona."
+							}
+						}
+					},
+					"allergy.o": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "10 of 20,000 is 5 of 10,000: score 3.",
+							"es": "10 de 20.000 son 5 de 10.000: 3 puntos."
+						},
+						"errors": {
+							"4": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"fridge.s": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "The treatment does not work: 7.",
+							"es": "El tratamiento no hace efecto: 7."
+						}
+					},
+					"fridge.d": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "It comes to light, but only after the injection: 10.",
+							"es": "Sale a la luz, pero después de poner la vacuna: 10."
+						},
+						"errors": {
+							"1": {
+								"en": "On Monday it is certain to come to light. Detection asks whether it does so before the patient has it.",
+								"es": "El lunes se descubre seguro. La detección pregunta si se descubre antes de que le llegue al paciente.",
+								"misconception": "found_anyway"
+							},
+							"2": {
+								"en": "On Monday it is certain to come to light. Detection asks whether it does so before the patient has it.",
+								"es": "El lunes se descubre seguro. La detección pregunta si se descubre antes de que le llegue al paciente.",
+								"misconception": "found_anyway"
+							},
+							"3": {
+								"en": "On Monday it is certain to come to light. Detection asks whether it does so before the patient has it.",
+								"es": "El lunes se descubre seguro. La detección pregunta si se descubre antes de que le llegue al paciente.",
+								"misconception": "found_anyway"
+							}
+						}
+					},
+					"fridge.next": {
+						"accept": [
+							"move"
+						],
+						"why": {
+							"en": "The reading is good, only the day is wrong. An alarm on the refrigerator, or a look before each injection, costs little.",
+							"es": "La lectura es buena; lo que falla es el día. Una alarma en la nevera o una mirada antes de cada vacuna cuesta poco."
+						},
+						"errors": {
+							"leave": {
+								"en": "It always comes to light, true. And who has had the vaccine by then?",
+								"es": "Siempre se descubre, es verdad. ¿Y quién lleva ya la vacuna puesta?",
+								"misconception": "found_anyway"
+							},
+							"try": {
+								"en": "The thermometer is not in doubt. When is it read?",
+								"es": "El termómetro no está en duda. ¿Cuándo se lee?"
+							}
+						}
+					},
+					"fridge.o": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "16 of 20,000 is 8 of 10,000: score 3.",
+							"es": "16 de 20.000 son 8 de 10.000: 3 puntos."
+						},
+						"errors": {
+							"4": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					},
+					"late.s": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Only extra work: 3.",
+							"es": "Solo trabajo de más: 3."
+						}
+					},
+					"late.d": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "32 of 40 is 80 of 100: 4.",
+							"es": "32 de 40 son 80 de 100: 4."
+						}
+					},
+					"late.next": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "It happens most often, but it harms nobody. Written down with a reason, that is a proper decision.",
+							"es": "Es lo que más pasa, pero no daña a nadie. Anotado con su motivo, es una decisión válida."
+						},
+						"errors": {
+							"act": {
+								"en": "Often is not grave. Where does the money help a patient?",
+								"es": "A menudo no es lo mismo que grave. ¿Dónde ayuda el dinero a un paciente?"
+							}
+						}
+					},
+					"late.o": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "600 of 20,000 is 300 of 10,000: score 8.",
+							"es": "600 de 20.000 son 300 de 10.000: 8 puntos."
+						},
+						"errors": {
+							"9": {
+								"en": "That is for 20,000. The scale counts out of 10,000: halve the number first.",
+								"es": "Eso es de 20.000. La escala cuenta de cada 10.000: divide antes entre dos."
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "chain",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Mixes up failure, effect and cause.",
+							"es": "Confunde fallo, efecto y causa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps failure, effect and cause apart.",
+							"es": "Separa fallo, efecto y causa."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.seam.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.sharp.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.falls.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.thread.kind",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also tells controls that prevent from controls that find, and knows which score each counts for.",
+							"es": "También distingue los controles que evitan de los que encuentran y sabe para qué puntuación cuenta cada uno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "score",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Scores by feeling, or takes every check for a good one.",
+							"es": "Puntúa por intuición o da por bueno cualquier control."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Scores the worst effect, and gives an untested or late check the 10 it deserves.",
+							"es": "Puntúa el peor efecto y da el 10 que merece a un control sin probar o que llega tarde."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.strap.s",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.hinge.s",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.hinge.d",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.book.d",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also takes every score correctly from the counts.",
+							"es": "También saca bien todas las puntuaciones de los recuentos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "rank",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Works down the list by the product.",
+							"es": "Va por la lista según el producto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the grave failure below the limit and puts severity first.",
+							"es": "Encuentra el fallo grave por debajo del límite y pone primero la gravedad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.hidden",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.place",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also shows that the product is no amount, and what a second look is worth.",
+							"es": "También muestra que el producto no es una cantidad y cuánto vale una segunda mirada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.hidden",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.place",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.swap",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.next",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.eye",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.paint",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.times",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.looks",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Something that can hurt a child is left as it is.",
+							"es": "Queda sin tratar algo que puede hacer daño a un niño."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Everything that can hurt a child is treated.",
+							"es": "Todo lo que puede hacer daño a un niño se trata."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.severe",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It is treated at the cause, fewer families wait, and the money is enough.",
+							"es": "Se corta en la causa, esperan menos familias y alcanza el dinero."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.severe",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.first",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.wait",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "proof",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Lowers scores so that the number looks good.",
+							"es": "Baja puntos para que el número quede bien."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Does not lower the score of an untested check.",
+							"es": "No baja los puntos de un control sin probar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also asks for enough pieces before occurrence goes down.",
+							"es": "También pide piezas suficientes antes de bajar la ocurrencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "score",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.strong.s",
+								"eq": true
+							},
+							{
+								"metric": "ok.syrup.o",
+								"eq": true
+							},
+							{
+								"metric": "ok.syrup.d",
+								"eq": true
+							},
+							{
+								"metric": "ok.fridge.d",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "rank",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.strong.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.late.next",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "proof",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.allergy.d",
+								"eq": true
+							},
+							{
+								"metric": "ok.allergy.next",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "effect_is_failure",
+			"title": {
+				"en": "What the customer notices is the failure",
+				"es": "Lo que nota el cliente es el fallo"
+			},
+			"explain": {
+				"en": "That is the effect. It comes later and somewhere else. Ask what the step got wrong: only that can you change in the step.",
+				"es": "Eso es el efecto. Llega más tarde y en otro sitio. Pregunta qué hizo mal el paso: solo eso puedes cambiarlo ahí."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.effect_is_failure",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cause_is_failure",
+			"title": {
+				"en": "The reason is the failure",
+				"es": "El motivo es el fallo"
+			},
+			"explain": {
+				"en": "One failure can have several causes. If you write the first one down as the failure, you will not look for the others.",
+				"es": "Un fallo puede tener varias causas. Si anotas la primera como si fuera el fallo, no buscarás las demás."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cause_is_failure",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "prevent_is_check",
+			"title": {
+				"en": "Every control improves detection",
+				"es": "Todo control mejora la detección"
+			},
+			"explain": {
+				"en": "What prevents a cause makes the fault rarer: occurrence. Only what looks for faulty pieces counts for detection.",
+				"es": "Lo que evita una causa hace el fallo más raro: ocurrencia. Para la detección solo cuenta lo que busca piezas malas."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.prevent_is_check",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "usual_effect",
+			"title": {
+				"en": "Mostly nothing happens, so it is not grave",
+				"es": "Casi nunca pasa nada, así que no es grave"
+			},
+			"explain": {
+				"en": "How rarely it happens belongs to occurrence. Severity takes the worst that can reasonably happen.",
+				"es": "Lo raro que es va en la ocurrencia. La gravedad toma lo peor que puede pasar dentro de lo razonable."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.usual_effect",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "check_exists",
+			"title": {
+				"en": "There is a check, so we are safe",
+				"es": "Hay un control, así que estamos a salvo"
+			},
+			"explain": {
+				"en": "A check that has never found anything may be good or blind. Slip in some faulty pieces on purpose, and you will know.",
+				"es": "Un control que nunca ha encontrado nada puede ser bueno o ciego. Cuela a propósito unas piezas malas y lo sabrás."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.check_exists",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "found_anyway",
+			"title": {
+				"en": "It always comes to light, so detection is good",
+				"es": "Siempre sale a la luz, así que la detección es buena"
+			},
+			"explain": {
+				"en": "Where does it come to light? If the customer finds it, the harm is done. Only what is found before that counts.",
+				"es": "¿Dónde sale a la luz? Si lo encuentra el cliente, el daño ya está hecho. Solo cuenta lo que se encuentra antes."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.found_anyway",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "limit_decides",
+			"title": {
+				"en": "Below the limit there is nothing to do",
+				"es": "Por debajo del límite no hay nada que hacer"
+			},
+			"explain": {
+				"en": "A rare fault with a good check has a small product, even if it can kill. Read the column of severity before the product.",
+				"es": "Un fallo raro con un buen control tiene un producto pequeño, aunque pueda matar. Lee la columna de gravedad antes que el producto."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.limit_decides",
+						"eq": true
+					},
+					{
+						"metric": "pick.strap.do",
+						"eq": "leave"
+					}
+				]
+			}
+		},
+		{
+			"id": "product_is_amount",
+			"title": {
+				"en": "Twice the number is twice the risk",
+				"es": "El doble de número es el doble de riesgo"
+			},
+			"explain": {
+				"en": "The scores are ranks, like places in a race. If you want to know how much, count pieces.",
+				"es": "Las puntuaciones son puestos, como en una carrera. Si quieres saber cuánto, cuenta piezas."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.product_is_amount",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "two_looks",
+			"title": {
+				"en": "Two people overlook hardly anything",
+				"es": "A dos personas no se les escapa casi nada"
+			},
+			"explain": {
+				"en": "The second person gets the difficult ones, and relies on the first. Test the two together.",
+				"es": "A la segunda persona le tocan los difíciles, y se fía de la primera. Prueba a las dos juntas."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.two_looks",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_looking",
+			"title": {
+				"en": "When something is dangerous, check it more carefully",
+				"es": "Si algo es peligroso, se controla mejor"
+			},
+			"explain": {
+				"en": "Every check lets something through. What can hurt people should not arise at all. The check comes on top.",
+				"es": "Todo control deja pasar algo. Lo que puede hacer daño no debería ni aparecer. El control es un añadido."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.strap.do",
+						"eq": "check"
+					},
+					{
+						"metric": "pick.hinge.do",
+						"eq": "check"
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_is_proof",
+			"title": {
+				"en": "None found, so it is solved",
+				"es": "No ha salido ninguna, así que está resuelto"
+			},
+			"explain": {
+				"en": "First work out how many you would have expected without the change. If that is about one, then none says nothing.",
+				"es": "Calcula primero cuántas esperarías sin el cambio. Si es más o menos una, que no salga ninguna no dice nada."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "close"
+					},
+					{
+						"metric": "choice",
+						"eq": "half"
+					}
+				]
+			}
+		},
+		{
+			"id": "milder_score",
+			"title": {
+				"en": "It has never happened, so severity can go down",
+				"es": "Nunca ha pasado, así que la gravedad puede bajar"
+			},
+			"explain": {
+				"en": "The effect stays the same when it does happen. Severity goes down only if the product or the step is changed so that the harm can no longer be so great.",
+				"es": "El efecto es el mismo cuando sí pasa. La gravedad solo baja si se cambia el producto o el paso y el daño ya no puede ser tan grande."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "mild"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 135,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: which check at your work has never found anything? Is that good or bad?",
+					"es": "Para empezar: ¿qué control de vuestro trabajo no ha encontrado nunca nada? ¿Es bueno o malo?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 in pairs. Read each card aloud and ask “why?” and “and then?”.",
+					"es": "Caso 1 en parejas. Leed cada tarjeta en voz alta y preguntad «¿por qué?» y «¿y entonces?»."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 2 alone, then compare the scores. Where you differ, look for the reason in the table.",
+					"es": "Caso 2 por separado y después comparad los puntos. Donde no coincidáis, buscad el motivo en la tabla."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 with a calculator. One person defends the product, one attacks it.",
+					"es": "Caso 3 con calculadora. Una persona defiende el producto y otra lo ataca."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 4 alone. Then explain to each other which line you have left, and why.",
+					"es": "Caso 4 por separado. Después explicaos qué línea habéis dejado y por qué."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say it to the head of production aloud, in three sentences.",
+					"es": "Caso 5: decídselo en voz alta a la jefatura de producción, en tres frases."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Close: write one line of an FMEA for a step at your work, with a test for the check.",
+					"es": "Cierre: escribid una línea de AMFE para un paso de vuestro trabajo, con una prueba para el control."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A customer demands: “No number above 100.” What happens to the scores, and what do you offer instead?",
+				"es": "Un cliente exige: «Ningún número por encima de 100». ¿Qué pasa con los puntos, y qué le ofreces en su lugar?"
+			},
+			{
+				"en": "The strap has the smallest product and gets $4,000. How do you explain that to somebody who has been waiting for new scales for a year?",
+				"es": "La correa tiene el producto más pequeño y se lleva 4.000 $. ¿Cómo se lo explicas a alguien que lleva un año esperando una báscula nueva?"
+			},
+			{
+				"en": "How do you slip faulty pieces into a check without one of them reaching a customer?",
+				"es": "¿Cómo cuelas piezas malas en un control sin que ninguna llegue a un cliente?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; risk analysis; process planning; patient safety",
+				"es": "Gestión de la calidad; análisis de riesgos; planificación de procesos; seguridad del paciente"
+			}
+		],
+		"reading": [
+			{
+				"cite": "St. Kliment Ohridski University Bitola, F. Anackovski, I. Kuzmanov and R. Pasic, 'Action Priority in new FMEA as factor for Resources Management in Risk Reduction', International Journal of Scientific & Engineering Research 12(4), 2021 (university repository)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Twente, H. Besten, 'Failure Modes and Effects Analysis: The application of a cost-based FMEA', bachelor thesis, no date printed, sections 2.6 and 2.7",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Pennsylvania State University, IE497 Biomedical Engineering, 'Failure Modes and Effects Analysis (FMEA)', slides, spring 2008",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NPTEL (National Programme on Technology Enhanced Learning), course 112101005, module 5 'Design for Reliability and Quality', lecture 1 'Failure Mode and Effect Analysis', steps 7 to 10, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "VHA National Center for Patient Safety, 'Healthcare Failure Modes and Affects Analysis (HFMEA) Guidebook', January 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Sandia National Laboratories, J. E. See, 'Visual Inspection: A Review of the Literature', report SAND2012-8590, October 2012",
+				"status": "confirmed"
+			},
+			{
+				"cite": "M. Barsalou, 'Investigation into a Potential Reduction of FMEA Efforts Using Action Priority', Management and Production Engineering Review 13(4), 2022, pp. 59-71",
+				"status": "confirmed"
+			}
+		]
+	}
+}

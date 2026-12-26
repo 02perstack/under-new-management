@@ -1,0 +1,375 @@
+extends Container
+## T-110: the site designer's plan, drawn as the floor the game plays on. Every tile is a real button laid over its
+## diamond, so the keyboard and a screen reader reach it; this container draws what stands there behind them.
+## It answers the few questions the floor's drawing code asks of a running shift (site_width, floor_has, s.site).
+signal pointed(cell: Vector2i, point: Vector2, phase: String)
+signal played(minute: int)
+
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const MachineArt=preload("res://game/render/machine_art.gd")
+const CrewLook=preload("res://game/render/crew_look.gd")
+const FloorArt=preload("res://game/render/floor_art.gd")
+const FloorGeometry=preload("res://game/render/floor_geometry.gd")
+const SpriteArt=preload("res://game/render/sprite_art.gd")
+const Terrain=preload("res://game/sim/planner_terrain.gd")
+const Rooms=preload("res://game/sim/planner_rooms.gd")
+const WallView=preload("res://game/ui/wall_view.gd")
+const Model=preload("res://game/sim/simulation.gd")
+const UiTheme=preload("res://game/ui/ui_theme.gd")
+const L=preload("res://game/ui/localization.gd")
+const HALF=Vector2(31,15.5)
+## Room above the back corner for walls and tall machines, and below the front corner for name plates.
+const HEADROOM=64.0
+const FOOTROOM=26.0
+const NOWHERE=Vector2i(-1,-1)
+const ZONE_TINTS={"storage":Color("e0a63c"),"handoff":Color("4e8fc9"),"aisle":Color("6fae7f")}
+
+var columns: int=1
+var rows: int=1
+var zoom: float=0.9
+var s: Dictionary={"site":{}}
+var draft: Dictionary={}
+var zones: Dictionary={}
+var structure: Dictionary={}
+## What is picked: ["stations"|"workers", index], or empty. `marked` is the tile a check points at.
+var picked: Array=[]
+var marked=Vector2i(-1,-1)
+## While something is dragged: how far it has moved, in tiles.
+var shift=Vector2i.ZERO
+var underlay_drawing: Callable
+## Set while the building's outline is worked out: a wall inside it is drawn as a block, not as a hole with a rim.
+var inner_as_floor: bool=false
+## A tested shift: its minutes as recorded, the one shown now, and what the floor shows about it afterwards.
+var frames: Array=[]
+var minute: float=0.0
+var pace: float=0.0
+var layer: String=""
+var walked: Dictionary={}
+var notes: Dictionary={}
+## What a tool is about to place, following the pointer, the keyboard or a dragged card; and why it cannot stand there.
+var ghost: Dictionary={}
+var ghost_kind: String="stations"
+var ghost_cell=NOWHERE
+var ghost_problem: Callable
+var warnings: Array=[]
+var geometry=FloorGeometry.new()
+var walls=WallView.new()
+var plates: Array[Rect2]=[]
+
+class Tile extends Button:
+	## Only the diamond answers to the mouse; the corners of the rectangle belong to the neighbours.
+	func _has_point(point: Vector2) -> bool:
+		var from_middle: Vector2=((point-size/2.0)/(size/2.0)).abs()
+		return from_middle.x+from_middle.y<=1.0
+
+func site_width() -> int: return columns
+func site_height() -> int: return rows
+func cell_vec(value) -> Vector2i: return Vector2i(int(value[0]),int(value[1]))
+func receiving_cell() -> Vector2i: return cell_vec(s.site.receiving)
+func dispatch_cell() -> Vector2i: return cell_vec(s.site.dispatch)
+
+func floor_has(cell: Vector2i) -> bool:
+	if inner_as_floor and structure.has(cell): return true
+	return cell.x>=0 and cell.y>=0 and cell.y<s.site.mask.size() and str(s.site.mask[cell.y]).substr(cell.x,1)=="."
+
+func iso(cell: Vector2) -> Vector2:
+	return Vector2(rows*HALF.x,HEADROOM+HALF.y)*zoom+Vector2((cell.x-cell.y)*HALF.x,(cell.x+cell.y)*HALF.y)*zoom
+
+func cell_at(point: Vector2) -> Vector2i:
+	var flat: Vector2=(point/zoom-Vector2(rows*HALF.x,HEADROOM+HALF.y))/HALF
+	return Vector2i(roundi((flat.x+flat.y)/2.0),roundi((flat.y-flat.x)/2.0))
+
+func _get_minimum_size() -> Vector2:
+	return Vector2((columns+rows)*HALF.x,(columns+rows)*HALF.y+HEADROOM+FOOTROOM)*zoom
+
+func _ready() -> void: set_process(false)
+
+func _notification(what: int) -> void:
+	if what!=NOTIFICATION_SORT_CHILDREN: return
+	for index in get_child_count():
+		fit_child_in_rect(get_child(index),Rect2(iso(Vector2(index%columns,int(index/float(columns))))-HALF*zoom,HALF*2.0*zoom))
+	queue_redraw()
+
+## Largest size at which the whole plan shows in `room`, within limits that keep a tile easy to hit.
+func fit(room: Vector2) -> void:
+	var whole: Vector2=_get_minimum_size()/zoom
+	room-=Vector2(2,2) # a rounded size that is one pixel over brings scroll bars, which make the room smaller still
+	var next: float=clampf(minf(room.x/whole.x,room.y/whole.y),0.6,1.5)
+	if is_equal_approx(next,zoom): return
+	zoom=next
+	update_minimum_size()
+	queue_sort()
+
+## One button per tile. They are kept while the size stays the same, so a drag and the keyboard focus survive an edit.
+## Returns whether the buttons are new.
+func lay_out(across: int, deep: int) -> bool:
+	if across==columns and deep==rows and get_child_count()==across*deep: return false
+	columns=across
+	rows=deep
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	var clear=StyleBoxEmpty.new()
+	for index in columns*rows:
+		var tile=Tile.new()
+		for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]: tile.add_theme_stylebox_override(state,clear)
+		tile.clip_text=true
+		# The letter on a tile is drawn with the floor, so that walls and machines stand in front of it.
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]: tile.add_theme_color_override(state,Color.TRANSPARENT)
+		tile.gui_input.connect(func(event: InputEvent): mouse(tile,event))
+		for moment in [tile.mouse_entered,tile.mouse_exited,tile.focus_entered,tile.focus_exited]: moment.connect(queue_redraw)
+		add_child(tile)
+	for index in get_child_count():
+		var cell=Vector2i(index%columns,int(index/float(columns)))
+		for side in [["left",Vector2i.LEFT],["right",Vector2i.RIGHT],["top",Vector2i.UP],["bottom",Vector2i.DOWN]]:
+			var next: Vector2i=cell+side[1]
+			var inside: bool=next.x>=0 and next.y>=0 and next.x<columns and next.y<rows
+			get_child(index).set("focus_neighbor_"+side[0],get_child(index).get_path_to(tile_at(next) if inside else get_child(index)))
+	update_minimum_size()
+	queue_sort()
+	return true
+
+func tile_at(cell: Vector2i) -> Button: return get_child(cell.y*columns+cell.x)
+
+## A held button keeps getting the mouse, so its movement tells which tile the pointer is over now.
+func mouse(tile: Button, event: InputEvent) -> void:
+	var phase: String=""
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: phase="press" if event.pressed else "release"
+	elif event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT: phase="drag"
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed: phase="cancel"
+	if phase.is_empty(): return
+	var point: Vector2=tile.position+event.position
+	tile.accept_event()
+	pointed.emit(cell_at(point),point,phase)
+
+static func items(plan: Dictionary, kind: String) -> Array:
+	var list=plan.get(kind,[])
+	return list if list is Array and list.all(func(item): return item is Dictionary) else []
+
+## Size on the floor as it stands: a quarter turn swaps the sides.
+static func size_of(item: Dictionary) -> Vector2i:
+	var size=item.get("footprint",[1,1])
+	if not size is Array or size.size()!=2: return Vector2i.ONE
+	return Vector2i(int(size[1]),int(size[0])) if int(item.get("rotation",0))%2==1 else Vector2i(int(size[0]),int(size[1]))
+
+static func corner(item: Dictionary) -> Vector2i: return Vector2i(int(item.get("x",0)),int(item.get("y",0)))
+
+## The machine or person on a tile as ["stations"|"workers", index], or empty.
+static func standing(plan: Dictionary, cell: Vector2i) -> Array:
+	for index in items(plan,"stations").size():
+		var item: Dictionary=plan.stations[index]
+		if Rect2i(corner(item),size_of(item)).has_point(cell): return ["stations",index]
+	for index in items(plan,"workers").size():
+		if corner(plan.workers[index])==cell: return ["workers",index]
+	return []
+
+## What the pointer is on: pictures are taller than their tile, so the tiles in front of the point are tried first.
+func item_at(point: Vector2) -> Array:
+	for lift in [40,30,20,10,0]:
+		var found: Array=standing(draft,cell_at(point+Vector2(0,lift)*zoom))
+		if not found.is_empty(): return found
+	return []
+
+func show_plan(plan: Dictionary, zone_tiles: Dictionary, structure_tiles: Dictionary) -> void:
+	draft=plan
+	# An unfinished plan is drawn too: what cannot be drawn yet is left out of this copy.
+	var site: Dictionary=plan.site.duplicate()
+	site.mask=site.mask.map(func(row): return str(row).left(columns).rpad(columns,"#"))
+	for door in ["receiving","dispatch"]:
+		if site[door].size()!=2: site[door]=[-1,-1]
+	if Terrain.parse(plan.site).has("error"): site.terrain=[]
+	if Rooms.parse(plan.site).has("error"): site.rooms=[]
+	s={"site":site}
+	zones=zone_tiles
+	structure=structure_tiles
+	queue_redraw()
+
+## Plays the recorded minutes in 4 to 12 seconds; at rest it shows the last one.
+func play(film: Array, still: bool=false) -> void:
+	frames=film
+	minute=float(film.size()-1) if still else 0.0
+	pace=0.0 if still or film.size()<2 else (film.size()-1)/clampf(film.size()/18.0,4.0,12.0)
+	set_process(pace>0.0)
+	queue_redraw()
+	played.emit(int(minute))
+
+func stop_play() -> void:
+	frames=[]
+	layer=""
+	set_process(false)
+	queue_redraw()
+
+func _process(delta: float) -> void:
+	if frames.is_empty(): return
+	minute=minf(minute+delta*pace,frames.size()-1.0)
+	if minute>=frames.size()-1.0:
+		pace=0.0
+		set_process(false)
+	queue_redraw()
+	played.emit(int(minute))
+
+## Where a person is on the plan: at their start, or walking along in the film.
+func crew_at(index: int) -> Vector2:
+	if frames.is_empty() or index>=frames[0].crew.size(): return Vector2(corner(draft.workers[index]))
+	var now: int=int(minute)
+	return frames[now].crew[index][0].lerp(frames[mini(now+1,frames.size()-1)].crew[index][0],minute-now)
+
+func diamond(cell: Vector2, fill: Color, edge: Color=Color.TRANSPARENT, line: float=2.0) -> void:
+	var at: Vector2=iso(cell)
+	var corners=PackedVector2Array([at-Vector2(0,HALF.y)*zoom,at+Vector2(HALF.x,0)*zoom,at+Vector2(0,HALF.y)*zoom,at-Vector2(HALF.x,0)*zoom])
+	if fill.a>0: draw_colored_polygon(corners,fill)
+	corners.append(corners[0])
+	if edge.a>0: draw_polyline(corners,edge,line,true)
+
+func block(cell: Vector2, height: float, share: float, face: Color, top: Color) -> void:
+	var at: Vector2=iso(cell)
+	var side: Vector2=HALF*share*zoom
+	var up=Vector2(0,-height*zoom)
+	draw_colored_polygon(PackedVector2Array([at+Vector2(-side.x,0),at+Vector2(0,side.y),at+Vector2(0,side.y)+up,at+Vector2(-side.x,0)+up]),face)
+	draw_colored_polygon(PackedVector2Array([at+Vector2(side.x,0),at+Vector2(0,side.y),at+Vector2(0,side.y)+up,at+Vector2(side.x,0)+up]),face.darkened(0.14))
+	draw_colored_polygon(PackedVector2Array([at+Vector2(0,-side.y)+up,at+Vector2(side.x,0)+up,at+Vector2(0,side.y)+up,at+Vector2(-side.x,0)+up]),top)
+
+## A name on a small plate, centred on a point.
+## A name gives way to the names already drawn; the machine under the pointer or picked is named first.
+func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM, gives_way: bool=false) -> void:
+	var font: Font=get_theme_default_font()
+	var size: int=roundi(get_theme_default_font_size()*0.8)
+	var wide: float=font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	var box=Rect2(at-Vector2(wide/2.0+5.0,size*0.7),Vector2(wide+10.0,size*1.35))
+	if gives_way and plates.any(func(other): return other.grow(-1.0).intersects(box)): return
+	plates.append(box)
+	draw_style_box(UiTheme.panel_style(fill,4,Color.TRANSPARENT,1,0),box)
+	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
+
+func station_name(item: Dictionary) -> String:
+	return LayoutTest.shown_name(str(item.get("name",Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+
+func _draw() -> void:
+	if not s.site.has("mask") or get_child_count()==0: return
+	geometry.prepare(columns,rows,s.site.mask)
+	draw_set_transform(iso(Vector2.ZERO),0.0,Vector2.ONE*zoom)
+	draw_mesh(geometry.mesh,null)
+	draw_multiline(geometry.seams,Color("a59e8e"))
+	draw_set_transform(Vector2.ZERO)
+	if underlay_drawing.is_valid(): underlay_drawing.call()
+	FloorArt.draw_floors(self,self,zoom)
+	for region in s.site.get("terrain",[]):
+		for y in int(region.bounds[3]):
+			for x in int(region.bounds[2]): diamond(Vector2(int(region.bounds[0])+x,int(region.bounds[1])+y),Color("8f8a76",0.5))
+	for cell in zones: diamond(cell,Color(ZONE_TINTS[zones[cell]],0.42),ZONE_TINTS[zones[cell]].darkened(0.25),1.0)
+	if layer=="walking" and not walked.is_empty():
+		var most: float=walked.values().max()
+		for cell in walked: diamond(cell,Color("e8743b",0.12+0.68*walked[cell]/most))
+	for index in get_child_count():
+		if get_child(index).text not in ["S","H","A","U"]: continue
+		var size: int=roundi(get_theme_default_font_size()*0.9)
+		draw_string(get_theme_default_font(),iso(Vector2(index%columns,int(index/float(columns))))+Vector2(-size*0.33,size*0.36),get_child(index).text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
+	for door in [receiving_cell(),dispatch_cell()]: diamond(door,Color("f4bb61"),UiTheme.INK)
+	inner_as_floor=true
+	var edges: Array=walls.segments(self)
+	inner_as_floor=false
+	walls.draw(self,iso,zoom,edges,false)
+	for link in items(draft,"links"):
+		var points: Array=link.get("route",[]) if link.get("route",[]).size()>1 else [link.get("from",[]),link.get("to",[])]
+		if points.any(func(point): return not point is Array or point.size()!=2): continue
+		var line=PackedVector2Array(points.map(func(point): return iso(Vector2(cell_vec(point)))))
+		draw_polyline(line,UiTheme.INK,5.0*zoom,true)
+		draw_polyline(line,Color("e8743b"),2.5*zoom,true)
+	draw_items()
+	walls.draw(self,iso,zoom,edges,true)
+	draw_names()
+	if frames.is_empty(): draw_warnings()
+	draw_ghost()
+
+## Machines, people, walls and columns from the back to the front.
+func draw_items() -> void:
+	var order: Array=[]
+	for cell in structure: order.append([float(cell.x+cell.y),structure[cell],cell])
+	for kind in ["stations","workers"]:
+		for index in items(draft,kind).size():
+			var item: Dictionary=draft[kind][index]
+			var moved: bool=picked==[kind,index]
+			var at: Vector2i=corner(item)+(shift if moved else Vector2i.ZERO)
+			if kind=="workers" and not frames.is_empty():
+				var seen: Dictionary=item.duplicate()
+				if index<frames[0].crew.size(): seen.task=frames[int(minute)].crew[index][1]
+				order.append([crew_at(index).x+crew_at(index).y,kind,crew_at(index),seen,false])
+				continue
+			order.append([at.x+at.y+(size_of(item).x+size_of(item).y-2)/2.0,kind,at,item,moved])
+	order.sort_custom(func(a,b): return a[0]<b[0])
+	for entry in order:
+		var cell=entry[2]
+		match entry[1]:
+			"wall": block(cell,34,1.0,WallView.WALL_FACE,WallView.CAP)
+			"column": block(cell,40,0.4,Color("b0a893"),Color("d8d2c2"))
+			"door": diamond(cell,Color("75866b"),UiTheme.INK)
+			"stations":
+				var size: Vector2i=size_of(entry[3])
+				for y in size.y:
+					for x in size.x: diamond(cell+Vector2i(x,y),Color("ffd98a") if entry[4] else Color("d9cbb0"),UiTheme.INK if entry[4] else Color.TRANSPARENT)
+				# The tile where people stand to work the machine.
+				var turn: int=clampi(int(entry[3].get("rotation",0)),0,3)
+				diamond(Model.service_tile(cell,turn,Vector2i(size.y,size.x) if turn%2==1 else size),Color("0f6f66",0.22),Color("0f6f66"),1.5)
+				var corners: Dictionary=SpriteArt.footprint_corners(self,cell,size)
+				MachineArt.draw(self,entry[3],corners.corners,corners.view_size,zoom)
+			"workers":
+				if entry[4]: diamond(cell,Color("ffd98a"),UiTheme.INK)
+				CrewLook.draw_worker(self,iso(cell),zoom,entry[3],null)
+
+func draw_names() -> void:
+	plates.clear()
+	plate(iso(receiving_cell()),L.t("Entry"))
+	plate(iso(dispatch_cell()),L.t("Exit"))
+	var order: Array=range(items(draft,"stations").size())
+	var under: Array=[]
+	for index in get_child_count():
+		if get_child(index).is_hovered(): under=standing(draft,Vector2i(index%columns,int(index/float(columns))))
+	var first=func(index): return ["stations",index] in [picked,under]
+	for index in order.filter(first)+order.filter(func(index): return not first.call(index)):
+		var item: Dictionary=draft.stations[index]
+		var at: Vector2i=corner(item)+(shift if picked==["stations",index] else Vector2i.ZERO)
+		var words: String=station_name(item)
+		if layer=="machines" and notes.has(index): words+=" · "+notes[index]
+		plate(iso(Vector2(at+size_of(item))-Vector2(0.5,0.5)),words,Color("bfe3d8") if not frames.is_empty() and index in frames[int(minute)].busy else UiTheme.CREAM,true)
+	if picked.size()==2 and picked[0]=="workers" and picked[1]<items(draft,"workers").size():
+		plate(iso(corner(draft.workers[picked[1]])+shift)+Vector2(0,14)*zoom,str(draft.workers[picked[1]].get("name","")))
+	if floor_or_wall(marked): diamond(marked,Color("f4bb61",0.35),Color("c9503c"),4.0)
+	for index in get_child_count():
+		var tile: Button=get_child(index)
+		if tile.has_focus(): diamond(Vector2(index%columns,int(index/float(columns))),Color.TRANSPARENT,Color("1a4bd0"),3.5)
+		elif tile.is_hovered(): diamond(Vector2(index%columns,int(index/float(columns))),Color(1,1,1,0.25),UiTheme.INK)
+
+## A mark on what is wrong, with the words where they are short enough to stand on the plan.
+func draw_warnings() -> void:
+	for row in warnings:
+		var at: Vector2=iso(row.cell)-Vector2(0,44)*zoom
+		if row.has("station"): plate(at,row.text,Color("ffd9cc"))
+		else:
+			draw_circle(at,9.0,UiTheme.INK)
+			draw_circle(at,7.5,Color("ffb49a"))
+			draw_string(UiTheme.strong_font(),at+Vector2(-2.5,5),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,14,UiTheme.INK)
+
+func draw_ghost() -> void:
+	if ghost.is_empty(): return
+	var cell: Vector2i=ghost_cell
+	for index in get_child_count():
+		if cell!=NOWHERE: break
+		if get_child(index).is_hovered(): cell=Vector2i(index%columns,int(index/float(columns)))
+	for index in get_child_count():
+		if cell!=NOWHERE: break
+		if get_child(index).has_focus(): cell=Vector2i(index%columns,int(index/float(columns)))
+	if not floor_or_wall(cell): return
+	var size: Vector2i=size_of(ghost)
+	var problem: String=ghost_problem.call(cell)
+	var tint=Color("2e9c90") if problem.is_empty() else Color("c9503c")
+	for y in size.y:
+		for x in size.x: diamond(Vector2(cell+Vector2i(x,y)),Color(tint,0.55),tint.darkened(0.3))
+	if ghost_kind=="workers": CrewLook.draw_worker(self,iso(cell),zoom,ghost,null)
+	else:
+		var turn: int=clampi(int(ghost.get("rotation",0)),0,3)
+		diamond(Model.service_tile(cell,turn,Vector2i(size.y,size.x) if turn%2==1 else size),Color(tint,0.2),tint,1.5)
+		var corners: Dictionary=SpriteArt.footprint_corners(self,cell,size)
+		MachineArt.draw(self,ghost,corners.corners,corners.view_size,zoom)
+	plate(iso(Vector2(cell+size)-Vector2(0.5,0.5))+Vector2(0,12)*zoom,L.t(problem if not problem.is_empty() else "Fits here"),UiTheme.CREAM)
+
+func floor_or_wall(cell: Vector2i) -> bool: return cell.x>=0 and cell.y>=0 and cell.x<columns and cell.y<rows

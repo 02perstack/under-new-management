@@ -41,6 +41,7 @@ static func options(args: PackedStringArray) -> Dictionary:
 ## Replaces the game scene with the host. Closing its window (or the headless process) ends the session.
 static func take_over(game: Node) -> void:
 	game.set_process(false)
+	game.hide() # its last frame would draw a floor it has not got
 	var host=load("res://game/market_host.gd").new()
 	game.get_tree().root.add_child.call_deferred(host)
 	game.queue_free()
@@ -154,7 +155,7 @@ func page() -> String:
 	return Page.html()
 
 ## Names and notes the simulation writes in English, shown in the host's language.
-static func translated(answer: Dictionary) -> Dictionary:
+func translated(answer: Dictionary) -> Dictionary:
 	var copy: Dictionary=answer.duplicate(true)
 	for key in ["reason","save_problem"]:
 		if copy.has(key): copy[key]=L.dynamic(copy[key])

@@ -5,9 +5,12 @@ extends "res://game/ui/desk_page.gd"
 const Crisis=preload("res://game/sim/public_crisis.gd")
 const Recall=preload("res://game/sim/recall_notice.gd")
 const Maintenance=preload("res://game/sim/maintenance.gd")
+const People=preload("res://game/sim/people.gd")
+const Neighbours=preload("res://game/sim/neighbours.gd")
 const Safety=preload("res://game/sim/safety_incidents.gd")
 const DRAFT="Draft: nobody who does this work has reviewed it. Fictional game rules, not legal or professional advice."
 const OUTAGE_MINUTES=60
+const OPINIONS={"friendly":"friendly","watchful":"watchful","upset":"upset"}
 const ANSWER_NAMES={"facts":"Say what the records show","unknown":"Say what is not known and promise an update","claim":"Give a firm assurance","decline":"Decline to answer"}
 const STATE_NAMES={"said":"on the record","open":"waiting to be checked","held":"the records agree","contradicted":"the records say otherwise","due":"the promised update is due","closed":"followed up"}
 
@@ -38,6 +41,7 @@ func open() -> void:
 	if not steps.is_empty(): lines.append("  "+L.t("Each step is read from the records. Time and money do not tick it off."))
 	link(L.t("Records system outage"),show_records)
 	link(L.t("Questions from outside"),show_questions)
+	if model().is_business(): link(L.t("The neighbours"),show_neighbours)
 	desk_links()
 	finish(lines)
 
@@ -126,6 +130,30 @@ func show_questions() -> void:
 	for index in range(said.size()-1,-1,-1): lines.append_array(statement_lines(said[index]))
 	lines.append_array(gate_line())
 	quiet_link(show_questions)
+	desk_links()
+	finish(lines)
+
+## What the people next door have noticed, what follows from it, and the two things the player can do.
+func show_neighbours() -> void:
+	begin("THE NEIGHBOURS","crisis_neighbours")
+	var opinion: String=Neighbours.opinion(model())
+	var lines: Array=[headed(L.f("THE NEIGHBOURS · %s",L.t(OPINIONS[opinion]))),L.t(DRAFT),"",L.t("WHAT THEY HAVE NOTICED IN THE LAST FIVE DAYS")]
+	var rows: Array=Neighbours.noticed(model())
+	if rows.is_empty(): lines.append("  "+L.t("Nothing special. They hear the machines and wonder what you make."))
+	for row in rows: lines.append("  %s %s" % ["+" if row.points>0 else ("−" if row.points<0 else "·"),L.f(row.text,row.values)])
+	lines.append_array(["",L.t("WHAT FOLLOWS")])
+	lines.append("  "+L.f("A new hire costs %s here. %s",[L.money(People.hire_cost(model())),L.t({"friendly":"People speak well of the place, so candidates come by themselves.","watchful":"Friendly neighbours would lower it, upset ones would raise it.","upset":"People warn each other about the place, so you have to search longer."}[opinion])]))
+	lines.append_array(gate_line())
+	lines.append_array(["",L.t("WHAT YOU CAN DO")])
+	var warning: String=Neighbours.warn_issue(model())
+	lines.append("  "+(L.t("Warn them before a loud night: tonight's loads will not count against you.") if warning.is_empty() else L.dynamic(warning)))
+	if warning.is_empty(): link(L.t("Warn them about tonight"),func(): act(Neighbours.warn(model()),show_neighbours))
+	var guide: int=Crisis.clerk(model())
+	var closed: String=Neighbours.visit_issue(model(),guide)
+	lines.append("  "+(L.f("Open the doors for an afternoon: %s, and one person is away from the work for %d minutes.",[L.money(Neighbours.VISIT_COST),Neighbours.VISIT_MINUTES]) if closed.is_empty() else L.dynamic(closed)))
+	if closed.is_empty(): link(L.f("Open afternoon with %s",worker_name(guide)),func(): act(Neighbours.visit(model(),guide),show_neighbours))
+	quiet_link(show_neighbours)
+	link(L.t("Questions from outside"),show_questions)
 	desk_links()
 	finish(lines)
 

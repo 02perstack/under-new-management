@@ -29,9 +29,9 @@ func run() -> void:
 	await process_frame
 	game.open_site_setup()
 	await process_frame
-	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	var opener: Button=panel.find_child("ScenarioCalibration",true,false)
-	var editor=opener.get_parent().get_parent()
+	var editor=opener.find_parent("SiteEditor")
 	opener.pressed.emit()
 	await process_frame
 	var dialog=editor.get_children().filter(func(node): return node is Editor)[0]

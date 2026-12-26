@@ -1,6 +1,6 @@
 # Foundry · industrial finishes
 
-Open the [repeat viewer](index.html) to inspect the maps without running Godot. These are original procedural studies. Colours, dimensions, relief and physical response are artistic assumptions. The wear pattern describes a pre-existing finish. It conveys no gameplay diagnosis.
+Open the repeat viewer to inspect the maps without running Godot. These are original procedural studies. Colours, dimensions, relief and physical response are artistic assumptions. The wear pattern describes a pre-existing finish. It conveys no gameplay diagnosis.
 
 ## Applying one finish
 

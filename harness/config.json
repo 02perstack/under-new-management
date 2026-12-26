@@ -73,6 +73,7 @@
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
+    "career_tests.gd",
     "case_builder_tests.gd",
     "case_calibration_tests.gd",
     "case_pairs_tests.gd",
@@ -94,8 +95,10 @@
     "controller_tests.gd",
     "controls_reset_tests.gd",
     "controls_wave3_tests.gd",
+    "coop_session_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
+    "cost_and_roster_modules_tests.gd",
     "crane_bay_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
@@ -106,6 +109,8 @@
     "curriculum_catalogue_tests.gd",
     "custom_product_tests.gd",
     "customer_account_tests.gd",
+    "daily_management_modules_tests.gd",
+    "data_and_culture_modules_tests.gd",
     "data_modules_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
@@ -174,6 +179,7 @@
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
+    "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
     "inspector_card_tests.gd",
@@ -192,8 +198,10 @@
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
     "lateness_cost_tests.gd",
+    "layout_challenge_tests.gd",
     "layout_preflight_residual_tests.gd",
     "layout_routes_tests.gd",
+    "layout_test_tests.gd",
     "layout_tests.gd",
     "lazy_plans_tests.gd",
     "leadership_cases_tests.gd",
@@ -221,11 +229,13 @@
     "market_late_pay_tests.gd",
     "market_oracle_tests.gd",
     "market_performance_tests.gd",
+    "market_plan_tests.gd",
     "market_round_tests.gd",
     "market_save_tests.gd",
     "market_screen_tests.gd",
     "market_session_tests.gd",
     "market_tests.gd",
+    "market_year_tests.gd",
     "material_lot_tests.gd",
     "material_plan_tests.gd",
     "measured_floor_tests.gd",
@@ -243,6 +253,7 @@
     "module_player_tests.gd",
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
+    "neighbours_tests.gd",
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
@@ -255,6 +266,7 @@
     "packaging_tests.gd",
     "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
+    "panel_frame_tests.gd",
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
@@ -284,6 +296,7 @@
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "practice_journal_tests.gd",
+    "problem_and_skill_modules_tests.gd",
     "problem_report_tests.gd",
     "process_audit_tests.gd",
     "product_tests.gd",
@@ -328,6 +341,7 @@
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
     "revision_reconcile_tests.gd",
+    "risk_and_flow_modules_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_chiefs_tests.gd",
@@ -400,6 +414,7 @@
     "site_market_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "site_plan_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
     "soundscape_trace_tests.gd",
@@ -431,6 +446,7 @@
     "three_shifts_tests.gd",
     "time_control_tests.gd",
     "title_doors_tests.gd",
+    "touch_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
@@ -2127,6 +2143,70 @@
     },
     "crane_bay_tests.gd": {
       "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
+      "count": 1
+    },
+    "daily_management_modules_tests.gd": {
+      "pattern": "PASS: daily management modules \\d+ checks: ACC-5856 ACC-5857 ACC-5858 ACC-5859 ACC-5866 ACC-5867 ACC-5868",
+      "count": 1
+    },
+    "panel_frame_tests.gd": {
+      "pattern": "PASS: panel frame, \\d+ checks",
+      "count": 1
+    },
+    "neighbours_tests.gd": {
+      "pattern": "PASS: neighbours \\d+ checks",
+      "count": 1
+    },
+    "touch_tests.gd": {
+      "pattern": "PASS: touch \\d+ checks",
+      "count": 1
+    },
+    "career_tests.gd": {
+      "pattern": "PASS: career \\d+ checks",
+      "count": 1
+    },
+    "coop_session_tests.gd": {
+      "pattern": "PASS: shared factory \\d+ checks",
+      "count": 1
+    },
+    "market_plan_tests.gd": {
+      "pattern": "PASS: market plan",
+      "count": 1
+    },
+    "market_year_tests.gd": {
+      "pattern": "PASS: ACC-5845 ACC-5846 market year \\d+ checks",
+      "count": 1
+    },
+    "site_plan_tests.gd": {
+      "pattern": "PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan [0-9]+ checks",
+      "count": 1
+    },
+    "layout_test_tests.gd": {
+      "pattern": "PASS: ACC-5849 ACC-5850 ACC-5851 layout test [0-9]+ checks",
+      "count": 1
+    },
+    "layout_challenge_tests.gd": {
+      "pattern": "PASS: ACC-5854 ACC-5855 layout challenges [0-9]+ checks",
+      "count": 1
+    },
+    "problem_and_skill_modules_tests.gd": {
+      "pattern": "PASS: problem and skill modules \\d+ checks: ACC-5869 ACC-5870 ACC-5871",
+      "count": 1
+    },
+    "cost_and_roster_modules_tests.gd": {
+      "pattern": "PASS: cost and roster modules \\d+ checks: ACC-5872 ACC-5873 ACC-5874",
+      "count": 1
+    },
+    "improvement_modules_tests.gd": {
+      "pattern": "PASS: improvement modules \\d+ checks: ACC-5875 ACC-5876",
+      "count": 1
+    },
+    "data_and_culture_modules_tests.gd": {
+      "pattern": "PASS: data and culture modules \\d+ checks: ACC-5877 ACC-5878",
+      "count": 1
+    },
+    "risk_and_flow_modules_tests.gd": {
+      "pattern": "PASS: risk and flow modules \\d+ checks: ACC-5879 ACC-5880 ACC-5881",
       "count": 1
     }
   }

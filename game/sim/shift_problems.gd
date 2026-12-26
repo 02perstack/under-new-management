@@ -111,7 +111,7 @@ static func draw(model, kind: String, pick: Callable) -> Dictionary:
 		"rush":
 			if not model.s.has("finance") or model.s.business.has("booked_bid"): return {}
 			var customer: Dictionary=model.BID_CUSTOMERS[pick.call("customer",model.BID_CUSTOMERS.size())]
-			return {"kind":kind,"name":customer.name,"due":RUSH_DUE[difficulty(model)],"price":(820+int(model.s.business.sector)*180)*RUSH_PERCENT/100,"credit":RUSH_CREDIT,"from":0,"minutes":RUSH_MINUTES}
+			return {"kind":kind,"name":customer.name,"due":RUSH_DUE[difficulty(model)],"price":model.Catalog.unit_price(model.s,int(model.s.business.sector))*RUSH_PERCENT/100,"credit":RUSH_CREDIT,"from":0,"minutes":RUSH_MINUTES}
 	return {}
 
 ## The problem announced for the coming shift; {} while a shift runs, and for a finale or a replayed chapter, which have their own.

@@ -18,6 +18,8 @@ const NameAfter=preload("res://game/sim/name_after_cases.gd")
 const ScenarioStarsUi=preload("res://game/ui/scenario_stars_ui.gd")
 const ScreenArt=preload("res://game/render/screen_art.gd")
 const SiteEditor=preload("res://game/planner/site_editor.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const LayoutStart=preload("res://game/planner/layout_start_dialog.gd")
 const Session=preload("res://game/sim/workshop_session.gd")
 
 var main
@@ -322,6 +324,7 @@ func casual_source(challenge: String) -> Dictionary:
 
 func casual_contract_minutes(offer: Dictionary) -> int:
 	if offer.has("minutes"): return int(offer.minutes)
+	if PACK_MINUTES.has(offer.name): return PACK_MINUTES[offer.name]
 	if offer.name=="Pump frame" and main.model.s.workplace.name=="Casual Factory": return 115
 	return (36 if offer.operation_minutes.size()==2 else 65) if main.model.s.workplace.name.ends_with("/ Express Orders") else 100
 
@@ -372,6 +375,7 @@ func opportunity_board(challenge: String) -> Array:
 		heavy.price=2980
 		heavy.minutes=112 if main.model.s.workplace.name.ends_with("/ Express Orders") else 165
 		offers.append(heavy)
+	if challenge=="Lean Start" and not main.model.s.jobs.any(func(job): return job.name==BIG_ORDER.name): offers.append(offers[1].merged(BIG_ORDER,true))
 	if reliable_run():
 		var priority: Dictionary=offers[0].duplicate(true)
 		priority.name="Priority brackets"
@@ -379,6 +383,27 @@ func opportunity_board(challenge: String) -> Array:
 		priority.minutes=42
 		offers.append(priority)
 	return offers
+
+## G-157: promises short enough that the line clearance decides which order to take while the filling line stands.
+const PACK_MINUTES={"Breakfast pouch batch":60,"Family pouch batch":75,"Pre-filled pouches":52}
+
+## The stop of the filling line that is still to come or going on; "" without one.
+func clearance_note() -> String:
+	for station in main.model.s.stations:
+		for stop in station.get("outages",[]):
+			if int(stop[1])>int(main.model.s.minute):
+				return L.f("%s stops for line clearance from minute %d to %d. It is minute %d now.",[L.dynamic(main.model.station_name(station)),int(stop[0]),int(stop[1]),int(main.model.s.minute)])
+	return ""
+
+## G-153: the best paid offer of Lean Start. Its material takes nearly all the cash there is, and its customer pays much later.
+const BIG_ORDER={"name":"Conveyor guard set","material":2,"units":5,"operation_minutes":[16,20,8],"price":2600,"minutes":150,"term":300}
+
+## What accepting an offer does to the cash: the material it needs now, what is left, and when the customer pays.
+func cash_effect(offer: Dictionary) -> String:
+	var supply: Dictionary=main.model.s.supply
+	var short: bool=supply.stock[offer.material]<offer.units and not supply.incoming.any(func(delivery): return delivery.kind==offer.material)
+	var cost: int=main.model.material_quote(offer.material,main.model.supplier_for(offer.material)) if short else 0
+	return L.f("Material now: %s. Cash left: %s. The customer pays %s after delivery.",[L.money(cost),L.money(int(main.model.s.cash)-cost),L.duration(int(offer.get("term",Model.PAYMENT_TERM)))])
 
 func reliable_run() -> bool:
 	var finished: Array=main.model.s.jobs.filter(func(job): return job.finished>=0)
@@ -488,10 +513,49 @@ func build_floor() -> void:
 func open_staff() -> void:
 	main.hud_panels.open_people()
 
+## G-165: the decision a district opens with. Not now closes the window; Run asks again.
+func ask_district() -> void:
+	main.running=false
+	var circuit=Model.IndustryCampaign
+	var dialog=ConfirmationDialog.new()
+	dialog.name="DistrictDecision"
+	dialog.title=L.t("Decide before the shift starts")
+	dialog.get_ok_button().hide()
+	dialog.cancel_button_text=L.t("Not now")
+	var body=VBoxContainer.new()
+	body.add_theme_constant_override("separation",10)
+	dialog.add_child(body)
+	var question=Label.new()
+	question.text=L.t(circuit.CHOICES[int(main.model.s.industry_circuit.stage)].question)
+	question.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	question.custom_minimum_size.x=560
+	body.add_child(question)
+	for answer in circuit.answers(main.model):
+		var button=Button.new()
+		button.name=answer.id
+		button.text="%s · %s\n%s" % [L.t(answer.name),L.money(int(answer.cost)),L.t(answer.effect)]
+		button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size=Vector2(560,56)
+		button.disabled=main.model.s.cash<int(answer.cost)
+		button.pressed.connect(func():
+			var error: String=circuit.decide(main.model,answer.id)
+			dialog.queue_free()
+			if not error.is_empty(): main.refuse(error)
+			else:
+				main.save_game(3)
+				main.refresh()
+				main.set_status(L.f("Decided: %s. Press Run to start the shift.",[L.t(answer.name)])))
+		body.add_child(button)
+	preload("res://game/ui/dialog_fit.gd").present(main,dialog,Vector2i(620,0))
+	body.get_child(1).grab_focus()
+
+
 func open_casual_orders() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Casual Factory"
+	var name: String=main.model.s.workplace.name
+	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
+	dialog.title=L.f("Casual Factory: %s",[L.t(challenge)])
 	dialog.ok_button_text=L.t("Accept order")
 	dialog.cancel_button_text=L.t("Not now")
 	dialog.get_ok_button().theme_type_variation="AccentButton"
@@ -569,8 +633,6 @@ func open_casual_orders() -> void:
 	more_button.toggled.connect(func(on): more.visible=on)
 	# The details make the dialog taller; centring it again keeps its buttons on the screen.
 	dialog.size_changed.connect(dialog.move_to_center)
-	var name: String=main.model.s.workplace.name
-	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
 	var offers: Array=opportunity_board(challenge)
 	var shipped=int(main.model.s.completed)
 	var picker=OptionButton.new()
@@ -579,6 +641,7 @@ func open_casual_orders() -> void:
 	for index in offers.size():
 		picker.add_item(L.t(offers[index].name)+"   /   "+L.money(int(offers[index].price)))
 	picker.set_item_disabled(2,main.model.s.completed==0)
+	if challenge=="Lean Start" and shipped==0: picker.select(maxi(0,offers.find_custom(func(offer): return offer.name==BIG_ORDER.name))) # the tempting one first
 	# G-150: after the first delivery every offer is a card, so the better jobs are not behind "More details".
 	var cards=GridContainer.new()
 	cards.name="OfferCards"
@@ -599,8 +662,10 @@ func open_casual_orders() -> void:
 		card.pressed.connect(func():
 			picker.select(index)
 			picker.item_selected.emit(index))
+		card.disabled=picker.is_item_disabled(index)
+		if challenge=="Lean Start": card.text+="\n"+cash_effect(offers[index])
 		cards.add_child(card)
-	cards.visible=shipped>0
+	cards.visible=shipped>0 or challenge in ["Lean Start","Packaging Changeover"] # G-153: there the choice between the offers is the challenge
 	body.add_child(cards)
 	body.move_child(cards,headline.get_index())
 	body.add_child(picker)
@@ -677,7 +742,7 @@ func open_casual_orders() -> void:
 	outcome_row.move_child(replay,-1)
 	body.add_child(upgrade_row)
 	for control in [picker,details,route,upgrade_row]: control.reparent(more)
-	if shipped>0: picker.hide() # the cards choose; the list stays as what they set
+	if cards.visible: picker.hide() # the cards choose; the list stays as what they set
 	# G-150: the upgrade that the goal asks for is in sight until it is bought.
 	if shipped>0 and challenge=="First Workshop" and not main.model.s.stations.any(func(station): return main.model.station_level(station)>=2): upgrade_row.reparent(body)
 	feedback.hide()
@@ -713,6 +778,7 @@ func open_casual_orders() -> void:
 			if job.finished>=0 and job.finished<=job.due: distinct[job.name]=true
 		track.value=distinct.size()
 		next.text=L.t(casual_goal(challenge))
+		if clearance_note()!="": next.text+="\n"+clearance_note()
 	else:
 		var target=1 if shipped==0 else (3 if shipped<3 else 8)
 		track.max_value=target
@@ -839,8 +905,11 @@ func open_casual_orders() -> void:
 		offer.erase("package")
 		offer.due=main.model.s.minute+casual_contract_minutes(offer)
 		offer.erase("minutes")
+		var term: int=offer.get("term",0)
+		offer.erase("term")
 		var error: String=ScenarioIo.add_order(main.model,offer,0,-1,offer.due)
 		if error.is_empty():
+			if term>0: main.model.s.jobs.back().payment_term=term
 			if main.model.s.supply.stock[offer.material]<offer.units and not main.model.s.supply.incoming.any(func(delivery): return delivery.kind==offer.material):
 				main.model.buy_material(offer.material)
 			main.tracked_order=main.model.s.jobs.size()-1
@@ -865,8 +934,8 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	main.business_panel.hide()
 	main.refresh()
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Sandbox site setup" if site_setup else "Import workplace scenario"
-	dialog.ok_button_text="Start scenario"
+	dialog.title="Site designer" if site_setup else "Import workplace scenario"
+	dialog.ok_button_text="Try it now" if site_setup else "Start scenario"
 	dialog.set_meta("discards",main.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
@@ -875,27 +944,34 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var scroller=ScrollContainer.new()
 	scroller.name="ScenarioSetupScroll"
 	scroller.follow_focus=true
-	scroller.custom_minimum_size=Vector2(1030,605 if site_setup else 430)
+	scroller.custom_minimum_size=Vector2(clampf(main.ui.size.x-90.0,1030.0,1260.0),640) if site_setup else Vector2(1030,430)
 	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(scroller)
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroller.add_child(content)
-	var explanation=Label.new()
-	explanation.text="Set up the factory below. Starting replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
-	content.add_child(explanation)
+	if site_setup: dialog.get_ok_button().tooltip_text="Trying it replaces the unsaved shift."
+	else:
+		var explanation=Label.new()
+		explanation.text="Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
+		content.add_child(explanation)
 	var input=TextEdit.new()
 	input.name="ScenarioJSON"
 	input.text=scenario_io.template()
 	var editor: Control
+	var start_plan: String=""
 	if site_setup:
 		var draft: Dictionary=JSON.parse_string(input.text)
 		draft.name="Custom workshop"
 		draft.site={"width":12,"height":10,"receiving":[0,5],"dispatch":[11,8],"mask":["............","............","............","............","............","............","............","............","............","............"]}
-		input.text=JSON.stringify(draft,"\t")
+		start_plan=JSON.stringify(draft,"\t")
+		var kept: String=LayoutTest.kept()
+		input.text=kept if not kept.is_empty() else start_plan
 		editor=SiteEditor.new()
 		content.add_child(editor)
 		editor.setup(input)
+		editor.custom_minimum_size.y=scroller.custom_minimum_size.y # one page; the picture comes below it
+		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"
 		raw.text="Edit scenario JSON"
@@ -903,7 +979,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			input.visible=show
 			if show: scroller.ensure_control_visible.call_deferred(input)
 		)
-		content.add_child(raw)
+		editor.pages["More"].add_child(raw)
 		input.hide()
 	input.custom_minimum_size=Vector2(660,230 if site_setup else 350)
 	content.add_child(input)
@@ -911,11 +987,12 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var error=Label.new()
 	error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	main.session_panels.format_work_dialog(dialog,body,error)
+	if site_setup: error.custom_minimum_size.y=0
 	body.add_child(error)
 	var files=HBoxContainer.new()
 	body.add_child(files)
 	var browse=Button.new()
-	browse.text="Open scenario JSON…"
+	browse.text="Open a plan…" if site_setup else "Open scenario JSON…"
 	browse.pressed.connect(func(): Exchange.open_json(dialog,scenario_io.MAX_TEXT,func(result: Dictionary):
 		if result.has("error"):
 			error.text=result.error
@@ -926,13 +1003,13 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			if not checked.is_empty():
 				error.text=checked
 				return
-		input.text=result.text
-		if is_instance_valid(editor): editor.draw_grid()
+		if is_instance_valid(editor): editor.open_plan(result.text)
+		else: input.text=result.text
 		error.text=""
 	))
 	files.add_child(browse)
 	var save=Button.new()
-	save.text="Save scenario JSON…"
+	save.text="Save the plan…" if site_setup else "Save scenario JSON…"
 	save.pressed.connect(func():
 		var parsed: Dictionary=scenario_io.parse(input.text)
 		var unfinished: String=scenario_io.draft_problem(input.text) # T-113: a design that does not start yet is still saved
@@ -944,6 +1021,16 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		)
 	)
 	files.add_child(save)
+	if site_setup:
+		var fresh=Button.new()
+		fresh.name="NewPlan"
+		fresh.text="New plan"
+		fresh.tooltip_text="Choose a floor to start from, or a challenge."
+		fresh.pressed.connect(func():
+			var start=LayoutStart.new(editor,start_plan)
+			dialog.add_child(start)
+			start.popup_centered())
+		files.add_child(fresh)
 	files.add_theme_constant_override("separation",12)
 	var opener=main.get_viewport().gui_get_focus_owner()
 	var close=func():
@@ -956,6 +1043,9 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		if not message.is_empty():
 			error.text=message
 			return
+		if site_setup:
+			LayoutTest.keep(input.text)
+			main.set_status(L.t("This is your plan. To change it, open the menu and choose “Back to my plan”."))
 		dialog.hide()
 		dialog.queue_free()
 	)

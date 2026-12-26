@@ -26,6 +26,10 @@ func every_machine_has_art() -> void:
 		check(top_is_attached(MachineArt.texture(str(machine.id)).get_image()),"%s (%s): the warning tower stands on the machine" % [machine.name,machine.id])
 	for kind in Model.TYPES.size():
 		check(not MachineArt.machine_id({"kind":kind}).is_empty(),"stage %s has default art" % Model.TYPES[kind])
+	# G-157: the food, moulding and test shops do not look like the metal shop.
+	for name in MachineArt.LOOKS:
+		var look: String=MachineArt.machine_id({"kind":0,"name":name})
+		check(MachineArt.meta().machines.has(look) and look!=MachineArt.machine_id({"kind":0}),"%s has a picture of its own" % name)
 	check(MachineArt.machine_id({"kind":0,"name":"Fibre laser cutter"})==Catalogue.machines(0).filter(func(m): return m.name=="Fibre laser cutter")[0].id,"named stations use their own catalogue art")
 
 ## #62: follows solid pixels down from the highest one; a tower in mid-air is a small island.

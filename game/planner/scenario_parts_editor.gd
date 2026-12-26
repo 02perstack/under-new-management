@@ -476,7 +476,7 @@ func refresh_fit() -> void:
 		if kind not in sequence: continue
 		var supported=stations.any(func(machine):
 			return machine is Dictionary and machine.get("kind")==kind and fits(machine,workpiece))
-		if not supported: missing.append(Scenario.Model.TYPES[kind])
+		if not supported: missing.append(L.t(Scenario.Model.TYPES[kind]))
 	fit_note.text="A machine can fit each operation." if missing.is_empty() else L.f("No machine fits this workpiece for %s.",[", ".join(missing)])
 
 func fits(machine: Dictionary, workpiece: Dictionary) -> bool:

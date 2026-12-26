@@ -8,7 +8,7 @@ This page describes what the code on `main` does. It is not legal advice, and no
 
 - The game has no accounts, no analytics and no telemetry. It does not send data to the project or to anyone else.
 - It stores files on your own computer (or in your browser's storage for the web build).
-- Three optional teaching features can move data to other people: the learning platform package, the class market and the class save host. All are off unless someone sets them up, and all are described below.
+- Four optional features can move data to other people: the learning platform package, the class market, the class save host and playing together on your own network. All are off unless someone sets them up, and all are described below.
 
 ## What the game stores locally
 
@@ -29,6 +29,7 @@ On Windows these live in Godot's user data folder (`user://`). In the browser th
 | The moment you mark under "Try a different decision", with what you wrote there, and observations you enter for the calibration report | `user://decision_moment.json`, `user://calibration.json` |
 | Market against computer rivals: the saved market and its backup | `user://market` |
 | Class market session (instructor only) | `user://market_session` |
+| A factory you share with other players: the save and their codes (the host only) | `user://shared_factory` (older ones: `shared_factory-*`) |
 | Class save host: learner codes and each learner's latest save (provider only) | the host's `folder`, default `user://class_saves` |
 | The last comparison report you exported | `user://factory_comparison.html`, `.json` and `.csv` |
 | Log | `user://logs/godot.log` |
@@ -41,6 +42,7 @@ The learner record is a private local file. It keeps a random id and the name yo
 - **Problem report:** saved to a file and never sent (the game says "Nothing was sent"). It holds the build version, whether the save loads, the full save and the last 200 log lines with your home folder name removed. Read it before you send it to anyone.
 - **SCORM package:** when a case runs inside a learning platform, the page sends the platform three things: score, pass or fail, and completion (`cmi.core.score.*`, `cmi.core.lesson_status`; `harness/scorm_bridge.js`). The platform decides what else it records about the learner. The game sends no name.
 - **Class market:** only if an instructor starts the host. Students open a page in a browser on the instructor's network. Team decisions go to the host over plain HTTP, so anyone on that network could read the join codes. No student names are collected or stored. The session folder holds the join codes, so treat it like a password list. See [CLASSROOM.md](CLASSROOM.md).
+- **Playing together:** only after you press Start on its page. The other players open a page in a browser on your network and see the factory, the names of its made-up crew and which player did what, by number. No names of players are asked for or stored. Plain HTTP, so anyone on that network could read the codes. See [PLAY_TOGETHER.md](PLAY_TOGETHER.md).
 - **Class save host:** only if a training provider starts it. A learner uploads a portable save with a learner code; it is kept in the host's folder until the provider deletes it. Codes only, no names. Plain HTTP unless the provider puts HTTPS in front. See [SELF_HOSTING.md](SELF_HOSTING.md).
 
 ## Gaps

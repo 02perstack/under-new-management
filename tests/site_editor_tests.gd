@@ -35,7 +35,7 @@ func verify() -> void:
 	await process_frame
 	editor.open_equipment_editor("links")
 	dialog=editor.get_children().filter(func(node): return node is ConfirmationDialog)[0]
-	fields=dialog.get_child(0).get_child(1)
+	fields=dialog.get_child(0).get_child(0).get_child(1)
 	fields.get_child(3).value=5
 	fields.get_child(5).value=8
 	fields.get_child(7).value=3
@@ -77,7 +77,7 @@ func verify() -> void:
 	await process_frame
 	editor.open_equipment_editor("links")
 	dialog=editor.get_children().filter(func(node): return node is ConfirmationDialog)[0]
-	body=dialog.get_child(0)
+	body=dialog.get_child(0).get_child(0)
 	var preview=body.get_child(2)
 	var tiles=preview.get_child(1).get_child(0)
 	var buttons=preview.get_child(2)
@@ -85,7 +85,7 @@ func verify() -> void:
 	tiles.get_child(2+3*12).pressed.emit()
 	dialog.confirmed.emit()
 	assert(not JSON.parse_string(source.text).links[0].has("route"))
-	assert(dialog.get_child(0).get_child(-1).text.contains("different endpoints"))
+	assert(body.get_child(-1).text.contains("different endpoints"))
 	tiles.get_child(4+3*12).pressed.emit()
 	assert(tiles.get_child(4+3*12).text=="·")
 	for x in range(3,9): tiles.get_child(x+3*12).pressed.emit()
@@ -231,7 +231,7 @@ func verify() -> void:
 	traffic=editor.get_children().filter(func(node): return node is AcceptDialog and node.title=="Factory traffic study")[0]
 	view=traffic.get_child(0)
 	assert(view.get_child(6).text.contains("Blocked aisle tiles -1"))
-	assert(view.get_child(6).text.contains("2h 0m horizon"))
+	assert(view.get_child(6).text.contains("2h horizon"))
 	view.get_child(5).get_child(2).pressed.emit()
 	assert(not view.get_child(6).text.contains("Change vs reference"))
 	traffic.confirmed.emit()

@@ -142,7 +142,7 @@ func placement() -> void:
 	game.hover=find_free(game,"s00")
 	game.update_placement()
 	text=game.build_hint.text
-	check(text=="Bloqueado: No hay suficiente dinero para este cambio. Espere los cobros de clientes o elija una opción más barata.","cash block is Spanish: "+text)
+	check(text=="Bloqueado: No hay suficiente dinero para este cambio. Espera los cobros de clientes o elige una opción más barata.","cash block is Spanish: "+text)
 	game.cancel_tool()
 	# Catalogue detail effect line in Spanish.
 	game.model.s.cash=60000

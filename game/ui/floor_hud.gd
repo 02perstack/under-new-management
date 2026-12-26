@@ -188,6 +188,8 @@ var chips: Array[PanelContainer]=[]
 var rail: Array[Button]=[]
 var overlay_box: PanelContainer
 var tool_height: float=0.0
+## The buttons the last layout gave a place in the Build bar; the simple mode leaves some out.
+var bar_tools: Array=[]
 var strip_under: float=72.0  ## #68: the first free row under the top strip
 var overlay_chips: Array[Button]=[]
 var walls_box: PanelContainer
@@ -541,6 +543,10 @@ func open_lens_menu() -> void:
 func dock_panels() -> Array[Control]:
 	return [host.report_panel,host.business_panel,host.inventory_panel,host.people_panel,host.help_panel,host.save_panel,host.product_panel,host.experiment_panel,host.debrief_board]
 
+## #62: a new language, price or text size can need a taller row than the last layout measured.
+func fit_tools() -> void:
+	if host.build_mode and bar_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
+
 func desk_open() -> bool:
 	return dock_panels().any(func(panel: Control) -> bool: return panel!=null and panel.visible)
 
@@ -737,6 +743,7 @@ func build_map_and_status() -> void:
 	catalogue_button=host.button_at(L.t("Catalogue…"),Rect2(0,0,10,10),func(): host.open_build_catalogue())
 	catalogue_button.theme_type_variation="AccentButton"
 	host.build_tools.append(catalogue_button)
+	for tool in host.build_tools: tool.resized.connect(fit_tools,CONNECT_DEFERRED) # a wrapped name grows its button a frame later
 	shelf=BuildShelf.new()
 	host.ui.add_child(shelf)
 	shelf.setup(host)
@@ -1269,16 +1276,17 @@ func layout(is_compact: bool, extra: int) -> void:
 	# #43: the tool grid wraps before the camera buttons and mini-map.
 	var per_row: int=clampi(int((camera_box.position.x-left)/(tool_size.x+8)),3,5)
 	# #62: a long name or price wraps to a second line, so the rows are as tall as the tallest tool.
+	bar_tools=SimpleMode.build_tools(host)
 	for tool in host.build_tools:
 		tool.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		tool.add_theme_font_size_override("font_size",body)
 		tool.size=tool_size
 		tool_size.y=maxf(tool_size.y,tool.size.y)
 	tool_height=tool_size.y
-	var tools_top: float=status_top-10-ceili(float(host.build_tools.size())/per_row)*(tool_size.y+8)
-	for index in host.build_tools.size():
-		var tool: Button=host.build_tools[index]
-		if index<8:
+	var tools_top: float=status_top-10-ceili(float(bar_tools.size())/per_row)*(tool_size.y+8)
+	for index in bar_tools.size():
+		var tool: Button=bar_tools[index]
+		if host.build_tools.find(tool)<8:
 			tool.expand_icon=true
 			for state in ["normal","hover","pressed","focus","hover_pressed"]:
 				tool.add_theme_color_override("icon_"+state+"_color",Color.WHITE)
@@ -1290,7 +1298,7 @@ func layout(is_compact: bool, extra: int) -> void:
 		var column: int=index%per_row
 		place(tool,Rect2(left+column*(tool_size.x+8),tools_top+row*(tool_size.y+8),tool_size.x,tool_size.y),body)
 	# Rotate takes a free cell of the grid; a full grid puts it at the right end of the hint row.
-	var count: int=host.build_tools.size()
+	var count: int=bar_tools.size()
 	var grid_width: float=per_row*(tool_size.x+8)-8
 	var spare: bool=count%per_row!=0
 	var cell_width: float=maxf(150.0,body*7.0) if compact else 150.0
@@ -1806,11 +1814,12 @@ func sync() -> void:
 	host.event_label.visible=false
 	host.mission.visible=false
 	sync_goals()
+	if host.build_mode and bar_tools!=SimpleMode.build_tools(host): layout(compact,text_extra) # another order needs other machines
 	catalogue_button.visible=host.build_mode
 	# #43: moving a machine from its card also gets on-screen Rotate and Cancel.
 	var card_move: bool=host.moving and not host.build_mode
 	rotate_button.visible=host.build_mode or host.moving
-	rooms_button.visible=host.build_mode
+	rooms_button.visible=host.build_mode and not SimpleMode.enabled(host)
 	if not host.build_mode or host.build_kind>=0 or host.moving: shelf.rooms_open=false
 	if not host.build_mode or shelf.rooms_open: shelf.family=-1
 	var painting: bool=not host.placement_tool.painted.is_empty()
@@ -1823,10 +1832,9 @@ func sync() -> void:
 	if placing: shelf.hide()
 	host.build_hint.position=hint_home+Vector2(0,tools_depth if placing else 0.0)
 	rooms_button.position=rooms_home+Vector2(0,tools_depth if placing else 0.0)
-	for tool in host.build_tools: tool.visible=host.build_mode and not placing
+	for tool in host.build_tools: tool.visible=host.build_mode and not placing and tool in bar_tools
 	if placing: rooms_button.visible=painting
-	# A new language or price can need a taller row than the last layout measured.
-	if host.build_mode and host.build_tools.any(func(tool): return tool.size.y>tool_height+0.5): layout(compact,text_extra)
+	fit_tools()
 	rotate_button.position=Vector2(1410.0-rotate_slot.size.x+host.extra_width,camera_box.position.y-rotate_slot.size.y-8) if card_move or placing else rotate_slot.position
 	cancel_move_button.text=L.t("Cancel placement" if placing and not host.moving and host.site_moving<0 else "Cancel move")
 	cancel_move_button.visible=card_move or placing

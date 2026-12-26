@@ -11,6 +11,7 @@ const UiTheme=preload("res://game/ui/ui_theme.gd")
 const TARGET=44
 const ROW_TEXT=360 # widest row text before it wraps
 const HEAD=120 # narrowest column under a long heading, which wraps
+const PICKER=300 # widest list of answers; a longer answer wraps
 const GAP=12
 const FEW=3 # reasons for right answers that are shown at once
 
@@ -173,6 +174,7 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 	var name_text: String="cell_%s_%s" % [row,col_id]
 	var current=state.cells.get(Reg.key(row,col_id),null)
 	var control: Control
+	var wide: int=0
 	match str(col.kind):
 		"computed":
 			var label:=Label.new()
@@ -197,6 +199,10 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 				picker.add_item(o.text)
 				picker.set_item_metadata(picker.item_count-1,o.value)
 				if current!=null and str(current)==str(o.value): picker.select(picker.item_count-1)
+			# The chosen answer wraps, so one long answer does not push the next column off a small window.
+			picker.fit_to_longest_item=false
+			picker.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			wide=mini(PICKER,60+9*options.reduce(func(most,o): return maxi(most,str(o.text).length()),1))
 			picker.item_selected.connect(func(index: int): enter(row,col_id,picker.get_item_metadata(index)))
 			control=picker
 		"number":
@@ -213,7 +219,7 @@ func cell_control(row: String, col: Dictionary, row_text: String) -> Control:
 			box.text_changed.connect(func(text: String): enter(row,col_id,text))
 			control=box
 	control.name=name_text
-	control.custom_minimum_size=Vector2(int(col.get("width",96)),TARGET)
+	control.custom_minimum_size=Vector2(maxi(int(col.get("width",96)),wide),TARGET)
 	control.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	control.size_flags_vertical=Control.SIZE_SHRINK_CENTER
 	control.tooltip_text="%s: %s" % [row_text,tx(col.label)]

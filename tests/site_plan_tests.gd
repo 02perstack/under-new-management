@@ -1,0 +1,201 @@
+extends "res://tests/test_case.gd"
+
+## T-110, T-111, ACC-5847, ACC-5848: the site designer shows the plan as the floor, and what you pick beside it.
+const Editor=preload("res://game/planner/site_editor.gd")
+const Localization=preload("res://game/ui/localization.gd")
+const Scenario=preload("res://game/sim/scenario_io.gd")
+
+var editor: Editor
+var source: TextEdit
+
+func plan() -> Dictionary: return JSON.parse_string(source.text)
+
+func press_tile(cell: Vector2i) -> void: editor.grid.tile_at(cell).pressed.emit()
+
+## A real mouse, through the window: down on one tile, over the others, up on the last.
+func drag(cells: Array, lift: float=0.0) -> void:
+	for index in cells.size():
+		var at: Vector2=editor.grid.get_global_transform_with_canvas()*(editor.grid.iso(Vector2(cells[index]))-Vector2(0,lift)*editor.grid.zoom)
+		var move=InputEventMouseMotion.new()
+		move.position=at
+		move.global_position=at
+		move.button_mask=MOUSE_BUTTON_MASK_LEFT if index>0 else 0
+		root.push_input(move)
+		if index==0: click(at,true)
+		if index==cells.size()-1: click(at,false)
+	await process_frame
+
+func click(at: Vector2, down: bool) -> void:
+	var event=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.position=at
+	event.global_position=at
+	event.pressed=down
+	root.push_input(event)
+
+func machines() -> void:
+	check(editor.grid.get_child_count()==120,"One button for each tile.")
+	await drag([Vector2i(2,2)])
+	check(editor.grid.picked==["stations",0] and editor.details.get_child(0).text=="Cutting","A click picks the machine and names it.")
+	await drag([Vector2i(2,2)],25.0)
+	check(editor.grid.picked==["stations",0],"A click on the picture above its tile picks it too.")
+	await drag([Vector2i(8,2)])
+	check(editor.details.get_child(1).text.contains("14 min") and editor.details.get_child(1).text.contains("steps from Cutting"),"Its minutes and its walk stand beside the plan: "+editor.details.get_child(1).text)
+	var steps: int=editor.undo_drafts.size()
+	await drag([Vector2i(8,2),Vector2i(7,3),Vector2i(6,4)])
+	check(plan().stations[1].x==6 and plan().stations[1].y==4 and editor.undo_drafts.size()==steps+1,"A drag moves it, in one step to undo.")
+	var before: String=source.text
+	await drag([Vector2i(6,4),Vector2i(2,2)])
+	check(source.text==before and editor.feedback.text.contains("already stands"),"It cannot be dropped on another machine.")
+	await drag([Vector2i(6,4),Vector2i(0,5)])
+	check(source.text==before and editor.feedback.text.contains("entry"),"Nor on the entry.")
+	editor.details.find_child("TurnPicked",true,false).grab_focus()
+	editor.details.find_child("TurnPicked",true,false).pressed.emit()
+	check(plan().stations[1].rotation==1,"Turn turns it.")
+	check(root.gui_get_focus_owner()==editor.details.find_child("TurnPicked",true,false),"The keyboard stays on Turn.")
+	editor.details.find_child("MovePicked",true,false).pressed.emit()
+	press_tile(Vector2i(8,3))
+	check(plan().stations[1].x==8 and plan().stations[1].y==3,"Move and a tile do the same without a mouse.")
+	editor.use_tool("machine:m01")
+	press_tile(Vector2i(5,5))
+	check(plan().stations.size()==4 and plan().stations[3].kind==0 and editor.grid.picked==["stations",3],"A new machine stands where you clicked and is picked.")
+	check(Scenario.parse(source.text).has("model"),"The plan still starts.")
+	editor.details.find_child("RemovePicked",true,false).pressed.emit()
+	check(plan().stations.size()==3 and editor.grid.picked.is_empty(),"Remove takes it away.")
+
+func people() -> void:
+	editor.show_group("People")
+	press_tile(Vector2i(1,8))
+	check(editor.details.get_child(0).text=="Mara","A person is picked by the tile they stand on.")
+	editor.details.find_child("Skill0",true,false).button_pressed=false
+	check(plan().workers[0].skills.size()==1 and editor.feedback.text.contains("at least one skill"),"The last skill stays.")
+	editor.details.find_child("Skill2",true,false).button_pressed=true
+	check(plan().workers[0].skills.map(func(skill): return int(skill))==[0,2],"A tick adds a skill.")
+	editor.details.find_child("Wage",true,false).value=35
+	check(int(plan().workers[0].hourly_wage)==35,"The pay changes.")
+	editor.use_tool("person")
+	press_tile(Vector2i(6,8))
+	var names: Array=plan().workers.map(func(worker): return worker.name)
+	check(names.size()==5 and names.count(names[4])==1 and Scenario.parse(source.text).has("model"),"A new person has a name of their own and the plan starts.")
+
+func painting() -> void:
+	editor.grid.picked=["stations",0]
+	editor.show_group("Building")
+	editor.use_tool("wall")
+	check(editor.grid.picked.is_empty() and editor.details.get_child_count()==1,"A painting tool lets go of what was picked.")
+	var steps: int=editor.undo_drafts.size()
+	await drag([Vector2i(5,0),Vector2i(5,1),Vector2i(5,2)])
+	check(plan().site.structure.size()==3 and editor.undo_drafts.size()==steps+1,"A drag builds a wall, in one step to undo: %s" % [plan().site.get("structure")])
+	var cell=Vector2i(int(plan().stations[0].x),int(plan().stations[0].y))
+	press_tile(cell)
+	check(plan().site.structure.size()==3 and editor.feedback.text.contains("Move the machine"),"A wall never covers a machine.")
+	editor.undo_button.pressed.emit()
+	check(not plan().site.has("structure"),"Undo takes the whole wall away.")
+	editor.show_group("Building")
+	await drag([Vector2i(11,0),Vector2i(10,0),Vector2i(11,0)])
+	check(plan().site.mask[0]=="..........##","A drag over floor takes it away and never puts it back.")
+	editor.use_tool("receiving")
+	press_tile(Vector2i(0,3))
+	check(plan().site.receiving==[0.0,3.0] and editor.grid.receiving_cell()==Vector2i(0,3),"The entry moves, and the plan draws it there.")
+
+## ACC-5852, ACC-5853: machines come from a row of pictures, a preview shows where they fit, and mistakes are marked where they are.
+func easier() -> void:
+	source.text=Scenario.template()
+	editor.draw_grid()
+	editor.show_group("Machines")
+	await process_frame
+	var cards: Array=editor.pages["Machines"].find_children("Card_*","Button",true,false)
+	check(cards.size()==Editor.cards().size() and cards.size()>=20 and cards.all(func(card): return card.icon!=null and "$" in card.text),"Every machine has its picture, minutes and price: %d." % cards.size())
+	editor.use_tool("machine:m00")
+	check(editor.ghost_problem(Vector2i(5,5))=="" and editor.ghost_problem(Vector2i(2,2)).contains("already") and editor.ghost_problem(Vector2i(11,5)).contains("fit"),"The preview knows where a wide machine fits.")
+	key(KEY_R)
+	check(editor.grid.ghost.rotation==1 and editor.ghost_problem(Vector2i(11,5))=="","R turns it before it is placed, and then it fits by the wall.")
+	press_tile(Vector2i(5,5))
+	var placed: Dictionary=plan().stations[3]
+	check(placed.name=="Horizontal band saw" and placed.rotation==1 and placed.process_minutes==9 and not Scenario.parse(source.text).has("error"),"It stands as shown and the plan still opens: %s" % Scenario.parse(source.text).get("error",""))
+	var card: Button=editor.find_child("Card_m50",true,false)
+	var drag_at=func(cell: Vector2i,pressed: bool):
+		var at: Vector2=card.get_global_transform().affine_inverse()*(editor.grid.get_global_transform()*editor.grid.iso(Vector2(cell)))
+		var event: InputEvent=InputEventMouseMotion.new() if pressed else InputEventMouseButton.new()
+		event.position=at
+		event.button_mask=MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		if not pressed: event.button_index=MOUSE_BUTTON_LEFT
+		card.gui_input.emit(event)
+	drag_at.call(Vector2i(6,8),true)
+	check(editor.grid.ghost_cell==Vector2i(6,8) and editor.grid.ghost.name=="Assembly bench","A dragged card carries its machine over the plan.")
+	drag_at.call(Vector2i(6,8),false)
+	check(plan().stations.size()==5 and plan().stations[4].name=="Assembly bench" and editor.brush_key()=="pick" and editor.grid.picked==["stations",4],"Letting go places it and leaves it picked.")
+	key(KEY_C)
+	press_tile(Vector2i(8,8))
+	check(plan().stations.size()==6 and plan().stations[5].name=="Assembly bench","C copies the picked machine.")
+	editor.point_at(Vector2i(1,1),Vector2.ZERO,"cancel")
+	check(editor.grid.ghost.is_empty(),"The right button lets go.")
+	key(KEY_DELETE)
+	check(plan().stations.size()==5,"Delete removes what is picked.")
+	key(KEY_Z,true)
+	check(plan().stations.size()==6,"Ctrl+Z brings it back.")
+	check(editor.grid.station_name({"kind":0,"name":"Old Bertha"})=="Old Bertha","A made-up name stays.")
+	Localization.install()
+	Localization.select_locale("es")
+	check(editor.grid.station_name({"kind":0,"name":"Cold saw"})!="Cold saw" and editor.grid.station_name({"kind":0})=="Corte","Machines have their Spanish names on the plan.")
+	Localization.select_locale("en")
+	var standard: Dictionary=JSON.parse_string(Scenario.template())
+	standard.erase("workers")
+	standard.erase("input_sources")
+	editor.open_plan(JSON.stringify(standard))
+	check(editor.problems.is_empty(),"A plan without people gets the standard crew, so nothing is missing.")
+	var sick: Dictionary=JSON.parse_string(Scenario.template())
+	for worker in sick.workers: worker.skills=[0,2]
+	editor.open_plan(JSON.stringify(sick))
+	check(editor.grid.warnings.size()==1 and editor.grid.warnings[0].text.contains("Assembly") and editor.details.find_child("Teach",true,false)!=null,"A machine nobody can work is marked, with a way to fix it.")
+	editor.details.find_child("Teach",true,false).pressed.emit()
+	check(editor.problems.is_empty() and plan().workers.any(func(worker): return worker.skills.any(func(skill): return int(skill)==1)),"Teaching one person clears it.")
+
+func key(code: int, control: bool=false) -> void:
+	var event=InputEventKey.new()
+	event.keycode=code
+	event.ctrl_pressed=control
+	event.pressed=true
+	editor._unhandled_key_input(event)
+
+## What the plan draws is where the buttons are, for every tile and size, and an unfinished plan is drawn too.
+func geometry() -> void:
+	for size in [Vector2i(4,4),Vector2i(24,7),Vector2i(12,10)]:
+		editor.width_input.value=size.x
+		editor.height_input.value=size.y
+		editor.resize_site()
+		await process_frame
+		await process_frame
+		var same: bool=editor.grid.get_child_count()==size.x*size.y
+		for index in editor.grid.get_child_count():
+			var tile: Button=editor.grid.get_child(index)
+			var cell=Vector2i(index%size.x,int(index/float(size.x)))
+			if editor.grid.cell_at(tile.get_rect().get_center())!=cell or not tile._has_point(tile.size/2.0) or tile._has_point(Vector2.ONE): same=false
+		check(same,"Every button lies on its drawn tile at %s." % size)
+	var broken: Dictionary=plan()
+	broken.site.rooms=[{"name":""}]
+	broken.site.terrain="none"
+	broken.site.dispatch=[]
+	source.text=JSON.stringify(broken)
+	editor.draw_grid()
+	await process_frame
+	check(editor.grid.s.site.rooms.is_empty() and editor.grid.dispatch_cell()==Vector2i(-1,-1),"A plan with faults is still drawn, without them.")
+
+func run() -> void:
+	root.size=Vector2i(1440,900)
+	source=TextEdit.new()
+	source.text=Scenario.template()
+	root.add_child(source)
+	source.hide()
+	editor=Editor.new()
+	root.add_child(editor)
+	editor.setup(source)
+	editor.size=Vector2(1200,640)
+	for frame in 4: await process_frame
+	await machines()
+	await people()
+	await painting()
+	await easier()
+	await geometry()
+	if failures.is_empty(): print("PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan %d checks" % checks)
+	quit(0 if failures.is_empty() else 1)

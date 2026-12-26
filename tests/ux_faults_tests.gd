@@ -72,12 +72,15 @@ func planner_order(game) -> void:
 		var hidden: int=editor.grid.get_children().filter(func(tile): return not seen.encloses(tile.get_global_rect())).size()
 		check(editor.grid.get_child_count()==120 and hidden==0,"V14: every plan tile shows without scrolling at %s, %d hidden" % [where,hidden])
 		check(scroller.get_h_scroll_bar().max_value<=scroller.get_h_scroll_bar().page,"V14: the planner fits its width at "+where)
-		var groups: Array=editor.get_children().filter(func(node): return node is Label and node.text in ["Building and floor","Equipment and routes","Work and crew","Scenario and checks"])
-		check(groups.size()==4,"V14: four named tool groups at "+where)
-		for title in groups:
-			check(title.get_global_rect().position.y>=editor.grid_scroll.get_global_rect().end.y,"V14: %s is below the plan at %s" % [title.text,where])
-			check(editor.get_child(title.get_index()+1).get_child_count()>=4,"V14: %s holds its tools" % title.text)
-		check(editor.grid.get_child(0).find_next_valid_focus()==editor.width_input.get_line_edit(),"V14: Tab goes from the plan to the first tool at "+where)
+		check(editor.rail.get_child_count()==5,"T-111: four named tool groups and More at "+where)
+		for open in editor.rail.get_children():
+			open.pressed.emit()
+			await settle(3)
+			var page: Control=editor.pages[open.text]
+			check(open.get_global_rect().position.y>=editor.grid_scroll.get_global_rect().end.y and scroller.get_global_rect().encloses(open.get_global_rect()),"T-111: %s is in view under the plan at %s" % [open.text,where])
+			check(page.is_visible_in_tree() and editor.pages.values().filter(func(other): return other.visible).size()==1 and page.find_children("*","Button",true,false).size()>=3,"T-111: %s opens its own tools" % open.text)
+			check(editor.tray.get_child(0).size.x<=editor.tray.size.x and scroller.get_global_rect().encloses(editor.tray.get_global_rect()),"T-111: the tools of %s fit at %s" % [open.text,where])
+			check(editor.grid.get_child(0).find_next_valid_focus()==page.find_children("*","Button",true,false)[0],"V14: Tab goes from the plan to the first tool at "+where)
 		var setup: Window=scroller.get_window()
 		setup.hide()
 		setup.canceled.emit()
@@ -126,7 +129,11 @@ func dialogs(game) -> void:
 	for pair in [["Belts & handoffs","Belts and handoffs"],["Check clearance","Walkway clearance"],["Machines","Machine editor"],["Weekly roster","Weekly roster"]]:
 		var opener: Button=null
 		for node in root.find_children("*","Button",true,false):
-			if node.text==pair[0] and node.is_visible_in_tree() and node.get_window().title=="Sandbox site setup": opener=node
+			if node.text!=pair[0] or node.get_window().title!="Site designer": continue
+			var editor: Node=node.find_parent("SiteEditor")
+			for key in editor.pages:
+				if editor.pages[key].is_ancestor_of(node) and not node.is_visible_in_tree(): editor.show_group(key)
+			if node.is_visible_in_tree(): opener=node
 		check(opener!=null,"the designer offers "+pair[0])
 		if opener==null: continue
 		opener.pressed.emit()
@@ -138,7 +145,24 @@ func dialogs(game) -> void:
 		dialog.hide()
 		dialog.queue_free()
 		await settle()
-	var setup=shown_dialog("Sandbox site setup")
+	# G-222: the longest page, in Spanish and in the small window.
+	var designer: Node=root.find_child("SiteEditor",true,false)
+	Localization.select_locale("es")
+	root.size=Vector2i(960,600)
+	await settle(8)
+	for kind in ["links","stations"]:
+		designer.open_equipment_editor(kind)
+		await settle(8)
+		var page: ConfirmationDialog=designer.get_children().filter(func(node): return node is ConfirmationDialog and node.visible).back()
+		var room: Vector2=root.get_visible_rect().size
+		check(page.position.y>=0 and page.position.y+page.size.y<=room.y and page.position.x+page.size.x<=room.x,"960x600, Spanish: %s fits, %s %s in %s" % [kind,page.position,page.size,room])
+		page.hide()
+		page.queue_free()
+		await settle()
+	Localization.select_locale("en")
+	root.size=Vector2i(1440,900)
+	await settle(8)
+	var setup=shown_dialog("Site designer")
 	if setup!=null:
 		setup.hide()
 		setup.queue_free()

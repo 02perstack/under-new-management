@@ -67,7 +67,7 @@ func run() -> void:
 	var before_setup: String=JSON.stringify(game.model.s)
 	game.open_site_setup()
 	await settle()
-	var setup_dialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var setup_dialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	illustrated(setup_dialog,"sandbox")
 	setup_dialog.hide()
 	setup_dialog.canceled.emit()

@@ -19,15 +19,30 @@ func run() -> void:
 	assert(game.shell.casual_best_minutes(progress,"First Workshop")==120)
 	assert(progress.get_value("best_minutes","Casual Factory")==135)
 	await goals_and_offers(game)
+	await titles(game)
 	print("PASS: First Workshop displays the legacy best and retains the faster time after writing the canonical key.")
 	quit()
 
+## #1464: the order window says which challenge is played, in both languages.
+func titles(game) -> void:
+	for row in [["First Workshop","en","Casual Factory: First Workshop"],["Lean Start","en","Casual Factory: Lean Start"],["Lean Start","es","Fábrica casual: Comienzo austero"]]:
+		L.install()
+		L.select_locale(row[1])
+		game.start_casual_factory(row[0])
+		await process_frame
+		var shown: Array=game.get_children().filter(func(child): return child is ConfirmationDialog and not child.is_queued_for_deletion()).map(func(child): return child.title)
+		assert(row[2] in shown,"%s expected, shown: %s" % [row[2],shown])
+		for child in game.get_children(): # only one order window can be open at a time
+			if child is ConfirmationDialog: child.free()
+	L.select_locale("en")
+
+const L=preload("res://game/ui/localization.gd")
 const Stars=preload("res://game/sim/scenario_stars.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 
 func dialog_of(game) -> ConfirmationDialog:
 	for child in game.get_children():
-		if child is ConfirmationDialog and child.title=="Casual Factory" and not child.is_queued_for_deletion(): return child
+		if child is ConfirmationDialog and child.title.begins_with("Casual Factory: ") and not child.is_queued_for_deletion(): return child
 	return null
 
 func deliver(model, name: String, late: int) -> void:
@@ -91,5 +106,30 @@ func goals_and_offers(game) -> void:
 	onward.pressed.emit()
 	for frame in 3: await process_frame
 	assert(game.model.s.workplace.name.ends_with("Lean Start") and game.model.s.completed==0)
-	dialog_of(game).free()
+	await lean_start(game)
+
+## G-153: the best paid offer of Lean Start takes the cash, so pressing Enter three times no longer wins it.
+func lean_start(game) -> void:
+	for press in 3:
+		var dialog=dialog_of(game)
+		var chosen: OptionButton=dialog.find_child("ContractPicker",true,false)
+		var ready: bool=not dialog.get_ok_button().disabled
+		if press==0:
+			var cards: Array=dialog.find_child("OfferCards",true,false).get_children()
+			assert(cards[0].is_visible_in_tree() and cards[0].text.contains("Material now: $0") and cards[2].disabled,"every offer says what it does to the cash")
+			assert(ready and chosen.text.begins_with("Conveyor guard set") and cards.back().text.contains("Material now: $1,040. Cash left: $360."),cards.back().text)
+		if press==2:
+			assert(not ready,"the cash is gone: the third order needs material")
+			dialog.free()
+			break
+		assert(ready)
+		dialog.confirmed.emit()
+		game.running=false
+		if press==0: assert(game.model.s.jobs[0].payment_term==300 and game.model.s.cash==360 and game.model.validate_state())
+		while game.model.s.completed<=press and game.model.s.minute<400: game.model.tick()
+		await process_frame
+		game.open_casual_orders()
+		await process_frame
+	assert(game.model.s.completed==2 and not game.casual_goal_met("Lean Start"))
+	assert(not game.casual_mode.opportunity_board("Lean Start").any(func(offer): return offer.name=="Conveyor guard set"),"the big order is offered once")
 

@@ -1,0 +1,3752 @@
+{
+	"id": "le8-dmaic",
+	"kind": "method_module",
+	"method_id": "LE8",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "DMAIC: Improving with Evidence (LE8)",
+		"es": "DMAIC: mejorar con pruebas (LE8)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and square roots on a calculator. What a root cause is (MA15). Helpful: control limits (QU1) and gauge studies (QU3).",
+		"es": "Porcentajes y raíces cuadradas con calculadora. Qué es una causa raíz (MA15). Ayudan: los límites de control (QU1) y los estudios de medición (QU3)."
+	},
+	"outcomes": [
+		{
+			"id": "define",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell a problem statement with a figure and a goal from an opinion and from a solution in disguise.",
+				"es": "Distinguir un problema descrito con cifra y meta de una opinión y de una solución disfrazada."
+			}
+		},
+		{
+			"id": "measure",
+			"bloom": "apply",
+			"text": {
+				"en": "Check whether a count can be trusted, and work out faults per million places and the sigma level, with and without the customary 1.5.",
+				"es": "Comprobar si un recuento es fiable y calcular los fallos por millón de sitios y el nivel sigma, con y sin el 1,5 de costumbre."
+			}
+		},
+		{
+			"id": "analyse",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find a cause by comparing like with like, instead of believing the loudest opinion.",
+				"es": "Encontrar una causa comparando lo igual con lo igual, en vez de creer la opinión más ruidosa."
+			}
+		},
+		{
+			"id": "improve",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a trial against ordinary variation, and plan one that can show something.",
+				"es": "Valorar una prueba frente a la variación normal y planear una que pueda demostrar algo."
+			}
+		},
+		{
+			"id": "control",
+			"bloom": "create",
+			"text": {
+				"en": "Write a control plan that notices a relapse early and does not chase every single fault.",
+				"es": "Escribir un plan de control que note pronto una recaída y no persiga cada fallo suelto."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Cleveland State University, M. D. Okrent, 'Applying Lean Six Sigma for Operational Excellence', chapter 6, 'The DMAIC Methodology', open textbook, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pressbooks.ulib.csuohio.edu/applyingleansixsigmaoe/chapter/chapter-6-the-dmaic-methodology/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Massachusetts Institute of Technology, OpenCourseWare 16.660J, 'Six Sigma Basics', version 7.6, slides, 2012",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/16-660j-introduction-to-lean-six-sigma-methods-january-iap-2012/37dbc58f0c1f92641a4550b1a9a70685_MIT16_660JIAP12_3-6.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Naval Postgraduate School, K. Kang and U. Apte, 'Lean Six Sigma for Reduce Life Cycle Costs and Improved Readiness', slides, report NPS-AM-07-152",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://dair.nps.edu/bitstream/123456789/63/1/NPS-AM-07-152.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "The Ohio State University Libraries, S. A. Murphy, S. E. Moeller, J. R. Page, J. Cerqua and M. Boarman, 'Leveraging Measurement System Analysis (MSA) to Improve Library Assessment: The Attribute Gage R&R', College & Research Libraries 70(6), 2009",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://kb.osu.edu/server/api/core/bitstreams/72197106-f064-5fba-a3b8-e240f567575f/content",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Colorado, Institute for Healthcare Quality, Safety and Efficiency, 'Steps of DMAIC & Process Improvement Tools', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://medschool.cuanschutz.edu/docs/librariesprovider31/patient-care/ihqse/improvement-academy/steps-of-dmaic-pi-toolse305fbe6302864d9a5bfff0a001ce385.pdf?sfvrsn=2c2d9fba_0",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Cambridge, Judge Business School, M. Stevens, 'Operations Management', lecture slides, 2009",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.robinson.cam.ac.uk/iar1/teaching/MS5%20M2009%20Lecture%20slides.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "National Institute of Standards and Technology, e-Handbook of Statistical Methods, section 6.3.3.2, 'Proportions Control Charts', no edition stated",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NHS Improvement, 'An Overview of Six Sigma', October 2011",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.england.nhs.uk/improvement-hub/wp-content/uploads/sites/44/2018/06/An-overview-of-Six-Sigma.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What is six sigma worth? The MIT slides print two figures for level 6: 3.4 faults per million if the process has shifted by 1.5, and 0.00197 if it is exactly on target. At level 3 it is 66,811 against 2,700. The NHS overview gives only the 3.4 and does not mention the shift. The Naval Postgraduate School explains it as an aiming error of 1.5 that is assumed, and warns that the 3.4 also needs a true bell curve. None of these sources shows that your process shifts by 1.5.",
+			"es": "¿Cuánto vale seis sigma? Las diapositivas del MIT dan dos cifras para el nivel 6: 3,4 fallos por millón si el proceso se ha desviado 1,5, y 0,00197 si está justo en el centro. En el nivel 3 son 66.811 frente a 2.700. El resumen del NHS solo da el 3,4 y no menciona la desviación. La Naval Postgraduate School la explica como un error de puntería de 1,5 que se supone, y avisa de que el 3,4 exige además una campana perfecta. Ninguna de estas fuentes demuestra que tu proceso se desvíe 1,5."
+		},
+		{
+			"en": "Per million of what? The formula on the Cambridge slides divides the faults by the number of units. The MIT slides speak of opportunities, that is, of steps at which something can go wrong. Whoever counts more opportunities gets a better figure for the same goods. So always write down what you have counted.",
+			"es": "¿Por millón de qué? La fórmula de las diapositivas de Cambridge divide los fallos entre el número de unidades. Las del MIT hablan de oportunidades, es decir, de pasos en los que algo puede salir mal. Quien cuenta más oportunidades obtiene una cifra mejor con los mismos productos. Por eso, anota siempre qué has contado."
+		},
+		{
+			"en": "When do you set the goal? Cleveland State sets goals in the first step. The Colorado sheet has the problem and its figures first, and the exact goal only after measuring and analysing. This lesson asks for a goal at the start, and lets you correct it once you know the count is sound.",
+			"es": "¿Cuándo se fija la meta? Cleveland State la fija en el primer paso. La hoja de Colorado pone primero el problema con sus cifras y deja la meta exacta para después de medir y analizar. Esta lección pide una meta al principio y deja corregirla cuando sabes que el recuento es fiable."
+		},
+		{
+			"en": "Voting or counting? In the Colorado sheet, a team collects ideas about the cause and votes on how important they are. The NHS overview asks you to confirm causes with data. A vote can help you choose what to look at first. It does not show that it is so.",
+			"es": "¿Votar o contar? En la hoja de Colorado, un equipo reúne ideas sobre la causa y vota su importancia. El resumen del NHS pide confirmar las causas con datos. Votar ayuda a elegir qué mirar primero. No demuestra que sea así."
+		},
+		{
+			"en": "How much agreement is enough? The Ohio State paper names 80 to 90 of 100 as the usual target, depending on the situation. Its own team began with 17 of 100 for one kind of question, stopped twice, wrote clearer definitions, and reached 69 to 88 between people for the kinds of question.",
+			"es": "¿Cuánta coincidencia basta? El artículo de Ohio State da como meta habitual entre 80 y 90 de cada 100, según la situación. Su propio equipo empezó con 17 de 100 en un tipo de pregunta, paró dos veces, escribió definiciones más claras y llegó a entre 69 y 88 entre personas en los tipos de pregunta."
+		},
+		{
+			"en": "How much statistics do you need? The NHS overview says that most of its problems do not need advanced statistics, and that the sigma score matters less than getting better. The Colorado sheet recommends a simple run chart, and expects that a control chart will need help from somebody who knows statistics.",
+			"es": "¿Cuánta estadística hace falta? El resumen del NHS dice que la mayoría de sus problemas no necesitan estadística avanzada, y que la nota sigma importa menos que mejorar. La hoja de Colorado recomienda un gráfico sencillo a lo largo del tiempo y cuenta con que para un gráfico de control hará falta ayuda de alguien que sepa estadística."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "A problem with a figure and a goal, a test of the count, faults per million places, the sigma level and its customary 1.5, causes from figures that are split up fairly, a trial against ordinary variation, and a control plan.",
+				"es": "Un problema con cifra y meta, la comprobación del recuento, los fallos por millón de sitios, el nivel sigma y su 1,5 de costumbre, las causas a partir de cifras bien separadas, una prueba frente a la variación normal y un plan de control."
+			},
+			{
+				"en": "All doors, people, figures and minutes are the lesson’s own. So is the 180 °C: your powder has its own data sheet.",
+				"es": "Todas las puertas, personas, cifras y minutos son de la lección. También los 180 °C: tu pintura en polvo tiene su propia ficha."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Why-chains and fishbones (MA15), putting faulty goods right (QU13), control charts with all their rules (QU1, DA3), gauges that measure instead of judging (QU3), Cp and Cpk (QU2), planned experiments with several factors, and leading a project.",
+				"es": "Cadenas de porqués y espinas de pescado (MA15), qué hacer con lo defectuoso (QU13), gráficos de control con todas sus reglas (QU1, DA3), aparatos que miden en vez de juzgar (QU3), Cp y Cpk (QU2), experimentos planificados con varios factores y la dirección de un proyecto."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Three spreads from the expected number are the usual limits for shares. With very few expected faults they are rough. Then count longer, or ask somebody who knows statistics.",
+				"es": "Tres dispersiones a partir de la cifra esperada son los límites habituales para proporciones. Si se esperan muy pocos fallos, son aproximados. Entonces cuenta más tiempo o pregunta a alguien que sepa estadística."
+			},
+			{
+				"en": "Agreement by pure luck is not taken off here. If almost all doors are good, two people agree often even without looking.",
+				"es": "Aquí no se descuenta la coincidencia por pura suerte. Si casi todas las puertas son buenas, dos personas coinciden a menudo incluso sin mirar."
+			},
+			{
+				"en": "Where the method stops working: when people are in danger, you act at once and measure afterwards. And if the cause is plain to see, you do not need five steps.",
+				"es": "Dónde deja de valer el método: si hay personas en peligro, actúas enseguida y mides después. Y si la causa está a la vista, no hacen falta cinco pasos."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Nine notes on the wall",
+				"es": "Nueve notas en la pared"
+			},
+			"brief": {
+				"en": "DMAIC is short for five steps: define, measure, analyse, improve, control. Last year a team worked on crushed boxes. Its notes are still hanging on the wall, all mixed up. Put each one with its step, and say whether it holds.",
+				"es": "DMAIC son cinco pasos: definir, medir, analizar, mejorar y controlar (en inglés, define, measure, analyse, improve, control). El año pasado un equipo se ocupó de las cajas aplastadas. Sus notas siguen en la pared, todas mezcladas. Pon cada una en su paso y di si se sostiene."
+			},
+			"sheet": [
+				{
+					"en": "A good first note says what is wrong, how much, and where you want to be by when. It names no solution and nobody to blame.",
+					"es": "Una buena primera nota dice qué va mal, cuánto, y a dónde quieres llegar y cuándo. No nombra una solución ni a nadie que tenga la culpa."
+				},
+				{
+					"en": "Judge a note by what it wants to be. A poor goal is still a goal.",
+					"es": "Juzga cada nota por lo que quiere ser. Una mala meta sigue siendo una meta."
+				},
+				{
+					"en": "“A figure is missing” also when nothing says who does something, or from when.",
+					"es": "«Falta una cifra» vale también cuando no se dice quién hace algo o a partir de cuándo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has written down who counted the boxes, or whether it was always the same person.",
+				"es": "Nadie ha anotado quién contó las cajas ni si fue siempre la misma persona."
+			},
+			"task": {
+				"type": "register",
+				"register": "notes"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How good is your number?",
+				"es": "¿Cuánto vale tu cifra?"
+			},
+			"brief": {
+				"en": "A new project: painted locker doors with bare spots and chips. Before you improve anything, find out whether the count can be trusted. Then work out where you stand, and which ups and downs are ordinary.",
+				"es": "Un proyecto nuevo: puertas de taquilla con zonas sin pintar y desconchones. Antes de mejorar nada, averigua si el recuento es fiable. Después calcula dónde estás y qué subidas y bajadas son normales."
+			},
+			"sheet": [
+				{
+					"en": "First table: Rita and Omar judged the same 50 doors twice, without knowing it. What is “really” so, a master checker has settled.",
+					"es": "Primera tabla: Rita y Omar juzgaron dos veces las mismas 50 puertas, sin saberlo. La «realidad» la fijó una persona experta."
+				},
+				{
+					"en": "Afterwards both agreed on sample doors. In the next test they judged 96 of 100 alike and rightly. Only then did the four weeks of counting begin: 5,000 doors, 300 of them faulty, with 360 faults in all.",
+					"es": "Después acordaron unas puertas de muestra. En la prueba siguiente juzgaron igual y bien 96 de 100. Solo entonces empezaron las cuatro semanas de recuento: 5.000 puertas, 300 malas, con 360 fallos en total."
+				},
+				{
+					"en": "A fault can sit in 4 places on a door: front, back, edge, hinge. Faults per million places = faults / (doors x places) x 1,000,000.",
+					"es": "Un fallo puede estar en 4 sitios de la puerta: frente, dorso, canto y bisagra. Fallos por millón de sitios = fallos / (puertas x sitios) x 1.000.000."
+				},
+				{
+					"en": "The second table turns that into a sigma level. Most reports add 1.5 to it. That is a custom: it assumes that every process wanders by that much over time. Nobody has measured it here.",
+					"es": "La segunda tabla lo convierte en un nivel sigma. La mayoría de los informes le suman 1,5. Es una costumbre: supone que todo proceso se desvía esa cantidad con el tiempo. Aquí nadie lo ha medido."
+				},
+				{
+					"en": "Ordinary is what lies within three spreads of the expected number. For 400 doors with 6 of 100 faulty, one spread is the root of 400 x 0.06 x 0.94. That is 4.75.",
+					"es": "Normal es lo que queda a menos de tres dispersiones de la cifra esperada. Con 400 puertas y 6 malas de cada 100, una dispersión es la raíz de 400 x 0,06 x 0,94. Son 4,75."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "50 doors are a small test. And the sigma table assumes a neat bell curve, which faults on doors do not have to follow.",
+				"es": "50 puertas son una prueba pequeña. Y la tabla sigma supone una campana perfecta, que los fallos de las puertas no tienen por qué seguir."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "same",
+						"label": {
+							"en": "Omar with Omar: on how many of 100 doors does Omar say the same thing twice?",
+							"es": "Omar con Omar: ¿en cuántas de cada 100 puertas dice Omar lo mismo las dos veces?"
+						},
+						"expect": {
+							"value": 84
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "On 5 + 3 = 8 doors the answer changes. 42 of 50 stay the same: 84 of 100.",
+							"es": "En 5 + 3 = 8 puertas cambia la respuesta. En 42 de 50 es la misma: 84 de cada 100."
+						},
+						"errors": [
+							{
+								"near": 42,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is 42 of 50 doors. Of 100 it is twice as many.",
+									"es": "Son 42 de 50 puertas. De cada 100 son el doble."
+								}
+							},
+							{
+								"near": 16,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is how often the answer changes.",
+									"es": "Eso es cuántas veces cambia la respuesta."
+								}
+							}
+						]
+					},
+					{
+						"id": "right",
+						"label": {
+							"en": "Omar with the truth: on how many of 100 doors is Omar right both times?",
+							"es": "Omar con la realidad: ¿en cuántas de cada 100 puertas acierta Omar las dos veces?"
+						},
+						"expect": {
+							"value": 74
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "30 + 1 + 6 = 37 of 50 doors: 74 of 100. At the first look Omar calls 15 doors faulty, and there are 10. Rita finds 10.",
+							"es": "30 + 1 + 6 = 37 de 50 puertas: 74 de cada 100. A la primera, Omar da por malas 15 puertas, y hay 10. Rita encuentra 10."
+						},
+						"errors": [
+							{
+								"near": 84,
+								"tolerance": 0.5,
+								"misconception": "same_is_right",
+								"why": {
+									"en": "Four good doors are called faulty twice, and one faulty door is called good twice. That is the same answer, but the wrong one.",
+									"es": "Cuatro puertas buenas se dan por malas dos veces, y una mala se da por buena dos veces. Es la misma respuesta, pero equivocada."
+								}
+							},
+							{
+								"near": 37,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is 37 of 50 doors. Of 100 it is twice as many.",
+									"es": "Son 37 de 50 puertas. De cada 100 son el doble."
+								}
+							},
+							{
+								"near": 72,
+								"tolerance": 0.5,
+								"why": {
+									"en": "You have left out the door on which only Rita changed her answer. Omar is right there twice.",
+									"es": "Has olvidado la puerta en la que solo cambió la respuesta de Rita. Ahí Omar acierta dos veces."
+								}
+							}
+						]
+					},
+					{
+						"id": "dpmo",
+						"label": {
+							"en": "Faults for each million places",
+							"es": "Fallos por cada millón de sitios"
+						},
+						"expect": {
+							"value": 18000
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "5,000 doors x 4 places = 20,000 places. 360 / 20,000 x 1,000,000 = 18,000.",
+							"es": "5.000 puertas x 4 sitios = 20.000 sitios. 360 / 20.000 x 1.000.000 = 18.000."
+						},
+						"errors": [
+							{
+								"near": 72000,
+								"tolerance": 1,
+								"why": {
+									"en": "That is for each million doors. Every door has 4 places.",
+									"es": "Eso es por cada millón de puertas. Cada puerta tiene 4 sitios."
+								}
+							},
+							{
+								"near": 15000,
+								"tolerance": 1,
+								"why": {
+									"en": "300 is the number of faulty doors. Some have more than one fault: count the 360 faults.",
+									"es": "300 son las puertas malas. Algunas tienen más de un fallo: cuenta los 360 fallos."
+								}
+							}
+						]
+					},
+					{
+						"id": "level",
+						"label": {
+							"en": "The sigma level you have really measured (nearest row)",
+							"es": "El nivel sigma que de verdad has medido (la fila más cercana)"
+						},
+						"expect": {
+							"value": 2.1
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "17,864 is nearest to 18,000: level 2.1.",
+							"es": "17.864 es lo más cercano a 18.000: nivel 2,1."
+						},
+						"errors": [
+							{
+								"near": 3.6,
+								"tolerance": 0.01,
+								"misconception": "shift_is_measured",
+								"why": {
+									"en": "That already has the customary 1.5 in it. Nobody has measured those.",
+									"es": "Ahí ya está sumado el 1,5 de costumbre. Eso no lo ha medido nadie."
+								}
+							}
+						]
+					},
+					{
+						"id": "custom",
+						"label": {
+							"en": "The sigma level as most reports give it",
+							"es": "El nivel sigma tal como sale en la mayoría de los informes"
+						},
+						"expect": {
+							"value": 3.6
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "2.1 + 1.5 = 3.6. The doors are the same. Always write which of the two you mean.",
+							"es": "2,1 + 1,5 = 3,6. Las puertas son las mismas. Escribe siempre cuál de los dos es."
+						},
+						"errors": [
+							{
+								"near": 0.6,
+								"tolerance": 0.01,
+								"why": {
+									"en": "The custom is to add 1.5, not to take it off.",
+									"es": "La costumbre es sumar 1,5, no restarlo."
+								}
+							},
+							{
+								"near": 2.1,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is what you measured. Now add what is customary.",
+									"es": "Eso es lo que has medido. Ahora suma lo que es costumbre."
+								}
+							}
+						]
+					},
+					{
+						"id": "still",
+						"label": {
+							"en": "Somebody now counts 8 places on each door. The same 360 faults give 9,000 for each million. How many of 100 doors are faulty now?",
+							"es": "Alguien cuenta ahora 8 sitios en cada puerta. Los mismos 360 fallos dan 9.000 por millón. ¿Cuántas de cada 100 puertas son malas ahora?"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "Still 300 of 5,000. Only the count of places has doubled, not a single door is better.",
+							"es": "Siguen siendo 300 de 5.000. Solo se ha doblado la cuenta de sitios: ni una puerta es mejor."
+						},
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0.05,
+								"misconception": "paper_progress",
+								"why": {
+									"en": "The figure has halved, the pile of faulty doors has not.",
+									"es": "La cifra es la mitad, pero el montón de puertas malas es el mismo."
+								}
+							}
+						]
+					},
+					{
+						"id": "usual",
+						"label": {
+							"en": "400 doors: how many faulty ones do you expect if nothing changes?",
+							"es": "400 puertas: ¿cuántas malas esperas si nada cambia?"
+						},
+						"expect": {
+							"value": 24
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "6 of 100, so 24 of 400.",
+							"es": "6 de 100, o sea, 24 de 400."
+						},
+						"errors": [
+							{
+								"near": 6,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is for 100 doors.",
+									"es": "Eso es para 100 puertas."
+								}
+							}
+						]
+					},
+					{
+						"id": "low",
+						"label": {
+							"en": "400 doors: the smallest number that would still be ordinary",
+							"es": "400 puertas: la cifra más baja que todavía sería normal"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.3,
+						"why": {
+							"en": "24 - 3 x 4.75 = 9.75. So 10 is still ordinary. Only from 9 downwards has something probably changed.",
+							"es": "24 - 3 x 4,75 = 9,75. Así que 10 todavía es normal. Solo a partir de 9 hacia abajo ha cambiado algo, probablemente."
+						},
+						"errors": [
+							{
+								"near": 23.5,
+								"tolerance": 0.5,
+								"misconception": "any_difference",
+								"why": {
+									"en": "No two weeks are alike. A few more or fewer come by themselves.",
+									"es": "No hay dos semanas iguales. Unas cuantas más o menos salen solas."
+								}
+							},
+							{
+								"near": 19.25,
+								"tolerance": 0.3,
+								"why": {
+									"en": "That is one spread. The rule takes three.",
+									"es": "Eso es una dispersión. La regla toma tres."
+								}
+							},
+							{
+								"near": 19,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is one spread. The rule takes three.",
+									"es": "Eso es una dispersión. La regla toma tres."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "50 doors, two people, two looks each",
+						"es": "50 puertas, dos personas, dos miradas cada una"
+					},
+					"columns": [
+						{
+							"en": "Really",
+							"es": "Realidad"
+						},
+						{
+							"en": "Rita, 1st",
+							"es": "Rita, 1.ª"
+						},
+						{
+							"en": "Rita, 2nd",
+							"es": "Rita, 2.ª"
+						},
+						{
+							"en": "Omar, 1st",
+							"es": "Omar, 1.ª"
+						},
+						{
+							"en": "Omar, 2nd",
+							"es": "Omar, 2.ª"
+						},
+						{
+							"en": "Doors",
+							"es": "Puertas"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							30
+						],
+						[
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							5
+						],
+						[
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							4
+						],
+						[
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							1
+						],
+						[
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							6
+						],
+						[
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							3
+						],
+						[
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "faulty",
+								"es": "mala"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							{
+								"en": "good",
+								"es": "buena"
+							},
+							1
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Sigma levels, without any addition",
+						"es": "Niveles sigma, sin sumar nada"
+					},
+					"columns": [
+						{
+							"en": "Level",
+							"es": "Nivel"
+						},
+						{
+							"en": "Faults per million places",
+							"es": "Fallos por millón de sitios"
+						}
+					],
+					"rows": [
+						[
+							1.9,
+							28717
+						],
+						[
+							2.0,
+							22750
+						],
+						[
+							2.1,
+							17864
+						],
+						[
+							2.2,
+							13903
+						],
+						[
+							2.3,
+							10724
+						],
+						[
+							2.4,
+							8198
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Six opinions and 5,000 doors",
+				"es": "Seis opiniones y 5.000 puertas"
+			},
+			"brief": {
+				"en": "In the canteen everybody knows the reason for the faulty doors. The figures of the four weeks are here. Work out both shares for each opinion, then compare like with like.",
+				"es": "En el comedor todo el mundo sabe por qué salen puertas malas. Aquí están las cifras de las cuatro semanas. Calcula las dos proporciones de cada opinión y después compara lo igual con lo igual."
+			},
+			"sheet": [
+				{
+					"en": "Give the shares as faulty doors of 100, with one decimal.",
+					"es": "Da las proporciones en puertas malas de cada 100, con un decimal."
+				},
+				{
+					"en": "2,000 doors were of thick sheet, 3,000 of thin sheet. The second table looks at each kind by itself. If a difference disappears there, it came from the sheet.",
+					"es": "2.000 puertas eran de chapa gruesa y 3.000 de chapa fina. La segunda tabla mira cada clase por separado. Si una diferencia desaparece ahí, venía de la chapa."
+				},
+				{
+					"en": "Thick sheet takes longer to get hot in the oven. At the bottom of the rack the oven is cooler.",
+					"es": "La chapa gruesa tarda más en calentarse en el horno. En la parte de abajo del bastidor, el horno está menos caliente."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The figures show where the faults are, not yet why. Nobody has written down how damp the air was.",
+				"es": "Las cifras muestran dónde están los fallos, todavía no por qué. Nadie ha anotado la humedad del aire."
+			},
+			"task": {
+				"type": "register",
+				"register": "claims"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Faulty doors in four weeks",
+						"es": "Puertas malas en cuatro semanas"
+					},
+					"columns": [
+						{
+							"en": "Group",
+							"es": "Grupo"
+						},
+						{
+							"en": "In the group",
+							"es": "En el grupo"
+						},
+						{
+							"en": "All the others",
+							"es": "Todas las demás"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Night shift",
+								"es": "Turno de noche"
+							},
+							{
+								"en": "190 of 2,000",
+								"es": "190 de 2.000"
+							},
+							{
+								"en": "110 of 3,000",
+								"es": "110 de 3.000"
+							}
+						],
+						[
+							{
+								"en": "Thick sheet",
+								"es": "Chapa gruesa"
+							},
+							{
+								"en": "240 of 2,000",
+								"es": "240 de 2.000"
+							},
+							{
+								"en": "60 of 3,000",
+								"es": "60 de 3.000"
+							}
+						],
+						[
+							{
+								"en": "Spray gun 2",
+								"es": "Pistola 2"
+							},
+							{
+								"en": "155 of 2,500",
+								"es": "155 de 2.500"
+							},
+							{
+								"en": "145 of 2,500",
+								"es": "145 de 2.500"
+							}
+						],
+						[
+							{
+								"en": "White doors",
+								"es": "Puertas blancas"
+							},
+							{
+								"en": "100 of 1,000",
+								"es": "100 de 1.000"
+							},
+							{
+								"en": "200 of 4,000",
+								"es": "200 de 4.000"
+							}
+						],
+						[
+							{
+								"en": "Bottom of the rack",
+								"es": "Abajo en el bastidor"
+							},
+							{
+								"en": "200 of 2,500",
+								"es": "200 de 2.500"
+							},
+							{
+								"en": "100 of 2,500",
+								"es": "100 de 2.500"
+							}
+						],
+						[
+							{
+								"en": "New hooks",
+								"es": "Ganchos nuevos"
+							},
+							{
+								"en": "4 of 40",
+								"es": "4 de 40"
+							},
+							{
+								"en": "296 of 4,960",
+								"es": "296 de 4.960"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "The same doors, thick and thin sheet apart",
+						"es": "Las mismas puertas, chapa gruesa y fina por separado"
+					},
+					"columns": [
+						{
+							"en": "Group",
+							"es": "Grupo"
+						},
+						{
+							"en": "Thick: group",
+							"es": "Gruesa: grupo"
+						},
+						{
+							"en": "Thick: others",
+							"es": "Gruesa: resto"
+						},
+						{
+							"en": "Thin: group",
+							"es": "Fina: grupo"
+						},
+						{
+							"en": "Thin: others",
+							"es": "Fina: resto"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Night shift",
+								"es": "Turno de noche"
+							},
+							{
+								"en": "180 of 1,500",
+								"es": "180 de 1.500"
+							},
+							{
+								"en": "60 of 500",
+								"es": "60 de 500"
+							},
+							{
+								"en": "10 of 500",
+								"es": "10 de 500"
+							},
+							{
+								"en": "50 of 2,500",
+								"es": "50 de 2.500"
+							}
+						],
+						[
+							{
+								"en": "Spray gun 2",
+								"es": "Pistola 2"
+							},
+							{
+								"en": "124 of 1,000",
+								"es": "124 de 1.000"
+							},
+							{
+								"en": "116 of 1,000",
+								"es": "116 de 1.000"
+							},
+							{
+								"en": "31 of 1,500",
+								"es": "31 de 1.500"
+							},
+							{
+								"en": "29 of 1,500",
+								"es": "29 de 1.500"
+							}
+						],
+						[
+							{
+								"en": "White doors",
+								"es": "Puertas blancas"
+							},
+							{
+								"en": "96 of 800",
+								"es": "96 de 800"
+							},
+							{
+								"en": "144 of 1,200",
+								"es": "144 de 1.200"
+							},
+							{
+								"en": "4 of 200",
+								"es": "4 de 200"
+							},
+							{
+								"en": "56 of 2,800",
+								"es": "56 de 2.800"
+							}
+						],
+						[
+							{
+								"en": "Bottom of the rack",
+								"es": "Abajo en el bastidor"
+							},
+							{
+								"en": "165 of 1,000",
+								"es": "165 de 1.000"
+							},
+							{
+								"en": "75 of 1,000",
+								"es": "75 de 1.000"
+							},
+							{
+								"en": "35 of 1,500",
+								"es": "35 de 1.500"
+							},
+							{
+								"en": "25 of 1,500",
+								"es": "25 de 1.500"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Two of fifty",
+				"es": "Dos de cincuenta"
+			},
+			"brief": {
+				"en": "Thick doors at the bottom of the rack do not get hot enough. So the team let the chain run more slowly, and the doors stayed in the oven for longer. The plant manager is delighted with the first result and wants to sign the change today. What do you say?",
+				"es": "Las puertas gruesas de la parte de abajo no se calientan lo suficiente. Por eso el equipo hizo ir más lenta la cadena, y las puertas estuvieron más tiempo en el horno. La dirección de planta está encantada con el primer resultado y quiere firmar el cambio hoy. ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "Tuesday’s trial: 50 thick doors with the slow chain, 2 of them faulty. Without the change, 12 of 100 thick doors are faulty, so about 6 of 50.",
+					"es": "La prueba del martes: 50 puertas gruesas con la cadena lenta, 2 malas. Sin el cambio son malas 12 de cada 100 puertas gruesas, o sea, unas 6 de 50."
+				},
+				{
+					"en": "Ordinary without the change, worked out as in case 2: 0 to 12 of 50 doors, or 29 to 67 of 400.",
+					"es": "Lo normal sin el cambio, calculado como en el caso 2: de 0 a 12 de 50 puertas, o de 29 a 67 de 400."
+				},
+				{
+					"en": "Heat strips on the metal: 165 °C at the usual speed, 184 °C with the slow chain. The powder needs 180 °C.",
+					"es": "Tiras de calor en el metal: 165 °C a la velocidad de siempre, 184 °C con la cadena lenta. La pintura en polvo necesita 180 °C."
+				},
+				{
+					"en": "The slow chain costs 20 minutes in every shift. About 100 thick doors a day come through.",
+					"es": "La cadena lenta cuesta 20 minutos en cada turno. Pasan unas 100 puertas gruesas al día."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "By pure luck, 2 or fewer of 50 would come up in about 1 of 20 such trials. And on Tuesday the most experienced people were on shift.",
+				"es": "Por pura suerte, 2 o menos de 50 saldrían más o menos en 1 de cada 20 pruebas como esta. Y el martes trabajaba la gente con más experiencia."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "adopt",
+						"level": 0,
+						"label": {
+							"en": "Sign today. From 12 to 4 in 100 is two thirds fewer faulty doors, and the heat strips explain why",
+							"es": "Firmar hoy. De 12 a 4 de cada 100 son dos tercios menos de puertas malas, y las tiras de calor explican por qué"
+						},
+						"why": {
+							"en": "The explanation is good, and it may well be right. But 2 of 50 is within the ordinary range. If it was luck, you will pay for 20 slow minutes in every shift and look no further.",
+							"es": "La explicación es buena y puede que sea cierta. Pero 2 de 50 está dentro de lo normal. Si fue suerte, pagarás 20 minutos lentos en cada turno y dejarás de buscar."
+						}
+					},
+					{
+						"id": "side",
+						"level": 2,
+						"label": {
+							"en": "Go on: 400 thick doors slow and 400 as before, in turn on the same days. It counts if fewer than 29 of the slow ones are faulty",
+							"es": "Seguir: 400 puertas gruesas lentas y 400 como antes, alternadas en los mismos días. Vale si hay menos de 29 malas entre las lentas"
+						},
+						"why": {
+							"en": "Enough doors to tell luck from effect, and both kinds see the same powder, the same weather and the same people. The limit is fixed before anybody knows the result, so nobody can bend it afterwards.",
+							"es": "Hay puertas suficientes para distinguir la suerte del efecto, y las dos clases tienen el mismo polvo, el mismo tiempo y la misma gente. El límite se fija antes de saber el resultado, así que nadie puede moverlo después."
+						}
+					},
+					{
+						"id": "drop",
+						"level": 0,
+						"label": {
+							"en": "Stop the trial. 2 of 50 is within the ordinary range, so the slower chain makes no difference",
+							"es": "Parar la prueba. 2 de 50 está dentro de lo normal, así que la cadena lenta no cambia nada"
+						},
+						"why": {
+							"en": "“Not shown” is not the same as “no effect”. With 50 doors not even a perfect result could have shown anything: 0 is ordinary, too. The trial was too small, not the effect.",
+							"es": "«No demostrado» no es lo mismo que «sin efecto». Con 50 puertas, ni siquiera un resultado perfecto habría demostrado nada: 0 también es normal. Lo pequeño era la prueba, no el efecto."
+						}
+					},
+					{
+						"id": "more",
+						"level": 1,
+						"label": {
+							"en": "Go on until 400 thick doors have run slowly, and then compare them with the past four weeks",
+							"es": "Seguir hasta que hayan pasado 400 puertas gruesas con la cadena lenta y compararlas con las cuatro semanas pasadas"
+						},
+						"why": {
+							"en": "Enough doors, that is right. But the past weeks had other powder and other weather. Let some doors run as before on the same days. And fix beforehand what counts as success.",
+							"es": "Son puertas suficientes, eso está bien. Pero en las semanas pasadas había otro polvo y otro tiempo. Deja pasar algunas puertas como antes en los mismos días. Y fija de antemano qué vale como éxito."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "So that it lasts",
+				"es": "Para que dure"
+			},
+			"brief": {
+				"en": "The long trial has settled it: with the slow chain 14 of 400 thick doors were faulty, beside them at the usual speed 47 of 400. The change is in. Now write the plan that notices when it slips back. Several plans work.",
+				"es": "La prueba larga lo ha dejado claro: con la cadena lenta salieron malas 14 de 400 puertas gruesas; al lado, a la velocidad de siempre, 47 de 400. El cambio está hecho. Ahora escribe el plan que note si se vuelve atrás. Valen varios."
+			},
+			"sheet": [
+				{
+					"en": "Over all doors, 26 of 1,000 are now faulty instead of 60. Of 400 doors that is about 10, and up to 19 are ordinary. Before, it was 24.",
+					"es": "Entre todas las puertas, ahora son malas 26 de cada 1.000 en vez de 60. De 400 puertas son unas 10, y hasta 19 es normal. Antes eran 24."
+				},
+				{
+					"en": "There are two shifts, five days a week: 40 shifts in four weeks. In that time you have 600 minutes for checks.",
+					"es": "Hay dos turnos, cinco días a la semana: 40 turnos en cuatro semanas. En ese tiempo tienes 600 minutos para controles."
+				},
+				{
+					"en": "When there is a rush, somebody likes to set the chain back to fast. The oven also cools down when a burner fails.",
+					"es": "Cuando hay prisa, siempre hay quien vuelve a poner rápida la cadena. El horno también se enfría si falla un quemador."
+				},
+				{
+					"en": "Fill in the second column for every line, even for a check you leave out: somebody may notice it by accident.",
+					"es": "Rellena la segunda columna en todas las líneas, también en los controles que no hagas: alguien puede notarlo por casualidad."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Even if everything were as bad as before, about one count in six would still lie in the ordinary range. That is why one count alone proves little.",
+				"es": "Aunque todo estuviera tan mal como antes, más o menos uno de cada seis recuentos seguiría dentro de lo normal. Por eso un solo recuento demuestra poco."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "cause",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"shift": 1,
+								"week": 0,
+								"month": 0
+							},
+							"heat": {
+								"no": 0,
+								"shift": 1,
+								"week": 0,
+								"month": 0
+							},
+							"count": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"samples": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"all": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"gun": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "If the thick doors do not get hot enough, somebody notices in the same shift.",
+							"es": "Si las puertas gruesas no se calientan lo suficiente, alguien lo nota en el mismo turno."
+						},
+						"why": {
+							"en": "A wrong setting spoils doors for as long as nobody looks. Which two lines can show it before the count does?",
+							"es": "Un ajuste equivocado estropea puertas mientras nadie mire. ¿Qué dos líneas pueden mostrarlo antes que el recuento?"
+						}
+					},
+					{
+						"id": "effect",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"heat": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"count": {
+								"no": 0,
+								"shift": 1,
+								"week": 1,
+								"month": 0
+							},
+							"samples": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"all": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"gun": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "If the faults come back for another reason, it is noticed within a week.",
+							"es": "Si los fallos vuelven por otro motivo, se nota en una semana."
+						},
+						"why": {
+							"en": "Chain and heat only show the cause you know. What shows the others?",
+							"es": "La cadena y el calor solo muestran la causa que ya conoces. ¿Qué muestra las demás?"
+						}
+					},
+					{
+						"id": "trust",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"heat": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"count": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"samples": {
+								"no": 0,
+								"shift": 1,
+								"week": 1,
+								"month": 1
+							},
+							"all": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"gun": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The count can still be trusted in half a year.",
+							"es": "Dentro de medio año el recuento sigue siendo fiable."
+						},
+						"why": {
+							"en": "In case 2 two people saw the same doors differently. What keeps that from coming back?",
+							"es": "En el caso 2, dos personas veían distintas las mismas puertas. ¿Qué evita que vuelva a pasar?"
+						}
+					},
+					{
+						"id": "first",
+						"kind": "total",
+						"column": "act",
+						"amounts": {
+							"chain": {
+								"each": 1,
+								"out": 0,
+								"old": 0
+							},
+							"heat": {
+								"each": 1,
+								"out": 0,
+								"old": 0
+							},
+							"count": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"samples": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"all": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"gun": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "A wrong setting is put right at once, whoever notices it.",
+							"es": "Un ajuste equivocado se corrige enseguida, lo note quien lo note."
+						},
+						"why": {
+							"en": "The chain is slow or it is not. The door is hot enough or it is not. Is there anything to wait for?",
+							"es": "La cadena va lenta o no. La puerta está caliente o no. ¿Hay algo que esperar?"
+						}
+					},
+					{
+						"id": "limit",
+						"kind": "total",
+						"column": "act",
+						"amounts": {
+							"chain": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"heat": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"count": {
+								"each": 0,
+								"out": 1,
+								"old": 0
+							},
+							"samples": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"all": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							},
+							"gun": {
+								"each": 0,
+								"out": 0,
+								"old": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "With the count, you act on a real change and not on ordinary ups and downs.",
+							"es": "Con el recuento actúas ante un cambio de verdad, no ante las subidas y bajadas de siempre."
+						},
+						"why": {
+							"en": "About 10 of 400 are usual now, and up to 19 are ordinary. What would you be chasing at 11? And how long would you have waited at 24?",
+							"es": "Ahora lo habitual son unas 10 de 400, y hasta 19 es normal. ¿Qué perseguirías con 11? ¿Y cuánto habrías esperado con 24?"
+						}
+					},
+					{
+						"id": "idle",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"heat": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"count": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"samples": {
+								"no": 0,
+								"shift": 0,
+								"week": 0,
+								"month": 0
+							},
+							"all": {
+								"no": 0,
+								"shift": 1,
+								"week": 1,
+								"month": 1
+							},
+							"gun": {
+								"no": 0,
+								"shift": 1,
+								"week": 1,
+								"month": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "No time goes into what the figures have cleared, or into checking twice.",
+							"es": "No se gasta tiempo en lo que las cifras han descartado ni en revisar dos veces."
+						},
+						"why": {
+							"en": "What did case 3 say about the guns? And does a second look make a single door better?",
+							"es": "¿Qué decía el caso 3 de las pistolas? ¿Y mejora alguna puerta una segunda mirada?"
+						}
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"chain": {
+								"no": 0,
+								"shift": 80,
+								"week": 8,
+								"month": 2
+							},
+							"heat": {
+								"no": 0,
+								"shift": 320,
+								"week": 32,
+								"month": 8
+							},
+							"count": {
+								"no": 0,
+								"shift": 2400,
+								"week": 240,
+								"month": 60
+							},
+							"samples": {
+								"no": 0,
+								"shift": 1600,
+								"week": 160,
+								"month": 40
+							},
+							"all": {
+								"no": 0,
+								"shift": 9600,
+								"week": 960,
+								"month": 240
+							},
+							"gun": {
+								"no": 0,
+								"shift": 400,
+								"week": 40,
+								"month": 10
+							}
+						},
+						"max": 600,
+						"show": true,
+						"text": {
+							"en": "In four weeks it takes 600 minutes at most.",
+							"es": "En cuatro semanas ocupa como mucho 600 minutos."
+						},
+						"why": {
+							"en": "Every shift is 40 times in four weeks, once a week is 4 times. Which check is quick enough for every shift?",
+							"es": "En cada turno son 40 veces en cuatro semanas; una vez por semana, 4. ¿Qué control es lo bastante rápido para cada turno?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line says who does it and what they do then, or why not.",
+							"es": "Cada línea dice quién lo hace y qué hace entonces, o por qué no."
+						},
+						"why": {
+							"en": "Could somebody who starts next month work from it?",
+							"es": "¿Podría trabajar con ello alguien que empiece el mes que viene?"
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hospital",
+			"es": "Caso nuevo: el hospital"
+		},
+		"brief": {
+			"en": "A hospital has tried six changes. The management would like to introduce all six on Monday. For each, work out what would have been ordinary without the change, and say what comes next. Work on your own.",
+			"es": "Un hospital ha probado seis cambios. A la dirección le gustaría implantar los seis el lunes. En cada uno, calcula qué habría sido normal sin el cambio y di qué toca ahora. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Expected = number looked at x share before. One spread = the root of (number looked at x share before x the rest). With 10 of 100 the share is 0.10 and the rest 0.90.",
+				"es": "Lo esperado = cantidad revisada x proporción de antes. Una dispersión = la raíz de (cantidad revisada x proporción de antes x el resto). Con 10 de cada 100, la proporción es 0,10 y el resto, 0,90."
+			},
+			{
+				"en": "The smallest ordinary number is the expected number minus three spreads. If that is below 0, write 0.",
+				"es": "La cifra más baja normal es la esperada menos tres dispersiones. Si queda por debajo de 0, escribe 0."
+			},
+			{
+				"en": "A number below the range shows that something is different. Whether it was the change, you can only tell if both sides were counted in the same way and under the same conditions.",
+				"es": "Una cifra por debajo del margen muestra que algo es distinto. Si fue por el cambio, solo se sabe cuando los dos lados se han contado igual y en las mismas condiciones."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "What was wrong “before” comes from the past year. Nobody knows how carefully it was counted then.",
+			"es": "Lo que iba mal «antes» viene del año pasado. Nadie sabe con cuánto cuidado se contó entonces."
+		},
+		"task": {
+			"type": "register",
+			"register": "hospital"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "What was counted",
+					"es": "Lo que se ha contado"
+				},
+				"columns": [
+					{
+						"en": "Trial",
+						"es": "Prueba"
+					},
+					{
+						"en": "Before, of 100",
+						"es": "Antes, de cada 100"
+					},
+					{
+						"en": "Looked at in the trial",
+						"es": "Revisados en la prueba"
+					},
+					{
+						"en": "Of these, wrong",
+						"es": "De ellos, mal"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Blood samples",
+							"es": "Muestras de sangre"
+						},
+						10,
+						900,
+						40
+					],
+					[
+						{
+							"en": "Meals",
+							"es": "Comidas"
+						},
+						20,
+						100,
+						14
+					],
+					[
+						{
+							"en": "Phone calls",
+							"es": "Llamadas"
+						},
+						20,
+						400,
+						40
+					],
+					[
+						{
+							"en": "Reports",
+							"es": "Informes"
+						},
+						50,
+						100,
+						30
+					],
+					[
+						{
+							"en": "Wheelchairs",
+							"es": "Sillas de ruedas"
+						},
+						10,
+						400,
+						20
+					],
+					[
+						{
+							"en": "Beds",
+							"es": "Camas"
+						},
+						2,
+						50,
+						0
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"notes": {
+			"id": "notes",
+			"title": {
+				"en": "Nine notes on the wall",
+				"es": "Nueve notas en la pared"
+			},
+			"columns": [
+				{
+					"id": "step",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "Which step is it about?",
+						"es": "¿De qué paso trata?"
+					},
+					"choices": [
+						{
+							"id": "define",
+							"label": {
+								"en": "Define: what is wrong, and the goal",
+								"es": "Definir: qué va mal y cuál es la meta"
+							}
+						},
+						{
+							"id": "measure",
+							"label": {
+								"en": "Measure: can we trust the count?",
+								"es": "Medir: ¿es fiable el recuento?"
+							}
+						},
+						{
+							"id": "analyse",
+							"label": {
+								"en": "Analyse: what is it due to?",
+								"es": "Analizar: ¿a qué se debe?"
+							}
+						},
+						{
+							"id": "improve",
+							"label": {
+								"en": "Improve: does the change work?",
+								"es": "Mejorar: ¿funciona el cambio?"
+							}
+						},
+						{
+							"id": "control",
+							"label": {
+								"en": "Control: does it last?",
+								"es": "Controlar: ¿dura?"
+							}
+						}
+					]
+				},
+				{
+					"id": "flaw",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What is wrong with the note?",
+						"es": "¿Qué le falla a la nota?"
+					},
+					"choices": [
+						{
+							"id": "sound",
+							"label": {
+								"en": "Nothing: it holds",
+								"es": "Nada: se sostiene"
+							}
+						},
+						{
+							"id": "figure",
+							"label": {
+								"en": "A figure is missing",
+								"es": "Falta una cifra"
+							}
+						},
+						{
+							"id": "solution",
+							"label": {
+								"en": "The solution is already in it",
+								"es": "Ya trae la solución"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "It is only an opinion about the cause",
+								"es": "Solo es una opinión sobre la causa"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "boxes",
+					"label": {
+						"en": "Boxes: “8 of 100 arrive crushed, counted over six weeks. We want 4 of 100 by the end of May”",
+						"es": "Cajas: «8 de 100 llegan aplastadas, contadas durante seis semanas. Queremos 4 de 100 a finales de mayo»"
+					}
+				},
+				{
+					"id": "corners",
+					"label": {
+						"en": "Goal: “Corner guards on every pallet by the end of May”",
+						"es": "Meta: «Cantoneras en todos los palés a finales de mayo»"
+					}
+				},
+				{
+					"id": "drivers",
+					"label": {
+						"en": "Drivers: “They throw the boxes around, everybody knows that”",
+						"es": "Transporte: «Tiran las cajas de cualquier manera, lo sabe todo el mundo»"
+					}
+				},
+				{
+					"id": "better",
+					"label": {
+						"en": "Quality: “Far too many boxes are crushed. That must get better soon”",
+						"es": "Calidad: «Hay demasiadas cajas aplastadas. Esto tiene que mejorar pronto»"
+					}
+				},
+				{
+					"id": "pair",
+					"label": {
+						"en": "Two people: “Eva and Paul each judged the same 40 boxes. They agreed on 38”",
+						"es": "Dos personas: «Eva y Paul juzgaron por separado las mismas 40 cajas. Coincidieron en 38»"
+					}
+				},
+				{
+					"id": "stacks",
+					"label": {
+						"en": "Stacks: “In stacks of six, 14 of 100 boxes are crushed. In stacks of four, 3 of 100”",
+						"es": "Pilas: «En pilas de seis se aplastan 14 de 100 cajas. En pilas de cuatro, 3 de 100»"
+					}
+				},
+				{
+					"id": "trial",
+					"label": {
+						"en": "Trial: “We tried stacks of four for a week. It looks good”",
+						"es": "Prueba: «Hemos probado una semana con pilas de cuatro. Tiene buena pinta»"
+					}
+				},
+				{
+					"id": "friday",
+					"label": {
+						"en": "Friday: “Eva looks at 200 boxes every week. From 17 crushed ones she stops the high stacks”",
+						"es": "Viernes: «Eva mira 200 cajas cada semana. A partir de 17 aplastadas, para las pilas altas»"
+					}
+				},
+				{
+					"id": "eye",
+					"label": {
+						"en": "Later: “From now on we will keep an eye on it”",
+						"es": "Después: «A partir de ahora estaremos pendientes»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"boxes.step": {
+						"accept": [
+							"define"
+						],
+						"why": {
+							"en": "What is wrong, how much, and where you want to be by when.",
+							"es": "Qué va mal, cuánto, y a dónde quieres llegar y cuándo."
+						}
+					},
+					"boxes.flaw": {
+						"accept": [
+							"sound"
+						],
+						"why": {
+							"en": "It names the fault, the figure today and the goal. It does not say how.",
+							"es": "Nombra el fallo, la cifra de hoy y la meta. No dice cómo."
+						},
+						"errors": {
+							"figure": {
+								"en": "8 today, 4 by the end of May: both figures are there.",
+								"es": "8 hoy, 4 a finales de mayo: están las dos cifras."
+							}
+						}
+					},
+					"corners.step": {
+						"accept": [
+							"define"
+						],
+						"why": {
+							"en": "It is meant as a goal, so it stands at the beginning.",
+							"es": "Se presenta como meta, así que está al principio."
+						},
+						"errors": {
+							"improve": {
+								"en": "That is where corner guards would belong. But here they are written down as the goal, before anybody has looked for a cause.",
+								"es": "Ahí irían las cantoneras. Pero aquí aparecen como meta, antes de que nadie haya buscado una causa."
+							}
+						}
+					},
+					"corners.flaw": {
+						"accept": [
+							"solution"
+						],
+						"why": {
+							"en": "You could reach this goal, and just as many boxes would be crushed.",
+							"es": "Podrías cumplir esta meta y tener igual de cajas aplastadas."
+						},
+						"errors": {
+							"sound": {
+								"en": "It has a date, and you can tick it off. But what is to get better?",
+								"es": "Tiene fecha y se puede tachar. Pero ¿qué tiene que mejorar?",
+								"misconception": "solution_in_disguise"
+							}
+						}
+					},
+					"drivers.step": {
+						"accept": [
+							"analyse"
+						],
+						"why": {
+							"en": "It claims to know the cause.",
+							"es": "Afirma conocer la causa."
+						}
+					},
+					"drivers.flaw": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "It may be true. Who has seen it, how often, with which boxes?",
+							"es": "Puede ser verdad. ¿Quién lo ha visto, cuántas veces, con qué cajas?"
+						},
+						"errors": {
+							"sound": {
+								"en": "What everybody knows, nobody has checked.",
+								"es": "Lo que sabe todo el mundo no lo ha comprobado nadie.",
+								"misconception": "everybody_knows"
+							}
+						}
+					},
+					"better.step": {
+						"accept": [
+							"define"
+						],
+						"why": {
+							"en": "It wants to say what is wrong and what is wanted.",
+							"es": "Quiere decir qué va mal y qué se busca."
+						}
+					},
+					"better.flaw": {
+						"accept": [
+							"figure"
+						],
+						"why": {
+							"en": "How many is “far too many”? When is it good enough?",
+							"es": "¿Cuántas son «demasiadas»? ¿Cuándo basta?"
+						},
+						"errors": {
+							"sound": {
+								"en": "In May, how would you know whether you have done it?",
+								"es": "En mayo, ¿cómo sabrías si lo has conseguido?",
+								"misconception": "words_are_enough"
+							}
+						}
+					},
+					"pair.step": {
+						"accept": [
+							"measure"
+						],
+						"why": {
+							"en": "The boxes are not being checked here, but the people who count.",
+							"es": "Aquí no se comprueban las cajas, sino a quienes cuentan."
+						}
+					},
+					"pair.flaw": {
+						"accept": [
+							"sound"
+						],
+						"why": {
+							"en": "38 of 40 is 95 in 100. The rest can be settled with a sample box.",
+							"es": "38 de 40 son 95 de cada 100. El resto se aclara con una caja de muestra."
+						}
+					},
+					"stacks.step": {
+						"accept": [
+							"analyse"
+						],
+						"why": {
+							"en": "Two groups side by side: this is how a cause shows itself.",
+							"es": "Dos grupos, uno junto al otro: así se deja ver una causa."
+						}
+					},
+					"stacks.flaw": {
+						"accept": [
+							"sound"
+						],
+						"why": {
+							"en": "It is a comparison, not an opinion. What to do about it comes later.",
+							"es": "Es una comparación, no una opinión. Qué hacer viene después."
+						},
+						"errors": {
+							"guess": {
+								"en": "Two figures are being compared here. That is more than an opinion.",
+								"es": "Aquí se comparan dos cifras. Es más que una opinión."
+							}
+						}
+					},
+					"trial.step": {
+						"accept": [
+							"improve"
+						],
+						"why": {
+							"en": "Something was changed, and now the question is whether it helps.",
+							"es": "Se ha cambiado algo, y ahora toca saber si sirve."
+						}
+					},
+					"trial.flaw": {
+						"accept": [
+							"figure"
+						],
+						"why": {
+							"en": "How many of how many were crushed, and how many would it have been without the change?",
+							"es": "¿Cuántas de cuántas se aplastaron, y cuántas habrían sido sin el cambio?"
+						},
+						"errors": {
+							"sound": {
+								"en": "“Looks good” is what every trial says that somebody has put work into.",
+								"es": "«Tiene buena pinta» lo dice cualquiera que ha trabajado en una prueba.",
+								"misconception": "words_are_enough"
+							}
+						}
+					},
+					"friday.step": {
+						"accept": [
+							"control"
+						],
+						"why": {
+							"en": "It watches whether the fault comes back.",
+							"es": "Vigila si vuelve el fallo."
+						}
+					},
+					"friday.flaw": {
+						"accept": [
+							"sound"
+						],
+						"why": {
+							"en": "Who, how many, how often, from when, and what then: everything is there.",
+							"es": "Quién, cuántas, cada cuánto, a partir de qué cifra y qué se hace: está todo."
+						}
+					},
+					"eye.step": {
+						"accept": [
+							"control"
+						],
+						"why": {
+							"en": "It is about the time afterwards.",
+							"es": "Habla de lo que viene después."
+						}
+					},
+					"eye.flaw": {
+						"accept": [
+							"figure"
+						],
+						"why": {
+							"en": "Nobody has a name, and nothing says when it is time to act.",
+							"es": "No hay ningún nombre ni se dice cuándo toca actuar."
+						},
+						"errors": {
+							"sound": {
+								"en": "In three months nobody will remember who “we” was.",
+								"es": "Dentro de tres meses nadie sabrá quiénes eran «nosotros».",
+								"misconception": "it_will_last"
+							}
+						}
+					}
+				}
+			}
+		},
+		"claims": {
+			"id": "claims",
+			"title": {
+				"en": "Six opinions",
+				"es": "Seis opiniones"
+			},
+			"columns": [
+				{
+					"id": "group",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 160,
+					"label": {
+						"en": "In the group: faulty of 100",
+						"es": "En el grupo: malas de cada 100"
+					}
+				},
+				{
+					"id": "others",
+					"kind": "number",
+					"min": 0,
+					"max": 100,
+					"width": 170,
+					"label": {
+						"en": "All the others: faulty of 100",
+						"es": "Todas las demás: malas de cada 100"
+					}
+				},
+				{
+					"id": "verdict",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do the figures say?",
+						"es": "¿Qué dicen las cifras?"
+					},
+					"choices": [
+						{
+							"id": "fits",
+							"label": {
+								"en": "It holds: also when like is compared with like",
+								"es": "Se sostiene: también al comparar lo igual con lo igual"
+							}
+						},
+						{
+							"id": "looks",
+							"label": {
+								"en": "It only looks so: something else is behind it",
+								"es": "Solo lo parece: hay otra cosa detrás"
+							}
+						},
+						{
+							"id": "chance",
+							"label": {
+								"en": "No real difference",
+								"es": "No hay diferencia de verdad"
+							}
+						},
+						{
+							"id": "few",
+							"label": {
+								"en": "Too few doors to tell",
+								"es": "Muy pocas puertas para saberlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "night",
+					"label": {
+						"en": "Night shift: “they are careless at night”",
+						"es": "Turno de noche: «de noche no ponen cuidado»"
+					}
+				},
+				{
+					"id": "thick",
+					"label": {
+						"en": "Thick sheet: “it comes up with thick sheet”",
+						"es": "Chapa gruesa: «sale con la chapa gruesa»"
+					}
+				},
+				{
+					"id": "gun",
+					"label": {
+						"en": "Spray gun 2: “that gun is worn out”",
+						"es": "Pistola 2: «esa pistola está gastada»"
+					}
+				},
+				{
+					"id": "white",
+					"label": {
+						"en": "White doors: “the white powder is no good”",
+						"es": "Puertas blancas: «el polvo blanco no vale»"
+					}
+				},
+				{
+					"id": "bottom",
+					"label": {
+						"en": "Bottom of the rack: “down there it goes wrong”",
+						"es": "Abajo en el bastidor: «ahí abajo sale mal»"
+					}
+				},
+				{
+					"id": "hooks",
+					"label": {
+						"en": "New hooks: “the new hooks spoil the paint”",
+						"es": "Ganchos nuevos: «los ganchos nuevos estropean la pintura»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"night.group": {
+						"accept": [
+							{
+								"min": 9.44,
+								"max": 9.56
+							}
+						],
+						"why": {
+							"en": "190 / 2,000 x 100 = 9.5.",
+							"es": "190 / 2.000 x 100 = 9,5."
+						}
+					},
+					"night.others": {
+						"accept": [
+							{
+								"min": 3.61,
+								"max": 3.73
+							}
+						],
+						"why": {
+							"en": "110 / 3,000 x 100 ≈ 3.7.",
+							"es": "110 / 3.000 x 100 ≈ 3,7."
+						}
+					},
+					"thick.group": {
+						"accept": [
+							{
+								"min": 11.94,
+								"max": 12.06
+							}
+						],
+						"why": {
+							"en": "240 / 2,000 x 100 = 12.",
+							"es": "240 / 2.000 x 100 = 12."
+						}
+					},
+					"thick.others": {
+						"accept": [
+							{
+								"min": 1.94,
+								"max": 2.06
+							}
+						],
+						"why": {
+							"en": "60 / 3,000 x 100 = 2.",
+							"es": "60 / 3.000 x 100 = 2."
+						}
+					},
+					"gun.group": {
+						"accept": [
+							{
+								"min": 6.14,
+								"max": 6.26
+							}
+						],
+						"why": {
+							"en": "155 / 2,500 x 100 = 6.2.",
+							"es": "155 / 2.500 x 100 = 6,2."
+						}
+					},
+					"gun.others": {
+						"accept": [
+							{
+								"min": 5.74,
+								"max": 5.86
+							}
+						],
+						"why": {
+							"en": "145 / 2,500 x 100 = 5.8.",
+							"es": "145 / 2.500 x 100 = 5,8."
+						}
+					},
+					"white.group": {
+						"accept": [
+							{
+								"min": 9.94,
+								"max": 10.06
+							}
+						],
+						"why": {
+							"en": "100 / 1,000 x 100 = 10.",
+							"es": "100 / 1.000 x 100 = 10."
+						}
+					},
+					"white.others": {
+						"accept": [
+							{
+								"min": 4.94,
+								"max": 5.06
+							}
+						],
+						"why": {
+							"en": "200 / 4,000 x 100 = 5.",
+							"es": "200 / 4.000 x 100 = 5."
+						}
+					},
+					"bottom.group": {
+						"accept": [
+							{
+								"min": 7.94,
+								"max": 8.06
+							}
+						],
+						"why": {
+							"en": "200 / 2,500 x 100 = 8.",
+							"es": "200 / 2.500 x 100 = 8."
+						}
+					},
+					"bottom.others": {
+						"accept": [
+							{
+								"min": 3.94,
+								"max": 4.06
+							}
+						],
+						"why": {
+							"en": "100 / 2,500 x 100 = 4.",
+							"es": "100 / 2.500 x 100 = 4."
+						}
+					},
+					"hooks.group": {
+						"accept": [
+							{
+								"min": 9.94,
+								"max": 10.06
+							}
+						],
+						"why": {
+							"en": "4 / 40 x 100 = 10.",
+							"es": "4 / 40 x 100 = 10."
+						}
+					},
+					"hooks.others": {
+						"accept": [
+							{
+								"min": 5.91,
+								"max": 6.03
+							}
+						],
+						"why": {
+							"en": "296 / 4,960 x 100 ≈ 6.",
+							"es": "296 / 4.960 x 100 ≈ 6."
+						}
+					},
+					"night.verdict": {
+						"accept": [
+							"looks"
+						],
+						"why": {
+							"en": "With thick sheet 12 and 12, with thin sheet 2 and 2: no difference. The night shift simply gets most of the thick sheet.",
+							"es": "Con chapa gruesa, 12 y 12; con fina, 2 y 2: ninguna diferencia. Al turno de noche le toca casi toda la chapa gruesa, nada más."
+						},
+						"errors": {
+							"fits": {
+								"en": "Look at the second table. Who paints the thick doors?",
+								"es": "Mira la segunda tabla. ¿Quién pinta las puertas gruesas?",
+								"misconception": "unlike_groups"
+							}
+						}
+					},
+					"thick.verdict": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "12 against 2, by day and by night, with every colour and every gun.",
+							"es": "12 frente a 2, de día y de noche, con cualquier color y cualquier pistola."
+						},
+						"errors": {
+							"looks": {
+								"en": "Look at it by day and by night: thick sheet is at 12 both times.",
+								"es": "Míralo de día y de noche: la chapa gruesa está en 12 las dos veces."
+							}
+						}
+					},
+					"gun.verdict": {
+						"accept": [
+							"chance"
+						],
+						"why": {
+							"en": "155 and 145 of 2,500 each. Ten more or fewer come by themselves.",
+							"es": "155 y 145 de 2.500 cada una. Diez más o menos salen solas."
+						},
+						"errors": {
+							"fits": {
+								"en": "One of the two always has more. Is it more than usual?",
+								"es": "Una de las dos siempre tiene más. ¿Es más de lo normal?",
+								"misconception": "any_difference"
+							}
+						}
+					},
+					"white.verdict": {
+						"accept": [
+							"looks"
+						],
+						"why": {
+							"en": "Again 12 and 12, 2 and 2. Most white doors are of thick sheet.",
+							"es": "Otra vez 12 y 12, 2 y 2. La mayoría de las puertas blancas son de chapa gruesa."
+						},
+						"errors": {
+							"fits": {
+								"en": "Compare white thick doors with other thick doors.",
+								"es": "Compara las puertas gruesas blancas con las demás gruesas.",
+								"misconception": "unlike_groups"
+							}
+						}
+					},
+					"bottom.verdict": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "With thick sheet 16.5 against 7.5, with thin sheet still 2.3 against 1.7. The place on the rack counts, above all for thick doors.",
+							"es": "Con chapa gruesa, 16,5 frente a 7,5; con fina, aún 2,3 frente a 1,7. El sitio en el bastidor cuenta, sobre todo con las puertas gruesas."
+						},
+						"errors": {
+							"looks": {
+								"en": "Take only the thick doors: 165 at the bottom, 75 at the top. The difference stays.",
+								"es": "Toma solo las gruesas: 165 abajo, 75 arriba. La diferencia sigue ahí."
+							}
+						}
+					},
+					"hooks.verdict": {
+						"accept": [
+							"few"
+						],
+						"why": {
+							"en": "4 of 40. With the usual 6 in 100 you would expect 2 or 3. That says nothing yet.",
+							"es": "4 de 40. Con las 6 de cada 100 de siempre esperarías 2 o 3. Eso aún no dice nada."
+						},
+						"errors": {
+							"fits": {
+								"en": "10 in 100 sounds bad. But it is only four doors.",
+								"es": "10 de cada 100 suena mal. Pero son solo cuatro puertas.",
+								"misconception": "any_difference"
+							},
+							"chance": {
+								"en": "You cannot know that either. Forty doors are too few to clear the hooks.",
+								"es": "Eso tampoco lo puedes saber. Cuarenta puertas son pocas para descartar los ganchos."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your control plan",
+				"es": "Tu plan de control"
+			},
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "How often?",
+						"es": "¿Cada cuánto?"
+					},
+					"choices": [
+						{
+							"id": "no",
+							"label": {
+								"en": "Not at all",
+								"es": "No se hace"
+							}
+						},
+						{
+							"id": "shift",
+							"label": {
+								"en": "Every shift",
+								"es": "En cada turno"
+							}
+						},
+						{
+							"id": "week",
+							"label": {
+								"en": "Once a week",
+								"es": "Una vez por semana"
+							}
+						},
+						{
+							"id": "month",
+							"label": {
+								"en": "Once a month",
+								"es": "Una vez al mes"
+							}
+						}
+					]
+				},
+				{
+					"id": "act",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "When do you act?",
+						"es": "¿Cuándo actúas?"
+					},
+					"choices": [
+						{
+							"id": "each",
+							"label": {
+								"en": "At the first wrong reading",
+								"es": "Con la primera lectura mala"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Only outside the ordinary range",
+								"es": "Solo fuera de lo normal"
+							}
+						},
+						{
+							"id": "old",
+							"label": {
+								"en": "When it is as bad as before",
+								"es": "Cuando esté tan mal como antes"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "Who does it, and what exactly do they do when it is off? Or: why not?",
+						"es": "¿Quién lo hace y qué hace exactamente cuando algo va mal? O bien: ¿por qué no?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "chain",
+					"label": {
+						"en": "Chain: is it set to slow for thick doors? (2 min)",
+						"es": "Cadena: ¿va lenta con las puertas gruesas? (2 min)"
+					}
+				},
+				{
+					"id": "heat",
+					"label": {
+						"en": "Heat strip: does a thick door at the bottom reach 180 °C? (8 min)",
+						"es": "Tira de calor: ¿llega a 180 °C una puerta gruesa de abajo? (8 min)"
+					}
+				},
+				{
+					"id": "count",
+					"label": {
+						"en": "Count: how many of 400 doors are faulty? (60 min)",
+						"es": "Recuento: ¿cuántas de 400 puertas son malas? (60 min)"
+					}
+				},
+				{
+					"id": "samples",
+					"label": {
+						"en": "Sample doors: do Rita and Omar still judge alike? (40 min)",
+						"es": "Puertas de muestra: ¿siguen juzgando igual Rita y Omar? (40 min)"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "Second look: check every single door again (240 min)",
+						"es": "Segunda mirada: volver a revisar todas las puertas (240 min)"
+					}
+				},
+				{
+					"id": "gun",
+					"label": {
+						"en": "Spray guns: compare the two guns (10 min)",
+						"es": "Pistolas: comparar las dos (10 min)"
+					}
+				}
+			]
+		},
+		"hospital": {
+			"id": "hospital",
+			"title": {
+				"en": "Six trials in the hospital",
+				"es": "Seis pruebas en el hospital"
+			},
+			"columns": [
+				{
+					"id": "expect",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 180,
+					"label": {
+						"en": "How many would you expect without the change?",
+						"es": "¿Cuántos esperarías sin el cambio?"
+					}
+				},
+				{
+					"id": "low",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 180,
+					"label": {
+						"en": "The smallest number that is still ordinary",
+						"es": "La cifra más baja que aún es normal"
+					}
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What now?",
+						"es": "¿Y ahora?"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "It works: keep it, and settle who watches it",
+								"es": "Funciona: mantenerlo y fijar quién lo vigila"
+							}
+						},
+						{
+							"id": "longer",
+							"label": {
+								"en": "Try for longer: this may be chance",
+								"es": "Probar más tiempo: puede ser casualidad"
+							}
+						},
+						{
+							"id": "fair",
+							"label": {
+								"en": "Try again: the comparison is not fair",
+								"es": "Repetir la prueba: la comparación no es justa"
+							}
+						},
+						{
+							"id": "count",
+							"label": {
+								"en": "First settle how it is counted",
+								"es": "Aclarar primero cómo se cuenta"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "blood",
+					"label": {
+						"en": "Blood samples: unusable ones. New: the tube is turned over gently after it is filled. Counted as before, on the same wards",
+						"es": "Muestras de sangre: las inservibles. Nuevo: se da la vuelta al tubo con suavidad después de llenarlo. Contado como antes, en las mismas plantas"
+					}
+				},
+				{
+					"id": "meals",
+					"label": {
+						"en": "Meals: wrong tray. New: the room number is on the tray. Counted as before",
+						"es": "Comidas: bandeja equivocada. Nuevo: la bandeja lleva el número de habitación. Contado como antes"
+					}
+				},
+				{
+					"id": "calls",
+					"label": {
+						"en": "Phone calls: nobody answers. New: a second line. “Before” is the whole day, the trial ran only in the quiet afternoons",
+						"es": "Llamadas: nadie contesta. Nuevo: una segunda línea. «Antes» es el día entero; la prueba solo se hizo en las tardes tranquilas"
+					}
+				},
+				{
+					"id": "reports",
+					"label": {
+						"en": "Reports: X-ray report late. New: they are written in the order of arrival. Counted as before, on all days of the week",
+						"es": "Informes: el de radiografía llega tarde. Nuevo: se escriben por orden de llegada. Contado como antes, todos los días de la semana"
+					}
+				},
+				{
+					"id": "chairs",
+					"label": {
+						"en": "Wheelchairs: not ready for use. Two people judged the same 50 chairs and disagreed on 15. New: a fixed parking place",
+						"es": "Sillas de ruedas: no están listas para usar. Dos personas juzgaron las mismas 50 sillas y no coincidieron en 15. Nuevo: un sitio fijo"
+					}
+				},
+				{
+					"id": "beds",
+					"label": {
+						"en": "Beds: not made in time. New: a list at the door. Counted as before",
+						"es": "Camas: no están hechas a tiempo. Nuevo: una lista en la puerta. Contado como antes"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"blood.expect": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "900 x 10 / 100 = 90.",
+							"es": "900 x 10 / 100 = 90."
+						}
+					},
+					"blood.low": {
+						"accept": [
+							63
+						],
+						"why": {
+							"en": "The root of 900 x 0.10 x 0.90 is 9. 90 - 27 = 63.",
+							"es": "La raíz de 900 x 0,10 x 0,90 es 9. 90 - 27 = 63."
+						},
+						"errors": {
+							"81": {
+								"en": "That is one spread. Take three.",
+								"es": "Eso es una dispersión. Toma tres."
+							}
+						}
+					},
+					"blood.next": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "40 is far below 63, and the count is the same as before. Now somebody has to see to it that it stays that way.",
+							"es": "40 está muy por debajo de 63, y se ha contado igual que antes. Ahora alguien tiene que ocuparse de que siga así."
+						}
+					},
+					"meals.expect": {
+						"accept": [
+							20
+						],
+						"why": {
+							"en": "100 x 20 / 100 = 20.",
+							"es": "100 x 20 / 100 = 20."
+						}
+					},
+					"meals.low": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "The root of 100 x 0.20 x 0.80 is 4. 20 - 12 = 8.",
+							"es": "La raíz de 100 x 0,20 x 0,80 es 4. 20 - 12 = 8."
+						},
+						"errors": {
+							"16": {
+								"en": "That is one spread. Take three.",
+								"es": "Eso es una dispersión. Toma tres."
+							}
+						}
+					},
+					"meals.next": {
+						"accept": [
+							"longer"
+						],
+						"why": {
+							"en": "14 instead of 20 sounds good, but 8 to 32 is ordinary with 100 trays. Count more trays.",
+							"es": "14 en vez de 20 suena bien, pero con 100 bandejas lo normal va de 8 a 32. Cuenta más bandejas."
+						},
+						"errors": {
+							"keep": {
+								"en": "Almost a third fewer! Now compare 14 with your smallest ordinary number.",
+								"es": "¡Casi un tercio menos! Ahora compara 14 con tu cifra más baja normal.",
+								"misconception": "any_difference"
+							}
+						}
+					},
+					"calls.expect": {
+						"accept": [
+							80
+						],
+						"why": {
+							"en": "400 x 20 / 100 = 80.",
+							"es": "400 x 20 / 100 = 80."
+						}
+					},
+					"calls.low": {
+						"accept": [
+							56
+						],
+						"why": {
+							"en": "The root of 400 x 0.20 x 0.80 is 8. 80 - 24 = 56.",
+							"es": "La raíz de 400 x 0,20 x 0,80 es 8. 80 - 24 = 56."
+						},
+						"errors": {
+							"72": {
+								"en": "That is one spread. Take three.",
+								"es": "Eso es una dispersión. Toma tres."
+							}
+						}
+					},
+					"calls.next": {
+						"accept": [
+							"fair"
+						],
+						"why": {
+							"en": "40 is below 56, so something is different. But perhaps only the time of day. Try it at the same hours as before.",
+							"es": "40 está por debajo de 56, así que algo es distinto. Pero quizá solo sea la hora. Pruébalo a las mismas horas que antes."
+						},
+						"errors": {
+							"keep": {
+								"en": "Fewer people ring in a quiet afternoon. How would it have been there without the second line?",
+								"es": "En una tarde tranquila llama menos gente. ¿Cómo habría sido allí sin la segunda línea?",
+								"misconception": "unlike_groups"
+							}
+						}
+					},
+					"reports.expect": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "Half of 100.",
+							"es": "La mitad de 100."
+						}
+					},
+					"reports.low": {
+						"accept": [
+							35
+						],
+						"why": {
+							"en": "The root of 100 x 0.50 x 0.50 is 5. 50 - 15 = 35.",
+							"es": "La raíz de 100 x 0,50 x 0,50 es 5. 50 - 15 = 35."
+						},
+						"errors": {
+							"45": {
+								"en": "That is one spread. Take three.",
+								"es": "Eso es una dispersión. Toma tres."
+							}
+						}
+					},
+					"reports.next": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "30 is below 35. A hundred reports were enough here, because the difference is large. Still 30 late ones: the next round can begin.",
+							"es": "30 está por debajo de 35. Aquí bastaron cien informes, porque la diferencia es grande. Aún hay 30 tardíos: puede empezar la siguiente ronda."
+						},
+						"errors": {
+							"longer": {
+								"en": "Only 100, that is true. But the range already takes that into account.",
+								"es": "Son solo 100, es verdad. Pero el margen ya lo tiene en cuenta."
+							}
+						}
+					},
+					"chairs.expect": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "400 x 10 / 100 = 40.",
+							"es": "400 x 10 / 100 = 40."
+						}
+					},
+					"chairs.low": {
+						"accept": [
+							22
+						],
+						"why": {
+							"en": "The root of 400 x 0.10 x 0.90 is 6. 40 - 18 = 22.",
+							"es": "La raíz de 400 x 0,10 x 0,90 es 6. 40 - 18 = 22."
+						},
+						"errors": {
+							"34": {
+								"en": "That is one spread. Take three.",
+								"es": "Eso es una dispersión. Toma tres."
+							}
+						}
+					},
+					"chairs.next": {
+						"accept": [
+							"count"
+						],
+						"why": {
+							"en": "20 is below 22. But two people disagree on 15 of 50 chairs. That is more than the whole improvement. First agree on what “ready” means.",
+							"es": "20 está por debajo de 22. Pero dos personas no coinciden en 15 de 50 sillas. Eso es más que toda la mejora. Primero acordad qué significa «lista»."
+						},
+						"errors": {
+							"keep": {
+								"en": "Who counted before, and who counted in the trial?",
+								"es": "¿Quién contó antes y quién contó en la prueba?",
+								"misconception": "counted_is_true"
+							}
+						}
+					},
+					"beds.expect": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "50 x 2 / 100 = 1.",
+							"es": "50 x 2 / 100 = 1."
+						}
+					},
+					"beds.low": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The spread is about 1, so 1 - 3 is below 0. There are no fewer than 0 beds: write 0.",
+							"es": "La dispersión es más o menos 1, así que 1 - 3 queda por debajo de 0. No hay menos de 0 camas: escribe 0."
+						}
+					},
+					"beds.next": {
+						"accept": [
+							"longer"
+						],
+						"why": {
+							"en": "No fault at all! But without the list you would have expected only one. For something so rare, 50 beds are too few.",
+							"es": "¡Ni un fallo! Pero sin la lista solo habrías esperado uno. Para algo tan raro, 50 camas son pocas."
+						},
+						"errors": {
+							"keep": {
+								"en": "0 looks perfect. How many would it have been without the list?",
+								"es": "0 parece perfecto. ¿Cuántas habrían sido sin la lista?",
+								"misconception": "any_difference"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "define",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes a wish, an opinion or a purchase for a problem statement.",
+							"es": "Toma un deseo, una opinión o una compra por la descripción de un problema."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees the solution in disguise, the opinion and the missing figure.",
+							"es": "Ve la solución disfrazada, la opinión y la cifra que falta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.corners.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.drivers.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.better.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.boxes.flaw",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also places every note in its step and sees which hold.",
+							"es": "También pone cada nota en su paso y ve cuáles se sostienen."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "measure",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Believes the count, or reports a figure without knowing what it means.",
+							"es": "Se cree el recuento o da una cifra sin saber qué significa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Checks the count and works out the faults per million places.",
+							"es": "Comprueba el recuento y calcula los fallos por millón de sitios."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.same",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.right",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.dpmo",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also keeps the measured level apart from the customary one, and knows the ordinary range.",
+							"es": "También separa el nivel medido del de costumbre y conoce el margen normal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.same",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.right",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.dpmo",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.level",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.custom",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.still",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.usual",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.low",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "analyse",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The group with the most faults counts as the cause.",
+							"es": "El grupo con más fallos pasa por ser la causa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Compares like with like, and clears the night shift.",
+							"es": "Compara lo igual con lo igual y descarta el turno de noche."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.night.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.white.verdict",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.thick.verdict",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also tells real differences from chance and from too few doors.",
+							"es": "También distingue las diferencias de verdad de la casualidad y de las muestras pequeñas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "improve",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes a small trial as proof, for or against.",
+							"es": "Toma una prueba pequeña por una demostración, a favor o en contra."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Goes on until there are enough doors.",
+							"es": "Sigue hasta tener puertas suficientes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also compares side by side and fixes the limit beforehand.",
+							"es": "También compara en paralelo y fija el límite de antemano."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "control",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Nobody would notice a relapse in time.",
+							"es": "Nadie notaría a tiempo una recaída."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The cause and the effect are both watched.",
+							"es": "Se vigilan tanto la causa como el efecto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.cause",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.effect",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also acts at the right moment, keeps the count sound, and fits the time.",
+							"es": "También actúa en el momento justo, mantiene fiable el recuento y cabe en el tiempo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:crit.cause",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.effect",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.trust",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.first",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.limit",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.idle",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s5:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "measure",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.chairs.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.blood.expect",
+								"eq": true
+							},
+							{
+								"metric": "ok.blood.low",
+								"eq": true
+							},
+							{
+								"metric": "ok.calls.low",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "analyse",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.calls.next",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "improve",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.blood.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.meals.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.reports.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.beds.next",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "solution_in_disguise",
+			"title": {
+				"en": "Our goal is to introduce it",
+				"es": "Nuestra meta es implantarlo"
+			},
+			"explain": {
+				"en": "Then you can reach the goal without anything getting better. Write down what is wrong and how much, not what you want to buy.",
+				"es": "Entonces puedes cumplir la meta sin que nada mejore. Escribe qué va mal y cuánto, no qué quieres comprar."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.solution_in_disguise",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "everybody_knows",
+			"title": {
+				"en": "Everybody knows what the cause is",
+				"es": "Todo el mundo sabe cuál es la causa"
+			},
+			"explain": {
+				"en": "An opinion is a good place to start looking. It becomes a cause only when the figures bear it out.",
+				"es": "Una opinión es un buen sitio para empezar a mirar. Solo es una causa cuando las cifras la confirman."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.everybody_knows",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "words_are_enough",
+			"title": {
+				"en": "“Better” is clear enough",
+				"es": "«Mejor» ya queda claro"
+			},
+			"explain": {
+				"en": "Without a figure at the start and one at the end, everybody can claim success, and nobody can check it.",
+				"es": "Sin una cifra al principio y otra al final, cualquiera puede decir que ha funcionado, y nadie puede comprobarlo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.words_are_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "same_is_right",
+			"title": {
+				"en": "Whoever always says the same is right",
+				"es": "Quien siempre dice lo mismo acierta"
+			},
+			"explain": {
+				"en": "You can be wrong in the same way twice. Compare people with themselves, with each other, and with doors that have been settled.",
+				"es": "Te puedes equivocar igual dos veces. Compara a cada persona consigo misma, con las demás y con puertas ya aclaradas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.same_is_right",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "counted_is_true",
+			"title": {
+				"en": "It has been counted, so it is true",
+				"es": "Se ha contado, así que es verdad"
+			},
+			"explain": {
+				"en": "If two people see the same thing differently, a new counter alone changes the figure. Check the count first, and again later.",
+				"es": "Si dos personas ven distinto lo mismo, basta con que cuente otra para que cambie la cifra. Comprueba primero el recuento, y vuelve a hacerlo más adelante."
+			},
+			"exposed_by": [
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.counted_is_true",
+						"eq": true
+					},
+					{
+						"metric": "pick.samples.when",
+						"eq": "no"
+					}
+				]
+			}
+		},
+		{
+			"id": "shift_is_measured",
+			"title": {
+				"en": "The sigma level in the report has been measured",
+				"es": "El nivel sigma del informe se ha medido"
+			},
+			"explain": {
+				"en": "Usually 1.5 has been added, as a custom. Ask for the faults and the places, then you can work it out yourself.",
+				"es": "Casi siempre se le ha sumado 1,5, por costumbre. Pide los fallos y los sitios, y podrás calcularlo tú."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.shift_is_measured",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "paper_progress",
+			"title": {
+				"en": "A better figure means fewer faulty goods",
+				"es": "Una cifra mejor significa menos piezas malas"
+			},
+			"explain": {
+				"en": "Whoever counts more places gets fewer faults per million. Always look at the goods themselves, too.",
+				"es": "Quien cuenta más sitios obtiene menos fallos por millón. Mira siempre también las piezas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.paper_progress",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "unlike_groups",
+			"title": {
+				"en": "Where most faults come up, there is the cause",
+				"es": "Donde salen más fallos está la causa"
+			},
+			"explain": {
+				"en": "Perhaps that group simply gets the harder work. Compare like with like: thick with thick, morning with morning.",
+				"es": "Quizá ese grupo solo tiene el trabajo más difícil. Compara lo igual con lo igual: grueso con grueso, mañana con mañana."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.unlike_groups",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "any_difference",
+			"title": {
+				"en": "Fewer is fewer, so it worked",
+				"es": "Menos es menos, así que ha funcionado"
+			},
+			"explain": {
+				"en": "Figures go up and down by themselves. Work out first which numbers would be ordinary without the change.",
+				"es": "Las cifras suben y bajan solas. Calcula primero qué cifras serían normales sin el cambio."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.any_difference",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "adopt"
+					}
+				]
+			}
+		},
+		{
+			"id": "not_shown_is_no_effect",
+			"title": {
+				"en": "Not proven means it does not work",
+				"es": "Si no está demostrado, es que no funciona"
+			},
+			"explain": {
+				"en": "A small trial can miss even a large effect. Ask what it could have shown at all.",
+				"es": "Una prueba pequeña puede pasar por alto incluso un efecto grande. Pregunta qué podría haber demostrado."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "drop"
+					}
+				]
+			}
+		},
+		{
+			"id": "it_will_last",
+			"title": {
+				"en": "Once it is improved, it stays that way",
+				"es": "Lo que se ha mejorado se queda así"
+			},
+			"explain": {
+				"en": "Under pressure the old way comes back by itself. Settle who looks, how often, and from which number on something happens.",
+				"es": "Con prisas, la forma de antes vuelve sola. Fija quién mira, cada cuánto y a partir de qué cifra se hace algo."
+			},
+			"exposed_by": [
+				"s1",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.it_will_last",
+						"eq": true
+					},
+					{
+						"metric": "pick.count.when",
+						"eq": "no"
+					},
+					{
+						"metric": "pick.count.when",
+						"eq": "month"
+					}
+				]
+			}
+		},
+		{
+			"id": "chase_every_fault",
+			"title": {
+				"en": "With every fault, change something",
+				"es": "Con cada fallo, cambiar algo"
+			},
+			"explain": {
+				"en": "A few faults belong to the process as it is now. Whoever turns the settings each time makes it less steady.",
+				"es": "Unos pocos fallos forman parte del proceso tal como es ahora. Quien toca los ajustes cada vez lo vuelve menos estable."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.count.act",
+						"eq": "each"
+					}
+				]
+			}
+		},
+		{
+			"id": "old_level_is_limit",
+			"title": {
+				"en": "As long as it is better than before, all is well",
+				"es": "Mientras vaya mejor que antes, todo va bien"
+			},
+			"explain": {
+				"en": "Then you only wake up when everything is lost. The limit comes from the new state, not from the old one.",
+				"es": "Entonces solo te enteras cuando ya se ha perdido todo. El límite sale de la situación nueva, no de la antigua."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.count.act",
+						"eq": "old"
+					}
+				]
+			}
+		},
+		{
+			"id": "more_checks",
+			"title": {
+				"en": "More checking makes better goods",
+				"es": "Con más controles salen mejores piezas"
+			},
+			"explain": {
+				"en": "A second look finds faults, it does not prevent them. Put the time into the setting that causes them.",
+				"es": "Una segunda mirada encuentra fallos, no los evita. Dedica ese tiempo al ajuste que los causa."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.all.when",
+						"eq": "shift"
+					},
+					{
+						"metric": "pick.all.when",
+						"eq": "week"
+					},
+					{
+						"metric": "pick.all.when",
+						"eq": "month"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 150,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: which problem at work does everybody know the cause of? Has anybody counted it?",
+					"es": "Para empezar: ¿de qué problema de vuestro trabajo sabe todo el mundo la causa? ¿Lo ha contado alguien?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 in pairs. Then turn the note about corner guards into a proper problem statement.",
+					"es": "Caso 1 en parejas. Después convertid la nota de las cantoneras en un problema bien descrito."
+				}
+			},
+			{
+				"minutes": 35,
+				"activity": {
+					"en": "Case 2 alone, then compare. Test it yourselves: two people judge the same 20 objects twice.",
+					"es": "Caso 2 por separado y después comparad. Probadlo: dos personas juzgan dos veces los mismos 20 objetos."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 3 in threes. One person defends the night shift, one accuses it, one works out the figures.",
+					"es": "Caso 3 en tríos. Una persona defiende al turno de noche, otra lo acusa y otra calcula."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4: say your answer to the plant manager aloud, in three sentences.",
+					"es": "Caso 4: decid en voz alta vuestra respuesta a la dirección de planta, en tres frases."
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 5 alone. Then swap plans: could you work from the other one tomorrow?",
+					"es": "Caso 5 por separado. Después cambiad los planes: ¿podríais trabajar mañana con el de la otra persona?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: write down one improvement at work that nobody watches any more.",
+					"es": "Cierre: anotad una mejora de vuestro trabajo que ya no vigila nadie."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A supplier writes “We are at 4 sigma”. Which two questions do you ask?",
+				"es": "Un proveedor escribe: «Estamos en 4 sigma». ¿Qué dos preguntas le haces?"
+			},
+			{
+				"en": "In case 3 the night shift was blamed for months. How do you tell people that the figures clear them, and who else has to hear it?",
+				"es": "En el caso 3 se culpó durante meses al turno de noche. ¿Cómo le dices a la gente que las cifras le dan la razón? ¿Quién más tiene que oírlo?"
+			},
+			{
+				"en": "When would you introduce a change without a long trial?",
+				"es": "¿Cuándo implantarías un cambio sin una prueba larga?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; Six Sigma; applied statistics; operations supervision",
+				"es": "Gestión de la calidad; Seis Sigma; estadística aplicada; supervisión de operaciones"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Cleveland State University, M. D. Okrent, 'Applying Lean Six Sigma for Operational Excellence', chapter 6, 'The DMAIC Methodology', open textbook, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Massachusetts Institute of Technology, OpenCourseWare 16.660J, 'Six Sigma Basics', version 7.6, slides, 2012",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Naval Postgraduate School, K. Kang and U. Apte, 'Lean Six Sigma for Reduce Life Cycle Costs and Improved Readiness', slides, report NPS-AM-07-152",
+				"status": "confirmed"
+			},
+			{
+				"cite": "The Ohio State University Libraries, S. A. Murphy, S. E. Moeller, J. R. Page, J. Cerqua and M. Boarman, 'Leveraging Measurement System Analysis (MSA) to Improve Library Assessment: The Attribute Gage R&R', College & Research Libraries 70(6), 2009",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Colorado, Institute for Healthcare Quality, Safety and Efficiency, 'Steps of DMAIC & Process Improvement Tools', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Cambridge, Judge Business School, M. Stevens, 'Operations Management', lecture slides, 2009",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Institute of Standards and Technology, e-Handbook of Statistical Methods, section 6.3.3.2, 'Proportions Control Charts', no edition stated",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NHS Improvement, 'An Overview of Six Sigma', October 2011",
+				"status": "confirmed"
+			}
+		]
+	}
+}

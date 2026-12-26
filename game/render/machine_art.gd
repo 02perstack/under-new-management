@@ -25,11 +25,16 @@ static func meta() -> Dictionary:
 	return _meta
 
 
-## Catalogue machine id drawn for a station: its own name if it is a catalogue machine, else the stage default.
+## G-157: machines of the food, moulding and test shops that the catalogue does not sell, and the picture closest to each.
+const LOOKS={"Batch preparation":"m51","Filling and labelling line":"m65","Pack release check":"m79",
+	"Small moulding press":"m18","Wide moulding press":"m18","Trim and deburr":"m40","Independent test bench":"m77"}
+
+## Catalogue machine id drawn for a station: its own name if it is a catalogue machine, else its look, else the stage default.
 static func machine_id(station: Dictionary) -> String:
 	meta()
 	var name: String=str(station.get("name",""))
 	if _by_name.has(name): return _by_name[name]
+	if LOOKS.has(name): return LOOKS[name]
 	var kind: int=int(station.get("kind",0))
 	return _by_name.get(DEFAULTS[kind] if kind>=0 and kind<DEFAULTS.size() else "","")
 

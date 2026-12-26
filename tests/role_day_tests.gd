@@ -8,7 +8,7 @@ const RoleDay=preload("res://game/sim/role_day.gd")
 const PILOTS=["production_operator","team_leader","plant_manager"]
 ## Original roles whose sources were opened and read again (ACC-4603).
 const REREAD=["production_operator","team_leader","plant_manager","maintenance_manager","quality_manager","finance_controller"]
-const DRAFTS=["new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer","small_business_owner","chief_commercial_officer","chief_technology_officer","chief_executive_officer","product_design_engineer","systems_manager"]
+const DRAFTS=["safety_adviser","safety_consultant","new_starter","worker_safety_representative","shift_supervisor","internal_auditor","apprentice_tradesperson","maintenance_technician","quality_inspector","procurement_officer","supply_chain_manager","storeperson","dispatch_coordinator","department_manager","production_planner","continuous_improvement_lead","process_engineer","project_manager","estimator","sales_representative","customer_service_officer","commercial_manager","accounts_officer","environmental_officer","people_adviser","chief_people_officer","small_business_owner","chief_commercial_officer","chief_technology_officer","chief_executive_officer","product_design_engineer","systems_manager"]
 
 func run() -> void:
 	var roles: Dictionary=RoleDay.roles()
@@ -57,7 +57,7 @@ func run() -> void:
 		check(spanish.debrief.find("{")<0 and spanish.debrief!=result.debrief,id+" provides a complete Spanish debrief")
 		check(result.goals.all(func(g): return g.met),id+" scripted objectives are met")
 		check("cash" not in result.view.sees.map(func(row): return row.id),id+" cannot see company cash")
-		if id in ["new_starter","worker_safety_representative"]:
+		if id in ["new_starter","worker_safety_representative","safety_adviser","safety_consultant"]:
 			check(result.counts.concerns>=1 and result.counts.escalated==1,id+" reports a real concern and cannot execute the repair")
 		if id=="internal_auditor":
 			check(result.counts.audit_refused>=1 and result.counts.escalated==1,id+" sees actual refusal and cannot make an operational purchase")

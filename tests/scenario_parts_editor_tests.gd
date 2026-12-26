@@ -21,9 +21,9 @@ func verify() -> bool:
 	await process_frame
 	game.open_site_setup()
 	await process_frame
-	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	opener=setup.find_child("OpeningOrdersSetup",true,false)
-	editor=opener.get_parent().get_parent()
+	editor=opener.find_parent("SiteEditor")
 	source=editor.source
 	var imported: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/parts-at-the-bench.json"))
 	imported.orders[0].customer_reference="WI-28"

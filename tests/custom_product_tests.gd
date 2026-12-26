@@ -68,8 +68,8 @@ func saved() -> Dictionary:
 func design() -> void:
 	game.open_site_setup()
 	await process_frame
-	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
-	editor=setup.find_child("ProductSetup",true,false).get_parent().get_parent()
+	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
+	editor=setup.find_child("ProductSetup",true,false).find_parent("SiteEditor")
 	var before: Array=saved().orders
 	var products=dialog(Editor,"ProductSetup")
 	assert(not products.due.visible and products.order_picker.item_count==1)
@@ -143,8 +143,8 @@ func design() -> void:
 	# A route with other machines survives the Orders dialog.
 	game.open_site_setup()
 	await process_frame
-	setup=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup" and not node.is_queued_for_deletion()).back()
-	editor=setup.find_child("ProductSetup",true,false).get_parent().get_parent()
+	setup=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer" and not node.is_queued_for_deletion()).back()
+	editor=setup.find_child("ProductSetup",true,false).find_parent("SiteEditor")
 	draft=saved()
 	draft.orders[0].route=[0,5,1,2]
 	editor.write_draft(draft)

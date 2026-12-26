@@ -65,7 +65,7 @@ func run() -> void:
 	press("Link evidence")
 	record("act",{"decision":"adopt"})
 	check(R.passed(game.model.s[R.KEY][0]) and game.report_text.text.contains("outcome 2/2"),"PDCA completes and shows its scores")
-	check(game.report_text.text.contains("base d: 20") and game.report_text.text.contains("Evidence (ghost): Gauge plan"),"starting point and evidence stay on screen")
+	check(game.report_text.text.contains("Baseline defects: 20") and game.report_text.text.contains("Evidence (ghost): Gauge plan"),"starting point and evidence stay on screen")
 	press("Link evidence")
 	check(game.report_text.text.begins_with("Link evidence of a known kind"),"evidence needs a kind and a reference")
 

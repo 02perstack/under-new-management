@@ -23,6 +23,7 @@ func setup(owner_game) -> void:
 	title.theme_type_variation="RibbonLabel"
 	body.add_child(title)
 	detail=Label.new()
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART # #62: a long line in the largest text pushed the window off the screen
 	body.add_child(detail)
 	module_picker=OptionButton.new()
 	body.add_child(module_picker)
@@ -39,6 +40,7 @@ func setup(owner_game) -> void:
 	body.add_child(simplify_box)
 	comparison=Label.new()
 	comparison.name="SimplifyComparison"
+	comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(comparison)
 	var save=Button.new()
 	save.text="Save configuration for next shift"
@@ -96,13 +98,13 @@ func refresh_preview() -> void:
 	var material_names: Array[String]=[]
 	for kind in bill.size():
 		if bill[kind]>0:
-			material_names.append("%d %s" % [bill[kind],model.MATERIALS[kind]])
+			material_names.append("%d %s" % [bill[kind],L.t(model.MATERIALS[kind])])
 	var operations: Array[String]=[]
 	for kind in model.product_route(sector,module,simplify_box.button_pressed):
-		operations.append(model.TYPES[kind])
+		operations.append(L.t(model.TYPES[kind]))
 	var material_note: String="Complex custom orders use an extra base material per unit." if model.s.business.contract=="Custom" else "Repeat orders share one setup until the design changes."
 	detail.text=L.f("%s product configuration\n%s\nBill per order: %s\n%s",[
-		model.SECTORS[sector]," → ".join(operations)," + ".join(material_names),material_note])
+		L.t(model.SECTORS[sector])," → ".join(operations)," + ".join(material_names),L.t(material_note)])
 	if Catalog.MODULES[module].has("components"):
 		detail.text+=L.t("\nBuild the frame and controls separately, then join them before inspection.")
 	refresh_comparison(module,quantity)

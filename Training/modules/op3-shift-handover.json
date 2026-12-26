@@ -1,0 +1,2360 @@
+{
+	"id": "op3-shift-handover",
+	"kind": "method_module",
+	"method_id": "OP3",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Shift Handover and Logbooks (OP3)",
+		"es": "Traspaso de turno y libro de turno (OP3)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. What a shift lead does.",
+		"es": "Porcentajes. Qué hace una persona responsable de turno."
+	},
+	"outcomes": [
+		{
+			"id": "measure",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out how much is lost over several handovers, and compare three ways of handing over.",
+				"es": "Calcular cuánto se pierde a lo largo de varios traspasos y comparar tres formas de hacerlos."
+			}
+		},
+		{
+			"id": "spot",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the handovers that need more time, and say why.",
+				"es": "Encontrar los traspasos que necesitan más tiempo y decir por qué."
+			}
+		},
+		{
+			"id": "write",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a log: what belongs in it, and what the next person still needs.",
+				"es": "Valorar un libro de turno: qué debe estar y qué le falta a la persona siguiente."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan a handover that fits the time and shows what has been understood.",
+				"es": "Planificar un traspaso que quepa en el tiempo y muestre qué se ha entendido."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what to do when nobody is there to take over.",
+				"es": "Decidir qué hacer cuando no hay nadie para tomar el relevo."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Wilkinson, J. and Lardner, R. (The Keil Centre), 'Pass it on! Revisiting shift handover after Buncefield', Institution of Chemical Engineers, Symposium Series no. 158, Hazards XXIII, 2012",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.icheme.org/media/9026/xxiii-paper-16.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Royal College of Physicians, 'Acute care toolkit 1: Handover', May 2011",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://rcp.ac.uk/media/5q5hqwbx/acute-care-toolkit-1-handover.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Harvard Medical School, 'Safer Patient Handoffs', 18 November 2014",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://hms.harvard.edu/news/safer-patient-handoffs",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Shift handover', page dated 29 October 2024",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/humanfactors/topics/shift-handover.htm",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Common topic 3: Safety critical communications', no date printed",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/humanfactors//assets/docs/common3.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How long. HSE gives no minutes: as long as it needs. Wilkinson and Lardner say up to 30 minutes is typical on a 12-hour shift, and that managers should set a minimum. The 5 and 15 minutes here are the house rule of an invented plant.",
+			"es": "Cuánto tiempo. HSE no da minutos: lo que haga falta. Wilkinson y Lardner dicen que en turnos de 12 horas son habituales hasta 30 minutos, y que la dirección debe fijar un mínimo. Los 5 y 15 minutos de aquí son la regla de una planta inventada."
+		},
+		{
+			"en": "How much to write. The physicians want one fixed form for all. HSE warns against needless information and wants the form built on what the next person needs. A fixed form can become a list nobody thinks about.",
+			"es": "Cuánto escribir. El colegio de médicos quiere un formulario fijo para todos. HSE advierte contra la información innecesaria y quiere que el formulario parta de lo que necesita la persona siguiente. Un formulario fijo puede acabar siendo una lista que nadie piensa."
+		},
+		{
+			"en": "Longer shifts. With 12 hours there are fewer handovers. But one wrong picture can last longer, because the same two people hand back and forth.",
+			"es": "Turnos más largos. Con 12 horas hay menos traspasos. Pero una idea equivocada puede durar más, porque las mismas dos personas se pasan el turno una a otra."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "How facts get lost, which handovers are risky, what belongs in a log, checking that it was understood, and a missing relief.",
+				"es": "Cómo se pierden datos, qué traspasos son arriesgados, qué va en el libro, cómo comprobar que se ha entendido y qué hacer si falta el relevo."
+			},
+			{
+				"en": "The three percentages of case 1 are published. The 200 facts, the 90% and all other figures are the lesson’s own.",
+				"es": "Los tres porcentajes del caso 1 están publicados. Los 200 datos, el 90% y las demás cifras son de la lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Permits to work (SA8), locking off machines (SA7), short daily meetings, and the law on breaks and overtime.",
+				"es": "Permisos de trabajo (SA8), bloqueo de máquinas (SA7), reuniones diarias breves y las leyes sobre descansos y horas extra."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Case 1 treats every fact alike and every handover as equally good. In real life a few facts matter far more, and some handovers are much worse.",
+				"es": "El caso 1 trata igual todos los datos y todos los traspasos. En la realidad, unos pocos datos importan mucho más y algunos traspasos son mucho peores."
+			},
+			{
+				"en": "Where the method stops working: a perfect handover cannot repair a wrong picture. If the outgoing lead has not seen the fault, nobody will hear about it.",
+				"es": "Dónde deja de funcionar el método: un traspaso perfecto no arregla una idea equivocada. Si quien se va no ha visto el fallo, nadie se enterará."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What is left on Friday?",
+				"es": "¿Qué queda el viernes?"
+			},
+			"brief": {
+				"en": "Doctors passed the same facts on five times, in three ways. Work out what that means for a log with 200 facts. Then look at your own plant.",
+				"es": "Varios médicos transmitieron los mismos datos cinco veces, de tres formas. Calcula qué supone para un libro con 200 datos. Luego mira tu propia planta."
+			},
+			"sheet": [
+				{
+					"en": "Left after five handovers: 2.5% when only spoken, 85.5% when each person took notes, 99% when everybody used the same form.",
+					"es": "Quedaba tras cinco traspasos: el 2,5% si solo se hablaba, el 85,5% si cada persona tomaba notas y el 99% si todos usaban el mismo formulario."
+				},
+				{
+					"en": "Your plant: a check shows that 90% of the open points reach the next shift. Assume the same share gets through each time.",
+					"es": "Tu planta: una comprobación muestra que el 90% de los puntos pendientes llega al turno siguiente. Supón que cada vez pasa la misma parte."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The test used invented patients in a quiet room. On your floor it is loud, people are tired, and nobody counts what is lost.",
+				"es": "La prueba usó pacientes inventados en una sala tranquila. En tu planta hay ruido y cansancio, y nadie cuenta lo que se pierde."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "said",
+						"label": {
+							"en": "Facts left after five handovers, only spoken",
+							"es": "Datos que quedan tras cinco traspasos, solo hablados"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0.4,
+						"why": {
+							"en": "2.5% of 200 = 5 facts.",
+							"es": "El 2,5% de 200 = 5 datos."
+						},
+						"errors": [
+							{
+								"near": 2.5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is the percentage. Take it of the 200 facts.",
+									"es": "Ese es el porcentaje. Aplícalo a los 200 datos."
+								}
+							},
+							{
+								"near": 195,
+								"tolerance": 0.5,
+								"misconception": "said_is_enough",
+								"why": {
+									"en": "That is how many are lost. Only 5 are left.",
+									"es": "Esos son los que se pierden. Solo quedan 5."
+								}
+							}
+						]
+					},
+					{
+						"id": "notes",
+						"label": {
+							"en": "Facts left when each person takes their own notes",
+							"es": "Datos que quedan si cada persona toma sus notas"
+						},
+						"expect": {
+							"value": 171
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "85.5% of 200 = 171 facts. 29 are gone.",
+							"es": "El 85,5% de 200 = 171 datos. Se pierden 29."
+						},
+						"errors": [
+							{
+								"near": 29,
+								"tolerance": 0.6,
+								"why": {
+									"en": "That is how many are lost. The question asks for those left.",
+									"es": "Esos son los que se pierden. Se pregunta por los que quedan."
+								}
+							}
+						]
+					},
+					{
+						"id": "form",
+						"label": {
+							"en": "Facts left with the same form for everybody",
+							"es": "Datos que quedan con el mismo formulario para todos"
+						},
+						"expect": {
+							"value": 198
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "99% of 200 = 198 facts.",
+							"es": "El 99% de 200 = 198 datos."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.3,
+								"why": {
+									"en": "That is how many are lost. The question asks for those left.",
+									"es": "Esos son los que se pierden. Se pregunta por los que quedan."
+								}
+							}
+						]
+					},
+					{
+						"id": "five",
+						"label": {
+							"en": "Your plant passes on 90% each time. What % is left after 5 handovers?",
+							"es": "Tu planta transmite el 90% cada vez. ¿Qué % queda tras 5 traspasos?"
+						},
+						"expect": {
+							"value": 59.05
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "0.9 x 0.9 x 0.9 x 0.9 x 0.9 = 0.59, so 59%. Each time you lose a tenth of what was left.",
+							"es": "0,9 x 0,9 x 0,9 x 0,9 x 0,9 = 0,59, o sea, el 59%. Cada vez se pierde una décima parte de lo que quedaba."
+						},
+						"errors": [
+							{
+								"near": 50,
+								"tolerance": 0.4,
+								"misconception": "adds_up",
+								"why": {
+									"en": "Five times 10% off the start would be 50. But each handover loses 10% of what is left, so multiply.",
+									"es": "Quitar cinco veces el 10% del principio daría 50. Pero cada traspaso pierde el 10% de lo que queda, así que multiplica."
+								}
+							},
+							{
+								"near": 90,
+								"tolerance": 0.4,
+								"misconception": "one_is_enough",
+								"why": {
+									"en": "That is after one handover. The next one starts with less.",
+									"es": "Eso es tras un traspaso. El siguiente empieza con menos."
+								}
+							}
+						]
+					},
+					{
+						"id": "week",
+						"label": {
+							"en": "And after 15 handovers, five days with three shifts?",
+							"es": "¿Y tras 15 traspasos, cinco días con tres turnos?"
+						},
+						"expect": {
+							"value": 20.59
+						},
+						"tolerance": 0.7,
+						"why": {
+							"en": "0.59 x 0.59 x 0.59 = 0.206: about 21%. By Friday four of five facts are gone, although 90% sounds good.",
+							"es": "0,59 x 0,59 x 0,59 = 0,206: cerca del 21%. El viernes se han perdido cuatro de cada cinco datos, aunque un 90% suene bien."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"misconception": "adds_up",
+								"why": {
+									"en": "15 times 10% off the start would leave nothing. It shrinks more slowly, because each loss is a share of what is left.",
+									"es": "Quitar 15 veces el 10% del principio no dejaría nada. Baja más despacio, porque cada pérdida es una parte de lo que queda."
+								}
+							},
+							{
+								"near": 90,
+								"tolerance": 0.4,
+								"misconception": "one_is_enough",
+								"why": {
+									"en": "That is after one handover. Now there are 15.",
+									"es": "Eso es tras un traspaso. Ahora son 15."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Which handover needs more time?",
+				"es": "¿Qué traspaso necesita más tiempo?"
+			},
+			"brief": {
+				"en": "Seven pairs of leads change over at 6:00. Find what makes each one risky, and choose the short or the long handover.",
+				"es": "Siete parejas de responsables hacen el relevo a las 6:00. Encuentra qué hace arriesgado cada traspaso y elige el breve o el largo."
+			},
+			"sheet": [
+				{
+					"en": "House rule: 5 minutes are enough when nothing special is going on. Otherwise 15, and you walk there together.",
+					"es": "Regla de la planta: bastan 5 minutos si no pasa nada especial. Si no, 15, y vais a verlo."
+				},
+				{
+					"en": "Risky, says the British safety authority: repairs that cross the change, safety devices off, anything not normal, a long absence, and an old hand with a new one.",
+					"es": "Arriesgado, según la autoridad británica de seguridad: reparaciones que pasan de un turno a otro, dispositivos de seguridad desactivados, cualquier anomalía, una ausencia larga y una persona veterana con una nueva."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You only have one sentence about each area. A short handover may still bring a surprise. Then make it long.",
+				"es": "Solo tienes una frase sobre cada zona. Un traspaso breve aún puede dar una sorpresa. Entonces hazlo largo."
+			},
+			"task": {
+				"type": "register",
+				"register": "which"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Read the log as the next shift",
+				"es": "Lee el libro como el turno siguiente"
+			},
+			"brief": {
+				"en": "It is 5:40. Seven lines are in the log. What belongs in the handover, and what does the reader still need?",
+				"es": "Son las 5:40. Hay siete líneas en el libro. ¿Qué debe ir en el traspaso y qué le falta a quien lo lee?"
+			},
+			"sheet": [
+				{
+					"en": "A line is complete when it says what exactly, who, by when, and what to do if it goes wrong.",
+					"es": "Una línea está completa si dice qué exactamente, quién, para cuándo y qué hacer si sale mal."
+				},
+				{
+					"en": "For a line you leave out, choose “Nothing is missing”.",
+					"es": "En una línea que dejas fuera, elige «No falta nada»."
+				},
+				{
+					"en": "Before the Buncefield fuel depot exploded in 2005, the log had no proper place for its busiest pipeline.",
+					"es": "Antes de la explosión del depósito de combustible de Buncefield en 2005, el libro no tenía un lugar claro para su oleoducto más usado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The log shows only what somebody thought of. Ask as well: what is not in it?",
+				"es": "El libro solo muestra lo que a alguien se le ocurrió. Pregunta también: ¿qué no está en él?"
+			},
+			"task": {
+				"type": "register",
+				"register": "log"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Plan your own 15 minutes",
+				"es": "Planifica tus propios 15 minutos"
+			},
+			"brief": {
+				"en": "Five points are open, and Lea takes over in her sixth week. Decide how you find out that each point has arrived. Several plans work.",
+				"es": "Hay cinco puntos pendientes y Lea toma el relevo en su sexta semana. Decide cómo compruebas que cada punto ha llegado. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "You have 15 minutes. The minutes beside each choice count for one point.",
+					"es": "Tienes 15 minutos. Los minutos junto a cada opción son para un punto."
+				},
+				{
+					"en": "Hospitals that trained this way, with the receiver summing up at the end, saw medical errors fall from 24.5 to 18.8 per 100 hospital stays.",
+					"es": "En los hospitales que entrenaron así, con un resumen final de quien recibe, los errores médicos bajaron de 24,5 a 18,8 por cada 100 ingresos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are estimates. And the hospitals changed several things at once, so nobody knows how much the summing up did alone.",
+				"es": "Los minutos son estimaciones. Y los hospitales cambiaron varias cosas a la vez, así que nadie sabe cuánto logró el resumen por sí solo."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "see",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"press": {
+								"nod": 0,
+								"repeat": 0,
+								"look": 1
+							},
+							"alarm": {
+								"nod": 0,
+								"repeat": 0,
+								"look": 1
+							},
+							"steel": {
+								"nod": 0,
+								"repeat": 0,
+								"look": 0
+							},
+							"lot": {
+								"nod": 0,
+								"repeat": 0,
+								"look": 0
+							},
+							"call": {
+								"nod": 0,
+								"repeat": 0,
+								"look": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "You both look at the locked press and at the switched-off alarm.",
+							"es": "Vais a ver la prensa bloqueada y la alarma desactivada."
+						},
+						"why": {
+							"en": "Which two could hurt somebody in the first hour? Words are not enough for those.",
+							"es": "¿Cuáles dos podrían causar daño a alguien en la primera hora? Para esas no bastan las palabras."
+						}
+					},
+					{
+						"id": "back",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"press": {
+								"nod": 0,
+								"repeat": 1,
+								"look": 1
+							},
+							"alarm": {
+								"nod": 0,
+								"repeat": 1,
+								"look": 1
+							},
+							"steel": {
+								"nod": 0,
+								"repeat": 1,
+								"look": 1
+							},
+							"lot": {
+								"nod": 0,
+								"repeat": 1,
+								"look": 1
+							},
+							"call": {
+								"nod": 0,
+								"repeat": 1,
+								"look": 1
+							}
+						},
+						"min": 5,
+						"text": {
+							"en": "For every point you find out what the other person has understood.",
+							"es": "En cada punto compruebas qué ha entendido la otra persona."
+						},
+						"why": {
+							"en": "A nod shows that somebody heard you. What would show that they understood?",
+							"es": "Asentir muestra que te han oído. ¿Qué mostraría que te han entendido?"
+						}
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"press": {
+								"nod": 1,
+								"repeat": 2,
+								"look": 4
+							},
+							"alarm": {
+								"nod": 1,
+								"repeat": 2,
+								"look": 4
+							},
+							"steel": {
+								"nod": 1,
+								"repeat": 2,
+								"look": 4
+							},
+							"lot": {
+								"nod": 1,
+								"repeat": 2,
+								"look": 4
+							},
+							"call": {
+								"nod": 1,
+								"repeat": 2,
+								"look": 4
+							}
+						},
+						"max": 15,
+						"show": true,
+						"text": {
+							"en": "No more than 15 minutes. Then the shift starts.",
+							"es": "No más de 15 minutos. Luego empieza el turno."
+						},
+						"why": {
+							"en": "Walking everywhere takes too long. Which points can be settled with words?",
+							"es": "Ir a verlo todo lleva demasiado. ¿Qué puntos se pueden aclarar con palabras?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 20,
+						"text": {
+							"en": "Every point has a sentence of your own.",
+							"es": "Cada punto tiene una frase tuya."
+						},
+						"why": {
+							"en": "Write it as you would say it: what is open, who does it, by when.",
+							"es": "Escríbela como la dirías: qué está pendiente, quién lo hace y para cuándo."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Nobody comes",
+				"es": "No viene nadie"
+			},
+			"brief": {
+				"en": "It is 6:00. Your relief has a flat tyre and needs 25 minutes. The oven still swings after the fault. You have worked eight hours, and your bus goes at 6:10.",
+				"es": "Son las 6:00. Tu relevo ha pinchado y necesita 25 minutos. El horno aún oscila tras el fallo. Llevas ocho horas y tu autobús sale a las 6:10."
+			},
+			"sheet": [
+				{
+					"en": "The next bus goes at 6:40.",
+					"es": "El siguiente autobús sale a las 6:40."
+				},
+				{
+					"en": "Ben leads the hall next door. He knows ovens, but not this fault.",
+					"es": "Ben lleva la nave de al lado. Conoce los hornos, pero no este fallo."
+				},
+				{
+					"en": "The manager is on the phone and can approve overtime.",
+					"es": "La jefa atiende el teléfono y puede aprobar horas extra."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "“25 minutes” is a guess from the side of the road. Agree what happens if it becomes an hour.",
+				"es": "«25 minutos» es un cálculo desde el arcén. Acordad qué pasa si se convierte en una hora."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "stay",
+						"level": 2,
+						"label": {
+							"en": "I stay, have the extra time approved, and hand over at the oven when she arrives",
+							"es": "Me quedo, pido que aprueben el tiempo extra y hago el traspaso junto al horno cuando llegue"
+						},
+						"why": {
+							"en": "The oven stays with the only person who knows the fault, and she sees it for herself. Paid extra time is what the engineers’ paper asks for. If an hour becomes likely, brief Ben.",
+							"es": "El horno sigue con la única persona que conoce el fallo, y ella lo ve por sí misma. Pagar ese tiempo es lo que pide el artículo de los ingenieros. Si parece que será una hora, pon a Ben al día."
+						}
+					},
+					{
+						"id": "ben",
+						"level": 1,
+						"label": {
+							"en": "I walk Ben to the oven, he repeats the points, and he passes them on to her",
+							"es": "Llevo a Ben al horno, él repite los puntos y luego se los transmite a ella"
+						},
+						"why": {
+							"en": "It works, and somebody is in charge all the time. But it makes two handovers out of one, and Ben has a hall of his own. Good if you cannot stay.",
+							"es": "Funciona, y siempre hay alguien al mando. Pero convierte un traspaso en dos, y Ben ya tiene su propia nave. Es buena opción si no puedes quedarte."
+						}
+					},
+					{
+						"id": "log",
+						"level": 0,
+						"label": {
+							"en": "I write everything in the log, put it on the desk and catch my bus",
+							"es": "Lo escribo todo en el libro, lo dejo en la mesa y cojo mi autobús"
+						},
+						"why": {
+							"en": "For 25 minutes nobody watches an oven that still swings. A log cannot answer questions or press stop.",
+							"es": "Durante 25 minutos nadie vigila un horno que aún oscila. Un libro no responde preguntas ni pulsa el botón de parada."
+						}
+					},
+					{
+						"id": "phone",
+						"level": 0,
+						"label": {
+							"en": "I tell her everything on the phone while she waits, and go",
+							"es": "Se lo cuento todo por teléfono mientras espera y me voy"
+						},
+						"why": {
+							"en": "She hears it at the roadside, cannot see the display, and nobody is at the oven. She would be answerable for something that nobody is watching.",
+							"es": "Lo oye en el arcén, no ve la pantalla y nadie está junto al horno. Respondería de algo que nadie está vigilando."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the night at the animal clinic",
+			"es": "Caso nuevo: la noche en la clínica veterinaria"
+		},
+		"brief": {
+			"en": "No machines this time. The night nurse at an animal clinic goes home at 6:00. Work on your own.",
+			"es": "Esta vez no hay máquinas. La enfermera de noche de una clínica veterinaria se va a casa a las 6:00. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "A line is complete when it says what exactly, who, by when, and what to do if it goes wrong.",
+				"es": "Una línea está completa si dice qué exactamente, quién, para cuándo y qué hacer si sale mal."
+			},
+			{
+				"en": "For a line you leave out, choose “Nothing is missing”. There is time to walk to two places.",
+				"es": "En una línea que dejas fuera, elige «No falta nada». Hay tiempo para ir a dos sitios."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "A figure from 4:00 is two hours old. Look at the time before you trust it.",
+			"es": "Una cifra de las 4:00 tiene dos horas. Mira la hora antes de fiarte."
+		},
+		"task": {
+			"type": "register",
+			"register": "clinic"
+		}
+	},
+	"registers": {
+		"which": {
+			"id": "which",
+			"title": {
+				"en": "Seven handovers at 6:00",
+				"es": "Siete traspasos a las 6:00"
+			},
+			"columns": [
+				{
+					"id": "risk",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What makes it risky",
+						"es": "Qué lo hace arriesgado"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing special",
+								"es": "Nada especial"
+							}
+						},
+						{
+							"id": "absence",
+							"label": {
+								"en": "Back after a long absence",
+								"es": "Vuelta tras una ausencia larga"
+							}
+						},
+						{
+							"id": "novice",
+							"label": {
+								"en": "One of the two is new",
+								"es": "Una de las dos personas es nueva"
+							}
+						},
+						{
+							"id": "maint",
+							"label": {
+								"en": "Repair work goes on across the change",
+								"es": "La reparación sigue en el otro turno"
+							}
+						},
+						{
+							"id": "safety",
+							"label": {
+								"en": "A safety device is off",
+								"es": "Hay un dispositivo de seguridad desactivado"
+							}
+						},
+						{
+							"id": "upset",
+							"label": {
+								"en": "The process is not back to normal",
+								"es": "El proceso aún no ha vuelto a la normalidad"
+							}
+						}
+					]
+				},
+				{
+					"id": "form",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Which handover it gets",
+						"es": "Qué traspaso recibe"
+					},
+					"choices": [
+						{
+							"id": "short",
+							"label": {
+								"en": "Short: 5 minutes with the log",
+								"es": "Breve: 5 minutos con el libro"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "Long: 15 minutes, and both walk there",
+								"es": "Largo: 15 minutos, y van las dos personas a verlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Press: ran all night as planned. Same two leads as yesterday",
+						"es": "Prensa: funcionó toda la noche según lo previsto. Los mismos responsables que ayer"
+					}
+				},
+				{
+					"id": "booth",
+					"label": {
+						"en": "Paint booth: the fan alarm has been switched off since 3:00 for a test",
+						"es": "Cabina de pintura: la alarma del ventilador está desactivada desde las 3:00 por una prueba"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing: Rosa takes over after three weeks of leave",
+						"es": "Embalaje: Rosa toma el relevo tras tres semanas de permiso"
+					}
+				},
+				{
+					"id": "mixer",
+					"label": {
+						"en": "Mixer: the gearbox is open. The fitters carry on in the morning",
+						"es": "Mezcladora: el reductor está abierto. Los mecánicos siguen por la mañana"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding: Omar has 12 years here. He hands over to Lea, in her sixth week",
+						"es": "Soldadura: Omar lleva 12 años aquí. Entrega el turno a Lea, que está en su sexta semana"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "Saw: record night, 40 orders, all finished. Same two leads as yesterday",
+						"es": "Sierra: noche récord, 40 pedidos, todos terminados. Los mismos responsables que ayer"
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "Oven: restarted at 5:00 after a fault, the heat still swings. Both leads have 20 years here",
+						"es": "Horno: rearrancó a las 5:00 tras un fallo y la temperatura aún oscila. Ambos responsables llevan 20 años aquí"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"press.risk": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Nothing is open, and both know the state of the line.",
+							"es": "No hay nada pendiente y ambos conocen el estado de la línea."
+						}
+					},
+					"press.form": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "Five minutes face to face are enough here. That leaves time for the others.",
+							"es": "Aquí bastan cinco minutos cara a cara. Así queda tiempo para los demás."
+						}
+					},
+					"booth.risk": {
+						"accept": [
+							"safety"
+						],
+						"why": {
+							"en": "Whoever takes over must know that no alarm will warn them.",
+							"es": "Quien toma el relevo debe saber que ninguna alarma le avisará."
+						}
+					},
+					"booth.form": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Go there together and look at the switch. Say who turns it on again, and when.",
+							"es": "Id juntos y mirad el interruptor. Di quién la vuelve a activar y cuándo."
+						},
+						"errors": {
+							"short": {
+								"en": "A line in the log is easily read past. Without the alarm, nobody notices when the fan stops.",
+								"es": "Una línea en el libro se pasa por alto con facilidad. Sin la alarma, nadie nota que el ventilador se para."
+							}
+						}
+					},
+					"pack.risk": {
+						"accept": [
+							"absence"
+						],
+						"why": {
+							"en": "Three weeks of changes are new to her, also the ones everybody else has got used to.",
+							"es": "Para ella son nuevos los cambios de tres semanas, también los que a los demás ya les parecen normales."
+						}
+					},
+					"pack.form": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "She needs more than last night. Start with what has changed since she left.",
+							"es": "Necesita saber más que lo de anoche. Empieza por lo que ha cambiado desde que se fue."
+						},
+						"errors": {
+							"short": {
+								"en": "Five minutes cover one night. She has missed three weeks.",
+								"es": "Cinco minutos cubren una noche. Ella se ha perdido tres semanas."
+							}
+						}
+					},
+					"mixer.risk": {
+						"accept": [
+							"maint"
+						],
+						"why": {
+							"en": "The next shift inherits half a repair. What is off, locked or loose must be clear.",
+							"es": "El turno siguiente hereda media reparación. Debe quedar claro qué está apagado, bloqueado o suelto."
+						}
+					},
+					"mixer.form": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Look at the open gearbox together: what is locked off, and what comes next?",
+							"es": "Mirad juntos el reductor abierto: ¿qué está bloqueado y qué toca después?"
+						},
+						"errors": {
+							"short": {
+								"en": "Half a repair cannot be seen in a log. Somebody may try to start it.",
+								"es": "En un libro no se ve una reparación a medias. Alguien podría intentar arrancarla."
+							}
+						}
+					},
+					"weld.risk": {
+						"accept": [
+							"novice"
+						],
+						"why": {
+							"en": "Omar leaves out what is obvious to him. Lea may not know that something is missing.",
+							"es": "Omar se calla lo que para él es evidente. Lea quizá no sepa que falta algo."
+						},
+						"errors": {
+							"none": {
+								"en": "Nothing happened tonight, but the two do not know the same things. That is the risk.",
+								"es": "Esta noche no ha pasado nada, pero no saben lo mismo. Ese es el riesgo.",
+								"misconception": "quiet_is_safe"
+							}
+						}
+					},
+					"weld.form": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "She should ask, repeat and see. That takes longer than nodding.",
+							"es": "Ella debe preguntar, repetir y ver. Eso lleva más tiempo que asentir."
+						},
+						"errors": {
+							"short": {
+								"en": "Short is enough for two people who know the same. These two do not.",
+								"es": "Lo breve basta cuando las dos personas saben lo mismo. No es el caso.",
+								"misconception": "quiet_is_safe"
+							}
+						}
+					},
+					"saw.risk": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Everything is finished. A record is good news, not open work.",
+							"es": "Todo está terminado. Un récord es una buena noticia, no trabajo pendiente."
+						},
+						"errors": {
+							"upset": {
+								"en": "A busy night that is finished leaves nothing open. The number of orders is on the screen.",
+								"es": "Una noche con mucho trabajo ya terminado no deja nada pendiente. El número de pedidos está en la pantalla.",
+								"misconception": "busy_is_risky"
+							}
+						}
+					},
+					"saw.form": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "Nothing is open, and both know the saw.",
+							"es": "No hay nada pendiente y ambos conocen la sierra."
+						},
+						"errors": {
+							"long": {
+								"en": "A busy night that is finished leaves nothing open. The number of orders is on the screen.",
+								"es": "Una noche con mucho trabajo ya terminado no deja nada pendiente. El número de pedidos está en la pantalla.",
+								"misconception": "busy_is_risky"
+							}
+						}
+					},
+					"oven.risk": {
+						"accept": [
+							"upset"
+						],
+						"why": {
+							"en": "A process that still swings can go wrong in the first hour of the new shift.",
+							"es": "Un proceso que aún oscila puede fallar en la primera hora del turno nuevo."
+						},
+						"errors": {
+							"none": {
+								"en": "They know each other well, so each expects the other to know. The oven is not the oven they know today.",
+								"es": "Se conocen bien, y por eso cada cual da por hecho que la otra persona ya lo sabe. Hoy el horno no se comporta como siempre.",
+								"misconception": "old_hands"
+							}
+						}
+					},
+					"oven.form": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Read the display together: how far does it swing, and at what point do you stop?",
+							"es": "Leed juntos la pantalla: ¿cuánto oscila y en qué punto hay que parar?"
+						},
+						"errors": {
+							"short": {
+								"en": "They know each other well, so each expects the other to know. The oven is not the oven they know today.",
+								"es": "Se conocen bien, y por eso cada cual da por hecho que la otra persona ya lo sabe. Hoy el horno no se comporta como siempre.",
+								"misconception": "old_hands"
+							}
+						}
+					}
+				}
+			}
+		},
+		"log": {
+			"id": "log",
+			"title": {
+				"en": "Seven lines from the night",
+				"es": "Siete líneas de la noche"
+			},
+			"columns": [
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "For the handover",
+						"es": "Para el traspaso"
+					},
+					"choices": [
+						{
+							"id": "tell",
+							"label": {
+								"en": "Write it and say it",
+								"es": "Escribirlo y decirlo"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it out",
+								"es": "Dejarlo fuera"
+							}
+						}
+					]
+				},
+				{
+					"id": "lack",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What the line still needs",
+						"es": "Qué le falta a la línea"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Nothing is missing",
+								"es": "No falta nada"
+							}
+						},
+						{
+							"id": "exact",
+							"label": {
+								"en": "What exactly, where or how much",
+								"es": "Qué exactamente, dónde o cuánto"
+							}
+						},
+						{
+							"id": "who",
+							"label": {
+								"en": "Who does it",
+								"es": "Quién lo hace"
+							}
+						},
+						{
+							"id": "plan",
+							"label": {
+								"en": "What to do if it goes wrong",
+								"es": "Qué hacer si sale mal"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "mixer",
+					"label": {
+						"en": "“Mixer 2 sounds a bit odd. Ana listens again at 7:00 and stops it if it gets louder.”",
+						"es": "«La mezcladora 2 suena un poco rara. Ana la escucha otra vez a las 7:00 y la para si suena más fuerte»."
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "“Steel for order 214 comes at 8:20, gate 2. Ben unloads.”",
+						"es": "«El acero del pedido 214 llega a las 8:20, puerta 2. Ben descarga»."
+					}
+				},
+				{
+					"id": "call",
+					"label": {
+						"en": "“The customer of order 198 must be called before 9:00: two days late. If they refuse, ask the boss.”",
+						"es": "«Hay que llamar al cliente del pedido 198 antes de las 9:00: dos días de retraso. Si no lo acepta, pregunta al jefe»."
+					}
+				},
+				{
+					"id": "lock",
+					"label": {
+						"en": "“Press 1 is locked off, gearbox open. Omar has the key and tests at 9:00. If it fails, use press 3.”",
+						"es": "«La prensa 1 está bloqueada, con el reductor abierto. Omar tiene la llave y hace la prueba a las 9:00. Si falla, usa la prensa 3»."
+					}
+				},
+				{
+					"id": "orders",
+					"label": {
+						"en": "“40 orders finished, all sent. Full list on the screen.”",
+						"es": "«40 pedidos terminados, todos enviados. Lista completa en la pantalla»."
+					}
+				},
+				{
+					"id": "coffee",
+					"label": {
+						"en": "“The coffee machine took my coin again.”",
+						"es": "«La máquina de café se ha vuelto a tragar mi moneda»."
+					}
+				},
+				{
+					"id": "hold",
+					"label": {
+						"en": "“Lot 7, 60 brackets, stands on hold in rack B. Eva decides at 10:00. Until then nothing leaves.”",
+						"es": "«El lote 7, 60 soportes, está retenido en la estantería B. Eva decide a las 10:00. Hasta entonces no sale nada»."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"mixer.use": {
+						"accept": [
+							"tell"
+						],
+						"why": {
+							"en": "A noise is an early sign. The next shift must listen for it.",
+							"es": "Un ruido es una señal temprana. El turno siguiente tiene que estar atento."
+						}
+					},
+					"mixer.lack": {
+						"accept": [
+							"exact"
+						],
+						"why": {
+							"en": "Odd how? “Scrapes once a turn, at the drive end” can be checked at 7:00. “A bit odd” cannot.",
+							"es": "¿Rara cómo? «Roza una vez por vuelta, en el lado del motor» se puede comprobar a las 7:00. «Un poco rara», no."
+						},
+						"errors": {
+							"ok": {
+								"en": "You heard it. Ana did not. She cannot tell whether it is louder than something she never heard.",
+								"es": "Tú lo oíste. Ana no. No puede saber si suena más fuerte que algo que nunca oyó.",
+								"misconception": "they_will_know"
+							}
+						}
+					},
+					"steel.use": {
+						"accept": [
+							"tell"
+						],
+						"why": {
+							"en": "It has not arrived yet, so the next shift has to deal with it.",
+							"es": "Aún no ha llegado, así que le toca al turno siguiente."
+						}
+					},
+					"steel.lack": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "What if no truck comes at 8:20? Whom do they call, and which order runs instead?",
+							"es": "¿Y si a las 8:20 no llega el camión? ¿A quién llaman y qué pedido va en su lugar?"
+						},
+						"errors": {
+							"ok": {
+								"en": "It is complete as long as the truck comes. Trucks are late, and you will be asleep.",
+								"es": "Está completa mientras llegue el camión. Los camiones se retrasan, y tú estarás durmiendo.",
+								"misconception": "they_will_know"
+							}
+						}
+					},
+					"call.use": {
+						"accept": [
+							"tell"
+						],
+						"why": {
+							"en": "A promise to a customer does not end with your shift.",
+							"es": "Una promesa a un cliente no termina con tu turno."
+						}
+					},
+					"call.lack": {
+						"accept": [
+							"who"
+						],
+						"why": {
+							"en": "“Must be called” is nobody’s job. Write a name.",
+							"es": "«Hay que llamar» no es tarea de nadie. Escribe un nombre."
+						},
+						"errors": {
+							"ok": {
+								"en": "Everybody will read it, and everybody will think that somebody else is calling.",
+								"es": "Todo el mundo lo leerá, y todo el mundo pensará que llama otra persona.",
+								"misconception": "they_will_know"
+							}
+						}
+					},
+					"lock.use": {
+						"accept": [
+							"tell"
+						],
+						"why": {
+							"en": "A locked machine is the most important line of the night.",
+							"es": "Una máquina bloqueada es la línea más importante de la noche."
+						}
+					},
+					"lock.lack": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "State, owner, time and what to do if it fails: all there.",
+							"es": "Estado, responsable, hora y qué hacer si falla: está todo."
+						}
+					},
+					"orders.use": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Finished, sent and on the screen. Every extra line hides one that matters.",
+							"es": "Terminado, enviado y en la pantalla. Cada línea de más esconde una que importa."
+						},
+						"errors": {
+							"tell": {
+								"en": "It is true and it is good, but nobody has to do anything. A long log is not read.",
+								"es": "Es verdad y es bueno, pero nadie tiene que hacer nada. Un libro largo no se lee.",
+								"misconception": "more_is_better"
+							}
+						}
+					},
+					"orders.lack": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "There is nothing left to do, so nothing is missing.",
+							"es": "No queda nada por hacer, así que no falta nada."
+						}
+					},
+					"coffee.use": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Annoying, but not for this log. Report it where it gets repaired.",
+							"es": "Molesto, pero no es para este libro. Avisa donde lo reparan."
+						},
+						"errors": {
+							"tell": {
+								"en": "Small complaints between the lines teach people to skim the log.",
+								"es": "Las quejas pequeñas entre líneas enseñan a leer el libro por encima.",
+								"misconception": "more_is_better"
+							}
+						}
+					},
+					"coffee.lack": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "It is not part of the handover, so it needs nothing more here.",
+							"es": "No forma parte del traspaso, así que aquí no le falta nada."
+						}
+					},
+					"hold.use": {
+						"accept": [
+							"tell"
+						],
+						"why": {
+							"en": "Somebody could ship lot 7 by mistake.",
+							"es": "Alguien podría enviar el lote 7 por error."
+						}
+					},
+					"hold.lack": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "What, where, who, when, and what holds until then.",
+							"es": "Qué, dónde, quién, cuándo y qué vale hasta entonces."
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your 15 minutes",
+				"es": "Tus 15 minutos"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "How you know it has arrived",
+						"es": "Cómo sabes que ha llegado"
+					},
+					"choices": [
+						{
+							"id": "nod",
+							"label": {
+								"en": "They nod (1 min)",
+								"es": "Asiente (1 min)"
+							}
+						},
+						{
+							"id": "repeat",
+							"label": {
+								"en": "They say it back in their own words (2 min)",
+								"es": "Lo repite con sus palabras (2 min)"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "You both go and look (4 min)",
+								"es": "Vais a verlo (4 min)"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 330,
+					"label": {
+						"en": "Your sentence: what, who, when",
+						"es": "Tu frase: qué, quién, cuándo"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Press 1 is locked off, half repaired",
+						"es": "La prensa 1 está bloqueada, a medio reparar"
+					}
+				},
+				{
+					"id": "alarm",
+					"label": {
+						"en": "The fan alarm of the paint booth is off until noon",
+						"es": "La alarma del ventilador de la cabina está desactivada hasta mediodía"
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "Steel comes at 8:20",
+						"es": "El acero llega a las 8:20"
+					}
+				},
+				{
+					"id": "lot",
+					"label": {
+						"en": "Lot 7 is on hold",
+						"es": "El lote 7 está retenido"
+					}
+				},
+				{
+					"id": "call",
+					"label": {
+						"en": "The customer of order 198 is waiting for a call",
+						"es": "El cliente del pedido 198 espera una llamada"
+					}
+				}
+			]
+		},
+		"clinic": {
+			"id": "clinic",
+			"title": {
+				"en": "The night list of the clinic",
+				"es": "La lista de la noche de la clínica"
+			},
+			"columns": [
+				{
+					"id": "lack",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What the line still needs",
+						"es": "Qué le falta a la línea"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Nothing is missing",
+								"es": "No falta nada"
+							}
+						},
+						{
+							"id": "exact",
+							"label": {
+								"en": "What exactly, where or how much",
+								"es": "Qué exactamente, dónde o cuánto"
+							}
+						},
+						{
+							"id": "who",
+							"label": {
+								"en": "Who does it",
+								"es": "Quién lo hace"
+							}
+						},
+						{
+							"id": "plan",
+							"label": {
+								"en": "What to do if it goes wrong",
+								"es": "Qué hacer si sale mal"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "How it is handed over",
+						"es": "Cómo se traspasa"
+					},
+					"choices": [
+						{
+							"id": "repeat",
+							"label": {
+								"en": "Say it back in own words",
+								"es": "Repetirlo con sus palabras"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Go and look together",
+								"es": "Ir a verlo en persona"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Nothing: leave it out",
+								"es": "Nada: dejarlo fuera"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "horse",
+					"label": {
+						"en": "“Horse in box 2: colic since 4:00, pulse 64 and rising. Dr Kim sees him at 8:00.”",
+						"es": "«Caballo del box 2: cólico desde las 4:00, pulso 64 y subiendo. La doctora Kim lo ve a las 8:00»."
+					}
+				},
+				{
+					"id": "cat",
+					"label": {
+						"en": "“Cat Luna: the family must be told the time of the operation, 11:00, by 9:00. No answer: leave a message.”",
+						"es": "«Gata Luna: hay que decir a la familia, antes de las 9:00, que la operación es a las 11:00. Si no contestan, dejar un mensaje»."
+					}
+				},
+				{
+					"id": "dog",
+					"label": {
+						"en": "“Dog in cage 5 drank little. Sam checks at 9:00 and calls Dr Kim if he drinks less.”",
+						"es": "«El perro de la jaula 5 ha bebido poco. Sam lo mira a las 9:00 y llama a la doctora Kim si bebe menos»."
+					}
+				},
+				{
+					"id": "oxygen",
+					"label": {
+						"en": "“Oxygen alarm in room 1 is off for repair. Jo turns it on at 8:00. Until then no animal goes in there.”",
+						"es": "«La alarma de oxígeno de la sala 1 está desactivada por reparación. Jo la activa a las 8:00. Hasta entonces no entra ningún animal»."
+					}
+				},
+				{
+					"id": "rabbit",
+					"label": {
+						"en": "“Rabbit Tom went home last night. Bill is paid.”",
+						"es": "«El conejo Tom se fue a casa anoche. La cuenta está pagada»."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"horse.lack": {
+						"accept": [
+							"plan"
+						],
+						"why": {
+							"en": "The pulse is rising and the vet comes in two hours. At what pulse do they call her at home?",
+							"es": "El pulso sube y la veterinaria llega en dos horas. ¿Con qué pulso la llaman a casa?"
+						},
+						"errors": {
+							"ok": {
+								"en": "It is complete only if he holds out until 8:00.",
+								"es": "Solo está completa si el caballo aguanta hasta las 8:00.",
+								"misconception": "they_will_know"
+							}
+						}
+					},
+					"horse.do": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "Something that changes by the hour must be seen by both.",
+							"es": "Lo que cambia de una hora a otra tienen que verlo las dos personas."
+						},
+						"errors": {
+							"repeat": {
+								"en": "She can repeat “64” without knowing how he looks now.",
+								"es": "Puede repetir «64» sin saber cómo está ahora."
+							}
+						}
+					},
+					"cat.lack": {
+						"accept": [
+							"who"
+						],
+						"why": {
+							"en": "“Must be told” names nobody.",
+							"es": "«Hay que decir» no nombra a nadie."
+						},
+						"errors": {
+							"ok": {
+								"en": "Read it as the new shift: who picks up the phone?",
+								"es": "Léelo como el turno nuevo: ¿quién coge el teléfono?",
+								"misconception": "they_will_know"
+							}
+						}
+					},
+					"cat.do": {
+						"accept": [
+							"repeat"
+						],
+						"why": {
+							"en": "A time and a task: words are enough, if they come back right.",
+							"es": "Una hora y una tarea: bastan las palabras, si vuelven correctas."
+						},
+						"errors": {
+							"look": {
+								"en": "There is nothing to see. The time is better spent with the horse.",
+								"es": "No hay nada que ver. Ese tiempo hace más falta con el caballo."
+							}
+						}
+					},
+					"dog.lack": {
+						"accept": [
+							"exact"
+						],
+						"why": {
+							"en": "How little is little? Without a figure Sam cannot tell whether it is less.",
+							"es": "¿Cuánto es poco? Sin una cifra, Sam no puede saber si es menos."
+						},
+						"errors": {
+							"ok": {
+								"en": "Less than what? Sam was not there last night.",
+								"es": "¿Menos que qué? Sam no estaba anoche.",
+								"misconception": "they_will_know"
+							}
+						}
+					},
+					"dog.do": {
+						"accept": [
+							"repeat"
+						],
+						"why": {
+							"en": "Once the figure is there, words are enough.",
+							"es": "Cuando está la cifra, bastan las palabras."
+						}
+					},
+					"oxygen.lack": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "State, owner, time and what holds until then.",
+							"es": "Estado, responsable, hora y qué vale hasta entonces."
+						}
+					},
+					"oxygen.do": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "An alarm that is off is a danger nobody hears. Look at the switch and the closed door.",
+							"es": "Una alarma desactivada es un peligro que nadie oye. Mirad el interruptor y la puerta cerrada."
+						},
+						"errors": {
+							"repeat": {
+								"en": "Words can be right while the door stands open.",
+								"es": "Las palabras pueden ser correctas y la puerta estar abierta."
+							}
+						}
+					},
+					"rabbit.lack": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "There is nothing left to do.",
+							"es": "No queda nada por hacer."
+						}
+					},
+					"rabbit.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "He is at home and the bill is paid. It is in the file.",
+							"es": "Está en casa y la cuenta está pagada. Consta en la ficha."
+						},
+						"errors": {
+							"repeat": {
+								"en": "Good news, but it takes attention away from the horse.",
+								"es": "Es una buena noticia, pero quita atención al caballo.",
+								"misconception": "more_is_better"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "measure",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The loss over several handovers is not worked out.",
+							"es": "No se calcula lo que se pierde en varios traspasos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Compares the three ways of handing over.",
+							"es": "Compara las tres formas de hacer el traspaso."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.said",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.notes",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.form",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees that a small loss each time becomes a large one.",
+							"es": "También ve que una pérdida pequeña cada vez acaba siendo grande."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.said",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.notes",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.form",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.five",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.week",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "spot",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "All handovers are treated alike.",
+							"es": "Trata todos los traspasos por igual."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Gives open repairs and switched-off devices more time.",
+							"es": "Da más tiempo a las reparaciones abiertas y a los dispositivos desactivados."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.booth.form",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mixer.form",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pack.form",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds every risk, also the quiet ones, and saves time where nothing is open.",
+							"es": "Encuentra todos los riesgos, también los silenciosos, y ahorra tiempo donde no hay nada pendiente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "write",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The log is full, but the next shift cannot act on it.",
+							"es": "El libro está lleno, pero el turno siguiente no puede actuar con él."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the missing name, figure and plan.",
+							"es": "Encuentra el nombre, la cifra y el plan que faltan."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.mixer.lack",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.steel.lack",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.call.lack",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also leaves out what nobody needs.",
+							"es": "También deja fuera lo que nadie necesita."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Nobody knows what has been understood, or the time runs out.",
+							"es": "No se sabe qué se ha entendido, o se acaba el tiempo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Both see the two dangers, inside the time.",
+							"es": "Ambas personas ven los dos peligros, dentro del tiempo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.see",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every point is checked and has its own clear sentence.",
+							"es": "Cada punto se comprueba y tiene su propia frase clara."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.see",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.back",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The oven is left without anybody in charge.",
+							"es": "El horno se queda sin nadie al mando."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Somebody is always in charge.",
+							"es": "Siempre hay alguien al mando."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The one who knows the fault hands over, and the extra time is settled.",
+							"es": "Quien conoce el fallo hace el traspaso, y el tiempo extra queda resuelto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "write",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.horse.lack",
+								"eq": true
+							},
+							{
+								"metric": "ok.cat.lack",
+								"eq": true
+							},
+							{
+								"metric": "ok.dog.lack",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "plan",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.horse.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.oxygen.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "said_is_enough",
+			"title": {
+				"en": "I told them, so they know",
+				"es": "Se lo he dicho, así que lo sabe"
+			},
+			"explain": {
+				"en": "Without anything written, almost everything was gone after five handovers.",
+				"es": "Sin nada escrito, tras cinco traspasos se había perdido casi todo."
+			},
+			"exposed_by": [
+				"s1",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.said_is_enough",
+						"eq": true
+					},
+					{
+						"metric": "pick.press.how",
+						"eq": "nod"
+					},
+					{
+						"metric": "pick.alarm.how",
+						"eq": "nod"
+					},
+					{
+						"metric": "pick.steel.how",
+						"eq": "nod"
+					},
+					{
+						"metric": "pick.lot.how",
+						"eq": "nod"
+					},
+					{
+						"metric": "pick.call.how",
+						"eq": "nod"
+					}
+				]
+			}
+		},
+		{
+			"id": "adds_up",
+			"title": {
+				"en": "Losses simply add up",
+				"es": "Las pérdidas simplemente se suman"
+			},
+			"explain": {
+				"en": "Each handover loses a share of what is left. Multiply what gets through.",
+				"es": "Cada traspaso pierde una parte de lo que queda. Multiplica lo que pasa."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.adds_up",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_is_enough",
+			"title": {
+				"en": "90% is good, so all is well",
+				"es": "El 90% está bien, así que todo va bien"
+			},
+			"explain": {
+				"en": "It is 90% once. Over a week it is far less.",
+				"es": "Es el 90% una vez. A lo largo de una semana es mucho menos."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "quiet_is_safe",
+			"title": {
+				"en": "Nothing happened, so there is nothing to say",
+				"es": "No ha pasado nada, así que no hay nada que decir"
+			},
+			"explain": {
+				"en": "The risk can lie in the two people: one knows what the other does not know to ask.",
+				"es": "El riesgo puede estar en las dos personas: una sabe lo que la otra no sabe que debe preguntar."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.quiet_is_safe",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "busy_is_risky",
+			"title": {
+				"en": "A busy night needs a long handover",
+				"es": "Una noche con mucho trabajo necesita un traspaso largo"
+			},
+			"explain": {
+				"en": "What counts is what is open, not how much was done.",
+				"es": "Cuenta lo que queda pendiente, no cuánto se ha hecho."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.busy_is_risky",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "old_hands",
+			"title": {
+				"en": "Two old hands need no handover",
+				"es": "Dos personas veteranas no necesitan traspaso"
+			},
+			"explain": {
+				"en": "Experience says how things usually are. The handover says how they are today.",
+				"es": "La experiencia dice cómo suelen ser las cosas. El traspaso dice cómo están hoy."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.old_hands",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_is_better",
+			"title": {
+				"en": "The more I write, the better",
+				"es": "Cuanto más escriba, mejor"
+			},
+			"explain": {
+				"en": "Lines nobody needs hide the ones that matter.",
+				"es": "Las líneas que nadie necesita esconden las que importan."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_better",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "they_will_know",
+			"title": {
+				"en": "They will know what I mean",
+				"es": "Ya sabrán a qué me refiero"
+			},
+			"explain": {
+				"en": "The reader was not there. Write what exactly, who, when, and what if.",
+				"es": "Quien lee no estaba. Escribe qué exactamente, quién, cuándo y qué hacer si falla."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.they_will_know",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "log_is_enough",
+			"title": {
+				"en": "If it is written down, I can go",
+				"es": "Si está escrito, me puedo ir"
+			},
+			"explain": {
+				"en": "A log helps a conversation. It does not watch a machine.",
+				"es": "Un libro ayuda a una conversación. No vigila una máquina."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "log"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: whisper six facts along five people. Then repeat it with a slip of paper. Count what arrives.",
+					"es": "Para empezar: susurrad seis datos a lo largo de cinco personas. Repetidlo con una nota de papel. Contad qué llega."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 in pairs. Guess the Friday figure first, then work it out.",
+					"es": "Caso 1 en parejas. Adivinad primero la cifra del viernes y luego calculadla."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 2 alone, then compare. Which risk did most people miss?",
+					"es": "Caso 2 por separado; luego comparad. ¿Qué riesgo se le escapó a más gente?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in pairs: one reads as the new shift and asks only questions.",
+					"es": "Caso 3 en parejas: una persona lee como el turno nuevo y solo hace preguntas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then play it with a stopwatch.",
+					"es": "Caso 4 por separado; luego representadlo con un cronómetro."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: argue it as the outgoing lead, the relief and the manager.",
+					"es": "Caso 5: discutidlo como quien se va, quien llega y la jefa."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which line is missing in the log where you work?",
+					"es": "Cierre: ¿qué línea falta en el libro de tu trabajo?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Who pays for the minutes of a handover where you work? What does the answer do to its quality?",
+				"es": "¿Quién paga los minutos del traspaso donde trabajas? ¿Cómo influye eso en su calidad?"
+			},
+			{
+				"en": "A form makes sure nothing is forgotten. How do you keep people thinking while they fill it in?",
+				"es": "Un formulario evita olvidos. ¿Cómo consigues que la gente siga pensando mientras lo rellena?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; human factors; safety-critical communication",
+				"es": "Supervisión de operaciones; factores humanos; comunicación crítica para la seguridad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Wilkinson, J. and Lardner, R. (The Keil Centre), 'Pass it on! Revisiting shift handover after Buncefield', Institution of Chemical Engineers, Symposium Series no. 158, Hazards XXIII, 2012",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Royal College of Physicians, 'Acute care toolkit 1: Handover', May 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Harvard Medical School, 'Safer Patient Handoffs', 18 November 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Shift handover', page dated 29 October 2024",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Common topic 3: Safety critical communications', no date printed",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "Before a shift ends, open \"Business\", then \"Finance desk\", then \"Daily management\", then \"Shift handover\". Press \"Write the handover\". First say to yourself what is open on your floor, then compare it with the list. What would the next lead have found out too late?",
+		"es": "Antes de que acabe un turno, abre «Negocio», luego «Mesa de finanzas», luego «Gestión diaria» y luego «Traspaso de turno». Pulsa «Escribir el traspaso». Di primero para ti qué queda pendiente en tu planta y luego compáralo con la lista. ¿De qué se habría enterado demasiado tarde la persona siguiente?"
+	}
+}

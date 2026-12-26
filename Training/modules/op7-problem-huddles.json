@@ -1,0 +1,3088 @@
+{
+	"id": "op7-problem-huddles",
+	"kind": "method_module",
+	"method_id": "OP7",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Problem-Solving Huddles (OP7)",
+		"es": "Reuniones rápidas para resolver un problema (OP7)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. What a root cause is, and how to ask “why” several times (MA15).",
+		"es": "Porcentajes. Qué es una causa raíz y cómo preguntar varias veces «¿por qué?» (MA15)."
+	},
+	"outcomes": [
+		{
+			"id": "gap",
+			"bloom": "apply",
+			"text": {
+				"en": "State a problem as a gap from normal, and work out how much must be held back.",
+				"es": "Expresar un problema como diferencia con lo normal y calcular cuánto hay que retener."
+			}
+		},
+		{
+			"id": "tell",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find the guess, the blame or the ready-made solution hidden in a problem sentence.",
+				"es": "Encontrar la suposición, la culpa o la solución ya hecha que esconde una frase."
+			}
+		},
+		{
+			"id": "size",
+			"bloom": "analyse",
+			"text": {
+				"en": "Decide what must be protected first, and whether ten minutes are enough.",
+				"es": "Decidir qué hay que proteger primero y si bastan diez minutos."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Put together a huddle: who comes, who does what, and what you ask them.",
+				"es": "Preparar una reunión rápida: quién viene, quién hace qué y qué le preguntas."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether the change worked, or whether something else did.",
+				"es": "Valorar si el cambio funcionó o si fue otra cosa."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Nebraska Medical Center, CAPTURE Falls, 'Post-Fall Huddle Facilitation Guide', version 5.6, file dated 2026",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://unmc.edu/patient-safety/_documents/roadmap/post-fall-huddle-guide.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "MIT Sloan Executive Education, 'The Power - and Discipline - of Clearly Articulating the Problem', 7 July 2023",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://executive.mit.edu/the-power-and-discipline-of-clearly-articulating-the-problem-MCUKLH6I5VQFCFJIZPTIRM55NPWU.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Carnegie Foundation for the Advancement of Teaching, 'Quick Reference: Problem Statements', no date printed",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.carnegiefoundation.org/wp-content/uploads/2026/01/Quick-Reference-Problem-Statement.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Investigating accidents and incidents', HSG245, 2004",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/pubns/hsg245.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Occupational Safety and Health Administration, 'Incident Investigations: A Guide for Employers', December 2015",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.osha.gov/sites/default/files/IncInvGuide4Empl_Dec2015.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Jones, K. J. et al., 'The impact of post-fall huddles on repeat fall rates and perceptions of safety culture', BMC Health Services Research 19:650, 2019 (abstract read)",
+			"status": "confirmed",
+			"type": "journal abstract",
+			"url": "https://digitalcommons.unomaha.edu/psychfacpub/235",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Siemens, '8D report', no date printed",
+			"status": "confirmed",
+			"type": "industry",
+			"url": "https://www.siemens.com/en-gb/technology/8d-report/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Who looks into it? The British safety authority lets the supervisor alone look into the least serious events. The American one says that managers and employees find out most when they work as a team. This lesson always brings in whoever saw it.",
+			"es": "¿Quién lo investiga? La autoridad británica de seguridad deja que los casos menos graves los mire solo quien supervisa. La estadounidense dice que se averigua más si dirección y plantilla trabajan en equipo. Esta lección siempre cuenta con quien lo vio."
+		},
+		{
+			"en": "How deep does a huddle go? The Nebraska guide keeps asking “why” in the huddle until the root cause is found, and leaves the wider causes to another team. This lesson stops earlier: one guess, one test, one check.",
+			"es": "¿Hasta dónde llega una reunión rápida? La guía de Nebraska sigue preguntando «¿por qué?» en la propia reunión hasta hallar la causa raíz y deja las causas más amplias a otro equipo. Esta lección para antes: una suposición, una prueba, una comprobación."
+		},
+		{
+			"en": "What belongs in the sentence? The Carnegie Foundation also wants to hear who suffers from the problem, and MIT which goal it touches. Both want a gap in figures and no solution in it.",
+			"es": "¿Qué debe decir la frase? La Carnegie Foundation también quiere saber a quién afecta el problema, y el MIT, a qué objetivo toca. Ambos piden una diferencia en cifras y ninguna solución dentro."
+		},
+		{
+			"en": "Does it help? In 16 small hospitals, those that held a huddle after more of their falls had fewer repeat falls. The study shows a link, not a proof, and factories were not in it.",
+			"es": "¿Sirve? Entre 16 hospitales pequeños, los que se reunían tras una mayor parte de las caídas tenían menos caídas repetidas. El estudio muestra una relación, no una prueba, y no incluía fábricas."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Saying a problem in figures, protecting the customer and people first, choosing between fixing, a huddle and a longer method, who comes, and checking the result.",
+				"es": "Decir un problema con cifras, proteger primero al cliente y a las personas, elegir entre arreglar, reunirse o usar un método más largo, quién viene y cómo comprobar el resultado."
+			},
+			{
+				"en": "All figures, names and notes are the lesson’s own. So are the ten minutes and the limit of four people: no source gives such a number.",
+				"es": "Todas las cifras, los nombres y las notas son de la lección. También los diez minutos y el límite de cuatro personas: ninguna fuente da un número así."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "The root cause itself and its proof (MA15), the daily team meeting (OP1), the board (OP2), calling for help (OP4) and full accident investigations (SA10).",
+				"es": "La causa raíz y su prueba (MA15), la reunión diaria (OP1), el tablero (OP2), cómo pedir ayuda (OP4) y las investigaciones completas de accidentes (SA10)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Real first sentences often have several faults at once. Here each has at most one thing too many and one missing.",
+				"es": "Las primeras frases reales suelen tener varios defectos a la vez. Aquí cada una tiene como mucho algo que sobra y algo que falta."
+			},
+			{
+				"en": "Where the method stops working: after an accident, or when somebody could have been badly hurt. Then make the place safe, leave everything as it is, and call those who investigate accidents in your plant.",
+				"es": "Dónde deja de valer el método: tras un accidente, o cuando alguien pudo resultar herido de gravedad. Entonces pon el lugar en seguridad, deja todo como está y llama a quienes investigan los accidentes en tu planta."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What exactly is wrong?",
+				"es": "¿Qué pasa exactamente?"
+			},
+			"brief": {
+				"en": "It is 11:00. Ramón has stopped press 2: “The lids are full of dents.” Before you call a huddle, a short standing meeting at the place of the problem, work out what you will say there.",
+				"es": "Son las 11:00. Ramón ha parado la prensa 2: «Las tapas salen llenas de abolladuras». Antes de convocar una reunión rápida, de pie y en el lugar del problema, calcula qué vas a decir allí."
+			},
+			"sheet": [
+				{
+					"en": "Press 2 makes 120 lids an hour. It has run without a break since 7:00.",
+					"es": "La prensa 2 hace 120 tapas por hora. No ha parado desde las 7:00."
+				},
+				{
+					"en": "At 10:30 assembly fetched all the lids made up to then.",
+					"es": "A las 10:30, montaje se llevó todas las tapas hechas hasta entonces."
+				},
+				{
+					"en": "Percentage points are the difference between two percentages: from 5% to 8% are 3 points.",
+					"es": "Los puntos porcentuales son la diferencia entre dos porcentajes: del 5% al 8% hay 3 puntos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Only 50 lids an hour are looked at. Nobody knows at which minute the dents began.",
+				"es": "Solo se miran 50 tapas por hora. Nadie sabe en qué minuto empezaron las abolladuras."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "usual",
+						"label": {
+							"en": "Share of dented lids up to 9:00, in %",
+							"es": "Parte de tapas abolladas hasta las 9:00, en %"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "0 + 2 + 1 = 3 of 150 lids: 2%. That is normal for this press.",
+							"es": "0 + 2 + 1 = 3 de 150 tapas: el 2%. Eso es lo normal en esta prensa."
+						},
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is 3 lids. As a share of the 150 checked it is 2%.",
+									"es": "Eso son 3 tapas. De las 150 revisadas es el 2%."
+								}
+							},
+							{
+								"near": 1,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is the average for each check. Divide by the lids: 3 / 150.",
+									"es": "Esa es la media por revisión. Divide por las tapas: 3 / 150."
+								}
+							}
+						]
+					},
+					{
+						"id": "now",
+						"label": {
+							"en": "Share of dented lids at 10:00 and 11:00 together, in %",
+							"es": "Parte de tapas abolladas a las 10:00 y a las 11:00 juntas, en %"
+						},
+						"expect": {
+							"value": 14
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "6 + 8 = 14 of 100 lids: 14%.",
+							"es": "6 + 8 = 14 de 100 tapas: el 14%."
+						},
+						"errors": [
+							{
+								"near": 16,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is 11:00 alone.",
+									"es": "Eso son solo las 11:00."
+								}
+							},
+							{
+								"near": 6.8,
+								"tolerance": 0.1,
+								"misconception": "no_normal",
+								"why": {
+									"en": "That mixes the good hours with the bad ones. Then nobody sees the jump.",
+									"es": "Eso mezcla las horas buenas con las malas. Así nadie ve el salto."
+								}
+							}
+						]
+					},
+					{
+						"id": "gap",
+						"label": {
+							"en": "The gap: how many percentage points above normal is that?",
+							"es": "La diferencia: ¿cuántos puntos porcentuales por encima de lo normal?"
+						},
+						"expect": {
+							"value": 12
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "14 - 2 = 12 points. This is the figure you begin the huddle with.",
+							"es": "14 - 2 = 12 puntos. Con esta cifra empiezas la reunión."
+						},
+						"errors": [
+							{
+								"near": 14,
+								"tolerance": 0.1,
+								"misconception": "no_normal",
+								"why": {
+									"en": "14% alone says little. On another press it might be a good day. Take away what is normal here.",
+									"es": "14% por sí solo dice poco. En otra prensa podría ser un buen día. Resta lo que aquí es normal."
+								}
+							},
+							{
+								"near": 7,
+								"tolerance": 0.1,
+								"why": {
+									"en": "It is 7 times as many. Here we ask for the difference: 14 - 2.",
+									"es": "Son 7 veces más. Aquí se pide la diferencia: 14 - 2."
+								}
+							}
+						]
+					},
+					{
+						"id": "held",
+						"label": {
+							"en": "How many lids may be dented without anybody having looked? Count every lid since the last check that was still normal.",
+							"es": "¿Cuántas tapas pueden estar abolladas sin que nadie lo sepa? Cuenta todas desde la última revisión todavía normal."
+						},
+						"expect": {
+							"value": 240
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "The last normal check was at 9:00. Two hours at 120 lids are 240.",
+							"es": "La última revisión normal fue a las 9:00. Dos horas a 120 tapas son 240."
+						},
+						"errors": [
+							{
+								"near": 120,
+								"tolerance": 0.5,
+								"misconception": "only_the_bad",
+								"why": {
+									"en": "The dents were found at 10:00. But they may have begun right after 9:00.",
+									"es": "Las abolladuras se vieron a las 10:00. Pero pudieron empezar justo después de las 9:00."
+								}
+							},
+							{
+								"near": 14,
+								"tolerance": 0.5,
+								"misconception": "only_the_bad",
+								"why": {
+									"en": "Those are only the ones somebody picked up and looked at.",
+									"es": "Esas son solo las que alguien cogió y miró."
+								}
+							}
+						]
+					},
+					{
+						"id": "gone",
+						"label": {
+							"en": "How many of them are already at assembly?",
+							"es": "¿Cuántas de ellas están ya en montaje?"
+						},
+						"expect": {
+							"value": 180
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "From 9:00 to 10:30 are one and a half hours: 180 lids. The other 60 still lie at the press.",
+							"es": "De 9:00 a 10:30 hay una hora y media: 180 tapas. Las otras 60 siguen junto a la prensa."
+						},
+						"errors": [
+							{
+								"near": 60,
+								"tolerance": 0.5,
+								"misconception": "only_the_bad",
+								"why": {
+									"en": "Those are the ones you can see from the press. The others have to be fetched back.",
+									"es": "Esas son las que ves desde la prensa. Las otras hay que recuperarlas."
+								}
+							},
+							{
+								"near": 300,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That counts from 8:00. The lids up to the check at 9:00 are normal.",
+									"es": "Eso cuenta desde las 8:00. Las tapas hasta la revisión de las 9:00 son normales."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Checks at press 2 today",
+						"es": "Revisiones de hoy en la prensa 2"
+					},
+					"columns": [
+						{
+							"en": "Time",
+							"es": "Hora"
+						},
+						{
+							"en": "Lids checked",
+							"es": "Tapas revisadas"
+						},
+						{
+							"en": "Dented",
+							"es": "Abolladas"
+						}
+					],
+					"rows": [
+						[
+							"7:00",
+							50,
+							0
+						],
+						[
+							"8:00",
+							50,
+							2
+						],
+						[
+							"9:00",
+							50,
+							1
+						],
+						[
+							"10:00",
+							50,
+							6
+						],
+						[
+							"11:00",
+							50,
+							8
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The first sentence",
+				"es": "La primera frase"
+			},
+			"brief": {
+				"en": "A huddle goes where its first sentence points. Read eight of them. What should come out, and what is missing?",
+				"es": "Una reunión rápida va hacia donde apunta su primera frase. Lee ocho. ¿Qué hay que quitar y qué falta?"
+			},
+			"sheet": [
+				{
+					"en": "A good first sentence says four things: where, since when, the figure now, and what is normal.",
+					"es": "Una buena primera frase dice cuatro cosas: dónde, desde cuándo, la cifra de ahora y lo normal."
+				},
+				{
+					"en": "It leaves out why it happens, who did it and what to buy. Those come later, as questions.",
+					"es": "Deja fuera por qué pasa, quién lo hizo y qué comprar. Eso viene después, como preguntas."
+				},
+				{
+					"en": "If a person is blamed, choose the person, even though that is a guess as well.",
+					"es": "Si se culpa a una persona, elige la persona, aunque también sea una suposición."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Every figure was called across the hall. None has been checked yet.",
+				"es": "Todas las cifras se dijeron a voces en la nave. Todavía no se ha comprobado ninguna."
+			},
+			"task": {
+				"type": "register",
+				"register": "say"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Ten minutes, or more?",
+				"es": "¿Diez minutos o más?"
+			},
+			"brief": {
+				"en": "Seven notes have come in this morning. Decide for each what comes first, and then how much time the problem needs.",
+				"es": "Esta mañana han llegado siete notas. Decide en cada una qué va primero y después cuánto tiempo necesita el problema."
+			},
+			"sheet": [
+				{
+					"en": "First: people, then goods. Stop what is dangerous. Hold back what may be faulty.",
+					"es": "Primero, las personas; después, las piezas. Para lo que es peligroso. Retén lo que puede estar mal."
+				},
+				{
+					"en": "Just fix it: the cause is plain to see and the remedy is at hand.",
+					"es": "Arreglarlo ya: la causa está a la vista y el remedio, a mano."
+				},
+				{
+					"en": "A huddle: the cause is unknown, it is one place, it is new, and those who saw it are here.",
+					"es": "Una reunión rápida: no se conoce la causa, es un solo sitio, es reciente y está quien lo vio."
+				},
+				{
+					"en": "A longer method: somebody could have been badly hurt, or it keeps coming back, or you need figures from many weeks.",
+					"es": "Un método más largo: alguien pudo resultar herido de gravedad, o vuelve una y otra vez, o hacen falta datos de muchas semanas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The notes are short. Whoever wrote “nobody knows why” has asked two people.",
+				"es": "Las notas son breves. Quien escribió «nadie sabe por qué» ha preguntado a dos personas."
+			},
+			"task": {
+				"type": "register",
+				"register": "size"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Who comes to the press?",
+				"es": "¿Quién viene a la prensa?"
+			},
+			"brief": {
+				"en": "It is 11:05. You call the huddle for the dented lids at press 2. Decide who comes, who leaves with which job, and what you ask each of them. Several plans work.",
+				"es": "Son las 11:05. Convocas la reunión por las tapas abolladas en la prensa 2. Decide quién viene, quién se va con qué tarea y qué le preguntas a cada persona. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Three jobs must have a name: hold the 240 lids, try one change, count the dents at 14:00. Nobody gets two jobs.",
+					"es": "Tres tareas necesitan un nombre: retener las 240 tapas, probar un cambio y contar las abolladuras a las 14:00. Nadie lleva dos."
+				},
+				{
+					"en": "Only Inés and Marta may hold goods back. Only Omar and Marta may open the press.",
+					"es": "Solo Inés y Marta pueden retener piezas. Solo Omar y Marta pueden abrir la prensa."
+				},
+				{
+					"en": "Ramón ran the press when the dents began. He goes home at 13:00. All the others stay until 16:00.",
+					"es": "Ramón llevaba la prensa cuando empezaron las abolladuras. Se va a casa a las 13:00. Los demás se quedan hasta las 16:00."
+				},
+				{
+					"en": "If Paul comes, press 1 stands still. Ana has somebody who can take over for ten minutes.",
+					"es": "Si viene Paul, la prensa 1 se para. A Ana la puede sustituir alguien diez minutos."
+				},
+				{
+					"en": "Besides you, four people can see into the press. The others would only see backs.",
+					"es": "Además de ti, cuatro personas pueden ver dentro de la prensa. Las demás solo verían espaldas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has asked Paul yet whether his lids are fine. A quick word on the way is enough for that.",
+				"es": "Nadie le ha preguntado aún a Paul si sus tapas están bien. Para eso basta una palabra al pasar."
+			},
+			"task": {
+				"type": "register",
+				"register": "crew",
+				"criteria": [
+					{
+						"id": "saw",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"ramon": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							},
+							"omar": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"ines": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"marta": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"ana": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"paul": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "Whoever saw it begin is there.",
+							"es": "Está quien lo vio empezar."
+						},
+						"why": {
+							"en": "Who stood at the press at 9:00?",
+							"es": "¿Quién estaba en la prensa a las 9:00?"
+						}
+					},
+					{
+						"id": "hold",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"ramon": {
+								"after": 0,
+								"just": 0,
+								"hold": 10,
+								"try": 0,
+								"check": 0
+							},
+							"omar": {
+								"after": 0,
+								"just": 0,
+								"hold": 10,
+								"try": 0,
+								"check": 0
+							},
+							"ines": {
+								"after": 0,
+								"just": 0,
+								"hold": 1,
+								"try": 0,
+								"check": 0
+							},
+							"marta": {
+								"after": 0,
+								"just": 0,
+								"hold": 1,
+								"try": 0,
+								"check": 0
+							},
+							"ana": {
+								"after": 0,
+								"just": 0,
+								"hold": 10,
+								"try": 0,
+								"check": 0
+							},
+							"paul": {
+								"after": 0,
+								"just": 0,
+								"hold": 10,
+								"try": 0,
+								"check": 0
+							}
+						},
+						"min": 1,
+						"max": 1,
+						"text": {
+							"en": "Exactly one person holds the lids, and is allowed to.",
+							"es": "Exactamente una persona retiene las tapas y puede hacerlo."
+						},
+						"why": {
+							"en": "Two names mean that each waits for the other. And who may hold goods back?",
+							"es": "Con dos nombres, cada persona espera a la otra. ¿Y quién puede retener piezas?"
+						}
+					},
+					{
+						"id": "try",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"ramon": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 10,
+								"check": 0
+							},
+							"omar": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 1,
+								"check": 0
+							},
+							"ines": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 10,
+								"check": 0
+							},
+							"marta": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 1,
+								"check": 0
+							},
+							"ana": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 10,
+								"check": 0
+							},
+							"paul": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 10,
+								"check": 0
+							}
+						},
+						"min": 1,
+						"max": 1,
+						"text": {
+							"en": "Exactly one person tries a change, and may open the press.",
+							"es": "Exactamente una persona prueba un cambio y puede abrir la prensa."
+						},
+						"why": {
+							"en": "Two changes at once, and you no longer know which one helped. And who may open the press?",
+							"es": "Con dos cambios a la vez ya no sabes cuál ayudó. ¿Y quién puede abrir la prensa?"
+						}
+					},
+					{
+						"id": "check",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"ramon": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 10
+							},
+							"omar": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 1
+							},
+							"ines": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 1
+							},
+							"marta": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 1
+							},
+							"ana": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 1
+							},
+							"paul": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 1
+							}
+						},
+						"min": 1,
+						"max": 1,
+						"text": {
+							"en": "Exactly one person counts at 14:00, and is still at work then.",
+							"es": "Exactamente una persona cuenta a las 14:00 y a esa hora sigue en el trabajo."
+						},
+						"why": {
+							"en": "Without a name nobody counts. Who has gone home by then?",
+							"es": "Sin un nombre, no cuenta nadie. ¿Quién se ha ido ya a casa?"
+						}
+					},
+					{
+						"id": "room",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"ramon": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							},
+							"omar": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							},
+							"ines": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							},
+							"marta": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							},
+							"ana": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							},
+							"paul": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							}
+						},
+						"max": 4,
+						"show": true,
+						"text": {
+							"en": "At most four people come.",
+							"es": "Vienen como mucho cuatro personas."
+						},
+						"why": {
+							"en": "Who has neither seen anything nor got a job?",
+							"es": "¿Quién no ha visto nada ni tiene una tarea?"
+						}
+					},
+					{
+						"id": "line",
+						"kind": "total",
+						"column": "role",
+						"amounts": {
+							"ramon": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"omar": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"ines": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"marta": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"ana": {
+								"after": 0,
+								"just": 0,
+								"hold": 0,
+								"try": 0,
+								"check": 0
+							},
+							"paul": {
+								"after": 0,
+								"just": 1,
+								"hold": 1,
+								"try": 1,
+								"check": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "No other machine stands still for the huddle.",
+							"es": "Ninguna otra máquina se para por la reunión."
+						},
+						"why": {
+							"en": "Which machine stops when its operator walks away?",
+							"es": "¿Qué máquina se para cuando se va quien la lleva?"
+						}
+					},
+					{
+						"id": "ask",
+						"kind": "filled",
+						"column": "ask",
+						"min_length": 15,
+						"text": {
+							"en": "There is a sentence for each person.",
+							"es": "Hay una frase para cada persona."
+						},
+						"why": {
+							"en": "“Any ideas?” gets silence. What does this person know that nobody else does?",
+							"es": "«¿Alguna idea?» trae silencio. ¿Qué sabe esta persona que no sabe nadie más?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Back to 2%. Solved?",
+				"es": "Otra vez al 2%. ¿Resuelto?"
+			},
+			"brief": {
+				"en": "At 11:20 Omar put a new rubber pad into press 2. The count at 14:00: 1 dented lid in 50. The plant manager is pleased: “Solved! Stop sorting.” What do you do?",
+				"es": "A las 11:20, Omar puso una almohadilla de goma nueva en la prensa 2. El recuento de las 14:00: 1 tapa abollada de 50. La jefa de planta está contenta: «¡Resuelto! Dejad de revisar». ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "Before, 14 of 100 lids were dented. Normal is 2.",
+					"es": "Antes salían abolladas 14 de cada 100 tapas. Lo normal son 2."
+				},
+				{
+					"en": "At 11:25 the sheet metal ran out, and a new roll was put in. Nobody had planned that.",
+					"es": "A las 11:25 se acabó la chapa y se puso un rollo nuevo. Nadie lo había planeado."
+				},
+				{
+					"en": "Half of the old roll is left. Two more rolls from the same delivery are in the store, for tomorrow.",
+					"es": "Queda medio rollo del viejo. En el almacén hay otros dos de la misma entrega, para mañana."
+				},
+				{
+					"en": "Changing the roll takes 10 minutes, 50 lids take 25.",
+					"es": "Cambiar el rollo lleva 10 minutos; 50 tapas, 25."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One in 50 is a small sample. By luck, a bad press can look good once.",
+				"es": "Una de 50 es una muestra pequeña. Con suerte, una prensa mala puede parecer buena una vez."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "old",
+						"level": 2,
+						"label": {
+							"en": "We keep sorting, run 50 lids from the old roll on the new pad, and then decide",
+							"es": "Seguimos revisando, hacemos 50 tapas del rollo viejo con la almohadilla nueva y luego decidimos"
+						},
+						"why": {
+							"en": "Two things changed within five minutes: the pad and the metal. If the old roll now runs well too, it was probably the pad. If about 7 of 50 are dented again, it is the metal, and two more such rolls are waiting. The answer costs 35 minutes.",
+							"es": "En cinco minutos cambiaron dos cosas: la almohadilla y la chapa. Si ahora el rollo viejo también va bien, probablemente era la almohadilla. Si salen otra vez unas 7 de 50 abolladas, es la chapa, y esperan otros dos rollos iguales. La respuesta cuesta 35 minutos."
+						}
+					},
+					{
+						"id": "watch",
+						"level": 1,
+						"label": {
+							"en": "We sort for the rest of the day, count again every hour, and close it if it stays at 2%",
+							"es": "Revisamos el resto del día, contamos cada hora y lo cerramos si sigue en el 2%"
+						},
+						"why": {
+							"en": "You protect the customer and keep looking. But all day you only measure the new roll. Tomorrow the next roll from the old delivery goes in, and you know as little as now.",
+							"es": "Proteges al cliente y sigues mirando. Pero todo el día mides solo el rollo nuevo. Mañana entra otro rollo de la entrega vieja, y sabes lo mismo que ahora."
+						}
+					},
+					{
+						"id": "close",
+						"level": 0,
+						"label": {
+							"en": "She is right. The pad was the cause, the figure is normal again, and we close it",
+							"es": "Tiene razón. La causa era la almohadilla, la cifra es normal y lo cerramos"
+						},
+						"why": {
+							"en": "The figure is normal, but why? The metal changed as well. If it was the metal, the dents are back tomorrow, and nobody is sorting.",
+							"es": "La cifra es normal, pero ¿por qué? La chapa también cambió. Si era la chapa, mañana vuelven las abolladuras y nadie revisa."
+						}
+					},
+					{
+						"id": "pads",
+						"level": 0,
+						"label": {
+							"en": "We put new pads into all six presses today, so that it cannot happen anywhere else",
+							"es": "Ponemos hoy almohadillas nuevas en las seis prensas, para que no pase en ninguna otra"
+						},
+						"why": {
+							"en": "You spread an answer that nobody has tested. Five more presses stand still, and perhaps the pad was never the cause.",
+							"es": "Extiendes una respuesta que nadie ha probado. Se paran otras cinco prensas, y quizá la almohadilla nunca fue la causa."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the bus depot",
+			"es": "Caso nuevo: la cochera de autobuses"
+		},
+		"brief": {
+			"en": "Seven notes hang in the office of a bus depot. For each, work out the gap, say what should come out of the sentence, and decide what happens now. Work on your own.",
+			"es": "En la oficina de una cochera de autobuses cuelgan siete notas. En cada una, calcula la diferencia, di qué hay que quitar de la frase y decide qué se hace ahora. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "The gap is the difference between the figure now and what is normal. Write it without a minus sign.",
+				"es": "La diferencia es lo que va de la cifra de ahora a lo normal. Escríbela sin signo menos."
+			},
+			{
+				"en": "A good sentence only says what is seen: no cause, nobody to blame, no solution. If a person is blamed, choose the person.",
+				"es": "Una buena frase solo dice lo que se ve: sin causa, sin culpables, sin solución. Si se culpa a una persona, elige la persona."
+			},
+			{
+				"en": "Just fix it: cause and remedy are in plain sight. A huddle, a short standing meeting on the spot: new, one place, cause unknown or only guessed.",
+				"es": "Arreglarlo ya: la causa y el remedio están a la vista. Una reunión rápida, breve y de pie en el lugar: es reciente, un solo sitio, causa desconocida o solo supuesta."
+			},
+			{
+				"en": "A longer method: somebody could be badly hurt, or it keeps coming back.",
+				"es": "Un método más largo: alguien podría resultar herido de gravedad, o vuelve una y otra vez."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "“Normal” is what the longest-serving person remembers. For line 9 it comes from the records.",
+			"es": "«Lo normal» es lo que recuerda quien lleva más años. En la línea 9 sale de los registros."
+		},
+		"task": {
+			"type": "register",
+			"register": "bus"
+		}
+	},
+	"registers": {
+		"say": {
+			"id": "say",
+			"title": {
+				"en": "Eight ways to begin",
+				"es": "Ocho maneras de empezar"
+			},
+			"columns": [
+				{
+					"id": "much",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What does not belong in it?",
+						"es": "¿Qué sobra?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, it only says what is seen",
+								"es": "Nada, solo dice lo que se ve"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "A guess about the cause",
+								"es": "Una suposición sobre la causa"
+							}
+						},
+						{
+							"id": "person",
+							"label": {
+								"en": "A person to blame",
+								"es": "Una persona a quien culpar"
+							}
+						},
+						{
+							"id": "cure",
+							"label": {
+								"en": "A solution",
+								"es": "Una solución"
+							}
+						}
+					]
+				},
+				{
+					"id": "miss",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "What is missing?",
+						"es": "¿Qué falta?"
+					},
+					"choices": [
+						{
+							"id": "all",
+							"label": {
+								"en": "Nothing is missing",
+								"es": "No falta nada"
+							}
+						},
+						{
+							"id": "number",
+							"label": {
+								"en": "The figures: now and normal",
+								"es": "Las cifras: ahora y lo normal"
+							}
+						},
+						{
+							"id": "place",
+							"label": {
+								"en": "The place",
+								"es": "El lugar"
+							}
+						},
+						{
+							"id": "time",
+							"label": {
+								"en": "Since when",
+								"es": "Desde cuándo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "lids",
+					"label": {
+						"en": "“On press 2, 14% of the lids have been dented since 9:00. Normal is 2%.”",
+						"es": "«En la prensa 2, el 14% de las tapas sale abollado desde las 9:00. Lo normal es el 2%.»"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "“Since Monday the saw has cut 60 boards an hour instead of 80, because the blade is blunt.”",
+						"es": "«Desde el lunes, la sierra corta 60 tablas por hora en vez de 80, porque la hoja no tiene filo.»"
+					}
+				},
+				{
+					"id": "screws",
+					"label": {
+						"en": "“Since yesterday, 8 of 100 boxes have had a screw missing. Normal is 1.”",
+						"es": "«Desde ayer, a 8 de cada 100 cajas les falta un tornillo. Lo normal es 1.»"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "“Since Dana started in the paint shop on Tuesday, 12 doors a day have had drips instead of 3.”",
+						"es": "«Desde que Dana empezó en pintura el martes, 12 puertas al día tienen goterones en vez de 3.»"
+					}
+				},
+				{
+					"id": "dock",
+					"label": {
+						"en": "“Trucks have been waiting far too long at dock 3 since last week.”",
+						"es": "«Desde la semana pasada, los camiones esperan demasiado en el muelle 3.»"
+					}
+				},
+				{
+					"id": "robot",
+					"label": {
+						"en": "“The welding robot stops 9 times a shift. Normal is 2.”",
+						"es": "«El robot de soldadura se para 9 veces por turno. Lo normal son 2.»"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "“Packing needs a second table. Orders have been piling up there since Monday.”",
+						"es": "«Embalaje necesita una segunda mesa. Desde el lunes se acumulan allí los pedidos.»"
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "“On line 1 we must change the glue: since 6:00, 20 of 100 joints have come open instead of 2.”",
+						"es": "«En la línea 1 hay que cambiar la cola: desde las 6:00 se abren 20 de cada 100 uniones en vez de 2.»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lids.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"lids.miss": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "Place, time, the figure now and what is normal: all there.",
+							"es": "Lugar, tiempo, la cifra de ahora y lo normal: está todo."
+						}
+					},
+					"saw.much": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Perhaps the blade is blunt. Perhaps the wood is harder this week. Say it as a question later on.",
+							"es": "Quizá la hoja no tiene filo. Quizá la madera de esta semana es más dura. Dilo después, como pregunta."
+						},
+						"errors": {
+							"none": {
+								"en": "Has anybody looked at the blade? After “because” comes a guess, and from then on everybody only looks there.",
+								"es": "¿Alguien ha mirado la hoja? Después de «porque» viene una suposición, y desde ahí todos miran solo en ese sitio.",
+								"misconception": "cause_inside"
+							}
+						}
+					},
+					"saw.miss": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "Place, time, the figure now and what is normal: all there.",
+							"es": "Lugar, tiempo, la cifra de ahora y lo normal: está todo."
+						}
+					},
+					"screws.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"screws.miss": {
+						"accept": [
+							"place"
+						],
+						"why": {
+							"en": "At which packing table? You need to know where to stand.",
+							"es": "¿En qué mesa de embalaje? Tienes que saber dónde reunirte."
+						},
+						"errors": {
+							"all": {
+								"en": "Where would you hold this huddle?",
+								"es": "¿Dónde harías esta reunión?",
+								"misconception": "words_are_enough"
+							}
+						}
+					},
+					"paint.much": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "“Since Tuesday” is enough. Dana may have started on the day a new paint came in.",
+							"es": "«Desde el martes» basta. Quizá Dana empezó el mismo día en que llegó otra pintura."
+						},
+						"errors": {
+							"none": {
+								"en": "Would Dana still tell you what she has seen after this sentence?",
+								"es": "¿Te contaría Dana lo que ha visto después de esta frase?",
+								"misconception": "person_inside"
+							},
+							"cause": {
+								"en": "It is a guess too. But it points at a person, and that does more harm.",
+								"es": "También es una suposición. Pero señala a una persona, y eso hace más daño."
+							}
+						}
+					},
+					"paint.miss": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "Place, time, the figure now and what is normal: all there.",
+							"es": "Lugar, tiempo, la cifra de ahora y lo normal: está todo."
+						}
+					},
+					"dock.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"dock.miss": {
+						"accept": [
+							"number"
+						],
+						"why": {
+							"en": "How long is too long? 50 minutes instead of 20 can be checked afterwards.",
+							"es": "¿Cuánto es demasiado? 50 minutos en vez de 20 se puede comprobar después."
+						},
+						"errors": {
+							"all": {
+								"en": "How would you know tomorrow that it has got better?",
+								"es": "¿Cómo sabrías mañana que ha mejorado?",
+								"misconception": "words_are_enough"
+							}
+						}
+					},
+					"robot.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"robot.miss": {
+						"accept": [
+							"time"
+						],
+						"why": {
+							"en": "Since this morning or since spring? It tells you what to look for.",
+							"es": "¿Desde esta mañana o desde la primavera? Eso te dice qué buscar."
+						},
+						"errors": {
+							"all": {
+								"en": "You would ask at once: since when?",
+								"es": "Preguntarías enseguida: ¿desde cuándo?",
+								"misconception": "words_are_enough"
+							}
+						}
+					},
+					"pack.much": {
+						"accept": [
+							"cure"
+						],
+						"why": {
+							"en": "A table is an answer. What was the question?",
+							"es": "Una mesa es una respuesta. ¿Cuál era la pregunta?"
+						},
+						"errors": {
+							"none": {
+								"en": "What would you talk about, except whether to buy a table?",
+								"es": "¿De qué hablaríais, salvo de si comprar una mesa?",
+								"misconception": "cure_inside"
+							}
+						}
+					},
+					"pack.miss": {
+						"accept": [
+							"number"
+						],
+						"why": {
+							"en": "How many orders are waiting now, and how many usually?",
+							"es": "¿Cuántos pedidos esperan ahora y cuántos esperan normalmente?"
+						},
+						"errors": {
+							"all": {
+								"en": "How many are “piling up”? Without a figure, everybody thinks of a different one.",
+								"es": "¿Cuántos se «acumulan»? Sin una cifra, cada persona piensa en otra.",
+								"misconception": "words_are_enough"
+							}
+						}
+					},
+					"glue.much": {
+						"accept": [
+							"cure"
+						],
+						"why": {
+							"en": "The figures are good. Leave out “we must change the glue”, and the question is open again.",
+							"es": "Las cifras son buenas. Quita «hay que cambiar la cola» y la pregunta vuelve a estar abierta."
+						},
+						"errors": {
+							"none": {
+								"en": "It has all the figures, but it has already decided what to do.",
+								"es": "Tiene todas las cifras, pero ya ha decidido qué hacer.",
+								"misconception": "cure_inside"
+							},
+							"cause": {
+								"en": "Close: behind it is a guess about the glue. But the sentence says what to do.",
+								"es": "Casi: detrás hay una suposición sobre la cola. Pero la frase dice qué hacer."
+							}
+						}
+					},
+					"glue.miss": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "Place, time, the figure now and what is normal: all there.",
+							"es": "Lugar, tiempo, la cifra de ahora y lo normal: está todo."
+						}
+					}
+				}
+			}
+		},
+		"size": {
+			"id": "size",
+			"title": {
+				"en": "Seven notes this morning",
+				"es": "Siete notas de esta mañana"
+			},
+			"columns": [
+				{
+					"id": "now",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What first?",
+						"es": "¿Qué primero?"
+					},
+					"choices": [
+						{
+							"id": "go",
+							"label": {
+								"en": "Nothing to hold back, work goes on",
+								"es": "Nada que retener, se sigue trabajando"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Hold back the goods that may be faulty",
+								"es": "Retener lo que puede estar mal"
+							}
+						},
+						{
+							"id": "stop",
+							"label": {
+								"en": "Stop the machine and keep people away",
+								"es": "Parar la máquina y que nadie se acerque"
+							}
+						}
+					]
+				},
+				{
+					"id": "size",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "And then?",
+						"es": "¿Y después?"
+					},
+					"choices": [
+						{
+							"id": "fix",
+							"label": {
+								"en": "Just fix it, no meeting",
+								"es": "Arreglarlo ya, sin reunión"
+							}
+						},
+						{
+							"id": "huddle",
+							"label": {
+								"en": "A ten-minute huddle on the spot",
+								"es": "Una reunión de diez minutos allí mismo"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "A longer method, with time and figures",
+								"es": "Un método más largo, con tiempo y datos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "label",
+					"label": {
+						"en": "Label printer: 40 crooked labels since 7:00, already on the boxes. Everybody sees that the roll is in the wrong way round",
+						"es": "Impresora de etiquetas: 40 etiquetas torcidas desde las 7:00, ya pegadas en las cajas. Todos ven que el rollo está puesto al revés"
+					}
+				},
+				{
+					"id": "lids",
+					"label": {
+						"en": "Press 2: 14% dented lids since 9:00 instead of 2%. Nobody knows why",
+						"es": "Prensa 2: 14% de tapas abolladas desde las 9:00 en vez del 2%. Nadie sabe por qué"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "Saw: the guard came loose, and a piece of wood flew past Ana’s head. Nobody hurt",
+						"es": "Sierra: se soltó la protección y un trozo de madera pasó junto a la cabeza de Ana. Nadie herido"
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "Glue: joints coming open since 6:00. The fourth time in six weeks. After each huddle it held for a few days",
+						"es": "Cola: uniones que se abren desde las 6:00. La cuarta vez en seis semanas. Tras cada reunión aguantó unos días"
+					}
+				},
+				{
+					"id": "dock",
+					"label": {
+						"en": "Dock 3: trucks waited 50 minutes yesterday instead of 20. Nobody knows why. All goods were fine",
+						"es": "Muelle 3: ayer los camiones esperaron 50 minutos en vez de 20. Nadie sabe por qué. Toda la mercancía estaba bien"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Paint: 5% of the doors are painted twice instead of 3%. It has crept up over eight months, on all three shifts. No faulty door gets out",
+						"es": "Pintura: el 5% de las puertas se pinta dos veces en vez del 3%. Ha subido poco a poco en ocho meses, en los tres turnos. No sale ninguna puerta mala"
+					}
+				},
+				{
+					"id": "driver",
+					"label": {
+						"en": "Screwdriver 4: battery empty. A full one lies on the shelf",
+						"es": "Atornillador 4: batería vacía. Hay una cargada en el estante"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"label.now": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "40 boxes with crooked labels are waiting for the truck.",
+							"es": "40 cajas con etiquetas torcidas esperan al camión."
+						},
+						"errors": {
+							"go": {
+								"en": "The printer is quickly put right. But where are the 40 boxes?",
+								"es": "La impresora se arregla pronto. Pero ¿dónde están las 40 cajas?",
+								"misconception": "only_the_bad"
+							}
+						}
+					},
+					"label.size": {
+						"accept": [
+							"fix"
+						],
+						"why": {
+							"en": "The cause is plain to see. Turn the roll round, and somebody replaces the 40 labels.",
+							"es": "La causa está a la vista. Se da la vuelta al rollo y alguien cambia las 40 etiquetas."
+						},
+						"errors": {
+							"huddle": {
+								"en": "What would you talk about for ten minutes?",
+								"es": "¿De qué hablaríais diez minutos?",
+								"misconception": "huddle_everything"
+							}
+						}
+					},
+					"lids.now": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "The 240 lids from case 1. First protect whoever gets them next.",
+							"es": "Las 240 tapas del caso 1. Primero, proteger a quien las recibe."
+						},
+						"errors": {
+							"go": {
+								"en": "While you talk, assembly fits dented lids.",
+								"es": "Mientras habláis, montaje pone tapas abolladas.",
+								"misconception": "only_the_bad"
+							}
+						}
+					},
+					"lids.size": {
+						"accept": [
+							"huddle"
+						],
+						"why": {
+							"en": "New today, one place, cause unknown, and those who saw it are still here.",
+							"es": "Es de hoy, en un solo sitio, sin causa conocida, y quien lo vio sigue aquí."
+						}
+					},
+					"saw.now": {
+						"accept": [
+							"stop"
+						],
+						"why": {
+							"en": "People before goods. Nobody works there until the guard is on again.",
+							"es": "Las personas van antes que las piezas. Nadie trabaja ahí hasta que la protección esté puesta."
+						},
+						"errors": {
+							"go": {
+								"en": "The next piece may not fly past.",
+								"es": "El próximo trozo quizá no pase de largo.",
+								"misconception": "nobody_hurt"
+							}
+						}
+					},
+					"saw.size": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Ask what could have happened, not what did. An eye or a life was at stake, so this needs a full investigation.",
+							"es": "Pregunta qué pudo pasar, no qué pasó. Estaba en juego un ojo o una vida: hace falta una investigación completa."
+						},
+						"errors": {
+							"fix": {
+								"en": "Screwing the guard on again is not enough. Why did it come loose, and where else could it?",
+								"es": "No basta con volver a atornillarla. ¿Por qué se soltó y dónde más podría pasar?",
+								"misconception": "nobody_hurt"
+							},
+							"huddle": {
+								"en": "Nobody was hurt, but only by luck. Ten minutes are too little for something that could kill.",
+								"es": "No hubo heridos, pero por suerte. Diez minutos son pocos para algo que podría matar.",
+								"misconception": "nobody_hurt"
+							}
+						}
+					},
+					"glue.now": {
+						"accept": [
+							"hold"
+						],
+						"why": {
+							"en": "Joints glued since the last good check may come open later.",
+							"es": "Las uniones pegadas desde la última revisión buena pueden abrirse después."
+						},
+						"errors": {
+							"go": {
+								"en": "And the joints from this morning? They may come open at the customer’s.",
+								"es": "¿Y las uniones de esta mañana? Pueden abrirse en casa del cliente.",
+								"misconception": "only_the_bad"
+							}
+						}
+					},
+					"glue.size": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Three huddles have found three causes that were not the cause. Now take time and collect figures.",
+							"es": "Tres reuniones han hallado tres causas que no eran la causa. Ahora toca tomarse tiempo y reunir datos."
+						},
+						"errors": {
+							"huddle": {
+								"en": "What should the fourth huddle find that the first three did not?",
+								"es": "¿Qué va a encontrar la cuarta reunión que no hallaron las tres primeras?",
+								"misconception": "one_more_huddle"
+							}
+						}
+					},
+					"dock.now": {
+						"accept": [
+							"go"
+						],
+						"why": {
+							"en": "Late, but the goods were fine.",
+							"es": "Tarde, pero la mercancía estaba bien."
+						}
+					},
+					"dock.size": {
+						"accept": [
+							"huddle"
+						],
+						"why": {
+							"en": "One place, yesterday, cause unknown. Ask the people at the dock.",
+							"es": "Un solo sitio, ayer, causa desconocida. Pregunta a la gente del muelle."
+						}
+					},
+					"paint.now": {
+						"accept": [
+							"go"
+						],
+						"why": {
+							"en": "The faults are caught before the doors leave.",
+							"es": "Los fallos se detectan antes de que salgan las puertas."
+						}
+					},
+					"paint.size": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Eight months and three shifts: nobody saw it begin. You need figures from many weeks.",
+							"es": "Ocho meses y tres turnos: nadie lo vio empezar. Hacen falta datos de muchas semanas."
+						},
+						"errors": {
+							"huddle": {
+								"en": "Whom would you ask? Nobody at the spot has seen what changed over eight months.",
+								"es": "¿A quién preguntarías? Nadie allí ha visto qué ha cambiado en ocho meses."
+							}
+						}
+					},
+					"driver.now": {
+						"accept": [
+							"go"
+						],
+						"why": {
+							"en": "Nothing has gone wrong with the goods.",
+							"es": "A las piezas no les ha pasado nada."
+						}
+					},
+					"driver.size": {
+						"accept": [
+							"fix"
+						],
+						"why": {
+							"en": "Change it. If it happens every day, that is a different note.",
+							"es": "Cámbiala. Si pasa todos los días, esa es otra nota."
+						},
+						"errors": {
+							"huddle": {
+								"en": "Six people for ten minutes are an hour of work. For a battery?",
+								"es": "Seis personas durante diez minutos son una hora de trabajo. ¿Por una batería?",
+								"misconception": "huddle_everything"
+							}
+						}
+					}
+				}
+			}
+		},
+		"crew": {
+			"id": "crew",
+			"title": {
+				"en": "Your huddle",
+				"es": "Tu reunión"
+			},
+			"columns": [
+				{
+					"id": "role",
+					"kind": "choice",
+					"width": 380,
+					"label": {
+						"en": "Who does what?",
+						"es": "¿Quién hace qué?"
+					},
+					"choices": [
+						{
+							"id": "after",
+							"label": {
+								"en": "Stays at work, hears the result at noon",
+								"es": "Sigue en su puesto y conoce el resultado a mediodía"
+							}
+						},
+						{
+							"id": "just",
+							"label": {
+								"en": "Comes and tells what they saw, no job",
+								"es": "Viene y cuenta lo que vio, sin tarea"
+							}
+						},
+						{
+							"id": "hold",
+							"label": {
+								"en": "Comes. Job: hold the 240 lids until they are sorted",
+								"es": "Viene. Tarea: retener las 240 tapas hasta revisarlas"
+							}
+						},
+						{
+							"id": "try",
+							"label": {
+								"en": "Comes. Job: try one change at the press",
+								"es": "Viene. Tarea: probar un cambio en la prensa"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Comes. Job: count the dents at 14:00",
+								"es": "Viene. Tarea: contar las abolladuras a las 14:00"
+							}
+						}
+					]
+				},
+				{
+					"id": "ask",
+					"kind": "text",
+					"width": 320,
+					"label": {
+						"en": "Your question to this person, or what you tell them",
+						"es": "Tu pregunta a esta persona, o lo que le dices"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "ramon",
+					"label": {
+						"en": "Ramón: runs press 2",
+						"es": "Ramón: lleva la prensa 2"
+					}
+				},
+				{
+					"id": "omar",
+					"label": {
+						"en": "Omar: fitter",
+						"es": "Omar: mecánico"
+					}
+				},
+				{
+					"id": "ines",
+					"label": {
+						"en": "Inés: quality",
+						"es": "Inés: calidad"
+					}
+				},
+				{
+					"id": "marta",
+					"label": {
+						"en": "Marta: team leader",
+						"es": "Marta: responsable de equipo"
+					}
+				},
+				{
+					"id": "ana",
+					"label": {
+						"en": "Ana: fits the lids at assembly",
+						"es": "Ana: pone las tapas en montaje"
+					}
+				},
+				{
+					"id": "paul",
+					"label": {
+						"en": "Paul: runs press 1",
+						"es": "Paul: lleva la prensa 1"
+					}
+				}
+			]
+		},
+		"bus": {
+			"id": "bus",
+			"title": {
+				"en": "Seven notes at the bus depot",
+				"es": "Siete notas en la cochera de autobuses"
+			},
+			"columns": [
+				{
+					"id": "gap",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 180,
+					"label": {
+						"en": "How far from normal?",
+						"es": "¿Cuánto se aparta de lo normal?"
+					}
+				},
+				{
+					"id": "much",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What does not belong in it?",
+						"es": "¿Qué sobra?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, it only says what is seen",
+								"es": "Nada, solo dice lo que se ve"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "A guess about the cause",
+								"es": "Una suposición sobre la causa"
+							}
+						},
+						{
+							"id": "person",
+							"label": {
+								"en": "A person to blame",
+								"es": "Una persona a quien culpar"
+							}
+						},
+						{
+							"id": "cure",
+							"label": {
+								"en": "A solution",
+								"es": "Una solución"
+							}
+						}
+					]
+				},
+				{
+					"id": "size",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What now?",
+						"es": "¿Y ahora?"
+					},
+					"choices": [
+						{
+							"id": "fix",
+							"label": {
+								"en": "Just fix it, no meeting",
+								"es": "Arreglarlo ya, sin reunión"
+							}
+						},
+						{
+							"id": "huddle",
+							"label": {
+								"en": "A ten-minute huddle on the spot",
+								"es": "Una reunión de diez minutos allí mismo"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "A longer method, with time and figures",
+								"es": "Un método más largo, con tiempo y datos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "line4",
+					"label": {
+						"en": "“This week, line 4 has left the harbour 9 minutes late on average. Normal is 2.”",
+						"es": "«Esta semana, la línea 4 sale del puerto con 9 minutos de retraso de media. Lo normal son 2.»"
+					}
+				},
+				{
+					"id": "cards",
+					"label": {
+						"en": "“Yesterday the reader on bus 12 refused 30 of 100 cards instead of 5, because of the new software.”",
+						"es": "«Ayer el lector del autobús 12 rechazó 30 de cada 100 tarjetas en vez de 5, por el programa nuevo.»"
+					}
+				},
+				{
+					"id": "doors",
+					"label": {
+						"en": "“On bus 7 the door has closed on somebody 3 times this month. Normal is 0. Nobody was hurt.”",
+						"es": "«En el autobús 7 la puerta se ha cerrado sobre alguien 3 veces este mes. Lo normal es 0. Nadie herido.»"
+					}
+				},
+				{
+					"id": "wash",
+					"label": {
+						"en": "“Since Pablo joined the night team on Monday, 24 buses a night have been washed instead of 40.”",
+						"es": "«Desde que Pablo entró el lunes en el equipo de noche, se lavan 24 autobuses por noche en vez de 40.»"
+					}
+				},
+				{
+					"id": "fuel",
+					"label": {
+						"en": "“We need a second pump: yesterday evening the wait for fuel was 18 minutes instead of 10.”",
+						"es": "«Necesitamos otro surtidor: ayer por la tarde se esperó 18 minutos para repostar en vez de 10.»"
+					}
+				},
+				{
+					"id": "paper",
+					"label": {
+						"en": "“Since this morning, 2 ticket machines in the hall have had no paper. Normal is 0. The rolls lie beside them.”",
+						"es": "«Desde esta mañana, 2 máquinas de billetes del vestíbulo no tienen papel. Lo normal es 0. Los rollos están al lado.»"
+					}
+				},
+				{
+					"id": "line9",
+					"label": {
+						"en": "“Since August, line 9 has had 12 complaints a month instead of 4. We have held three huddles about it.”",
+						"es": "«Desde agosto, la línea 9 recibe 12 quejas al mes en vez de 4. Ya hemos hecho tres reuniones rápidas sobre ello.»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"line4.gap": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "9 - 2 = 7.",
+							"es": "9 - 2 = 7."
+						},
+						"errors": {
+							"9": {
+								"en": "That is the figure alone. How far is it from normal?",
+								"es": "Esa es solo la cifra. ¿Cuánto se aparta de lo normal?",
+								"misconception": "no_normal"
+							}
+						}
+					},
+					"cards.gap": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "30 - 5 = 25.",
+							"es": "30 - 5 = 25."
+						},
+						"errors": {
+							"30": {
+								"en": "That is the figure alone. How far is it from normal?",
+								"es": "Esa es solo la cifra. ¿Cuánto se aparta de lo normal?",
+								"misconception": "no_normal"
+							}
+						}
+					},
+					"doors.gap": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "3 - 0 = 3.",
+							"es": "3 - 0 = 3."
+						}
+					},
+					"wash.gap": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "40 - 24 = 16.",
+							"es": "40 - 24 = 16."
+						},
+						"errors": {
+							"24": {
+								"en": "That is the figure alone. How far is it from normal?",
+								"es": "Esa es solo la cifra. ¿Cuánto se aparta de lo normal?",
+								"misconception": "no_normal"
+							}
+						}
+					},
+					"fuel.gap": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "18 - 10 = 8.",
+							"es": "18 - 10 = 8."
+						},
+						"errors": {
+							"18": {
+								"en": "That is the figure alone. How far is it from normal?",
+								"es": "Esa es solo la cifra. ¿Cuánto se aparta de lo normal?",
+								"misconception": "no_normal"
+							}
+						}
+					},
+					"paper.gap": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "2 - 0 = 2.",
+							"es": "2 - 0 = 2."
+						}
+					},
+					"line9.gap": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "12 - 4 = 8.",
+							"es": "12 - 4 = 8."
+						},
+						"errors": {
+							"12": {
+								"en": "That is the figure alone. How far is it from normal?",
+								"es": "Esa es solo la cifra. ¿Cuánto se aparta de lo normal?",
+								"misconception": "no_normal"
+							}
+						}
+					},
+					"line4.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"doors.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"paper.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"line9.much": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Only what anybody could see or count.",
+							"es": "Solo lo que cualquiera podría ver o contar."
+						}
+					},
+					"cards.much": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Did the other buses get the new software too? Then look at how their readers do.",
+							"es": "¿Los demás autobuses también tienen el programa nuevo? Entonces mira cómo van sus lectores."
+						},
+						"errors": {
+							"none": {
+								"en": "“Because of” starts a guess. Has anybody checked it?",
+								"es": "Con «por» empieza una suposición. ¿Alguien la ha comprobado?",
+								"misconception": "cause_inside"
+							}
+						}
+					},
+					"wash.much": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "“Since Monday” is enough. What else changed on Monday?",
+							"es": "«Desde el lunes» basta. ¿Qué más cambió el lunes?"
+						},
+						"errors": {
+							"none": {
+								"en": "What will Pablo tell you after this sentence?",
+								"es": "¿Qué te contará Pablo después de esta frase?",
+								"misconception": "person_inside"
+							},
+							"cause": {
+								"en": "It is a guess too. But it points at a person, and that does more harm.",
+								"es": "También es una suposición. Pero señala a una persona, y eso hace más daño."
+							}
+						}
+					},
+					"fuel.much": {
+						"accept": [
+							"cure"
+						],
+						"why": {
+							"en": "A second pump is an answer. The problem is the 8 minutes.",
+							"es": "Otro surtidor es una respuesta. El problema son los 8 minutos."
+						},
+						"errors": {
+							"none": {
+								"en": "The first five words have already decided.",
+								"es": "Las tres primeras palabras ya lo han decidido.",
+								"misconception": "cure_inside"
+							}
+						}
+					},
+					"line4.size": {
+						"accept": [
+							"huddle"
+						],
+						"why": {
+							"en": "New this week, one place, cause unknown.",
+							"es": "Es de esta semana, en un solo sitio, sin causa conocida."
+						}
+					},
+					"cards.size": {
+						"accept": [
+							"huddle"
+						],
+						"why": {
+							"en": "One bus, yesterday. Stand beside the reader and try a few cards.",
+							"es": "Un autobús, ayer. Poneos junto al lector y probad unas tarjetas."
+						}
+					},
+					"doors.size": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Take the bus off the road and have it investigated. A door can seriously hurt a child, and it has already happened three times.",
+							"es": "Retira el autobús y haz que se investigue. Una puerta puede herir de gravedad a un niño, y ya ha pasado tres veces."
+						},
+						"errors": {
+							"huddle": {
+								"en": "Nobody was hurt so far. What could happen the fourth time?",
+								"es": "Hasta ahora nadie herido. ¿Qué podría pasar la cuarta vez?",
+								"misconception": "nobody_hurt"
+							},
+							"fix": {
+								"en": "Nobody was hurt so far. What could happen the fourth time?",
+								"es": "Hasta ahora nadie herido. ¿Qué podría pasar la cuarta vez?",
+								"misconception": "nobody_hurt"
+							}
+						}
+					},
+					"wash.size": {
+						"accept": [
+							"huddle"
+						],
+						"why": {
+							"en": "New since Monday, one place. The night team knows what is different, Pablo too.",
+							"es": "Es de este lunes, en un solo sitio. El equipo de noche sabe qué ha cambiado, y Pablo también."
+						}
+					},
+					"fuel.size": {
+						"accept": [
+							"huddle"
+						],
+						"why": {
+							"en": "One evening, one place, cause unknown. Ask those who stood in the queue.",
+							"es": "Una tarde, un solo sitio, causa desconocida. Pregunta a quien estaba en la cola."
+						},
+						"errors": {
+							"fix": {
+								"en": "A pump is dear, and nobody knows yet why the wait was longer.",
+								"es": "Un surtidor es caro, y nadie sabe todavía por qué se esperó más.",
+								"misconception": "cure_inside"
+							}
+						}
+					},
+					"paper.size": {
+						"accept": [
+							"fix"
+						],
+						"why": {
+							"en": "The cause and the rolls are both in plain sight.",
+							"es": "La causa y los rollos están a la vista."
+						},
+						"errors": {
+							"huddle": {
+								"en": "Who needs a meeting to put in a roll of paper?",
+								"es": "¿Quién necesita una reunión para poner un rollo de papel?",
+								"misconception": "huddle_everything"
+							}
+						}
+					},
+					"line9.size": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "Three huddles have not brought it down. Collect figures: which stops, which hours, which complaints?",
+							"es": "Tres reuniones no la han bajado. Reúne datos: ¿qué paradas, qué horas, qué quejas?"
+						},
+						"errors": {
+							"huddle": {
+								"en": "What would be different the fourth time?",
+								"es": "¿Qué sería distinto la cuarta vez?",
+								"misconception": "one_more_huddle"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "gap",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The figure stands alone, without what is normal.",
+							"es": "La cifra está sola, sin lo que es normal."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the gap from normal.",
+							"es": "Calcula la diferencia con lo normal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.now",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.gap",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also finds everything that must be held back, wherever it is.",
+							"es": "También halla todo lo que hay que retener, esté donde esté."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.usual",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.now",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.gap",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.held",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.gone",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "tell",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Guesses and blame pass as facts.",
+							"es": "Suposiciones y culpas pasan por hechos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the cause, the person and the solution in the sentences.",
+							"es": "Encuentra la causa, la persona y la solución en las frases."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.saw.much",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.paint.much",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pack.much",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.glue.much",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees what is missing in each sentence.",
+							"es": "También ve qué falta en cada frase."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "size",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Every problem gets the same ten minutes.",
+							"es": "Cada problema recibe los mismos diez minutos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Protects first, and sees the danger and the problem that keeps coming back.",
+							"es": "Protege primero y ve el peligro y el problema que vuelve."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.saw.now",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.saw.size",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glue.size",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.lids.now",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the right first step and the right size for all seven.",
+							"es": "Halla el primer paso y el tamaño adecuados para los siete."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "People come, but leave without a clear job.",
+							"es": "La gente viene, pero se va sin una tarea clara."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Holding, trying and checking each have one name.",
+							"es": "Retener, probar y comprobar tienen cada uno un nombre."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.hold",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.try",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.check",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Whoever saw it is there, nobody comes for nothing, and each person has a question.",
+							"es": "Está quien lo vio, nadie viene para nada y hay una pregunta para cada persona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.hold",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.try",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.check",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.saw",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.room",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.line",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.ask",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A good figure is taken as proof.",
+							"es": "Una buena cifra se toma como prueba."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The customer stays protected, and somebody keeps counting.",
+							"es": "El cliente sigue protegido y alguien sigue contando."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Tests which of the two changes made the difference.",
+							"es": "Comprueba cuál de los dos cambios fue el que contó."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "gap",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.line4.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.cards.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.wash.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.fuel.gap",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "tell",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cards.much",
+								"eq": true
+							},
+							{
+								"metric": "ok.wash.much",
+								"eq": true
+							},
+							{
+								"metric": "ok.fuel.much",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "size",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.doors.size",
+								"eq": true
+							},
+							{
+								"metric": "ok.line9.size",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "no_normal",
+			"title": {
+				"en": "A bad figure speaks for itself",
+				"es": "Una mala cifra habla por sí sola"
+			},
+			"explain": {
+				"en": "Is 14% much? Only what is normal can tell you. Say both.",
+				"es": "¿Es mucho un 14%? Solo lo sabes si conoces lo normal. Di las dos cosas."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_normal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_the_bad",
+			"title": {
+				"en": "Hold back only what you have seen",
+				"es": "Retener solo lo que se ha visto"
+			},
+			"explain": {
+				"en": "Everything since the last good check may be faulty, also what has already been passed on.",
+				"es": "Puede estar mal todo lo hecho desde la última revisión buena, también lo que ya se entregó."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_the_bad",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cause_inside",
+			"title": {
+				"en": "A good problem sentence names the cause",
+				"es": "Una buena frase nombra la causa"
+			},
+			"explain": {
+				"en": "Then everybody looks only there. Keep the guess, but as a question.",
+				"es": "Entonces todos miran solo ahí. Guarda la suposición, pero como pregunta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cause_inside",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "person_inside",
+			"title": {
+				"en": "It must be said who it was",
+				"es": "Hay que decir quién fue"
+			},
+			"explain": {
+				"en": "Whoever feels accused stops talking, and that person often knows most.",
+				"es": "Quien se siente acusado deja de hablar, y a menudo es quien más sabe."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.person_inside",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cure_inside",
+			"title": {
+				"en": "We already know what we need",
+				"es": "Ya sabemos lo que nos hace falta"
+			},
+			"explain": {
+				"en": "A solution in the first sentence closes the question before anybody has looked.",
+				"es": "Una solución en la primera frase cierra la pregunta antes de que nadie haya mirado."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cure_inside",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "words_are_enough",
+			"title": {
+				"en": "Everybody knows what is meant",
+				"es": "Todos saben a qué te refieres"
+			},
+			"explain": {
+				"en": "Without place, time and figures, each person thinks of a different problem.",
+				"es": "Sin lugar, tiempo y cifras, cada persona piensa en un problema distinto."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.words_are_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "nobody_hurt",
+			"title": {
+				"en": "Nobody was hurt, so it is small",
+				"es": "Nadie herido, así que es poca cosa"
+			},
+			"explain": {
+				"en": "Ask what could have happened. A near miss gets the same care as an accident.",
+				"es": "Pregunta qué pudo pasar. Un casi accidente merece el mismo cuidado que un accidente."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.nobody_hurt",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_more_huddle",
+			"title": {
+				"en": "One more huddle will do it",
+				"es": "Con otra reunión rápida bastará"
+			},
+			"explain": {
+				"en": "If it comes back after a huddle, the cause was never found. Change the method.",
+				"es": "Si vuelve después de una reunión, nunca se halló la causa. Cambia de método."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_more_huddle",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "huddle_everything",
+			"title": {
+				"en": "Every fault deserves a huddle",
+				"es": "Cada fallo merece una reunión"
+			},
+			"explain": {
+				"en": "When cause and remedy are in plain sight, just do it.",
+				"es": "Si la causa y el remedio están a la vista, hazlo sin más."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.huddle_everything",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "everybody_comes",
+			"title": {
+				"en": "The more heads, the better",
+				"es": "Cuantas más cabezas, mejor"
+			},
+			"explain": {
+				"en": "Whoever has seen nothing and gets no job is only taken away from work. Tell them the result.",
+				"es": "A quien no ha visto nada ni recibe una tarea solo se le aparta del trabajo. Cuéntale el resultado."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.paul.role",
+						"eq": "just"
+					},
+					{
+						"metric": "pick.paul.role",
+						"eq": "hold"
+					},
+					{
+						"metric": "pick.paul.role",
+						"eq": "try"
+					},
+					{
+						"metric": "pick.paul.role",
+						"eq": "check"
+					},
+					{
+						"metric": "pick.omar.role",
+						"eq": "just"
+					},
+					{
+						"metric": "pick.ines.role",
+						"eq": "just"
+					},
+					{
+						"metric": "pick.marta.role",
+						"eq": "just"
+					},
+					{
+						"metric": "pick.ana.role",
+						"eq": "just"
+					}
+				]
+			}
+		},
+		{
+			"id": "told_is_enough",
+			"title": {
+				"en": "The report is enough, the operator need not come",
+				"es": "Basta con el parte; quien maneja la máquina no hace falta"
+			},
+			"explain": {
+				"en": "Nobody else heard, saw and felt the machine when it began.",
+				"es": "Nadie más oyó, vio y sintió la máquina cuando empezó."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.ramon.role",
+						"eq": "after"
+					}
+				]
+			}
+		},
+		{
+			"id": "normal_is_solved",
+			"title": {
+				"en": "The figure is normal again, so we found the cause",
+				"es": "La cifra vuelve a ser normal, así que dimos con la causa"
+			},
+			"explain": {
+				"en": "Ask what else has changed since then.",
+				"es": "Pregunta qué más ha cambiado desde entonces."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "close"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person writes down one problem from work in one sentence. Put the sheets away until the end.",
+					"es": "Para empezar: cada persona escribe en una frase un problema del trabajo. Guardad las hojas hasta el final."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone. Draw a line from 7:00 to 11:00 and shade the lids that must be held back.",
+					"es": "Caso 1 por separado. Dibujad una línea de 7:00 a 11:00 y sombread las tapas que hay que retener."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Say each sentence again without what does not belong in it.",
+					"es": "Caso 2 en parejas. Volved a decir cada frase sin lo que sobra."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in threes. Whoever wants a longer method must say what the time is for.",
+					"es": "Caso 3 en tríos. Quien pida un método más largo debe decir para qué quiere el tiempo."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then play one of the plans standing up, with a clock that rings after ten minutes.",
+					"es": "Caso 4 por separado. Después representad uno de los planes de pie, con un reloj que suena a los diez minutos."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your answer to the plant manager aloud, in two sentences.",
+					"es": "Caso 5: decid en voz alta vuestra respuesta a la jefa de planta, en dos frases."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: take out the first sheet and write the sentence again.",
+					"es": "Cierre: sacad la primera hoja y volved a escribir la frase."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "In your work, who usually knows first that something is wrong? Would that person be asked to come?",
+				"es": "En vuestro trabajo, ¿quién suele saber primero que algo va mal? ¿Se le pediría que viniera?"
+			},
+			{
+				"en": "The plant manager wants to come to every huddle. What becomes easier, and what becomes harder?",
+				"es": "La jefa de planta quiere venir a cada reunión rápida. ¿Qué se vuelve más fácil y qué más difícil?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; problem solving; quality management",
+				"es": "Supervisión de operaciones; resolución de problemas; gestión de la calidad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Nebraska Medical Center, CAPTURE Falls, 'Post-Fall Huddle Facilitation Guide', version 5.6, file dated 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "MIT Sloan Executive Education, 'The Power - and Discipline - of Clearly Articulating the Problem', 7 July 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Carnegie Foundation for the Advancement of Teaching, 'Quick Reference: Problem Statements', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Investigating accidents and incidents', HSG245, 2004",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Occupational Safety and Health Administration, 'Incident Investigations: A Guide for Employers', December 2015",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Jones, K. J. et al., 'The impact of post-fall huddles on repeat fall rates and perceptions of safety culture', BMC Health Services Research 19:650, 2019 (abstract read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Siemens, '8D report', no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

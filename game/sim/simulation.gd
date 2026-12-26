@@ -35,6 +35,7 @@ const QuoteModel=preload("res://game/sim/quote_model.gd")
 const CustomerAccount=preload("res://game/sim/customer_account.gd")
 const ServiceAgreement=preload("res://game/sim/service_agreement.gd")
 const SalesPipeline=preload("res://game/sim/sales_pipeline.gd")
+const MarketPlan=preload("res://game/sim/market_plan.gd")
 const CapacityPlan=preload("res://game/sim/capacity_plan.gd")
 const CapitalPlan=preload("res://game/sim/capital_plan.gd")
 const BudgetVariance=preload("res://game/sim/budget_variance.gd")
@@ -330,7 +331,7 @@ func configure_contract(first: int, count: int=8) -> void:
 		job.units=2+int(part==2 and business.contract=="Custom")
 		job.name=Catalog.NAMES[business.sector][part]
 		job.spec=part if business.contract=="Custom" else 0
-		job.price=roundi((820+business.sector*180+job.spec*130)*(100+order_percent)/100.0)
+		job.price=roundi((Catalog.unit_price(s,int(business.sector))+job.spec*130)*(100+order_percent)/100.0)
 		job.material=160+business.sector*45+job.spec*35
 		job.due=shift_start()+86+slot*20+business.sector*8 if slot<8 else shift_start()+SHIFT_LENGTH
 		if business.get("demand_level","")=="leaving": job.breach_credit=leaving_credit()
@@ -529,8 +530,7 @@ func extra_stages(plan: Dictionary) -> Array:
 		if kind>=CORE_STAGES and kind not in stages: stages.append(kind)
 	return stages
 
-func configure_product(job: Dictionary) -> void:
-	var plan: Dictionary=s.business.product_plan
+func configure_product(job: Dictionary, plan: Dictionary=s.business.product_plan) -> void:
 	var use_plan: bool=plan.sector==job.sector
 	var module: int=plan.module if use_plan else 0
 	var quantity: int=plan.quantity if use_plan else 1
@@ -1990,6 +1990,7 @@ func next_business_shift() -> String:
 	receive_overnight()
 	release_booked_bid()
 	SalesPipeline.next_shift(self)
+	MarketPlan.next_shift(self)
 	log_event("Shift %d starts in %s. Customer trust %d/6." % [business.shift,SECTORS[business.sector],business.trust])
 	return "New shift started. Open orders, worker assignments and training carry over."
 
@@ -2080,7 +2081,7 @@ func commissioning_readiness() -> Array[Dictionary]:
 		var machines: Array=s.stations.filter(func(st):
 			return st.kind==kind and not st.get("broken",false) and not station_outage_active(st) \
 				and st.get("service_left",0)==0 and st.get("fixture_ready",0)<=s.minute)
-		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills)
+		var crew: Array=s.workers.filter(func(worker): return kind in worker.skills and not worker.has("departed"))
 		checks.append({"ready":not machines.is_empty(),"evidence":"%s equipment: %d ready" % [TYPES[kind],machines.size()],
 			"blocker":"Provide a working %s station out of maintenance, commissioning and stop-work." % TYPES[kind]})
 		var pair: bool=kind==ELECTRICAL and wired_chapter(next_sector)
@@ -4588,6 +4589,7 @@ static func systems() -> Array[Dictionary]:
 		{name="department measure",valid=func(st): return st.get("department_measure","releases") in ["releases","on_time"]},
 		{name="turnaround plan",valid=func(st): return TurnaroundPlan.valid_state(st),advance=func(sim): if sim.s.has(TurnaroundPlan.KEY): TurnaroundPlan.advance(sim)},
 		{name="public crisis",valid=func(st): return PublicCrisis.valid_state(st),advance=func(sim): if sim.s.has(PublicCrisis.KEY): PublicCrisis.advance(sim)},
+		{name="neighbours",valid=func(st): return preload("res://game/sim/neighbours.gd").valid_state(st)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

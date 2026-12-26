@@ -74,7 +74,7 @@ func page() -> void:
 	await process_frame
 	game.launch_business(1)
 	await process_frame
-	preload("res://game/ui/pipeline_page.gd").open(game)
+	game.open_sales_pipeline()
 	await process_frame
 	var found: Array=game.find_children("*","Button",true,false).filter(func(b): return b.text=="Find new enquiries (30m)")
 	check(found.size()==1,"the page opens")

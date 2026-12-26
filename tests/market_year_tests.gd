@@ -1,0 +1,216 @@
+extends "res://tests/test_case.gd"
+
+## G-170, G-175, ACC-5845, ACC-5846: a market year is four quarters, each with one event and three answers.
+const Season=preload("res://game/sim/market_season.gd")
+const Market=preload("res://game/sim/market.gd")
+const Round=preload("res://game/sim/market_round.gd")
+const Rivals=preload("res://game/sim/market_rivals.gd")
+const Session=preload("res://game/sim/market_session.gd")
+const Figures=preload("res://game/ui/market_panel.gd")
+const Year=preload("res://game/ui/market_year.gd")
+const PageChart=preload("res://game/ui/page_chart.gd")
+const L=preload("res://game/ui/localization.gd")
+
+var shell
+
+func at(event: String, done: int=0):
+	var market=Figures.opening()
+	market.season={"done":done}
+	while Season.event(market)!=event: market.season.done+=1
+	return market
+
+func shift(market) -> void:
+	check(Round.shift(market,0,market.season.choices,Season.fresh(market)).is_empty(),"a shift of the quarter runs")
+	Season.count(market)
+
+func events() -> void:
+	for seed_value in [0,7,41]:
+		var market=Figures.opening(seed_value)
+		var seen: Array=[]
+		for quarter in 10:
+			market.season={"done":quarter}
+			seen.append(Season.event(market))
+		check(range(7).all(func(from): return range(4).all(func(i): return seen.slice(from,from+4).count(seen[from+i])==1)),"No event comes twice within four quarters (%d): %s" % [seed_value,seen])
+		check(Season.answers(market).size()==3,"Three answers.")
+	var orders: Dictionary={}
+	for seed_value in 12: orders[Season.event(Figures.opening(seed_value))]=true
+	check(orders.size()>1,"The class number changes the order of the events.")
+	var plain=Figures.opening()
+	plain.advance(Market.Model.SHIFT_LENGTH)
+	check(plain.season.is_empty() and plain.outside.is_empty() and plain.report.demand==24,"A market played without quarters has no events.")
+
+## What each event does, against the same shift without it, and what each answer changes.
+func answers() -> void:
+	var plain=Figures.opening()
+	plain.advance(Market.Model.SHIFT_LENGTH)
+	for case in [["rush",29],["slack",18],["cutter",24]]:
+		var market=at(case[0])
+		check(Season.begin(market,0).is_empty(),case[0]+" begins")
+		shift(market)
+		check(market.report.demand==case[1],"%s: the market asks for %d." % [case[0],market.report.demand])
+		if case[0]=="rush": check(market.report.markets[1].demand>market.report.markets[0].demand and market.report.firms[0].market_orders[0]==0 and market.report.firms[0].market_orders[1]>0,"Most orders are urgent, and this answer serves only those.")
+		if case[0]=="cutter": check(plain.report.firms[1].price-market.report.firms[1].price==100 and plain.report.firms[3].price==market.report.firms[3].price and market.firms[0].price==Market.LIST_PRICE-Season.PRICE_STEP,"Only Price cutter sells cheaper; you lowered yours.")
+	var steel=at("steel")
+	var before: int=steel.firms[0].model.material_quote(0,0)
+	check(Season.begin(steel,1).is_empty() and steel.firms.all(func(firm): return firm.model.material_quote(0,0)*100==before*Season.STEEL_PERCENT),"Every firm pays more for steel.")
+	check(steel.firms.all(func(firm): return firm.model.validate_state()),"The agreed price is a valid save.")
+	var signed=at("steel")
+	signed.firms[0].model.s.cash=60000.0
+	var cash: float=signed.firms[0].model.s.cash
+	check(Season.begin(signed,2).is_empty() and signed.firms[0].model.material_quote(0,0)==before and signed.firms[1].model.material_quote(0,0)>before and is_equal_approx(cash-signed.firms[0].model.s.cash,Season.CONTRACT_FEE) and is_equal_approx(signed.season.profit[0]-Season.Standings.profit(signed.firms[0].model),Season.CONTRACT_FEE),"The contract costs its fee and keeps today's price for you alone.")
+	var poor=at("steel")
+	poor.firms[0].model.s.cash=10.0
+	var was: String=var_to_str(poor.season)
+	check(not Season.begin(poor,2).is_empty() and var_to_str(poor.season)==was and poor.outside.is_empty(),"A contract you cannot pay is refused and changes nothing.")
+	check(Season.begin(poor,1).is_empty(),"Without cash the free answer still works.")
+	var strike=at("strike")
+	check(Season.begin(strike,1).is_empty(),"strike begins")
+	var lots: int=Rivals.lots_needed(strike.firms[0].model)
+	shift(strike)
+	check(strike.report.events.late==["Standard"] and strike.firms[0].decisions[0].material_orders.size()==lots+Season.RESERVE_LOTS,"Standard is late, and the reserve is ordered.")
+	shift(strike)
+	check(strike.firms[0].decisions[1].material_orders.size()<=Rivals.MAX_LOTS,"The next shift only fills it up again.")
+	var machine=at("slack")
+	check(Season.begin(machine,2).is_empty(),"slack begins")
+	shift(machine)
+	check(machine.firms[0].model.s.stations.any(func(station): return machine.firms[0].model.station_level(station)==2),"The upgrade is bought.")
+	var fitted=at("cutter")
+	for station in fitted.firms[0].model.s.stations: station.fixture=true
+	check(Season.answers(fitted)[1].has("off") and not Season.begin(fitted,1).is_empty(),"An answer that needs a free Assembly says why it cannot be taken.")
+
+## The end of a quarter: a result, the shops' usual markets back, the rise gone with the year. Played on short books: only the last shift is real.
+func ends() -> void:
+	var market=at("rush")
+	market.season.done=3
+	check(Season.event(market)=="rush" and Season.begin(market,0).is_empty(),"the fourth quarter begins")
+	market.season.steel_until=4
+	Season.terms(market)
+	market.season.left=2
+	shift(market)
+	check(Season.running(market) and not Season.begin(market,0).is_empty(),"A quarter that runs cannot start again.")
+	shift(market)
+	var done: Dictionary=market.season.history.back()
+	check(not Season.running(market) and Season.quarter(market)==4 and market.outside.is_empty() and done.event=="rush" and done.answer=="urgent" and done.firms[0].orders==market.season.history[0].firms[0].orders,"The quarter closes with its result.")
+	check(market.firms[0].markets==[0,1],"Serving only urgent buyers ends with the quarter.")
+	check(market.firms.all(func(firm): return not firm.model.s.supply.has("agreements")),"The steel price goes back when the year ends.")
+	var table: Array=Season.year_table(market)
+	check(table.size()==4 and table[0].gain>=table[3].gain,"The year ranks the firms by the cash they added.")
+	check(Season.begin(market,0).is_empty() and market.season.history.is_empty(),"The next year starts a clean chart.")
+
+## The question fits the figures it is asked about.
+func lessons() -> void:
+	var market=Figures.opening()
+	var firm=func(orders: int, sales: int, profit: float, on_time, revenue: float, cost: float): return {"orders":orders,"sales":sales,"profit":profit,"on_time":on_time,"revenue":revenue,"cost":cost,"price":900,"cash":0}
+	check(Season.lesson(market).is_empty(),"No question before the first quarter.")
+	market.season={"done":1,"history":[{"firms":[firm.call(50,50,500.0,0.9,45000.0,30000.0),firm.call(90,80,300.0,0.5,64000.0,56000.0),firm.call(40,30,900.0,0.9,33000.0,20000.0),firm.call(50,50,400.0,0.8,45000.0,31000.0)]}]}
+	var asked: Dictionary=Season.lesson(market)
+	check(asked.about=="margin" and asked.best==2 and asked.other==1 and asked.best_each>asked.other_each,"The firm that sold less and earned most is pointed out: "+str(asked))
+	market.season.history[0].firms=[firm.call(30,30,500.0,0.4,27000.0,20000.0),firm.call(90,80,900.0,0.9,72000.0,50000.0),firm.call(40,30,300.0,0.8,33000.0,20000.0),firm.call(50,50,400.0,null,45000.0,31000.0)]
+	asked=Season.lesson(market)
+	check(asked.about=="late" and asked.best==1,"Late orders are pointed out: "+str(asked))
+	market.season.history[0].firms[0]=firm.call(95,90,950.0,0.9,80000.0,50000.0)
+	check(Season.lesson(market).about=="orders" and Season.lesson(market).best==0,"Else the firm that won the most.")
+
+func settle() -> void:
+	for frame in 3: await process_frame
+
+func button(text: String) -> Button:
+	for child in shell.menu_box.find_children("*","Button",true,false)+shell.page_bar.get_children():
+		if child is Button and child.text.begins_with(text) and not child.is_queued_for_deletion(): return child
+	return null
+
+func options() -> Array: return shell.menu_box.find_children("*","CheckBox",true,false)
+
+func press(key: Key) -> void:
+	for down in [true,false]:
+		var event=InputEventKey.new()
+		event.keycode=key
+		event.physical_keycode=key
+		event.pressed=down
+		root.push_input(event)
+	await settle()
+
+func screen() -> void:
+	Figures.folder="user://market_year_tests_%d" % Time.get_ticks_usec()
+	var game=load("res://main.tscn").instantiate()
+	root.add_child(game)
+	await settle()
+	shell=game.shell
+	Year.open(shell)
+	await settle()
+	var market=shell.get_meta("market")
+	check(shell.screen=="market_year" and shell.menu_box.get_node("Faces").get_child_count()==4 and options().size()==3,"Four faces, one event and three answers.")
+	check(shell.menu_box.find_children("*","LineEdit",true,false).is_empty() and shell.menu_box.find_children("*","OptionButton",true,false).is_empty(),"No form and no class number among the choices (G-170).")
+	button("Play the quarter").pressed.emit()
+	await settle()
+	check(market.step==0 and shell.page_bar.get_node("Said").text.contains("Choose one of the three"),"It asks for an answer first.")
+	# Keyboard only: the page opens on the first answer.
+	check(root.gui_get_focus_owner()==options()[0],"The page opens on the first answer.")
+	await press(KEY_TAB)
+	check(root.gui_get_focus_owner()==options()[1],"Tab goes to the next answer.")
+	options()[0].grab_focus()
+	await press(KEY_SPACE)
+	check(options()[0].button_pressed,"Space takes it.")
+	button("Play the quarter").grab_focus()
+	await press(KEY_ENTER)
+	for frame in 2: await process_frame
+	check(shell.has_meta("market_busy") and Season.running(market) and options().is_empty(),"The quarter runs with one answer.")
+	button("Stop the round").pressed.emit()
+	while shell.has_meta("market_busy"): await process_frame
+	await settle()
+	var left: int=int(market.season.left)
+	check(left==Round.QUARTER_SHIFTS-market.step and button("Play the rest of the quarter (%d" % left)!=null,"A stopped quarter waits with %d shifts left." % left)
+	# A new start of the game keeps the quarter.
+	var saved=Session.open_local(Figures.folder).market
+	check(saved.season.left==left and saved.season.choices==market.season.choices and saved.outside==market.outside,"The quarter is in the save.")
+	for meta in ["market","market_store"]: shell.remove_meta(meta)
+	Year.open(shell)
+	await settle()
+	button("Resume the saved market").pressed.emit()
+	await settle()
+	market=shell.get_meta("market")
+	check(shell.screen=="market_year" and market.step==Round.QUARTER_SHIFTS-left,"Resuming comes back to the year.")
+	market.season.left=1
+	button("Play the rest").pressed.emit()
+	while shell.has_meta("market_busy"): await process_frame
+	await settle()
+	check(Season.quarter(market)==1 and shell.menu_box.has_node("Result") and options().size()==3,"The quarter ends with its result and the next event.")
+	var charts: Array=shell.menu_box.find_children("*","",true,false).filter(func(node): return node is PageChart)
+	check(charts.map(func(chart): return chart.kind)==["parts","cash"] and charts[1].data.rows.size()==2,"A share bar and a cash line.")
+	var answer: Label=shell.menu_box.find_child("Answer",true,false)
+	check(not answer.visible,"The question comes before its answer.")
+	button("Show the answer").pressed.emit()
+	await settle()
+	check(answer.visible and options().has(root.gui_get_focus_owner()),"The answer shows and the keyboard goes on to the event.")
+	button("Market settings").pressed.emit()
+	await settle()
+	check(shell.screen=="market_settings" and not shell.menu_box.find_children("*","LineEdit",true,false).is_empty(),"The class number has its own page (G-170).")
+	shell.close_menu()
+	await settle()
+	check(shell.screen=="market_year","Back returns to the year.")
+	button("All figures").pressed.emit()
+	await settle()
+	check(shell.screen=="market" and shell.menu_box.has_node("MarketTable"),"The table is one press away.")
+	shell.close_menu()
+	await settle()
+	for locale in ["en","es"]:
+		L.select_locale(locale)
+		for size in [14,24]: # 24: what a 960x600 window shows at the normal size
+			shell.settings.set_value("accessibility","menu_text_size",size)
+			for event in Season.EVENTS:
+				while Season.event(market)!=event: market.season.done+=1
+				Year.open(shell)
+				await settle()
+				check(shell.menu_box.size.x<=shell.menu_scroll.size.x and root.get_visible_rect().encloses(shell.shell_panel.get_global_rect()),"%s fits in %s at %d: %s in %s." % [event,locale,size,shell.menu_box.size,shell.menu_scroll.size])
+	check(shell.heading.text=="Mercado" and button("Jugar el trimestre")!=null,"The page is in Spanish.")
+	L.select_locale("en")
+	game.queue_free()
+
+func run() -> void:
+	events()
+	answers()
+	ends()
+	lessons()
+	await screen()
+	if failures.is_empty(): print("PASS: ACC-5845 ACC-5846 market year %d checks" % checks)
+	quit(0 if failures.is_empty() else 1)

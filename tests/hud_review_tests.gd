@@ -370,9 +370,9 @@ func preflight_fit_checks(game) -> void:
 		root.size=window
 		game.open_site_setup()
 		await settle()
-		var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup" and node.visible).back()
+		var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer" and node.visible).back()
 		var opener: Button=setup.find_child("OpenPreflight",true,false)
-		var editor: Node=opener.get_parent().get_parent()
+		var editor: Node=opener.find_parent("SiteEditor")
 		opener.pressed.emit()
 		await settle()
 		var dialog: Preflight=editor.get_children().filter(func(node): return node is Preflight and not node.is_queued_for_deletion())[0]

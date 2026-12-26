@@ -17,7 +17,7 @@ static func totals(market) -> Array:
 static func for_shift(market, index: int, choices: Dictionary, first: bool) -> Dictionary:
 	var decision: Dictionary={"price":choices.price,"quality_spend":choices.quality_spend if first else 0,
 		"capacity_change":choices.capacity_change if first else [],"markets":choices.markets,"material_orders":[]}
-	for lot in range(Rivals.lots_needed(market.firms[index].model)): decision.material_orders.append({"material":0,"supplier":choices.supplier})
+	for lot in range(Rivals.lots_needed(market.firms[index].model,int(choices.get("reserve",0)))): decision.material_orders.append({"material":0,"supplier":choices.supplier})
 	return decision
 
 ## Why a round with these choices cannot start, without changing anything.

@@ -1,0 +1,2394 @@
+{
+	"id": "op2-daily-board",
+	"kind": "method_module",
+	"method_id": "OP2",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "A Board That Helps the Team (OP2)",
+		"es": "Un tablero que ayuda al equipo (OP2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages. The daily meeting (OP1) is where the board is used.",
+		"es": "Porcentajes. El tablero se usa en la reunión diaria (OP1)."
+	},
+	"outcomes": [
+		{
+			"id": "count",
+			"bloom": "apply",
+			"text": {
+				"en": "Turn a day’s notes into figures that can be compared.",
+				"es": "Convertir los apuntes de un día en cifras que se puedan comparar."
+			}
+		},
+		{
+			"id": "choose",
+			"bloom": "analyse",
+			"text": {
+				"en": "Choose what belongs on a team’s board and what does not.",
+				"es": "Elegir qué va en el tablero de un equipo y qué no."
+			}
+		},
+		{
+			"id": "see",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell the usual up and down from a real change.",
+				"es": "Distinguir los altibajos de siempre de un cambio real."
+			}
+		},
+		{
+			"id": "build",
+			"bloom": "create",
+			"text": {
+				"en": "Build a board that takes little time and leads to action.",
+				"es": "Montar un tablero que lleve poco tiempo y haga actuar."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what to do when somebody wants the board to look good.",
+				"es": "Decidir qué hacer cuando alguien quiere que el tablero quede bonito."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Institute for Healthcare Improvement, 'IHI Tool: Visual Management Board', 2018",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.med.unc.edu/ihqi/wp-content/uploads/sites/463/2019/03/IHITool_Visual_Management_Board.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "The Ohio State University, SMART Toolkit, 'Tiered Huddles Facilitator Guide', part 'Huddle Boards', 2021",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://smart.osu.edu/the-toolkit/tiered-huddles/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of North Carolina, Institute for Healthcare Quality Improvement, 'Control Chart Overview', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.med.unc.edu/ihqi/wp-content/uploads/sites/463/2021/10/4-Control-Chart-Overview.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NHS England and NHS Improvement, 'Making Data Count: Strengthening your decisions', December 2019",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.england.nhs.uk/wp-content/uploads/2019/12/making-data-count-strengthening-your-decisions.pdf",
+			"jurisdiction": "England",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Committee of University Chairs, 'Report on the Monitoring of Institutional Performance and the Use of Key Performance Indicators', November 2006",
+			"status": "confirmed",
+			"type": "white paper",
+			"url": "https://www.universitychairs.ac.uk/wp-content/files/2016/07/CUC-report-on-use-of-KPIs_2006.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Red and green? The Institute for Healthcare Improvement and the British university chairs use traffic lights. The English health service avoids them: it calls red and green colours of judgement and uses orange and blue.",
+			"es": "¿Rojo y verde? El Institute for Healthcare Improvement y los presidentes de las universidades británicas usan semáforos. La sanidad pública inglesa los evita: dice que rojo y verde son colores de juicio y usa naranja y azul."
+		},
+		{
+			"en": "How many days in a row are a signal? North Carolina says eight on one side of the average. The English guide already points to a seventh month in a row. Agree on one rule and keep it.",
+			"es": "¿Cuántos días seguidos son una señal? Carolina del Norte dice ocho a un lado de la media. La guía inglesa ya señala un séptimo mes seguido. Acordad una regla y mantenedla."
+		},
+		{
+			"en": "Which letters? Many factories use safety, quality, delivery, cost and people. Others leave out one or add the environment. The order has a meaning: safety comes first.",
+			"es": "¿Qué letras? Muchas fábricas usan seguridad, calidad, entrega, coste y personas. Otras quitan una o añaden el medio ambiente. El orden tiene sentido: la seguridad va primero."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Figures for a team’s board, choosing them, the usual range and real changes, building the board, and honest numbers.",
+				"es": "Cifras para el tablero de un equipo, cómo elegirlas, el margen habitual y los cambios reales, cómo montar el tablero y cifras honestas."
+			},
+			{
+				"en": "The rules “three steps each way” and “eight in a row” are from North Carolina’s sheet. All factory and post office figures are the lesson’s own.",
+				"es": "Las reglas «tres pasos hacia cada lado» y «ocho seguidos» son de la hoja de Carolina del Norte. Las cifras de la fábrica y de la oficina de correos son de la lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Drawing a control chart and working out its limits from raw data (QU1), the daily meeting itself (OP1), and the figures of a whole company.",
+				"es": "Dibujar un gráfico de control y calcular sus límites a partir de datos (QU1), la propia reunión diaria (OP1) y las cifras de toda una empresa."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The usual range is given here. For a share such as “good the first time” it really depends on how many parts were made that day.",
+				"es": "El margen habitual se da aquí hecho. En una proporción como «buenas a la primera», en realidad depende de cuántas piezas se hicieron ese día."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "From notes to numbers",
+				"es": "De los apuntes a los números"
+			},
+			"brief": {
+				"en": "The notes of a shift lie in front of you. Work out one figure for each of four columns.",
+				"es": "Tienes delante los apuntes de un turno. Calcula una cifra para cada una de cuatro columnas."
+			},
+			"sheet": [
+				{
+					"en": "200 parts made: 188 good at once, 6 good after rework, 6 thrown away and made again. All 200 were sold in the end.",
+					"es": "200 piezas hechas: 188 buenas a la primera, 6 buenas tras repasarlas, 6 tiradas y hechas de nuevo. Al final se vendieron las 200."
+				},
+				{
+					"en": "Orders on time: Monday 10 of 10, Tuesday 45 of 60, Wednesday 20 of 30.",
+					"es": "Pedidos a tiempo: lunes 10 de 10, martes 45 de 60, miércoles 20 de 30."
+				},
+				{
+					"en": "Overtime: 10 hours in all.",
+					"es": "Horas extra: 10 en total."
+				},
+				{
+					"en": "People who can run the press: early 3, late 1, night 1. Every shift should have two.",
+					"es": "Personas que saben usar la prensa: mañana 3, tarde 1, noche 1. Cada turno debería tener dos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two of the reworked parts were written down only from memory.",
+				"es": "Dos de las piezas repasadas se apuntaron solo de memoria."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "quality",
+						"label": {
+							"en": "Quality: share of parts that were good the first time, in %",
+							"es": "Calidad: parte de las piezas que salieron bien a la primera, en %"
+						},
+						"expect": {
+							"value": 94
+						},
+						"tolerance": 0.2,
+						"why": {
+							"en": "188 / 200 = 94%.",
+							"es": "188 / 200 = 94%."
+						},
+						"errors": [
+							{
+								"near": 97,
+								"tolerance": 0.2,
+								"why": {
+									"en": "The 6 reworked parts were not good the first time. They cost work twice.",
+									"es": "Las 6 piezas repasadas no salieron bien a la primera. Costaron trabajo dos veces."
+								}
+							},
+							{
+								"near": 6,
+								"tolerance": 0.2,
+								"why": {
+									"en": "That is the share that was not. The board shows the good ones.",
+									"es": "Esa es la parte que no. El tablero muestra las buenas."
+								}
+							}
+						]
+					},
+					{
+						"id": "week",
+						"label": {
+							"en": "Delivery: share of the three days’ orders that left on time, in %",
+							"es": "Entrega: parte de los pedidos de los tres días que salió a tiempo, en %"
+						},
+						"expect": {
+							"value": 75
+						},
+						"tolerance": 0.3,
+						"why": {
+							"en": "10 + 45 + 20 = 75 of 10 + 60 + 30 = 100 orders: 75%.",
+							"es": "10 + 45 + 20 = 75 de 10 + 60 + 30 = 100 pedidos: 75%."
+						},
+						"errors": [
+							{
+								"near": 80.6,
+								"tolerance": 0.3,
+								"misconception": "average_the_averages",
+								"why": {
+									"en": "That is the average of 100%, 75% and 67%. A day with 10 orders then counts as much as one with 60. Add up the orders first.",
+									"es": "Esa es la media de 100%, 75% y 67%. Así, un día con 10 pedidos cuenta igual que uno con 60. Suma primero los pedidos."
+								}
+							},
+							{
+								"near": 67,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is Wednesday alone.",
+									"es": "Eso es solo el miércoles."
+								}
+							}
+						]
+					},
+					{
+						"id": "cost",
+						"label": {
+							"en": "Cost: minutes of overtime for each good part",
+							"es": "Coste: minutos extra por cada pieza buena"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "600 minutes / 200 parts that could be sold in the end = 3 minutes.",
+							"es": "600 minutos / 200 piezas que al final se pudieron vender = 3 minutos."
+						},
+						"errors": [
+							{
+								"near": 3.19,
+								"tolerance": 0.02,
+								"why": {
+									"en": "That uses only the 188. The 6 reworked and 6 replaced parts were sold as well.",
+									"es": "Eso usa solo las 188. Las 6 repasadas y las 6 repuestas también se vendieron."
+								}
+							},
+							{
+								"near": 0.05,
+								"tolerance": 0.01,
+								"why": {
+									"en": "Those are hours. Times 60 gives 3 minutes.",
+									"es": "Eso son horas. Por 60 son 3 minutos."
+								}
+							}
+						]
+					},
+					{
+						"id": "people",
+						"label": {
+							"en": "People: how many more people must learn the press so that every shift has two?",
+							"es": "Personas: ¿cuántas personas más deben aprender la prensa para que cada turno tenga dos?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "Early needs none, late needs 1 and night needs 1: together 2.",
+							"es": "La mañana no necesita a nadie, la tarde a 1 y la noche a 1: en total 2."
+						},
+						"errors": [
+							{
+								"near": 1,
+								"tolerance": 0,
+								"misconception": "average_the_averages",
+								"why": {
+									"en": "5 of 6 sounds like one is missing. But the early shift’s third person does not work at night.",
+									"es": "5 de 6 suena a que falta una persona. Pero la tercera de la mañana no trabaja de noche."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0,
+								"misconception": "average_the_averages",
+								"why": {
+									"en": "Look at each shift. Late and night have only one each.",
+									"es": "Mira cada turno. La tarde y la noche solo tienen una persona cada una."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What belongs on it?",
+				"es": "¿Qué va en él?"
+			},
+			"brief": {
+				"en": "Everybody has suggested something for the new board of the press team. Decide on each suggestion.",
+				"es": "Cada persona ha propuesto algo para el nuevo tablero del equipo de prensa. Decide sobre cada propuesta."
+			},
+			"sheet": [
+				{
+					"en": "The team looks at the board every morning for two minutes.",
+					"es": "El equipo mira el tablero cada mañana durante dos minutos."
+				},
+				{
+					"en": "A number belongs there if it is fresh, if the team can change it, and if everybody can count it in the same way.",
+					"es": "Un número va ahí si es reciente, si el equipo puede cambiarlo y si todos pueden contarlo igual."
+				},
+				{
+					"en": "If it does not belong there, choose “None of the five here” in the second column.",
+					"es": "Si no va ahí, elige «Ninguna de las cinco aquí» en la segunda columna."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Last year there was one accident with days off work. Two smaller ones were never written down.",
+				"es": "El año pasado hubo un accidente con baja. Otros dos más leves nunca se apuntaron."
+			},
+			"task": {
+				"type": "register",
+				"register": "fit"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Red, green, or just a Tuesday?",
+				"es": "¿Rojo, verde o un martes cualquiera?"
+			},
+			"brief": {
+				"en": "The board shows the share of parts that were good the first time. Read six mornings.",
+				"es": "El tablero muestra la parte de piezas buenas a la primera. Lee seis mañanas."
+			},
+			"sheet": [
+				{
+					"en": "Average 94%. As long as nothing changes, almost every day lies between 88 and 100%.",
+					"es": "Media: 94%. Mientras nada cambie, casi todos los días quedan entre 88 y 100%."
+				},
+				{
+					"en": "The owner has set 95% as the target. Below it the field is red, from 95 on it is green.",
+					"es": "La dueña ha fijado el 95% como objetivo. Por debajo, la casilla es roja; desde 95, verde."
+				},
+				{
+					"en": "A change shows in two ways: a day outside the range, or eight days in a row on the same side of the average.",
+					"es": "Un cambio se nota de dos formas: un día fuera del margen, u ocho días seguidos al mismo lado de la media."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The range comes from last spring. Since then a new press has been added.",
+				"es": "El margen es de la primavera pasada. Desde entonces hay una prensa nueva."
+			},
+			"task": {
+				"type": "register",
+				"register": "chart"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Build your board",
+				"es": "Monta tu tablero"
+			},
+			"brief": {
+				"en": "Set up five columns: how does each number get there, what happens when it is bad, and what exactly is counted? Several boards work.",
+				"es": "Prepara cinco columnas: ¿cómo llega cada número, qué pasa cuando es malo y qué se cuenta exactamente? Valen varios tableros."
+			},
+			"sheet": [
+				{
+					"en": "You have 8 minutes at the end of the shift to keep it up.",
+					"es": "Tienes 8 minutos al final del turno para mantenerlo."
+				},
+				{
+					"en": "The team should see it as its own board and write at least three numbers itself.",
+					"es": "El equipo debe sentirlo como su tablero y escribir al menos tres números."
+				},
+				{
+					"en": "For every number there is a list you could copy from.",
+					"es": "Para cada número hay una lista de la que se puede copiar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The list for overtime is sometimes a day late.",
+				"es": "La lista de las horas extra llega a veces con un día de retraso."
+			},
+			"task": {
+				"type": "register",
+				"register": "design",
+				"criteria": [
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"s": {
+								"hand": 2,
+								"list": 1,
+								"table": 6,
+								"month": 0
+							},
+							"q": {
+								"hand": 2,
+								"list": 1,
+								"table": 6,
+								"month": 0
+							},
+							"d": {
+								"hand": 2,
+								"list": 1,
+								"table": 6,
+								"month": 0
+							},
+							"c": {
+								"hand": 2,
+								"list": 1,
+								"table": 6,
+								"month": 0
+							},
+							"p": {
+								"hand": 2,
+								"list": 1,
+								"table": 6,
+								"month": 0
+							}
+						},
+						"max": 8,
+						"show": true,
+						"text": {
+							"en": "Keeping it up takes no more than 8 minutes a day.",
+							"es": "Mantenerlo lleva como mucho 8 minutos al día."
+						},
+						"why": {
+							"en": "Which numbers are already on a list somewhere? They only need copying.",
+							"es": "¿Qué números ya están en alguna lista? Solo hay que copiarlos."
+						}
+					},
+					{
+						"id": "fresh",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"s": {
+								"hand": 1,
+								"list": 1,
+								"table": 1,
+								"month": 0
+							},
+							"q": {
+								"hand": 1,
+								"list": 1,
+								"table": 1,
+								"month": 0
+							},
+							"d": {
+								"hand": 1,
+								"list": 1,
+								"table": 1,
+								"month": 0
+							},
+							"c": {
+								"hand": 1,
+								"list": 1,
+								"table": 1,
+								"month": 0
+							},
+							"p": {
+								"hand": 1,
+								"list": 1,
+								"table": 1,
+								"month": 0
+							}
+						},
+						"min": 5,
+						"text": {
+							"en": "All five numbers are from yesterday.",
+							"es": "Los cinco números son de ayer."
+						},
+						"why": {
+							"en": "What can anybody still change about last month?",
+							"es": "¿Qué se puede cambiar todavía del mes pasado?"
+						}
+					},
+					{
+						"id": "own",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"s": {
+								"hand": 1,
+								"list": 0,
+								"table": 1,
+								"month": 0
+							},
+							"q": {
+								"hand": 1,
+								"list": 0,
+								"table": 1,
+								"month": 0
+							},
+							"d": {
+								"hand": 1,
+								"list": 0,
+								"table": 1,
+								"month": 0
+							},
+							"c": {
+								"hand": 1,
+								"list": 0,
+								"table": 1,
+								"month": 0
+							},
+							"p": {
+								"hand": 1,
+								"list": 0,
+								"table": 1,
+								"month": 0
+							}
+						},
+						"min": 3,
+						"text": {
+							"en": "The team writes at least three of them itself.",
+							"es": "El equipo escribe al menos tres."
+						},
+						"why": {
+							"en": "Whose board is it if one person fills it in?",
+							"es": "¿De quién es el tablero si lo rellena una sola persona?"
+						}
+					},
+					{
+						"id": "act",
+						"kind": "total",
+						"column": "red",
+						"amounts": {
+							"s": {
+								"owner": 1,
+								"mail": 0,
+								"none": 0
+							},
+							"q": {
+								"owner": 1,
+								"mail": 0,
+								"none": 0
+							},
+							"d": {
+								"owner": 1,
+								"mail": 0,
+								"none": 0
+							},
+							"c": {
+								"owner": 1,
+								"mail": 0,
+								"none": 0
+							},
+							"p": {
+								"owner": 1,
+								"mail": 0,
+								"none": 0
+							}
+						},
+						"min": 5,
+						"text": {
+							"en": "For every bad number somebody does something by a certain day.",
+							"es": "Con cada número malo, alguien hace algo antes de cierto día."
+						},
+						"why": {
+							"en": "A colour alone changes nothing. What is written beside it?",
+							"es": "Un color por sí solo no cambia nada. ¿Qué se escribe al lado?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 15,
+						"text": {
+							"en": "Every column says exactly what is counted.",
+							"es": "Cada columna dice exactamente qué se cuenta."
+						},
+						"why": {
+							"en": "Could somebody from another team count it in the same way?",
+							"es": "¿Podría alguien de otro equipo contarlo igual?"
+						}
+					}
+				],
+				"same_answer": {
+					"red": {
+						"en": "A bad number helps only if somebody acts on it, whatever it counts. So every column gets a name and a day.",
+						"es": "Un número malo solo sirve si alguien hace algo, cuente lo que cuente. Por eso cada columna lleva un nombre y un día."
+					}
+				}
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Visitors on Friday",
+				"es": "Visita el viernes"
+			},
+			"brief": {
+				"en": "A large customer visits on Friday. Three of the five columns are red. The owner says: “Can we get those green by then?” What do you do?",
+				"es": "El viernes viene un cliente importante. Tres de las cinco columnas están en rojo. La dueña dice: «¿Podemos ponerlas en verde para entonces?». ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "Two of the red columns have a name and a day beside them. The third has none yet.",
+					"es": "Dos de las columnas rojas tienen al lado un nombre y un día. La tercera, todavía no."
+				},
+				{
+					"en": "The team has kept the board honestly for five months.",
+					"es": "El equipo lleva cinco meses manteniendo el tablero con honestidad."
+				},
+				{
+					"en": "Customers have asked before how the plant deals with faults.",
+					"es": "Los clientes ya han preguntado cómo trata la planta los fallos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows whether this customer looks at boards at all.",
+				"es": "Nadie sabe si este cliente se fija siquiera en los tableros."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "show",
+						"level": 2,
+						"label": {
+							"en": "It stays. The third red one gets a name and a day, and the team explains the board",
+							"es": "Se queda. La tercera roja recibe un nombre y un día, y el equipo explica el tablero"
+						},
+						"why": {
+							"en": "A visitor who sees three problems, each with a name and a day, sees a plant that knows itself. And the team learns that honest numbers are wanted.",
+							"es": "Quien ve tres problemas, cada uno con un nombre y un día, ve una planta que se conoce. Y el equipo aprende que se quieren números honestos."
+						}
+					},
+					{
+						"id": "cover",
+						"level": 1,
+						"label": {
+							"en": "We hang a cloth over it for the day and leave the numbers alone",
+							"es": "Lo tapamos ese día y no tocamos los números"
+						},
+						"why": {
+							"en": "The numbers stay true, and that is the most important thing. But the team notices that red is something to be ashamed of.",
+							"es": "Los números siguen siendo verdad, y eso es lo más importante. Pero el equipo nota que el rojo da vergüenza."
+						}
+					},
+					{
+						"id": "target",
+						"level": 0,
+						"label": {
+							"en": "We lower the targets until Friday. Then they are green",
+							"es": "Bajamos los objetivos hasta el viernes. Así quedan en verde"
+						},
+						"why": {
+							"en": "Not one part gets better. From now on everybody knows that a target can be bent when it disturbs somebody.",
+							"es": "Ninguna pieza mejora. Desde ahora todos saben que un objetivo se dobla cuando molesta."
+						}
+					},
+					{
+						"id": "best",
+						"level": 0,
+						"label": {
+							"en": "We write in the numbers of the best week of the year",
+							"es": "Escribimos los números de la mejor semana del año"
+						},
+						"why": {
+							"en": "That is a false statement to a customer. And your own team is the one that has to write it.",
+							"es": "Eso es mentirle a un cliente. Y quien tiene que escribirlo es tu propio equipo."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the post office",
+			"es": "Caso nuevo: la oficina de correos"
+		},
+		"brief": {
+			"en": "A post office writes down how many parcels are late each day. Read its board. Work on your own.",
+			"es": "Una oficina de correos apunta cuántos paquetes llegan tarde cada día. Lee su tablero. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Average: 40 late parcels a day. The usual range goes three steps of 4 up and three steps of 4 down.",
+				"es": "Media: 40 paquetes tarde al día. El margen habitual va tres pasos de 4 hacia arriba y tres pasos de 4 hacia abajo."
+			},
+			{
+				"en": "Above 45 the field is red.",
+				"es": "Con más de 45, la casilla es roja."
+			},
+			{
+				"en": "The last ten days: 41, 37, 46, 39, 54, 35, 47, 40, 38, 42.",
+				"es": "Los últimos diez días: 41, 37, 46, 39, 54, 35, 47, 40, 38, 42."
+			},
+			{
+				"en": "Letters on time: Thursday 950 of 1000, Friday 430 of 500.",
+				"es": "Cartas a tiempo: jueves 950 de 1000, viernes 430 de 500."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "On the day with 54, one van stood in the garage. Nobody wrote that on the board.",
+			"es": "El día de los 54, una furgoneta estaba en el taller. Nadie lo escribió en el tablero."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "low",
+					"label": {
+						"en": "Lower end of the usual range",
+						"es": "Extremo inferior del margen habitual"
+					},
+					"expect": {
+						"value": 28
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "40 - 3 x 4 = 28.",
+						"es": "40 - 3 x 4 = 28."
+					},
+					"errors": [
+						{
+							"near": 36,
+							"tolerance": 0.1,
+							"why": {
+								"en": "That is one step of 4. The range goes three steps in each direction.",
+								"es": "Eso es un paso de 4. El margen va tres pasos hacia cada lado."
+							}
+						}
+					]
+				},
+				{
+					"id": "high",
+					"label": {
+						"en": "Upper end of the usual range",
+						"es": "Extremo superior del margen habitual"
+					},
+					"expect": {
+						"value": 52
+					},
+					"tolerance": 0.1,
+					"why": {
+						"en": "40 + 3 x 4 = 52.",
+						"es": "40 + 3 x 4 = 52."
+					},
+					"errors": [
+						{
+							"near": 44,
+							"tolerance": 0.1,
+							"why": {
+								"en": "That is one step of 4. The range goes three steps in each direction.",
+								"es": "Eso es un paso de 4. El margen va tres pasos hacia cada lado."
+							}
+						}
+					]
+				},
+				{
+					"id": "red",
+					"label": {
+						"en": "How many of the ten days are red?",
+						"es": "¿Cuántos de los diez días están en rojo?"
+					},
+					"expect": {
+						"value": 3
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "46, 47 and 54 are above 45.",
+						"es": "46, 47 y 54 están por encima de 45."
+					},
+					"errors": [
+						{
+							"near": 1,
+							"tolerance": 0,
+							"why": {
+								"en": "That is how many lie outside the usual range. Red here means: above 45.",
+								"es": "Esos son los que quedan fuera del margen habitual. Aquí rojo significa: más de 45."
+							}
+						}
+					]
+				},
+				{
+					"id": "search",
+					"label": {
+						"en": "On how many of the ten days is it worth looking for what was different?",
+						"es": "¿En cuántos de los diez días merece la pena buscar qué fue distinto?"
+					},
+					"expect": {
+						"value": 1
+					},
+					"tolerance": 0,
+					"why": {
+						"en": "Only 54 lies outside 28 to 52. On 46 and 47 the post office was the way it always is.",
+						"es": "Solo 54 queda fuera de 28 a 52. Con 46 y 47, la oficina estaba como siempre."
+					},
+					"errors": [
+						{
+							"near": 3,
+							"tolerance": 0,
+							"misconception": "red_means_something_happened",
+							"why": {
+								"en": "Red means above the target. How many lie outside the usual range?",
+								"es": "Rojo significa por encima del objetivo. ¿Cuántos quedan fuera del margen habitual?"
+							}
+						},
+						{
+							"near": 0,
+							"tolerance": 0,
+							"misconception": "inside_means_fine",
+							"why": {
+								"en": "Compare each day with the upper end. One lies above it.",
+								"es": "Compara cada día con el extremo superior. Uno queda por encima."
+							}
+						}
+					]
+				},
+				{
+					"id": "share",
+					"label": {
+						"en": "Share of the letters of both days that came on time, in %",
+						"es": "Parte de las cartas de ambos días que llegó a tiempo, en %"
+					},
+					"expect": {
+						"value": 92
+					},
+					"tolerance": 0.2,
+					"why": {
+						"en": "950 + 430 = 1380 of 1500: 92%.",
+						"es": "950 + 430 = 1380 de 1500: 92%."
+					},
+					"errors": [
+						{
+							"near": 90.5,
+							"tolerance": 0.2,
+							"misconception": "average_the_averages",
+							"why": {
+								"en": "That is the average of 95% and 86%. Add up the letters first.",
+								"es": "Esa es la media de 95% y 86%. Suma primero las cartas."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"fit": {
+			"id": "fit",
+			"title": {
+				"en": "Nine suggestions",
+				"es": "Nueve propuestas"
+			},
+			"columns": [
+				{
+					"id": "fits",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Does it belong there?",
+						"es": "¿Va ahí?"
+					},
+					"choices": [
+						{
+							"id": "board",
+							"label": {
+								"en": "Yes, on our board",
+								"es": "Sí, en nuestro tablero"
+							}
+						},
+						{
+							"id": "rare",
+							"label": {
+								"en": "Happens too rarely to steer a day by",
+								"es": "Pasa muy pocas veces para guiar un día"
+							}
+						},
+						{
+							"id": "far",
+							"label": {
+								"en": "The team cannot change it",
+								"es": "El equipo no puede cambiarlo"
+							}
+						},
+						{
+							"id": "blame",
+							"label": {
+								"en": "It points at a person",
+								"es": "Señala a una persona"
+							}
+						},
+						{
+							"id": "vague",
+							"label": {
+								"en": "Nobody can count it as it stands",
+								"es": "Tal como está, nadie puede contarlo"
+							}
+						}
+					]
+				},
+				{
+					"id": "letter",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "In which column?",
+						"es": "¿En qué columna?"
+					},
+					"choices": [
+						{
+							"id": "s",
+							"label": {
+								"en": "Safety",
+								"es": "Seguridad"
+							}
+						},
+						{
+							"id": "q",
+							"label": {
+								"en": "Quality",
+								"es": "Calidad"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "Delivery",
+								"es": "Entrega"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "Cost",
+								"es": "Coste"
+							}
+						},
+						{
+							"id": "p",
+							"label": {
+								"en": "People",
+								"es": "Personas"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "None of the five here",
+								"es": "Ninguna de las cinco aquí"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "hazards",
+					"label": {
+						"en": "Dangers reported yesterday, and how many are removed",
+						"es": "Peligros avisados ayer y cuántos se han eliminado"
+					}
+				},
+				{
+					"id": "accidents",
+					"label": {
+						"en": "Accidents with days off work, this year",
+						"es": "Accidentes con baja, este año"
+					}
+				},
+				{
+					"id": "first",
+					"label": {
+						"en": "Parts good the first time, yesterday",
+						"es": "Piezas buenas a la primera, ayer"
+					}
+				},
+				{
+					"id": "names",
+					"label": {
+						"en": "Faulty parts yesterday, for each person by name",
+						"es": "Piezas defectuosas ayer, por persona y con nombre"
+					}
+				},
+				{
+					"id": "ontime",
+					"label": {
+						"en": "Orders that left on time, yesterday",
+						"es": "Pedidos que salieron a tiempo, ayer"
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "World price of steel",
+						"es": "Precio mundial del acero"
+					}
+				},
+				{
+					"id": "overtime",
+					"label": {
+						"en": "Minutes of overtime, yesterday",
+						"es": "Minutos extra, ayer"
+					}
+				},
+				{
+					"id": "mood",
+					"label": {
+						"en": "“Good team spirit”",
+						"es": "«Buen ambiente»"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "How many people on each shift can run the press",
+						"es": "Cuántas personas de cada turno saben usar la prensa"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"hazards.fits": {
+						"accept": [
+							"board"
+						],
+						"why": {
+							"en": "It changes every day, and the team can do something about it before anybody is hurt.",
+							"es": "Cambia cada día, y el equipo puede hacer algo antes de que alguien se haga daño."
+						}
+					},
+					"hazards.letter": {
+						"accept": [
+							"s"
+						],
+						"why": {
+							"en": "Safety.",
+							"es": "Seguridad."
+						}
+					},
+					"accidents.fits": {
+						"accept": [
+							"rare"
+						],
+						"why": {
+							"en": "Count them, and learn from each one. But a zero this morning tells nobody what to do today.",
+							"es": "Cuéntalos y aprende de cada uno. Pero un cero esta mañana no le dice a nadie qué hacer hoy."
+						},
+						"errors": {
+							"board": {
+								"en": "It would read zero for months, and then it is too late. What could you count before somebody is hurt?",
+								"es": "Marcaría cero durante meses, y luego ya es tarde. ¿Qué podrías contar antes de que alguien se haga daño?",
+								"misconception": "count_the_accidents"
+							}
+						}
+					},
+					"accidents.letter": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It belongs in the yearly report, not on a daily board.",
+							"es": "Va en el informe anual, no en un tablero diario."
+						},
+						"errors": {
+							"s": {
+								"en": "It is about safety, but it does not belong on a daily board.",
+								"es": "Trata de seguridad, pero no va en un tablero diario.",
+								"misconception": "count_the_accidents"
+							}
+						}
+					},
+					"first.fits": {
+						"accept": [
+							"board"
+						],
+						"why": {
+							"en": "Known every evening, and the team can look for the cause next morning.",
+							"es": "Se sabe cada tarde, y el equipo puede buscar la causa a la mañana siguiente."
+						}
+					},
+					"first.letter": {
+						"accept": [
+							"q"
+						],
+						"why": {
+							"en": "Quality.",
+							"es": "Calidad."
+						}
+					},
+					"names.fits": {
+						"accept": [
+							"blame"
+						],
+						"why": {
+							"en": "From then on faulty parts are hidden, and you learn nothing any more. Count by machine or by type of fault.",
+							"es": "Desde ese momento se esconden las piezas defectuosas y ya no aprendes nada. Cuenta por máquina o por tipo de fallo."
+						},
+						"errors": {
+							"board": {
+								"en": "Who will still report a faulty part tomorrow?",
+								"es": "¿Quién avisará mañana de una pieza defectuosa?",
+								"misconception": "name_the_person"
+							}
+						}
+					},
+					"names.letter": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Not like this in any column.",
+							"es": "Así, en ninguna columna."
+						},
+						"errors": {
+							"q": {
+								"en": "The faults belong there. The names do not.",
+								"es": "Los fallos van ahí. Los nombres, no.",
+								"misconception": "name_the_person"
+							}
+						}
+					},
+					"ontime.fits": {
+						"accept": [
+							"board"
+						],
+						"why": {
+							"en": "The team sees at once what yesterday was like for the customers.",
+							"es": "El equipo ve enseguida cómo fue el día de ayer para los clientes."
+						}
+					},
+					"ontime.letter": {
+						"accept": [
+							"d"
+						],
+						"why": {
+							"en": "Delivery.",
+							"es": "Entrega."
+						}
+					},
+					"steel.fits": {
+						"accept": [
+							"far"
+						],
+						"why": {
+							"en": "Interesting for purchasing. Nobody at the press can change it.",
+							"es": "Interesa a compras. Nadie en la prensa puede cambiarlo."
+						},
+						"errors": {
+							"board": {
+								"en": "What would the team do differently today because of it?",
+								"es": "¿Qué haría hoy el equipo de otra manera por eso?",
+								"misconception": "more_is_better"
+							}
+						}
+					},
+					"steel.letter": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It costs money, but not through anything this team does.",
+							"es": "Cuesta dinero, pero no por nada que haga este equipo."
+						}
+					},
+					"overtime.fits": {
+						"accept": [
+							"board"
+						],
+						"why": {
+							"en": "A cost the team can influence, known the next morning.",
+							"es": "Un coste en el que el equipo puede influir y que se sabe a la mañana siguiente."
+						}
+					},
+					"overtime.letter": {
+						"accept": [
+							"c"
+						],
+						"why": {
+							"en": "Cost.",
+							"es": "Coste."
+						},
+						"errors": {
+							"p": {
+								"en": "It also wears people out. But this column counts what the day has cost.",
+								"es": "También desgasta a las personas. Pero esta columna cuenta lo que ha costado el día."
+							}
+						}
+					},
+					"mood.fits": {
+						"accept": [
+							"vague"
+						],
+						"why": {
+							"en": "It matters. Turn it into something you can count: suggestions made, breaks taken, people who can swap jobs.",
+							"es": "Importa. Conviértelo en algo que se pueda contar: propuestas, descansos hechos, personas que pueden cambiar de puesto."
+						},
+						"errors": {
+							"board": {
+								"en": "Which number would you write there tomorrow morning?",
+								"es": "¿Qué número escribirías ahí mañana por la mañana?"
+							}
+						}
+					},
+					"mood.letter": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Not until it can be counted.",
+							"es": "No mientras no se pueda contar."
+						},
+						"errors": {
+							"p": {
+								"en": "It would belong there once somebody says what is counted.",
+								"es": "Iría ahí cuando alguien diga qué se cuenta."
+							}
+						}
+					},
+					"press.fits": {
+						"accept": [
+							"board"
+						],
+						"why": {
+							"en": "It changes slowly, but it shows today who is missing if somebody falls ill.",
+							"es": "Cambia despacio, pero hoy muestra quién falta si alguien enferma."
+						},
+						"errors": {
+							"rare": {
+								"en": "It changes slowly, but you look at it on any day somebody is ill.",
+								"es": "Cambia despacio, pero se mira cualquier día en que alguien está de baja."
+							}
+						}
+					},
+					"press.letter": {
+						"accept": [
+							"p"
+						],
+						"why": {
+							"en": "People.",
+							"es": "Personas."
+						}
+					}
+				}
+			}
+		},
+		"chart": {
+			"id": "chart",
+			"title": {
+				"en": "Six mornings at the board",
+				"es": "Seis mañanas ante el tablero"
+			},
+			"columns": [
+				{
+					"id": "see",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "What do you see?",
+						"es": "¿Qué ves?"
+					},
+					"choices": [
+						{
+							"id": "usual",
+							"label": {
+								"en": "The usual up and down",
+								"es": "Los altibajos de siempre"
+							}
+						},
+						{
+							"id": "signal",
+							"label": {
+								"en": "Something has changed",
+								"es": "Algo ha cambiado"
+							}
+						}
+					]
+				},
+				{
+					"id": "act",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "watch",
+							"label": {
+								"en": "Write it down and carry on",
+								"es": "Apuntarlo y seguir"
+							}
+						},
+						{
+							"id": "find",
+							"label": {
+								"en": "Find out what was different",
+								"es": "Averiguar qué fue distinto"
+							}
+						},
+						{
+							"id": "process",
+							"label": {
+								"en": "Change how the work is done",
+								"es": "Cambiar la forma de trabajar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "Yesterday 92%. Red",
+						"es": "Ayer 92%. Rojo"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "Yesterday 84%. Red",
+						"es": "Ayer 84%. Rojo"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Yesterday 96%. Green, after two red days",
+						"es": "Ayer 96%. Verde, tras dos días en rojo"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "The last eight days: 93, 91, 92, 93, 90, 92, 93, 91%",
+						"es": "Los últimos ocho días: 93, 91, 92, 93, 90, 92, 93, 91%"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "Half a year: red on about two days of three, always between 88 and 100%",
+						"es": "Medio año: rojo unos dos días de cada tres, siempre entre 88 y 100%"
+					}
+				},
+				{
+					"id": "f",
+					"label": {
+						"en": "Yesterday 100% for the first time, just outside the usual range of a calmer line (90 to 98%)",
+						"es": "Ayer 100% por primera vez, fuera del margen habitual de una línea más tranquila (de 90 a 98%)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"a.see": {
+						"accept": [
+							"usual"
+						],
+						"why": {
+							"en": "92 lies between 88 and 100. Such days come by themselves.",
+							"es": "92 está entre 88 y 100. Esos días llegan solos."
+						},
+						"errors": {
+							"signal": {
+								"en": "Red only says: below the target of 95. This line is there on most days.",
+								"es": "Rojo solo dice: por debajo del objetivo de 95. Esta línea está ahí la mayoría de los días.",
+								"misconception": "red_means_something_happened"
+							}
+						}
+					},
+					"a.act": {
+						"accept": [
+							"watch"
+						],
+						"why": {
+							"en": "A hunt for “the cause of yesterday” finds something every time, and it is almost never the cause.",
+							"es": "Buscar «la causa de ayer» siempre encuentra algo, y casi nunca es la causa."
+						},
+						"errors": {
+							"find": {
+								"en": "What was special about yesterday? Most likely nothing.",
+								"es": "¿Qué tuvo ayer de especial? Lo más probable es que nada.",
+								"misconception": "red_means_something_happened"
+							}
+						}
+					},
+					"b.see": {
+						"accept": [
+							"signal"
+						],
+						"why": {
+							"en": "84 is below 88. The usual up and down does not reach that far.",
+							"es": "84 está por debajo de 88. Los altibajos de siempre no llegan tan lejos."
+						}
+					},
+					"b.act": {
+						"accept": [
+							"find"
+						],
+						"why": {
+							"en": "Today, while everybody still remembers: new material, new person, new setting?",
+							"es": "Hoy, mientras todos se acuerdan: ¿material nuevo, persona nueva, ajuste nuevo?"
+						},
+						"errors": {
+							"watch": {
+								"en": "This day was different. Tomorrow nobody will remember why.",
+								"es": "Este día fue distinto. Mañana nadie recordará por qué."
+							}
+						}
+					},
+					"c.see": {
+						"accept": [
+							"usual"
+						],
+						"why": {
+							"en": "96 is as usual as 92. Green does not yet mean better.",
+							"es": "96 es tan habitual como 92. Verde todavía no significa mejor."
+						},
+						"errors": {
+							"signal": {
+								"en": "Two red days and a green one are what this line always does.",
+								"es": "Dos días en rojo y uno en verde es lo que esta línea hace siempre.",
+								"misconception": "green_means_all_is_well"
+							}
+						}
+					},
+					"c.act": {
+						"accept": [
+							"watch"
+						],
+						"why": {
+							"en": "Whoever praises the green day will soon be scolding the next red one, both for nothing.",
+							"es": "Quien elogia el día verde pronto reñirá por el siguiente rojo, y ambas cosas sin motivo."
+						},
+						"errors": {
+							"find": {
+								"en": "There is nothing special to find on a usual day.",
+								"es": "En un día habitual no hay nada especial que encontrar.",
+								"misconception": "green_means_all_is_well"
+							}
+						}
+					},
+					"d.see": {
+						"accept": [
+							"signal"
+						],
+						"why": {
+							"en": "Every single day is within the range, but eight in a row lie below the average of 94. That hardly happens by chance.",
+							"es": "Cada día está dentro del margen, pero ocho seguidos quedan por debajo de la media de 94. Eso casi nunca pasa por azar."
+						},
+						"errors": {
+							"usual": {
+								"en": "Look at all eight together. On which side of 94 do they lie?",
+								"es": "Mira los ocho juntos. ¿De qué lado de 94 están?",
+								"misconception": "inside_means_fine"
+							}
+						}
+					},
+					"d.act": {
+						"accept": [
+							"find"
+						],
+						"why": {
+							"en": "What has been different for eight days?",
+							"es": "¿Qué ha sido distinto desde hace ocho días?"
+						},
+						"errors": {
+							"watch": {
+								"en": "Something has shifted, a little every day.",
+								"es": "Algo se ha movido, un poco cada día.",
+								"misconception": "inside_means_fine"
+							}
+						}
+					},
+					"e.see": {
+						"accept": [
+							"usual"
+						],
+						"why": {
+							"en": "Nothing has changed. This line simply cannot hold 95.",
+							"es": "No ha cambiado nada. Simplemente, esta línea no puede mantener 95."
+						},
+						"errors": {
+							"signal": {
+								"en": "Always between 88 and 100, for half a year: that is this line as it is.",
+								"es": "Siempre entre 88 y 100 durante medio año: esta línea es así.",
+								"misconception": "red_means_something_happened"
+							}
+						}
+					},
+					"e.act": {
+						"accept": [
+							"process"
+						],
+						"why": {
+							"en": "Looking for the cause of a single day helps no more. It takes a better tool, a check before the press or another material.",
+							"es": "Buscar la causa de un solo día ya no ayuda. Hace falta una herramienta mejor, un control antes de la prensa u otro material."
+						},
+						"errors": {
+							"watch": {
+								"en": "It is steady, but steadily too low. Nobody reaches 95 this way.",
+								"es": "Es estable, pero siempre demasiado bajo. Así nadie llega a 95.",
+								"misconception": "inside_means_fine"
+							},
+							"find": {
+								"en": "There is no special day. All of them are like this.",
+								"es": "No hay un día especial. Todos son así.",
+								"misconception": "red_means_something_happened"
+							}
+						}
+					},
+					"f.see": {
+						"accept": [
+							"signal"
+						],
+						"why": {
+							"en": "A surprise can be a good one too. It lies outside 90 to 98.",
+							"es": "Una sorpresa también puede ser buena. Queda fuera de 90 a 98."
+						}
+					},
+					"f.act": {
+						"accept": [
+							"find"
+						],
+						"why": {
+							"en": "Did something work better, or did somebody forget to count? Both are worth knowing.",
+							"es": "¿Algo funcionó mejor o alguien olvidó contar? Ambas cosas interesan."
+						},
+						"errors": {
+							"watch": {
+								"en": "Good news has a cause as well. If you find it, you can repeat it.",
+								"es": "Las buenas noticias también tienen una causa. Si la encuentras, puedes repetirla.",
+								"misconception": "green_means_all_is_well"
+							}
+						}
+					}
+				}
+			}
+		},
+		"design": {
+			"id": "design",
+			"title": {
+				"en": "Your board",
+				"es": "Tu tablero"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 350,
+					"label": {
+						"en": "How the number gets there",
+						"es": "Cómo llega el número"
+					},
+					"choices": [
+						{
+							"id": "hand",
+							"label": {
+								"en": "The team counts and writes it, every evening (2 min)",
+								"es": "El equipo lo cuenta y lo escribe, cada tarde (2 min)"
+							}
+						},
+						{
+							"id": "list",
+							"label": {
+								"en": "You copy it from a list, every evening (1 min)",
+								"es": "Tú lo copias de una lista, cada tarde (1 min)"
+							}
+						},
+						{
+							"id": "table",
+							"label": {
+								"en": "The team fills in a large table (6 min)",
+								"es": "El equipo rellena una tabla grande (6 min)"
+							}
+						},
+						{
+							"id": "month",
+							"label": {
+								"en": "The office sends it once a month (0 min)",
+								"es": "La oficina lo envía una vez al mes (0 min)"
+							}
+						}
+					]
+				},
+				{
+					"id": "red",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What happens when it is bad",
+						"es": "Qué pasa cuando es malo"
+					},
+					"choices": [
+						{
+							"id": "owner",
+							"label": {
+								"en": "A name and a day are written beside it",
+								"es": "Al lado se escriben un nombre y un día"
+							}
+						},
+						{
+							"id": "mail",
+							"label": {
+								"en": "The plant manager gets a message",
+								"es": "La jefa de planta recibe un mensaje"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, everybody can see it",
+								"es": "Nada, todos lo ven"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 300,
+					"label": {
+						"en": "What exactly is counted",
+						"es": "Qué se cuenta exactamente"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "s",
+					"label": {
+						"en": "Safety",
+						"es": "Seguridad"
+					}
+				},
+				{
+					"id": "q",
+					"label": {
+						"en": "Quality",
+						"es": "Calidad"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "Delivery",
+						"es": "Entrega"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "Cost",
+						"es": "Coste"
+					}
+				},
+				{
+					"id": "p",
+					"label": {
+						"en": "People",
+						"es": "Personas"
+					}
+				}
+			]
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "count",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The figures cannot be compared.",
+							"es": "Las cifras no se pueden comparar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out first-time quality and overtime for each part.",
+							"es": "Calcula la calidad a la primera y las horas extra por pieza."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.quality",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cost",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also adds up before dividing, and looks at each shift.",
+							"es": "También suma antes de dividir y mira cada turno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.quality",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cost",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.week",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.people",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "choose",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Anything that can be counted is put up.",
+							"es": "Se pone todo lo que se puede contar."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps off the board what comes too late or points at people.",
+							"es": "Deja fuera lo que llega tarde o señala a personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.accidents.fits",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.names.fits",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.hazards.fits",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Decides rightly on all nine and finds their column.",
+							"es": "Decide bien sobre las nueve y encuentra su columna."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "see",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Every red day starts a search.",
+							"es": "Cada día rojo pone en marcha una búsqueda."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Leaves a usual red day alone and acts on a day outside the range.",
+							"es": "No persigue un día rojo habitual y actúa ante un día fuera del margen."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.a.see",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.a.act",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.b.see",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.b.act",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees the slow shift and the line that cannot hold its target.",
+							"es": "También ve el cambio lento y la línea que no puede mantener su objetivo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "build",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The board is old, or nobody has time for it.",
+							"es": "El tablero está anticuado, o nadie tiene tiempo para él."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Fresh every day, inside the time, and bad numbers lead to action.",
+							"es": "Al día, dentro del tiempo, y los números malos hacen actuar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.fresh",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.act",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The team writes most of it, and each column says what is counted.",
+							"es": "El equipo escribe la mayor parte y cada columna dice qué se cuenta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.fresh",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.act",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.own",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The numbers are made to look good.",
+							"es": "Se maquillan los números."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The numbers stay true.",
+							"es": "Los números siguen siendo verdad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The numbers stay true and visible, with what is being done.",
+							"es": "Los números siguen siendo verdad y visibles, con lo que se está haciendo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "see",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.low",
+								"eq": true
+							},
+							{
+								"metric": "ok.high",
+								"eq": true
+							},
+							{
+								"metric": "ok.search",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "count",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.share",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "count_the_accidents",
+			"title": {
+				"en": "Safety is measured in accidents",
+				"es": "La seguridad se mide en accidentes"
+			},
+			"explain": {
+				"en": "Count what you can still change: dangers reported and removed.",
+				"es": "Cuenta lo que aún puedes cambiar: peligros avisados y eliminados."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.count_the_accidents",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "name_the_person",
+			"title": {
+				"en": "If it has a name on it, people try harder",
+				"es": "Con nombres, la gente se esfuerza más"
+			},
+			"explain": {
+				"en": "People hide what is held against them. Count by machine or by type of fault.",
+				"es": "La gente esconde lo que se usa en su contra. Cuenta por máquina o por tipo de fallo."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.name_the_person",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "average_the_averages",
+			"title": {
+				"en": "The average of the daily percentages is the week",
+				"es": "La media de los porcentajes diarios es la semana"
+			},
+			"explain": {
+				"en": "Add up the pieces first, then divide.",
+				"es": "Suma primero las piezas y luego divide."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.average_the_averages",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "red_means_something_happened",
+			"title": {
+				"en": "Red means that something happened yesterday",
+				"es": "Rojo significa que ayer pasó algo"
+			},
+			"explain": {
+				"en": "Red means below the target. Whether something happened is shown by the usual range.",
+				"es": "Rojo significa por debajo del objetivo. Si pasó algo, lo dice el margen habitual."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.red_means_something_happened",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "green_means_all_is_well",
+			"title": {
+				"en": "Green again, so it is solved",
+				"es": "Otra vez verde, así que está resuelto"
+			},
+			"explain": {
+				"en": "One good day is as usual as one bad day.",
+				"es": "Un día bueno es tan habitual como un día malo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.green_means_all_is_well",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "inside_means_fine",
+			"title": {
+				"en": "Within the range, so all is well",
+				"es": "Dentro del margen, así que todo va bien"
+			},
+			"explain": {
+				"en": "Look at several days together, and compare the range with the target.",
+				"es": "Mira varios días juntos y compara el margen con el objetivo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.inside_means_fine",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_is_better",
+			"title": {
+				"en": "The more numbers, the better",
+				"es": "Cuantos más números, mejor"
+			},
+			"explain": {
+				"en": "Every number costs time each day. Keep those the team can act on.",
+				"es": "Cada número cuesta tiempo cada día. Quédate con los que hacen actuar al equipo."
+			},
+			"exposed_by": [
+				"s2",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_better",
+						"eq": true
+					},
+					{
+						"metric": "pick.s.how",
+						"eq": "table"
+					},
+					{
+						"metric": "pick.q.how",
+						"eq": "table"
+					},
+					{
+						"metric": "pick.d.how",
+						"eq": "table"
+					},
+					{
+						"metric": "pick.c.how",
+						"eq": "table"
+					},
+					{
+						"metric": "pick.p.how",
+						"eq": "table"
+					}
+				]
+			}
+		},
+		{
+			"id": "green_is_the_goal",
+			"title": {
+				"en": "The board should be green",
+				"es": "El tablero debe estar en verde"
+			},
+			"explain": {
+				"en": "The work should be good. The board should be true.",
+				"es": "El trabajo debe ser bueno. El tablero debe ser verdad."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "target"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: everybody throws two dice ten times. Mark every throw below 6 in red. Who had a “bad day”, and why?",
+					"es": "Para empezar: cada persona tira dos dados diez veces. Marcad en rojo cada tirada por debajo de 6. ¿Quién tuvo un «mal día» y por qué?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone. Compare how you worked out the week.",
+					"es": "Caso 1 por separado. Comparad cómo habéis calculado la semana."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. For each no, suggest something better to count.",
+					"es": "Caso 2 en parejas. Para cada no, proponed algo mejor que contar."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in pairs. Draw the days as dots, with lines at 88, 94, 95 and 100.",
+					"es": "Caso 3 en parejas. Dibujad los días como puntos, con líneas en 88, 94, 95 y 100."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then draw one of the boards on a wall and use it.",
+					"es": "Caso 4 por separado; luego dibujad uno de los tableros en una pared y usadlo."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: say aloud what you answer the owner.",
+					"es": "Caso 5: decid en voz alta qué le contestáis a la dueña."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which number in your work is written down but never used?",
+					"es": "Cierre: ¿qué número de vuestro trabajo se apunta y nunca se usa?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "A line is red on two days out of three and yet completely normal. How would you explain that to the owner?",
+				"es": "Una línea está en rojo dos de cada tres días y, aun así, es del todo normal. ¿Cómo se lo explicarías a la dueña?"
+			},
+			{
+				"en": "Would you use red and green, or orange and blue? What changes for the people who look at it?",
+				"es": "¿Usarías rojo y verde, o naranja y azul? ¿Qué cambia para quien lo mira?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; performance measurement; statistical process control",
+				"es": "Supervisión de operaciones; medición del desempeño; control estadístico de procesos"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Institute for Healthcare Improvement, 'IHI Tool: Visual Management Board', 2018",
+				"status": "confirmed"
+			},
+			{
+				"cite": "The Ohio State University, SMART Toolkit, 'Tiered Huddles Facilitator Guide', part 'Huddle Boards', 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of North Carolina, Institute for Healthcare Quality Improvement, 'Control Chart Overview', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NHS England and NHS Improvement, 'Making Data Count: Strengthening your decisions', December 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Committee of University Chairs, 'Report on the Monitoring of Institutional Performance and the Use of Key Performance Indicators', November 2006",
+				"status": "confirmed"
+			}
+		]
+	}
+}

@@ -20,6 +20,7 @@ const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
+const QUESTION=760 # widest question before it wraps beside its answer box
 const MARGINS=Vector2i(32,48) # of the screen left free around a lesson
 const SIDE=400 # width of the charts beside the work; a table with a rank and two answers still fits next to them
 ## The desks a floor task sends the player to, by the name it quotes (T-061).
@@ -288,7 +289,10 @@ static func render(ctx: Dictionary) -> void:
 			for item in task.items:
 				var row:=HBoxContainer.new()
 				body.add_child(row)
-				label(Text.pick(item.label,lang()),row,false)
+				var asked:=label(Text.pick(item.label,lang()),row,false)
+				if asked.get_combined_minimum_size().x>QUESTION: # a long question wraps beside its box instead of widening the page
+					asked.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+					asked.custom_minimum_size.x=QUESTION
 				var box:=LineEdit.new()
 				box.name="item_"+str(item.id)
 				box.custom_minimum_size=Vector2(140,TARGET)
@@ -410,18 +414,27 @@ static func facts_table(table: Dictionary, parent: Control) -> void:
 	grid.columns=table.columns.size()
 	grid.add_theme_constant_override("h_separation",18)
 	parent.add_child(grid)
+	var long: Array[Label]=[]
 	for row in [table.columns]+table.rows:
 		for cell in row:
 			var l:=Label.new()
-			l.text=Text.pick(cell,lang())
+			l.text=L.num(cell) if cell is float else Text.pick(cell,lang())
 			grid.add_child(l)
 			var size: int=l.get_theme_font_size("font_size")
-			var most: float=size*(6.0 if row==table.columns else 15.0)
 			if row==table.columns: l.add_theme_font_override("font",UiTheme.heading_font())
 			l.size_flags_vertical=Control.SIZE_SHRINK_END if row==table.columns else Control.SIZE_SHRINK_BEGIN
-			if l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>most:
+			var wide: float=l.get_combined_minimum_size().x
+			if row!=table.columns:
+				if wide>size*15.0: long.append(l)
+			elif wide>size*6.0:
 				l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-				l.custom_minimum_size.x=most
+				l.custom_minimum_size.x=size*6.0
+	# A table that fits with every text on one line stays as it is. In a wider one, the columns with long texts share the page.
+	if grid.get_combined_minimum_size().x<=QUESTION: return
+	for l in long:
+		l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x=l.get_theme_font_size("font_size")*10.0
+		l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 ## Trying a setting before answering: one button for each, and what came of the ones tried, as bars and as text.
 static func show_trial(ctx: Dictionary, trial: Dictionary) -> void:

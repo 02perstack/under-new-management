@@ -11,9 +11,9 @@ func run() -> void:
 	await process_frame
 	game.open_site_setup()
 	await process_frame
-	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var panel: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	var opener: Button=panel.find_child("ScenarioCase",true,false)
-	var editor=opener.get_parent().get_parent()
+	var editor=opener.find_parent("SiteEditor")
 	# the 15-minute absence, on the draft the event timeline editor writes
 	var draft: Dictionary=JSON.parse_string(editor.source.text)
 	draft.workers[0].incident_absences=[[30,45]]
@@ -42,7 +42,7 @@ func run() -> void:
 	unfinished.stations.resize(1)
 	check(Scenario.parse(JSON.stringify(unfinished)).has("error") and Scenario.draft_problem(JSON.stringify(unfinished)).is_empty(),"an unfinished design may be saved and opened")
 	for bad in ["{","[]",'{"version":1}','{"version":1,"site":{"width":12,"height":10,"receiving":[0,5],"mask":["."]}}']: check(not Scenario.draft_problem(bad).is_empty(),"refused: "+bad)
-	var save: Button=panel.find_children("*","Button",true,false).filter(func(button): return button.text=="Save scenario JSON…")[0]
+	var save: Button=panel.find_children("*","Button",true,false).filter(func(button): return button.text=="Save the plan…")[0]
 	editor.write_draft(unfinished)
 	save.pressed.emit()
 	var files: Array=panel.find_children("*","FileDialog",true,false)

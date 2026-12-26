@@ -6,6 +6,7 @@
 
 | You can | How |
 | --- | --- |
+| Take a small first task | [Good first issues](https://github.com/02perstack/under-new-management/labels/good%20first%20issue). Some need no code, such as trying the game in Firefox |
 | Say what confused you or broke | [Report a bug](https://github.com/02perstack/under-new-management/issues/new/choose). The [playtest questions](Training/Playtest-feedback.md) help |
 | Say how the work is really done | If you do one of the jobs in the game, tell us what is wrong. Open an issue and name the screen or lesson |
 | Review a lesson | Read the [review policy](docs/REVIEW_POLICY.md), then open an issue that says what you are qualified to check |

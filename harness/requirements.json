@@ -22205,10 +22205,10 @@
   },
   {
     "id": "ACC-3762",
-    "description": "#62 (V14): the planner shows the plan first and its tools in four named groups",
+    "description": "#62 (V14): the planner shows the plan first and its tools in seven named groups beside it",
     "release": "v1",
     "owner": "Interface",
-    "acceptance": "Every tile of the starting 12 x 10 plan shows without scrolling at 1440x900 and 960x600, and at 960x600 in Spanish; the groups Building and floor, Equipment and routes, Work and crew, and Scenario and checks follow below it; Tab goes from the plan to the first tool.",
+    "acceptance": "Every tile of the starting 12 x 10 plan shows without scrolling at 1440x900 and 960x600, and at 960x600 in Spanish; the groups Floor, Walls, Machines, People, Areas, Doors, and Work and checks stand in view to its left and their tools to its right; Tab goes from the plan to the first tool of the open group.",
     "status": "implemented",
     "sources": [
       "game/planner/site_editor.gd"
@@ -30939,7 +30939,7 @@
       "tests/simple_mode_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The Build bar stays whole."
+    "next_action": "None."
   },
   {
     "id": "ACC-5815",
@@ -31140,5 +31140,1080 @@
     ],
     "dependencies": [],
     "next_action": "Finish the machine pictures, measure the browser version and choose when it is switched on."
+  },
+  {
+    "id": "ACC-5825",
+    "description": "Lean Start is about cash: its best paid offer needs nearly all of it and pays late, and every offer says what it does to the cash (G-153)",
+    "acceptance": "casual_progress_tests.gd: the offer cards show the material cost, the cash left and the payment time; accepting the default offer three times in a row stops for want of cash; the big order is offered once.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5826",
+    "description": "Plastics Moulding and High-Assurance Assembly open with a decision, and doing nothing misses their commitment (G-165). That the builder may not test is a rule of the game; no quality engineer has reviewed it",
+    "acceptance": "industry_campaign_tests.gd: Run asks before the clock starts, an answer is given once and paid, only one answer of each district keeps every promise, and a save with an unknown answer is refused.",
+    "release": "v1",
+    "owner": "Industry Circuit",
+    "status": "implemented",
+    "sources": [
+      "game/sim/industry_campaign.gd",
+      "game/ui/casual_mode.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer should read the rule about who may test."
+  },
+  {
+    "id": "ACC-5827",
+    "description": "The food, moulding and test shops show machines of their own, and the line clearance of Packaging Changeover decides which order to take (G-157)",
+    "acceptance": "floor_art_tests.gd: each of these machines has a picture other than the saw. casual_progress_tests.gd: the challenge says when the filling line stops; the order that prepares during the stop is on time and the one that needs the line is late.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/render/machine_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/floor_art_tests.gd",
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5828",
+    "description": "The short modes can be told apart by the floor: seeded and daily challenges and each circuit district have their own floor colour (G-163). Layouts stay, because rankings compare them",
+    "acceptance": "seeded_challenge_tests.gd: a challenge has another floor colour than Casual and than the next seed. industry_campaign_tests.gd: the three districts have three floor colours.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/sim/seeded_challenge.gd",
+      "game/sim/industry_campaign.gd"
+    ],
+    "tests": [
+      "tests/seeded_challenge_tests.gd",
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5829",
+    "description": "#1446: in the simple guided mode the Build bar has only the machines that the open orders, the planned product and the next chapter need, and the catalogue, which has everything. Drawing rooms and blueprints wait for the full interface, and the Menu entry says that it leads there",
+    "acceptance": "simple_mode_tests.gd: the Menu has 12 entries of 21 and one is called Full interface; the bar has at most five buttons, each for a step an open order needs, and none overlap; an order with another step brings its button; the full interface has the whole bar; the factory is unchanged.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/simple_mode.gd",
+      "game/ui/floor_hud.gd"
+    ],
+    "tests": [
+      "tests/simple_mode_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5830",
+    "description": "#544 criterion 4: a player can keep trust with the people next door. What they have noticed in five days is read from the records; the player can warn them before a loud night or open the doors for an afternoon; their opinion lowers or raises the cost of a hire (draft, fictional balance)",
+    "acceptance": "neighbours_tests.gd: surprise night loads, a broken public word and an open incident count against the workshop, facts told, quiet nights and an open afternoon count for it; one warning covers one night; a hire costs $360, $480 or $600 and the page says why; the record is saved and a damaged one refused; Spanish.",
+    "release": "v1",
+    "owner": "People and safety",
+    "status": "implemented",
+    "sources": [
+      "game/sim/neighbours.gd",
+      "game/sim/people.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/ui/people_surface.gd"
+    ],
+    "tests": [
+      "tests/neighbours_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody who does this work has reviewed it."
+  },
+  {
+    "id": "ACC-5831",
+    "description": "#545 criterion 2: on a touch screen a tap acts when the finger is lifted, one finger moves the floor, and two fingers move and zoom it",
+    "acceptance": "touch_tests.gd: a tap selects a machine or places one; a drag and a pinch do neither; a pinch zooms around the spot between the fingers.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd"
+    ],
+    "tests": [
+      "tests/touch_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Simulated input only. A person has to try it on a real touch screen before the game claims it."
+  },
+  {
+    "id": "ACC-5832",
+    "description": "#545 criterion 3: the browser edition asks the network for nothing once it has started",
+    "acceptance": "harness/web_smoke.py: with the connection switched off, Sandbox practice starts, runs, is saved and exported, and no request leaves the page.",
+    "release": "v1",
+    "owner": "Browser edition",
+    "status": "implemented",
+    "sources": [
+      "harness/web_smoke.py"
+    ],
+    "tests": [
+      "harness/tests/test_web_smoke.py"
+    ],
+    "dependencies": [],
+    "next_action": "The page itself needs a connection to open."
+  },
+  {
+    "id": "ACC-5833",
+    "description": "#1004 criterion 3: a check reads the source and fails when a text on a page, a button or the status line has no Spanish entry",
+    "acceptance": "test_spanish_complete.py: no shown text in game/ is without Spanish, and the scan finds a missing one in a sample.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/ui/learning_es.gd"
+    ],
+    "tests": [
+      "harness/tests/test_spanish_complete.py"
+    ],
+    "dependencies": [],
+    "next_action": "Composed texts are covered by localization_coverage_tests.gd. No native speaker has reviewed the Spanish."
+  },
+  {
+    "id": "ACC-5834",
+    "description": "#152: browser editions served from two addresses share nothing in one browser, so each client organisation gets its own",
+    "acceptance": "harness/web_smoke.py: after a session at the first address, the same browser opens the second and finds none of its data.",
+    "release": "v1",
+    "owner": "Browser edition",
+    "status": "implemented",
+    "sources": [
+      "docs/SELF_HOSTING.md",
+      "harness/web_smoke.py"
+    ],
+    "tests": [
+      "harness/tests/test_web_smoke.py"
+    ],
+    "dependencies": [],
+    "next_action": "Two ports on this computer stand for two organisations. No provider has deployed it yet."
+  },
+  {
+    "id": "ACC-5835",
+    "description": "#540: role days can be played as a career of four jobs in one company: a day that shows judgement opens the next job, a sideways job is a choice, and the player prepares a successor",
+    "acceptance": "tests/career_tests.gd walks from operator to plant manager through the pages, in English and Spanish, and starts again.",
+    "release": "v1",
+    "owner": "Role days",
+    "status": "implemented",
+    "sources": [
+      "game/sim/career.gd",
+      "game/ui/career_ui.gd",
+      "Training/roles/career.json"
+    ],
+    "tests": [
+      "tests/career_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Four levels of the 42 jobs are linked. Whether it teaches judgement better has not been tried with people."
+  },
+  {
+    "id": "ACC-5836",
+    "description": "#540: what the player did in an earlier job changes how the same choices end in a later one, and the later day can still be won",
+    "acceptance": "tests/career_tests.gd plays every later day after both outcomes of each earlier one: the ends differ, and one set of choices wins after either.",
+    "release": "v1",
+    "owner": "Role days",
+    "status": "implemented",
+    "sources": [
+      "game/sim/career.gd",
+      "game/ui/career_ui.gd",
+      "Training/roles/career.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/career_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Measured for the pairs in TOLD; a new line in career.json needs its own."
+  },
+  {
+    "id": "ACC-5837",
+    "description": "#442: the safety adviser and the safety consultant have a playable day each: follow a signature to the machine, say no more than a measurement shows, test the critical control, win support without authority, hear what nobody reports, and send a medical question on",
+    "acceptance": "harness/role-day-sets.json: every set of choices of both days is played; 4 and 10 of 243 meet every goal, and no option wins whatever else is picked.",
+    "release": "v1",
+    "owner": "Role days",
+    "status": "implemented",
+    "sources": [
+      "Training/roles/role-days.json",
+      "game/sim/role_day.gd"
+    ],
+    "tests": [
+      "tests/role_day_office_tests.gd",
+      "tests/role_day_tests.gd",
+      "harness/tests/test_role_days.py"
+    ],
+    "dependencies": [],
+    "next_action": "Nobody who does the job has checked either day."
+  },
+  {
+    "id": "ACC-5838",
+    "description": "#209: two to six players run one factory, each with their own duties; two who ask for one tile get one machine, one explained refusal and one charge",
+    "acceptance": "tests/coop_session_tests.gd: duties, the same tile from two players, a command sent twice, and requests that are refused without any effect.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Played by tests only; no group of people has tried it."
+  },
+  {
+    "id": "ACC-5839",
+    "description": "#209: starting the clock, the next shift, the expansion, the emergency funding and tomorrow's problem need a second player who agrees; anybody can stop the clock",
+    "acceptance": "tests/coop_session_tests.gd: nobody agrees with themselves, a no closes the question, an answer to an old question does not count.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One yes is enough, also with six players."
+  },
+  {
+    "id": "ACC-5840",
+    "description": "#209: watchers see the factory and can change nothing, and a shared factory reopens with its codes, its story and a stopped clock",
+    "acceptance": "tests/coop_session_tests.gd: the watching code is refused every command; a reopened factory equals the saved one; an unreadable file is left as it is.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The host's computer keeps the only copy."
+  },
+  {
+    "id": "ACC-5841",
+    "description": "#209: the shared factory is served on the player's own network only after they press Start, in English and Spanish, with the class market host's limits",
+    "acceptance": "tests/coop_session_tests.gd plays over a real local connection; no page and no view holds a code.",
+    "release": "v1",
+    "owner": "Shared factory",
+    "status": "implemented",
+    "sources": [
+      "game/sim/coop_session.gd",
+      "game/coop_host.gd",
+      "game/coop_page.gd",
+      "game/ui/shell.gd",
+      "docs/PLAY_TOGETHER.md"
+    ],
+    "tests": [
+      "tests/coop_session_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Plain HTTP. No independent security review."
+  },
+  {
+    "id": "ACC-5842",
+    "description": "#196: a commercial manager sees three kinds of customer with their size, price, haste and payment, aims the sales search at one, and pays for marketing that brings enquiries of that kind with the next shift; the dearer campaign brings less for each dollar and the same group tires of it",
+    "acceptance": "tests/market_plan_tests.gd: a search finds only its group, no group is best in everything, and over 60 companies marketing in turn brings at least a fifth more than to one group.",
+    "release": "v1",
+    "owner": "Commercial",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_plan.gd",
+      "game/sim/sales_pipeline.gd",
+      "game/ui/pipeline_page.gd"
+    ],
+    "tests": [
+      "tests/market_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Fictional balance. Nobody who sells for a living has checked it."
+  },
+  {
+    "id": "ACC-5843",
+    "description": "#196: a commercial manager develops one product a customer group asks for; it is new, grows, matures and declines, changes its enquiries and price on the way, and can be renewed once or withdrawn",
+    "acceptance": "tests/market_plan_tests.gd: all phases, the product's own route and material in its orders, one renewal, an accepted order after the product is withdrawn, and damaged saves refused.",
+    "release": "v1",
+    "owner": "Commercial",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_plan.gd",
+      "game/sim/sales_pipeline.gd",
+      "game/ui/pipeline_page.gd"
+    ],
+    "tests": [
+      "tests/market_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Fictional balance. Nobody who sells for a living has checked it."
+  },
+  {
+    "id": "ACC-5844",
+    "description": "The sales pipeline page, the goodbye and the room works dialog take a parent, the model and the callbacks they use, not the main scene (#80)",
+    "acceptance": "tests/panel_callbacks_tests.gd opens all three without the main scene; a page left open from an older game changes nothing.",
+    "release": "v1",
+    "owner": "UI",
+    "status": "implemented",
+    "sources": [
+      "game/ui/pipeline_page.gd",
+      "game/ui/farewell.gd",
+      "game/ui/room_works_ui.gd"
+    ],
+    "tests": [
+      "tests/panel_callbacks_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Go on with the next panels that take the main scene."
+  },
+  {
+    "id": "ACC-5845",
+    "description": "A market year is four quarters: each opens with one event that hits every firm and three answers, and ends with one question about its own figures (G-175)",
+    "acceptance": "market_year_tests.gd events(), answers(), ends(), lessons(): no event comes twice within four quarters for any class number; rush, slack, cutter, steel and strike change demand, prices, supplier terms and deliveries for every firm; each answer changes only its own price, supplier, stock, machine or customer market; an answer that cannot be paid or done is refused and changes nothing; the quarter closes with its result and the steel price goes back when the year ends; the question fits the figures.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/sim/market_season.gd",
+      "game/sim/market.gd",
+      "game/sim/market_rivals.gd",
+      "game/sim/market_round.gd",
+      "game/sim/market_session.gd"
+    ],
+    "tests": [
+      "tests/market_year_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Sizes of the events were set by playing each answer from the same opening; no player has tried them yet."
+  },
+  {
+    "id": "ACC-5846",
+    "description": "The market opens on four faces with prices, a share bar and a cash line; tables and the class number stand on pages of their own (G-170)",
+    "acceptance": "market_year_tests.gd screen(): the Play door's page shows four faces, one event and three answers and no form; it asks for an answer first; the keyboard alone takes one and plays; a stopped quarter is saved and goes on after a restart; the result shows a share bar, a cash line and a question whose answer comes on request; the table and the class number are one press away and Back returns; every event fits in English and Spanish at two text sizes.",
+    "release": "v1",
+    "owner": "Market",
+    "status": "implemented",
+    "sources": [
+      "game/ui/market_year.gd",
+      "game/ui/market_panel.gd",
+      "game/ui/page_chart.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/market_year_tests.gd",
+      "tests/market_screen_tests.gd",
+      "tests/title_doors_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person has not tried the page with a screen reader."
+  },
+  {
+    "id": "ACC-5847",
+    "description": "The site designer draws the plan as the floor the game plays on, with its machines, people, walls, areas, entry and exit, and every tile stays a button (T-110).",
+    "acceptance": "Every tile button lies on its drawn diamond at three floor sizes; a click on a machine's picture picks it; a drag moves it in one undo step and is refused on occupied tiles, the entry and the exit; the entry is drawn where it is set; an unfinished plan is drawn without its faults.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_plan.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check of the designer with people who have not seen it."
+  },
+  {
+    "id": "ACC-5848",
+    "description": "Seven groups beside the plan replace the designer's rows of buttons, and what is picked can be turned, moved, removed and changed there with the mouse or the keyboard (T-111).",
+    "acceptance": "Each group opens its own tools in view beside the plan at 1440x900 and 960x600 in English and Spanish; Tab goes from the plan to the open group; Turn, Move and Remove work without a mouse and keep the focus; people can be added and their skills and pay changed; a drag paints walls, floor and areas as one undo step.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_plan.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd",
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check of the designer with people who have not seen it."
+  },
+  {
+    "id": "ACC-5849",
+    "description": "The site designer can test a layout: it plays the simulated shift on the plan and reports orders on time, the minute the last order is out, steps walked and what the machines cost (#1417).",
+    "acceptance": "Two layouts of one plan give different steps; the same plan gives the same result twice; the test ends when the last order is out; the finding names a tile on the floor; a plan that cannot start says why and nothing plays.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5850",
+    "description": "A tested layout is compared with the version tested before it, and the player keeps building or goes back to it (#1417).",
+    "acceptance": "Each measure shows the change and whether it is better; going back restores the earlier plan as one step that can be undone; the replay can be skipped, and shows at once when movement is off; one floor layer shows at a time.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5851",
+    "description": "The site designer keeps the player's plan, also after it was tried on the floor (#1417).",
+    "acceptance": "Closing and opening the designer shows the last plan; after Try it now the menu and the report offer Back to my plan; opening another plan or a new one can be undone.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5852",
+    "description": "The site designer offers the machines as a row of pictures with their minutes and price, and shows where the held machine fits (#1417).",
+    "acceptance": "Every machine of the first three steps has a card; pressing or dragging a card places that machine with its catalogue size and minutes; the preview says why a tile is refused; R turns it before and after it is placed.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/planner/site_plan.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd",
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5853",
+    "description": "The site designer copies machines, answers to keys and marks mistakes where they are (#1417).",
+    "acceptance": "C copies, Delete removes and Ctrl+Z undoes what is picked, never while a text field has the keyboard; a machine nobody can work is marked on the plan, and one press teaches somebody.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/planner/site_plan.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5854",
+    "description": "The site designer has three optional challenges with a fixed hall, crew and orders, and keeps the player's own best time, steps and cost for each (#1417).",
+    "acceptance": "No starting floor reaches its own goal; each goal is reached by known layouts with different machines; changing orders, crew, hall, shop rules or a machine's own minutes does not count; a record changes only when it is beaten.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_challenges.gd",
+      "game/planner/layout_start_dialog.gd"
+    ],
+    "tests": [
+      "tests/layout_challenge_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check of whether the challenges are too easy or too hard."
+  },
+  {
+    "id": "ACC-5855",
+    "description": "A new plan starts from a small workshop, a fabrication workshop, an empty hall or a challenge (#1417).",
+    "acceptance": "Each choice opens its floor in the designer, can be undone, and an empty hall is kept as an unfinished plan.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_challenges.gd",
+      "game/planner/layout_start_dialog.gd"
+    ],
+    "tests": [
+      "tests/layout_challenge_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5864",
+    "description": "Every floor panel has the same frame whatever its material: close at the top right corner, Back at the bottom left, and the report's main action at the bottom right.",
+    "acceptance": "Eight panels at three window sizes: the close button is fully on the screen at the corner and a click closes the panel; Back is at the bottom left; the report's main action stands on the line of Back at the right; closing forgets the pages behind it.",
+    "release": "v1",
+    "owner": "UI and accessibility",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/panel_frame_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Separate windows (dialogs) keep the frame of the operating system."
+  },
+  {
+    "id": "ACC-5865",
+    "description": "Names of zones, walls, areas, machines, materials and operations are Spanish inside the longer lines of the Spanish game, and a person keeps the name they have.",
+    "acceptance": "Each of these names has Spanish of its own, the badge on a stacked tile names the machine in Spanish, and a tile of the traffic study is described without English words.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native reader still has to check the Spanish."
+  },
+  {
+    "id": "ACC-5861",
+    "description": "Every release comes with a parts list (SPDX) of its third-party material, bound to the packages by their hashes, and known security warnings are checked before a release.",
+    "acceptance": "The list names every bundled font with its real hash, every part Godot names in its copyright file, and the tools that are not shipped; the packages carry the same hashes as in the manifest; unknown versions say NOASSERTION.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/sbom.py",
+      "harness/release.py",
+      "docs/MAINTENANCE.md"
+    ],
+    "tests": [
+      "harness/tests/test_sbom.py",
+      "harness/tests/test_integrator_scripts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Repeat the check of known security warnings before the first release."
+  },
+  {
+    "id": "ACC-5862",
+    "description": "A provider makes one browser edition per client organisation with one command; learners see that name and logo without any step of their own.",
+    "acceptance": "Each organisation gets a full copy whose page differs only in the brand; a folder is never overwritten; a wrong file is refused before copying; the game shows the page's brand, prefers one installed by hand and ignores a damaged one.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/provider_web.py",
+      "game/ui/brand_pack.gd",
+      "game/web/page.html",
+      "docs/SELF_HOSTING.md"
+    ],
+    "tests": [
+      "harness/tests/test_provider_web.py",
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A training provider should try it on a real web server."
+  },
+  {
+    "id": "ACC-5860",
+    "description": "Whole hours are shown without empty minutes, and the Casual order window names its challenge.",
+    "acceptance": "45, 60, 65 and 120 minutes read 45m, 1h, 1h 5m and 2h; the window title names First Workshop and Lean Start, also in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd",
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5856",
+    "description": "Lesson OP3 teaches shift handover: what gets lost, which handovers are risky, what a log line needs and how to check that it was understood.",
+    "acceptance": "The published shares left after five handovers are reproduced; exactly the plans that fit the sheet's 15 minutes and see both dangers pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op3-shift-handover.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5857",
+    "description": "Lesson OP4 teaches calling for help: when the line stops, how long people wait, how to read a week of calls and who is called when.",
+    "acceptance": "The published waits of 1, 4, 9 and 19 and the example of 1333 are reproduced; every time, wait and ladder limit follows from the sheet; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op4-andon-escalation.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5858",
+    "description": "Lesson OP1 teaches daily meetings that pass problems on: how long a problem travels, what goes up, how to read the record and how to run ten minutes in which the team speaks.",
+    "acceptance": "The published shares of the Veterans Affairs pilot are reproduced; every time and cost follows from the sheet; exactly the agendas that fit ten minutes and let the team speak pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op1-daily-meetings.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5859",
+    "description": "Lesson OP2 teaches a daily board for safety, quality, delivery, cost and people: which figures belong there, how to tell the usual up and down from a change, and how to build a board that leads to action.",
+    "acceptance": "Every figure follows from the sheet; the published signals (outside three steps, eight days on one side) are applied to each row; exactly the boards that fit eight minutes, are fresh and are written by the team pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op2-daily-board.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5866",
+    "description": "Lesson OP5 teaches a board that shows where every job is: what an old board costs, what belongs on a card, how to find stuck and half-finished jobs, and how to design a board that stays right.",
+    "acceptance": "Every figure follows from the sheet and the published example is reproduced; each card is read by the rules on the page; exactly the boards that fit, need no colour, can be read from afar and stay fresh pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op5-job-status-boards.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5867",
+    "description": "Lesson OP6 teaches agendas and action lists: what needs a meeting, what makes an action usable, how much is closed on time, and what to do with an action that is moved again and again.",
+    "acceptance": "The published figures are reproduced; the shares and ages are worked out again from the list on the page; exactly the six agendas that fit the time and put the urgent points first pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op6-agendas-and-actions.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5868",
+    "description": "Lesson OP7 teaches a short huddle about one problem: say it as a gap from normal, hold back what may be faulty, choose between a fix, a huddle and a longer method, give out three jobs and check whether the change was the reason.",
+    "acceptance": "The gap and the held goods are worked out again from the checks on the page; exactly the plans with one able person for each job pass; danger and problems that keep coming back need the longer method; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op7-problem-huddles.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher, a safety expert and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5869",
+    "description": "MA15 Root cause analysis is a draft method module: count a failure that repeats, test each why against evidence, strike out causes on a fishbone, choose remedies for the cause and for what let it arise, and wait long enough.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma15-root-cause-analysis.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance or quality teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5870",
+    "description": "PE6 Skills matrix is a draft method module: levels from what somebody has shown, tasks that hang on one person, how often nobody is there, a training plan with limited hours, and what may hang on the wall.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own matrix; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe6-skills-matrix.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A teacher of people management, a data protection expert and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5871",
+    "description": "QU13 Non-conformance and corrective action is a draft method module: the cost of each way to deal with faulty goods, who has to agree, what kind of action was taken, a plan that protects the customer today and removes the cause, and when a case may be closed.",
+    "acceptance": "Every cost, every decision to close and every right plan is worked out again in the test from the lesson's own figures; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu13-nonconformance-and-capa.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer, a safety professional and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5872",
+    "description": "FI2 Standard costing and variances is a draft method module: a fair standard, the budget for what was really made, price and quantity for material and labour, where a variance arose, which ones to chase, and no stock built for the report.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi2-standard-costing-and-variances.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An accounting teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5873",
+    "description": "MA18 Work planning and scheduling is a draft method module: wrench time and backlog, what a job needs before it gets a date, learning from actual hours, a week with room for urgent work, and why full schedule compliance can mislead.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma18-work-planning-and-scheduling.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance planner and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5874",
+    "description": "PE10 Rosters and overtime is a draft method module: people needed for a post around the clock, overtime against one more person, judging shift patterns, a week's roster under several rules, and overtime that has become normal.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe10-rosters-and-overtime.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A specialist in occupational health, one in employment law and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5883",
+    "description": "The Casual case list, the improvement projects, buttons, menus and finance and people screens that still came up in English are in Spanish.",
+    "acceptance": "localization_coverage_tests.gd cases_and_projects(): every case text, every project field and choice, and the sample lines in WAS_ENGLISH are in Spanish; message_templates_tests.gd: every message template reads back with its own values.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd",
+      "game/ui/project_panel.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd",
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish speaker must read the new texts."
+  },
+  {
+    "id": "ACC-5884",
+    "description": "Messages of the factory that still came up in English are in Spanish: orders, deliveries, stock, machines, quality, handovers, budgets and the learner record.",
+    "acceptance": "localization_coverage_tests.gd WAS_ENGLISH shows real lines in Spanish; message_templates_tests.gd: every message template has Spanish with the same values, and its line reads back through it.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd",
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish speaker must read the new texts."
+  },
+  {
+    "id": "ACC-5885",
+    "description": "The designer of your own factory is in Spanish: fields, buttons, equipment templates, checks and its messages. Errors in a machine catalogue file stay in English, for the person who writes the file.",
+    "acceptance": "localization_coverage_tests.gd WAS_ENGLISH shows designer texts in Spanish; message_templates_tests.gd checks its composed messages.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd",
+      "tests/message_templates_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native Spanish speaker must read the new texts."
+  },
+  {
+    "id": "ACC-5875",
+    "description": "LE6 A3 problem solving is a draft method module: today's figure and the gap from raw orders, the first box of a page that does not follow, countermeasures compared on effect, cost and risk, whether a plan was done or also helped, and coaching the writer with a question.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le6-a3-problem-solving.json"
+    ],
+    "tests": [
+      "tests/improvement_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who coaches problem solving at work and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5876",
+    "description": "LE8 DMAIC is a draft method module: sorting a team's notes into the five steps, checking the count before trusting it, faults per million and the sigma level with and without the customary 1.5, like compared with like, a trial judged against ordinary variation, and a control plan.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le8-dmaic.json"
+    ],
+    "tests": [
+      "tests/improvement_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer with statistics and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5877",
+    "description": "DA14 data quality and KPI design is a draft method module: a green figure that turns red once the log is clean, one word worked out under two definitions, how eight goals were really met and which second figure shows it, and a small set of figures judged on result, collecting time and shortcuts.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da14-kpi-design.json"
+    ],
+    "tests": [
+      "tests/data_and_culture_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who designs figures for an operation and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5878",
+    "description": "SA13 safety culture and just culture is a draft method module: reports per hour worked against a poster's claim, eight events judged by the same questions and not by the damage, falling and rising reports read with other witnesses, a half-year plan for more reports, and the first words after a mistake.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa13-just-culture.json"
+    ],
+    "tests": [
+      "tests/data_and_culture_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety specialist, one in employment law and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5879",
+    "description": "QU4 process FMEA is a draft method module: failure, effect, cause and control told apart, three scores from counts and tested checks, what the product of the scores hides, a plan within a budget that stops grave failures at the cause, and new scores only with proof.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu4-process-fmea.json"
+    ],
+    "tests": [
+      "tests/risk_and_flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5880",
+    "description": "LE25 Little's law and queueing is a draft method module: the law checked against a log and used in three directions, cards on which it does not hold, waits by busy share and shared queue, a plan for a promised lead time, and an answer to a manager who wants everybody busy.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le25-littles-law.json"
+    ],
+    "tests": [
+      "tests/risk_and_flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who plans production or operations research and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5881",
+    "description": "DA16 root cause with data is a draft method module: is and is-not lines that are worth comparing, rates instead of counts, a total that turns round when it is split, seven suspects against three facts, tests that can clear a suspect, and an outbreak traced to one dish.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da16-is-is-not.json"
+    ],
+    "tests": [
+      "tests/risk_and_flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer with statistics, one in public health for the follow-up case, and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5882",
+    "description": "#62: with the largest text the rows of machine buttons in Build do not cover each other, the field guide's words are as large as its buttons, and the Products window stays on the screen in Spanish",
+    "acceptance": "floor_readability_tests.gd: at 960x600 with the largest text, Build opened for the first time on a stopped shift shows its machine buttons, and none intersects another; every label of the open field guide is at least as large as its buttons; the open Products window lies inside the view in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/field_guide.gd",
+      "game/ui/glossary.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
   }
 ]

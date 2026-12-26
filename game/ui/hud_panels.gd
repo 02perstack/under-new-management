@@ -101,7 +101,7 @@ func make_people_panel() -> void:
 	var hire_label=func():
 		if not main.model.s.has("business"): return L.t("Recruiting is available in a business campaign")
 		if main.model.shift_ended(): return L.t("Recruiting opens when the next shift starts")
-		return L.f("Compare candidates and hire · %s + %s/hr",[L.money(People.HIRE_COST),L.money(36)])
+		return L.f("Compare candidates and hire · %s + %s/hr",[L.money(People.hire_cost(main.model)),L.money(36)])
 	hire_button.text=hire_label.call()
 	main.money_labels.append([hire_button,hire_label])
 	hire_button.pressed.connect(func(): main.people_surface.show_hiring())
@@ -583,7 +583,7 @@ func open_customer_bids() -> void:
 		main.refuse("Customer bids are available in campaign businesses.")
 		return
 	if main.model.s.business.has("booked_bid"):
-		main.set_status(str(main.model.s.business.booked_bid.name)+" is already booked for next shift.")
+		main.set_status("%s is already booked for next shift." % main.model.s.business.booked_bid.name)
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Customer bids"
@@ -905,7 +905,7 @@ func refresh_station_details() -> void:
 		var issue: String=machine_issue(main.selected_station)
 		var activity: String=main.model.station_activity(main.selected_station)
 		var safety_hold: Dictionary=main.model.active_safety_hold(st)
-		if st.has("max_workpiece"): main.inspector.tooltip_text=L.show("Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm])
+		if st.has("max_workpiece"): main.inspector.tooltip_text=L.f("Workpiece limit · %d kg · %d cm",[st.max_workpiece.kg,st.max_workpiece.cm])
 		else: main.inspector.tooltip_text=""
 		main.station_safety_button.visible=in_drawer and not safety_hold.is_empty()
 		main.handover_button.visible=in_drawer and safety_hold.is_empty() and not main.model.cover_for(main.selected_station).has("refusal")

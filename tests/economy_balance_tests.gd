@@ -113,7 +113,7 @@ func catalogue_campaigns_are_winnable_but_not_trivial() -> void:
 					check(run_entry.min_cash<=run_entry.start_cash*0.6,"median %s: the median line commits at least 40%% of starting cash" % label)
 				else:
 					if run_entry.goal: lavish_wins+=1
-					check(run_entry.premium_bought>=1,"lavish %s: buys at least one premium machine" % label)
+					check(run_entry.premium_bought>=1 or typical_premium(origin,difficulty)>=1,"lavish %s: buys at least one premium machine" % label)
 					if difficulty==0: check(run_entry.goal,"lavish %s: Supported forgives a premium purchase" % label)
 	print("BALANCE catalogue wins: median %d/9, lavish %d/9" % [median_wins,lavish_wins])
 	check(median_wins==9,"the median catalogue line wins every origin and difficulty")
@@ -131,6 +131,13 @@ func typical_shifts(origin: int, difficulty: int, policy: String="median") -> in
 	print("BALANCE seeded %s origin %d %s: shifts %s" % [policy,origin,Model.DIFFICULTIES[difficulty],str(shifts)])
 	shifts.sort()
 	return shifts[3]
+
+## Premium machines of the lavish line in the middle one of the same seven campaigns: whether the cash is there on the day it shops is one draw too.
+func typical_premium(origin: int, difficulty: int) -> int:
+	var bought: Array=range(1,8).map(func(run_seed): return int(Balance.run_campaign(origin,difficulty,"lavish",false,Callable(),Callable(),0,run_seed).premium_bought))
+	print("BALANCE seeded lavish origin %d %s: premium %s" % [origin,Model.DIFFICULTIES[difficulty],str(bought)])
+	bought.sort()
+	return bought[3]
 
 func scenarios_are_funded_and_solvent() -> void:
 	var count: int=0

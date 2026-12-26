@@ -160,8 +160,8 @@ func traffic() -> void:
 	fresh()
 	var before: String=JSON.stringify(game.model.s)
 	game.operations_desk.show_traffic()
-	press("Run the study for the next 1h 0m")
-	check(page().contains("1h 0m studied") and page().contains("exposure minute"),"the study reports the next hour")
+	press("Run the study for the next 1h")
+	check(page().contains("1h studied") and page().contains("exposure minute"),"the study reports the next hour")
 	check(JSON.stringify(game.model.s)==before,"the study runs on a copy")
 
 ## #1279-#1281: the control plan, cost of quality and process audit by their links.
@@ -294,7 +294,7 @@ func maintenance() -> void:
 	game.report_panel.hide()
 	game.report_panel.show()
 	check(answer().is_empty(),"an answer does not come back when the page is opened again")
-	press("Compare reactive, planned and operator care over 1h 0m")
+	press("Compare reactive, planned and operator care over 1h")
 	check(page().contains("COMPARISON") and page().contains("planned:") and page().contains("breakdown:"),"planned and breakdown compared on the same orders")
 	game.selected_station=0
 	game.operations_desk.show_maintenance()
@@ -391,7 +391,7 @@ func circuits() -> void:
 func continuity() -> void:
 	fresh()
 	game.operations_desk.show_continuity()
-	press("Compare the three responses over 1h 0m")
+	press("Compare the three responses over 1h")
 	for name in ["Manual fallback","Shift the work","Controlled shutdown"]:
 		check(page().contains(name+":"),"the comparison lists %s" % name)
 	press("Schedule it now")
@@ -482,7 +482,7 @@ func fleet_traffic() -> void:
 	var study: Dictionary=Traffic.vehicle_exposure(game.model,game.operations_desk.COMPARE_MINUTES)
 	var warnings: Array=Traffic.crossing_warnings(game.model,study)
 	game.operations_desk.show_traffic()
-	press("Run the study for the next 1h 0m")
+	press("Run the study for the next 1h")
 	check(page().contains("%d exposure minute(s)" % int(study.exposure_minutes)),"the page reports the planner's exposure")
 	for warning in warnings.slice(0,6): check(page().contains(warning.text),"the page lists the crossing warning: "+warning.text)
 	if warnings.is_empty(): check(page().contains("No congested crossings"),"no warnings is said in words")

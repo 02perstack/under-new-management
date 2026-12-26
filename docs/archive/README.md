@@ -9,6 +9,7 @@
 | [release-status-2026-12-16.md](release-status-2026-12-16.md) | Dated status notes from the release checklist |
 | [limitations-rechecks-2026-12.md](limitations-rechecks-2026-12.md) | Who re-checked which limitation, and how |
 | [floor-repaint-2026-12-21.md](floor-repaint-2026-12-21.md) | Full measurements behind the frozen-floor report |
+| [playtest-audit-2026-12-19.md](playtest-audit-2026-12-19.md), [triage-2026-12-19.md](triage-2026-12-19.md) | A playtest and a sorting of all open issues on 19 December 2026 |
 | [RELEASE_NOTES_BUILDS10-17.md](RELEASE_NOTES_BUILDS10-17.md) | Notes for earlier builds |
 
 The other files are older backlogs, handover notes and checklists.

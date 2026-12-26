@@ -20,10 +20,9 @@ const L=preload("res://game/ui/localization.gd")
 static func build() -> VBoxContainer:
 	var content=VBoxContainer.new()
 	var heading=Label.new()
-	heading.add_theme_font_size_override("font_size",22)
+	heading.theme_type_variation="HeadingLabel"
 	content.add_child(heading)
 	var instructions=Label.new()
-	instructions.add_theme_font_size_override("font_size",17)
 	instructions.custom_minimum_size=Vector2(650,125)
 	instructions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(instructions)

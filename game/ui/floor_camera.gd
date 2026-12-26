@@ -191,7 +191,54 @@ func floor_point(point: Vector2) -> Vector2:
 	return main.wall_view.from_view(cell) if main.wall_view.turn!=0 else cell
 
 
+## #545: two fingers move and zoom the floor. One finger works as the mouse does, but its press waits until it is lifted,
+## because it may become a drag of the floor or the first finger of a pinch.
+var fingers: Dictionary={}
+var pinched: bool=false
+var tap: InputEventMouseButton=null
+
+func follow_fingers(event) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed: fingers[event.index]=event.position
+		else: fingers.erase(event.index)
+		if fingers.size()>1 and not pinched:
+			pinched=true
+			tap=null
+			pan_press=Vector2.INF
+			panning=false
+			if area_start!=NO_CELL: finish_area()
+		elif fingers.is_empty(): pinched=false
+		return
+	if not fingers.has(event.index): return
+	var before: Array=fingers.values()
+	fingers[event.index]=event.position
+	if before.size()!=2: return
+	var after: Array=fingers.values()
+	main.pan+=(after[0]+after[1]-before[0]-before[1])*0.5
+	zoom_camera(main.zoom*(after[0].distance_to(after[1])/maxf(before[0].distance_to(before[1]),1.0)-1.0),(after[0]+after[1])*0.5)
+
+## True when the event is a finger's and nothing is left to do with it.
+func finger_mouse(event) -> bool:
+	if not event is InputEventMouse or event.device!=InputEvent.DEVICE_ID_EMULATION: return false
+	if pinched and not (event is InputEventMouseButton and not event.pressed): return true
+	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT or main.placement_tool.drawable(): return false
+	if event.pressed:
+		tap=event
+		pan_press=event.position
+		return true
+	var press: InputEventMouseButton=tap if not panning else null
+	tap=null
+	if press!=null:
+		press=press.duplicate()
+		press.device=0
+		_gui_input(press)
+	return false
+
 func _gui_input(event) -> void:
+	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		follow_fingers(event)
+		return
+	if finger_mouse(event): return
 	if event is InputEventMouseMotion:
 		if area_start!=NO_CELL: drag_area(from_screen(event.position))
 		var held_left: bool=event.button_mask&MOUSE_BUTTON_MASK_LEFT and pan_press!=Vector2.INF
@@ -381,9 +428,14 @@ func pick_next(cell: Vector2i) -> bool:
 			main.refresh()
 		"worker": main.select_worker(int(chosen.index))
 		"item": main.placement_tool.select_site_item(int(chosen.index))
-	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chosen.label]))
+	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chip_name(chosen)]))
 	main.queue_redraw()
 	return true
+
+
+## A machine without its own name is labelled by its process; a person keeps their name.
+static func chip_name(chosen: Dictionary) -> String:
+	return str(chosen.label) if chosen.kind=="worker" else L.t(str(chosen.label))
 
 
 ## #228: what the badge over a stacked tile says: which object of how many is selected. {} when the
@@ -399,7 +451,7 @@ func stack_chip() -> Dictionary:
 		"worker": current=main.selected_worker
 		"item": current=main.selected_item
 	if current!=int(chosen.index): return {}
-	var words: String=L.f("%d / %d · %s",[pick_index+1,objects.size(),chosen.label])
+	var words: String=L.f("%d / %d · %s",[pick_index+1,objects.size(),chip_name(chosen)])
 	return {"cell":pick_cell,"nth":pick_index,"count":objects.size(),"text":words}
 
 

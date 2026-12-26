@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1602 rows, 1562 marked implemented, 40 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1662 rows, 1622 marked implemented, 40 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -32,7 +32,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 
 ## Partly finished features
 These pass their tests, but a player can use only part of them ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
-- **Role days:** All 40 roles can be played from **Learn → Role days**. Each day is a simplification with a few decisions, not training for the job. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
+- **Role days:** All 42 roles can be played from **Learn → Role days**. Each day is a simplification with a few decisions, not training for the job. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **3D floor, first person and model library** (**Lenses**): a machine larger than its tiles is drawn smaller, buildings outside are scenery, sector decoration is left out, and nobody has reviewed the models' technical accuracy. First person by touch and by controller was tested with simulated input only, not on a real phone or controller. The free 3D view is for looking only.
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Learner record:** finished case files, method modules, role days and dilemmas are listed with their date and result. The answers given in them are not kept there. Lessons finished before this was added are not there.
@@ -44,10 +44,10 @@ Most of these come from automated play on 14 December 2026 ([proposals, section 
 - Difficulty (Supported, Standard, Hard) changes starting cash, the orders needed on time each shift, crew morale thresholds, the credit leaving customers get, how long announced problems last, and what happens when the cash runs out. It does not change breakdowns, order volume or the due dates of regular orders.
 - Shift events become rare after the third or fourth shift for a competent player.
 - Maintenance work orders need someone with the maintenance role, and an ordinary campaign cannot hire one yet. The page says so and does not offer them.
-- Closing the game during a quarter or year in the market loses that round. The market reopens at the end of the last finished one ([#166](https://github.com/02perstack/under-new-management/issues/166)).
+- Closing the game during a quarter or year in the market loses that round. The market reopens at the end of the last finished one, and a quarter keeps the answer you chose ([#166](https://github.com/02perstack/under-new-management/issues/166)).
 - Only scenario shifts can be replayed with a late supplier; Friday Rush keeps no opening, so it offers no different question ([#435](https://github.com/02perstack/under-new-management/issues/435)).
 - Campaign and Market orders delivered after their promise pay 70% of their price ([#1359](https://github.com/02perstack/under-new-management/pull/1359)); other modes still pay in full.
-- Today's challenge and two of the three Industry Circuit districts pass with no input. Whether the First Shift does is not settled.
+- Today's challenge passes with no input. Whether the First Shift does is not settled.
 
 ## Not verified (needs a person)
 - Screen reader, physical controller and touch. V1 claims keyboard and mouse only.
@@ -60,7 +60,8 @@ Most of these come from automated play on 14 December 2026 ([proposals, section 
 ## Scope (owner decisions)
 - Out of V1: procedural generation (the seeded challenge stays), player XP, a separate research tree, voice acting, spatial audio, live ops. Player profiles are deferred to V2.
 - Utility loss affects power only ([#5](https://github.com/02perstack/under-new-management/issues/5#issuecomment-7395878541)).
-- Multiplayer, online saves and rival firms are in scope for the product (#100, #103), but not all of it is assigned to a version.
+- **Playing together** (#209) works in a web browser on your own network, with a plain floor plan and the core of a campaign. No group of players has tried it yet. See [Play together](PLAY_TOGETHER.md).
+- Online play, online saves and rival firms are in scope for the product (#100, #103), but not all of it is assigned to a version.
 - On 15 December 2026 the owner put all open issues in V1. On 16 December screen reader support, languages other than English and Spanish, and later releases moved to V2.
 
 ## Open in the requirement register

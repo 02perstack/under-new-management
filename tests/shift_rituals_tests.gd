@@ -130,7 +130,7 @@ func adjusted_window() -> void:
 	game.people_surface.show_roster()
 	press("Agree an adjusted work window")
 	var state: String=JSON.stringify(model.s)
-	check(page().contains("Asked for, 11:40–12:20") and page().contains("Other time, 13:40–14:20") and page().contains("Mara can still work 3h 0m"),"both times are planned against next shift's work: "+page())
+	check(page().contains("Asked for, 11:40–12:20") and page().contains("Other time, 13:40–14:20") and page().contains("Mara can still work 3h"),"both times are planned against next shift's work: "+page())
 	press("Reserve the agreed time")
 	check(page().contains("Both people must agree first.") and JSON.stringify(model.s)==state,"nobody asked, nothing reserved")
 	press("Mara: not asked yet")

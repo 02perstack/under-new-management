@@ -51,7 +51,7 @@ const BLOCKING_EFFECTS=["dock","wall","leveller"]
 ## Per-site state set aside whole while a site is parked. Limit: a floor system not listed here stays shared and
 ## is not checked by switch(); add its key here (and to the test) when a system binds to stations or workers.
 const FLOOR_KEYS=["stations","workers","site","site_items","site_item_next","site_base","links","shipping",
-	"equipment","five_s","hazards","maintenance","continuity","public_crisis","quality_gates","poka_yoke","outbound","utility_interruption",
+	"equipment","five_s","hazards","maintenance","continuity","public_crisis","neighbours","quality_gates","poka_yoke","outbound","utility_interruption",
 	"safety_incidents","safety_reports","safety_authority","safety_ergonomics","safety_psychosocial","room_works","packaging","item_store_cell","crew_plan","roles",
 	"floor_walks","safety_walk","claim_walk","safety_drills","kaizen_event","inherited","crew_rapport",
 	"huddle","handover","leadership","delegation","process_audit"]
@@ -220,9 +220,9 @@ static func sell_blocker(model, index: int) -> String:
 	var station: Dictionary=model.s.stations[index]
 	if not model.s.get("safety_incidents",[]).is_empty() or station.has("planned_service") or station.busy>=0 or station.has("blocked_job") \
 			or model.station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>model.s.minute:
-		return L.f("%s is still busy or under service.",[model.station_name(station)])
+		return L.f("%s is still busy or under service.",[L.dynamic(model.station_name(station))])
 	for entry in model.routed_tasks():
-		if model.routed_station_index(str(entry.machine))==index: return L.f("%s is still busy or under service.",[model.station_name(station)])
+		if model.routed_station_index(str(entry.machine))==index: return L.f("%s is still busy or under service.",[L.dynamic(model.station_name(station))])
 	return ""
 
 

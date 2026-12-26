@@ -6,6 +6,7 @@ extends "res://tests/test_case.gd"
 ## events and customer memory produced by the real simulation have untranslated parts.
 ## English stays the fallback for anything without a key.
 
+const ProjectPanel=preload("res://game/ui/project_panel.gd")
 const InventorySurface=preload("res://game/ui/inventory_surface.gd")
 const StandardWork=preload("res://game/sim/standard_work.gd")
 const ValueStream=preload("res://game/sim/value_stream.gd")
@@ -21,6 +22,11 @@ const WallView=preload("res://game/ui/wall_view.gd")
 const L=preload("res://game/ui/localization.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const Products=preload("res://game/sim/product_catalog.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
+const Structure=preload("res://game/sim/planner_structure.gd")
+const Areas=preload("res://game/sim/planner_area_templates.gd")
+const FloorCamera=preload("res://game/ui/floor_camera.gd")
+const SiteEditor=preload("res://game/planner/site_editor.gd")
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 
 ## Catalogue fields: shown text keyed by id, code values shown through a keyed word, or not shown.
@@ -43,8 +49,10 @@ func run() -> void:
 	changeover_routing()
 	planner_routing()
 	shipped_names()
+	pieces()
 	composed_lines()
 	event_templates()
+	cases_and_projects()
 	wall_and_fallback()
 	crew_and_customer_text()
 	await spanish_screen()
@@ -206,6 +214,21 @@ func shipped_names() -> void:
 	var names: Array=ConceptIndex.scenarios().keys()
 	for name in names: check(L.has_spanish(name),"no Spanish for the workplace \"%s\"" % name)
 	check(names.size()>40,"the shipped workplaces were read (%d)" % names.size())
+
+## Names that go into a longer sentence need Spanish of their own: a translated pattern leaves them as they are.
+func pieces() -> void:
+	var words: Array=Zones.LABELS.values()+Structure.LABELS.values()+Model.TYPES+Model.MATERIALS
+	for area in Areas.AREAS: words.append(area[0])
+	words.append_array(["Unmarked","both","north","east","south","west","Both ways","lane","lanes","unlimited","Unlimited entries","Moving","Awaiting putaway","cancelled","Machine outage","Handoff outage","Staff absence"])
+	for word in words: check(L.has_spanish(word),"no Spanish for \"%s\", which goes into a sentence" % word)
+	L.select_locale("es")
+	check(FloorCamera.chip_name({"kind":"station","label":"Cutting"})==L.t("Cutting") and L.t("Cutting")!="Cutting","the badge on a stacked tile names the machine in Spanish")
+	check(FloorCamera.chip_name({"kind":"worker","label":"Cutting"})=="Cutting","a person keeps the name they have")
+	var editor=SiteEditor.new()
+	var detail: String=editor.traffic_tile_detail(Vector2i(2,3),{"tiles":{}},{Vector2i(2,3):"storage"})
+	check(detail.contains(L.t("Storage")) and not detail.contains("Storage") and not detail.contains("steps"),"a tile of the traffic study is described in Spanish: %s" % detail)
+	if editor is Node: editor.free()
+	L.select_locale("en")
 
 ## #1004: report lines as the simulation and the desks fill them in; every part of each has Spanish.
 func composed_lines() -> void:
@@ -789,6 +812,42 @@ func live_ui_walk() -> void:
 	L.select_locale("en")
 	game.queue_free()
 	await settle()
+
+## G-222: lines that came up in English, one or two of each kind, with real values. message_templates_tests.gd checks
+## that every message template reads back with its own values.
+const WAS_ENGLISH=["Upgrade equipment","Undo tile","Hand cart","Order value ($)","Provide both workpiece limits, or set both to zero.","Pallet rack",
+	"Order 3 · Panel batch needs a Cutting machine that fits 40 kg and 90 cm.","2 carrier pickups are cancelled. The first available pickup is minute 90.",
+	"Average work in progress: 4.5.","2 of 3 goals met","Kingman G/G/1, ca=1.00 cs=0.50; workers shared across processes, so hours are an upper bound",
+	"Month 2 closed: forecast 40, actual 44 (error +4), 3 unmet carried forward.","Load stability: Pallet stacked to 2.4 m (scenario limit 1.8 m).",
+	"Difference: +1 on time · +0 delivered · +400 cash · -0.5 average WIP","Estimated operating result $+120 · Cash movement $-40",
+	"3 completed attempts of 2 different cases. 1 incomplete attempts are not counted.","Arrival in 12m.","Booked Mara for next shift."]
+
+## G-222: every case of the Casual list and every field of the improvement projects is in Spanish too.
+func cases_and_projects() -> void:
+	L.select_locale("es")
+	for line in WAS_ENGLISH: check(L.dynamic(line)!=line and L.untranslated_parts(line).is_empty(),"in Spanish: %s -> %s" % [line,L.dynamic(line)])
+	for case in preload("res://game/ui/casual_mode.gd").built_in_cases():
+		check(L.untranslated_parts(case[2]).is_empty(),"the Casual case %s is described in Spanish: %s" % [case[0],case[2].left(90)])
+	var model=business()
+	var seen: Array=[]
+	for method in ProjectPanel.NAMES:
+		check(ProjectPanel.start(model,method)=="","a project starts: "+method)
+		var project: Dictionary=model.s[ProjectPanel.R.KEY][-1]
+		check(L.dynamic(str(project.title))!=str(project.title) and L.untranslated_parts(str(project.title)).all(func(part): return part in ["PDCA","DMAIC","A3","8D"]),"project title in Spanish: "+str(project.title))
+		for step in ProjectPanel.R.method(method).STEPS:
+			check(not L.spanish_entry(step).is_empty(),"%s: the step '%s' has a Spanish name" % [method,step])
+			for field in ProjectPanel.fields(project,5):
+				if field[2]=="fixed": continue
+				var words: Array=[field[1]]
+				if field[2]=="choice": words+=field[3].map(func(value): return ("yes" if value else "no") if value is bool else str(value).replace("_"," "))
+				seen.append_array(words)
+				for text in words: check(text in ["ID"] or not L.spanish_entry(text).is_empty() or L.dynamic(text)!=text,"%s, %s: '%s' in Spanish" % [method,step,text])
+			project.steps.append({"step":step,"minute":0,"data":{"metric":"Assembly","hypothesis":"Assembly","evidence":[["E1","Assembly"]]}})
+	check("Metric" in seen and "Leader" in seen and seen.size()>60,"every project showed its fields (%d)" % seen.size())
+	# a button, a field or a list row shows Spanish only when its exact text is in the tables
+	for text in ["Remove order","Machine","Hazard","Receiving capacity","Transfer (min)","0° · south","East →","Payload (kg)"]:
+		check(not L.spanish_entry(text).is_empty(),"the field or button is in Spanish: "+text)
+	L.select_locale("en")
 
 ## E5: every declared event template has Spanish with the same placeholders in order, a logged line
 ## translates through its template (no regex table entry), and crew wellbeing logs only through templates.

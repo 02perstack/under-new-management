@@ -163,7 +163,11 @@ func chosen(level: int) -> Array:
 ## people_surface.gd:show_hiring
 func show_hiring() -> void:
 	begin("HIRING","hiring")
-	var lines: Array=[L.f("HIRING · shift %d · cash %s · one hire costs %s",[shift(),L.money(int(model().s.cash)),L.money(People.HIRE_COST)])]
+	var lines: Array=[L.f("HIRING · shift %d · cash %s · one hire costs %s",[shift(),L.money(int(model().s.cash)),L.money(People.hire_cost(model()))])]
+	var talk: int=People.Neighbours.hire_change(model())
+	if talk!=0:
+		lines.append(L.f("The neighbours are friendly, so a hire costs %s less." if talk<0 else "The neighbours are upset, so a hire costs %s more.",L.money(absi(talk))))
+		link(L.t("The neighbours"),func(): main.operations_desk.crisis.show_neighbours())
 	var counts: Dictionary=qualified_counts()
 	if not refusal.is_empty(): lines.append(L.f("NOT HIRED · %s",L.dynamic(refusal)))
 	refusal=""
