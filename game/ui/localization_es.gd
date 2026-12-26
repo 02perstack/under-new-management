@@ -6736,6 +6736,7 @@ const INVESTIGATION={
 ## Planner: placement preview, overlap selection, copy/paste, starter cells,
 ## catalogue compare and machine drawer tooltips.
 const PLANNER={
+	"Door":"Puerta","Aisle":"Pasillo",
 	"%d affected":"%d afectados",
 	"%d of %d here: %s. Click again or press C for the next, Shift for the previous.":"%d de %d aquí: %s. Vuelve a hacer clic o pulsa C para el siguiente, Mayús para el anterior.",
 	"%d / %d · %s":"%d / %d · %s",

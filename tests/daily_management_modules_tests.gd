@@ -257,7 +257,7 @@ func op6() -> void:
 	var m: Dictionary=p.module
 	# Health department's inspector general, as printed: 65 of 71 settled, and 34 of the 65 (52.3 percent) after the six months.
 	var want: Dictionary=Walk.right(Module.scenario(m,"s2"))
-	check(snappedf(34/65.0*100,0.1)==52.3 and near(want.office,(65-34)/71.0*100,0.05),"OP6 published: 52.3% of the settled ones late, 43.7% of all in time")
+	check(near(34/65.0*100,52.3,0.05) and near(want.office,(65-34)/71.0*100,0.05),"OP6 published: 52.3% of the settled ones late, 43.7% of all in time")
 	# s2: every figure is worked out again from the list on the page.
 	var today: int=50
 	var due: int=0
