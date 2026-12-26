@@ -5,6 +5,7 @@ extends Container
 signal pointed(cell: Vector2i, point: Vector2, phase: String)
 signal played(minute: int)
 
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
@@ -20,6 +21,7 @@ const HALF=Vector2(31,15.5)
 ## Room above the back corner for walls and tall machines, and below the front corner for name plates.
 const HEADROOM=64.0
 const FOOTROOM=26.0
+const NOWHERE=Vector2i(-1,-1)
 const ZONE_TINTS={"storage":Color("e0a63c"),"handoff":Color("4e8fc9"),"aisle":Color("6fae7f")}
 
 var columns: int=1
@@ -44,6 +46,12 @@ var pace: float=0.0
 var layer: String=""
 var walked: Dictionary={}
 var notes: Dictionary={}
+## What a tool is about to place, following the pointer, the keyboard or a dragged card; and why it cannot stand there.
+var ghost: Dictionary={}
+var ghost_kind: String="stations"
+var ghost_cell=NOWHERE
+var ghost_problem: Callable
+var warnings: Array=[]
 var geometry=FloorGeometry.new()
 var walls=WallView.new()
 
@@ -84,7 +92,8 @@ func _notification(what: int) -> void:
 ## Largest size at which the whole plan shows in `room`, within limits that keep a tile easy to hit.
 func fit(room: Vector2) -> void:
 	var whole: Vector2=_get_minimum_size()/zoom
-	var next: float=clampf(minf(room.x/whole.x,room.y/whole.y),0.6,1.15)
+	room-=Vector2(2,2) # a rounded size that is one pixel over brings scroll bars, which make the room smaller still
+	var next: float=clampf(minf(room.x/whole.x,room.y/whole.y),0.6,1.5)
 	if is_equal_approx(next,zoom): return
 	zoom=next
 	update_minimum_size()
@@ -126,6 +135,7 @@ func mouse(tile: Button, event: InputEvent) -> void:
 	var phase: String=""
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT: phase="press" if event.pressed else "release"
 	elif event is InputEventMouseMotion and event.button_mask&MOUSE_BUTTON_MASK_LEFT: phase="drag"
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed: phase="cancel"
 	if phase.is_empty(): return
 	var point: Vector2=tile.position+event.position
 	tile.accept_event()
@@ -228,7 +238,7 @@ func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM) -> void:
 	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 
 func station_name(item: Dictionary) -> String:
-	return str(item.get("name",L.t(Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+	return LayoutTest.shown_name(str(item.get("name",Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
 
 func _draw() -> void:
 	if not s.site.has("mask") or get_child_count()==0: return
@@ -264,6 +274,8 @@ func _draw() -> void:
 	draw_items()
 	walls.draw(self,iso,zoom,edges,true)
 	draw_names()
+	if frames.is_empty(): draw_warnings()
+	draw_ghost()
 
 ## Machines, people, walls and columns from the back to the front.
 func draw_items() -> void:
@@ -316,5 +328,38 @@ func draw_names() -> void:
 		var tile: Button=get_child(index)
 		if tile.has_focus(): diamond(Vector2(index%columns,int(index/float(columns))),Color.TRANSPARENT,Color("1a4bd0"),3.5)
 		elif tile.is_hovered(): diamond(Vector2(index%columns,int(index/float(columns))),Color(1,1,1,0.25),UiTheme.INK)
+
+## A mark on what is wrong, with the words where they are short enough to stand on the plan.
+func draw_warnings() -> void:
+	for row in warnings:
+		var at: Vector2=iso(row.cell)-Vector2(0,44)*zoom
+		if row.has("station"): plate(at,row.text,Color("ffd9cc"))
+		else:
+			draw_circle(at,9.0,UiTheme.INK)
+			draw_circle(at,7.5,Color("ffb49a"))
+			draw_string(UiTheme.strong_font(),at+Vector2(-2.5,5),"!",HORIZONTAL_ALIGNMENT_LEFT,-1,14,UiTheme.INK)
+
+func draw_ghost() -> void:
+	if ghost.is_empty(): return
+	var cell: Vector2i=ghost_cell
+	for index in get_child_count():
+		if cell!=NOWHERE: break
+		if get_child(index).is_hovered(): cell=Vector2i(index%columns,int(index/float(columns)))
+	for index in get_child_count():
+		if cell!=NOWHERE: break
+		if get_child(index).has_focus(): cell=Vector2i(index%columns,int(index/float(columns)))
+	if not floor_or_wall(cell): return
+	var size: Vector2i=size_of(ghost)
+	var problem: String=ghost_problem.call(cell)
+	var tint=Color("2e9c90") if problem.is_empty() else Color("c9503c")
+	for y in size.y:
+		for x in size.x: diamond(Vector2(cell+Vector2i(x,y)),Color(tint,0.55),tint.darkened(0.3))
+	if ghost_kind=="workers": CrewLook.draw_worker(self,iso(cell),zoom,ghost,null)
+	else:
+		var turn: int=clampi(int(ghost.get("rotation",0)),0,3)
+		diamond(Model.service_tile(cell,turn,Vector2i(size.y,size.x) if turn%2==1 else size),Color(tint,0.2),tint,1.5)
+		var corners: Dictionary=SpriteArt.footprint_corners(self,cell,size)
+		MachineArt.draw(self,ghost,corners.corners,corners.view_size,zoom)
+	plate(iso(Vector2(cell+size)-Vector2(0.5,0.5))+Vector2(0,12)*zoom,L.t(problem if not problem.is_empty() else "Fits here"),UiTheme.CREAM)
 
 func floor_or_wall(cell: Vector2i) -> bool: return cell.x>=0 and cell.y>=0 and cell.x<columns and cell.y<rows

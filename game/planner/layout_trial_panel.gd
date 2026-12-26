@@ -71,7 +71,7 @@ func start() -> void:
 	editor.grid.notes={}
 	for index in tested.stations.size(): editor.grid.notes[index]=L.f("%d min at work",tested.stations[index].busy)
 	custom_minimum_size.x=editor.side.custom_minimum_size.x
-	editor.side.hide()
+	for part in [editor.side,editor.rail,editor.tray]: part.hide()
 	show()
 	strip.show()
 	Nodes.clear_children(body)
@@ -163,4 +163,4 @@ func close() -> void:
 	strip.hide()
 	editor.grid.stop_play()
 	editor.grid.marked=Vector2i(-1,-1)
-	editor.side.show()
+	for part in [editor.side,editor.rail,editor.tray]: part.show()

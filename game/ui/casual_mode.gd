@@ -943,15 +943,17 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var scroller=ScrollContainer.new()
 	scroller.name="ScenarioSetupScroll"
 	scroller.follow_focus=true
-	scroller.custom_minimum_size=Vector2(clampf(main.ui.size.x-90.0,1030.0,1260.0),605) if site_setup else Vector2(1030,430)
+	scroller.custom_minimum_size=Vector2(clampf(main.ui.size.x-90.0,1030.0,1260.0),640) if site_setup else Vector2(1030,430)
 	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(scroller)
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroller.add_child(content)
-	var explanation=Label.new()
-	explanation.text="Draw your factory. Trying it replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
-	content.add_child(explanation)
+	if site_setup: dialog.get_ok_button().tooltip_text="Trying it replaces the unsaved shift."
+	else:
+		var explanation=Label.new()
+		explanation.text="Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
+		content.add_child(explanation)
 	var input=TextEdit.new()
 	input.name="ScenarioJSON"
 	input.text=scenario_io.template()
@@ -967,6 +969,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 		editor=SiteEditor.new()
 		content.add_child(editor)
 		editor.setup(input)
+		editor.custom_minimum_size.y=scroller.custom_minimum_size.y # one page; the picture comes below it
 		editor.test.still=main.reduced_motion
 		var raw=CheckButton.new()
 		raw.name="EditScenarioText"
@@ -975,7 +978,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 			input.visible=show
 			if show: scroller.ensure_control_visible.call_deferred(input)
 		)
-		content.add_child(raw)
+		editor.pages["More"].add_child(raw)
 		input.hide()
 	input.custom_minimum_size=Vector2(660,230 if site_setup else 350)
 	content.add_child(input)
@@ -983,6 +986,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var error=Label.new()
 	error.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	main.session_panels.format_work_dialog(dialog,body,error)
+	if site_setup: error.custom_minimum_size.y=0
 	body.add_child(error)
 	var files=HBoxContainer.new()
 	body.add_child(files)
