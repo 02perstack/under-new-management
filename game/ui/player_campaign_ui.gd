@@ -116,7 +116,7 @@ static func open_builder(game, parent: Node, saved: Callable, editing: Dictionar
 	add_row.add_child(picker)
 	var add_installed: Button=button(add_row,"AddInstalled","Add")
 	var add_file: Button=button(add_row,"AddScenarioFile","Add a scenario file…")
-	add_file.tooltip_text="A scenario you saved in the site designer with Save scenario JSON."
+	add_file.tooltip_text="A scenario you saved in the site designer with Save the plan."
 	var list=ItemList.new()
 	list.name="CampaignOrder"
 	list.accessibility_name="Scenarios in playing order"

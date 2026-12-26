@@ -932,8 +932,8 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	main.business_panel.hide()
 	main.refresh()
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Sandbox site setup" if site_setup else "Import workplace scenario"
-	dialog.ok_button_text="Start scenario"
+	dialog.title="Site designer" if site_setup else "Import workplace scenario"
+	dialog.ok_button_text="Try it now" if site_setup else "Start scenario"
 	dialog.set_meta("discards",main.has_unsaved_progress())
 	dialog.dialog_hide_on_ok=false
 	main.add_child(dialog)
@@ -942,14 +942,14 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var scroller=ScrollContainer.new()
 	scroller.name="ScenarioSetupScroll"
 	scroller.follow_focus=true
-	scroller.custom_minimum_size=Vector2(1030,605 if site_setup else 430)
+	scroller.custom_minimum_size=Vector2(clampf(main.ui.size.x-90.0,1030.0,1260.0),605) if site_setup else Vector2(1030,430)
 	scroller.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	body.add_child(scroller)
 	var content=VBoxContainer.new()
 	content.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	scroller.add_child(content)
 	var explanation=Label.new()
-	explanation.text="Set up the factory below. Starting replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
+	explanation.text="Draw your factory. Trying it replaces the unsaved shift." if site_setup else "Paste a scenario or open a JSON file. Starting replaces the unsaved shift."
 	content.add_child(explanation)
 	var input=TextEdit.new()
 	input.name="ScenarioJSON"
@@ -982,7 +982,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	var files=HBoxContainer.new()
 	body.add_child(files)
 	var browse=Button.new()
-	browse.text="Open scenario JSON…"
+	browse.text="Open a plan…" if site_setup else "Open scenario JSON…"
 	browse.pressed.connect(func(): Exchange.open_json(dialog,scenario_io.MAX_TEXT,func(result: Dictionary):
 		if result.has("error"):
 			error.text=result.error
@@ -999,7 +999,7 @@ func open_workplace_import(site_setup: bool=false) -> void:
 	))
 	files.add_child(browse)
 	var save=Button.new()
-	save.text="Save scenario JSON…"
+	save.text="Save the plan…" if site_setup else "Save scenario JSON…"
 	save.pressed.connect(func():
 		var parsed: Dictionary=scenario_io.parse(input.text)
 		var unfinished: String=scenario_io.draft_problem(input.text) # T-113: a design that does not start yet is still saved
