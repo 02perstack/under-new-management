@@ -69,10 +69,9 @@ These are kept for traceability. They are proposals, dated snapshots or blank te
 | [planning](planning) | Proposals and research, such as the [college-level standard](planning/college-level-standard.md), the [methods catalogue](planning/methods-catalogue.md), [language research](planning/language-research.md) and the [10 December code review](planning/code-review.md) |
 | [research](research/implementation-readiness/README.md) | A dated research handover and its tools |
 | [programme](programme/README.md) | A dated comparison of audit findings, decisions and scope (5 December 2026) |
-| [audit](audit) | Dated issue triage and playtest notes |
 | [demand](demand/README.md) | Blank interview templates for finding out who needs the game |
 | [investment](investment/README.md) | Blank registers for development cost |
-| [archive](archive/README.md) | The original design brief, early backlogs, old release notes and past test records |
+| [archive](archive/README.md) | The original design brief, early backlogs, old release notes, dated triage and playtest notes, and past test records |
 
 ## IDs you will meet
 

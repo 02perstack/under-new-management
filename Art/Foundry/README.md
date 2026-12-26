@@ -6,10 +6,10 @@
 
 ## Open it
 
-* [Browse the searchable catalogue](catalogue.html) locally in a normal browser. Keep the folder together and extract the ZIP first. Select a model for named parts, clips, dimensions and a direct GLB link. No server, external fonts, scripts or API needed.
-* Open this folder's [project.godot](project.godot) in Godot 4.7.2, let import finish and press F5. This loads a cutaway review workshop, separate from all game profiles. Use **1–5** for five camera views, left drag to orbit, wheel to zoom, **Space** to toggle illustrative motion and **H** to hide controls. View 1 hides the overhead truss for readability. To see the scene without Godot, open [overview](views/view1.png), [machining](views/view2.png), [bench](views/view3.png), [transfer](views/view4.png) and [storage](views/view5.png).
+* Browse the searchable catalogue locally in a normal browser. Keep the folder together and extract the ZIP first. Select a model for named parts, clips, dimensions and a direct GLB link. No server, external fonts, scripts or API needed.
+* Open this folder's `project.godot` in Godot 4.7.2, let import finish and press F5. This loads a cutaway review workshop, separate from all game profiles. Use **1–5** for five camera views, left drag to orbit, wheel to zoom, **Space** to toggle illustrative motion and **H** to hide controls. View 1 hides the overhead truss for readability. To see the scene without Godot, open overview, machining, bench, transfer and storage.
 * In Blender, use File → Import → glTF 2.0 on an individual file in [models](models/). In Godot copy only the required GLBs into a separate art test project. Wrap imported scenes in an editable parent. The standalone project uses Forward+ while the actual game uses Compatibility. Recheck colour and shadows there before integration.
-* [View the materials](materials/index.html) or [application notes](materials/README.md). Each family has original 512² base colour, tangent-space normal and packed occlusion/roughness/metallic maps plus a Godot preset. The presets are separate. Portable models use hard-surface PBR factors, not ten texture sets embedded into every mesh. The review scene uses the slab preset.
+* View the materials or [application notes](materials/README.md). Each family has original 512² base colour, tangent-space normal and packed occlusion/roughness/metallic maps plus a Godot preset. The presets are separate. Portable models use hard-surface PBR factors, not ten texture sets embedded into every mesh. The review scene uses the slab preset.
 
 ## What is covered
 
@@ -23,7 +23,7 @@
 | kit | 39 | Handling loads, belt, rollers, support fixtures and 15 two-metre floor modules |
 | world | 28 | Exterior shells, structural bays, roofing, utility plant, site fixtures, vehicles and landscaping |
 
-[CSV index](index.csv) · [Full records](models.json) · [Runtime import results](godot-check.json) · [Editor-imported scene test](verify.log) · [Generator files](source/). GLBs total 56,882,940 bytes and 833,726 triangles across the library, with 3,534 surfaces in the import check. These totals are not a budget for one frame. Use ID and revision, not approximate name or array order. The earlier rejected experiment mill in the research evidence folder is **not** the production candidate here.
+CSV index · [Full records](models.json) · Runtime import results · Editor-imported scene test · [Generator files](source/). GLBs total 56,882,940 bytes and 833,726 triangles across the library, with 3,534 surfaces in the import check. These totals are not a budget for one frame. Use ID and revision, not approximate name or array order. The earlier rejected experiment mill in the research evidence folder is **not** the production candidate here.
 
 ### Integration boundaries
 
