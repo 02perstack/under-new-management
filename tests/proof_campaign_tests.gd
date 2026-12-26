@@ -464,9 +464,9 @@ func sector_cases() -> void:
 	# The shared editor opens each case and the shared runtime starts it.
 	game.open_site_setup()
 	await settle()
-	var panel=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var panel=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	var opener=panel.find_child("ScenarioBasics",true,false)
-	var editor=opener.get_parent().get_parent()
+	var editor=opener.find_parent("SiteEditor")
 	for slug in slugs:
 		var source: String=FileAccess.get_file_as_string("res://Training/%s.json" % slug)
 		editor.source.text=source

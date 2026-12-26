@@ -33,9 +33,9 @@ func run() -> void:
 	await process_frame
 	game.open_site_setup()
 	await process_frame
-	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	var opener: Button=setup.find_child("OpeningOrdersSetup",true,false)
-	var editor=opener.get_parent().get_parent()
+	var editor=opener.find_parent("SiteEditor")
 	opener.pressed.emit()
 	await process_frame
 	var picker: OptionButton=setup.find_child("ReferenceRecipe",true,false)

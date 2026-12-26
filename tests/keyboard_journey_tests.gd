@@ -301,7 +301,7 @@ func tab_cycle(dialog: Window, label: String) -> void:
 func dialog_focus(game) -> void:
 	game.open_site_setup()
 	await settle()
-	var setup: Window=game.get_children().filter(func(node): return node is ConfirmationDialog and node.visible and node.title=="Sandbox site setup")[0]
+	var setup: Window=game.get_children().filter(func(node): return node is ConfirmationDialog and node.visible and node.title=="Site designer")[0]
 	await tab_cycle(setup,"Sandbox setup")
 	setup.hide()
 	setup.canceled.emit()

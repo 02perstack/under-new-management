@@ -22,6 +22,7 @@ const PartsEditor=preload("res://game/planner/scenario_parts_editor.gd")
 const ProductEditor=preload("res://game/planner/scenario_product_editor.gd")
 const ReceivingEditor=preload("res://game/planner/scenario_receiving_editor.gd")
 const LayoutFiles=preload("res://game/planner/scenario_planner.gd")
+const SitePlan=preload("res://game/planner/site_plan.gd")
 const Preflight=preload("res://game/planner/scenario_preflight_dialog.gd")
 const Basics=preload("res://game/planner/scenario_basics_editor.gd")
 const CaseEditor=preload("res://game/planner/scenario_case_editor.gd")
@@ -36,6 +37,19 @@ const AISLE_DIRECTIONS=["both","east","west","south","north"]
 const AISLE_SYMBOLS={"both":"A","east":"E","west":"W","south":"S","north":"N"}
 const CM_PER_FOOT=30.48
 const PLAN_HEIGHT=440.0
+## T-111: seven groups replace the wall of buttons. Each lists the tools that work on the plan: brush key, caption.
+const GROUPS=[
+	["Floor",[["floor","Floor on or off"],["measure","Measure"]]],
+	["Walls",[["wall","Wall"],["column","Column"],["door","Inner door"]]],
+	["Machines",[["pick","Select or move"],["station:0","Add Cutting"],["station:1","Add Assembly"],["station:2","Add Inspection"]]],
+	["People",[["pick","Select or move"],["person","Add a person"]]],
+	["Areas",[["storage","Storage area"],["handoff","Handoff area"],["aisle","Aisle"],["erase","Clear area"]]],
+	["Doors",[["receiving","Entry"],["dispatch","Exit"]]],
+	["Work and checks",[["pick","Select or move"]]]]
+const BRUSH_ORDER=["floor","receiving","dispatch","storage","handoff","aisle","erase"]
+## These paint every tile the pointer passes while the button is held.
+const PAINTS=["floor","storage","handoff","aisle","erase","wall","column"]
+const NEW_NAMES=["Alex","Noor","Kim","Dana","Luis","Ivy","Omar","Tess"]
 const EVENT_TARGETS=[
 	["stations","outages","Machine outage"],
 	["links","outages","Handoff outage"],
@@ -44,8 +58,21 @@ const EVENT_TARGETS=[
 
 ## Edits the same document the existing scenario importer validates.
 var source: TextEdit
-var grid: GridContainer
+var grid: SitePlan
+## The tool in use. The buttons of the groups choose it, so the list itself is not shown.
 var brush: OptionButton
+var rail: VBoxContainer
+var pages: Dictionary={}
+var side: ScrollContainer
+var details: VBoxContainer
+var tools=ButtonGroup.new()
+## The next tile chosen is where the picked thing goes.
+var moving: bool=false
+var grab=Vector2i.ZERO
+## One drag of the brush is one step to undo.
+var stroke: bool=false
+var stroke_saved: bool=false
+var stroke_floor: String=""
 var width_input: SpinBox
 var tile_size_input: SpinBox
 var tile_units: OptionButton
@@ -75,8 +102,11 @@ var preflight_target: Button
 var traffic_reference: Dictionary={}
 
 func setup(input: TextEdit) -> void:
+	name="SiteEditor"
 	source=input
 	brush=OptionButton.new()
+	brush.hide()
+	add_child(brush)
 	brush.accessibility_name="Plan tool"
 	for label in ["Toggle floor","Set receiving","Set dispatch"]: brush.add_item(label)
 	for kind in Zones.KINDS: brush.add_item(L.t("Paint ")+Zones.LABELS[kind].to_lower())
@@ -87,11 +117,52 @@ func setup(input: TextEdit) -> void:
 	for kind in MachineServices.KINDS:
 		brush.add_item(L.t("Toggle supply: ")+L.t(MachineServices.KIND_NAMES[kind]).to_lower())
 		brush.set_item_metadata(brush.item_count-1,"supply:"+kind)
+	for key in ["pick","station:0","station:1","station:2","person"]:
+		brush.add_item(key)
+		brush.set_item_metadata(brush.item_count-1,key)
 	brush.add_item("Measure between tiles")
-	brush.item_selected.connect(func(_index): measure_start=Vector2i(-1,-1))
 	build_plan_grid()
 	build_tool_groups()
+	show_group("Machines")
 	draw_grid()
+
+func _notification(what: int) -> void:
+	if what==NOTIFICATION_THEME_CHANGED and side!=null: side.custom_minimum_size.x=get_theme_default_font_size()*17.0
+
+func brush_index(key: String) -> int:
+	if key=="measure": return brush.item_count-1
+	if key in BRUSH_ORDER: return BRUSH_ORDER.find(key)
+	for index in brush.item_count:
+		if str(brush.get_item_metadata(index))==key: return index
+	return -1
+
+func brush_key() -> String:
+	if brush.selected==brush.item_count-1: return "measure"
+	return BRUSH_ORDER[brush.selected] if brush.selected<BRUSH_ORDER.size() else str(brush.get_item_metadata(brush.selected))
+
+func use_tool(key: String) -> void:
+	brush.select(brush_index(key))
+	measure_start=Vector2i(-1,-1)
+	moving=false
+
+## Opens one group beside the plan and takes up its first tool.
+func show_group(caption: String) -> void:
+	for key in pages: pages[key].visible=key==caption
+	for button in rail.get_children(): button.set_pressed_no_signal(button.name==caption.replace(" ",""))
+	for button in tools.get_buttons():
+		if pages[caption].is_ancestor_of(button):
+			button.button_pressed=true
+			break
+	use_tool(GROUPS.filter(func(row): return row[0]==caption)[0][1][0][0])
+	link_focus()
+
+## Tab leaves the plan for the open group, Shift+Tab for the list of groups. The arrow keys move inside the plan.
+func link_focus() -> void:
+	var opened: Button=rail.get_children().filter(func(button): return button.button_pressed)[0]
+	var first: Button=pages.values().filter(func(page): return page.visible)[0].find_children("*","Button",true,false)[0]
+	for tile in grid.get_children():
+		tile.focus_next=tile.get_path_to(first)
+		tile.focus_previous=tile.get_path_to(opened)
 
 ## A labelled tool button added to `parent`; `key` names the node for tests and keyboard navigation.
 func tool_button(parent: Control, key: String, caption: String) -> Button:
@@ -101,22 +172,44 @@ func tool_button(parent: Control, key: String, caption: String) -> Button:
 	parent.add_child(button)
 	return button
 
-## A named row of planner tools.
-func tool_group(caption: String) -> HFlowContainer:
-	var title=Label.new()
-	title.text=caption
-	title.add_theme_font_override("font",UiTheme.strong_font())
-	add_child(title)
+## The settings of one group, in a page of the panel beside the plan. A group can have a second, named row.
+func tool_group(caption: String, title: String="") -> HFlowContainer:
+	if not pages.has(caption):
+		var page=VBoxContainer.new()
+		pages[caption]=page
+		side.get_child(0).add_child(page)
+		var choices=HFlowContainer.new()
+		page.add_child(choices)
+		for row in GROUPS.filter(func(entry): return entry[0]==caption)[0][1]:
+			var choice: Button=tool_button(choices,"Tool_"+row[0].replace(":","_"),row[1])
+			choice.toggle_mode=true
+			choice.button_group=tools
+			choice.pressed.connect(func(): use_tool(row[0]))
+		var open=Button.new()
+		open.name=caption.replace(" ","")
+		open.text=caption
+		open.toggle_mode=true
+		open.pressed.connect(func(): show_group(caption))
+		rail.add_child(open)
+	if not title.is_empty():
+		var label=Label.new()
+		label.text=title
+		label.add_theme_font_override("font",UiTheme.strong_font())
+		pages[caption].add_child(label)
 	var row=HFlowContainer.new()
-	add_child(row)
+	pages[caption].add_child(row)
 	return row
 
-## V14: every planner tool, in four named groups under the plan.
+## V14: every planner tool, in seven named groups beside the plan.
 func build_tool_groups() -> void:
-	var building=tool_group("Building and floor")
-	var equipment=tool_group("Equipment and routes")
-	var work=tool_group("Work and crew")
-	var checks=tool_group("Scenario and checks")
+	var building=tool_group("Floor")
+	var rooms_row=tool_group("Walls")
+	var equipment=tool_group("Machines")
+	var people=tool_group("People")
+	var areas=tool_group("Areas")
+	var doors=tool_group("Doors")
+	var work=tool_group("Work and checks","Work")
+	var checks=tool_group("Work and checks","Scenario and checks")
 	width_input=dimension(building,"Width",12)
 	height_input=dimension(building,"Height",10)
 	tile_size_input=dimension(building,"Tile size",4)
@@ -151,6 +244,11 @@ func build_tool_groups() -> void:
 		edit.text="Machines" if kind=="stations" else "Belts & handoffs"
 		edit.pressed.connect(func(): open_equipment_editor(kind))
 		equipment.add_child(edit)
+	for kind in MachineServices.KINDS:
+		var supply: Button=tool_button(equipment,"Tool_supply_"+kind,L.t("Supply: ")+L.t(MachineServices.KIND_NAMES[kind]).to_lower())
+		supply.toggle_mode=true
+		supply.button_group=tools
+		supply.pressed.connect(func(): use_tool("supply:"+kind))
 	var warehouse: Button=tool_button(equipment,"WarehouseSetup","Warehouse")
 	warehouse.pressed.connect(func():
 		var draft=read_draft()
@@ -169,7 +267,7 @@ func build_tool_groups() -> void:
 	case_page.pressed.connect(func(): CaseEditor.open(self,case_page))
 	var calibrate: Button=tool_button(checks,"ScenarioCalibration","Calibrate")
 	calibrate.pressed.connect(func(): CalibrationEditor.open(self,calibrate))
-	var roster: Button=tool_button(work,"ScenarioRoster","Weekly roster")
+	var roster: Button=tool_button(people,"ScenarioRoster","Weekly roster")
 	roster.pressed.connect(func(): ScenarioRosterEditor.open(self,roster))
 	var preflight: Button=tool_button(checks,"OpenPreflight","Preflight")
 	preflight.pressed.connect(func(): Preflight.open(self,preflight))
@@ -189,12 +287,12 @@ func build_tool_groups() -> void:
 		var draft=read_draft()
 		if not draft.is_empty(): SupplyDemand.open(self,draft,supply_demand)
 	)
-	var receiving: Button=tool_button(work,"ReceivingSetup","Receiving")
+	var receiving: Button=tool_button(doors,"ReceivingSetup","Receiving")
 	receiving.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): ReceivingEditor.open(self,draft,receiving)
 	)
-	var shipping: Button=tool_button(work,"ShippingSetup","Shipping")
+	var shipping: Button=tool_button(doors,"ShippingSetup","Shipping")
 	shipping.pressed.connect(func():
 		var draft=read_draft()
 		if not draft.is_empty(): ShippingEditor.open(self,draft,shipping)
@@ -210,17 +308,17 @@ func build_tool_groups() -> void:
 	equipment_route.pressed.connect(check_handling_route)
 	var floor_reference: Button=tool_button(building,"","Plan underlay")
 	floor_reference.pressed.connect(open_underlay_settings)
-	var area_templates: Button=tool_button(building,"AreaTemplates","Area templates")
+	var area_templates: Button=tool_button(areas,"AreaTemplates","Area templates")
 	area_templates.pressed.connect(open_area_templates)
-	var area_rules: Button=tool_button(building,"AreaRules","Area rules")
+	var area_rules: Button=tool_button(areas,"AreaRules","Area rules")
 	area_rules.pressed.connect(open_area_rules)
-	var rooms: Button=tool_button(building,"WorkRooms","Work rooms")
+	var rooms: Button=tool_button(rooms_row,"WorkRooms","Work rooms")
 	rooms.pressed.connect(open_work_rooms)
 	var equipment_templates: Button=tool_button(equipment,"EquipmentTemplates","Equipment templates")
 	equipment_templates.pressed.connect(open_equipment_templates)
 	var traffic: Button=tool_button(checks,"","Study traffic")
 	traffic.pressed.connect(open_traffic_study)
-	var aisle_rules: Button=tool_button(equipment,"","Aisle rules")
+	var aisle_rules: Button=tool_button(areas,"","Aisle rules")
 	aisle_rules.pressed.connect(func(): open_aisle_rules(aisle_rules))
 	aisle_limit=SpinBox.new()
 	aisle_limit.max_value=8
@@ -231,14 +329,16 @@ func build_tool_groups() -> void:
 	var aisle_label=Label.new()
 	aisle_label.text="Entries/lane"
 	aisle_label.tooltip_text=aisle_limit.tooltip_text
-	equipment.add_child(aisle_label)
-	equipment.add_child(aisle_limit)
+	areas.add_child(aisle_label)
+	areas.add_child(aisle_limit)
+	var legend=Label.new()
+	legend.text="S storage · H handoff · A aisle"
+	areas.add_child(legend)
 
 ## The plan with the tool that draws on it, its size, legend and feedback.
 func build_plan_grid() -> void:
 	var plan_tools=HFlowContainer.new()
 	add_child(plan_tools)
-	plan_tools.add_child(brush)
 	undo_button=Button.new()
 	undo_button.text="Undo edit"
 	undo_button.pressed.connect(func(): restore_draft(undo_drafts,redo_drafts,false))
@@ -251,17 +351,32 @@ func build_plan_grid() -> void:
 	update_draft_history()
 	dimension_summary=Label.new()
 	plan_tools.add_child(dimension_summary)
+	var work=HBoxContainer.new()
+	add_child(work)
+	rail=VBoxContainer.new()
+	rail.name="Groups"
+	work.add_child(rail)
 	grid_scroll=ScrollContainer.new()
 	grid_scroll.follow_focus=true
-	add_child(grid_scroll)
-	grid=GridContainer.new()
-	grid.draw.connect(draw_underlay)
+	grid_scroll.custom_minimum_size.y=PLAN_HEIGHT
+	grid_scroll.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	work.add_child(grid_scroll)
+	grid=SitePlan.new()
+	grid.underlay_drawing=draw_underlay
+	grid.pointed.connect(point_at)
 	grid_scroll.add_child(grid)
-	# The whole of a small plan shows; a large one scrolls inside a height that still fits a 960 × 600 window.
-	grid.minimum_size_changed.connect(func(): grid_scroll.custom_minimum_size.y=minf(grid.get_combined_minimum_size().y+12,PLAN_HEIGHT))
-	var legend=Label.new()
-	legend.text="S storage · H handoff · A aisle"
-	add_child(legend)
+	grid_scroll.resized.connect(func(): grid.fit(grid_scroll.size))
+	side=ScrollContainer.new()
+	side.follow_focus=true
+	side.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	side.custom_minimum_size.x=get_theme_default_font_size()*17.0
+	work.add_child(side)
+	var panel=VBoxContainer.new()
+	panel.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	side.add_child(panel)
+	details=VBoxContainer.new()
+	details.name="Details"
+	panel.add_child(details)
 	feedback=Label.new()
 	feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	add_child(feedback)
@@ -713,15 +828,13 @@ func load_underlay(path: String, redraw: bool=true) -> String:
 	return ""
 
 func draw_underlay() -> void:
-	if underlay==null or grid.get_child_count()==0: return
-	var tile: Button=grid.get_child(0)
-	var pitch=tile.size+Vector2(grid.get_theme_constant("h_separation"),grid.get_theme_constant("v_separation"))
-	var rect=Rect2(underlay_offset*pitch,underlay_span*pitch)
-	# A quarter turn keeps the same top-left corner and swaps the image's sides.
+	if underlay==null: return
 	var turned: bool=underlay_turns%2==1
-	var size: Vector2=Vector2(rect.size.y,rect.size.x) if turned else rect.size
-	grid.draw_set_transform(rect.position+size/2.0,underlay_turns*PI/2.0)
-	grid.draw_texture_rect(underlay,Rect2(-rect.size/2.0,rect.size),false,Color(1,1,1,0.72))
+	# A quarter turn keeps the same top-left corner and swaps the image's sides.
+	var size: Vector2=Vector2(underlay_span.y,underlay_span.x) if turned else underlay_span
+	var tiles=Transform2D(Vector2(SitePlan.HALF.x,SitePlan.HALF.y)*grid.zoom,Vector2(-SitePlan.HALF.x,SitePlan.HALF.y)*grid.zoom,grid.iso(Vector2(-0.5,-0.5)))
+	grid.draw_set_transform_matrix(tiles*Transform2D(underlay_turns*PI/2.0,underlay_offset+size/2.0))
+	grid.draw_texture_rect(underlay,Rect2(-underlay_span/2.0,underlay_span),false,Color(1,1,1,0.72))
 	grid.draw_set_transform(Vector2.ZERO)
 
 func preflight_action_label(issue: Dictionary) -> String:
@@ -764,21 +877,13 @@ func review_preflight_issue(issue: Dictionary) -> void:
 	feedback.text=issue.text if existing.is_empty() else existing
 
 func highlight_preflight_tile(cell: Vector2i) -> void:
-	if is_instance_valid(preflight_target): preflight_target.remove_theme_stylebox_override("normal")
 	preflight_target=null
 	preflight_tile=cell
-	if cell.x<0 or cell.y<0 or cell.x>=grid.columns: return
-	var index: int=cell.y*grid.columns+cell.x
-	if index>=grid.get_child_count(): return
-	var tile: Button=grid.get_child(index)
-	var outline=StyleBoxFlat.new()
-	outline.bg_color=Color("243e40")
-	outline.border_color=Color("f4bb61")
-	outline.set_border_width_all(2)
-	outline.set_corner_radius_all(3)
-	tile.add_theme_stylebox_override("normal",outline)
-	preflight_target=tile
-	tile.grab_focus()
+	grid.marked=cell
+	grid.queue_redraw()
+	if not grid.floor_or_wall(cell): return
+	preflight_target=grid.tile_at(cell)
+	preflight_target.grab_focus()
 	if not get_tree().process_frame.is_connected(centre_tile): get_tree().process_frame.connect(centre_tile,CONNECT_ONE_SHOT)
 
 ## PX-040: put a preflight tile in the middle of the grid view (as far as the grid's edges allow), once the
@@ -1995,8 +2100,18 @@ func edit_tile(cell: Vector2i) -> void:
 	var draft=read_draft()
 	if draft.is_empty(): return
 	var site: Dictionary=draft.site
-	if brush.selected==brush.item_count-1:
+	if moving:
+		move_picked(cell-SitePlan.corner(draft[grid.picked[0]][grid.picked[1]]))
+		return
+	var tool: String=brush_key()
+	if tool=="measure":
 		measure_tile(site,cell)
+		return
+	if tool=="pick":
+		pick(SitePlan.standing(draft,cell))
+		return
+	if tool.begins_with("station:") or tool=="person":
+		place_new(draft,cell,tool)
 		return
 	if cell.y>=site.mask.size(): return
 	var row: String=str(site.mask[cell.y])
@@ -2016,6 +2131,9 @@ func edit_tile(cell: Vector2i) -> void:
 		if not wants_floor and (at==site.receiving or at==site.dispatch):
 			feedback.text=Sound.refused(self,"Move the entry or exit before blocking this tile.")
 			return
+		if not wants_floor and SitePlan.standing(draft,cell).has("stations"):
+			feedback.text=Sound.refused(self,"Move the machine before you block its tile.")
+			return
 		if not wants_floor: Zones.set_tile(site,cell,"")
 		Structure.set_tile(site,cell,structural_brush)
 		site.mask[cell.y]=row.left(cell.x)+("." if wants_floor else "#")+row.substr(cell.x+1)
@@ -2028,6 +2146,9 @@ func edit_tile(cell: Vector2i) -> void:
 		0:
 			if at==site.receiving or at==site.dispatch:
 				feedback.text=Sound.refused(self,"Move the entry or exit before removing this tile.")
+				return
+			if SitePlan.standing(draft,cell).has("stations"):
+				feedback.text=Sound.refused(self,"Move the machine before you block its tile.")
 				return
 			Structure.set_tile(site,cell,"")
 			site.mask[cell.y]=row.left(cell.x)+("#" if row[cell.x]=="." else ".")+row.substr(cell.x+1)
@@ -2054,7 +2175,9 @@ func write_draft(draft: Dictionary) -> void:
 	if not undo_drafts.is_empty() and undo_drafts.back().after!=source.text:
 		undo_drafts.clear()
 	redo_drafts.clear()
-	undo_drafts.append({"before":source.text,"after":text})
+	if stroke and stroke_saved and not undo_drafts.is_empty(): undo_drafts.back().after=text
+	else: undo_drafts.append({"before":source.text,"after":text})
+	stroke_saved=stroke
 	if undo_drafts.size()>32: undo_drafts.pop_front()
 	show_draft(text)
 
@@ -2078,6 +2201,7 @@ func show_draft(text: String) -> void:
 	update_draft_history()
 	feedback.text=""
 	preflight_tile=Vector2i(-1,-1)
+	moving=false
 	draw_grid()
 
 func draw_grid() -> void:
@@ -2100,15 +2224,10 @@ func draw_grid() -> void:
 	dimension_summary.text=L.f("Plan: %d × %d tiles",[columns,site.mask.size()])
 	if tile_cm>0:
 		dimension_summary.text+=L.f(" · Width %s · Depth %s",[physical_distance(columns,tile_cm),physical_distance(site.mask.size(),tile_cm)])
-	Nodes.clear_children(grid)
 	preflight_target=null
-	# Tiles with a button's full padding are so tall that a ten-tile plan does not fit the window.
-	var snug: Dictionary={}
-	for state in ["normal","hover","pressed","hover_pressed","disabled"]:
-		snug[state]=grid.get_theme_stylebox(state,"Button").duplicate()
-		snug[state].content_margin_top=1
-		snug[state].content_margin_bottom=3
-	grid.columns=columns
+	if grid.lay_out(columns,mini(site.mask.size(),24)):
+		for index in grid.get_child_count(): grid.get_child(index).pressed.connect(edit_tile.bind(Vector2i(index%columns,int(index/float(columns)))))
+		link_focus()
 	var zone_result=Zones.parse(site)
 	var marked=Zones.tiles({"zones":zone_result.get("zones",{})})
 	var structure: Dictionary=Structure.parse(site).get("tiles",{})
@@ -2120,10 +2239,8 @@ func draw_grid() -> void:
 		var row: String=str(site.mask[y])
 		for x in columns:
 			var at=[x,y]
-			var tile=Button.new()
-			tile.custom_minimum_size=Vector2(22,22)
-			for state in snug: tile.add_theme_stylebox_override(state,snug[state])
 			var cell=Vector2i(x,y)
+			var tile: Button=grid.tile_at(cell)
 			var zone: String=marked.get(cell,"")
 			var symbol: String=Zones.SYMBOLS.get(zone,"·")
 			tile.text="R" if at==site.receiving else ("D" if at==site.dispatch else (symbol if x<row.length() and row[x]=="." else "×"))
@@ -2137,8 +2254,7 @@ func draw_grid() -> void:
 					if tile.text=="·": tile.text="U"
 			var area: Dictionary=SiteAreas.at(site,cell)
 			if not area.is_empty(): tile.tooltip_text+=" · "+str(area.name)
-			tile.pressed.connect(func(): edit_tile(cell))
-			if underlay!=null: tile.modulate.a=0.65
+			tile.modulate.a=0.65 if underlay!=null else 1.0
 			if structure.has(cell):
 				var kind: String=structure[cell]
 				if at!=site.receiving and at!=site.dispatch: tile.text=Structure.SYMBOLS[kind]
@@ -2147,11 +2263,219 @@ func draw_grid() -> void:
 				var room: Dictionary=room_tiles[cell]
 				tile.tooltip_text+=L.f(" · %s · %d crew",[room.name,room.capacity])
 				if room.access=="lead": tile.tooltip_text+=L.t(" · Lead only")
-				tile.add_theme_color_override("font_color",Color("a2e2cb"))
-			grid.add_child(tile)
-			tile.focus_next=tile.get_path_to(width_input.get_line_edit()) # Tab leaves the plan; arrow keys move inside it
+			var stands: Array=SitePlan.standing(draft,cell)
+			if not stands.is_empty():
+				var item: Dictionary=draft[stands[0]][stands[1]]
+				tile.tooltip_text+=" · "+(machine_name(item) if stands[0]=="stations" else str(item.get("name","")))
+			if at==site.receiving: tile.tooltip_text+=" · "+L.t("Entry")
+			if at==site.dispatch: tile.tooltip_text+=" · "+L.t("Exit")
+			tile.accessibility_name=tile.tooltip_text
+			# Only the letters of areas and supplies are read on the plan; everything else is drawn.
+			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
+				tile.add_theme_color_override(state,UiTheme.INK if tile.text in ["S","H","A","U"] and stands.is_empty() else Color.TRANSPARENT)
+	grid.show_plan(draft,marked,structure)
+	grid.marked=Vector2i(-1,-1)
 	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
+	show_details(draft)
+
+## The mouse on the plan: a press picks or paints, a drag moves or keeps painting, letting go ends it.
+func point_at(cell: Vector2i, point: Vector2, phase: String) -> void:
+	var tool: String=brush_key()
+	if phase=="release":
+		var shift: Vector2i=grid.shift
+		grid.shift=Vector2i.ZERO
+		stroke=false
+		if shift!=Vector2i.ZERO: move_picked(shift)
+		return
+	if phase=="press":
+		grab=cell
+		stroke=tool in PAINTS and not moving
+		stroke_saved=false
+		if tool=="pick" and not moving:
+			pick(grid.item_at(point))
+			return
+		stroke_floor="#" if grid.floor_has(cell) else "."
+		if grid.floor_or_wall(cell): edit_tile(cell)
+		return
+	if tool=="pick":
+		if not grid.picked.is_empty() and not moving:
+			grid.shift=cell-grab
+			grid.queue_redraw()
+	elif stroke and cell!=grab and grid.floor_or_wall(cell):
+		grab=cell
+		if tool=="floor" and grid.floor_has(cell)==(stroke_floor=="."): return
+		if tool!="floor" and (grid.structure if tool in ["wall","column"] else grid.zones).get(cell,"erase")==tool: return
+		edit_tile(cell)
+
+func pick(what: Array) -> void:
+	grid.picked=what
 	grid.queue_redraw()
+	var draft=read_draft()
+	if draft.is_empty(): return
+	feedback.text=""
+	show_details(draft)
+
+## Why something of this size cannot stand on these tiles, or "".
+func place_problem(draft: Dictionary, at: Vector2i, size: Vector2i, own: Array=[]) -> String:
+	for y in size.y:
+		for x in size.x:
+			var cell: Vector2i=at+Vector2i(x,y)
+			if not grid.floor_has(cell): return "It does not fit there. Choose free floor inside the walls."
+			if cell==grid.receiving_cell() or cell==grid.dispatch_cell(): return "Keep the entry and the exit free."
+			if SitePlan.standing(draft,cell) not in [[],own]: return "Something already stands there."
+	return ""
+
+func place_new(draft: Dictionary, cell: Vector2i, tool: String) -> void:
+	var kind: String="workers" if tool=="person" else "stations"
+	var there: Array=SitePlan.standing(draft,cell)
+	if not there.is_empty():
+		pick(there)
+		return
+	var problem: String=place_problem(draft,cell,Vector2i.ONE)
+	var list: Array=SitePlan.items(draft,kind)
+	if problem.is_empty() and list.size()>=(Scenario.MAX_WORKERS if kind=="workers" else 32): problem="The scenario supports no more of these."
+	if not problem.is_empty():
+		feedback.text=Sound.refused(self,problem)
+		return
+	var item: Dictionary={"kind":int(tool.trim_prefix("station:")),"x":cell.x,"y":cell.y}
+	if kind=="workers":
+		var taken: Array=list.map(func(worker): return str(worker.get("name","")).to_lower())
+		var free: Array=NEW_NAMES.filter(func(word): return word.to_lower() not in taken)
+		var number: int=list.size()+1
+		while L.f("Person %d",number).to_lower() in taken: number+=1
+		item={"name":free[0] if not free.is_empty() else L.f("Person %d",number),"skills":[0],"x":cell.x,"y":cell.y,"hourly_wage":30}
+	draft[kind]=list+[item]
+	grid.picked=[kind,list.size()]
+	write_draft(draft)
+
+func move_picked(by: Vector2i) -> void:
+	moving=false
+	var draft=read_draft()
+	if draft.is_empty() or grid.picked.is_empty(): return
+	var item: Dictionary=draft[grid.picked[0]][grid.picked[1]]
+	var to: Vector2i=SitePlan.corner(item)+by
+	var problem: String=place_problem(draft,to,SitePlan.size_of(item),grid.picked)
+	grid.queue_redraw()
+	if not problem.is_empty():
+		feedback.text=Sound.refused(self,problem)
+		return
+	item.x=to.x
+	item.y=to.y
+	write_draft(draft)
+
+func turn_picked() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var item: Dictionary=draft.stations[grid.picked[1]]
+	item.rotation=(int(item.get("rotation",0))+1)%4
+	var problem: String=place_problem(draft,SitePlan.corner(item),SitePlan.size_of(item),grid.picked)
+	if problem.is_empty(): write_draft(draft)
+	else: feedback.text=Sound.refused(self,problem)
+
+func remove_picked() -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	var kind: String=grid.picked[0]
+	var problem: String=""
+	if kind=="stations": problem=update_equipment(draft,kind,grid.picked[1],{},true)
+	elif draft.workers.size()<2: problem="A plan needs at least one person."
+	else: draft.workers.remove_at(grid.picked[1])
+	if not problem.is_empty():
+		feedback.text=Sound.refused(self,problem)
+		return
+	grid.picked=[]
+	write_draft(draft)
+
+## T-111: what is picked on the plan, with the few things people change most. The full editors stay one press away.
+func show_details(draft: Dictionary) -> void:
+	var focused: Control=details.get_viewport().gui_get_focus_owner() if details.is_inside_tree() else null
+	var held: String=str(focused.name) if focused!=null and details.is_ancestor_of(focused) else ""
+	Nodes.clear_children(details)
+	if grid.picked.is_empty() or grid.picked[1]>=SitePlan.items(draft,grid.picked[0]).size():
+		grid.picked=[]
+		var hint=Label.new()
+		hint.text="Click a machine or a person to change it, or drag it to move it."
+		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(hint)
+		return
+	var item: Dictionary=draft[grid.picked[0]][grid.picked[1]]
+	var station: bool=grid.picked[0]=="stations"
+	var title=Label.new()
+	title.text=machine_name(item) if station else str(item.get("name",""))
+	title.add_theme_font_override("font",UiTheme.strong_font())
+	details.add_child(title)
+	var row=HFlowContainer.new()
+	if station:
+		var facts=Label.new()
+		facts.text=machine_facts(draft,grid.picked[1])
+		facts.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		details.add_child(facts)
+		tool_button(row,"TurnPicked","Turn").pressed.connect(turn_picked)
+	else: add_person_fields(item)
+	details.add_child(row)
+	tool_button(row,"MovePicked","Move").pressed.connect(func():
+		moving=true
+		feedback.text=L.t("Choose the new tile."))
+	tool_button(row,"RemovePicked","Remove").pressed.connect(remove_picked)
+	if station: tool_button(row,"PickedSettings","All settings…").pressed.connect(func(): open_equipment_editor("stations",grid.picked[1]))
+	details.add_child(HSeparator.new())
+	var again: Control=details.find_child(held,true,false) if not held.is_empty() else null
+	if again!=null: again.grab_focus()
+
+## Its minutes and, once the plan holds together, the walk from the step before it.
+func machine_facts(draft: Dictionary, index: int) -> String:
+	var item: Dictionary=draft.stations[index]
+	var kind: int=clampi(int(item.get("kind",0)),0,2)
+	var result: Dictionary=Scenario.parse(source.text)
+	var defaults=draft.get("process_minutes",[])
+	var minutes: int=int(item.get("process_minutes",defaults[kind] if defaults is Array and defaults.size()>kind else 0))
+	var words: String=L.f("%d min for each batch",minutes) if minutes>0 else L.t("Usual minutes for each batch")
+	if not result.has("model") or kind==0: return words
+	var model=result.model
+	var steps: Array=[]
+	for other in model.s.stations.size():
+		if int(model.s.stations[other].kind)!=kind-1: continue
+		var path: Array=model.path_between(model.service_cell(other),model.service_cell(index))
+		if not path.is_empty(): steps.append([path.size(),model.station_name(model.s.stations[other])])
+	if steps.is_empty(): return words
+	steps.sort()
+	return words+"\n"+L.f("%d steps from %s",[steps[0][0],steps[0][1]])
+
+func add_person_fields(item: Dictionary) -> void:
+	var index: int=grid.picked[1]
+	var skills=HFlowContainer.new()
+	details.add_child(skills)
+	for skill in 3:
+		var tick=CheckBox.new()
+		tick.name="Skill%d" % skill
+		tick.text=Scenario.Model.TYPES[skill]
+		tick.button_pressed=item.get("skills",[]).any(func(known): return int(known)==skill)
+		tick.toggled.connect(func(on: bool): change_person(index,func(worker):
+			worker.skills=worker.skills.filter(func(known): return int(known)!=skill)
+			if on: worker.skills.append(skill)))
+		skills.add_child(tick)
+	var pay=HBoxContainer.new()
+	details.add_child(pay)
+	var caption=Label.new()
+	caption.text="Pay per hour ($)"
+	pay.add_child(caption)
+	var wage=SpinBox.new()
+	wage.name="Wage"
+	wage.max_value=1000
+	wage.value=int(item.get("hourly_wage",0))
+	wage.get_line_edit().accessibility_name="Pay per hour ($)"
+	wage.value_changed.connect(func(value: float): change_person(index,func(worker): worker.hourly_wage=int(value)))
+	pay.add_child(wage)
+
+func change_person(index: int, change: Callable) -> void:
+	var draft=read_draft()
+	if draft.is_empty(): return
+	change.call(draft.workers[index])
+	if draft.workers[index].skills.is_empty():
+		show_details(read_draft())
+		feedback.text=Sound.refused(self,"Everyone needs at least one skill.")
+		return
+	write_draft(draft)
 
 func measure_tile(site: Dictionary, cell: Vector2i) -> void:
 	if measure_start.x<0:

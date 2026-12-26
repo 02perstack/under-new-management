@@ -11,7 +11,7 @@ func run() -> void:
 	await process_frame
 	var opener: Button=game.find_child("ScenarioRoster",true,false)
 	assert(opener!=null and opener.is_visible_in_tree())
-	var editor=opener.get_parent().get_parent()
+	var editor=opener.find_parent("SiteEditor")
 	var initial: String=editor.source.text
 	var dialog=open_roster(opener,editor)
 	dialog.weekday.select(6)

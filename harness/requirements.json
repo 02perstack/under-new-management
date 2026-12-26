@@ -22205,10 +22205,10 @@
   },
   {
     "id": "ACC-3762",
-    "description": "#62 (V14): the planner shows the plan first and its tools in four named groups",
+    "description": "#62 (V14): the planner shows the plan first and its tools in seven named groups beside it",
     "release": "v1",
     "owner": "Interface",
-    "acceptance": "Every tile of the starting 12 x 10 plan shows without scrolling at 1440x900 and 960x600, and at 960x600 in Spanish; the groups Building and floor, Equipment and routes, Work and crew, and Scenario and checks follow below it; Tab goes from the plan to the first tool.",
+    "acceptance": "Every tile of the starting 12 x 10 plan shows without scrolling at 1440x900 and 960x600, and at 960x600 in Spanish; the groups Floor, Walls, Machines, People, Areas, Doors, and Work and checks stand in view to its left and their tools to its right; Tab goes from the plan to the first tool of the open group.",
     "status": "implemented",
     "sources": [
       "game/planner/site_editor.gd"
@@ -31522,5 +31522,40 @@
     ],
     "dependencies": [],
     "next_action": "A person has not tried the page with a screen reader."
+  },
+  {
+    "id": "ACC-5847",
+    "description": "The site designer draws the plan as the floor the game plays on, with its machines, people, walls, areas, entry and exit, and every tile stays a button (T-110).",
+    "acceptance": "Every tile button lies on its drawn diamond at three floor sizes; a click on a machine's picture picks it; a drag moves it in one undo step and is refused on occupied tiles, the entry and the exit; the entry is drawn where it is set; an unfinished plan is drawn without its faults.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_plan.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check of the designer with people who have not seen it."
+  },
+  {
+    "id": "ACC-5848",
+    "description": "Seven groups beside the plan replace the designer's rows of buttons, and what is picked can be turned, moved, removed and changed there with the mouse or the keyboard (T-111).",
+    "acceptance": "Each group opens its own tools in view beside the plan at 1440x900 and 960x600 in English and Spanish; Tab goes from the plan to the open group; Turn, Move and Remove work without a mouse and keep the focus; people can be added and their skills and pay changed; a drag paints walls, floor and areas as one undo step.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_plan.gd",
+      "game/planner/site_editor.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd",
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check of the designer with people who have not seen it."
   }
 ]

@@ -22,9 +22,9 @@ func verify() -> bool:
 	await process_frame
 	game.open_site_setup()
 	await process_frame
-	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Sandbox site setup")[0]
+	var setup: ConfirmationDialog=game.get_children().filter(func(node): return node is ConfirmationDialog and node.title=="Site designer")[0]
 	var opener: Button=setup.find_child("LayoutFiles",true,false)
-	var editor=opener.get_parent().get_parent()
+	var editor=opener.find_parent("SiteEditor")
 	var source: TextEdit=editor.source
 	var base: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://Training/two-loads-one-dock.json"))
 	base.stations[1].outages=[[48,52]]

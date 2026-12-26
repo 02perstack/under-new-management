@@ -404,6 +404,7 @@
     "site_market_tests.gd",
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
+    "site_plan_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
     "soundscape_trace_tests.gd",
@@ -2152,6 +2153,10 @@
     },
     "market_year_tests.gd": {
       "pattern": "PASS: ACC-5845 ACC-5846 market year \\d+ checks",
+      "count": 1
+    },
+    "site_plan_tests.gd": {
+      "pattern": "PASS: ACC-5847 ACC-5848 site designer plan [0-9]+ checks",
       "count": 1
     }
   }

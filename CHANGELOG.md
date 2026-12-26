@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- The site designer draws your plan as the floor the game plays on. Click a machine or a person to change it, drag to move it, and drag to paint walls, floor and areas. Seven groups beside the plan replace the rows of buttons. Plans you saved earlier still open.
 - The Market is played in four quarters a year. Each opens with one event, such as a strike or dearer steel, and three answers. Your rivals have faces, a share bar and a cash line replace the tables, and each quarter ends with a question about its result. All figures and the shift-by-shift play stay one press away.
 - The sales pipeline knows three kinds of customer. You can aim your search at one, pay for marketing, and develop a product of your own that grows, ages, and can be renewed or withdrawn.
 - Two to six players can run one factory on their own network, each with a duty of their own. What concerns everybody needs a second player who agrees. Others can watch. The factory is saved, and the same codes open it again. See [Play together](docs/PLAY_TOGETHER.md).
