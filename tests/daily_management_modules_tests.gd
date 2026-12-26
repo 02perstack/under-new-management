@@ -1,14 +1,50 @@
 extends "res://tests/planning_warehouse_modules_tests.gd"
-## Method modules OP3 (shift handover) and OP4 (calling for help and passing it on), ACC-5856 and ACC-5857.
+## Method modules OP1 (daily meetings), OP3 (shift handover) and OP4 (calling for help and passing it on), ACC-5856 to ACC-5858.
 ## Each published figure is asserted here as printed, and every answer of a lesson is worked out again from its own sheet.
 
 func run() -> void:
+	op1()
 	op3()
 	op4()
-	if failures.is_empty(): print("PASS: daily management modules %d checks: ACC-5856 ACC-5857" % checks)
+	if failures.is_empty(): print("PASS: daily management modules %d checks: ACC-5856 ACC-5857 ACC-5858" % checks)
 	quit(0 if failures.is_empty() else 1)
 
 func near(a: float, b: float, by: float=0.001) -> bool: return absf(a-b)<=by
+
+func op1() -> void:
+	var file:="op1-daily-meetings.json"
+	var p: Dictionary=Walk.walk(self,file,5)
+	if p.is_empty(): return
+	var m: Dictionary=p.module
+	# Veterans Affairs pilot, as printed: 81 of 120 possible meetings are 68%, and 80 of the 81 held (99%) began on time.
+	check(roundi(81/120.0*100)==68 and roundi(80/81.0*100)==99,"OP1 published: 68% held, 99% on time")
+	var want: Dictionary=Walk.right(Module.scenario(m,"s1"))
+	check(want.reach==(7*60+45)-(6*60+10) and near(want.late,(24*60+30)/60.0) and near(want.held,81/120.0*100),"OP1 s1: times and share")
+	check(near(want.cost,(8*9*10+3*6*15+8*15)/60.0) and near(want.drift,8*9*(18-10)/60.0),"OP1 s1: the meetings in working hours")
+	for sid in ["s2","s3","f1"]: slips(m,sid)
+	# s4: every one of the 4096 agendas is judged from the minutes on the buttons.
+	var rows: Array=["danger","numbers","today","old","new","clamp"]
+	var minutes: Dictionary={"skip":0,"tell":1,"ask":2,"talk":6}
+	for option in Module.register_spec(m,"s4").columns[0].choices: check(option.label.en.ends_with("(%d min)" % minutes[option.id]),"OP1 s4: the button shows its minutes: "+option.id)
+	var fits: Array=[]
+	var wrong: int=0
+	for n in 4096:
+		var cells: Dictionary={}
+		var spent: int=0
+		var left: int=n
+		for row in rows:
+			var how: String=minutes.keys()[left%4]
+			left=left/4
+			cells[row+".how"]=how
+			cells[row+".say"]="What could stop you today?"
+			spent+=minutes[how]
+		var good: bool=spent<=10 and ["danger","today","new"].all(func(r): return cells[r+".how"] in ["ask","talk"]) and rows.all(func(r): return cells[r+".how"]!="skip")
+		var marked: Dictionary=judge(m,"s4",cells)
+		if good!=["time","voice","place","say"].all(func(c): return marked["crit."+c]): wrong+=1
+		if good: fits.append(cells)
+	check(wrong==0 and fits.size()==4,"OP1 s4: %d agendas fit, %d judged differently" % [fits.size(),wrong])
+	all_slips_named(m)
+	finish(m,file,p,{"s4":fits[0]})
 
 func op3() -> void:
 	var file:="op3-shift-handover.json"

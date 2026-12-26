@@ -1,0 +1,2466 @@
+{
+	"id": "op1-daily-meetings",
+	"kind": "method_module",
+	"method_id": "OP1",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Daily Meetings That Pass Problems On (OP1)",
+		"es": "Reuniones diarias que pasan los problemas (OP1)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Clock times and percentages. Calling for help (OP4) goes well with it.",
+		"es": "Horas del reloj y porcentajes. Va bien junto con «Pedir ayuda» (OP4)."
+	},
+	"outcomes": [
+		{
+			"id": "chain",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out how long a problem travels through the meetings, and what the meetings cost.",
+				"es": "Calcular cuánto tarda un problema en recorrer las reuniones y cuánto cuestan estas."
+			}
+		},
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Decide what the team does itself, what goes up, and what cannot wait for a meeting.",
+				"es": "Decidir qué hace el propio equipo, qué sube y qué no puede esperar a una reunión."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read four weeks of meetings: held, how long, what was done.",
+				"es": "Leer cuatro semanas de reuniones: si se hacen, cuánto duran y qué se resuelve."
+			}
+		},
+		{
+			"id": "agenda",
+			"bloom": "create",
+			"text": {
+				"en": "Set up a ten-minute meeting in which the team speaks.",
+				"es": "Preparar una reunión de diez minutos en la que habla el equipo."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what to do when people stop raising problems.",
+				"es": "Decidir qué hacer cuando la gente deja de contar problemas."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "The Ohio State University, SMART Toolkit, 'What are Tiered Huddles?' and 'Tiered Huddles Facilitator Guide', 2021",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://smart.osu.edu/the-toolkit/tiered-huddles/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Missouri Health Care, 'Daily Huddles Make Patient Care More Nimble', 5 April 2019",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.muhealth.org/node/20056",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Institute for Healthcare Improvement, 'Huddles', no date printed",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.ihi.org/resources/tools/huddles",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Merchant, N. B., O'Neal, J., Montoya, A., Cox, G. R. and Murray, J. S., 'Creating a Process for the Implementation of Tiered Huddles in a Veterans Affairs Medical Center', Military Medicine, 2022, doi 10.1093/milmed/usac073",
+			"status": "confirmed",
+			"type": "journal article",
+			"url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9383570/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Patient Safety Authority, Pennsylvania, 'Improving Reporting Practices With Tiered Huddles', no date printed",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://patientsafety.pa.gov/EventReporting/Pages/Improving-Reporting-Tiered-Huddles-Story.aspx",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How long? The Institute for Healthcare Improvement says 10 minutes or less, and Missouri usually stays under 10. The Veterans Affairs pilot allowed up to 15.",
+			"es": "¿Cuánto tiempo? El Institute for Healthcare Improvement dice 10 minutos o menos, y Misuri suele quedarse por debajo de 10. El piloto de Veterans Affairs permitía hasta 15."
+		},
+		{
+			"en": "How many steps? Ohio State shows six, Pennsylvania five, and the Veterans Affairs pilot used two to four. A small plant may need only two.",
+			"es": "¿Cuántos escalones? Ohio State muestra seis, Pensilvania cinco y el piloto de Veterans Affairs usó de dos a cuatro. A una planta pequeña le pueden bastar dos."
+		},
+		{
+			"en": "Does it work? We found reports from hospitals and one small pilot, but no study that compares with and without. Take the method as good practice, not as proven.",
+			"es": "¿Funciona? Hemos encontrado informes de hospitales y un piloto pequeño, pero ningún estudio que compare con y sin reuniones. Toma el método como buena práctica, no como algo demostrado."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "The path of a problem through three meetings, their cost, what goes up and what does not, reading the record, a ten-minute agenda, and keeping people talking.",
+				"es": "El camino de un problema por tres reuniones, su coste, qué sube y qué no, cómo leer el registro, un orden del día de diez minutos y cómo lograr que la gente siga hablando."
+			},
+			{
+				"en": "The 81 of 120 meetings are from the Veterans Affairs pilot. All other figures are the lesson’s own.",
+				"es": "Las 81 de 120 reuniones son del piloto de Veterans Affairs. Las demás cifras son de la lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Calling for help during the shift (OP4), handing over between shifts (OP3), planning meetings and staff appraisals.",
+				"es": "Pedir ayuda durante el turno (OP4), el traspaso entre turnos (OP3), las reuniones de planificación y las evaluaciones del personal."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Every meeting here starts and ends on time, and each passes on only what was said in the one before it. In real life people also meet in the corridor.",
+				"es": "Aquí cada reunión empieza y acaba a su hora, y solo pasa lo que se dijo en la anterior. En la vida real, la gente también se ve en el pasillo."
+			},
+			{
+				"en": "Most sources come from hospitals. The idea is the same in a factory, but the figures may not be.",
+				"es": "La mayoría de las fuentes vienen de hospitales. La idea es la misma en una fábrica, pero las cifras pueden no serlo."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The path of a problem",
+				"es": "El camino de un problema"
+			},
+			"brief": {
+				"en": "A plant has three meetings every morning, one after the other. Work out how fast a problem travels, and what the meetings cost.",
+				"es": "Una planta tiene tres reuniones cada mañana, una tras otra. Calcula con qué rapidez viaja un problema y cuánto cuestan las reuniones."
+			},
+			"sheet": [
+				{
+					"en": "6:10 to 6:20: 8 teams with 9 people each. 6:45 to 7:00: 3 areas with 6 people each. 7:30 to 7:45: the plant with 8 people.",
+					"es": "De 6:10 a 6:20: 8 equipos de 9 personas. De 6:45 a 7:00: 3 áreas de 6 personas. De 7:30 a 7:45: la planta con 8 personas."
+				},
+				{
+					"en": "Each meeting passes on only what was said in the one before it.",
+					"es": "Cada reunión solo pasa lo que se dijo en la anterior."
+				},
+				{
+					"en": "Nobody works while they stand in a meeting.",
+					"es": "Nadie trabaja mientras está en una reunión."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "On two mornings last week the area meeting began ten minutes late.",
+				"es": "Dos mañanas de la semana pasada, la reunión de área empezó diez minutos tarde."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "reach",
+						"label": {
+							"en": "A worker saw a fault in the night and tells it at 6:10. How many minutes until the plant meeting has heard and dealt with it?",
+							"es": "Alguien vio un fallo por la noche y lo cuenta a las 6:10. ¿Cuántos minutos pasan hasta que la reunión de planta lo ha oído y tratado?"
+						},
+						"expect": {
+							"value": 95
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "From 6:10 to 7:45, when the plant meeting ends: 95 minutes.",
+							"es": "De las 6:10 a las 7:45, cuando acaba la reunión de planta: 95 minutos."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.5,
+								"misconception": "it_travels_alone",
+								"why": {
+									"en": "40 minutes is only the talking. The gaps between the meetings count too.",
+									"es": "40 minutos es solo lo que se habla. Los huecos entre las reuniones también cuentan."
+								}
+							},
+							{
+								"near": 80,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is until it begins. It ends 15 minutes later.",
+									"es": "Eso es hasta que empieza. Acaba 15 minutos después."
+								}
+							}
+						]
+					},
+					{
+						"id": "late",
+						"label": {
+							"en": "Another fault shows up at 7:00, just after the area meeting. Nobody calls anyone. How many HOURS until the plant meeting starts to talk about it?",
+							"es": "Otro fallo aparece a las 7:00, justo después de la reunión de área. Nadie llama a nadie. ¿Cuántas HORAS pasan hasta que la reunión de planta empieza a tratarlo?"
+						},
+						"expect": {
+							"value": 24.5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "It misses the chain. Tomorrow 6:10, then 6:45, then 7:30: 24.5 hours. This is why a plant also needs a way to call for help at once.",
+							"es": "Pierde la cadena. Mañana a las 6:10, luego a las 6:45 y luego a las 7:30: 24,5 horas. Por eso una planta también necesita una forma de pedir ayuda enseguida."
+						},
+						"errors": [
+							{
+								"near": 0.5,
+								"tolerance": 0.02,
+								"misconception": "it_travels_alone",
+								"why": {
+									"en": "The plant meeting is at 7:30, but nobody there knows about it. The area meeting is already over.",
+									"es": "La reunión de planta es a las 7:30, pero nadie allí lo sabe. La reunión de área ya ha pasado."
+								}
+							},
+							{
+								"near": 1470,
+								"tolerance": 1,
+								"why": {
+									"en": "Those are minutes. The question asks for hours.",
+									"es": "Eso son minutos. La pregunta pide horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "cost",
+						"label": {
+							"en": "How many hours of working time do all the meetings take on one day?",
+							"es": "¿Cuántas horas de trabajo ocupan todas las reuniones en un día?"
+						},
+						"expect": {
+							"value": 18.5
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "8 x 9 x 10 = 720, 3 x 6 x 15 = 270 and 8 x 15 = 120 minutes. Together 1110 minutes = 18.5 hours.",
+							"es": "8 x 9 x 10 = 720, 3 x 6 x 15 = 270 y 8 x 15 = 120 minutos. En total 1110 minutos = 18,5 horas."
+						},
+						"errors": [
+							{
+								"near": 0.67,
+								"tolerance": 0.02,
+								"misconception": "meetings_are_free",
+								"why": {
+									"en": "That counts one person. Everybody in the room is not working during that time.",
+									"es": "Eso cuenta a una sola persona. Nadie de la sala trabaja durante ese tiempo."
+								}
+							},
+							{
+								"near": 1110,
+								"tolerance": 1,
+								"why": {
+									"en": "Those are minutes. Divide by 60.",
+									"es": "Eso son minutos. Divide entre 60."
+								}
+							}
+						]
+					},
+					{
+						"id": "drift",
+						"label": {
+							"en": "The team meetings slowly grow from 10 to 18 minutes. How many EXTRA hours is that a day?",
+							"es": "Las reuniones de equipo crecen poco a poco de 10 a 18 minutos. ¿Cuántas horas MÁS son al día?"
+						},
+						"expect": {
+							"value": 9.6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "8 teams x 9 people x 8 minutes = 576 minutes = 9.6 hours. More than one full working day, every day.",
+							"es": "8 equipos x 9 personas x 8 minutos = 576 minutos = 9,6 horas. Más de una jornada completa, cada día."
+						},
+						"errors": [
+							{
+								"near": 1.07,
+								"tolerance": 0.02,
+								"misconception": "meetings_are_free",
+								"why": {
+									"en": "That is 8 teams x 8 minutes. Nine people stand there each time.",
+									"es": "Eso son 8 equipos x 8 minutos. Cada vez hay nueve personas allí."
+								}
+							},
+							{
+								"near": 21.6,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is the whole 18 minutes. Only the extra 8 were asked for.",
+									"es": "Eso son los 18 minutos enteros. Solo se preguntaba por los 8 de más."
+								}
+							}
+						]
+					},
+					{
+						"id": "held",
+						"label": {
+							"en": "A hospital counted its first weeks: 120 meetings were possible, 81 took place, and 80 of those began on time. What share of the possible meetings took place, in %?",
+							"es": "Un hospital contó sus primeras semanas: eran posibles 120 reuniones, se hicieron 81 y 80 de ellas empezaron a tiempo. ¿Qué parte de las posibles se hizo, en %?"
+						},
+						"expect": {
+							"value": 67.5
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "81 / 120 = 67.5%. The hospital printed 68%. Every third meeting did not happen.",
+							"es": "81 / 120 = 67,5%. El hospital publicó un 68%. Una de cada tres reuniones no se hizo."
+						},
+						"errors": [
+							{
+								"near": 99,
+								"tolerance": 0.5,
+								"misconception": "held_is_good",
+								"why": {
+									"en": "That is how many of the held ones began on time. It sounds good and hides the 39 that never took place.",
+									"es": "Eso es cuántas de las hechas empezaron a tiempo. Suena bien y esconde las 39 que no se hicieron."
+								}
+							},
+							{
+								"near": 66.7,
+								"tolerance": 0.05,
+								"why": {
+									"en": "80 began on time, but 81 took place.",
+									"es": "80 empezaron a tiempo, pero se hicieron 81."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What goes up?",
+				"es": "¿Qué sube?"
+			},
+			"brief": {
+				"en": "Seven points in one team meeting. Decide where each one goes, and why.",
+				"es": "Siete puntos en una sola reunión de equipo. Decide adónde va cada uno y por qué."
+			},
+			"sheet": [
+				{
+					"en": "Your team can move its own things and has 15 minutes to spare today.",
+					"es": "Tu equipo puede mover sus propias cosas y hoy tiene 15 minutos libres."
+				},
+				{
+					"en": "The area meeting brings together the leads of the teams, the store and the trainer.",
+					"es": "La reunión de área junta a los responsables de los equipos, del almacén y al formador."
+				},
+				{
+					"en": "Only the plant manager may order extra shifts.",
+					"es": "Solo la jefa de planta puede ordenar turnos extra."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has said since when the brake has felt soft.",
+				"es": "Nadie ha dicho desde cuándo se nota blando el freno."
+			},
+			"task": {
+				"type": "register",
+				"register": "sort"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Four weeks on the board",
+				"es": "Cuatro semanas en el tablero"
+			},
+			"brief": {
+				"en": "All five teams say that their daily meeting “runs well”. Read the numbers.",
+				"es": "Los cinco equipos dicen que su reunión diaria «va bien». Lee los números."
+			},
+			"sheet": [
+				{
+					"en": "A point is “done” when whoever raised it says so.",
+					"es": "Un punto está «resuelto» cuando lo dice quien lo planteó."
+				},
+				{
+					"en": "The meeting should take 10 minutes and be held on all 20 days.",
+					"es": "La reunión debería durar 10 minutos y hacerse los 20 días."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are written down by the lead, from memory.",
+				"es": "Los minutos los apunta quien dirige, de memoria."
+			},
+			"task": {
+				"type": "register",
+				"register": "board"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Ten minutes, nine people",
+				"es": "Diez minutos, nueve personas"
+			},
+			"brief": {
+				"en": "It is Thursday, 6:10. Plan your meeting: how do you handle each point, and how do you begin? Several plans work.",
+				"es": "Es jueves, 6:10. Planifica tu reunión: ¿cómo tratas cada punto y cómo empiezas? Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "You have 10 minutes. The line starts at 6:20.",
+					"es": "Tienes 10 minutos. La línea arranca a las 6:20."
+				},
+				{
+					"en": "The team was at the machines all night and all day. You were in the office.",
+					"es": "El equipo ha estado día y noche en las máquinas. Tú estabas en la oficina."
+				},
+				{
+					"en": "Mia and Tom have both tried their clamp. Each is sure to be right.",
+					"es": "Mia y Tom han probado cada cual su mordaza. Ambos están seguros de tener razón."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Yesterday’s 118 may still change. Two parts are being checked again.",
+				"es": "Las 118 de ayer aún pueden cambiar. Se están revisando otra vez dos piezas."
+			},
+			"task": {
+				"type": "register",
+				"register": "agenda",
+				"criteria": [
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"danger": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 2,
+								"talk": 6
+							},
+							"numbers": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 2,
+								"talk": 6
+							},
+							"today": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 2,
+								"talk": 6
+							},
+							"old": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 2,
+								"talk": 6
+							},
+							"new": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 2,
+								"talk": 6
+							},
+							"clamp": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 2,
+								"talk": 6
+							}
+						},
+						"max": 10,
+						"show": true,
+						"text": {
+							"en": "No more than 10 minutes. Then everybody goes to work.",
+							"es": "No más de 10 minutos. Luego todo el mundo a trabajar."
+						},
+						"why": {
+							"en": "What only needs saying takes one sentence. What only concerns two people does not need nine.",
+							"es": "Lo que solo hay que decir cabe en una frase. Lo que solo afecta a dos no necesita a nueve."
+						}
+					},
+					{
+						"id": "voice",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"danger": {
+								"skip": 0,
+								"tell": 0,
+								"ask": 1,
+								"talk": 1
+							},
+							"numbers": {
+								"skip": 0,
+								"tell": 0,
+								"ask": 0,
+								"talk": 0
+							},
+							"today": {
+								"skip": 0,
+								"tell": 0,
+								"ask": 1,
+								"talk": 1
+							},
+							"old": {
+								"skip": 0,
+								"tell": 0,
+								"ask": 0,
+								"talk": 0
+							},
+							"new": {
+								"skip": 0,
+								"tell": 0,
+								"ask": 1,
+								"talk": 1
+							},
+							"clamp": {
+								"skip": 0,
+								"tell": 0,
+								"ask": 0,
+								"talk": 0
+							}
+						},
+						"min": 3,
+						"text": {
+							"en": "You ask the team about dangers, about today and about new problems.",
+							"es": "Preguntas al equipo por los peligros, por el día de hoy y por los problemas nuevos."
+						},
+						"why": {
+							"en": "On which three points does the team know more than you?",
+							"es": "¿En qué tres puntos sabe el equipo más que tú?"
+						}
+					},
+					{
+						"id": "place",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"danger": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 1,
+								"talk": 1
+							},
+							"numbers": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 1,
+								"talk": 1
+							},
+							"today": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 1,
+								"talk": 1
+							},
+							"old": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 1,
+								"talk": 1
+							},
+							"new": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 1,
+								"talk": 1
+							},
+							"clamp": {
+								"skip": 0,
+								"tell": 1,
+								"ask": 1,
+								"talk": 1
+							}
+						},
+						"min": 6,
+						"text": {
+							"en": "Every point has its place. None is dropped in silence.",
+							"es": "Cada punto tiene su lugar. Ninguno se cae en silencio."
+						},
+						"why": {
+							"en": "What will the team think of a point that you leave out without a word? One sentence can say who settles it, and when.",
+							"es": "¿Qué pensará el equipo de un punto que dejas fuera sin decir nada? Una frase puede decir quién lo aclara y cuándo."
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 20,
+						"text": {
+							"en": "Every point has your own first words.",
+							"es": "Cada punto tiene tus propias primeras palabras."
+						},
+						"why": {
+							"en": "Write it as you would say it.",
+							"es": "Escríbelo como lo dirías."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "“Whose fault was that?”",
+				"es": "«¿De quién fue la culpa?»"
+			},
+			"brief": {
+				"en": "On Monday the plant manager came to your area meeting and asked loudly: “Whose fault was that?” Tomorrow is Friday. You run the meeting. What do you do?",
+				"es": "El lunes, la jefa de planta vino a tu reunión de área y preguntó en voz alta: «¿De quién fue la culpa?». Mañana es viernes. Tú diriges la reunión. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "Points raised: Monday 9, Tuesday 8, Wednesday 2, Thursday 1.",
+					"es": "Puntos planteados: lunes 9, martes 8, miércoles 2, jueves 1."
+				},
+				{
+					"en": "Nothing else changed this week. The machines are the same, and so are the people.",
+					"es": "Nada más ha cambiado esta semana. Las máquinas son las mismas, y las personas también."
+				},
+				{
+					"en": "Some problems need the plant manager. She alone may pay for extra shifts and repairs.",
+					"es": "Algunos problemas necesitan a la jefa de planta. Solo ella puede pagar turnos extra y reparaciones."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Four days are few. The fall could be chance, but it fits what people saw on Monday.",
+				"es": "Cuatro días son pocos. La caída podría ser casualidad, pero encaja con lo que la gente vio el lunes."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "both",
+						"level": 2,
+						"label": {
+							"en": "I speak to her alone today and show her the four numbers. Tomorrow I thank the first person who brings a problem, and it gets an answer",
+							"es": "Hablo hoy a solas con ella y le enseño los cuatro números. Mañana doy las gracias a la primera persona que traiga un problema, y tendrá respuesta"
+						},
+						"why": {
+							"en": "She hears it without an audience, and she stays part of the chain. The team sees that a problem brings help, not trouble.",
+							"es": "Lo oye sin público y sigue formando parte de la cadena. El equipo ve que un problema trae ayuda, no líos."
+						}
+					},
+					{
+						"id": "away",
+						"level": 1,
+						"label": {
+							"en": "I ask her not to come to the meeting for a few weeks",
+							"es": "Le pido que no venga a la reunión durante unas semanas"
+						},
+						"why": {
+							"en": "It protects the team. But she does not learn why, and the points that only she can decide now take longer.",
+							"es": "Protege al equipo. Pero ella no sabe por qué, y los puntos que solo ella puede decidir tardan más."
+						}
+					},
+					{
+						"id": "quota",
+						"level": 0,
+						"label": {
+							"en": "From tomorrow each team must bring at least two problems a day",
+							"es": "Desde mañana, cada equipo debe traer al menos dos problemas al día"
+						},
+						"why": {
+							"en": "You will get two harmless ones from everybody. The one that matters stays hidden, because it is the one that has a culprit.",
+							"es": "Cada equipo traerá dos inofensivos. El que importa sigue oculto, porque es el que tiene un culpable."
+						}
+					},
+					{
+						"id": "fewer",
+						"level": 0,
+						"label": {
+							"en": "Nothing. Fewer points mean that things are getting better",
+							"es": "Nada. Menos puntos significa que las cosas van mejor"
+						},
+						"why": {
+							"en": "From 8 to 2 overnight, with the same machines? The problems are still there. You just do not hear of them any more.",
+							"es": "¿De 8 a 2 de un día para otro, con las mismas máquinas? Los problemas siguen ahí. Solo que ya no te enteras."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hotel",
+			"es": "Caso nuevo: el hotel"
+		},
+		"brief": {
+			"en": "A hotel has three meetings: front desk 6:30, whole house 7:00, manager 8:00. Decide where each point goes and how long it takes to get there. Work on your own.",
+			"es": "Un hotel tiene tres reuniones: recepción a las 6:30, toda la casa a las 7:00 y dirección a las 8:00. Decide adónde va cada punto y cuánto tarda en llegar. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Count from the time in the row to the start of the meeting that can decide. If the point needs no meeting, write 0.",
+				"es": "Cuenta desde la hora de la fila hasta el inicio de la reunión que puede decidir. Si el punto no necesita reunión, escribe 0."
+			},
+			{
+				"en": "The house meeting brings together front desk, cleaning and kitchen.",
+				"es": "La reunión de la casa junta recepción, limpieza y cocina."
+			},
+			{
+				"en": "You may go to any meeting yourself.",
+				"es": "Puedes ir en persona a cualquier reunión."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The laundry firm says it brought the full number. Nobody counted.",
+			"es": "La lavandería dice que trajo la cantidad completa. Nadie contó."
+		},
+		"task": {
+			"type": "register",
+			"register": "hotel"
+		}
+	},
+	"registers": {
+		"sort": {
+			"id": "sort",
+			"title": {
+				"en": "Raised at 6:10",
+				"es": "Dicho a las 6:10"
+			},
+			"columns": [
+				{
+					"id": "where",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Where does it go?",
+						"es": "¿Adónde va?"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Now, before any meeting",
+								"es": "Ahora, antes de cualquier reunión"
+							}
+						},
+						{
+							"id": "here",
+							"label": {
+								"en": "The team does it itself",
+								"es": "Lo hace el propio equipo"
+							}
+						},
+						{
+							"id": "area",
+							"label": {
+								"en": "Area meeting, 6:45",
+								"es": "Reunión de área, 6:45"
+							}
+						},
+						{
+							"id": "plant",
+							"label": {
+								"en": "On to the plant meeting, 7:30",
+								"es": "Hasta la reunión de planta, 7:30"
+							}
+						},
+						{
+							"id": "after",
+							"label": {
+								"en": "Two people, after the meeting",
+								"es": "Dos personas, después de la reunión"
+							}
+						}
+					]
+				},
+				{
+					"id": "because",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "Why there?",
+						"es": "¿Por qué ahí?"
+					},
+					"choices": [
+						{
+							"id": "danger",
+							"label": {
+								"en": "Somebody could get hurt",
+								"es": "Alguien podría hacerse daño"
+							}
+						},
+						{
+							"id": "can",
+							"label": {
+								"en": "The team has the time and the means",
+								"es": "El equipo tiene tiempo y medios"
+							}
+						},
+						{
+							"id": "other",
+							"label": {
+								"en": "It needs another team or department",
+								"es": "Hace falta otro equipo o departamento"
+							}
+						},
+						{
+							"id": "promise",
+							"label": {
+								"en": "It changes money or a promise to a customer",
+								"es": "Cambia dinero o algo prometido a un cliente"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "It needs a long talk that concerns few",
+								"es": "Pide una charla larga que afecta a pocos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "guard",
+					"label": {
+						"en": "The guard of the saw is loose. The saw is running",
+						"es": "La protección de la sierra está suelta. La sierra está en marcha"
+					}
+				},
+				{
+					"id": "pallets",
+					"label": {
+						"en": "Two pallets stand in our own aisle",
+						"es": "Hay dos palés en nuestro propio pasillo"
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "The store brings our steel 20 minutes late, every morning",
+						"es": "El almacén nos trae el acero 20 minutos tarde, cada mañana"
+					}
+				},
+				{
+					"id": "saturday",
+					"label": {
+						"en": "One order can only be finished with a Saturday shift",
+						"es": "Un pedido solo se puede acabar con un turno de sábado"
+					}
+				},
+				{
+					"id": "jig",
+					"label": {
+						"en": "Mia and Tom do not agree on which clamp is better",
+						"es": "Mia y Tom no se ponen de acuerdo en qué mordaza es mejor"
+					}
+				},
+				{
+					"id": "trainer",
+					"label": {
+						"en": "Three new people need the press trainer. He works for all teams in the area",
+						"es": "Tres personas nuevas necesitan al formador de prensa. Trabaja para todos los equipos del área"
+					}
+				},
+				{
+					"id": "brake",
+					"label": {
+						"en": "The brake of the forklift feels soft",
+						"es": "El freno de la carretilla se nota blando"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"guard.where": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Stop the saw first, then talk. The other meetings hear afterwards that it has been stopped.",
+							"es": "Primero para la sierra, luego habla. Las demás reuniones se enteran después de que se ha parado."
+						},
+						"errors": {
+							"plant": {
+								"en": "That is 80 minutes with a loose guard.",
+								"es": "Son 80 minutos con una protección suelta.",
+								"misconception": "danger_can_wait"
+							},
+							"area": {
+								"en": "That is 35 minutes with a loose guard.",
+								"es": "Son 35 minutos con una protección suelta.",
+								"misconception": "danger_can_wait"
+							}
+						}
+					},
+					"guard.because": {
+						"accept": [
+							"danger"
+						],
+						"why": {
+							"en": "Danger never waits for an agenda.",
+							"es": "El peligro nunca espera a un orden del día."
+						}
+					},
+					"pallets.where": {
+						"accept": [
+							"here"
+						],
+						"why": {
+							"en": "Two minutes with the pallet truck. Say who does it.",
+							"es": "Dos minutos con la transpaleta. Decid quién lo hace."
+						},
+						"errors": {
+							"area": {
+								"en": "Nobody at the area meeting can do this better than you.",
+								"es": "Nadie en la reunión de área lo puede hacer mejor que vosotros.",
+								"misconception": "pass_everything"
+							},
+							"plant": {
+								"en": "Then the plant manager talks about two pallets.",
+								"es": "Entonces la jefa de planta habla de dos palés.",
+								"misconception": "pass_everything"
+							}
+						}
+					},
+					"pallets.because": {
+						"accept": [
+							"can"
+						],
+						"why": {
+							"en": "Whoever can solve it, solves it.",
+							"es": "Quien puede resolverlo, lo resuelve."
+						}
+					},
+					"steel.where": {
+						"accept": [
+							"area"
+						],
+						"why": {
+							"en": "The store has its own lead, and both sit in the area meeting.",
+							"es": "El almacén tiene su propio responsable, y ambos están en la reunión de área."
+						},
+						"errors": {
+							"here": {
+								"en": "You have probably tried. The delay arises in the store.",
+								"es": "Seguramente ya lo habéis intentado. El retraso surge en el almacén."
+							},
+							"plant": {
+								"en": "One step is enough. Two leads can settle it at 6:45.",
+								"es": "Con un paso basta. Dos responsables lo pueden arreglar a las 6:45.",
+								"misconception": "pass_everything"
+							},
+							"after": {
+								"en": "Who in your team could change it? The store is not there.",
+								"es": "¿Quién de tu equipo podría cambiarlo? El almacén no está ahí."
+							}
+						}
+					},
+					"steel.because": {
+						"accept": [
+							"other"
+						],
+						"why": {
+							"en": "The cause lies in another department.",
+							"es": "La causa está en otro departamento."
+						}
+					},
+					"saturday.where": {
+						"accept": [
+							"plant"
+						],
+						"why": {
+							"en": "Only the plant manager may order and pay a Saturday shift.",
+							"es": "Solo la jefa de planta puede ordenar y pagar un turno de sábado."
+						},
+						"errors": {
+							"here": {
+								"en": "A team cannot promise other people’s Saturday.",
+								"es": "Un equipo no puede prometer el sábado de los demás."
+							},
+							"area": {
+								"en": "It passes through there, but nobody there may decide it.",
+								"es": "Pasa por ahí, pero nadie allí puede decidirlo."
+							}
+						}
+					},
+					"saturday.because": {
+						"accept": [
+							"promise"
+						],
+						"why": {
+							"en": "Wages and a delivery date.",
+							"es": "Salarios y una fecha de entrega."
+						}
+					},
+					"jig.where": {
+						"accept": [
+							"after"
+						],
+						"why": {
+							"en": "Name the two and a time. The other seven go to work.",
+							"es": "Nombra a los dos y una hora. Los otros siete se van a trabajar."
+						},
+						"errors": {
+							"here": {
+								"en": "Seven people would listen to two. Give it a place outside the meeting.",
+								"es": "Siete personas escucharían a dos. Dale un lugar fuera de la reunión.",
+								"misconception": "solve_it_here"
+							},
+							"area": {
+								"en": "The two know the most about it. Let them try both clamps.",
+								"es": "Los dos son quienes más saben. Que prueben ambas mordazas.",
+								"misconception": "pass_everything"
+							}
+						}
+					},
+					"jig.because": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "It matters, but not to everybody, and not in ten minutes.",
+							"es": "Importa, pero no a todos, y no cabe en diez minutos."
+						}
+					},
+					"trainer.where": {
+						"accept": [
+							"area"
+						],
+						"why": {
+							"en": "Several teams want him. The area sees all of them.",
+							"es": "Varios equipos lo necesitan. El área los ve a todos."
+						},
+						"errors": {
+							"here": {
+								"en": "He does not belong to your team alone.",
+								"es": "No es solo de tu equipo."
+							},
+							"plant": {
+								"en": "He works in one area. That is one step up, not two.",
+								"es": "Trabaja en un área. Es un paso arriba, no dos.",
+								"misconception": "pass_everything"
+							}
+						}
+					},
+					"trainer.because": {
+						"accept": [
+							"other"
+						],
+						"why": {
+							"en": "He is shared by the area.",
+							"es": "Lo comparte toda el área."
+						}
+					},
+					"brake.where": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Park it, take the key, call the fitter.",
+							"es": "Apárcala, quita la llave, llama al mecánico."
+						},
+						"errors": {
+							"area": {
+								"en": "Until 6:45 somebody drives it.",
+								"es": "Hasta las 6:45 alguien la conduce.",
+								"misconception": "danger_can_wait"
+							},
+							"plant": {
+								"en": "Until 7:30 somebody drives it.",
+								"es": "Hasta las 7:30 alguien la conduce.",
+								"misconception": "danger_can_wait"
+							}
+						}
+					},
+					"brake.because": {
+						"accept": [
+							"danger"
+						],
+						"why": {
+							"en": "A soft brake is a danger to everybody who walks there.",
+							"es": "Un freno blando es un peligro para cualquiera que pase por ahí."
+						}
+					}
+				}
+			}
+		},
+		"board": {
+			"id": "board",
+			"title": {
+				"en": "Five teams, 20 working days",
+				"es": "Cinco equipos, 20 días de trabajo"
+			},
+			"columns": [
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "What do you see?",
+						"es": "¿Qué ves?"
+					},
+					"choices": [
+						{
+							"id": "works",
+							"label": {
+								"en": "It works",
+								"es": "Funciona"
+							}
+						},
+						{
+							"id": "noreply",
+							"label": {
+								"en": "No answer ever comes back",
+								"es": "Nunca vuelve una respuesta"
+							}
+						},
+						{
+							"id": "talks",
+							"label": {
+								"en": "It has become a discussion",
+								"es": "Se ha vuelto un debate"
+							}
+						},
+						{
+							"id": "falls",
+							"label": {
+								"en": "It falls away on busy days",
+								"es": "Se cae los días de mucho trabajo"
+							}
+						},
+						{
+							"id": "silent",
+							"label": {
+								"en": "Only the lead speaks",
+								"es": "Solo habla quien dirige"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What do you change?",
+						"es": "¿Qué cambias?"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Keep going",
+								"es": "Seguir así"
+							}
+						},
+						{
+							"id": "owner",
+							"label": {
+								"en": "Give each point a name and a day, and report back",
+								"es": "Dar a cada punto un nombre y un día, y contar qué pasó"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Name two people, settle it afterwards",
+								"es": "Nombrar a dos personas y aclararlo después"
+							}
+						},
+						{
+							"id": "deputy",
+							"label": {
+								"en": "Name a deputy; hold it most of all on bad days",
+								"es": "Nombrar suplente; hacerla sobre todo los días malos"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask each person one question",
+								"es": "Hacer una pregunta a cada persona"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "red",
+					"label": {
+						"en": "Red: 20 held, 9 minutes. 31 points raised, 27 done, oldest 6 days",
+						"es": "Rojo: 20 hechas, 9 minutos. 31 puntos, 27 resueltos, el más antiguo de 6 días"
+					}
+				},
+				{
+					"id": "blue",
+					"label": {
+						"en": "Blue: 20 held, 10 minutes. 34 points raised, 5 done, oldest 19 days",
+						"es": "Azul: 20 hechas, 10 minutos. 34 puntos, 5 resueltos, el más antiguo de 19 días"
+					}
+				},
+				{
+					"id": "green",
+					"label": {
+						"en": "Green: 20 held, 27 minutes. 30 points raised, 24 done, oldest 8 days",
+						"es": "Verde: 20 hechas, 27 minutos. 30 puntos, 24 resueltos, el más antiguo de 8 días"
+					}
+				},
+				{
+					"id": "grey",
+					"label": {
+						"en": "Grey: 11 held, 9 minutes, all on time. 12 points raised, 10 done",
+						"es": "Gris: 11 hechas, 9 minutos, todas puntuales. 12 puntos, 10 resueltos"
+					}
+				},
+				{
+					"id": "gold",
+					"label": {
+						"en": "Gold: 20 held, 4 minutes. 1 point raised, 1 done. Customers found 6 faults",
+						"es": "Oro: 20 hechas, 4 minutos. 1 punto, 1 resuelto. Los clientes hallaron 6 fallos"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"red.read": {
+						"accept": [
+							"works"
+						],
+						"why": {
+							"en": "Held every day, short, and most points are done within a week.",
+							"es": "Se hace cada día, es corta y casi todo se resuelve en una semana."
+						}
+					},
+					"red.do": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "Say so to the team. It is their work.",
+							"es": "Díselo al equipo. Es mérito suyo."
+						}
+					},
+					"blue.read": {
+						"accept": [
+							"noreply"
+						],
+						"why": {
+							"en": "34 points went in and 5 came out. Soon nobody will bring any.",
+							"es": "Entraron 34 puntos y salieron 5. Pronto nadie traerá ninguno."
+						},
+						"errors": {
+							"works": {
+								"en": "20 of 20 held says nothing about the 29 points that are still open.",
+								"es": "20 de 20 hechas no dice nada de los 29 puntos que siguen abiertos.",
+								"misconception": "held_is_good"
+							}
+						}
+					},
+					"blue.do": {
+						"accept": [
+							"owner"
+						],
+						"why": {
+							"en": "A no with a reason is an answer too.",
+							"es": "Un no con una razón también es una respuesta."
+						},
+						"errors": {
+							"keep": {
+								"en": "Count what gets done, not how often you meet.",
+								"es": "Cuenta lo que se resuelve, no cuántas veces os reunís.",
+								"misconception": "held_is_good"
+							},
+							"ask": {
+								"en": "They already speak: 34 points. What is missing is the way back.",
+								"es": "Ya hablan: 34 puntos. Lo que falta es el camino de vuelta."
+							}
+						}
+					},
+					"green.read": {
+						"accept": [
+							"talks"
+						],
+						"why": {
+							"en": "The points get done, but 27 minutes are nearly three meetings.",
+							"es": "Los puntos se resuelven, pero 27 minutos son casi tres reuniones."
+						},
+						"errors": {
+							"works": {
+								"en": "It is held and things get done. But look at the third number.",
+								"es": "Se hace y se resuelve. Pero mira el tercer número.",
+								"misconception": "held_is_good"
+							}
+						}
+					},
+					"green.do": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Whoever is needed stays. The others go to work.",
+							"es": "Se queda quien haga falta. Los demás, a trabajar."
+						},
+						"errors": {
+							"keep": {
+								"en": "Solving belongs after the meeting, with those it concerns.",
+								"es": "Resolver va después de la reunión, con quien le toca.",
+								"misconception": "solve_it_here"
+							}
+						}
+					},
+					"grey.read": {
+						"accept": [
+							"falls"
+						],
+						"why": {
+							"en": "Nine of 20 days are missing, most likely the hard ones. “All on time” counts only the days it took place.",
+							"es": "Faltan nueve de 20 días, seguramente los difíciles. «Todas puntuales» solo cuenta los días en que se hizo."
+						},
+						"errors": {
+							"works": {
+								"en": "All on time, yes. But almost every second day it did not take place.",
+								"es": "Todas puntuales, sí. Pero casi uno de cada dos días no se hizo.",
+								"misconception": "held_is_good"
+							}
+						}
+					},
+					"grey.do": {
+						"accept": [
+							"deputy"
+						],
+						"why": {
+							"en": "On a bad day ten minutes save the most.",
+							"es": "En un día malo es cuando más ahorran diez minutos."
+						},
+						"errors": {
+							"keep": {
+								"en": "Then the team meets only when it is needed least.",
+								"es": "Entonces el equipo solo se reúne cuando menos falta hace.",
+								"misconception": "held_is_good"
+							}
+						}
+					},
+					"gold.read": {
+						"accept": [
+							"silent"
+						],
+						"why": {
+							"en": "One point in 20 days, while customers find six faults. Somebody saw them.",
+							"es": "Un punto en 20 días, mientras los clientes hallan seis fallos. Alguien los vio."
+						},
+						"errors": {
+							"works": {
+								"en": "Four minutes sound efficient. But nobody said what customers found out later.",
+								"es": "Cuatro minutos suenan eficientes. Pero nadie dijo lo que los clientes descubrieron después.",
+								"misconception": "short_is_good"
+							}
+						}
+					},
+					"gold.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "“What could stop you today?” gets more than “Any questions?”",
+							"es": "«¿Qué te podría frenar hoy?» consigue más que «¿Alguna pregunta?»"
+						},
+						"errors": {
+							"keep": {
+								"en": "Short is good only if everything has been said.",
+								"es": "Lo corto solo es bueno si se ha dicho todo.",
+								"misconception": "short_is_good"
+							}
+						}
+					}
+				}
+			}
+		},
+		"agenda": {
+			"id": "agenda",
+			"title": {
+				"en": "Your 10 minutes",
+				"es": "Tus 10 minutos"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "How you do it",
+						"es": "Cómo lo haces"
+					},
+					"choices": [
+						{
+							"id": "skip",
+							"label": {
+								"en": "Leave it out (0 min)",
+								"es": "Dejarlo fuera (0 min)"
+							}
+						},
+						{
+							"id": "tell",
+							"label": {
+								"en": "One sentence from the lead (1 min)",
+								"es": "Una frase de quien dirige (1 min)"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask the team (2 min)",
+								"es": "Preguntar al equipo (2 min)"
+							}
+						},
+						{
+							"id": "talk",
+							"label": {
+								"en": "Talk until it is solved (6 min)",
+								"es": "Hablar hasta resolverlo (6 min)"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 330,
+					"label": {
+						"en": "Your first words",
+						"es": "Tus primeras palabras"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "danger",
+					"label": {
+						"en": "Dangers: what did anybody see?",
+						"es": "Peligros: ¿qué ha visto alguien?"
+					}
+				},
+				{
+					"id": "numbers",
+					"label": {
+						"en": "Yesterday: made 118 of 120",
+						"es": "Ayer: 118 de 120 hechas"
+					}
+				},
+				{
+					"id": "today",
+					"label": {
+						"en": "Today: Sam is ill, a rush order at 10:00",
+						"es": "Hoy: Sam está de baja, un pedido urgente a las 10:00"
+					}
+				},
+				{
+					"id": "old",
+					"label": {
+						"en": "Last week’s points: two are done, one is late",
+						"es": "Puntos de la semana pasada: dos resueltos, uno con retraso"
+					}
+				},
+				{
+					"id": "new",
+					"label": {
+						"en": "New problems",
+						"es": "Problemas nuevos"
+					}
+				},
+				{
+					"id": "clamp",
+					"label": {
+						"en": "Mia and Tom and the two clamps",
+						"es": "Mia, Tom y las dos mordazas"
+					}
+				}
+			]
+		},
+		"hotel": {
+			"id": "hotel",
+			"title": {
+				"en": "A morning at the hotel",
+				"es": "Una mañana en el hotel"
+			},
+			"columns": [
+				{
+					"id": "where",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "Where does it go?",
+						"es": "¿Adónde va?"
+					},
+					"choices": [
+						{
+							"id": "now",
+							"label": {
+								"en": "Now, before any meeting",
+								"es": "Ahora, antes de cualquier reunión"
+							}
+						},
+						{
+							"id": "here",
+							"label": {
+								"en": "The front desk does it itself",
+								"es": "Lo hace la propia recepción"
+							}
+						},
+						{
+							"id": "house",
+							"label": {
+								"en": "House meeting, 7:00",
+								"es": "Reunión de la casa, 7:00"
+							}
+						},
+						{
+							"id": "boss",
+							"label": {
+								"en": "Manager’s meeting, 8:00",
+								"es": "Reunión de dirección, 8:00"
+							}
+						}
+					]
+				},
+				{
+					"id": "wait",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 260,
+					"label": {
+						"en": "Minutes until the right people hear it",
+						"es": "Minutos hasta que lo oye quien debe"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lift",
+					"label": {
+						"en": "6:35: the lift door closed on a guest’s arm",
+						"es": "6:35: la puerta del ascensor se cerró sobre el brazo de un huésped"
+					}
+				},
+				{
+					"id": "group",
+					"label": {
+						"en": "6:35: a group of 40 comes at 11:00, not at 15:00. The rooms must be cleaned sooner",
+						"es": "6:35: un grupo de 40 llega a las 11:00, no a las 15:00. Hay que limpiar antes las habitaciones"
+					}
+				},
+				{
+					"id": "refund",
+					"label": {
+						"en": "6:35: a guest wants $900 back. The front desk may give up to $100",
+						"es": "6:35: un huésped pide que le devuelvan 900 $. Recepción puede dar hasta 100 $"
+					}
+				},
+				{
+					"id": "lamp",
+					"label": {
+						"en": "6:35: the desk lamp is broken. A spare one is in the drawer",
+						"es": "6:35: la lámpara del mostrador está rota. Hay otra en el cajón"
+					}
+				},
+				{
+					"id": "linen",
+					"label": {
+						"en": "7:20: the laundry firm brings too few sheets again. Its contract has to change",
+						"es": "7:20: la lavandería vuelve a traer pocas sábanas. Hay que cambiar su contrato"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lift.where": {
+						"accept": [
+							"now"
+						],
+						"why": {
+							"en": "Help the guest and stop the lift.",
+							"es": "Ayuda al huésped y para el ascensor."
+						},
+						"errors": {
+							"house": {
+								"en": "Until then others use the lift.",
+								"es": "Hasta entonces lo usan otras personas.",
+								"misconception": "danger_can_wait"
+							},
+							"boss": {
+								"en": "Until then others use the lift.",
+								"es": "Hasta entonces lo usan otras personas.",
+								"misconception": "danger_can_wait"
+							}
+						}
+					},
+					"lift.wait": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "At once.",
+							"es": "Enseguida."
+						},
+						"errors": {
+							"25": {
+								"en": "That is a long time for the next arm.",
+								"es": "Es mucho tiempo para el siguiente brazo.",
+								"misconception": "danger_can_wait"
+							}
+						}
+					},
+					"group.where": {
+						"accept": [
+							"house"
+						],
+						"why": {
+							"en": "Cleaning and front desk both sit there.",
+							"es": "Allí están limpieza y recepción."
+						},
+						"errors": {
+							"boss": {
+								"en": "An hour lost, and the manager would only pass it on to cleaning.",
+								"es": "Una hora perdida, y la dirección solo lo pasaría a limpieza.",
+								"misconception": "pass_everything"
+							},
+							"here": {
+								"en": "The front desk cannot clean 20 rooms.",
+								"es": "Recepción no puede limpiar 20 habitaciones."
+							}
+						}
+					},
+					"group.wait": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "From 6:35 to 7:00.",
+							"es": "De 6:35 a 7:00."
+						}
+					},
+					"refund.where": {
+						"accept": [
+							"boss"
+						],
+						"why": {
+							"en": "Above $100 only the manager decides.",
+							"es": "Por encima de 100 $ solo decide la dirección."
+						},
+						"errors": {
+							"house": {
+								"en": "Nobody there may give $900 either.",
+								"es": "Tampoco allí puede nadie dar 900 $."
+							}
+						}
+					},
+					"refund.wait": {
+						"accept": [
+							85
+						],
+						"why": {
+							"en": "From 6:35 to 8:00. Tell the guest when the answer comes.",
+							"es": "De 6:35 a 8:00. Dile al huésped cuándo tendrá respuesta."
+						},
+						"errors": {
+							"60": {
+								"en": "That is the gap between the two meetings. It was raised at 6:35.",
+								"es": "Ese es el hueco entre las dos reuniones. Se dijo a las 6:35.",
+								"misconception": "it_travels_alone"
+							}
+						}
+					},
+					"lamp.where": {
+						"accept": [
+							"here"
+						],
+						"why": {
+							"en": "Open the drawer.",
+							"es": "Abre el cajón."
+						},
+						"errors": {
+							"house": {
+								"en": "It takes one minute, and you have the lamp.",
+								"es": "Es un minuto, y tienes la lámpara.",
+								"misconception": "pass_everything"
+							},
+							"boss": {
+								"en": "It takes one minute, and you have the lamp.",
+								"es": "Es un minuto, y tienes la lámpara.",
+								"misconception": "pass_everything"
+							}
+						}
+					},
+					"lamp.wait": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "The right person already knows.",
+							"es": "Quien debe saberlo ya lo sabe."
+						}
+					},
+					"linen.where": {
+						"accept": [
+							"boss"
+						],
+						"why": {
+							"en": "A contract is money and a promise.",
+							"es": "Un contrato es dinero y un compromiso."
+						},
+						"errors": {
+							"house": {
+								"en": "That meeting is over for today, and it cannot change a contract.",
+								"es": "Esa reunión ya pasó hoy, y no puede cambiar un contrato."
+							}
+						}
+					},
+					"linen.wait": {
+						"accept": [
+							{
+								"min": 40,
+								"max": 40
+							},
+							{
+								"min": 1480,
+								"max": 1480
+							}
+						],
+						"why": {
+							"en": "You take it to the manager’s meeting yourself: 40 minutes. If you only leave it to the chain, it waits until tomorrow at 8:00: 1480 minutes.",
+							"es": "La llevas tú a la reunión de dirección: 40 minutos. Si solo la dejas en la cadena, espera hasta mañana a las 8:00: 1480 minutos."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "chain",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The gaps between the meetings, or the people in them, are forgotten.",
+							"es": "Se olvidan los huecos entre reuniones o las personas que asisten."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out how long a problem travels.",
+							"es": "Calcula cuánto viaja un problema."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reach",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.late",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also knows what the meetings cost, and reads the share that took place.",
+							"es": "También sabe cuánto cuestan las reuniones y lee qué parte se hizo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.reach",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.late",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cost",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.drift",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.held",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Danger waits, or everything goes up.",
+							"es": "El peligro espera, o todo sube."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Acts on dangers at once and keeps small things in the team.",
+							"es": "Actúa enseguida ante el peligro y deja lo pequeño en el equipo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.guard.where",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.brake.where",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pallets.where",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Sends every point to whoever can decide it, and says why.",
+							"es": "Envía cada punto a quien puede decidirlo y dice por qué."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A meeting that is held counts as a good one.",
+							"es": "Una reunión que se hace se da por buena."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the team without answers and the one that stays silent.",
+							"es": "Encuentra al equipo sin respuestas y al que calla."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.blue.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.gold.read",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads all five and changes what fits each.",
+							"es": "Lee los cinco y cambia lo que conviene a cada uno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "agenda",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The lead talks alone, or the time runs out.",
+							"es": "Solo habla quien dirige, o se acaba el tiempo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The team speaks, inside ten minutes.",
+							"es": "El equipo habla, dentro de diez minutos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.voice",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every point also has its place and clear first words.",
+							"es": "Además, cada punto tiene su lugar y unas primeras palabras claras."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.voice",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.place",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Silence is taken for good news, or problems are ordered.",
+							"es": "Toma el silencio por buena noticia, o encarga problemas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The team is protected.",
+							"es": "Se protege al equipo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The team is protected and the way up stays open.",
+							"es": "Se protege al equipo y el camino hacia arriba sigue abierto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.lift.where",
+								"eq": true
+							},
+							{
+								"metric": "ok.group.where",
+								"eq": true
+							},
+							{
+								"metric": "ok.refund.where",
+								"eq": true
+							},
+							{
+								"metric": "ok.lamp.where",
+								"eq": true
+							},
+							{
+								"metric": "ok.linen.where",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "chain",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.group.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.refund.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.linen.wait",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "it_travels_alone",
+			"title": {
+				"en": "What was said will reach the right people",
+				"es": "Lo que se dice llega a quien debe"
+			},
+			"explain": {
+				"en": "It moves only when somebody carries it into the next meeting.",
+				"es": "Solo avanza si alguien lo lleva a la reunión siguiente."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.it_travels_alone",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "meetings_are_free",
+			"title": {
+				"en": "A few more minutes do no harm",
+				"es": "Unos minutos más no hacen daño"
+			},
+			"explain": {
+				"en": "Multiply by the people in the room and by the days.",
+				"es": "Multiplica por las personas de la sala y por los días."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.meetings_are_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "danger_can_wait",
+			"title": {
+				"en": "We put it on the agenda",
+				"es": "Lo ponemos en el orden del día"
+			},
+			"explain": {
+				"en": "Stop danger first. The meeting hears about it later.",
+				"es": "Primero se para el peligro. La reunión se entera después."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.danger_can_wait",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pass_everything",
+			"title": {
+				"en": "To be safe, pass it up",
+				"es": "Por si acaso, que suba"
+			},
+			"explain": {
+				"en": "Whoever can solve it, solves it. Then the people above have time for the rest.",
+				"es": "Quien puede resolverlo, lo resuelve. Así arriba queda tiempo para lo demás."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pass_everything",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "solve_it_here",
+			"title": {
+				"en": "We solve it while we are all together",
+				"es": "Lo resolvemos ya que estamos todos"
+			},
+			"explain": {
+				"en": "Name the people and a time. The others go to work.",
+				"es": "Nombra a las personas y una hora. Los demás, a trabajar."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.solve_it_here",
+						"eq": true
+					},
+					{
+						"metric": "pick.danger.how",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.numbers.how",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.today.how",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.old.how",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.new.how",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.clamp.how",
+						"eq": "talk"
+					}
+				]
+			}
+		},
+		{
+			"id": "held_is_good",
+			"title": {
+				"en": "We meet every day, so it works",
+				"es": "Nos reunimos cada día, así que funciona"
+			},
+			"explain": {
+				"en": "Count what gets done and what comes back to the people who raised it.",
+				"es": "Cuenta lo que se resuelve y lo que vuelve a quien lo planteó."
+			},
+			"exposed_by": [
+				"s1",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.held_is_good",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "short_is_good",
+			"title": {
+				"en": "The shorter, the better",
+				"es": "Cuanto más corta, mejor"
+			},
+			"explain": {
+				"en": "Four quiet minutes can hide six faults.",
+				"es": "Cuatro minutos de silencio pueden esconder seis fallos."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.short_is_good",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "silence_is_good",
+			"title": {
+				"en": "Nobody reports anything, so all is well",
+				"es": "Nadie dice nada, así que todo va bien"
+			},
+			"explain": {
+				"en": "Ask what has changed since people stopped speaking.",
+				"es": "Pregunta qué ha cambiado desde que la gente dejó de hablar."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "fewer"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: a message goes through three groups by one speaker each. Compare the first and the last version.",
+					"es": "Para empezar: un mensaje pasa por tres grupos, con una persona como portavoz en cada uno. Comparad la primera versión y la última."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Draw the three meetings on a line from 6:00 to 8:00.",
+					"es": "Caso 1 por separado. Dibujad las tres reuniones en una línea de 6:00 a 8:00."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Start with what cannot wait.",
+					"es": "Caso 2 en parejas. Empezad por lo que no puede esperar."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in threes: each defends one team, then all vote.",
+					"es": "Caso 3 en tríos: cada cual defiende a un equipo y luego votáis."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then hold the meeting for real, standing, with a clock.",
+					"es": "Caso 4 por separado; luego haced la reunión de verdad, de pie y con reloj."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: say aloud how you begin the talk with the plant manager.",
+					"es": "Caso 5: decid en voz alta cómo empezáis la charla con la jefa de planta."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which regular meeting of yours would nobody miss?",
+					"es": "Cierre: ¿qué reunión habitual vuestra no echaría de menos nadie?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What has to come back to people so that they raise the next problem as well?",
+				"es": "¿Qué tiene que volver a la gente para que cuente también el siguiente problema?"
+			},
+			{
+				"en": "Would you cancel the meeting on the busiest day of the year? What would be missing?",
+				"es": "¿Cancelarías la reunión el día de más trabajo del año? ¿Qué faltaría?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; lean daily management; team communication",
+				"es": "Supervisión de operaciones; gestión diaria lean; comunicación en equipo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "The Ohio State University, SMART Toolkit, 'What are Tiered Huddles?' and 'Tiered Huddles Facilitator Guide', 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Missouri Health Care, 'Daily Huddles Make Patient Care More Nimble', 5 April 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Institute for Healthcare Improvement, 'Huddles', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Merchant, N. B., O'Neal, J., Montoya, A., Cox, G. R. and Murray, J. S., 'Creating a Process for the Implementation of Tiered Huddles in a Veterans Affairs Medical Center', Military Medicine, 2022, doi 10.1093/milmed/usac073",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Patient Safety Authority, Pennsylvania, 'Improving Reporting Practices With Tiered Huddles', no date printed",
+				"status": "confirmed"
+			}
+		]
+	},
+	"floor_task": {
+		"en": "During a shift, open \"Business\", then \"Finance desk\", then \"Daily management\". Before you press \"Hold the daily meeting\", say which problem on your floor you would raise first. Then see what the meeting decided. Would your team have done it without you?",
+		"es": "Durante un turno, abre «Negocio», luego «Mesa de finanzas» y luego «Gestión diaria». Antes de pulsar «Celebrar la reunión diaria», di qué problema de tu planta plantearías primero. Después mira qué ha decidido la reunión. ¿Lo habría hecho tu equipo sin ti?"
+	}
+}

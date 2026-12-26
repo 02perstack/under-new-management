@@ -31160,5 +31160,23 @@
     ],
     "dependencies": [],
     "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5858",
+    "description": "Lesson OP1 teaches daily meetings that pass problems on: how long a problem travels, what goes up, how to read the record and how to run ten minutes in which the team speaks.",
+    "acceptance": "The published shares of the Veterans Affairs pilot are reproduced; every time and cost follows from the sheet; exactly the agendas that fit ten minutes and let the team speak pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op1-daily-meetings.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
   }
 ]

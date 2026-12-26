@@ -71,6 +71,7 @@ const GOOD={
 	"ma12-mtbf-mttr":{"c1":{"action":{"filler":"none","labeller":"check","packer":"kit"}}},
 	"sa7-energy-isolation":{"s4":{"do":{"who":"own","hold":"locks","check":"try","restart":"auth","fault":"cause"}}},
 	"sa8-permit-to-work":{"s4":{"use":{"move":"in","clear":"out","extinguisher":"out","authorise":"in","selfsign":"out","watch":"in","passby":"out","decantlater":"in","decantbefore":"out","decantbeside":"out","handover":"in","rollover":"out","close":"in","closeearly":"out"}}},
+	"op1-daily-meetings":{"s4":{"how":{"danger":"ask","numbers":"tell","today":"ask","old":"tell","new":"ask","clamp":"tell"}}},
 	"op3-shift-handover":{"s4":{"how":{"press":"look","alarm":"look","steel":"repeat","lot":"repeat","call":"repeat"}}},
 	"le19-go-and-see":{"s3":{"way":{"saw":"look","brass":"check","crew":"check","oven":"tally","cust":"ask"}}},
 	"qu9-pareto-fishbone-scatter":{"s3":{"next":{"blade":"look","batch":"swap","glue":"look","steps":"leave","fixture":"ask","gauge":"look"}}},
