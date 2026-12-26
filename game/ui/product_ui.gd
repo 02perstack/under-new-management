@@ -23,6 +23,7 @@ func setup(owner_game) -> void:
 	title.theme_type_variation="RibbonLabel"
 	body.add_child(title)
 	detail=Label.new()
+	detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART # #62: a long line in the largest text pushed the window off the screen
 	body.add_child(detail)
 	module_picker=OptionButton.new()
 	body.add_child(module_picker)
@@ -39,6 +40,7 @@ func setup(owner_game) -> void:
 	body.add_child(simplify_box)
 	comparison=Label.new()
 	comparison.name="SimplifyComparison"
+	comparison.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(comparison)
 	var save=Button.new()
 	save.text="Save configuration for next shift"

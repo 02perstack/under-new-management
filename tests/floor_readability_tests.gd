@@ -205,6 +205,7 @@ func case_overlap_checks() -> void:
 		game.open_floor_drawer("orders")
 	await desk_close_checks()
 	await desk_text_checks()
+	await build_row_checks()
 
 ## #62: at each supported window, in English and in Spanish with large text, no floor control shows where an open
 ## desk stands, and every one comes back when the desk closes.
@@ -273,6 +274,48 @@ func desk_space_checks() -> void:
 	root.size=Vector2i(1440,900)
 	game.layout_floor_toolbar()
 	await settle()
+
+## #62: with the largest text the rows of machine buttons are clear of each other the first time Build opens, with nothing else moving.
+func build_row_checks() -> void:
+	fresh()
+	await settle()
+	var settings=game.shell.settings
+	settings.set_value("accessibility","locale","en")
+	settings.set_value("accessibility","menu_text_size",game.shell.MENU_TEXT_SIZES.back())
+	settings.set_value("accessibility","floor_text",true)
+	game.shell.apply_settings()
+	root.size=Vector2i(960,600)
+	await settle(12)
+	game.shell.launch(1,false)
+	await settle(10)
+	game.running=false
+	game.set_build_mode(true)
+	await settle(12)
+	var shown: Array=game.build_tools.filter(func(tool): return tool.is_visible_in_tree())
+	check(shown.size()>=8,"the machine buttons show")
+	for a in shown.size():
+		for b in range(a+1,shown.size()):
+			check(not shown[a].get_global_rect().intersects(shown[b].get_global_rect()),"largest text at 960x600: %s clears %s" % [shown[a].text,shown[b].text])
+	game.set_build_mode(false)
+	# The guide's own words follow the text size, as its buttons do.
+	game.toggle_field_guide()
+	await settle(4)
+	var button_text: int=game.help_panel.find_child("GuidePages",true,false).get_child(0).get_theme_font_size("font_size")
+	for label in game.help_panel.find_children("*","Label",true,false):
+		if label.is_visible_in_tree() and not label.text.is_empty(): check(label.get_theme_font_size("font_size")>=button_text,"largest text: the guide shows '%s' in %d, its buttons in %d" % [label.text.left(30),label.get_theme_font_size("font_size"),button_text])
+	game.toggle_field_guide()
+	# Spanish has the longest lines: the Products window still ends on the screen.
+	settings.set_value("accessibility","locale","es")
+	game.shell.apply_settings()
+	await settle(4)
+	game.product_panel.open()
+	await settle(6)
+	check(game.product_panel.visible and game.get_viewport().get_visible_rect().encloses(game.product_panel.get_global_rect()),"largest text in Spanish: the Products window %s stays on the screen %s" % [game.product_panel.get_global_rect(),game.get_viewport().get_visible_rect()])
+	game.product_panel.hide()
+	settings.set_value("accessibility","locale","en")
+	settings.set_value("accessibility","menu_text_size",game.shell.MENU_TEXT_SIZES[0])
+	settings.set_value("accessibility","floor_text",false)
+	game.shell.apply_settings()
 
 ## #62: names keep off the rectangles of the last callout update, so a closed desk must bring a second paused
 ## redraw, and a settled paused floor must then stop redrawing.

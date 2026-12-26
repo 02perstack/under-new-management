@@ -110,6 +110,7 @@
     "custom_product_tests.gd",
     "customer_account_tests.gd",
     "daily_management_modules_tests.gd",
+    "data_and_culture_modules_tests.gd",
     "data_modules_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
@@ -178,6 +179,7 @@
     "hud_review_tests.gd",
     "hud_strip_tests.gd",
     "huddle_tests.gd",
+    "improvement_modules_tests.gd",
     "industry_campaign_tests.gd",
     "industry_tests.gd",
     "inspector_card_tests.gd",
@@ -338,6 +340,7 @@
     "revised_eta_tests.gd",
     "revision_editor_tests.gd",
     "revision_reconcile_tests.gd",
+    "risk_and_flow_modules_tests.gd",
     "risk_register_tests.gd",
     "role_cases_tests.gd",
     "role_day_chiefs_tests.gd",
@@ -2187,6 +2190,18 @@
     },
     "cost_and_roster_modules_tests.gd": {
       "pattern": "PASS: cost and roster modules \\d+ checks: ACC-5872 ACC-5873 ACC-5874",
+      "count": 1
+    },
+    "improvement_modules_tests.gd": {
+      "pattern": "PASS: improvement modules \\d+ checks: ACC-5875 ACC-5876",
+      "count": 1
+    },
+    "data_and_culture_modules_tests.gd": {
+      "pattern": "PASS: data and culture modules \\d+ checks: ACC-5877 ACC-5878",
+      "count": 1
+    },
+    "risk_and_flow_modules_tests.gd": {
+      "pattern": "PASS: risk and flow modules \\d+ checks: ACC-5879 ACC-5880 ACC-5881",
       "count": 1
     }
   }

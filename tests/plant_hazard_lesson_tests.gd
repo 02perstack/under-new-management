@@ -62,7 +62,7 @@ const SOURCED=[
 	"op7-problem-huddles",
 	"ma15-root-cause-analysis",
 	"pe6-skills-matrix",
-	"qu13-nonconformance-and-capa","fi2-standard-costing-and-variances","ma18-work-planning-and-scheduling","pe10-rosters-and-overtime",
+	"qu13-nonconformance-and-capa","fi2-standard-costing-and-variances","ma18-work-planning-and-scheduling","pe10-rosters-and-overtime","le6-a3-problem-solving","le8-dmaic","da14-kpi-design","sa13-just-culture","qu4-process-fmea","le25-littles-law","da16-is-is-not",
 	"pj1-critical-path",
 	"pe2-grow-coaching",
 	"pe3-feedback-on-a-mistake",

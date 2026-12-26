@@ -53,6 +53,5 @@ static func lookup() -> VBoxContainer:
 	definition.name="GlossaryDefinition"
 	definition.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	definition.custom_minimum_size=Vector2(650,48)
-	definition.add_theme_font_size_override("font_size",15)
 	box.add_child(definition)
 	return box

@@ -1,0 +1,3414 @@
+{
+	"id": "le25-littles-law",
+	"kind": "method_module",
+	"method_id": "LE25",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Little’s Law and Queueing (LE25)",
+		"es": "La ley de Little y las colas (LE25)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Multiplying and dividing with units, percentages. Helpful: limits on work in progress (PR11), load and queues (PR15) and the bottleneck (LE12).",
+		"es": "Multiplicar y dividir con unidades, porcentajes. Ayudan: los límites de trabajo en curso (PR11), la carga y las colas (PR15) y el cuello de botella (LE12)."
+	},
+	"outcomes": [
+		{
+			"id": "law",
+			"bloom": "apply",
+			"text": {
+				"en": "Check Little’s law from a log, and use it in all three directions with matching units.",
+				"es": "Comprobar la ley de Little con un registro y usarla en las tres direcciones con unidades que casen."
+			}
+		},
+		{
+			"id": "fits",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell where the law gives the wrong time, and whether the real time is longer or shorter.",
+				"es": "Reconocer dónde la ley da un tiempo equivocado y si el tiempo de verdad es más largo o más corto."
+			}
+		},
+		{
+			"id": "wait",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read from a table how the wait depends on the busy share, on uneven work and on shared queues.",
+				"es": "Leer en una tabla cómo depende la espera de la ocupación, del trabajo irregular y de las colas comunes."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Put together a plan that reaches a promised time without losing output or going over the budget.",
+				"es": "Preparar un plan que cumpla un plazo prometido sin perder producción ni pasarse del presupuesto."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a proposal to release more work, and say what would have to change first.",
+				"es": "Valorar una propuesta de lanzar más trabajo y decir qué tendría que cambiar antes."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Massachusetts Institute of Technology, J. D. C. Little and S. C. Graves, 'Little's Law', chapter 5 of a book on operations management, 2008",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://web.archive.org/web/2018id_/http://web.mit.edu/sgraves/www/papers/Little%27s%20Law-Published.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "INFORMS, J. D. C. Little, 'Little's Law as Viewed on Its 50th Anniversary', Operations Research 59(3), 2011",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Columbia University, Graduate School of Business, L. Green, 'Queueing Analysis in Healthcare', chapter 11 of a book, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://business.columbia.edu/sites/default/files-efs/pubfiles/4386/chapter%2011%20QueueingAnalysis.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Eindhoven University of Technology, I. Adan and J. Resing, 'Queueing Theory', 28 February 2002, table 5.1",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.win.tue.nl/~iadan/queue/queueing.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Massachusetts Institute of Technology, OpenCourseWare 2.854, 'M/M/1 Queue', lecture notes, Fall 2016",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/927056a1af54772a587fd84ad4951e71_MIT2_854F16_Mm1Queue.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of North Carolina at Chapel Hill, N. Sunar, Y. Tu and S. Ziya, 'Pooled vs. Dedicated Queues when Customers Are Delay-Sensitive', Management Science 67(6), 2021",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ziya.web.unc.edu/wp-content/uploads/sites/15166/2022/10/Sunar-Tu-Ziya-2021.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Must everything be steady? Little and Graves ask two things of a factory that never runs empty: about as much inside at the end as at the start, and work that on average gets neither older nor younger. In 2011 Little shows that the law is exact for any stretch of time if you count everything that was inside, but only the hours within that stretch. Both are right. But only the first tells you how long a new order will take.",
+			"es": "¿Tiene que ser todo estable? Little y Graves piden dos cosas a una fábrica que nunca se vacía: más o menos lo mismo dentro al final que al principio, y un trabajo que de media no se haga ni más viejo ni más nuevo. En 2011 Little demuestra que la ley es exacta en cualquier tramo de tiempo si cuentas todo lo que hubo dentro, pero solo las horas de ese tramo. Las dos cosas son ciertas. Pero solo la primera te dice cuánto tardará un pedido nuevo."
+		},
+		{
+			"en": "What is “inside”? The MIT course notes keep two pairs apart: the number and time in the whole system, and the number and time in the queue alone. The law fits both, but never mix them. Little and Graves draw the line for a factory from the release of an order to the store at the end of its route.",
+			"es": "¿Qué es «dentro»? Los apuntes del MIT separan dos parejas: la cantidad y el tiempo en todo el sistema, y la cantidad y el tiempo solo en la cola. La ley vale para las dos, pero no las mezcles. Little y Graves trazan la línea de una fábrica desde que se lanza un pedido hasta el almacén al final de su ruta."
+		},
+		{
+			"en": "Does one queue for all always win? In the Eindhoven table the wait at 90% falls from 9.00 work times with one station to 4.26 with two and 1.53 with five. The paper from North Carolina calls the advantage well established when the servers and the jobs are alike and nobody chooses. Then it shows cases in which sharing does harm: when customers see the queue and decide whether to join. It also reports studies in which people worked more slowly at a shared queue.",
+			"es": "¿Gana siempre una cola para todos? En la tabla de Eindhoven, la espera al 90% baja de 9,00 tiempos de trabajo con un puesto a 4,26 con dos y a 1,53 con cinco. El artículo de Carolina del Norte da la ventaja por bien demostrada cuando los puestos y los trabajos son iguales y nadie elige. Después muestra casos en los que compartir perjudica: cuando la clientela ve la cola y decide si se pone. También recoge estudios en los que la gente trabajó más despacio con una cola común."
+		},
+		{
+			"en": "Is there one right busy share? Columbia reports that 85% occupancy has long been used for hospitals as the mark from which more beds might be needed. The same chapter shows why one percentage does not suit everybody: small units and uneven work wait longer at the same share.",
+			"es": "¿Hay una ocupación correcta? Columbia cuenta que en los hospitales se ha usado durante mucho tiempo el 85% como la marca a partir de la cual podrían hacer falta más camas. El mismo capítulo muestra por qué un solo porcentaje no le va bien a todo el mundo: las unidades pequeñas y el trabajo irregular esperan más con la misma ocupación."
+		},
+		{
+			"en": "How exact are the waits? Columbia gives a formula for one station that holds for any kind of work, as long as arrivals are random. For several stations and other arrivals it offers only an approximation. Our table stays with the cases that can be worked out exactly. Your hall is not one of them.",
+			"es": "¿Son exactas las esperas? Columbia da una fórmula para un puesto que vale para cualquier clase de trabajo, siempre que las llegadas sean al azar. Para varios puestos y otras llegadas solo ofrece una aproximación. Nuestra tabla se queda con los casos que se pueden calcular con exactitud. Tu nave no es uno de ellos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Little’s law from a log and in three directions, where it misleads, waits by busy share, uneven work, shared and separate queues, a plan for a promised time, and the wish to keep everybody busy.",
+				"es": "La ley de Little a partir de un registro y en tres direcciones, dónde engaña, las esperas según la ocupación, el trabajo irregular, las colas comunes y separadas, un plan para un plazo prometido y el deseo de que todo el mundo esté ocupado."
+			},
+			{
+				"en": "All plants, orders, times and costs are the lesson’s own. The waits in the tables are worked out from the usual queueing formulas.",
+				"es": "Todas las plantas, los pedidos, los tiempos y los costes son de la lección. Las esperas de las tablas están calculadas con las fórmulas habituales de colas."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Setting limits for each station (PR11), the wait from the two kinds of variation (PR15), finding the bottleneck (LE12), kanban loops (LE10), lines of several stations as a chain of queues, rush orders, and simulation.",
+				"es": "Fijar límites por puesto (PR11), la espera a partir de las dos clases de variación (PR15), encontrar el cuello de botella (LE12), los ciclos kanban (LE10), líneas de varios puestos como cadena de colas, pedidos urgentes y simulación."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The law gives averages only. Little and Graves work out 12.5 mothers on average for a maternity ward, and warn that it needs more beds than that.",
+				"es": "La ley solo da medias. Little y Graves calculan 12,5 madres de media para una planta de maternidad y avisan de que hacen falta más camas."
+			},
+			{
+				"en": "In the plan each area changes by itself. In a real hall, a change in one place also changes the queue at the next.",
+				"es": "En el plan, cada zona cambia por su cuenta. En una nave de verdad, un cambio en un sitio también cambia la cola del siguiente."
+			},
+			{
+				"en": "Where the method stops working: as long as more comes in than goes out, there is no fixed time. Then you need more hours or less work, not a formula.",
+				"es": "Dónde deja de valer el método: mientras entre más de lo que sale, no hay un tiempo fijo. Entonces hacen falta más horas o menos trabajo, no una fórmula."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One morning at the test bench",
+				"es": "Una mañana en el banco de pruebas"
+			},
+			"brief": {
+				"en": "A plant makes windows. Somebody has written down for a whole morning when each order came to the test bench and when it left. Count for yourself whether Little’s law is true. Then use it in the rest of the plant, in all three directions.",
+				"es": "Una planta hace ventanas. Alguien ha apuntado durante toda una mañana cuándo llegó cada pedido al banco de pruebas y cuándo salió. Cuenta por tu cuenta si la ley de Little es verdad. Después úsala en el resto de la planta, en las tres direcciones."
+			},
+			"sheet": [
+				{
+					"en": "Little’s law: average number inside = how many come in each hour (or day) x average time inside, in the same hours (or days).",
+					"es": "Ley de Little: cantidad media dentro = cuántos entran por hora (o por día) x tiempo medio dentro, en las mismas horas (o días)."
+				},
+				{
+					"en": "If you know two of the three, you can work out the third: time = inside / rate, and rate = inside / time.",
+					"es": "Si conoces dos de las tres cifras, puedes sacar la tercera: tiempo = dentro / ritmo, y ritmo = dentro / tiempo."
+				},
+				{
+					"en": "The plant works in two shifts of 8 hours, 5 days a week. The bench was empty at 8:00 and is empty again at 12:00.",
+					"es": "La planta trabaja en dos turnos de 8 horas, 5 días a la semana. El banco estaba vacío a las 8:00 y vuelve a estarlo a las 12:00."
+				},
+				{
+					"en": "An order that comes at 8:30 counts from the half hour 8:30 to 9:00. One that leaves at 9:00 no longer counts from 9:00.",
+					"es": "Un pedido que llega a las 8:30 cuenta desde la media hora de 8:30 a 9:00. Uno que sale a las 9:00 ya no cuenta desde las 9:00."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One morning is a small sample. And the times were rounded to half hours.",
+				"es": "Una mañana es una muestra pequeña. Y las horas se redondearon a medias horas."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "count",
+						"label": {
+							"en": "Test bench, 8:00 to 12:00: how many orders are inside on average? Count them in the log",
+							"es": "Banco de pruebas, de 8:00 a 12:00: ¿cuántos pedidos hay dentro de media? Cuéntalos en el registro"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "Half hour by half hour: 2, 4, 3, 4, 3, 4, 3, 1. Together 24, over 8 half hours: 3.",
+							"es": "Media hora a media hora: 2, 4, 3, 4, 3, 4, 3, 1. En total 24, entre 8 medias horas: 3."
+						},
+						"errors": [
+							{
+								"near": 4,
+								"tolerance": 0.05,
+								"misconception": "one_look",
+								"why": {
+									"en": "That is the fullest moment. At 11:45 only 1 is there. Count every half hour.",
+									"es": "Ese es el momento más lleno. A las 11:45 solo hay 1. Cuenta cada media hora."
+								}
+							},
+							{
+								"near": 1,
+								"tolerance": 0.05,
+								"misconception": "one_look",
+								"why": {
+									"en": "That is one look, near the end. At 8:45 there are 4. Count every half hour.",
+									"es": "Eso es una sola mirada, casi al final. A las 8:45 hay 4. Cuenta cada media hora."
+								}
+							},
+							{
+								"near": 8,
+								"tolerance": 0.05,
+								"why": {
+									"en": "8 come in the whole morning, but never all at once.",
+									"es": "8 llegan en toda la mañana, pero nunca están todos a la vez."
+								}
+							}
+						]
+					},
+					{
+						"id": "time",
+						"label": {
+							"en": "Test bench: how many hours does an order stay on average?",
+							"es": "Banco de pruebas: ¿cuántas horas se queda un pedido de media?"
+						},
+						"expect": {
+							"value": 1.5
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "1 + 2 + 1 + 3 + 1 + 1.5 + 1 + 1.5 = 12 hours, for 8 orders: 1.5. The law: 2 an hour x 1.5 hours = 3 inside. The same as your count.",
+							"es": "1 + 2 + 1 + 3 + 1 + 1,5 + 1 + 1,5 = 12 horas para 8 pedidos: 1,5. La ley: 2 por hora x 1,5 horas = 3 dentro. Lo mismo que has contado."
+						},
+						"errors": [
+							{
+								"near": 12,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is all orders together. Share it among the 8.",
+									"es": "Eso es la suma de todos los pedidos. Repártela entre los 8."
+								}
+							},
+							{
+								"near": 1.286,
+								"tolerance": 0.02,
+								"why": {
+									"en": "You have left out order D. It waited for a part, but it was inside all that time.",
+									"es": "Has dejado fuera el pedido D. Esperaba una pieza, pero estuvo dentro todo ese tiempo."
+								}
+							}
+						]
+					},
+					{
+						"id": "early",
+						"label": {
+							"en": "Now stop the clock at 10:00. How many orders were inside on average since 8:00?",
+							"es": "Ahora para el reloj a las 10:00. ¿Cuántos pedidos ha habido dentro de media desde las 8:00?"
+						},
+						"expect": {
+							"value": 3.25
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "2, 4, 3, 4: together 13, over 4 half hours: 3.25. With the law it fits only if you also count the hours of those that are still inside.",
+							"es": "2, 4, 3, 4: en total 13, entre 4 medias horas: 3,25. Con la ley solo cuadra si cuentas también las horas de los que siguen dentro."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.05,
+								"misconception": "finished_only",
+								"why": {
+									"en": "3 finished in 2 hours, 1 hour 20 minutes each: that gives 2. But D, E and F are still inside, and they are left out.",
+									"es": "3 terminados en 2 horas, a 1 hora y 20 minutos cada uno: sale 2. Pero D, E y F siguen dentro, y no los has contado."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is the average for the whole morning.",
+									"es": "Esa es la media de toda la mañana."
+								}
+							}
+						]
+					},
+					{
+						"id": "assembly",
+						"label": {
+							"en": "Assembly: how many working hours is a window inside on average?",
+							"es": "Montaje: ¿cuántas horas de trabajo está dentro una ventana de media?"
+						},
+						"expect": {
+							"value": 32
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Time = inside / rate: 96 / 48 a day = 2 working days. One working day has 16 hours: 32.",
+							"es": "Tiempo = dentro / ritmo: 96 / 48 al día = 2 días laborables. Un día laborable tiene 16 horas: 32."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.05,
+								"misconception": "units_clash",
+								"why": {
+									"en": "That is working days. The rate was for each day, so the answer comes in days. Turn it into hours.",
+									"es": "Eso son días laborables. El ritmo era por día, así que el resultado sale en días. Pásalo a horas."
+								}
+							},
+							{
+								"near": 48,
+								"tolerance": 0.1,
+								"misconception": "units_clash",
+								"why": {
+									"en": "Here a day has 16 working hours, not 24. At night nobody assembles.",
+									"es": "Aquí un día tiene 16 horas de trabajo, no 24. De noche nadie monta."
+								}
+							},
+							{
+								"near": 0.5,
+								"tolerance": 0.02,
+								"why": {
+									"en": "You have divided the wrong way round. More inside means a longer time.",
+									"es": "Has dividido al revés. Cuantas más haya dentro, más tiempo."
+								}
+							}
+						]
+					},
+					{
+						"id": "paint",
+						"label": {
+							"en": "Paint: how many windows are inside on average?",
+							"es": "Pintura: ¿cuántas ventanas hay dentro de media?"
+						},
+						"expect": {
+							"value": 4.5
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "Inside = rate x time. 90 minutes are 1.5 hours: 3 x 1.5 = 4.5.",
+							"es": "Dentro = ritmo x tiempo. 90 minutos son 1,5 horas: 3 x 1,5 = 4,5."
+						},
+						"errors": [
+							{
+								"near": 270,
+								"tolerance": 0.5,
+								"misconception": "units_clash",
+								"why": {
+									"en": "3 an hour times 90 minutes: hours and minutes do not go together. Turn the 90 minutes into hours.",
+									"es": "3 por hora por 90 minutos: horas y minutos no casan. Pasa los 90 minutos a horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "waiting",
+						"label": {
+							"en": "Paint: how many of them are only waiting? The painting itself takes 40 of the 90 minutes",
+							"es": "Pintura: ¿cuántas de ellas solo esperan? Pintar dura 40 de los 90 minutos"
+						},
+						"expect": {
+							"value": 2.5
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "The law also holds for the queue alone: 3 an hour x 50 minutes of waiting = 2.5. The other 2 are being painted.",
+							"es": "La ley vale también para la cola sola: 3 por hora x 50 minutos de espera = 2,5. A las otras 2 las están pintando."
+						},
+						"errors": [
+							{
+								"near": 4.5,
+								"tolerance": 0.01,
+								"misconception": "wrong_border",
+								"why": {
+									"en": "That is everything in the paint area. Here only the queue counts, so take only the minutes in the queue.",
+									"es": "Eso es todo lo que hay en pintura. Aquí solo cuenta la cola, así que toma solo los minutos de cola."
+								}
+							},
+							{
+								"near": 2,
+								"tolerance": 0.01,
+								"why": {
+									"en": "Those are the ones being painted: 3 an hour x 40 minutes. How many are waiting?",
+									"es": "Esas son las que se están pintando: 3 por hora x 40 minutos. ¿Cuántas esperan?"
+								}
+							},
+							{
+								"near": 150,
+								"tolerance": 0.5,
+								"misconception": "units_clash",
+								"why": {
+									"en": "3 an hour times 50 minutes: turn the minutes into hours first.",
+									"es": "3 por hora por 50 minutos: pasa antes los minutos a horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "repair",
+						"label": {
+							"en": "Repair corner: how many windows come in on an average day?",
+							"es": "Rincón de reparaciones: ¿cuántas ventanas llegan en un día normal?"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "Rate = inside / time: 15 / 2.5 days = 6 a day. Nobody had to count at the door.",
+							"es": "Ritmo = dentro / tiempo: 15 / 2,5 días = 6 al día. Nadie ha tenido que contar en la puerta."
+						},
+						"errors": [
+							{
+								"near": 37.5,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Multiplying gives the number inside. That you know already: 15.",
+									"es": "Multiplicando sale cuántas hay dentro. Eso ya lo sabes: 15."
+								}
+							}
+						]
+					},
+					{
+						"id": "promise",
+						"label": {
+							"en": "Whole plant: how many windows may be inside if they are to be through in 10 working days on average?",
+							"es": "Toda la planta: ¿cuántas ventanas puede haber dentro para que salgan en 10 días laborables de media?"
+						},
+						"expect": {
+							"value": 480
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "A week has 5 working days: 240 / 5 = 48 a day. 48 x 10 = 480.",
+							"es": "Una semana tiene 5 días laborables: 240 / 5 = 48 al día. 48 x 10 = 480."
+						},
+						"errors": [
+							{
+								"near": 2400,
+								"tolerance": 1,
+								"misconception": "units_clash",
+								"why": {
+									"en": "240 a week times 10 days: weeks and days do not go together. How many is it a day?",
+									"es": "240 por semana por 10 días: semanas y días no casan. ¿Cuántas son al día?"
+								}
+							},
+							{
+								"near": 24,
+								"tolerance": 0.1,
+								"why": {
+									"en": "You have divided. Inside is rate times time.",
+									"es": "Has dividido. Dentro es ritmo por tiempo."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Log of the test bench",
+						"es": "Registro del banco de pruebas"
+					},
+					"columns": [
+						{
+							"en": "Order",
+							"es": "Pedido"
+						},
+						{
+							"en": "In",
+							"es": "Entra"
+						},
+						{
+							"en": "Out",
+							"es": "Sale"
+						}
+					],
+					"rows": [
+						[
+							"A",
+							"8:00",
+							"9:00"
+						],
+						[
+							"B",
+							"8:00",
+							"10:00"
+						],
+						[
+							"C",
+							"8:30",
+							"9:30"
+						],
+						[
+							"D",
+							"8:30",
+							"11:30"
+						],
+						[
+							"E",
+							"9:30",
+							"10:30"
+						],
+						[
+							"F",
+							"9:30",
+							"11:00"
+						],
+						[
+							"G",
+							"10:30",
+							"11:30"
+						],
+						[
+							"H",
+							"10:30",
+							"12:00"
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "Four places in the plant",
+						"es": "Cuatro lugares de la planta"
+					},
+					"columns": [
+						{
+							"en": "Place",
+							"es": "Lugar"
+						},
+						{
+							"en": "Inside on average",
+							"es": "Dentro, de media"
+						},
+						{
+							"en": "In and out",
+							"es": "Entran y salen"
+						},
+						{
+							"en": "Time inside on average",
+							"es": "Tiempo dentro, de media"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Assembly",
+								"es": "Montaje"
+							},
+							96,
+							{
+								"en": "48 a day",
+								"es": "48 al día"
+							},
+							"?"
+						],
+						[
+							{
+								"en": "Paint",
+								"es": "Pintura"
+							},
+							"?",
+							{
+								"en": "3 an hour",
+								"es": "3 por hora"
+							},
+							{
+								"en": "90 minutes",
+								"es": "90 minutos"
+							}
+						],
+						[
+							{
+								"en": "Repair corner",
+								"es": "Rincón de reparaciones"
+							},
+							15,
+							"?",
+							{
+								"en": "2.5 working days",
+								"es": "2,5 días laborables"
+							}
+						],
+						[
+							{
+								"en": "Whole plant",
+								"es": "Toda la planta"
+							},
+							"?",
+							{
+								"en": "240 a week",
+								"es": "240 por semana"
+							},
+							{
+								"en": "10 working days",
+								"es": "10 días laborables"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Nine cards on the board",
+				"es": "Nueve tarjetas en el tablón"
+			},
+			"brief": {
+				"en": "Since everybody knows Little’s law, there are little sums all over the plant’s board. Some are right, and some are dangerous. Say for each what is wrong, and whether it really takes longer or shorter than the card says.",
+				"es": "Desde que todo el mundo conoce la ley de Little, el tablón de la planta está lleno de cuentas. Unas son correctas y otras, peligrosas. Di qué le falla a cada una y si en realidad se tarda más o menos de lo que dice la tarjeta."
+			},
+			"sheet": [
+				{
+					"en": "The sum fits when just as much goes out as comes in, when nothing gets lost or stays for good, and when number, rate and time mean the same area and the same things.",
+					"es": "La cuenta encaja cuando sale tanto como entra, cuando nada se pierde ni se queda para siempre, y cuando cantidad, ritmo y tiempo se refieren a la misma zona y a las mismas cosas."
+				},
+				{
+					"en": "It also fits, exactly, from one moment when the place is empty to the next.",
+					"es": "También encaja, con exactitud, desde un momento en que el sitio está vacío hasta el siguiente."
+				},
+				{
+					"en": "The time on the card is in quotation marks. Everything else on it is true. A week has 5 working days.",
+					"es": "El tiempo de la tarjeta va entre comillas, con su cuenta. Todo lo demás es cierto. Una semana tiene 5 días laborables."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has timed single windows. You can only judge what the numbers on the cards say.",
+				"es": "Nadie ha cronometrado ventanas sueltas. Solo puedes juzgar lo que dicen las cifras de las tarjetas."
+			},
+			"task": {
+				"type": "register",
+				"register": "cards"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Three benches, one table",
+				"es": "Tres bancos, una tabla"
+			},
+			"brief": {
+				"en": "A sister plant tests electric window motors on three benches. Each bench has its own queue. The planner wants to fill the benches better, and somebody proposes one queue for all three. Read the waits from the table.",
+				"es": "Una planta hermana prueba motores de ventana en tres bancos. Cada banco tiene su propia cola. Planificación quiere llenar mejor los bancos, y alguien propone una sola cola para los tres. Lee las esperas en la tabla."
+			},
+			"sheet": [
+				{
+					"en": "A test takes 10 minutes on average, some 1 minute and some 40. So a bench manages 6 an hour. Today 5.4 an hour come to each: 90% busy.",
+					"es": "Una prueba dura 10 minutos de media, unas 1 minuto y otras 40. Así, un banco puede con 6 por hora. Hoy llegan 5,4 por hora a cada uno: ocupación del 90%."
+				},
+				{
+					"en": "The table counts the wait in work times. 4 means: you wait as long as four average tests take, before your own begins.",
+					"es": "La tabla cuenta la espera en tiempos de trabajo. 4 significa: esperas lo que duran cuatro pruebas medias, antes de que empiece la tuya."
+				},
+				{
+					"en": "It assumes that motors arrive at random and independently, that it has been going on like this for a long time, that nobody turns away and that all benches are alike. “Very uneven” is one particular kind of uneven work.",
+					"es": "Supone que los motores llegan al azar, cada uno por su lado; que lleva así mucho tiempo; que nadie se va de la cola y que los bancos son iguales. «Muy irregular» es un tipo concreto de trabajo irregular."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Real motors come on trolleys, at certain times. So the table shows the direction and the size, not the exact minute. In the last row, a tiny error in the busy share changes everything.",
+				"es": "Los motores de verdad llegan en carros, a ciertas horas. Por eso la tabla muestra la dirección y el tamaño, no el minuto exacto. En la última fila, un error mínimo en la ocupación lo cambia todo."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "now",
+						"label": {
+							"en": "Today each bench has its own queue and is 90% busy. How many minutes does a motor wait on average?",
+							"es": "Hoy cada banco tiene su propia cola y está ocupado al 90%. ¿Cuántos minutos espera un motor de media?"
+						},
+						"expect": {
+							"value": 90
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "9 work times of 10 minutes: 90 minutes, for 10 minutes of testing.",
+							"es": "9 tiempos de trabajo de 10 minutos: 90 minutos, por 10 minutos de prueba."
+						},
+						"errors": [
+							{
+								"near": 9,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is 9 work times. One takes 10 minutes.",
+									"es": "Son 9 tiempos de trabajo. Cada uno dura 10 minutos."
+								}
+							},
+							{
+								"near": 45,
+								"tolerance": 0.5,
+								"misconception": "work_is_even",
+								"why": {
+									"en": "That would be so if every test took equally long. The sheet says something else.",
+									"es": "Sería así si todas las pruebas duraran lo mismo. Los datos dicen otra cosa."
+								}
+							}
+						]
+					},
+					{
+						"id": "more",
+						"label": {
+							"en": "Now a little more work comes in, and each bench is 95% busy. How many minutes does a motor wait?",
+							"es": "Ahora llega un poco más de trabajo y cada banco está ocupado al 95%. ¿Cuántos minutos espera un motor?"
+						},
+						"expect": {
+							"value": 190
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "19 x 10 = 190. About 6% more work, and the wait more than doubles.",
+							"es": "19 x 10 = 190. Un 6% más de trabajo, más o menos, y la espera pasa del doble."
+						},
+						"errors": [
+							{
+								"near": 95,
+								"tolerance": 0.6,
+								"misconception": "straight_line",
+								"why": {
+									"en": "5% more work, 5% more waiting? Look at the table: from 90 to 95 the wait more than doubles.",
+									"es": "¿Un 5% más de trabajo, un 5% más de espera? Mira la tabla: de 90 a 95, la espera pasa del doble."
+								}
+							},
+							{
+								"near": 19,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is 19 work times. One takes 10 minutes.",
+									"es": "Son 19 tiempos de trabajo. Cada uno dura 10 minutos."
+								}
+							}
+						]
+					},
+					{
+						"id": "queue",
+						"label": {
+							"en": "At 95%, 5.7 motors an hour come to each bench. How many are waiting there on average?",
+							"es": "Al 95% llegan 5,7 motores por hora a cada banco. ¿Cuántos esperan allí de media?"
+						},
+						"expect": {
+							"value": 18.05
+						},
+						"tolerance": 0.3,
+						"why": {
+							"en": "Little’s law for the queue: 5.7 an hour x 190 / 60 hours = 18. You can lay them out on the floor and see whether they fit.",
+							"es": "La ley de Little para la cola: 5,7 por hora x 190 / 60 horas = 18. Puedes ponerlos en el suelo y ver si caben."
+						},
+						"errors": [
+							{
+								"near": 1083,
+								"tolerance": 2,
+								"misconception": "units_clash",
+								"why": {
+									"en": "Motors an hour times minutes: turn the 190 minutes into hours.",
+									"es": "Motores por hora por minutos: pasa los 190 minutos a horas."
+								}
+							},
+							{
+								"near": 19,
+								"tolerance": 0.1,
+								"misconception": "wrong_border",
+								"why": {
+									"en": "That counts the one on the bench as well. Here only the queue counts.",
+									"es": "Ahí también cuentas el que está en el banco. Aquí solo cuenta la cola."
+								}
+							}
+						]
+					},
+					{
+						"id": "even",
+						"label": {
+							"en": "Still 95%, but every test now takes exactly 10 minutes. How many minutes does a motor wait?",
+							"es": "Sigue al 95%, pero ahora cada prueba dura 10 minutos justos. ¿Cuántos minutos espera un motor?"
+						},
+						"expect": {
+							"value": 95
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "9.5 x 10 = 95. Half the wait, with the same work and the same benches. The rest comes from motors arriving irregularly.",
+							"es": "9,5 x 10 = 95. La mitad de espera, con el mismo trabajo y los mismos bancos. El resto viene de que los motores llegan de forma irregular."
+						},
+						"errors": [
+							{
+								"near": 190,
+								"tolerance": 0.5,
+								"misconception": "busy_says_all",
+								"why": {
+									"en": "The bench is just as busy. But a long test no longer holds up all the others. Take the next column.",
+									"es": "El banco está igual de ocupado. Pero ya no hay una prueba larga que frene a las demás. Mira la columna de al lado."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0.1,
+								"why": {
+									"en": "There would be no waiting only if the motors arrived evenly as well.",
+									"es": "No habría espera solo si los motores también llegaran a ritmo regular."
+								}
+							}
+						]
+					},
+					{
+						"id": "shared",
+						"label": {
+							"en": "Back to 90% and uneven tests. All three benches now take from one shared queue. How many minutes does a motor wait?",
+							"es": "De nuevo al 90% y con pruebas irregulares. Los tres bancos cogen ahora de una cola común. ¿Cuántos minutos espera un motor?"
+						},
+						"expect": {
+							"value": 27.2
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "2.72 x 10 = 27 minutes instead of 90. No bench stands idle any more while motors wait at the next one.",
+							"es": "2,72 x 10 = 27 minutos en vez de 90. Ya no hay ningún banco parado mientras en el de al lado esperan motores."
+						},
+						"errors": [
+							{
+								"near": 90,
+								"tolerance": 0.5,
+								"misconception": "pool_does_nothing",
+								"why": {
+									"en": "Same motors, same benches, but not the same wait. How often is one bench empty today while there is a queue at another?",
+									"es": "Los mismos motores y los mismos bancos, pero no la misma espera. ¿Cuántas veces hoy un banco está vacío mientras en otro hay cola?"
+								}
+							},
+							{
+								"near": 30,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Near, but it is not simply a third. Read it from the table.",
+									"es": "Cerca, pero no es sin más un tercio. Léelo en la tabla."
+								}
+							}
+						]
+					},
+					{
+						"id": "busy",
+						"label": {
+							"en": "For the shared queue every bench must test every type. Each test then takes 11 minutes instead of 10. How busy are the benches, in %?",
+							"es": "Para la cola común, cada banco tiene que probar todos los tipos. Cada prueba dura entonces 11 minutos en vez de 10. ¿Qué ocupación tienen los bancos, en %?"
+						},
+						"expect": {
+							"value": 99
+						},
+						"tolerance": 0.3,
+						"why": {
+							"en": "90 x 11 / 10 = 99. Or: 16.2 motors an hour x 11 minutes = 178.2 minutes of work, for 180 minutes on three benches.",
+							"es": "90 x 11 / 10 = 99. O bien: 16,2 motores por hora x 11 minutos = 178,2 minutos de trabajo, para 180 minutos en tres bancos."
+						},
+						"errors": [
+							{
+								"near": 90,
+								"tolerance": 0.3,
+								"misconception": "pool_is_free",
+								"why": {
+									"en": "The same number of motors, but each one now takes longer. So the benches have more to do.",
+									"es": "El mismo número de motores, pero cada uno tarda más. Así que los bancos tienen más trabajo."
+								}
+							},
+							{
+								"near": 91,
+								"tolerance": 0.3,
+								"why": {
+									"en": "One minute more is 10% more work, not 1%.",
+									"es": "Un minuto más es un 10% más de trabajo, no un 1%."
+								}
+							}
+						]
+					},
+					{
+						"id": "slow",
+						"label": {
+							"en": "How many minutes does a motor wait then in the shared queue?",
+							"es": "¿Cuántos minutos espera entonces un motor en la cola común?"
+						},
+						"expect": {
+							"value": 359.7
+						},
+						"tolerance": 2,
+						"why": {
+							"en": "32.7 x 11 = about 360. Four times as long as today, when each bench has its own queue. Sharing pays only if it hardly slows the work.",
+							"es": "32,7 x 11 = unos 360. Cuatro veces más que hoy, con una cola en cada banco. Compartir solo compensa si apenas frena el trabajo."
+						},
+						"errors": [
+							{
+								"near": 29.9,
+								"tolerance": 0.6,
+								"misconception": "pool_is_free",
+								"why": {
+									"en": "You have taken the longer test into account, but not that the benches are now almost full. Take the 99% row.",
+									"es": "Has contado con que la prueba dura más, pero no con que los bancos están casi llenos. Mira la fila del 99%."
+								}
+							},
+							{
+								"near": 27.2,
+								"tolerance": 0.5,
+								"misconception": "pool_is_free",
+								"why": {
+									"en": "That was with 10 minutes. The extra minute costs far more than a minute.",
+									"es": "Eso era con 10 minutos. El minuto de más cuesta mucho más que un minuto."
+								}
+							},
+							{
+								"near": 327,
+								"tolerance": 1,
+								"why": {
+									"en": "The table counts in work times. One now takes 11 minutes.",
+									"es": "La tabla cuenta en tiempos de trabajo. Ahora cada uno dura 11 minutos."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "How long you wait, in work times",
+						"es": "Cuánto se espera, en tiempos de trabajo"
+					},
+					"columns": [
+						{
+							"en": "Busy, in %",
+							"es": "Ocupación, en %"
+						},
+						{
+							"en": "One station, work very uneven",
+							"es": "Un puesto, trabajo muy irregular"
+						},
+						{
+							"en": "One station, work always the same",
+							"es": "Un puesto, trabajo siempre igual"
+						},
+						{
+							"en": "Three stations with one shared queue, work very uneven",
+							"es": "Tres puestos con una cola común, trabajo muy irregular"
+						}
+					],
+					"rows": [
+						[
+							50,
+							1,
+							0.5,
+							0.16
+						],
+						[
+							80,
+							4,
+							2,
+							1.08
+						],
+						[
+							90,
+							9,
+							4.5,
+							2.72
+						],
+						[
+							95,
+							19,
+							9.5,
+							6.05
+						],
+						[
+							99,
+							99,
+							49.5,
+							32.7
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Promised in ten days",
+				"es": "Prometido en diez días"
+			},
+			"brief": {
+				"en": "The door hall promises customers 10 working days. Today a door needs 10.5 on average. So that most of them arrive on time, the average has to come down to 7.5. Choose for each area what you do. Several plans work.",
+				"es": "La nave de puertas promete 10 días laborables. Hoy una puerta necesita 10,5 de media. Para que la mayoría llegue a tiempo, la media tiene que bajar a 7,5. Elige qué haces en cada zona. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Customers order 40 doors a day, and 40 are released. The hall works 5 days a week. Now 420 doors are inside: 420 / 40 = 10.5 days.",
+					"es": "La clientela pide 40 puertas al día, y se lanzan 40. La nave trabaja 5 días a la semana. Ahora hay 420 puertas dentro: 420 / 40 = 10,5 días."
+				},
+				{
+					"en": "The first table shows how many doors would then be inside in each area. “Leave it”, “Release more” and “Low limit” cost nothing. For the rest you have $1,200 a week.",
+					"es": "La primera tabla muestra cuántas puertas habría entonces dentro en cada zona. «Dejarlo», «Lanzar más» y «Límite bajo» no cuestan nada. Para lo demás tienes 1.200 $ por semana."
+				},
+				{
+					"en": "Cutting and packing have time to spare. Joining and paint are almost full: with a low limit they sometimes run out of work, and then fewer doors come out.",
+					"es": "En corte y embalaje sobra tiempo. Ensamblado y pintura están casi llenas: con un límite bajo a veces se quedan sin trabajo, y entonces salen menos puertas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The numbers after a change come from short trials. Look again after two weeks: count the doors inside and divide by 40.",
+				"es": "Las cifras de después de cada cambio vienen de pruebas cortas. Vuelve a mirar a las dos semanas: cuenta las puertas de dentro y divide entre 40."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "days",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"cut": {
+								"leave": 80,
+								"more": 120,
+								"limit": 40,
+								"small": 60,
+								"hours": 75
+							},
+							"join": {
+								"leave": 120,
+								"more": 160,
+								"limit": 80,
+								"small": 80,
+								"hours": 70
+							},
+							"paint": {
+								"leave": 160,
+								"more": 240,
+								"limit": 100,
+								"small": 100,
+								"hours": 80
+							},
+							"pack": {
+								"leave": 60,
+								"more": 110,
+								"limit": 40,
+								"small": 50,
+								"hours": 45
+							}
+						},
+						"max": 300,
+						"show": true,
+						"text": {
+							"en": "On average a door is through the hall in 7.5 working days or less. (Shown: doors inside.)",
+							"es": "De media, una puerta cruza la nave en 7,5 días laborables o menos. (Se muestran las puertas que hay dentro.)"
+						},
+						"why": {
+							"en": "40 a day come and go. How many may then be inside for 7.5 days? Compare that with your total.",
+							"es": "Entran y salen 40 al día. ¿Cuántas puede haber dentro entonces para 7,5 días? Compáralo con tu total."
+						}
+					},
+					{
+						"id": "rate",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"cut": {
+								"leave": 1,
+								"more": 1,
+								"limit": 1,
+								"small": 1,
+								"hours": 1
+							},
+							"join": {
+								"leave": 1,
+								"more": 1,
+								"limit": 0,
+								"small": 1,
+								"hours": 1
+							},
+							"paint": {
+								"leave": 1,
+								"more": 1,
+								"limit": 0,
+								"small": 1,
+								"hours": 1
+							},
+							"pack": {
+								"leave": 1,
+								"more": 1,
+								"limit": 1,
+								"small": 1,
+								"hours": 1
+							}
+						},
+						"min": 4,
+						"text": {
+							"en": "All four areas still manage 40 doors a day.",
+							"es": "Las cuatro zonas siguen sacando 40 puertas al día."
+						},
+						"why": {
+							"en": "Less inside is faster only as long as just as many come out. Which area is almost full and runs dry when it has too little in front of it?",
+							"es": "Con menos dentro se va más rápido solo mientras salgan las mismas. ¿Qué zona está casi llena y se queda sin trabajo si tiene poco delante?"
+						}
+					},
+					{
+						"id": "cost",
+						"kind": "total",
+						"column": "how",
+						"amounts": {
+							"cut": {
+								"leave": 0,
+								"more": 0,
+								"limit": 0,
+								"small": 300,
+								"hours": 900
+							},
+							"join": {
+								"leave": 0,
+								"more": 0,
+								"limit": 0,
+								"small": 500,
+								"hours": 900
+							},
+							"paint": {
+								"leave": 0,
+								"more": 0,
+								"limit": 0,
+								"small": 700,
+								"hours": 1000
+							},
+							"pack": {
+								"leave": 0,
+								"more": 0,
+								"limit": 0,
+								"small": 300,
+								"hours": 900
+							}
+						},
+						"max": 1200,
+						"show": true,
+						"text": {
+							"en": "It costs $1,200 a week at most.",
+							"es": "Cuesta como mucho 1.200 $ por semana."
+						},
+						"why": {
+							"en": "Where does an area have so much to spare that a limit costs nothing? Keep the money for the places where that does not work.",
+							"es": "¿Dónde sobra tanta capacidad que un límite no cuesta nada? Guarda el dinero para donde eso no funciona."
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line says why, and how you will notice.",
+							"es": "Cada línea dice por qué y en qué lo notarás."
+						},
+						"why": {
+							"en": "Which number would you look at after two weeks?",
+							"es": "¿Qué cifra mirarías dentro de dos semanas?"
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Doors inside on average afterwards",
+						"es": "Puertas dentro de media después"
+					},
+					"columns": [
+						{
+							"en": "Area",
+							"es": "Zona"
+						},
+						{
+							"en": "Leave it",
+							"es": "Dejarlo"
+						},
+						{
+							"en": "Release more",
+							"es": "Lanzar más"
+						},
+						{
+							"en": "Low limit",
+							"es": "Límite bajo"
+						},
+						{
+							"en": "Smaller batches",
+							"es": "Lotes pequeños"
+						},
+						{
+							"en": "More hours",
+							"es": "Más horas"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Cutting",
+								"es": "Corte"
+							},
+							80,
+							120,
+							40,
+							60,
+							75
+						],
+						[
+							{
+								"en": "Joining",
+								"es": "Ensamblado"
+							},
+							120,
+							160,
+							80,
+							80,
+							70
+						],
+						[
+							{
+								"en": "Paint",
+								"es": "Pintura"
+							},
+							160,
+							240,
+							100,
+							100,
+							80
+						],
+						[
+							{
+								"en": "Packing",
+								"es": "Embalaje"
+							},
+							60,
+							110,
+							40,
+							50,
+							45
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "What it costs",
+						"es": "Lo que cuesta"
+					},
+					"columns": [
+						{
+							"en": "Area",
+							"es": "Zona"
+						},
+						{
+							"en": "Smaller batches, a week",
+							"es": "Lotes pequeños, por semana"
+						},
+						{
+							"en": "More hours, a week",
+							"es": "Más horas, por semana"
+						},
+						{
+							"en": "Doors a day with a low limit",
+							"es": "Puertas al día con un límite bajo"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Cutting",
+								"es": "Corte"
+							},
+							{
+								"en": "$300",
+								"es": "300 $"
+							},
+							{
+								"en": "$900",
+								"es": "900 $"
+							},
+							40
+						],
+						[
+							{
+								"en": "Joining",
+								"es": "Ensamblado"
+							},
+							{
+								"en": "$500",
+								"es": "500 $"
+							},
+							{
+								"en": "$900",
+								"es": "900 $"
+							},
+							38
+						],
+						[
+							{
+								"en": "Paint",
+								"es": "Pintura"
+							},
+							{
+								"en": "$700",
+								"es": "700 $"
+							},
+							{
+								"en": "$1,000",
+								"es": "1.000 $"
+							},
+							36
+						],
+						[
+							{
+								"en": "Packing",
+								"es": "Embalaje"
+							},
+							{
+								"en": "$300",
+								"es": "300 $"
+							},
+							{
+								"en": "$900",
+								"es": "900 $"
+							},
+							40
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Everybody busy",
+				"es": "Todo el mundo ocupado"
+			},
+			"brief": {
+				"en": "The plan works: 300 doors are inside, and a door needs 7.5 days on average. The operations manager walks through the hall and sees two people at cutting without work. “Release 48 a day instead of 40. I do not pay people for standing around.” What do you answer?",
+				"es": "El plan funciona: hay 300 puertas dentro y una puerta necesita 7,5 días de media. La dirección de operaciones pasa por la nave y ve a dos personas de corte sin trabajo. «Lanzad 48 al día en vez de 40. No pago a la gente por estar de brazos cruzados». ¿Qué respondes?"
+			},
+			"sheet": [
+				{
+					"en": "Customers order 40 doors a day. Cutting can do 57 a day, joining 44, paint 42 at most, packing 53.",
+					"es": "La clientela pide 40 puertas al día. Corte puede con 57 al día, ensamblado con 44, pintura con 42 como mucho y embalaje con 53."
+				},
+				{
+					"en": "The customers have been promised 10 working days. At 7.5 days on average, most doors arrive on time.",
+					"es": "A la clientela se le han prometido 10 días laborables. Con 7,5 días de media, la mayoría de las puertas llega a tiempo."
+				},
+				{
+					"en": "Before painting, every door has to be sanded and masked. The painters do that themselves. Somebody from cutting could learn it in a day.",
+					"es": "Antes de pintar hay que lijar y tapar cada puerta. Lo hace la propia gente de pintura. Alguien de corte podría aprenderlo en un día."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has measured how much time paint would gain if others did the sanding and masking.",
+				"es": "Nadie ha medido cuánto tiempo ganaría pintura si otras personas lijaran y taparan."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "release",
+						"level": 0,
+						"label": {
+							"en": "Release 48 a day. Then everybody has work, and with more work in the hall more doors come out in the end",
+							"es": "Lanzar 48 al día. Así todo el mundo tiene trabajo, y con más trabajo en la nave al final salen más puertas"
+						},
+						"why": {
+							"en": "Paint manages 42. The other 6 a day stay in the hall: 120 more after 20 working days. Then 420 are inside, and at 42 a day a new door needs 10 days on average. So about half would miss the promise.",
+							"es": "Pintura saca 42. Las otras 6 al día se quedan en la nave: 120 más en 20 días laborables. Entonces hay 420 dentro y, a 42 al día, una puerta nueva necesita 10 días de media. Más o menos la mitad no cumpliría el plazo."
+						}
+					},
+					{
+						"id": "starve",
+						"level": 0,
+						"label": {
+							"en": "Release only 30 a day. With less in the hall every door gets through faster, and customers will like that",
+							"es": "Lanzar solo 30 al día. Con menos en la nave cada puerta sale antes, y eso gustará a la clientela"
+						},
+						"why": {
+							"en": "The doors inside would get through faster. But 40 a day are ordered, and only 30 would come out. The queue moves outside, in front of the hall, and there it grows by 10 a day.",
+							"es": "Las puertas de dentro saldrían antes. Pero se piden 40 al día y solo saldrían 30. La cola se va fuera, delante de la nave, y allí crece 10 al día."
+						}
+					},
+					{
+						"id": "keep",
+						"level": 1,
+						"label": {
+							"en": "Stay at 40 a day. That people at cutting stand still now and then is the price of short waits",
+							"es": "Seguir con 40 al día. Que en corte a veces no haya nada que hacer es el precio de esperar poco"
+						},
+						"why": {
+							"en": "Right about the doors: free time at cutting does no harm. But the free hours could help paint, the area on which everything depends. And the manager would get no answer to a fair question.",
+							"es": "En lo de las puertas, bien: que en corte sobre tiempo no hace daño. Pero esas horas libres podrían ayudar a pintura, de la que depende todo. Y la dirección se quedaría sin respuesta a una pregunta razonable."
+						}
+					},
+					{
+						"id": "help",
+						"level": 2,
+						"label": {
+							"en": "Stay at 40. Whoever is free at cutting prepares doors for paint. Release more only once paint really does more",
+							"es": "Seguir con 40. Quien quede libre en corte prepara puertas para pintura. Lanzar más solo cuando pintura saque más de verdad"
+						},
+						"why": {
+							"en": "People are useful, and the pile does not grow. If paint then really does more for some weeks, and there are orders for it, you can release more: first the way out, then the way in.",
+							"es": "La gente hace algo útil y el montón no crece. Si después pintura saca de verdad más durante unas semanas, y hay pedidos, puedes lanzar más: primero la salida, luego la entrada."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 4,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the border post",
+			"es": "Caso nuevo: el puesto fronterizo"
+		},
+		"brief": {
+			"en": "Lorries wait at a border post. In the break room you hear eight remarks about it. Work out the right figure for each and say whether the claim holds. Work on your own.",
+			"es": "En un puesto fronterizo esperan camiones. En la sala de descanso oyes ocho frases sobre ello. Calcula la cifra correcta de cada una y di si la afirmación se sostiene. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Average number inside = rate x average time inside. Make the units match.",
+				"es": "Cantidad media dentro = ritmo x tiempo medio dentro. Haz que casen las unidades."
+			},
+			{
+				"en": "Unless the line says something else, just as many leave as come, and it has been like that for weeks.",
+				"es": "Si la línea no dice otra cosa, salen tantos como llegan, y lleva así semanas."
+			},
+			{
+				"en": "One weighing time is 6 minutes, unless the line says something else. The table assumes random arrivals and very uneven weighing times.",
+				"es": "Un tiempo de pesaje son 6 minutos, si la línea no dice otra cosa. La tabla supone llegadas al azar y pesajes muy irregulares."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The yard is counted by camera, the other places by hand. And on market days far more lorries come.",
+			"es": "El patio lo cuenta una cámara; los demás sitios se cuentan a mano. Y los días de mercado llegan muchos más camiones."
+		},
+		"task": {
+			"type": "register",
+			"register": "border"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "How long you wait, in weighing times",
+					"es": "Cuánto se espera, en tiempos de pesaje"
+				},
+				"columns": [
+					{
+						"en": "Busy, in %",
+						"es": "Ocupación, en %"
+					},
+					{
+						"en": "One scale with its own queue",
+						"es": "Una báscula con su propia cola"
+					},
+					{
+						"en": "Two scales with one shared queue",
+						"es": "Dos básculas con una cola común"
+					}
+				],
+				"rows": [
+					[
+						80,
+						4,
+						1.78
+					],
+					[
+						90,
+						9,
+						4.26
+					],
+					[
+						95,
+						19,
+						9.26
+					],
+					[
+						99,
+						99,
+						49.25
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"cards": {
+			"id": "cards",
+			"title": {
+				"en": "Nine cards on the board",
+				"es": "Nueve tarjetas en el tablón"
+			},
+			"columns": [
+				{
+					"id": "flaw",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What is wrong with the sum?",
+						"es": "¿Qué le falla a la cuenta?"
+					},
+					"choices": [
+						{
+							"id": "fits",
+							"label": {
+								"en": "Nothing: the law fits",
+								"es": "Nada: la ley encaja"
+							}
+						},
+						{
+							"id": "grows",
+							"label": {
+								"en": "It is not steady: the number inside keeps growing",
+								"es": "No es estable: lo de dentro no para de crecer"
+							}
+						},
+						{
+							"id": "exit",
+							"label": {
+								"en": "Some of it leaves in another way",
+								"es": "Una parte sale por otro lado"
+							}
+						},
+						{
+							"id": "mix",
+							"label": {
+								"en": "Two very different kinds in one average",
+								"es": "Dos clases muy distintas en una sola media"
+							}
+						},
+						{
+							"id": "border",
+							"label": {
+								"en": "Number and time do not mean the same area",
+								"es": "La cantidad y el tiempo no se refieren a la misma zona"
+							}
+						}
+					]
+				},
+				{
+					"id": "truth",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "What is the real time like?",
+						"es": "¿Cómo es el tiempo de verdad?"
+					},
+					"choices": [
+						{
+							"id": "same",
+							"label": {
+								"en": "Just as long",
+								"es": "Igual de largo"
+							}
+						},
+						{
+							"id": "longer",
+							"label": {
+								"en": "Longer",
+								"es": "Más largo"
+							}
+						},
+						{
+							"id": "shorter",
+							"label": {
+								"en": "Shorter",
+								"es": "Más corto"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "doors",
+					"label": {
+						"en": "Door paint: for months between 28 and 32 inside, 10 a day in and 10 out. “30 / 10 = 3 days”",
+						"es": "Pintura de puertas: desde hace meses, entre 28 y 32 dentro; entran 10 al día y salen 10. «30 / 10 = 3 días»"
+					}
+				},
+				{
+					"id": "start",
+					"label": {
+						"en": "New line: 8 a day started since Monday morning, none finished yet. Wednesday evening: “24 / 8 = 3 days”",
+						"es": "Línea nueva: desde el lunes por la mañana se empiezan 8 al día y aún no ha salido ninguna. Miércoles por la tarde: «24 / 8 = 3 días»"
+					}
+				},
+				{
+					"id": "final",
+					"label": {
+						"en": "Final check: 12 a day come in, 9 go out. In four weeks the pile has gone from 20 to 80. “50 / 12, so about 4 days”",
+						"es": "Control final: entran 12 al día y salen 9. En cuatro semanas el montón ha pasado de 20 a 80. «50 / 12, unos 4 días»"
+					}
+				},
+				{
+					"id": "glass",
+					"label": {
+						"en": "Glass cutting: 100 panes a day come in, 20 break at the last step. “200 inside / 80 good ones a day = 2.5 days”",
+						"es": "Corte de vidrio: entran 100 hojas al día y 20 se rompen en el último paso. «200 dentro / 80 buenas al día = 2,5 días»"
+					}
+				},
+				{
+					"id": "special",
+					"label": {
+						"en": "Special sizes: “60 inside / 20 a day, so a special size takes 3 days too.” Of these, 24 are special sizes, and 2 of them a day come and go",
+						"es": "Medidas especiales: «60 dentro / 20 al día, así que una medida especial también tarda 3 días». De ellas, 24 son especiales, y de esas entran y salen 2 al día"
+					}
+				},
+				{
+					"id": "lorry",
+					"label": {
+						"en": "To the lorry: “40 in the hall / 20 a day = 2 days from start to lorry.” In the rack outside, 30 finished ones are waiting",
+						"es": "Hasta el camión: «40 en la nave / 20 al día = 2 días desde el inicio hasta el camión». En la estantería de fuera esperan 30 terminadas"
+					}
+				},
+				{
+					"id": "glaze",
+					"label": {
+						"en": "Glazing: “24 in the rack / 12 a day = 2 days at glazing.” 12 of the 24 belong to paint, which uses the same rack",
+						"es": "Acristalado: «24 en la estantería / 12 al día = 2 días en acristalado». 12 de las 24 son de pintura, que usa la misma estantería"
+					}
+				},
+				{
+					"id": "fix",
+					"label": {
+						"en": "Repairs: the newest is often taken first, but nothing stays for good. For months about 15 inside, 5 a day in and out. “15 / 5 = 3 days on average”",
+						"es": "Reparaciones: a menudo se coge primero la última, pero nada se queda para siempre. Desde hace meses, unas 15 dentro; entran y salen 5 al día. «15 / 5 = 3 días de media»"
+					}
+				},
+				{
+					"id": "goods",
+					"label": {
+						"en": "Goods in: 30 of the 48 deliveries come before 9:00. In the evening it is always empty. “On average 12 inside / 6 an hour over the 8 hours = 2 hours”",
+						"es": "Recepción: 30 de las 48 entregas llegan antes de las 9:00. Por la tarde siempre queda vacía. «De media, 12 dentro / 6 por hora en las 8 horas = 2 horas»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"doors.flaw": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "As many go out as come in, and the number inside hardly changes.",
+							"es": "Salen tantas como entran, y lo de dentro apenas cambia."
+						}
+					},
+					"doors.truth": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "30 / 10 = 3 days.",
+							"es": "30 / 10 = 3 días."
+						}
+					},
+					"start.flaw": {
+						"accept": [
+							"grows"
+						],
+						"why": {
+							"en": "Only in, nothing out: the line is still filling up.",
+							"es": "Solo entra, nada sale: la línea todavía se está llenando."
+						},
+						"errors": {
+							"fits": {
+								"en": "How long does a window take here? Not one has come out yet.",
+								"es": "¿Cuánto tarda aquí una ventana? Aún no ha salido ni una.",
+								"misconception": "always_steady"
+							}
+						}
+					},
+					"start.truth": {
+						"accept": [
+							"longer"
+						],
+						"why": {
+							"en": "Monday’s windows have been inside for three days and are not finished. Follow a few of them until they come out.",
+							"es": "Las del lunes llevan tres días dentro y no están terminadas. Sigue unas cuantas hasta que salgan."
+						},
+						"errors": {
+							"same": {
+								"en": "24 / 8 only tells you that it is Wednesday evening.",
+								"es": "24 / 8 solo te dice que es miércoles por la tarde.",
+								"misconception": "always_steady"
+							}
+						}
+					},
+					"final.flaw": {
+						"accept": [
+							"grows"
+						],
+						"why": {
+							"en": "3 more every day. There is no fixed time that the law could tell you.",
+							"es": "3 más cada día. No hay un tiempo fijo que la ley te pueda dar."
+						},
+						"errors": {
+							"fits": {
+								"en": "Compare what comes in with what goes out.",
+								"es": "Compara lo que entra con lo que sale.",
+								"misconception": "always_steady"
+							}
+						}
+					},
+					"final.truth": {
+						"accept": [
+							"longer"
+						],
+						"why": {
+							"en": "Whatever comes in today has 80 in front of it, and 9 a day go out: almost 9 days. Tomorrow it will be more.",
+							"es": "Lo que entra hoy tiene 80 delante, y salen 9 al día: casi 9 días. Mañana serán más."
+						},
+						"errors": {
+							"same": {
+								"en": "4 days would mean that the pile stays as it is.",
+								"es": "4 días significaría que el montón se queda como está.",
+								"misconception": "always_steady"
+							}
+						}
+					},
+					"glass.flaw": {
+						"accept": [
+							"exit"
+						],
+						"why": {
+							"en": "The broken ones were inside as well. All 100 count, not only the 80 good ones.",
+							"es": "Las rotas también estuvieron dentro. Cuentan las 100, no solo las 80 buenas."
+						},
+						"errors": {
+							"fits": {
+								"en": "100 go in and 80 come out good. Where are the others?",
+								"es": "Entran 100 y salen 80 buenas. ¿Dónde están las demás?",
+								"misconception": "other_exit"
+							}
+						}
+					},
+					"glass.truth": {
+						"accept": [
+							"shorter"
+						],
+						"why": {
+							"en": "200 / 100 = 2 days. If they broke earlier, you would have to count good and broken ones apart.",
+							"es": "200 / 100 = 2 días. Si se rompieran antes, habría que contar aparte las buenas y las rotas."
+						},
+						"errors": {
+							"same": {
+								"en": "Divide by everything that goes through, also by what breaks.",
+								"es": "Divide entre todo lo que pasa, también lo que se rompe.",
+								"misconception": "other_exit"
+							}
+						}
+					},
+					"special.flaw": {
+						"accept": [
+							"mix"
+						],
+						"why": {
+							"en": "3 days is true for all of them together. The law also holds for each kind by itself.",
+							"es": "3 días vale para todas juntas. La ley vale también para cada clase por separado."
+						},
+						"errors": {
+							"fits": {
+								"en": "The average is right. But whose time is it?",
+								"es": "La media es correcta. Pero ¿de quién es ese tiempo?",
+								"misconception": "one_average"
+							}
+						}
+					},
+					"special.truth": {
+						"accept": [
+							"longer"
+						],
+						"why": {
+							"en": "24 / 2 = 12 days. The usual sizes: 36 / 18 = 2 days.",
+							"es": "24 / 2 = 12 días. Las medidas normales: 36 / 18 = 2 días."
+						},
+						"errors": {
+							"same": {
+								"en": "Work it out for the special sizes alone: 24 inside, 2 a day.",
+								"es": "Calcúlalo solo para las especiales: 24 dentro, 2 al día.",
+								"misconception": "one_average"
+							}
+						}
+					},
+					"lorry.flaw": {
+						"accept": [
+							"border"
+						],
+						"why": {
+							"en": "The time runs as far as the lorry, but the count stops at the hall door.",
+							"es": "El tiempo llega hasta el camión, pero la cuenta se para en la puerta de la nave."
+						},
+						"errors": {
+							"fits": {
+								"en": "Where does the time end? And where does the count end?",
+								"es": "¿Dónde acaba el tiempo? ¿Y dónde acaba la cuenta?",
+								"misconception": "wrong_border"
+							}
+						}
+					},
+					"lorry.truth": {
+						"accept": [
+							"longer"
+						],
+						"why": {
+							"en": "(40 + 30) / 20 = 3.5 days.",
+							"es": "(40 + 30) / 20 = 3,5 días."
+						},
+						"errors": {
+							"same": {
+								"en": "The 30 in the rack are waiting for the lorry, too.",
+								"es": "Las 30 de la estantería también esperan el camión.",
+								"misconception": "wrong_border"
+							}
+						}
+					},
+					"glaze.flaw": {
+						"accept": [
+							"border"
+						],
+						"why": {
+							"en": "Half of what lies there does not belong to glazing at all.",
+							"es": "La mitad de lo que hay ahí ni siquiera es de acristalado."
+						},
+						"errors": {
+							"fits": {
+								"en": "Who do the 24 belong to?",
+								"es": "¿De quién son las 24?",
+								"misconception": "wrong_border"
+							},
+							"mix": {
+								"en": "Two kinds, that is true. But one of them is not at glazing at all, so it must not be counted.",
+								"es": "Son dos clases, es verdad. Pero una ni siquiera está en acristalado, así que no se cuenta."
+							}
+						}
+					},
+					"glaze.truth": {
+						"accept": [
+							"shorter"
+						],
+						"why": {
+							"en": "12 / 12 = 1 day.",
+							"es": "12 / 12 = 1 día."
+						},
+						"errors": {
+							"same": {
+								"en": "Count only what is waiting for glazing or being glazed.",
+								"es": "Cuenta solo lo que espera acristalado o se está acristalando.",
+								"misconception": "wrong_border"
+							}
+						}
+					},
+					"fix.flaw": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "The law does not ask who goes first. It only gives the average.",
+							"es": "A la ley le da igual a quién le toca primero. Solo da la media."
+						},
+						"errors": {
+							"grows": {
+								"en": "The order changes who waits long, not the average, as long as nothing stays for good.",
+								"es": "El orden cambia quién espera mucho, no la media, mientras nada se quede para siempre.",
+								"misconception": "needs_order"
+							},
+							"exit": {
+								"en": "The order changes who waits long, not the average, as long as nothing stays for good.",
+								"es": "El orden cambia quién espera mucho, no la media, mientras nada se quede para siempre.",
+								"misconception": "needs_order"
+							},
+							"mix": {
+								"en": "The order changes who waits long, not the average, as long as nothing stays for good.",
+								"es": "El orden cambia quién espera mucho, no la media, mientras nada se quede para siempre.",
+								"misconception": "needs_order"
+							},
+							"border": {
+								"en": "The order changes who waits long, not the average, as long as nothing stays for good.",
+								"es": "El orden cambia quién espera mucho, no la media, mientras nada se quede para siempre.",
+								"misconception": "needs_order"
+							}
+						}
+					},
+					"fix.truth": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "3 days on average. Some are out in an hour, some take two weeks.",
+							"es": "3 días de media. Unas salen en una hora, otras tardan dos semanas."
+						},
+						"errors": {
+							"longer": {
+								"en": "15 inside and 5 a day: it cannot be anything but 3 days on average.",
+								"es": "15 dentro y 5 al día: solo pueden ser 3 días de media.",
+								"misconception": "needs_order"
+							},
+							"shorter": {
+								"en": "15 inside and 5 a day: it cannot be anything but 3 days on average.",
+								"es": "15 dentro y 5 al día: solo pueden ser 3 días de media.",
+								"misconception": "needs_order"
+							}
+						}
+					},
+					"goods.flaw": {
+						"accept": [
+							"fits"
+						],
+						"why": {
+							"en": "It starts empty and ends empty, and everything that comes also goes. Then even a rush does no harm to the sum.",
+							"es": "Empieza vacía y acaba vacía, y todo lo que llega también sale. Entonces ni una avalancha estropea la cuenta."
+						},
+						"errors": {
+							"grows": {
+								"en": "Uneven arrivals are no problem here. What counts is that at the end of the day nothing is left.",
+								"es": "Aquí no importa que lleguen de forma irregular. Lo que cuenta es que al final del día no quede nada.",
+								"misconception": "needs_order"
+							},
+							"exit": {
+								"en": "Uneven arrivals are no problem here. What counts is that at the end of the day nothing is left.",
+								"es": "Aquí no importa que lleguen de forma irregular. Lo que cuenta es que al final del día no quede nada.",
+								"misconception": "needs_order"
+							},
+							"mix": {
+								"en": "Uneven arrivals are no problem here. What counts is that at the end of the day nothing is left.",
+								"es": "Aquí no importa que lleguen de forma irregular. Lo que cuenta es que al final del día no quede nada.",
+								"misconception": "needs_order"
+							},
+							"border": {
+								"en": "Uneven arrivals are no problem here. What counts is that at the end of the day nothing is left.",
+								"es": "Aquí no importa que lleguen de forma irregular. Lo que cuenta es que al final del día no quede nada.",
+								"misconception": "needs_order"
+							}
+						}
+					},
+					"goods.truth": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "48 in 8 hours are 6 an hour. 12 / 6 = 2 hours.",
+							"es": "48 en 8 horas son 6 por hora. 12 / 6 = 2 horas."
+						},
+						"errors": {
+							"longer": {
+								"en": "Work it out for the whole day: 12 / 6.",
+								"es": "Calcúlalo para el día entero: 12 / 6.",
+								"misconception": "needs_order"
+							},
+							"shorter": {
+								"en": "Work it out for the whole day: 12 / 6.",
+								"es": "Calcúlalo para el día entero: 12 / 6.",
+								"misconception": "needs_order"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your plan for the door hall",
+				"es": "Tu plan para la nave de puertas"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 350,
+					"label": {
+						"en": "What do you do here?",
+						"es": "¿Qué haces aquí?"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "Release more, so that nobody runs out of work",
+								"es": "Lanzar más, para que a nadie le falte trabajo"
+							}
+						},
+						{
+							"id": "limit",
+							"label": {
+								"en": "Set a low limit on what may be inside",
+								"es": "Poner un límite bajo a lo que hay dentro"
+							}
+						},
+						{
+							"id": "small",
+							"label": {
+								"en": "Smaller, even batches",
+								"es": "Lotes más pequeños y regulares"
+							}
+						},
+						{
+							"id": "hours",
+							"label": {
+								"en": "More hours there",
+								"es": "Más horas allí"
+							}
+						}
+					],
+					"mixed": true
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "Why here? And how will you notice whether it works?",
+						"es": "¿Por qué aquí? ¿Y en qué notarás si funciona?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "cut",
+					"label": {
+						"en": "Cutting: 80 doors inside, 70% busy",
+						"es": "Corte: 80 puertas dentro, ocupación del 70%"
+					}
+				},
+				{
+					"id": "join",
+					"label": {
+						"en": "Joining: 120 doors inside, 90% busy",
+						"es": "Ensamblado: 120 puertas dentro, ocupación del 90%"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Paint: 160 doors inside, 95% busy",
+						"es": "Pintura: 160 puertas dentro, ocupación del 95%"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing: 60 doors inside, 75% busy",
+						"es": "Embalaje: 60 puertas dentro, ocupación del 75%"
+					}
+				}
+			]
+		},
+		"border": {
+			"id": "border",
+			"title": {
+				"en": "Eight remarks at the border post",
+				"es": "Ocho frases en el puesto fronterizo"
+			},
+			"columns": [
+				{
+					"id": "fig",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "The right figure",
+						"es": "La cifra correcta"
+					}
+				},
+				{
+					"id": "claim",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "And the claim?",
+						"es": "¿Y la afirmación?"
+					},
+					"choices": [
+						{
+							"id": "right",
+							"label": {
+								"en": "The claim is right",
+								"es": "La afirmación es correcta"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "In truth it is more",
+								"es": "En realidad es más"
+							}
+						},
+						{
+							"id": "less",
+							"label": {
+								"en": "In truth it is less",
+								"es": "En realidad es menos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "yard",
+					"label": {
+						"en": "Yard: refrigerated lorries go first. 30 an hour come and go, on average 45 are there. “So 90 minutes on average.” Wanted: minutes in the yard",
+						"es": "Patio: los camiones frigoríficos pasan primero. Entran y salen 30 por hora y de media hay 45. «Así que 90 minutos de media». Se busca: minutos en el patio"
+					}
+				},
+				{
+					"id": "hall",
+					"label": {
+						"en": "Customs hall: 30 drivers an hour, each stays 40 minutes. “So we need 1,200 chairs on average.” Wanted: drivers in the hall",
+						"es": "Sala de aduanas: 30 conductores por hora, cada uno se queda 40 minutos. «Así que de media hacen falta 1.200 sillas». Se busca: conductores en la sala"
+					}
+				},
+				{
+					"id": "cattle",
+					"label": {
+						"en": "Livestock: 2 of the 30 lorries an hour carry animals. On average 8 of these are in the yard. “They take 90 minutes, like everybody.” Wanted: minutes in the yard for livestock",
+						"es": "Ganado: 2 de los 30 camiones por hora llevan animales. De media hay 8 de estos en el patio. «Tardan 90 minutos, como todos». Se busca: minutos en el patio con ganado"
+					}
+				},
+				{
+					"id": "papers",
+					"label": {
+						"en": "Papers: since 6:00, when it was empty, 20 an hour come and 12 leave. At 8:00 there are 16. “Then it stays at 16.” Wanted: how many at 11:00, if it goes on like this",
+						"es": "Papeles: desde las 6:00, cuando no había nadie, llegan 20 por hora y salen 12. A las 8:00 hay 16. «Pues ya se queda en 16». Se busca: cuántos a las 11:00 si todo sigue igual"
+					}
+				},
+				{
+					"id": "search",
+					"label": {
+						"en": "Search: 10 lorries an hour drive in. At the end 2 are sent back and 8 may go on. On average 20 are there. “20 / 8, so 150 minutes.” Wanted: minutes at the search",
+						"es": "Registro: entran 10 camiones por hora. Al final, 2 se devuelven y 8 pueden seguir. De media hay 20. «20 / 8, o sea, 150 minutos». Se busca: minutos en el registro"
+					}
+				},
+				{
+					"id": "scale",
+					"label": {
+						"en": "Scale: 6 minutes each. At 80% busy a lorry waits 24 minutes. Soon it will be 90%. “One eighth more lorries, one eighth more waiting: 27 minutes.” Wanted: minutes of waiting",
+						"es": "Báscula: 6 minutos por camión. Con una ocupación del 80% se esperan 24 minutos. Pronto será del 90%. «Un octavo más de camiones, un octavo más de espera: 27 minutos». Se busca: minutos de espera"
+					}
+				},
+				{
+					"id": "one",
+					"label": {
+						"en": "Two scales, each 90% busy, each with its own queue. “One queue for both? Same lorries, same scales, so still 54 minutes.” Wanted: minutes of waiting",
+						"es": "Dos básculas, cada una con una ocupación del 90% y su propia cola. «¿Una cola para las dos? Los mismos camiones y las mismas básculas: siguen siendo 54 minutos». Se busca: minutos de espera"
+					}
+				},
+				{
+					"id": "detour",
+					"label": {
+						"en": "Way round: with one queue the lorries have to turn, and each weighing takes 6.6 minutes instead of 6. “Hardly matters: 28 minutes.” Wanted: minutes of waiting",
+						"es": "Rodeo: con una sola cola los camiones tienen que maniobrar, y cada pesaje dura 6,6 minutos en vez de 6. «Casi da igual: 28 minutos». Se busca: minutos de espera"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"yard.fig": {
+						"accept": [
+							{
+								"min": 89.5,
+								"max": 90.5
+							}
+						],
+						"why": {
+							"en": "45 / 30 an hour = 1.5 hours = 90 minutes.",
+							"es": "45 / 30 por hora = 1,5 horas = 90 minutos."
+						},
+						"errors": {
+							"1.5": {
+								"en": "That is hours. The line asks for minutes.",
+								"es": "Eso son horas. La línea pide minutos.",
+								"misconception": "units_clash"
+							}
+						}
+					},
+					"yard.claim": {
+						"accept": [
+							"right"
+						],
+						"why": {
+							"en": "Who goes first changes who waits, not the average.",
+							"es": "Quién pasa primero cambia quién espera, no la media."
+						},
+						"errors": {
+							"more": {
+								"en": "The law does not need first come, first served.",
+								"es": "La ley no exige que pase primero quien llega primero.",
+								"misconception": "needs_order"
+							},
+							"less": {
+								"en": "The law does not need first come, first served.",
+								"es": "La ley no exige que pase primero quien llega primero.",
+								"misconception": "needs_order"
+							}
+						}
+					},
+					"hall.fig": {
+						"accept": [
+							{
+								"min": 19.8,
+								"max": 20.2
+							}
+						],
+						"why": {
+							"en": "40 minutes are 2/3 of an hour: 30 x 2/3 = 20.",
+							"es": "40 minutos son 2/3 de hora: 30 x 2/3 = 20."
+						},
+						"errors": {
+							"1200": {
+								"en": "Drivers an hour times minutes. Turn the 40 minutes into hours.",
+								"es": "Conductores por hora por minutos. Pasa los 40 minutos a horas.",
+								"misconception": "units_clash"
+							}
+						}
+					},
+					"hall.claim": {
+						"accept": [
+							"less"
+						],
+						"why": {
+							"en": "20 on average. Put up more than 20 chairs all the same: the average is not the fullest hour.",
+							"es": "20 de media. Aun así, pon más de 20 sillas: la media no es la hora más llena."
+						},
+						"errors": {
+							"right": {
+								"en": "1,200 drivers would be all those of 40 hours.",
+								"es": "1.200 conductores serían todos los de 40 horas.",
+								"misconception": "units_clash"
+							}
+						}
+					},
+					"cattle.fig": {
+						"accept": [
+							{
+								"min": 239,
+								"max": 241
+							}
+						],
+						"why": {
+							"en": "8 / 2 an hour = 4 hours = 240 minutes.",
+							"es": "8 / 2 por hora = 4 horas = 240 minutos."
+						},
+						"errors": {
+							"90": {
+								"en": "That is the average of all lorries. Take only those with animals.",
+								"es": "Esa es la media de todos los camiones. Toma solo los que llevan animales.",
+								"misconception": "one_average"
+							}
+						}
+					},
+					"cattle.claim": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "Four hours in the yard with live animals. The good average had hidden it.",
+							"es": "Cuatro horas en el patio con animales vivos. La buena media lo tapaba."
+						},
+						"errors": {
+							"right": {
+								"en": "90 minutes is true for all together, not for each kind.",
+								"es": "90 minutos vale para todos juntos, no para cada clase.",
+								"misconception": "one_average"
+							}
+						}
+					},
+					"papers.fig": {
+						"accept": [
+							{
+								"min": 39.8,
+								"max": 40.2
+							}
+						],
+						"why": {
+							"en": "8 more every hour: 16 + 3 x 8 = 40.",
+							"es": "8 más cada hora: 16 + 3 x 8 = 40."
+						},
+						"errors": {
+							"16": {
+								"en": "20 come, 12 leave. Why should it stop growing at 8:00?",
+								"es": "Llegan 20, salen 12. ¿Por qué iba a dejar de crecer a las 8:00?",
+								"misconception": "always_steady"
+							}
+						}
+					},
+					"papers.claim": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "As long as more come than leave, no average time holds. Open a second counter.",
+							"es": "Mientras lleguen más de los que salen, no vale ningún tiempo medio. Abre otra ventanilla."
+						},
+						"errors": {
+							"right": {
+								"en": "Compare what comes in with what goes out.",
+								"es": "Compara lo que entra con lo que sale.",
+								"misconception": "always_steady"
+							}
+						}
+					},
+					"search.fig": {
+						"accept": [
+							{
+								"min": 119.5,
+								"max": 120.5
+							}
+						],
+						"why": {
+							"en": "20 / 10 an hour = 2 hours = 120 minutes.",
+							"es": "20 / 10 por hora = 2 horas = 120 minutos."
+						},
+						"errors": {
+							"150": {
+								"en": "The 2 that are sent back were there as well.",
+								"es": "Los 2 que se devuelven también estuvieron allí.",
+								"misconception": "other_exit"
+							}
+						}
+					},
+					"search.claim": {
+						"accept": [
+							"less"
+						],
+						"why": {
+							"en": "All 10 take up room and time, not only the 8 that may go on.",
+							"es": "Los 10 ocupan sitio y tiempo, no solo los 8 que pueden seguir."
+						},
+						"errors": {
+							"right": {
+								"en": "Divide by everything that goes through.",
+								"es": "Divide entre todo lo que pasa.",
+								"misconception": "other_exit"
+							}
+						}
+					},
+					"scale.fig": {
+						"accept": [
+							{
+								"min": 53.5,
+								"max": 54.5
+							}
+						],
+						"why": {
+							"en": "9 x 6 = 54.",
+							"es": "9 x 6 = 54."
+						},
+						"errors": {
+							"27": {
+								"en": "Read the table: at 80% it is 4 weighing times, at 90% it is 9.",
+								"es": "Lee la tabla: al 80% son 4 tiempos de pesaje; al 90%, 9.",
+								"misconception": "straight_line"
+							}
+						}
+					},
+					"scale.claim": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "One eighth more lorries, more than twice the wait.",
+							"es": "Un octavo más de camiones, más del doble de espera."
+						},
+						"errors": {
+							"right": {
+								"en": "The wait does not grow in step with the work.",
+								"es": "La espera no crece al mismo paso que el trabajo.",
+								"misconception": "straight_line"
+							}
+						}
+					},
+					"one.fig": {
+						"accept": [
+							{
+								"min": 25.0,
+								"max": 26.2
+							}
+						],
+						"why": {
+							"en": "4.26 x 6 = about 26.",
+							"es": "4,26 x 6 = unos 26."
+						},
+						"errors": {
+							"54": {
+								"en": "That is the column with one scale and its own queue.",
+								"es": "Esa es la columna de una báscula con su propia cola.",
+								"misconception": "pool_does_nothing"
+							}
+						}
+					},
+					"one.claim": {
+						"accept": [
+							"less"
+						],
+						"why": {
+							"en": "Nobody waits at one scale any more while the other is free.",
+							"es": "Ya nadie espera en una báscula mientras la otra está libre."
+						},
+						"errors": {
+							"right": {
+								"en": "The scales stay the same. But today one is sometimes empty while there is a queue at the other.",
+								"es": "Las básculas son las mismas. Pero hoy a veces una está vacía mientras en la otra hay cola.",
+								"misconception": "pool_does_nothing"
+							}
+						}
+					},
+					"detour.fig": {
+						"accept": [
+							{
+								"min": 322,
+								"max": 328
+							}
+						],
+						"why": {
+							"en": "90 x 6.6 / 6 = 99% busy. 49.25 x 6.6 = 325.",
+							"es": "90 x 6,6 / 6 = 99% de ocupación. 49,25 x 6,6 = 325."
+						},
+						"errors": {
+							"28": {
+								"en": "That is still the 90% row. How busy are the scales when each lorry takes a tenth longer?",
+								"es": "Esa sigue siendo la fila del 90%. ¿Qué ocupación tienen las básculas si cada camión tarda una décima parte más?",
+								"misconception": "pool_is_free"
+							}
+						}
+					},
+					"detour.claim": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "A tenth more work for scales that were 90% busy. Shorten the way round first, then share the queue.",
+							"es": "Una décima parte más de trabajo para básculas ya ocupadas al 90%. Primero acorta el rodeo y luego junta las colas."
+						},
+						"errors": {
+							"right": {
+								"en": "0.6 minutes sound harmless. Work out how busy the scales are now.",
+								"es": "0,6 minutos parecen poca cosa. Calcula qué ocupación tienen ahora las básculas.",
+								"misconception": "pool_is_free"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "law",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Mixes hours and days, or takes one look for the average.",
+							"es": "Mezcla horas y días, o toma una sola mirada por la media."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Confirms the law from the log and turns it round for time and number.",
+							"es": "Confirma la ley con el registro y la aplica para el tiempo y para la cantidad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.count",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.time",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.assembly",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.paint",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also works out the rate, the queue alone and the number for a promise, and does not forget what is still inside.",
+							"es": "También calcula el ritmo, la cola sola y la cantidad para un plazo, y no olvida lo que sigue dentro."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.count",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.time",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.early",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.assembly",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.paint",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.waiting",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.repair",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.promise",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "fits",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Uses the law everywhere, whatever happens inside.",
+							"es": "Usa la ley en todas partes, pase lo que pase dentro."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees the growing pile, the mixed kinds and the wrong area.",
+							"es": "Ve el montón que crece, las clases mezcladas y la zona equivocada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.final.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.special.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.lorry.flaw",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also knows each time which way the figure misleads, and where it is right in spite of everything.",
+							"es": "También sabe cada vez hacia dónde engaña la cifra, y dónde es correcta a pesar de todo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "wait",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Expects the wait to grow in step with the work.",
+							"es": "Espera que la espera crezca al mismo paso que el trabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Reads the waits at 90% and 95% and for the shared queue.",
+							"es": "Lee las esperas al 90% y al 95% y con la cola común."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.now",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.more",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.shared",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees what uneven work costs, and when sharing does harm.",
+							"es": "También ve lo que cuesta el trabajo irregular y cuándo perjudica compartir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.now",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.more",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.queue",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.even",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.shared",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.busy",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.slow",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The plan misses the promised time or costs output.",
+							"es": "El plan no cumple el plazo o cuesta producción."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The time is right, and 40 doors a day still come out.",
+							"es": "El plazo se cumple y siguen saliendo 40 puertas al día."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.days",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.rate",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also stays within the budget, with a reason for every area.",
+							"es": "También respeta el presupuesto y da una razón para cada zona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.days",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.rate",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cost",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Fills the hall, or starves it.",
+							"es": "Llena la nave o la deja sin trabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps the release at what is ordered.",
+							"es": "Sigue lanzando lo que se pide."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also puts the free hours where they help.",
+							"es": "También lleva las horas libres a donde sirven."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "law",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.yard.fig",
+								"eq": true
+							},
+							{
+								"metric": "ok.hall.fig",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "fits",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cattle.fig",
+								"eq": true
+							},
+							{
+								"metric": "ok.papers.claim",
+								"eq": true
+							},
+							{
+								"metric": "ok.search.fig",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "wait",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.scale.fig",
+								"eq": true
+							},
+							{
+								"metric": "ok.one.fig",
+								"eq": true
+							},
+							{
+								"metric": "ok.detour.fig",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "one_look",
+			"title": {
+				"en": "One look into the hall is enough",
+				"es": "Basta con mirar una vez la nave"
+			},
+			"explain": {
+				"en": "The number inside goes up and down all day. The law needs the average over time, so count at fixed times.",
+				"es": "Lo que hay dentro sube y baja todo el día. La ley necesita la media en el tiempo, así que cuenta a horas fijas."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_look",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "units_clash",
+			"title": {
+				"en": "The units will sort themselves out",
+				"es": "Las unidades ya cuadrarán solas"
+			},
+			"explain": {
+				"en": "A rate for each hour needs a time in hours, a rate for each day needs working days. Write the unit beside every figure.",
+				"es": "Un ritmo por hora necesita un tiempo en horas; un ritmo por día, días laborables. Escribe la unidad junto a cada cifra."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.units_clash",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "finished_only",
+			"title": {
+				"en": "What is not finished does not count yet",
+				"es": "Lo que no está terminado aún no cuenta"
+			},
+			"explain": {
+				"en": "Whatever is still inside takes up room and time. If you leave it out, the slow orders are missing of all things.",
+				"es": "Lo que sigue dentro ocupa sitio y tiempo. Si lo dejas fuera, faltan justo los pedidos lentos."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.finished_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "wrong_border",
+			"title": {
+				"en": "The number is the number, wherever it was counted",
+				"es": "La cantidad es la que es, se cuente donde se cuente"
+			},
+			"explain": {
+				"en": "Draw a line round the area. Number, rate and time must all refer to what lies inside this line.",
+				"es": "Dibuja una línea alrededor de la zona. Cantidad, ritmo y tiempo tienen que referirse a lo que hay dentro de esa línea."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.wrong_border",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "always_steady",
+			"title": {
+				"en": "Little’s law holds for every pile",
+				"es": "La ley de Little vale para cualquier montón"
+			},
+			"explain": {
+				"en": "While more comes in than goes out, whatever comes later waits longer. First bring in and out level, then work out the time.",
+				"es": "Mientras entre más de lo que sale, lo que llega después espera más. Primero iguala entrada y salida, y después calcula el tiempo."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.always_steady",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "other_exit",
+			"title": {
+				"en": "Only good pieces count",
+				"es": "Solo cuentan las piezas buenas"
+			},
+			"explain": {
+				"en": "Scrap and whatever is sent back were inside as well. Divide by everything that goes through, or count each way out by itself.",
+				"es": "Lo desechado y lo devuelto también estuvo dentro. Divide entre todo lo que pasa, o cuenta cada salida por separado."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.other_exit",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_average",
+			"title": {
+				"en": "The average holds for everybody",
+				"es": "La media vale para todo el mundo"
+			},
+			"explain": {
+				"en": "Many quick orders hide a few slow ones. Work out the time for each kind by itself.",
+				"es": "Muchos pedidos rápidos tapan unos pocos lentos. Calcula el tiempo de cada clase por separado."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_average",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "needs_order",
+			"title": {
+				"en": "The law needs an orderly queue",
+				"es": "La ley necesita una cola ordenada"
+			},
+			"explain": {
+				"en": "It asks neither who goes first nor whether arrivals come evenly. It only needs everything that comes in to go out again.",
+				"es": "No pregunta quién pasa primero ni si se llega a ritmo regular. Solo necesita que todo lo que entra vuelva a salir."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.needs_order",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "straight_line",
+			"title": {
+				"en": "A little more work, a little more waiting",
+				"es": "Un poco más de trabajo, un poco más de espera"
+			},
+			"explain": {
+				"en": "Near 100% the wait shoots up. Every idle minute that you take away is missing when things bunch up.",
+				"es": "Cerca del 100% la espera se dispara. Cada minuto libre que quitas falta cuando se junta el trabajo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.straight_line",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "work_is_even",
+			"title": {
+				"en": "Every job takes about the average",
+				"es": "Cada trabajo dura más o menos la media"
+			},
+			"explain": {
+				"en": "One long job holds up everybody behind it. Look at the shortest and the longest, not only at the average.",
+				"es": "Un trabajo largo frena a todo lo que va detrás. Mira el más corto y el más largo, no solo la media."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.work_is_even",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "busy_says_all",
+			"title": {
+				"en": "Equally busy means equally long waits",
+				"es": "A igual ocupación, igual espera"
+			},
+			"explain": {
+				"en": "With even work you wait far less at the same busy share. Evening out the work often costs less than a new station.",
+				"es": "Con un trabajo regular se espera mucho menos con la misma ocupación. Hacer regular el trabajo suele costar menos que un puesto nuevo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.busy_says_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pool_does_nothing",
+			"title": {
+				"en": "One queue or three, it is all the same",
+				"es": "Una cola o tres, da lo mismo"
+			},
+			"explain": {
+				"en": "With separate queues one station can be empty while work waits at the next. A shared queue prevents that.",
+				"es": "Con colas separadas, un puesto puede estar vacío mientras en el de al lado espera trabajo. Una cola común lo evita."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pool_does_nothing",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pool_is_free",
+			"title": {
+				"en": "Sharing a queue always pays",
+				"es": "Compartir cola siempre compensa"
+			},
+			"explain": {
+				"en": "If each job then takes longer, the busy share rises with it, and near 100% that costs more than sharing brings. Measure the work time first.",
+				"es": "Si cada trabajo dura entonces más, sube también la ocupación, y cerca del 100% eso cuesta más de lo que se gana al compartir. Mide antes el tiempo de trabajo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pool_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "fill_the_hall",
+			"title": {
+				"en": "More work inside means more comes out",
+				"es": "Con más trabajo dentro sale más"
+			},
+			"explain": {
+				"en": "What comes out is set by the slowest area. Everything beyond that only waits, and makes every order late.",
+				"es": "Lo que sale lo marca la zona más lenta. Todo lo demás solo espera y retrasa todos los pedidos."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.cut.how",
+						"eq": "more"
+					},
+					{
+						"metric": "pick.join.how",
+						"eq": "more"
+					},
+					{
+						"metric": "pick.paint.how",
+						"eq": "more"
+					},
+					{
+						"metric": "pick.pack.how",
+						"eq": "more"
+					},
+					{
+						"metric": "choice",
+						"eq": "release"
+					}
+				]
+			}
+		},
+		{
+			"id": "starve_it",
+			"title": {
+				"en": "The less inside, the better",
+				"es": "Cuanto menos dentro, mejor"
+			},
+			"explain": {
+				"en": "An area that is almost full needs some work in front of it. If it runs dry, fewer orders come out, and the queue grows outside.",
+				"es": "Una zona casi llena necesita algo de trabajo delante. Si se queda sin él, salen menos pedidos y la cola crece fuera."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.join.how",
+						"eq": "limit"
+					},
+					{
+						"metric": "pick.paint.how",
+						"eq": "limit"
+					},
+					{
+						"metric": "choice",
+						"eq": "starve"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: how many orders are inside with us today, and how many go out a day? What does that make in days?",
+					"es": "Para empezar: ¿cuántos pedidos tenemos hoy dentro y cuántos salen al día? ¿Cuántos días son?"
+				}
+			},
+			{
+				"minutes": 25,
+				"activity": {
+					"en": "Case 1 alone. Draw the log as eight bars on paper and count the orders along each half hour.",
+					"es": "Caso 1 por separado. Dibujad el registro como ocho barras en papel y contad los pedidos de cada media hora."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs. Each pair draws the area for one card: where does it go in, where does it go out?",
+					"es": "Caso 2 en parejas. Cada pareja dibuja la zona de una tarjeta: ¿por dónde entra y por dónde sale?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 alone. Then draw the first column of the table as a curve.",
+					"es": "Caso 3 por separado. Después dibujad la primera columna de la tabla como una curva."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 in threes: one person watches the days, one the output, one the money.",
+					"es": "Caso 4 en tríos: una persona cuida los días, otra la producción y otra el dinero."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your answer aloud to the operations manager, in three sentences.",
+					"es": "Caso 5: decid en voz alta vuestra respuesta a la dirección de operaciones, en tres frases."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: write down which area you will count for a week, and at what times.",
+					"es": "Cierre: anotad qué zona vais a contar durante una semana y a qué horas."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Your count gives 6 days, but customers say 9. Where do you look first?",
+				"es": "Tu cuenta da 6 días, pero la clientela dice 9. ¿Dónde miras primero?"
+			},
+			{
+				"en": "Which stations in your plant could share one queue? What would each of them have to learn, and what would it cost in time?",
+				"es": "¿Qué puestos de vuestra planta podrían compartir una cola? ¿Qué tendría que aprender cada uno y cuánto tiempo costaría?"
+			},
+			{
+				"en": "How do you explain to a manager that idle time at one station can be a good sign?",
+				"es": "¿Cómo le explicas a la dirección que el tiempo libre en un puesto puede ser buena señal?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; production planning; introduction to queueing; lean production",
+				"es": "Gestión de operaciones; planificación de la producción; introducción a las colas; producción ajustada"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Massachusetts Institute of Technology, J. D. C. Little and S. C. Graves, 'Little's Law', chapter 5 of a book on operations management, 2008",
+				"status": "confirmed"
+			},
+			{
+				"cite": "INFORMS, J. D. C. Little, 'Little's Law as Viewed on Its 50th Anniversary', Operations Research 59(3), 2011",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Columbia University, Graduate School of Business, L. Green, 'Queueing Analysis in Healthcare', chapter 11 of a book, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Eindhoven University of Technology, I. Adan and J. Resing, 'Queueing Theory', 28 February 2002, table 5.1",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Massachusetts Institute of Technology, OpenCourseWare 2.854, 'M/M/1 Queue', lecture notes, Fall 2016",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of North Carolina at Chapel Hill, N. Sunar, Y. Tu and S. Ziya, 'Pooled vs. Dedicated Queues when Customers Are Delay-Sensitive', Management Science 67(6), 2021",
+				"status": "confirmed"
+			}
+		]
+	}
+}
