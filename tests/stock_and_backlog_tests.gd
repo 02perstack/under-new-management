@@ -94,6 +94,7 @@ func evening() -> void:
 	check(asked!=null and int(game.model.s.business.shift)==shift,"the shift does not start without an answer")
 	if asked!=null:
 		asked.get_cancel_button().pressed.emit()
+		check(not asked.visible,"the question is gone before the shift opens a window of its own")
 		await process_frame
 	check(int(game.model.s.business.shift)==shift+1,"start anyway starts it")
 

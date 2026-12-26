@@ -31016,5 +31016,59 @@
     ],
     "dependencies": [],
     "next_action": "The number is the machine's place in the list and changes when an earlier machine is dismantled."
+  },
+  {
+    "id": "ACC-5819",
+    "description": "In a campaign started from this version, electrical orders are assembled, wired and inspected instead of cut; campaigns started earlier keep their steps (G-065).",
+    "acceptance": "Every electrical product is wired once, right before Inspection. The step list survives a save, and a campaign without it keeps the old route and asks for no new skill.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/product_catalog.gd",
+      "game/sim/campaign_chapters.gd",
+      "game/sim/simulation.gd"
+    ],
+    "tests": [
+      "tests/wiring_chapter_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native speaker checks the Spanish."
+  },
+  {
+    "id": "ACC-5820",
+    "description": "A finished cabinet is tested with the power on, so only a person trained in both Electrical and Inspection may inspect a wired order (G-065).",
+    "acceptance": "Without such a person the cabinet waits and says why; with one it leaves, and nobody else tests it. The chapter names the need before the money is spent, and asks for two people who can wire, because one alone cannot wire and test every cabinet.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/campaign_progress_ui.gd"
+    ],
+    "tests": [
+      "tests/wiring_chapter_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety professional reviews the live-test rule; it is labelled as not reviewed."
+  },
+  {
+    "id": "ACC-5821",
+    "description": "When the electrical chapter opens, the wiring bench has a clean floor and a lamp of its own, and the brief leads to it (G-065).",
+    "acceptance": "The area shows at Electrical benches from that chapter on and nowhere else. The brief explains the new step and its link selects the bench on the floor.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/render/sector_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/campaign_progress_ui.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/wiring_chapter_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Look at the area at three window sizes."
   }
 ]

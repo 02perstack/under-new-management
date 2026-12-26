@@ -27,6 +27,7 @@ static func checklist(model, only_open: bool=false) -> String:
 static func readiness_page(game) -> Array:
 	var first: int=game.model.commissioning_readiness().find_custom(func(check): return not check.ready)
 	if first<0: return []
+	if game.model.commissioning_readiness()[first].has("crew"): return ["Review crew qualifications",game.open_people]
 	if first==0: return ["Check materials and purchasing",game.open_inventory]
 	return ["Review crew qualifications",game.open_people] if first%2==0 else ["Review machines",game.show_machine_overview]
 
@@ -161,15 +162,23 @@ static func show_brief(game) -> void:
 	if brief.id==Model.Chapters.FINALE:
 		lines[0]=L.t("THE LAST CHAPTER")+"\n"+L.t(brief.intro)
 		lines[3]=L.t("BEFORE YOU PRESS RUN")+"\n"+L.t(brief.plan)+" "+L.dynamic(brief.extra)
+	var bench: int=wiring_bench(model)
+	if model.wired_chapter(int(business.sector)) and brief.id=="electrical":
+		lines.insert(lines.size()-1,L.t("NEW IN THIS CHAPTER")+"\n"+L.t("Electrical orders are not cut here. They go through Assembly, Electrical and Inspection.")+" "+L.t("A cabinet is tested with the power on: only a person trained in both Electrical and Inspection may do it.")+" "+L.t("This rule is part of the game and no safety professional has reviewed it.")+(" "+L.t("The wiring bench now has a clean floor and a lamp of its own.") if bench>=0 else ""))
 	game.report_text.text="\n\n".join(lines)
 	var target_open: bool=business.project==0 and business.sector<Model.SECTORS.size()-1 and business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST
 	if target_open:
 		var target: String=Model.SECTORS[business.sector+1]
 		game.report_link(L.f("Fund %s expansion · $%d…",[L.t(target),FUNDING_COST]),func(): confirm_funding(game,target))
 	game.report_navigation_link("Review chapter order",func(): show_brief(game),func(): game.inspect_order(brief.primary_id))
+	if bench>=0 and brief.id=="electrical": game.report_navigation_link("Show me the wiring bench",func(): show_brief(game),func(): game.focus_station(bench))
 	game.report_navigation_link("Review campaign progress",func(): show_brief(game),func(): show_board(game))
 	next_site_link(game)
 	game.open_detail_report()
+
+## G-065: the wiring chapter's first Electrical bench; -1 without one, or in a campaign without that chapter.
+static func wiring_bench(model) -> int:
+	return model.s.stations.find_custom(func(station): return int(station.kind)==model.ELECTRICAL) if model.wired_chapter(1) else -1
 
 ## G-073: the Turnaround opens with the trouble that is really in the shop; "" anywhere else and after its first shift.
 static func taken_over(model) -> String:

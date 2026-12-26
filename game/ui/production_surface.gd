@@ -809,7 +809,7 @@ func draw_planned_product() -> void:
 func setup_revisions() -> String:
 	if not main.model.is_business() or not planned_product_missing(): return ""
 	var plan: Dictionary=main.model.s.business.product_plan
-	var made: Dictionary=Model.Catalog.item_definition(int(plan.sector),int(plan.module),maxi(1,int(plan.revision)),Model.TYPES,Model.DURATIONS,plan.get("simplified",false))
+	var made: Dictionary=Model.Catalog.item_definition(int(plan.sector),int(plan.module),maxi(1,int(plan.revision)),Model.TYPES,Model.DURATIONS,plan.get("simplified",false),Model.Catalog.chapter_steps(main.model.s))
 	if has_definition():
 		if definition().items.size()+made.items.size()>Items.MAX_ITEMS or definition().routes.size()>=Routes.MAX_ROUTES: return L.t("This site already keeps as many products as it can.")
 		for item in made.items:
@@ -892,7 +892,7 @@ func drawing_effect(item_id: String, current: Dictionary, route: Dictionary) -> 
 	if main.model.is_business():
 		var plan: Dictionary=main.model.s.business.product_plan
 		var steps: Array=[]
-		if item_id==planned_product(): steps=Model.Catalog.steps_of(route,int(plan.sector),int(plan.module),plan.get("simplified",false),Model.TYPES)
+		if item_id==planned_product(): steps=Model.Catalog.steps_of(route,int(plan.sector),int(plan.module),plan.get("simplified",false),Model.TYPES,Model.Catalog.chapter_steps(main.model.s))
 		if steps.is_empty(): lines.append(L.t("Customer orders keep the standard order for this product."))
 		else: lines.append(L.f("Customer orders from the next shift go one operation at a time: %s.",[" → ".join(steps.map(func(kind): return L.t(Model.TYPES[kind])))]))
 		for kind in Model.TYPES.size():

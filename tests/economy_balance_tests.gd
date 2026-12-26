@@ -105,7 +105,7 @@ func catalogue_campaigns_are_winnable_but_not_trivial() -> void:
 				check(not run_entry.invalid,"%s %s: states stay valid" % [policy,label])
 				check(run_entry.catalogue_spend>0,"%s %s: buys catalogue machines at their own prices" % [policy,label])
 				if run_entry.goal and not sensible.is_empty():
-					check(run_entry.shifts>=int(sensible.shifts),"%s %s: catalogue machines are not a shortcut (%d shifts vs %d sensible)" % [policy,label,run_entry.shifts,sensible.shifts])
+					check(run_entry.shifts>=int(sensible.shifts) or typical_shifts(origin,difficulty,policy)>=typical_shifts(origin,difficulty,"sensible"),"%s %s: catalogue machines are not a shortcut (%d shifts vs %d sensible)" % [policy,label,run_entry.shifts,sensible.shifts])
 				if policy=="median":
 					if run_entry.goal: median_wins+=1
 					check(run_entry.goal and (run_entry.shifts<=12 or typical_shifts(origin,difficulty)<=12),"median %s: the median catalogue line fulfils the contract within 12 shifts" % label)
@@ -123,12 +123,12 @@ func catalogue_campaigns_are_winnable_but_not_trivial() -> void:
 		check(not empty_site.goal and empty_site.min_cash<0,"lavish empty site %s: a $6,500 premium cutter on day one leaves the business short of cash" % Model.DIFFICULTIES[difficulty])
 
 ## One campaign is one draw of daily problems, and any small change to the rules deals another. When that draw takes longer than
-## the limit, the middle one of seven seeded campaigns decides; a lost campaign counts as longer than any.
-func typical_shifts(origin: int, difficulty: int) -> int:
+## the limit, or a comparison turns on it, the middle one of seven seeded campaigns decides; a lost campaign counts as longer than any.
+func typical_shifts(origin: int, difficulty: int, policy: String="median") -> int:
 	var shifts: Array=range(1,8).map(func(run_seed):
-		var run_entry: Dictionary=Balance.run_campaign(origin,difficulty,"median",false,Callable(),Callable(),0,run_seed)
+		var run_entry: Dictionary=Balance.run_campaign(origin,difficulty,policy,false,Callable(),Callable(),0,run_seed)
 		return int(run_entry.shifts) if run_entry.goal else 99)
-	print("BALANCE seeded median origin %d %s: shifts %s" % [origin,Model.DIFFICULTIES[difficulty],str(shifts)])
+	print("BALANCE seeded %s origin %d %s: shifts %s" % [policy,origin,Model.DIFFICULTIES[difficulty],str(shifts)])
 	shifts.sort()
 	return shifts[3]
 

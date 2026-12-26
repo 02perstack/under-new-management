@@ -401,6 +401,7 @@ const TEMPLATES=[
 	"Timeline events need a whole minute from 1 to %d.",
 	"Waiting for %s capacity (reserved or processing).",
 	"Waiting for %s: the floor has no machine for it.",
+	"Waiting for a live test: nobody is trained in both Electrical and Inspection.",
 	"Work order %d refers to an unknown item revision.",
 	"Work order %d status does not match its progress.",
 	"%d of %d %s packages staged. Next pickup at minute %d.",
@@ -1680,6 +1681,13 @@ const MESSAGES={
 	"%s available: %d of %d required":"tnn",
 	"%s equipment: %d ready":"tn",
 	"%s crew: %d qualified":"tn",
+	"%s crew: %d of %d qualified":"tnn",
+	"Qualify %d people for %s: one alone cannot wire and test every cabinet.":"nt",
+	"Live test: %d trained in both Electrical and Inspection":"n",
+	"Train one person in both Electrical and Inspection for the live test.":"",
+	"Receive %d usable %s.":"nt",
+	"Provide a working %s station out of maintenance, commissioning and stop-work.":"t",
+	"Qualify someone for %s.":"t",
 	"%s is still in its trial and does not count yet; %d Assembly machine(s).":"on",
 }
 
