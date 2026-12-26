@@ -149,10 +149,7 @@ func use_tool(key: String) -> void:
 func show_group(caption: String) -> void:
 	for key in pages: pages[key].visible=key==caption
 	for button in rail.get_children(): button.set_pressed_no_signal(button.name==caption.replace(" ",""))
-	for button in tools.get_buttons():
-		if pages[caption].is_ancestor_of(button):
-			button.button_pressed=true
-			break
+	pages[caption].find_children("*","Button",true,false)[0].button_pressed=true
 	use_tool(GROUPS.filter(func(row): return row[0]==caption)[0][1][0][0])
 	link_focus()
 
