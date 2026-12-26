@@ -31702,7 +31702,7 @@
     "owner": "Interface",
     "status": "implemented",
     "sources": [
-      "#1004"
+      "game/ui/localization_es.gd"
     ],
     "tests": [
       "tests/localization_coverage_tests.gd"
@@ -31766,5 +31766,131 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5856",
+    "description": "Lesson OP3 teaches shift handover: what gets lost, which handovers are risky, what a log line needs and how to check that it was understood.",
+    "acceptance": "The published shares left after five handovers are reproduced; exactly the plans that fit the sheet's 15 minutes and see both dangers pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op3-shift-handover.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5857",
+    "description": "Lesson OP4 teaches calling for help: when the line stops, how long people wait, how to read a week of calls and who is called when.",
+    "acceptance": "The published waits of 1, 4, 9 and 19 and the example of 1333 are reproduced; every time, wait and ladder limit follows from the sheet; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op4-andon-escalation.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5858",
+    "description": "Lesson OP1 teaches daily meetings that pass problems on: how long a problem travels, what goes up, how to read the record and how to run ten minutes in which the team speaks.",
+    "acceptance": "The published shares of the Veterans Affairs pilot are reproduced; every time and cost follows from the sheet; exactly the agendas that fit ten minutes and let the team speak pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op1-daily-meetings.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5859",
+    "description": "Lesson OP2 teaches a daily board for safety, quality, delivery, cost and people: which figures belong there, how to tell the usual up and down from a change, and how to build a board that leads to action.",
+    "acceptance": "Every figure follows from the sheet; the published signals (outside three steps, eight days on one side) are applied to each row; exactly the boards that fit eight minutes, are fresh and are written by the team pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op2-daily-board.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5866",
+    "description": "Lesson OP5 teaches a board that shows where every job is: what an old board costs, what belongs on a card, how to find stuck and half-finished jobs, and how to design a board that stays right.",
+    "acceptance": "Every figure follows from the sheet and the published example is reproduced; each card is read by the rules on the page; exactly the boards that fit, need no colour, can be read from afar and stay fresh pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op5-job-status-boards.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5867",
+    "description": "Lesson OP6 teaches agendas and action lists: what needs a meeting, what makes an action usable, how much is closed on time, and what to do with an action that is moved again and again.",
+    "acceptance": "The published figures are reproduced; the shares and ages are worked out again from the list on the page; exactly the six agendas that fit the time and put the urgent points first pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op6-agendas-and-actions.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5868",
+    "description": "Lesson OP7 teaches a short huddle about one problem: say it as a gap from normal, hold back what may be faulty, choose between a fix, a huddle and a longer method, give out three jobs and check whether the change was the reason.",
+    "acceptance": "The gap and the held goods are worked out again from the checks on the page; exactly the plans with one able person for each job pass; danger and problems that keep coming back need the longer method; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op7-problem-huddles.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher, a safety expert and a native Spanish reader must check the lesson."
   }
 ]

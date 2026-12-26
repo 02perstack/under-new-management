@@ -20,6 +20,7 @@ const Journal=preload("res://game/sim/practice_journal.gd")
 const LearnerRecord=preload("res://game/sim/learner_record.gd")
 const JournalUi=preload("res://game/ui/practice_journal_ui.gd")
 const TARGET=44
+const QUESTION=760 # widest question before it wraps beside its answer box
 const MARGINS=Vector2i(32,48) # of the screen left free around a lesson
 const SIDE=400 # width of the charts beside the work; a table with a rank and two answers still fits next to them
 ## The desks a floor task sends the player to, by the name it quotes (T-061).
@@ -288,7 +289,10 @@ static func render(ctx: Dictionary) -> void:
 			for item in task.items:
 				var row:=HBoxContainer.new()
 				body.add_child(row)
-				label(Text.pick(item.label,lang()),row,false)
+				var asked:=label(Text.pick(item.label,lang()),row,false)
+				if asked.get_combined_minimum_size().x>QUESTION: # a long question wraps beside its box instead of widening the page
+					asked.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+					asked.custom_minimum_size.x=QUESTION
 				var box:=LineEdit.new()
 				box.name="item_"+str(item.id)
 				box.custom_minimum_size=Vector2(140,TARGET)

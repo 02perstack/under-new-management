@@ -108,6 +108,7 @@
     "curriculum_catalogue_tests.gd",
     "custom_product_tests.gd",
     "customer_account_tests.gd",
+    "daily_management_modules_tests.gd",
     "data_modules_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
@@ -1290,10 +1291,6 @@
       "pattern": "PASS: each management panel opens with large key figures",
       "count": 1
     },
-    "panel_frame_tests.gd": {
-      "pattern": "PASS: panel frame, \\d+ checks",
-      "count": 1
-    },
     "panel_layout_tests.gd": {
       "pattern": "PASS: management panels use the catalogue",
       "count": 1
@@ -2136,6 +2133,14 @@
     },
     "crane_bay_tests.gd": {
       "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
+      "count": 1
+    },
+    "daily_management_modules_tests.gd": {
+      "pattern": "PASS: daily management modules \\d+ checks: ACC-5856 ACC-5857 ACC-5858 ACC-5859 ACC-5866 ACC-5867 ACC-5868",
+      "count": 1
+    },
+    "panel_frame_tests.gd": {
+      "pattern": "PASS: panel frame, \\d+ checks",
       "count": 1
     },
     "neighbours_tests.gd": {

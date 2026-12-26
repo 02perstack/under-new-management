@@ -76,6 +76,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
 - Build puts an open page away first. Tooltips in the build catalogue can be read again.
 - Find an action also finds the pages in the Menu, and shows you the button it found.
+- Seven new lessons on daily management, all not reviewed: daily meetings that pass problems on, a board that helps the team, handing over a shift, calling for help, a board that shows where every job is, agendas and actions that get done, and short huddles about one problem.
+- In a small window a long question or a long answer in a lesson wraps, so no part of the page is cut off.
 - The Learn page has a card for every kind of lesson, with how many you have done and about how long one takes. The safety walk is one of them. A new starter begins with four safety lessons.
 - A lesson covers your factory with a calm page. Escape goes up one page, and in the middle of a dilemma or a role day it asks first.
 - A check in a method module shows its result first: one word, one sentence and the way on. Each row of a table says whether it is right, and a right answer now says why too.

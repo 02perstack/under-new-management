@@ -1,0 +1,3342 @@
+{
+	"id": "op6-agendas-and-actions",
+	"kind": "method_module",
+	"method_id": "OP6",
+	"tier": "C",
+	"wave": 2,
+	"title": {
+		"en": "Agendas and Actions That Get Done (OP6)",
+		"es": "Orden del día y tareas que se cumplen (OP6)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and averages. You have sat in a meeting at work.",
+		"es": "Porcentajes y medias. Haber estado en alguna reunión de trabajo."
+	},
+	"outcomes": [
+		{
+			"id": "sort",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell which points need a meeting, and whether to inform, discuss or decide.",
+				"es": "Distinguir qué puntos necesitan una reunión y si toca informar, debatir o decidir."
+			}
+		},
+		{
+			"id": "list",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out the share closed on time and the age of the open actions.",
+				"es": "Calcular la parte cerrada a tiempo y la edad de las tareas abiertas."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read an action list line by line, and do what each line needs.",
+				"es": "Leer una lista de tareas línea a línea y hacer lo que pide cada una."
+			}
+		},
+		{
+			"id": "agenda",
+			"bloom": "create",
+			"text": {
+				"en": "Write an agenda in which the important points get their time.",
+				"es": "Escribir un orden del día en el que lo importante tenga su tiempo."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what happens to an action that is moved for the third time.",
+				"es": "Decidir qué pasa con una tarea que se aplaza por tercera vez."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Nebraska-Lincoln, Office of the Executive Vice Chancellor, 'How to Conduct Efficient Meetings' (tip sheet), no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://executivevc.unl.edu/tipsheets/how-conduct-efficient-meetings",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Misialek, S. D. (North Dakota State University), 'Leading Effective Meetings and Committees: Tips and Tricks', slides, no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ndsu.edu/sites/default/files/documents/Leading%20Effective%20Meetings%20and%20Committees.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Salisbury University, 'Meeting Management', page with a copyright line of 2016",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://faculty.salisbury.edu/~pescovell/phone/meetings.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Department of Veterans Affairs, National Center for Patient Safety, Guide to Performing a Root Cause Analysis, revision of 20 October 2020, steps 13 and 14 and 'Monitor Actions and Outcome Measures'",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.patientsafety.va.gov/docs/RCA_Guidebook_10212020.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, Investigating accidents and incidents, HSG245, 2004, step four",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/pubns/hsg245.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Department of Health and Human Services, Office of Inspector General, report A-07-18-03232 on the Administration for Community Living, summary page, 1 April 2019",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.oig.hhs.gov/reports/all/2019/although-the-administration-for-community-living-resolved-nearly-all-audit-recommendations-it-did-not-always-do-so-in-accordance-with-federal-timeframe-requirements/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Department of Energy, Office of Inspector General, audit DOE-OIG-16-08, The Department of Energy's Audit Resolution and Followup Process, summary page, March 2016",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.energy.gov/node/1627011",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What comes first? Nebraska begins with the most urgent points and leaves longer discussions for later. Salisbury puts a few easy points first, to get the meeting going. This lesson follows Nebraska: what comes last is often dropped.",
+			"es": "¿Qué va primero? Nebraska empieza por lo más urgente y deja los debates largos para después. Salisbury pone primero algunos puntos fáciles, para que la reunión arranque. Esta lección sigue a Nebraska: lo que va al final a menudo se cae."
+		},
+		{
+			"en": "One person or a group? Veterans Affairs wants one named person, because a committee dilutes responsibility. The example list from North Dakota names whole departments. This lesson asks for one person.",
+			"es": "¿Una persona o un grupo? Veterans Affairs quiere una persona concreta, porque un comité diluye la responsabilidad. La lista de ejemplo de Dakota del Norte nombra departamentos enteros. Esta lección pide una persona."
+		},
+		{
+			"en": "Who watches the whole list? The British safety authority wants one particular person for it. Veterans Affairs prefers a shared system and a fixed point on the agenda, so that it does not hang on one person. You can do both.",
+			"es": "¿Quién vigila la lista entera? La autoridad británica de seguridad quiere para ello a una persona concreta. Veterans Affairs prefiere un sistema compartido y un punto fijo en el orden del día, para no depender de una sola persona. Se pueden hacer las dos cosas."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Meeting or message, the purpose of a point, an agenda with minutes, what makes an action usable, reading and measuring an action list, and the third new day.",
+				"es": "Reunión o mensaje, el propósito de un punto, un orden del día con minutos, qué hace útil una tarea, cómo leer y medir una lista de tareas, y el tercer aplazamiento."
+			},
+			{
+				"en": "The 71, 65 and 34 recommendations are from a report of the US health department’s inspector general. All other figures are the lesson’s own.",
+				"es": "Las 71, 65 y 34 recomendaciones son de un informe de la inspección general del Departamento de Salud de EE. UU. Las demás cifras son de la lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Short daily meetings (OP1), the daily board (OP2), calling for help at once (OP4), and how to lead a difficult discussion.",
+				"es": "Las reuniones diarias cortas (OP1), el tablero diario (OP2), pedir ayuda enseguida (OP4) y cómo dirigir un debate difícil."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Here each point takes exactly the minutes beside it. In real life, plan some spare time.",
+				"es": "Aquí cada punto dura justo los minutos indicados. En la vida real, deja algo de margen."
+			},
+			{
+				"en": "Closing on time does not show whether an action has helped. A US audit found recommendations that were closed although the work was incomplete or had no effect. Look again after a few weeks.",
+				"es": "Cerrar a tiempo no muestra si una tarea ha servido. Una auditoría de EE. UU. halló recomendaciones cerradas aunque el trabajo estaba incompleto o no tenía efecto. Vuelve a mirar unas semanas después."
+			},
+			{
+				"en": "Where the method stops working: danger, which does not wait for a meeting, and bad news that touches people. That only informs too, but say it in person.",
+				"es": "Dónde deja de valer el método: el peligro, que no espera a una reunión, y las malas noticias que afectan a las personas. También son solo información, pero dilas en persona."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Meeting or message?",
+				"es": "¿Reunión o mensaje?"
+			},
+			"brief": {
+				"en": "Eight people meet every Monday for 30 minutes. It always runs over. Sort next week’s points: where does each one go, and what for?",
+				"es": "Ocho personas se reúnen cada lunes 30 minutos. Siempre se alarga. Ordena los puntos de la próxima semana: ¿adónde va cada uno y para qué?"
+			},
+			"sheet": [
+				{
+					"en": "A meeting is for points where several people have to add something.",
+					"es": "Una reunión es para los puntos en los que varias personas tienen que aportar algo."
+				},
+				{
+					"en": "“Discuss” means that you collect what everybody knows. “Decide” means that something is settled when you get up.",
+					"es": "«Debatir» significa reunir lo que sabe cada cual. «Decidir» significa que algo queda resuelto al levantaros."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One line does not tell you everything. If Tom’s Friday stops a whole team, more people have a say.",
+				"es": "Una línea no lo cuenta todo. Si el viernes de Tom para a un equipo entero, opina más gente."
+			},
+			"task": {
+				"type": "register",
+				"register": "sort"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How good is our list?",
+				"es": "¿Qué tal va nuestra lista?"
+			},
+			"brief": {
+				"en": "The owner asks: “Do we do what we decide?” Answer with numbers, by hand.",
+				"es": "La dueña pregunta: «¿Hacemos lo que decidimos?». Responde con números, a mano."
+			},
+			"sheet": [
+				{
+					"en": "On time means: closed no later than the first day promised.",
+					"es": "A tiempo significa: cerrada como muy tarde el primer día prometido."
+				},
+				{
+					"en": "Share on time = closed on time / all the actions whose first day has come, closed or not.",
+					"es": "Parte a tiempo = cerradas a tiempo / todas las tareas cuyo primer día ha llegado, cerradas o no."
+				},
+				{
+					"en": "Age = today - the day it was given. Only for open actions.",
+					"es": "Edad = hoy - el día en que se encargó. Solo para las tareas abiertas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "An average hides the oldest one. Always look at the single lines too.",
+				"es": "Una media esconde la más vieja. Mira siempre también las líneas una a una."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "late",
+						"label": {
+							"en": "The forklift lane: how many days is it late today?",
+							"es": "El carril de las carretillas: ¿cuántos días de retraso lleva hoy?"
+						},
+						"expect": {
+							"value": 24
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "50 - 26 = 24. The first day promised counts, not the new one.",
+							"es": "50 - 26 = 24. Cuenta el primer día prometido, no el nuevo."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0,
+								"misconception": "new_day_new_life",
+								"why": {
+									"en": "That counts from the new day. With each new day the delay would vanish from the list, but not from the floor.",
+									"es": "Eso cuenta desde el día nuevo. Con cada día nuevo el retraso desaparecería de la lista, pero no de la nave."
+								}
+							},
+							{
+								"near": 44,
+								"tolerance": 0,
+								"why": {
+									"en": "That is its age, from the day it was given.",
+									"es": "Esa es su edad, desde el día en que se encargó."
+								}
+							}
+						]
+					},
+					{
+						"id": "share",
+						"label": {
+							"en": "Share closed on time, in %",
+							"es": "Parte cerrada a tiempo, en %"
+						},
+						"expect": {
+							"value": 50
+						},
+						"tolerance": 0.4,
+						"why": {
+							"en": "8 actions have reached their first day. 4 of them were closed by then: 4 / 8 = 50%.",
+							"es": "8 tareas han llegado a su primer día. 4 estaban cerradas para entonces: 4 / 8 = 50%."
+						},
+						"errors": [
+							{
+								"near": 75,
+								"tolerance": 0.4,
+								"misconception": "closed_is_on_time",
+								"why": {
+									"en": "6 are closed, but the pump and the hooks were closed after their first day.",
+									"es": "6 están cerradas, pero la bomba y los ganchos se cerraron después de su primer día."
+								}
+							},
+							{
+								"near": 66.7,
+								"tolerance": 0.5,
+								"misconception": "only_closed_count",
+								"why": {
+									"en": "That is 4 of the 6 that are closed. The lane and the cable are late too. They are only not closed yet.",
+									"es": "Eso son 4 de las 6 cerradas. El carril y el cable también van tarde. Solo que aún no están cerrados."
+								}
+							},
+							{
+								"near": 40,
+								"tolerance": 0.4,
+								"why": {
+									"en": "The training plan and the lamp are not due yet. Nobody can be late with them.",
+									"es": "El plan de formación y la lámpara aún no vencen. Nadie puede llegar tarde con ellos."
+								}
+							},
+							{
+								"near": 60,
+								"tolerance": 0.4,
+								"misconception": "closed_is_on_time",
+								"why": {
+									"en": "That is everything closed out of all ten. Ask two things: was it due, and was it closed by its first day?",
+									"es": "Eso es todo lo cerrado de las diez. Pregunta dos cosas: ¿ya vencía y se cerró antes de su primer día?"
+								}
+							}
+						]
+					},
+					{
+						"id": "age",
+						"label": {
+							"en": "Average age of the open actions, in days",
+							"es": "Edad media de las tareas abiertas, en días"
+						},
+						"expect": {
+							"value": 20
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "44 + 20 + 12 + 4 = 80 days. 80 / 4 = 20.",
+							"es": "44 + 20 + 12 + 4 = 80 días. 80 / 4 = 20."
+						},
+						"errors": [
+							{
+								"near": 11.5,
+								"tolerance": 0.1,
+								"misconception": "new_day_new_life",
+								"why": {
+									"en": "You counted the lane from its new day. It has been open since day 6: 44 days.",
+									"es": "Has contado el carril desde su día nuevo. Está abierto desde el día 6: 44 días."
+								}
+							},
+							{
+								"near": 32,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is only the two late ones. The training plan and the lamp are open as well.",
+									"es": "Eso son solo las dos atrasadas. El plan de formación y la lámpara también están abiertos."
+								}
+							}
+						]
+					},
+					{
+						"id": "clean",
+						"label": {
+							"en": "Before the owner’s visit, somebody quietly deletes the lane and the cable from the list. Which share does it show now, in %?",
+							"es": "Antes de la visita de la dueña, alguien borra de la lista el carril y el cable sin decir nada. ¿Qué parte muestra ahora, en %?"
+						},
+						"expect": {
+							"value": 66.7
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "4 of 6 = 66.7%. The number looks better, and the lane is still not painted. If an action goes, the list has to say so and why.",
+							"es": "4 de 6 = 66,7%. El número mejora y el carril sigue sin pintar. Si una tarea se quita, la lista debe decirlo y decir por qué."
+						},
+						"errors": [
+							{
+								"near": 50,
+								"tolerance": 0.4,
+								"why": {
+									"en": "That was before. Now only 6 due actions are left on the list.",
+									"es": "Eso era antes. Ahora solo quedan 6 tareas vencidas en la lista."
+								}
+							},
+							{
+								"near": 100,
+								"tolerance": 0.4,
+								"misconception": "closed_is_on_time",
+								"why": {
+									"en": "All six are closed now. But were they all on time?",
+									"es": "Ahora las seis están cerradas. Pero ¿todas a tiempo?"
+								}
+							}
+						]
+					},
+					{
+						"id": "office",
+						"label": {
+							"en": "A real case: a US government office had 71 recommendations to settle within six months. It settled 65, but 34 of those late. The other 6 were late too. Share of all 71 settled in time, in %",
+							"es": "Un caso real: una oficina del Gobierno de EE. UU. tenía 71 recomendaciones que resolver en seis meses. Resolvió 65, pero 34 de ellas tarde. Las otras 6 también iban tarde. Parte de las 71 resuelta a tiempo, en %"
+						},
+						"expect": {
+							"value": 43.7
+						},
+						"tolerance": 0.3,
+						"why": {
+							"en": "65 - 34 = 31. 31 / 71 = 43.7%. “Nearly all are settled” and “fewer than half in time” are both true.",
+							"es": "65 - 34 = 31. 31 / 71 = 43,7%. «Casi todas están resueltas» y «menos de la mitad a tiempo» son las dos verdad."
+						},
+						"errors": [
+							{
+								"near": 91.5,
+								"tolerance": 0.4,
+								"misconception": "closed_is_on_time",
+								"why": {
+									"en": "That is the share settled at all. 34 of them came late.",
+									"es": "Esa es la parte resuelta sin más. 34 llegaron tarde."
+								}
+							},
+							{
+								"near": 47.7,
+								"tolerance": 0.4,
+								"misconception": "only_closed_count",
+								"why": {
+									"en": "That is 31 of the 65 that were settled. The 6 that are still open are late as well.",
+									"es": "Eso son 31 de las 65 resueltas. Las 6 que siguen abiertas también van tarde."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The action list, today is day 50",
+						"es": "La lista de tareas, hoy es el día 50"
+					},
+					"columns": [
+						{
+							"en": "Action",
+							"es": "Tarea"
+						},
+						{
+							"en": "Given on day",
+							"es": "Encargada el día"
+						},
+						{
+							"en": "First day promised",
+							"es": "Primer día prometido"
+						},
+						{
+							"en": "Moved to day",
+							"es": "Aplazada al día"
+						},
+						{
+							"en": "Closed on day",
+							"es": "Cerrada el día"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Guard on the press",
+								"es": "Protección de la prensa"
+							},
+							{
+								"en": "5",
+								"es": "5"
+							},
+							{
+								"en": "12",
+								"es": "12"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "11",
+								"es": "11"
+							}
+						],
+						[
+							{
+								"en": "Labels on the shelves",
+								"es": "Etiquetas de las estanterías"
+							},
+							{
+								"en": "8",
+								"es": "8"
+							},
+							{
+								"en": "15",
+								"es": "15"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "15",
+								"es": "15"
+							}
+						],
+						[
+							{
+								"en": "Spare pump",
+								"es": "Bomba de repuesto"
+							},
+							{
+								"en": "10",
+								"es": "10"
+							},
+							{
+								"en": "20",
+								"es": "20"
+							},
+							{
+								"en": "35",
+								"es": "35"
+							},
+							{
+								"en": "34",
+								"es": "34"
+							}
+						],
+						[
+							{
+								"en": "Changeover card",
+								"es": "Ficha de cambio de formato"
+							},
+							{
+								"en": "12",
+								"es": "12"
+							},
+							{
+								"en": "22",
+								"es": "22"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "22",
+								"es": "22"
+							}
+						],
+						[
+							{
+								"en": "Paint the forklift lane",
+								"es": "Pintar el carril de las carretillas"
+							},
+							{
+								"en": "6",
+								"es": "6"
+							},
+							{
+								"en": "26",
+								"es": "26"
+							},
+							{
+								"en": "40",
+								"es": "40"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							}
+						],
+						[
+							{
+								"en": "Dust filter",
+								"es": "Filtro de polvo"
+							},
+							{
+								"en": "20",
+								"es": "20"
+							},
+							{
+								"en": "30",
+								"es": "30"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "28",
+								"es": "28"
+							}
+						],
+						[
+							{
+								"en": "Hooks for the tools",
+								"es": "Ganchos para las herramientas"
+							},
+							{
+								"en": "24",
+								"es": "24"
+							},
+							{
+								"en": "34",
+								"es": "34"
+							},
+							{
+								"en": "44",
+								"es": "44"
+							},
+							{
+								"en": "43",
+								"es": "43"
+							}
+						],
+						[
+							{
+								"en": "Cable of the tester",
+								"es": "Cable del probador"
+							},
+							{
+								"en": "30",
+								"es": "30"
+							},
+							{
+								"en": "40",
+								"es": "40"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							}
+						],
+						[
+							{
+								"en": "Training plan",
+								"es": "Plan de formación"
+							},
+							{
+								"en": "38",
+								"es": "38"
+							},
+							{
+								"en": "60",
+								"es": "60"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							}
+						],
+						[
+							{
+								"en": "Lamp at the dock",
+								"es": "Lámpara del muelle"
+							},
+							{
+								"en": "46",
+								"es": "46"
+							},
+							{
+								"en": "56",
+								"es": "56"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							},
+							{
+								"en": "-",
+								"es": "-"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What is wrong with this line?",
+				"es": "¿Qué le pasa a esta línea?"
+			},
+			"brief": {
+				"en": "This list is read out every Monday. Somebody says “still open”, and you go on to the next line. Today you read it properly.",
+				"es": "Esta lista se lee en voz alta cada lunes. Alguien dice «sigue abierta» y se pasa a la siguiente. Hoy la lees de verdad."
+			},
+			"sheet": [
+				{
+					"en": "A usable action says four things: what exactly, one person, a day, and how we know that it is done.",
+					"es": "Una tarea útil dice cuatro cosas: qué exactamente, una persona, un día y cómo sabemos que está hecha."
+				},
+				{
+					"en": "Look for the one thing that matters most in each line.",
+					"es": "Busca en cada línea lo que más importa."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You only found the two bottles because you walked past. Other ticks may be wrong as well.",
+				"es": "Solo viste las dos botellas porque pasabas por allí. Puede que otras marcas tampoco sean verdad."
+			},
+			"task": {
+				"type": "register",
+				"register": "lines"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Thirty minutes on Monday",
+				"es": "Treinta minutos el lunes"
+			},
+			"brief": {
+				"en": "Six points, 30 minutes in all by their own count, and only 25 to talk. Write the agenda. Several plans work.",
+				"es": "Seis puntos que suman 30 minutos, y solo 25 para hablar. Escribe el orden del día. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "The meeting starts at 8:00 and lasts 30 minutes. The last 5 are for writing down who does what by when.",
+					"es": "La reunión empieza a las 8:00 y dura 30 minutos. Los últimos 5 son para escribir quién hace qué y para cuándo."
+				},
+				{
+					"en": "Shipping has to leave after 15 minutes: a truck is coming.",
+					"es": "Envíos tiene que irse a los 15 minutos: llega un camión."
+				},
+				{
+					"en": "What comes last is often dropped.",
+					"es": "Lo que va al final a menudo se cae."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes are your estimate. The scrap may well take longer.",
+				"es": "Los minutos son una estimación tuya. La chatarra puede llevar más tiempo."
+			},
+			"task": {
+				"type": "register",
+				"register": "agenda",
+				"criteria": [
+					{
+						"id": "early",
+						"kind": "total",
+						"column": "slot",
+						"amounts": {
+							"party": {
+								"first": 3,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"numbers": {
+								"first": 6,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"scrap": {
+								"first": 7,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"overdue": {
+								"first": 6,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"dock": {
+								"first": 3,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"saturday": {
+								"first": 5,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							}
+						},
+						"max": 15,
+						"show": true,
+						"text": {
+							"en": "The first part takes no more than 15 minutes.",
+							"es": "La primera parte dura como mucho 15 minutos."
+						},
+						"why": {
+							"en": "Add up the minutes on your left. What can come second?",
+							"es": "Suma los minutos. ¿Qué puede ir en segundo lugar?"
+						}
+					},
+					{
+						"id": "rest",
+						"kind": "total",
+						"column": "slot",
+						"amounts": {
+							"party": {
+								"first": 0,
+								"second": 3,
+								"message": 0,
+								"later": 0
+							},
+							"numbers": {
+								"first": 0,
+								"second": 6,
+								"message": 0,
+								"later": 0
+							},
+							"scrap": {
+								"first": 0,
+								"second": 7,
+								"message": 0,
+								"later": 0
+							},
+							"overdue": {
+								"first": 0,
+								"second": 6,
+								"message": 0,
+								"later": 0
+							},
+							"dock": {
+								"first": 0,
+								"second": 3,
+								"message": 0,
+								"later": 0
+							},
+							"saturday": {
+								"first": 0,
+								"second": 5,
+								"message": 0,
+								"later": 0
+							}
+						},
+						"max": 10,
+						"show": true,
+						"text": {
+							"en": "The second part takes no more than 10 minutes. Then 5 are left to write down who does what by when.",
+							"es": "La segunda parte dura como mucho 10 minutos. Así quedan 5 para escribir quién hace qué y para cuándo."
+						},
+						"why": {
+							"en": "What does not need eight people at one table?",
+							"es": "¿Qué no necesita a ocho personas en una mesa?"
+						}
+					},
+					{
+						"id": "urgent",
+						"kind": "total",
+						"column": "slot",
+						"amounts": {
+							"party": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"numbers": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"scrap": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"overdue": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"dock": {
+								"first": 1,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"saturday": {
+								"first": 1,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "What cannot wait, and what needs shipping, comes in the first part.",
+							"es": "Lo que no puede esperar y lo que necesita a envíos va en la primera parte."
+						},
+						"why": {
+							"en": "What must be settled by noon? And who leaves after 15 minutes?",
+							"es": "¿Qué debe quedar resuelto antes de mediodía? ¿Y quién se va a los 15 minutos?"
+						}
+					},
+					{
+						"id": "today",
+						"kind": "total",
+						"column": "slot",
+						"amounts": {
+							"party": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"numbers": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"scrap": {
+								"first": 1,
+								"second": 1,
+								"message": 0,
+								"later": 0
+							},
+							"overdue": {
+								"first": 1,
+								"second": 1,
+								"message": 0,
+								"later": 0
+							},
+							"dock": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"saturday": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "The scrap and the late actions are dealt with in this meeting.",
+							"es": "La chatarra y las tareas atrasadas se tratan en esta reunión."
+						},
+						"why": {
+							"en": "Which two points get worse with every week that you wait?",
+							"es": "¿Qué dos puntos empeoran con cada semana de espera?"
+						}
+					},
+					{
+						"id": "message",
+						"kind": "total",
+						"column": "slot",
+						"amounts": {
+							"party": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"numbers": {
+								"first": 0,
+								"second": 0,
+								"message": 1,
+								"later": 0
+							},
+							"scrap": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"overdue": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"dock": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							},
+							"saturday": {
+								"first": 0,
+								"second": 0,
+								"message": 0,
+								"later": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "What only informs is sent as a message, this week.",
+							"es": "Lo que solo informa se envía como mensaje, esta semana."
+						},
+						"why": {
+							"en": "Which point leaves nothing to discuss and nothing to settle?",
+							"es": "¿En qué punto no hay nada que debatir ni que decidir?"
+						}
+					},
+					{
+						"id": "end",
+						"kind": "filled",
+						"column": "end",
+						"min_length": 12,
+						"text": {
+							"en": "Every point has a person who brings it and something you have at the end.",
+							"es": "Cada punto tiene a alguien que lo presenta y algo que tenéis al final."
+						},
+						"why": {
+							"en": "For example: “Shipping. The number of the dock.”",
+							"es": "Por ejemplo: «Envíos. El número del muelle»."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "“Can I have another two weeks?”",
+				"es": "«¿Me das otras dos semanas?»"
+			},
+			"brief": {
+				"en": "Mia should set up a barrier between the forklift lane and the packing table. Today, on day 50, she asks for a new day for the third time. What do you do?",
+				"es": "Mia debe montar una barrera entre el carril de las carretillas y la mesa de embalaje. Hoy, día 50, pide un día nuevo por tercera vez. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "Given on day 5, promised for day 20, then for day 35, then for day 50. Now she says day 65.",
+					"es": "Encargada el día 5, prometida para el día 20, luego para el 35, luego para el 50. Ahora dice el día 65."
+				},
+				{
+					"en": "The barrier costs $180 and comes within two days. The order has been in the plant manager’s tray since day 12, without a signature.",
+					"es": "La barrera cuesta 180 $ y llega en dos días. El pedido está en la bandeja de la jefa de planta desde el día 12, sin firma."
+				},
+				{
+					"en": "Setting it up takes two hours. Last week a forklift only just stopped in front of somebody who was packing.",
+					"es": "Montarla lleva dos horas. La semana pasada una carretilla frenó justo delante de alguien que embalaba."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Mia did not mention the order by herself. You only heard about it because you asked.",
+				"es": "Mia no habló del pedido por su cuenta. Solo lo supiste porque preguntaste."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "last",
+						"level": 0,
+						"label": {
+							"en": "She gets day 65. You write “last date” beside it in red, and she promises to keep to it",
+							"es": "Le das el día 65. Escribes al lado «última fecha» en rojo y ella promete cumplirla"
+						},
+						"why": {
+							"en": "The fourth day changes nothing: the order is still in the tray. Mia has promised three times and could not keep it once.",
+							"es": "El cuarto día no cambia nada: el pedido sigue en la bandeja. Mia lo ha prometido tres veces y no ha podido cumplir ninguna."
+						}
+					},
+					{
+						"id": "sign",
+						"level": 2,
+						"label": {
+							"en": "Barrier tape goes up now. You get the order signed today, and Mia sets up the barrier by day 55",
+							"es": "Ahora mismo se pone cinta de señalización. Hoy consigues la firma y Mia monta la barrera antes del día 55"
+						},
+						"why": {
+							"en": "The danger is covered today, and what stood in the way is gone. The action stays with Mia: she knows it, and now she can do it. On day 55 you go and look.",
+							"es": "El peligro queda cubierto hoy y desaparece lo que la frenaba. La tarea sigue siendo de Mia: la conoce y ahora puede hacerla. El día 55 vas a verla."
+						}
+					},
+					{
+						"id": "tom",
+						"level": 0,
+						"label": {
+							"en": "You give the action to Tom. He has more time than Mia and promises to do it by day 55",
+							"es": "Le das la tarea a Tom. Tiene más tiempo que Mia y promete hacerla antes del día 55"
+						},
+						"why": {
+							"en": "Tom also needs the barrier, and its order still has no signature. The person was never the problem.",
+							"es": "Tom también necesita la barrera, y el pedido sigue sin firma. La persona nunca fue el problema."
+						}
+					},
+					{
+						"id": "order",
+						"level": 1,
+						"label": {
+							"en": "You get the order signed today. Mia sets up the barrier by day 55, as soon as it is here",
+							"es": "Hoy consigues la firma. Mia monta la barrera antes del día 55, en cuanto llegue"
+						},
+						"why": {
+							"en": "You have removed what stood in the way. But until day 55 there is still nothing between the forklifts and the people packing.",
+							"es": "Has quitado lo que la frenaba. Pero hasta el día 55 sigue sin haber nada entre las carretillas y quienes embalan."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the theatre",
+			"es": "Caso nuevo: el teatro"
+		},
+		"brief": {
+			"en": "A small theatre, ten days before the first night. You take over the action list of the stage manager. Work on your own.",
+			"es": "Un teatro pequeño, diez días antes del estreno. Te haces cargo de la lista de tareas de la regiduría. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Today is day 40. Count the days late from the first day promised. If its day has not come yet, write 0.",
+				"es": "Hoy es el día 40. Cuenta los días de retraso desde el primer día prometido. Si su día aún no ha llegado, escribe 0."
+			},
+			{
+				"en": "An action is only done when it is done on the stage, not when it is ticked.",
+				"es": "Una tarea solo está hecha cuando lo está en el escenario, no cuando está marcada."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "Nobody has told you whether the list is complete. Ask the others what is not on it.",
+			"es": "Nadie te ha dicho si la lista está completa. Pregunta a los demás qué falta."
+		},
+		"task": {
+			"type": "register",
+			"register": "stage"
+		}
+	},
+	"registers": {
+		"sort": {
+			"id": "sort",
+			"title": {
+				"en": "Eight points for Monday",
+				"es": "Ocho puntos para el lunes"
+			},
+			"columns": [
+				{
+					"id": "where",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "Where does it go?",
+						"es": "¿Adónde va?"
+					},
+					"choices": [
+						{
+							"id": "meeting",
+							"label": {
+								"en": "Weekly meeting, all eight",
+								"es": "Reunión semanal, los ocho"
+							}
+						},
+						{
+							"id": "message",
+							"label": {
+								"en": "A message to everybody",
+								"es": "Un mensaje a todos"
+							}
+						},
+						{
+							"id": "two",
+							"label": {
+								"en": "The two who are concerned, today",
+								"es": "Las dos personas afectadas, hoy"
+							}
+						}
+					]
+				},
+				{
+					"id": "aim",
+					"kind": "choice",
+					"width": 380,
+					"label": {
+						"en": "What for?",
+						"es": "¿Para qué?"
+					},
+					"choices": [
+						{
+							"id": "inform",
+							"label": {
+								"en": "Inform: everybody knows it",
+								"es": "Informar: todos lo saben"
+							}
+						},
+						{
+							"id": "discuss",
+							"label": {
+								"en": "Discuss: we understand it better, nothing is settled yet",
+								"es": "Debatir: lo entendemos mejor, aún no hay nada decidido"
+							}
+						},
+						{
+							"id": "decide",
+							"label": {
+								"en": "Decide: it is settled",
+								"es": "Decidir: queda resuelto"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "parking",
+					"label": {
+						"en": "The parking area behind hall 2 is closed from the 1st",
+						"es": "El aparcamiento detrás de la nave 2 cierra desde el día 1"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Stop the press for its overhaul on Tuesday or on Saturday? Either way, all the teams must plan again",
+						"es": "¿Parar la prensa para su revisión el martes o el sábado? En los dos casos, todos los equipos deben volver a planificar"
+					}
+				},
+				{
+					"id": "change",
+					"label": {
+						"en": "Changeovers take longer every week. Each team sees a different part of it",
+						"es": "Los cambios de formato tardan más cada semana. Cada equipo ve una parte distinta"
+					}
+				},
+				{
+					"id": "friday",
+					"label": {
+						"en": "Tom asks you for Friday off",
+						"es": "Tom te pide el viernes libre"
+					}
+				},
+				{
+					"id": "output",
+					"label": {
+						"en": "Last week’s output: as planned",
+						"es": "Producción de la semana pasada: según lo previsto"
+					}
+				},
+				{
+					"id": "slot",
+					"label": {
+						"en": "Two customers want the one free slot on Thursday. Sales, planning and shipping disagree",
+						"es": "Dos clientes quieren el único hueco libre del jueves. Ventas, planificación y envíos no están de acuerdo"
+					}
+				},
+				{
+					"id": "drawing",
+					"label": {
+						"en": "Mia and the planner have two different drawings for the same order",
+						"es": "Mia y la persona de planificación tienen dos planos distintos para el mismo pedido"
+					}
+				},
+				{
+					"id": "swap",
+					"label": {
+						"en": "The night shift suggests swapping two work stations. Nobody knows yet what that would upset",
+						"es": "El turno de noche propone cambiar de sitio dos puestos. Nadie sabe aún a qué afectaría"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"parking.where": {
+						"accept": [
+							"message"
+						],
+						"why": {
+							"en": "Nobody has to add anything. Everybody can read it in ten seconds.",
+							"es": "Nadie tiene que aportar nada. Se lee en diez segundos."
+						},
+						"errors": {
+							"meeting": {
+								"en": "Eight people would sit and listen to one sentence. What should they do with it together?",
+								"es": "Ocho personas sentadas para oír una frase. ¿Qué harían juntas con ella?",
+								"misconception": "meeting_to_be_safe"
+							}
+						}
+					},
+					"parking.aim": {
+						"accept": [
+							"inform"
+						],
+						"why": {
+							"en": "It is settled already. They only need to know.",
+							"es": "Ya está decidido. Solo hace falta que lo sepan."
+						}
+					},
+					"press.where": {
+						"accept": [
+							"meeting"
+						],
+						"why": {
+							"en": "The choice changes the plan of every team, and each knows something the others do not.",
+							"es": "La elección cambia el plan de todos los equipos, y cada uno sabe algo que los demás no."
+						},
+						"errors": {
+							"message": {
+								"en": "Eight answers, then answers to the answers. Two minutes at one table are faster.",
+								"es": "Ocho respuestas, y luego respuestas a las respuestas. Dos minutos en una mesa van más rápido.",
+								"misconception": "message_saves_time"
+							}
+						}
+					},
+					"press.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "There are two days to choose from. When they get up, one of them is chosen.",
+							"es": "Hay dos días para elegir. Al levantarse, uno está elegido."
+						},
+						"errors": {
+							"discuss": {
+								"en": "And on Tuesday morning? If nobody chooses, each team plans something else.",
+								"es": "¿Y el martes por la mañana? Si nadie elige, cada equipo planifica otra cosa.",
+								"misconception": "talk_is_enough"
+							}
+						}
+					},
+					"change.where": {
+						"accept": [
+							"meeting"
+						],
+						"why": {
+							"en": "You only get the whole picture when all the parts are on the table.",
+							"es": "Solo se ve el conjunto cuando todas las partes están sobre la mesa."
+						},
+						"errors": {
+							"message": {
+								"en": "In a message everybody describes their own part. Nobody puts the parts together.",
+								"es": "En un mensaje cada cual describe su parte. Nadie las junta.",
+								"misconception": "message_saves_time"
+							}
+						}
+					},
+					"change.aim": {
+						"accept": [
+							"discuss"
+						],
+						"why": {
+							"en": "First understand why. Whoever decides now is guessing.",
+							"es": "Primero entender el porqué. Quien decide ahora está adivinando."
+						},
+						"errors": {
+							"decide": {
+								"en": "Decide what? Nobody knows the cause yet.",
+								"es": "¿Decidir qué? Nadie conoce aún la causa."
+							}
+						}
+					},
+					"friday.where": {
+						"accept": [
+							"two"
+						],
+						"why": {
+							"en": "You and Tom. That takes a minute.",
+							"es": "Tú y Tom. Es un minuto."
+						},
+						"errors": {
+							"meeting": {
+								"en": "Six others would wait, and Tom would have to explain in front of everybody why he wants the day.",
+								"es": "Otras seis personas esperarían, y Tom tendría que explicar delante de todos por qué quiere el día.",
+								"misconception": "meeting_to_be_safe"
+							}
+						}
+					},
+					"friday.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "He needs a yes or a no.",
+							"es": "Necesita un sí o un no."
+						},
+						"errors": {
+							"discuss": {
+								"en": "He still would not know whether he may stay at home.",
+								"es": "Seguiría sin saber si puede quedarse en casa.",
+								"misconception": "talk_is_enough"
+							}
+						}
+					},
+					"output.where": {
+						"accept": [
+							"message"
+						],
+						"why": {
+							"en": "As planned: there is nothing to do together.",
+							"es": "Según lo previsto: no hay nada que hacer juntos."
+						},
+						"errors": {
+							"meeting": {
+								"en": "Reading out good numbers is pleasant. But it takes the minutes that the difficult points need.",
+								"es": "Leer buenos números es agradable. Pero quita minutos a los puntos difíciles.",
+								"misconception": "meeting_to_be_safe"
+							}
+						}
+					},
+					"output.aim": {
+						"accept": [
+							"inform"
+						],
+						"why": {
+							"en": "They should know it. More is not needed.",
+							"es": "Conviene que lo sepan. No hace falta más."
+						}
+					},
+					"slot.where": {
+						"accept": [
+							"meeting"
+						],
+						"why": {
+							"en": "Three departments want different things. They have to hear each other’s reasons.",
+							"es": "Tres departamentos quieren cosas distintas. Tienen que oír las razones de los demás."
+						},
+						"errors": {
+							"message": {
+								"en": "They disagree already. By message that usually takes longer, not less time.",
+								"es": "Ya no están de acuerdo. Por mensaje eso suele tardar más, no menos.",
+								"misconception": "message_saves_time"
+							}
+						}
+					},
+					"slot.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "One slot, two customers. One of them gets it.",
+							"es": "Un hueco, dos clientes. Uno se lo lleva."
+						},
+						"errors": {
+							"discuss": {
+								"en": "Then both customers are still waiting on Thursday.",
+								"es": "Entonces el jueves los dos clientes siguen esperando.",
+								"misconception": "talk_is_enough"
+							}
+						}
+					},
+					"drawing.where": {
+						"accept": [
+							"two"
+						],
+						"why": {
+							"en": "Only the two of them can clear it up, and it cannot wait until Monday.",
+							"es": "Solo ellas dos pueden aclararlo, y no puede esperar al lunes."
+						},
+						"errors": {
+							"meeting": {
+								"en": "Six people would watch while two compare drawings.",
+								"es": "Seis personas mirarían mientras dos comparan planos.",
+								"misconception": "meeting_to_be_safe"
+							}
+						}
+					},
+					"drawing.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "One drawing is valid, the other one goes away.",
+							"es": "Un plano vale y el otro desaparece."
+						},
+						"errors": {
+							"discuss": {
+								"en": "With two drawings on the table, nobody can start work.",
+								"es": "Con dos planos sobre la mesa, nadie puede empezar.",
+								"misconception": "talk_is_enough"
+							}
+						}
+					},
+					"swap.where": {
+						"accept": [
+							"meeting"
+						],
+						"why": {
+							"en": "The teams before and after those stations know what it would upset.",
+							"es": "Los equipos de antes y de después de esos puestos saben a qué afectaría."
+						},
+						"errors": {
+							"message": {
+								"en": "Who answers a message with “I have a bad feeling about this”? At the table people say it.",
+								"es": "¿Quién contesta a un mensaje con «esto no me convence»? En la mesa se dice.",
+								"misconception": "message_saves_time"
+							}
+						}
+					},
+					"swap.aim": {
+						"accept": [
+							"discuss"
+						],
+						"why": {
+							"en": "Collect what speaks for it and against it. Decide when you know that.",
+							"es": "Reunid lo que hay a favor y en contra. Decidid cuando lo sepáis."
+						},
+						"errors": {
+							"decide": {
+								"en": "Too early: nobody knows yet what it would upset.",
+								"es": "Demasiado pronto: nadie sabe aún a qué afectaría."
+							}
+						}
+					}
+				}
+			}
+		},
+		"lines": {
+			"id": "lines",
+			"title": {
+				"en": "Eight lines, today is day 50",
+				"es": "Ocho líneas, hoy es el día 50"
+			},
+			"columns": [
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What do you see?",
+						"es": "¿Qué ves?"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Nothing is wrong",
+								"es": "Todo está bien"
+							}
+						},
+						{
+							"id": "late",
+							"label": {
+								"en": "Late for the first time",
+								"es": "Tarde por primera vez"
+							}
+						},
+						{
+							"id": "moved",
+							"label": {
+								"en": "Moved again and again",
+								"es": "Aplazada una y otra vez"
+							}
+						},
+						{
+							"id": "nobody",
+							"label": {
+								"en": "It belongs to nobody",
+								"es": "No es de nadie"
+							}
+						},
+						{
+							"id": "vague",
+							"label": {
+								"en": "Nobody can tell when it is done",
+								"es": "Nadie puede saber cuándo está hecha"
+							}
+						},
+						{
+							"id": "paper",
+							"label": {
+								"en": "Done on paper only",
+								"es": "Hecha solo en el papel"
+							}
+						},
+						{
+							"id": "gone",
+							"label": {
+								"en": "No longer needed",
+								"es": "Ya no hace falta"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 380,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarla como está"
+							}
+						},
+						{
+							"id": "day",
+							"label": {
+								"en": "Agree on one new day",
+								"es": "Acordar un solo día nuevo"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Find out what stands in the way, and remove it",
+								"es": "Averiguar qué la frena y quitarlo"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "Choose one person",
+								"es": "Elegir a una persona"
+							}
+						},
+						{
+							"id": "exact",
+							"label": {
+								"en": "Write down what will be there at the end",
+								"es": "Escribir qué habrá al final"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Open it again, and look there before you tick it",
+								"es": "Abrirla de nuevo e ir a verla antes de marcarla"
+							}
+						},
+						{
+							"id": "close",
+							"label": {
+								"en": "Close it, and note why",
+								"es": "Cerrarla y anotar por qué"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "box",
+					"label": {
+						"en": "Tom hangs the first-aid box beside the press door by day 52. Done when it hangs there",
+						"es": "Tom cuelga el botiquín junto a la puerta de la prensa antes del día 52. Hecha cuando esté colgado"
+					}
+				},
+				{
+					"id": "scales",
+					"label": {
+						"en": "Maintenance and quality test the four scales by day 55. Done when all four show 10 kg for the 10 kg weight",
+						"es": "Mantenimiento y calidad prueban las cuatro balanzas antes del día 55. Hecha cuando las cuatro marquen 10 kg con la pesa de 10 kg"
+					}
+				},
+				{
+					"id": "store",
+					"label": {
+						"en": "Mia improves the order in the store by day 54",
+						"es": "Mia mejora el orden del almacén antes del día 54"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "Ben gets three offers for a new saw: by day 10, then 24, then 38, now 52",
+						"es": "Ben pide tres ofertas para una sierra nueva: antes del día 10, luego del 24, luego del 38, ahora del 52"
+					}
+				},
+				{
+					"id": "bottles",
+					"label": {
+						"en": "Ana labels all the cleaning bottles by day 48. Ticked on day 47. This morning two had no label",
+						"es": "Ana etiqueta todas las botellas de limpieza antes del día 48. Marcada el día 47. Esta mañana dos no tenían etiqueta"
+					}
+				},
+				{
+					"id": "table",
+					"label": {
+						"en": "Leon repairs the old packing table by day 45. The table was sold on day 40",
+						"es": "Leon repara la mesa vieja de embalaje antes del día 45. La mesa se vendió el día 40"
+					}
+				},
+				{
+					"id": "mould",
+					"label": {
+						"en": "Sara gets the new mould running by day 90. Open since day 5. Yesterday the supplier confirmed delivery for day 80",
+						"es": "Sara pone en marcha el molde nuevo antes del día 90. Abierta desde el día 5. Ayer el proveedor confirmó la entrega para el día 80"
+					}
+				},
+				{
+					"id": "lamp",
+					"label": {
+						"en": "Ida changes the lamp at the dock by day 49. The new lamp only came this morning",
+						"es": "Ida cambia la lámpara del muelle antes del día 49. La lámpara nueva llegó esta mañana"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"box.read": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "What exactly, one person, a day, and how we know it is done. All four are there.",
+							"es": "Qué exactamente, una persona, un día y cómo sabemos que está hecha. Están las cuatro cosas."
+						}
+					},
+					"box.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "It is due in two days. Tom has it in hand.",
+							"es": "Vence en dos días. Tom se encarga."
+						}
+					},
+					"scales.read": {
+						"accept": [
+							"nobody"
+						],
+						"why": {
+							"en": "Two departments: each one thinks that the other one will do it.",
+							"es": "Dos departamentos: cada uno piensa que lo hará el otro."
+						},
+						"errors": {
+							"ok": {
+								"en": "The day and the goal are clear. But who exactly takes the weight and walks over?",
+								"es": "El día y el objetivo están claros. Pero ¿quién coge la pesa y va?",
+								"misconception": "more_names"
+							}
+						}
+					},
+					"scales.do": {
+						"accept": [
+							"name"
+						],
+						"why": {
+							"en": "One person answers for it. That person may ask others for help.",
+							"es": "Una persona responde de ella. Puede pedir ayuda a otras."
+						},
+						"errors": {
+							"leave": {
+								"en": "On day 55 both will say: “I thought you had done it.”",
+								"es": "El día 55 los dos dirán: «Pensaba que lo habías hecho tú».",
+								"misconception": "more_names"
+							}
+						}
+					},
+					"store.read": {
+						"accept": [
+							"vague"
+						],
+						"why": {
+							"en": "A little tidier or everything in its place? Mia and you may see that differently.",
+							"es": "¿Un poco más ordenado o cada cosa en su sitio? Puede que Mia y tú lo veáis distinto."
+						},
+						"errors": {
+							"ok": {
+								"en": "A person and a day are there. But how will you both know on day 54 that it is done?",
+								"es": "Hay una persona y un día. Pero ¿cómo sabréis el día 54 que está hecha?"
+							}
+						}
+					},
+					"store.do": {
+						"accept": [
+							"exact"
+						],
+						"why": {
+							"en": "For example: every shelf has a label, and nothing stands on the floor.",
+							"es": "Por ejemplo: cada estantería tiene etiqueta y no hay nada en el suelo."
+						}
+					},
+					"saw.read": {
+						"accept": [
+							"moved"
+						],
+						"why": {
+							"en": "Three new days, and still no offers. Something holds it up.",
+							"es": "Tres días nuevos y todavía sin ofertas. Algo la frena."
+						},
+						"errors": {
+							"ok": {
+								"en": "Day 52 has not come yet, true. But it is the fourth day for the same action.",
+								"es": "Es verdad que el día 52 no ha llegado. Pero es el cuarto día para la misma tarea.",
+								"misconception": "new_day_new_life"
+							},
+							"late": {
+								"en": "Look at the whole line: it was late on day 10, on day 24 and on day 38.",
+								"es": "Mira toda la línea: ya iba tarde el día 10, el 24 y el 38.",
+								"misconception": "new_day_new_life"
+							}
+						}
+					},
+					"saw.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Perhaps Ben has no time, or may not ask suppliers. Help him, change the action or drop it. But do not simply move it.",
+							"es": "Quizá Ben no tiene tiempo o no puede pedir ofertas. Ayúdale, cambia la tarea o quítala. Pero no la aplaces sin más."
+						},
+						"errors": {
+							"day": {
+								"en": "That has been tried three times.",
+								"es": "Eso ya se ha probado tres veces.",
+								"misconception": "new_day_new_life"
+							},
+							"leave": {
+								"en": "Then you will read the same line on day 52, with a fifth day.",
+								"es": "Entonces leerás la misma línea el día 52, con un quinto día.",
+								"misconception": "new_day_new_life"
+							}
+						}
+					},
+					"bottles.read": {
+						"accept": [
+							"paper"
+						],
+						"why": {
+							"en": "The tick is there. Two labels are not.",
+							"es": "La marca está. Dos etiquetas, no."
+						},
+						"errors": {
+							"ok": {
+								"en": "Ticked, yes. But the list describes the floor, and there two bottles have no label.",
+								"es": "Marcada, sí. Pero la lista habla de la nave, y allí hay dos botellas sin etiqueta.",
+								"misconception": "ticked_is_done"
+							}
+						}
+					},
+					"bottles.do": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "A tick means: somebody has looked, and it is so.",
+							"es": "Una marca significa: alguien ha mirado y es así."
+						},
+						"errors": {
+							"leave": {
+								"en": "Whoever picks up one of the two bottles does not know what is in it.",
+								"es": "Quien coja una de esas dos botellas no sabrá qué lleva.",
+								"misconception": "ticked_is_done"
+							}
+						}
+					},
+					"table.read": {
+						"accept": [
+							"gone"
+						],
+						"why": {
+							"en": "Without the table there is nothing to repair.",
+							"es": "Sin la mesa no hay nada que reparar."
+						},
+						"errors": {
+							"late": {
+								"en": "By the date, yes. But does anybody still need it?",
+								"es": "Por la fecha, sí. Pero ¿alguien la necesita todavía?",
+								"misconception": "closing_is_giving_up"
+							}
+						}
+					},
+					"table.do": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "Close it openly, with a reason, and tell Leon. Old lines hide the important ones.",
+							"es": "Ciérrala a la vista de todos, con un motivo, y díselo a Leon. Las líneas viejas tapan las importantes."
+						},
+						"errors": {
+							"day": {
+								"en": "A new day for a table that is gone?",
+								"es": "¿Un día nuevo para una mesa que ya no está?",
+								"misconception": "closing_is_giving_up"
+							},
+							"leave": {
+								"en": "Then it will be read out every week, and nobody will do anything.",
+								"es": "Entonces se leerá cada semana y nadie hará nada.",
+								"misconception": "closing_is_giving_up"
+							}
+						}
+					},
+					"mould.read": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "Open for 45 days, but its day is still to come, and yesterday it was confirmed.",
+							"es": "Lleva 45 días abierta, pero su día aún no ha llegado y ayer se confirmó."
+						},
+						"errors": {
+							"late": {
+								"en": "Late compared with which day? It is due on day 90.",
+								"es": "¿Tarde respecto a qué día? Vence el día 90.",
+								"misconception": "old_is_late"
+							},
+							"moved": {
+								"en": "It has had one single day from the start.",
+								"es": "Ha tenido un solo día desde el principio.",
+								"misconception": "old_is_late"
+							}
+						}
+					},
+					"mould.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Big things take time. Ask again when the delivery is due.",
+							"es": "Las cosas grandes tardan. Pregunta otra vez cuando toque la entrega."
+						},
+						"errors": {
+							"ask": {
+								"en": "Nothing stands in the way. The delivery was confirmed yesterday.",
+								"es": "No hay nada que la frene. La entrega se confirmó ayer.",
+								"misconception": "old_is_late"
+							}
+						}
+					},
+					"lamp.read": {
+						"accept": [
+							"late"
+						],
+						"why": {
+							"en": "One day late, and the reason is known.",
+							"es": "Un día de retraso, y se sabe por qué."
+						}
+					},
+					"lamp.do": {
+						"accept": [
+							"day"
+						],
+						"why": {
+							"en": "The lamp is here now. One new day, today or tomorrow, and the first day stays on the list.",
+							"es": "La lámpara ya está aquí. Un día nuevo, hoy o mañana, y el primero se queda en la lista."
+						},
+						"errors": {
+							"ask": {
+								"en": "What stood in the way was the lamp. It came this morning.",
+								"es": "Lo que la frenaba era la lámpara. Ha llegado esta mañana."
+							}
+						}
+					}
+				}
+			}
+		},
+		"agenda": {
+			"id": "agenda",
+			"title": {
+				"en": "Your agenda for Monday",
+				"es": "Tu orden del día para el lunes"
+			},
+			"columns": [
+				{
+					"id": "slot",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Where is its place?",
+						"es": "¿Cuál es su sitio?"
+					},
+					"choices": [
+						{
+							"id": "first",
+							"label": {
+								"en": "First part (15 min)",
+								"es": "Primera parte (15 min)"
+							}
+						},
+						{
+							"id": "second",
+							"label": {
+								"en": "Second part (10 min)",
+								"es": "Segunda parte (10 min)"
+							}
+						},
+						{
+							"id": "message",
+							"label": {
+								"en": "A message, not in the meeting",
+								"es": "Un mensaje, fuera de la reunión"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Another week",
+								"es": "Otra semana"
+							}
+						}
+					]
+				},
+				{
+					"id": "aim",
+					"kind": "choice",
+					"width": 180,
+					"label": {
+						"en": "What for?",
+						"es": "¿Para qué?"
+					},
+					"choices": [
+						{
+							"id": "inform",
+							"label": {
+								"en": "Inform",
+								"es": "Informar"
+							}
+						},
+						{
+							"id": "discuss",
+							"label": {
+								"en": "Discuss",
+								"es": "Debatir"
+							}
+						},
+						{
+							"id": "decide",
+							"label": {
+								"en": "Decide",
+								"es": "Decidir"
+							}
+						}
+					]
+				},
+				{
+					"id": "end",
+					"kind": "text",
+					"width": 360,
+					"label": {
+						"en": "Who brings it, and what do you have at the end?",
+						"es": "¿Quién lo presenta y qué tenéis al final?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "party",
+					"label": {
+						"en": "Summer party: who has ideas? It is ten weeks away (3 min)",
+						"es": "Fiesta de verano: ¿quién tiene ideas? Faltan diez semanas (3 min)"
+					}
+				},
+				{
+					"id": "numbers",
+					"label": {
+						"en": "Last month’s numbers: all as usual (6 min)",
+						"es": "Números del mes pasado: todo como siempre (6 min)"
+					}
+				},
+				{
+					"id": "scrap",
+					"label": {
+						"en": "Scrap on line 2: doubled since Thursday, and nobody knows why (7 min)",
+						"es": "Chatarra en la línea 2: el doble desde el jueves, y nadie sabe por qué (7 min)"
+					}
+				},
+				{
+					"id": "overdue",
+					"label": {
+						"en": "Late actions: three of them. Help, change or drop? (6 min)",
+						"es": "Tareas atrasadas: tres. ¿Ayudar, cambiar o quitar? (6 min)"
+					}
+				},
+				{
+					"id": "dock",
+					"label": {
+						"en": "Customer visit tomorrow: which dock does shipping clear? (3 min)",
+						"es": "Visita de un cliente mañana: ¿qué muelle despeja el equipo de envíos? (3 min)"
+					}
+				},
+				{
+					"id": "saturday",
+					"label": {
+						"en": "Saturday shift: yes or no? The list goes up at noon today (5 min)",
+						"es": "Turno del sábado: ¿sí o no? La lista se cuelga hoy a mediodía (5 min)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"party.aim": {
+						"accept": [
+							"discuss"
+						],
+						"why": {
+							"en": "Collect ideas. There is time to choose later.",
+							"es": "Reunir ideas. Ya habrá tiempo de elegir."
+						}
+					},
+					"numbers.aim": {
+						"accept": [
+							"inform"
+						],
+						"why": {
+							"en": "As usual: there is nothing to settle.",
+							"es": "Como siempre: no hay nada que decidir."
+						}
+					},
+					"scrap.aim": {
+						"accept": [
+							"discuss"
+						],
+						"why": {
+							"en": "Nobody knows the cause yet. At the end one person finds out more by a certain day.",
+							"es": "Nadie conoce aún la causa. Al final, una persona averigua más antes de cierto día."
+						},
+						"errors": {
+							"decide": {
+								"en": "Decide what? First collect what each of you has seen since Thursday.",
+								"es": "¿Decidir qué? Primero reunid lo que cada cual ha visto desde el jueves."
+							}
+						}
+					},
+					"overdue.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "For each of the three: help, change or drop.",
+							"es": "Para cada una de las tres: ayudar, cambiar o quitar."
+						},
+						"errors": {
+							"discuss": {
+								"en": "They have been talked about before. That is why there are three of them.",
+								"es": "Ya se ha hablado de ellas. Por eso hay tres.",
+								"misconception": "talk_is_enough"
+							}
+						}
+					},
+					"dock.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "Shipping needs one dock, not an exchange of views.",
+							"es": "Envíos necesita un muelle, no un intercambio de opiniones."
+						},
+						"errors": {
+							"discuss": {
+								"en": "Tomorrow the customer is at the door. Which dock is clear?",
+								"es": "Mañana el cliente está en la puerta. ¿Qué muelle está despejado?",
+								"misconception": "talk_is_enough"
+							}
+						}
+					},
+					"saturday.aim": {
+						"accept": [
+							"decide"
+						],
+						"why": {
+							"en": "Yes or no. At noon the list goes up.",
+							"es": "Sí o no. A mediodía se cuelga la lista."
+						},
+						"errors": {
+							"discuss": {
+								"en": "At noon the list goes up. What is written on it?",
+								"es": "A mediodía se cuelga la lista. ¿Qué pone en ella?",
+								"misconception": "talk_is_enough"
+							}
+						}
+					}
+				}
+			}
+		},
+		"stage": {
+			"id": "stage",
+			"title": {
+				"en": "Five lines, today is day 40",
+				"es": "Cinco líneas, hoy es el día 40"
+			},
+			"columns": [
+				{
+					"id": "late",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 120,
+					"label": {
+						"en": "Days late",
+						"es": "Días de retraso"
+					}
+				},
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "What do you see?",
+						"es": "¿Qué ves?"
+					},
+					"choices": [
+						{
+							"id": "ok",
+							"label": {
+								"en": "Nothing is wrong",
+								"es": "Todo está bien"
+							}
+						},
+						{
+							"id": "moved",
+							"label": {
+								"en": "Moved again and again",
+								"es": "Aplazada una y otra vez"
+							}
+						},
+						{
+							"id": "nobody",
+							"label": {
+								"en": "It belongs to nobody",
+								"es": "No es de nadie"
+							}
+						},
+						{
+							"id": "paper",
+							"label": {
+								"en": "Done on paper only",
+								"es": "Hecha solo en el papel"
+							}
+						},
+						{
+							"id": "gone",
+							"label": {
+								"en": "No longer needed",
+								"es": "Ya no hace falta"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 380,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarla como está"
+							}
+						},
+						{
+							"id": "day",
+							"label": {
+								"en": "Agree on one new day",
+								"es": "Acordar un solo día nuevo"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Find out what stands in the way, and remove it",
+								"es": "Averiguar qué la frena y quitarlo"
+							}
+						},
+						{
+							"id": "name",
+							"label": {
+								"en": "Choose one person",
+								"es": "Elegir a una persona"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Open it again, and look there before you tick it",
+								"es": "Abrirla de nuevo e ir a verla antes de marcarla"
+							}
+						},
+						{
+							"id": "close",
+							"label": {
+								"en": "Close it, and note why",
+								"es": "Cerrarla y anotar por qué"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "door",
+					"label": {
+						"en": "Nora paints the stage door blue by day 44. Done when it is dry",
+						"es": "Nora pinta de azul la puerta del escenario antes del día 44. Hecha cuando esté seca"
+					}
+				},
+				{
+					"id": "mike",
+					"label": {
+						"en": "Sound and lighting repair the microphone by day 30. Done when it works for a whole rehearsal",
+						"es": "Sonido e iluminación reparan el micrófono antes del día 30. Hecha cuando funcione un ensayo entero"
+					}
+				},
+				{
+					"id": "coat",
+					"label": {
+						"en": "Ida finds a coat for the king: by day 18, then 25, then 32, now 40",
+						"es": "Ida busca un abrigo para el rey: antes del día 18, luego del 25, luego del 32, ahora del 40"
+					}
+				},
+				{
+					"id": "ladder",
+					"label": {
+						"en": "Sam fixes the loose step of the ladder by day 35. Ticked on day 34. This morning the step was still loose",
+						"es": "Sam fija el peldaño suelto de la escalera antes del día 35. Marcada el día 34. Esta mañana el peldaño seguía suelto"
+					}
+				},
+				{
+					"id": "poster",
+					"label": {
+						"en": "Leo prints new posters for the show of day 36, by day 33. That show is over",
+						"es": "Leo imprime carteles nuevos para la función del día 36, antes del día 33. Esa función ya pasó"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"door.late": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Its day is still to come.",
+							"es": "Su día aún no ha llegado."
+						}
+					},
+					"door.read": {
+						"accept": [
+							"ok"
+						],
+						"why": {
+							"en": "One person, one day, and you can see when it is done.",
+							"es": "Una persona, un día, y se ve cuándo está hecha."
+						}
+					},
+					"door.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Nora has four days left.",
+							"es": "A Nora le quedan cuatro días."
+						}
+					},
+					"mike.late": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "40 - 30 = 10.",
+							"es": "40 - 30 = 10."
+						}
+					},
+					"mike.read": {
+						"accept": [
+							"nobody"
+						],
+						"why": {
+							"en": "Ten days late, and each department is waiting for the other one.",
+							"es": "Diez días tarde, y cada departamento espera al otro."
+						},
+						"errors": {
+							"ok": {
+								"en": "Two names, and in 10 days nobody has touched it.",
+								"es": "Dos nombres, y en 10 días nadie la ha tocado.",
+								"misconception": "more_names"
+							},
+							"moved": {
+								"en": "It has only had one day. Look at who should do it.",
+								"es": "Solo ha tenido un día. Mira quién debe hacerla.",
+								"misconception": "more_names"
+							}
+						}
+					},
+					"mike.do": {
+						"accept": [
+							"name"
+						],
+						"why": {
+							"en": "One person from sound or one from lighting. It must be one.",
+							"es": "Una persona de sonido o una de iluminación. Pero una."
+						},
+						"errors": {
+							"day": {
+								"en": "And who will do it by then?",
+								"es": "¿Y quién la hará para entonces?",
+								"misconception": "more_names"
+							},
+							"leave": {
+								"en": "Each of the two is sure that the other one is on it.",
+								"es": "Cada uno está seguro de que el otro se encarga.",
+								"misconception": "more_names"
+							}
+						}
+					},
+					"coat.late": {
+						"accept": [
+							22
+						],
+						"why": {
+							"en": "40 - 18 = 22. The first day counts.",
+							"es": "40 - 18 = 22. Cuenta el primer día."
+						},
+						"errors": {
+							"0": {
+								"en": "Only by the newest day. The king has been waiting since day 18.",
+								"es": "Solo según el último día. El rey espera desde el día 18.",
+								"misconception": "new_day_new_life"
+							},
+							"8": {
+								"en": "Count from the first day, not from one of the later ones.",
+								"es": "Cuenta desde el primer día, no desde uno de los siguientes.",
+								"misconception": "new_day_new_life"
+							}
+						}
+					},
+					"coat.read": {
+						"accept": [
+							"moved"
+						],
+						"why": {
+							"en": "Three new days, and no coat.",
+							"es": "Tres días nuevos y ningún abrigo."
+						},
+						"errors": {
+							"ok": {
+								"en": "Due today, for the fourth time.",
+								"es": "Vence hoy, por cuarta vez.",
+								"misconception": "new_day_new_life"
+							}
+						}
+					},
+					"coat.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Perhaps she has no money for it, or nobody told her the size.",
+							"es": "Quizá no tiene dinero para comprarlo o nadie le ha dicho la talla."
+						},
+						"errors": {
+							"day": {
+								"en": "That did not help on day 18, 25 or 32.",
+								"es": "Eso no ayudó el día 18, ni el 25, ni el 32.",
+								"misconception": "new_day_new_life"
+							},
+							"leave": {
+								"en": "Then she will ask for a fifth day.",
+								"es": "Entonces pedirá un quinto día.",
+								"misconception": "new_day_new_life"
+							}
+						}
+					},
+					"ladder.late": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "40 - 35 = 5. A tick does not hold a step.",
+							"es": "40 - 35 = 5. Una marca no sujeta un peldaño."
+						},
+						"errors": {
+							"0": {
+								"en": "The step is still loose, so the action is still open.",
+								"es": "El peldaño sigue suelto, así que la tarea sigue abierta.",
+								"misconception": "ticked_is_done"
+							}
+						}
+					},
+					"ladder.read": {
+						"accept": [
+							"paper"
+						],
+						"why": {
+							"en": "Ticked, but not done.",
+							"es": "Marcada, pero no hecha."
+						},
+						"errors": {
+							"ok": {
+								"en": "Would you climb it?",
+								"es": "¿Subirías por ella?",
+								"misconception": "ticked_is_done"
+							}
+						}
+					},
+					"ladder.do": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "Nobody uses the ladder until you have seen the step hold.",
+							"es": "Nadie usa la escalera hasta que hayas visto que el peldaño aguanta."
+						},
+						"errors": {
+							"leave": {
+								"en": "The next person to climb it believes the tick.",
+								"es": "La próxima persona que suba se fiará de la marca.",
+								"misconception": "ticked_is_done"
+							}
+						}
+					},
+					"poster.late": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "40 - 33 = 7. It is late, and it no longer matters.",
+							"es": "40 - 33 = 7. Va tarde, y ya no importa."
+						}
+					},
+					"poster.read": {
+						"accept": [
+							"gone"
+						],
+						"why": {
+							"en": "A poster for yesterday helps nobody.",
+							"es": "Un cartel de una función pasada no ayuda a nadie."
+						}
+					},
+					"poster.do": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "Close it and note why. Then ask how the next posters come in time.",
+							"es": "Ciérrala y anota por qué. Luego pregunta cómo llegarán a tiempo los próximos carteles."
+						},
+						"errors": {
+							"day": {
+								"en": "New posters for a show that is over?",
+								"es": "¿Carteles nuevos para una función que ya pasó?",
+								"misconception": "closing_is_giving_up"
+							},
+							"leave": {
+								"en": "Then it stands there next month too, and covers up what counts.",
+								"es": "Entonces seguirá ahí el mes que viene, tapando lo que importa.",
+								"misconception": "closing_is_giving_up"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "sort",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Everything goes into the meeting.",
+							"es": "Todo va a la reunión."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Keeps what only informs, and what concerns two people, out of the meeting.",
+							"es": "Deja fuera de la reunión lo que solo informa y lo que afecta a dos personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.parking.where",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.friday.where",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.output.where",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.drawing.where",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also knows for every point whether to inform, discuss or decide.",
+							"es": "Además sabe en cada punto si toca informar, debatir o decidir."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "list",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Closed counts as on time, or a new day makes the delay vanish.",
+							"es": "Lo cerrado cuenta como a tiempo, o un día nuevo borra el retraso."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the share closed on time.",
+							"es": "Calcula la parte cerrada a tiempo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.late",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.share",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also finds the age of the open actions, and sees how a list can be made to look good.",
+							"es": "Además calcula la edad de las abiertas y ve cómo se puede maquillar una lista."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.late",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.share",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.age",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.clean",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.office",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The list is read out, and nothing happens.",
+							"es": "La lista se lee y no pasa nada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the line that belongs to nobody, the one that keeps moving and the one done on paper only.",
+							"es": "Encuentra la línea que no es de nadie, la que siempre se aplaza y la hecha solo en el papel."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.scales.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.saw.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.bottles.read",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads every line and does what it needs.",
+							"es": "Lee cada línea y hace lo que necesita."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "agenda",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The urgent points come too late, or the time is not enough.",
+							"es": "Lo urgente llega tarde o no alcanza el tiempo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The urgent points come first, inside the time.",
+							"es": "Lo urgente va primero, dentro del tiempo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.rest",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.urgent",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every point also has its purpose, a person and a result.",
+							"es": "Además, cada punto tiene su propósito, una persona y un resultado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.rest",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.urgent",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.today",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.message",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.end",
+									"eq": true
+								},
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The action gets a new day or a new person, and what stands in the way stays.",
+							"es": "La tarea recibe un día nuevo u otra persona, y lo que la frena sigue ahí."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "What stands in the way is removed.",
+							"es": "Se quita lo que la frena."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "What stands in the way is removed, and people are protected until then.",
+							"es": "Se quita lo que la frena y, hasta entonces, se protege a la gente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "list",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.mike.late",
+								"eq": true
+							},
+							{
+								"metric": "ok.coat.late",
+								"eq": true
+							},
+							{
+								"metric": "ok.ladder.late",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.mike.read",
+								"eq": true
+							},
+							{
+								"metric": "ok.mike.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.coat.read",
+								"eq": true
+							},
+							{
+								"metric": "ok.coat.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.ladder.read",
+								"eq": true
+							},
+							{
+								"metric": "ok.ladder.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "meeting_to_be_safe",
+			"title": {
+				"en": "To be safe, bring it to the meeting",
+				"es": "Por si acaso, a la reunión"
+			},
+			"explain": {
+				"en": "Every minute there costs eight people a minute. What only informs fits into a message.",
+				"es": "Allí cada minuto cuesta un minuto a ocho personas. Lo que solo informa cabe en un mensaje."
+			},
+			"exposed_by": [
+				"s1",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.meeting_to_be_safe",
+						"eq": true
+					},
+					{
+						"metric": "pick.numbers.slot",
+						"eq": "first"
+					},
+					{
+						"metric": "pick.numbers.slot",
+						"eq": "second"
+					}
+				]
+			}
+		},
+		{
+			"id": "message_saves_time",
+			"title": {
+				"en": "A message is always faster",
+				"es": "Un mensaje siempre es más rápido"
+			},
+			"explain": {
+				"en": "Not when several people have to put together what they know, or disagree.",
+				"es": "No cuando varias personas deben juntar lo que saben o no están de acuerdo."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.message_saves_time",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "talk_is_enough",
+			"title": {
+				"en": "We have talked about it, so it is settled",
+				"es": "Ya lo hemos hablado, así que está resuelto"
+			},
+			"explain": {
+				"en": "A decision says what is done now, by whom and by when.",
+				"es": "Una decisión dice qué se hace ahora, quién y para cuándo."
+			},
+			"exposed_by": [
+				"s1",
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.talk_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "we_get_to_it",
+			"title": {
+				"en": "We will get to it at the end",
+				"es": "Al final llegaremos a eso"
+			},
+			"explain": {
+				"en": "Time runs out at the end, and people have to leave. The points that cannot wait come first.",
+				"es": "Al final falta tiempo y hay gente que se va. Lo que no puede esperar va primero."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.saturday.slot",
+						"eq": "second"
+					},
+					{
+						"metric": "pick.dock.slot",
+						"eq": "second"
+					}
+				]
+			}
+		},
+		{
+			"id": "closed_is_on_time",
+			"title": {
+				"en": "Closed is closed",
+				"es": "Cerrada es cerrada"
+			},
+			"explain": {
+				"en": "Closed three weeks late is closed, but not on time. Count both.",
+				"es": "Cerrada con tres semanas de retraso está cerrada, pero no a tiempo. Cuenta las dos cosas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.closed_is_on_time",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_closed_count",
+			"title": {
+				"en": "Late means closed late",
+				"es": "Tarde es solo lo que se cerró tarde"
+			},
+			"explain": {
+				"en": "What is due and still open is late as well. Leave it out, and the worst actions vanish from the number.",
+				"es": "Lo que ya venció y sigue abierto también va tarde. Si lo dejas fuera, las peores tareas desaparecen del número."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_closed_count",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "new_day_new_life",
+			"title": {
+				"en": "With a new day it is on time again",
+				"es": "Con un día nuevo vuelve a ir a tiempo"
+			},
+			"explain": {
+				"en": "The first day promised stays on the list. After the second new day, ask what stands in the way.",
+				"es": "El primer día prometido se queda en la lista. Tras el segundo aplazamiento, pregunta qué la frena."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.new_day_new_life",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "last"
+					}
+				]
+			}
+		},
+		{
+			"id": "more_names",
+			"title": {
+				"en": "Two names are safer than one",
+				"es": "Dos nombres son más seguros que uno"
+			},
+			"explain": {
+				"en": "Then each of them waits for the other one. One person answers for it, and may ask for help.",
+				"es": "Entonces cada uno espera al otro. Una persona responde de ella y puede pedir ayuda."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_names",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "ticked_is_done",
+			"title": {
+				"en": "Ticked means done",
+				"es": "Marcada significa hecha"
+			},
+			"explain": {
+				"en": "Go and look. An action is done when what it promised is there.",
+				"es": "Ve a mirar. Una tarea está hecha cuando está lo que prometía."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ticked_is_done",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "old_is_late",
+			"title": {
+				"en": "What has been open for long is going badly",
+				"es": "Lo que lleva mucho abierto va mal"
+			},
+			"explain": {
+				"en": "Big things take time. Compare with the day promised, not with the age alone.",
+				"es": "Las cosas grandes tardan. Compara con el día prometido, no solo con la edad."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.old_is_late",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "closing_is_giving_up",
+			"title": {
+				"en": "We never drop an action",
+				"es": "Aquí no se quita ninguna tarea"
+			},
+			"explain": {
+				"en": "What nobody needs any more is closed openly, with a reason. Then the rest can be seen again.",
+				"es": "Lo que ya nadie necesita se cierra a la vista de todos, con un motivo. Así se vuelve a ver el resto."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.closing_is_giving_up",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: write down one action from your last meeting. Swap. Can the other person tell who does what, by when, and how you know it is done?",
+					"es": "Para empezar: escribid una tarea de vuestra última reunión. Intercambiadlas. ¿Sabe la otra persona quién hace qué, para cuándo y cómo se sabe que está hecha?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 1 alone, then compare in pairs.",
+					"es": "Caso 1 por separado; luego comparad en parejas."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs, with pencil and paper. Guess the share first.",
+					"es": "Caso 2 en parejas, con lápiz y papel. Adivinad primero la parte."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in threes: one reads the line aloud, one asks, one writes.",
+					"es": "Caso 3 en tríos: una persona lee la línea en voz alta, otra pregunta y otra escribe."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then two people run the first five minutes of their meeting.",
+					"es": "Caso 4 por separado. Luego dos personas dirigen los cinco primeros minutos de su reunión."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: say your first sentence to Mia aloud.",
+					"es": "Caso 5: decid en voz alta vuestra primera frase a Mia."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: which action on your own list will you close on purpose tomorrow?",
+					"es": "Cierre: ¿qué tarea de vuestra propia lista vais a cerrar mañana a propósito?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "How do you make sure that nobody hides a late action in order to have a good number?",
+				"es": "¿Cómo consigues que nadie esconda una tarea atrasada para tener un buen número?"
+			},
+			{
+				"en": "Your own manager wants the monthly numbers read out in the meeting. What do you suggest?",
+				"es": "Tu jefa quiere que los números del mes se lean en la reunión. ¿Qué propones?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; meeting management; follow-up of corrective actions",
+				"es": "Supervisión de operaciones; gestión de reuniones; seguimiento de acciones correctivas"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Nebraska-Lincoln, Office of the Executive Vice Chancellor, 'How to Conduct Efficient Meetings' (tip sheet), no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Misialek, S. D. (North Dakota State University), 'Leading Effective Meetings and Committees: Tips and Tricks', slides, no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Salisbury University, 'Meeting Management', page with a copyright line of 2016",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Veterans Affairs, National Center for Patient Safety, Guide to Performing a Root Cause Analysis, revision of 20 October 2020, steps 13 and 14 and 'Monitor Actions and Outcome Measures'",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, Investigating accidents and incidents, HSG245, 2004, step four",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Health and Human Services, Office of Inspector General, report A-07-18-03232 on the Administration for Community Living, summary page, 1 April 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Energy, Office of Inspector General, audit DOE-OIG-16-08, The Department of Energy's Audit Resolution and Followup Process, summary page, March 2016",
+				"status": "confirmed"
+			}
+		]
+	}
+}

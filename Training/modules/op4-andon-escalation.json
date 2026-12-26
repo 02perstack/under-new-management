@@ -1,0 +1,2183 @@
+{
+	"id": "op4-andon-escalation",
+	"kind": "method_module",
+	"method_id": "OP4",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Calling for Help and Passing It On (OP4)",
+		"es": "Pedir ayuda y pasar el aviso (OP4)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and minutes. How a production line passes work from place to place.",
+		"es": "Porcentajes y minutos. Cómo pasa el trabajo de un puesto a otro en una línea."
+	},
+	"outcomes": [
+		{
+			"id": "time",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out whether a call stops the line, and for how long.",
+				"es": "Calcular si una llamada para la línea y durante cuánto tiempo."
+			}
+		},
+		{
+			"id": "wait",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out how long people wait for help, and how many one helper can look after.",
+				"es": "Calcular cuánto se espera la ayuda y a cuántas personas puede atender quien ayuda."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read a week of calls: working, silent, stretched, or the same fault again.",
+				"es": "Leer una semana de llamadas: funciona, hay silencio, falta gente o vuelve el mismo fallo."
+			}
+		},
+		{
+			"id": "ladder",
+			"bloom": "create",
+			"text": {
+				"en": "Set up who is called when, and what each person adds.",
+				"es": "Fijar a quién se llama, cuándo y qué aporta cada persona."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what happens to the calls when the day goes badly.",
+				"es": "Decidir qué pasa con las llamadas cuando el día va mal."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Adan, I. and Resing, J. (Eindhoven University of Technology), Queueing Theory, 28 February 2002, chapter 4",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://iadan.win.tue.nl/queue/queueing.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Shi, C. (Massachusetts Institute of Technology), notes 'M/M/1 Queue', course 2.854 Introduction to Manufacturing Systems, MIT OpenCourseWare, Fall 2016",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/927056a1af54772a587fd84ad4951e71_MIT2_854F16_Mm1Queue.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Png, I. P. L. (National University of Singapore), teaching note 'M/M/1 Model', course CS3260, 2003",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.comp.nus.edu.sg/~cs3260/MM1.pdf",
+			"jurisdiction": "Singapore",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Roser, C., 'How to Use an Andon - and How Not To', AllAboutLean.com, 17 November 2015, page dated 21 August 2025",
+			"status": "confirmed",
+			"type": "trade article",
+			"url": "https://www.allaboutlean.com/mess-up-andon/",
+			"jurisdiction": "Germany",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Toyota (GB), 'Andon - Toyota Production System guide', Toyota UK Magazine, 31 May 2016",
+			"status": "confirmed",
+			"type": "industry",
+			"url": "https://mag.toyota.co.uk/andon-toyota-production-system/",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Does the call stop the line? Toyota’s British page says the cord stops production. Below it, Toyota adds that the leader is called first and the line stops only if the problem stays. This lesson uses the second reading.",
+			"es": "¿La llamada para la línea? La página británica de Toyota dice que el cordón detiene la producción. Más abajo, la propia Toyota añade que primero se llama a quien dirige el equipo y que la línea solo se para si el problema sigue. Esta lección usa la segunda lectura."
+		},
+		{
+			"en": "The numbers of the new case come from Png’s example. For the faster service he prints 400 milliseconds as the whole time. By his own formula that is the waiting time, and the whole time is 800. We ask only for the waiting time.",
+			"es": "Los números del caso nuevo vienen del ejemplo de Png. Para el servicio más rápido, él da 400 milisegundos como tiempo total. Según su propia fórmula, ese es el tiempo de espera, y el total son 800. Aquí solo preguntamos por la espera."
+		},
+		{
+			"en": "How many people for each leader? Roser reports four or five at Toyota, and twenty to thirty in many Western plants. He gives no study for it.",
+			"es": "¿Cuántas personas por responsable? Roser habla de cuatro o cinco en Toyota y de veinte a treinta en muchas plantas occidentales. No cita ningún estudio."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "From the call to the stop, waiting for help, reading a week of calls, a ladder of who is called when, and pressure from above.",
+				"es": "De la llamada a la parada, la espera de ayuda, cómo leer una semana de llamadas, una escalera de a quién se llama y cuándo, y la presión desde arriba."
+			},
+			{
+				"en": "The waits of 1, 4 and 9 minutes are the published table of Adan and Resing. The 15 seconds of walking come from Roser. All other figures are the lesson’s own.",
+				"es": "Las esperas de 1, 4 y 9 minutos son la tabla publicada de Adan y Resing. Los 15 segundos de camino son de Roser. Las demás cifras son de la lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Alarms of machines in a control room, emergencies and first aid, finding root causes (MA15), and queues with several helpers.",
+				"es": "Alarmas de máquinas en una sala de control, emergencias y primeros auxilios, búsqueda de causas raíz (MA15) y colas con varias personas que ayudan."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The waiting formula assumes that calls come at random, that help takes very different times, and that there is no end to possible callers. With a small team the real wait is a little shorter, because whoever is waiting does not call again.",
+				"es": "La fórmula de espera supone que las llamadas llegan al azar, que la ayuda dura tiempos muy distintos y que el número de posibles llamadas no tiene fin. En un equipo pequeño la espera real es algo menor, porque quien espera no vuelve a llamar."
+			},
+			{
+				"en": "Where the method stops working: danger. If somebody could get hurt, stop at once and do not wait for the end of the job.",
+				"es": "Dónde deja de valer el método: el peligro. Si alguien puede hacerse daño, para enseguida y no esperes al final de la tarea."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Does the line stop?",
+				"es": "¿Se para la línea?"
+			},
+			"brief": {
+				"en": "Every job on this line takes 60 seconds. Five times somebody called for help. Work out when each fault was solved and what the line did.",
+				"es": "Cada tarea de esta línea dura 60 segundos. Cinco veces alguien pidió ayuda. Calcula cuándo se resolvió cada fallo y qué hizo la línea."
+			},
+			"sheet": [
+				{
+					"en": "A call lights a lamp. The team leader needs 15 seconds to get there, then the fixing starts.",
+					"es": "Una llamada enciende una lámpara. Quien dirige el equipo tarda 15 segundos en llegar y entonces empieza el arreglo."
+				},
+				{
+					"en": "The line runs on until second 60. If the fault is solved by then, nothing stops. If not, the line stands until it is.",
+					"es": "La línea sigue hasta el segundo 60. Si para entonces está resuelto, no se para nada. Si no, espera parada hasta que lo esté."
+				},
+				{
+					"en": "If it never stops, write 0.",
+					"es": "Si no llega a pararse, escribe 0."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The leader is not always 15 seconds away. Case 2 shows what happens when somebody else called first.",
+				"es": "Quien ayuda no siempre está a 15 segundos. El caso 2 muestra qué pasa si otra persona llamó antes."
+			},
+			"task": {
+				"type": "register",
+				"register": "pulls"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "How many people can one leader help?",
+				"es": "¿A cuántas personas puede ayudar una sola?"
+			},
+			"brief": {
+				"en": "The plant wants to save a team leader. Work out how long people would wait for help.",
+				"es": "La planta quiere ahorrarse una persona responsable de equipo. Calcula cuánto esperaría la gente a que la ayuden."
+			},
+			"sheet": [
+				{
+					"en": "Each worker calls 6 times an hour. Helping takes 1 minute on average.",
+					"es": "Cada persona llama 6 veces por hora. Ayudar lleva 1 minuto de media."
+				},
+				{
+					"en": "Busy share = calls an hour x minutes for each / 60. Write 50% as 0.5 in the next line.",
+					"es": "Parte ocupada = llamadas por hora x minutos de cada una / 60. En la línea siguiente, escribe el 50% como 0,5."
+				},
+				{
+					"en": "Average wait = help time x busy share / (1 - busy share).",
+					"es": "Espera media = tiempo de ayuda x parte ocupada / (1 - parte ocupada)."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Six calls an hour is an average. On a bad morning there are twelve, and then the queue only grows.",
+				"es": "Seis llamadas por hora es una media. En una mala mañana son doce, y entonces la cola no deja de crecer."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "load5",
+						"label": {
+							"en": "Five workers: share of the hour the leader is busy, in %",
+							"es": "Cinco personas: parte de la hora en que quien ayuda está ocupado, en %"
+						},
+						"expect": {
+							"value": 50
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "5 x 6 = 30 calls of 1 minute = 30 of 60 minutes = 50%.",
+							"es": "5 x 6 = 30 llamadas de 1 minuto = 30 de 60 minutos = 50%."
+						},
+						"errors": [
+							{
+								"near": 30,
+								"tolerance": 0.4,
+								"why": {
+									"en": "That is 30 minutes. As a share of 60 minutes it is 50%.",
+									"es": "Eso son 30 minutos. De 60 minutos es el 50%."
+								}
+							}
+						]
+					},
+					{
+						"id": "wait5",
+						"label": {
+							"en": "Five workers: average minutes until help is free",
+							"es": "Cinco personas: minutos de media hasta que alguien queda libre"
+						},
+						"expect": {
+							"value": 1
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "1 x 0.5 / (1 - 0.5) = 1 minute.",
+							"es": "1 x 0,5 / (1 - 0,5) = 1 minuto."
+						},
+						"errors": [
+							{
+								"near": 0.5,
+								"tolerance": 0.02,
+								"misconception": "spare_time",
+								"why": {
+									"en": "Divide by the free share too: 0.5 / 0.5 = 1. Half the hour is free, but calls do not come in neat order.",
+									"es": "Divide también por la parte libre: 0,5 / 0,5 = 1. Media hora está libre, pero las llamadas no llegan ordenadas."
+								}
+							},
+							{
+								"near": 0,
+								"tolerance": 0.001,
+								"misconception": "spare_time",
+								"why": {
+									"en": "The leader is free half the time, but not always when the call comes.",
+									"es": "Quien ayuda está libre la mitad del tiempo, pero no siempre cuando llega la llamada."
+								}
+							}
+						]
+					},
+					{
+						"id": "wait8",
+						"label": {
+							"en": "Eight workers: average minutes until help is free",
+							"es": "Ocho personas: minutos de media hasta que alguien queda libre"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "48 calls, so 80% busy. 1 x 0.8 / 0.2 = 4 minutes.",
+							"es": "48 llamadas, así que un 80% ocupado. 1 x 0,8 / 0,2 = 4 minutos."
+						},
+						"errors": [
+							{
+								"near": 1.6,
+								"tolerance": 0.05,
+								"misconception": "straight_line",
+								"why": {
+									"en": "Eight workers are 1.6 times five, but the wait grows much faster: 0.8 / 0.2 = 4.",
+									"es": "Ocho personas son 1,6 veces cinco, pero la espera crece mucho más: 0,8 / 0,2 = 4."
+								}
+							},
+							{
+								"near": 0.8,
+								"tolerance": 0.02,
+								"misconception": "spare_time",
+								"why": {
+									"en": "Divide by the free share too: 0.8 / 0.2 = 4.",
+									"es": "Divide también por la parte libre: 0,8 / 0,2 = 4."
+								}
+							}
+						]
+					},
+					{
+						"id": "wait9",
+						"label": {
+							"en": "Nine workers: average minutes until help is free",
+							"es": "Nueve personas: minutos de media hasta que alguien queda libre"
+						},
+						"expect": {
+							"value": 9
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "54 calls, so 90% busy. 0.9 / 0.1 = 9 minutes. One more worker, and the wait more than doubles.",
+							"es": "54 llamadas, así que un 90% ocupado. 0,9 / 0,1 = 9 minutos. Una persona más, y la espera es más del doble."
+						},
+						"errors": [
+							{
+								"near": 1.8,
+								"tolerance": 0.05,
+								"misconception": "straight_line",
+								"why": {
+									"en": "Nine workers are 1.8 times five, but only 10% of the hour is still free: 0.9 / 0.1 = 9.",
+									"es": "Nueve personas son 1,8 veces cinco, pero solo queda libre el 10% de la hora: 0,9 / 0,1 = 9."
+								}
+							},
+							{
+								"near": 4.5,
+								"tolerance": 0.05,
+								"misconception": "straight_line",
+								"why": {
+									"en": "The step from eight to nine is not a small one. Only 10% of the hour is still free: 0.9 / 0.1 = 9.",
+									"es": "El paso de ocho a nueve no es pequeño. Solo queda libre el 10% de la hora: 0,9 / 0,1 = 9."
+								}
+							}
+						]
+					},
+					{
+						"id": "half",
+						"label": {
+							"en": "Eight workers, and each fault takes only half a minute: average SECONDS until help is free",
+							"es": "Ocho personas y cada fallo lleva solo medio minuto: SEGUNDOS de media hasta que alguien queda libre"
+						},
+						"expect": {
+							"value": 20
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "48 calls of half a minute = 24 minutes, 40% busy. 0.5 x 0.4 / 0.6 = 0.33 minutes = 20 seconds. Half the work, and a twelfth of the wait.",
+							"es": "48 llamadas de medio minuto = 24 minutos, un 40% ocupado. 0,5 x 0,4 / 0,6 = 0,33 minutos = 20 segundos. La mitad del trabajo y la doceava parte de la espera."
+						},
+						"errors": [
+							{
+								"near": 120,
+								"tolerance": 1,
+								"misconception": "straight_line",
+								"why": {
+									"en": "Half of 4 minutes would be 120 seconds. But the leader now has 60% of the hour free, and each call ahead of you is shorter too.",
+									"es": "La mitad de 4 minutos serían 120 segundos. Pero ahora queda libre el 60% de la hora, y además cada llamada anterior es más corta."
+								}
+							},
+							{
+								"near": 0.33,
+								"tolerance": 0.02,
+								"why": {
+									"en": "That is minutes. Times 60 gives 20 seconds.",
+									"es": "Eso son minutos. Por 60 son 20 segundos."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "What do the calls tell you?",
+				"es": "¿Qué te dicen las llamadas?"
+			},
+			"brief": {
+				"en": "Five teams with the same kind of call button. The owner likes teams that call little. Read the week.",
+				"es": "Cinco equipos con el mismo tipo de botón. A la dueña le gustan los equipos que llaman poco. Lee la semana."
+			},
+			"sheet": [
+				{
+					"en": "“Found later” means that the next team, the inspection or the customer found the fault.",
+					"es": "«Hallado después» significa que el fallo lo encontró el equipo siguiente, la inspección o el cliente."
+				},
+				{
+					"en": "All five teams made about the same number of pieces.",
+					"es": "Los cinco equipos hicieron más o menos el mismo número de piezas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Somebody has to press “solved” for the time to be right. In a hurry that is forgotten.",
+				"es": "Alguien tiene que pulsar «resuelto» para que el tiempo sea correcto. Con prisas se olvida."
+			},
+			"task": {
+				"type": "register",
+				"register": "board"
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Build the ladder",
+				"es": "Construye la escalera"
+			},
+			"brief": {
+				"en": "A press stops for a reason nobody knows. Decide after how many minutes each person is called, and what they add. Several ladders work.",
+				"es": "Una prensa se para y nadie sabe por qué. Decide a los cuántos minutos se llama a cada persona y qué aporta. Valen varias escaleras."
+			},
+			"sheet": [
+				{
+					"en": "Most calls are over within a minute. This one is not.",
+					"es": "La mayoría de las llamadas acaban en un minuto. Esta no."
+				},
+				{
+					"en": "The next line has parts for 12 minutes. After that it stands too.",
+					"es": "La línea siguiente tiene piezas para 12 minutos. Después también se para."
+				},
+				{
+					"en": "The fitter needs 6 minutes to walk here and about 2 to say what is wrong.",
+					"es": "El mecánico tarda 6 minutos en llegar y unos 2 en decir qué pasa."
+				},
+				{
+					"en": "The customer’s truck leaves in 30 minutes. Until then it can be changed.",
+					"es": "El camión del cliente sale en 30 minutos. Hasta entonces se puede cambiar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 12 minutes were counted this morning. If the next line has used more, everything moves forward.",
+				"es": "Los 12 minutos se contaron esta mañana. Si la línea siguiente ha gastado más, todo se adelanta."
+			},
+			"task": {
+				"type": "register",
+				"register": "ladder"
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "“No more calls today”",
+				"es": "«Hoy no más llamadas»"
+			},
+			"brief": {
+				"en": "It is 14:00, and you are 60 pieces behind. The owner comes to the line: “No more calls today. We need output.” What do you do?",
+				"es": "Son las 14:00 y vas 60 piezas por detrás. La dueña viene a la línea: «Hoy no más llamadas. Necesitamos producción». ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "Today: 44 calls, and the line stood for 11 minutes in all. A piece takes 60 seconds.",
+					"es": "Hoy: 44 llamadas, y la línea ha estado parada 11 minutos en total. Una pieza lleva 60 segundos."
+				},
+				{
+					"en": "26 of the calls were about one worn holder. A new one is in the store.",
+					"es": "26 de las llamadas fueron por un soporte gastado. En el almacén hay uno nuevo."
+				},
+				{
+					"en": "A fault that reaches the customer costs about as much as 40 good pieces.",
+					"es": "Un fallo que llega al cliente cuesta más o menos como 40 piezas buenas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows how many of the 44 faults would have reached the customer.",
+				"es": "Nadie sabe cuántos de los 44 fallos habrían llegado al cliente."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "holder",
+						"level": 2,
+						"label": {
+							"en": "Calls stay. We stop for five minutes now, change the holder, and I show her the numbers",
+							"es": "Se sigue llamando. Paramos cinco minutos ahora, cambiamos el soporte y le enseño los números"
+						},
+						"why": {
+							"en": "11 minutes are 11 pieces of the 60, so the calls are not why you are behind. The holder causes most of them, and it can be gone in five minutes. Then look for the other 49.",
+							"es": "11 minutos son 11 piezas de las 60: las llamadas no son la razón del retraso. El soporte causa la mayoría, y se cambia en cinco minutos. Luego busca las otras 49."
+						}
+					},
+					{
+						"id": "keep",
+						"level": 1,
+						"label": {
+							"en": "Calls stay as they are. I explain why, and we make up the pieces tomorrow",
+							"es": "Se sigue llamando igual. Le explico por qué y recuperamos las piezas mañana"
+						},
+						"why": {
+							"en": "Right to protect the calls. But 26 of them have a cause you know, and it stays in the machine for another day.",
+							"es": "Haces bien en proteger las llamadas. Pero conoces la causa de 26, y se queda otro día en la máquina."
+						}
+					},
+					{
+						"id": "serious",
+						"level": 0,
+						"label": {
+							"en": "Only serious faults may be called today",
+							"es": "Hoy solo se puede llamar por fallos graves"
+						},
+						"why": {
+							"en": "Everybody now has to guess what counts as serious, with the owner watching. Most will say nothing, and that lasts longer than today.",
+							"es": "Ahora cada cual tiene que adivinar qué es grave, con la dueña mirando. La mayoría callará, y eso dura más que hoy."
+						}
+					},
+					{
+						"id": "none",
+						"level": 0,
+						"label": {
+							"en": "She is right. No calls until the evening",
+							"es": "Tiene razón. Ninguna llamada hasta la tarde"
+						},
+						"why": {
+							"en": "You win back 11 pieces at most. A single fault that gets to the customer costs 40, and the team learns that calling is for good days.",
+							"es": "Recuperas como mucho 11 piezas. Un solo fallo que llegue al cliente cuesta 40, y el equipo aprende que llamar es solo para los días buenos."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the tills",
+			"es": "Caso nuevo: las cajas"
+		},
+		"brief": {
+			"en": "A department store. When a till has a problem, it calls Mia. The manager offers her a help card, so that small things go faster. Work on your own.",
+			"es": "Unos grandes almacenes. Cuando una caja tiene un problema, llama a Mia. El jefe le ofrece una ficha de ayuda para que lo pequeño vaya más rápido. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "On average a call comes every 800 seconds, and helping takes 500 seconds. With the card it takes 400.",
+				"es": "De media llega una llamada cada 800 segundos y ayudar lleva 500 segundos. Con la ficha lleva 400."
+			},
+			{
+				"en": "Busy share = help time / time between two calls. Average wait = help time x busy share / (1 - busy share).",
+				"es": "Parte ocupada = tiempo de ayuda / tiempo entre dos llamadas. Espera media = tiempo de ayuda x parte ocupada / (1 - parte ocupada)."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "On Saturdays the calls come in bunches. Then the wait is much longer than this average.",
+			"es": "Los sábados las llamadas llegan juntas. Entonces la espera es mucho mayor que esta media."
+		},
+		"task": {
+			"type": "calculation",
+			"items": [
+				{
+					"id": "busy",
+					"label": {
+						"en": "Share of the time Mia is busy, in %",
+						"es": "Parte del tiempo en que Mia está ocupada, en %"
+					},
+					"expect": {
+						"value": 62.5
+					},
+					"tolerance": 0.3,
+					"why": {
+						"en": "500 / 800 = 0.625, so 62.5%.",
+						"es": "500 / 800 = 0,625, o sea, el 62,5%."
+					},
+					"errors": [
+						{
+							"near": 160,
+							"tolerance": 1,
+							"why": {
+								"en": "The other way round: help time divided by the time between two calls.",
+								"es": "Al revés: el tiempo de ayuda dividido por el tiempo entre dos llamadas."
+							}
+						}
+					]
+				},
+				{
+					"id": "wait",
+					"label": {
+						"en": "Average seconds until Mia is free",
+						"es": "Segundos de media hasta que Mia queda libre"
+					},
+					"expect": {
+						"value": 833
+					},
+					"tolerance": 5,
+					"why": {
+						"en": "500 x 0.625 / 0.375 = 833 seconds, almost 14 minutes.",
+						"es": "500 x 0,625 / 0,375 = 833 segundos, casi 14 minutos."
+					},
+					"errors": [
+						{
+							"near": 312.5,
+							"tolerance": 3,
+							"misconception": "spare_time",
+							"why": {
+								"en": "Divide by the free share too: 0.625 / 0.375.",
+								"es": "Divide también por la parte libre: 0,625 / 0,375."
+							}
+						}
+					]
+				},
+				{
+					"id": "new",
+					"label": {
+						"en": "The same with the help card: average seconds until Mia is free",
+						"es": "Lo mismo con la ficha de ayuda: segundos de media hasta que Mia queda libre"
+					},
+					"expect": {
+						"value": 400
+					},
+					"tolerance": 3,
+					"why": {
+						"en": "400 / 800 = 50% busy. 400 x 0.5 / 0.5 = 400 seconds: 20% less work, and half the wait.",
+						"es": "400 / 800 = 50% ocupada. 400 x 0,5 / 0,5 = 400 segundos: un 20% menos de trabajo y la mitad de espera."
+					},
+					"errors": [
+						{
+							"near": 666,
+							"tolerance": 4,
+							"misconception": "straight_line",
+							"why": {
+								"en": "A fifth less work does not mean a fifth less waiting. Work out the free share again.",
+								"es": "Una quinta parte menos de trabajo no es una quinta parte menos de espera. Vuelve a calcular la parte libre."
+							}
+						},
+						{
+							"near": 200,
+							"tolerance": 2,
+							"misconception": "spare_time",
+							"why": {
+								"en": "Divide by the free share too: 0.5 / 0.5.",
+								"es": "Divide también por la parte libre: 0,5 / 0,5."
+							}
+						}
+					]
+				},
+				{
+					"id": "spare",
+					"label": {
+						"en": "Mia is free. The till calls at second 30 of a 120-second sale. She walks 40 and fixes it in 60. How many seconds does the customer wait beyond the 120?",
+						"es": "Mia está libre. La caja llama en el segundo 30 de una venta de 120 segundos. Ella tarda 40 en llegar y 60 en arreglarlo. ¿Cuántos segundos espera el cliente después de los 120?"
+					},
+					"expect": {
+						"value": 10
+					},
+					"tolerance": 0.4,
+					"why": {
+						"en": "30 + 40 + 60 = 130. That is 10 beyond the 120.",
+						"es": "30 + 40 + 60 = 130. Son 10 más que los 120."
+					},
+					"errors": [
+						{
+							"near": 0,
+							"tolerance": 0.1,
+							"misconception": "forget_walk",
+							"why": {
+								"en": "Did you count her 40 seconds of walking?",
+								"es": "¿Has contado los 40 segundos de camino?"
+							}
+						},
+						{
+							"near": 100,
+							"tolerance": 0.4,
+							"misconception": "pull_stops",
+							"why": {
+								"en": "The sale goes on while she is on her way. Count only from second 120.",
+								"es": "La venta sigue mientras ella llega. Cuenta solo desde el segundo 120."
+							}
+						}
+					]
+				}
+			]
+		}
+	},
+	"registers": {
+		"pulls": {
+			"id": "pulls",
+			"title": {
+				"en": "Five calls on one morning",
+				"es": "Cinco llamadas en una mañana"
+			},
+			"columns": [
+				{
+					"id": "ready",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Solved at second",
+						"es": "Resuelto en el segundo"
+					}
+				},
+				{
+					"id": "line",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "What the line does",
+						"es": "Qué hace la línea"
+					},
+					"choices": [
+						{
+							"id": "runs",
+							"label": {
+								"en": "It runs on",
+								"es": "Sigue en marcha"
+							}
+						},
+						{
+							"id": "stops",
+							"label": {
+								"en": "It stops",
+								"es": "Se para"
+							}
+						}
+					]
+				},
+				{
+					"id": "still",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 190,
+					"label": {
+						"en": "Seconds it stands",
+						"es": "Segundos parada"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "clip",
+					"label": {
+						"en": "Clip will not close: called at second 10, 25 seconds to fix",
+						"es": "Un clip no cierra: llamada en el segundo 10, 25 segundos para arreglarlo"
+					}
+				},
+				{
+					"id": "bolt",
+					"label": {
+						"en": "Bolt goes in crooked: called at second 40, 20 seconds to fix",
+						"es": "Un tornillo entra torcido: llamada en el segundo 40, 20 segundos para arreglarlo"
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Hose twisted: called at second 30, 10 seconds to fix",
+						"es": "Manguera torcida: llamada en el segundo 30, 10 segundos para arreglarla"
+					}
+				},
+				{
+					"id": "late",
+					"label": {
+						"en": "Wrong label: noticed at second 20, called at second 50, 5 seconds to fix",
+						"es": "Etiqueta equivocada: vista en el segundo 20, llamada en el segundo 50, 5 segundos para arreglarla"
+					}
+				},
+				{
+					"id": "early",
+					"label": {
+						"en": "The same wrong label, called at second 20, 5 seconds to fix",
+						"es": "La misma etiqueta equivocada, llamada en el segundo 20, 5 segundos para arreglarla"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"clip.ready": {
+						"accept": [
+							50
+						],
+						"why": {
+							"en": "10 + 15 to walk + 25 to fix = 50.",
+							"es": "10 + 15 de camino + 25 de arreglo = 50."
+						},
+						"errors": {
+							"35": {
+								"en": "The leader needs 15 seconds to get there.",
+								"es": "Quien ayuda necesita 15 segundos para llegar.",
+								"misconception": "forget_walk"
+							}
+						}
+					},
+					"clip.line": {
+						"accept": [
+							"runs"
+						],
+						"why": {
+							"en": "Solved at 50, and the line only stops at 60.",
+							"es": "Resuelto en el 50, y la línea solo se para en el 60."
+						},
+						"errors": {
+							"stops": {
+								"en": "The call brings help. The line stops only if the problem is still there at second 60.",
+								"es": "La llamada trae ayuda. La línea solo se para si el problema sigue ahí en el segundo 60.",
+								"misconception": "pull_stops"
+							}
+						}
+					},
+					"clip.still": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "It never stopped.",
+							"es": "No llegó a pararse."
+						}
+					},
+					"bolt.ready": {
+						"accept": [
+							75
+						],
+						"why": {
+							"en": "40 + 15 + 20 = 75.",
+							"es": "40 + 15 + 20 = 75."
+						},
+						"errors": {
+							"60": {
+								"en": "The leader needs 15 seconds to get there.",
+								"es": "Quien ayuda necesita 15 segundos para llegar.",
+								"misconception": "forget_walk"
+							}
+						}
+					},
+					"bolt.line": {
+						"accept": [
+							"stops"
+						],
+						"why": {
+							"en": "At second 60 the bolt is not right yet, so the line waits.",
+							"es": "En el segundo 60 el tornillo aún no está bien, así que la línea espera."
+						},
+						"errors": {
+							"runs": {
+								"en": "Compare the moment it is solved with second 60.",
+								"es": "Compara el momento en que se resuelve con el segundo 60."
+							}
+						}
+					},
+					"bolt.still": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "75 - 60 = 15 seconds.",
+							"es": "75 - 60 = 15 segundos."
+						},
+						"errors": {
+							"35": {
+								"en": "It stands only from second 60 on, not from the call.",
+								"es": "Solo está parada desde el segundo 60, no desde la llamada.",
+								"misconception": "pull_stops"
+							}
+						}
+					},
+					"hose.ready": {
+						"accept": [
+							55
+						],
+						"why": {
+							"en": "30 + 15 + 10 = 55.",
+							"es": "30 + 15 + 10 = 55."
+						},
+						"errors": {
+							"40": {
+								"en": "The leader needs 15 seconds to get there.",
+								"es": "Quien ayuda necesita 15 segundos para llegar.",
+								"misconception": "forget_walk"
+							}
+						}
+					},
+					"hose.line": {
+						"accept": [
+							"runs"
+						],
+						"why": {
+							"en": "Five seconds to spare.",
+							"es": "Sobran cinco segundos."
+						},
+						"errors": {
+							"stops": {
+								"en": "The call brings help. The line stops only if the problem is still there at second 60.",
+								"es": "La llamada trae ayuda. La línea solo se para si el problema sigue ahí en el segundo 60.",
+								"misconception": "pull_stops"
+							}
+						}
+					},
+					"hose.still": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "It never stopped.",
+							"es": "No llegó a pararse."
+						}
+					},
+					"late.ready": {
+						"accept": [
+							70
+						],
+						"why": {
+							"en": "50 + 15 + 5 = 70.",
+							"es": "50 + 15 + 5 = 70."
+						},
+						"errors": {
+							"55": {
+								"en": "The leader needs 15 seconds to get there.",
+								"es": "Quien ayuda necesita 15 segundos para llegar.",
+								"misconception": "forget_walk"
+							}
+						}
+					},
+					"late.line": {
+						"accept": [
+							"stops"
+						],
+						"why": {
+							"en": "A 5-second job stops the line, because the call came late.",
+							"es": "Un arreglo de 5 segundos para la línea, porque la llamada llegó tarde."
+						}
+					},
+					"late.still": {
+						"accept": [
+							10
+						],
+						"why": {
+							"en": "70 - 60 = 10 seconds.",
+							"es": "70 - 60 = 10 segundos."
+						},
+						"errors": {
+							"20": {
+								"en": "It stands only from second 60 on, not from the call.",
+								"es": "Solo está parada desde el segundo 60, no desde la llamada.",
+								"misconception": "pull_stops"
+							}
+						}
+					},
+					"early.ready": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "20 + 15 + 5 = 40.",
+							"es": "20 + 15 + 5 = 40."
+						},
+						"errors": {
+							"25": {
+								"en": "The leader needs 15 seconds to get there.",
+								"es": "Quien ayuda necesita 15 segundos para llegar.",
+								"misconception": "forget_walk"
+							}
+						}
+					},
+					"early.line": {
+						"accept": [
+							"runs"
+						],
+						"why": {
+							"en": "The same fault, called 30 seconds sooner: nothing stops.",
+							"es": "El mismo fallo, avisado 30 segundos antes: no se para nada."
+						},
+						"errors": {
+							"stops": {
+								"en": "Calling early is exactly what keeps the line running.",
+								"es": "Llamar pronto es justo lo que mantiene la línea en marcha.",
+								"misconception": "pull_stops"
+							}
+						}
+					},
+					"early.still": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "It never stopped.",
+							"es": "No llegó a pararse."
+						}
+					}
+				}
+			}
+		},
+		"board": {
+			"id": "board",
+			"title": {
+				"en": "Five teams last week",
+				"es": "Cinco equipos la semana pasada"
+			},
+			"columns": [
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "What is going on",
+						"es": "Qué está pasando"
+					},
+					"choices": [
+						{
+							"id": "works",
+							"label": {
+								"en": "It works",
+								"es": "Funciona"
+							}
+						},
+						{
+							"id": "silent",
+							"label": {
+								"en": "People have stopped calling",
+								"es": "La gente ha dejado de llamar"
+							}
+						},
+						{
+							"id": "thin",
+							"label": {
+								"en": "Too many people for one leader",
+								"es": "Demasiada gente para quien ayuda"
+							}
+						},
+						{
+							"id": "repeat",
+							"label": {
+								"en": "The same fault comes back",
+								"es": "Vuelve el mismo fallo"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What you do first",
+						"es": "Qué haces primero"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Keep going",
+								"es": "Seguir así"
+							}
+						},
+						{
+							"id": "answer",
+							"label": {
+								"en": "Answer every call at once, and say thank you",
+								"es": "Atender cada llamada enseguida y dar las gracias"
+							}
+						},
+						{
+							"id": "second",
+							"label": {
+								"en": "Train a second helper",
+								"es": "Formar a otra persona que ayude"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Remove the cause",
+								"es": "Eliminar la causa"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "red",
+					"label": {
+						"en": "Red: 38 calls, help after 20 seconds, 1 fault found later. All kinds of causes",
+						"es": "Rojo: 38 llamadas, ayuda tras 20 segundos, 1 fallo hallado después. Causas de todo tipo"
+					}
+				},
+				{
+					"id": "blue",
+					"label": {
+						"en": "Blue: 2 calls, help after 9 minutes, 17 faults found later",
+						"es": "Azul: 2 llamadas, ayuda tras 9 minutos, 17 fallos hallados después"
+					}
+				},
+				{
+					"id": "green",
+					"label": {
+						"en": "Green: 41 calls, help after 6 minutes, 8 faults found later. 22 people, one leader",
+						"es": "Verde: 41 llamadas, ayuda tras 6 minutos, 8 fallos hallados después. 22 personas para una sola que ayuda"
+					}
+				},
+				{
+					"id": "grey",
+					"label": {
+						"en": "Grey: 36 calls, help after 25 seconds, 2 faults found later. 29 calls were about the same clip",
+						"es": "Gris: 36 llamadas, ayuda tras 25 segundos, 2 fallos hallados después. 29 llamadas fueron por el mismo clip"
+					}
+				},
+				{
+					"id": "gold",
+					"label": {
+						"en": "Gold: 3 calls, help after 15 seconds, no fault found later. Simple work",
+						"es": "Oro: 3 llamadas, ayuda tras 15 segundos, ningún fallo hallado después. Trabajo sencillo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"red.read": {
+						"accept": [
+							"works"
+						],
+						"why": {
+							"en": "People call, somebody comes, and almost no fault gets through.",
+							"es": "La gente llama, alguien viene y casi ningún fallo se escapa."
+						},
+						"errors": {
+							"repeat": {
+								"en": "The causes are all different, so there is no single one to remove.",
+								"es": "Las causas son todas distintas: no hay una sola que eliminar."
+							},
+							"thin": {
+								"en": "Many calls are not a fault. They come quickly, get help quickly, and almost nothing gets through.",
+								"es": "Muchas llamadas no son un problema. Llegan pronto, se atienden pronto y casi nada se escapa.",
+								"misconception": "many_is_bad"
+							}
+						}
+					},
+					"red.do": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "38 faults were caught where they arose. Thank the team.",
+							"es": "38 fallos se detectaron donde surgieron. Da las gracias al equipo."
+						},
+						"errors": {
+							"second": {
+								"en": "Many calls are not a fault. They come quickly, get help quickly, and almost nothing gets through.",
+								"es": "Muchas llamadas no son un problema. Llegan pronto, se atienden pronto y casi nada se escapa.",
+								"misconception": "many_is_bad"
+							}
+						}
+					},
+					"blue.read": {
+						"accept": [
+							"silent"
+						],
+						"why": {
+							"en": "Who waits nine minutes twice does not call a third time.",
+							"es": "Quien espera nueve minutos dos veces no llama una tercera."
+						},
+						"errors": {
+							"works": {
+								"en": "Few calls look calm. But 17 faults were found later, so people saw them and said nothing.",
+								"es": "Pocas llamadas parecen tranquilidad. Pero después se hallaron 17 fallos: alguien los vio y no dijo nada.",
+								"misconception": "few_is_good"
+							}
+						}
+					},
+					"blue.do": {
+						"accept": [
+							"answer"
+						],
+						"why": {
+							"en": "They need to see that calling helps. Only then ask for more calls.",
+							"es": "Tienen que ver que llamar sirve. Solo entonces pide más llamadas."
+						},
+						"errors": {
+							"keep": {
+								"en": "Few calls look calm. But 17 faults were found later, so people saw them and said nothing.",
+								"es": "Pocas llamadas parecen tranquilidad. Pero después se hallaron 17 fallos: alguien los vio y no dijo nada.",
+								"misconception": "few_is_good"
+							}
+						}
+					},
+					"green.read": {
+						"accept": [
+							"thin"
+						],
+						"why": {
+							"en": "They still call, but one leader cannot be in 22 places.",
+							"es": "Aún llaman, pero una sola persona no puede estar en 22 sitios."
+						},
+						"errors": {
+							"silent": {
+								"en": "41 calls: they have not given up yet.",
+								"es": "41 llamadas: todavía no se han rendido."
+							}
+						}
+					},
+					"green.do": {
+						"accept": [
+							"second"
+						],
+						"why": {
+							"en": "With fewer people for each helper, the wait falls sharply, as in case 2.",
+							"es": "Con menos gente por persona que ayuda, la espera baja mucho, como en el caso 2."
+						},
+						"errors": {
+							"answer": {
+								"en": "The leader wants to, but is always busy somewhere else.",
+								"es": "Quiere hacerlo, pero siempre está ocupado en otro sitio."
+							}
+						}
+					},
+					"grey.read": {
+						"accept": [
+							"repeat"
+						],
+						"why": {
+							"en": "29 of 36 calls have one cause. The help is quick, and nothing ever changes.",
+							"es": "29 de 36 llamadas tienen una sola causa. La ayuda llega pronto, pero nunca cambia nada."
+						},
+						"errors": {
+							"works": {
+								"en": "Quick help, yes. But the same clip stopped somebody 29 times.",
+								"es": "Ayuda rápida, sí. Pero el mismo clip frenó a alguien 29 veces.",
+								"misconception": "fixed_is_done"
+							}
+						}
+					},
+					"grey.do": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Look at the clip and its supplier. That saves 29 calls a week.",
+							"es": "Revisa el clip y a su proveedor. Eso ahorra 29 llamadas a la semana."
+						},
+						"errors": {
+							"keep": {
+								"en": "Putting the line back in order is only half the job. Why does the clip fail?",
+								"es": "Volver a poner la línea en marcha es solo la mitad. ¿Por qué falla el clip?",
+								"misconception": "fixed_is_done"
+							},
+							"second": {
+								"en": "A second helper would only close the same clip faster.",
+								"es": "Otra persona solo cerraría el mismo clip más deprisa."
+							}
+						}
+					},
+					"gold.read": {
+						"accept": [
+							"works"
+						],
+						"why": {
+							"en": "Few calls and nothing found later: here there is really little to report.",
+							"es": "Pocas llamadas y nada hallado después: aquí hay de verdad poco que avisar."
+						},
+						"errors": {
+							"silent": {
+								"en": "Then faults would turn up later. None did.",
+								"es": "Entonces aparecerían fallos después. No apareció ninguno."
+							}
+						}
+					},
+					"gold.do": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "Look now and then whether faults still turn up later.",
+							"es": "Mira de vez en cuando si aparecen fallos después."
+						}
+					}
+				}
+			}
+		},
+		"ladder": {
+			"id": "ladder",
+			"title": {
+				"en": "Your ladder",
+				"es": "Tu escalera"
+			},
+			"columns": [
+				{
+					"id": "at",
+					"kind": "number",
+					"min": 0,
+					"max": 60,
+					"width": 230,
+					"label": {
+						"en": "Called after how many minutes?",
+						"es": "¿A los cuántos minutos se llama?"
+					}
+				},
+				{
+					"id": "brings",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What this person can do that nobody before could",
+						"es": "Qué puede hacer que nadie podía antes"
+					},
+					"choices": [
+						{
+							"id": "hands",
+							"label": {
+								"en": "An extra pair of hands on the spot",
+								"es": "Otro par de manos en el sitio"
+							}
+						},
+						{
+							"id": "people",
+							"label": {
+								"en": "Moves people and work to other lines",
+								"es": "Mueve personas y trabajo a otras líneas"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "May open and repair the machine",
+								"es": "Puede abrir y reparar la máquina"
+							}
+						},
+						{
+							"id": "promise",
+							"label": {
+								"en": "Can change a promise to the customer",
+								"es": "Puede cambiar lo prometido al cliente"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "lead",
+					"label": {
+						"en": "Team leader, 15 seconds away",
+						"es": "Responsable de equipo, a 15 segundos"
+					}
+				},
+				{
+					"id": "sup",
+					"label": {
+						"en": "Supervisor, 1 minute away",
+						"es": "Supervisora, a 1 minuto"
+					}
+				},
+				{
+					"id": "fit",
+					"label": {
+						"en": "Fitter, 6 minutes away",
+						"es": "Mecánico, a 6 minutos"
+					}
+				},
+				{
+					"id": "boss",
+					"label": {
+						"en": "Plant manager, on the phone",
+						"es": "Jefa de planta, por teléfono"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lead.at": {
+						"accept": [
+							{
+								"min": 0,
+								"max": 1
+							}
+						],
+						"why": {
+							"en": "At once. Most faults end here.",
+							"es": "Enseguida. La mayoría de los fallos acaban aquí."
+						},
+						"errors": {
+							"5": {
+								"en": "Five minutes of trying alone are five minutes gone from the 12.",
+								"es": "Cinco minutos de intentos en solitario son cinco menos de los 12.",
+								"misconception": "later_is_polite"
+							}
+						}
+					},
+					"lead.brings": {
+						"accept": [
+							"hands"
+						],
+						"why": {
+							"en": "Knows the job and can help at once.",
+							"es": "Conoce el trabajo y puede ayudar enseguida."
+						}
+					},
+					"sup.at": {
+						"accept": [
+							{
+								"min": 2,
+								"max": 5
+							}
+						],
+						"why": {
+							"en": "When it is clear that this is not a matter of seconds. The other work must go on somewhere.",
+							"es": "Cuando está claro que no es cosa de segundos. El resto del trabajo debe seguir en algún sitio."
+						},
+						"errors": {
+							"0": {
+								"en": "Most calls end within a minute. If the supervisor runs every time, nobody is left to lead.",
+								"es": "La mayoría de las llamadas acaban en un minuto. Si la supervisora corre cada vez, no queda nadie que dirija.",
+								"misconception": "everyone_at_once"
+							},
+							"10": {
+								"en": "At minute 10 there are 2 minutes of parts left, and no time to move anybody.",
+								"es": "En el minuto 10 quedan piezas para 2 minutos y no hay tiempo de mover a nadie.",
+								"misconception": "later_is_polite"
+							}
+						}
+					},
+					"sup.brings": {
+						"accept": [
+							"people"
+						],
+						"why": {
+							"en": "Can send people and orders to another line.",
+							"es": "Puede enviar personas y pedidos a otra línea."
+						}
+					},
+					"fit.at": {
+						"accept": [
+							{
+								"min": 1,
+								"max": 4
+							}
+						],
+						"why": {
+							"en": "6 minutes to walk and 2 to look: called by minute 4, the fitter knows more before the 12 are over.",
+							"es": "6 minutos de camino y 2 para mirar: con la llamada antes del minuto 4, sabrá más antes de que pasen los 12."
+						},
+						"errors": {
+							"0": {
+								"en": "Most calls end within a minute. The fitter would walk 6 minutes for nothing, again and again.",
+								"es": "La mayoría de las llamadas acaban en un minuto. El mecánico andaría 6 minutos para nada, una y otra vez.",
+								"misconception": "everyone_at_once"
+							},
+							"12": {
+								"en": "Then the next line stands still for as long as the fitter walks and looks.",
+								"es": "Entonces la línea siguiente está parada mientras el mecánico llega y mira.",
+								"misconception": "later_is_polite"
+							}
+						}
+					},
+					"fit.brings": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Trained and allowed to open the machine.",
+							"es": "Tiene formación y permiso para abrir la máquina."
+						}
+					},
+					"boss.at": {
+						"accept": [
+							{
+								"min": 8,
+								"max": 20
+							}
+						],
+						"why": {
+							"en": "Once the fitter has looked, there is something to decide. Before minute 30 the truck can still be changed.",
+							"es": "Cuando el mecánico ya ha mirado, hay algo que decidir. Antes del minuto 30 aún se puede cambiar el camión."
+						},
+						"errors": {
+							"0": {
+								"en": "Nobody knows anything yet. What should she decide?",
+								"es": "Nadie sabe nada aún. ¿Qué debería decidir?",
+								"misconception": "everyone_at_once"
+							},
+							"30": {
+								"en": "The truck is just leaving. Bad news is cheapest while there is still a choice.",
+								"es": "El camión ya está saliendo. Las malas noticias cuestan menos mientras aún se puede elegir.",
+								"misconception": "later_is_polite"
+							}
+						}
+					},
+					"boss.brings": {
+						"accept": [
+							"promise"
+						],
+						"why": {
+							"en": "Only she can tell the customer something new.",
+							"es": "Solo ella puede decirle algo nuevo al cliente."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "time",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The walk is forgotten, or every call counts as a stop.",
+							"es": "Se olvida el camino, o cada llamada cuenta como parada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds when each fault is solved.",
+							"es": "Calcula cuándo se resuelve cada fallo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.clip.ready",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bolt.ready",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hose.ready",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.late.ready",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.early.ready",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees which calls stop the line, and that an early call saves a stop.",
+							"es": "También ve qué llamadas paran la línea y que llamar pronto evita una parada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "wait",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The wait is guessed.",
+							"es": "La espera se adivina."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out the load and the wait of a small team.",
+							"es": "Calcula la carga y la espera de un equipo pequeño."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.load5",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wait5",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Sees how steeply the wait rises near the limit, and what shorter help does.",
+							"es": "Ve cuánto sube la espera cerca del límite y qué logra una ayuda más corta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.load5",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wait5",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wait8",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wait9",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.half",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Few calls are taken for good news.",
+							"es": "Toma las pocas llamadas por buena noticia."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the silent team and the stretched leader.",
+							"es": "Encuentra el equipo que calla y a quien no da abasto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.blue.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.green.read",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Reads all five and does what fits each.",
+							"es": "Lee los cinco y hace lo que conviene a cada uno."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "ladder",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Everybody comes at once, or too late.",
+							"es": "Vienen todos a la vez o demasiado tarde."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The fitter and the supervisor come while there is still time.",
+							"es": "El mecánico y la supervisora llegan cuando aún hay tiempo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:ok.sup.at",
+									"eq": true
+								},
+								{
+									"metric": "s4:ok.fit.at",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Every step has its moment and adds something new.",
+							"es": "Cada paso tiene su momento y aporta algo nuevo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Calling is forbidden, or only allowed for some faults.",
+							"es": "Se prohíbe llamar, o solo se permite por algunos fallos."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The calls are protected.",
+							"es": "Se protegen las llamadas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The calls are protected and their main cause is removed.",
+							"es": "Se protegen las llamadas y se elimina su causa principal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "wait",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.busy",
+								"eq": true
+							},
+							{
+								"metric": "ok.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.new",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "time",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.spare",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "pull_stops",
+			"title": {
+				"en": "A call stops the line",
+				"es": "Una llamada para la línea"
+			},
+			"explain": {
+				"en": "A call brings help. The line stops only if the fault is still there at the end of the job.",
+				"es": "Una llamada trae ayuda. La línea solo se para si el fallo sigue ahí al acabar la tarea."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.pull_stops",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "forget_walk",
+			"title": {
+				"en": "Help is there at once",
+				"es": "La ayuda llega al instante"
+			},
+			"explain": {
+				"en": "Count the way as well. It is why early calls matter.",
+				"es": "Cuenta también el camino. Por eso importa llamar pronto."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.forget_walk",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "straight_line",
+			"title": {
+				"en": "A little more work, a little more waiting",
+				"es": "Un poco más de trabajo, un poco más de espera"
+			},
+			"explain": {
+				"en": "Near the limit, one more person can double the wait.",
+				"es": "Cerca del límite, una persona más puede duplicar la espera."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.straight_line",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "spare_time",
+			"title": {
+				"en": "Whoever has spare time is there when you need them",
+				"es": "Quien tiene tiempo libre está cuando hace falta"
+			},
+			"explain": {
+				"en": "Calls come at random, often while somebody else is being helped.",
+				"es": "Las llamadas llegan al azar, a menudo mientras se ayuda a otra persona."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.spare_time",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "few_is_good",
+			"title": {
+				"en": "Few calls mean that all is well",
+				"es": "Pocas llamadas: todo va bien"
+			},
+			"explain": {
+				"en": "It can mean that people have given up. Look at the faults found later.",
+				"es": "Puede significar que la gente se ha rendido. Mira los fallos hallados después."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.few_is_good",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "many_is_bad",
+			"title": {
+				"en": "Many calls mean a bad team",
+				"es": "Muchas llamadas: un mal equipo"
+			},
+			"explain": {
+				"en": "A fault that is called is a fault that does not travel on.",
+				"es": "Un fallo avisado es un fallo que no sigue adelante."
+			},
+			"exposed_by": [
+				"s3",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.many_is_bad",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "none"
+					}
+				]
+			}
+		},
+		{
+			"id": "fixed_is_done",
+			"title": {
+				"en": "It runs again, so it is done",
+				"es": "Ya funciona, así que está hecho"
+			},
+			"explain": {
+				"en": "If the same fault comes back, the cause is still there.",
+				"es": "Si vuelve el mismo fallo, la causa sigue ahí."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fixed_is_done",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "everyone_at_once",
+			"title": {
+				"en": "Call everybody, to be safe",
+				"es": "Llamar a todos, por si acaso"
+			},
+			"explain": {
+				"en": "Then each call costs everybody’s time, and soon nobody runs any more.",
+				"es": "Así cada llamada cuesta el tiempo de todos, y pronto ya no corre nadie."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.everyone_at_once",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "later_is_polite",
+			"title": {
+				"en": "Do not bother them too early",
+				"es": "No molestar demasiado pronto"
+			},
+			"explain": {
+				"en": "Count back from the moment it hurts: the way, the look, the decision.",
+				"es": "Cuenta hacia atrás desde el momento en que duele: el camino, el vistazo, la decisión."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.later_is_polite",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: fold paper boats in a row, 60 seconds each. Whoever is stuck raises a hand. One person helps all.",
+					"es": "Para empezar: doblad barcos de papel en fila, 60 segundos cada uno. Quien se atasca levanta la mano. Una persona ayuda a todas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Draw one of the calls as a line from 0 to 60.",
+					"es": "Caso 1 por separado. Dibujad una de las llamadas como una línea de 0 a 60."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. Guess the wait for nine workers first.",
+					"es": "Caso 2 en parejas. Adivinad primero la espera con nueve personas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in threes: one speaks for each team, one for the owner.",
+					"es": "Caso 3 en tríos: una persona habla por cada equipo y otra por la dueña."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then swap ladders and count back from minute 12.",
+					"es": "Caso 4 por separado; luego cambiad las escaleras y contad hacia atrás desde el minuto 12."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: say your first sentence to the owner aloud.",
+					"es": "Caso 5: decid en voz alta vuestra primera frase a la dueña."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: what happened the last time you called for help?",
+					"es": "Cierre: ¿qué pasó la última vez que pediste ayuda?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "What would make you stop calling, even if a button hangs right beside you?",
+				"es": "¿Qué haría que dejaras de llamar, aunque tuvieras un botón justo al lado?"
+			},
+			{
+				"en": "Would you pay for a leader who is free half the time? How would you explain it to the owner?",
+				"es": "¿Pagarías a una persona responsable que está libre la mitad del tiempo? ¿Cómo se lo explicarías a la dueña?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations supervision; lean production; queueing",
+				"es": "Supervisión de operaciones; producción lean; teoría de colas"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Adan, I. and Resing, J. (Eindhoven University of Technology), Queueing Theory, 28 February 2002, chapter 4",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Shi, C. (Massachusetts Institute of Technology), notes 'M/M/1 Queue', course 2.854 Introduction to Manufacturing Systems, MIT OpenCourseWare, Fall 2016",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Png, I. P. L. (National University of Singapore), teaching note 'M/M/1 Model', course CS3260, 2003",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Roser, C., 'How to Use an Andon - and How Not To', AllAboutLean.com, 17 November 2015, page dated 21 August 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Toyota (GB), 'Andon - Toyota Production System guide', Toyota UK Magazine, 31 May 2016",
+				"status": "confirmed"
+			}
+		]
+	}
+}
