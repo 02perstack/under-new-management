@@ -414,26 +414,27 @@ static func facts_table(table: Dictionary, parent: Control) -> void:
 	grid.columns=table.columns.size()
 	grid.add_theme_constant_override("h_separation",18)
 	parent.add_child(grid)
-	var font: Font=parent.get_theme_font("font","Label")
-	var size: int=parent.get_theme_font_size("font_size","Label")
-	var shown:=func(cell) -> String: return L.num(cell) if cell is float else Text.pick(cell,lang())
-	# A column keeps to 15 letters' width. Long texts share what the short columns leave of a page in the smallest window.
-	var widest: Array=range(table.columns.size()).map(func(n): return table.rows.map(func(row): return font.get_string_size(shown.call(row[n]),HORIZONTAL_ALIGNMENT_LEFT,-1,size).x).max())
-	var long: Array=widest.filter(func(x): return x>size*15.0)
-	var left: float=size*48.0-18*widest.size()
-	for x in widest: if x<=size*15.0: left-=x
-	var room: float=maxf(size*15.0,left/maxi(1,long.size()))
+	var long: Array[Label]=[]
 	for row in [table.columns]+table.rows:
 		for cell in row:
 			var l:=Label.new()
-			l.text=shown.call(cell)
+			l.text=L.num(cell) if cell is float else Text.pick(cell,lang())
 			grid.add_child(l)
-			var most: float=size*6.0 if row==table.columns else room
+			var size: int=l.get_theme_font_size("font_size")
 			if row==table.columns: l.add_theme_font_override("font",UiTheme.heading_font())
 			l.size_flags_vertical=Control.SIZE_SHRINK_END if row==table.columns else Control.SIZE_SHRINK_BEGIN
-			if l.get_theme_font("font").get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>most:
+			var wide: float=l.get_combined_minimum_size().x
+			if row!=table.columns:
+				if wide>size*15.0: long.append(l)
+			elif wide>size*6.0:
 				l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-				l.custom_minimum_size.x=most
+				l.custom_minimum_size.x=size*6.0
+	# A table that fits with every text on one line stays as it is. In a wider one, the columns with long texts share the page.
+	if grid.get_combined_minimum_size().x<=QUESTION: return
+	for l in long:
+		l.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x=l.get_theme_font_size("font_size")*10.0
+		l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 
 ## Trying a setting before answering: one button for each, and what came of the ones tried, as bars and as text.
 static func show_trial(ctx: Dictionary, trial: Dictionary) -> void:

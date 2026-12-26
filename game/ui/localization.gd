@@ -235,6 +235,7 @@ static var today: int=0
 static var typed_names: Array=[]
 static var moment_pattern: RegEx
 static var moment_pattern_es: RegEx
+static var number_pattern: RegEx
 
 ## The wall clock at a minute of the game: "11:10", or "08:00 (Tue)" when that is not today. The shift opens at 08:00, as in
 ## simulation.gd:OPENING_CLOCK_MINUTE, which cannot be loaded here: the simulation loads this file.
@@ -282,20 +283,34 @@ static func clock_times(shown: String, english: String) -> String:
 				shown=shown.substr(0,from)+clock(found.get_string(group).to_int())+shown.substr(found.get_end(group)+(0 if group<3 else 1))
 		return shown
 	if not spanish(): return shown
+	# A length and a moment can be the same number ("20m of work, ETA 20m"). Spanish texts keep the order of the English
+	# ones, so the n-th 20 there is the n-th 20 here, as long as both texts hold as many.
 	var numbers: Dictionary={}
+	var there: Dictionary=number_spots(english)
+	var here: Dictionary=number_spots(shown)
 	for found in moments:
-		for group in range(3,found.get_group_count()+1): numbers[found.get_string(group)]=true
+		for group in range(3,found.get_group_count()+1):
+			var one: String=found.get_string(group)
+			if not one.is_empty(): numbers.get_or_add(one,[]).append(there[one].find(found.get_start(group)))
 	var places: Array[RegExMatch]=moment_pattern_es.search_all(shown)
 	for index in range(places.size()-1,-1,-1):
 		var found: RegExMatch=places[index]
 		var named: bool=found.get_start(2)>=0
 		var number: String=found.get_string(2)+found.get_string(6)+found.get_string(8)
 		if not named and not numbers.has(number): continue
+		if not named and here[number].size()==there[number].size() and not here[number].find(maxi(found.get_start(6),found.get_start(8))) in numbers[number]: continue
 		var lead: String=(found.get_string(1)+found.get_string(5)+found.get_string(7)).to_lower().trim_suffix("uto").trim_suffix("min").strip_edges()
 		var words: String=time_es(lead,number.to_int())
 		if found.get_start(4)>=0: words+=" "+time_es("a",found.get_string(4).to_int()) if found.get_string(3).begins_with(" ") else "–"+clock(found.get_string(4).to_int())
 		shown=shown.substr(0,found.get_start())+words+shown.substr(found.get_end())
 	return shown
+
+## Where each number stands in a text: {"20": [4, 31]}.
+static func number_spots(text: String) -> Dictionary:
+	if number_pattern==null: number_pattern=RegEx.create_from_string("\\d+")
+	var out: Dictionary={}
+	for found in number_pattern.search_all(text): out.get_or_add(found.get_string(),[]).append(found.get_start())
+	return out
 
 ## "en el minuto 190" is "a las 11:10"; one o'clock takes "la".
 static func time_es(lead: String, minute: int) -> String:

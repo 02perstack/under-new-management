@@ -44,6 +44,9 @@ func run() -> void:
 	check(L.dynamic("Repair started. The machine will return in 95m.").contains("1h 35m"),L.dynamic("Repair started. The machine will return in 95m."))
 	check(L.show("Job 3")=="Pedido 03",L.show("Job 3"))
 	check(L.duration(60)=="1h","Spanish reads %s" % L.duration(60))
+	# A length keeps its minutes when the moment beside it is the same number.
+	var timing: String=L.f("    Time profile used: %s (%s) · machine %dm · labour %dm · elapsed %dm · %s · ETA %dm",["x","y",20,20,20,"$30",20])
+	check(timing.contains("máquina 20 min · mano de obra 20 min · transcurrido 20 min") and timing.ends_with("08:20"),"Spanish lengths beside an arrival: "+timing)
 	L.select_locale("en")
 	game.reset_shift(false)
 	for minute in range(60): game.model.tick()

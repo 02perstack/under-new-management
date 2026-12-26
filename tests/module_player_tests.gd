@@ -296,7 +296,8 @@ func run() -> void:
 	find(pe10,"scenario_s3").pressed.emit()
 	for frame in 3: await process_frame
 	var advice: Control=find(pe10,"Facts")
-	check(advice.get_child(3).size.x>advice.get_child(3).get_theme_font_size("font_size")*30,"ACC-5725: one long column uses the free width")
+	var text_cell: Rect2=advice.get_child(3).get_global_rect()
+	check(absf(text_cell.end.x-advice.get_parent().get_global_rect().end.x)<=1.0 and text_cell.size.x>advice.size.x/2,"ACC-5725: one long column uses the free width: %s of %s" % [text_cell,advice.get_parent().get_global_rect()])
 	check(advice.get_global_rect().end.x<=find(pe10,"TaskRibbon").get_parent().get_parent().get_global_rect().end.x+1.0,"ACC-5725: the table stays on the page")
 	ma3=pe10
 	ma3.queue_free()
@@ -318,6 +319,7 @@ func run() -> void:
 				check(asked.size.x>=200,"%s %s: no text squeezed into a strip: %s" % [id,page_tab,asked.text.left(40)])
 		narrow.queue_free()
 		await process_frame
+	await small_tables(game)
 	root.size=before
 	for frame in 4: await process_frame
 	var es: AcceptDialog=Player.open(game,"framework-example")
@@ -344,3 +346,20 @@ func run() -> void:
 		for failure in failures: printerr(failure)
 		print("FAIL: %d module player checks failed." % failures.size())
 		quit(1)
+
+## Every table in every lesson stays on the page of the smallest window, in the language that is on.
+func small_tables(game) -> void:
+	for id in Module.list():
+		var tabled: Array=Module.load_file(Module.DIR+id+".json").module.scenarios.filter(func(s): return s.has("tables"))
+		if tabled.is_empty(): continue
+		var tables: AcceptDialog=Player.open(game,id)
+		tables.size=Vector2i(root.get_visible_rect().size)-Player.MARGINS # as in a real window; without one, Godot assumes a 1280 pixel wide screen
+		for s in tabled:
+			find(tables,"scenario_"+str(s.id)).pressed.emit()
+			for frame in 3: await process_frame
+			var card: Control=find(tables,"TaskCard")
+			var room: Control=find(tables,"TaskRibbon").get_parent().get_parent()
+			check(card.get_global_rect().end.x<=room.get_global_rect().end.x+1.0,"ACC-5725: the tables of %s %s stay on a small page: %d in %d" % [id,s.id,card.size.x,room.size.x])
+			if id.begins_with("qu13") and s.id=="s1": check(find(tables,"Facts").get_child(3).position.x<600,"ACC-5725: figures stay beside short labels")
+		tables.queue_free()
+		await process_frame
