@@ -91,6 +91,11 @@ func start_window() -> void:
 	await settle()
 	var fresh: Button=root.find_child("NewPlan",true,false)
 	var editor=root.find_child("ScenarioSetupScroll",true,false).get_child(0).get_child(0)
+	# The page opens with the small workshop, so a plan of the player's own comes first: every choice must replace it.
+	var own: Dictionary=editor.read_draft()
+	own.name="My own hall"
+	editor.write_draft(own)
+	await settle()
 	for key in ["StartEmpty","StartFull","StartSmall","Challenge_small-crew"]:
 		var earlier: String=editor.source.text
 		fresh.pressed.emit()
