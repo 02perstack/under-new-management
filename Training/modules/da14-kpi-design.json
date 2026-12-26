@@ -1,0 +1,4371 @@
+{
+	"id": "da14-kpi-design",
+	"kind": "method_module",
+	"method_id": "DA14",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Figures You Can Believe: Data Quality and KPI Design (DA14)",
+		"es": "Cifras creíbles: calidad de los datos y diseño de indicadores (DA14)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages, averages, and reading a table. A KPI (key performance indicator) is a figure by which people steer their work.",
+		"es": "Porcentajes, medias y leer una tabla. Un KPI (indicador clave) es una cifra con la que se dirige el trabajo."
+	},
+	"outcomes": [
+		{
+			"id": "clean",
+			"bloom": "apply",
+			"text": {
+				"en": "Clean a raw log before counting, and show how far the figure moves.",
+				"es": "Limpiar un registro sin tratar antes de contar y mostrar cuánto cambia la cifra."
+			}
+		},
+		{
+			"id": "define",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find what a definition leaves open, and choose the way of counting that answers the question.",
+				"es": "Encontrar lo que una definición deja abierto y elegir la forma de contar que responde a la pregunta."
+			}
+		},
+		{
+			"id": "game",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Recognise how a goal was met without better work, and name the second figure that shows it.",
+				"es": "Reconocer cómo se cumplió un objetivo sin trabajar mejor y nombrar la segunda cifra que lo muestra."
+			}
+		},
+		{
+			"id": "set",
+			"bloom": "create",
+			"text": {
+				"en": "Design a small set of figures with definitions, and weigh benefit, effort and shortcuts.",
+				"es": "Diseñar un conjunto pequeño de cifras con definiciones y sopesar utilidad, esfuerzo y atajos."
+			}
+		},
+		{
+			"id": "sudden",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide what to do when a goal is suddenly met.",
+				"es": "Decidir qué hacer cuando un objetivo se cumple de repente."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Veterans Affairs Office of Inspector General, 'Review of Alleged Patient Deaths, Patient Wait Times, and Scheduling Practices at the Phoenix VA Health Care System', report 14-02603-267, 26 August 2014",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.vaoig.gov/sites/default/files/reports/2014-08/VAOIG-14-02603-267.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Royal Statistical Society Working Party on Performance Monitoring in the Public Services (Bird, S. M. and others), 'Performance indicators: good, bad, and ugly', Journal of the Royal Statistical Society Series A 168(1), 2005, pp. 1-27, copy at the University of Bristol",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.bristol.ac.uk/media-library/sites/cmm/migrated/documents/performance-indicators-report-jrssa.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "HM Treasury, Cabinet Office, National Audit Office, Audit Commission and Office for National Statistics, 'Choosing the Right FABRIC: A Framework for Performance Information', 2001",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.nao.org.uk/wp-content/uploads/2013/02/fabric.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Government Data Quality Hub, 'Meet the data quality dimensions', 24 June 2021",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.gov.uk/government/news/meet-the-data-quality-dimensions",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Strathern, M. (University of Cambridge), '\"Improving ratings\": audit in the British University system', European Review 5(3), 1997, pp. 305-321",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.gwern.net/doc/statistics/decision/1997-strathern.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Steele, G. R. (Lancaster University), 'What is Goodhart's Law?', May 1999",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://lancaster.ac.uk/staff/ecagrs/What%20is%20Goodhart's%20Law.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Reserve Bank of Australia, 'A Select Bibliography of Published Research 1969-1990: Conference Volumes', Research Discussion Paper 9013, 1990",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.rba.gov.au/publications/rdp/1990/9013/conference-volumes.html",
+			"jurisdiction": "Australia",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "What does Goodhart’s law say? In Steele’s wording it is about patterns in statistics that break down when a government steers by them. Strathern writes about university examinations and turns it into a sentence about every measure and every goal; she takes the name from Hoskin. In this lesson it is used in the wide sense.",
+			"es": "¿Qué dice la ley de Goodhart? En la versión de Steele trata de regularidades estadísticas que se rompen cuando un gobierno las usa para dirigir. Strathern escribe sobre exámenes universitarios y la convierte en una frase sobre cualquier medida y cualquier objetivo; el nombre lo toma de Hoskin. Esta lección la usa en sentido amplio."
+		},
+		{
+			"en": "An imperfect figure, or none? The guide of the British Treasury and auditors says it is often better to measure something important imperfectly than to ignore it. The Royal Statistical Society wants a stand-in to be clearly good enough, and the cost to fit what you learn from it. In case 4 you may therefore leave one question open, but not every one.",
+			"es": "¿Una cifra imperfecta o ninguna? La guía del Tesoro británico y los órganos de control dice que a menudo es mejor medir de forma imperfecta algo importante que ignorarlo. La Royal Statistical Society pide que una medida sustituta sea claramente adecuada y que el coste vaya acorde con lo que se aprende. Por eso en el caso 4 puedes dejar una pregunta sin cifra, pero no todas."
+		},
+		{
+			"en": "Can good design prevent gaming? The Royal Statistical Society wants a written plan that names likely side effects in advance, so that gaming can be noticed. Strathern is more doubtful: for her, checking takes on a life of its own and endangers what it checks. This lesson teaches design and still asks you to go and look.",
+			"es": "¿Puede un buen diseño evitar las trampas? La Royal Statistical Society pide un plan escrito que nombre de antemano los efectos probables, para que las trampas se noten. Strathern duda más: para ella, el control cobra vida propia y pone en peligro lo que controla. Esta lección enseña a diseñar y aun así te pide que vayas a mirar."
+		},
+		{
+			"en": "In Phoenix the hospital and the auditors did not count alike. For new patients in August 2013 the hospital claimed 50% within 14 days, the auditors estimated about 16%. They began at the first sign that a patient wanted care, and their sample has a margin of about 8 points either way. The auditors could not say for certain that late care had caused deaths.",
+			"es": "En Phoenix, el hospital y la auditoría no contaron igual. Para pacientes nuevos en agosto de 2013, el hospital decía un 50% en 14 días; la auditoría estimó un 16% aproximadamente. Esta empezó a contar desde la primera señal de que la persona quería atención, y su muestra tiene un margen de unos 8 puntos arriba o abajo. La auditoría no pudo afirmar con certeza que la atención tardía hubiera causado muertes."
+		},
+		{
+			"en": "How many kinds of data fault are there? The British government names six points to check, among them completeness, uniqueness and validity, and says itself that other sets may fit better. Case 1 uses only the ones you can see in a small log.",
+			"es": "¿Cuántos tipos de fallo hay en los datos? El Gobierno británico nombra seis puntos que revisar, entre ellos que estén completos, sin repetidos y con valores válidos, y dice que otros conjuntos pueden encajar mejor. El caso 1 usa solo los que se ven en un registro pequeño."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Cleaning a small log, writing a definition, one word with two figures, how a goal can be met without better work, second figures, a small set of figures with its cost, and a goal that is suddenly met.",
+				"es": "Limpiar un registro pequeño, escribir una definición, una palabra con dos cifras, cómo se cumple un objetivo sin trabajar mejor, segundas cifras, un conjunto pequeño con su coste y un objetivo que se cumple de repente."
+			},
+			{
+				"en": "All figures and names are the lesson’s own, except those from Phoenix in cases 1 and 3. The five parts of a definition, the five answers in case 3 and the shortcut points are this lesson’s way of working. No source sets them as a rule.",
+				"es": "Todas las cifras y los nombres son de la lección, salvo los de Phoenix en los casos 1 y 3. Las cinco partes de una definición, las cinco respuestas del caso 3 y los puntos de atajo son la forma de trabajar de esta lección. Ninguna fuente los pone como regla."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Running a daily board (OP2), OEE (LE16), Pareto charts (DA1), run charts and control limits (DA2, DA3), redesigning one gamed target (HP12), and designing bonuses. How big a sample has to be is not covered either.",
+				"es": "Llevar un tablero diario (OP2), OEE (LE16), diagramas de Pareto (DA1), gráficos de evolución y límites de control (DA2, DA3), rediseñar un objetivo con trampas (HP12) y diseñar primas. Tampoco se trata qué tamaño debe tener una muestra."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Here every figure has one main thing behind it. In real life several mix, and you rarely see them so clearly. In case 4 the shortcut points are simply added up; in real life one good second figure can close several shortcuts at once.",
+				"es": "Aquí detrás de cada cifra hay una cosa principal. En la realidad se mezclan varias y pocas veces se ven tan claras. En el caso 4 los puntos de atajo simplemente se suman; en la realidad una buena segunda cifra puede cerrar varios atajos a la vez."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "A green figure",
+				"es": "Una cifra en verde"
+			},
+			"brief": {
+				"en": "You run a plant. On the board it says: “A lorry is out again after 30 minutes on average. Goal: 60 at most.” The drivers in the yard are laughing about it. You ask for the raw log and clean it, before you count.",
+				"es": "Diriges una planta. En el tablero pone: «Un camión vuelve a salir a los 30 minutos de media. Objetivo: 60 como mucho». En el patio, quienes conducen se ríen. Pides el registro original y lo limpias antes de contar."
+			},
+			"sheet": [
+				{
+					"en": "The log was put together from two lists: the gate book and the dock list. Most people write minutes, one colleague writes hours.",
+					"es": "El registro se juntó a partir de dos listas: el libro de la entrada y la lista del muelle. Casi todo el mundo escribe minutos; una persona escribe horas."
+				},
+				{
+					"en": "Look for doubles, gaps, mixed units and times that cannot be.",
+					"es": "Busca repetidos, huecos, unidades mezcladas y horas imposibles."
+				},
+				{
+					"en": "What another column proves, you put right. What only a guess could fill, you leave out, and you say how many you left out.",
+					"es": "Lo que otra columna demuestra, lo corriges. Lo que solo se podría llenar con una suposición, lo dejas fuera, y dices cuántos has dejado fuera."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "It is one day only. And nobody knows whether every lorry was written down.",
+				"es": "Es un solo día. Y nadie sabe si se apuntaron todos los camiones."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "raw",
+						"label": {
+							"en": "The spreadsheet adds the 14 numbers of the last column as they stand (1.5 h as 1.5, an empty cell as 0) and divides by 14. What average does it show, in minutes?",
+							"es": "La hoja de cálculo suma los 14 números de la última columna tal como están (1,5 h como 1,5, una celda vacía como 0) y divide entre 14. ¿Qué media muestra, en minutos?"
+						},
+						"expect": {
+							"value": 30
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "420 / 14 = 30. The goal is 60, so the figure on the board is green. And it is wrong.",
+							"es": "420 / 14 = 30. El objetivo es 60, así que la cifra del tablero está en verde. Y es falsa."
+						},
+						"errors": [
+							{
+								"near": 65,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the average after cleaning. First work out what the spreadsheet shows.",
+									"es": "Esa es la media después de limpiar. Primero calcula lo que muestra la hoja."
+								}
+							}
+						]
+					},
+					{
+						"id": "visits",
+						"label": {
+							"en": "How many different visits are in the log?",
+							"es": "¿Cuántas visitas distintas hay en el registro?"
+						},
+						"expect": {
+							"value": 12
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Lines 4 and 13 repeat lines 2 and 10: same lorry, same times. Lorry A really came twice, at different times.",
+							"es": "Las líneas 4 y 13 repiten las líneas 2 y 10: mismo camión, mismas horas. El camión A vino de verdad dos veces, a horas distintas."
+						},
+						"errors": [
+							{
+								"near": 14,
+								"tolerance": 0.1,
+								"misconception": "sheet_is_right",
+								"why": {
+									"en": "That is the number of lines. Compare lorry and times: which visits were written down twice?",
+									"es": "Ese es el número de líneas. Compara camión y horas: ¿qué visitas se apuntaron dos veces?"
+								}
+							},
+							{
+								"near": 11,
+								"tolerance": 0.1,
+								"misconception": "odd_goes_out",
+								"why": {
+									"en": "Did you also drop the second visit of lorry A? It came at 06:10 and again at 10:20. That looks odd, but it is two visits.",
+									"es": "¿Has quitado también la segunda visita del camión A? Vino a las 06:10 y otra vez a las 10:20. Parece raro, pero son dos visitas."
+								}
+							}
+						]
+					},
+					{
+						"id": "usable",
+						"label": {
+							"en": "For how many of these visits do you know the time?",
+							"es": "¿De cuántas de estas visitas conoces el tiempo?"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Lorry G has no time out, and lorry E left before it came. Those two stay open. Lorry K is fine: 23:40 to 00:35 are 55 minutes.",
+							"es": "El camión G no tiene hora de salida y el E salió antes de llegar. Esos dos quedan sin resolver. El K está bien: de 23:40 a 00:35 van 55 minutos."
+						},
+						"errors": [
+							{
+								"near": 9,
+								"tolerance": 0.1,
+								"misconception": "odd_goes_out",
+								"why": {
+									"en": "Did you drop lorry K? It came before midnight and left after it. Unusual, but true.",
+									"es": "¿Has quitado el camión K? Llegó antes de medianoche y salió después. Es poco común, pero cierto."
+								}
+							},
+							{
+								"near": 11,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Did you turn the times of lorry E round? Perhaps that is right, but it is a guess. Ask the gate first.",
+									"es": "¿Le has dado la vuelta a las horas del camión E? Quizá sea así, pero es una suposición. Pregunta antes en la entrada."
+								}
+							}
+						]
+					},
+					{
+						"id": "clean",
+						"label": {
+							"en": "What is the average of these visits, in minutes?",
+							"es": "¿Cuál es la media de estas visitas, en minutos?"
+						},
+						"expect": {
+							"value": 65
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "650 / 10 = 65 minutes. 1.5 h are 90 minutes and 2 h are 120. The figure has more than doubled, and the goal of 60 is missed.",
+							"es": "650 / 10 = 65 minutos. 1,5 h son 90 minutos y 2 h son 120. La cifra es más del doble, y el objetivo de 60 no se cumple."
+						},
+						"errors": [
+							{
+								"near": 54.2,
+								"tolerance": 0.1,
+								"misconception": "blank_is_zero",
+								"why": {
+									"en": "You divided by 12. Then the two unknown times count as 0 minutes, as if those lorries had flown through.",
+									"es": "Has dividido entre 12. Así los dos tiempos desconocidos cuentan como 0 minutos, como si esos camiones hubieran pasado volando."
+								}
+							},
+							{
+								"near": 30,
+								"tolerance": 0.1,
+								"misconception": "sheet_is_right",
+								"why": {
+									"en": "The spreadsheet has calculated correctly, but with 1.5 minutes for lorry C. Check the numbers before you trust the sum.",
+									"es": "La hoja ha calculado bien, pero con 1,5 minutos para el camión C. Revisa los números antes de fiarte de la suma."
+								}
+							},
+							{
+								"near": 62.3,
+								"tolerance": 0.1,
+								"why": {
+									"en": "You turned lorry E round and counted 35 minutes. That is a guess.",
+									"es": "Le has dado la vuelta al camión E y has contado 35 minutos. Eso es una suposición."
+								}
+							}
+						]
+					},
+					{
+						"id": "share",
+						"label": {
+							"en": "What share of these visits took 60 minutes or less, in %?",
+							"es": "¿Qué parte de estas visitas duró 60 minutos o menos, en %?"
+						},
+						"expect": {
+							"value": 60
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "6 of 10. In the raw column it looks like 13 of 14, or 92.9%.",
+							"es": "6 de 10. En la columna sin limpiar parecen 13 de 14, el 92,9%."
+						},
+						"errors": [
+							{
+								"near": 92.9,
+								"tolerance": 0.2,
+								"misconception": "sheet_is_right",
+								"why": {
+									"en": "That is 13 of 14 lines, with doubles, with 1.5 h as 1.5 minutes and with an empty cell as a quick visit.",
+									"es": "Eso son 13 de 14 líneas, con repetidas, con 1,5 h como 1,5 minutos y con una celda vacía como visita rápida."
+								}
+							},
+							{
+								"near": 50,
+								"tolerance": 0.1,
+								"misconception": "blank_is_zero",
+								"why": {
+									"en": "You divided by 12. Of two visits you do not know how long they took, so they are neither quick nor slow.",
+									"es": "Has dividido entre 12. De dos visitas no sabes cuánto duraron: no son ni rápidas ni lentas."
+								}
+							}
+						]
+					},
+					{
+						"id": "quick",
+						"label": {
+							"en": "Suppose lorries E and G had both been as quick as the fastest of the day, 40 minutes. What would the average of all 12 visits be, to one decimal?",
+							"es": "Supón que los camiones E y G hubieran sido tan rápidos como el más rápido del día, 40 minutos. ¿Cuál sería la media de las 12 visitas, con un decimal?"
+						},
+						"expect": {
+							"value": 60.8
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "(650 + 40 + 40) / 12 = 60.8. Still over 60. So the two gaps do not change your answer, and that is worth a sentence in the report.",
+							"es": "(650 + 40 + 40) / 12 = 60,8. Sigue por encima de 60. Así que los dos huecos no cambian tu respuesta, y eso merece una frase en el informe."
+						},
+						"errors": [
+							{
+								"near": 54.2,
+								"tolerance": 0.1,
+								"misconception": "blank_is_zero",
+								"why": {
+									"en": "Here the two count as 0 minutes. Add 40 for each of them.",
+									"es": "Aquí las dos cuentan como 0 minutos. Suma 40 por cada una."
+								}
+							}
+						]
+					},
+					{
+						"id": "phoenix",
+						"label": {
+							"en": "From a real audit: a veterans’ hospital in Phoenix said that in summer 2013, 86% of its primary care patients were seen within 7 days of the date they wanted. The auditors checked a sample and came to about 59%. How many percentage points lie between them?",
+							"es": "De una auditoría real: un hospital para veteranos en Phoenix decía que en verano de 2013 el 86% de sus pacientes de atención primaria tuvo su cita en los 7 días siguientes a la fecha que quería. Quienes auditaron revisaron una muestra y llegaron a un 59% aproximadamente. ¿Cuántos puntos porcentuales hay entre los dos?"
+						},
+						"expect": {
+							"value": 27
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "86 - 59 = 27. Mostly because schedulers had typed in a wrong “desired date”. No cell was empty and no format was wrong. A clean log can still say something untrue.",
+							"es": "86 - 59 = 27. Sobre todo porque al dar las citas se había escrito una «fecha deseada» que no era. Ninguna celda estaba vacía ni tenía mal formato. Un registro limpio también puede decir algo falso."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Lorries on Monday, 14 lines",
+						"es": "Camiones del lunes, 14 líneas"
+					},
+					"columns": [
+						{
+							"en": "Line",
+							"es": "Línea"
+						},
+						{
+							"en": "Lorry",
+							"es": "Camión"
+						},
+						{
+							"en": "In",
+							"es": "Entrada"
+						},
+						{
+							"en": "Out",
+							"es": "Salida"
+						},
+						{
+							"en": "Minutes, as written",
+							"es": "Minutos, como se apuntó"
+						}
+					],
+					"rows": [
+						[
+							1,
+							"A",
+							"06:10",
+							"06:55",
+							45
+						],
+						[
+							2,
+							"B",
+							"06:30",
+							"07:20",
+							50
+						],
+						[
+							3,
+							"C",
+							"07:05",
+							"08:35",
+							{
+								"en": "1.5 h",
+								"es": "1,5 h"
+							}
+						],
+						[
+							4,
+							"B",
+							"06:30",
+							"07:20",
+							50
+						],
+						[
+							5,
+							"D",
+							"08:00",
+							"08:40",
+							40
+						],
+						[
+							6,
+							"E",
+							"09:45",
+							"09:10",
+							-35
+						],
+						[
+							7,
+							"F",
+							"10:00",
+							"12:00",
+							{
+								"en": "2 h",
+								"es": "2 h"
+							}
+						],
+						[
+							8,
+							"A",
+							"10:20",
+							"11:05",
+							45
+						],
+						[
+							9,
+							"G",
+							"11:00",
+							{
+								"en": "(empty)",
+								"es": "(vacío)"
+							},
+							{
+								"en": "(empty)",
+								"es": "(vacío)"
+							}
+						],
+						[
+							10,
+							"H",
+							"13:15",
+							"14:05",
+							50
+						],
+						[
+							11,
+							"I",
+							"14:00",
+							"15:05",
+							65
+						],
+						[
+							12,
+							"J",
+							"15:30",
+							"17:00",
+							{
+								"en": "1.5 h",
+								"es": "1,5 h"
+							}
+						],
+						[
+							13,
+							"H",
+							"13:15",
+							"14:05",
+							50
+						],
+						[
+							14,
+							"K",
+							"23:40",
+							"00:35",
+							55
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "One word, two figures",
+				"es": "Una palabra, dos cifras"
+			},
+			"brief": {
+				"en": "Ana and Luis count the same thing on the same day and come to different figures. Neither is lying. Work out both figures, find what the word leaves open, and decide whose figure answers the question.",
+				"es": "Ana y Luis cuentan lo mismo el mismo día y llegan a cifras distintas. Nadie miente. Calcula las dos cifras, encuentra lo que la palabra deja abierto y decide cuál responde a la pregunta."
+			},
+			"sheet": [
+				{
+					"en": "A definition that works says five things: what counts, from when to when, who counts, how often, and from which source.",
+					"es": "Una definición que funciona dice cinco cosas: qué cuenta, desde cuándo y hasta cuándo, quién cuenta, cada cuánto y con qué fuente."
+				},
+				{
+					"en": "Test: two people count the same cases without talking to each other. Do they arrive at the same figure?",
+					"es": "Prueba: dos personas cuentan los mismos casos sin hablar entre ellas. ¿Llegan a la misma cifra?"
+				},
+				{
+					"en": "Often both figures are right, each for another question. So begin with the question.",
+					"es": "A menudo las dos cifras son correctas, cada una para una pregunta distinta. Por eso, empieza por la pregunta."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Each time you see only one case or one day. In real life one word often leaves two things open.",
+				"es": "Cada vez ves solo un caso o un día. En la realidad, una palabra a menudo deja dos cosas abiertas."
+			},
+			"task": {
+				"type": "register",
+				"register": "words"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What they were asked, and how they counted",
+						"es": "Lo que se les preguntó y cómo contaron"
+					},
+					"columns": [
+						{
+							"en": "Word",
+							"es": "Palabra"
+						},
+						{
+							"en": "The question",
+							"es": "La pregunta"
+						},
+						{
+							"en": "How they counted",
+							"es": "Cómo contaron"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Dock time",
+								"es": "Tiempo en el muelle"
+							},
+							{
+								"en": "How many minutes does a driver lose with us?",
+								"es": "¿Cuántos minutos pierde con nosotros quien conduce?"
+							},
+							{
+								"en": "In at the gate 08:00, at the dock 08:50, loaded 09:35, out at the gate 09:50. Ana: from gate to gate. Luis: from reaching the dock until loaded.",
+								"es": "Entra por la puerta a las 08:00, llega al muelle a las 08:50, cargado a las 09:35, sale por la puerta a las 09:50. Ana: de puerta a puerta. Luis: desde que llega al muelle hasta que está cargado."
+							}
+						],
+						[
+							{
+								"en": "Bad doors",
+								"es": "Puertas malas"
+							},
+							{
+								"en": "How many % go wrong in the paint shop itself?",
+								"es": "¿Qué % sale mal en la propia sección de pintura?"
+							},
+							{
+								"en": "500 doors, 40 bad. 30 of the 40 were already bent when they arrived. Ana: every bad door. Luis: only paint faults.",
+								"es": "500 puertas, 40 malas. 30 de las 40 ya llegaron dobladas. Ana: todas las puertas malas. Luis: solo los fallos de pintura."
+							}
+						],
+						[
+							{
+								"en": "Stock",
+								"es": "Existencias"
+							},
+							{
+								"en": "How many boxes can we promise a customer today?",
+								"es": "¿Cuántas cajas podemos prometer hoy a un cliente?"
+							},
+							{
+								"en": "The computer says 52. On the shelf stand 4 rows of 9 and 2 loose boxes. Ana: reads the computer. Luis: counts on the shelf.",
+								"es": "El ordenador dice 52. En la estantería hay 4 filas de 9 y 2 cajas sueltas. Ana: lee el ordenador. Luis: cuenta en la estantería."
+							}
+						],
+						[
+							{
+								"en": "Oven",
+								"es": "Horno"
+							},
+							{
+								"en": "What was the hottest moment of the shift, in degrees?",
+								"es": "¿Cuál fue el momento más caliente del turno, en grados?"
+							},
+							{
+								"en": "By the hour: 204, 208, 231, 226, 207, 205, 206, 209. Ana: reads every hour. Luis: reads at the start and at the end.",
+								"es": "Cada hora: 204, 208, 231, 226, 207, 205, 206, 209. Ana: lee cada hora. Luis: lee al principio y al final."
+							}
+						],
+						[
+							{
+								"en": "Tidy places",
+								"es": "Puestos ordenados"
+							},
+							{
+								"en": "How many % of the workplaces are tidy?",
+								"es": "¿Qué % de los puestos está ordenado?"
+							},
+							{
+								"en": "20 workplaces, one list of points. Ana: everyone ticks their own place, 18 are tidy. Luis: a colleague from another hall ticks, 11 are tidy.",
+								"es": "20 puestos, una misma lista de puntos. Ana: cada persona marca su propio puesto, 18 están ordenados. Luis: marca una colega de otra nave, 11 están ordenados."
+							}
+						],
+						[
+							{
+								"en": "Complete orders",
+								"es": "Pedidos completos"
+							},
+							{
+								"en": "How many % of the customers got everything?",
+								"es": "¿Qué % de los clientes lo recibió todo?"
+							},
+							{
+								"en": "20 orders with 100 lines in all. 90 lines were complete, and 12 orders were complete. Ana: complete orders. Luis: complete lines.",
+								"es": "20 pedidos con 100 líneas en total. 90 líneas salieron completas y 12 pedidos salieron completos. Ana: pedidos completos. Luis: líneas completas."
+							}
+						],
+						[
+							{
+								"en": "Visits",
+								"es": "Visitas"
+							},
+							{
+								"en": "How many visits by lorries were there on Tuesday?",
+								"es": "¿Cuántas visitas de camiones hubo el martes?"
+							},
+							{
+								"en": "The rule, for both: every visit once, midnight to midnight, counted by the gate from the gate book. The book has 31 lines, 2 of them written twice by mistake. Ana takes them out. Luis has not seen them.",
+								"es": "La regla, para los dos: cada visita una vez, de medianoche a medianoche, la cuenta la entrada con su libro. El libro tiene 31 líneas, 2 repetidas por error. Ana las quita. Luis no las ha visto."
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Met. But how?",
+				"es": "Cumplido. Pero ¿cómo?"
+			},
+			"brief": {
+				"en": "Eight goals, all met. Read what else is known, and say what is behind each one. Then choose the second figure that would have shown it earlier.",
+				"es": "Ocho objetivos, todos cumplidos. Lee qué más se sabe y di qué hay detrás de cada uno. Luego elige la segunda cifra que lo habría mostrado antes."
+			},
+			"sheet": [
+				{
+					"en": "Meeting a goal without making the work better is called gaming the figure. Mostly nobody means harm: people do what is counted.",
+					"es": "Cumplir un objetivo sin mejorar el trabajo es hacer trampas con la cifra. Casi nunca hay mala intención: la gente hace lo que se cuenta."
+				},
+				{
+					"en": "The last line is real. In 2014 auditors examined the veterans’ hospital in Phoenix. Of 79 people who worked on appointments, 30 said they had entered a wrong desired date, so that the wait looked like 0 days. 11 said they had “fixed” waits of over 14 days, or been told to.",
+					"es": "La última línea es real. En 2014 se auditó el hospital para veteranos de Phoenix. De 79 personas que trabajaban con las citas, 30 dijeron que habían puesto una fecha deseada que no era, de modo que la espera parecía de 0 días. 11 dijeron que habían «arreglado» esperas de más de 14 días, o que se lo habían mandado."
+				},
+				{
+					"en": "But not every good figure is a trick. Some are luck, and some are true.",
+					"es": "Pero no toda buena cifra es una trampa. Algunas son suerte y otras son verdad."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The table shows what somebody noticed. What nobody has noticed is not in it.",
+				"es": "La tabla muestra lo que alguien notó. Lo que nadie ha notado no está."
+			},
+			"task": {
+				"type": "register",
+				"register": "gamed"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What the board says, and what else is known",
+						"es": "Lo que dice el tablero y lo que se sabe además"
+					},
+					"columns": [
+						{
+							"en": "Figure",
+							"es": "Cifra"
+						},
+						{
+							"en": "Before → now",
+							"es": "Antes → ahora"
+						},
+						{
+							"en": "What else is known",
+							"es": "Qué más se sabe"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Lorries out within 60 minutes",
+								"es": "Camiones fuera en 60 minutos"
+							},
+							{
+								"en": "62% → 94%",
+								"es": "62% → 94%"
+							},
+							{
+								"en": "Since May a lorry may only check in when a dock is free. Until then it waits in the street.",
+								"es": "Desde mayo un camión solo puede registrarse cuando hay un muelle libre. Hasta entonces espera en la calle."
+							}
+						],
+						[
+							{
+								"en": "Repairs done within 2 days",
+								"es": "Reparaciones hechas en 2 días"
+							},
+							{
+								"en": "70% → 95%",
+								"es": "70% → 95%"
+							},
+							{
+								"en": "Quick jobs are now taken first. 14 big ones have been open since the winter; they count only when they are finished.",
+								"es": "Ahora se hacen primero las rápidas. 14 grandes siguen abiertas desde el invierno; solo cuentan cuando se terminan."
+							}
+						],
+						[
+							{
+								"en": "Parts in the scrap bin",
+								"es": "Piezas en la basura"
+							},
+							{
+								"en": "5% → 2%",
+								"es": "5% → 2%"
+							},
+							{
+								"en": "Bad parts now go into a box marked “repair later”. It held 10 parts and now holds 90. Nobody repairs them.",
+								"es": "Las piezas malas van ahora a una caja que pone «reparar más tarde». Tenía 10 piezas y ahora tiene 90. Nadie las repara."
+							}
+						],
+						[
+							{
+								"en": "Parts checked per hour",
+								"es": "Piezas revisadas por hora"
+							},
+							{
+								"en": "20 → 32",
+								"es": "20 → 32"
+							},
+							{
+								"en": "The assembly line used to find 6 faulty parts a week. Now it finds 21.",
+								"es": "La línea de montaje encontraba 6 piezas con fallo a la semana. Ahora encuentra 21."
+							}
+						],
+						[
+							{
+								"en": "Value of the stock",
+								"es": "Valor de las existencias"
+							},
+							{
+								"en": "$80,000 → $56,000",
+								"es": "80.000 $ → 56.000 $"
+							},
+							{
+								"en": "Purchasing now pays $4,100 a month for express freight. It used to be $900.",
+								"es": "Compras paga ahora 4.100 $ al mes en transporte urgente. Antes eran 900 $."
+							}
+						],
+						[
+							{
+								"en": "Gas used per part",
+								"es": "Gas por pieza"
+							},
+							{
+								"en": "5.0 → 4.1 kWh",
+								"es": "5,0 → 4,1 kWh"
+							},
+							{
+								"en": "Measured from February to May. The hall is heated with the same gas, until April.",
+								"es": "Medido de febrero a mayo. La nave se calienta con el mismo gas, hasta abril."
+							}
+						],
+						[
+							{
+								"en": "Minutes to change over the press",
+								"es": "Minutos para cambiar la prensa"
+							},
+							{
+								"en": "95 → 60",
+								"es": "95 → 60"
+							},
+							{
+								"en": "24 changeovers timed, from the last good part to the first good part, as before. The tools now stand ready. Scrap and accidents have stayed the same.",
+								"es": "24 cambios medidos, de la última pieza buena a la primera pieza buena, como antes. Ahora las herramientas están preparadas. Ni la chatarra ni los accidentes han cambiado."
+							}
+						],
+						[
+							{
+								"en": "Real case, Phoenix 2013: days to the third-next free appointment for new patients",
+								"es": "Caso real, Phoenix 2013: días hasta la tercera cita libre para pacientes nuevos"
+							},
+							{
+								"en": "231 → 12",
+								"es": "231 → 12"
+							},
+							{
+								"en": "For part of that time, requests from new patients were held back and not booked. When the figure stood at 12, about 1,200 veterans were on the waiting list.",
+								"es": "Durante una parte de ese tiempo, las solicitudes de pacientes nuevos se retuvieron en vez de darles cita. Cuando la cifra era 12, unos 1.200 veteranos estaban en la lista de espera."
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Four questions, few figures",
+				"es": "Cuatro preguntas, pocas cifras"
+			},
+			"brief": {
+				"en": "Now you design. The shipping department gets a new board. For each question choose one figure, or none, and write its definition. Counting costs time too. Several sets are right.",
+				"es": "Ahora diseñas tú. La sección de envíos estrena tablero. Para cada pregunta elige una cifra, o ninguna, y escribe su definición. Contar también cuesta tiempo. Valen varios conjuntos."
+			},
+			"sheet": [
+				{
+					"en": "You have 100 minutes a week for collecting.",
+					"es": "Tienes 100 minutos por semana para reunir los datos."
+				},
+				{
+					"en": "Shortcut points say how easily a figure can look good without better work: 0 hardly, 3 very easily. You accept 2 in all.",
+					"es": "Los puntos de atajo dicen con qué facilidad una cifra puede quedar bien sin trabajar mejor: 0 casi nada, 3 muy fácil. Aceptas 2 en total."
+				},
+				{
+					"en": "You may leave one question without a figure. But goods and people must not be missing.",
+					"es": "Puedes dejar una pregunta sin cifra. Pero la mercancía y las personas no pueden faltar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The minutes and the points are estimates. After three months, look at which shortcuts really turned up.",
+				"es": "Los minutos y los puntos son estimaciones. A los tres meses, mira qué atajos han aparecido de verdad."
+			},
+			"task": {
+				"type": "register",
+				"register": "board",
+				"criteria": [
+					{
+						"id": "result",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"time": {
+								"none": 0,
+								"a": 0,
+								"b": 1,
+								"c": 1,
+								"d": 1
+							},
+							"right": {
+								"none": 0,
+								"a": 1,
+								"b": 0,
+								"c": 1,
+								"d": 1
+							},
+							"safe": {
+								"none": 0,
+								"a": 1,
+								"b": 0,
+								"c": 1,
+								"d": 1
+							},
+							"cost": {
+								"none": 0,
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"d": 1
+							}
+						},
+						"min": 3,
+						"show": true,
+						"text": {
+							"en": "At least 3 figures show a result, not just how busy somebody is.",
+							"es": "Al menos 3 cifras muestran un resultado, y no solo cuánto se mueve la gente."
+						},
+						"why": {
+							"en": "Lorries loaded, lists ticked, talks held, pallets moved: all of that can rise while nothing gets better.",
+							"es": "Camiones cargados, listas marcadas, charlas dadas, palés movidos: todo eso puede subir sin que nada mejore."
+						}
+					},
+					{
+						"id": "must",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"time": {
+								"none": 0,
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"right": {
+								"none": 0,
+								"a": 1,
+								"b": 0,
+								"c": 1,
+								"d": 1
+							},
+							"safe": {
+								"none": 0,
+								"a": 1,
+								"b": 0,
+								"c": 1,
+								"d": 1
+							},
+							"cost": {
+								"none": 0,
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "Goods and people both have a figure that shows the result.",
+							"es": "La mercancía y las personas tienen cada una su cifra de resultado."
+						},
+						"why": {
+							"en": "If only speed and money are on the board, speed and money are what you get. Customers and people pay for it.",
+							"es": "Si en el tablero solo hay rapidez y dinero, tendrás rapidez y dinero. Lo pagan los clientes y tu gente."
+						}
+					},
+					{
+						"id": "time",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"time": {
+								"none": 0,
+								"a": 10,
+								"b": 20,
+								"c": 45,
+								"d": 150
+							},
+							"right": {
+								"none": 0,
+								"a": 15,
+								"b": 10,
+								"c": 50,
+								"d": 240
+							},
+							"safe": {
+								"none": 0,
+								"a": 5,
+								"b": 5,
+								"c": 40,
+								"d": 25
+							},
+							"cost": {
+								"none": 0,
+								"a": 10,
+								"b": 25,
+								"c": 10,
+								"d": 90
+							}
+						},
+						"max": 100,
+						"show": true,
+						"text": {
+							"en": "Collecting them takes 100 minutes a week at most.",
+							"es": "Reunirlas lleva como mucho 100 minutos por semana."
+						},
+						"why": {
+							"en": "Every minute of counting is missing at the dock. Where does a sample tell you nearly as much?",
+							"es": "Cada minuto de contar falta en el muelle. ¿Dónde te dice casi lo mismo una muestra?"
+						}
+					},
+					{
+						"id": "cuts",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"time": {
+								"none": 0,
+								"a": 3,
+								"b": 1,
+								"c": 0,
+								"d": 1
+							},
+							"right": {
+								"none": 0,
+								"a": 1,
+								"b": 3,
+								"c": 0,
+								"d": 0
+							},
+							"safe": {
+								"none": 0,
+								"a": 2,
+								"b": 3,
+								"c": 0,
+								"d": 1
+							},
+							"cost": {
+								"none": 0,
+								"a": 1,
+								"b": 0,
+								"c": 3,
+								"d": 0
+							}
+						},
+						"max": 2,
+						"show": true,
+						"text": {
+							"en": "Together they have 2 shortcut points at most.",
+							"es": "Juntas tienen como mucho 2 puntos de atajo."
+						},
+						"why": {
+							"en": "Choose figures that somebody outside sees, or put a harder one beside an easy one.",
+							"es": "Elige cifras que vea alguien de fuera, o pon junto a una fácil otra más difícil de engañar."
+						}
+					},
+					{
+						"id": "def",
+						"kind": "filled",
+						"column": "def",
+						"min_length": 40,
+						"text": {
+							"en": "Each line has a definition that two people would count the same way.",
+							"es": "Cada línea lleva una definición con la que dos personas contarían igual."
+						},
+						"why": {
+							"en": "Test it on a colleague: give them your sentence and 10 cases. If you choose none, write why.",
+							"es": "Pruébala con alguien: dale tu frase y 10 casos. Si no eliges ninguna, escribe por qué."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Four possible figures for each question",
+						"es": "Cuatro cifras posibles para cada pregunta"
+					},
+					"columns": [
+						{
+							"en": "Question",
+							"es": "Pregunta"
+						},
+						{
+							"en": "Figure",
+							"es": "Cifra"
+						},
+						{
+							"en": "Minutes a week",
+							"es": "Minutos por semana"
+						},
+						{
+							"en": "Shows",
+							"es": "Muestra"
+						},
+						{
+							"en": "Shortcut points",
+							"es": "Puntos de atajo"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Lorries",
+								"es": "Camiones"
+							},
+							{
+								"en": "A: Lorries loaded per shift",
+								"es": "A: Camiones cargados por turno"
+							},
+							10,
+							{
+								"en": "only activity",
+								"es": "solo actividad"
+							},
+							{
+								"en": "3: small loads first, big ones wait",
+								"es": "3: primero cargas pequeñas, las grandes esperan"
+							}
+						],
+						[
+							{
+								"en": "Lorries",
+								"es": "Camiones"
+							},
+							{
+								"en": "B: Minutes from gate to gate, from the gate’s clock",
+								"es": "B: Minutos de puerta a puerta, según el reloj de la entrada"
+							},
+							20,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "1: lorries wait in the street",
+								"es": "1: los camiones esperan en la calle"
+							}
+						],
+						[
+							{
+								"en": "Lorries",
+								"es": "Camiones"
+							},
+							{
+								"en": "C: Minutes since arrival by the drivers’ own clocks, 10 drivers a week",
+								"es": "C: Minutos desde la llegada según quien conduce, 10 camiones por semana"
+							},
+							45,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Lorries",
+								"es": "Camiones"
+							},
+							{
+								"en": "D: Minutes at the dock, every lorry, timed by hand",
+								"es": "D: Minutos en el muelle, cada camión, medidos a mano"
+							},
+							150,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "1: the clock is started late",
+								"es": "1: el reloj se pone en marcha tarde"
+							}
+						],
+						[
+							{
+								"en": "Goods",
+								"es": "Mercancía"
+							},
+							{
+								"en": "A: Complaints, by the day they arrive",
+								"es": "A: Quejas, por el día en que llegan"
+							},
+							15,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "1: a complaint by phone is not written down",
+								"es": "1: una queja por teléfono no se apunta"
+							}
+						],
+						[
+							{
+								"en": "Goods",
+								"es": "Mercancía"
+							},
+							{
+								"en": "B: Checklists ticked before loading",
+								"es": "B: Listas marcadas antes de cargar"
+							},
+							10,
+							{
+								"en": "only activity",
+								"es": "solo actividad"
+							},
+							{
+								"en": "3: ticked without looking",
+								"es": "3: se marcan sin mirar"
+							}
+						],
+						[
+							{
+								"en": "Goods",
+								"es": "Mercancía"
+							},
+							{
+								"en": "C: 20 pallets a week, opened by another department",
+								"es": "C: 20 palés por semana, los abre otra sección"
+							},
+							50,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Goods",
+								"es": "Mercancía"
+							},
+							{
+								"en": "D: Every pallet counted twice",
+								"es": "D: Cada palé contado dos veces"
+							},
+							240,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "People",
+								"es": "Personas"
+							},
+							{
+								"en": "A: Accidents with days off work",
+								"es": "A: Accidentes con baja"
+							},
+							5,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "2: hurt people are asked to come in and sit",
+								"es": "2: a quien se hace daño se le pide que venga y se siente"
+							}
+						],
+						[
+							{
+								"en": "People",
+								"es": "Personas"
+							},
+							{
+								"en": "B: Safety talks held",
+								"es": "B: Charlas de seguridad dadas"
+							},
+							5,
+							{
+								"en": "only activity",
+								"es": "solo actividad"
+							},
+							{
+								"en": "3: the talks get shorter and shorter",
+								"es": "3: las charlas son cada vez más cortas"
+							}
+						],
+						[
+							{
+								"en": "People",
+								"es": "Personas"
+							},
+							{
+								"en": "C: 10 forklift trips a week, watched on changing days: how many keep the rules",
+								"es": "C: 10 viajes de carretilla por semana, observados en días distintos: cuántos cumplen las normas"
+							},
+							40,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "People",
+								"es": "Personas"
+							},
+							{
+								"en": "D: Dangers reported, and how many are gone after a week",
+								"es": "D: Peligros avisados y cuántos han desaparecido en una semana"
+							},
+							25,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "1: only small ones are reported",
+								"es": "1: solo se avisa de los pequeños"
+							}
+						],
+						[
+							{
+								"en": "Freight",
+								"es": "Transporte"
+							},
+							{
+								"en": "A: Empty places per lorry, from the loading list",
+								"es": "A: Huecos vacíos por camión, de la lista de carga"
+							},
+							10,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "1: goods leave too early, to fill up",
+								"es": "1: sale mercancía antes de tiempo, para llenar"
+							}
+						],
+						[
+							{
+								"en": "Freight",
+								"es": "Transporte"
+							},
+							{
+								"en": "B: Freight cost per pallet, from the invoices",
+								"es": "B: Coste de transporte por palé, de las facturas"
+							},
+							25,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						],
+						[
+							{
+								"en": "Freight",
+								"es": "Transporte"
+							},
+							{
+								"en": "C: Pallets moved per person",
+								"es": "C: Palés movidos por persona"
+							},
+							10,
+							{
+								"en": "only activity",
+								"es": "solo actividad"
+							},
+							{
+								"en": "3: pallets are moved twice",
+								"es": "3: los palés se mueven dos veces"
+							}
+						],
+						[
+							{
+								"en": "Freight",
+								"es": "Transporte"
+							},
+							{
+								"en": "D: A photo of every lorry, judged by two people",
+								"es": "D: Una foto de cada camión, valorada por dos personas"
+							},
+							90,
+							{
+								"en": "the result",
+								"es": "el resultado"
+							},
+							{
+								"en": "0: none known",
+								"es": "0: ninguno conocido"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Suddenly 97%",
+				"es": "De repente, un 97%"
+			},
+			"brief": {
+				"en": "For five months about 72% of the lorries were out within 60 minutes. The goal is 90%. In June it is 97%. The dock team is proud and has brought cake. What do you say?",
+				"es": "Durante cinco meses, un 72% de los camiones salía en 60 minutos. El objetivo es el 90%. En junio es el 97%. El equipo del muelle está orgulloso y ha traído un pastel. ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "Since 1 June there has been a bonus for reaching the goal. On the same day a second person started at the gate.",
+					"es": "Desde el 1 de junio hay una prima por alcanzar el objetivo. El mismo día empezó una segunda persona en la entrada."
+				},
+				{
+					"en": "In June 41 lorries took 58 to 60 minutes. Before that it was 3 to 5 a month.",
+					"es": "En junio 41 camiones tardaron de 58 a 60 minutos. Antes eran de 3 a 5 al mes."
+				},
+				{
+					"en": "This pattern has a name, Goodhart’s law. It goes back to Charles Goodhart, who wrote about the control of money in the United Kingdom, for a conference in Sydney in July 1975. His point: a pattern in the statistics tends to break down as soon as you use it to steer.",
+					"es": "Este patrón tiene nombre: la ley de Goodhart. Viene de Charles Goodhart, que escribió sobre el control del dinero en el Reino Unido para una conferencia en Sídney en julio de 1975. Su idea: una regularidad de las estadísticas suele romperse en cuanto la usas para dirigir."
+				},
+				{
+					"en": "The short form that most people know is by Marilyn Strathern, 1997: “When a measure becomes a target, it ceases to be a good measure.”",
+					"es": "La forma corta que conoce casi todo el mundo es de Marilyn Strathern, 1997: cuando una medida se convierte en objetivo, deja de ser una buena medida."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Bonus and second person began on the same day. The figure alone cannot tell you which of them did it.",
+				"es": "La prima y la segunda persona empezaron el mismo día. La cifra sola no te dice cuál de las dos ha sido."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "raise",
+						"level": 0,
+						"label": {
+							"en": "“Well done, everyone. The goal was clearly too easy. From July it is 98% within 60 minutes, with the same bonus.”",
+							"es": "«Enhorabuena a todo el mundo. Está claro que el objetivo era demasiado fácil. Desde julio será el 98% en 60 minutos, con la misma prima.»"
+						},
+						"why": {
+							"en": "You raise the pressure on a figure that you no longer understand. If the clock was bent in June, it will bend further in July.",
+							"es": "Subes la presión sobre una cifra que ya no entiendes. Si en junio se dobló el reloj, en julio se doblará más."
+						}
+					},
+					{
+						"id": "blame",
+						"level": 0,
+						"label": {
+							"en": "“Nobody gets better by 25 points in one month. Who has been changing the times? I want the names by noon.”",
+							"es": "«Nadie mejora 25 puntos en un mes. ¿Quién ha estado cambiando las horas? Quiero los nombres antes de las doce.»"
+						},
+						"why": {
+							"en": "Perhaps the second person at the gate has really helped. You know of no fault yet, and from today nobody will tell you about one.",
+							"es": "Quizá la segunda persona en la entrada ha ayudado de verdad. Aún no sabes de ninguna falta, y desde hoy nadie te contará ninguna."
+						}
+					},
+					{
+						"id": "wait",
+						"level": 1,
+						"label": {
+							"en": "“A fine month. But one month proves nothing, so we say nothing for now and look at the figure again in September.”",
+							"es": "«Un buen mes. Pero un mes no demuestra nada, así que por ahora no decimos nada y volvemos a mirar la cifra en septiembre.»"
+						},
+						"why": {
+							"en": "It is true that one month is little. But three more months of the same figure will not tell you what it hides, and the bonus is being paid all along.",
+							"es": "Es verdad que un mes es poco. Pero tres meses más de la misma cifra no te dirán qué esconde, y mientras tanto se paga la prima."
+						}
+					},
+					{
+						"id": "look",
+						"level": 2,
+						"label": {
+							"en": "“Good news, if it holds. Show me at the gate how you did it. This week I compare 20 visits with the drivers’ own times.”",
+							"es": "«Buena noticia, si se confirma. Enseñadme en la entrada cómo lo habéis hecho. Esta semana comparo 20 visitas con las horas de quienes conducen.»"
+						},
+						"why": {
+							"en": "You are pleased, you ask, and you look at a second figure that the gate does not write. If it is real, everyone can learn from it. If not, change the figure and the bonus, not only the people.",
+							"es": "Te alegras, preguntas y miras una segunda cifra que no escribe la entrada. Si es real, todo el mundo puede aprender. Si no, cambia la cifra y la prima, no solo a las personas."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Lorries out within 60 minutes, about 120 a month",
+						"es": "Camiones fuera en 60 minutos, unos 120 al mes"
+					},
+					"columns": [
+						{
+							"en": "Month",
+							"es": "Mes"
+						},
+						{
+							"en": "Within 60 minutes",
+							"es": "En 60 minutos"
+						},
+						{
+							"en": "Of these, 58 to 60 minutes",
+							"es": "De ellos, de 58 a 60 minutos"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "January",
+								"es": "Enero"
+							},
+							{
+								"en": "71%",
+								"es": "71%"
+							},
+							{
+								"en": "3 lorries",
+								"es": "3 camiones"
+							}
+						],
+						[
+							{
+								"en": "February",
+								"es": "Febrero"
+							},
+							{
+								"en": "74%",
+								"es": "74%"
+							},
+							{
+								"en": "5 lorries",
+								"es": "5 camiones"
+							}
+						],
+						[
+							{
+								"en": "March",
+								"es": "Marzo"
+							},
+							{
+								"en": "70%",
+								"es": "70%"
+							},
+							{
+								"en": "4 lorries",
+								"es": "4 camiones"
+							}
+						],
+						[
+							{
+								"en": "April",
+								"es": "Abril"
+							},
+							{
+								"en": "73%",
+								"es": "73%"
+							},
+							{
+								"en": "4 lorries",
+								"es": "4 camiones"
+							}
+						],
+						[
+							{
+								"en": "May",
+								"es": "Mayo"
+							},
+							{
+								"en": "72%",
+								"es": "72%"
+							},
+							{
+								"en": "5 lorries",
+								"es": "5 camiones"
+							}
+						],
+						[
+							{
+								"en": "June",
+								"es": "Junio"
+							},
+							{
+								"en": "97%",
+								"es": "97%"
+							},
+							{
+								"en": "41 lorries",
+								"es": "41 camiones"
+							}
+						]
+					]
+				}
+			]
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the town buses",
+			"es": "Caso nuevo: los autobuses"
+		},
+		"brief": {
+			"en": "A town’s bus company shows you its board. For each figure answer the fair question from the numbers behind it, say what is behind the figure on the board, and choose the next step. Work on your own.",
+			"es": "La empresa de autobuses de una ciudad te enseña su tablero. En cada cifra, responde a la pregunta justa con los números que hay detrás, di qué hay detrás de la cifra del tablero y elige el paso siguiente. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "First check the data: doubles, units, cases that are missing. Then the rule: did it stay the same? Then the people: who pays for the good figure?",
+				"es": "Primero revisa los datos: repetidos, unidades, casos que faltan. Luego la regla: ¿ha sido siempre la misma? Luego las personas: ¿quién paga la buena cifra?"
+			},
+			{
+				"en": "A figure can also simply be right.",
+				"es": "También puede ser que una cifra sea correcta sin más."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The company has collected the numbers itself. Nobody outside has checked them.",
+			"es": "La propia empresa ha reunido los números. Nadie de fuera los ha comprobado."
+		},
+		"task": {
+			"type": "register",
+			"register": "buses"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "What the board says, and what lies behind it",
+					"es": "Lo que dice el tablero y lo que hay detrás"
+				},
+				"columns": [
+					{
+						"en": "Figure",
+						"es": "Cifra"
+					},
+					{
+						"en": "On the board",
+						"es": "En el tablero"
+					},
+					{
+						"en": "Behind it",
+						"es": "Detrás"
+					},
+					{
+						"en": "Fair question",
+						"es": "Pregunta justa"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Timetable",
+							"es": "Horario"
+						},
+						{
+							"en": "95% of the trips on time.",
+							"es": "95% de los viajes a tiempo."
+						},
+						{
+							"en": "400 trips are in the timetable. 320 ran, 304 of them on time. 80 were cancelled.",
+							"es": "Hay 400 viajes en el horario. Salieron 320, 304 de ellos a tiempo. 80 se cancelaron."
+						},
+						{
+							"en": "How many % of the timetable ran on time?",
+							"es": "¿Qué % del horario se cumplió a tiempo?"
+						}
+					],
+					[
+						{
+							"en": "Complaints",
+							"es": "Quejas"
+						},
+						{
+							"en": "48 complaints in May.",
+							"es": "48 quejas en mayo."
+						},
+						{
+							"en": "48 lines in the list. 12 people first phoned and then also wrote, about the same trip. Each stands there twice.",
+							"es": "48 líneas en la lista. 12 personas llamaron primero y luego escribieron, por el mismo viaje. Cada una aparece dos veces."
+						},
+						{
+							"en": "How many cases were there?",
+							"es": "¿Cuántos casos hubo?"
+						}
+					],
+					[
+						{
+							"en": "Washing",
+							"es": "Lavado"
+						},
+						{
+							"en": "Washing a bus takes 17 minutes.",
+							"es": "Lavar un autobús lleva 17 minutos."
+						},
+						{
+							"en": "Four buses were timed. The column says: 24, 22, 0.5 h, 20. The spreadsheet took the average.",
+							"es": "Se midieron cuatro autobuses. En la columna pone: 24, 22, 0,5 h, 20. La hoja de cálculo sacó la media."
+						},
+						{
+							"en": "How many minutes on average?",
+							"es": "¿Cuántos minutos de media?"
+						}
+					],
+					[
+						{
+							"en": "Breakdowns",
+							"es": "Averías"
+						},
+						{
+							"en": "2 breakdowns per 10,000 km. Last year it was 5.",
+							"es": "2 averías por cada 10.000 km. El año pasado eran 5."
+						},
+						{
+							"en": "90,000 km, 18 breakdowns. Since January a bus counts only if it was towed. 27 more stood still and were repaired at the roadside. Last year those counted.",
+							"es": "90.000 km, 18 averías. Desde enero un autobús solo cuenta si se lo llevó la grúa. Otros 27 se quedaron parados y se arreglaron en la calle. El año pasado esos contaban."
+						},
+						{
+							"en": "How many per 10,000 km by last year’s rule?",
+							"es": "¿Cuántas por cada 10.000 km con la regla del año pasado?"
+						}
+					],
+					[
+						{
+							"en": "Terminus",
+							"es": "Final de línea"
+						},
+						{
+							"en": "90% reach the terminus on time. In spring it was 70%.",
+							"es": "El 90% llega a tiempo al final de línea. En primavera era el 70%."
+						},
+						{
+							"en": "200 trips were watched, 180 were on time. On 60 of these 180 the driver went past people waiting at a stop.",
+							"es": "Se observaron 200 viajes, 180 llegaron a tiempo. En 60 de esos 180 se pasó de largo una parada donde esperaba gente."
+						},
+						{
+							"en": "How many % were on time and left nobody standing?",
+							"es": "¿Qué % llegó a tiempo sin dejar a nadie en la parada?"
+						}
+					],
+					[
+						{
+							"en": "Passengers",
+							"es": "Pasaje"
+						},
+						{
+							"en": "90% of the passengers are content.",
+							"es": "El 90% de los pasajeros está contento."
+						},
+						{
+							"en": "On line 1, 100 were asked and 90 are content. Line 2 has just as many passengers and was not mentioned: 100 asked, 30 content.",
+							"es": "En la línea 1 se preguntó a 100 y 90 están contentos. La línea 2 lleva a la misma gente y no se mencionó: 100 preguntados, 30 contentos."
+						},
+						{
+							"en": "How many % on both lines together?",
+							"es": "¿Qué % en las dos líneas juntas?"
+						}
+					],
+					[
+						{
+							"en": "Diesel",
+							"es": "Gasóleo"
+						},
+						{
+							"en": "36 litres of diesel per 100 km. Last year it was 40.",
+							"es": "36 litros de gasóleo por cada 100 km. El año pasado eran 40."
+						},
+						{
+							"en": "1,800 litres at the pump, 5,000 km. The same routes and the same weeks as last year, and just as punctual. The drivers have learned to brake early.",
+							"es": "1.800 litros en el surtidor, 5.000 km. Las mismas rutas y las mismas semanas que el año pasado, y con la misma puntualidad. El personal ha aprendido a frenar con antelación."
+						},
+						{
+							"en": "How many litres per 100 km?",
+							"es": "¿Cuántos litros por cada 100 km?"
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"words": {
+			"id": "words",
+			"title": {
+				"en": "Seven words, two people",
+				"es": "Siete palabras, dos personas"
+			},
+			"columns": [
+				{
+					"id": "ana",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 120,
+					"label": {
+						"en": "Ana’s figure",
+						"es": "Cifra de Ana"
+					}
+				},
+				{
+					"id": "luis",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 120,
+					"label": {
+						"en": "Luis’s figure",
+						"es": "Cifra de Luis"
+					}
+				},
+				{
+					"id": "open",
+					"kind": "choice",
+					"width": 250,
+					"label": {
+						"en": "What does the word leave open?",
+						"es": "¿Qué deja abierto la palabra?"
+					},
+					"choices": [
+						{
+							"id": "what",
+							"label": {
+								"en": "What counts",
+								"es": "Qué cuenta"
+							}
+						},
+						{
+							"id": "when",
+							"label": {
+								"en": "From when to when",
+								"es": "Desde cuándo y hasta cuándo"
+							}
+						},
+						{
+							"id": "who",
+							"label": {
+								"en": "Who counts",
+								"es": "Quién cuenta"
+							}
+						},
+						{
+							"id": "often",
+							"label": {
+								"en": "How often",
+								"es": "Cada cuánto"
+							}
+						},
+						{
+							"id": "source",
+							"label": {
+								"en": "Where the number comes from",
+								"es": "De dónde sale el número"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, it is complete",
+								"es": "Nada, está completa"
+							}
+						}
+					]
+				},
+				{
+					"id": "use",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "Whose figure answers the question?",
+						"es": "¿Qué cifra responde a la pregunta?"
+					},
+					"choices": [
+						{
+							"id": "ana",
+							"label": {
+								"en": "Ana’s",
+								"es": "La de Ana"
+							}
+						},
+						{
+							"id": "luis",
+							"label": {
+								"en": "Luis’s",
+								"es": "La de Luis"
+							}
+						},
+						{
+							"id": "both",
+							"label": {
+								"en": "Either, they mean the same",
+								"es": "Cualquiera, dicen lo mismo"
+							}
+						},
+						{
+							"id": "mean",
+							"label": {
+								"en": "The average of the two",
+								"es": "La media de las dos"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "dock",
+					"label": {
+						"en": "Dock time",
+						"es": "Tiempo en el muelle"
+					}
+				},
+				{
+					"id": "scrap",
+					"label": {
+						"en": "Bad doors",
+						"es": "Puertas malas"
+					}
+				},
+				{
+					"id": "stock",
+					"label": {
+						"en": "Stock",
+						"es": "Existencias"
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "Oven",
+						"es": "Horno"
+					}
+				},
+				{
+					"id": "tidy",
+					"label": {
+						"en": "Tidy places",
+						"es": "Puestos ordenados"
+					}
+				},
+				{
+					"id": "orders",
+					"label": {
+						"en": "Complete orders",
+						"es": "Pedidos completos"
+					}
+				},
+				{
+					"id": "visits",
+					"label": {
+						"en": "Visits",
+						"es": "Visitas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"dock.ana": {
+						"accept": [
+							110
+						],
+						"why": {
+							"en": "08:00 to 09:50.",
+							"es": "De 08:00 a 09:50."
+						}
+					},
+					"dock.luis": {
+						"accept": [
+							45
+						],
+						"why": {
+							"en": "08:50 to 09:35.",
+							"es": "De 08:50 a 09:35."
+						}
+					},
+					"dock.open": {
+						"accept": [
+							"when"
+						],
+						"why": {
+							"en": "Both measure minutes for the same lorry. Only the start and the end differ.",
+							"es": "Los dos miden minutos del mismo camión. Solo cambian el principio y el final."
+						},
+						"errors": {
+							"none": {
+								"en": "Both can defend their figure, and both have followed the word. So the word is not enough.",
+								"es": "Los dos pueden defender su cifra, y los dos han seguido la palabra. Así que la palabra no basta.",
+								"misconception": "everyone_knows"
+							}
+						}
+					},
+					"dock.use": {
+						"accept": [
+							"ana"
+						],
+						"why": {
+							"en": "The driver also waits before the dock and for the papers. Luis’s figure is right for another question: how fast do we load?",
+							"es": "También se espera antes del muelle y por los papeles. La cifra de Luis sirve para otra pregunta: ¿cómo de rápido cargamos?"
+						},
+						"errors": {
+							"mean": {
+								"en": "110 and 45 answer two different questions. Halfway between them lies the answer to none.",
+								"es": "110 y 45 responden a dos preguntas distintas. En medio no está la respuesta a ninguna.",
+								"misconception": "take_the_middle"
+							},
+							"luis": {
+								"en": "45 looks better. But the driver was here for 110 minutes.",
+								"es": "45 queda mejor. Pero el camión estuvo aquí 110 minutos.",
+								"misconception": "nice_number"
+							}
+						}
+					},
+					"scrap.ana": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "40 of 500.",
+							"es": "40 de 500."
+						}
+					},
+					"scrap.luis": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Only 10 of the 40 are paint faults: 10 of 500.",
+							"es": "Solo 10 de las 40 son fallos de pintura: 10 de 500."
+						}
+					},
+					"scrap.open": {
+						"accept": [
+							"what"
+						],
+						"why": {
+							"en": "Does a door count that arrived bent? The definition has to say so.",
+							"es": "¿Cuenta una puerta que llegó doblada? Lo tiene que decir la definición."
+						},
+						"errors": {
+							"none": {
+								"en": "Both can defend their figure, and both have followed the word. So the word is not enough.",
+								"es": "Los dos pueden defender su cifra, y los dos han seguido la palabra. Así que la palabra no basta.",
+								"misconception": "everyone_knows"
+							}
+						}
+					},
+					"scrap.use": {
+						"accept": [
+							"luis"
+						],
+						"why": {
+							"en": "The question is about the paint shop itself. The bent doors belong on the list of the department before.",
+							"es": "La pregunta es sobre la propia sección de pintura. Las dobladas van en la lista de la sección anterior."
+						},
+						"errors": {
+							"mean": {
+								"en": "8 and 2 answer two different questions. Halfway between them lies the answer to none.",
+								"es": "8 y 2 responden a dos preguntas distintas. En medio no está la respuesta a ninguna.",
+								"misconception": "take_the_middle"
+							},
+							"ana": {
+								"en": "Sterner is not always more honest. The paint shop cannot help it if a door arrives bent.",
+								"es": "Más severo no siempre es más honrado. Pintura no tiene la culpa de que una puerta llegue doblada."
+							}
+						}
+					},
+					"stock.ana": {
+						"accept": [
+							52
+						],
+						"why": {
+							"en": "The computer’s number.",
+							"es": "El número del ordenador."
+						}
+					},
+					"stock.luis": {
+						"accept": [
+							38
+						],
+						"why": {
+							"en": "4 × 9 + 2.",
+							"es": "4 × 9 + 2."
+						}
+					},
+					"stock.open": {
+						"accept": [
+							"source"
+						],
+						"why": {
+							"en": "Same thing, same moment, but one number comes from the computer and one from the shelf.",
+							"es": "Lo mismo y en el mismo momento, pero un número sale del ordenador y el otro de la estantería."
+						},
+						"errors": {
+							"none": {
+								"en": "Both can defend their figure, and both have followed the word. So the word is not enough.",
+								"es": "Los dos pueden defender su cifra, y los dos han seguido la palabra. Así que la palabra no basta.",
+								"misconception": "everyone_knows"
+							}
+						}
+					},
+					"stock.use": {
+						"accept": [
+							"luis"
+						],
+						"why": {
+							"en": "A customer cannot take home what stands only in the computer. And 14 boxes are worth a search.",
+							"es": "Un cliente no puede llevarse lo que solo está en el ordenador. Y 14 cajas merecen una búsqueda."
+						},
+						"errors": {
+							"mean": {
+								"en": "52 and 38 answer two different questions. Halfway between them lies the answer to none.",
+								"es": "52 y 38 responden a dos preguntas distintas. En medio no está la respuesta a ninguna.",
+								"misconception": "take_the_middle"
+							},
+							"ana": {
+								"en": "52 can be promised quickly. But where will the other 14 come from?",
+								"es": "52 se prometen rápido. Pero ¿de dónde saldrán las otras 14?",
+								"misconception": "nice_number"
+							}
+						}
+					},
+					"oven.ana": {
+						"accept": [
+							231
+						],
+						"why": {
+							"en": "The highest of the eight readings.",
+							"es": "La más alta de las ocho lecturas."
+						}
+					},
+					"oven.luis": {
+						"accept": [
+							209
+						],
+						"why": {
+							"en": "The higher of 204 and 209.",
+							"es": "La más alta de 204 y 209."
+						}
+					},
+					"oven.open": {
+						"accept": [
+							"often"
+						],
+						"why": {
+							"en": "Two readings miss what happens in between.",
+							"es": "Dos lecturas se pierden lo que pasa en medio."
+						},
+						"errors": {
+							"none": {
+								"en": "Both can defend their figure, and both have followed the word. So the word is not enough.",
+								"es": "Los dos pueden defender su cifra, y los dos han seguido la palabra. Así que la palabra no basta.",
+								"misconception": "everyone_knows"
+							}
+						}
+					},
+					"oven.use": {
+						"accept": [
+							"ana"
+						],
+						"why": {
+							"en": "Luis has read correctly, only the hot hour lay between his two visits. Even Ana does not know what happened between two full hours.",
+							"es": "Luis ha leído bien, pero la hora caliente cayó entre sus dos lecturas. Ni siquiera Ana sabe qué pasó entre hora y hora."
+						},
+						"errors": {
+							"mean": {
+								"en": "231 and 209 answer two different questions. Halfway between them lies the answer to none.",
+								"es": "231 y 209 responden a dos preguntas distintas. En medio no está la respuesta a ninguna.",
+								"misconception": "take_the_middle"
+							},
+							"luis": {
+								"en": "209 is reassuring. But the oven stood at 231.",
+								"es": "209 tranquiliza. Pero el horno estuvo a 231.",
+								"misconception": "nice_number"
+							}
+						}
+					},
+					"tidy.ana": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "18 of 20.",
+							"es": "18 de 20."
+						}
+					},
+					"tidy.luis": {
+						"accept": [
+							55
+						],
+						"why": {
+							"en": "11 of 20.",
+							"es": "11 de 20."
+						}
+					},
+					"tidy.open": {
+						"accept": [
+							"who"
+						],
+						"why": {
+							"en": "The list of points is the same. But we are kinder to our own desk.",
+							"es": "La lista de puntos es la misma. Pero con el puesto propio somos más amables."
+						},
+						"errors": {
+							"none": {
+								"en": "Both can defend their figure, and both have followed the word. So the word is not enough.",
+								"es": "Los dos pueden defender su cifra, y los dos han seguido la palabra. Así que la palabra no basta.",
+								"misconception": "everyone_knows"
+							},
+							"what": {
+								"en": "What counts as tidy is on the list, the same for both. Look at who ticks.",
+								"es": "Lo que cuenta como ordenado está en la lista, igual para los dos. Mira quién marca."
+							}
+						}
+					},
+					"tidy.use": {
+						"accept": [
+							"luis"
+						],
+						"why": {
+							"en": "Somebody from outside sees more. To help each other improve, ticking your own place is still useful, only not as a figure.",
+							"es": "Quien viene de fuera ve más. Para mejorar entre todos, marcar el puesto propio sigue sirviendo, pero no como cifra."
+						},
+						"errors": {
+							"mean": {
+								"en": "90 and 55 answer two different questions. Halfway between them lies the answer to none.",
+								"es": "90 y 55 responden a dos preguntas distintas. En medio no está la respuesta a ninguna.",
+								"misconception": "take_the_middle"
+							},
+							"ana": {
+								"en": "90% is pleasant. A colleague with the same list came to 55%.",
+								"es": "El 90% es agradable. Una colega con la misma lista llegó al 55%.",
+								"misconception": "nice_number"
+							}
+						}
+					},
+					"orders.ana": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "12 of 20.",
+							"es": "12 de 20."
+						}
+					},
+					"orders.luis": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "90 of 100.",
+							"es": "90 de 100."
+						}
+					},
+					"orders.open": {
+						"accept": [
+							"what"
+						],
+						"why": {
+							"en": "Is one order counted, or one line of an order?",
+							"es": "¿Se cuenta un pedido o una línea de un pedido?"
+						},
+						"errors": {
+							"none": {
+								"en": "Both can defend their figure, and both have followed the word. So the word is not enough.",
+								"es": "Los dos pueden defender su cifra, y los dos han seguido la palabra. Así que la palabra no basta.",
+								"misconception": "everyone_knows"
+							}
+						}
+					},
+					"orders.use": {
+						"accept": [
+							"ana"
+						],
+						"why": {
+							"en": "Someone who gets nine parts of ten has not got everything. The lines help you look for the cause.",
+							"es": "Quien recibe nueve piezas de diez no lo ha recibido todo. Las líneas ayudan a buscar la causa."
+						},
+						"errors": {
+							"mean": {
+								"en": "60 and 90 answer two different questions. Halfway between them lies the answer to none.",
+								"es": "60 y 90 responden a dos preguntas distintas. En medio no está la respuesta a ninguna.",
+								"misconception": "take_the_middle"
+							},
+							"luis": {
+								"en": "90% is true for lines. Yet 8 of 20 customers are still waiting for something.",
+								"es": "El 90% es cierto para las líneas. Pero 8 de 20 clientes siguen esperando algo.",
+								"misconception": "nice_number"
+							}
+						}
+					},
+					"visits.ana": {
+						"accept": [
+							29
+						],
+						"why": {
+							"en": "31 lines less 2 written twice.",
+							"es": "31 líneas menos 2 repetidas."
+						}
+					},
+					"visits.luis": {
+						"accept": [
+							31
+						],
+						"why": {
+							"en": "All 31 lines.",
+							"es": "Las 31 líneas."
+						}
+					},
+					"visits.open": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "What counts, from when to when, who, how often, from where: it is all there. A slip in counting needs a second look, not a new rule.",
+							"es": "Qué cuenta, desde cuándo y hasta cuándo, quién, cada cuánto, de dónde: está todo. Un despiste al contar pide mirar otra vez, no una regla nueva."
+						},
+						"errors": {
+							"what": {
+								"en": "The rule says it: every visit once. Luis has only missed two doubles.",
+								"es": "La regla lo dice: cada visita una vez. A Luis solo se le han pasado dos repetidas."
+							}
+						}
+					},
+					"visits.use": {
+						"accept": [
+							"ana"
+						],
+						"why": {
+							"en": "She has kept to the rule: every visit once. Luis will find the two lines when you show him.",
+							"es": "Ella ha seguido la regla: cada visita una vez. Luis encontrará las dos líneas cuando se las enseñes."
+						},
+						"errors": {
+							"mean": {
+								"en": "30 visits did not happen either. One of the two has made a slip: look for it.",
+								"es": "Tampoco hubo 30 visitas. Una de las dos personas se ha despistado: busca dónde.",
+								"misconception": "take_the_middle"
+							}
+						}
+					}
+				}
+			}
+		},
+		"gamed": {
+			"id": "gamed",
+			"title": {
+				"en": "Eight goals, all met",
+				"es": "Ocho objetivos, todos cumplidos"
+			},
+			"columns": [
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What is behind it?",
+						"es": "¿Qué hay detrás?"
+					},
+					"choices": [
+						{
+							"id": "moved",
+							"label": {
+								"en": "The count was changed, not the work",
+								"es": "Se cambió la cuenta, no el trabajo"
+							}
+						},
+						{
+							"id": "left",
+							"label": {
+								"en": "The hard cases were left lying or left out",
+								"es": "Los casos difíciles se dejaron sin hacer o fuera"
+							}
+						},
+						{
+							"id": "pushed",
+							"label": {
+								"en": "Somebody else now has the trouble",
+								"es": "Ahora el problema lo tiene otra persona"
+							}
+						},
+						{
+							"id": "luck",
+							"label": {
+								"en": "Something outside has changed",
+								"es": "Ha cambiado algo de fuera"
+							}
+						},
+						{
+							"id": "better",
+							"label": {
+								"en": "The work got better",
+								"es": "El trabajo ha mejorado"
+							}
+						}
+					]
+				},
+				{
+					"id": "watch",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "Which second figure do you put beside it?",
+						"es": "¿Qué segunda cifra pones al lado?"
+					},
+					"choices": [
+						{
+							"id": "clock",
+							"label": {
+								"en": "Arrival by the drivers’ own clocks",
+								"es": "La llegada según el reloj de quien conduce"
+							}
+						},
+						{
+							"id": "age",
+							"label": {
+								"en": "Age of the oldest open job",
+								"es": "Antigüedad del trabajo abierto más viejo"
+							}
+						},
+						{
+							"id": "box",
+							"label": {
+								"en": "Parts lying in the repair box",
+								"es": "Piezas en la caja de reparar"
+							}
+						},
+						{
+							"id": "next",
+							"label": {
+								"en": "Faults found by the next department",
+								"es": "Fallos que encuentra la sección siguiente"
+							}
+						},
+						{
+							"id": "freight",
+							"label": {
+								"en": "What express freight costs",
+								"es": "Lo que cuesta el transporte urgente"
+							}
+						},
+						{
+							"id": "queue",
+							"label": {
+								"en": "People still without an appointment",
+								"es": "Personas que siguen sin cita"
+							}
+						},
+						{
+							"id": "year",
+							"label": {
+								"en": "The same month last year",
+								"es": "El mismo mes del año pasado"
+							}
+						},
+						{
+							"id": "have",
+							"label": {
+								"en": "None, the table already confirms it",
+								"es": "Ninguna, la tabla ya lo confirma"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "The same figure, but every day",
+								"es": "La misma cifra, pero cada día"
+							}
+						},
+						{
+							"id": "raise",
+							"label": {
+								"en": "None, a higher goal is enough",
+								"es": "Ninguna, basta con subir el objetivo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "dock",
+					"label": {
+						"en": "Dock",
+						"es": "Muelle"
+					}
+				},
+				{
+					"id": "jobs",
+					"label": {
+						"en": "Repairs",
+						"es": "Reparaciones"
+					}
+				},
+				{
+					"id": "scrap",
+					"label": {
+						"en": "Scrap",
+						"es": "Chatarra"
+					}
+				},
+				{
+					"id": "check",
+					"label": {
+						"en": "Checking",
+						"es": "Revisión"
+					}
+				},
+				{
+					"id": "store",
+					"label": {
+						"en": "Stock",
+						"es": "Existencias"
+					}
+				},
+				{
+					"id": "heat",
+					"label": {
+						"en": "Gas",
+						"es": "Gas"
+					}
+				},
+				{
+					"id": "change",
+					"label": {
+						"en": "Changeover",
+						"es": "Cambio de prensa"
+					}
+				},
+				{
+					"id": "phoenix",
+					"label": {
+						"en": "Phoenix",
+						"es": "Phoenix"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"dock.how": {
+						"accept": [
+							"moved",
+							"pushed"
+						],
+						"why": {
+							"en": "The clock starts later. For the driver nothing is quicker. You can also say that the trouble now stands in the street: both are right.",
+							"es": "El reloj empieza más tarde. Para quien conduce no va nada más rápido. También puedes decir que el problema está ahora en la calle: las dos cosas valen."
+						},
+						"errors": {
+							"better": {
+								"en": "94% are out within 60 minutes of checking in. And how long after arriving?",
+								"es": "El 94% sale en 60 minutos desde que se registra. ¿Y desde que llega?",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"dock.watch": {
+						"accept": [
+							"clock"
+						],
+						"why": {
+							"en": "It starts when the driver arrives, wherever the gate has them wait.",
+							"es": "Empieza cuando llega el camión, espere donde espere."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"jobs.how": {
+						"accept": [
+							"left"
+						],
+						"why": {
+							"en": "A job that is never finished never spoils the share. So the big ones lie there.",
+							"es": "Un trabajo que no se termina nunca estropea la cifra. Por eso los grandes se quedan ahí."
+						},
+						"errors": {
+							"better": {
+								"en": "Of the finished jobs, 95% are quick. The 14 unfinished ones are not in there.",
+								"es": "De los trabajos terminados, el 95% es rápido. Los 14 sin terminar no están ahí.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"jobs.watch": {
+						"accept": [
+							"age"
+						],
+						"why": {
+							"en": "It climbs by one day every day, until somebody takes the job on.",
+							"es": "Sube un día cada día, hasta que alguien se ocupa del trabajo."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"scrap.how": {
+						"accept": [
+							"moved"
+						],
+						"why": {
+							"en": "The parts are just as bad as before. They only lie in another box, with another name.",
+							"es": "Las piezas son tan malas como antes. Solo están en otra caja, con otro nombre."
+						},
+						"errors": {
+							"better": {
+								"en": "In the bin there is less, true. How much is in the box?",
+								"es": "En la basura hay menos, es verdad. ¿Cuánto hay en la caja?",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"scrap.watch": {
+						"accept": [
+							"box"
+						],
+						"why": {
+							"en": "Count the bin and the box together, and nothing can hide in between.",
+							"es": "Cuenta juntas la basura y la caja, y entre las dos no se esconde nada."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"check.how": {
+						"accept": [
+							"pushed"
+						],
+						"why": {
+							"en": "Checking is faster because less is seen. Assembly has the work now.",
+							"es": "Se revisa más rápido porque se ve menos. El trabajo lo tiene ahora montaje."
+						},
+						"errors": {
+							"better": {
+								"en": "More parts an hour is not better if more faults get through.",
+								"es": "Más piezas por hora no es mejor si se cuelan más fallos.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"check.watch": {
+						"accept": [
+							"next"
+						],
+						"why": {
+							"en": "How many you check says how busy you are. What still gets through says how well you check.",
+							"es": "Cuántas revisas dice cuánta prisa te das. Lo que aún se cuela dice cómo de bien revisas."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"store.how": {
+						"accept": [
+							"pushed"
+						],
+						"why": {
+							"en": "The money has moved from the shelf to the haulier: $3,200 more, every month.",
+							"es": "El dinero ha pasado de la estantería al transporte: 3.200 $ más, cada mes."
+						},
+						"errors": {
+							"better": {
+								"en": "$24,000 less on the shelf. But what does it cost you every month to manage with so little?",
+								"es": "24.000 $ menos en la estantería. Pero ¿cuánto te cuesta cada mes arreglarte con tan poco?",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"store.watch": {
+						"accept": [
+							"freight"
+						],
+						"why": {
+							"en": "Stock and express freight belong side by side. One falls easily when the other rises.",
+							"es": "Las existencias y el transporte urgente van juntos. Uno baja fácilmente si el otro sube."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"heat.how": {
+						"accept": [
+							"luck"
+						],
+						"why": {
+							"en": "In February the gas heats the hall as well, in May it does not. That explains a fall without anybody doing anything.",
+							"es": "En febrero el gas también calienta la nave; en mayo no. Eso explica una bajada sin que nadie haga nada."
+						},
+						"errors": {
+							"better": {
+								"en": "What did anybody do differently? The table names nothing, only the end of the heating.",
+								"es": "¿Qué hizo alguien de otra manera? La tabla no dice nada, solo que se apagó la calefacción.",
+								"misconception": "green_is_better"
+							},
+							"moved": {
+								"en": "Nobody has touched the figure here. Not every false success is a trick.",
+								"es": "Aquí nadie ha tocado la cifra. No todo éxito falso es una trampa.",
+								"misconception": "all_is_cheating"
+							},
+							"left": {
+								"en": "Nobody has touched the figure here. Not every false success is a trick.",
+								"es": "Aquí nadie ha tocado la cifra. No todo éxito falso es una trampa.",
+								"misconception": "all_is_cheating"
+							},
+							"pushed": {
+								"en": "Nobody has touched the figure here. Not every false success is a trick.",
+								"es": "Aquí nadie ha tocado la cifra. No todo éxito falso es una trampa.",
+								"misconception": "all_is_cheating"
+							}
+						}
+					},
+					"heat.watch": {
+						"accept": [
+							"year"
+						],
+						"why": {
+							"en": "May against May: then the weather is roughly the same.",
+							"es": "Mayo contra mayo: así el tiempo es más o menos el mismo."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"change.how": {
+						"accept": [
+							"better"
+						],
+						"why": {
+							"en": "Same start, same end, 24 times, a reason you can see, and nothing else got worse.",
+							"es": "Mismo principio, mismo final, 24 veces, una razón que se ve y nada más ha empeorado."
+						},
+						"errors": {
+							"moved": {
+								"en": "A big step, but look: same clock, 24 times, and nobody else has more trouble. Mistrust without a reason costs goodwill.",
+								"es": "Un gran paso, pero fíjate: mismo reloj, 24 veces, y nadie tiene más problemas. Desconfiar sin motivo quita las ganas.",
+								"misconception": "all_is_cheating"
+							},
+							"left": {
+								"en": "A big step, but look: same clock, 24 times, and nobody else has more trouble. Mistrust without a reason costs goodwill.",
+								"es": "Un gran paso, pero fíjate: mismo reloj, 24 veces, y nadie tiene más problemas. Desconfiar sin motivo quita las ganas.",
+								"misconception": "all_is_cheating"
+							},
+							"pushed": {
+								"en": "A big step, but look: same clock, 24 times, and nobody else has more trouble. Mistrust without a reason costs goodwill.",
+								"es": "Un gran paso, pero fíjate: mismo reloj, 24 veces, y nadie tiene más problemas. Desconfiar sin motivo quita las ganas.",
+								"misconception": "all_is_cheating"
+							}
+						}
+					},
+					"change.watch": {
+						"accept": [
+							"have"
+						],
+						"why": {
+							"en": "Scrap and accidents were already looked at. Now write down how it was done.",
+							"es": "La chatarra y los accidentes ya se han mirado. Ahora apunta cómo se hizo."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							}
+						}
+					},
+					"phoenix.how": {
+						"accept": [
+							"left",
+							"moved"
+						],
+						"why": {
+							"en": "Whoever has not been given an appointment does not appear in the figure. You can also say that the count was changed, because the wait began late.",
+							"es": "A quien no se le ha dado cita no aparece en la cifra. También puedes decir que se cambió la cuenta, porque la espera empezó a contar tarde."
+						},
+						"errors": {
+							"better": {
+								"en": "12 days would be wonderful. And the 1,200?",
+								"es": "12 días sería estupendo. ¿Y las 1.200 personas?",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"phoenix.watch": {
+						"accept": [
+							"queue"
+						],
+						"why": {
+							"en": "The auditors set the two side by side: 12 days, and about 1,200 people on the list.",
+							"es": "La auditoría puso las dos juntas: 12 días, y unas 1.200 personas en la lista."
+						},
+						"errors": {
+							"raise": {
+								"en": "A higher goal makes the pressure greater. Whatever was done to reach this one will be done again.",
+								"es": "Un objetivo más alto aumenta la presión. Lo que se hizo para llegar a este se volverá a hacer.",
+								"misconception": "raise_the_goal"
+							},
+							"more": {
+								"en": "Then you see the same thing more often. What the figure hides stays hidden.",
+								"es": "Entonces ves lo mismo más veces. Lo que la cifra esconde sigue escondido."
+							},
+							"have": {
+								"en": "The goal is met, that is all the figure says. Read the last column again.",
+								"es": "El objetivo se cumple, la cifra no dice más. Vuelve a leer la última columna.",
+								"misconception": "green_is_better"
+							}
+						}
+					}
+				}
+			}
+		},
+		"board": {
+			"id": "board",
+			"title": {
+				"en": "Your set of figures",
+				"es": "Tu conjunto de cifras"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 150,
+					"label": {
+						"en": "Which figure?",
+						"es": "¿Qué cifra?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "None",
+								"es": "Ninguna"
+							}
+						},
+						{
+							"id": "a",
+							"label": {
+								"en": "A",
+								"es": "A"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "B",
+								"es": "B"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "C",
+								"es": "C"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "D",
+								"es": "D"
+							}
+						}
+					]
+				},
+				{
+					"id": "def",
+					"kind": "text",
+					"width": 400,
+					"label": {
+						"en": "Definition: what counts, from when to when, who counts, how often, from which source?",
+						"es": "Definición: ¿qué cuenta, desde cuándo y hasta cuándo, quién, cada cuánto y con qué fuente?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "time",
+					"label": {
+						"en": "Lorries: do they get through quickly?",
+						"es": "Camiones: ¿pasan rápido?"
+					}
+				},
+				{
+					"id": "right",
+					"label": {
+						"en": "Goods: do customers get what they ordered?",
+						"es": "Mercancía: ¿llega lo que se pidió?"
+					}
+				},
+				{
+					"id": "safe",
+					"label": {
+						"en": "People: is everyone safe among the forklifts?",
+						"es": "Personas: ¿todo el mundo está a salvo entre las carretillas?"
+					}
+				},
+				{
+					"id": "cost",
+					"label": {
+						"en": "Freight: do we use the lorries well?",
+						"es": "Transporte: ¿aprovechamos bien los camiones?"
+					}
+				}
+			]
+		},
+		"buses": {
+			"id": "buses",
+			"title": {
+				"en": "Seven figures of the bus company",
+				"es": "Siete cifras de la empresa de autobuses"
+			},
+			"columns": [
+				{
+					"id": "fair",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 130,
+					"label": {
+						"en": "The fair figure",
+						"es": "La cifra justa"
+					}
+				},
+				{
+					"id": "behind",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "What is behind the figure on the board?",
+						"es": "¿Qué hay detrás de la cifra del tablero?"
+					},
+					"choices": [
+						{
+							"id": "double",
+							"label": {
+								"en": "Cases counted twice",
+								"es": "Casos contados dos veces"
+							}
+						},
+						{
+							"id": "unit",
+							"label": {
+								"en": "Two units in one column",
+								"es": "Dos unidades en una columna"
+							}
+						},
+						{
+							"id": "left",
+							"label": {
+								"en": "Bad cases left out",
+								"es": "Casos malos dejados fuera"
+							}
+						},
+						{
+							"id": "moved",
+							"label": {
+								"en": "The rule for counting was changed",
+								"es": "Se cambió la regla para contar"
+							}
+						},
+						{
+							"id": "pushed",
+							"label": {
+								"en": "Somebody else pays for it",
+								"es": "Lo paga otra persona"
+							}
+						},
+						{
+							"id": "better",
+							"label": {
+								"en": "The work got better",
+								"es": "El trabajo ha mejorado"
+							}
+						}
+					]
+				},
+				{
+					"id": "step",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you do next?",
+						"es": "¿Qué haces ahora?"
+					},
+					"choices": [
+						{
+							"id": "once",
+							"label": {
+								"en": "Give every case one number",
+								"es": "Dar un solo número a cada caso"
+							}
+						},
+						{
+							"id": "unit",
+							"label": {
+								"en": "Write the unit above the column, and only that one",
+								"es": "Escribir la unidad en la cabecera, y solo esa"
+							}
+						},
+						{
+							"id": "all",
+							"label": {
+								"en": "Take all of them as the 100%",
+								"es": "Tomar el total como el 100%"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "Count both years by one rule",
+								"es": "Contar los dos años con una misma regla"
+							}
+						},
+						{
+							"id": "beside",
+							"label": {
+								"en": "Put a second figure beside it: people left standing",
+								"es": "Poner al lado otra cifra: gente que se quedó en la parada"
+							}
+						},
+						{
+							"id": "keep",
+							"label": {
+								"en": "Write down how it was done",
+								"es": "Apuntar cómo se hizo"
+							}
+						},
+						{
+							"id": "raise",
+							"label": {
+								"en": "Set a higher goal",
+								"es": "Subir el objetivo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "trips",
+					"label": {
+						"en": "Timetable",
+						"es": "Horario"
+					}
+				},
+				{
+					"id": "letters",
+					"label": {
+						"en": "Complaints",
+						"es": "Quejas"
+					}
+				},
+				{
+					"id": "wash",
+					"label": {
+						"en": "Washing",
+						"es": "Lavado"
+					}
+				},
+				{
+					"id": "faults",
+					"label": {
+						"en": "Breakdowns",
+						"es": "Averías"
+					}
+				},
+				{
+					"id": "stops",
+					"label": {
+						"en": "Terminus",
+						"es": "Final de línea"
+					}
+				},
+				{
+					"id": "happy",
+					"label": {
+						"en": "Passengers",
+						"es": "Pasaje"
+					}
+				},
+				{
+					"id": "fuel",
+					"label": {
+						"en": "Diesel",
+						"es": "Gasóleo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"trips.fair": {
+						"accept": [
+							76
+						],
+						"why": {
+							"en": "304 of 400.",
+							"es": "304 de 400."
+						},
+						"errors": {
+							"95": {
+								"en": "That is 304 of the 320 trips that ran. The question is about the timetable.",
+								"es": "Eso son 304 de los 320 viajes que salieron. La pregunta es sobre el horario.",
+								"misconception": "sheet_is_right"
+							}
+						}
+					},
+					"trips.behind": {
+						"accept": [
+							"left"
+						],
+						"why": {
+							"en": "A cancelled trip is the latest of all, and it does not appear.",
+							"es": "Un viaje cancelado es el que más tarde llega, y no aparece."
+						},
+						"errors": {
+							"better": {
+								"en": "For anyone waiting for one of the 80 cancelled buses, nothing was on time.",
+								"es": "Para quien esperaba uno de los 80 autobuses cancelados, nada llegó a tiempo.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"trips.step": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "The timetable is the promise. Measure against the promise.",
+							"es": "El horario es la promesa. Mide contra la promesa."
+						},
+						"errors": {
+							"raise": {
+								"en": "First you need a figure that you can believe.",
+								"es": "Primero necesitas una cifra creíble.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					},
+					"letters.fair": {
+						"accept": [
+							36
+						],
+						"why": {
+							"en": "48 - 12 = 36.",
+							"es": "48 - 12 = 36."
+						},
+						"errors": {
+							"48": {
+								"en": "That is the number of lines. 12 cases stand there twice.",
+								"es": "Ese es el número de líneas. 12 casos aparecen dos veces.",
+								"misconception": "sheet_is_right"
+							}
+						}
+					},
+					"letters.behind": {
+						"accept": [
+							"double"
+						],
+						"why": {
+							"en": "Two lists were put together, phone and post. Doubles arise easily there.",
+							"es": "Se juntaron dos listas, teléfono y correo. Ahí es fácil que haya repetidos."
+						}
+					},
+					"letters.step": {
+						"accept": [
+							"once"
+						],
+						"why": {
+							"en": "Then it does not matter how many times somebody gets in touch.",
+							"es": "Así da igual cuántas veces se ponga en contacto alguien."
+						},
+						"errors": {
+							"raise": {
+								"en": "First you need a figure that you can believe.",
+								"es": "Primero necesitas una cifra creíble.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					},
+					"wash.fair": {
+						"accept": [
+							24
+						],
+						"why": {
+							"en": "0.5 h are 30 minutes: (24 + 22 + 30 + 20) / 4 = 24.",
+							"es": "0,5 h son 30 minutos: (24 + 22 + 30 + 20) / 4 = 24."
+						},
+						"errors": {
+							"17": {
+								"en": "That is what the spreadsheet gets with half a minute. Who can wash a bus in half a minute?",
+								"es": "Eso da la hoja con medio minuto. ¿Quién lava un autobús en medio minuto?",
+								"misconception": "sheet_is_right"
+							}
+						}
+					},
+					"wash.behind": {
+						"accept": [
+							"unit"
+						],
+						"why": {
+							"en": "0.5 went into the sum as half a minute.",
+							"es": "0,5 entró en la suma como medio minuto."
+						}
+					},
+					"wash.step": {
+						"accept": [
+							"unit"
+						],
+						"why": {
+							"en": "Then the next person cannot go wrong either.",
+							"es": "Así tampoco se equivoca la siguiente persona."
+						},
+						"errors": {
+							"raise": {
+								"en": "First you need a figure that you can believe.",
+								"es": "Primero necesitas una cifra creíble.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					},
+					"faults.fair": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "18 + 27 = 45 on 90,000 km, or 5 per 10,000.",
+							"es": "18 + 27 = 45 en 90.000 km, es decir, 5 por cada 10.000."
+						},
+						"errors": {
+							"2": {
+								"en": "That counts only the towed buses. Last year counted the others as well.",
+								"es": "Eso solo cuenta los que se llevó la grúa. El año pasado también contaban los demás.",
+								"misconception": "sheet_is_right"
+							}
+						}
+					},
+					"faults.behind": {
+						"accept": [
+							"moved"
+						],
+						"why": {
+							"en": "By the old rule it is 5, exactly as last year. Only the word has become narrower.",
+							"es": "Con la regla antigua son 5, igual que el año pasado. Solo la palabra se ha hecho más estrecha."
+						},
+						"errors": {
+							"better": {
+								"en": "From 5 to 2, and yet just as many buses stood still.",
+								"es": "De 5 a 2, y sin embargo se quedaron parados los mismos autobuses.",
+								"misconception": "green_is_better"
+							},
+							"left": {
+								"en": "Nearly. They are left out because the rule changed in January. That is what makes the two years impossible to compare.",
+								"es": "Casi. Quedan fuera porque la regla cambió en enero. Eso es lo que impide comparar los dos años."
+							}
+						}
+					},
+					"faults.step": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "The new rule may even be sensible. But then last year has to be counted again too.",
+							"es": "La regla nueva quizá tenga sentido. Pero entonces hay que volver a contar también el año pasado."
+						},
+						"errors": {
+							"raise": {
+								"en": "First you need a figure that you can believe.",
+								"es": "Primero necesitas una cifra creíble.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					},
+					"stops.fair": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "180 - 60 = 120 of 200.",
+							"es": "180 - 60 = 120 de 200."
+						},
+						"errors": {
+							"90": {
+								"en": "Those are on time, that is true. On 60 of them somebody was left at the stop.",
+								"es": "Esos llegaron a tiempo, es verdad. En 60 de ellos alguien se quedó en la parada.",
+								"misconception": "sheet_is_right"
+							}
+						}
+					},
+					"stops.behind": {
+						"accept": [
+							"pushed"
+						],
+						"why": {
+							"en": "The bus gains the minutes that the people at the stop lose.",
+							"es": "El autobús gana los minutos que pierde la gente de la parada."
+						},
+						"errors": {
+							"better": {
+								"en": "On time at the terminus, but without the passengers.",
+								"es": "A tiempo al final de línea, pero sin los pasajeros.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"stops.step": {
+						"accept": [
+							"beside"
+						],
+						"why": {
+							"en": "Punctual and nobody left standing: only the two together describe a good trip.",
+							"es": "Puntual y sin dejar a nadie: solo las dos cosas juntas describen un buen viaje."
+						},
+						"errors": {
+							"raise": {
+								"en": "First you need a figure that you can believe.",
+								"es": "Primero necesitas una cifra creíble.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					},
+					"happy.fair": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "90 + 30 = 120 of 200.",
+							"es": "90 + 30 = 120 de 200."
+						},
+						"errors": {
+							"90": {
+								"en": "That is line 1 alone. Line 2 carries just as many people.",
+								"es": "Eso es solo la línea 1. La línea 2 lleva a la misma cantidad de gente.",
+								"misconception": "sheet_is_right"
+							}
+						}
+					},
+					"happy.behind": {
+						"accept": [
+							"left"
+						],
+						"why": {
+							"en": "They were asked, and the bad result was not mentioned.",
+							"es": "Se les preguntó, y el resultado malo no se mencionó."
+						},
+						"errors": {
+							"better": {
+								"en": "One line is good. The other was left out.",
+								"es": "Una línea va bien. La otra se ha dejado fuera.",
+								"misconception": "green_is_better"
+							}
+						}
+					},
+					"happy.step": {
+						"accept": [
+							"all"
+						],
+						"why": {
+							"en": "Both lines are the company. Show them together, and each one beside it.",
+							"es": "Las dos líneas son la empresa. Muéstralas juntas y cada una al lado."
+						},
+						"errors": {
+							"raise": {
+								"en": "First you need a figure that you can believe.",
+								"es": "Primero necesitas una cifra creíble.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					},
+					"fuel.fair": {
+						"accept": [
+							36
+						],
+						"why": {
+							"en": "1,800 / 5,000 × 100 = 36. The figure is right.",
+							"es": "1.800 / 5.000 × 100 = 36. La cifra es correcta."
+						}
+					},
+					"fuel.behind": {
+						"accept": [
+							"better"
+						],
+						"why": {
+							"en": "Same routes, same weeks, same pump, a reason, and nothing else got worse.",
+							"es": "Mismas rutas, mismas semanas, mismo surtidor, una razón, y nada más ha empeorado."
+						},
+						"errors": {
+							"moved": {
+								"en": "Look for the trick, but accept it when there is none. Here the figure holds.",
+								"es": "Busca la trampa, pero acéptalo cuando no la hay. Aquí la cifra se sostiene.",
+								"misconception": "all_is_cheating"
+							},
+							"left": {
+								"en": "Look for the trick, but accept it when there is none. Here the figure holds.",
+								"es": "Busca la trampa, pero acéptalo cuando no la hay. Aquí la cifra se sostiene.",
+								"misconception": "all_is_cheating"
+							},
+							"pushed": {
+								"en": "Look for the trick, but accept it when there is none. Here the figure holds.",
+								"es": "Busca la trampa, pero acéptalo cuando no la hay. Aquí la cifra se sostiene.",
+								"misconception": "all_is_cheating"
+							}
+						}
+					},
+					"fuel.step": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "Then it stays when new drivers come.",
+							"es": "Así se mantiene cuando llegue personal nuevo."
+						},
+						"errors": {
+							"raise": {
+								"en": "Not at once. First make sure that it stays like this.",
+								"es": "No enseguida. Primero asegúrate de que se mantiene.",
+								"misconception": "raise_the_goal"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "clean",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes the figure from the spreadsheet.",
+							"es": "Toma la cifra de la hoja de cálculo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the doubles and the usable visits, and works out the average.",
+							"es": "Encuentra las repetidas y las visitas que sirven, y calcula la media."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.visits",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.usable",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.clean",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also shows what the raw figure said, and whether the gaps change the answer.",
+							"es": "También muestra qué decía la cifra sin limpiar y si los huecos cambian la respuesta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.raw",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.visits",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.usable",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.clean",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.share",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.quick",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.phoenix",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "define",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "One word is enough as a definition.",
+							"es": "Una palabra basta como definición."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that start, thing counted and source must be fixed.",
+							"es": "Ve que hay que fijar el principio, lo que se cuenta y la fuente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.dock.open",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.scrap.open",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.stock.open",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.dock.use",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Works out both figures every time, and picks the one that answers the question.",
+							"es": "Calcula siempre las dos cifras y elige la que responde a la pregunta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "game",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A goal that is met counts as better work.",
+							"es": "Un objetivo cumplido pasa por trabajo mejor."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Recognises the changed clock, the cases left lying and the trouble passed on.",
+							"es": "Reconoce el reloj cambiado, los casos sin hacer y el problema que pasa a otra persona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.dock.how",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.jobs.how",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.check.how",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.change.how",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all eight, and names the right second figure.",
+							"es": "Valora bien los ocho y nombra la segunda cifra adecuada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "set",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The set counts activity, or leaves out goods or people.",
+							"es": "El conjunto cuenta actividad o deja fuera la mercancía o a las personas."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Shows results, for goods and people too.",
+							"es": "Muestra resultados, también de la mercancía y las personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.result",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.must",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also keeps effort and shortcuts small, and every figure has a definition.",
+							"es": "Además mantiene pequeños el esfuerzo y los atajos, y cada cifra tiene su definición."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.result",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.must",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.time",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cuts",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.def",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sudden",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Raises the goal, or looks for somebody to blame.",
+							"es": "Sube el objetivo o busca culpables."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Does not trust one single month.",
+							"es": "No se fía de un solo mes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Asks, goes to look, and checks with a second figure.",
+							"es": "Pregunta, va a mirar y comprueba con una segunda cifra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "clean",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.trips.fair",
+								"eq": true
+							},
+							{
+								"metric": "ok.letters.fair",
+								"eq": true
+							},
+							{
+								"metric": "ok.wash.fair",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "define",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.faults.fair",
+								"eq": true
+							},
+							{
+								"metric": "ok.faults.behind",
+								"eq": true
+							},
+							{
+								"metric": "ok.faults.step",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "game",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.trips.behind",
+								"eq": true
+							},
+							{
+								"metric": "ok.stops.behind",
+								"eq": true
+							},
+							{
+								"metric": "ok.stops.step",
+								"eq": true
+							},
+							{
+								"metric": "ok.fuel.behind",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "sheet_is_right",
+			"title": {
+				"en": "The computer worked it out, so it is right",
+				"es": "Lo ha calculado el ordenador, así que está bien"
+			},
+			"explain": {
+				"en": "A spreadsheet adds up whatever stands there: doubles, hours among minutes, empty cells. Look at the lines before you look at the sum.",
+				"es": "Una hoja de cálculo suma lo que haya: repetidos, horas entre minutos, celdas vacías. Mira las líneas antes que la suma."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sheet_is_right",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "blank_is_zero",
+			"title": {
+				"en": "Nothing written there, so it was zero",
+				"es": "No pone nada, así que fue cero"
+			},
+			"explain": {
+				"en": "Empty means: we do not know. Leave it out of the average, say how many are missing, and try out what they could change.",
+				"es": "Vacío quiere decir: no lo sabemos. Déjalo fuera de la media, di cuántos faltan y prueba qué podrían cambiar."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.blank_is_zero",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "odd_goes_out",
+			"title": {
+				"en": "It looks odd, so it goes out",
+				"es": "Parece raro, así que fuera"
+			},
+			"explain": {
+				"en": "Odd is not impossible. A lorry may come twice, and a night shift goes past midnight. Take out only what cannot be true.",
+				"es": "Raro no es imposible. Un camión puede venir dos veces, y un turno de noche pasa de medianoche. Quita solo lo que no puede ser verdad."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.odd_goes_out",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "everyone_knows",
+			"title": {
+				"en": "Everyone knows what the word means",
+				"es": "Todo el mundo sabe qué significa la palabra"
+			},
+			"explain": {
+				"en": "Everyone knows something else. Have two people count the same ten cases, and you will see.",
+				"es": "Cada persona sabe una cosa distinta. Pide a dos personas que cuenten los mismos diez casos y lo verás."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.everyone_knows",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "nice_number",
+			"title": {
+				"en": "Both are right, so we take the nicer one",
+				"es": "Las dos valen, así que usamos la más bonita"
+			},
+			"explain": {
+				"en": "Both can be right, but not for the same question. First the question, then the figure.",
+				"es": "Las dos pueden ser correctas, pero no para la misma pregunta. Primero la pregunta, luego la cifra."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.nice_number",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "take_the_middle",
+			"title": {
+				"en": "We meet in the middle",
+				"es": "Quedamos en un punto medio"
+			},
+			"explain": {
+				"en": "Between two different things there is no middle. Agree on a definition, not on a number.",
+				"es": "Entre dos cosas distintas no hay punto medio. Poneos de acuerdo en una definición, no en un número."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.take_the_middle",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "green_is_better",
+			"title": {
+				"en": "The goal is met, so the work got better",
+				"es": "El objetivo se cumple, así que el trabajo ha mejorado"
+			},
+			"explain": {
+				"en": "The figure has moved. Ask how, and look at a figure that the same people do not write.",
+				"es": "La cifra se ha movido. Pregunta cómo, y mira otra cifra que no escriban las mismas personas."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.green_is_better",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "all_is_cheating",
+			"title": {
+				"en": "Too good to be true, so somebody has cheated",
+				"es": "Demasiado bueno para ser verdad: alguien ha hecho trampa"
+			},
+			"explain": {
+				"en": "It can also be the weather, or good work. First look, then judge. Whoever is accused without a reason will report nothing any more.",
+				"es": "También puede ser el tiempo o un buen trabajo. Primero mira, luego juzga. A quien se acusa sin motivo ya no te contará nada."
+			},
+			"exposed_by": [
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_is_cheating",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "blame"
+					}
+				]
+			}
+		},
+		{
+			"id": "raise_the_goal",
+			"title": {
+				"en": "Goal met? Then set it higher",
+				"es": "¿Objetivo cumplido? Pues más alto"
+			},
+			"explain": {
+				"en": "As long as you do not know how it was met, you only raise the pressure to do the same again.",
+				"es": "Mientras no sepas cómo se cumplió, solo aumentas la presión para volver a hacer lo mismo."
+			},
+			"exposed_by": [
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.raise_the_goal",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "raise"
+					}
+				]
+			}
+		},
+		{
+			"id": "busy_is_good",
+			"title": {
+				"en": "Lots is being done, so it is going well",
+				"es": "Se hace mucho, así que va bien"
+			},
+			"explain": {
+				"en": "Talks, ticks and trips are effort. Ask what the customer or your people notice of it.",
+				"es": "Charlas, marcas y viajes son esfuerzo. Pregunta qué notan los clientes o tu gente."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.time.do",
+						"eq": "a"
+					},
+					{
+						"metric": "pick.right.do",
+						"eq": "b"
+					},
+					{
+						"metric": "pick.safe.do",
+						"eq": "b"
+					},
+					{
+						"metric": "pick.cost.do",
+						"eq": "c"
+					}
+				]
+			}
+		},
+		{
+			"id": "count_everything",
+			"title": {
+				"en": "The more exactly we count, the better",
+				"es": "Cuanto más exacto contemos, mejor"
+			},
+			"explain": {
+				"en": "Counting costs working time. A well-chosen sample often tells you enough for the decision.",
+				"es": "Contar cuesta tiempo de trabajo. Una muestra bien elegida a menudo dice bastante para decidir."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.time.do",
+						"eq": "d"
+					},
+					{
+						"metric": "pick.right.do",
+						"eq": "d"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: everyone counts the “windows” in the room, without asking. Write down all the answers. Why do they differ?",
+					"es": "Para empezar: cada persona cuenta las «ventanas» de la sala, sin preguntar. Apuntad todas las respuestas. ¿Por qué son distintas?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 alone. Mark the doubles, gaps, units and impossible times in the table first, then calculate.",
+					"es": "Caso 1 por separado. Primero marcad en la tabla repetidos, huecos, unidades y horas imposibles; después calculad."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs: one is Ana, one is Luis. Each defends their own figure first.",
+					"es": "Caso 2 en parejas: una persona es Ana y otra Luis. Primero cada una defiende su cifra."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in groups. For each goal ask: who would notice it first?",
+					"es": "Caso 3 en grupos. En cada objetivo preguntad: ¿quién lo notaría antes?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then swap definitions: the other person tries to look good without working better.",
+					"es": "Caso 4 por separado. Después cambiad las definiciones: la otra persona intenta quedar bien sin trabajar mejor."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5 as a role play, with the proud team and the cake.",
+					"es": "Caso 5 como juego de roles, con el equipo orgulloso y el pastel."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: count the windows again, this time with a definition of one sentence.",
+					"es": "Cierre: volved a contar las ventanas, esta vez con una definición de una frase."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Which figure at your own workplace could you improve by tomorrow without working any better? Who would notice?",
+				"es": "¿Qué cifra de tu trabajo podrías mejorar de aquí a mañana sin trabajar mejor? ¿Quién lo notaría?"
+			},
+			{
+				"en": "In Phoenix the management knew that there were unofficial waiting lists. What has to be true in a department so that somebody says it aloud?",
+				"es": "En Phoenix la dirección sabía que había listas de espera no oficiales. ¿Qué tiene que pasar en una sección para que alguien lo diga en voz alta?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Operations management; performance measurement; business statistics; public administration; quality management",
+				"es": "Dirección de operaciones; medición del rendimiento; estadística empresarial; administración pública; gestión de la calidad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Veterans Affairs Office of Inspector General, 'Review of Alleged Patient Deaths, Patient Wait Times, and Scheduling Practices at the Phoenix VA Health Care System', report 14-02603-267, 26 August 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Royal Statistical Society Working Party on Performance Monitoring in the Public Services (Bird, S. M. and others), 'Performance indicators: good, bad, and ugly', Journal of the Royal Statistical Society Series A 168(1), 2005, pp. 1-27, copy at the University of Bristol",
+				"status": "confirmed"
+			},
+			{
+				"cite": "HM Treasury, Cabinet Office, National Audit Office, Audit Commission and Office for National Statistics, 'Choosing the Right FABRIC: A Framework for Performance Information', 2001",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Government Data Quality Hub, 'Meet the data quality dimensions', 24 June 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Strathern, M. (University of Cambridge), '\"Improving ratings\": audit in the British University system', European Review 5(3), 1997, pp. 305-321",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Steele, G. R. (Lancaster University), 'What is Goodhart's Law?', May 1999",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Reserve Bank of Australia, 'A Select Bibliography of Published Research 1969-1990: Conference Volumes', Research Discussion Paper 9013, 1990",
+				"status": "confirmed"
+			}
+		]
+	}
+}

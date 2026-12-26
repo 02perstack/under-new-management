@@ -32000,5 +32000,149 @@
     ],
     "dependencies": [],
     "next_action": "A specialist in occupational health, one in employment law and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5875",
+    "description": "LE6 A3 problem solving is a draft method module: today's figure and the gap from raw orders, the first box of a page that does not follow, countermeasures compared on effect, cost and risk, whether a plan was done or also helped, and coaching the writer with a question.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le6-a3-problem-solving.json"
+    ],
+    "tests": [
+      "tests/improvement_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who coaches problem solving at work and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5876",
+    "description": "LE8 DMAIC is a draft method module: sorting a team's notes into the five steps, checking the count before trusting it, faults per million and the sigma level with and without the customary 1.5, like compared with like, a trial judged against ordinary variation, and a control plan.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le8-dmaic.json"
+    ],
+    "tests": [
+      "tests/improvement_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer with statistics and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5877",
+    "description": "DA14 data quality and KPI design is a draft method module: a green figure that turns red once the log is clean, one word worked out under two definitions, how eight goals were really met and which second figure shows it, and a small set of figures judged on result, collecting time and shortcuts.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da14-kpi-design.json"
+    ],
+    "tests": [
+      "tests/data_and_culture_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who designs figures for an operation and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5878",
+    "description": "SA13 safety culture and just culture is a draft method module: reports per hour worked against a poster's claim, eight events judged by the same questions and not by the damage, falling and rising reports read with other witnesses, a half-year plan for more reports, and the first words after a mistake.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa13-just-culture.json"
+    ],
+    "tests": [
+      "tests/data_and_culture_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety specialist, one in employment law and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5879",
+    "description": "QU4 process FMEA is a draft method module: failure, effect, cause and control told apart, three scores from counts and tested checks, what the product of the scores hides, a plan within a budget that stops grave failures at the cause, and new scores only with proof.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu4-process-fmea.json"
+    ],
+    "tests": [
+      "tests/risk_and_flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5880",
+    "description": "LE25 Little's law and queueing is a draft method module: the law checked against a log and used in three directions, cards on which it does not hold, waits by busy share and shared queue, a plan for a promised lead time, and an answer to a manager who wants everybody busy.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/le25-littles-law.json"
+    ],
+    "tests": [
+      "tests/risk_and_flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A person who plans production or operations research and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5881",
+    "description": "DA16 root cause with data is a draft method module: is and is-not lines that are worth comparing, rates instead of counts, a total that turns round when it is split, seven suspects against three facts, tests that can clear a suspect, and an outbreak traced to one dish.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/da16-is-is-not.json"
+    ],
+    "tests": [
+      "tests/risk_and_flow_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer with statistics, one in public health for the follow-up case, and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5882",
+    "description": "#62: with the largest text the rows of machine buttons in Build do not cover each other, the field guide's words are as large as its buttons, and the Products window stays on the screen in Spanish",
+    "acceptance": "floor_readability_tests.gd: at 960x600 with the largest text, Build opened for the first time on a stopped shift shows its machine buttons, and none intersects another; every label of the open field guide is at least as large as its buttons; the open Products window lies inside the view in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_hud.gd",
+      "game/ui/field_guide.gd",
+      "game/ui/glossary.gd"
+    ],
+    "tests": [
+      "tests/floor_readability_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
   }
 ]

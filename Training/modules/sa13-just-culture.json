@@ -1,0 +1,4544 @@
+{
+	"id": "sa13-just-culture",
+	"kind": "method_module",
+	"method_id": "SA13",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Safety Culture and Just Culture (SA13)",
+		"es": "Cultura de seguridad y cultura justa (SA13)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages, and reading a table. It helps to know the lessons on learning from error (SA4) and on root causes (MA15), but you do not need them.",
+		"es": "Porcentajes y leer una tabla. Ayuda conocer las lecciones sobre aprender del error (SA4) y sobre causa raíz (MA15), pero no hace falta."
+	},
+	"outcomes": [
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Work out a rate of reports per hours worked, and tell less danger from less trust.",
+				"es": "Calcular una tasa de avisos por horas trabajadas y distinguir menos peligro de menos confianza."
+			}
+		},
+		{
+			"id": "sort",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Tell a slip, a risky habit and a reckless act apart by the same questions for everybody, not by the damage.",
+				"es": "Distinguir un desliz, un hábito arriesgado y una temeridad con las mismas preguntas para todo el mundo, no por el daño."
+			}
+		},
+		{
+			"id": "work",
+			"bloom": "analyse",
+			"text": {
+				"en": "Choose what has to change in the work, whatever follows for the person.",
+				"es": "Elegir qué tiene que cambiar en el trabajo, pase lo que pase con la persona."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Put together a leader’s plan that brings in more reports and answers them.",
+				"es": "Reunir un plan de dirección que traiga más avisos y les dé respuesta."
+			}
+		},
+		{
+			"id": "talk",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Choose the first words after a mistake so that people are safe and go on talking.",
+				"es": "Elegir las primeras palabras tras un error para que haya seguridad y la gente siga hablando."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Lund University School of Aviation, Dekker, S. W. A., 'Just culture: who gets to draw the line?', Cognition, Technology & Work, 2008",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://maritimesafetyinnovationlab.org/wp-content/uploads/2026/06/Dekker-Just-culture-who-gets-to-draw.pdf",
+			"jurisdiction": "Sweden",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "VU University Medical Centre Amsterdam, van Baarle, E., Widdershoven, G. and Molewijk, B., 'Just culture as dialogical learning', Journal of Medical Ethics, 2025",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://pure.amsterdamumc.nl/ws/files/155364392/Just-culture-as-dialogical-learning.pdf",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Toledo Medical Center, policy 3364-100-50-48, 'Just Culture', with decision tree, May 2025",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.utoledo.edu/policies/utmc/administrative/pdfs/3364-100-50-48.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Duke University (record with abstract), Lipscomb, H. J. and others, 'Safety, incentives, and the reporting of work-related injuries among union carpenters', American Journal of Industrial Medicine, 2013",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://scholars.duke.edu/publication/747852",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Cornell University (in its repository), Leroy, H. and others, 'Behavioral Integrity for Safety, Priority of Safety, Psychological Safety, and Patient Safety: A Team-Level Study', manuscript, 2012",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://ecommons.cornell.edu/server/api/core/bitstreams/450502b3-8702-45ea-bec3-e5ff27ae067e/content",
+			"jurisdiction": "Belgium",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Massachusetts Institute of Technology, Barnett, A., 'World Aviation Safety Data', slides, NEXTOR symposium, 14 November 1997",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://nextor.umd.edu/files/2019/03/1997_NRS_Barnett_safety-data-1t6zljh.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NHS England, 'Being fair tool: Supporting staff following a patient safety incident', 2025",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.england.nhs.uk/wp-content/uploads/2025/05/prn01822-i-being-fair-tool.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Department of Veterans Affairs, National Center for Patient Safety, 'Just Culture Decision Support Tool', revised May 2021",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://patientsafety.va.gov/PATIENTSAFETY/docs/Just-Culture-Decision-Support-Tool-2022.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Denmark, 'Implementation of a mandatory, confidential and non-punitive reporting system for civil aviation in Denmark', paper for the Eleventh Air Navigation Conference of ICAO, 2003",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.icao.int/sites/default/files/Meetings/AMC/MA/Eleventh%20Air%20Navigation%20Conference%20%28ANConf11%29/anconf11_ip010_en.pdf",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "“Would others have done the same?” is called the substitution test. NHS England asks it first, and a yes leads back to the work. The tree of the University of Toledo asks first about intention and rules, and about a colleague only afterwards. The US veterans’ hospitals ask it even after a reckless act, and then leaders share the responsibility. None of the sources used here has measured how evenly managers apply it. This lesson uses it as one of four questions. A yes says something about the work. It does not say that the act was safe.",
+			"es": "«¿Habrían hecho otros lo mismo?» se llama prueba de sustitución. NHS England la hace primero, y un sí lleva de vuelta al trabajo. El árbol de la Universidad de Toledo pregunta antes por la intención y las reglas, y solo después por un colega. Los hospitales de veteranos de EE. UU. la hacen incluso tras una temeridad, y entonces los mandos comparten la responsabilidad. Ninguna de las fuentes usadas aquí ha medido si todos los mandos la aplican igual. Esta lección la usa como una de cuatro preguntas. Un sí dice algo sobre el trabajo. No dice que el acto fuera seguro."
+		},
+		{
+			"en": "Are there slips, risky habits and reckless acts at all? The veterans’ hospitals and Toledo sort by such groups. Dekker objects: guilt is not a property of the act but a judgement made afterwards. For him the question is who gets to draw the line. This lesson keeps the groups, because they help in choosing the next step, and lets more than one person decide.",
+			"es": "¿Existen de verdad los deslices, los hábitos arriesgados y las temeridades? Los hospitales de veteranos y Toledo clasifican en grupos así. Dekker objeta: la culpa no es una propiedad del acto, sino un juicio posterior. Para él, la cuestión es quién traza la línea. Esta lección mantiene los grupos porque ayudan a elegir el paso siguiente, y deja que decida más de una persona."
+		},
+		{
+			"en": "Punish or repair? The authors from Amsterdam ask first who was harmed and what they need, and see punishment as a reason for silence. They also write that it cannot always be avoided, and that there is little research on combining the two. NHS England opens its tool with the same questions, but keeps discipline as a last step.",
+			"es": "¿Castigar o reparar? El equipo de Ámsterdam pregunta primero quién sufrió el daño y qué necesita, y ve en el castigo una razón para callar. También escribe que no siempre se puede evitar y que hay poca investigación sobre cómo combinar ambas cosas. NHS England abre su herramienta con las mismas preguntas, pero mantiene la sanción como último paso."
+		},
+		{
+			"en": "Do bonuses for “zero accidents” silence people? In the survey of 1,020 apprentice carpenters, punishment after an injury went along with 50% less reporting, but rewards showed hardly any link. Many were afraid all the same. This lesson advises against such bonuses for another reason: they pay for a silent month just as for a safe one. In case 4 dropping the bonus alone therefore brings only a little.",
+			"es": "¿Hacen callar los premios por «cero accidentes»? En la encuesta a 1.020 aprendices de carpintería, el castigo tras una lesión iba unido a un 50% menos de avisos, pero los premios casi no mostraban relación. Aun así, mucha gente tenía miedo. Esta lección desaconseja esos premios por otra razón: pagan igual un mes callado que uno seguro. Por eso, en el caso 4, quitar solo el premio aporta poco."
+		},
+		{
+			"en": "Are more reports always better? In 54 nursing teams in Belgium more was reported where people felt safe to speak, and less where safety came first in daily work. Both can be true at once. So a number of reports alone proves nothing.",
+			"es": "¿Más avisos es siempre mejor? En 54 equipos de enfermería de Bélgica se avisaba más donde la gente se sentía segura para hablar, y menos donde la seguridad iba primero en el trabajo diario. Las dos cosas pueden ser verdad a la vez. Por eso, el número de avisos por sí solo no demuestra nada."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Rates of reports, a second and a third witness, four questions about an act, a step for the person and one for the work, a plan for more reports, and the first minute after a mistake.",
+				"es": "Tasas de avisos, una segunda y una tercera señal, cuatro preguntas sobre un acto, un paso para la persona y otro para el trabajo, un plan para recibir más avisos y el primer minuto tras un error."
+			},
+			{
+				"en": "All figures and names are the lesson’s own, except where a case says “real”. The four questions are this lesson’s own short version of the tools of NHS England, the veterans’ hospitals and Toledo. The limits of 10 points and 5,000 hours are its own too.",
+				"es": "Todas las cifras y los nombres son de la lección, salvo donde un caso dice «real». Las cuatro preguntas son una versión corta, propia de esta lección, de las herramientas de NHS England, los hospitales de veteranos y Toledo. Los límites de 10 puntos y 5.000 horas también son propios."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Employment law, works agreements, criminal law and data protection. They differ from country to country. Before any penalty, and before you promise confidentiality, ask somebody who knows them.",
+				"es": "La ley laboral, los acuerdos con el personal, el derecho penal y la protección de datos. Cambian de un país a otro. Antes de cualquier sanción, y antes de prometer confidencialidad, pregunta a alguien que los conozca."
+			},
+			{
+				"en": "Malice, alcohol and drugs, and illness: the tools of NHS England, the veterans’ hospitals and Toledo have separate paths for them. How to find a cause (MA15), and human performance (SA4).",
+				"es": "La mala intención, el alcohol y las drogas, y la enfermedad: las herramientas de NHS England, los hospitales de veteranos y Toledo tienen caminos aparte. Cómo encontrar una causa (MA15) y el desempeño humano (SA4)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Here one fact decides in each event. Real events often have several, and people disagree about them. The effects of the options in the plan simply add up, and trust grows more slowly than in half a year.",
+				"es": "Aquí decide un solo hecho en cada suceso. Los sucesos reales suelen tener varios, y hay opiniones distintas sobre ellos. En el plan, los efectos de las opciones simplemente se suman, y la confianza tarda más de medio año en crecer."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The poster at the gate",
+				"es": "El cartel de la entrada"
+			},
+			"brief": {
+				"en": "“62.5% fewer reports: we are getting safer!” says the poster at the gate. The managing director wants to show the figure to the owners tomorrow. Since January two people have had a warning letter after they reported a mistake of their own. Work out what the figures really say.",
+				"es": "«62,5% menos avisos: ¡cada vez más seguros!», dice el cartel de la entrada. La gerencia quiere enseñar la cifra mañana a los propietarios. Desde enero, dos personas han recibido una carta de advertencia después de avisar de un error propio. Calcula qué dicen de verdad las cifras."
+			},
+			"sheet": [
+				{
+					"en": "A rate = number / hours worked x 10,000. Other companies use 200,000 or a million hours. Never compare two rates with different bases.",
+					"es": "Una tasa = número / horas trabajadas x 10.000. Otras empresas usan 200.000 o un millón de horas. No compares nunca dos tasas con bases distintas."
+				},
+				{
+					"en": "The first-aid book is a second witness. People go there even if they do not write a report.",
+					"es": "El libro del botiquín es una segunda señal. La gente va allí aunque no escriba un aviso."
+				},
+				{
+					"en": "A report is a gift: you learn of a danger before it hurts somebody badly.",
+					"es": "Un aviso es un regalo: conoces un peligro antes de que haga mucho daño a alguien."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "One plant and two years are not many. That the letters are the reason is likely, but not proven.",
+				"es": "Una planta y dos años no son mucho. Es probable que la causa sean las cartas, pero no está demostrado."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "before",
+						"label": {
+							"en": "How many reports were there last year for every 10,000 hours worked?",
+							"es": "¿Cuántos avisos hubo el año pasado por cada 10.000 horas trabajadas?"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "96 / 160,000 x 10,000 = 6. Only a rate makes two years with different hours comparable.",
+							"es": "96 / 160.000 x 10.000 = 6. Solo una tasa permite comparar dos años con horas distintas."
+						},
+						"errors": [
+							{
+								"near": 0.6,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is for every 1,000 hours.",
+									"es": "Eso es por cada 1.000 horas."
+								}
+							},
+							{
+								"near": 96,
+								"tolerance": 0.1,
+								"misconception": "raw_counts",
+								"why": {
+									"en": "That is the count. Divide it by the hours first.",
+									"es": "Ese es el recuento. Divídelo primero por las horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "now",
+						"label": {
+							"en": "And this year?",
+							"es": "¿Y este año?"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "36 / 120,000 x 10,000 = 3.",
+							"es": "36 / 120.000 x 10.000 = 3."
+						},
+						"errors": [
+							{
+								"near": 2.25,
+								"tolerance": 0.01,
+								"why": {
+									"en": "You divided by the hours of last year. This year there were 120,000.",
+									"es": "Has dividido por las horas del año pasado. Este año fueron 120.000."
+								}
+							},
+							{
+								"near": 36,
+								"tolerance": 0.1,
+								"misconception": "raw_counts",
+								"why": {
+									"en": "That is the count. Divide it by the hours first.",
+									"es": "Ese es el recuento. Divídelo primero por las horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "drop",
+						"label": {
+							"en": "By how many percent did the rate of reports fall?",
+							"es": "¿Cuánto bajó la tasa de avisos, en %?"
+						},
+						"expect": {
+							"value": 50
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "From 6 to 3 is half. The poster says 62.5%, because it leaves out that fewer hours were worked.",
+							"es": "De 6 a 3 es la mitad. El cartel dice 62,5% porque no cuenta que se trabajaron menos horas."
+						},
+						"errors": [
+							{
+								"near": 62.5,
+								"tolerance": 0.1,
+								"misconception": "raw_counts",
+								"why": {
+									"en": "From 96 to 36, that is the poster’s figure. But a quarter fewer hours were worked as well.",
+									"es": "De 96 a 36: esa es la cifra del cartel. Pero también se trabajó una cuarta parte menos de horas."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the difference between the rates. How much of 6 is it?",
+									"es": "Esa es la diferencia entre las tasas. ¿Qué parte de 6 es?"
+								}
+							}
+						]
+					},
+					{
+						"id": "injury",
+						"label": {
+							"en": "How many accidents with an injury were there this year for every 10,000 hours?",
+							"es": "¿Cuántos accidentes con lesión hubo este año por cada 10.000 horas?"
+						},
+						"expect": {
+							"value": 0.5
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "6 / 120,000 x 10,000 = 0.5. Last year it was 8 / 160,000 x 10,000 = 0.5 too. For one hour of work the danger has stayed the same.",
+							"es": "6 / 120.000 x 10.000 = 0,5. El año pasado fue 8 / 160.000 x 10.000 = 0,5 también. Por cada hora de trabajo, el peligro es el mismo."
+						},
+						"errors": [
+							{
+								"near": 6,
+								"tolerance": 0.1,
+								"misconception": "raw_counts",
+								"why": {
+									"en": "That is the count, two fewer than last year. But for each hour nothing has improved.",
+									"es": "Ese es el recuento, dos menos que el año pasado. Pero por cada hora no ha mejorado nada."
+								}
+							}
+						]
+					},
+					{
+						"id": "told",
+						"label": {
+							"en": "What share of this year’s first-aid visits was also reported, in %?",
+							"es": "¿Qué parte de las visitas al botiquín de este año llegó también como aviso, en %?"
+						},
+						"expect": {
+							"value": 35
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "14 of 40 are 35%. Last year it was 40 of 50, or 80%. The visits for each hour have hardly changed (3.1 and 3.3), but people talk about them less.",
+							"es": "14 de 40 son el 35%. El año pasado fueron 40 de 50, el 80%. Las visitas por hora casi no han cambiado (3,1 y 3,3), pero la gente lo cuenta menos."
+						},
+						"errors": [
+							{
+								"near": 65,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the share you never heard about.",
+									"es": "Esa es la parte de la que nunca supiste nada."
+								}
+							}
+						]
+					},
+					{
+						"id": "silent",
+						"label": {
+							"en": "Suppose 80% of the 40 visits had been reported, as last year. How many more reports would that be than the 14 you got?",
+							"es": "Supón que, como el año pasado, se hubiera avisado del 80% de las 40 visitas. ¿Cuántos avisos más serían que los 14 que recibiste?"
+						},
+						"expect": {
+							"value": 18
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "80% of 40 are 32, and 32 - 14 = 18. Eighteen times somebody was hurt a little, and you had no chance to put anything right.",
+							"es": "El 80% de 40 son 32, y 32 - 14 = 18. Dieciocho veces alguien se hizo un poco de daño y tú no pudiste arreglar nada."
+						},
+						"errors": [
+							{
+								"near": 32,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is how many it would be in all. You did get 14 of them.",
+									"es": "Esos serían en total. 14 sí los recibiste."
+								}
+							},
+							{
+								"near": 26,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is every visit you did not hear about. Last year it was not 100% either.",
+									"es": "Esas son todas las visitas de las que no supiste. El año pasado tampoco fue el 100%."
+								}
+							}
+						]
+					},
+					{
+						"id": "carp",
+						"label": {
+							"en": "From a real survey: 592 of 1,020 apprentice carpenters said their building site had a reward for safety or some bad consequence after an injury. What share is that, in %?",
+							"es": "De una encuesta real: 592 de 1.020 aprendices de carpintería dijeron que en su obra había un premio por seguridad o alguna mala consecuencia tras una lesión. ¿Qué parte es, en %?"
+						},
+						"expect": {
+							"value": 58
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "592 / 1,020 = 58%. Where people were disciplined after an injury, reporting was 50% less common. For the rewards the survey found little sign of an effect. It shows a link, not a proof.",
+							"es": "592 / 1.020 = 58%. Donde se sancionaba tras una lesión, avisar era un 50% menos frecuente. En los premios, la encuesta apenas encontró efecto. Muestra una relación, no una prueba."
+						},
+						"errors": [
+							{
+								"near": 42,
+								"tolerance": 0.6,
+								"why": {
+									"en": "That is the share without either.",
+									"es": "Esa es la parte sin una cosa ni la otra."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Your plant, two years",
+						"es": "Tu planta, dos años"
+					},
+					"columns": [
+						{
+							"en": "What was counted",
+							"es": "Qué se contó"
+						},
+						{
+							"en": "Last year",
+							"es": "Año pasado"
+						},
+						{
+							"en": "This year",
+							"es": "Este año"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Hours worked",
+								"es": "Horas trabajadas"
+							},
+							{
+								"en": "160,000",
+								"es": "160.000"
+							},
+							{
+								"en": "120,000",
+								"es": "120.000"
+							}
+						],
+						[
+							{
+								"en": "Reports of dangers, near misses and injuries",
+								"es": "Avisos de peligros, casi accidentes y lesiones"
+							},
+							{
+								"en": "96",
+								"es": "96"
+							},
+							{
+								"en": "36",
+								"es": "36"
+							}
+						],
+						[
+							{
+								"en": "Accidents with an injury",
+								"es": "Accidentes con lesión"
+							},
+							{
+								"en": "8",
+								"es": "8"
+							},
+							{
+								"en": "6",
+								"es": "6"
+							}
+						],
+						[
+							{
+								"en": "First-aid visits, from the first-aid book",
+								"es": "Visitas al botiquín, según su libro"
+							},
+							{
+								"en": "50",
+								"es": "50"
+							},
+							{
+								"en": "40",
+								"es": "40"
+							}
+						],
+						[
+							{
+								"en": "Of these visits, also reported",
+								"es": "De esas visitas, también avisadas"
+							},
+							{
+								"en": "40",
+								"es": "40"
+							},
+							{
+								"en": "14",
+								"es": "14"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "The same questions for everybody",
+				"es": "Las mismas preguntas para todo el mundo"
+			},
+			"brief": {
+				"en": "Eight events from one month lie on your desk. In some of them a lot was broken, in others nothing. For each one, find the fact that decides, say what it was and what follows for the person, and choose what you do with the work.",
+				"es": "Tienes en la mesa ocho sucesos de un mes. En unos hubo muchos daños, en otros ninguno. En cada uno, busca el hecho que decide, di qué fue y qué toca con la persona, y elige qué haces con el trabajo."
+			},
+			"sheet": [
+				{
+					"en": "Ask four questions, the same for everybody. Did the person mean to do that? Could the rule be kept there? Did others do the same, or did the person think it was safe? Did they know the great danger and take it although there was another way?",
+					"es": "Haz cuatro preguntas, iguales para todo el mundo. ¿La persona quería hacer eso? ¿Se podía cumplir allí la regla? ¿Otras hacían lo mismo, o la persona creía que era seguro? ¿Conocía el gran peligro y se arriesgó aunque había otra opción?"
+				},
+				{
+					"en": "Not meant: a slip. Rule impossible: it did not work there. Others do it, or it seemed safe: a risky habit. Danger known and accepted without need: reckless. If a fact is missing, ask first.",
+					"es": "No quería hacerlo: un desliz. Regla imposible: no servía ahí. Lo hacen otras personas o parecía seguro: un hábito arriesgado. Conocía el peligro y lo aceptó sin necesidad: temeridad. Si falta un hecho, pregunta primero."
+				},
+				{
+					"en": "How bad it turned out is not one of the questions. How bad it could be next time decides how quickly you repair the work.",
+					"es": "Lo grave que acabó siendo no es una de las preguntas. Lo grave que podría ser la próxima vez decide con qué prisa arreglas el trabajo."
+				},
+				{
+					"en": "Nobody decides alone on a penalty. What is allowed depends on employment law and agreements, and those differ from country to country. Bring in somebody who knows them.",
+					"es": "Nadie decide a solas una sanción. Lo que se puede hacer depende de la ley laboral y de los acuerdos, que cambian de un país a otro. Llama a alguien que los conozca."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The events are told in a few sentences. In real life you would hear the person first, and more than one view.",
+				"es": "Los sucesos se cuentan en pocas frases. En la realidad escucharías primero a la persona, y más de un punto de vista."
+			},
+			"task": {
+				"type": "register",
+				"register": "events"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Eight events",
+						"es": "Ocho sucesos"
+					},
+					"columns": [
+						{
+							"en": "Event",
+							"es": "Suceso"
+						},
+						{
+							"en": "What happened",
+							"es": "Qué pasó"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Oil",
+								"es": "Aceite"
+							},
+							{
+								"en": "Two handles of the same shape sit side by side. Someone means the right one and pulls the left one. 300 litres run out, and the line stands still for two days.",
+								"es": "Hay dos palancas iguales, una junto a otra. Alguien quiere tirar de la derecha y tira de la izquierda. Se derraman 300 litros y la línea para dos días."
+							}
+						],
+						[
+							{
+								"en": "Number",
+								"es": "Número"
+							},
+							{
+								"en": "Copying an eight-digit order number by hand, someone swaps two digits. It is noticed a minute later. No damage.",
+								"es": "Al copiar a mano un número de pedido de ocho cifras, alguien cambia dos de orden. Se nota un minuto después. Sin daños."
+							}
+						],
+						[
+							{
+								"en": "Belt",
+								"es": "Cinta"
+							},
+							{
+								"en": "Someone climbs over the running belt instead of walking 90 metres around it. The whole shift does it, many times a day. This time an ankle is broken.",
+								"es": "Alguien pasa por encima de la cinta en marcha en vez de dar un rodeo de 90 metros. Lo hace todo el turno, muchas veces al día. Esta vez hay un tobillo roto."
+							}
+						],
+						[
+							{
+								"en": "Gloves",
+								"es": "Guantes"
+							},
+							{
+								"en": "Someone works without gloves. “Since we got the new machine the edges are blunt.” That is not so. Everybody else wears them. No injury.",
+								"es": "Alguien trabaja sin guantes. «Desde que tenemos la máquina nueva, los bordes no cortan.» No es verdad. Los demás los llevan. Sin lesión."
+							}
+						],
+						[
+							{
+								"en": "Race",
+								"es": "Carrera"
+							},
+							{
+								"en": "For a bet, someone drives the forklift at full speed through the door for people on foot. That very morning they had been shown how many people walk there. Nobody else does it. Nobody is hit.",
+								"es": "Por una apuesta, alguien cruza con la carretilla a toda velocidad la puerta de peatones. Esa misma mañana le habían enseñado cuánta gente pasa por ahí. Nadie más lo hace. No hay heridos."
+							}
+						],
+						[
+							{
+								"en": "Motor",
+								"es": "Motor"
+							},
+							{
+								"en": "The rule says: lift the motor with the hoist or in pairs. The hoist has been broken for weeks, that was reported three times. At night only one person is there, and the motor is needed. A strained back.",
+								"es": "La regla dice: levantar el motor con el polipasto o entre dos. El polipasto lleva semanas roto y se avisó tres veces. De noche solo hay una persona, y el motor hace falta. Una lesión de espalda."
+							}
+						],
+						[
+							{
+								"en": "Alarm",
+								"es": "Alarma"
+							},
+							{
+								"en": "An alarm was switched off, and a machine ran dry. Damage: $40,000. So far you know only who was on shift.",
+								"es": "Alguien apagó una alarma y una máquina funcionó en seco. Daños: 40.000 $. De momento solo sabes quién estaba de turno."
+							}
+						],
+						[
+							{
+								"en": "Vest",
+								"es": "Chaleco"
+							},
+							{
+								"en": "The plant manager crosses the lorry yard without a high-visibility vest. All the managers do. The vests hang at the other door. Nothing happens.",
+								"es": "Quien dirige la planta cruza el patio de camiones sin chaleco reflectante. Lo hace toda la dirección. Los chalecos están en la otra puerta. No pasa nada."
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Fewer reports: good or bad?",
+				"es": "Menos avisos: ¿bueno o malo?"
+			},
+			"brief": {
+				"en": "Seven halls send you their quarter. In some the reports have fallen, in others they have risen. Neither is good or bad in itself. Work out the rate, listen to the other witnesses and choose the best reading.",
+				"es": "Siete naves te mandan su trimestre. En unas han bajado los avisos y en otras han subido. Ni lo uno ni lo otro es bueno o malo por sí solo. Calcula la tasa, mira las otras señales y elige la mejor lectura."
+			},
+			"sheet": [
+				{
+					"en": "Look at the survey first. If it moves by 10 points or more, people tell you more or less than before. If it stays, the first-aid visits show whether the danger has changed.",
+					"es": "Mira primero la encuesta. Si cambia 10 puntos o más, la gente te cuenta más o menos que antes. Si no cambia, las visitas al botiquín muestran si ha cambiado el peligro."
+				},
+				{
+					"en": "With fewer than 5,000 hours, one report more or less can be chance.",
+					"es": "Con menos de 5.000 horas, un aviso más o menos puede ser casualidad."
+				},
+				{
+					"en": "Real figures: in US domestic flying, accidents and incidents per 100,000 flights doubled between the early 1970s and the mid-1980s. In the same time a passenger’s risk of dying on a flight fell to a third.",
+					"es": "Cifras reales: en los vuelos nacionales de EE. UU., los accidentes e incidentes por 100.000 vuelos se duplicaron entre principios de los setenta y mediados de los ochenta. En ese tiempo, el riesgo de morir en un vuelo bajó a un tercio."
+				},
+				{
+					"en": "In 2001 Denmark made reports in aviation mandatory, confidential and free of punishment for those who report. The number of flight safety reports rose by more than 75%.",
+					"es": "En 2001, Dinamarca hizo que los avisos en aviación fueran obligatorios, confidenciales y sin castigo para quien avisa. El número de avisos sobre vuelos subió más de un 75%."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The survey was anonymous, but not everybody answered. That is why the readings say “probably”.",
+				"es": "La encuesta fue anónima, pero no contestó todo el mundo. Por eso las lecturas dicen «probablemente»."
+			},
+			"task": {
+				"type": "register",
+				"register": "halls"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Last quarter, and the quarter before the change",
+						"es": "El último trimestre y el anterior al cambio"
+					},
+					"columns": [
+						{
+							"en": "Hall",
+							"es": "Nave"
+						},
+						{
+							"en": "Reports now",
+							"es": "Avisos ahora"
+						},
+						{
+							"en": "Reports per 10,000 hours, before",
+							"es": "Avisos por 10.000 horas, antes"
+						},
+						{
+							"en": "First-aid visits per 10,000 hours",
+							"es": "Visitas al botiquín por 10.000 horas"
+						},
+						{
+							"en": "“I would report my own mistake”",
+							"es": "«Avisaría de un error mío»"
+						},
+						{
+							"en": "What was new",
+							"es": "Qué había de nuevo"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Presses",
+								"es": "Prensas"
+							},
+							{
+								"en": "10 in 50,000 hours",
+								"es": "10 en 50.000 horas"
+							},
+							6,
+							{
+								"en": "3, now 3",
+								"es": "3, ahora 3"
+							},
+							{
+								"en": "70%, now 40%",
+								"es": "70%, ahora 40%"
+							},
+							{
+								"en": "$50 for everybody in each month without a reported accident",
+								"es": "50 $ para cada persona por cada mes sin accidentes avisados"
+							}
+						],
+						[
+							{
+								"en": "Paint shop",
+								"es": "Pintura"
+							},
+							{
+								"en": "20 in 40,000 hours",
+								"es": "20 en 40.000 horas"
+							},
+							8,
+							{
+								"en": "4, now 2",
+								"es": "4, ahora 2"
+							},
+							{
+								"en": "75%, now 76%",
+								"es": "75%, ahora 76%"
+							},
+							{
+								"en": "The mixing machine now has a closed cover",
+								"es": "La mezcladora tiene ahora una tapa cerrada"
+							}
+						],
+						[
+							{
+								"en": "Welding",
+								"es": "Soldadura"
+							},
+							{
+								"en": "27 in 30,000 hours",
+								"es": "27 en 30.000 horas"
+							},
+							3,
+							{
+								"en": "3, now 3",
+								"es": "3, ahora 3"
+							},
+							{
+								"en": "45%, now 72%",
+								"es": "45%, ahora 72%"
+							},
+							{
+								"en": "Every report gets an answer within three days",
+								"es": "Cada aviso recibe respuesta en tres días"
+							}
+						],
+						[
+							{
+								"en": "Warehouse",
+								"es": "Almacén"
+							},
+							{
+								"en": "48 in 60,000 hours",
+								"es": "48 en 60.000 horas"
+							},
+							4,
+							{
+								"en": "2, now 5",
+								"es": "2, ahora 5"
+							},
+							{
+								"en": "70%, now 71%",
+								"es": "70%, ahora 71%"
+							},
+							{
+								"en": "Twelve new people without an introduction",
+								"es": "Doce personas nuevas sin formación inicial"
+							}
+						],
+						[
+							{
+								"en": "Assembly",
+								"es": "Montaje"
+							},
+							{
+								"en": "20 in 40,000 hours",
+								"es": "20 en 40.000 horas"
+							},
+							5,
+							{
+								"en": "3, now 3",
+								"es": "3, ahora 3"
+							},
+							{
+								"en": "66%, now 66%",
+								"es": "66%, ahora 66%"
+							},
+							{
+								"en": "Half of the work moved away: 40 reports became 20",
+								"es": "La mitad del trabajo se fue: de 40 avisos a 20"
+							}
+						],
+						[
+							{
+								"en": "Laboratory",
+								"es": "Laboratorio"
+							},
+							{
+								"en": "0 in 2,000 hours",
+								"es": "0 en 2.000 horas"
+							},
+							5,
+							{
+								"en": "5, now 0",
+								"es": "5, ahora 0"
+							},
+							{
+								"en": "68%, now 69%",
+								"es": "68%, ahora 69%"
+							},
+							{
+								"en": "Nothing. Before, it was 1 report in 2,000 hours",
+								"es": "Nada. Antes era 1 aviso en 2.000 horas"
+							}
+						],
+						[
+							{
+								"en": "Sawmill",
+								"es": "Serrería"
+							},
+							{
+								"en": "2 in 20,000 hours",
+								"es": "2 en 20.000 horas"
+							},
+							5,
+							{
+								"en": "3, now 1",
+								"es": "3, ahora 1"
+							},
+							{
+								"en": "68%, now 35%",
+								"es": "68%, ahora 35%"
+							},
+							{
+								"en": "The supervisor keeps the key to the first-aid box",
+								"es": "La llave del botiquín la guarda quien supervisa"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Half a year for trust",
+				"es": "Medio año para la confianza"
+			},
+			"brief": {
+				"en": "The managing director has understood: 12 useful reports a month are too few for a plant of this size. You two have half a year and $6,000. Choose one option in each area. Several plans are right.",
+				"es": "La gerencia lo ha entendido: 12 avisos útiles al mes son muy pocos para una planta de este tamaño. Tenéis medio año y 6.000 $. Elige una opción en cada tema. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "The goal is 30 useful reports a month, and an answer to each one.",
+					"es": "El objetivo son 30 avisos útiles al mes, y una respuesta para cada uno."
+				},
+				{
+					"en": "No option may make silence pay. That is the case when somebody loses money, face or their job by speaking.",
+					"es": "Ninguna opción puede hacer que callar salga a cuenta. Eso ocurre cuando alguien pierde dinero, prestigio o el trabajo por hablar."
+				},
+				{
+					"en": "Promise only what you can keep. Reckless acts will have consequences here too.",
+					"es": "Promete solo lo que puedes cumplir. Aquí también tendrán consecuencias las temeridades."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The effects are estimates by the staff and simply add up here. So look for a second witness for each line.",
+				"es": "Los efectos son estimaciones del personal y aquí simplemente se suman. Por eso, busca otra señal para cada línea."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "more",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bonus": {
+								"a": 0,
+								"b": -3,
+								"c": 3,
+								"d": 3
+							},
+							"rule": {
+								"a": 5,
+								"b": 6,
+								"c": 0,
+								"d": -6
+							},
+							"way": {
+								"a": 3,
+								"b": 6,
+								"c": 0,
+								"d": 2
+							},
+							"answer": {
+								"a": 0,
+								"b": 3,
+								"c": 5,
+								"d": 1
+							},
+							"talk": {
+								"a": 4,
+								"b": 0,
+								"c": 3,
+								"d": -5
+							}
+						},
+						"min": 18,
+						"show": true,
+						"text": {
+							"en": "It brings at least 18 more useful reports a month, so 30 instead of 12.",
+							"es": "Trae al menos 18 avisos útiles más al mes: 30 en vez de 12."
+						},
+						"why": {
+							"en": "Add up the first column. What happens after a mistake, and who answers, weigh a lot.",
+							"es": "Suma la primera columna. Pesa mucho lo que pasa tras un error y quién responde."
+						}
+					},
+					{
+						"id": "answered",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bonus": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 6
+							},
+							"rule": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"way": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": -8
+							},
+							"answer": {
+								"a": 12,
+								"b": 32,
+								"c": 30,
+								"d": 12
+							},
+							"talk": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"min": 30,
+						"show": true,
+						"text": {
+							"en": "It makes at least 30 answers a month possible.",
+							"es": "Permite al menos 30 respuestas al mes."
+						},
+						"why": {
+							"en": "Whoever hears nothing for weeks does not report a second time. An automatic thank-you is no answer, and a quota eats up time for answers.",
+							"es": "Quien pasa semanas sin oír nada no avisa otra vez. Un «gracias» automático no es una respuesta, y un cupo se come el tiempo para responder."
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bonus": {
+								"a": 2400,
+								"b": 4800,
+								"c": 2400,
+								"d": 2400
+							},
+							"rule": {
+								"a": 100,
+								"b": 800,
+								"c": 0,
+								"d": 0
+							},
+							"way": {
+								"a": 200,
+								"b": 1000,
+								"c": 0,
+								"d": 0
+							},
+							"answer": {
+								"a": 0,
+								"b": 2400,
+								"c": 1800,
+								"d": 100
+							},
+							"talk": {
+								"a": 900,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"max": 6000,
+						"show": true,
+						"text": {
+							"en": "It costs $6,000 at most.",
+							"es": "Cuesta como mucho 6.000 $."
+						},
+						"why": {
+							"en": "Which option costs nothing and still helps?",
+							"es": "¿Qué opción no cuesta nada y aun así ayuda?"
+						}
+					},
+					{
+						"id": "silence",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bonus": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"d": 0
+							},
+							"rule": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 1
+							},
+							"way": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"answer": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"talk": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing in it makes silence pay.",
+							"es": "Nada en el plan hace que callar salga a cuenta."
+						},
+						"why": {
+							"en": "Look for the option in which somebody who keeps quiet is better off than somebody who speaks.",
+							"es": "Busca la opción en la que a quien calla le va mejor que a quien habla."
+						}
+					},
+					{
+						"id": "promise",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bonus": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"rule": {
+								"a": 1,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"way": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"answer": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							},
+							"talk": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"d": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "It promises only what you can keep.",
+							"es": "Promete solo lo que puedes cumplir."
+						},
+						"why": {
+							"en": "After the first reckless act the poster has to come down. And then nobody believes the next one either.",
+							"es": "Tras la primera temeridad hay que quitar el cartel. Y entonces tampoco se creerá el siguiente."
+						}
+					},
+					{
+						"id": "see",
+						"kind": "filled",
+						"column": "see",
+						"min_length": 25,
+						"text": {
+							"en": "Each line says who, by when, and how you will see that it helps.",
+							"es": "Cada línea dice quién, para cuándo y en qué verás que ayuda."
+						},
+						"why": {
+							"en": "Write a name, a day and a second witness: for example first-aid visits, the survey, or how long people wait for an answer.",
+							"es": "Escribe un nombre, un día y otra señal: por ejemplo, las visitas al botiquín, la encuesta o cuánto se espera una respuesta."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Four options for each area",
+						"es": "Cuatro opciones para cada tema"
+					},
+					"columns": [
+						{
+							"en": "Area",
+							"es": "Tema"
+						},
+						{
+							"en": "Option",
+							"es": "Opción"
+						},
+						{
+							"en": "Useful reports a month",
+							"es": "Avisos útiles al mes"
+						},
+						{
+							"en": "Answers possible a month",
+							"es": "Respuestas posibles al mes"
+						},
+						{
+							"en": "Cost for half a year",
+							"es": "Coste en medio año"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Bonus",
+								"es": "Premio"
+							},
+							{
+								"en": "A: Keep it as it is",
+								"es": "A: Dejarlo como está"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$2,400",
+								"es": "2.400 $"
+							}
+						],
+						[
+							{
+								"en": "Bonus",
+								"es": "Premio"
+							},
+							{
+								"en": "B: Double it",
+								"es": "B: Doblarlo"
+							},
+							{
+								"en": "-3",
+								"es": "-3"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$4,800",
+								"es": "4.800 $"
+							}
+						],
+						[
+							{
+								"en": "Bonus",
+								"es": "Premio"
+							},
+							{
+								"en": "C: Pay it for every danger a team reports and clears away",
+								"es": "C: Pagarlo por cada peligro que un equipo avise y elimine"
+							},
+							{
+								"en": "+3",
+								"es": "+3"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$2,400",
+								"es": "2.400 $"
+							}
+						],
+						[
+							{
+								"en": "Bonus",
+								"es": "Premio"
+							},
+							{
+								"en": "D: Drop it, use the money for small repairs",
+								"es": "D: Quitarlo y usar el dinero en pequeñas reparaciones"
+							},
+							{
+								"en": "+3",
+								"es": "+3"
+							},
+							{
+								"en": "+6",
+								"es": "+6"
+							},
+							{
+								"en": "$2,400",
+								"es": "2.400 $"
+							}
+						],
+						[
+							{
+								"en": "After a mistake",
+								"es": "Tras un error"
+							},
+							{
+								"en": "A: A poster: “Nobody will ever be punished here”",
+								"es": "A: Un cartel: «Aquí nunca se castigará a nadie»"
+							},
+							{
+								"en": "+5",
+								"es": "+5"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$100",
+								"es": "100 $"
+							}
+						],
+						[
+							{
+								"en": "After a mistake",
+								"es": "Tras un error"
+							},
+							{
+								"en": "B: Four written questions for everybody, agreed with the staff representatives. Two decide, and one of them knows the job",
+								"es": "B: Cuatro preguntas escritas para todo el mundo, acordadas con la representación del personal. Deciden dos personas, y una conoce el trabajo"
+							},
+							{
+								"en": "+6",
+								"es": "+6"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$800",
+								"es": "800 $"
+							}
+						],
+						[
+							{
+								"en": "After a mistake",
+								"es": "Tras un error"
+							},
+							{
+								"en": "C: As now: each manager decides alone",
+								"es": "C: Como ahora: cada mando decide a solas"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "After a mistake",
+								"es": "Tras un error"
+							},
+							{
+								"en": "D: A warning letter for every broken rule",
+								"es": "D: Una carta de advertencia por cada regla incumplida"
+							},
+							{
+								"en": "-6",
+								"es": "-6"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "How to report",
+								"es": "Cómo avisar"
+							},
+							{
+								"en": "A: A card and a box in every hall",
+								"es": "A: Una tarjeta y un buzón en cada nave"
+							},
+							{
+								"en": "+3",
+								"es": "+3"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$200",
+								"es": "200 $"
+							}
+						],
+						[
+							{
+								"en": "How to report",
+								"es": "Cómo avisar"
+							},
+							{
+								"en": "B: A photo by phone, in one minute, name optional",
+								"es": "B: Una foto con el móvil, en un minuto, nombre opcional"
+							},
+							{
+								"en": "+6",
+								"es": "+6"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$1,000",
+								"es": "1.000 $"
+							}
+						],
+						[
+							{
+								"en": "How to report",
+								"es": "Cómo avisar"
+							},
+							{
+								"en": "C: As now: three pages in the office",
+								"es": "C: Como ahora: tres páginas en la oficina"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "How to report",
+								"es": "Cómo avisar"
+							},
+							{
+								"en": "D: Every shift must hand in five a month: ten more, of which eight only fill the quota",
+								"es": "D: Cada turno debe entregar cinco al mes: diez más, y ocho solo para cumplir"
+							},
+							{
+								"en": "+2",
+								"es": "+2"
+							},
+							{
+								"en": "-8",
+								"es": "-8"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "Who answers",
+								"es": "Quién responde"
+							},
+							{
+								"en": "A: As now: you, on the side",
+								"es": "A: Como ahora: tú, cuando puedas"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "+12",
+								"es": "+12"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "Who answers",
+								"es": "Quién responde"
+							},
+							{
+								"en": "B: Every supervisor gets one hour a week for it",
+								"es": "B: Cada mando tiene una hora a la semana para ello"
+							},
+							{
+								"en": "+3",
+								"es": "+3"
+							},
+							{
+								"en": "+32",
+								"es": "+32"
+							},
+							{
+								"en": "$2,400",
+								"es": "2.400 $"
+							}
+						],
+						[
+							{
+								"en": "Who answers",
+								"es": "Quién responde"
+							},
+							{
+								"en": "C: You and a technician, every Friday: answer and repair",
+								"es": "C: Tú y alguien de mantenimiento, cada viernes: responder y arreglar"
+							},
+							{
+								"en": "+5",
+								"es": "+5"
+							},
+							{
+								"en": "+30",
+								"es": "+30"
+							},
+							{
+								"en": "$1,800",
+								"es": "1.800 $"
+							}
+						],
+						[
+							{
+								"en": "Who answers",
+								"es": "Quién responde"
+							},
+							{
+								"en": "D: An automatic “Thank you for your report”",
+								"es": "D: Un «Gracias por tu aviso» automático"
+							},
+							{
+								"en": "+1",
+								"es": "+1"
+							},
+							{
+								"en": "+12",
+								"es": "+12"
+							},
+							{
+								"en": "$100",
+								"es": "100 $"
+							}
+						],
+						[
+							{
+								"en": "Leaders",
+								"es": "Mandos"
+							},
+							{
+								"en": "A: Practise the first minute after a mistake, two hours each",
+								"es": "A: Practicar el primer minuto tras un error, dos horas por persona"
+							},
+							{
+								"en": "+4",
+								"es": "+4"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$900",
+								"es": "900 $"
+							}
+						],
+						[
+							{
+								"en": "Leaders",
+								"es": "Mandos"
+							},
+							{
+								"en": "B: As now: everyone in their own way",
+								"es": "B: Como ahora: cada cual a su manera"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "Leaders",
+								"es": "Mandos"
+							},
+							{
+								"en": "C: Managers tell of a mistake of their own, and what it changed",
+								"es": "C: La dirección cuenta un error propio y qué cambió"
+							},
+							{
+								"en": "+3",
+								"es": "+3"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						],
+						[
+							{
+								"en": "Leaders",
+								"es": "Mandos"
+							},
+							{
+								"en": "D: Read out at the meeting who made a mistake",
+								"es": "D: Leer en la reunión quién ha cometido un error"
+							},
+							{
+								"en": "-5",
+								"es": "-5"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "$0",
+								"es": "0 $"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "The first minute",
+				"es": "El primer minuto"
+			},
+			"brief": {
+				"en": "Ten to two. Noa stands in your doorway, pale. “I’ve just hit the rack in aisle 4 with the forklift. The post is bent. Nobody is hurt. I haven’t told anybody else.” What do you say?",
+				"es": "Las dos menos diez. Noa aparece en tu puerta, con la cara pálida. «Acabo de darle a la estantería del pasillo 4 con la carretilla. El poste está doblado. No hay heridos. No se lo he dicho a nadie más.» ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "The rack is loaded, and at two o’clock the next shift comes into the aisle.",
+					"es": "La estantería está cargada, y a las dos entra el turno siguiente en el pasillo."
+				},
+				{
+					"en": "Noa has driven for six years without an accident. That is not one of the four questions.",
+					"es": "Noa lleva seis años conduciendo sin accidentes. Esa no es una de las cuatro preguntas."
+				},
+				{
+					"en": "Two colleagues stand in the corridor and can hear you.",
+					"es": "Hay dos colegas en el pasillo de la oficina que pueden oírte."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "You do not know yet how it happened, and you do not have to know it in the first minute.",
+				"es": "Aún no sabes cómo ha pasado, y en el primer minuto no hace falta saberlo."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "scold",
+						"level": 0,
+						"label": {
+							"en": "“How could that happen to you, of all people? You know the rule. We will have to talk about what this means for you.”",
+							"es": "«¿Cómo ha podido pasarte justo a ti? Conoces la regla. Tendremos que hablar de lo que esto significa para ti.»"
+						},
+						"why": {
+							"en": "You have judged before you know anything. And the rack is still leaning. Next time Noa will think twice before coming.",
+							"es": "Has juzgado antes de saber nada. Y la estantería sigue torcida. La próxima vez Noa se lo pensará antes de venir."
+						}
+					},
+					{
+						"id": "promise",
+						"level": 0,
+						"label": {
+							"en": "“Don’t worry, this stays between the two of us. I promise you that nothing at all will happen to you because of it.”",
+							"es": "«No te preocupes, esto queda entre tú y yo. Te prometo que no te va a pasar absolutamente nada por esto.»"
+						},
+						"why": {
+							"en": "Kindly meant. But the others work under that rack, so it cannot stay between you two. And you promise something before you know what happened.",
+							"es": "Con buena intención. Pero hay gente que trabaja bajo esa estantería, así que no puede quedar entre vosotros. Y prometes algo antes de saber qué ha pasado."
+						}
+					},
+					{
+						"id": "later",
+						"level": 1,
+						"label": {
+							"en": "“Thank you for telling me. Take a deep breath and go back to work. We will talk about it calmly next week.”",
+							"es": "«Gracias por contármelo. Respira hondo y vuelve al trabajo. Lo hablamos con calma la semana que viene.»"
+						},
+						"why": {
+							"en": "The thanks are right, and so is the calm tone. But nobody has closed off the rack, and by next week half of it will be forgotten.",
+							"es": "Dar las gracias está bien, y el tono tranquilo también. Pero nadie ha cerrado el paso a la estantería, y en una semana se habrá olvidado la mitad."
+						}
+					},
+					{
+						"id": "first",
+						"level": 2,
+						"label": {
+							"en": "“Good that you came at once. Are you all right? First we close off the rack. Then you tell me how it looked from your seat.”",
+							"es": "«Qué bien que hayas venido enseguida. ¿Estás bien? Primero cerramos el paso a la estantería. Luego me cuentas cómo se veía desde tu asiento.»"
+						},
+						"why": {
+							"en": "The person, then the danger, then the story. You ask how it looked, not whose fault it was, and you promise nothing.",
+							"es": "La persona, luego el peligro, luego la historia. Preguntas cómo se veía, no de quién es la culpa, y no prometes nada."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the bus company",
+			"es": "Caso nuevo: la empresa de autobuses"
+		},
+		"brief": {
+			"en": "A bus company with six depots asks you for a second opinion. Each depot sends its quarter and its most recent event. Work out the rate, say what the event was and what follows for the person, and choose what has to change. Work on your own.",
+			"es": "Una empresa de autobuses con seis cocheras te pide una segunda opinión. Cada una manda su trimestre y su último suceso. Calcula la tasa, di qué fue el suceso y qué toca con la persona, y elige qué tiene que cambiar. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "A rate = reports / driving hours x 10,000.",
+				"es": "Una tasa = avisos / horas de conducción x 10.000."
+			},
+			{
+				"en": "Ask four questions, the same for everybody. Did the person mean to do that? Could the rule be kept there? Did others do the same, or did the person think it was safe? Did they know the great danger and take it although there was another way?",
+				"es": "Haz cuatro preguntas, iguales para todo el mundo. ¿La persona quería hacer eso? ¿Se podía cumplir allí la regla? ¿Otras hacían lo mismo, o la persona creía que era seguro? ¿Conocía el gran peligro y se arriesgó aunque había otra opción?"
+			},
+			{
+				"en": "Not meant: a slip. Rule impossible: it did not work there. Others do it, or it seemed safe: a risky habit. Danger known and accepted without need: reckless. If a fact is missing, ask first.",
+				"es": "No quería hacerlo: un desliz. Regla imposible: no servía ahí. Lo hacen otras personas o parecía seguro: un hábito arriesgado. Conocía el peligro y lo aceptó sin necesidad: temeridad. Si falta un hecho, pregunta primero."
+			},
+			{
+				"en": "Nobody decides alone on a penalty. What is allowed depends on employment law and agreements, and those differ from country to country. Bring in somebody who knows them.",
+				"es": "Nadie decide a solas una sanción. Lo que se puede hacer depende de la ley laboral y de los acuerdos, que cambian de un país a otro. Llama a alguien que los conozca."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The events come from the depot managers. Nobody has asked the drivers yet.",
+			"es": "Los sucesos los cuentan los mandos de las cocheras. Nadie ha preguntado aún a quienes conducían."
+		},
+		"task": {
+			"type": "register",
+			"register": "depots"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "Six depots, last quarter",
+					"es": "Seis cocheras, último trimestre"
+				},
+				"columns": [
+					{
+						"en": "Depot",
+						"es": "Cochera"
+					},
+					{
+						"en": "Reports",
+						"es": "Avisos"
+					},
+					{
+						"en": "The most recent event",
+						"es": "El último suceso"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "North",
+							"es": "Norte"
+						},
+						{
+							"en": "24 in 40,000 hours",
+							"es": "24 en 40.000 horas"
+						},
+						{
+							"en": "The switches for the door and the ramp are the same and sit side by side. Someone means the door and presses the ramp. A passenger falls and breaks a wrist.",
+							"es": "Los botones de la puerta y de la rampa son iguales y están juntos. Alguien quiere abrir la puerta y pulsa la rampa. Una persona se cae y se rompe la muñeca."
+						}
+					],
+					[
+						{
+							"en": "Harbour",
+							"es": "Puerto"
+						},
+						{
+							"en": "9 in 30,000 hours",
+							"es": "9 en 30.000 horas"
+						},
+						{
+							"en": "Someone drives off before people can hold on. All the drivers on this line do, or they fall behind the timetable. Nobody falls.",
+							"es": "Alguien arranca antes de que la gente pueda agarrarse. Lo hace toda la línea, porque si no se acumula retraso. Nadie se cae."
+						}
+					],
+					[
+						{
+							"en": "Market",
+							"es": "Mercado"
+						},
+						{
+							"en": "10 in 20,000 hours",
+							"es": "10 en 20.000 horas"
+						},
+						{
+							"en": "Someone writes messages at 80 km/h with a full bus. The next stop was two minutes away. They had signed the ban the day before, after a film about such a crash. Nobody else does it. Nothing happens.",
+							"es": "Alguien escribe mensajes a 80 km/h con el autobús lleno. La parada siguiente estaba a dos minutos. El día antes había firmado la prohibición, tras ver un vídeo de un choque así. Nadie más lo hace. No pasa nada."
+						}
+					],
+					[
+						{
+							"en": "Airport",
+							"es": "Aeropuerto"
+						},
+						{
+							"en": "5 in 50,000 hours",
+							"es": "5 en 50.000 horas"
+						},
+						{
+							"en": "In the evening a bus has a dented side. Damage: $9,000. Four people drove it that day. Nobody has said anything.",
+							"es": "Por la noche, un autobús tiene el lateral abollado. Daños: 9.000 $. Ese día lo condujeron cuatro personas. Nadie ha dicho nada."
+						}
+					],
+					[
+						{
+							"en": "Old town",
+							"es": "Casco antiguo"
+						},
+						{
+							"en": "14 in 20,000 hours",
+							"es": "14 en 20.000 horas"
+						},
+						{
+							"en": "The rule: reverse in the yard only with a second person as a guide. At five in the morning there is no second person, that was reported twice. Someone reverses alone and crushes a bicycle.",
+							"es": "La regla: dar marcha atrás en el patio solo con otra persona que guíe. A las cinco de la mañana no hay nadie más, y se avisó dos veces. Alguien lo hace a solas y aplasta una bicicleta."
+						}
+					],
+					[
+						{
+							"en": "Hill",
+							"es": "Colina"
+						},
+						{
+							"en": "18 in 60,000 hours",
+							"es": "18 en 60.000 horas"
+						},
+						{
+							"en": "Someone gets out without the parking brake: “The new buses hold by themselves.” That is not so, but nobody had told the drivers. The bus rolls into a wall. Damage: $30,000.",
+							"es": "Alguien baja sin poner el freno de mano: «Los autobuses nuevos se sujetan solos». No es verdad, pero nadie se lo había dicho a quienes conducen. El autobús choca contra un muro. Daños: 30.000 $."
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"events": {
+			"id": "events",
+			"title": {
+				"en": "Eight events",
+				"es": "Ocho sucesos"
+			},
+			"columns": [
+				{
+					"id": "fact",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Which fact decides?",
+						"es": "¿Qué hecho decide?"
+					},
+					"choices": [
+						{
+							"id": "meant",
+							"label": {
+								"en": "It was not what the person meant to do",
+								"es": "No era lo que la persona quería hacer"
+							}
+						},
+						{
+							"id": "others",
+							"label": {
+								"en": "Others there do the same",
+								"es": "Otras personas de allí hacen lo mismo"
+							}
+						},
+						{
+							"id": "unseen",
+							"label": {
+								"en": "The person thought it was safe",
+								"es": "La persona creía que era seguro"
+							}
+						},
+						{
+							"id": "knew",
+							"label": {
+								"en": "The person knew the great danger and had another way",
+								"es": "La persona conocía el gran peligro y tenía otra opción"
+							}
+						},
+						{
+							"id": "noway",
+							"label": {
+								"en": "The rule could not be kept there",
+								"es": "Allí no se podía cumplir la regla"
+							}
+						},
+						{
+							"id": "missing",
+							"label": {
+								"en": "An important fact is missing",
+								"es": "Falta un hecho importante"
+							}
+						},
+						{
+							"id": "harm",
+							"label": {
+								"en": "How bad the damage was",
+								"es": "Lo grave que fue el daño"
+							}
+						},
+						{
+							"id": "who",
+							"label": {
+								"en": "Who it was",
+								"es": "Quién fue"
+							}
+						}
+					],
+					"mixed": true
+				},
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What was it, and what do you do with the person?",
+						"es": "¿Qué fue y qué haces con la persona?"
+					},
+					"choices": [
+						{
+							"id": "slip",
+							"label": {
+								"en": "Slip: support the person, ask what misled them",
+								"es": "Desliz: apoya a la persona y pregunta qué la confundió"
+							}
+						},
+						{
+							"id": "habit",
+							"label": {
+								"en": "Risky habit: talk about the danger, agree on the safe way",
+								"es": "Hábito arriesgado: habla del peligro y acordad la forma segura"
+							}
+						},
+						{
+							"id": "reckless",
+							"label": {
+								"en": "Reckless: stop the work, start the agreed procedure",
+								"es": "Temeridad: para el trabajo e inicia el procedimiento acordado"
+							}
+						},
+						{
+							"id": "rule",
+							"label": {
+								"en": "The rule did not work there: no step against the person",
+								"es": "La regla no servía ahí: ninguna medida contra la persona"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Not known yet: ask, and decide nothing",
+								"es": "Aún no se sabe: pregunta y no decidas nada"
+							}
+						}
+					]
+				},
+				{
+					"id": "fix",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What do you do with the work?",
+						"es": "¿Qué haces con el trabajo?"
+					},
+					"choices": [
+						{
+							"id": "apart",
+							"label": {
+								"en": "Make the two things look and feel different",
+								"es": "Hacer que las dos cosas se vean y se noten distintas"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Let a device or a second look catch the mistake",
+								"es": "Que un aparato o una segunda mirada detecte el error"
+							}
+						},
+						{
+							"id": "way",
+							"label": {
+								"en": "Make the safe way the easy one",
+								"es": "Hacer que la forma segura sea la fácil"
+							}
+						},
+						{
+							"id": "show",
+							"label": {
+								"en": "Make the danger visible to everybody",
+								"es": "Hacer visible el peligro para todo el mundo"
+							}
+						},
+						{
+							"id": "tool",
+							"label": {
+								"en": "Provide the people or the tool the rule needs",
+								"es": "Poner la gente o la herramienta que pide la regla"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Ask what made it possible, and who knew",
+								"es": "Preguntar qué lo hizo posible y quién lo sabía"
+							}
+						},
+						{
+							"id": "facts",
+							"label": {
+								"en": "Nothing yet: gather the facts first",
+								"es": "Nada todavía: primero reunir los hechos"
+							}
+						},
+						{
+							"id": "remind",
+							"label": {
+								"en": "Remind everybody to take care",
+								"es": "Recordar a todo el mundo que tenga cuidado"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, it was the person",
+								"es": "Nada: fue la persona"
+							}
+						}
+					],
+					"mixed": true
+				}
+			],
+			"rows": [
+				{
+					"id": "oil",
+					"label": {
+						"en": "Oil",
+						"es": "Aceite"
+					}
+				},
+				{
+					"id": "number",
+					"label": {
+						"en": "Number",
+						"es": "Número"
+					}
+				},
+				{
+					"id": "belt",
+					"label": {
+						"en": "Belt",
+						"es": "Cinta"
+					}
+				},
+				{
+					"id": "gloves",
+					"label": {
+						"en": "Gloves",
+						"es": "Guantes"
+					}
+				},
+				{
+					"id": "race",
+					"label": {
+						"en": "Race",
+						"es": "Carrera"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motor",
+						"es": "Motor"
+					}
+				},
+				{
+					"id": "alarm",
+					"label": {
+						"en": "Alarm",
+						"es": "Alarma"
+					}
+				},
+				{
+					"id": "vest",
+					"label": {
+						"en": "Vest",
+						"es": "Chaleco"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"oil.fact": {
+						"accept": [
+							"meant"
+						],
+						"why": {
+							"en": "The hand went to the wrong handle, the head was on the right one.",
+							"es": "La mano fue a la palanca equivocada; la cabeza estaba en la correcta."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"oil.kind": {
+						"accept": [
+							"slip"
+						],
+						"why": {
+							"en": "No one can decide not to slip. A penalty teaches people only to keep quiet.",
+							"es": "Nadie puede decidir no equivocarse. Un castigo solo enseña a callar."
+						},
+						"errors": {
+							"reckless": {
+								"en": "You are judging the damage. Ask what the person meant to do.",
+								"es": "Estás juzgando el daño. Pregunta qué quería hacer la persona.",
+								"misconception": "outcome_decides"
+							},
+							"habit": {
+								"en": "A habit is a choice. Here nobody chose the left handle.",
+								"es": "Un hábito es una elección. Aquí nadie eligió la palanca izquierda."
+							}
+						}
+					},
+					"oil.fix": {
+						"accept": [
+							"apart"
+						],
+						"why": {
+							"en": "Another shape, another colour, some distance. In a real operating theatre two vials with yellow labels and yellow caps lay side by side, and the wrong one was used. It had happened to colleagues too, but nobody had spoken about it.",
+							"es": "Otra forma, otro color, algo de distancia. En un quirófano real había dos viales con etiqueta y tapón amarillos, uno junto a otro, y se usó el equivocado. A otros colegas también les había pasado, pero nadie lo había contado."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"number.fact": {
+						"accept": [
+							"meant"
+						],
+						"why": {
+							"en": "Nobody wants to swap digits.",
+							"es": "Nadie quiere cambiar cifras de orden."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"number.kind": {
+						"accept": [
+							"slip"
+						],
+						"why": {
+							"en": "The same kind of mistake as with the oil. Only the damage was smaller.",
+							"es": "El mismo tipo de error que con el aceite. Solo que el daño fue menor."
+						},
+						"errors": {
+							"habit": {
+								"en": "Copying is the job as it is set up, and the swap was not a choice.",
+								"es": "Copiar es el trabajo tal como está organizado, y el cambio no fue una elección."
+							}
+						}
+					},
+					"number.fix": {
+						"accept": [
+							"check"
+						],
+						"why": {
+							"en": "A scanner reads the number, or the program refuses one that does not exist.",
+							"es": "Un lector lee el número, o el programa rechaza uno que no existe."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"belt.fact": {
+						"accept": [
+							"others"
+						],
+						"why": {
+							"en": "If the whole shift does it, the belt tells you more about the plant than about this ankle.",
+							"es": "Si lo hace todo el turno, la cinta dice más de la planta que de este tobillo."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"belt.kind": {
+						"accept": [
+							"habit"
+						],
+						"why": {
+							"en": "The danger has become normal. That makes it no less great, so talk about it with the whole shift.",
+							"es": "El peligro se ha vuelto normal. No por eso es menor: habla de ello con todo el turno."
+						},
+						"errors": {
+							"reckless": {
+								"en": "A rule was broken, yes. But then you would have to punish the whole shift, and yesterday nobody minded.",
+								"es": "Sí, se incumplió una regla. Pero entonces tendrías que castigar a todo el turno, y ayer a nadie le importaba.",
+								"misconception": "rule_is_guilt"
+							},
+							"rule": {
+								"en": "Nearly. The way round exists and can be used, it is just long.",
+								"es": "Casi. El rodeo existe y se puede usar, solo que es largo."
+							}
+						}
+					},
+					"belt.fix": {
+						"accept": [
+							"way"
+						],
+						"why": {
+							"en": "A bridge over the belt. Until it is there, a guard and a stop cord.",
+							"es": "Una pasarela sobre la cinta. Hasta que esté, una protección y un cable de parada."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"gloves.fact": {
+						"accept": [
+							"unseen"
+						],
+						"why": {
+							"en": "The person did choose, but with a wrong picture of the danger.",
+							"es": "La persona sí eligió, pero con una idea equivocada del peligro."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"gloves.kind": {
+						"accept": [
+							"habit"
+						],
+						"why": {
+							"en": "Show it with one plate and ask how the idea came up. Perhaps others are about to believe it too.",
+							"es": "Enséñalo con una chapa y pregunta de dónde salió la idea. Quizá otras personas estén a punto de creerlo."
+						},
+						"errors": {
+							"slip": {
+								"en": "The gloves were left off on purpose. A slip is something you did not mean to do.",
+								"es": "Los guantes se quitaron a propósito. Un desliz es algo que no querías hacer."
+							},
+							"reckless": {
+								"en": "Reckless means: knew how great the danger was. This person thought there was none.",
+								"es": "Temerario significa saber lo grande que es el peligro. Esta persona creía que no había ninguno.",
+								"misconception": "rule_is_guilt"
+							}
+						}
+					},
+					"gloves.fix": {
+						"accept": [
+							"show"
+						],
+						"why": {
+							"en": "A cut test piece at the machine says more than a line in the instructions.",
+							"es": "Una pieza de prueba con el corte junto a la máquina dice más que una línea en las instrucciones."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"race.fact": {
+						"accept": [
+							"knew"
+						],
+						"why": {
+							"en": "Shown that same morning, another way was open, nobody else does it: all the answers are clear.",
+							"es": "Se lo enseñaron esa misma mañana, había otra opción y nadie más lo hace: todas las respuestas son claras."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"race.kind": {
+						"accept": [
+							"reckless"
+						],
+						"why": {
+							"en": "That nobody was hit is luck. Stop the driving. What follows is not for you to decide alone.",
+							"es": "Que no haya heridos es suerte. Que deje de conducir. Lo que venga después no lo decides tú a solas."
+						},
+						"errors": {
+							"slip": {
+								"en": "No harm done, so it was nothing? Next time somebody walks through that door.",
+								"es": "¿Como no pasó nada, no fue nada? La próxima vez alguien cruza esa puerta.",
+								"misconception": "outcome_decides"
+							},
+							"habit": {
+								"en": "Would you say so too if somebody had been hit? The act would be the same.",
+								"es": "¿Dirías lo mismo si hubiera heridos? El acto sería igual.",
+								"misconception": "outcome_decides"
+							}
+						}
+					},
+					"race.fix": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "Here too. Who took the bet? Has it happened before? Can the forklift go that fast indoors at all?",
+							"es": "Aquí también. ¿Quién aceptó la apuesta? ¿Había pasado antes? ¿Hace falta que la carretilla corra tanto dentro?"
+						},
+						"errors": {
+							"none": {
+								"en": "The person is accountable, that is true. But others knew about the bet, and nobody said stop.",
+								"es": "La persona responde de ello, es verdad. Pero otras sabían lo de la apuesta y nadie dijo «para».",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"motor.fact": {
+						"accept": [
+							"noway"
+						],
+						"why": {
+							"en": "No hoist, no second person. The rule existed only on paper.",
+							"es": "Sin polipasto y sin otra persona. La regla solo existía en el papel."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"motor.kind": {
+						"accept": [
+							"rule"
+						],
+						"why": {
+							"en": "Who was told three times about the hoist? Ask that question first.",
+							"es": "¿A quién se avisó tres veces del polipasto? Haz primero esa pregunta."
+						},
+						"errors": {
+							"reckless": {
+								"en": "Broken, yes. How could it have been kept that night?",
+								"es": "Incumplida, sí. ¿Cómo se habría podido cumplir esa noche?",
+								"misconception": "rule_is_guilt"
+							},
+							"habit": {
+								"en": "You would talk to the person about a safe way that was not there.",
+								"es": "Hablarías con la persona de una forma segura que allí no existía.",
+								"misconception": "rule_is_guilt"
+							}
+						}
+					},
+					"motor.fix": {
+						"accept": [
+							"tool"
+						],
+						"why": {
+							"en": "Repair the hoist, and until then no motor is lifted at night.",
+							"es": "Arreglar el polipasto y, hasta entonces, de noche no se levanta ningún motor."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"alarm.fact": {
+						"accept": [
+							"missing"
+						],
+						"why": {
+							"en": "Who switched it off, and why? Perhaps it had been ringing for nothing for days.",
+							"es": "¿Quién la apagó y por qué? Quizá llevaba días sonando para nada."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"alarm.kind": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "$40,000 calls for an answer quickly. But a quick answer is not yet a right one.",
+							"es": "40.000 $ piden una respuesta rápida. Pero una respuesta rápida aún no es correcta."
+						},
+						"errors": {
+							"reckless": {
+								"en": "Because the damage is so great? You do not even know who it was.",
+								"es": "¿Porque el daño es tan grande? Ni siquiera sabes quién fue.",
+								"misconception": "outcome_decides"
+							}
+						}
+					},
+					"alarm.fix": {
+						"accept": [
+							"facts"
+						],
+						"why": {
+							"en": "Secure the record, listen to the shift, then ask the questions.",
+							"es": "Guarda el registro, escucha al turno y después haz las preguntas."
+						},
+						"errors": {
+							"none": {
+								"en": "Which person, and what did they do? You do not know either yet.",
+								"es": "¿Qué persona y qué hizo? Aún no sabes ninguna de las dos cosas.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"vest.fact": {
+						"accept": [
+							"others"
+						],
+						"why": {
+							"en": "All the managers do it, just as the whole shift climbs over the belt.",
+							"es": "Lo hace toda la dirección, igual que todo el turno pasa por encima de la cinta."
+						},
+						"errors": {
+							"harm": {
+								"en": "That is luck as well. The same act could have ended without a scratch, or much worse.",
+								"es": "Eso también es suerte. El mismo acto podría haber acabado sin un rasguño, o mucho peor.",
+								"misconception": "outcome_decides"
+							},
+							"who": {
+								"en": "The questions are the same for everybody, from the first day at work to the top floor.",
+								"es": "Las preguntas son iguales para todo el mundo, desde el primer día de trabajo hasta la dirección.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"vest.kind": {
+						"accept": [
+							"habit"
+						],
+						"why": {
+							"en": "Have the same talk as with anybody else. The whole yard will see whether you do.",
+							"es": "La misma conversación que con cualquiera. Todo el patio verá si la tienes."
+						},
+						"errors": {
+							"reckless": {
+								"en": "If the whole group does it, look first at how it became normal.",
+								"es": "Si lo hace todo el grupo, mira primero cómo se volvió normal.",
+								"misconception": "rule_is_guilt"
+							},
+							"slip": {
+								"en": "Forgotten? All of them, every day? You would not accept that from the shift.",
+								"es": "¿Un olvido? ¿Toda la dirección, cada día? Al turno no se lo aceptarías.",
+								"misconception": "status_decides"
+							}
+						}
+					},
+					"vest.fix": {
+						"accept": [
+							"way"
+						],
+						"why": {
+							"en": "Hang vests at this door too. That takes ten minutes.",
+							"es": "Cuelga chalecos también en esta puerta. Son diez minutos."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					}
+				}
+			}
+		},
+		"halls": {
+			"id": "halls",
+			"title": {
+				"en": "Seven halls",
+				"es": "Siete naves"
+			},
+			"columns": [
+				{
+					"id": "rate",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Reports per 10,000 hours now",
+						"es": "Avisos por 10.000 horas, ahora"
+					}
+				},
+				{
+					"id": "read",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What is the best reading?",
+						"es": "¿Cuál es la mejor lectura?"
+					},
+					"choices": [
+						{
+							"id": "less",
+							"label": {
+								"en": "Probably less danger",
+								"es": "Probablemente hay menos peligro"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "Probably more danger",
+								"es": "Probablemente hay más peligro"
+							}
+						},
+						{
+							"id": "down",
+							"label": {
+								"en": "Probably the same danger, but people tell you less",
+								"es": "Probablemente el mismo peligro, pero te cuentan menos"
+							}
+						},
+						{
+							"id": "up",
+							"label": {
+								"en": "Probably the same danger, but people tell you more",
+								"es": "Probablemente el mismo peligro, pero te cuentan más"
+							}
+						},
+						{
+							"id": "same",
+							"label": {
+								"en": "No change, only fewer hours",
+								"es": "Sin cambios, solo menos horas"
+							}
+						},
+						{
+							"id": "few",
+							"label": {
+								"en": "Too few hours to say",
+								"es": "Muy pocas horas para saberlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "press",
+					"label": {
+						"en": "Presses",
+						"es": "Prensas"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Paint shop",
+						"es": "Pintura"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding",
+						"es": "Soldadura"
+					}
+				},
+				{
+					"id": "store",
+					"label": {
+						"en": "Warehouse",
+						"es": "Almacén"
+					}
+				},
+				{
+					"id": "assy",
+					"label": {
+						"en": "Assembly",
+						"es": "Montaje"
+					}
+				},
+				{
+					"id": "lab",
+					"label": {
+						"en": "Laboratory",
+						"es": "Laboratorio"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "Sawmill",
+						"es": "Serrería"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"press.rate": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "10 / 50,000 x 10,000 = 2.",
+							"es": "10 / 50.000 x 10.000 = 2."
+						},
+						"errors": {
+							"10": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"press.read": {
+						"accept": [
+							"down"
+						],
+						"why": {
+							"en": "Reports down from 6 to 2, first-aid visits as before, and fewer people who would tell you of a mistake. The bonus pays for a quiet month, whether it was safe or only silent.",
+							"es": "Los avisos bajan de 6 a 2, las visitas al botiquín siguen igual y menos gente te contaría un error. El premio paga un mes tranquilo, haya sido seguro o solo callado."
+						},
+						"errors": {
+							"less": {
+								"en": "Then the first-aid visits would have to fall too. They have not moved.",
+								"es": "Entonces también tendrían que bajar las visitas al botiquín. No se han movido.",
+								"misconception": "fewer_is_safer"
+							}
+						}
+					},
+					"paint.rate": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "20 / 40,000 x 10,000 = 5.",
+							"es": "20 / 40.000 x 10.000 = 5."
+						},
+						"errors": {
+							"20": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"paint.read": {
+						"accept": [
+							"less"
+						],
+						"why": {
+							"en": "Fewer reports, fewer first-aid visits, trust unchanged, and a reason you can touch: the cover. All the witnesses agree.",
+							"es": "Menos avisos, menos visitas al botiquín, la confianza igual y una razón que se puede tocar: la tapa. Todo apunta a lo mismo."
+						},
+						"errors": {
+							"down": {
+								"en": "Then the answers in the survey would have to fall. They have not. Sometimes fewer reports really are good news.",
+								"es": "Entonces bajaría la encuesta. No ha bajado. A veces, menos avisos sí son una buena noticia."
+							}
+						}
+					},
+					"weld.rate": {
+						"accept": [
+							9
+						],
+						"why": {
+							"en": "27 / 30,000 x 10,000 = 9.",
+							"es": "27 / 30.000 x 10.000 = 9."
+						},
+						"errors": {
+							"27": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"weld.read": {
+						"accept": [
+							"up"
+						],
+						"why": {
+							"en": "Three times as many reports, as many first-aid visits as before, and far more people who would tell you. The danger was there already. Now you can see it.",
+							"es": "El triple de avisos, las mismas visitas al botiquín y mucha más gente que te lo contaría. El peligro ya estaba. Ahora lo ves."
+						},
+						"errors": {
+							"more": {
+								"en": "Then more people would have been hurt as well. The first-aid visits have stayed at 3.",
+								"es": "Entonces también habría más gente lesionada. Las visitas al botiquín siguen en 3.",
+								"misconception": "more_is_worse"
+							}
+						}
+					},
+					"store.rate": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "48 / 60,000 x 10,000 = 8.",
+							"es": "48 / 60.000 x 10.000 = 8."
+						},
+						"errors": {
+							"48": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"store.read": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "Here more people are hurt as well, and trust has not changed. So this rise is a warning.",
+							"es": "Aquí también se lesiona más gente, y la confianza no ha cambiado. Así que esta subida es una alarma."
+						},
+						"errors": {
+							"up": {
+								"en": "A fine explanation, but the survey does not support it, and the first-aid visits have more than doubled.",
+								"es": "Una bonita explicación, pero la encuesta no la apoya y las visitas al botiquín son más del doble."
+							}
+						}
+					},
+					"assy.rate": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "20 / 40,000 x 10,000 = 5.",
+							"es": "20 / 40.000 x 10.000 = 5."
+						},
+						"errors": {
+							"20": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"assy.read": {
+						"accept": [
+							"same"
+						],
+						"why": {
+							"en": "Half the hours, half the reports: the rate stays at 5.",
+							"es": "La mitad de horas, la mitad de avisos: la tasa sigue en 5."
+						},
+						"errors": {
+							"less": {
+								"en": "20 instead of 40 looks good. But only half as many hours were worked.",
+								"es": "20 en vez de 40 tiene buena pinta. Pero solo se trabajó la mitad de horas.",
+								"misconception": "raw_counts"
+							},
+							"down": {
+								"en": "20 instead of 40 looks alarming. But only half as many hours were worked.",
+								"es": "20 en vez de 40 parece alarmante. Pero solo se trabajó la mitad de horas.",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"lab.rate": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "0 / 2,000 x 10,000 = 0.",
+							"es": "0 / 2.000 x 10.000 = 0."
+						}
+					},
+					"lab.read": {
+						"accept": [
+							"few"
+						],
+						"why": {
+							"en": "One report or none in 2,000 hours: that can be chance. Look at a whole year.",
+							"es": "Un aviso o ninguno en 2.000 horas: puede ser casualidad. Mira un año entero."
+						},
+						"errors": {
+							"less": {
+								"en": "Zero looks perfect. Before, it was a single report.",
+								"es": "El cero parece perfecto. Antes era un solo aviso.",
+								"misconception": "zero_is_proof"
+							},
+							"down": {
+								"en": "Possible, but one single report does not show it.",
+								"es": "Es posible, pero un solo aviso no lo demuestra."
+							}
+						}
+					},
+					"saw.rate": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "2 / 20,000 x 10,000 = 1.",
+							"es": "2 / 20.000 x 10.000 = 1."
+						},
+						"errors": {
+							"2": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"saw.read": {
+						"accept": [
+							"down"
+						],
+						"why": {
+							"en": "Here two witnesses are silent at once: whoever needs a plaster has to ask the supervisor. The survey gives it away.",
+							"es": "Aquí callan dos señales a la vez: quien necesita una tirita tiene que pedírsela a quien supervisa. La encuesta lo delata."
+						},
+						"errors": {
+							"less": {
+								"en": "Everything falls, even the first-aid visits. But who fetches a plaster if the boss has the key?",
+								"es": "Todo baja, incluso las visitas al botiquín. Pero ¿quién va a por una tirita si la llave la tiene quien manda?",
+								"misconception": "fewer_is_safer"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your plan for half a year",
+				"es": "Tu plan para medio año"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 150,
+					"label": {
+						"en": "Which option?",
+						"es": "¿Qué opción?"
+					},
+					"choices": [
+						{
+							"id": "a",
+							"label": {
+								"en": "A",
+								"es": "A"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "B",
+								"es": "B"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "C",
+								"es": "C"
+							}
+						},
+						{
+							"id": "d",
+							"label": {
+								"en": "D",
+								"es": "D"
+							}
+						}
+					]
+				},
+				{
+					"id": "see",
+					"kind": "text",
+					"width": 380,
+					"label": {
+						"en": "Who does it by when, and how will you see that it helps, apart from the number of reports?",
+						"es": "¿Quién lo hace, para cuándo, y en qué verás que ayuda, aparte del número de avisos?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bonus",
+					"label": {
+						"en": "Bonus: today $50 each for a month without a reported accident",
+						"es": "Premio: hoy, 50 $ por persona por cada mes sin accidentes avisados"
+					}
+				},
+				{
+					"id": "rule",
+					"label": {
+						"en": "After a mistake: what happens to the person?",
+						"es": "Tras un error: ¿qué pasa con la persona?"
+					}
+				},
+				{
+					"id": "way",
+					"label": {
+						"en": "How to report: today a three-page form in the office",
+						"es": "Cómo avisar: hoy, un formulario de tres páginas en la oficina"
+					}
+				},
+				{
+					"id": "answer",
+					"label": {
+						"en": "Who answers: today you alone, when there is time",
+						"es": "Quién responde: hoy, solo tú, cuando hay tiempo"
+					}
+				},
+				{
+					"id": "talk",
+					"label": {
+						"en": "Leaders: how do they speak about mistakes?",
+						"es": "Mandos: ¿cómo hablan de los errores?"
+					}
+				}
+			]
+		},
+		"depots": {
+			"id": "depots",
+			"title": {
+				"en": "Six depots",
+				"es": "Seis cocheras"
+			},
+			"columns": [
+				{
+					"id": "rate",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 170,
+					"label": {
+						"en": "Reports per 10,000 driving hours",
+						"es": "Avisos por 10.000 horas de conducción"
+					}
+				},
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What was it, and what do you do with the person?",
+						"es": "¿Qué fue y qué haces con la persona?"
+					},
+					"choices": [
+						{
+							"id": "slip",
+							"label": {
+								"en": "Slip: support the person, ask what misled them",
+								"es": "Desliz: apoya a la persona y pregunta qué la confundió"
+							}
+						},
+						{
+							"id": "habit",
+							"label": {
+								"en": "Risky habit: talk about the danger, agree on the safe way",
+								"es": "Hábito arriesgado: habla del peligro y acordad la forma segura"
+							}
+						},
+						{
+							"id": "reckless",
+							"label": {
+								"en": "Reckless: stop the work, start the agreed procedure",
+								"es": "Temeridad: para el trabajo e inicia el procedimiento acordado"
+							}
+						},
+						{
+							"id": "rule",
+							"label": {
+								"en": "The rule did not work there: no step against the person",
+								"es": "La regla no servía ahí: ninguna medida contra la persona"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Not known yet: ask, and decide nothing",
+								"es": "Aún no se sabe: pregunta y no decidas nada"
+							}
+						}
+					]
+				},
+				{
+					"id": "fix",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What do you do with the work?",
+						"es": "¿Qué haces con el trabajo?"
+					},
+					"choices": [
+						{
+							"id": "apart",
+							"label": {
+								"en": "Make the two things look and feel different",
+								"es": "Hacer que las dos cosas se vean y se noten distintas"
+							}
+						},
+						{
+							"id": "check",
+							"label": {
+								"en": "Let a device or a second look catch the mistake",
+								"es": "Que un aparato o una segunda mirada detecte el error"
+							}
+						},
+						{
+							"id": "way",
+							"label": {
+								"en": "Make the safe way the easy one",
+								"es": "Hacer que la forma segura sea la fácil"
+							}
+						},
+						{
+							"id": "show",
+							"label": {
+								"en": "Make the danger visible to everybody",
+								"es": "Hacer visible el peligro para todo el mundo"
+							}
+						},
+						{
+							"id": "tool",
+							"label": {
+								"en": "Provide the people or the tool the rule needs",
+								"es": "Poner la gente o la herramienta que pide la regla"
+							}
+						},
+						{
+							"id": "look",
+							"label": {
+								"en": "Ask what made it possible, and who knew",
+								"es": "Preguntar qué lo hizo posible y quién lo sabía"
+							}
+						},
+						{
+							"id": "facts",
+							"label": {
+								"en": "Nothing yet: gather the facts first",
+								"es": "Nada todavía: primero reunir los hechos"
+							}
+						},
+						{
+							"id": "remind",
+							"label": {
+								"en": "Remind everybody to take care",
+								"es": "Recordar a todo el mundo que tenga cuidado"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, it was the person",
+								"es": "Nada: fue la persona"
+							}
+						}
+					],
+					"mixed": true
+				}
+			],
+			"rows": [
+				{
+					"id": "north",
+					"label": {
+						"en": "North",
+						"es": "Norte"
+					}
+				},
+				{
+					"id": "port",
+					"label": {
+						"en": "Harbour",
+						"es": "Puerto"
+					}
+				},
+				{
+					"id": "market",
+					"label": {
+						"en": "Market",
+						"es": "Mercado"
+					}
+				},
+				{
+					"id": "airport",
+					"label": {
+						"en": "Airport",
+						"es": "Aeropuerto"
+					}
+				},
+				{
+					"id": "old",
+					"label": {
+						"en": "Old town",
+						"es": "Casco antiguo"
+					}
+				},
+				{
+					"id": "hill",
+					"label": {
+						"en": "Hill",
+						"es": "Colina"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"north.rate": {
+						"accept": [
+							6
+						],
+						"why": {
+							"en": "24 / 40,000 x 10,000 = 6.",
+							"es": "24 / 40.000 x 10.000 = 6."
+						},
+						"errors": {
+							"24": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"port.rate": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "9 / 30,000 x 10,000 = 3.",
+							"es": "9 / 30.000 x 10.000 = 3."
+						},
+						"errors": {
+							"9": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"market.rate": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "10 / 20,000 x 10,000 = 5.",
+							"es": "10 / 20.000 x 10.000 = 5."
+						},
+						"errors": {
+							"10": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"airport.rate": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "5 / 50,000 x 10,000 = 1.",
+							"es": "5 / 50.000 x 10.000 = 1."
+						},
+						"errors": {
+							"5": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"old.rate": {
+						"accept": [
+							7
+						],
+						"why": {
+							"en": "14 / 20,000 x 10,000 = 7.",
+							"es": "14 / 20.000 x 10.000 = 7."
+						},
+						"errors": {
+							"14": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"hill.rate": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "18 / 60,000 x 10,000 = 3.",
+							"es": "18 / 60.000 x 10.000 = 3."
+						},
+						"errors": {
+							"18": {
+								"en": "That is the count. How many hours of work are behind it?",
+								"es": "Ese es el recuento. ¿Cuántas horas de trabajo hay detrás?",
+								"misconception": "raw_counts"
+							}
+						}
+					},
+					"north.kind": {
+						"accept": [
+							"slip"
+						],
+						"why": {
+							"en": "The finger was wrong, not the intention. The broken wrist needs care and an honest apology, but it makes no guilt out of a slip.",
+							"es": "Falló el dedo, no la intención. La muñeca rota pide atención y una disculpa sincera, pero no convierte un desliz en culpa."
+						},
+						"errors": {
+							"reckless": {
+								"en": "You are judging the damage. Ask what the person meant to do.",
+								"es": "Estás juzgando el daño. Pregunta qué quería hacer la persona.",
+								"misconception": "outcome_decides"
+							}
+						}
+					},
+					"north.fix": {
+						"accept": [
+							"apart"
+						],
+						"why": {
+							"en": "Another shape and a cover over one of the two.",
+							"es": "Otra forma y una tapa sobre uno de los dos."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"port.kind": {
+						"accept": [
+							"habit"
+						],
+						"why": {
+							"en": "The whole line does it. Talk to all of them, not only to the one who was seen.",
+							"es": "Lo hace toda la línea. Habla con todo el grupo, no solo con quien fue visto."
+						},
+						"errors": {
+							"reckless": {
+								"en": "Then all the drivers of the line would have to go home. Who set the timetable?",
+								"es": "Entonces habría que mandar a casa a toda la línea. ¿Quién hizo el horario?",
+								"misconception": "rule_is_guilt"
+							},
+							"slip": {
+								"en": "They drive off on purpose, every day.",
+								"es": "Arrancan a propósito, todos los días."
+							}
+						}
+					},
+					"port.fix": {
+						"accept": [
+							"way"
+						],
+						"why": {
+							"en": "Two more minutes in the timetable, and waiting is the easy thing.",
+							"es": "Dos minutos más en el horario, y esperar será lo fácil."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"market.kind": {
+						"accept": [
+							"reckless"
+						],
+						"why": {
+							"en": "Danger known, another way open, nobody else does it. That nothing happened is luck. Stop the driving and bring in the people who know the law and the agreements.",
+							"es": "Conocía el peligro, tenía otra opción y nadie más lo hace. Que no pasara nada es suerte. Que deje de conducir, y llama a quien conozca la ley y los acuerdos."
+						},
+						"errors": {
+							"habit": {
+								"en": "Would you say the same if the bus had crashed?",
+								"es": "¿Dirías lo mismo si el autobús hubiera chocado?",
+								"misconception": "outcome_decides"
+							},
+							"slip": {
+								"en": "Nothing happened, but the message did not write itself.",
+								"es": "No pasó nada, pero el mensaje no se escribió solo.",
+								"misconception": "outcome_decides"
+							}
+						}
+					},
+					"market.fix": {
+						"accept": [
+							"look"
+						],
+						"why": {
+							"en": "Who is writing to drivers at work? Perhaps it was the control room.",
+							"es": "¿Quién escribe a la gente que está al volante? Quizá era la central."
+						},
+						"errors": {
+							"none": {
+								"en": "The person is accountable. But ask all the same who was on the other end.",
+								"es": "La persona responde de ello. Pero pregunta igualmente quién estaba al otro lado.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"airport.kind": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "You know the damage and four names. That is not enough for any answer.",
+							"es": "Conoces el daño y cuatro nombres. No basta para ninguna respuesta."
+						},
+						"errors": {
+							"reckless": {
+								"en": "Because of the $9,000? Perhaps the lorry beside it did the damage.",
+								"es": "¿Por los 9.000 $? Quizá el golpe lo dio el camión de al lado.",
+								"misconception": "outcome_decides"
+							}
+						}
+					},
+					"airport.fix": {
+						"accept": [
+							"facts"
+						],
+						"why": {
+							"en": "Ask all four, without a threat. With 1 report in 10,000 hours, ask also why nobody here speaks up.",
+							"es": "Pregunta a las cuatro personas, sin amenazas. Con 1 aviso por 10.000 horas, pregunta también por qué aquí nadie habla."
+						},
+						"errors": {
+							"none": {
+								"en": "Which of the four? You do not know yet.",
+								"es": "¿Cuál de las cuatro? Aún no lo sabes.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"old.kind": {
+						"accept": [
+							"rule"
+						],
+						"why": {
+							"en": "There was nobody who could have guided. That had been reported twice.",
+							"es": "No había nadie que pudiera guiar. Se había avisado dos veces."
+						},
+						"errors": {
+							"reckless": {
+								"en": "Broken, yes. How could the bus have left the yard at five?",
+								"es": "Incumplida, sí. ¿Cómo habría salido el autobús a las cinco?",
+								"misconception": "rule_is_guilt"
+							},
+							"habit": {
+								"en": "A talk about the safe way does not help if there is none.",
+								"es": "Hablar de la forma segura no sirve si no existe.",
+								"misconception": "rule_is_guilt"
+							}
+						}
+					},
+					"old.fix": {
+						"accept": [
+							"tool"
+						],
+						"why": {
+							"en": "A second person at five, or parking places from which nobody has to reverse.",
+							"es": "Otra persona a las cinco, o plazas de las que nadie tenga que salir marcha atrás."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"hill.kind": {
+						"accept": [
+							"habit"
+						],
+						"why": {
+							"en": "Chosen, but with a wrong picture of the danger. $30,000 change nothing about that.",
+							"es": "Lo eligió, pero con una idea equivocada del peligro. 30.000 $ no cambian eso."
+						},
+						"errors": {
+							"reckless": {
+								"en": "You are looking at the $30,000. Did the driver know that the bus would roll?",
+								"es": "Estás mirando los 30.000 $. ¿Sabía que el autobús iba a rodar?",
+								"misconception": "outcome_decides"
+							},
+							"slip": {
+								"en": "The brake was not forgotten. It was left off, because it seemed unnecessary.",
+								"es": "El freno no se olvidó. Se dejó sin poner porque parecía innecesario."
+							}
+						}
+					},
+					"hill.fix": {
+						"accept": [
+							"show"
+						],
+						"why": {
+							"en": "A minute on the slope with every driver, and a warning tone when the door opens without the brake.",
+							"es": "Un minuto en la cuesta con cada conductor, y un aviso sonoro si se abre la puerta sin el freno."
+						},
+						"errors": {
+							"none": {
+								"en": "Then the next person stands in the same spot tomorrow.",
+								"es": "Entonces mañana habrá otra persona en el mismo sitio.",
+								"misconception": "person_only"
+							},
+							"remind": {
+								"en": "That lasts for a few days. The spot itself is still the same.",
+								"es": "Eso dura unos días. El sitio sigue siendo el mismo.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Takes fewer reports for more safety.",
+							"es": "Toma menos avisos por más seguridad."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out rates, and sees when silence is behind a good figure.",
+							"es": "Calcula tasas y ve cuándo hay silencio detrás de una buena cifra."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.before",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.now",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.drop",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.press.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.weld.read",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.paint.read",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also reads rising, unchanged and very small figures correctly.",
+							"es": "También lee bien las cifras que suben, las que no cambian y las muy pequeñas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:items_pct",
+									"gte": 100
+								},
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "sort",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The damage or the rank decides.",
+							"es": "Decide el daño o el rango."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tells slip, habit, recklessness and an impossible rule apart.",
+							"es": "Distingue desliz, hábito, temeridad y regla imposible."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.oil.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.race.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.motor.kind",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all eight events by the fact that decides.",
+							"es": "Valora los ocho sucesos por el hecho que decide."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.oil.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oil.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.number.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.number.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.gloves.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.gloves.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.race.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.race.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.motor.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.motor.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.alarm.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.alarm.fact",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.vest.kind",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.vest.fact",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "work",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "After the talk with the person nothing changes.",
+							"es": "Tras hablar con la persona no cambia nada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the change in the work for a slip, a habit and an impossible rule.",
+							"es": "Encuentra el cambio en el trabajo para un desliz, un hábito y una regla imposible."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.oil.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.motor.fix",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds it for every event, even for the reckless one.",
+							"es": "Lo encuentra en todos los sucesos, también en la temeridad."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.oil.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.number.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.belt.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.gloves.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.race.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.motor.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.alarm.fix",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.vest.fix",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The plan pays for silence or does not reach the goal.",
+							"es": "El plan paga el silencio o no llega al objetivo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Brings in enough reports without making silence pay.",
+							"es": "Trae suficientes avisos sin que callar salga a cuenta."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.more",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.silence",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also answers them, stays within the money, keeps its promises and names a second witness.",
+							"es": "Además les da respuesta, respeta el dinero, cumple lo que promete y nombra otra señal."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.more",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.silence",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.answered",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.promise",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.see",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "talk",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Judges or promises in the first minute.",
+							"es": "Juzga o promete en el primer minuto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Thanks, and stays calm.",
+							"es": "Da las gracias y mantiene la calma."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Looks after the person, then the danger, then the story.",
+							"es": "Atiende a la persona, luego el peligro, luego la historia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.north.rate",
+								"eq": true
+							},
+							{
+								"metric": "ok.airport.rate",
+								"eq": true
+							},
+							{
+								"metric": "ok.old.rate",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "sort",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.north.kind",
+								"eq": true
+							},
+							{
+								"metric": "ok.port.kind",
+								"eq": true
+							},
+							{
+								"metric": "ok.market.kind",
+								"eq": true
+							},
+							{
+								"metric": "ok.old.kind",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "work",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.north.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.port.fix",
+								"eq": true
+							},
+							{
+								"metric": "ok.old.fix",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "fewer_is_safer",
+			"title": {
+				"en": "Fewer reports, so we are safer",
+				"es": "Menos avisos, así que hay más seguridad"
+			},
+			"explain": {
+				"en": "Perhaps. Or people have stopped telling you. Look for a second witness that does not depend on trust.",
+				"es": "Quizá. O la gente ha dejado de contártelo. Busca otra señal que no dependa de la confianza."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fewer_is_safer",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "raw_counts",
+			"title": {
+				"en": "Compare the counts, the hours do not matter",
+				"es": "Se comparan los recuentos, las horas dan igual"
+			},
+			"explain": {
+				"en": "Half the work brings half the reports. Divide by the hours before you praise or worry.",
+				"es": "La mitad del trabajo trae la mitad de avisos. Divide por las horas antes de felicitar o preocuparte."
+			},
+			"exposed_by": [
+				"s1",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.raw_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_is_worse",
+			"title": {
+				"en": "More reports, so things are getting worse",
+				"es": "Más avisos, así que todo va a peor"
+			},
+			"explain": {
+				"en": "Often the danger was there already and only now becomes visible. Check whether more people are hurt as well.",
+				"es": "A menudo el peligro ya estaba y solo ahora se ve. Mira si también hay más gente lesionada."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_is_worse",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "zero_is_proof",
+			"title": {
+				"en": "Zero is perfect",
+				"es": "El cero es perfecto"
+			},
+			"explain": {
+				"en": "In a few hours of work zero is often only chance.",
+				"es": "En pocas horas de trabajo, el cero suele ser solo casualidad."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.zero_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "outcome_decides",
+			"title": {
+				"en": "Great damage, great guilt. No damage, no matter",
+				"es": "Mucho daño, mucha culpa. Sin daño, no importa"
+			},
+			"explain": {
+				"en": "The same act can end well or badly. Judge what the person could know and choose at that moment.",
+				"es": "El mismo acto puede acabar bien o mal. Juzga lo que la persona podía saber y elegir en ese momento."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.outcome_decides",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rule_is_guilt",
+			"title": {
+				"en": "The rule was broken, so it is the person’s fault",
+				"es": "Se incumplió la regla, así que es culpa de la persona"
+			},
+			"explain": {
+				"en": "First ask whether the rule could be kept there, and who else breaks it every day.",
+				"es": "Pregunta primero si allí se podía cumplir, y quién más la incumple cada día."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rule_is_guilt",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "status_decides",
+			"title": {
+				"en": "It depends on who it was",
+				"es": "Depende de quién fue"
+			},
+			"explain": {
+				"en": "If the boss gets other questions than the temp, nobody will believe in the rules any more.",
+				"es": "Si a quien manda se le hacen otras preguntas que a quien acaba de llegar, nadie creerá ya en las reglas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.status_decides",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "person_only",
+			"title": {
+				"en": "It was the person, so nothing has to change in the work",
+				"es": "Fue la persona, así que en el trabajo no hay nada que cambiar"
+			},
+			"explain": {
+				"en": "Even after a reckless act something made it possible. The next person meets the same spot.",
+				"es": "Incluso tras una temeridad, algo la hizo posible. La siguiente persona se encuentra con lo mismo."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.person_only",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "care_is_remedy",
+			"title": {
+				"en": "Everybody should just take more care",
+				"es": "Basta con que todo el mundo tenga más cuidado"
+			},
+			"explain": {
+				"en": "Nobody can be careful for eight hours without a gap. Change the spot at which it goes wrong.",
+				"es": "Nadie puede estar atento ocho horas sin fallar. Cambia el punto en el que falla."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.care_is_remedy",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "pay_for_zero",
+			"title": {
+				"en": "A bonus for zero accidents brings zero accidents",
+				"es": "Un premio por cero accidentes trae cero accidentes"
+			},
+			"explain": {
+				"en": "It pays for zero reports. A silent month looks just like a safe one.",
+				"es": "Paga cero avisos. Un mes callado se ve igual que uno seguro."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.bonus.do",
+						"eq": "a"
+					},
+					{
+						"metric": "pick.bonus.do",
+						"eq": "b"
+					}
+				]
+			}
+		},
+		{
+			"id": "quota",
+			"title": {
+				"en": "Prescribe the number of reports, and they will come",
+				"es": "Se fija un número de avisos y llegarán"
+			},
+			"explain": {
+				"en": "They do come: written to fill the quota. And they take away the time to answer the real ones.",
+				"es": "Llegan, sí: escritos para cumplir. Y quitan el tiempo para responder a los de verdad."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.way.do",
+						"eq": "d"
+					}
+				]
+			}
+		},
+		{
+			"id": "promise_all",
+			"title": {
+				"en": "Just culture means that nothing ever has consequences",
+				"es": "Cultura justa significa que nada tiene consecuencias"
+			},
+			"explain": {
+				"en": "It means that everybody knows beforehand what is judged, by whom, and by which questions. Reckless acts still count.",
+				"es": "Significa que todo el mundo sabe de antemano qué se juzga, quién lo hace y con qué preguntas. La temeridad sigue contando."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.rule.do",
+						"eq": "a"
+					},
+					{
+						"metric": "choice",
+						"eq": "promise"
+					}
+				]
+			}
+		},
+		{
+			"id": "judge_first",
+			"title": {
+				"en": "First make it clear that this is not on",
+				"es": "Primero, dejar claro que así no"
+			},
+			"explain": {
+				"en": "Whoever comes to you with a mistake is watched by others. After the first sentence they decide whether they will come too.",
+				"es": "Cuando alguien te cuenta un error, otras personas miran. Tras la primera frase deciden si también vendrán."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "scold"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Warm-up: each person writes down one mistake at work that they told nobody about, and why. Nobody has to read it out.",
+					"es": "Para empezar: cada persona escribe un error del trabajo que no contó a nadie, y por qué. Nadie tiene que leerlo."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then in pairs: write a better sentence for the poster.",
+					"es": "Caso 1 por separado. Después, en parejas: escribid una frase mejor para el cartel."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs. Cover up the damage in each event, decide, then uncover it. Does anybody want to change the answer?",
+					"es": "Caso 2 en parejas. Tapad el daño de cada suceso, decidid y después destapadlo. ¿Alguien quiere cambiar la respuesta?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 3 in groups. Each group defends the reading of one hall.",
+					"es": "Caso 3 en grupos. Cada grupo defiende la lectura de una nave."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then compare two plans that both fit: which one would the night shift believe?",
+					"es": "Caso 4 por separado. Después comparad dos planes que valgan: ¿cuál se creería el turno de noche?"
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5 as a role play, one minute each. What did Noa hear first?",
+					"es": "Caso 5 como juego de roles, un minuto por persona. ¿Qué oyó Noa primero?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: what would have made you tell your mistake from the start? Write one thing a leader can do on Monday.",
+					"es": "Cierre: ¿qué habría hecho falta para que contaras tu error del principio? Escribid una cosa que un mando pueda hacer el lunes."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "The same act, once without damage and once with a badly injured person. The family, the press and the owners are asking. How do you explain that you ask the same questions?",
+				"es": "El mismo acto, una vez sin daño y otra con una persona gravemente herida. Preguntan la familia, la prensa y los propietarios. ¿Cómo explicas que haces las mismas preguntas?"
+			},
+			{
+				"en": "Who should draw the line where you work: the manager, a colleague who does the same job, or somebody from outside? What speaks against each of them?",
+				"es": "¿Quién debería trazar la línea donde trabajas: el mando, un colega que hace el mismo trabajo o alguien de fuera? ¿Qué hay en contra de cada opción?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Occupational safety and health; leadership; human factors; organisational behaviour; business ethics",
+				"es": "Seguridad y salud en el trabajo; liderazgo; factores humanos; comportamiento organizativo; ética empresarial"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Lund University School of Aviation, Dekker, S. W. A., 'Just culture: who gets to draw the line?', Cognition, Technology & Work, 2008",
+				"status": "confirmed"
+			},
+			{
+				"cite": "VU University Medical Centre Amsterdam, van Baarle, E., Widdershoven, G. and Molewijk, B., 'Just culture as dialogical learning', Journal of Medical Ethics, 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Toledo Medical Center, policy 3364-100-50-48, 'Just Culture', with decision tree, May 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Duke University (record with abstract), Lipscomb, H. J. and others, 'Safety, incentives, and the reporting of work-related injuries among union carpenters', American Journal of Industrial Medicine, 2013",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Cornell University (in its repository), Leroy, H. and others, 'Behavioral Integrity for Safety, Priority of Safety, Psychological Safety, and Patient Safety: A Team-Level Study', manuscript, 2012",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Massachusetts Institute of Technology, Barnett, A., 'World Aviation Safety Data', slides, NEXTOR symposium, 14 November 1997",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NHS England, 'Being fair tool: Supporting staff following a patient safety incident', 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Veterans Affairs, National Center for Patient Safety, 'Just Culture Decision Support Tool', revised May 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Denmark, 'Implementation of a mandatory, confidential and non-punitive reporting system for civil aviation in Denmark', paper for the Eleventh Air Navigation Conference of ICAO, 2003",
+				"status": "confirmed"
+			}
+		]
+	}
+}
