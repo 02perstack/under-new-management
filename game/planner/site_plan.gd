@@ -5,7 +5,7 @@ extends Container
 signal pointed(cell: Vector2i, point: Vector2, phase: String)
 signal played(minute: int)
 
-const LayoutTest=preload("res://game/sim/layout_test.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
