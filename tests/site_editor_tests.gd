@@ -231,7 +231,7 @@ func verify() -> void:
 	traffic=editor.get_children().filter(func(node): return node is AcceptDialog and node.title=="Factory traffic study")[0]
 	view=traffic.get_child(0)
 	assert(view.get_child(6).text.contains("Blocked aisle tiles -1"))
-	assert(view.get_child(6).text.contains("2h 0m horizon"))
+	assert(view.get_child(6).text.contains("2h horizon"))
 	view.get_child(5).get_child(2).pressed.emit()
 	assert(not view.get_child(6).text.contains("Change vs reference"))
 	traffic.confirmed.emit()

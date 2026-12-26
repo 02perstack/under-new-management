@@ -19,15 +19,28 @@ func run() -> void:
 	assert(game.shell.casual_best_minutes(progress,"First Workshop")==120)
 	assert(progress.get_value("best_minutes","Casual Factory")==135)
 	await goals_and_offers(game)
+	await titles(game)
 	print("PASS: First Workshop displays the legacy best and retains the faster time after writing the canonical key.")
 	quit()
 
+## #1464: the order window says which challenge is played, in both languages.
+func titles(game) -> void:
+	for row in [["First Workshop","en","Casual Factory: First Workshop"],["Lean Start","en","Casual Factory: Lean Start"],["Lean Start","es","Fábrica casual: Comienzo austero"]]:
+		L.install()
+		L.select_locale(row[1])
+		game.start_casual_factory(row[0])
+		await process_frame
+		var shown: Array=game.get_children().filter(func(child): return child is ConfirmationDialog and not child.is_queued_for_deletion()).map(func(child): return child.title)
+		assert(row[2] in shown,"%s expected, shown: %s" % [row[2],shown])
+	L.select_locale("en")
+
+const L=preload("res://game/ui/localization.gd")
 const Stars=preload("res://game/sim/scenario_stars.gd")
 const JobTicket=preload("res://game/ui/job_ticket.gd")
 
 func dialog_of(game) -> ConfirmationDialog:
 	for child in game.get_children():
-		if child is ConfirmationDialog and child.title=="Casual Factory" and not child.is_queued_for_deletion(): return child
+		if child is ConfirmationDialog and child.title.begins_with("Casual Factory: ") and not child.is_queued_for_deletion(): return child
 	return null
 
 func deliver(model, name: String, late: int) -> void:

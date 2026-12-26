@@ -56,7 +56,7 @@ func casual(challenge: String) -> void:
 	game.start_casual_factory(challenge)
 	await settle()
 	for dialog in game.find_children("*","ConfirmationDialog",true,false):
-		if dialog.visible and dialog.title=="Casual Factory":
+		if dialog.visible and dialog.title.begins_with("Casual Factory: "):
 			game.remove_child(dialog)
 			dialog.queue_free()
 

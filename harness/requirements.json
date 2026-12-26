@@ -31195,5 +31195,23 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5860",
+    "description": "Whole hours are shown without empty minutes, and the Casual order window names its challenge.",
+    "acceptance": "45, 60, 65 and 120 minutes read 45m, 1h, 1h 5m and 2h; the window title names First Workshop and Lean Start, also in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd",
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

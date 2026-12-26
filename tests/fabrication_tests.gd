@@ -229,5 +229,5 @@ func shown_buttons(dialog: ConfirmationDialog) -> Array:
 
 func find_order_dialog(game) -> ConfirmationDialog:
 	for child in game.get_children():
-		if child is ConfirmationDialog and child.title=="Casual Factory" and not child.is_queued_for_deletion(): return child
+		if child is ConfirmationDialog and child.title.begins_with("Casual Factory: ") and not child.is_queued_for_deletion(): return child
 	return null

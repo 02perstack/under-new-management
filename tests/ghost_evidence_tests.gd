@@ -233,7 +233,7 @@ func sweep(game) -> void:
 	check(result.values==[0,1,2,3] and result.trials.size()==4 and not result.cancelled,"every tested value ran")
 	check(result.reversals.size()==1 and result.reversals[0].between==[0,1] and result.reversals[0].from=="tie" and result.reversals[0].to=="Ghost preferred","the recommendation reverses between 0 and 1 extra rush orders: "+str(result.reversals))
 	var text: String=page(game)
-	check(text.contains("Extra rush orders (demand) · 2h 0m · tested sensitivity, not a probability"),"the sweep is labelled as a tested sensitivity, not a probability")
+	check(text.contains("Extra rush orders (demand) · 2h · tested sensitivity, not a probability"),"the sweep is labelled as a tested sensitivity, not a probability")
 	check(text.contains("  0: on time plan ") and text.contains("  3: on time plan "),"the page lists each tested value's outcome")
 	check(text.contains("Reverses between 0 and 1: tie, then Ghost preferred.") and text.contains("the reversal lies between 0 and 1; values inside that interval were not tested"),"the page shows where the recommendation reverses and its uncertainty")
 	var exported: Dictionary=JSON.parse_string(JSON.stringify(result))
