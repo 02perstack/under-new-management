@@ -1,7 +1,7 @@
 extends RefCounted
 ## G-175: a market year in four quarters. Each quarter opens with one event that hits every firm and three answers for
 ## the player; the quarter then runs shift by shift like any round. An answer only uses decisions a round already has:
-## price, supplier, fixture, upgrade, extra stock and customer markets, plus the supplier's agreed price.
+## price, supplier, fixture, upgrade, reserve stock and customer markets, plus the supplier's agreed price.
 ##
 ## market.season = {done, year_cash, history, steel_until, contract_until} and, while a quarter runs,
 ## {event, answer, choices, left, before, profit, orders, asked, markets}. A quarter number counts from 0.
@@ -17,11 +17,13 @@ const Draws=preload("res://game/sim/draws.gd")
 const QUARTERS=4
 ## More events than quarters, taken in turn: no event comes twice within a year.
 const EVENTS=["cutter","steel","strike","rush","slack"]
-const OUTSIDE={"cutter":{"cut":{"price cutter":100}},"steel":{},"strike":{"late":["Standard"]},"rush":{"demand_percent":120,"weights":[2,3]},"slack":{"demand_percent":75}}
-const PRICE_STEP=60
-const STEEL_PERCENT=125
-const CONTRACT_FEE=2500
-const EXTRA_LOTS=6
+const OUTSIDE={"cutter":{"cut":{"price cutter":100}},"steel":{},"strike":{"late":["Standard"],"late_minutes":Model.SHIFT_LENGTH},"rush":{"demand_percent":120,"weights":[2,3]},"slack":{"demand_percent":75}}
+## Large enough to move whole orders: a shift has only some twenty to share.
+const PRICE_STEP=100
+## Half as much again costs a firm about as much in a quarter as PRICE_STEP on a third of its orders brings in.
+const STEEL_PERCENT=150
+const CONTRACT_FEE=40000
+const RESERVE_LOTS=6
 
 static func quarter(market) -> int: return int(market.season.get("done",0))
 
@@ -44,12 +46,12 @@ static func weakest(model) -> int:
 
 static func rank(model, station: Dictionary) -> int: return model.station_level(station)*2+int(station.kind!=Model.ASSEMBLY)
 
-## Three answers, each {id, price, quality_spend, capacity_change, markets, supplier, extra_lots, fee} or with `off`: why not now.
+## Three answers, each {id, price, quality_spend, capacity_change, markets, supplier, reserve, fee} or with `off`: why not now.
 static func answers(market, index: int=0) -> Array:
 	var firm: Dictionary=market.firms[index]
 	var model=firm.model
 	var make=func(id: String, change: Dictionary={}) -> Dictionary:
-		return {"id":id,"price":int(firm.price),"quality_spend":0,"capacity_change":[],"markets":firm.markets.duplicate(),"supplier":0,"extra_lots":0,"fee":0}.merged(change,true)
+		return {"id":id,"price":int(firm.price),"quality_spend":0,"capacity_change":[],"markets":firm.markets.duplicate(),"supplier":0,"reserve":0,"fee":0}.merged(change,true)
 	var dearer: Dictionary=make.call("raise",{"price":mini(Market.MAX_PRICE,int(firm.price)+PRICE_STEP)})
 	var cheaper: Dictionary=make.call("lower",{"price":maxi(100,int(firm.price)-PRICE_STEP)})
 	var machine: int=weakest(model)
@@ -60,13 +62,13 @@ static func answers(market, index: int=0) -> Array:
 		"cutter":
 			var fixture: Dictionary=make.call("fixture",{"quality_spend":Model.FIXTURE_COST})
 			if not model.s.stations.any(func(station): return station.kind==Model.ASSEMBLY and not station.get("fixture",false)): fixture.off="Every Assembly station already has a fit fixture, or there is none."
-			return [cheaper,fixture,make.call("urgent",{"markets":[1]})]
-		"strike": return [make.call("express",{"supplier":1}),make.call("stock",{"extra_lots":EXTRA_LOTS}),make.call("wait")]
+			return [cheaper,fixture,dearer] # only urgent buyers would ruin a firm here: two rushed orders a shift are nearly always late
+		"strike": return [make.call("express",{"supplier":1}),make.call("stock",{"reserve":RESERVE_LOTS}),make.call("wait")]
 		"rush": return [make.call("urgent",{"markets":[1]}),upgrade,dearer]
 	return [cheaper,make.call("keep"),upgrade]
 
 static func buys(choices: Dictionary) -> bool:
-	return int(choices.quality_spend)>0 or not choices.capacity_change.is_empty() or int(choices.get("extra_lots",0))>0
+	return int(choices.quality_spend)>0 or not choices.capacity_change.is_empty()
 
 ## Why this answer cannot be taken now, or "". A firm without cash can still take every answer that buys nothing.
 static func problem(market, choices: Dictionary, index: int=0) -> String:

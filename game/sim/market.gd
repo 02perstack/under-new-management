@@ -50,7 +50,7 @@ var report: Dictionary={}
 ## One seed for the class sets demand swings and late suppliers. 0: none.
 var class_seed: int=0
 ## G-175: the year played in quarters, kept by market_season.gd, and what its event does to every firm this quarter:
-## {demand_percent, weights, late, cut {policy: money}}. Both empty in a class market.
+## {demand_percent, weights, late, late_minutes, cut {policy: money}}. Both empty in a class market.
 var season: Dictionary={}
 var outside: Dictionary={}
 
@@ -74,10 +74,10 @@ static func events(seed_value: int, at_step: int) -> Dictionary:
 		if Draws.chance(LATE_CHANCE,seed_value,"market supplier",supplier.name,at_step): result.late.append(supplier.name)
 	return result
 
-static func delay(model, late: Array) -> void:
+static func delay(model, late: Array, minutes: int=LATE_MINUTES) -> void:
 	var incoming: Array=model.s.supply.incoming
 	for delivery in incoming:
-		if delivery.get("supplier","") in late: delivery.arrival+=LATE_MINUTES
+		if delivery.get("supplier","") in late: delivery.arrival+=minutes
 	incoming.sort_custom(func(a,b): return a.arrival<b.arrival)
 
 ## One step: rivals decide, outside events land, demand is shared once, then every firm advances by `minutes`
@@ -91,7 +91,7 @@ func advance(minutes: int) -> Array[String]:
 		for supplier in outside.get("late",[]):
 			if not supplier in world.late: world.late.append(supplier)
 	if not world.late.is_empty():
-		for firm in firms: delay(firm.model,world.late)
+		for firm in firms: delay(firm.model,world.late,int(outside.get("late_minutes",LATE_MINUTES)))
 	var asked: int=roundi(demand*world.demand_percent/100.0)
 	var pull: Array=firms.map(func(firm): return 0.0 if firm.model.shift_ended() else attraction(firm.price,first_pass_yield(firm),recent_rate(firm.model)))
 	var by_market: Array[int]=share(asked,outside.get("weights",MARKETS.map(func(m): return float(m.weight))))

@@ -55,6 +55,7 @@ func answers() -> void:
 	check(Season.begin(steel,1).is_empty() and steel.firms.all(func(firm): return firm.model.material_quote(0,0)*100==before*Season.STEEL_PERCENT),"Every firm pays more for steel.")
 	check(steel.firms.all(func(firm): return firm.model.validate_state()),"The agreed price is a valid save.")
 	var signed=at("steel")
+	signed.firms[0].model.s.cash=60000.0
 	var cash: float=signed.firms[0].model.s.cash
 	check(Season.begin(signed,2).is_empty() and signed.firms[0].model.material_quote(0,0)==before and signed.firms[1].model.material_quote(0,0)>before and is_equal_approx(cash-signed.firms[0].model.s.cash,Season.CONTRACT_FEE) and is_equal_approx(signed.season.profit[0]-Season.Standings.profit(signed.firms[0].model),Season.CONTRACT_FEE),"The contract costs its fee and keeps today's price for you alone.")
 	var poor=at("steel")
@@ -66,9 +67,9 @@ func answers() -> void:
 	check(Season.begin(strike,1).is_empty(),"strike begins")
 	var lots: int=Rivals.lots_needed(strike.firms[0].model)
 	shift(strike)
-	check(strike.report.events.late==["Standard"] and strike.firms[0].decisions[0].material_orders.size()==lots+Season.EXTRA_LOTS,"Standard is late, and the reserve is ordered once.")
+	check(strike.report.events.late==["Standard"] and strike.firms[0].decisions[0].material_orders.size()==lots+Season.RESERVE_LOTS,"Standard is late, and the reserve is ordered.")
 	shift(strike)
-	check(strike.firms[0].decisions[1].material_orders.size()<=Rivals.MAX_LOTS,"The next shift orders as usual.")
+	check(strike.firms[0].decisions[1].material_orders.size()<=Rivals.MAX_LOTS,"The next shift only fills it up again.")
 	var machine=at("slack")
 	check(Season.begin(machine,2).is_empty(),"slack begins")
 	shift(machine)
@@ -145,6 +146,9 @@ func screen() -> void:
 	check(market.step==0 and shell.page_bar.get_node("Said").text.contains("Choose one of the three"),"It asks for an answer first.")
 	# Keyboard only: the page opens on the first answer.
 	check(root.gui_get_focus_owner()==options()[0],"The page opens on the first answer.")
+	await press(KEY_TAB)
+	check(root.gui_get_focus_owner()==options()[1],"Tab goes to the next answer.")
+	options()[0].grab_focus()
 	await press(KEY_SPACE)
 	check(options()[0].button_pressed,"Space takes it.")
 	button("Play the quarter").grab_focus()
