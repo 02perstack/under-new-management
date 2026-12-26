@@ -31566,8 +31566,8 @@
     "owner": "Interface",
     "status": "implemented",
     "sources": [
-      "game/sim/layout_test.gd",
-      "game/planner/layout_test_panel.gd"
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
     ],
     "tests": [
       "tests/layout_test_tests.gd"
@@ -31583,8 +31583,8 @@
     "owner": "Interface",
     "status": "implemented",
     "sources": [
-      "game/sim/layout_test.gd",
-      "game/planner/layout_test_panel.gd"
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
     ],
     "tests": [
       "tests/layout_test_tests.gd"
@@ -31600,8 +31600,8 @@
     "owner": "Interface",
     "status": "implemented",
     "sources": [
-      "game/sim/layout_test.gd",
-      "game/planner/layout_test_panel.gd"
+      "game/sim/layout_trial.gd",
+      "game/planner/layout_trial_panel.gd"
     ],
     "tests": [
       "tests/layout_test_tests.gd"
