@@ -27,7 +27,11 @@ func _init(owner_editor) -> void:
 	horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	follow_focus=true
 	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
-	add_child(body)
+	var edge=MarginContainer.new() # keeps the figures clear of the scroll bar
+	edge.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	edge.add_theme_constant_override("margin_right",14)
+	add_child(edge)
+	edge.add_child(body)
 	strip.name="TestStrip"
 	again.name="ReplayTest"
 	again.pressed.connect(func(): editor.grid.play(result.frames,editor.grid.pace>0.0))
@@ -88,7 +92,7 @@ func follow(minute: int) -> void:
 	if over and body.get_node_or_null("Finding")==null: show_result()
 
 func show_layer(layer: String) -> void:
-	choices[layer].set_pressed_no_signal(true)
+	for key in choices: choices[key].set_pressed_no_signal(key==layer)
 	editor.grid.layer=layer
 	editor.grid.marked=Vector2i(-1,-1)
 	editor.grid.queue_redraw()
