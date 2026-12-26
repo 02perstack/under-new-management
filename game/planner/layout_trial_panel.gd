@@ -1,7 +1,7 @@
 extends ScrollContainer
 ## "Test this layout" in the site designer: plays the simulated shift on the plan, then shows this version against the
 ## last one, in the place of the tools. The strip under the plan replays it and chooses what the floor shows.
-const LayoutTest=preload("res://game/sim/layout_test.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")

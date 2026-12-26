@@ -156,5 +156,15 @@ class ReleaseGateTests(unittest.TestCase):
         missing = [r['id'] for r in rows if r['status'] != 'implemented' and not re.search(r'\b%s\b' % re.escape(r['id']), checklist)]
         self.assertEqual([], missing, 'open requirement rows missing from docs/V1_RELEASE_CHECKLIST.md')
 
+    def test_the_export_leaves_out_no_script_of_the_game(self):
+        # The export skips every file named *test*: a game script named so works here and is missing in the released game.
+        import re
+        from fnmatch import fnmatch
+        root = Path(core.ROOT)
+        skipped = [p.strip() for line in re.findall(r'^exclude_filter="(.*)"', (root/'export_presets.cfg').read_text(encoding='utf-8'), re.M) for p in line.split(',')]
+        self.assertIn('*test*.gd', skipped)
+        lost = [f.relative_to(root).as_posix() for f in (root/'game').rglob('*.gd') if any(fnmatch(f.relative_to(root).as_posix(), p) for p in skipped)]
+        self.assertEqual([], lost, 'rename these, or they are missing in the released game')
+
 
 if __name__ == '__main__': unittest.main()
