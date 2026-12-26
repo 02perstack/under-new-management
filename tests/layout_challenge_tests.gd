@@ -6,7 +6,19 @@ const Scenario=preload("res://game/sim/scenario_io.gd")
 const Start=preload("res://game/planner/layout_start_dialog.gd")
 const Panel=preload("res://game/planner/layout_test_panel.gd")
 const PATH="user://layout_records_test.cfg"
-const SOLVED="res://tests/fixtures/layout_challenges_solved.json"
+## Answers found by trying random layouts, each with other machines.
+const SOLVED={
+	"small-crew":[
+		[{"footprint":[1,1],"kind":0,"name":"Cold saw","output_buffer":1,"process_minutes":6,"rotation":1,"x":2,"y":5},{"footprint":[1,1],"kind":1,"name":"Press-fit station","output_buffer":2,"process_minutes":6,"rotation":1,"x":3,"y":3},{"footprint":[1,1],"kind":2,"name":"Gauge bench","output_buffer":2,"process_minutes":5,"rotation":3,"x":5,"y":5}],
+		[{"kind":0,"rotation":2,"x":4,"y":5},{"footprint":[1,1],"kind":1,"name":"Press-fit station","output_buffer":2,"process_minutes":6,"rotation":0,"x":7,"y":4},{"footprint":[1,1],"kind":2,"name":"Gauge bench","output_buffer":2,"process_minutes":5,"rotation":0,"x":8,"y":6}]],
+	"columns":[
+		[{"kind":0,"rotation":0,"x":1,"y":7},{"footprint":[1,1],"kind":1,"name":"Kitting station","output_buffer":3,"process_minutes":8,"rotation":2,"x":2,"y":6},{"kind":2,"rotation":1,"x":9,"y":7}],
+		[{"footprint":[1,1],"kind":0,"name":"Cold saw","output_buffer":1,"process_minutes":6,"rotation":1,"x":3,"y":2},{"footprint":[1,1],"kind":1,"name":"Press-fit station","output_buffer":2,"process_minutes":6,"rotation":1,"x":5,"y":1},{"kind":2,"rotation":0,"x":3,"y":4}],
+		[{"kind":0,"rotation":2,"x":1,"y":4},{"footprint":[1,1],"kind":1,"name":"Press-fit station","output_buffer":2,"process_minutes":6,"rotation":1,"x":4,"y":5},{"footprint":[1,1],"kind":2,"name":"Gauge bench","output_buffer":2,"process_minutes":5,"rotation":1,"x":7,"y":5}]],
+	"tight-budget":[
+		[{"footprint":[1,1],"kind":0,"name":"Bench shear","output_buffer":1,"process_minutes":8,"rotation":0,"x":2,"y":5},{"footprint":[1,1],"kind":1,"name":"Bearing heater","output_buffer":1,"process_minutes":8,"rotation":1,"x":4,"y":5},{"footprint":[1,1],"kind":2,"name":"Gauge bench","output_buffer":2,"process_minutes":5,"rotation":3,"x":6,"y":4}],
+		[{"footprint":[1,1],"kind":0,"name":"Bench shear","output_buffer":1,"process_minutes":8,"rotation":0,"x":3,"y":5},{"footprint":[1,1],"kind":1,"name":"Assembly bench","output_buffer":2,"process_minutes":14,"rotation":3,"x":4,"y":2},{"footprint":[1,1],"kind":2,"name":"Gauge bench","output_buffer":2,"process_minutes":5,"rotation":3,"x":9,"y":7},{"footprint":[1,1],"kind":1,"name":"Assembly bench","output_buffer":2,"process_minutes":14,"rotation":0,"x":5,"y":5}],
+		[{"footprint":[1,1],"kind":0,"name":"Bench shear","output_buffer":1,"process_minutes":8,"rotation":1,"x":4,"y":4},{"footprint":[1,1],"kind":1,"name":"Kitting station","output_buffer":3,"process_minutes":8,"rotation":0,"x":2,"y":6},{"footprint":[1,1],"kind":2,"name":"Gauge bench","output_buffer":2,"process_minutes":5,"rotation":0,"x":5,"y":6},{"footprint":[1,1],"kind":1,"name":"Kitting station","output_buffer":3,"process_minutes":8,"rotation":2,"x":1,"y":7}]]}
 var checks: int=0
 var failures: Array[String]=[]
 
@@ -44,7 +56,7 @@ func rules() -> void:
 
 ## Each goal is out of reach for the floor it starts with, and has at least two answers with different machines.
 func solved() -> void:
-	var answers: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(SOLVED))
+	var answers: Dictionary=JSON.parse_string(JSON.stringify(SOLVED))
 	for challenge in Challenges.LIST:
 		var plan: Dictionary=Challenges.plan(challenge)
 		check(not Challenges.reached(challenge,LayoutTest.run(JSON.stringify(plan))),"%s: the starting floor does not solve it." % challenge.id)
@@ -93,7 +105,7 @@ func start_window() -> void:
 		check(machines=={"StartEmpty":0,"StartFull":9,"StartSmall":3,"Challenge_small-crew":3}[key],"%s has %d machines." % [key,machines])
 		editor.restore_draft(editor.undo_drafts,editor.redo_drafts,false)
 		check(editor.source.text==earlier,key+" can be undone.")
-	var answers: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(SOLVED))
+	var answers: Dictionary=JSON.parse_string(JSON.stringify(SOLVED))
 	var challenge: Dictionary=Challenges.LIST[0]
 	editor.open_plan(JSON.stringify(Challenges.plan(challenge)))
 	check(editor.details.find_child("Challenge",true,false)!=null,"The task stays beside the plan.")

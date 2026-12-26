@@ -2549,7 +2549,9 @@ func show_details(draft: Dictionary) -> void:
 			details.add_child(task)
 		if brush_key()=="pick" and show_problems(draft): return
 		var hint=Label.new()
-		hint.text="Click a machine or a person to change it, or drag it to move it." if brush_key()=="pick" else ("Click a tile to place it. R turns it, the right button lets go." if not grid.ghost.is_empty() else "Click a tile, or drag over several." if brush_key() in PAINTS else "Click a tile on the plan."))
+		hint.text="Click a tile to place it. R turns it, the right button lets go."
+		if brush_key()=="pick": hint.text="Click a machine or a person to change it, or drag it to move it."
+		elif grid.ghost.is_empty(): hint.text="Click a tile, or drag over several." if brush_key() in PAINTS else "Click a tile on the plan."
 		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		details.add_child(hint)
 		return
