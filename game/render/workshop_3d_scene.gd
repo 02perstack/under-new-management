@@ -366,6 +366,10 @@ static func surroundings(model) -> Array:
 					var near: Vector2i=model.cell_vec(tile)+Vector2i(x,y)
 					if model.floor_has(near) and not floors.has(near): floors[near]="cleanroom"
 	for cell in floors: lay.call("kit_floor_"+floors[cell],Vector2(cell),0.004)
+	var bay: Rect2=Rect2(SectorArt.CraneBay.bay(model.s)) # G-065
+	if bay.has_area():
+		var crane_scale: float=fitted("h07",bay.size*size)
+		placed.append(["h07",Transform3D(Basis.from_scale(Vector3.ONE*crane_scale),spot(bay.get_center()-Vector2(0.5,0.5),size,0.01))])
 	for link in model.s.get("links",[]):
 		var route: Array=link.get("route",[])
 		for index in range(1,route.size()):

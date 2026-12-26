@@ -54,7 +54,7 @@ func old_campaigns() -> void:
 	check(Catalog.unit_price(opened().s,1)-Catalog.unit_price(opened(true).s,1)==Catalog.WIRING_PAY and Catalog.unit_price(opened().s,0)==Catalog.unit_price(opened(true).s,0),"a wired and tested cabinet pays more; an old campaign keeps its price")
 	var fresh=Model.new()
 	fresh.start_business(0,1,true)
-	check(fresh.s.business.chapters.steps==2 and Save.check_state(fresh.s),"a new campaign has the wiring chapter")
+	check(fresh.s.business.chapters.steps>=2 and Save.check_state(fresh.s),"a new campaign has the wiring chapter")
 	check(Save.check_state(JSON.parse_string(JSON.stringify(fresh.s))),"and keeps it through a save")
 	fresh.s.business.chapters.steps=1
 	check(not Save.check_state(fresh.s),"an unknown number of steps is not a save of this game")

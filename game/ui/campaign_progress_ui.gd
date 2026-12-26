@@ -165,6 +165,9 @@ static func show_brief(game) -> void:
 	var bench: int=wiring_bench(model)
 	if model.wired_chapter(int(business.sector)) and brief.id=="electrical":
 		lines.insert(lines.size()-1,L.t("NEW IN THIS CHAPTER")+"\n"+L.t("Electrical orders are not cut here. They go through Assembly, Electrical and Inspection.")+" "+L.t("A cabinet is tested with the power on: only a person trained in both Electrical and Inspection may do it.")+" "+L.t("This rule is part of the game and no safety professional has reviewed it.")+(" "+L.t("The wiring bench now has a clean floor and a lamp of its own.") if bench>=0 else ""))
+	var bay: bool=model.CraneBay.bay(model.s).has_area()
+	if not model.CraneBay.record(model.s).is_empty() and brief.id=="industrial":
+		lines.insert(lines.size()-1,L.t("NEW IN THIS CHAPTER")+"\n"+L.t("Industrial frames arrive cut. They go through Assembly and Inspection, and then the crane lifts them out, one order at a time.")+" "+L.f("A lift takes %d minutes for each frame, and the walk to the bay counts too: a short way from Inspection keeps the crane free.",[model.CraneBay.LIFT_MINUTES])+" "+L.t("This rule is part of the game and no safety professional has reviewed it.")+(" "+L.t("The hall has grown by a bay on its far side.") if bay else ""))
 	game.report_text.text="\n\n".join(lines)
 	var target_open: bool=business.project==0 and business.sector<Model.SECTORS.size()-1 and business.trust>=FUNDING_TRUST and model.s.cash>=FUNDING_COST
 	if target_open:
@@ -172,9 +175,16 @@ static func show_brief(game) -> void:
 		game.report_link(L.f("Fund %s expansion · $%d…",[L.t(target),FUNDING_COST]),func(): confirm_funding(game,target))
 	game.report_navigation_link("Review chapter order",func(): show_brief(game),func(): game.inspect_order(brief.primary_id))
 	if bench>=0 and brief.id=="electrical": game.report_navigation_link("Show me the wiring bench",func(): show_brief(game),func(): game.focus_station(bench))
+	if bay and brief.id=="industrial": game.report_navigation_link("Show me the crane bay",func(): show_brief(game),func(): show_bay(game))
 	game.report_navigation_link("Review campaign progress",func(): show_brief(game),func(): show_board(game))
 	next_site_link(game)
 	game.open_detail_report()
+
+static func show_bay(game) -> void:
+	game.report_panel.hide()
+	game.centre_floor(game.model.CraneBay.bay(game.model.s).get_center())
+	game.set_status(L.t("The crane bay. Heavy frames leave here, one order at a time."))
+	game.refresh()
 
 ## G-065: the wiring chapter's first Electrical bench; -1 without one, or in a campaign without that chapter.
 static func wiring_bench(model) -> int:

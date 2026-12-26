@@ -33,9 +33,13 @@ static func added_stages(module: int) -> Array:
 
 ## G-065: which steps a campaign's chapters use. 0: Cutting, Assembly, Inspection everywhere, as in campaigns started
 ## before the wiring chapter; they keep those steps to their end. 2: electrical orders are wired instead of cut.
+## 3: a heavy frame arrives cut, and leaves through the crane bay (crane_bay.gd).
 const WIRED_CHAPTER=2
 const WIRING_MINUTES=10 # a cabinet of that chapter; at the 15 of a general Electrical job one bench cannot follow eight orders a shift
+const CRANE_CHAPTER=3
 const ELECTRICAL_SECTOR=1
+const INDUSTRIAL_SECTOR=2
+const CRANE_ROUTE=[1,2]
 ## In the wiring chapter these two are the plain product under another name.
 const NOT_WHEN_WIRED=["Pre-cut hardware","Wired control panel"]
 ## What a customer pays for the wiring and the live test on top of a plain cabinet.
@@ -66,7 +70,7 @@ const HORIZON=4
 
 static func route_for(sector: int, module: int, simplified: bool=false, steps: int=0) -> Array:
 	var route: Array=SIMPLIFICATIONS[module].route if simplified and SIMPLIFICATIONS.has(module) else MODULES[module].route
-	var made: Array=(DEFAULT_ROUTES[sector] if route.is_empty() else route).duplicate()
+	var made: Array=((CRANE_ROUTE if steps>=CRANE_CHAPTER and sector==INDUSTRIAL_SECTOR else DEFAULT_ROUTES[sector]) if route.is_empty() else route).duplicate()
 	if steps>=WIRED_CHAPTER and sector==ELECTRICAL_SECTOR and Catalogue.ELECTRICAL not in made:
 		if not MODULES[module].has("components"): made.erase(Catalogue.CUTTING) # the cabinet arrives cut; a frame made here is still cut
 		made.insert(made.rfind(Catalogue.INSPECTION),Catalogue.ELECTRICAL)

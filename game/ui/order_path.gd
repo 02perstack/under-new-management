@@ -47,6 +47,7 @@ static func text(model, job: Dictionary) -> String:
 		var kind: int=int(route[index])
 		lines.append(row(done,index+1,model.TYPES[kind],WIRED[kind] if wired and WIRED.has(kind) else ADDS[kind] if kind<ADDS.size() else "the next step on this order's route"))
 	lines.append(row(done,route.size()+1,"Customer","gets what you promised"))
+	if model.CraneBay.heavy(model.s,job) and not delivered: lines.append(L.t("Its frame is heavy: the crane lifts it out, one order at a time."))
 	var waited: int=int(job.get("wait",0))
 	if waited>0:
 		lines.append("")

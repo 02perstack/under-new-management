@@ -96,6 +96,7 @@
     "controls_wave3_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
+    "crane_bay_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
     "crew_duties_tests.gd",
@@ -2117,6 +2118,10 @@
     },
     "wiring_chapter_tests.gd": {
       "pattern": "PASS: wiring chapter \\d+ checks: electrical orders are wired, the live test needs both skills",
+      "count": 1
+    },
+    "crane_bay_tests.gd": {
+      "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
       "count": 1
     }
   }
