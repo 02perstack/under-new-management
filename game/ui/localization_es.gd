@@ -12431,7 +12431,6 @@ const MODELS={
 	"Before this can work":"Antes de que esto funcione",
 	"Teach %s":"Enseñar a %s",
 	"Fits here":"Cabe aquí",
-<<<<<<< HEAD
 	"Choose a floor to start from, or a challenge.":"Elige una planta para empezar, o un reto.",
 	"Keep my plan":"Conservar mi plano",
 	"Start from a floor":"Empieza con una planta",
@@ -12463,11 +12462,9 @@ const MODELS={
 	"time":"tiempo",
 	"steps":"pasos",
 	"cost":"coste",
-=======
 	"Panel batch":"Lote de paneles",
 	"Mounting plate batch":"Lote de placas de montaje",
 	"Guard panel batch":"Lote de paneles de protección",
->>>>>>> feat/designer-easy-build
 	"Bracket batch":"Lote de soportes",
 	"Shelf batch":"Lote de estantes",
 	"Cover batch":"Lote de cubiertas",
