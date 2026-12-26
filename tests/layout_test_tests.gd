@@ -65,16 +65,18 @@ func loop() -> void:
 	await wait()
 	check(editor.test.visible and not editor.side.visible and editor.test.strip.visible,"The result stands where the tools were.")
 	check(editor.test.find_child("Change",true,false)==null and editor.test.find_child("BackToLast",true,false)==null,"The first test compares with nothing.")
-	check(root.gui_get_focus_owner()!=null and root.gui_get_focus_owner().name=="KeepBuilding","The keyboard is on the next step.")
+	var focused: Control=editor.get_viewport().gui_get_focus_owner()
+	check(focused!=null and focused.name=="KeepBuilding","The keyboard is on the next step.")
 	check(editor.source.text==first,"Testing changes nothing in the plan.")
 	for layer in ["LayerWalking","LayerMachines","LayerNothing"]:
 		editor.test.strip.get_node(layer).pressed.emit()
 		await wait(1)
+		check(editor.test.choices.values().filter(func(choice): return choice.button_pressed).size()==1,"One layer is marked as shown: "+layer)
 	check(editor.grid.layer=="","The floor shows one thing, or nothing.")
 	editor.test.find_child("KeepBuilding",true,false).pressed.emit()
 	check(editor.side.visible and not editor.test.visible and editor.grid.frames.is_empty(),"Keep building brings the tools back.")
 	editor.grid.picked=["stations",1]
-	editor.move_picked(Vector2i(0,4))
+	editor.move_picked(Vector2i(0,3))
 	var second: String=editor.source.text
 	check(second!=first and LayoutTest.kept()==second,"Every change is kept.")
 	editor.test_button.pressed.emit()

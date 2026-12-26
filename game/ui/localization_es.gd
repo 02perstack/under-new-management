@@ -12408,7 +12408,7 @@ const MODELS={
 	"How this layout works":"Cómo funciona esta distribución",
 	"This version against your last":"Esta versión frente a la anterior",
 	"Orders on time":"Pedidos a tiempo",
-	"Last order out after":"Último pedido entregado tras",
+	"Last order out after":"Último pedido tras",
 	"Steps walked":"Pasos recorridos",
 	"Price of the machines":"Precio de las máquinas",
 	"Not all out":"No salieron todos",
