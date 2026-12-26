@@ -1620,7 +1620,7 @@ func sync_order_card() -> void:
 ## Only the actions the player can use now show; with no machine selected, a short hint replaces them.
 func sync_machine_card() -> void:
 	var empty: bool=card_kind=="empty"
-	worker_name.text=L.t("Inspector") if empty else L.dynamic(host.model.station_name(host.model.s.stations[host.selected_station]))
+	worker_name.text=L.t("Inspector") if empty else L.dynamic(host.model.station_name(host.model.s.stations[host.selected_station]))+Status.twin_number(host.model,host.selected_station)
 	card_hint.text=L.t("Click a machine or a person on the floor to inspect it.")
 	var issue: String="" if empty else host.hud_panels.machine_issue(host.selected_station)
 	if not empty:

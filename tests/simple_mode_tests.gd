@@ -59,7 +59,8 @@ func run() -> void:
 	# The game menu and the settings page both switch back at any time.
 	game.handle_game_menu(18)
 	await settle()
-	check(desks.all(func(entry): return menu.get_item_index(entry[1])>menu.get_item_index(0) and menu.get_item_index(entry[1])<menu.get_item_index(3)),"the desks are back under their own heading")
+	desks=desks.filter(func(entry): return not game.desk_missing(entry[1]))
+	check(desks.size()>4 and desks.all(func(entry): return menu.get_item_index(entry[1])>menu.get_item_index(0) and menu.get_item_index(entry[1])<menu.get_item_index(3)),"the desks are back under their own heading")
 	check(not SimpleMode.enabled(game) and optional(game,"Save a Ghost").visible and game.hud.rail_button("Undo").visible and not game.simple_prompt.visible,"the Menu entry restores the full interface")
 	check(JSON.stringify(game.model.s)==JSON.stringify(game.model.s) and shell.guide_step==step_before and JSON.stringify(game.ghost.s)==ghost_before,"switching off leaves the Ghost and guide step unchanged")
 	shell.open_settings()

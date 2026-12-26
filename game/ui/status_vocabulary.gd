@@ -37,6 +37,15 @@ const SEVERITY=[
 ]
 const CRITICAL_ISSUES=["Safety stop","Repair needed","Overdue"]
 
+## G-184: " #3" for a machine that shares its name with another, or "": its place in the list of machines.
+static func twin_number(model, index: int) -> String:
+	var stations: Array=model.s.stations
+	if index<0 or index>=stations.size(): return ""
+	var own: String=model.station_name(stations[index])
+	for other in stations.size():
+		if other!=index and model.station_name(stations[other])==own: return " #%d" % (index+1)
+	return ""
+
 static func state(activity: String) -> Dictionary:
 	return STATES.get(activity,STATES.Available)
 

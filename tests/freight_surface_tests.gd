@@ -136,6 +136,9 @@ func load_of(desk, id: String) -> Dictionary:
 # ---------------------------------------------------------------- journeys
 
 func entry_points(game) -> void:
+	var menu: PopupMenu=game.game_menu.get_popup()
+	game.refresh()
+	check(menu.get_item_index(12)>=0 and menu.get_item_text(menu.get_item_index(12))=="Outbound desk" and not menu.get_item_tooltip(menu.get_item_index(12)).is_empty(),"ACC-267, G-181: a workplace with outbound work has the desk in its Menu, with a tooltip")
 	game.handle_game_menu(12)
 	check(page(game).begins_with("OUTBOUND DESK · 08:00"),"the game menu opens the OUTBOUND DESK: "+page(game).left(60))
 	check(game.report_panel.visible,"the desk opens on the report clipboard")

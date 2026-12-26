@@ -1363,6 +1363,7 @@ func layout_panel(panel: PanelContainer) -> void:
 				row.vertical=true
 				row.move_child(row.get_node("Categories"),3)
 				host.report_links.columns=3 if logical.x>=1152 else 2
+			pad_groups()
 		if panel==host.people_panel and action_grid!=null:
 			action_grid.columns=2 if row.vertical and pixels.x>=800 else 1
 		if panel==host.people_panel and row.vertical:
@@ -1457,6 +1458,38 @@ func report_links_changed() -> void:
 			link.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if host.report_panel.visible:
 		layout_report_links.call_deferred()
+
+## G-180: a heading over the buttons that follow it. In a page with columns it takes a whole row.
+func link_heading(title: String) -> void:
+	var label:=Label.new()
+	label.text=L.t(title)
+	label.theme_type_variation="HeadingLabel"
+	label.set_meta("group",true)
+	host.report_links.add_child(label)
+
+func pad_groups() -> void:
+	var grid: GridContainer=host.report_links
+	var shown: Array=grid.get_children().filter(func(child): return child.visible and not child.is_queued_for_deletion())
+	if not shown.any(func(child): return child.has_meta("group")): return
+	var wanted: Array=[]
+	for child in shown:
+		if child.has_meta("pad"): continue
+		if child.has_meta("group"):
+			while wanted.size()%grid.columns>0: wanted.append(null)
+			wanted.append(child)
+			while wanted.size()%grid.columns>0: wanted.append(null)
+		else: wanted.append(child)
+	if wanted==shown.map(func(child): return null if child.has_meta("pad") else child): return
+	for child in shown:
+		if child.has_meta("pad"):
+			grid.remove_child(child)
+			child.queue_free()
+	for child in wanted:
+		if child==null:
+			child=Control.new()
+			child.set_meta("pad",true)
+			grid.add_child(child)
+		grid.move_child(child,-1)
 
 func layout_report_links() -> void:
 	if not is_inside_tree() or not host.report_panel.visible: return

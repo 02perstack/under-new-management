@@ -342,7 +342,15 @@ const GAME_MENU_TITLES=110
 const DESK_MENU=1
 
 ## G-220: the simple mode leaves the desks out. No chapter asks for one, alerts open them, and Find an action still lists them.
-func desk_hidden(_id: int) -> bool: return shell!=null and SimpleMode.enabled(self)
+func desk_hidden(id: int) -> bool: return shell!=null and (SimpleMode.enabled(self) or desk_missing(id))
+
+## G-181: a desk this workplace does not have is not in the Menu.
+func desk_missing(id: int) -> bool:
+	if model==null: return false
+	match id:
+		8,9: return not inventory_surface.has_ledger()
+		12: return not (model.s.has("packaging") and freight_surface.has_desk()) # asked at startup, when the desk is not loaded yet
+	return false
 
 ## Fills the Menu again when another set of desks belongs in it. Every entry that stays keeps its text and state.
 func layout_game_menu() -> void:
@@ -1345,6 +1353,7 @@ func refresh() -> void:
 	floor_signals.orders_dirty=true
 	floor_painter.next_state_hash_ms=0
 	var next_order: int=next_scheduled_order()
+	layout_game_menu()
 	game_menu.get_popup().set_item_disabled(game_menu.get_popup().get_item_index(7),running or next_order<0)
 	var order_clock: int=next_order+Model.OPENING_CLOCK_MINUTE
 	name_menu_entry(7,L.t("Advance to next scheduled order") if next_order<0

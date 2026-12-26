@@ -824,7 +824,7 @@ func show_machine_overview() -> void:
 	main.report_text.text=L.t("Select a machine to see its current work and available actions.") if not machines.is_empty() else "No machines installed. Enter Build to place one."
 	for index in machines:
 		var issue: String=machine_issue(index)
-		var title: String=L.dynamic(main.model.station_name(main.model.s.stations[index]))
+		var title: String=L.dynamic(main.model.station_name(main.model.s.stations[index]))+Status.twin_number(main.model,index)
 		# PX-084: glyph, word and severity per row, so the board reads without colour.
 		main.report_dialogs.report_navigation_link(Status.machine_line(title,main.model.station_activity(index),issue,index==main.selected_station),show_machine_overview,func(): focus_station(index))
 	# PX-085: a motion-free list of every batch with its position, work state and urgency.
