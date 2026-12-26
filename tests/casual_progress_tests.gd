@@ -91,5 +91,30 @@ func goals_and_offers(game) -> void:
 	onward.pressed.emit()
 	for frame in 3: await process_frame
 	assert(game.model.s.workplace.name.ends_with("Lean Start") and game.model.s.completed==0)
-	dialog_of(game).free()
+	await lean_start(game)
+
+## G-153: the best paid offer of Lean Start takes the cash, so pressing Enter three times no longer wins it.
+func lean_start(game) -> void:
+	for press in 3:
+		var dialog=dialog_of(game)
+		var chosen: OptionButton=dialog.find_child("ContractPicker",true,false)
+		var ready: bool=not dialog.get_ok_button().disabled
+		if press==0:
+			var cards: Array=dialog.find_child("OfferCards",true,false).get_children()
+			assert(cards[0].is_visible_in_tree() and cards[0].text.contains("Material now: $0") and cards[2].disabled,"every offer says what it does to the cash")
+			assert(ready and chosen.text.begins_with("Conveyor guard set") and cards.back().text.contains("Material now: $1,040. Cash left: $360."),cards.back().text)
+		if press==2:
+			assert(not ready,"the cash is gone: the third order needs material")
+			dialog.free()
+			break
+		assert(ready)
+		dialog.confirmed.emit()
+		game.running=false
+		if press==0: assert(game.model.s.jobs[0].payment_term==300 and game.model.s.cash==360 and game.model.validate_state())
+		while game.model.s.completed<=press and game.model.s.minute<400: game.model.tick()
+		await process_frame
+		game.open_casual_orders()
+		await process_frame
+	assert(game.model.s.completed==2 and not game.casual_goal_met("Lean Start"))
+	assert(not game.casual_mode.opportunity_board("Lean Start").any(func(offer): return offer.name=="Conveyor guard set"),"the big order is offered once")
 

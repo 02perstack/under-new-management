@@ -66,6 +66,7 @@ static func start(seed_value) -> Dictionary:
 	var parsed=Scenario.parse(JSON.stringify(scenario))
 	if parsed.has("error"): return parsed
 	parsed.model.s.workplace.seeded_challenge=identity(seed_value)
+	parsed.model.set_factory_finish(1+int(seed_value)%2) # G-163: colour only, so the ranking key stays; two days in a row differ
 	parsed.scenario=scenario
 	return parsed
 
