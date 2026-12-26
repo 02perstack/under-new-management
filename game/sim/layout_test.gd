@@ -6,7 +6,7 @@ const Traffic=preload("res://game/sim/planner_traffic.gd")
 const Catalogue=preload("res://game/sim/workplace_catalogue.gd")
 const L=preload("res://game/ui/localization.gd")
 const KEPT="user://site_designer_plan.json"
-## A plan that gets its orders out needs far less; one that never does is stopped here.
+## No test runs longer than this, however long the plan's shift is.
 const LONGEST=480
 ## From this share of the test on, one machine sets the pace of the whole shop.
 const PACE_SHARE=0.6
@@ -19,12 +19,18 @@ static func run(plan: String) -> Dictionary:
 	var film: Dictionary={}
 	var study: Dictionary=Traffic.analyze(parsed.model,LONGEST,film)
 	var end=film.end
-	var result={"plan":plan,"orders":end.s.jobs.size(),"out":int(study.delivered),"on_time":int(study.on_time),"minutes":int(study.minutes),
-		"steps":int(study.unladen_steps)+int(study.material_steps),"cost":0,"crew":end.s.workers.size(),"frames":film.frames,"walked":{},"stations":[]}
+	# The test is over when the last order is out; what the crew does until closing time says nothing about the layout.
+	var over: int=film.frames.find_custom(func(frame): return frame.out>=end.s.jobs.size())
+	if over>=0: film.frames=film.frames.slice(0,over+1)
+	var result={"plan":plan,"orders":end.s.jobs.size(),"out":int(film.frames.back().out),"on_time":int(study.on_time),"minutes":film.frames.size()-1,
+		"steps":0,"cost":0,"crew":end.s.workers.size(),"frames":film.frames,"walked":{},"stations":[]}
 	for station in end.s.stations: result.cost+=price(station)
-	for cell in study.tiles:
-		var count: int=int(study.tiles[cell].unladen)+int(study.tiles[cell].material)
-		if count>0: result.walked[cell]=count
+	for index in range(1,film.frames.size()):
+		for person in result.crew:
+			var cell=Vector2i(film.frames[index].crew[person][0])
+			if cell==Vector2i(film.frames[index-1].crew[person][0]): continue
+			result.steps+=1
+			result.walked[cell]=int(result.walked.get(cell,0))+1
 	for index in end.s.stations.size():
 		result.stations.append({"name":end.station_name(end.s.stations[index]),"cell":end.service_cell(index),
 			"busy":film.frames.filter(func(frame): return index in frame.busy).size()})
