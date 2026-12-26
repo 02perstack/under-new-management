@@ -31,7 +31,7 @@ static func open_controls(model_now: Callable,set_status: Callable,screen: Node)
 	var keys: Array=inventory.keys()
 	keys.sort()
 	for key in keys:
-		picker.add_item(L.show("%s · %d in stock · $%d each" % [key,inventory[key].stock,inventory[key].price]))
+		picker.add_item(L.f("%s · %d in stock · $%d each",[key,inventory[key].stock,inventory[key].price]))
 	var quantity=SpinBox.new()
 	quantity.min_value=1
 	quantity.max_value=1000
@@ -81,7 +81,7 @@ static func open_lot_controls(model_now: Callable,set_status: Callable,screen: N
 	var update_return=func(index: int):
 		var credit: int=ItemInventory.return_credit(record,record.lots[picker.get_item_id(index)])
 		return_button.disabled=credit<=0 or model.shift_ended()
-		return_button.text=L.show("Return for $%d" % credit if credit>0 else "Return to supplier")
+		return_button.text=L.f("Return for $%d",credit) if credit>0 else L.t("Return to supplier")
 	picker.item_selected.connect(update_return)
 	update_return.call(picker.selected)
 	dialog.confirmed.connect(func():

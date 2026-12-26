@@ -164,13 +164,13 @@ func route_text(route: Dictionary) -> String:
 	for id in Routes.order(route):
 		var op: Dictionary=index[id]
 		var notes: Array=[]
-		if op.get("predecessors",[]).size()>1: notes.append(L.f("after %s"," + ".join(op.predecessors.map(func(p): return index[p].name))))
-		if op.get("check",false): notes.append(L.f("check; failure returns to %s",index[op.get("rework_to",id)].name))
+		if op.get("predecessors",[]).size()>1: notes.append(L.f("after %s"," + ".join(op.predecessors.map(func(p): return L.t(index[p].name)))))
+		if op.get("check",false): notes.append(L.f("check; failure returns to %s",L.t(index[op.get("rework_to",id)].name)))
 		if op.get("optional",false): notes.append(L.t("optional"))
 		if int(op.get("repeat",1))>1: notes.append(L.f("%d passes",int(op.repeat)))
 		if op.has("outside"): notes.append(L.f("outside at %s, %dm lead",[op.outside.supplier,int(op.outside.lead_minutes)]))
 		if not op.get("consumes",[]).is_empty(): notes.append(L.f("merges %s",", ".join(op.consumes.map(func(c): return "%s ×%d" % [item_name(c.item),int(c.qty)]))))
-		parts.append(op.name+(" (%s)" % "; ".join(notes) if not notes.is_empty() else ""))
+		parts.append(L.t(op.name)+(" (%s)" % "; ".join(notes) if not notes.is_empty() else ""))
 	return " → ".join(parts)
 
 func cycle_of(route: Dictionary, op_id: String) -> int:
@@ -193,7 +193,7 @@ func revision_difference(item: Dictionary, newer: Dictionary, older: Dictionary)
 		var was: int=cycle_of(old_route,op.id)
 		var now: int=int(op.get("time",{}).get("cycle",-1))
 		if was<0 and not old_route.is_empty(): changes.append(L.f("adds %s",L.t(op.name)))
-		elif was!=now and now>=0: changes.append(L.f("%s cycle %dm (was %dm)",[op.name,now,was]))
+		elif was!=now and now>=0: changes.append(L.f("%s cycle %dm (was %dm)",[L.t(op.name),now,was]))
 	for op in old_route.get("ops",[]):
 		if not new_route.is_empty() and not Routes.op_index(new_route).has(op.id): changes.append(L.f("takes out %s",L.t(op.name)))
 	if not old_route.is_empty() and Routes.op_index(new_route).keys()==Routes.op_index(old_route).keys() and Diagram.meaning_of(route_task(new_route),Routes.links(new_route))!=Diagram.meaning_of(route_task(old_route),Routes.links(old_route)): changes.append(L.t("operations run in a new order"))
@@ -277,25 +277,25 @@ func choice_lines(order: Dictionary, op_id: String) -> Array[String]:
 	var lines: Array[String]=[]
 	var op: Dictionary=op_record(order,op_id)
 	if op.has("outside"):
-		lines.append(L.f("  %s · outside process at %s · %dm lead",[op.name,op.outside.supplier,int(op.outside.lead_minutes)]))
+		lines.append(L.f("  %s · outside process at %s · %dm lead",[L.t(op.name),op.outside.supplier,int(op.outside.lead_minutes)]))
 		return lines
 	var picked: Dictionary=choice(order,op_id)
 	if picked.machine.is_empty():
-		lines.append(L.f("  %s · no machine can run it now",op.name))
+		lines.append(L.f("  %s · no machine can run it now",L.t(op.name)))
 	else:
 		var record: Dictionary=machine(picked.machine)
 		var timing: Dictionary=Routes.occupancy(op,record,int(order.quantity),"",queue_minutes(picked.machine))
 		var cost: int=int(picked.options[0].cost)
-		var head: String=L.f("  %s → %s",[op.name,record.name])
+		var head: String=L.f("  %s → %s",[L.t(op.name),L.t(record.name)])
 		if picked.alternate: head+=" · "+L.t("approved alternate")
 		lines.append(head)
 		lines.append(L.f("    Time profile used: %s (%s) · machine %dm · labour %dm · elapsed %dm · %s · ETA %dm",
 			[L.t(str(timing.profile)),L.t(str(timing.source)),int(timing.machine_minutes),int(timing.labour_minutes),int(timing.elapsed_minutes),L.money(cost),minute()+int(timing.elapsed_minutes)]))
 		var baseline: Dictionary=preferred_baseline(order,op)
 		if picked.alternate and not baseline.is_empty():
-			lines.append(L.f("    Change against %s: %+dm · %s",[machine(op.machine).name,int(timing.machine_minutes)-int(baseline.minutes),L.signed_money(cost-int(baseline.cost))]))
+			lines.append(L.f("    Change against %s: %+dm · %s",[L.t(machine(op.machine).name),int(timing.machine_minutes)-int(baseline.minutes),L.signed_money(cost-int(baseline.cost))]))
 	for id in picked.rejected:
-		var who: String=machine(id).get("name",id)
+		var who: String=L.t(str(machine(id).get("name",id)))
 		lines.append(L.f("    %s cannot run it: %s",[who,L.dynamic(str(picked.rejected[id]))]))
 	return lines
 
@@ -336,12 +336,12 @@ func order_lines(order: Dictionary) -> Array[String]:
 	var status: String=L.t("complete") if order.status=="complete" else L.t("released")
 	lines.append(L.f("WO %d · %s · %d pcs · %s · %s",[int(order.id)+1,item_name(order.item),int(order.quantity),frozen,status]))
 	var skipped: Array=order.get("skipped",[]).filter(func(id): return int(order.done.get(id,0))>0)
-	if not skipped.is_empty(): lines.append(L.f("  Skipped: %s",", ".join(skipped.map(func(id): return op_record(order,id).name))))
+	if not skipped.is_empty(): lines.append(L.f("  Skipped: %s",", ".join(skipped.map(func(id): return L.t(op_record(order,id).name)))))
 	if order.status=="complete":
 		lines.append(L.f("  %d good staged",int(order.get("good",0))))
 		return lines
 	var done: Array=completed_ops(order)
-	if not done.is_empty(): lines.append(L.f("  Done: %s",", ".join(done.map(func(id): return op_record(order,id).name))))
+	if not done.is_empty(): lines.append(L.f("  Done: %s",", ".join(done.map(func(id): return L.t(op_record(order,id).name)))))
 	for op_id in Routes.ready_ops(order_route(order),order.done):
 		var merge: String=merge_text(order,op_id)
 		if not merge.is_empty(): lines.append("  "+merge)
@@ -370,7 +370,7 @@ func station_rows(index: int) -> Array[Dictionary]:
 				var timing: Dictionary=Routes.occupancy(op,record,int(order.quantity))
 				if timing.has("error"): row.issue=timing.error
 				else: row.timing=timing
-			row.text=L.f("WO %d %s · %s",[int(order.id)+1,op.name,L.f("can run · %s profile (%s) · %dm",[L.t(str(row.timing.profile)),L.t(str(row.timing.source)),int(row.timing.machine_minutes)]) if row.has("timing") else L.f("cannot run: %s",L.dynamic(row.issue))])
+			row.text=L.f("WO %d %s · %s",[int(order.id)+1,L.t(op.name),L.f("can run · %s profile (%s) · %dm",[L.t(str(row.timing.profile)),L.t(str(row.timing.source)),int(row.timing.machine_minutes)]) if row.has("timing") else L.f("cannot run: %s",L.dynamic(row.issue))])
 			rows.append(row)
 	return rows
 
@@ -399,7 +399,7 @@ func plan_batches(machine_id: String) -> Array:
 			var op: Dictionary=op_record(order,op_id)
 			if op.has("outside") or op.capability not in record.capabilities: continue
 			if not Routes.fit_issue(record,op,geometry(order),int(order.quantity),operators()).is_empty(): continue
-			batches.append({"name":L.f("WO %d %s",[int(order.id)+1,op.name]),"op":op,"quantity":int(order.quantity),"due":int(order.get("due",minute()+DEFAULT_LEAD)),"order":int(order.id)})
+			batches.append({"name":L.f("WO %d %s",[int(order.id)+1,L.t(op.name)]),"op":op,"quantity":int(order.quantity),"due":int(order.get("due",minute()+DEFAULT_LEAD)),"order":int(order.id)})
 	return batches
 
 ## The same queued batches sequenced four ways on one machine. Each plan reports per-batch finish,
@@ -466,7 +466,7 @@ func choose_plan(machine_id: String, plan: String) -> String:
 	plan_choice[machine_id]=plan
 	for record in definition().get("machines",[]):
 		if record.id==machine_id: record.batch_plan=plan
-	return L.f("%s will run batches by: %s.",[machine(machine_id).get("name",machine_id),L.t(plan)])
+	return L.f("%s will run batches by: %s.",[L.t(str(machine(machine_id).get("name",machine_id))),L.t(plan)])
 
 # ---------------------------------------------------------------- tasks and the order timeline (HF-06)
 
@@ -697,15 +697,15 @@ func timeline(order_id: int) -> Array[Dictionary]:
 	entries.append({"minute":-1,"phase":"Release","kind":"released","text":L.f("Released for %s rev %d · %d pcs",[item_name(order.item),int(order.revision),int(order.quantity)])})
 	for wait in waits.get(order_id,[]):
 		var phase: String="Receiving" if wait.kind=="material" else ("Dispatch" if wait.kind=="downstream" else "Production")
-		entries.append({"minute":int(wait.minute),"phase":phase,"kind":wait.kind,"text":L.f("Waiting (%s) at %s: %s",[L.t(wait_word(wait.kind)),op_record(order,wait.op).get("name",wait.op),wait.reason])})
+		entries.append({"minute":int(wait.minute),"phase":phase,"kind":wait.kind,"text":L.f("Waiting (%s) at %s: %s",[L.t(wait_word(wait.kind)),L.t(str(op_record(order,wait.op).get("name",wait.op))),wait.reason])})
 	for record in definition().get("tasks",[]):
 		if int(record.work_order)!=order_id: continue
-		var op_name: String=op_record(order,record.op).get("name",record.op)
+		var op_name: String=L.t(str(op_record(order,record.op).get("name",record.op)))
 		var at: int=int(record.get("reserved_at",max(0,int(record.actual_start))))
 		if not record.materials.is_empty():
 			entries.append({"minute":at,"phase":"Receiving","kind":"issued","text":L.f("%s issued from %s for %s",[", ".join(record.materials.keys().map(func(id): return "%s ×%d" % [item_name(id),int(record.materials[id])])),L.t("store"),op_name])})
 		var kind: String="working" if record.status=="running" else ("paused" if record.status=="paused" else ("waiting to start" if record.status=="reserved" else "finished"))
-		var where: String=str(op_record(order,record.op).get("outside",{}).get("supplier","")) if record.machine=="outside" else str(machine(record.machine).get("name",record.machine))
+		var where: String=str(op_record(order,record.op).get("outside",{}).get("supplier","")) if record.machine=="outside" else L.t(str(machine(record.machine).get("name",record.machine)))
 		var who: String=L.f("%s on %s with %s",[op_name,where,record.person])
 		var text: String=L.f("%s · %s",[who,task_state(record)])
 		if record.has("required_minutes"):
@@ -713,7 +713,7 @@ func timeline(order_id: int) -> Array[Dictionary]:
 		if record.has("outside"): text+=" · "+outside_text(record)
 		var measured: String=measured_text(record,order)
 		if not measured.is_empty(): text+=" · "+measured
-		if record.has("reopened"): text+=" · "+L.f("check failed; reopened %s",", ".join(record.reopened.map(func(id): return op_record(order,id).get("name",id))))
+		if record.has("reopened"): text+=" · "+L.f("check failed; reopened %s",", ".join(record.reopened.map(func(id): return L.t(str(op_record(order,id).get("name",id))))))
 		entries.append({"minute":at,"phase":"Production","kind":kind,"text":text})
 	for prep in definition().get("preps",[]):
 		if int(prep.work_order)==order_id: entries.append({"minute":int(prep.started),"phase":"Production","kind":"preparation","text":prep_text(prep)})
@@ -1094,12 +1094,12 @@ func show_page(focus_station: int=-1) -> void:
 	var reopen=func(): show_page(focus_station)
 	if focus_station>=0 and focus_station<main.model.s.stations.size():
 		var record: Dictionary=station_machine(focus_station)
-		lines.append(L.f("MACHINE · %s",record.name))
+		lines.append(L.f("MACHINE · %s",L.t(record.name)))
 		lines.append("  "+L.f("Capabilities %s · envelope %s cm · %d kg · %s",[", ".join(record.capabilities),dims(record.envelope_cm),int(record.max_kg),L.t("available") if record.get("available",true) else L.f("unavailable (%s)",L.t(str(record.get("unavailable_reason","offline"))))]))
 		for row in station_rows(focus_station): lines.append("  "+row.text)
 		if batch_plans(record.id).size()>0:
 			var id: String=record.id
-			main.report_dialogs.report_navigation_link(L.f("Compare batch plans on %s",record.name),reopen,func(): show_plans(id,focus_station))
+			main.report_dialogs.report_navigation_link(L.f("Compare batch plans on %s",L.t(record.name)),reopen,func(): show_plans(id,focus_station))
 		lines.append("")
 	change_block(lines,reopen)
 	if main.model.is_business() and planned_product_missing():
@@ -1122,7 +1122,7 @@ func show_page(focus_station: int=-1) -> void:
 	lines.append(L.t("MACHINES"))
 	for record in machines():
 		var state: String=L.t("available") if record.get("available",true) else L.f("unavailable (%s)",L.t(str(record.get("unavailable_reason","offline"))))
-		lines.append(L.f("  %s · %s · %s cm · %d kg · %s/h · %s",[record.name,", ".join(record.capabilities),dims(record.envelope_cm),int(record.max_kg),L.money(int(record.get("hourly_cost",0))),state]))
+		lines.append(L.f("  %s · %s · %s cm · %d kg · %s/h · %s",[L.t(record.name),", ".join(record.capabilities),dims(record.envelope_cm),int(record.max_kg),L.money(int(record.get("hourly_cost",0))),state]))
 	lines.append("")
 	lines.append(L.t("WORK ORDERS"))
 	if orders().is_empty(): lines.append("  "+L.t("No work orders released yet."))
@@ -1247,7 +1247,7 @@ func outsourcing_lines(order: Dictionary) -> Array[String]:
 		if not op.has("outside") or active_tasks().any(func(task_entry): return int(task_entry.work_order)==int(order.id) and task_entry.op==op_id): continue
 		var compared: Dictionary=Routes.compare_outsourcing(op.outside,int(order.quantity),minute(),int(order.get("due",-1)))
 		lines.append("")
-		lines.append(L.f("IN HOUSE OR OUTSIDE · %s",op.name))
+		lines.append(L.f("IN HOUSE OR OUTSIDE · %s",L.t(op.name)))
 		lines.append("  "+L.f("In house: %dm on the machine · done at %dm · %s",[int(compared.in_house.minutes),int(compared.in_house.finish),L.t("late" if compared.in_house.late else "on time")]))
 		lines.append("  "+L.f("Outside at %s: fee %s · back and inspected in %dm · done at %dm · %s · frees %dm of machine time",[op.outside.supplier,L.money_cents(int(compared.outside.fee)/100.0),int(compared.outside.minutes),int(compared.outside.finish),L.t("late" if compared.outside.late else "on time"),int(compared.outside.freed_minutes)]))
 	return lines
@@ -1258,7 +1258,7 @@ func timeline_chart(order_id: int):
 	for record in definition().get("tasks",[]):
 		if int(record.work_order)!=order_id or int(record.actual_start)<0: continue
 		var open: bool=int(record.actual_finish)<0
-		rows.append({"name":str(op_record(orders()[order_id],record.op).get("name",record.op)),"from":int(record.actual_start),"to":minute() if open else int(record.actual_finish),"open":open})
+		rows.append({"name":L.t(str(op_record(orders()[order_id],record.op).get("name",record.op))),"from":int(record.actual_start),"to":minute() if open else int(record.actual_finish),"open":open})
 	if rows.is_empty(): return null
 	return PageChart.spans(L.t("Recorded work against the clock"),rows,waits.get(order_id,[]).map(func(wait): return int(wait.minute)),minute())
 
@@ -1291,23 +1291,23 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 		for op_id in Routes.ready_ops(order_route(order),order.done):
 			var id: String=op_id
 			if active_tasks().any(func(task_entry): return int(task_entry.work_order)==order_id and task_entry.op==id): continue
-			main.report_dialogs.report_link(L.f("Reserve %s",op_record(order,id).name),func():
+			main.report_dialogs.report_link(L.f("Reserve %s",L.t(op_record(order,id).name)),func():
 				var result: Dictionary=reserve(order_id,id)
-				main.answer(result.get("reason",result.get("error","")),L.f("Reserved %s.",op_record(order,id).name))
+				main.answer(result.get("reason",result.get("error","")),L.f("Reserved %s.",L.t(op_record(order,id).name)))
 				steps.erase(order_id)
 				show_timeline(order_id,focus_station)
 			)
 			if op_record(order,id).get("optional",false):
-				main.report_dialogs.report_link(L.f("Skip %s (optional)",op_record(order,id).name),func():
+				main.report_dialogs.report_link(L.f("Skip %s (optional)",L.t(op_record(order,id).name)),func():
 					var issue: String=skip(order_id,id)
-					main.answer(issue,L.f("Skipped %s.",op_record(order,id).name))
+					main.answer(issue,L.f("Skipped %s.",L.t(op_record(order,id).name)))
 					steps.erase(order_id)
 					show_timeline(order_id,focus_station)
 				)
 			var picked: String=str(choice(order,id).get("machine",""))
 			if external_minutes(op_record(order,id),machine(picked))>0 and active_tasks().any(func(entry): return entry.machine==picked and entry.status!="reserved") \
 				and not Routes.open_preps(definition()).any(func(prep): return prep.machine==picked):
-				main.report_dialogs.report_link(L.f("Prepare the %s changeover (%dm outside the machine)",[op_record(order,id).name,external_minutes(op_record(order,id),machine(picked))]),func():
+				main.report_dialogs.report_link(L.f("Prepare the %s changeover (%dm outside the machine)",[L.t(op_record(order,id).name),external_minutes(op_record(order,id),machine(picked))]),func():
 					var result: Dictionary=prepare(order_id,id)
 					main.answer(result.get("error",""),L.t("Preparer assigned. The minutes count on the factory clock."))
 					steps.erase(order_id)
@@ -1316,7 +1316,7 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 	for record in definition().get("tasks",[]):
 		if int(record.work_order)!=order_id or record.status=="finished": continue
 		var task_id: int=int(record.id)
-		var name: String=op_record(order,record.op).get("name",record.op)
+		var name: String=L.t(str(op_record(order,record.op).get("name",record.op)))
 		var actions: Array=[]
 		match str(record.status):
 			"reserved": actions=[["send","Send %s outside"]] if record.has("outside") else [["start","Start %s"]]
@@ -1338,7 +1338,7 @@ func show_timeline(order_id: int, focus_station: int=-1) -> void:
 func show_plans(machine_id: String, focus_station: int=-1, preparer: bool=false) -> void:
 	main.report_dialogs.clear_report_links()
 	main.session_panels.set_report_style("BATCH PLANS")
-	var lines: Array[String]=[L.f("%s · queued batches compared",machine(machine_id).get("name",machine_id)),""]
+	var lines: Array[String]=[L.f("%s · queued batches compared",L.t(str(machine(machine_id).get("name",machine_id)))),""]
 	lines.append(L.t("Forecast with a preparer for each later changeover.") if preparer else L.t("Forecast with every setup stopping the machine."))
 	lines.append("")
 	main.report_dialogs.report_link(L.t("Forecast without a preparer") if preparer else L.t("Forecast with a preparer"),func(): show_plans(machine_id,focus_station,not preparer))

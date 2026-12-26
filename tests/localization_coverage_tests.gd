@@ -21,6 +21,11 @@ const WallView=preload("res://game/ui/wall_view.gd")
 const L=preload("res://game/ui/localization.gd")
 const EventText=preload("res://game/sim/event_text.gd")
 const Products=preload("res://game/sim/product_catalog.gd")
+const Zones=preload("res://game/sim/planner_zones.gd")
+const Structure=preload("res://game/sim/planner_structure.gd")
+const Areas=preload("res://game/sim/planner_area_templates.gd")
+const FloorCamera=preload("res://game/ui/floor_camera.gd")
+const SiteEditor=preload("res://game/planner/site_editor.gd")
 const GuideState=preload("res://game/sim/workshop_guide_state.gd")
 
 ## Catalogue fields: shown text keyed by id, code values shown through a keyed word, or not shown.
@@ -43,6 +48,7 @@ func run() -> void:
 	changeover_routing()
 	planner_routing()
 	shipped_names()
+	pieces()
 	composed_lines()
 	event_templates()
 	wall_and_fallback()
@@ -206,6 +212,21 @@ func shipped_names() -> void:
 	var names: Array=ConceptIndex.scenarios().keys()
 	for name in names: check(L.has_spanish(name),"no Spanish for the workplace \"%s\"" % name)
 	check(names.size()>40,"the shipped workplaces were read (%d)" % names.size())
+
+## Names that go into a longer sentence need Spanish of their own: a translated pattern leaves them as they are.
+func pieces() -> void:
+	var words: Array=Zones.LABELS.values()+Structure.LABELS.values()+Model.TYPES+Model.MATERIALS
+	for area in Areas.AREAS: words.append(area[0])
+	words.append_array(["Unmarked","both","north","east","south","west","Both ways","lane","lanes","unlimited","Unlimited entries","Moving","Awaiting putaway","cancelled","Machine outage","Handoff outage","Staff absence"])
+	for word in words: check(L.has_spanish(word),"no Spanish for \"%s\", which goes into a sentence" % word)
+	L.select_locale("es")
+	check(FloorCamera.chip_name({"kind":"station","label":"Cutting"})==L.t("Cutting") and L.t("Cutting")!="Cutting","the badge on a stacked tile names the machine in Spanish")
+	check(FloorCamera.chip_name({"kind":"worker","label":"Cutting"})=="Cutting","a person keeps the name they have")
+	var editor=SiteEditor.new()
+	var detail: String=editor.traffic_tile_detail(Vector2i(2,3),{"tiles":{}},{Vector2i(2,3):"storage"})
+	check(detail.contains(L.t("Storage")) and not detail.contains("Storage") and not detail.contains("steps"),"a tile of the traffic study is described in Spanish: %s" % detail)
+	if editor is Node: editor.free()
+	L.select_locale("en")
 
 ## #1004: report lines as the simulation and the desks fill them in; every part of each has Spanish.
 func composed_lines() -> void:

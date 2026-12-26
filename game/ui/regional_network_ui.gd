@@ -18,7 +18,7 @@ static func add_controls(current_model: Callable, lines: Array[String], report_l
 		lines.append("Depot local customer received %d of %d units." % [network.local_filled,network.local_demand])
 	var maximum: int=mini(RegionalNetwork.available(network),model.s.supply.receiving.capacity)
 	if maximum<=0 or model.shift_ended(): return
-	report_link.call("Dispatch from "+network.name,func(): open_dispatch(current_model,maximum,set_status,show_receiving,parent))
+	report_link.call(L.f("Dispatch from %s",network.name),func(): open_dispatch(current_model,maximum,set_status,show_receiving,parent))
 
 static func open_dispatch(current_model: Callable, maximum: int, set_status: Callable, show_receiving: Callable, parent: Node) -> void:
 	var dialog=ConfirmationDialog.new()
@@ -36,7 +36,7 @@ static func open_dispatch(current_model: Callable, maximum: int, set_status: Cal
 	body.add_child(units)
 	var update=func(value: float):
 		var network: Dictionary=current_model.call().s.regional_network
-		note.text=L.show("%d units for $%d · arrival minute %d" % [int(value),int(value)*int(network.price),current_model.call().s.minute+network.lead])
+		note.text=L.f("%d units for $%d · arrival minute %d",[int(value),int(value)*int(network.price),current_model.call().s.minute+network.lead])
 	units.value_changed.connect(update)
 	update.call(units.value)
 	var original=current_model.call()

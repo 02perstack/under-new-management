@@ -123,10 +123,10 @@ func setup(input: TextEdit) -> void:
 	add_child(brush)
 	brush.accessibility_name="Plan tool"
 	for label in ["Toggle floor","Set receiving","Set dispatch"]: brush.add_item(label)
-	for kind in Zones.KINDS: brush.add_item(L.t("Paint ")+Zones.LABELS[kind].to_lower())
+	for kind in Zones.KINDS: brush.add_item(L.t("Paint ")+L.t(Zones.LABELS[kind]).to_lower())
 	brush.add_item("Erase zone")
 	for kind in Structure.LABELS:
-		brush.add_item(L.t("Place ")+Structure.LABELS[kind].to_lower())
+		brush.add_item(L.t("Place ")+L.t(Structure.LABELS[kind]).to_lower())
 		brush.set_item_metadata(brush.item_count-1,kind)
 	for kind in MachineServices.KINDS:
 		brush.add_item(L.t("Toggle supply: ")+L.t(MachineServices.KIND_NAMES[kind]).to_lower())
@@ -692,7 +692,7 @@ func open_area_templates() -> void:
 	var picker=OptionButton.new()
 	body.add_child(picker)
 	for area in AreaTemplates.AREAS:
-		picker.add_item(L.f("%s · %d × %d tiles · %s",[area[0],area[1],area[2],Zones.LABELS[area[3]]]))
+		picker.add_item(L.f("%s · %d × %d tiles · %s",[L.t(area[0]),area[1],area[2],L.t(Zones.LABELS[area[3]])]))
 	var inputs: Dictionary={}
 	anchor_fields(body,inputs)
 	var rotate=CheckBox.new()
@@ -800,7 +800,7 @@ func open_equipment_templates() -> void:
 		turn.visible=not support
 		if not support:
 			note.text=L.f("%s · %d × %d tiles · %d min · fits up to %d kg / %d cm · buffer %d.",[
-				Scenario.Model.TYPES[spec[1]],spec[2],spec[3],spec[4],spec[5],spec[6],spec[7]])
+				L.t(Scenario.Model.TYPES[spec[1]]),spec[2],spec[3],spec[4],spec[5],spec[6],spec[7]])
 		elif spec[1]=="rack": note.text=L.f("Adds a rack with capacity for %d stock units.",spec[2])
 		elif spec[1]=="cart":
 			note.text=L.f("Replaces the outbound cart. Capacity %d kg, width %d cm, speed %d min per tile.",[spec[2],spec[3],spec[4]])
@@ -1084,16 +1084,16 @@ func open_aisle_rules(opener: Control=null) -> void:
 		var rule=rules.get(cell,{"direction":"both","width":1})
 		button.set_pressed_no_signal(cell==state.tile)
 		button.text=AISLE_SYMBOLS[rule.direction]+str(rule.width)
-		button.tooltip_text=L.f("Tile (%d, %d) · %s · %d lane(s)",[cell.x,cell.y,rule.direction,rule.width])
+		button.tooltip_text=L.f("Tile (%d, %d) · %s · %d lane(s)",[cell.x,cell.y,L.t(rule.direction),rule.width])
 	var show_selection=func():
 		var cell: Vector2i=state.tile
 		var rule=rules.get(cell,{"direction":"both","width":1})
 		if not paint.button_pressed:
 			direction.select(AISLE_DIRECTIONS.find(rule.direction))
 			lanes.set_value_no_signal(rule.width)
-		var limit: String="Unlimited entries" if rate==0 else "%d entries/min" % (rate*rule.width)
+		var limit: String=L.t("Unlimited entries") if rate==0 else L.f("%d entries/min",rate*rule.width)
 		summary.text=L.f("Tile (%d, %d) · %s · %d %s · %s",[
-			cell.x,cell.y,"Both ways" if rule.direction=="both" else rule.direction.capitalize(),rule.width,"lane" if rule.width==1 else "lanes",limit])
+			cell.x,cell.y,L.t("Both ways") if rule.direction=="both" else L.t(rule.direction).capitalize(),rule.width,L.t("lane" if rule.width==1 else "lanes"),limit])
 		show_tile.call(cell)
 	var save_selection=func():
 		var cell: Vector2i=state.tile
@@ -1284,7 +1284,7 @@ func open_traffic_study() -> void:
 			analysis.belt_batch_minutes,analysis.terminal_worker_minutes,analysis.terminal_overlap_tiles,
 			analysis.station_block_minutes,analysis.belt_buffer_minutes,analysis.blocked_aisle_tiles])
 		detail.text=L.f("Shared space indicates potential conflict. Aisle entries per lane/min: %s. Aisle delay: %d worker-minutes.",[
-			str(analysis.aisle_capacity) if analysis.aisle_capacity>0 else "unlimited",analysis.aisle_wait_minutes])
+			str(analysis.aisle_capacity) if analysis.aisle_capacity>0 else L.t("unlimited"),analysis.aisle_wait_minutes])
 		hotspot.clear()
 		hotspot.add_item("Jump to hotspot")
 		for cell in Traffic.hotspots(analysis):
@@ -1380,10 +1380,10 @@ func traffic_symbol(cell: Vector2i, study: Dictionary, painted: Dictionary, belt
 func traffic_tile_detail(cell: Vector2i, study: Dictionary, painted: Dictionary) -> String:
 	var counts: Dictionary=study.tiles.get(cell,{})
 	var zone: String=Zones.LABELS.get(painted.get(cell,""),"Unmarked")
-	return "(%d, %d) · %s · %d loaded / %d unladen steps\nPeak %d people · %d overlap minutes · %d opposing crossings (%d loaded/unladen)\n%d belt batch-minutes · %d worker-minutes at active terminal\n%d station-block · %d belt wait · %d aisle wait minutes" % [
-		cell.x,cell.y,zone,counts.get("material",0),counts.get("unladen",0),counts.get("peak",0),counts.get("overlap",0),counts.get("crossings",0),
+	return L.f("(%d, %d) · %s · %d loaded / %d unladen steps\nPeak %d people · %d overlap minutes · %d opposing crossings (%d loaded/unladen)\n%d belt batch-minutes · %d worker-minutes at active terminal\n%d station-block · %d belt wait · %d aisle wait minutes",[
+		cell.x,cell.y,L.t(zone),counts.get("material",0),counts.get("unladen",0),counts.get("peak",0),counts.get("overlap",0),counts.get("crossings",0),
 		counts.get("mixed_crossings",0),counts.get("belt_batch_minutes",0),counts.get("terminal_worker_minutes",0),
-		counts.get("station_block_minutes",0),counts.get("belt_buffer_minutes",0),counts.get("aisle_wait_minutes",0)]
+		counts.get("station_block_minutes",0),counts.get("belt_buffer_minutes",0),counts.get("aisle_wait_minutes",0)])
 
 func check_clearance() -> void:
 	var draft=read_draft()
@@ -1598,7 +1598,7 @@ func open_event_editor() -> void:
 		for record in records:
 			if not record is Dictionary: continue
 			var caption: String=record.get("name","Worker") if definition[0]=="workers" else item_label(definition[0],record)
-			targets.append({"record":record,"key":definition[1],"label":"%s: %s" % [definition[2],caption]})
+			targets.append({"record":record,"key":definition[1],"label":"%s: %s" % [L.t(definition[2]),caption]})
 	if targets.is_empty():
 		feedback.text="Add a machine, handoff or named worker before scheduling events."
 		return
@@ -2365,7 +2365,7 @@ func draw_grid() -> void:
 			var zone: String=marked.get(cell,"")
 			var symbol: String=Zones.SYMBOLS.get(zone,"·")
 			tile.text="R" if at==site.receiving else ("D" if at==site.dispatch else (symbol if x<row.length() and row[x]=="." else "×"))
-			tile.tooltip_text=L.f("Tile %d, %d · %s",[x,y,Zones.LABELS.get(zone,"Unmarked")])
+			tile.tooltip_text=L.f("Tile %d, %d · %s",[x,y,L.t(Zones.LABELS.get(zone,"Unmarked"))])
 			if zone=="aisle":
 				var rule=aisle_rules.get(cell,{"direction":"both","width":1})
 				tile.tooltip_text+=L.f(" · %s · %d lane(s)",[L.t(str(rule.direction)),rule.width])
@@ -2379,7 +2379,7 @@ func draw_grid() -> void:
 			if structure.has(cell):
 				var kind: String=structure[cell]
 				if at!=site.receiving and at!=site.dispatch: tile.text=Structure.SYMBOLS[kind]
-				tile.tooltip_text+=" · "+Structure.LABELS[kind]
+				tile.tooltip_text+=" · "+L.t(Structure.LABELS[kind])
 			if room_tiles.has(cell):
 				var room: Dictionary=room_tiles[cell]
 				tile.tooltip_text+=L.f(" · %s · %d crew",[room.name,room.capacity])

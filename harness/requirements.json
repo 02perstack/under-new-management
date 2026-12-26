@@ -31693,5 +31693,21 @@
     ],
     "dependencies": [],
     "next_action": "Separate windows (dialogs) keep the frame of the operating system."
+  },
+  {
+    "id": "ACC-5865",
+    "description": "Names of zones, walls, areas, machines, materials and operations are Spanish inside the longer lines of the Spanish game, and a person keeps the name they have.",
+    "acceptance": "Each of these names has Spanish of its own, the badge on a stacked tile names the machine in Spanish, and a tile of the traffic study is described without English words.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "#1004"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native reader still has to check the Spanish."
   }
 ]

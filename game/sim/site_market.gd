@@ -220,9 +220,9 @@ static func sell_blocker(model, index: int) -> String:
 	var station: Dictionary=model.s.stations[index]
 	if not model.s.get("safety_incidents",[]).is_empty() or station.has("planned_service") or station.busy>=0 or station.has("blocked_job") \
 			or model.station_output_count(index)>0 or station.get("service_left",0)>0 or station.get("fixture_ready",0)>model.s.minute:
-		return L.f("%s is still busy or under service.",[model.station_name(station)])
+		return L.f("%s is still busy or under service.",[L.dynamic(model.station_name(station))])
 	for entry in model.routed_tasks():
-		if model.routed_station_index(str(entry.machine))==index: return L.f("%s is still busy or under service.",[model.station_name(station)])
+		if model.routed_station_index(str(entry.machine))==index: return L.f("%s is still busy or under service.",[L.dynamic(model.station_name(station))])
 	return ""
 
 

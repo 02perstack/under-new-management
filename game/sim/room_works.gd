@@ -162,7 +162,7 @@ static func quote(model, uid: int, kind: String, arg=null) -> Dictionary:
 			result.minutes=minutes(kind,old.size.x*old.size.y)
 			var busy: Array=[]
 			for station in model.s.stations:
-				if int(station.busy)>=0 and model.station_cells(station).any(func(cell): return old.has_point(cell)): busy.append(L.f("%s is still working.",model.station_name(station)))
+				if int(station.busy)>=0 and model.station_cells(station).any(func(cell): return old.has_point(cell)): busy.append(L.f("%s is still working.",L.dynamic(model.station_name(station))))
 			result.blockers=busy
 		"demolish":
 			var found: Dictionary=contents(model,old)

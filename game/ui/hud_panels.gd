@@ -905,7 +905,7 @@ func refresh_station_details() -> void:
 		var issue: String=machine_issue(main.selected_station)
 		var activity: String=main.model.station_activity(main.selected_station)
 		var safety_hold: Dictionary=main.model.active_safety_hold(st)
-		if st.has("max_workpiece"): main.inspector.tooltip_text=L.show("Workpiece limit · %d kg · %d cm" % [st.max_workpiece.kg,st.max_workpiece.cm])
+		if st.has("max_workpiece"): main.inspector.tooltip_text=L.f("Workpiece limit · %d kg · %d cm",[st.max_workpiece.kg,st.max_workpiece.cm])
 		else: main.inspector.tooltip_text=""
 		main.station_safety_button.visible=in_drawer and not safety_hold.is_empty()
 		main.handover_button.visible=in_drawer and safety_hold.is_empty() and not main.model.cover_for(main.selected_station).has("refusal")

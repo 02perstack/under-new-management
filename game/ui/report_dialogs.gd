@@ -453,7 +453,7 @@ func show_warehouse(location: int=-1, back: Callable=Callable()) -> void:
 	for lot in stock:
 		var state="Moving" if move.get("lot",-1)==lot.id else (
 			"On hold" if main.model.held_lot_ancestor(lot)>=0 else ("Awaiting putaway" if location==-1 else "Available"))
-		var caption="Lot %d · %d %s · %s" % [lot.id+1,lot.remaining,Model.MATERIALS[lot.kind],state]
+		var caption=L.f("Lot %d · %d %s · %s",[lot.id+1,lot.remaining,L.t(Model.MATERIALS[lot.kind]),L.t(state)])
 		lines.append(caption)
 		var id: int=lot.id
 		report_link(L.f("Review %s",[caption]),func(): inspect_material_lot(id,-1,-1,func(): show_warehouse(location,back)))
@@ -813,7 +813,7 @@ func inspect_material_lot(id: int, order_id: int, queue_kind: int, return_action
 	var review: Dictionary=lot.get("sample_review",{})
 	var inspection_pending: bool=held and lot.get("inspection_required",false) and review.is_empty()
 	main.report_text.text=L.f("LOT %d · %s\n%s · %d of %d units in stock\n%s\n\nA hold prevents new issues, new assignments and dispatch. Work already underway can reach its next stopping point. Shipments already in transit continue.",[
-		id+1,Model.MATERIALS[lot.kind],lot.supplier,lot.remaining,lot.received,
+		id+1,L.t(Model.MATERIALS[lot.kind]),lot.supplier,lot.remaining,lot.received,
 		L.t("Incoming inspection required" if inspection_pending else ("On hold" if held or parent_hold>=0 else "Available"))])
 	if main.model.s.supply.has("warehouse") and lot.remaining>0:
 		main.report_text.text+=L.f("\nCurrent storage: %s",[L.site_name(main.model.warehouse_location_name(lot.get("location",-1)))])
