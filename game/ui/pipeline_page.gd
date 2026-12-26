@@ -103,9 +103,10 @@ static func _button(current: Callable, done: Callable, content: VBoxContainer, c
 	var button=Button.new()
 	button.text=caption
 	button.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var shown=current.call()
 	button.pressed.connect(func():
-		var said: String=action.call()
+		var said: String=action.call() if current.call()==shown else "" # a page of an older game changes nothing
 		page.call(current,done,content)
 		focus_first(content)
-		done.call(said))
+		if not said.is_empty(): done.call(said))
 	content.add_child(button)

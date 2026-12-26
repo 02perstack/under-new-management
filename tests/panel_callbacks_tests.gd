@@ -114,6 +114,10 @@ func pressed(dialog: Node, text: String) -> void:
 			return
 	check(false,"#80: there is a button %s" % text)
 
+func close_all(parent: Node) -> void:
+	await process_frame
+	for child in parent.get_children(): child.free()
+
 ## #80: the sales pipeline, the goodbye and the room works need a parent, the model and what to do afterwards.
 func small_windows() -> void:
 	var parent=Control.new()
@@ -126,16 +130,22 @@ func small_windows() -> void:
 	current[0].start_business(0,1)
 	PipelinePage.open(parent,func(): return current[0],Callable(),func(text: String): said.append(text))
 	var first=current[0]
+	var before: Dictionary=first.s.business.pipeline.duplicate(true)
 	current[0]=Model.new()
 	current[0].start_business(0,1)
 	pressed(parent,"Find new enquiries (30m)")
-	check(said.size()==2 and said[1].begins_with("Found a new enquiry") and current[0].s.business.pipeline.enquiries.size()==3 and first.s.business.pipeline.enquiries.size()==2,"#80: a choice acts on the game that is running now, and what it said is passed on: %s" % [said])
+	check(said.size()==1 and first.s.business.pipeline==before and current[0].s.business.pipeline==before,"#80: a page of an older game changes nothing: %s" % [said])
+	await process_frame
+	pressed(parent,"Find new enquiries (30m)")
+	check(said.size()==2 and not said[1].is_empty() and first.s.business.pipeline==before and current[0].s.business.pipeline!=before,"#80: then it acts on the game that is running, and what it said is passed on: %s" % [said])
+	await close_all(parent)
 	var worker: Dictionary=current[0].s.workers[0]
 	worker.departed={"minute":5,"cause":"exhaustion"}
 	Farewell.show(parent,current[0],6)
 	check(not parent.has_node("Farewell"),"#80: nobody who left earlier gets a second goodbye")
 	Farewell.show(parent,current[0],5)
 	check(parent.has_node("Farewell") and parent.get_node("Farewell").title.contains(worker.name),"#80: the goodbye names who left")
+	await close_all(parent)
 	current[0]=Model.new()
 	current[0].s.cash=60000
 	Placement.place(current[0],"r10",Vector2i(4,0))
