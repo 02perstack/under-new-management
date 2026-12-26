@@ -293,6 +293,7 @@
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "practice_journal_tests.gd",
+    "problem_and_skill_modules_tests.gd",
     "problem_report_tests.gd",
     "process_audit_tests.gd",
     "product_tests.gd",
@@ -2177,6 +2178,10 @@
     },
     "layout_challenge_tests.gd": {
       "pattern": "PASS: ACC-5854 ACC-5855 layout challenges [0-9]+ checks",
+      "count": 1
+    },
+    "problem_and_skill_modules_tests.gd": {
+      "pattern": "PASS: problem and skill modules \\d+ checks: ACC-5869 ACC-5870 ACC-5871",
       "count": 1
     }
   }

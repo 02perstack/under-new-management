@@ -31892,5 +31892,59 @@
     ],
     "dependencies": [],
     "next_action": "A subject teacher, a safety expert and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5869",
+    "description": "MA15 Root cause analysis is a draft method module: count a failure that repeats, test each why against evidence, strike out causes on a fishbone, choose remedies for the cause and for what let it arise, and wait long enough.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma15-root-cause-analysis.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance or quality teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5870",
+    "description": "PE6 Skills matrix is a draft method module: levels from what somebody has shown, tasks that hang on one person, how often nobody is there, a training plan with limited hours, and what may hang on the wall.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own matrix; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe6-skills-matrix.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A teacher of people management, a data protection expert and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5871",
+    "description": "QU13 Non-conformance and corrective action is a draft method module: the cost of each way to deal with faulty goods, who has to agree, what kind of action was taken, a plan that protects the customer today and removes the cause, and when a case may be closed.",
+    "acceptance": "Every cost, every decision to close and every right plan is worked out again in the test from the lesson's own figures; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu13-nonconformance-and-capa.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer, a safety professional and a native Spanish reader must check the lesson."
   }
 ]

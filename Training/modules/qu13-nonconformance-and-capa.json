@@ -1,0 +1,3590 @@
+{
+	"id": "qu13-nonconformance-and-capa",
+	"kind": "method_module",
+	"method_id": "QU13",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Non-conformance and Corrective Action (QU13)",
+		"es": "Productos no conformes y acciones correctivas (QU13)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages and simple costs. What a root cause is, and how to ask “why” several times (MA15).",
+		"es": "Porcentajes y costes sencillos. Qué es una causa raíz y cómo preguntar varias veces «¿por qué?» (MA15)."
+	},
+	"outcomes": [
+		{
+			"id": "cost",
+			"bloom": "apply",
+			"text": {
+				"en": "Compare by hand what rework, scrap, sorting and use as it is cost, with the check after rework.",
+				"es": "Comparar a mano lo que cuesta retrabajar, desechar, separar y usar tal cual, con el control después del retrabajo."
+			}
+		},
+		{
+			"id": "decide",
+			"bloom": "analyse",
+			"text": {
+				"en": "Decide what happens to faulty goods, and know who has to agree.",
+				"es": "Decidir qué se hace con lo defectuoso y saber quién tiene que aceptarlo."
+			}
+		},
+		{
+			"id": "cause",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell a correction, a corrective and a preventive action apart, and see from figures whether it worked.",
+				"es": "Distinguir una corrección, una acción correctiva y una preventiva, y ver con cifras si funcionó."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Write a plan that protects the customer today, removes the cause and checks the effect later.",
+				"es": "Escribir un plan que proteja hoy al cliente, quite la causa y compruebe después el efecto."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether a case may be closed, or only looks finished.",
+				"es": "Valorar si un caso se puede cerrar o solo parece terminado."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of California, Davis, IRB Administration, 'Corrective and Preventive Action Plans (CAPAs)', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://irb.ucdavis.edu/irb-submissions/reports-new-information/capa/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Indiana University, Human Subjects & Institutional Review Boards, 'Corrective and Preventive Action Plans', updated 1 July 2023",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://research.iu.edu/compliance/human-subjects/guidance/corrective-preventive-action-plans.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Boston University Medical Campus, with the University of Florida and the University of Vermont, 'Corrective and Preventive Action Plans (CAPAs): What they are and why you should care', slides, 17 November 2022",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.bumc.bu.edu/crro/files/2022/11/RPN-Workshop_November-2022_CAPAs.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "National Institute of Standards and Technology, Radiation Physics Division, Guide RPD-G-08, 'Corrective Action', version 2.11, 15 November 2021",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.nist.gov/system/files/documents/2021/11/16/Guide08v211.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NASA Marshall Space Flight Center, MPR 8730.3, 'Control of Nonconforming Product', revision M-2, 18 November 2021, with change 2",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://dml.msfc.nasa.gov/documents/20124//34213//MPR-8730.3.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Food and Drug Administration, J. Tartal, 'Corrective and Preventive Action Basics', slides, 4 November 2014",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.fda.gov/files/about%20fda/published/CDRH-Learn-Presenation--Corrective-and-Preventive-Action-Basics.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Code of Federal Regulations, 21 CFR 820.90, 'Nonconforming product', edition of 2023",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.govinfo.gov/content/pkg/CFR-2023-title21-vol8/xml/CFR-2023-title21-vol8-sec820-90.xml",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "The words differ. The FDA slides separate three things: the correction of what is wrong, the corrective action on its cause, and the preventive action where nothing has happened yet. The pages of UC Davis, Indiana and Boston call the first one “corrective” and the second one “preventive”. This lesson speaks like the FDA slides. Ask which words your company uses.",
+			"es": "Las palabras cambian. Las diapositivas de la FDA separan tres cosas: la corrección de lo que está mal, la acción correctiva sobre su causa y la preventiva donde aún no ha pasado nada. UC Davis, Indiana y Boston llaman «correctiva» a la primera y «preventiva» a la segunda. Esta lección habla como la FDA. Pregunta qué palabras usa tu empresa."
+		},
+		{
+			"en": "Rework or repair? For NASA’s Marshall center, rework makes the part exactly as specified. A repair leaves it usable, but not as specified, and needs a special approval, just like “use as is”. The US rule for medical devices, in its 2023 edition, names only rework. In this lesson, whatever is not as ordered afterwards needs the customer’s agreement.",
+			"es": "¿Retrabajo o reparación? Para el centro Marshall de la NASA, el retrabajo deja la pieza justo como se especificó. Una reparación la deja utilizable, pero no como se especificó, y necesita una aprobación especial, igual que «usar tal cual». La norma estadounidense para productos sanitarios, en su edición de 2023, solo nombra el retrabajo. En esta lección, lo que después no sea como se pidió necesita el acuerdo del cliente."
+		},
+		{
+			"en": "Does training help? Indiana lists training among the actions against a repeat. The Boston slides warn that retraining is often just “read and sign”, and often too little to learn from.",
+			"es": "¿Sirve la formación? Indiana la incluye entre las acciones para que no se repita. Las diapositivas de Boston avisan de que a menudo es solo «leer y firmar», y que con eso se aprende poco."
+		},
+		{
+			"en": "How much effort? The FDA slides want the effort to fit the size of the problem and its risk. Their example: a moulding process normally rejects 5%, and now it is 10%. That must be investigated. None of these sources gives a figure below which you may leave it. The limits in this lesson are its own.",
+			"es": "¿Cuánto esfuerzo? Las diapositivas de la FDA piden que se ajuste al tamaño del problema y a su riesgo. Su ejemplo: un proceso de moldeo rechaza normalmente el 5% y ahora el 10%. Eso hay que investigarlo. Ninguna de estas fuentes da una cifra por debajo de la cual se pueda dejar. Los límites de esta lección son suyos."
+		},
+		{
+			"en": "Who closes a case? The NIST guide has a form with four signatures, from the investigator to the head of the division. Indiana only asks for a record of who is responsible for closing.",
+			"es": "¿Quién cierra un caso? La guía del NIST tiene un formulario con cuatro firmas, desde quien investiga hasta la jefatura de la división. Indiana solo pide que conste quién es responsable de cerrarlo."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Marking and separating faulty goods, the five decisions and who may take them, their cost, the three kinds of action, a plan, and closing a case when its effect is shown.",
+				"es": "Marcar y apartar lo defectuoso, las cinco decisiones y quién puede tomarlas, su coste, las tres clases de acción, un plan y el cierre de un caso cuando se ve el efecto."
+			},
+			{
+				"en": "All goods, prices, limits and names are the lesson’s own. So are the $500, the 4 weeks and the 1,000 pieces.",
+				"es": "Todas las piezas, los precios, los límites y los nombres son de la lección. También los 500 $, las 4 semanas y las 1.000 piezas."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Finding the root cause (MA15), keeping lists of actions (OP6), the first ten minutes at the machine (OP7), control charts (QU1), and calling back goods that customers already have.",
+				"es": "Cómo hallar la causa raíz (MA15), cómo llevar listas de tareas (OP6), los primeros diez minutos junto a la máquina (OP7), los gráficos de control (QU1) y la retirada de productos que ya tiene el cliente."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Here the cause is known when the plan is written. In real life, finding it is often the longest part.",
+				"es": "Aquí se conoce la causa cuando se escribe el plan. En la vida real, encontrarla suele ser lo más largo."
+			},
+			{
+				"en": "Where the method stops working: with goods under special law, such as medicines, aircraft, food or lifting gear, the law and the contract say who decides. Then the simple limits of this lesson do not hold.",
+				"es": "Dónde deja de valer el método: con productos que tienen leyes propias, como medicinas, aviones, alimentos o aparatos de elevación, la ley y el contrato dicen quién decide. Entonces no valen los límites sencillos de esta lección."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "400 brackets, and what now?",
+				"es": "400 soportes, ¿y ahora qué?"
+			},
+			"brief": {
+				"en": "Two drilling machines fill the same boxes with metal brackets for shelves. One of them had a 7 mm drill in it instead of 8 mm. Before anybody decides, work out what each way costs.",
+				"es": "Dos taladros llenan las mismas cajas con soportes metálicos para estantes. Uno tenía puesta una broca de 7 mm en vez de 8 mm. Antes de decidir, calcula cuánto cuesta cada salida."
+			},
+			"sheet": [
+				{
+					"en": "Rework means: make the goods exactly as ordered. It ends with a check. A hole that is already right is not harmed by drilling again.",
+					"es": "Retrabajar es dejar las piezas justo como se pidieron. Termina con un control. A un agujero bueno no le pasa nada si se vuelve a taladrar."
+				},
+				{
+					"en": "1 in 20 brackets is spoiled when it is drilled again. It is scrapped, and a new one is made.",
+					"es": "Al volver a taladrar se estropea 1 de cada 20 soportes. Se desecha y se hace uno nuevo."
+				},
+				{
+					"en": "The customer could drill the holes, but wants $1.50 off for each of the 400, and would have to agree in writing.",
+					"es": "El cliente podría taladrar los agujeros, pero pide 1,50 $ menos por cada uno de los 400 y tendría que aceptarlo por escrito."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 30% come from a look at 50 brackets. With 45%, sorting would no longer be so far ahead.",
+				"es": "El 30% sale de mirar 50 soportes. Con un 45%, separar ya no tendría tanta ventaja."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "scrap",
+						"label": {
+							"en": "Scrap: throw all 400 away and make new ones, in $",
+							"es": "Desechar: tirar las 400 y hacer otras nuevas, en $"
+						},
+						"expect": {
+							"value": 1800
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "A new one costs $5, and the old metal brings $0.50: $4.50 each. 400 x $4.50 = $1,800.",
+							"es": "Una nueva cuesta 5 $ y el metal viejo da 0,50 $: 4,50 $ cada una. 400 x 4,50 $ = 1.800 $."
+						},
+						"errors": [
+							{
+								"near": 2000,
+								"tolerance": 0.5,
+								"why": {
+									"en": "The old metal is worth something: take off 400 x $0.50.",
+									"es": "El metal viejo vale algo: resta 400 x 0,50 $."
+								}
+							},
+							{
+								"near": 200,
+								"tolerance": 0.5,
+								"why": {
+									"en": "That is what the old metal brings in. The new brackets still have to be paid for.",
+									"es": "Eso es lo que da el metal viejo. Falta pagar los soportes nuevos."
+								}
+							}
+						]
+					},
+					{
+						"id": "work",
+						"label": {
+							"en": "Rework: the paid minutes for drilling all 400 again, up to the point where they may leave, in $",
+							"es": "Retrabajar: los minutos pagados para volver a taladrar las 400, hasta que puedan salir, en $"
+						},
+						"expect": {
+							"value": 800
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "3 minutes of drilling and 1 minute of checking: 400 x 4 x $0.50 = $800.",
+							"es": "3 minutos de taladro y 1 de control: 400 x 4 x 0,50 $ = 800 $."
+						},
+						"errors": [
+							{
+								"near": 600,
+								"tolerance": 0.5,
+								"misconception": "rework_is_done",
+								"why": {
+									"en": "Who has looked at them after the drilling? Without the check nobody knows whether they are right now. Add 1 minute each.",
+									"es": "¿Quién los ha mirado después de taladrar? Sin el control nadie sabe si ahora están bien. Suma 1 minuto por pieza."
+								}
+							}
+						]
+					},
+					{
+						"id": "redo",
+						"label": {
+							"en": "Rework, all in all: with the ones that are spoiled, in $",
+							"es": "Retrabajar, en total: con los que se estropean, en $"
+						},
+						"expect": {
+							"value": 890
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "1 in 20 is spoiled: 20 brackets x $4.50 = $90. $800 + $90 = $890.",
+							"es": "Se estropea 1 de cada 20: 20 soportes x 4,50 $ = 90 $. 800 $ + 90 $ = 890 $."
+						},
+						"errors": [
+							{
+								"near": 800,
+								"tolerance": 0.5,
+								"misconception": "rework_is_done",
+								"why": {
+									"en": "That would mean that every one succeeds. 20 of the 400 are spoiled and must be replaced.",
+									"es": "Eso supone que todos salen bien. De los 400 se estropean 20, y hay que reponerlos."
+								}
+							},
+							{
+								"near": 690,
+								"tolerance": 0.5,
+								"misconception": "rework_is_done",
+								"why": {
+									"en": "The check after drilling is missing: another 400 x $0.50.",
+									"es": "Falta el control después de taladrar: otros 400 x 0,50 $."
+								}
+							}
+						]
+					},
+					{
+						"id": "sort",
+						"label": {
+							"en": "Sort first, then rework only the bad ones, all in all, in $",
+							"es": "Primero separar y después retrabajar solo los malos, en total, en $"
+						},
+						"expect": {
+							"value": 467
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "Sorting: 400 x $0.50 = $200. Bad: 30% of 400 = 120. Rework: 120 x 4 x $0.50 = $240. Spoiled: 6 x $4.50 = $27. Together $467.",
+							"es": "Separar: 400 x 0,50 $ = 200 $. Malos: el 30% de 400 = 120. Retrabajo: 120 x 4 x 0,50 $ = 240 $. Estropeados: 6 x 4,50 $ = 27 $. En total, 467 $."
+						},
+						"errors": [
+							{
+								"near": 267,
+								"tolerance": 0.5,
+								"why": {
+									"en": "Somebody has to find the 120 first. Looking at all 400 costs $200.",
+									"es": "Primero alguien tiene que encontrar los 120. Mirar los 400 cuesta 200 $."
+								}
+							},
+							{
+								"near": 440,
+								"tolerance": 0.5,
+								"misconception": "rework_is_done",
+								"why": {
+									"en": "6 of the 120 are spoiled when they are drilled again.",
+									"es": "De los 120, 6 se estropean al volver a taladrarlos."
+								}
+							},
+							{
+								"near": 407,
+								"tolerance": 0.5,
+								"misconception": "rework_is_done",
+								"why": {
+									"en": "The check after drilling is missing: another 120 x $0.50.",
+									"es": "Falta el control después de taladrar: otros 120 x 0,50 $."
+								}
+							}
+						]
+					},
+					{
+						"id": "asis",
+						"label": {
+							"en": "Use as it is: deliver all 400 with the customer’s agreement, in $",
+							"es": "Usar tal cual: entregar los 400 con el acuerdo del cliente, en $"
+						},
+						"expect": {
+							"value": 600
+						},
+						"tolerance": 0.5,
+						"why": {
+							"en": "400 x $1.50 = $600. No work for you, but less money.",
+							"es": "400 x 1,50 $ = 600 $. No te da trabajo, pero cobras menos."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.5,
+								"misconception": "as_is_is_free",
+								"why": {
+									"en": "The customer has to drill, and wants to be paid for it: $1.50 off each.",
+									"es": "El cliente tiene que taladrar y quiere que se le pague: 1,50 $ menos por pieza."
+								}
+							},
+							{
+								"near": 180,
+								"tolerance": 0.5,
+								"why": {
+									"en": "The customer wants the lower price for all 400, because the boxes are mixed.",
+									"es": "El cliente quiere el precio rebajado para los 400, porque las cajas están mezcladas."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What things cost",
+						"es": "Lo que cuesta cada cosa"
+					},
+					"columns": [
+						{
+							"en": "What",
+							"es": "Qué"
+						},
+						{
+							"en": "Figure",
+							"es": "Cifra"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Brackets in the lot",
+								"es": "Soportes en el lote"
+							},
+							400
+						],
+						[
+							{
+								"en": "Holes too narrow, in %",
+								"es": "Agujeros demasiado estrechos, en %"
+							},
+							30
+						],
+						[
+							{
+								"en": "Make a new bracket, in $",
+								"es": "Hacer un soporte nuevo, en $"
+							},
+							5
+						],
+						[
+							{
+								"en": "Old metal of one bracket brings, in $",
+								"es": "El metal viejo de un soporte da, en $"
+							},
+							0.5
+						],
+						[
+							{
+								"en": "A minute of work, in $",
+								"es": "Un minuto de trabajo, en $"
+							},
+							0.5
+						],
+						[
+							{
+								"en": "Look at one bracket and sort it, in minutes",
+								"es": "Mirar un soporte y separarlo, en minutos"
+							},
+							1
+						],
+						[
+							{
+								"en": "Drill one again, in minutes",
+								"es": "Volver a taladrar uno, en minutos"
+							},
+							3
+						],
+						[
+							{
+								"en": "Check it after drilling, in minutes",
+								"es": "Controlarlo después de taladrar, en minutos"
+							},
+							1
+						],
+						[
+							{
+								"en": "Price cut the customer wants, for each bracket, in $",
+								"es": "Rebaja que pide el cliente por soporte, en $"
+							},
+							1.5
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Behind the red line",
+				"es": "Detrás de la línea roja"
+			},
+			"brief": {
+				"en": "The next morning, eight piles are waiting. What happens to each, and who has to agree to it?",
+				"es": "A la mañana siguiente esperan ocho montones. ¿Qué se hace con cada uno y quién tiene que aceptarlo?"
+			},
+			"sheet": [
+				{
+					"en": "Everything here has a red card and lies behind a red line on the floor. Nobody takes anything away before the decision is on the card, with a name.",
+					"es": "Todo lo que hay aquí lleva una tarjeta roja y está detrás de una línea roja en el suelo. Nadie se lleva nada hasta que la decisión esté en la tarjeta, con un nombre."
+				},
+				{
+					"en": "As shift supervisor you may decide on sorting, on rework that makes the goods as ordered, and on scrap up to $500.",
+					"es": "En la supervisión del turno puedes decidir separar, retrabajar si las piezas quedan como se pidieron y desechar hasta 500 $."
+				},
+				{
+					"en": "The quality manager signs for scrap above $500, for returns, and when only one of your own rules is broken.",
+					"es": "La dirección de calidad firma lo que se desecha por más de 500 $, las devoluciones y los casos en que solo se incumple una regla propia."
+				},
+				{
+					"en": "If the goods are not as the customer ordered, the customer has to agree in writing. Nobody can agree to something dangerous.",
+					"es": "Si las piezas no son como las pidió el cliente, el cliente tiene que aceptarlo por escrito. Nadie puede aceptar algo peligroso."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The cards were written in a hurry. Nobody has counted the screws, the figure is from the delivery note.",
+				"es": "Las tarjetas se escribieron con prisa. Nadie ha contado los tornillos: la cifra es la del albarán."
+			},
+			"task": {
+				"type": "register",
+				"register": "goods"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "May we close it?",
+				"es": "¿Se puede cerrar?"
+			},
+			"brief": {
+				"en": "On Friday the quality manager goes through the open cases with you. In all eight the action has been carried out. What kind of action was it, and has it worked?",
+				"es": "El viernes, la dirección de calidad repasa contigo los casos abiertos. En los ocho, la acción ya está hecha. ¿Qué clase de acción fue? ¿Y ha funcionado?"
+			},
+			"sheet": [
+				{
+					"en": "A correction puts this lot right. A corrective action removes the cause, so that it does not come back. A preventive action does the same where it has not happened yet.",
+					"es": "Una corrección arregla este lote. Una acción correctiva quita la causa para que no vuelva. Una acción preventiva hace lo mismo donde aún no ha pasado."
+				},
+				{
+					"en": "Go through the rules in order. The first that fits decides. Rule 1: the fault is harmless and was within the goal before. Then the case may be closed.",
+					"es": "Aplica las reglas en orden. Decide la primera que encaje. Regla 1: el fallo no hace daño y ya antes estaba dentro de la meta. Entonces se puede cerrar."
+				},
+				{
+					"en": "Rule 2: fewer than 4 weeks or fewer than 1,000 pieces since then. Leave it open and count later.",
+					"es": "Regla 2: menos de 4 semanas o menos de 1.000 piezas desde entonces. Se deja abierto y se cuenta más tarde."
+				},
+				{
+					"en": "Rule 3: the faults are now within the goal. Close it. If not, go back to the cause.",
+					"es": "Regla 3: los fallos están ahora dentro de la meta. Se cierra. Si no, se vuelve a la causa."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The limits of 4 weeks and 1,000 pieces are this plant’s own. For a rare fault they are too short.",
+				"es": "Los límites de 4 semanas y 1.000 piezas son de esta planta. Para un fallo raro se quedan cortos."
+			},
+			"task": {
+				"type": "register",
+				"register": "files"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Faults for each 1,000 pieces",
+						"es": "Fallos por cada 1.000 piezas"
+					},
+					"columns": [
+						{
+							"en": "Case",
+							"es": "Caso"
+						},
+						{
+							"en": "Before",
+							"es": "Antes"
+						},
+						{
+							"en": "Goal",
+							"es": "Meta"
+						},
+						{
+							"en": "Now",
+							"es": "Ahora"
+						},
+						{
+							"en": "Weeks since",
+							"es": "Semanas desde entonces"
+						},
+						{
+							"en": "Pieces since",
+							"es": "Piezas desde entonces"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Saw",
+								"es": "Sierra"
+							},
+							30,
+							5,
+							4,
+							8,
+							6000
+						],
+						[
+							{
+								"en": "Glue",
+								"es": "Cola"
+							},
+							25,
+							5,
+							24,
+							6,
+							5000
+						],
+						[
+							{
+								"en": "Paint",
+								"es": "Pintura"
+							},
+							40,
+							10,
+							2,
+							1,
+							1500
+						],
+						[
+							{
+								"en": "Press 3",
+								"es": "Prensa 3"
+							},
+							0,
+							5,
+							0,
+							10,
+							9000
+						],
+						[
+							{
+								"en": "Label",
+								"es": "Etiqueta"
+							},
+							0.1,
+							5,
+							0,
+							5,
+							8000
+						],
+						[
+							{
+								"en": "Welding",
+								"es": "Soldadura"
+							},
+							20,
+							5,
+							18,
+							7,
+							4000
+						],
+						[
+							{
+								"en": "Bending",
+								"es": "Plegado"
+							},
+							30,
+							5,
+							0,
+							6,
+							40
+						],
+						[
+							{
+								"en": "Packing",
+								"es": "Embalaje"
+							},
+							15,
+							3,
+							9,
+							9,
+							7000
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "A plan that holds",
+				"es": "Un plan que aguante"
+			},
+			"brief": {
+				"en": "Back to the brackets. The cause is found: 7 mm and 8 mm drills lie in the same drawer, and they look alike. Now write the plan. Several plans work.",
+				"es": "Volvemos a los soportes. Se ha hallado la causa: las brocas de 7 mm y de 8 mm están en el mismo cajón y se parecen mucho. Ahora escribe el plan. Valen varios."
+			},
+			"sheet": [
+				{
+					"en": "You and your team have 4 hours for it today, and 8 hours in the whole week, today included. There are $500.",
+					"es": "Tu equipo y tú tenéis hoy 4 horas para esto, y 8 en toda la semana, con las de hoy incluidas. Hay 500 $."
+				},
+				{
+					"en": "The 400 brackets still stand beside the machine without a mark. Some of the same day may already be in the shipping store or on the truck, which leaves at 16:00.",
+					"es": "Los 400 soportes siguen junto a la máquina sin marcar. Puede que algunos de ese día estén ya en el almacén de envíos o en el camión, que sale a las 16:00."
+				},
+				{
+					"en": "The 7 mm drill is needed about once a month. Brackets are drilled every week.",
+					"es": "La broca de 7 mm se necesita más o menos una vez al mes. Los soportes se taladran todas las semanas."
+				},
+				{
+					"en": "A record is good when somebody who was not there understands it: what, how many, where, who decided, and what will be there to see.",
+					"es": "Un registro es bueno cuando lo entiende alguien que no estuvo: qué, cuántos, dónde, quién decidió y qué se podrá ver después."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours are guesses. Nobody knows yet how many brackets have reached the truck.",
+				"es": "Las horas son estimaciones. Nadie sabe todavía cuántos soportes han llegado al camión."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "goods",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"remind": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"others": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"away": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "Today nobody can use or ship a faulty bracket by mistake.",
+							"es": "Desde hoy nadie puede usar ni enviar por error un soporte malo."
+						},
+						"why": {
+							"en": "Which brackets lie where somebody could take them? Which have already left the machine?",
+							"es": "¿Qué soportes están donde alguien podría cogerlos? ¿Cuáles han salido ya de la máquina?"
+						}
+					},
+					{
+						"id": "cause",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"remind": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"others": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"away": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "Within a week, the wrong drill can no longer get into the machine by mistake.",
+							"es": "En el plazo de una semana, la broca equivocada ya no puede acabar en la máquina por error."
+						},
+						"why": {
+							"en": "Checking finds a wrong hole after it is there. A reminder lasts a few days. What takes the mistake away?",
+							"es": "Un control encuentra el agujero malo cuando ya está hecho. Un aviso dura unos días. ¿Qué hace imposible el error?"
+						}
+					},
+					{
+						"id": "elsewhere",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"remind": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"others": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"away": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "Within a week, somebody has looked at the other drills.",
+							"es": "En el plazo de una semana, alguien ha mirado los otros taladros."
+						},
+						"why": {
+							"en": "Where else do two sizes lie in one drawer?",
+							"es": "¿Dónde más hay dos medidas en un mismo cajón?"
+						}
+					},
+					{
+						"id": "effect",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"remind": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"others": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"away": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The effect is counted after enough time.",
+							"es": "El efecto se cuenta cuando ha pasado tiempo suficiente."
+						},
+						"why": {
+							"en": "What does a count prove on the day after, when everybody still remembers?",
+							"es": "¿Qué demuestra un recuento al día siguiente, cuando todo el mundo se acuerda todavía?"
+						}
+					},
+					{
+						"id": "late",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"remind": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"tag": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"camera": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"others": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"store": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"gauge": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"away": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 1
+							},
+							"count": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nothing else is put off for six weeks.",
+							"es": "Nada más se deja para dentro de seis semanas."
+						},
+						"why": {
+							"en": "Do it within a week, or say honestly that you will not do it.",
+							"es": "Hazlo esta semana, o di con franqueza que no se hará."
+						}
+					},
+					{
+						"id": "today",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 3,
+								"week": 0,
+								"six": 0
+							},
+							"remind": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 4,
+								"week": 0,
+								"six": 0
+							},
+							"others": {
+								"no": 0,
+								"today": 2,
+								"week": 0,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 2,
+								"week": 0,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							},
+							"away": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 1,
+								"week": 0,
+								"six": 0
+							}
+						},
+						"max": 4,
+						"show": true,
+						"text": {
+							"en": "Today’s work takes 4 hours at most.",
+							"es": "El trabajo de hoy ocupa como mucho 4 horas."
+						},
+						"why": {
+							"en": "What must be done today, and what can wait until tomorrow?",
+							"es": "¿Qué hay que hacer hoy y qué puede esperar a mañana?"
+						}
+					},
+					{
+						"id": "week",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 3,
+								"week": 3,
+								"six": 0
+							},
+							"remind": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 4,
+								"week": 4,
+								"six": 0
+							},
+							"others": {
+								"no": 0,
+								"today": 2,
+								"week": 2,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 2,
+								"week": 2,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"away": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 1,
+								"week": 1,
+								"six": 0
+							}
+						},
+						"max": 8,
+						"show": true,
+						"text": {
+							"en": "Today and the rest of the week together take 8 hours at most.",
+							"es": "Hoy y el resto de la semana suman como mucho 8 horas."
+						},
+						"why": {
+							"en": "Do you need two measures against the same mistake?",
+							"es": "¿Necesitas dos medidas contra el mismo error?"
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"holder": {
+								"no": 0,
+								"today": 180,
+								"week": 180,
+								"six": 180
+							},
+							"remind": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"tag": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"camera": {
+								"no": 0,
+								"today": 6000,
+								"week": 6000,
+								"six": 6000
+							},
+							"others": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"store": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"gauge": {
+								"no": 0,
+								"today": 120,
+								"week": 120,
+								"six": 120
+							},
+							"away": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							},
+							"count": {
+								"no": 0,
+								"today": 0,
+								"week": 0,
+								"six": 0
+							}
+						},
+						"max": 500,
+						"show": true,
+						"text": {
+							"en": "It costs $500 at most.",
+							"es": "Cuesta como mucho 500 $."
+						},
+						"why": {
+							"en": "The wrong drill has cost about $500 each time, twice a year. What is it worth to stop that?",
+							"es": "La broca equivocada ha costado unos 500 $ cada vez, dos veces al año. ¿Cuánto vale evitarlo?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 12,
+						"text": {
+							"en": "Every line says who does it, or why not.",
+							"es": "Cada línea dice quién lo hace, o por qué no."
+						},
+						"why": {
+							"en": "Could somebody who was not there understand it in three months?",
+							"es": "¿Lo entendería dentro de tres meses alguien que no estuvo allí?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Six quiet weeks",
+				"es": "Seis semanas tranquilas"
+			},
+			"brief": {
+				"en": "A colleague chose the holder into which only the 8 mm drill fits. Today, six weeks later, the count is due. The plant manager would like to close the case before the customer’s visit tomorrow. What do you do?",
+				"es": "Alguien de tu equipo eligió el portabrocas en el que solo entra la broca de 8 mm. Hoy, seis semanas después, toca el recuento. La dirección de planta quiere cerrar el caso antes de la visita del cliente, que es mañana. ¿Qué haces?"
+			},
+			"sheet": [
+				{
+					"en": "The count: 0 narrow holes in 1,500 brackets.",
+					"es": "El recuento: 0 agujeros estrechos en 1.500 soportes."
+				},
+				{
+					"en": "Last year the wrong drill got into the machine twice.",
+					"es": "El año pasado, la broca equivocada acabó dos veces en la máquina."
+				},
+				{
+					"en": "On the late shift the holder lies on top of the cabinet. “It costs us five minutes at every change,” they say.",
+					"es": "En el turno de tarde, el portabrocas está encima del armario. «Nos cuesta cinco minutos en cada cambio», dicen."
+				},
+				{
+					"en": "Both sizes still lie in the same drawer.",
+					"es": "Las dos medidas siguen en el mismo cajón."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has written down since when the holder has been lying up there.",
+				"es": "Nadie ha anotado desde cuándo está ahí arriba el portabrocas."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "ask",
+						"level": 2,
+						"label": {
+							"en": "Leave it open. Find a way with the late shift that costs them no time, and count again later",
+							"es": "Dejarlo abierto. Buscar con el turno de tarde una forma que no les quite tiempo y volver a contar"
+						},
+						"why": {
+							"en": "Twice a year is once in 26 weeks: six quiet weeks are what you would expect anyway. And on the late shift the machine runs without the holder. Those who do not use it know why. Perhaps moving the 7 mm drills away is enough. You can show the customer an honest open case.",
+							"es": "Dos veces al año es una vez cada 26 semanas: seis semanas tranquilas son lo normal de todos modos. Y en el turno de tarde la máquina trabaja sin el portabrocas. Quienes no lo usan saben por qué. Quizá baste con llevarse las brocas de 7 mm. Al cliente le puedes enseñar un caso abierto con franqueza."
+						}
+					},
+					{
+						"id": "back",
+						"level": 1,
+						"label": {
+							"en": "Leave it open. Put the holder back on today, tell the late shift that it is a must, and count again",
+							"es": "Dejarlo abierto. Volver a poner hoy el portabrocas, decir al turno de tarde que es obligatorio y contar de nuevo"
+						},
+						"why": {
+							"en": "Right not to close it. But it still costs five minutes at every change. In a few weeks it will be lying on the cabinet again.",
+							"es": "Haces bien en no cerrarlo. Pero sigue costando cinco minutos en cada cambio. En unas semanas volverá a estar encima del armario."
+						}
+					},
+					{
+						"id": "close",
+						"level": 0,
+						"label": {
+							"en": "Close it. The action was done on time, and there is no fault in 1,500 brackets",
+							"es": "Cerrarlo. La acción se hizo a tiempo y no hay ningún fallo en 1.500 soportes"
+						},
+						"why": {
+							"en": "The fault came twice a year. That it did not come in six weeks proves nothing. And on the late shift the action does not even exist.",
+							"es": "El fallo aparecía dos veces al año. Que no haya aparecido en seis semanas no demuestra nada. Y en el turno de tarde la acción ni siquiera existe."
+						}
+					},
+					{
+						"id": "camera",
+						"level": 0,
+						"label": {
+							"en": "Close it, and order the camera for $6,000, so that nothing can slip through any more",
+							"es": "Cerrarlo y pedir la cámara de 6.000 $, para que ya no se escape nada"
+						},
+						"why": {
+							"en": "The camera finds narrow holes, it does not prevent them. The drills still lie side by side, and you have paid for twelve such faults in advance.",
+							"es": "La cámara encuentra agujeros estrechos, no los evita. Las brocas siguen juntas, y has pagado por adelantado doce fallos como este."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the library",
+			"es": "Caso nuevo: la biblioteca"
+		},
+		"brief": {
+			"en": "Six piles stand in the back room of a town library with several branches. For each, decide what happens to it, work out what that costs now, and say what you do against a repeat. Work on your own.",
+			"es": "En la trastienda de una biblioteca municipal con varias sedes hay seis montones. En cada uno, decide qué se hace, calcula cuánto cuesta ahora y di qué haces para que no se repita. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "A minute of work costs $0.50. Count minutes, parcels and new books. What has already been paid does not count.",
+				"es": "Un minuto de trabajo cuesta 0,50 $. Cuenta los minutos, los paquetes y los libros nuevos. Lo que ya está pagado no cuenta."
+			},
+			{
+				"en": "For a pile that must be sorted, count only the sorting.",
+				"es": "Si hay que separar un montón, cuenta solo el trabajo de separar."
+			},
+			{
+				"en": "Remove the cause here: it has come back, and the cause is still there.",
+				"es": "Quitar la causa aquí: el fallo ha vuelto y la causa sigue ahí."
+			},
+			{
+				"en": "Prevent it in the other branches: here it is settled, but the same thing can happen there. Nothing more: the first time in a long while, and harmless.",
+				"es": "Prevenirlo en las otras sedes: aquí está resuelto, pero allí puede pasar lo mismo. Nada más: es la primera vez en mucho tiempo y no hace daño."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "“The first time” is what the oldest colleague remembers. Until now nobody has kept a record.",
+			"es": "«La primera vez» es lo que recuerda la persona con más años en la casa. Hasta ahora nadie llevaba un registro."
+		},
+		"task": {
+			"type": "register",
+			"register": "library"
+		}
+	},
+	"registers": {
+		"goods": {
+			"id": "goods",
+			"title": {
+				"en": "Behind the red line",
+				"es": "Detrás de la línea roja"
+			},
+			"columns": [
+				{
+					"id": "what",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What happens to it?",
+						"es": "¿Qué se hace con ello?"
+					},
+					"choices": [
+						{
+							"id": "rework",
+							"label": {
+								"en": "Rework: make it right, then check it",
+								"es": "Retrabajar: dejarlo bien y controlarlo"
+							}
+						},
+						{
+							"id": "asis",
+							"label": {
+								"en": "Use as it is, with a signed agreement",
+								"es": "Usar tal cual, con un acuerdo firmado"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Return to the supplier",
+								"es": "Devolver al proveedor"
+							}
+						},
+						{
+							"id": "scrap",
+							"label": {
+								"en": "Scrap: make it unusable",
+								"es": "Desechar: dejarlo inservible"
+							}
+						},
+						{
+							"id": "sort",
+							"label": {
+								"en": "Sort the good from the bad",
+								"es": "Separar lo bueno de lo malo"
+							}
+						}
+					]
+				},
+				{
+					"id": "who",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Who has to agree?",
+						"es": "¿Quién tiene que aceptarlo?"
+					},
+					"choices": [
+						{
+							"id": "shift",
+							"label": {
+								"en": "You, as shift supervisor",
+								"es": "Tú, en la supervisión del turno"
+							}
+						},
+						{
+							"id": "sign",
+							"label": {
+								"en": "The quality manager signs",
+								"es": "Firma la dirección de calidad"
+							}
+						},
+						{
+							"id": "cust",
+							"label": {
+								"en": "The customer agrees in writing",
+								"es": "El cliente acepta por escrito"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "brackets",
+					"label": {
+						"en": "Brackets: 120, made here, holes too narrow. Three minutes at the drill make them right",
+						"es": "Soportes: 120, hechos aquí, agujeros demasiado estrechos. Con tres minutos de taladro quedan bien"
+					}
+				},
+				{
+					"id": "panels",
+					"label": {
+						"en": "Panels: 60, made here, a scratch on the back that cannot be polished out. The order says “no scratches”. The customer would take them for less money",
+						"es": "Paneles: 60, hechos aquí, con un arañazo por detrás que no se puede pulir. El pedido dice «sin arañazos». El cliente los aceptaría por menos dinero"
+					}
+				},
+				{
+					"id": "screws",
+					"label": {
+						"en": "Screws: 5,000, bought, wrong thread. The box has not been used",
+						"es": "Tornillos: 5.000, comprados, rosca equivocada. La caja está sin usar"
+					}
+				},
+				{
+					"id": "hooks",
+					"label": {
+						"en": "Lifting hooks: 12, made here, cracked, $480 in all. The customer is in a hurry and says: “Send them anyway”",
+						"es": "Ganchos de elevación: 12, hechos aquí, con grietas, 480 $ en total. El cliente tiene prisa y dice: «Mándalos igual»"
+					}
+				},
+				{
+					"id": "lids",
+					"label": {
+						"en": "Lids: 800, made here. Some are bent, nobody knows which. You can see it at once when you lay them flat",
+						"es": "Tapas: 800, hechas aquí. Algunas están dobladas, nadie sabe cuáles. Se ve enseguida al ponerlas planas"
+					}
+				},
+				{
+					"id": "plates",
+					"label": {
+						"en": "Steel plates: 200, made here, cut 5 mm too short, $1,600 in all. They fit nowhere else",
+						"es": "Placas de acero: 200, hechas aquí, 5 mm demasiado cortas, 1.600 $ en total. No sirven para otra cosa"
+					}
+				},
+				{
+					"id": "handles",
+					"label": {
+						"en": "Handles: 90, made here, a little darker than our own sample. The order names no colour, and they work",
+						"es": "Tiradores: 90, hechos aquí, algo más oscuros que nuestra muestra. El pedido no indica color, y funcionan"
+					}
+				},
+				{
+					"id": "boxes",
+					"label": {
+						"en": "Boxes: 40, packed here, the label is missing. The contents are right",
+						"es": "Cajas: 40, embaladas aquí, falta la etiqueta. El contenido está bien"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"brackets.what": {
+						"accept": [
+							"rework"
+						],
+						"why": {
+							"en": "After it they are exactly what was ordered. The check at the end belongs to it.",
+							"es": "Después son justo lo que se pidió. El control final forma parte del trabajo."
+						},
+						"errors": {
+							"scrap": {
+								"en": "Three minutes of work against a whole new bracket?",
+								"es": "¿Tres minutos de trabajo frente a un soporte nuevo entero?",
+								"misconception": "scrap_to_be_safe"
+							},
+							"asis": {
+								"en": "They can be made right. Then nobody has to agree to anything less.",
+								"es": "Se pueden dejar bien. Así nadie tiene que aceptar algo peor."
+							}
+						}
+					},
+					"brackets.who": {
+						"accept": [
+							"shift"
+						],
+						"why": {
+							"en": "Rework that makes the goods right is your decision here.",
+							"es": "Aquí, el retrabajo que deja bien las piezas lo decides tú."
+						}
+					},
+					"panels.what": {
+						"accept": [
+							"asis"
+						],
+						"why": {
+							"en": "Rework does not help, and the scratch does no harm. But it is not what was ordered.",
+							"es": "El retrabajo no sirve y el arañazo no hace daño. Pero no es lo que se pidió."
+						},
+						"errors": {
+							"rework": {
+								"en": "It cannot be polished out.",
+								"es": "No se puede pulir."
+							},
+							"scrap": {
+								"en": "The customer would take them. Ask before you throw 60 good panels away.",
+								"es": "El cliente los aceptaría. Pregunta antes de tirar 60 paneles que sirven.",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"panels.who": {
+						"accept": [
+							"cust"
+						],
+						"why": {
+							"en": "The order says “no scratches”. Only the one who ordered can give way there, and in writing.",
+							"es": "El pedido dice «sin arañazos». Solo puede ceder quien hizo el pedido, y por escrito."
+						},
+						"errors": {
+							"shift": {
+								"en": "It is the customer’s order, not yours. A word on the phone is soon forgotten, too.",
+								"es": "El pedido es del cliente, no tuyo. Además, lo dicho por teléfono se olvida pronto.",
+								"misconception": "own_decision"
+							},
+							"sign": {
+								"en": "The quality manager can give way on your own rules, not on the customer’s order.",
+								"es": "La dirección de calidad puede ceder en las reglas propias, no en el pedido del cliente.",
+								"misconception": "own_decision"
+							}
+						}
+					},
+					"screws.what": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "They were bought, are unused, and the mistake is the supplier’s.",
+							"es": "Se compraron, están sin usar y el error es del proveedor."
+						},
+						"errors": {
+							"scrap": {
+								"en": "Then you pay for the supplier’s mistake.",
+								"es": "Entonces pagas tú el error del proveedor.",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"screws.who": {
+						"accept": [
+							"sign"
+						],
+						"why": {
+							"en": "A return goes to the supplier in the company’s name.",
+							"es": "Una devolución se hace al proveedor en nombre de la empresa."
+						}
+					},
+					"hooks.what": {
+						"accept": [
+							"scrap"
+						],
+						"why": {
+							"en": "A cracked hook can break, and the load falls. Nobody’s signature makes it safe.",
+							"es": "Un gancho con grietas puede romperse, y la carga cae. Ninguna firma lo hace seguro."
+						},
+						"errors": {
+							"asis": {
+								"en": "Who will stand under the load? That person has not agreed to anything.",
+								"es": "¿Quién estará debajo de la carga? Esa persona no ha aceptado nada.",
+								"misconception": "customer_says_ok"
+							},
+							"rework": {
+								"en": "Nothing here says that a crack can be made good again. When people can be hurt, do not try.",
+								"es": "Nada dice aquí que una grieta se pueda arreglar. Si alguien puede salir herido, no se prueba."
+							}
+						}
+					},
+					"hooks.who": {
+						"accept": [
+							"shift"
+						],
+						"why": {
+							"en": "Made here and $480: under the limit of $500. Cut them up today.",
+							"es": "Hechos aquí y 480 $: por debajo del límite de 500 $. Córtalos hoy mismo."
+						},
+						"errors": {
+							"cust": {
+								"en": "The customer’s yes changes nothing about the crack.",
+								"es": "El sí del cliente no cambia nada de la grieta.",
+								"misconception": "customer_says_ok"
+							}
+						}
+					},
+					"lids.what": {
+						"accept": [
+							"sort"
+						],
+						"why": {
+							"en": "Most may be good. Find the bent ones first, then decide about those alone.",
+							"es": "Quizá la mayoría está bien. Primero busca las dobladas y luego decide solo sobre ellas."
+						},
+						"errors": {
+							"scrap": {
+								"en": "And the good ones among them?",
+								"es": "¿Y las buenas que hay entre ellas?",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"lids.who": {
+						"accept": [
+							"shift"
+						],
+						"why": {
+							"en": "You may have goods sorted at any time.",
+							"es": "Siempre puedes mandar separar piezas."
+						}
+					},
+					"plates.what": {
+						"accept": [
+							"scrap"
+						],
+						"why": {
+							"en": "You cannot add 5 mm, and nobody else needs them.",
+							"es": "No se pueden añadir 5 mm, y a nadie más le sirven."
+						},
+						"errors": {
+							"rework": {
+								"en": "Cutting off is easy. How do you put 5 mm back on?",
+								"es": "Cortar es fácil. ¿Cómo se añaden 5 mm?"
+							}
+						}
+					},
+					"plates.who": {
+						"accept": [
+							"sign"
+						],
+						"why": {
+							"en": "$1,600 is above the limit of $500.",
+							"es": "1.600 $ supera el límite de 500 $."
+						},
+						"errors": {
+							"shift": {
+								"en": "Right, there is no other way. But at $1,600 somebody else must look at it too.",
+								"es": "Es verdad que no hay otra salida. Pero con 1.600 $ tiene que mirarlo alguien más.",
+								"misconception": "own_decision"
+							}
+						}
+					},
+					"handles.what": {
+						"accept": [
+							"asis"
+						],
+						"why": {
+							"en": "They do what was ordered. Only your own sample looks different.",
+							"es": "Cumplen lo que se pidió. Solo tu propia muestra es distinta."
+						},
+						"errors": {
+							"scrap": {
+								"en": "What is wrong with them for the customer?",
+								"es": "¿Qué tienen de malo para el cliente?",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"handles.who": {
+						"accept": [
+							"sign"
+						],
+						"why": {
+							"en": "It is your own rule that is broken, so the one who keeps the rules decides.",
+							"es": "La regla que no se cumple es vuestra. Decide quien vela por las reglas."
+						},
+						"errors": {
+							"shift": {
+								"en": "Next time it is two shades, then three. Somebody must watch over the sample.",
+								"es": "La próxima vez son dos tonos, luego tres. Alguien debe vigilar la muestra.",
+								"misconception": "own_decision"
+							},
+							"cust": {
+								"en": "The order says nothing about colour. There is nothing the customer would have to give way on.",
+								"es": "El pedido no dice nada del color. No hay nada en lo que el cliente tenga que ceder."
+							}
+						}
+					},
+					"boxes.what": {
+						"accept": [
+							"rework"
+						],
+						"why": {
+							"en": "Stick on the label, check it against the contents, done.",
+							"es": "Se pega la etiqueta, se compara con el contenido y listo."
+						}
+					},
+					"boxes.who": {
+						"accept": [
+							"shift"
+						],
+						"why": {
+							"en": "After it, they are exactly as ordered.",
+							"es": "Después son justo lo que se pidió."
+						}
+					}
+				}
+			}
+		},
+		"files": {
+			"id": "files",
+			"title": {
+				"en": "Eight open cases",
+				"es": "Ocho casos abiertos"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What has been done?",
+						"es": "¿Qué se ha hecho?"
+					},
+					"choices": [
+						{
+							"id": "lot",
+							"label": {
+								"en": "This lot was put right",
+								"es": "Se arregló este lote"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "The cause here was removed",
+								"es": "Se quitó la causa aquí"
+							}
+						},
+						{
+							"id": "else",
+							"label": {
+								"en": "Prevented where it has not happened yet",
+								"es": "Se previno donde aún no ha pasado"
+							}
+						},
+						{
+							"id": "told",
+							"label": {
+								"en": "People were only reminded",
+								"es": "Solo se recordó a la gente"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "And now?",
+						"es": "¿Y ahora?"
+					},
+					"choices": [
+						{
+							"id": "close",
+							"label": {
+								"en": "Close the case",
+								"es": "Cerrar el caso"
+							}
+						},
+						{
+							"id": "wait",
+							"label": {
+								"en": "Leave it open and count later",
+								"es": "Dejarlo abierto y contar más tarde"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Go back to the cause",
+								"es": "Volver a la causa"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "saw",
+					"label": {
+						"en": "Saw: a fixed stop now sets the length, no longer a pencil line",
+						"es": "Sierra: un tope fijo marca ahora la longitud, ya no una raya a lápiz"
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "Glue: the joints that came open were glued again",
+						"es": "Cola: se volvieron a pegar las uniones abiertas"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Paint: the clogged filter is new, and changing it now stands in the maintenance plan",
+						"es": "Pintura: el filtro atascado es nuevo, y su cambio está ahora en el plan de mantenimiento"
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "Press 3: it gets the same guide as press 1, although it has never had the fault",
+						"es": "Prensa 3: recibe la misma guía que la prensa 1, aunque nunca ha tenido el fallo"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Label: one crooked label was replaced, the first in three years. Harmless",
+						"es": "Etiqueta: se cambió una etiqueta torcida, la primera en tres años. No hace daño a nadie"
+					}
+				},
+				{
+					"id": "weld",
+					"label": {
+						"en": "Welding: everybody was told to take more care",
+						"es": "Soldadura: se dijo a todo el mundo que pusiera más cuidado"
+					}
+				},
+				{
+					"id": "bend",
+					"label": {
+						"en": "Bending: a new clamp holds the sheet, which used to slip",
+						"es": "Plegado: una mordaza nueva sujeta la chapa, que antes resbalaba"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing: the screws now come in counted bags, nobody counts them by hand",
+						"es": "Embalaje: los tornillos llegan ahora en bolsas ya contadas, nadie los cuenta a mano"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"saw.kind": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "The pencil line was the reason for the wrong lengths. It is gone.",
+							"es": "La raya a lápiz era el motivo de las longitudes malas. Ya no existe."
+						}
+					},
+					"saw.next": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "8 weeks, 6,000 pieces, 4 faults instead of 30. The effect is shown.",
+							"es": "8 semanas, 6.000 piezas, 4 fallos en vez de 30. El efecto está demostrado."
+						}
+					},
+					"glue.kind": {
+						"accept": [
+							"lot"
+						],
+						"why": {
+							"en": "The joints hold now. Why they came open, nobody has asked.",
+							"es": "Las uniones ya aguantan. Por qué se abrieron, nadie lo ha preguntado."
+						},
+						"errors": {
+							"cause": {
+								"en": "What will be different with the next joint?",
+								"es": "¿Qué será distinto en la próxima unión?",
+								"misconception": "lot_is_cause"
+							}
+						}
+					},
+					"glue.next": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "24 instead of 25: the next lots have the same fault.",
+							"es": "24 en vez de 25: los lotes siguientes tienen el mismo fallo."
+						},
+						"errors": {
+							"close": {
+								"en": "The old joints are right. The new ones come open as before.",
+								"es": "Las uniones viejas están bien. Las nuevas se abren igual que antes.",
+								"misconception": "lot_is_cause"
+							},
+							"wait": {
+								"en": "6 weeks and 5,000 pieces are enough to see it: nothing has changed.",
+								"es": "6 semanas y 5.000 piezas bastan para verlo: nada ha cambiado."
+							}
+						}
+					},
+					"paint.kind": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "A new filter alone would only help until it clogs. The plan keeps it clean.",
+							"es": "Un filtro nuevo solo ayudaría hasta que se atasque. El plan lo mantiene limpio."
+						},
+						"errors": {
+							"lot": {
+								"en": "No painted part was put right here. The machine was.",
+								"es": "Aquí no se arregló ninguna pieza pintada, sino la máquina."
+							}
+						}
+					},
+					"paint.next": {
+						"accept": [
+							"wait"
+						],
+						"why": {
+							"en": "It looks good. But a new filter always works in the first week.",
+							"es": "Tiene buena pinta. Pero un filtro nuevo siempre va bien la primera semana."
+						},
+						"errors": {
+							"close": {
+								"en": "One week. When does a filter clog?",
+								"es": "Una semana. ¿Cuándo se atasca un filtro?",
+								"misconception": "quiet_weeks"
+							}
+						}
+					},
+					"press.kind": {
+						"accept": [
+							"else"
+						],
+						"why": {
+							"en": "The fault was on press 1. Press 3 is spared it.",
+							"es": "El fallo estaba en la prensa 1. La prensa 3 se lo ahorra."
+						},
+						"errors": {
+							"cause": {
+								"en": "On press 1, yes. On press 3 there was no fault yet, so there it is prevention.",
+								"es": "En la prensa 1, sí. En la 3 aún no había fallo, así que allí es prevención."
+							}
+						}
+					},
+					"press.next": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "No fault before, none after 10 weeks: the guide does no harm either.",
+							"es": "Ningún fallo antes y ninguno en 10 semanas: la guía tampoco estorba."
+						}
+					},
+					"label.kind": {
+						"accept": [
+							"lot"
+						],
+						"why": {
+							"en": "One label, one new label. That is all.",
+							"es": "Una etiqueta mala, una etiqueta nueva. Nada más."
+						}
+					},
+					"label.next": {
+						"accept": [
+							"close"
+						],
+						"why": {
+							"en": "Harmless, rare, and far within the goal. Looking for the cause would cost more than it brings.",
+							"es": "No hace daño, es raro y está muy por debajo de la meta. Buscar la causa costaría más de lo que aporta."
+						},
+						"errors": {
+							"back": {
+								"en": "For one label in three years? Put the time into the glue.",
+								"es": "¿Por una etiqueta en tres años? Dedica ese tiempo a la cola.",
+								"misconception": "capa_for_all"
+							},
+							"wait": {
+								"en": "What would you wait for? It was within the goal all along.",
+								"es": "¿A qué esperarías? Siempre estuvo dentro de la meta.",
+								"misconception": "capa_for_all"
+							}
+						}
+					},
+					"weld.kind": {
+						"accept": [
+							"told"
+						],
+						"why": {
+							"en": "Nothing about the work has changed. Only the wish has been said aloud.",
+							"es": "En el trabajo no ha cambiado nada. Solo se ha dicho en voz alta un deseo."
+						},
+						"errors": {
+							"cause": {
+								"en": "Was “too little care” really the cause? And who still remembers it at the end of a night shift?",
+								"es": "¿De verdad la causa era «poco cuidado»? ¿Y quién se acuerda al final de un turno de noche?",
+								"misconception": "remind_is_action"
+							}
+						}
+					},
+					"weld.next": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "18 instead of 20 after 7 weeks. Ask what makes welding difficult there.",
+							"es": "18 en vez de 20 después de 7 semanas. Pregunta qué hace difícil soldar allí."
+						},
+						"errors": {
+							"close": {
+								"en": "It has been said, but it has not helped.",
+								"es": "Se ha dicho, pero no ha servido.",
+								"misconception": "remind_is_action"
+							}
+						}
+					},
+					"bend.kind": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "The sheet slipped. Now it cannot.",
+							"es": "La chapa resbalaba. Ahora no puede."
+						}
+					},
+					"bend.next": {
+						"accept": [
+							"wait"
+						],
+						"why": {
+							"en": "Before, 30 of 1,000 were bad. In 40 pieces that is about one. No fault may simply be luck.",
+							"es": "Antes salían mal 30 de 1.000. En 40 piezas eso es más o menos una. Que no haya ninguna puede ser suerte."
+						},
+						"errors": {
+							"close": {
+								"en": "Six weeks, but only 40 pieces. How many faults would you have expected without the clamp?",
+								"es": "Seis semanas, pero solo 40 piezas. ¿Cuántos fallos esperarías sin la mordaza?",
+								"misconception": "quiet_weeks"
+							}
+						}
+					},
+					"pack.kind": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Miscounting by hand was one cause. It is gone.",
+							"es": "Contar mal a mano era una causa. Ya no existe."
+						}
+					},
+					"pack.next": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "From 15 to 9: it helped. But the goal is 3, so there is a second cause.",
+							"es": "De 15 a 9: ha ayudado. Pero la meta es 3, así que hay otra causa."
+						},
+						"errors": {
+							"close": {
+								"en": "9 of 1,000 customers still miss a screw. The goal was 3.",
+								"es": "A 9 de cada 1.000 clientes les sigue faltando un tornillo. La meta era 3.",
+								"misconception": "better_is_enough"
+							},
+							"wait": {
+								"en": "9 weeks and 7,000 pieces: this is no longer chance.",
+								"es": "9 semanas y 7.000 piezas: esto ya no es casualidad."
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Your plan for the brackets",
+				"es": "Tu plan para los soportes"
+			},
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "When?",
+						"es": "¿Cuándo?"
+					},
+					"choices": [
+						{
+							"id": "no",
+							"label": {
+								"en": "Not at all",
+								"es": "No se hace"
+							}
+						},
+						{
+							"id": "today",
+							"label": {
+								"en": "Today",
+								"es": "Hoy"
+							}
+						},
+						{
+							"id": "week",
+							"label": {
+								"en": "Within a week",
+								"es": "Esta semana"
+							}
+						},
+						{
+							"id": "six",
+							"label": {
+								"en": "In six weeks",
+								"es": "Dentro de seis semanas"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "Who does it, and what will be there to see? Or: why not?",
+						"es": "¿Quién lo hace y qué se podrá ver después? O bien: ¿por qué no?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "holder",
+					"label": {
+						"en": "Holder: only the 8 mm drill fits into it (3 h, $180)",
+						"es": "Portabrocas: solo entra la broca de 8 mm (3 h, 180 $)"
+					}
+				},
+				{
+					"id": "remind",
+					"label": {
+						"en": "Reminder: tell the team to look at the drill (1 h, $0)",
+						"es": "Aviso: decir al equipo que mire la broca (1 h, 0 $)"
+					}
+				},
+				{
+					"id": "tag",
+					"label": {
+						"en": "Red cards: mark the 400 and put them behind the red line (1 h, $0)",
+						"es": "Tarjetas rojas: marcar los 400 y ponerlos detrás de la línea roja (1 h, 0 $)"
+					}
+				},
+				{
+					"id": "camera",
+					"label": {
+						"en": "Camera: measures every hole after drilling (4 h, $6,000)",
+						"es": "Cámara: mide cada agujero después de taladrar (4 h, 6.000 $)"
+					}
+				},
+				{
+					"id": "others",
+					"label": {
+						"en": "Other drills: see whether both sizes lie together there too (2 h, $0)",
+						"es": "Otros taladros: ver si allí también están juntas las dos medidas (2 h, 0 $)"
+					}
+				},
+				{
+					"id": "store",
+					"label": {
+						"en": "Store and truck: look for more of these brackets (2 h, $0)",
+						"es": "Almacén y camión: buscar más soportes de estos (2 h, 0 $)"
+					}
+				},
+				{
+					"id": "gauge",
+					"label": {
+						"en": "Test pin: try every hundredth hole with it (1 h, $120)",
+						"es": "Pasador de prueba: probar con él uno de cada cien agujeros (1 h, 120 $)"
+					}
+				},
+				{
+					"id": "away",
+					"label": {
+						"en": "Drawer: move the 7 mm drills to the tool room (1 h, $0)",
+						"es": "Cajón: llevar las brocas de 7 mm al cuarto de herramientas (1 h, 0 $)"
+					}
+				},
+				{
+					"id": "count",
+					"label": {
+						"en": "Count: how many holes are too narrow now? (1 h, $0)",
+						"es": "Recuento: ¿cuántos agujeros salen ahora estrechos? (1 h, 0 $)"
+					}
+				}
+			]
+		},
+		"library": {
+			"id": "library",
+			"title": {
+				"en": "Six piles in the library",
+				"es": "Seis montones en la biblioteca"
+			},
+			"columns": [
+				{
+					"id": "what",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What happens to it?",
+						"es": "¿Qué se hace con ello?"
+					},
+					"choices": [
+						{
+							"id": "rework",
+							"label": {
+								"en": "Rework: make it right, then check it",
+								"es": "Retrabajar: dejarlo bien y controlarlo"
+							}
+						},
+						{
+							"id": "asis",
+							"label": {
+								"en": "Use as it is, with a signed agreement",
+								"es": "Usar tal cual, con un acuerdo firmado"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Return to the supplier",
+								"es": "Devolver al proveedor"
+							}
+						},
+						{
+							"id": "scrap",
+							"label": {
+								"en": "Scrap: make it unusable",
+								"es": "Desechar: dejarlo inservible"
+							}
+						},
+						{
+							"id": "sort",
+							"label": {
+								"en": "Sort the good from the bad",
+								"es": "Separar lo bueno de lo malo"
+							}
+						}
+					]
+				},
+				{
+					"id": "cost",
+					"kind": "number",
+					"min": 0,
+					"max": 9999,
+					"width": 190,
+					"label": {
+						"en": "What does that cost now, in $?",
+						"es": "¿Cuánto cuesta eso ahora, en $?"
+					}
+				},
+				{
+					"id": "after",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "And against a repeat?",
+						"es": "¿Y para que no se repita?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing more: write it down, done",
+								"es": "Nada más: anotarlo y listo"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "Remove the cause here",
+								"es": "Quitar la causa aquí"
+							}
+						},
+						{
+							"id": "else",
+							"label": {
+								"en": "Prevent it in the other branches",
+								"es": "Prevenirlo en las otras sedes"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "labels",
+					"label": {
+						"en": "Shelf labels: 80 books have the wrong one. A new label takes 2 minutes, the check 1. The third time this year: two rolls lie in the same box",
+						"es": "Etiquetas de estante: 80 libros llevan una equivocada. Cambiarla lleva 2 minutos, y el control, 1. La tercera vez este año: hay dos rollos en la misma caja"
+					}
+				},
+				{
+					"id": "pages",
+					"label": {
+						"en": "Pages: 25 new books came from the bookshop with pages missing. The parcel back costs $30. The first time in four years",
+						"es": "Páginas: 25 libros nuevos llegaron de la librería con páginas de menos. El paquete de vuelta cuesta 30 $. La primera vez en cuatro años"
+					}
+				},
+				{
+					"id": "stamp",
+					"label": {
+						"en": "Stamp: 60 new books are stamped a little crooked, but it can be read. The first time. The head of the library has signed that this will do",
+						"es": "Sello: 60 libros nuevos tienen el sello algo torcido, pero se lee. La primera vez. La dirección de la biblioteca ha firmado que vale así"
+					}
+				},
+				{
+					"id": "discs",
+					"label": {
+						"en": "Discs: some of 200 are scratched, nobody knows which. A look takes 1 minute each. The machine that did it is repaired. The other branches have the same one",
+						"es": "Discos: algunos de 200 están rayados, nadie sabe cuáles. Mirar cada uno lleva 1 minuto. La máquina que lo hizo ya está reparada. Las otras sedes tienen la misma"
+					}
+				},
+				{
+					"id": "mould",
+					"label": {
+						"en": "Mould: 10 books are mouldy and cannot be saved. A new one costs $20. The window above the shelf has leaked twice",
+						"es": "Moho: 10 libros tienen moho y no se pueden salvar. Uno nuevo cuesta 20 $. La ventana que hay sobre el estante ha goteado dos veces"
+					}
+				},
+				{
+					"id": "cards",
+					"label": {
+						"en": "Reader cards: 40 show the wrong end date. A sticker takes 1 minute, the check 1. The setting is right here now. The other branches have not printed yet",
+						"es": "Carnés: 40 llevan mal la fecha de fin. Una pegatina lleva 1 minuto, y el control, 1. Aquí el ajuste ya está bien. Las otras sedes aún no han impreso"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"labels.what": {
+						"accept": [
+							"rework"
+						],
+						"why": {
+							"en": "With the right label they are as good as any other book.",
+							"es": "Con la etiqueta correcta son como cualquier otro libro."
+						}
+					},
+					"labels.cost": {
+						"accept": [
+							120
+						],
+						"why": {
+							"en": "80 x (2 + 1) x $0.50 = $120.",
+							"es": "80 x (2 + 1) x 0,50 $ = 120 $."
+						},
+						"errors": {
+							"80": {
+								"en": "The check is missing: 80 more minutes.",
+								"es": "Falta el control: otros 80 minutos.",
+								"misconception": "rework_is_done"
+							}
+						}
+					},
+					"labels.after": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Three times a year, and the reason is known. One roll gets a box of its own.",
+							"es": "Tres veces al año, y se sabe el motivo. Un rollo se lleva a otra caja."
+						},
+						"errors": {
+							"none": {
+								"en": "The 80 books are right. The two rolls still lie side by side.",
+								"es": "Los 80 libros ya están bien. Los dos rollos siguen juntos.",
+								"misconception": "lot_is_cause"
+							}
+						}
+					},
+					"pages.what": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "Bought, unused, and the mistake is not yours.",
+							"es": "Comprados, sin usar, y el error no es tuyo."
+						},
+						"errors": {
+							"scrap": {
+								"en": "Then the library pays for the bookshop’s mistake.",
+								"es": "Entonces la biblioteca paga el error de la librería.",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"pages.cost": {
+						"accept": [
+							30
+						],
+						"why": {
+							"en": "Only the parcel.",
+							"es": "Solo el paquete."
+						}
+					},
+					"pages.after": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Once in four years, and the bookshop hears of it with the parcel.",
+							"es": "Una vez en cuatro años, y la librería se entera con el paquete."
+						},
+						"errors": {
+							"cause": {
+								"en": "The cause is not in your building. If it comes again, talk to the bookshop.",
+								"es": "La causa no está en tu edificio. Si se repite, habla con la librería.",
+								"misconception": "capa_for_all"
+							}
+						}
+					},
+					"stamp.what": {
+						"accept": [
+							"asis"
+						],
+						"why": {
+							"en": "It does its job, and the person who may decide has signed.",
+							"es": "Cumple su función, y ha firmado quien puede decidir."
+						},
+						"errors": {
+							"rework": {
+								"en": "Stamp it again? Then there are two stamps in it.",
+								"es": "¿Sellarlo otra vez? Entonces tendría dos sellos."
+							},
+							"scrap": {
+								"en": "60 new books, because of a crooked stamp?",
+								"es": "¿60 libros nuevos por un sello torcido?",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"stamp.cost": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "No work, no price cut: here it really costs nothing.",
+							"es": "Sin trabajo y sin rebaja: aquí de verdad no cuesta nada."
+						}
+					},
+					"stamp.after": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Harmless and new. Write it down. If it comes back, you will see it.",
+							"es": "No hace daño y es la primera vez. Anótalo. Si vuelve, lo verás."
+						},
+						"errors": {
+							"cause": {
+								"en": "What would a search for the cause bring here?",
+								"es": "¿Qué aportaría aquí buscar la causa?",
+								"misconception": "capa_for_all"
+							}
+						}
+					},
+					"discs.what": {
+						"accept": [
+							"sort"
+						],
+						"why": {
+							"en": "Find the scratched ones first.",
+							"es": "Primero busca los rayados."
+						},
+						"errors": {
+							"scrap": {
+								"en": "Most of them may be fine.",
+								"es": "Quizá la mayoría está bien.",
+								"misconception": "scrap_to_be_safe"
+							}
+						}
+					},
+					"discs.cost": {
+						"accept": [
+							100
+						],
+						"why": {
+							"en": "200 x 1 x $0.50 = $100.",
+							"es": "200 x 1 x 0,50 $ = 100 $."
+						},
+						"errors": {
+							"200": {
+								"en": "That is minutes. A minute costs $0.50.",
+								"es": "Eso son minutos. Un minuto cuesta 0,50 $."
+							}
+						}
+					},
+					"discs.after": {
+						"accept": [
+							"else"
+						],
+						"why": {
+							"en": "Here it is repaired. The same machine stands in the other branches.",
+							"es": "Aquí ya está reparada. En las otras sedes hay una igual."
+						},
+						"errors": {
+							"none": {
+								"en": "And the discs in the other branches?",
+								"es": "¿Y los discos de las otras sedes?",
+								"misconception": "only_here"
+							}
+						}
+					},
+					"mould.what": {
+						"accept": [
+							"scrap"
+						],
+						"why": {
+							"en": "They cannot be saved, and mould spreads to other books.",
+							"es": "No se pueden salvar, y el moho pasa a otros libros."
+						}
+					},
+					"mould.cost": {
+						"accept": [
+							200
+						],
+						"why": {
+							"en": "10 x $20 = $200 for new ones.",
+							"es": "10 x 20 $ = 200 $ por los nuevos."
+						},
+						"errors": {
+							"0": {
+								"en": "Throwing away is free, but the readers want the books back.",
+								"es": "Tirarlos es gratis, pero hay que reponerlos."
+							}
+						}
+					},
+					"mould.after": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "The window. Otherwise the new books get wet.",
+							"es": "La ventana. Si no, se mojan los libros nuevos."
+						},
+						"errors": {
+							"none": {
+								"en": "New books on the same shelf, under the same window?",
+								"es": "¿Libros nuevos en el mismo estante, bajo la misma ventana?",
+								"misconception": "lot_is_cause"
+							}
+						}
+					},
+					"cards.what": {
+						"accept": [
+							"rework"
+						],
+						"why": {
+							"en": "With the sticker the date is right.",
+							"es": "Con la pegatina, la fecha está bien."
+						}
+					},
+					"cards.cost": {
+						"accept": [
+							40
+						],
+						"why": {
+							"en": "40 x (1 + 1) x $0.50 = $40.",
+							"es": "40 x (1 + 1) x 0,50 $ = 40 $."
+						},
+						"errors": {
+							"20": {
+								"en": "The check is missing: 40 more minutes.",
+								"es": "Falta el control: otros 40 minutos.",
+								"misconception": "rework_is_done"
+							}
+						}
+					},
+					"cards.after": {
+						"accept": [
+							"else"
+						],
+						"why": {
+							"en": "A short message today, before they print.",
+							"es": "Un mensaje corto hoy, antes de que impriman."
+						},
+						"errors": {
+							"none": {
+								"en": "Tomorrow another branch prints the same wrong date.",
+								"es": "Mañana otra sede imprime la misma fecha equivocada.",
+								"misconception": "only_here"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "cost",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Costs are missing, such as the check after rework.",
+							"es": "Faltan costes, como el control después del retrabajo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Compares scrap and rework, with the check.",
+							"es": "Compara desechar y retrabajar, con el control."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.scrap",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.work",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also counts sorting, spoiled pieces and the price of an agreement.",
+							"es": "También cuenta la separación, las piezas estropeadas y el precio de un acuerdo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.scrap",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.work",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.redo",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.sort",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.asis",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "decide",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Faulty goods are thrown away or let through without the right person.",
+							"es": "Lo defectuoso se tira o se deja pasar sin la persona adecuada."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Stops what is dangerous, asks the customer, and sorts before scrapping.",
+							"es": "Frena lo peligroso, pregunta al cliente y separa antes de desechar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.hooks.what",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.panels.what",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.panels.who",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.lids.what",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the right decision and the right person for all eight.",
+							"es": "Halla la decisión y la persona adecuadas para los ocho."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "cause",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A repaired lot or a reminder counts as the end of the problem.",
+							"es": "Un lote arreglado o un aviso valen como fin del problema."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees when only the lot was put right or people were only reminded.",
+							"es": "Ve cuándo solo se arregló el lote o solo se avisó."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.glue.kind",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.weld.kind",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.press.kind",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glue.next",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also reads from the figures which case may be closed.",
+							"es": "También lee en las cifras qué caso se puede cerrar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The goods are not safe, or the cause stays.",
+							"es": "Las piezas no están a salvo o la causa sigue ahí."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The goods are safe today, and the cause is gone within a week.",
+							"es": "Las piezas están a salvo hoy y la causa desaparece en una semana."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.goods",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cause",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It fits time and money, looks elsewhere, and checks the effect after enough time.",
+							"es": "Cabe en el tiempo y el dinero, mira en otros sitios y comprueba el efecto cuando toca."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.goods",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.cause",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.elsewhere",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.effect",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.today",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.week",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Done counts as effective.",
+							"es": "Lo hecho se da por eficaz."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Leaves the case open.",
+							"es": "Deja el caso abierto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also asks why the action is not used, and changes it.",
+							"es": "También pregunta por qué no se usa la acción y la cambia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "cost",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.labels.cost",
+								"eq": true
+							},
+							{
+								"metric": "ok.discs.cost",
+								"eq": true
+							},
+							{
+								"metric": "ok.mould.cost",
+								"eq": true
+							},
+							{
+								"metric": "ok.cards.cost",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "decide",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.pages.what",
+								"eq": true
+							},
+							{
+								"metric": "ok.stamp.what",
+								"eq": true
+							},
+							{
+								"metric": "ok.discs.what",
+								"eq": true
+							},
+							{
+								"metric": "ok.mould.what",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "cause",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.labels.after",
+								"eq": true
+							},
+							{
+								"metric": "ok.mould.after",
+								"eq": true
+							},
+							{
+								"metric": "ok.cards.after",
+								"eq": true
+							},
+							{
+								"metric": "ok.discs.after",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "rework_is_done",
+			"title": {
+				"en": "Once it is reworked, it is good",
+				"es": "Una vez retrabajado, está bien"
+			},
+			"explain": {
+				"en": "Rework can fail, and it can spoil things. It ends with a check, and that takes time too.",
+				"es": "El retrabajo puede salir mal y estropear piezas. Termina con un control, y eso también lleva tiempo."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rework_is_done",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "as_is_is_free",
+			"title": {
+				"en": "Using it as it is costs nothing",
+				"es": "Usarlo tal cual no cuesta nada"
+			},
+			"explain": {
+				"en": "The other side often wants a lower price, and the trust it costs is on no bill.",
+				"es": "La otra parte suele pedir una rebaja, y la confianza que se pierde no sale en ninguna factura."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.as_is_is_free",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "customer_says_ok",
+			"title": {
+				"en": "If the customer says yes, it may go out",
+				"es": "Si el cliente dice que sí, puede salir"
+			},
+			"explain": {
+				"en": "An agreement covers a scratch, never a danger. Those who could be hurt were not asked.",
+				"es": "Un acuerdo sirve para un arañazo, nunca para un peligro. A quien puede salir herido nadie le preguntó."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.customer_says_ok",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "own_decision",
+			"title": {
+				"en": "It works, so I can let it through",
+				"es": "Funciona, así que puedo dejarlo pasar"
+			},
+			"explain": {
+				"en": "Whoever set the requirement decides whether less will do: the customer for the order, the quality manager for your own rules.",
+				"es": "Quien puso el requisito decide si basta con menos: el cliente en su pedido y la dirección de calidad en las reglas propias."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.own_decision",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "scrap_to_be_safe",
+			"title": {
+				"en": "When in doubt, throw it all away",
+				"es": "En caso de duda, se tira todo"
+			},
+			"explain": {
+				"en": "First ask whether it can be put right, sorted, sent back or agreed on.",
+				"es": "Pregunta primero si se puede arreglar, separar, devolver o acordar."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.scrap_to_be_safe",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lot_is_cause",
+			"title": {
+				"en": "The lot is right again, so the problem is solved",
+				"es": "El lote ya está bien, así que el problema está resuelto"
+			},
+			"explain": {
+				"en": "That was the correction. The cause is still there and makes the next faulty lot.",
+				"es": "Eso fue la corrección. La causa sigue ahí y hará el próximo lote malo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.lot_is_cause",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "remind_is_action",
+			"title": {
+				"en": "We have told everybody to take care",
+				"es": "Ya hemos dicho que se ponga cuidado"
+			},
+			"explain": {
+				"en": "A reminder fades. Change the work so that the mistake is hard to make.",
+				"es": "Un aviso se olvida. Cambia el trabajo para que sea difícil equivocarse."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.remind_is_action",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "quiet_weeks",
+			"title": {
+				"en": "Nothing has happened since, so it works",
+				"es": "Desde entonces no ha pasado nada, así que funciona"
+			},
+			"explain": {
+				"en": "Ask how often the fault would have come without the action. The rarer it is, the longer you must watch.",
+				"es": "Pregunta cuántas veces habría aparecido el fallo sin la acción. Cuanto más raro es, más tiempo hay que mirar."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.quiet_weeks",
+						"eq": true
+					},
+					{
+						"metric": "pick.count.when",
+						"eq": "today"
+					},
+					{
+						"metric": "pick.count.when",
+						"eq": "week"
+					},
+					{
+						"metric": "choice",
+						"eq": "close"
+					}
+				]
+			}
+		},
+		{
+			"id": "better_is_enough",
+			"title": {
+				"en": "It has got better, that will do",
+				"es": "Ha mejorado, con eso basta"
+			},
+			"explain": {
+				"en": "Compare with the goal, not only with before. What is left often has a second cause.",
+				"es": "Compara con la meta, no solo con lo de antes. Lo que queda suele tener otra causa."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.better_is_enough",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "capa_for_all",
+			"title": {
+				"en": "Every fault needs the full procedure",
+				"es": "Cada fallo necesita el procedimiento completo"
+			},
+			"explain": {
+				"en": "Then nobody has time for the ones that matter. Let risk and frequency decide, and write down the rest.",
+				"es": "Entonces nadie tiene tiempo para los importantes. Que decidan el riesgo y la frecuencia. Lo demás se anota."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.capa_for_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "only_here",
+			"title": {
+				"en": "It is settled here, so it is settled",
+				"es": "Aquí está resuelto, así que está resuelto"
+			},
+			"explain": {
+				"en": "The same cause may lie in another drawer. Look there before it happens.",
+				"es": "La misma causa puede estar en otro cajón. Mira allí antes de que pase."
+			},
+			"exposed_by": [
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.only_here",
+						"eq": true
+					},
+					{
+						"metric": "pick.others.when",
+						"eq": "no"
+					}
+				]
+			}
+		},
+		{
+			"id": "goods_can_wait",
+			"title": {
+				"en": "First the paperwork, the goods can wait",
+				"es": "Primero los papeles, las piezas pueden esperar"
+			},
+			"explain": {
+				"en": "As long as there is no mark, somebody will take a faulty piece in good faith. Mark, separate and look for the rest on the same day.",
+				"es": "Mientras no haya una marca, alguien cogerá de buena fe una pieza mala. Marca, aparta y busca el resto el mismo día."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.tag.when",
+						"eq": "no"
+					},
+					{
+						"metric": "pick.tag.when",
+						"eq": "week"
+					},
+					{
+						"metric": "pick.tag.when",
+						"eq": "six"
+					},
+					{
+						"metric": "pick.store.when",
+						"eq": "no"
+					},
+					{
+						"metric": "pick.store.when",
+						"eq": "week"
+					},
+					{
+						"metric": "pick.store.when",
+						"eq": "six"
+					}
+				]
+			}
+		},
+		{
+			"id": "more_checks",
+			"title": {
+				"en": "More checking removes the cause",
+				"es": "Con más controles desaparece la causa"
+			},
+			"explain": {
+				"en": "A check finds the fault when it has already been made. It protects the customer, but the mistake goes on.",
+				"es": "Un control encuentra el fallo cuando ya está hecho. Protege al cliente, pero el error continúa."
+			},
+			"exposed_by": [
+				"s4",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.camera.when",
+						"eq": "today"
+					},
+					{
+						"metric": "pick.camera.when",
+						"eq": "week"
+					},
+					{
+						"metric": "pick.camera.when",
+						"eq": "six"
+					},
+					{
+						"metric": "choice",
+						"eq": "camera"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 120,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: where does a faulty piece lie in your workplace right now? Could somebody take it by mistake?",
+					"es": "Para empezar: ¿dónde hay ahora mismo una pieza defectuosa en vuestro trabajo? ¿Podría cogerla alguien por error?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 1 alone, then compare. What would the best way be if 45% were bad?",
+					"es": "Caso 1 por separado y después comparad. ¿Cuál sería la mejor salida si el 45% estuviera mal?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs. One person speaks for the customer, the other for the shift.",
+					"es": "Caso 2 en parejas. Una persona habla por el cliente y la otra por el turno."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 3 in threes. For each case say aloud: the lot, the cause or elsewhere?",
+					"es": "Caso 3 en tríos. En cada caso, decid en voz alta: ¿el lote, la causa u otro sitio?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 4 alone. Then swap plans with somebody and explain each other’s plan without asking.",
+					"es": "Caso 4 por separado. Después cambiad los planes y que cada persona explique el de la otra sin preguntar."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your answer to the plant manager aloud, in three sentences.",
+					"es": "Caso 5: decid en voz alta vuestra respuesta a la dirección de planta, en tres frases."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: write down one closed case at work that you would open again.",
+					"es": "Cierre: anotad un caso cerrado de vuestro trabajo que volveríais a abrir."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "In your work, who may let something through that is not quite right? Is that written down anywhere?",
+				"es": "En vuestro trabajo, ¿quién puede dejar pasar algo que no está del todo bien? ¿Está escrito en algún sitio?"
+			},
+			{
+				"en": "“Human error” is written as the cause on a record. Which question would you ask next?",
+				"es": "En un registro pone como causa «error humano». ¿Qué pregunta haríais después?"
+			},
+			{
+				"en": "How long would you have to wait in case 5 until quiet weeks prove something?",
+				"es": "¿Cuánto habría que esperar en el caso 5 para que las semanas tranquilas demuestren algo?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Quality management; operations supervision; cost of quality",
+				"es": "Gestión de la calidad; supervisión de operaciones; costes de la calidad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of California, Davis, IRB Administration, 'Corrective and Preventive Action Plans (CAPAs)', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Indiana University, Human Subjects & Institutional Review Boards, 'Corrective and Preventive Action Plans', updated 1 July 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Boston University Medical Campus, with the University of Florida and the University of Vermont, 'Corrective and Preventive Action Plans (CAPAs): What they are and why you should care', slides, 17 November 2022",
+				"status": "confirmed"
+			},
+			{
+				"cite": "National Institute of Standards and Technology, Radiation Physics Division, Guide RPD-G-08, 'Corrective Action', version 2.11, 15 November 2021",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NASA Marshall Space Flight Center, MPR 8730.3, 'Control of Nonconforming Product', revision M-2, 18 November 2021, with change 2",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Food and Drug Administration, J. Tartal, 'Corrective and Preventive Action Basics', slides, 4 November 2014",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Code of Federal Regulations, 21 CFR 820.90, 'Nonconforming product', edition of 2023",
+				"status": "confirmed"
+			}
+		]
+	}
+}

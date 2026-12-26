@@ -1,0 +1,3145 @@
+{
+	"id": "pe6-skills-matrix",
+	"kind": "method_module",
+	"method_id": "PE6",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Skills Matrix and Competency Management (PE6)",
+		"es": "Matriz de competencias y gestión de habilidades (PE6)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages, and multiplying probabilities such as 0.1 x 0.1.",
+		"es": "Porcentajes y multiplicar probabilidades como 0,1 x 0,1."
+	},
+	"outcomes": [
+		{
+			"id": "level",
+			"bloom": "analyse",
+			"text": {
+				"en": "Give a level from what somebody has shown, not from a feeling.",
+				"es": "Dar un nivel por lo que alguien ha demostrado, no por una impresión."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Read a matrix: who counts today, and what kind of gap there is.",
+				"es": "Leer una matriz: quién cuenta hoy y qué tipo de hueco hay."
+			}
+		},
+		{
+			"id": "odds",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out how often a task has nobody, and how many people it needs.",
+				"es": "Calcular con qué frecuencia una tarea se queda sin nadie y cuántas personas necesita."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Plan training with limited hours so that the riskiest gaps close first.",
+				"es": "Planificar la formación con horas limitadas para cerrar primero los huecos de más riesgo."
+			}
+		},
+		{
+			"id": "fair",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge what belongs on a matrix on the wall, and what does not.",
+				"es": "Valorar qué debe estar en una matriz en la pared y qué no."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Tennessee Libraries, 'ACE Competency Proficiency Scale', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://old.lib.utk.edu/wp-content/uploads/sites/42/files/ACE-Competency-Proficiency-Scale-3.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Boise State University, Workplace-Oriented Research Central, 'Chained cross-training of workers for robust performance', 16 October 2012 (summary of Jordan, Inman and Blumenfeld, IIE Transactions 36(10), 2004)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.boisestate.edu/opwl-worc/evidence-for-behavior-engineering-model/knowledge/chained-cross-training-of-workers-for-robust-performance/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Illowsky, B. and Dean, S., 'Introductory Statistics 2e', section 3.2, OpenStax, Rice University, 2023",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/introductory-statistics-2e/pages/3-2-independent-and-mutually-exclusive-events",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Nonprofit Risk Management Center, 'How To: Create a Cross-Training Action Plan', no date printed",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://nonprofitrisk.org/pdf-download?id=33358",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Training and competence' (human factors), page dated 12 January 2026",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://hse.gov.uk/humanfactors/topics/competence.htm",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Core topic 1: Competence assurance', no date printed",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/humanfactors/assets/docs/core1.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "'Procedural skill retention and decay: A meta-analytic review', Psychological Bulletin 151(6), 696-736, 2025 (abstract read, as listed by New York University)",
+			"status": "confirmed",
+			"type": "journal abstract",
+			"url": "https://ifp.nyu.edu/2025/meta-analyses-systematic-reviews/bul0000481/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Acas, 'Managing sickness absence: Recording absence', updated 9 January 2025",
+			"status": "confirmed",
+			"type": "public body",
+			"url": "https://www.acas.org.uk/recording-and-reducing-sickness-absence",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How many levels? The University of Tennessee Libraries use five, from basic knowledge to recognised expert. This lesson uses three, because three are enough to plan cover.",
+			"es": "¿Cuántos niveles? Las bibliotecas de la Universidad de Tennessee usan cinco, desde conocimientos básicos hasta persona experta reconocida. Esta lección usa tres, porque bastan para planificar quién cubre a quién."
+		},
+		{
+			"en": "Should everybody learn everything? In a model of a repair team in a car plant, a second task for each person, linked in a chain, brought most of the benefit at a fraction of the training cost. The same summary says that more may pay off where training is cheap.",
+			"es": "¿Debe aprender todo el mundo todo? En un modelo de un equipo de reparaciones de una planta de coches, una segunda tarea por persona, unidas en cadena, dio la mayor parte del beneficio por una fracción del coste de formación. El mismo resumen dice que puede compensar ir más allá si formar es barato."
+		},
+		{
+			"en": "How fast does a skill fade? A review of 457 reports found that without use, half of what practice had gained was lost after about 6.5 months for accuracy and 13 months for speed. The British safety authority names no number of months, only refreshers for rare, complex or safety-critical tasks. Six months is this lesson’s own house rule.",
+			"es": "¿Cuánto tarda en perderse una habilidad? Una revisión de 457 informes halló que, sin usarla, la mitad de lo ganado con la práctica se pierde tras unos 6,5 meses en precisión y 13 en velocidad. La autoridad británica de seguridad no da un número de meses; solo pide repasos en tareas poco frecuentes, complejas o críticas para la seguridad. Seis meses es la regla propia de esta lección."
+		},
+		{
+			"en": "May you multiply? The statistics book says: as long as you do not know that two events are independent, assume that they are not. This lesson multiplies all the same, and shows in case 3 where that goes wrong.",
+			"es": "¿Se puede multiplicar? El libro de estadística dice: mientras no sepas que dos sucesos son independientes, supón que no lo son. Esta lección multiplica igualmente y muestra en el caso 3 dónde falla."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Three levels that can be observed, who signs them, reading a matrix, the chance that nobody is there, a training plan with limited hours, privacy, and skill that fades.",
+				"es": "Tres niveles que se pueden observar, quién los firma, cómo leer una matriz, la probabilidad de que no haya nadie, un plan de formación con horas limitadas, la privacidad y la habilidad que se pierde."
+			},
+			{
+				"en": "All names, hours and absence rates are the lesson’s own. So are the rule “three times without help” and the six months.",
+				"es": "Todos los nombres, las horas y las tasas de ausencia son de la lección. También la regla de «tres veces sin ayuda» y los seis meses."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Pay by skill, appraisal talks, hiring, and measuring whether training worked (PE7). The law on personal data differs from country to country: ask whoever is responsible for it where you work.",
+				"es": "El sueldo según habilidades, las entrevistas de evaluación, la contratación y cómo medir si la formación sirvió (PE7). La ley de datos personales cambia de un país a otro: pregunta a quien se encarga de ello en tu trabajo."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each person is away equally often, and one absence has nothing to do with another. In a flu week that is wrong, and the real risk is higher.",
+				"es": "Cada persona falta con la misma frecuencia, y una ausencia no tiene que ver con otra. En una semana de gripe eso no es cierto, y el riesgo real es mayor."
+			},
+			{
+				"en": "Where the method stops working: a level on a matrix does not replace a licence that the law asks for. And when a whole team is overloaded, nobody has time to learn: then you need more people, not a better table.",
+				"es": "Dónde deja de valer el método: un nivel en la matriz no sustituye un permiso que exige la ley. Y si todo el equipo está desbordado, nadie tiene tiempo de aprender: entonces hace falta más gente, no una tabla mejor."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What have you seen?",
+				"es": "¿Qué has visto?"
+			},
+			"brief": {
+				"en": "You are setting up a skills matrix for a small juice plant: a table that shows who can do which task. Eight entries have come in. Decide for each which level it really shows, and what that is based on.",
+				"es": "Preparas una matriz de competencias para una pequeña planta de zumos: una tabla que muestra quién sabe hacer cada tarea. Han llegado ocho apuntes. Decide en cada uno qué nivel demuestra de verdad y en qué se basa."
+			},
+			"sheet": [
+				{
+					"en": "Level 1, is learning: does the task here while somebody at level 3 stands by and helps.",
+					"es": "Nivel 1, está aprendiendo: hace la tarea aquí mientras alguien de nivel 3 está al lado y ayuda."
+				},
+				{
+					"en": "Level 2, works alone: has done the whole task three times without help, and somebody at level 3 watched.",
+					"es": "Nivel 2, trabaja sin ayuda: ha hecho toda la tarea tres veces sin ayuda y alguien de nivel 3 lo ha visto."
+				},
+				{
+					"en": "Level 3, can teach: works alone, and somebody they taught has reached level 2.",
+					"es": "Nivel 3, puede enseñar: trabaja sin ayuda, y alguien a quien enseñó ha llegado al nivel 2."
+				},
+				{
+					"en": "The person at level 3 who watched signs, and so does the team leader. Nobody signs for themselves.",
+					"es": "Firma la persona de nivel 3 que lo ha visto, y también quien lidera el equipo. Nadie firma lo suyo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Some entries are kind, some are modest, and some have passed through three hands.",
+				"es": "Unos apuntes son amables, otros modestos y otros han pasado por tres manos."
+			},
+			"task": {
+				"type": "register",
+				"register": "proof"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Where is it thin?",
+				"es": "¿Dónde falla?"
+			},
+			"brief": {
+				"en": "This is the matrix of the juice plant on 10 January. Ben and Carla are away on Friday. Find out who counts, who is left, and where the gap is.",
+				"es": "Esta es la matriz de la planta de zumos el 10 de enero. El viernes faltan Ben y Carla. Averigua quién cuenta, quién queda y dónde está el hueco."
+			},
+			"sheet": [
+				{
+					"en": "1 is learning, 2 works alone, 3 can teach. Only 2 and 3 count.",
+					"es": "1 está aprendiendo, 2 trabaja sin ayuda, 3 puede enseñar. Solo cuentan 2 y 3."
+				},
+				{
+					"en": "Licences: Ben’s runs out on 15 January, Dev’s in August. Today both still hold.",
+					"es": "Permisos: el de Ben caduca el 15 de enero; el de Dev, en agosto. Hoy valen los dos."
+				},
+				{
+					"en": "House rule: whoever has not done a task for six months does not count until somebody has watched again.",
+					"es": "Regla de la casa: quien lleva seis meses sin hacer una tarea no cuenta hasta que alguien vuelva a mirar cómo la hace."
+				},
+				{
+					"en": "Dev last cleaned a tank eleven months ago. Everything else was done in the last few weeks.",
+					"es": "Dev limpió un tanque por última vez hace once meses. Todo lo demás se ha hecho en las últimas semanas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The matrix is as good as its last update. Nobody has checked the dates since autumn.",
+				"es": "La matriz vale lo que valga su última revisión. Nadie ha comprobado las fechas desde el otoño."
+			},
+			"task": {
+				"type": "register",
+				"register": "read"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Skills matrix, 10 January",
+						"es": "Matriz de competencias, 10 de enero"
+					},
+					"columns": [
+						{
+							"en": "Task",
+							"es": "Tarea"
+						},
+						{
+							"en": "Ana",
+							"es": "Ana"
+						},
+						{
+							"en": "Ben",
+							"es": "Ben"
+						},
+						{
+							"en": "Carla",
+							"es": "Carla"
+						},
+						{
+							"en": "Dev",
+							"es": "Dev"
+						},
+						{
+							"en": "Eva",
+							"es": "Eva"
+						},
+						{
+							"en": "Felix",
+							"es": "Felix"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Filling",
+								"es": "Llenado"
+							},
+							"3",
+							"2",
+							"2",
+							"1",
+							"–",
+							"2"
+						],
+						[
+							{
+								"en": "Labelling",
+								"es": "Etiquetado"
+							},
+							"1",
+							"2",
+							"–",
+							"–",
+							"2",
+							"3"
+						],
+						[
+							{
+								"en": "Mixing the juice",
+								"es": "Mezcla del zumo"
+							},
+							"–",
+							"–",
+							"3",
+							"–",
+							"1",
+							"–"
+						],
+						[
+							{
+								"en": "Testing samples",
+								"es": "Análisis de muestras"
+							},
+							"2",
+							"1",
+							"–",
+							"–",
+							"2",
+							"–"
+						],
+						[
+							{
+								"en": "Forklift (licence)",
+								"es": "Carretilla elevadora (permiso)"
+							},
+							"–",
+							"2",
+							"–",
+							"3",
+							"–",
+							"–"
+						],
+						[
+							{
+								"en": "Tank cleaning",
+								"es": "Limpieza de tanques"
+							},
+							"2",
+							"–",
+							"–",
+							"2",
+							"–",
+							"3"
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "How often is nobody there?",
+				"es": "¿Cuántas veces no hay nadie?"
+			},
+			"brief": {
+				"en": "The plant manager asks: “Do we really need a second person for mixing? Carla is hardly ever ill.” Work out the answer.",
+				"es": "La jefa de planta pregunta: «¿De verdad hace falta una segunda persona para la mezcla? Carla casi nunca se pone enferma». Calcula la respuesta."
+			},
+			"sheet": [
+				{
+					"en": "A year has 200 working days. Each person is away on 10% of them: holidays, courses, illness.",
+					"es": "Un año tiene 200 días de trabajo. Cada persona falta el 10%: vacaciones, cursos, enfermedad."
+				},
+				{
+					"en": "Unless something else is said, one absence has nothing to do with another. Then you may multiply: 0.1 x 0.1.",
+					"es": "Si no se dice otra cosa, una ausencia no tiene que ver con otra. Entonces puedes multiplicar: 0,1 x 0,1."
+				},
+				{
+					"en": "Fewer than two of three are there when all three are away, or exactly two. There are three ways for exactly two to be away.",
+					"es": "Hay menos de dos de tres cuando faltan las tres o justo dos. Hay tres maneras de que falten justo dos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 10% is an average over last year. Nobody knows whether this year will be the same.",
+				"es": "El 10% es la media del año pasado. Nadie sabe si este año será igual."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "one",
+						"label": {
+							"en": "Mixing: one person can do it. On how many days a year is nobody there?",
+							"es": "Mezcla: sabe hacerlo una persona. ¿Cuántos días al año no hay nadie?"
+						},
+						"expect": {
+							"value": 20
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "10% of 200 days: 20 days.",
+							"es": "El 10% de 200 días: 20 días."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is the percentage. How many of the 200 days?",
+									"es": "Ese es el porcentaje. ¿Cuántos de los 200 días?"
+								}
+							}
+						]
+					},
+					{
+						"id": "two",
+						"label": {
+							"en": "Testing: two people can do it. On how many days a year is nobody there?",
+							"es": "Análisis: saben hacerlo dos personas. ¿Cuántos días al año no hay nadie?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "Both must be away on the same day: 0.1 x 0.1 = 0.01. 1% of 200 days are 2 days.",
+							"es": "Tienen que faltar las dos el mismo día: 0,1 x 0,1 = 0,01. El 1% de 200 días son 2 días."
+						},
+						"errors": [
+							{
+								"near": 10,
+								"tolerance": 0.1,
+								"misconception": "halves",
+								"why": {
+									"en": "The risk does not halve. It falls to a tenth, because both must be away at once.",
+									"es": "El riesgo no baja a la mitad. Baja a la décima parte, porque tienen que faltar las dos a la vez."
+								}
+							},
+							{
+								"near": 40,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That adds the two up. Then a second person would make things worse.",
+									"es": "Eso suma las dos. Entonces una segunda persona lo empeoraría."
+								}
+							},
+							{
+								"near": 1,
+								"tolerance": 0.05,
+								"why": {
+									"en": "1% is right. How many of the 200 days is that?",
+									"es": "El 1% está bien. ¿Cuántos de los 200 días son?"
+								}
+							}
+						]
+					},
+					{
+						"id": "goal",
+						"label": {
+							"en": "How many people must know a task so that it has nobody on less than one day a year?",
+							"es": "¿Cuántas personas deben saber una tarea para que no haya nadie menos de un día al año?"
+						},
+						"expect": {
+							"value": 3
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "0.1 x 0.1 x 0.1 = 0.001. Of 200 days that is 0.2: about once in five years.",
+							"es": "0,1 x 0,1 x 0,1 = 0,001. De 200 días son 0,2: más o menos una vez cada cinco años."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.1,
+								"misconception": "two_is_fine",
+								"why": {
+									"en": "With two it is still 2 days a year.",
+									"es": "Con dos todavía son 2 días al año."
+								}
+							}
+						]
+					},
+					{
+						"id": "pair",
+						"label": {
+							"en": "Three other people can load the oven, and it always takes two at once. On what share of days are fewer than two there, in %?",
+							"es": "Otras tres personas saben cargar el horno, y siempre hacen falta dos a la vez. ¿En qué parte de los días hay menos de dos, en %?"
+						},
+						"expect": {
+							"value": 2.8
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "All three away: 0.001. Exactly two away: 3 x 0.1 x 0.1 x 0.9 = 0.027. Together 0.028, so 2.8%.",
+							"es": "Faltan las tres: 0,001. Faltan justo dos: 3 x 0,1 x 0,1 x 0,9 = 0,027. Juntas 0,028, es decir, el 2,8%."
+						},
+						"errors": [
+							{
+								"near": 2.7,
+								"tolerance": 0.03,
+								"why": {
+									"en": "That is exactly two away. Add the days on which all three are away.",
+									"es": "Eso es que falten justo dos. Suma los días en que faltan las tres."
+								}
+							},
+							{
+								"near": 0.1,
+								"tolerance": 0.01,
+								"misconception": "two_is_fine",
+								"why": {
+									"en": "That is the chance that nobody is there. One alone cannot load the oven either.",
+									"es": "Esa es la probabilidad de que no haya nadie. Una persona sola tampoco puede cargar el horno."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Nearly. Multiply by 0.9 as well: the third person must be there.",
+									"es": "Casi. Multiplica también por 0,9: la tercera persona tiene que estar."
+								}
+							}
+						]
+					},
+					{
+						"id": "need",
+						"label": {
+							"en": "How many people must be able to load the oven so that fewer than two are there on at most 1% of days?",
+							"es": "¿Cuántas personas deben saber cargar el horno para que haya menos de dos como mucho en el 1% de los días?"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "With four: 4 x 0.1 x 0.1 x 0.1 x 0.9 + 0.0001 = 0.0037, so 0.37%. With three it was 2.8%.",
+							"es": "Con cuatro: 4 x 0,1 x 0,1 x 0,1 x 0,9 + 0,0001 = 0,0037, es decir, el 0,37%. Con tres era el 2,8%."
+						},
+						"errors": [
+							{
+								"near": 3,
+								"tolerance": 0.1,
+								"misconception": "two_is_fine",
+								"why": {
+									"en": "Three gives 2.8%, as you have just worked out.",
+									"es": "Con tres sale el 2,8%, como acabas de calcular."
+								}
+							},
+							{
+								"near": 5,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Five is enough, but so is one fewer.",
+									"es": "Con cinco basta, pero con una menos también."
+								}
+							}
+						]
+					},
+					{
+						"id": "same",
+						"label": {
+							"en": "Tank cleaning: the two who count are a couple. They take the same 10 days off. On how many days a year is nobody there, at least?",
+							"es": "Limpieza de tanques: las dos personas que cuentan son pareja. Se toman los mismos 10 días libres. ¿Cuántos días al año no hay nadie, como mínimo?"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.6,
+						"why": {
+							"en": "On those 10 days both are away for certain. Multiplying only works when one absence has nothing to do with the other.",
+							"es": "Esos 10 días faltan las dos con seguridad. Multiplicar solo vale cuando una ausencia no tiene que ver con la otra."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.1,
+								"misconception": "by_chance",
+								"why": {
+									"en": "That would be so if their days off fell by chance. They do not.",
+									"es": "Eso sería así si sus días libres cayeran al azar. No es el caso."
+								}
+							},
+							{
+								"near": 20,
+								"tolerance": 0.1,
+								"why": {
+									"en": "They have 20 days away each, but only 10 together are certain.",
+									"es": "Cada una falta 20 días, pero solo 10 a la vez son seguros."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Forty hours until March",
+				"es": "Cuarenta horas hasta marzo"
+			},
+			"brief": {
+				"en": "It is still 10 January. You have 40 hours for training until the end of March. Decide who learns what. Several plans work.",
+				"es": "Sigue siendo 10 de enero. Tienes 40 horas de formación hasta finales de marzo. Decide quién aprende qué. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Must be closed: only Carla can mix, nobody can teach testing, and Ben’s forklift licence runs out on 15 January. Tank cleaning can wait: two people count there.",
+					"es": "Hay que cerrar: solo Carla sabe hacer la mezcla, nadie puede enseñar el análisis y el permiso de carretilla de Ben caduca el 15 de enero. La limpieza de tanques puede esperar: ahí cuentan dos personas."
+				},
+				{
+					"en": "Mixing: Eva has begun and needs 16 hours, everybody else 24. Carla has to teach it. Teaching testing: Ana or Eva 8 hours, everybody else 30, because they must learn testing first.",
+					"es": "Mezcla: Eva ya ha empezado y necesita 16 horas; el resto, 24. Carla tiene que enseñarla. Enseñar el análisis: Ana o Eva, 8 horas; el resto, 30, porque antes tiene que aprenderlo."
+				},
+				{
+					"en": "Forklift licence: Ben renews it in 6 hours, a new one takes 30. Tank cleaning: Dev shows it again in 4 hours, learning it takes 20. Going over what one can do already takes 4 hours.",
+					"es": "Permiso de carretilla: Ben lo renueva en 6 horas; uno nuevo lleva 30. Limpieza de tanques: Dev la repite con alguien delante en 4 horas; aprenderla lleva 20. Repasar lo que ya se sabe lleva 4 horas."
+				},
+				{
+					"en": "You have asked all six. Ana and Dev would like to learn mixing. Eva would be glad of either. Felix does not want to mix, and he does not have to say why.",
+					"es": "Has preguntado a las seis personas. A Ana y a Dev les gustaría aprender la mezcla. A Eva le va bien cualquiera de las dos cosas. Felix no quiere hacer mezclas, y no tiene que explicar por qué."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours are estimates. Whoever learns faster or slower than planned is not better or worse.",
+				"es": "Las horas son estimaciones. Quien aprende más rápido o más despacio de lo previsto no es mejor ni peor."
+			},
+			"task": {
+				"type": "register",
+				"register": "plan",
+				"criteria": [
+					{
+						"id": "mix",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"ana": {
+								"none": 0,
+								"mix": 1,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"ben": {
+								"none": 0,
+								"mix": 1,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"carla": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"dev": {
+								"none": 0,
+								"mix": 1,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"eva": {
+								"none": 0,
+								"mix": 1,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"felix": {
+								"none": 0,
+								"mix": 1,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "A second person learns mixing.",
+							"es": "Una segunda persona aprende la mezcla."
+						},
+						"why": {
+							"en": "What happens on the 20 days when Carla is away?",
+							"es": "¿Qué pasa los 20 días en que falta Carla?"
+						}
+					},
+					{
+						"id": "teach",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"ana": {
+								"none": 0,
+								"mix": 0,
+								"teach": 1,
+								"truck": 0,
+								"clean": 0
+							},
+							"ben": {
+								"none": 0,
+								"mix": 0,
+								"teach": 1,
+								"truck": 0,
+								"clean": 0
+							},
+							"carla": {
+								"none": 0,
+								"mix": 0,
+								"teach": 1,
+								"truck": 0,
+								"clean": 0
+							},
+							"dev": {
+								"none": 0,
+								"mix": 0,
+								"teach": 1,
+								"truck": 0,
+								"clean": 0
+							},
+							"eva": {
+								"none": 0,
+								"mix": 0,
+								"teach": 1,
+								"truck": 0,
+								"clean": 0
+							},
+							"felix": {
+								"none": 0,
+								"mix": 0,
+								"teach": 1,
+								"truck": 0,
+								"clean": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "Somebody learns to teach testing.",
+							"es": "Alguien aprende a enseñar el análisis."
+						},
+						"why": {
+							"en": "Two can test. Who shows it to the third?",
+							"es": "Dos personas saben analizar. ¿Quién se lo enseña a la tercera?"
+						}
+					},
+					{
+						"id": "truck",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"ana": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 1,
+								"clean": 0
+							},
+							"ben": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 1,
+								"clean": 0
+							},
+							"carla": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 1,
+								"clean": 0
+							},
+							"dev": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"eva": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 1,
+								"clean": 0
+							},
+							"felix": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 1,
+								"clean": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "After 15 January, two people still hold a licence.",
+							"es": "Después del 15 de enero sigue habiendo dos personas con permiso."
+						},
+						"why": {
+							"en": "Whose licence runs out, and what does it cost to renew it?",
+							"es": "¿A quién le caduca el permiso y cuánto cuesta renovarlo?"
+						}
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"ana": {
+								"none": 0,
+								"mix": 24,
+								"teach": 8,
+								"truck": 30,
+								"clean": 4
+							},
+							"ben": {
+								"none": 0,
+								"mix": 24,
+								"teach": 30,
+								"truck": 6,
+								"clean": 20
+							},
+							"carla": {
+								"none": 0,
+								"mix": 4,
+								"teach": 30,
+								"truck": 30,
+								"clean": 20
+							},
+							"dev": {
+								"none": 0,
+								"mix": 24,
+								"teach": 30,
+								"truck": 4,
+								"clean": 4
+							},
+							"eva": {
+								"none": 0,
+								"mix": 16,
+								"teach": 8,
+								"truck": 30,
+								"clean": 20
+							},
+							"felix": {
+								"none": 0,
+								"mix": 24,
+								"teach": 30,
+								"truck": 30,
+								"clean": 4
+							}
+						},
+						"max": 40,
+						"show": true,
+						"text": {
+							"en": "The plan needs at most 40 hours.",
+							"es": "El plan necesita como mucho 40 horas."
+						},
+						"why": {
+							"en": "Look for the person who has the shortest way to go.",
+							"es": "Busca a quien le queda menos camino por recorrer."
+						}
+					},
+					{
+						"id": "gain",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"ana": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 1
+							},
+							"ben": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"carla": {
+								"none": 0,
+								"mix": 1,
+								"teach": 1,
+								"truck": 1,
+								"clean": 1
+							},
+							"dev": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 1,
+								"clean": 0
+							},
+							"eva": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"felix": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nobody is trained in what they can do already, and Carla stays free to teach.",
+							"es": "Nadie se forma en lo que ya sabe, y Carla queda libre para enseñar."
+						},
+						"why": {
+							"en": "Those hours close no gap. And who teaches mixing while Carla is learning something herself?",
+							"es": "Esas horas no cierran ningún hueco. ¿Y quién enseña la mezcla mientras Carla aprende otra cosa?"
+						}
+					},
+					{
+						"id": "asked",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"ana": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"ben": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"carla": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"dev": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"eva": {
+								"none": 0,
+								"mix": 0,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							},
+							"felix": {
+								"none": 0,
+								"mix": 1,
+								"teach": 0,
+								"truck": 0,
+								"clean": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nobody has to learn what they have turned down.",
+							"es": "Nadie tiene que aprender lo que ha rechazado."
+						},
+						"why": {
+							"en": "Read again what they said when they were asked.",
+							"es": "Vuelve a leer lo que dijeron cuando se les preguntó."
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 15,
+						"text": {
+							"en": "There is a sentence for each person, also for those who learn nothing now.",
+							"es": "Hay una frase para cada persona, también para quien ahora no aprende nada."
+						},
+						"why": {
+							"en": "What will somebody think who finds an empty line beside their name?",
+							"es": "¿Qué pensará quien encuentre una línea vacía junto a su nombre?"
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "What goes on the wall?",
+				"es": "¿Qué va en la pared?"
+			},
+			"brief": {
+				"en": "The plant manager is pleased with the matrix: “Hang it at the entrance, with photos, the days each person was away, and every 1 in red. That will spur them on.” Eva is standing beside her and says nothing. What do you propose?",
+				"es": "La jefa de planta está contenta con la matriz: «Cuélgala en la entrada, con fotos, los días que ha faltado cada persona y cada 1 en rojo. Así se animarán». Eva está a su lado y no dice nada. ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "Customers and drivers from other firms come through the entrance.",
+					"es": "Por la entrada pasan clientes y conductores de otras empresas."
+				},
+				{
+					"en": "The team needs to see quickly whom to ask, and where cover is thin.",
+					"es": "El equipo tiene que ver rápido a quién preguntar y dónde falta gente."
+				},
+				{
+					"en": "Dev was away for eleven weeks last year. Only you and HR know why.",
+					"es": "Dev faltó once semanas el año pasado. Solo tú y recursos humanos sabéis por qué."
+				},
+				{
+					"en": "Eva is at level 1 in mixing because she volunteered to learn it.",
+					"es": "Eva está en el nivel 1 de mezcla porque se ofreció a aprenderla."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has asked the team yet what they think of it.",
+				"es": "Nadie ha preguntado todavía al equipo qué le parece."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "team",
+						"level": 2,
+						"label": {
+							"en": "In the team room, after asking everybody: names and levels, red only for tasks with too few people, no days away",
+							"es": "En la sala del equipo y tras preguntar a cada persona: nombres y niveles, rojo solo para tareas con poca gente, sin días de ausencia"
+						},
+						"why": {
+							"en": "The team sees whom to ask. The red now says “we need a second person here” and no longer “Eva is weak”. Days away belong to those who must know them, and nobody else. Whoever has seen their own line first can correct it.",
+							"es": "El equipo ve a quién preguntar. El rojo dice ahora «aquí hace falta otra persona», y ya no «Eva es floja». Los días de ausencia son para quien debe conocerlos y para nadie más. Quien ha visto antes su línea puede corregirla."
+						}
+					},
+					{
+						"id": "drawer",
+						"level": 1,
+						"label": {
+							"en": "In your drawer: the matrix is about people, so only you and HR may look at it",
+							"es": "En tu cajón: la matriz trata de personas, así que solo la veis tú y recursos humanos"
+						},
+						"why": {
+							"en": "Nobody is shown up. But the team no longer sees whom to ask, and nobody notices when an entry is out of date.",
+							"es": "Nadie queda en evidencia. Pero el equipo ya no ve a quién preguntar, y nadie nota si un apunte se ha quedado viejo."
+						}
+					},
+					{
+						"id": "wall",
+						"level": 0,
+						"label": {
+							"en": "At the entrance, as she says: whoever sees their own red 1 every day will want to get rid of it",
+							"es": "En la entrada, como dice ella: quien vea cada día su 1 en rojo querrá quitárselo de encima"
+						},
+						"why": {
+							"en": "Eva volunteered, and her thanks is a red mark in front of customers. Who will volunteer next? And everybody would start asking about Dev’s eleven weeks.",
+							"es": "Eva se ofreció, y a cambio recibe una marca roja delante de los clientes. ¿Quién se ofrecerá después? Y todo el mundo empezaría a preguntar por las once semanas de Dev."
+						}
+					},
+					{
+						"id": "days",
+						"level": 0,
+						"label": {
+							"en": "At the entrance, but without photos and without red: only names, levels and days away",
+							"es": "En la entrada, pero sin fotos y sin rojo: solo nombres, niveles y días de ausencia"
+						},
+						"why": {
+							"en": "It looks kinder. But eleven weeks beside Dev’s name still tell everybody that something was wrong, and strangers can read it.",
+							"es": "Parece más amable. Pero once semanas junto al nombre de Dev siguen diciendo que algo pasó, y lo puede leer cualquiera de fuera."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the village pool",
+			"es": "Caso nuevo: la piscina del pueblo"
+		},
+		"brief": {
+			"en": "It is 20 May. The village pool opens tomorrow, and five people do everything. Six cards describe who can do what. Work out who counts, how often nobody would be there, and what the gap is. Work on your own.",
+			"es": "Es 20 de mayo. La piscina del pueblo abre mañana y cinco personas lo hacen todo. Seis fichas describen quién sabe hacer qué. Calcula quién cuenta, cuántas veces no habría nadie y cuál es el hueco. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "A person counts who does the task alone or teaches it, has been watched doing it, and has done it within the last six months.",
+				"es": "Cuenta quien hace la tarea sin ayuda o la enseña, alguien lo ha visto y la ha hecho en los últimos seis meses."
+			},
+			{
+				"en": "Unless the card says something else, somebody has watched and it was done last week.",
+				"es": "Si la ficha no dice otra cosa, alguien lo ha visto y se hizo la semana pasada."
+			},
+			{
+				"en": "The pool is open on 125 days. Each person is away on 20% of them, independently of the others.",
+				"es": "La piscina abre 125 días. Cada persona falta el 20%, sin relación con las demás."
+			},
+			{
+				"en": "For the days, use the number of people who count today.",
+				"es": "Para los días, usa el número de personas que cuentan hoy."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "In a hot week in August, everybody wants the same days off. Then it will be worse than you work out here.",
+			"es": "En una semana calurosa de agosto, todo el mundo quiere librar los mismos días. Entonces será peor de lo que calculas aquí."
+		},
+		"task": {
+			"type": "register",
+			"register": "pool"
+		}
+	},
+	"registers": {
+		"proof": {
+			"id": "proof",
+			"title": {
+				"en": "Eight entries for the matrix",
+				"es": "Ocho apuntes para la matriz"
+			},
+			"columns": [
+				{
+					"id": "level",
+					"kind": "choice",
+					"width": 220,
+					"label": {
+						"en": "Which level does this show?",
+						"es": "¿Qué nivel demuestra?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No level yet",
+								"es": "Todavía ningún nivel"
+							}
+						},
+						{
+							"id": "learn",
+							"label": {
+								"en": "1: is learning",
+								"es": "1: está aprendiendo"
+							}
+						},
+						{
+							"id": "alone",
+							"label": {
+								"en": "2: works alone",
+								"es": "2: trabaja sin ayuda"
+							}
+						},
+						{
+							"id": "teach",
+							"label": {
+								"en": "3: can teach",
+								"es": "3: puede enseñar"
+							}
+						}
+					]
+				},
+				{
+					"id": "proof",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What is it based on?",
+						"es": "¿En qué se basa?"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "Somebody who may judge it has seen it",
+								"es": "Lo ha visto alguien que puede juzgarlo"
+							}
+						},
+						{
+							"id": "said",
+							"label": {
+								"en": "Only somebody’s word for it",
+								"es": "Solo la palabra de alguien"
+							}
+						},
+						{
+							"id": "paper",
+							"label": {
+								"en": "Only years or a course",
+								"es": "Solo años o un curso"
+							}
+						},
+						{
+							"id": "wrong",
+							"label": {
+								"en": "Seen, but by somebody who may not judge it",
+								"es": "Lo ha visto alguien que no puede juzgarlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "fill",
+					"label": {
+						"en": "Filling, Felix: did the whole job three times. Ana, level 3, stood by and never had to step in",
+						"es": "Llenado, Felix: hizo todo el trabajo tres veces. Ana, de nivel 3, estaba al lado y nunca tuvo que intervenir"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Labelling, Dev: “Labels? I could do that in my sleep”",
+						"es": "Etiquetado, Dev: «¿Etiquetas? Eso lo hago con los ojos cerrados»"
+					}
+				},
+				{
+					"id": "test",
+					"label": {
+						"en": "Testing, Ben: took a one-day course and has the certificate. He has not tested a bottle here yet",
+						"es": "Análisis, Ben: hizo un curso de un día y tiene el certificado. Aquí todavía no ha analizado ninguna botella"
+					}
+				},
+				{
+					"id": "mix",
+					"label": {
+						"en": "Mixing, Eva: mixes while Carla, level 3, stands beside her and corrects a step now and then",
+						"es": "Mezcla, Eva: mezcla mientras Carla, de nivel 3, está a su lado y le corrige algún paso"
+					}
+				},
+				{
+					"id": "teach",
+					"label": {
+						"en": "Labelling, Felix: works alone. He taught Eva, and she was signed off for level 2 last week",
+						"es": "Etiquetado, Felix: trabaja sin ayuda. Enseñó a Eva, y la semana pasada a ella se le firmó el nivel 2"
+					}
+				},
+				{
+					"id": "fast",
+					"label": {
+						"en": "Filling, Ben: three times without help, with Ana, level 3, beside him. The fastest of all. He has never taught anybody",
+						"es": "Llenado, Ben: tres veces sin ayuda, con Ana, de nivel 3, al lado. Es el más rápido. Nunca ha enseñado a nadie"
+					}
+				},
+				{
+					"id": "clean",
+					"label": {
+						"en": "Tank cleaning, Carla: has been here for 19 years. Nobody remembers seeing her clean a tank",
+						"es": "Limpieza de tanques, Carla: lleva aquí 19 años. Nadie recuerda haberla visto limpiar un tanque"
+					}
+				},
+				{
+					"id": "dev",
+					"label": {
+						"en": "Filling, Dev: three times without help. Only Eva watched, and she has never filled a bottle herself",
+						"es": "Llenado, Dev: tres veces sin ayuda. Solo miraba Eva, que nunca ha llenado una botella"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fill.level": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "The whole job, three times, without help.",
+							"es": "Todo el trabajo, tres veces, sin ayuda."
+						}
+					},
+					"fill.proof": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Somebody at level 3 was there.",
+							"es": "Había alguien de nivel 3 delante."
+						}
+					},
+					"label.level": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It may well be true. Let him show it: that takes one morning.",
+							"es": "Puede ser verdad. Que lo enseñe: es una mañana."
+						},
+						"errors": {
+							"alone": {
+								"en": "What would you write if he were wrong? Those who are unsure often say less than they can do.",
+								"es": "¿Qué escribirías si se equivocara? Y quien duda suele decir menos de lo que sabe.",
+								"misconception": "word_is_proof"
+							}
+						}
+					},
+					"label.proof": {
+						"accept": [
+							"said"
+						],
+						"why": {
+							"en": "Nobody has watched him.",
+							"es": "Nadie lo ha visto trabajar."
+						}
+					},
+					"test.level": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "A course is a good start. The level comes from doing it here.",
+							"es": "Un curso es un buen comienzo. El nivel sale de hacerlo aquí."
+						},
+						"errors": {
+							"alone": {
+								"en": "Would you let him release today’s bottles?",
+								"es": "¿Le dejarías dar el visto bueno a las botellas de hoy?",
+								"misconception": "course_is_skill"
+							},
+							"learn": {
+								"en": "Nearly. Level 1 begins when he tests here with somebody beside him.",
+								"es": "Casi. El nivel 1 empieza cuando analice aquí con alguien al lado."
+							}
+						}
+					},
+					"test.proof": {
+						"accept": [
+							"paper"
+						],
+						"why": {
+							"en": "The certificate says that he was there. It does not say that he can do it.",
+							"es": "El certificado dice que asistió. No dice que sepa hacerlo."
+						}
+					},
+					"mix.level": {
+						"accept": [
+							"learn"
+						],
+						"why": {
+							"en": "She does it, with help. That is level 1, and nothing to be ashamed of.",
+							"es": "Lo hace, con ayuda. Eso es el nivel 1, y no es ninguna vergüenza."
+						}
+					},
+					"mix.proof": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Somebody at level 3 was there.",
+							"es": "Había alguien de nivel 3 delante."
+						}
+					},
+					"teach.level": {
+						"accept": [
+							"teach"
+						],
+						"why": {
+							"en": "The proof of teaching is somebody who has learned it.",
+							"es": "La prueba de que alguien enseña es que otra persona ha aprendido."
+						}
+					},
+					"teach.proof": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Somebody at level 3 was there.",
+							"es": "Había alguien de nivel 3 delante."
+						}
+					},
+					"fast.level": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "Fast and good is level 2. Teaching is a skill of its own.",
+							"es": "Rápido y bien es el nivel 2. Enseñar es otra habilidad."
+						},
+						"errors": {
+							"teach": {
+								"en": "Whom has he taught? Many who are very quick can no longer say how they do it.",
+								"es": "¿A quién ha enseñado? Mucha gente muy rápida ya no sabe explicar cómo lo hace.",
+								"misconception": "best_can_teach"
+							}
+						}
+					},
+					"fast.proof": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Somebody at level 3 was there.",
+							"es": "Había alguien de nivel 3 delante."
+						}
+					},
+					"clean.level": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Years in the building say nothing about this one task.",
+							"es": "Los años en la casa no dicen nada de esta tarea concreta."
+						},
+						"errors": {
+							"alone": {
+								"en": "19 years of what? Not of this, as far as anybody knows.",
+								"es": "¿19 años de qué? De esto no, que se sepa.",
+								"misconception": "course_is_skill"
+							},
+							"teach": {
+								"en": "19 years of what? Not of this, as far as anybody knows.",
+								"es": "¿19 años de qué? De esto no, que se sepa.",
+								"misconception": "course_is_skill"
+							}
+						}
+					},
+					"clean.proof": {
+						"accept": [
+							"paper"
+						],
+						"why": {
+							"en": "Long service is respected, but it is not proof.",
+							"es": "La antigüedad merece respeto, pero no es una prueba."
+						}
+					},
+					"dev.level": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Perhaps he can do it. Next time Ana watches, and then it counts.",
+							"es": "Quizá sepa hacerlo. La próxima vez mira Ana, y entonces cuenta."
+						}
+					},
+					"dev.proof": {
+						"accept": [
+							"wrong"
+						],
+						"why": {
+							"en": "Would Eva have noticed a mistake?",
+							"es": "¿Eva habría notado un error?"
+						},
+						"errors": {
+							"seen": {
+								"en": "Seen, yes. But by somebody who does not know the task.",
+								"es": "Visto, sí. Pero por alguien que no conoce la tarea."
+							}
+						}
+					}
+				}
+			}
+		},
+		"read": {
+			"id": "read",
+			"title": {
+				"en": "What the matrix tells you",
+				"es": "Lo que te dice la matriz"
+			},
+			"columns": [
+				{
+					"id": "can",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 170,
+					"label": {
+						"en": "How many count today?",
+						"es": "¿Cuántas personas cuentan hoy?"
+					}
+				},
+				{
+					"id": "left",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 220,
+					"label": {
+						"en": "How many on Friday, without Ben and Carla?",
+						"es": "¿Cuántas el viernes, sin Ben ni Carla?"
+					}
+				},
+				{
+					"id": "gap",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What is the gap?",
+						"es": "¿Cuál es el hueco?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing to worry about now",
+								"es": "Ahora no hay de qué preocuparse"
+							}
+						},
+						{
+							"id": "one",
+							"label": {
+								"en": "Only one person can do it",
+								"es": "Solo una persona sabe hacerlo"
+							}
+						},
+						{
+							"id": "teach",
+							"label": {
+								"en": "Nobody can teach it",
+								"es": "Nadie puede enseñarlo"
+							}
+						},
+						{
+							"id": "date",
+							"label": {
+								"en": "A licence is about to run out",
+								"es": "Un permiso está a punto de caducar"
+							}
+						},
+						{
+							"id": "fade",
+							"label": {
+								"en": "Somebody is out of practice",
+								"es": "A alguien le falta práctica"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "fill",
+					"label": {
+						"en": "Filling",
+						"es": "Llenado"
+					}
+				},
+				{
+					"id": "label",
+					"label": {
+						"en": "Labelling",
+						"es": "Etiquetado"
+					}
+				},
+				{
+					"id": "mix",
+					"label": {
+						"en": "Mixing the juice",
+						"es": "Mezcla del zumo"
+					}
+				},
+				{
+					"id": "test",
+					"label": {
+						"en": "Testing samples",
+						"es": "Análisis de muestras"
+					}
+				},
+				{
+					"id": "truck",
+					"label": {
+						"en": "Forklift (licence)",
+						"es": "Carretilla elevadora (permiso)"
+					}
+				},
+				{
+					"id": "clean",
+					"label": {
+						"en": "Tank cleaning",
+						"es": "Limpieza de tanques"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fill.can": {
+						"accept": [
+							4
+						],
+						"why": {
+							"en": "Ana, Ben, Carla, Felix.",
+							"es": "Ana, Ben, Carla, Felix."
+						},
+						"errors": {
+							"5": {
+								"en": "That counts level 1 too. Would you leave them alone with it?",
+								"es": "Eso cuenta también el nivel 1. ¿Les dejarías a solas con la tarea?",
+								"misconception": "learning_counts"
+							}
+						}
+					},
+					"fill.left": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Still there: Ana, Felix.",
+							"es": "Quedan: Ana, Felix."
+						}
+					},
+					"fill.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Enough people, and somebody who can teach it.",
+							"es": "Hay gente suficiente y alguien que puede enseñarlo."
+						}
+					},
+					"label.can": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Ben, Eva, Felix.",
+							"es": "Ben, Eva, Felix."
+						},
+						"errors": {
+							"4": {
+								"en": "That counts level 1 too. Would you leave them alone with it?",
+								"es": "Eso cuenta también el nivel 1. ¿Les dejarías a solas con la tarea?",
+								"misconception": "learning_counts"
+							}
+						}
+					},
+					"label.left": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Still there: Eva, Felix.",
+							"es": "Quedan: Eva, Felix."
+						}
+					},
+					"label.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Enough people, and somebody who can teach it.",
+							"es": "Hay gente suficiente y alguien que puede enseñarlo."
+						}
+					},
+					"mix.can": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Carla.",
+							"es": "Carla."
+						},
+						"errors": {
+							"2": {
+								"en": "That counts level 1 too. Would you leave them alone with it?",
+								"es": "Eso cuenta también el nivel 1. ¿Les dejarías a solas con la tarea?",
+								"misconception": "learning_counts"
+							}
+						}
+					},
+					"mix.left": {
+						"accept": [
+							0
+						],
+						"why": {
+							"en": "Carla was the only one. On Friday nobody can mix.",
+							"es": "Carla era la única. El viernes nadie puede hacer la mezcla."
+						},
+						"errors": {
+							"1": {
+								"en": "Eva is still learning. On Friday she would be alone with it.",
+								"es": "Eva todavía está aprendiendo. El viernes estaría a solas con la tarea.",
+								"misconception": "learning_counts"
+							}
+						}
+					},
+					"mix.gap": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "One cold, and the task stands still.",
+							"es": "Un resfriado, y la tarea se queda parada."
+						}
+					},
+					"test.can": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Ana, Eva.",
+							"es": "Ana, Eva."
+						},
+						"errors": {
+							"3": {
+								"en": "That counts level 1 too. Would you leave them alone with it?",
+								"es": "Eso cuenta también el nivel 1. ¿Les dejarías a solas con la tarea?",
+								"misconception": "learning_counts"
+							}
+						}
+					},
+					"test.left": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Still there: Ana, Eva.",
+							"es": "Quedan: Ana, Eva."
+						}
+					},
+					"test.gap": {
+						"accept": [
+							"teach"
+						],
+						"why": {
+							"en": "It works today. But if one of the two leaves, who teaches the next?",
+							"es": "Hoy funciona. Pero si se va una de las dos, ¿quién enseña a la siguiente?"
+						},
+						"errors": {
+							"none": {
+								"en": "Two can do it today. Who shows it to the third?",
+								"es": "Hoy saben dos. ¿Quién se lo enseña a la tercera persona?",
+								"misconception": "two_is_fine"
+							}
+						}
+					},
+					"truck.can": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Ben, Dev.",
+							"es": "Ben, Dev."
+						}
+					},
+					"truck.left": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Still there: Dev.",
+							"es": "Quedan: Dev."
+						}
+					},
+					"truck.gap": {
+						"accept": [
+							"date"
+						],
+						"why": {
+							"en": "In a few days, one driver fewer. A date is the only gap you can see coming.",
+							"es": "En unos días, una persona menos para conducir. Una fecha es el único hueco que se ve venir."
+						},
+						"errors": {
+							"none": {
+								"en": "Look at the dates below the matrix. When would you book the course?",
+								"es": "Mira las fechas debajo de la matriz. ¿Cuándo reservarías el curso?",
+								"misconception": "licence_waits"
+							}
+						}
+					},
+					"clean.can": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Ana, Felix.",
+							"es": "Ana, Felix."
+						},
+						"errors": {
+							"3": {
+								"en": "Dev last did it eleven months ago.",
+								"es": "Dev lo hizo por última vez hace once meses.",
+								"misconception": "never_fades"
+							}
+						}
+					},
+					"clean.left": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Still there: Ana, Felix.",
+							"es": "Quedan: Ana, Felix."
+						}
+					},
+					"clean.gap": {
+						"accept": [
+							"fade"
+						],
+						"why": {
+							"en": "A level is a promise about today. Nobody has seen this one for a long time.",
+							"es": "Un nivel es una promesa sobre hoy. Este hace mucho que nadie lo ha visto."
+						},
+						"errors": {
+							"none": {
+								"en": "When was it last done, and by whom?",
+								"es": "¿Cuándo se hizo por última vez y quién lo hizo?",
+								"misconception": "never_fades"
+							}
+						}
+					}
+				}
+			}
+		},
+		"plan": {
+			"id": "plan",
+			"title": {
+				"en": "Training until the end of March",
+				"es": "Formación hasta finales de marzo"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What does this person learn?",
+						"es": "¿Qué aprende esta persona?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "No training now",
+								"es": "Ahora sin formación"
+							}
+						},
+						{
+							"id": "mix",
+							"label": {
+								"en": "Learn mixing up to level 2",
+								"es": "Aprender la mezcla hasta el nivel 2"
+							}
+						},
+						{
+							"id": "teach",
+							"label": {
+								"en": "Learn to teach testing",
+								"es": "Aprender a enseñar el análisis"
+							}
+						},
+						{
+							"id": "truck",
+							"label": {
+								"en": "Forklift licence: get or renew it",
+								"es": "Permiso de carretilla: sacarlo o renovarlo"
+							}
+						},
+						{
+							"id": "clean",
+							"label": {
+								"en": "Tank cleaning: learn it or be watched again",
+								"es": "Limpieza de tanques: aprenderla o repetirla con alguien delante"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 340,
+					"label": {
+						"en": "What do you ask or tell this person?",
+						"es": "¿Qué le preguntas o le dices a esta persona?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "ana",
+					"label": {
+						"en": "Ana",
+						"es": "Ana"
+					}
+				},
+				{
+					"id": "ben",
+					"label": {
+						"en": "Ben",
+						"es": "Ben"
+					}
+				},
+				{
+					"id": "carla",
+					"label": {
+						"en": "Carla",
+						"es": "Carla"
+					}
+				},
+				{
+					"id": "dev",
+					"label": {
+						"en": "Dev",
+						"es": "Dev"
+					}
+				},
+				{
+					"id": "eva",
+					"label": {
+						"en": "Eva",
+						"es": "Eva"
+					}
+				},
+				{
+					"id": "felix",
+					"label": {
+						"en": "Felix",
+						"es": "Felix"
+					}
+				}
+			]
+		},
+		"pool": {
+			"id": "pool",
+			"title": {
+				"en": "Six tasks at the village pool",
+				"es": "Seis tareas en la piscina del pueblo"
+			},
+			"columns": [
+				{
+					"id": "can",
+					"kind": "number",
+					"min": 0,
+					"max": 20,
+					"width": 170,
+					"label": {
+						"en": "How many count today?",
+						"es": "¿Cuántas personas cuentan hoy?"
+					}
+				},
+				{
+					"id": "days",
+					"kind": "number",
+					"min": 0,
+					"max": 125,
+					"width": 210,
+					"label": {
+						"en": "Of 125 days, on how many is nobody there?",
+						"es": "De 125 días, ¿en cuántos no hay nadie?"
+					}
+				},
+				{
+					"id": "gap",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "What is the gap?",
+						"es": "¿Cuál es el hueco?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing to worry about now",
+								"es": "Ahora no hay de qué preocuparse"
+							}
+						},
+						{
+							"id": "one",
+							"label": {
+								"en": "Only one person can do it",
+								"es": "Solo una persona sabe hacerlo"
+							}
+						},
+						{
+							"id": "teach",
+							"label": {
+								"en": "Nobody can teach it",
+								"es": "Nadie puede enseñarlo"
+							}
+						},
+						{
+							"id": "date",
+							"label": {
+								"en": "A licence is about to run out",
+								"es": "Un permiso está a punto de caducar"
+							}
+						},
+						{
+							"id": "fade",
+							"label": {
+								"en": "Somebody is out of practice",
+								"es": "A alguien le falta práctica"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "guard",
+					"label": {
+						"en": "Lifeguard: Lea teaches it. Marc and Nora do it alone. Marc’s licence runs out in 11 days, the others’ in two years",
+						"es": "Socorrismo: Lea lo enseña. Marc y Nora lo hacen sin ayuda. El permiso de Marc caduca en 11 días; los demás, en dos años"
+					}
+				},
+				{
+					"id": "water",
+					"label": {
+						"en": "Water test: Omar teaches it. Pia does it while Omar stands beside her and corrects her",
+						"es": "Análisis del agua: Omar lo enseña. Pia lo hace con Omar al lado, que la corrige"
+					}
+				},
+				{
+					"id": "till",
+					"label": {
+						"en": "Till: Pia teaches it. Lea and Nora do it alone",
+						"es": "Caja: Pia lo enseña. Lea y Nora lo hacen sin ayuda"
+					}
+				},
+				{
+					"id": "lessons",
+					"label": {
+						"en": "Swimming lessons: Marc and Nora give them alone. Neither has ever taught a colleague. Omar says that he could do it too",
+						"es": "Clases de natación: Marc y Nora las dan sin ayuda. Nunca han enseñado a otra persona del equipo a darlas. Omar dice que él también sabría"
+					}
+				},
+				{
+					"id": "pump",
+					"label": {
+						"en": "Pump room: Omar teaches it. Marc does it alone. So did Lea, the last time nine months ago",
+						"es": "Sala de bombas: Omar lo enseña. Marc lo hace sin ayuda. Lea también lo hacía; la última vez, hace nueve meses"
+					}
+				},
+				{
+					"id": "kiosk",
+					"label": {
+						"en": "Kiosk: Omar teaches it. Marc does it alone. Pia took a course, but nobody has seen her do it yet",
+						"es": "Quiosco: Omar lo enseña. Marc lo hace sin ayuda. Pia hizo un curso, pero nadie la ha visto hacerlo todavía"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"guard.can": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Lea, Marc and Nora. Marc’s licence still holds today.",
+							"es": "Lea, Marc y Nora. El permiso de Marc vale todavía hoy."
+						}
+					},
+					"guard.days": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "125 x 0.2 x 0.2 x 0.2 = 1.",
+							"es": "125 x 0,2 x 0,2 x 0,2 = 1."
+						}
+					},
+					"guard.gap": {
+						"accept": [
+							"date"
+						],
+						"why": {
+							"en": "Eleven days: book it today. Afterwards it is two.",
+							"es": "Once días: resérvalo hoy. Después quedan dos."
+						},
+						"errors": {
+							"none": {
+								"en": "Eleven days are over quickly, and a course has to be booked.",
+								"es": "Once días pasan pronto, y un curso hay que reservarlo.",
+								"misconception": "licence_waits"
+							}
+						}
+					},
+					"water.can": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "Only Omar. Pia still needs him beside her.",
+							"es": "Solo Omar. Pia todavía lo necesita al lado."
+						},
+						"errors": {
+							"2": {
+								"en": "Would you leave Pia alone with the chlorine?",
+								"es": "¿Dejarías a Pia a solas con el cloro?",
+								"misconception": "learning_counts"
+							}
+						}
+					},
+					"water.days": {
+						"accept": [
+							25
+						],
+						"why": {
+							"en": "125 x 0.2 = 25.",
+							"es": "125 x 0,2 = 25."
+						},
+						"errors": {
+							"5": {
+								"en": "That fits another number of people. Look at the first column again.",
+								"es": "Eso corresponde a otro número de personas. Vuelve a mirar la primera columna."
+							}
+						}
+					},
+					"water.gap": {
+						"accept": [
+							"one"
+						],
+						"why": {
+							"en": "Omar’s day off is the day without a water test.",
+							"es": "El día libre de Omar es el día sin análisis del agua."
+						}
+					},
+					"till.can": {
+						"accept": [
+							3
+						],
+						"why": {
+							"en": "Pia, Lea and Nora.",
+							"es": "Pia, Lea y Nora."
+						}
+					},
+					"till.days": {
+						"accept": [
+							1
+						],
+						"why": {
+							"en": "125 x 0.2 x 0.2 x 0.2 = 1.",
+							"es": "125 x 0,2 x 0,2 x 0,2 = 1."
+						}
+					},
+					"till.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Enough people, and somebody who can teach it.",
+							"es": "Hay gente suficiente y alguien que puede enseñarlo."
+						}
+					},
+					"lessons.can": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Marc and Nora. Nobody has seen Omar do it.",
+							"es": "Marc y Nora. A Omar nadie lo ha visto."
+						},
+						"errors": {
+							"3": {
+								"en": "Omar says so. Who has seen it?",
+								"es": "Lo dice Omar. ¿Quién lo ha visto?",
+								"misconception": "word_is_proof"
+							}
+						}
+					},
+					"lessons.days": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "125 x 0.2 x 0.2 = 5.",
+							"es": "125 x 0,2 x 0,2 = 5."
+						},
+						"errors": {
+							"12.5": {
+								"en": "Two must be away on the same day: 0.2 x 0.2, not half of 0.2.",
+								"es": "Tienen que faltar dos el mismo día: 0,2 x 0,2, no la mitad de 0,2.",
+								"misconception": "halves"
+							},
+							"1": {
+								"en": "That fits another number of people. Look at the first column again.",
+								"es": "Eso corresponde a otro número de personas. Vuelve a mirar la primera columna."
+							}
+						}
+					},
+					"lessons.gap": {
+						"accept": [
+							"teach"
+						],
+						"why": {
+							"en": "Both can do it, but nobody has ever passed it on.",
+							"es": "Las dos personas saben, pero nadie lo ha enseñado nunca."
+						},
+						"errors": {
+							"none": {
+								"en": "Who teaches it when one of them moves away?",
+								"es": "¿Quién lo enseña cuando alguien se mude?",
+								"misconception": "two_is_fine"
+							}
+						}
+					},
+					"pump.can": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Omar and Marc. Lea shows it once more, and then she counts again.",
+							"es": "Omar y Marc. Lea lo hace una vez más con alguien delante y vuelve a contar."
+						},
+						"errors": {
+							"3": {
+								"en": "Lea last did it nine months ago. The pool’s rule says six.",
+								"es": "Lea lo hizo por última vez hace nueve meses. La regla de la piscina dice seis.",
+								"misconception": "never_fades"
+							}
+						}
+					},
+					"pump.days": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "125 x 0.2 x 0.2 = 5.",
+							"es": "125 x 0,2 x 0,2 = 5."
+						},
+						"errors": {
+							"12.5": {
+								"en": "Two must be away on the same day: 0.2 x 0.2, not half of 0.2.",
+								"es": "Tienen que faltar dos el mismo día: 0,2 x 0,2, no la mitad de 0,2.",
+								"misconception": "halves"
+							},
+							"1": {
+								"en": "That fits another number of people. Look at the first column again.",
+								"es": "Eso corresponde a otro número de personas. Vuelve a mirar la primera columna."
+							}
+						}
+					},
+					"pump.gap": {
+						"accept": [
+							"fade"
+						],
+						"why": {
+							"en": "She could do it once. Let her do it with Omar beside her before you need her.",
+							"es": "Supo hacerlo. Que lo haga con Omar al lado antes de que te haga falta."
+						},
+						"errors": {
+							"none": {
+								"en": "What does Lea’s level say about today?",
+								"es": "¿Qué dice el nivel de Lea sobre hoy?",
+								"misconception": "never_fades"
+							}
+						}
+					},
+					"kiosk.can": {
+						"accept": [
+							2
+						],
+						"why": {
+							"en": "Omar and Marc. For Pia, the course is only the start.",
+							"es": "Omar y Marc. Para Pia, el curso es solo el comienzo."
+						},
+						"errors": {
+							"3": {
+								"en": "What has Pia shown so far? A certificate.",
+								"es": "¿Qué ha demostrado Pia hasta ahora? Un certificado.",
+								"misconception": "course_is_skill"
+							}
+						}
+					},
+					"kiosk.days": {
+						"accept": [
+							5
+						],
+						"why": {
+							"en": "125 x 0.2 x 0.2 = 5.",
+							"es": "125 x 0,2 x 0,2 = 5."
+						},
+						"errors": {
+							"12.5": {
+								"en": "Two must be away on the same day: 0.2 x 0.2, not half of 0.2.",
+								"es": "Tienen que faltar dos el mismo día: 0,2 x 0,2, no la mitad de 0,2.",
+								"misconception": "halves"
+							},
+							"1": {
+								"en": "That fits another number of people. Look at the first column again.",
+								"es": "Eso corresponde a otro número de personas. Vuelve a mirar la primera columna."
+							}
+						}
+					},
+					"kiosk.gap": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Enough people, and somebody who can teach it.",
+							"es": "Hay gente suficiente y alguien que puede enseñarlo."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "level",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A word, a course or many years pass as proof.",
+							"es": "Una palabra, un curso o muchos años pasan por prueba."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Gives a level only for what has been shown.",
+							"es": "Da un nivel solo por lo que se ha demostrado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.label.level",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.test.level",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.clean.level",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.fast.level",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees who may judge it, in all eight entries.",
+							"es": "También ve quién puede juzgarlo, en los ocho apuntes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Counts everybody who has a number on the matrix.",
+							"es": "Cuenta a cualquiera que tenga un número en la matriz."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the task that hangs on one person, and who is left on Friday.",
+							"es": "Encuentra la tarea que depende de una sola persona y quién queda el viernes."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.mix.can",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mix.left",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.mix.gap",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.test.can",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also sees missing teachers, dates and lost practice.",
+							"es": "También ve si falta quien enseñe, las fechas y la práctica perdida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "odds",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The risk is a feeling.",
+							"es": "El riesgo es una impresión."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out how often nobody is there with one and with two people.",
+							"es": "Calcula cuántas veces no hay nadie con una y con dos personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.one",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.two",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.goal",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also handles tasks for two, and absences that belong together.",
+							"es": "También resuelve tareas para dos y ausencias que van unidas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.one",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.two",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.goal",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.pair",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.need",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.same",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The hours are used up before the risky gaps are closed.",
+							"es": "Las horas se acaban antes de cerrar los huecos de riesgo."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Closes the three risky gaps.",
+							"es": "Cierra los tres huecos de riesgo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.mix",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.teach",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.truck",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Within the hours, with nothing wasted, and with what each person said in mind.",
+							"es": "Dentro de las horas, sin desperdiciar nada y teniendo en cuenta lo que dijo cada persona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.mix",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.teach",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.truck",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.gain",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.asked",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "fair",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The matrix shows people up.",
+							"es": "La matriz deja a la gente en evidencia."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Protects people, but the team cannot use it.",
+							"es": "Protege a las personas, pero el equipo no puede usarla."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The team can use it, and nobody is shown up.",
+							"es": "El equipo puede usarla y nadie queda en evidencia."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "level",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.water.can",
+								"eq": true
+							},
+							{
+								"metric": "ok.lessons.can",
+								"eq": true
+							},
+							{
+								"metric": "ok.kiosk.can",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.water.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.lessons.gap",
+								"eq": true
+							},
+							{
+								"metric": "ok.pump.gap",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "odds",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.water.days",
+								"eq": true
+							},
+							{
+								"metric": "ok.lessons.days",
+								"eq": true
+							},
+							{
+								"metric": "ok.till.days",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "word_is_proof",
+			"title": {
+				"en": "They say they can do it, so they can",
+				"es": "Si dice que sabe, es que sabe"
+			},
+			"explain": {
+				"en": "Some people say more than they can do, others less. Watch once, and you know.",
+				"es": "Hay quien dice más de lo que sabe y quien dice menos. Míralo una vez y lo sabrás."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.word_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "course_is_skill",
+			"title": {
+				"en": "A course or many years are proof",
+				"es": "Un curso o muchos años son una prueba"
+			},
+			"explain": {
+				"en": "They help. But the level comes from doing this task here.",
+				"es": "Ayudan. Pero el nivel sale de hacer esta tarea aquí."
+			},
+			"exposed_by": [
+				"s1",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.course_is_skill",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "best_can_teach",
+			"title": {
+				"en": "Whoever is best can also teach it",
+				"es": "Quien mejor lo hace también sabe enseñarlo"
+			},
+			"explain": {
+				"en": "Teaching is a skill of its own. The proof is somebody who has learned it.",
+				"es": "Enseñar es otra habilidad. La prueba es alguien que ha aprendido."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.best_can_teach",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "learning_counts",
+			"title": {
+				"en": "Everybody with a number counts",
+				"es": "Cuenta cualquiera que tenga un número"
+			},
+			"explain": {
+				"en": "Level 1 needs somebody beside them. On a thin day, that somebody is missing.",
+				"es": "El nivel 1 necesita a alguien al lado. En un día con poca gente, ese alguien falta."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.learning_counts",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "never_fades",
+			"title": {
+				"en": "Once learned, never forgotten",
+				"es": "Lo que se aprende no se olvida"
+			},
+			"explain": {
+				"en": "Without practice, skill fades. Write down when a task was last done.",
+				"es": "Sin práctica, la habilidad se pierde. Apunta cuándo se hizo la tarea por última vez."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.never_fades",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "two_is_fine",
+			"title": {
+				"en": "Two people, so all is well",
+				"es": "Hay dos personas, así que todo va bien"
+			},
+			"explain": {
+				"en": "Can one of them teach it? Does the task need two at once? Then two are too few.",
+				"es": "¿Alguna puede enseñarlo? ¿La tarea necesita dos a la vez? Entonces dos son pocas."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.two_is_fine",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "licence_waits",
+			"title": {
+				"en": "The licence still holds, so it can wait",
+				"es": "El permiso todavía vale, así que puede esperar"
+			},
+			"explain": {
+				"en": "A date is a gap that you can see coming. Book before it arrives.",
+				"es": "Una fecha es un hueco que se ve venir. Reserva antes de que llegue."
+			},
+			"exposed_by": [
+				"s2",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.licence_waits",
+						"eq": true
+					},
+					{
+						"metric": "pick.ben.do",
+						"eq": "none"
+					}
+				]
+			}
+		},
+		{
+			"id": "halves",
+			"title": {
+				"en": "A second person halves the risk",
+				"es": "Una segunda persona reduce el riesgo a la mitad"
+			},
+			"explain": {
+				"en": "Both must be away on the same day. At 10% that is a tenth of the risk, not half.",
+				"es": "Tienen que faltar las dos el mismo día. Con un 10% es la décima parte del riesgo, no la mitad."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.halves",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "by_chance",
+			"title": {
+				"en": "Absences always fall by chance",
+				"es": "Las ausencias siempre caen al azar"
+			},
+			"explain": {
+				"en": "Holidays, a flu wave or a shared car take several people away at once.",
+				"es": "Las vacaciones, una ola de gripe o un coche compartido se llevan a varias personas a la vez."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.by_chance",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "best_learns_more",
+			"title": {
+				"en": "The best person should learn the next task too",
+				"es": "Quien mejor trabaja debe aprender también lo siguiente"
+			},
+			"explain": {
+				"en": "Then even more hangs on one person, and that person has no time left to teach.",
+				"es": "Entonces depende aún más de una sola persona, y a esa persona no le queda tiempo para enseñar."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.carla.do",
+						"eq": "mix"
+					},
+					{
+						"metric": "pick.carla.do",
+						"eq": "teach"
+					},
+					{
+						"metric": "pick.carla.do",
+						"eq": "truck"
+					},
+					{
+						"metric": "pick.carla.do",
+						"eq": "clean"
+					}
+				]
+			}
+		},
+		{
+			"id": "no_need_to_ask",
+			"title": {
+				"en": "People learn what the plan needs, no matter what they say",
+				"es": "Cada persona aprende lo que pide el plan, diga lo que diga"
+			},
+			"explain": {
+				"en": "Whoever was asked and then not heard will say nothing next time.",
+				"es": "A quien se le pregunta y luego no se le escucha, la próxima vez no dirá nada."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.felix.do",
+						"eq": "mix"
+					}
+				]
+			}
+		},
+		{
+			"id": "shame_spurs",
+			"title": {
+				"en": "A red mark spurs people on",
+				"es": "Una marca roja anima a la gente"
+			},
+			"explain": {
+				"en": "It teaches people not to volunteer and to hide what they cannot do yet.",
+				"es": "Enseña a no ofrecerse y a esconder lo que todavía no se sabe."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "wall"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person writes down one task at work that only one colleague can do. No names aloud.",
+					"es": "Para empezar: cada persona escribe una tarea de su trabajo que solo sabe hacer alguien concreto. Sin decir nombres en voz alta."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 in pairs. For each entry without a level, say what you would have to see.",
+					"es": "Caso 1 en parejas. En cada apunte sin nivel, decid qué tendríais que ver."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 2 alone. Then cover Ben and Carla with a strip of paper and compare.",
+					"es": "Caso 2 por separado. Después tapad a Ben y a Carla con una tira de papel y comparad."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in threes. Shade the days without anybody on a grid of 200 squares.",
+					"es": "Caso 3 en tríos. Sombread los días sin nadie en una cuadrícula de 200 casillas."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone, then compare two plans that both work. What does each leave open?",
+					"es": "Caso 4 por separado; después comparad dos planes que valgan. ¿Qué deja abierto cada uno?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: one plays the plant manager, one gives the answer aloud.",
+					"es": "Caso 5: una persona hace de jefa de planta y otra da la respuesta en voz alta."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: write the first step for the task from the warm-up.",
+					"es": "Cierre: escribid el primer paso para la tarea del principio."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Somebody likes being the only one who can do a task. What do they gain, what do they lose, and how would you talk about it?",
+				"es": "A alguien le gusta ser la única persona que sabe hacer una tarea. ¿Qué gana, qué pierde y cómo hablarías de ello?"
+			},
+			{
+				"en": "Who should be allowed to see your own line on the matrix, and who should not?",
+				"es": "¿Quién debería poder ver tu propia línea en la matriz y quién no?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Human resource management; operations supervision; workforce planning",
+				"es": "Gestión de recursos humanos; supervisión de operaciones; planificación de plantillas"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Tennessee Libraries, 'ACE Competency Proficiency Scale', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Boise State University, Workplace-Oriented Research Central, 'Chained cross-training of workers for robust performance', 16 October 2012 (summary of Jordan, Inman and Blumenfeld, IIE Transactions 36(10), 2004)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Illowsky, B. and Dean, S., 'Introductory Statistics 2e', section 3.2, OpenStax, Rice University, 2023",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Nonprofit Risk Management Center, 'How To: Create a Cross-Training Action Plan', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Training and competence' (human factors), page dated 12 January 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Core topic 1: Competence assurance', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "'Procedural skill retention and decay: A meta-analytic review', Psychological Bulletin 151(6), 696-736, 2025 (abstract read, as listed by New York University)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Acas, 'Managing sickness absence: Recording absence', updated 9 January 2025",
+				"status": "confirmed"
+			}
+		]
+	}
+}

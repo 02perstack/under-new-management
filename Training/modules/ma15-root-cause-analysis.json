@@ -1,0 +1,3488 @@
+{
+	"id": "ma15-root-cause-analysis",
+	"kind": "method_module",
+	"method_id": "MA15",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Root Cause Analysis: Five Whys and Fishbone (MA15)",
+		"es": "Análisis de causa raíz: cinco porqués y espina de pescado (MA15)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Averages, and multiplying amounts of money. No knowledge of pumps is needed: a bearing lets the shaft turn easily, and a seal keeps the water away from it.",
+		"es": "Medias y multiplicar cantidades de dinero. No hace falta saber de bombas: un rodamiento deja girar el eje con facilidad y un retén lo protege del agua."
+	},
+	"outcomes": [
+		{
+			"id": "count",
+			"bloom": "apply",
+			"text": {
+				"en": "Count a repeat failure, work out its usual interval and what it costs.",
+				"es": "Contar una avería que se repite y calcular su intervalo habitual y lo que cuesta."
+			}
+		},
+		{
+			"id": "chain",
+			"bloom": "analyse",
+			"text": {
+				"en": "Test each step of a chain of “whys” against evidence, and find where it breaks.",
+				"es": "Comprobar con hechos cada paso de una cadena de «porqués» y encontrar dónde se rompe."
+			}
+		},
+		{
+			"id": "causes",
+			"bloom": "analyse",
+			"text": {
+				"en": "Collect possible causes on a fishbone, and strike out those the facts contradict.",
+				"es": "Reunir causas posibles en una espina de pescado y descartar las que los hechos contradicen."
+			}
+		},
+		{
+			"id": "remedy",
+			"bloom": "create",
+			"text": {
+				"en": "Put together a plan that repairs, removes the cause and removes what let it arise.",
+				"es": "Preparar un plan que repare, elimine la causa y elimine lo que la dejó surgir."
+			}
+		},
+		{
+			"id": "check",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge whether a failure has stayed away for long enough.",
+				"es": "Valorar si una avería lleva suficiente tiempo sin volver."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "University of Arizona, Office of Research & Partnerships, '5 Whys: Root Cause Analysis Guide', Q-QA-WI-003 v1, 1 April 2026",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://research.arizona.edu/sites/default/files/2026-07/5-Whys-Procedure.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Tennessee, Young, T. M. and Lebow, P. K., 'SPC Handbook for the Treated Wood Industries', chapter 'Root-Cause Analyses for Reducing Variation', 2019",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://agdatascience.tennessee.edu/wp-content/uploads/sites/204/2021/02/SPC-Wood-Handbook-for-the-Treated-Wood-Industries-Sept-9-2019.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of South Carolina, Organizational Excellence, 'Root Cause Analysis', no date printed",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.sc.edu/about/offices_and_divisions/organizational_excellence/resources/facilitation/root_cause_analysis.php",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NIST/SEMATECH, 'e-Handbook of Statistical Methods', section 8.4.5.1, no edition stated",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.itl.nist.gov/div898/handbook/apr/section4/apr451.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "US Department of Veterans Affairs, National Center for Patient Safety, 'Guide to Performing a Root Cause Analysis', 2020",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.patientsafety.va.gov/docs/RCA_Guidebook_10212020.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Centers for Medicare & Medicaid Services, 'Five Whys Tool for Root Cause Analysis', no date printed",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/fivewhys.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Investigating accidents and incidents', HSG245, 2004",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/pubns/hsg245.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Card, A. J., 'The problem with \"5 whys\"', BMJ Quality & Safety 26:671-677, 2017 (only the summary by the US agency AHRQ was read)",
+			"status": "confirmed",
+			"type": "journal abstract",
+			"url": "https://psnet.ahrq.gov/issue/problem-5-whys",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Are the five whys any good? Researchers criticise them. Alan Card (2017) finds them useful for teaching, but too simple for analysing serious events in hospitals. A common objection is that they lead to one single chain, while another team would find another. That is why this lesson lets the chain branch, asks for evidence at each step and puts a fishbone beside it.",
+			"es": "¿Sirven los cinco porqués? Hay investigadores que los critican. Alan Card (2017) los ve útiles para enseñar, pero demasiado simples para analizar sucesos graves en hospitales. Una objeción frecuente es que llevan a una sola cadena, mientras que otro equipo encontraría otra. Por eso esta lección deja que la cadena se ramifique, pide pruebas en cada paso y pone al lado una espina de pescado."
+		},
+		{
+			"en": "When do you stop asking? Tennessee calls five a rule of thumb, Arizona speaks of three to seven. The US health agency CMS stops when the team agrees, the British safety authority when the answers no longer mean anything. This lesson stops at a cause that is proven and that you can change.",
+			"es": "¿Cuándo se deja de preguntar? Tennessee llama al cinco una regla práctica; Arizona habla de tres a siete. La agencia sanitaria estadounidense CMS para cuando el equipo está de acuerdo; la autoridad británica de seguridad, cuando las respuestas ya no dicen nada. Esta lección para en una causa demostrada y que puedas cambiar."
+		},
+		{
+			"en": "Can a person be the cause? The US Department of Veterans Affairs says that every human error has a cause before it. The British authority also warns against blame, but wants people to be held to account fairly for what they do.",
+			"es": "¿Puede ser una persona la causa? El Departamento de Asuntos de los Veteranos de EE. UU. dice que todo error humano tiene una causa anterior. La autoridad británica también previene contra las culpas, pero quiere que cada persona responda de sus actos de forma justa."
+		},
+		{
+			"en": "Are reminders useless? No. Veterans Affairs counts training and warning signs among the weaker actions, but says that they are often needed to support stronger ones. A plan should never consist of them alone.",
+			"es": "¿Son inútiles los recordatorios? No. El Departamento de los Veteranos cuenta la formación y los avisos entre las medidas más débiles, pero dice que a menudo hacen falta para apoyar a las más fuertes. Un plan nunca debería tener solo medidas débiles."
+		},
+		{
+			"en": "How long do you wait? The factor three follows from a NIST table for failures that come by chance. A part that wears out evenly fails more regularly, and then fewer days would tell you as much. Three is the careful choice.",
+			"es": "¿Cuánto se espera? El factor tres sale de una tabla del NIST para averías que llegan al azar. Una pieza que se gasta por igual falla con más regularidad, y entonces bastarían menos días. Tres es la opción prudente."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Counting repeats and their cost, testing a chain of whys, a fishbone checked against facts, remedies at every step of the chain, and how long to watch afterwards.",
+				"es": "Contar repeticiones y su coste, comprobar una cadena de porqués, contrastar una espina de pescado con los hechos, remedios en cada paso de la cadena y cuánto observar después."
+			},
+			{
+				"en": "All figures, names and machines are the lesson’s own, except the 800 hours. Reading a chain backwards with “therefore” is this lesson’s way of testing it. None of the sources sets it as a rule.",
+				"es": "Todas las cifras, los nombres y las máquinas son de la lección, salvo las 800 horas. Leer la cadena al revés con «por lo tanto» es la forma en que esta lección la comprueba. Ninguna de las fuentes lo pone como regla."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Which problem to take first and scatter plots (QU9), accident investigations with a timeline (SA10), the first ten minutes at the spot (OP7).",
+				"es": "Qué problema va primero y los gráficos de dispersión (QU9), la investigación de accidentes con línea de tiempo (SA10), los primeros diez minutos en el lugar (OP7)."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Each step here has one main fault. Real chains have several at once, and the facts seldom lie ready on a list.",
+				"es": "Aquí cada paso tiene un fallo principal. Las cadenas reales tienen varios a la vez, y los hechos pocas veces están listos en una lista."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "The sixth bearing",
+				"es": "El sexto rodamiento"
+			},
+			"brief": {
+				"en": "The pump of washer 1, which washes metal parts, stands still again. “New bearing in, done,” says the log. Work out how often that has been, what it costs, and how long you will have to watch before you can believe in a remedy.",
+				"es": "La bomba de la lavadora 1, que lava piezas de metal, está parada otra vez. «Rodamiento nuevo y listo», dice el registro. Calcula cuántas veces ha pasado, cuánto cuesta y cuánto tendrás que observar antes de poder creer en un remedio."
+			},
+			"sheet": [
+				{
+					"en": "Day 0 is New Year, with a new bearing in the pump. Only days on which the washer runs are counted.",
+					"es": "El día 0 es Año Nuevo, con un rodamiento nuevo en la bomba. Solo se cuentan los días en que la lavadora funciona."
+				},
+				{
+					"en": "Each failure stops the washer for 4 hours. An hour of standing still costs $300.",
+					"es": "Cada avería para la lavadora 4 horas. Una hora de parada cuesta 300 $."
+				},
+				{
+					"en": "Bearing and seal cost $160. Two fitters work on it for 2 hours each, at $35 an hour.",
+					"es": "El rodamiento y el retén cuestan 160 $. Trabajan dos personas, 2 horas cada una, a 35 $ la hora."
+				},
+				{
+					"en": "Rule of three: only after three usual intervals without a failure can you be about 95% sure that the failure has become rarer.",
+					"es": "Regla del tres: solo tras tres intervalos habituales sin averías puedes estar seguro, en un 95% más o menos, de que la avería es ahora menos frecuente."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The log names the part that was changed, never the reason. The rule of three assumes that failures come by chance.",
+				"es": "El registro nombra la pieza cambiada, nunca el motivo. La regla del tres supone que las averías llegan al azar."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "times",
+						"label": {
+							"en": "How many times has the same failure happened?",
+							"es": "¿Cuántas veces ha pasado la misma avería?"
+						},
+						"expect": {
+							"value": 6
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Six times “bearing changed”. The power cut and the door switch are other stories.",
+							"es": "Seis veces «rodamiento cambiado». El corte de luz y el interruptor de la puerta son otras historias."
+						},
+						"errors": [
+							{
+								"near": 8,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Those are all the stops. Count only the ones that are alike.",
+									"es": "Esas son todas las paradas. Cuenta solo las que se parecen."
+								}
+							},
+							{
+								"near": 5,
+								"tolerance": 0.1,
+								"why": {
+									"en": "Count the first one too. On day 0 there was a new bearing in the pump.",
+									"es": "Cuenta también la primera. El día 0 la bomba tenía un rodamiento nuevo."
+								}
+							}
+						]
+					},
+					{
+						"id": "usual",
+						"label": {
+							"en": "The usual interval: how many running days from one failure to the next, on average?",
+							"es": "El intervalo habitual: ¿cuántos días de marcha pasan de media entre una avería y la siguiente?"
+						},
+						"expect": {
+							"value": 30
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "180 days / 6 failures = 30 days.",
+							"es": "180 días / 6 averías = 30 días."
+						},
+						"errors": [
+							{
+								"near": 22.5,
+								"tolerance": 0.1,
+								"why": {
+									"en": "You divided by all eight stops. Only six are the pump.",
+									"es": "Has dividido entre las ocho paradas. Solo seis son de la bomba."
+								}
+							},
+							{
+								"near": 36,
+								"tolerance": 0.1,
+								"why": {
+									"en": "There are six intervals, not five: the first runs from day 0 to day 28.",
+									"es": "Hay seis intervalos, no cinco: el primero va del día 0 al día 28."
+								}
+							}
+						]
+					},
+					{
+						"id": "once",
+						"label": {
+							"en": "What does one failure cost, in $?",
+							"es": "¿Cuánto cuesta una avería, en $?"
+						},
+						"expect": {
+							"value": 1500
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "4 x $300 = $1,200 for the stop, $160 for the parts, 2 x 2 x $35 = $140 for the work. Together $1,500.",
+							"es": "4 x 300 $ = 1.200 $ por la parada, 160 $ por las piezas, 2 x 2 x 35 $ = 140 $ por el trabajo. En total, 1.500 $."
+						},
+						"errors": [
+							{
+								"near": 300,
+								"tolerance": 1,
+								"misconception": "repair_is_remedy",
+								"why": {
+									"en": "That is only what the repair costs. The four hours of standing still cost four times as much.",
+									"es": "Eso es solo lo que cuesta la reparación. Las cuatro horas de parada cuestan cuatro veces más."
+								}
+							},
+							{
+								"near": 160,
+								"tolerance": 1,
+								"misconception": "repair_is_remedy",
+								"why": {
+									"en": "That is only what you see on the bill for the parts. Add the stop and the work.",
+									"es": "Eso es solo lo que pone la factura de las piezas. Suma la parada y el trabajo."
+								}
+							},
+							{
+								"near": 1430,
+								"tolerance": 1,
+								"why": {
+									"en": "Two people work on it, each for two hours.",
+									"es": "Trabajan dos personas, dos horas cada una."
+								}
+							}
+						]
+					},
+					{
+						"id": "year",
+						"label": {
+							"en": "If nothing changes: what does it cost in a year of 300 running days, in $?",
+							"es": "Si nada cambia: ¿cuánto cuesta en un año de 300 días de marcha, en $?"
+						},
+						"expect": {
+							"value": 15000.0
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "300 / 30 = 10 failures. 10 x $1,500 = $15,000. That is what a lasting remedy may be measured against.",
+							"es": "300 / 30 = 10 averías. 10 x 1.500 $ = 15.000 $. Con esa cifra puedes comparar lo que cuesta un remedio duradero."
+						},
+						"errors": [
+							{
+								"near": 9000,
+								"tolerance": 1,
+								"why": {
+									"en": "That is what the 180 days have cost so far. A year has 300.",
+									"es": "Eso han costado los 180 días hasta ahora. El año tiene 300."
+								}
+							},
+							{
+								"near": 3000,
+								"tolerance": 1,
+								"misconception": "repair_is_remedy",
+								"why": {
+									"en": "That is ten times the repair alone, without the hours the washer stands still.",
+									"es": "Eso es diez veces la reparación sola, sin las horas de parada."
+								}
+							}
+						]
+					},
+					{
+						"id": "quiet",
+						"label": {
+							"en": "After a remedy: how many running days without a failure do you wait before you call it solved?",
+							"es": "Después de un remedio: ¿cuántos días de marcha sin avería esperas antes de darlo por resuelto?"
+						},
+						"expect": {
+							"value": 90.0
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "Three times the usual interval: 3 x 30 = 90 days.",
+							"es": "Tres veces el intervalo habitual: 3 x 30 = 90 días."
+						},
+						"errors": [
+							{
+								"near": 30,
+								"tolerance": 0.1,
+								"misconception": "quiet_is_solved",
+								"why": {
+									"en": "The old pump often ran for 30 days as well. That proves nothing yet.",
+									"es": "La bomba de antes también aguantaba a menudo 30 días. Eso aún no demuestra nada."
+								}
+							},
+							{
+								"near": 33,
+								"tolerance": 0.1,
+								"misconception": "quiet_is_solved",
+								"why": {
+									"en": "It ran that long twice without any remedy.",
+									"es": "Dos veces aguantó eso sin ningún remedio."
+								}
+							}
+						]
+					},
+					{
+						"id": "nist",
+						"label": {
+							"en": "An example of the US standards institute: 800 hours of running, no failure. At least how many hours is the usual interval now, with 95% confidence?",
+							"es": "Un ejemplo del instituto de normas de EE. UU.: 800 horas de marcha sin averías. ¿Cuántas horas dura como mínimo el intervalo habitual, con un 95% de confianza?"
+						},
+						"expect": {
+							"value": 267
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "800 / 3 = 267 hours, the figure the institute prints. It is the same rule read the other way round.",
+							"es": "800 / 3 = 267 horas, la cifra que publica el instituto. Es la misma regla leída al revés."
+						},
+						"errors": [
+							{
+								"near": 800,
+								"tolerance": 1,
+								"misconception": "quiet_is_solved",
+								"why": {
+									"en": "No failure in 800 hours can also be luck. You can only be fairly sure of a third.",
+									"es": "800 horas sin averías también pueden ser suerte. Solo puedes estar bastante seguro de un tercio."
+								}
+							},
+							{
+								"near": 2400,
+								"tolerance": 1,
+								"why": {
+									"en": "Divide by 3 here. You know the quiet time and look for the interval.",
+									"es": "Aquí se divide por 3. Conoces el tiempo sin averías y buscas el intervalo."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Stops of washer 1",
+						"es": "Paradas de la lavadora 1"
+					},
+					"columns": [
+						{
+							"en": "Running day",
+							"es": "Día de marcha"
+						},
+						{
+							"en": "What the log says",
+							"es": "Qué dice el registro"
+						}
+					],
+					"rows": [
+						[
+							28,
+							{
+								"en": "Pump stood still, bearing changed",
+								"es": "Bomba parada, rodamiento cambiado"
+							}
+						],
+						[
+							45,
+							{
+								"en": "Power cut in the whole street",
+								"es": "Corte de luz en toda la calle"
+							}
+						],
+						[
+							61,
+							{
+								"en": "Pump stood still, bearing changed",
+								"es": "Bomba parada, rodamiento cambiado"
+							}
+						],
+						[
+							88,
+							{
+								"en": "Pump stood still, bearing changed",
+								"es": "Bomba parada, rodamiento cambiado"
+							}
+						],
+						[
+							121,
+							{
+								"en": "Pump stood still, bearing changed",
+								"es": "Bomba parada, rodamiento cambiado"
+							}
+						],
+						[
+							135,
+							{
+								"en": "Door switch changed",
+								"es": "Interruptor de la puerta cambiado"
+							}
+						],
+						[
+							149,
+							{
+								"en": "Pump stood still, bearing changed",
+								"es": "Bomba parada, rodamiento cambiado"
+							}
+						],
+						[
+							180,
+							{
+								"en": "Pump stood still, bearing changed",
+								"es": "Bomba parada, rodamiento cambiado"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Why? Therefore!",
+				"es": "¿Por qué? ¡Por lo tanto!"
+			},
+			"brief": {
+				"en": "“Ask why five times,” somebody has written on the wall. But a chain is only as good as its weakest step. Check nine steps: what is the answer based on, and does the step hold?",
+				"es": "«Pregunta cinco veces por qué», ha escrito alguien en la pared. Pero una cadena vale lo que su paso más débil. Revisa nueve pasos: ¿en qué se basa la respuesta y aguanta el paso?"
+			},
+			"sheet": [
+				{
+					"en": "The best-known chain comes from Toyota: fuse blown, bearing too dry, oil pump weak, its shaft worn, no strainer against metal scrap. Whoever only changes the fuse will soon do it again.",
+					"es": "La cadena más conocida viene de Toyota: fusible fundido, rodamiento seco, bomba de aceite floja, su eje gastado, ningún filtro contra restos de metal. Quien solo cambia el fusible pronto lo hará otra vez."
+				},
+				{
+					"en": "The test: read the step backwards with “therefore”. “The seal is worn, therefore water gets in.” If you stumble, something is missing.",
+					"es": "La prueba: lee el paso al revés con «por lo tanto». «El retén está gastado; por lo tanto, entra agua.» Si te atascas, falta algo."
+				},
+				{
+					"en": "A person is never the end. Ask what made the mistake easy. If a step ends at a person, choose that, even if other things are wrong too.",
+					"es": "Una persona nunca es el final. Pregunta qué hizo fácil el error. Si un paso acaba en una persona, elige eso, aunque también fallen otras cosas."
+				},
+				{
+					"en": "A cause that nobody here can change does not help. Look for the branch on which you can do something.",
+					"es": "Una causa que aquí nadie puede cambiar no ayuda. Busca la rama en la que puedas hacer algo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "What stands in brackets is all there is. Nobody has asked further.",
+				"es": "Lo que está entre paréntesis es todo lo que hay. Nadie ha preguntado más."
+			},
+			"task": {
+				"type": "register",
+				"register": "steps"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Eight ideas for one pump",
+				"es": "Ocho ideas para una bomba"
+			},
+			"brief": {
+				"en": "What wears out washer 1? The team has collected eight ideas. Hang each one on the fishbone. Then do what many forget: hold it against the facts and strike out what cannot be.",
+				"es": "¿Qué desgasta la lavadora 1? El equipo ha reunido ocho ideas. Cuelga cada una en la espina de pescado. Después haz lo que muchos olvidan: compárala con los hechos y descarta lo que no puede ser."
+			},
+			"sheet": [
+				{
+					"en": "The bones only help you to think of everything. Material is whatever goes into the machine, spare parts too.",
+					"es": "Las espinas solo ayudan a pensar en todo. Material es lo que entra en la máquina, también los recambios."
+				},
+				{
+					"en": "A cause must explain both: why washer 1 fails, and why washer 2 does not.",
+					"es": "Una causa debe explicar las dos cosas: por qué falla la lavadora 1 y por qué no falla la 2."
+				},
+				{
+					"en": "If no fact speaks for or against an idea, it stays open. Then “none” is the right entry for the fact.",
+					"es": "Si ningún hecho apoya ni contradice una idea, queda abierta. Entonces, en el hecho, pon «ninguno»."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Two of the ideas have never been checked. More than one cause may be true.",
+				"es": "Dos de las ideas no se han comprobado nunca. Puede haber más de una causa verdadera."
+			},
+			"task": {
+				"type": "register",
+				"register": "fish",
+				"charts": [
+					{
+						"kind": "fish",
+						"title": {
+							"en": "Your fishbone",
+							"es": "Tu espina de pescado"
+						},
+						"effect": {
+							"en": "Bearing fails every 30 days",
+							"es": "El rodamiento falla cada 30 días"
+						},
+						"value": "bone",
+						"status": "state"
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Six facts",
+						"es": "Seis hechos"
+					},
+					"columns": [
+						{
+							"en": "Fact",
+							"es": "Hecho"
+						},
+						{
+							"en": "What was seen or measured",
+							"es": "Qué se vio o se midió"
+						}
+					],
+					"rows": [
+						[
+							"A",
+							{
+								"en": "Washer 2 has the same pump and gets the same grease. It has run for two years without a failure.",
+								"es": "La lavadora 2 tiene la misma bomba y lleva la misma grasa. Ha funcionado dos años sin averías."
+							}
+						],
+						[
+							"B",
+							{
+								"en": "The same two fitters fit the bearings in both washers, with the same tool.",
+								"es": "Las mismas dos personas montan los rodamientos en ambas lavadoras, con la misma herramienta."
+							}
+						],
+						[
+							"C",
+							{
+								"en": "The motor of washer 1 was measured on five days: 48 degrees at most. 80 are allowed.",
+								"es": "El motor de la lavadora 1 se midió cinco días: 48 grados como máximo. Se permiten 80."
+							}
+						],
+						[
+							"D",
+							{
+								"en": "In the grooves of all six worn seals there are tiny metal chips. Washer 2 washes parts without chips.",
+								"es": "En los surcos de los seis retenes gastados hay virutas de metal diminutas. La lavadora 2 lava piezas sin virutas."
+							}
+						],
+						[
+							"E",
+							{
+								"en": "The seals delivered since New Year are softer than ordered: hardness 60 instead of 75. Washer 2 still has an old one.",
+								"es": "Los retenes entregados desde Año Nuevo son más blandos de lo pedido: dureza 60 en vez de 75. La lavadora 2 todavía lleva uno antiguo."
+							}
+						],
+						[
+							"F",
+							{
+								"en": "The filter basket of washer 1 has been lying on a shelf since New Year.",
+								"es": "El cesto del filtro de la lavadora 1 está en un estante desde Año Nuevo."
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Where do you step in?",
+				"es": "¿Dónde intervienes?"
+			},
+			"brief": {
+				"en": "Now the chain is complete, down to the reason why the basket was taken out. Decide for each step what you do, and how you will see that it works. Several plans are right.",
+				"es": "Ahora la cadena está completa, hasta el motivo por el que quitaron el cesto. Decide en cada paso qué haces y cómo verás que funciona. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Repairing means: the washer runs again. A remedy means: the failure has no way back.",
+					"es": "Reparar significa que la lavadora vuelve a funcionar. Remediar significa que la avería no tiene por dónde volver."
+				},
+				{
+					"en": "Behind a cause there is often something that let it arise. Here, the basket was in the way of the work.",
+					"es": "Detrás de una causa suele haber algo que la dejó surgir. Aquí, el cesto estorbaba en el trabajo."
+				},
+				{
+					"en": "A remedy is stronger the less somebody has to think of it.",
+					"es": "Un remedio es más fuerte cuanto menos dependa de que alguien se acuerde."
+				},
+				{
+					"en": "You have $1,500.",
+					"es": "Tienes 1.500 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The prices are first offers. Whether the gauge is really looked at will only show in use.",
+				"es": "Los precios son primeras ofertas. Si de verdad se mira el indicador, solo se verá con el uso."
+			},
+			"task": {
+				"type": "register",
+				"register": "cure",
+				"criteria": [
+					{
+						"id": "run",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bearing": {
+								"none": 0,
+								"talk": 0,
+								"once": 1,
+								"good": 1,
+								"watch": 0
+							},
+							"seal": {
+								"none": 0,
+								"talk": 0,
+								"once": 1,
+								"good": 1,
+								"watch": 0
+							},
+							"basket": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"full": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"notice": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							}
+						},
+						"min": 2,
+						"text": {
+							"en": "The washer runs again today, with a sound bearing and a sound seal.",
+							"es": "La lavadora vuelve a funcionar hoy, con el rodamiento y el retén en buen estado."
+						},
+						"why": {
+							"en": "A new bearing behind a worn seal gets wet again. Both must be put right.",
+							"es": "Un rodamiento nuevo detrás de un retén gastado se vuelve a mojar. Hay que arreglar los dos."
+						}
+					},
+					{
+						"id": "chips",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bearing": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"seal": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"basket": {
+								"none": 0,
+								"talk": 0,
+								"once": 1,
+								"good": 1,
+								"watch": 0
+							},
+							"full": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"notice": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "No more chips reach the pump.",
+							"es": "Ya no llegan virutas a la bomba."
+						},
+						"why": {
+							"en": "What keeps the chips back, if the basket stays on the shelf?",
+							"es": "¿Qué retiene las virutas si el cesto sigue en el estante?"
+						}
+					},
+					{
+						"id": "stay",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bearing": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"seal": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"basket": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"full": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 1,
+								"watch": 1
+							},
+							"notice": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "There is no reason left to take the basket out again.",
+							"es": "Ya no hay motivo para volver a quitar el cesto."
+						},
+						"why": {
+							"en": "It was taken out because it filled up. In two hours it is full again. Will a sign or a single emptying change that?",
+							"es": "Lo quitaron porque se llenaba. En dos horas estará lleno otra vez. ¿Lo cambia un cartel o vaciarlo una vez?"
+						}
+					},
+					{
+						"id": "notice",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bearing": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"seal": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"basket": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"full": {
+								"none": 0,
+								"talk": 0,
+								"once": 0,
+								"good": 0,
+								"watch": 0
+							},
+							"notice": {
+								"none": 0,
+								"talk": 1,
+								"once": 0,
+								"good": 1,
+								"watch": 1
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "The next repeat is noticed sooner. Here a reminder is allowed too.",
+							"es": "La próxima repetición se nota antes. Aquí también vale un recordatorio."
+						},
+						"why": {
+							"en": "Six notes said the same, and nobody added them up. Who does that from now on?",
+							"es": "Seis notas decían lo mismo y nadie las sumó. ¿Quién lo hace a partir de ahora?"
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "do",
+						"amounts": {
+							"bearing": {
+								"none": 0,
+								"talk": 20,
+								"once": 160,
+								"good": 900,
+								"watch": 250
+							},
+							"seal": {
+								"none": 0,
+								"talk": 20,
+								"once": 90,
+								"good": 700,
+								"watch": 250
+							},
+							"basket": {
+								"none": 0,
+								"talk": 20,
+								"once": 30,
+								"good": 1500,
+								"watch": 250
+							},
+							"full": {
+								"none": 0,
+								"talk": 20,
+								"once": 40,
+								"good": 1100,
+								"watch": 400
+							},
+							"notice": {
+								"none": 0,
+								"talk": 20,
+								"once": 60,
+								"good": 600,
+								"watch": 150
+							}
+						},
+						"max": 1500,
+						"show": true,
+						"text": {
+							"en": "It costs $1,500 at most, as much as one more failure.",
+							"es": "Cuesta como mucho 1.500 $, lo mismo que otra avería."
+						},
+						"why": {
+							"en": "You need not change everything for good. Where does it matter most?",
+							"es": "No hace falta cambiarlo todo para siempre. ¿Dónde importa más?"
+						}
+					},
+					{
+						"id": "see",
+						"kind": "filled",
+						"column": "see",
+						"min_length": 15,
+						"text": {
+							"en": "For each step it says how you will see that it works.",
+							"es": "En cada paso pone cómo verás que funciona."
+						},
+						"why": {
+							"en": "“It works” is not a sign. What would you see, count or measure?",
+							"es": "«Funciona» no es una señal. ¿Qué verías, contarías o medirías?"
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What each remedy means here and costs, in $. A reminder costs 20 everywhere, nothing costs 0.",
+						"es": "Qué significa y cuánto cuesta aquí cada remedio, en $. Recordarlo cuesta 20 en todas partes; nada, 0."
+					},
+					"columns": [
+						{
+							"en": "Step",
+							"es": "Paso"
+						},
+						{
+							"en": "Once",
+							"es": "Una vez"
+						},
+						{
+							"en": "For good",
+							"es": "Para siempre"
+						},
+						{
+							"en": "Measure",
+							"es": "Medir"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Bearing",
+								"es": "Rodamiento"
+							},
+							{
+								"en": "new bearing: 160",
+								"es": "rodamiento nuevo: 160"
+							},
+							{
+								"en": "larger bearing: 900",
+								"es": "rodamiento más grande: 900"
+							},
+							{
+								"en": "its temperature: 250",
+								"es": "su temperatura: 250"
+							}
+						],
+						[
+							{
+								"en": "Seal",
+								"es": "Retén"
+							},
+							{
+								"en": "new seal, hardness 75: 90",
+								"es": "retén nuevo, dureza 75: 90"
+							},
+							{
+								"en": "ceramic seal: 700",
+								"es": "retén de cerámica: 700"
+							},
+							{
+								"en": "its groove: 250",
+								"es": "su surco: 250"
+							}
+						],
+						[
+							{
+								"en": "Basket",
+								"es": "Cesto"
+							},
+							{
+								"en": "put it back in: 30",
+								"es": "volver a ponerlo: 30"
+							},
+							{
+								"en": "filter that cleans itself: 1500",
+								"es": "filtro que se limpia solo: 1500"
+							},
+							{
+								"en": "chips in the water: 250",
+								"es": "virutas en el agua: 250"
+							}
+						],
+						[
+							{
+								"en": "Why it was taken out",
+								"es": "Por qué lo quitaron"
+							},
+							{
+								"en": "empty it today: 40",
+								"es": "vaciarlo hoy: 40"
+							},
+							{
+								"en": "two baskets side by side, one can be emptied while the washer runs: 1100",
+								"es": "dos cestos en paralelo: uno se vacía mientras la lavadora funciona: 1100"
+							},
+							{
+								"en": "gauge with a red mark, the operator changes the basket before it is full: 400",
+								"es": "indicador con marca roja: quien opera cambia el cesto antes de que se llene: 400"
+							}
+						],
+						[
+							{
+								"en": "Why nobody noticed",
+								"es": "Por qué nadie se dio cuenta"
+							},
+							{
+								"en": "complete the six notes: 60",
+								"es": "completar las seis notas: 60"
+							},
+							{
+								"en": "the log reports a third equal repair by itself: 600",
+								"es": "el registro avisa solo a la tercera reparación igual: 600"
+							},
+							{
+								"en": "planner counts equal repairs each month: 150",
+								"es": "quien planifica cuenta cada mes las reparaciones iguales: 150"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Forty days of peace",
+				"es": "Cuarenta días de calma"
+			},
+			"brief": {
+				"en": "The basket is back, a second one stands beside it, and the hard seal is in. For 40 days nothing has happened. The plant manager wants to cross the matter off. What do you say?",
+				"es": "El cesto vuelve a estar puesto, hay otro al lado y el retén duro está montado. Durante 40 días no ha pasado nada. La jefa de planta quiere tachar el asunto. ¿Qué dices?"
+			},
+			"sheet": [
+				{
+					"en": "For 14 of the 40 days the plant was closed for the holidays.",
+					"es": "14 de los 40 días la planta estuvo cerrada por vacaciones."
+				},
+				{
+					"en": "Before the remedy the pump failed every 30 running days on average. The longest gap was 33.",
+					"es": "Antes del remedio la bomba fallaba cada 30 días de marcha de media. El intervalo más largo fue de 33."
+				},
+				{
+					"en": "The worn seals had a groove of 0.4 mm. A new one has none.",
+					"es": "Los retenes gastados tenían un surco de 0,4 mm. Uno nuevo no tiene ninguno."
+				},
+				{
+					"en": "Opening the pump and measuring the seal takes 20 minutes.",
+					"es": "Abrir la bomba y medir el retén lleva 20 minutos."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody has looked at the new seal since it was fitted.",
+				"es": "Nadie ha mirado el retén nuevo desde que se montó."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "close",
+						"level": 0,
+						"label": {
+							"en": "We close it: 40 days are more than the longest gap of 33 that we ever had",
+							"es": "Lo cerramos: 40 días son más que el intervalo más largo que hemos tenido, 33"
+						},
+						"why": {
+							"en": "The washer stood still for 14 of the 40 days. It has run for 26, and before the remedy it usually managed 30. So far this looks just like the old pump.",
+							"es": "La lavadora estuvo parada 14 de los 40 días. Ha funcionado 26, y antes del remedio solía aguantar 30. De momento se comporta igual que la bomba de antes."
+						}
+					},
+					{
+						"id": "look",
+						"level": 2,
+						"label": {
+							"en": "We leave it open until 90 running days and measure the seal in the next break",
+							"es": "Lo dejamos abierto hasta los 90 días de marcha y medimos el retén en la próxima pausa"
+						},
+						"why": {
+							"en": "It has run for only 26 days, fewer than the usual 30. Waiting gives the proof. The seal gives an early sign: if it has a groove already, something is still grinding, and you know it before the next stop.",
+							"es": "Solo ha funcionado 26 días, menos de los 30 habituales. Esperar da la prueba. El retén da una señal temprana: si ya tiene un surco, algo lo sigue desgastando, y lo sabes antes de la próxima parada."
+						}
+					},
+					{
+						"id": "copy",
+						"level": 0,
+						"label": {
+							"en": "We close it and fit two baskets and the hard seal to washer 2 as well",
+							"es": "Lo cerramos y ponemos también dos cestos y el retén duro en la lavadora 2"
+						},
+						"why": {
+							"en": "It is too early to close it: 26 running days. And washer 2 washes parts without chips. There you would pay for a remedy without an illness.",
+							"es": "Es pronto para cerrarlo: 26 días de marcha. Y la lavadora 2 lava piezas sin virutas. Ahí pagarías un remedio sin enfermedad."
+						}
+					},
+					{
+						"id": "wait",
+						"level": 1,
+						"label": {
+							"en": "We leave it open until 90 running days and decide then whether it has worked",
+							"es": "Lo dejamos abierto hasta los 90 días de marcha y entonces decidimos si ha funcionado"
+						},
+						"why": {
+							"en": "The right measure, and in running days. But for 64 days you only wait. If the remedy does not work, the next stop will tell you, at $1,500. A look at the seal takes 20 minutes.",
+							"es": "Es la medida correcta, y en días de marcha. Pero durante 64 días solo esperas. Si el remedio no funciona, te lo dirá la próxima parada, por 1.500 $. Mirar el retén son 20 minutos."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the hotel",
+			"es": "Caso nuevo: el hotel"
+		},
+		"brief": {
+			"en": "In a hotel seven things keep coming back. For each, work out how long it must stay quiet before you close it, say what is wrong with the “why”, and on what the remedy acts. Work on your own.",
+			"es": "En un hotel hay siete cosas que vuelven una y otra vez. En cada una, calcula cuánto debe pasar sin fallos antes de cerrarla, di qué falla en el «por qué» y sobre qué actúa el remedio. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "The usual interval is the number of days divided by the number of times. Wait three usual intervals.",
+				"es": "El intervalo habitual son los días divididos entre las veces. Espera tres intervalos habituales."
+			},
+			{
+				"en": "A step holds if it was seen or measured, if “therefore” works backwards, if it does not end at a person, and if the hotel can change it.",
+				"es": "Un paso aguanta si se vio o se midió, si funciona al revés con «por lo tanto», si no acaba en una persona y si el hotel puede cambiarlo."
+			},
+			{
+				"en": "Judge the remedy as it stands there, even if the “why” is weak.",
+				"es": "Valora el remedio tal como está escrito, aunque el «por qué» sea flojo."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "The hotel is open every day, so every day counts. Small faults were perhaps not always written down.",
+			"es": "El hotel abre todos los días, así que cuentan todos. Quizá los fallos pequeños no siempre se apuntaron."
+		},
+		"task": {
+			"type": "register",
+			"register": "hotel"
+		}
+	},
+	"registers": {
+		"steps": {
+			"id": "steps",
+			"title": {
+				"en": "Nine steps from nine chains",
+				"es": "Nueve pasos de nueve cadenas"
+			},
+			"columns": [
+				{
+					"id": "base",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "What is the answer based on?",
+						"es": "¿En qué se basa la respuesta?"
+					},
+					"choices": [
+						{
+							"id": "seen",
+							"label": {
+								"en": "Seen, measured or recorded",
+								"es": "Visto, medido o registrado"
+							}
+						},
+						{
+							"id": "said",
+							"label": {
+								"en": "Somebody has heard it",
+								"es": "Alguien lo ha oído decir"
+							}
+						},
+						{
+							"id": "nothing",
+							"label": {
+								"en": "Nothing at all",
+								"es": "En nada"
+							}
+						}
+					]
+				},
+				{
+					"id": "flaw",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "What is wrong with the step?",
+						"es": "¿Qué falla en el paso?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, the step holds",
+								"es": "Nada, el paso aguanta"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "Nobody has checked it",
+								"es": "Nadie lo ha comprobado"
+							}
+						},
+						{
+							"id": "jump",
+							"label": {
+								"en": "Steps are missing in between",
+								"es": "Faltan pasos en medio"
+							}
+						},
+						{
+							"id": "person",
+							"label": {
+								"en": "It ends at a person",
+								"es": "Acaba en una persona"
+							}
+						},
+						{
+							"id": "far",
+							"label": {
+								"en": "Nobody here can change it",
+								"es": "Aquí nadie puede cambiarlo"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "pump",
+					"label": {
+						"en": "The bearing seized. Why? Water got into the grease. (Six old bearings on the bench: rust, and grease as white as milk.)",
+						"es": "El rodamiento se bloqueó. ¿Por qué? Entró agua en la grasa. (Seis rodamientos viejos en el banco: óxido y grasa blanca como la leche.)"
+					}
+				},
+				{
+					"id": "saw",
+					"label": {
+						"en": "The saw cuts crooked. Why? The blade must be blunt. (Nobody has taken it out.)",
+						"es": "La sierra corta torcido. ¿Por qué? La hoja no tendrá filo. (Nadie la ha sacado.)"
+					}
+				},
+				{
+					"id": "truck",
+					"label": {
+						"en": "The truck left two hours late. Why? The ribbon in the label printer was creased. (Both are in the log.)",
+						"es": "El camión salió dos horas tarde. ¿Por qué? La cinta de la impresora de etiquetas estaba arrugada. (Ambas cosas están en el registro.)"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Ten doors were painted the wrong grey. Why? Luis took the wrong can. (He says so himself, and the can is there.)",
+						"es": "Diez puertas se pintaron del gris equivocado. ¿Por qué? Luis cogió el bote que no era. (Lo dice él mismo, y el bote está ahí.)"
+					}
+				},
+				{
+					"id": "oven",
+					"label": {
+						"en": "The oven went out in the night. Why? The gas was off for a moment. (The night guard heard that from a neighbour.)",
+						"es": "El horno se apagó por la noche. ¿Por qué? El gas se cortó un momento. (El vigilante se lo oyó a un vecino.)"
+					}
+				},
+				{
+					"id": "rain",
+					"label": {
+						"en": "The boxes in the yard got wet. Why? It rained more than ever this autumn. (Figures from the weather station.)",
+						"es": "Las cajas del patio se mojaron. ¿Por qué? Este otoño llovió más que nunca. (Datos de la estación meteorológica.)"
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "The glue was too cold in the morning. Why? The heating switches itself off at 22:00. (Read off the timer. At 6:00 the thermometer showed 6 degrees.)",
+						"es": "La cola estaba demasiado fría por la mañana. ¿Por qué? La calefacción se apaga sola a las 22:00. (Leído en el programador. A las 6:00 el termómetro marcaba 6 grados.)"
+					}
+				},
+				{
+					"id": "stack",
+					"label": {
+						"en": "A stack of pallets fell over. Why? Somebody was not paying attention. (Nobody saw it fall.)",
+						"es": "Se cayó una pila de palés. ¿Por qué? Alguien no prestó atención. (Nadie la vio caer.)"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Water got into the pump’s bearing. Why? The seal in front of it is worn. (A groove of 0.4 mm. A new seal has none.)",
+						"es": "Entró agua en el rodamiento de la bomba. ¿Por qué? El retén que lo protege está gastado. (Un surco de 0,4 mm. Un retén nuevo no tiene ninguno.)"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"pump.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "The old bearings lie on the bench.",
+							"es": "Los rodamientos viejos están en el banco."
+						}
+					},
+					"pump.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Water got into the grease, therefore the bearing rusted and seized. It works backwards too. Now ask on: why was there water?",
+							"es": "Entró agua en la grasa; por lo tanto, el rodamiento se oxidó y se bloqueó. También funciona al revés. Ahora sigue preguntando: ¿por qué entró agua?"
+						}
+					},
+					"saw.base": {
+						"accept": [
+							"nothing"
+						],
+						"why": {
+							"en": "“Must be” is a sign: somebody is thinking, nobody has looked.",
+							"es": "«No tendrá» es una señal: alguien lo supone, nadie ha mirado."
+						},
+						"errors": {
+							"seen": {
+								"en": "Who has seen the blade? Read the bracket again.",
+								"es": "¿Quién ha visto la hoja? Vuelve a leer el paréntesis.",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"saw.flaw": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "It may be true. Take the blade out before you ask the next “why”.",
+							"es": "Puede ser verdad. Saca la hoja antes de hacer el siguiente «¿por qué?»."
+						},
+						"errors": {
+							"none": {
+								"en": "It sounds right. But a crooked guide rail would do the same.",
+								"es": "Suena bien. Pero una guía torcida haría lo mismo.",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"truck.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "The log has both.",
+							"es": "El registro tiene las dos cosas."
+						}
+					},
+					"truck.flaw": {
+						"accept": [
+							"jump"
+						],
+						"why": {
+							"en": "Creased ribbon, therefore a late truck? In between: no labels, therefore no pallet was released, therefore nothing to load. Each of these steps may have a cause of its own.",
+							"es": "Cinta arrugada; por lo tanto, ¿camión tarde? En medio: sin etiquetas; por lo tanto, no se liberó ningún palé; por lo tanto, no había nada que cargar. Cada uno de esos pasos puede tener su propia causa."
+						},
+						"errors": {
+							"none": {
+								"en": "Both are true. But does one follow from the other? Say it aloud with “therefore”.",
+								"es": "Las dos cosas son verdad. Pero ¿una se sigue de la otra? Dilo en voz alta con «por lo tanto».",
+								"misconception": "both_true"
+							}
+						}
+					},
+					"paint.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Luis has said it, and the can is there.",
+							"es": "Luis lo ha dicho y el bote está ahí."
+						},
+						"errors": {
+							"said": {
+								"en": "He speaks of what he did himself, and the can shows it. That is not hearsay.",
+								"es": "Habla de lo que hizo él mismo, y el bote lo demuestra. No son rumores."
+							}
+						}
+					},
+					"paint.flaw": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "True, but not the end. Why was it so easy to take the wrong one? Perhaps two greys stand side by side with the same label.",
+							"es": "Es verdad, pero no es el final. ¿Por qué era tan fácil equivocarse? Quizá hay dos grises juntos con la misma etiqueta."
+						},
+						"errors": {
+							"none": {
+								"en": "If you stop here, the next person takes the wrong can too.",
+								"es": "Si paras aquí, la próxima persona también cogerá el bote que no es.",
+								"misconception": "person_is_root"
+							}
+						}
+					},
+					"oven.base": {
+						"accept": [
+							"said"
+						],
+						"why": {
+							"en": "Heard from somebody who heard it. The gas company can tell you.",
+							"es": "Se lo oyó a alguien que lo oyó. La compañía del gas te lo puede decir."
+						},
+						"errors": {
+							"seen": {
+								"en": "The guard did not see it. A neighbour told him.",
+								"es": "El vigilante no lo vio. Se lo contó un vecino.",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"oven.flaw": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "One phone call turns it into a fact, or strikes it out.",
+							"es": "Una llamada lo convierte en un hecho o lo descarta."
+						},
+						"errors": {
+							"none": {
+								"en": "It fits so well that nobody asks. Has anybody rung the gas company?",
+								"es": "Encaja tan bien que nadie pregunta. ¿Alguien ha llamado a la compañía del gas?",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"rain.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "The station measured it.",
+							"es": "La estación lo midió."
+						}
+					},
+					"rain.flaw": {
+						"accept": [
+							"far"
+						],
+						"why": {
+							"en": "True, but nobody can switch off the rain. Go another way: why do boxes stand in the yard without a roof?",
+							"es": "Es verdad, pero nadie puede apagar la lluvia. Ve por otro camino: ¿por qué hay cajas en el patio sin techo?"
+						},
+						"errors": {
+							"none": {
+								"en": "What would you do tomorrow with this answer?",
+								"es": "¿Qué harías mañana con esta respuesta?",
+								"misconception": "further_is_better"
+							}
+						}
+					},
+					"glue.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Timer and thermometer.",
+							"es": "Programador y termómetro."
+						}
+					},
+					"glue.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The heating goes off, therefore the hall gets cold, and the glue with it. And you can change a timer.",
+							"es": "La calefacción se apaga; por lo tanto, la nave se enfría, y la cola también. Y un programador se puede cambiar."
+						}
+					},
+					"stack.base": {
+						"accept": [
+							"nothing"
+						],
+						"why": {
+							"en": "Nobody saw it. Not even who it was is known.",
+							"es": "Nadie lo vio. Ni siquiera se sabe quién fue."
+						},
+						"errors": {
+							"seen": {
+								"en": "What was seen is a stack on the floor. Everything else is made up.",
+								"es": "Lo que se vio es una pila en el suelo. Lo demás es inventado.",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"stack.flaw": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "“Pay attention” is always missing afterwards. Look at the stack: how high, how crooked, on what floor?",
+							"es": "Después siempre «faltó atención». Mira la pila: ¿qué altura tenía, estaba torcida, cómo era el suelo?"
+						},
+						"errors": {
+							"none": {
+								"en": "Which person, and what should they do differently tomorrow?",
+								"es": "¿Qué persona, y qué tendría que hacer distinto mañana?",
+								"misconception": "person_is_root"
+							},
+							"guess": {
+								"en": "That is true as well. But if you checked it, you would still end at a person. That is the bigger fault.",
+								"es": "También es verdad. Pero aunque lo comprobaras, seguirías acabando en una persona. Ese es el fallo mayor."
+							}
+						}
+					},
+					"seal.base": {
+						"accept": [
+							"seen"
+						],
+						"why": {
+							"en": "Measured, and compared with a new one.",
+							"es": "Medido y comparado con uno nuevo."
+						}
+					},
+					"seal.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The seal is worn, therefore water gets in. Now ask on: what wears it down in 30 days?",
+							"es": "El retén está gastado; por lo tanto, entra agua. Ahora sigue preguntando: ¿qué lo gasta en 30 días?"
+						}
+					}
+				}
+			}
+		},
+		"fish": {
+			"id": "fish",
+			"title": {
+				"en": "Eight ideas",
+				"es": "Ocho ideas"
+			},
+			"columns": [
+				{
+					"id": "bone",
+					"kind": "choice",
+					"width": 190,
+					"label": {
+						"en": "Which bone?",
+						"es": "¿Qué espina?"
+					},
+					"choices": [
+						{
+							"id": "machine",
+							"label": {
+								"en": "Machine",
+								"es": "Máquina"
+							}
+						},
+						{
+							"id": "material",
+							"label": {
+								"en": "Material",
+								"es": "Material"
+							}
+						},
+						{
+							"id": "method",
+							"label": {
+								"en": "Way of working",
+								"es": "Forma de trabajar"
+							}
+						},
+						{
+							"id": "around",
+							"label": {
+								"en": "Surroundings",
+								"es": "Entorno"
+							}
+						}
+					]
+				},
+				{
+					"id": "state",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "Does it stay?",
+						"es": "¿Se queda?"
+					},
+					"choices": [
+						{
+							"id": "for",
+							"label": {
+								"en": "Keep: a fact speaks for it",
+								"es": "Se queda: un hecho lo apoya"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Strike out: a fact speaks against it",
+								"es": "Fuera: un hecho lo contradice"
+							}
+						},
+						{
+							"id": "open",
+							"label": {
+								"en": "Open: no fact yet",
+								"es": "Abierta: aún no hay ningún hecho"
+							}
+						}
+					]
+				},
+				{
+					"id": "fact",
+					"kind": "choice",
+					"width": 170,
+					"label": {
+						"en": "Which fact decides?",
+						"es": "¿Qué hecho lo decide?"
+					},
+					"choices": [
+						{
+							"id": "A",
+							"label": {
+								"en": "A",
+								"es": "A"
+							}
+						},
+						{
+							"id": "B",
+							"label": {
+								"en": "B",
+								"es": "B"
+							}
+						},
+						{
+							"id": "C",
+							"label": {
+								"en": "C",
+								"es": "C"
+							}
+						},
+						{
+							"id": "D",
+							"label": {
+								"en": "D",
+								"es": "D"
+							}
+						},
+						{
+							"id": "E",
+							"label": {
+								"en": "E",
+								"es": "E"
+							}
+						},
+						{
+							"id": "F",
+							"label": {
+								"en": "F",
+								"es": "F"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "None",
+								"es": "Ninguno"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "grease",
+					"label": {
+						"en": "Grease: it is the wrong kind",
+						"es": "Grasa: no es la adecuada"
+					}
+				},
+				{
+					"id": "fitting",
+					"label": {
+						"en": "Fitting: the bearing goes in crooked",
+						"es": "Montaje: el rodamiento entra torcido"
+					}
+				},
+				{
+					"id": "motor",
+					"label": {
+						"en": "Motor: it gets too hot",
+						"es": "Motor: se calienta demasiado"
+					}
+				},
+				{
+					"id": "chips",
+					"label": {
+						"en": "Chips: they grind down the seal",
+						"es": "Virutas: desgastan el retén"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seal: the rubber is too soft",
+						"es": "Retén: la goma es demasiado blanda"
+					}
+				},
+				{
+					"id": "basket",
+					"label": {
+						"en": "Basket: it is not in, so chips reach the pump",
+						"es": "Cesto: no está puesto y las virutas llegan a la bomba"
+					}
+				},
+				{
+					"id": "jet",
+					"label": {
+						"en": "Water jet: at night it hits the pump during cleaning",
+						"es": "Chorro de agua: por la noche, al limpiar, da en la bomba"
+					}
+				},
+				{
+					"id": "feet",
+					"label": {
+						"en": "Feet: they are loose, and the pump shakes",
+						"es": "Patas: están flojas y la bomba vibra"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"grease.bone": {
+						"accept": [
+							"material"
+						],
+						"why": {
+							"en": "It goes into the machine, as parts, water and spare parts do.",
+							"es": "Entra en la máquina, como las piezas, el agua y los recambios."
+						}
+					},
+					"grease.state": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "The same grease has done well for two years next door.",
+							"es": "La misma grasa lleva dos años funcionando bien al lado."
+						},
+						"errors": {
+							"for": {
+								"en": "Then washer 2 should fail as well.",
+								"es": "Entonces la lavadora 2 también tendría que averiarse.",
+								"misconception": "keep_all"
+							},
+							"open": {
+								"en": "There is a fact. Look at washer 2.",
+								"es": "Hay un hecho. Mira la lavadora 2.",
+								"misconception": "keep_all"
+							}
+						}
+					},
+					"grease.fact": {
+						"accept": [
+							"A"
+						],
+						"why": {
+							"en": "Same pump, same grease, no failure.",
+							"es": "La misma bomba, la misma grasa, ninguna avería."
+						}
+					},
+					"fitting.bone": {
+						"accept": [
+							"method"
+						],
+						"why": {
+							"en": "It is about how the work is done.",
+							"es": "Trata de cómo se hace el trabajo."
+						}
+					},
+					"fitting.state": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "Same hands, same tool, and the other pump runs.",
+							"es": "Las mismas manos, la misma herramienta, y la otra bomba funciona."
+						},
+						"errors": {
+							"for": {
+								"en": "Why should the same people do it well at one pump and badly at the other?",
+								"es": "¿Por qué iban a hacerlo bien en una bomba y mal en la otra las mismas personas?",
+								"misconception": "person_is_root"
+							},
+							"open": {
+								"en": "A fact decides this one. Who fits the bearings in washer 2?",
+								"es": "Esto lo decide un hecho. ¿Quién monta los rodamientos en la lavadora 2?",
+								"misconception": "keep_all"
+							}
+						}
+					},
+					"fitting.fact": {
+						"accept": [
+							"B"
+						],
+						"why": {
+							"en": "The comparison with washer 2 again.",
+							"es": "Otra vez la comparación con la lavadora 2."
+						}
+					},
+					"motor.bone": {
+						"accept": [
+							"machine"
+						],
+						"why": {
+							"en": "A part of the washer.",
+							"es": "Una parte de la lavadora."
+						}
+					},
+					"motor.state": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "48 degrees, far below 80.",
+							"es": "48 grados, muy por debajo de 80."
+						},
+						"errors": {
+							"for": {
+								"en": "It was measured. What came out?",
+								"es": "Se midió. ¿Qué salió?",
+								"misconception": "keep_all"
+							},
+							"open": {
+								"en": "It was measured on five days. That is enough to strike it out.",
+								"es": "Se midió cinco días. Basta para descartarlo.",
+								"misconception": "keep_all"
+							}
+						}
+					},
+					"motor.fact": {
+						"accept": [
+							"C"
+						],
+						"why": {
+							"en": "A measurement ends the discussion.",
+							"es": "Una medición acaba con la discusión."
+						}
+					},
+					"chips.bone": {
+						"accept": [
+							"material"
+						],
+						"why": {
+							"en": "They come in with the parts that are washed.",
+							"es": "Entran con las piezas que se lavan."
+						}
+					},
+					"chips.state": {
+						"accept": [
+							"for"
+						],
+						"why": {
+							"en": "Chips in all six seals, and none in the washer that runs.",
+							"es": "Virutas en los seis retenes, y ninguna en la lavadora que funciona."
+						}
+					},
+					"chips.fact": {
+						"accept": [
+							"D"
+						],
+						"why": {
+							"en": "The chips sit exactly where the seal is worn.",
+							"es": "Las virutas están justo donde el retén está gastado."
+						}
+					},
+					"seal.bone": {
+						"accept": [
+							"machine",
+							"material"
+						],
+						"why": {
+							"en": "Machine, as a part of the pump, or material, as a spare part that was delivered. The bone only helps you to think of it.",
+							"es": "Máquina, por ser parte de la bomba, o material, por ser un recambio que se entregó. La espina solo ayuda a que se te ocurra."
+						}
+					},
+					"seal.state": {
+						"accept": [
+							"for"
+						],
+						"why": {
+							"en": "Softer than ordered since New Year. Chips and soft rubber work together: that makes two causes.",
+							"es": "Más blando de lo pedido desde Año Nuevo. Las virutas y la goma blanda actúan juntas: son dos causas."
+						},
+						"errors": {
+							"out": {
+								"en": "You already have the chips. But one cause does not rule out a second.",
+								"es": "Ya tienes las virutas. Pero una causa no descarta una segunda.",
+								"misconception": "one_cause"
+							},
+							"open": {
+								"en": "60 instead of 75 was measured. Do not stop looking because you have found the chips.",
+								"es": "Se midió 60 en vez de 75. No dejes de buscar porque ya tienes las virutas.",
+								"misconception": "one_cause"
+							}
+						}
+					},
+					"seal.fact": {
+						"accept": [
+							"E"
+						],
+						"why": {
+							"en": "Measured, and it began when the failures began.",
+							"es": "Está medido, y empezó cuando empezaron las averías."
+						}
+					},
+					"basket.bone": {
+						"accept": [
+							"machine",
+							"method"
+						],
+						"why": {
+							"en": "Machine, because a part is missing, or way of working, because somebody took it out.",
+							"es": "Máquina, porque falta una pieza, o forma de trabajar, porque alguien lo quitó."
+						}
+					},
+					"basket.state": {
+						"accept": [
+							"for"
+						],
+						"why": {
+							"en": "It has been out since New Year, exactly as long as the bearings have been failing.",
+							"es": "Está fuera desde Año Nuevo, justo desde que fallan los rodamientos."
+						}
+					},
+					"basket.fact": {
+						"accept": [
+							"F"
+						],
+						"why": {
+							"en": "Next question: why was it taken out?",
+							"es": "La pregunta siguiente: ¿por qué lo quitaron?"
+						}
+					},
+					"jet.bone": {
+						"accept": [
+							"around",
+							"method"
+						],
+						"why": {
+							"en": "Surroundings, because it comes from outside, or way of working, because it is about cleaning.",
+							"es": "Entorno, porque viene de fuera, o forma de trabajar, porque trata de la limpieza."
+						}
+					},
+					"jet.state": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Nobody was there at night. Stand there once and watch.",
+							"es": "Nadie estuvo allí de noche. Ve una vez y míralo."
+						},
+						"errors": {
+							"out": {
+								"en": "No fact speaks against it. “We don’t know” is not “no”.",
+								"es": "Ningún hecho lo contradice. «No lo sabemos» no es «no».",
+								"misconception": "unknown_is_out"
+							},
+							"for": {
+								"en": "It would fit the water in the grease. But who has seen it?",
+								"es": "Encajaría con el agua en la grasa. Pero ¿quién lo ha visto?",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"jet.fact": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "None of the six is about cleaning.",
+							"es": "Ninguno de los seis trata de la limpieza."
+						}
+					},
+					"feet.bone": {
+						"accept": [
+							"machine"
+						],
+						"why": {
+							"en": "The feet belong to the pump.",
+							"es": "Las patas son de la bomba."
+						}
+					},
+					"feet.state": {
+						"accept": [
+							"open"
+						],
+						"why": {
+							"en": "Put a spanner to them. It takes two minutes.",
+							"es": "Ponles una llave. Son dos minutos."
+						},
+						"errors": {
+							"out": {
+								"en": "Nobody has checked the feet. Do that first, and then strike it out.",
+								"es": "Nadie ha comprobado las patas. Hazlo primero y luego descártalo.",
+								"misconception": "unknown_is_out"
+							},
+							"for": {
+								"en": "It sounds likely. Has anybody touched them?",
+								"es": "Parece probable. ¿Alguien las ha tocado?",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"feet.fact": {
+						"accept": [
+							"no"
+						],
+						"why": {
+							"en": "Nobody has measured any shaking.",
+							"es": "Nadie ha medido ninguna vibración."
+						}
+					}
+				}
+			}
+		},
+		"cure": {
+			"id": "cure",
+			"title": {
+				"en": "Your plan",
+				"es": "Tu plan"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you do here?",
+						"es": "¿Qué haces aquí?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						},
+						{
+							"id": "talk",
+							"label": {
+								"en": "Remind people: a sign or a talk",
+								"es": "Recordarlo: un cartel o una charla"
+							}
+						},
+						{
+							"id": "once",
+							"label": {
+								"en": "Put it right once",
+								"es": "Arreglarlo una vez"
+							}
+						},
+						{
+							"id": "good",
+							"label": {
+								"en": "Change it for good",
+								"es": "Cambiarlo para siempre"
+							}
+						},
+						{
+							"id": "watch",
+							"label": {
+								"en": "Measure it: with a limit and a name",
+								"es": "Medirlo: con un límite y un nombre"
+							}
+						}
+					]
+				},
+				{
+					"id": "see",
+					"kind": "text",
+					"width": 320,
+					"label": {
+						"en": "How will you see that it works?",
+						"es": "¿Cómo verás que funciona?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bearing",
+					"label": {
+						"en": "Bearing: seized, the washer stands still",
+						"es": "Rodamiento: bloqueado, la lavadora está parada"
+					}
+				},
+				{
+					"id": "seal",
+					"label": {
+						"en": "Seal: worn and too soft",
+						"es": "Retén: gastado y demasiado blando"
+					}
+				},
+				{
+					"id": "basket",
+					"label": {
+						"en": "Basket: not in, chips reach the pump",
+						"es": "Cesto: no está puesto, las virutas llegan a la bomba"
+					}
+				},
+				{
+					"id": "full",
+					"label": {
+						"en": "Why it was taken out: it is full after two hours, and the washer stops",
+						"es": "Por qué lo quitaron: se llena en dos horas y la lavadora se para"
+					}
+				},
+				{
+					"id": "notice",
+					"label": {
+						"en": "Why nobody noticed: six repairs, each noted only as “bearing changed”",
+						"es": "Por qué nadie se dio cuenta: seis reparaciones, anotadas solo como «rodamiento cambiado»"
+					}
+				}
+			]
+		},
+		"hotel": {
+			"id": "hotel",
+			"title": {
+				"en": "Seven things that keep coming back",
+				"es": "Siete cosas que vuelven una y otra vez"
+			},
+			"columns": [
+				{
+					"id": "wait",
+					"kind": "number",
+					"min": 0,
+					"max": 999,
+					"width": 180,
+					"label": {
+						"en": "Quiet days before you close it",
+						"es": "Días sin fallo antes de cerrarlo"
+					}
+				},
+				{
+					"id": "flaw",
+					"kind": "choice",
+					"width": 270,
+					"label": {
+						"en": "What is wrong with the “why”?",
+						"es": "¿Qué falla en el «por qué»?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing, the step holds",
+								"es": "Nada, el paso aguanta"
+							}
+						},
+						{
+							"id": "guess",
+							"label": {
+								"en": "Nobody has checked it",
+								"es": "Nadie lo ha comprobado"
+							}
+						},
+						{
+							"id": "jump",
+							"label": {
+								"en": "Steps are missing in between",
+								"es": "Faltan pasos en medio"
+							}
+						},
+						{
+							"id": "person",
+							"label": {
+								"en": "It ends at a person",
+								"es": "Acaba en una persona"
+							}
+						},
+						{
+							"id": "far",
+							"label": {
+								"en": "Nobody here can change it",
+								"es": "Aquí nadie puede cambiarlo"
+							}
+						}
+					]
+				},
+				{
+					"id": "acts",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "On what does the remedy act?",
+						"es": "¿Sobre qué actúa el remedio?"
+					},
+					"choices": [
+						{
+							"id": "damage",
+							"label": {
+								"en": "Only on the damage: it can arise again",
+								"es": "Solo sobre el daño: puede volver"
+							}
+						},
+						{
+							"id": "care",
+							"label": {
+								"en": "On attention: somebody must think of it",
+								"es": "Sobre la atención: alguien debe acordarse"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "On the cause: it cannot arise that way",
+								"es": "Sobre la causa: así ya no puede pasar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "lift",
+					"label": {
+						"en": "Lift stuck: 6 times in 120 days. Why? The door contact was black with dirt each time, there are photos. Remedy: wipe the contact clean.",
+						"es": "Ascensor parado: 6 veces en 120 días. ¿Por qué? El contacto de la puerta estaba siempre negro de suciedad, hay fotos. Remedio: limpiar el contacto."
+					}
+				},
+				{
+					"id": "shower",
+					"label": {
+						"en": "Cold showers on floor 3: 4 times in 100 days. Why? The boiler must be too small. Nobody has measured. Remedy: a sign that asks guests to shower later.",
+						"es": "Duchas frías en la planta 3: 4 veces en 100 días. ¿Por qué? La caldera será demasiado pequeña. Nadie ha medido. Remedio: un cartel que pide a los huéspedes ducharse más tarde."
+					}
+				},
+				{
+					"id": "keys",
+					"label": {
+						"en": "Key cards that do not open: 10 times in 50 days. Why? Carmen at the desk typed the wrong date, the list shows it. Remedy: tell Carmen to take more care.",
+						"es": "Tarjetas que no abren: 10 veces en 50 días. ¿Por qué? Carmen, en recepción, puso mal la fecha, lo muestra la lista. Remedio: decirle a Carmen que tenga más cuidado."
+					}
+				},
+				{
+					"id": "hose",
+					"label": {
+						"en": "Water under the dishwasher: 4 times in 120 days. Why? The hose rubs on a sharp edge. Every hole was at that spot. Remedy: move the hose and cover the edge.",
+						"es": "Agua bajo el lavavajillas: 4 veces en 120 días. ¿Por qué? La manguera roza con un borde afilado. Todos los agujeros estaban en ese punto. Remedio: cambiar la manguera de sitio y cubrir el borde."
+					}
+				},
+				{
+					"id": "hall",
+					"label": {
+						"en": "Ballroom too cold: 3 times in 120 days. Why? It was the coldest winter in years, says the weather service. Remedy: hand out blankets.",
+						"es": "Salón de baile demasiado frío: 3 veces en 120 días. ¿Por qué? Fue el invierno más frío en años, dice el servicio meteorológico. Remedio: repartir mantas."
+					}
+				},
+				{
+					"id": "fuse",
+					"label": {
+						"en": "Kitchen fuse blows: 8 times in 40 days. Why? Kettle and toaster hang on one circuit: 19 amps measured, the fuse holds 16. Remedy: an electrician gives the toaster a circuit of its own.",
+						"es": "Salta el fusible de la cocina: 8 veces en 40 días. ¿Por qué? El hervidor y la tostadora van en un solo circuito: se midieron 19 amperios y el fusible aguanta 16. Remedio: un electricista pone la tostadora en un circuito propio."
+					}
+				},
+				{
+					"id": "late",
+					"label": {
+						"en": "Breakfast late: 6 times in 90 days. Why? The battery of the night phone was flat. Both are in the night book. Remedy: a note on the door: “Charge the phone!”",
+						"es": "Desayuno tarde: 6 veces en 90 días. ¿Por qué? El teléfono de noche no tenía batería. Ambas cosas están en el libro de noche. Remedio: una nota en la puerta: «¡Cargar el teléfono!»"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"lift.wait": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "120 / 6 = 20 days is usual. 3 x 20 = 60.",
+							"es": "120 / 6 = 20 días es lo habitual. 3 x 20 = 60."
+						},
+						"errors": {
+							"20": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"shower.wait": {
+						"accept": [
+							75
+						],
+						"why": {
+							"en": "100 / 4 = 25 days is usual. 3 x 25 = 75.",
+							"es": "100 / 4 = 25 días es lo habitual. 3 x 25 = 75."
+						},
+						"errors": {
+							"25": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"keys.wait": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "50 / 10 = 5 days is usual. 3 x 5 = 15.",
+							"es": "50 / 10 = 5 días es lo habitual. 3 x 5 = 15."
+						},
+						"errors": {
+							"5": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"hose.wait": {
+						"accept": [
+							90
+						],
+						"why": {
+							"en": "120 / 4 = 30 days is usual. 3 x 30 = 90.",
+							"es": "120 / 4 = 30 días es lo habitual. 3 x 30 = 90."
+						},
+						"errors": {
+							"30": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"hall.wait": {
+						"accept": [
+							120
+						],
+						"why": {
+							"en": "120 / 3 = 40 days is usual. 3 x 40 = 120.",
+							"es": "120 / 3 = 40 días es lo habitual. 3 x 40 = 120."
+						},
+						"errors": {
+							"40": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"fuse.wait": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "40 / 8 = 5 days is usual. 3 x 5 = 15.",
+							"es": "40 / 8 = 5 días es lo habitual. 3 x 5 = 15."
+						},
+						"errors": {
+							"5": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"late.wait": {
+						"accept": [
+							45
+						],
+						"why": {
+							"en": "90 / 6 = 15 days is usual. 3 x 15 = 45.",
+							"es": "90 / 6 = 15 días es lo habitual. 3 x 15 = 45."
+						},
+						"errors": {
+							"15": {
+								"en": "That is one usual interval. Without any remedy it often stayed quiet that long.",
+								"es": "Eso es un intervalo habitual. Sin ningún remedio ya solía aguantar eso.",
+								"misconception": "quiet_is_solved"
+							}
+						}
+					},
+					"lift.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The step holds. But the chain is not finished: where does the dirt come from?",
+							"es": "El paso aguanta. Pero la cadena no ha terminado: ¿de dónde sale la suciedad?"
+						}
+					},
+					"lift.acts": {
+						"accept": [
+							"damage"
+						],
+						"why": {
+							"en": "The contact is clean today. The dirt comes back.",
+							"es": "Hoy el contacto está limpio. La suciedad vuelve."
+						},
+						"errors": {
+							"cause": {
+								"en": "After each cleaning it held for about 20 days. Why does it get dirty?",
+								"es": "Tras cada limpieza aguantó unos 20 días. ¿Por qué se ensucia?",
+								"misconception": "repair_is_remedy"
+							}
+						}
+					},
+					"shower.flaw": {
+						"accept": [
+							"guess"
+						],
+						"why": {
+							"en": "Measure the water at 7:00 before anybody buys a boiler.",
+							"es": "Mide el agua a las 7:00 antes de que alguien compre una caldera."
+						},
+						"errors": {
+							"none": {
+								"en": "It sounds right. A stuck valve on floor 3 would do the same.",
+								"es": "Suena bien. Una válvula atascada en la planta 3 haría lo mismo.",
+								"misconception": "sounds_right"
+							}
+						}
+					},
+					"shower.acts": {
+						"accept": [
+							"care"
+						],
+						"why": {
+							"en": "It works only as long as guests read the sign and follow it.",
+							"es": "Solo funciona mientras los huéspedes lean el cartel y le hagan caso."
+						},
+						"errors": {
+							"cause": {
+								"en": "The water stays just as cold. Only the guests are supposed to change.",
+								"es": "El agua sigue igual de fría. Solo tienen que cambiar los huéspedes.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"keys.flaw": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "Ask on: why can a wrong date be typed at all? The program knows the day of departure.",
+							"es": "Sigue preguntando: ¿por qué se puede escribir una fecha equivocada? El programa conoce el día de salida."
+						},
+						"errors": {
+							"none": {
+								"en": "And when Carmen has a day off?",
+								"es": "¿Y cuando Carmen libra?",
+								"misconception": "person_is_root"
+							}
+						}
+					},
+					"keys.acts": {
+						"accept": [
+							"care"
+						],
+						"why": {
+							"en": "It holds until the next full lobby.",
+							"es": "Aguanta hasta la próxima recepción llena."
+						},
+						"errors": {
+							"cause": {
+								"en": "The program still takes every wrong date.",
+								"es": "El programa sigue aceptando cualquier fecha equivocada.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					},
+					"hose.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "The hose rubs, therefore it gets a hole, therefore water runs out.",
+							"es": "La manguera roza; por lo tanto, se agujerea; por lo tanto, sale agua."
+						}
+					},
+					"hose.acts": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Nothing rubs any more, whether or not anybody thinks of it.",
+							"es": "Ya no roza nada, se acuerde alguien o no."
+						}
+					},
+					"hall.flaw": {
+						"accept": [
+							"far"
+						],
+						"why": {
+							"en": "Nobody can order a mild winter. Ask about the heating and the windows.",
+							"es": "Nadie puede encargar un invierno suave. Pregunta por la calefacción y las ventanas."
+						},
+						"errors": {
+							"none": {
+								"en": "True. But what can the hotel do with it?",
+								"es": "Es verdad. Pero ¿qué puede hacer el hotel con eso?",
+								"misconception": "further_is_better"
+							}
+						}
+					},
+					"hall.acts": {
+						"accept": [
+							"damage"
+						],
+						"why": {
+							"en": "The guests freeze less. The room stays cold.",
+							"es": "Los huéspedes pasan menos frío. El salón sigue frío."
+						},
+						"errors": {
+							"cause": {
+								"en": "Kind, but the ballroom is just as cold next time.",
+								"es": "Es un detalle, pero la próxima vez el salón estará igual de frío.",
+								"misconception": "repair_is_remedy"
+							}
+						}
+					},
+					"fuse.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "19 amps on a fuse for 16: measured, and it holds backwards too.",
+							"es": "19 amperios en un fusible de 16: está medido y también funciona al revés."
+						}
+					},
+					"fuse.acts": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "The two can no longer meet on one circuit.",
+							"es": "Los dos aparatos ya no coinciden en un circuito."
+						}
+					},
+					"late.flaw": {
+						"accept": [
+							"jump"
+						],
+						"why": {
+							"en": "Flat phone, therefore late breakfast? What is missing: the phone wakes the cook.",
+							"es": "Teléfono sin batería; por lo tanto, ¿desayuno tarde? Falta algo: el teléfono despierta a quien cocina."
+						},
+						"errors": {
+							"none": {
+								"en": "Both are in the book. But how does one lead to the other?",
+								"es": "Ambas cosas están en el libro. Pero ¿cómo lleva la una a la otra?",
+								"misconception": "both_true"
+							}
+						}
+					},
+					"late.acts": {
+						"accept": [
+							"care"
+						],
+						"why": {
+							"en": "Somebody must read the note every night. A fixed charging cradle would not need that.",
+							"es": "Alguien tiene que leer la nota cada noche. Una base de carga fija no lo necesitaría."
+						},
+						"errors": {
+							"cause": {
+								"en": "After two weeks nobody sees the note any more.",
+								"es": "A las dos semanas ya nadie ve la nota.",
+								"misconception": "care_is_remedy"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "count",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Every failure is a single case.",
+							"es": "Cada avería es un caso suelto."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Counts the repeats and finds the usual interval.",
+							"es": "Cuenta las repeticiones y halla el intervalo habitual."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.times",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.usual",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also knows what they cost and how long to watch.",
+							"es": "También sabe cuánto cuestan y cuánto hay que observar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.times",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.usual",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.once",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.year",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.quiet",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.nist",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "chain",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "What sounds right passes as a cause.",
+							"es": "Lo que suena bien pasa por causa."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the guess, the jump, the person and the cause nobody can change.",
+							"es": "Encuentra la suposición, el salto, la persona y la causa que nadie puede cambiar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.pump.base",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.saw.base",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.oven.base",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.saw.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.truck.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.paint.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rain.flaw",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all nine steps correctly.",
+							"es": "Valora bien los nueve pasos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "causes",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "All ideas stay on the fishbone.",
+							"es": "Todas las ideas se quedan en la espina."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Strikes out what a fact contradicts, and leaves open what nobody has checked.",
+							"es": "Descarta lo que un hecho contradice y deja abierto lo que nadie ha comprobado."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.grease.bone",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.motor.bone",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.grease.state",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.motor.state",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.chips.state",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.feet.state",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.grease.fact",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.motor.fact",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also finds that two causes work together, and the fact behind every idea.",
+							"es": "También ve que dos causas actúan juntas y qué hecho hay detrás de cada idea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "remedy",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The part is changed, the cause stays.",
+							"es": "Se cambia la pieza y la causa se queda."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The cause and what let it arise are gone, within the budget.",
+							"es": "Desaparecen la causa y lo que la dejó surgir, dentro del presupuesto."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.chips",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.stay",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The washer also runs today, the next repeat is noticed, and each step has a sign that it works.",
+							"es": "Además, la lavadora funciona hoy, la próxima repetición se notará y cada paso tiene una señal de que funciona."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.chips",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.stay",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.run",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.notice",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.see",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "check",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A quiet time is taken as proof.",
+							"es": "Un tiempo sin fallos se toma como prueba."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Waits for three usual intervals, in running days.",
+							"es": "Espera tres intervalos habituales, en días de marcha."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also looks for an early sign instead of only waiting.",
+							"es": "Además busca una señal temprana en vez de solo esperar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "chain",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.shower.flaw",
+								"eq": true
+							},
+							{
+								"metric": "ok.keys.flaw",
+								"eq": true
+							},
+							{
+								"metric": "ok.hall.flaw",
+								"eq": true
+							},
+							{
+								"metric": "ok.hose.flaw",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "remedy",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.lift.acts",
+								"eq": true
+							},
+							{
+								"metric": "ok.keys.acts",
+								"eq": true
+							},
+							{
+								"metric": "ok.hose.acts",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "check",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.lift.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.keys.wait",
+								"eq": true
+							},
+							{
+								"metric": "ok.fuse.wait",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "repair_is_remedy",
+			"title": {
+				"en": "New part in, problem solved",
+				"es": "Pieza nueva, problema resuelto"
+			},
+			"explain": {
+				"en": "The repair makes the machine run. What broke the old part will break the new one too.",
+				"es": "La reparación hace que la máquina funcione. Lo que rompió la pieza vieja romperá también la nueva."
+			},
+			"exposed_by": [
+				"s1",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.repair_is_remedy",
+						"eq": true
+					},
+					{
+						"metric": "pick.basket.do",
+						"eq": "none"
+					},
+					{
+						"metric": "pick.full.do",
+						"eq": "none"
+					},
+					{
+						"metric": "pick.full.do",
+						"eq": "once"
+					}
+				]
+			}
+		},
+		{
+			"id": "sounds_right",
+			"title": {
+				"en": "It sounds right, so it is right",
+				"es": "Suena bien, así que es verdad"
+			},
+			"explain": {
+				"en": "A chain of guesses leads to a wrong end with great certainty. Look or measure at every step.",
+				"es": "Una cadena de suposiciones lleva con mucha seguridad a un final equivocado. Mira o mide en cada paso."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.sounds_right",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "both_true",
+			"title": {
+				"en": "Both are true, so one led to the other",
+				"es": "Las dos cosas son verdad, así que una llevó a la otra"
+			},
+			"explain": {
+				"en": "Read it backwards with “therefore”. If you stumble, a step is missing.",
+				"es": "Léelo al revés con «por lo tanto». Si te atascas, falta un paso."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.both_true",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "person_is_root",
+			"title": {
+				"en": "Somebody made a mistake, that is the cause",
+				"es": "Alguien se equivocó: esa es la causa"
+			},
+			"explain": {
+				"en": "People will always make mistakes. Ask what made this one easy.",
+				"es": "La gente siempre se equivocará. Pregunta qué hizo fácil este error."
+			},
+			"exposed_by": [
+				"s2",
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.person_is_root",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "further_is_better",
+			"title": {
+				"en": "The further back, the better the cause",
+				"es": "Cuanto más atrás, mejor es la causa"
+			},
+			"explain": {
+				"en": "Far enough back stands the weather. Stop where you can change something.",
+				"es": "Muy atrás está el tiempo que hace. Para donde puedas cambiar algo."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.further_is_better",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "keep_all",
+			"title": {
+				"en": "Everything on the fishbone is a cause",
+				"es": "Todo lo que está en la espina es una causa"
+			},
+			"explain": {
+				"en": "A fishbone collects ideas. The work begins when you strike out.",
+				"es": "Una espina de pescado reúne ideas. El trabajo empieza al descartar."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.keep_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "unknown_is_out",
+			"title": {
+				"en": "Not proven, so out",
+				"es": "No está demostrado, así que fuera"
+			},
+			"explain": {
+				"en": "Not checked is neither yes nor no. Say who will look, and when.",
+				"es": "Sin comprobar no es ni sí ni no. Di quién lo mirará y cuándo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.unknown_is_out",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "one_cause",
+			"title": {
+				"en": "There is one root cause, and we have it",
+				"es": "Hay una causa raíz, y ya la tenemos"
+			},
+			"explain": {
+				"en": "Often several work together. Go on looking after the first find.",
+				"es": "A menudo actúan varias juntas. Sigue buscando después del primer hallazgo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.one_cause",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "care_is_remedy",
+			"title": {
+				"en": "We will all take more care",
+				"es": "Tendremos todos más cuidado"
+			},
+			"explain": {
+				"en": "Attention fades after a few weeks. Change something that works without it.",
+				"es": "La atención se pierde en unas semanas. Cambia algo que funcione sin ella."
+			},
+			"exposed_by": [
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.care_is_remedy",
+						"eq": true
+					},
+					{
+						"metric": "pick.bearing.do",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.seal.do",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.basket.do",
+						"eq": "talk"
+					},
+					{
+						"metric": "pick.full.do",
+						"eq": "talk"
+					}
+				]
+			}
+		},
+		{
+			"id": "quiet_is_solved",
+			"title": {
+				"en": "It has been quiet for a while, so it is solved",
+				"es": "Lleva un tiempo tranquilo, así que está resuelto"
+			},
+			"explain": {
+				"en": "Compare the quiet time with the usual interval, in running days. Three intervals are a good measure.",
+				"es": "Compara el tiempo sin fallos con el intervalo habitual, en días de marcha. Tres intervalos son una buena medida."
+			},
+			"exposed_by": [
+				"s1",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.quiet_is_solved",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "close"
+					},
+					{
+						"metric": "choice",
+						"eq": "copy"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: each person writes down one thing at work or at home that keeps breaking, and what was done about it each time.",
+					"es": "Para empezar: cada persona escribe algo que se rompe una y otra vez en el trabajo o en casa, y qué se hizo cada vez."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Mark the six failures on a line from 0 to 180 and look at the gaps.",
+					"es": "Caso 1 por separado. Marcad las seis averías en una línea de 0 a 180 y mirad los intervalos."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. One reads the step, the other reads it backwards with “therefore”.",
+					"es": "Caso 2 en parejas. Una persona lee el paso y la otra lo lee al revés con «por lo tanto»."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in groups. An idea may only be struck out aloud, with the letter of the fact.",
+					"es": "Caso 3 en grupos. Una idea solo se descarta en voz alta, con la letra del hecho."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then compare two plans that both fit: which would still work in a year?",
+					"es": "Caso 4 por separado. Después comparad dos planes que valgan: ¿cuál seguiría funcionando dentro de un año?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your answer to the plant manager in two sentences.",
+					"es": "Caso 5: decid vuestra respuesta a la jefa de planta en dos frases."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: go back to your own example and ask the first “why” that you can check tomorrow.",
+					"es": "Cierre: volved a vuestro ejemplo y haced el primer «¿por qué?» que podáis comprobar mañana."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Two teams investigate the same failure and end at different causes. Is one of them wrong?",
+				"es": "Dos equipos investigan la misma avería y llegan a causas distintas. ¿Se equivoca uno de ellos?"
+			},
+			{
+				"en": "The operator took the basket out so that the washer would keep running. How do you ask about it so that you hear the truth?",
+				"es": "Quien opera la lavadora quitó el cesto para que no se parara. ¿Cómo lo preguntas para que te digan la verdad?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Maintenance and reliability; problem solving; quality management",
+				"es": "Mantenimiento y fiabilidad; resolución de problemas; gestión de la calidad"
+			}
+		],
+		"reading": [
+			{
+				"cite": "University of Arizona, Office of Research & Partnerships, '5 Whys: Root Cause Analysis Guide', Q-QA-WI-003 v1, 1 April 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Tennessee, Young, T. M. and Lebow, P. K., 'SPC Handbook for the Treated Wood Industries', chapter 'Root-Cause Analyses for Reducing Variation', 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of South Carolina, Organizational Excellence, 'Root Cause Analysis', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIST/SEMATECH, 'e-Handbook of Statistical Methods', section 8.4.5.1, no edition stated",
+				"status": "confirmed"
+			},
+			{
+				"cite": "US Department of Veterans Affairs, National Center for Patient Safety, 'Guide to Performing a Root Cause Analysis', 2020",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Centers for Medicare & Medicaid Services, 'Five Whys Tool for Root Cause Analysis', no date printed",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Investigating accidents and incidents', HSG245, 2004",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Card, A. J., 'The problem with \"5 whys\"', BMJ Quality & Safety 26:671-677, 2017 (only the summary by the US agency AHRQ was read)",
+				"status": "confirmed"
+			}
+		]
+	}
+}
