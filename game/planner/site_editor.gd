@@ -2268,8 +2268,9 @@ func draw_grid() -> void:
 			if at==site.dispatch: tile.tooltip_text+=" · "+L.t("Exit")
 			tile.accessibility_name=tile.tooltip_text
 			# Only the letters of areas and supplies are read on the plan; everything else is drawn.
-			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]:
-				tile.add_theme_color_override(state,UiTheme.INK if tile.text in ["S","H","A","U"] and stands.is_empty() else Color.TRANSPARENT)
+			var ink: Color=UiTheme.INK if tile.text in ["S","H","A","U"] and stands.is_empty() else Color.TRANSPARENT
+			if tile.has_theme_color_override("font_color") and tile.get_theme_color("font_color")==ink: continue
+			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]: tile.add_theme_color_override(state,ink)
 	grid.show_plan(draft,marked,structure)
 	grid.marked=Vector2i(-1,-1)
 	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
