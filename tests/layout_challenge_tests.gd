@@ -4,7 +4,7 @@ const Challenges=preload("res://game/sim/layout_challenges.gd")
 const LayoutTest=preload("res://game/sim/layout_test.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Start=preload("res://game/planner/layout_start_dialog.gd")
-const Panel=preload("res://game/planner/layout_test_panel.gd")
+const TestPanel=preload("res://game/planner/layout_test_panel.gd")
 const PATH="user://layout_records_test.cfg"
 ## Answers found by trying random layouts, each with other machines.
 const SOLVED={
@@ -82,7 +82,7 @@ func records() -> void:
 
 func start_window() -> void:
 	DirAccess.remove_absolute(Challenges.PATH)
-	Panel.last={}
+	TestPanel.last={}
 	root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
