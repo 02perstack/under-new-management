@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from harness import integrate, release
+from harness import integrate, release, sbom
 
 
 def sh(repo, *args):
@@ -183,6 +183,10 @@ class ReleaseExecuteTests(unittest.TestCase):
         sh(self.repo, 'init', '-b', 'main')
         sh(self.repo, 'config', 'core.autocrlf', 'false')
         for name in release.NOTICES: put(self.repo, name, name + ' build1-dev\n')
+        for font in sbom.FONTS:
+            for file in font[3]: put(self.repo, 'Art/Fonts/' + file, file)
+        put(self.repo, 'THIRD_PARTY_NOTICES.md', ' '.join(f'`Art/Fonts/{file}`' for font in sbom.FONTS for file in font[3]))
+        put(self.repo, 'harness/requirements-tools.txt', 'pillow==1.0\n')
         put(self.repo, 'project.godot', 'config/version="build1-dev"\n')
         put(self.repo, '.gitignore', '/harness/runtime/\n/harness/evidence/\n')
         sh(self.repo, 'add', '-A'); sh(self.repo, 'commit', '-m', 'base'); sh(self.repo, '-c', 'tag.gpgSign=false', '-c', 'tag.forceSignAnnotated=false', 'tag', 'candidate')
@@ -210,7 +214,12 @@ class ReleaseExecuteTests(unittest.TestCase):
         for kind, prefix in (('Source', 'UnderNewManagement-Build1/'), ('Windows', ''), ('Web', '')):
             listed = manifest['packages'][self.plan.zips[kind].name]['files']
             self.assertEqual([n for n in release.NOTICES if prefix + n not in listed], [], kind)
-        self.assertEqual(release.verify_checksums(self.plan.sums), 5)
+        self.assertEqual(release.verify_checksums(self.plan.sums), 6)
+        parts = json.loads(self.plan.sbom.read_text(encoding='utf-8'))
+        for kind in ('Source', 'Windows', 'Web'):
+            name = self.plan.zips[kind].name
+            listed = next(p for p in parts['packages'] if p['name'] == name)
+            self.assertEqual(listed['checksums'][0]['checksumValue'], manifest['packages'][name]['sha256'])
 
     def test_document_naming_another_version_fails(self):
         put(self.repo, 'docs/SUPPORT_GUIDE.md', 'Support for build11-dev\n')

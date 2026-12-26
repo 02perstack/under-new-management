@@ -35,6 +35,14 @@ Copy the whole folder to your web server and keep the files together. Requiremen
 
 **One address per client organisation.** A browser keeps a site's saves, settings and learner record under that site's origin (scheme, host and port). Give each client organisation its own origin, for example `https://acme.training.example/` and `https://globex.training.example/`, so their browser data never mixes on a shared computer. Two folders under one host name (`/acme/` and `/globex/`) share one origin and therefore one browser storage.
 
+**Your name and logo on every copy.** Make a brand pack in the game (**Create → Brand pack**), save it as `brand.json`, and rename it after the organisation. Then make one folder per organisation:
+
+```powershell
+python -m harness.provider_web --web ../unm-web --out ../sites acme.json globex.json
+```
+
+`../sites/acme` and `../sites/globex` are complete copies; learners see the name and logo at once. The pack is part of the page, so anyone who can open the page can read it. An existing folder is never overwritten: after a game update, make new copies and keep the addresses the same, so browser saves stay.
+
 Browser storage is not a backup: privacy settings or "clear site data" remove it. That is why the class save host exists.
 
 ## 2. Run the class market

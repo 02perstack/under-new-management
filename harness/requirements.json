@@ -31197,6 +31197,45 @@
     "next_action": "None."
   },
   {
+    "id": "ACC-5861",
+    "description": "Every release comes with a parts list (SPDX) of its third-party material, bound to the packages by their hashes, and known security warnings are checked before a release.",
+    "acceptance": "The list names every bundled font with its real hash, every part Godot names in its copyright file, and the tools that are not shipped; the packages carry the same hashes as in the manifest; unknown versions say NOASSERTION.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/sbom.py",
+      "harness/release.py",
+      "docs/MAINTENANCE.md"
+    ],
+    "tests": [
+      "harness/tests/test_sbom.py",
+      "harness/tests/test_integrator_scripts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Repeat the check of known security warnings before the first release."
+  },
+  {
+    "id": "ACC-5862",
+    "description": "A provider makes one browser edition per client organisation with one command; learners see that name and logo without any step of their own.",
+    "acceptance": "Each organisation gets a full copy whose page differs only in the brand; a folder is never overwritten; a wrong file is refused before copying; the game shows the page's brand, prefers one installed by hand and ignores a damaged one.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/provider_web.py",
+      "game/ui/brand_pack.gd",
+      "game/web/page.html",
+      "docs/SELF_HOSTING.md"
+    ],
+    "tests": [
+      "harness/tests/test_provider_web.py",
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A training provider should try it on a real web server."
+  },
+  {
     "id": "ACC-5860",
     "description": "Whole hours are shown without empty minutes, and the Casual order window names its challenge.",
     "acceptance": "45, 60, 65 and 120 minutes read 45m, 1h, 1h 5m and 2h; the window title names First Workshop and Lean Start, also in Spanish.",
