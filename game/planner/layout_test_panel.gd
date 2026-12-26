@@ -2,10 +2,12 @@ extends ScrollContainer
 ## "Test this layout" in the site designer: plays the simulated shift on the plan, then shows this version against the
 ## last one, in the place of the tools. The strip under the plan replays it and chooses what the floor shows.
 const LayoutTest=preload("res://game/sim/layout_test.gd")
+const Challenges=preload("res://game/sim/layout_challenges.gd")
 const Sound=preload("res://game/audio/workshop_audio.gd")
 const Nodes=preload("res://game/ui/nodes.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
+const RECORD_NAMES={"minutes":"time","steps":"steps","cost":"cost"}
 const LAYERS=[["walking","Walking"],["machines","Machines"],["","Nothing"]]
 
 ## The version tested last. It outlives the page, so a plan that was tried on the floor can still be compared.
@@ -118,6 +120,7 @@ func show_result() -> void:
 		change.text=("+" if row.change>0 else "−")+worded(row.key,absi(row.change),true)+" · "+L.t("better" if row.better>0 else "worse")
 		change.add_theme_color_override("font_color",UiTheme.TEAL_DARK if row.better>0 else UiTheme.TANGERINE_DARK)
 		line.add_child(change)
+	show_challenge()
 	body.add_child(HSeparator.new())
 	var finding=Label.new()
 	finding.name="Finding"
@@ -144,6 +147,28 @@ func show_result() -> void:
 			editor.test_button.grab_focus())
 	show_layer(result.finding.layer)
 	if is_inside_tree(): on.grab_focus()
+
+## In a challenge: whether the goal is reached, and which of the player's own records this version broke.
+func show_challenge() -> void:
+	var draft: Dictionary=JSON.parse_string(result.plan)
+	var challenge: Dictionary=Challenges.of(draft)
+	if challenge.is_empty(): return
+	var words=Label.new()
+	words.name="Challenge"
+	words.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(words)
+	var broken: String=Challenges.broken_rule(challenge,draft)
+	if not broken.is_empty():
+		words.text=broken
+		return
+	if not Challenges.reached(challenge,result):
+		words.text=L.f("%s: not reached yet. %s",[L.t(challenge.name),Challenges.task(challenge)])
+		return
+	var first: bool=Challenges.best(challenge.id).is_empty()
+	var records: Array=Challenges.record(challenge.id,result)
+	words.text=L.f("%s: done.",[L.t(challenge.name)])
+	if first: words.text+=" "+L.t("Now beat your own time, steps or cost.")
+	elif not records.is_empty(): words.text+=" "+L.f("New record: %s.",[", ".join(records.map(func(key): return L.t(RECORD_NAMES[key])))])
 
 func worded(key: String, amount: int, change: bool=false) -> String:
 	match key:
