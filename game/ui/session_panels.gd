@@ -1,6 +1,6 @@
 extends Node
 
-const LayoutTest=preload("res://game/sim/layout_test.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
 const L=preload("res://game/ui/localization.gd")
 const Farewell=preload("res://game/ui/farewell.gd")

@@ -1,10 +1,10 @@
 extends SceneTree
 ## ACC-5854 ACC-5855: design challenges in the site designer, their rules, the player's own records, and the floors to start from.
 const Challenges=preload("res://game/sim/layout_challenges.gd")
-const LayoutTest=preload("res://game/sim/layout_test.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 const Start=preload("res://game/planner/layout_start_dialog.gd")
-const TestPanel=preload("res://game/planner/layout_test_panel.gd")
+const TestPanel=preload("res://game/planner/layout_trial_panel.gd")
 const PATH="user://layout_records_test.cfg"
 ## Answers found by trying random layouts, each with other machines.
 const SOLVED={
@@ -86,7 +86,6 @@ func start_window() -> void:
 	root.size=Vector2i(1440,900)
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
-	game.audio.set_muted(true)
 	await settle()
 	game.open_site_setup()
 	await settle()

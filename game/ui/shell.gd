@@ -1,5 +1,5 @@
 extends Control
-const LayoutTest=preload("res://game/sim/layout_test.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
 const CompanyFields=preload("res://game/ui/company_fields.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")

@@ -1,8 +1,8 @@
 extends "res://tests/test_case.gd"
 
 ## ACC-5849 to ACC-5851: a drawn plan is tested on a copy, compared with the last version, kept, and found again after a try.
-const LayoutTest=preload("res://game/sim/layout_test.gd")
-const Panel_=preload("res://game/planner/layout_test_panel.gd")
+const LayoutTest=preload("res://game/sim/layout_trial.gd")
+const Panel_=preload("res://game/planner/layout_trial_panel.gd")
 const Scenario=preload("res://game/sim/scenario_io.gd")
 
 func start_plan() -> Dictionary: return JSON.parse_string(Scenario.template())
