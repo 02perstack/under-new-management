@@ -414,9 +414,14 @@ func pick_next(cell: Vector2i) -> bool:
 			main.refresh()
 		"worker": main.select_worker(int(chosen.index))
 		"item": main.placement_tool.select_site_item(int(chosen.index))
-	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chosen.label]))
+	main.set_status(L.f("%d of %d here: %s. Click again or press C for the next, Shift for the previous.",[pick_index+1,objects.size(),chip_name(chosen)]))
 	main.queue_redraw()
 	return true
+
+
+## A machine without its own name is labelled by its process; a person keeps their name.
+static func chip_name(chosen: Dictionary) -> String:
+	return str(chosen.label) if chosen.kind=="worker" else L.t(str(chosen.label))
 
 
 ## #228: what the badge over a stacked tile says: which object of how many is selected. {} when the
@@ -432,7 +437,7 @@ func stack_chip() -> Dictionary:
 		"worker": current=main.selected_worker
 		"item": current=main.selected_item
 	if current!=int(chosen.index): return {}
-	var words: String=L.f("%d / %d · %s",[pick_index+1,objects.size(),chosen.label])
+	var words: String=L.f("%d / %d · %s",[pick_index+1,objects.size(),chip_name(chosen)])
 	return {"cell":pick_cell,"nth":pick_index,"count":objects.size(),"text":words}
 
 

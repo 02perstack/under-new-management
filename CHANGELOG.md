@@ -6,6 +6,8 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- More of the Spanish game is in Spanish: machine, material, area and operation names inside longer lines, in the work orders, the site designer, the traffic study and the warehouse.
+- Every panel on the floor has its close button at the top right, Back at the bottom left, and a report's main button at the bottom right.
 - Test a layout in the site designer: watch a fast shift on your own floor, then see what got better or worse than your last version, and keep it or go back. Your plan is kept, and after a try the menu brings you back to it.
 - Machines come from a row of pictures in the site designer: drag one in, and the plan shows where it fits. R turns, C copies and Delete removes. Mistakes, such as a machine nobody can work, are marked on the plan with a button that fixes them.
 - A new plan in the site designer can start from a small workshop, a full one, an empty hall or one of three challenges. The designer keeps your best time, steps and cost for each challenge (draft).
@@ -18,6 +20,8 @@ What will be in the next version. From here on, entries are grouped by version; 
 - On a touch screen, one finger selects and drags the floor, and two fingers move and zoom it. No real touch screen has been tried yet.
 - The simple guided mode shows only the machines in the Build bar that your open orders need. The catalogue still has everything.
 - Two new role days: a safety adviser who may order nothing, and a safety consultant who comes for one day. Nobody who does the job has checked them.
+- Whole hours read "1h" instead of "1h 0m", and the Casual order window names the challenge you are playing.
+- Training providers can make one browser edition per client organisation, each with its own name and logo, with one command.
 - In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The chapter opens once two people can wire. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.
 - Lean Start has an offer that pays best and takes nearly all your cash. Each offer says what it does to the cash and when the customer pays.
 - The seeded and daily challenges and each Industry Circuit district have their own floor colour. Layouts and rankings are unchanged.
@@ -72,6 +76,11 @@ What will be in the next version. From here on, entries are grouped by version; 
 - Restore display defaults resets every option on its page and says so. A pause always opens on Resume.
 - Build puts an open page away first. Tooltips in the build catalogue can be read again.
 - Find an action also finds the pages in the Menu, and shows you the button it found.
+- Seven new lessons on daily management, all not reviewed: daily meetings that pass problems on, a board that helps the team, handing over a shift, calling for help, a board that shows where every job is, agendas and actions that get done, and short huddles about one problem.
+- Six more lessons, all not reviewed: comparing costs with a standard, planning maintenance work before it gets a date, rosters with overtime, finding the root cause of a failure that keeps coming back, a skills matrix that shows where only one person can do a job, and what to do with faulty goods so that the fault does not come back.
+- In a small window a long question or a long answer in a lesson wraps, so no part of the page is cut off.
+- Tables in lessons use the free width of the page, stay inside a small window, and show whole numbers without ".0".
+- In Spanish, a length of time beside an arrival time of the same number is no longer shown as a clock time.
 - The Learn page has a card for every kind of lesson, with how many you have done and about how long one takes. The safety walk is one of them. A new starter begins with four safety lessons.
 - A lesson covers your factory with a calm page. Escape goes up one page, and in the middle of a dilemma or a role day it asks first.
 - A check in a method module shows its result first: one word, one sentence and the way on. Each row of a table says whether it is right, and a right answer now says why too.

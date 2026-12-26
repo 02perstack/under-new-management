@@ -31677,5 +31677,328 @@
     ],
     "dependencies": [],
     "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5864",
+    "description": "Every floor panel has the same frame whatever its material: close at the top right corner, Back at the bottom left, and the report's main action at the bottom right.",
+    "acceptance": "Eight panels at three window sizes: the close button is fully on the screen at the corner and a click closes the panel; Back is at the bottom left; the report's main action stands on the line of Back at the right; closing forgets the pages behind it.",
+    "release": "v1",
+    "owner": "UI and accessibility",
+    "status": "implemented",
+    "sources": [
+      "game/ui/session_panels.gd"
+    ],
+    "tests": [
+      "tests/panel_frame_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Separate windows (dialogs) keep the frame of the operating system."
+  },
+  {
+    "id": "ACC-5865",
+    "description": "Names of zones, walls, areas, machines, materials and operations are Spanish inside the longer lines of the Spanish game, and a person keeps the name they have.",
+    "acceptance": "Each of these names has Spanish of its own, the badge on a stacked tile names the machine in Spanish, and a tile of the traffic study is described without English words.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/localization_coverage_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A native reader still has to check the Spanish."
+  },
+  {
+    "id": "ACC-5861",
+    "description": "Every release comes with a parts list (SPDX) of its third-party material, bound to the packages by their hashes, and known security warnings are checked before a release.",
+    "acceptance": "The list names every bundled font with its real hash, every part Godot names in its copyright file, and the tools that are not shipped; the packages carry the same hashes as in the manifest; unknown versions say NOASSERTION.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/sbom.py",
+      "harness/release.py",
+      "docs/MAINTENANCE.md"
+    ],
+    "tests": [
+      "harness/tests/test_sbom.py",
+      "harness/tests/test_integrator_scripts.py"
+    ],
+    "dependencies": [],
+    "next_action": "Repeat the check of known security warnings before the first release."
+  },
+  {
+    "id": "ACC-5862",
+    "description": "A provider makes one browser edition per client organisation with one command; learners see that name and logo without any step of their own.",
+    "acceptance": "Each organisation gets a full copy whose page differs only in the brand; a folder is never overwritten; a wrong file is refused before copying; the game shows the page's brand, prefers one installed by hand and ignores a damaged one.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/provider_web.py",
+      "game/ui/brand_pack.gd",
+      "game/web/page.html",
+      "docs/SELF_HOSTING.md"
+    ],
+    "tests": [
+      "harness/tests/test_provider_web.py",
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A training provider should try it on a real web server."
+  },
+  {
+    "id": "ACC-5860",
+    "description": "Whole hours are shown without empty minutes, and the Casual order window names its challenge.",
+    "acceptance": "45, 60, 65 and 120 minutes read 45m, 1h, 1h 5m and 2h; the window title names First Workshop and Lean Start, also in Spanish.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/localization.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/display_units_tests.gd",
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5856",
+    "description": "Lesson OP3 teaches shift handover: what gets lost, which handovers are risky, what a log line needs and how to check that it was understood.",
+    "acceptance": "The published shares left after five handovers are reproduced; exactly the plans that fit the sheet's 15 minutes and see both dangers pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op3-shift-handover.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5857",
+    "description": "Lesson OP4 teaches calling for help: when the line stops, how long people wait, how to read a week of calls and who is called when.",
+    "acceptance": "The published waits of 1, 4, 9 and 19 and the example of 1333 are reproduced; every time, wait and ladder limit follows from the sheet; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op4-andon-escalation.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5858",
+    "description": "Lesson OP1 teaches daily meetings that pass problems on: how long a problem travels, what goes up, how to read the record and how to run ten minutes in which the team speaks.",
+    "acceptance": "The published shares of the Veterans Affairs pilot are reproduced; every time and cost follows from the sheet; exactly the agendas that fit ten minutes and let the team speak pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op1-daily-meetings.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5859",
+    "description": "Lesson OP2 teaches a daily board for safety, quality, delivery, cost and people: which figures belong there, how to tell the usual up and down from a change, and how to build a board that leads to action.",
+    "acceptance": "Every figure follows from the sheet; the published signals (outside three steps, eight days on one side) are applied to each row; exactly the boards that fit eight minutes, are fresh and are written by the team pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op2-daily-board.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5866",
+    "description": "Lesson OP5 teaches a board that shows where every job is: what an old board costs, what belongs on a card, how to find stuck and half-finished jobs, and how to design a board that stays right.",
+    "acceptance": "Every figure follows from the sheet and the published example is reproduced; each card is read by the rules on the page; exactly the boards that fit, need no colour, can be read from afar and stay fresh pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op5-job-status-boards.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5867",
+    "description": "Lesson OP6 teaches agendas and action lists: what needs a meeting, what makes an action usable, how much is closed on time, and what to do with an action that is moved again and again.",
+    "acceptance": "The published figures are reproduced; the shares and ages are worked out again from the list on the page; exactly the six agendas that fit the time and put the urgent points first pass; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op6-agendas-and-actions.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5868",
+    "description": "Lesson OP7 teaches a short huddle about one problem: say it as a gap from normal, hold back what may be faulty, choose between a fix, a huddle and a longer method, give out three jobs and check whether the change was the reason.",
+    "acceptance": "The gap and the held goods are worked out again from the checks on the page; exactly the plans with one able person for each job pass; danger and problems that keep coming back need the longer method; every listed mistake is named.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/op7-problem-huddles.json"
+    ],
+    "tests": [
+      "tests/daily_management_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A subject teacher, a safety expert and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5869",
+    "description": "MA15 Root cause analysis is a draft method module: count a failure that repeats, test each why against evidence, strike out causes on a fishbone, choose remedies for the cause and for what let it arise, and wait long enough.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma15-root-cause-analysis.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance or quality teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5870",
+    "description": "PE6 Skills matrix is a draft method module: levels from what somebody has shown, tasks that hang on one person, how often nobody is there, a training plan with limited hours, and what may hang on the wall.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own matrix; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe6-skills-matrix.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A teacher of people management, a data protection expert and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5871",
+    "description": "QU13 Non-conformance and corrective action is a draft method module: the cost of each way to deal with faulty goods, who has to agree, what kind of action was taken, a plan that protects the customer today and removes the cause, and when a case may be closed.",
+    "acceptance": "Every cost, every decision to close and every right plan is worked out again in the test from the lesson's own figures; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/qu13-nonconformance-and-capa.json"
+    ],
+    "tests": [
+      "tests/problem_and_skill_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer, a safety professional and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5872",
+    "description": "FI2 Standard costing and variances is a draft method module: a fair standard, the budget for what was really made, price and quantity for material and labour, where a variance arose, which ones to chase, and no stock built for the report.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi2-standard-costing-and-variances.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An accounting teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5873",
+    "description": "MA18 Work planning and scheduling is a draft method module: wrench time and backlog, what a job needs before it gets a date, learning from actual hours, a week with room for urgent work, and why full schedule compliance can mislead.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma18-work-planning-and-scheduling.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance planner and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5874",
+    "description": "PE10 Rosters and overtime is a draft method module: people needed for a post around the clock, overtime against one more person, judging shift patterns, a week's roster under several rules, and overtime that has become normal.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe10-rosters-and-overtime.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A specialist in occupational health, one in employment law and a native Spanish reader must check the lesson."
   }
 ]

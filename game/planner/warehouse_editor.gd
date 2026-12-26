@@ -138,7 +138,7 @@ func setup(host, source: Dictionary, model, button: Control) -> void:
 	origins.columns=2
 	body.add_child(origins)
 	for material in Scenario.Model.MATERIALS.size():
-		add_caption(origins,"%s · %d opening units" % [Scenario.Model.MATERIALS[material],draft.stock[material]])
+		add_caption(origins,L.f("%s · %d opening units",[L.t(Scenario.Model.MATERIALS[material]),draft.stock[material]]))
 		var pick=OptionButton.new()
 		pick.name="Stock%d" % material
 		pick.size_flags_horizontal=Control.SIZE_EXPAND_FILL

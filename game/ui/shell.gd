@@ -557,7 +557,7 @@ func open_learning(show: Callable, door: String="Learn") -> void:
 		session_open=in_session
 		open_door(door)
 		return menu_box.get_child(0) as Control)
-	game.inspector_history.entries.back().caption="Back to "+door
+	game.inspector_history.entries.back().merge({"caption":"Back to "+door,"home":true},true)
 	show.call(game)
 
 func open_casual_start() -> void:

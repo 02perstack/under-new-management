@@ -42,5 +42,17 @@ func run() -> void:
 	game.shell.open_title()
 	await process_frame
 	check(Brand.current().is_empty() and strips(game).all(func(strip): return not strip.visible),"removing it restores the default")
+
+	# #152: the provider's own page brings its pack along; a bad one shows nothing, and one installed by hand comes first.
+	Brand.served=Brand.build("Page Training Co",png(100,40))
+	call_group(Brand.GROUP,"show_brand")
+	var page_strip: Array=strips(game).filter(func(strip): return strip.is_visible_in_tree())
+	check(page_strip.size()==1 and page_strip[0].caption.text=="Page Training Co","the page's own brand shows without any step by the learner")
+	check(Brand.install(text,self).is_empty() and Brand.current().name=="Example Training Co","a pack installed by hand comes first")
+	Brand.remove(self)
+	check(Brand.current().name=="Page Training Co","removing it returns to the page's brand")
+	Brand.served="{}"
+	check(Brand.current().is_empty(),"a damaged pack in the page shows the default")
+	Brand.served=""
 	if failures.is_empty(): print("PASS: a provider's name and logo appear on the title and the default returns without them.")
 	quit(0 if failures.is_empty() else 1)

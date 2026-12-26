@@ -511,7 +511,7 @@ func refresh_pickups() -> void:
 	for minute in cancelled_pickups:
 		var exists: bool=minute in scheduled
 		if not exists: conflicts+=1
-		cancelled_list.add_item(L.f("Minute %d · %s",[minute,"cancelled" if exists else "outside current pickup schedule"]))
+		cancelled_list.add_item(L.f("Minute %d · %s",[minute,L.t("cancelled" if exists else "outside current pickup schedule")]))
 		cancelled_list.set_item_metadata(cancelled_list.item_count-1,minute)
 	remove_cancellation.disabled=true
 	pickup_status.text=L.f("%d of %d cancellations used.",[cancelled_pickups.size(),MAX_CANCELLATIONS])

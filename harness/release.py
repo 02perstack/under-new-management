@@ -12,6 +12,8 @@ import sys
 import tempfile
 import zipfile
 
+from . import sbom
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEMPLATES = Path(os.environ.get('GODOT_TEMPLATES', Path(os.environ.get('APPDATA', Path.home())) / 'Godot/export_templates'))
 TEMPLATE_VERSION = '4.7.2.stable'
@@ -171,6 +173,7 @@ class Plan:
         self.zips = {k: self.outputs / f'UnderNewManagement-{k}-Build{build}-Candidate.zip' for k in KINDS}
         self.sums = self.outputs / f'Build{build}-Candidate-SHA256SUMS.txt'
         self.manifest = self.outputs / f'Build{build}-Candidate-MANIFEST.json'
+        self.sbom = self.outputs / f'Build{build}-Candidate-SBOM.spdx.json'
 
     def profile_env(self):
         p = self.profile
@@ -195,7 +198,7 @@ class Plan:
                 str(self.zips['Source']), self.tag]
 
     def existing(self):
-        return [p for p in list(self.zips.values()) + [self.sums, self.manifest] if p.exists()]
+        return [p for p in list(self.zips.values()) + [self.sums, self.manifest, self.sbom] if p.exists()]
 
     def evidence_members(self):
         items = [self.verify_run] + ([self.rereview_run] if self.rereview_run else []) + [
@@ -220,6 +223,7 @@ class Plan:
         yield 'check that the Source, Windows and Web zips name one version (harness.package_versions)'
         yield f"zip evidence ({', '.join(q.name for q in self.evidence_members())}) -> {self.zips['Evidence']}"
         yield f'check notices, asset cover and private data in the Source, Windows and Web zips; write {self.manifest}'
+        yield f'write the parts list {self.sbom} (harness.sbom)'
         yield f'write + self-check {self.sums}'
 
 
@@ -330,7 +334,8 @@ def execute(p):
     if packaged != version: raise ValueError(f'Source package names version {packaged}, the checkout names {version}')
     zip_tree(p.evidence_members(), p.zips['Evidence'])
     write_manifest(p, commit, digest, version)
-    print('checksums verified:', write_checksums([*p.zips.values(), p.manifest], p.sums))
+    sbom.write(p.sbom, p.root, version, commit, {p.zips[k].name: sha256_file(p.zips[k]) for k in ('Source', 'Windows', 'Web')}, TEMPLATE_VERSION)
+    print('checksums verified:', write_checksums([*p.zips.values(), p.manifest, p.sbom], p.sums))
 
 
 def main(argv=None):

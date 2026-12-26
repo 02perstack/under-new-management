@@ -6,7 +6,7 @@ const LANGS=["en","es"]
 
 static func pick(value, lang: String="en") -> String:
 	if value is Dictionary: return str(value.get(lang,value.get("en","")))
-	return str(value)
+	return str(int(value)) if value is float and value==floorf(value) else str(value) # JSON reads 30 as 30.0
 
 ## True when a text has both languages (a plain string counts as English only).
 static func has_both(value) -> bool:

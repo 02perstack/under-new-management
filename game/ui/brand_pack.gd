@@ -14,6 +14,8 @@ const MAX_LOGO_BYTES=262144
 const MAX_FILE_BYTES=360448
 const MAX_SIDE=Vector2i(1024,512)
 const GROUP="brand_strip"
+## #152: the pack a provider built into the page (harness/provider_web.py). A pack installed by hand comes first.
+static var served: String=str(JavaScriptBridge.eval("window.unmBrand || ''",true)) if OS.has_feature("web") else ""
 
 static func parse(text: String) -> Dictionary:
 	if text.to_utf8_buffer().size()>MAX_FILE_BYTES: return {"error":"Brand pack is too large."}
@@ -46,11 +48,11 @@ static func build(name: String, logo: PackedByteArray) -> String:
 	return JSON.stringify({"format":FORMAT,"version":VERSION,"name":name.strip_edges(),"logo":Marshalls.raw_to_base64(logo)})
 
 static func current() -> Dictionary:
-	if not FileAccess.file_exists(PATH): return {}
-	var read: Dictionary=Exchange.read_text(PATH,MAX_FILE_BYTES)
-	if read.has("error"): return {}
-	var parsed: Dictionary=parse(read.text)
-	return {} if parsed.has("error") else parsed
+	for text in [Exchange.read_text(PATH,MAX_FILE_BYTES).get("text","") if FileAccess.file_exists(PATH) else "",served]:
+		if text.is_empty(): continue
+		var parsed: Dictionary=parse(text)
+		if not parsed.has("error"): return parsed
+	return {}
 
 static func install(text: String, tree: SceneTree) -> String:
 	var parsed: Dictionary=parse(text)

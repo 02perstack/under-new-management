@@ -34,13 +34,19 @@ func run() -> void:
 	L.feet=false
 	L.currency="$"
 	# #71: an hour or more reads in hours and minutes; clock minutes, ranges and sums keep their minutes.
-	for pair in [["Repair takes %dm.",125,"Repair takes 2h 5m."],["Due in %d min",90,"Due in 1h 30m"],["planned %d minutes",60,"planned 1h 0m"],["wait %dm",59,"wait 59m"],["Due at %dm.",120,"Due at 10:00."],["paid %dm after delivery",120,"paid 2h 0m after delivery"],["away %dm–200m",120,"away 10:00–11:20"],["minute %d",150,"10:30"],["the line stops from %dm to 200m",100,"the line stops from 100m to 200m"],["%dm to 540m",60,"60m to 540m"],["45 min + %d min",75,"45 min + 75 min"]]:
+	for pair in [["Repair takes %dm.",125,"Repair takes 2h 5m."],["Due in %d min",90,"Due in 1h 30m"],["planned %d minutes",60,"planned 1h"],["wait %dm",59,"wait 59m"],["Due at %dm.",120,"Due at 10:00."],["paid %dm after delivery",120,"paid 2h after delivery"],["away %dm–200m",120,"away 10:00–11:20"],["minute %d",150,"10:30"],["the line stops from %dm to 200m",100,"the line stops from 100m to 200m"],["%dm to 540m",60,"60m to 540m"],["45 min + %d min",75,"45 min + 75 min"]]:
 		check(L.f(pair[0],pair[1])==pair[2],"%s: %s" % [pair[0],L.f(pair[0],pair[1])])
+	# #1463: a whole hour has no empty minutes.
+	for pair in [[45,"45m"],[60,"1h"],[65,"1h 5m"],[120,"2h"]]: check(L.duration(pair[0])==pair[1],"%d minutes read %s" % [pair[0],L.duration(pair[0])])
 	check(L.dynamic("Repair started. The machine will return in 95m.")=="Repair started. The machine will return in 1h 35m.",L.dynamic("Repair started. The machine will return in 95m."))
 	check(L.f("%s: not started",["Job 3"])=="Order 03: not started",L.f("%s: not started",["Job 3"]))
 	L.select_locale("es")
 	check(L.dynamic("Repair started. The machine will return in 95m.").contains("1h 35m"),L.dynamic("Repair started. The machine will return in 95m."))
 	check(L.show("Job 3")=="Pedido 03",L.show("Job 3"))
+	check(L.duration(60)=="1h","Spanish reads %s" % L.duration(60))
+	# A length keeps its minutes when the moment beside it is the same number.
+	var timing: String=L.f("    Time profile used: %s (%s) · machine %dm · labour %dm · elapsed %dm · %s · ETA %dm",["x","y",20,20,20,"$30",20])
+	check(timing.contains("máquina 20 min · mano de obra 20 min · transcurrido 20 min") and timing.ends_with("08:20"),"Spanish lengths beside an arrival: "+timing)
 	L.select_locale("en")
 	game.reset_shift(false)
 	for minute in range(60): game.model.tick()

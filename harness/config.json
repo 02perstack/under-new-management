@@ -98,6 +98,7 @@
     "coop_session_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
+    "cost_and_roster_modules_tests.gd",
     "crane_bay_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
@@ -108,6 +109,7 @@
     "curriculum_catalogue_tests.gd",
     "custom_product_tests.gd",
     "customer_account_tests.gd",
+    "daily_management_modules_tests.gd",
     "data_modules_tests.gd",
     "debrief_board_tests.gd",
     "decision_moment_ui_tests.gd",
@@ -262,6 +264,7 @@
     "packaging_tests.gd",
     "panel_callbacks_tests.gd",
     "panel_figures_tests.gd",
+    "panel_frame_tests.gd",
     "panel_layout_tests.gd",
     "partial_blueprint_tests.gd",
     "partial_blueprint_ui_tests.gd",
@@ -291,6 +294,7 @@
     "polish_ui_tests.gd",
     "portable_save_tests.gd",
     "practice_journal_tests.gd",
+    "problem_and_skill_modules_tests.gd",
     "problem_report_tests.gd",
     "process_audit_tests.gd",
     "product_tests.gd",
@@ -2133,6 +2137,14 @@
       "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
       "count": 1
     },
+    "daily_management_modules_tests.gd": {
+      "pattern": "PASS: daily management modules \\d+ checks: ACC-5856 ACC-5857 ACC-5858 ACC-5859 ACC-5866 ACC-5867 ACC-5868",
+      "count": 1
+    },
+    "panel_frame_tests.gd": {
+      "pattern": "PASS: panel frame, \\d+ checks",
+      "count": 1
+    },
     "neighbours_tests.gd": {
       "pattern": "PASS: neighbours \\d+ checks",
       "count": 1
@@ -2167,6 +2179,14 @@
     },
     "layout_challenge_tests.gd": {
       "pattern": "PASS: ACC-5854 ACC-5855 layout challenges [0-9]+ checks",
+      "count": 1
+    },
+    "problem_and_skill_modules_tests.gd": {
+      "pattern": "PASS: problem and skill modules \\d+ checks: ACC-5869 ACC-5870 ACC-5871",
+      "count": 1
+    },
+    "cost_and_roster_modules_tests.gd": {
+      "pattern": "PASS: cost and roster modules \\d+ checks: ACC-5872 ACC-5873 ACC-5874",
       "count": 1
     }
   }

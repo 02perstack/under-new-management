@@ -361,7 +361,7 @@ func delegation(game) -> void:
 	model.s.delegation.roles.floor.erase("successor")
 	game.people_surface.show_delegation()
 	await settle()
-	check(await click_link(game,"Simulate Jules's absence (1h 0m)"),"the holder's absence is simulated by mouse")
+	check(await click_link(game,"Simulate Jules's absence (1h)"),"the holder's absence is simulated by mouse")
 	check(page(game).contains("acting now: Ren (backup for Jules)"),"the backup acts while the holder is away")
 	game.selected_station=1
 	game.people_surface.show_delegation()
@@ -602,7 +602,7 @@ func labour(game) -> void:
 	check(page(game).contains("IMPROVEMENT IDEAS") and page(game).contains("Recorded: ") and await click_link(game,"Ask %s for an idea" % asker),"#1290 the roster offers an idea from a recorded delay")
 	check(page(game).contains("%s proposes: Remove the cause of this delay" % asker) and page(game).contains("waiting for your answer"),"#1290 the proposal names the worker and its delay")
 	model.s.completed=maxi(int(model.s.completed),1) # a baseline needs something delivered
-	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 1h 0m protected"),"#1290 funding protects the time and starts the trial")
+	check(await click_link(game,"Fund %s's idea now" % asker) and page(game).contains("trial running, 1h protected"),"#1290 funding protects the time and starts the trial")
 	proved.append("ACC-283 standard and surge plans within qualified coverage; repeated overtime visible the next shift and the shift after starts tired")
 
 # ---------------------------------------------------------------- ACC-284 floor walk

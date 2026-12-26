@@ -29,14 +29,14 @@ func run() -> void:
 	check(page().contains("1000 kg written off as scrap"),"the amount is the recorded scrap")
 	for title in ["Send everything to landfill","Mixed recycling collection","Sort at source, then recycle","Reuse offcuts in house, recycle the rest"]:
 		check(page().contains(title),"trade-offs include: "+title)
-	check(page().contains("labour 10h 0m · to landfill 0 kg · carbon avoided 1500 kg CO2e"),"cost and environmental results are shown together")
+	check(page().contains("labour 10h · to landfill 0 kg · carbon avoided 1500 kg CO2e"),"cost and environmental results are shown together")
 	var cash: int=int(m.s.cash)
 	choose("Option:","Option: Send everything to landfill (change)")
 	press("Choose: Send everything to landfill")
 	check(Recovery.chosen(m)=="landfill" and page().contains("You gave up") and page().contains("1000 kg still goes to landfill"),"a poor choice shows what it gave up")
 	choose("Option:","Option: Reuse offcuts in house, recycle the rest (change)")
 	press("Choose: Reuse offcuts")
-	check(Recovery.chosen(m)=="reuse" and page().contains("It asks for 10h 0m of somebody's time"),"the best-looking choice shows its labour cost")
+	check(Recovery.chosen(m)=="reuse" and page().contains("It asks for 10h of somebody's time"),"the best-looking choice shows its labour cost")
 	check(int(m.s.cash)==cash,"no money moves")
 	check(Model.valid_systems(m.s),"the state the tab made is a valid save")
 

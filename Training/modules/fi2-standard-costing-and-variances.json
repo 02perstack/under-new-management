@@ -1,0 +1,3784 @@
+{
+	"id": "fi2-standard-costing-and-variances",
+	"kind": "method_module",
+	"method_id": "FI2",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Standard Costing and Variance Analysis (FI2)",
+		"es": "Costes estándar y análisis de desviaciones (FI2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Multiplying, subtracting and percentages. No bookkeeping is needed.",
+		"es": "Multiplicar, restar y porcentajes. No hace falta saber contabilidad."
+	},
+	"outcomes": [
+		{
+			"id": "standard",
+			"bloom": "apply",
+			"text": {
+				"en": "Set a standard cost that can be reached, and work out what the quantity really made should have cost.",
+				"es": "Fijar un coste estándar alcanzable y calcular lo que debería haber costado la cantidad realmente fabricada."
+			}
+		},
+		{
+			"id": "split",
+			"bloom": "apply",
+			"text": {
+				"en": "Split the gap for material and labour into price and quantity, so that the parts add up to the whole.",
+				"es": "Separar la diferencia de material y mano de obra en precio y cantidad, de modo que las partes sumen el total."
+			}
+		},
+		{
+			"id": "causes",
+			"bloom": "analyse",
+			"text": {
+				"en": "Find where a variance arose, even if it shows up in another department.",
+				"es": "Encontrar dónde surgió una desviación, aunque aparezca en otro departamento."
+			}
+		},
+		{
+			"id": "chase",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Decide which variances to chase, which to leave alone and which standard to renew.",
+				"es": "Decidir qué desviaciones investigar, cuáles dejar estar y qué estándar renovar."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Put together a purchasing plan in which price, usage and hours come out right together.",
+				"es": "Preparar un plan de compras en el que precio, consumo y horas cuadren juntos."
+			}
+		},
+		{
+			"id": "stock",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Recognise when a good efficiency figure only builds stock.",
+				"es": "Reconocer cuándo una buena cifra de eficiencia solo crea existencias."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "OpenStax (Rice University), Franklin, M., Graybeal, P. and Cooper, D., 'Principles of Accounting, Volume 2: Managerial Accounting', sections 7.4, 8.1 to 8.3 and 8.5, 2019",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://openstax.org/books/principles-managerial-accounting/pages/8-1-explain-how-and-why-a-standard-cost-is-developed",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Association of Chartered Certified Accountants (ACCA), Cordwell, G., article on measuring planning variances, 'Student Accountant', April 2009, pages 62-63",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.accaglobal.com/content/dam/acca/global/pdf/sa_apr09_cordwell.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Concordia University, Mokabel, I., 'Importance of Managerial Accounting for a Successful Lean Transformation', master's thesis, March 2016 (abstract and passages from chapter 5 read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://spectrum.library.concordia.ca/id/eprint/981037/1/Mokabel_MASc_S2016.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Saylor Academy, 'Managerial Accounting' v1.0, sections 10.1, 10.3 and 10.6, no date printed",
+			"status": "confirmed",
+			"type": "open textbook",
+			"url": "https://saylordotorg.github.io/text_managerial-accounting/s14-06-determining-which-cost-varianc.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Which variances do you look into? The Saylor textbook names a fixed sum, a share of the flexible budget such as 10%, or both, and also looks at trends. OpenStax reports that some companies only ask about unfavourable ones and many ask about both. This lesson uses 5% in both directions, plus the trend.",
+			"es": "¿Qué desviaciones se investigan? El manual de Saylor nombra una cantidad fija, una parte del presupuesto flexible, por ejemplo el 10%, o ambas, y mira también las tendencias. OpenStax cuenta que algunas empresas solo preguntan por las desfavorables y muchas por las dos. Esta lección usa un 5% en ambas direcciones, más la tendencia."
+		},
+		{
+			"en": "Whose fault is a standard that is out of date? In an article for the institute ACCA, Geoff Cordwell separates the error in the plan from what managers can control, and judges people only by the second. He also warns that the revised standard can be set so that the result looks good. That is why case 3 only renews a standard when the cause is known and stays.",
+			"es": "¿De quién es la culpa si el estándar está anticuado? En un artículo del instituto ACCA, Geoff Cordwell separa el error del plan de lo que la dirección puede controlar, y solo valora a las personas por lo segundo. También avisa de que el estándar revisado se puede fijar para que el resultado quede bien. Por eso el caso 3 solo renueva un estándar cuando la causa se conoce y va a seguir."
+		},
+		{
+			"en": "Does standard costing do harm? Ismail Mokabel’s thesis at Concordia found that at one large aerospace manufacturer the system rewarded supervisors who made more than was needed. The two textbooks teach the method as a useful tool. Both can be true: it depends on what people are rewarded for. A thesis on one company does not prove it for all.",
+			"es": "¿Hace daño el coste estándar? La tesis de Ismail Mokabel en Concordia encontró que, en un gran fabricante aeroespacial, el sistema premiaba a los supervisores que producían más de lo necesario. Los dos manuales enseñan el método como una herramienta útil. Ambas cosas pueden ser verdad: depende de qué se premie. Una tesis sobre una empresa no lo demuestra para todas."
+		},
+		{
+			"en": "Bought or used? Both textbooks work out the price variance on the quantity bought, so that it shows up at once. Usage goes by what was used. In this lesson both are the same. In a real store they often are not, and then the two parts no longer add up to the gap for the month.",
+			"es": "¿Comprado o usado? Los dos manuales calculan la desviación de precio con la cantidad comprada, para que se vea enseguida. El consumo se mide por lo usado. En esta lección ambas cantidades coinciden. En un almacén real a menudo no, y entonces las dos partes ya no suman la diferencia del mes."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Setting a standard, the flexible budget, price and usage for material, rate and efficiency for labour, reading causes, choosing what to chase, and when a standard is out of date.",
+				"es": "Fijar un estándar, el presupuesto flexible, precio y consumo del material, tarifa y eficiencia de la mano de obra, leer las causas, elegir qué investigar y cuándo está anticuado un estándar."
+			},
+			{
+				"en": "All figures and companies are the lesson’s own, except the ice-cream example. The limit of 5% and the rule of four months are this lesson’s choice.",
+				"es": "Todas las cifras y empresas son de la lección, salvo el ejemplo de los helados. El límite del 5% y la regla de los cuatro meses son una elección de esta lección."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Fixed overheads such as rent and machines and their variances (FI9), mixes of several materials, sales variances, and how variances are booked.",
+				"es": "Los costes fijos generales, como alquiler y máquinas, y sus desviaciones (FI9), las mezclas de varios materiales, las desviaciones de ventas y cómo se contabilizan."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "Here each variance has one clear cause. In real life several work together, and somebody has to go and ask. What was bought is also what was used.",
+				"es": "Aquí cada desviación tiene una causa clara. En la realidad actúan varias a la vez, y alguien tiene que ir a preguntar. Lo comprado es también lo usado."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "What should a bench cost?",
+				"es": "¿Cuánto debería costar un banco?"
+			},
+			"brief": {
+				"en": "“We planned $32,000 and spent $42,900!” The owner is alarmed. Before you look for anybody to blame, set a fair standard and work out what the benches should have cost.",
+				"es": "«¡Planeamos 32.000 $ y hemos gastado 42.900 $!» La dueña está alarmada. Antes de buscar culpables, fija un estándar justo y calcula lo que deberían haber costado los bancos."
+			},
+			"sheet": [
+				{
+					"en": "Wood: there are 9 m in a bench. Sawing takes another 1 m, even with care. Last year it was 12 m a bench, with boards sawn wrongly and boards left in the rain. A metre costs $4.",
+					"es": "Madera: un banco lleva 9 m. Al serrar se va otro metro, aun con cuidado. El año pasado fueron 12 m por banco, con tablas mal cortadas y tablas mojadas por la lluvia. El metro cuesta 4 $."
+				},
+				{
+					"en": "Labour: 1.8 h of work, and 0.2 h for setting up and short breaks. Last year it was 2.5 h, because the old saw kept breaking down. It was replaced in January. An hour costs $20.",
+					"es": "Mano de obra: 1,8 h de trabajo y 0,2 h para preparar y para pausas cortas. El año pasado fueron 2,5 h, porque la sierra vieja se averiaba a menudo. Se cambió en enero. La hora cuesta 20 $."
+				},
+				{
+					"en": "A good standard can be reached with normal care. It is neither a dream nor an average of old mistakes.",
+					"es": "Un buen estándar se alcanza con un cuidado normal. No es un sueño ni la media de los errores pasados."
+				},
+				{
+					"en": "In May 400 benches were planned and 500 were made. Spent: $19,800 on wood and $23,100 on labour.",
+					"es": "En mayo se planearon 400 bancos y se fabricaron 500. Se gastaron 19.800 $ en madera y 23.100 $ en mano de obra."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "“1 m of loss” and “0.2 h” were watched for one week. Rent and machines are left out here.",
+				"es": "«1 m de pérdida» y «0,2 h» se observaron durante una semana. El alquiler y las máquinas quedan fuera aquí."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "metres",
+						"label": {
+							"en": "Wood: how many metres per bench do you put into the standard?",
+							"es": "Madera: ¿cuántos metros por banco pones en el estándar?"
+						},
+						"expect": {
+							"value": 10
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "9 m in the bench + 1 m that sawing always takes = 10 m. A good team can reach that every day.",
+							"es": "9 m en el banco + 1 m que siempre se va al serrar = 10 m. Un buen equipo lo consigue todos los días."
+						},
+						"errors": [
+							{
+								"near": 9,
+								"tolerance": 0.01,
+								"misconception": "ideal_standard",
+								"why": {
+									"en": "That is the drawing. Nobody can saw without losing any wood, so every month would look bad.",
+									"es": "Eso es el plano. Nadie puede serrar sin perder madera, así que todos los meses parecerían malos."
+								}
+							},
+							{
+								"near": 12,
+								"tolerance": 0.01,
+								"misconception": "past_is_standard",
+								"why": {
+									"en": "That is what last year took, with spoiled boards. Such a standard would call the same waste normal.",
+									"es": "Eso es lo que se gastó el año pasado, con tablas estropeadas. Ese estándar daría por normal el mismo desperdicio."
+								}
+							}
+						]
+					},
+					{
+						"id": "hours",
+						"label": {
+							"en": "Labour: how many hours per bench do you put into the standard?",
+							"es": "Mano de obra: ¿cuántas horas por banco pones en el estándar?"
+						},
+						"expect": {
+							"value": 2
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "1.8 h of work + 0.2 h for setting up and short breaks = 2 h.",
+							"es": "1,8 h de trabajo + 0,2 h para preparar y para pausas cortas = 2 h."
+						},
+						"errors": [
+							{
+								"near": 1.8,
+								"tolerance": 0.01,
+								"misconception": "ideal_standard",
+								"why": {
+									"en": "Then nobody may ever fetch a board or take a breath. People give up on a goal like that.",
+									"es": "Entonces nadie podría ir a por una tabla ni tomar aliento. Ante una meta así, la gente se rinde."
+								}
+							},
+							{
+								"near": 2.5,
+								"tolerance": 0.01,
+								"misconception": "past_is_standard",
+								"why": {
+									"en": "That was with the old saw, which kept breaking down. It has gone.",
+									"es": "Eso era con la sierra vieja, que se averiaba a menudo. Ya no está."
+								}
+							}
+						]
+					},
+					{
+						"id": "cost",
+						"label": {
+							"en": "What should one bench cost in wood and labour, in $?",
+							"es": "¿Cuánto debería costar un banco en madera y mano de obra, en $?"
+						},
+						"expect": {
+							"value": 80
+						},
+						"tolerance": 0.01,
+						"why": {
+							"en": "10 m x $4 = $40, and 2 h x $20 = $40. Together $80: that is the standard cost.",
+							"es": "10 m x 4 $ = 40 $, y 2 h x 20 $ = 40 $. En total, 80 $: ese es el coste estándar."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.01,
+								"why": {
+									"en": "That is only one half. Add wood and labour.",
+									"es": "Eso es solo la mitad. Suma madera y mano de obra."
+								}
+							},
+							{
+								"near": 72,
+								"tolerance": 0.01,
+								"misconception": "ideal_standard",
+								"why": {
+									"en": "That is 9 m and 1.8 h: a bench without any loss at all.",
+									"es": "Eso son 9 m y 1,8 h: un banco sin ninguna pérdida."
+								}
+							},
+							{
+								"near": 98,
+								"tolerance": 0.01,
+								"misconception": "past_is_standard",
+								"why": {
+									"en": "That is 12 m and 2.5 h, last year with all its faults.",
+									"es": "Eso son 12 m y 2,5 h: el año pasado con todos sus fallos."
+								}
+							}
+						]
+					},
+					{
+						"id": "flex",
+						"label": {
+							"en": "What should the benches made in May have cost, in $?",
+							"es": "¿Cuánto deberían haber costado los bancos fabricados en mayo, en $?"
+						},
+						"expect": {
+							"value": 40000
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "500 benches x $80 = $40,000. This is the flexible budget: the standard for what was really made.",
+							"es": "500 bancos x 80 $ = 40.000 $. Es el presupuesto flexible: el estándar para lo que se fabricó de verdad."
+						},
+						"errors": [
+							{
+								"near": 32000,
+								"tolerance": 1,
+								"misconception": "plan_is_yardstick",
+								"why": {
+									"en": "That is for the 400 benches of the plan. But 500 were made, and they need wood too.",
+									"es": "Eso es para los 400 bancos del plan. Pero se fabricaron 500, y también necesitan madera."
+								}
+							}
+						]
+					},
+					{
+						"id": "over",
+						"label": {
+							"en": "How much more than that did May cost, in $?",
+							"es": "¿Cuánto más que eso costó mayo, en $?"
+						},
+						"expect": {
+							"value": 2900
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "$19,800 + $23,100 = $42,900 spent. $42,900 - $40,000 = $2,900 too much. In case 2 you take this figure apart.",
+							"es": "19.800 $ + 23.100 $ = 42.900 $ gastados. 42.900 $ - 40.000 $ = 2.900 $ de más. En el caso 2 desmontas esta cifra."
+						},
+						"errors": [
+							{
+								"near": 10900,
+								"tolerance": 1,
+								"misconception": "plan_is_yardstick",
+								"why": {
+									"en": "Compared with the plan for 400. Of these $10,900, $8,000 are simply 100 more benches.",
+									"es": "Comparado con el plan para 400. De esos 10.900 $, 8.000 $ son simplemente 100 bancos más."
+								}
+							}
+						]
+					},
+					{
+						"id": "ice",
+						"label": {
+							"en": "A textbook example: an ice-cream maker planned to sell 200,000 units and made 210,000. Each should take 2 pounds of ingredients at $1 a pound. What should the ingredients have cost, in $?",
+							"es": "Un ejemplo de manual: una empresa de helados planeó vender 200.000 unidades y fabricó 210.000. Cada una debería llevar 2 libras de ingredientes a 1 $ la libra. ¿Cuánto deberían haber costado los ingredientes, en $?"
+						},
+						"expect": {
+							"value": 420000
+						},
+						"tolerance": 1,
+						"why": {
+							"en": "210,000 x 2 x $1 = $420,000, as the book prints it.",
+							"es": "210.000 x 2 x 1 $ = 420.000 $, la cifra que da el libro."
+						},
+						"errors": [
+							{
+								"near": 400000,
+								"tolerance": 1,
+								"misconception": "plan_is_yardstick",
+								"why": {
+									"en": "That is the plan. What counts is what was made: 210,000.",
+									"es": "Eso es el plan. Cuenta lo que se fabricó: 210.000."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Taking $2,900 apart",
+				"es": "Desmontar 2.900 $"
+			},
+			"brief": {
+				"en": "May cost $2,900 more than 500 benches should cost. Split the sum into price and quantity, for wood and for labour. Then say where each part arose. That is not always where the name points.",
+				"es": "Mayo costó 2.900 $ más de lo que deberían costar 500 bancos. Separa la suma en precio y cantidad, para la madera y para la mano de obra. Después di dónde surgió cada parte. No siempre es donde apunta el nombre."
+			},
+			"sheet": [
+				{
+					"en": "Price and rate: multiply by what was really bought or worked. Usage and efficiency: multiply by the standard price. Then nothing is counted twice. Enter amounts without a sign.",
+					"es": "Precio y tarifa: multiplica por lo que se compró o trabajó de verdad. Consumo y eficiencia: multiplica por el precio estándar. Así nada se cuenta dos veces. Escribe las cantidades sin signo."
+				},
+				{
+					"en": "“Allowed” is what the 500 benches made may take: 5,000 m and 1,000 h.",
+					"es": "«Previsto» es lo que pueden llevar los 500 bancos fabricados: 5.000 m y 1.000 h."
+				},
+				{
+					"en": "In May purchasing bought cheaper wood with many knots. Cutting them out took all of the extra wood and all of the extra hours. On good boards the saw room worked to the standard, as always.",
+					"es": "En mayo, Compras trajo madera más barata con muchos nudos. Cortarlos se llevó toda la madera de más y todas las horas de más. Con tablas buenas, la serrería cumplió el estándar, como siempre."
+				},
+				{
+					"en": "The 100 extra benches were made on Saturdays, with a bonus. That raised the average wage to $21.",
+					"es": "Los 100 bancos adicionales se hicieron en sábado, con un plus. Eso subió la tarifa media a 21 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Purchasing has never seen the hours for the knots. They stand in another department’s report.",
+				"es": "Compras nunca ha visto las horas de los nudos. Están en el informe de otro departamento."
+			},
+			"task": {
+				"type": "register",
+				"register": "split"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Garden benches in May",
+						"es": "Bancos de jardín en mayo"
+					},
+					"columns": [
+						{
+							"en": "What",
+							"es": "Qué"
+						},
+						{
+							"en": "Plan or standard",
+							"es": "Plan o estándar"
+						},
+						{
+							"en": "Really",
+							"es": "Real"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Benches made",
+								"es": "Bancos fabricados"
+							},
+							{
+								"en": "400 planned",
+								"es": "400 planeados"
+							},
+							{
+								"en": "500",
+								"es": "500"
+							}
+						],
+						[
+							{
+								"en": "Wood",
+								"es": "Madera"
+							},
+							{
+								"en": "10 m a bench at $4",
+								"es": "10 m por banco a 4 $"
+							},
+							{
+								"en": "5,500 m bought and used, at $3.60: $19,800",
+								"es": "5.500 m comprados y usados, a 3,60 $: 19.800 $"
+							}
+						],
+						[
+							{
+								"en": "Labour",
+								"es": "Mano de obra"
+							},
+							{
+								"en": "2 h a bench at $20",
+								"es": "2 h por banco a 20 $"
+							},
+							{
+								"en": "1,100 h at $21 on average: $23,100",
+								"es": "1.100 h a 21 $ de media: 23.100 $"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "What do you chase?",
+				"es": "¿Qué investigas?"
+			},
+			"brief": {
+				"en": "The April report has eight lines with a variance, and you have one free afternoon. Which cause do you look for, what do you leave alone, and where is the standard itself out of date?",
+				"es": "El informe de abril tiene ocho líneas con desviación, y tú, una tarde libre. ¿Qué causa buscas, qué dejas estar y dónde está anticuado el propio estándar?"
+			},
+			"sheet": [
+				{
+					"en": "Limit of this plant: more than 5% of the standard cost in the last month, whether more or less.",
+					"es": "Límite de esta planta: más del 5% del coste estándar en el último mes, sea de más o de menos."
+				},
+				{
+					"en": "Below the limit you still look if it has grown the same way four months running.",
+					"es": "Por debajo del límite también miras si lleva cuatro meses creciendo hacia el mismo lado."
+				},
+				{
+					"en": "If the cause is known and will stay, the standard is out of date. This comes before the other two rules.",
+					"es": "Si la causa se conoce y va a seguir, el estándar está anticuado. Esto va antes que las otras dos reglas."
+				},
+				{
+					"en": "Everything else is noise: no two months are ever quite alike.",
+					"es": "Lo demás es ruido: nunca hay dos meses del todo iguales."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The 5% are a choice, not a law. Four months are few.",
+				"es": "El 5% es una elección, no una ley. Cuatro meses son pocos."
+			},
+			"task": {
+				"type": "register",
+				"register": "hunt"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Variances in $: + costs more, - costs less",
+						"es": "Desviaciones en $: + cuesta más, - cuesta menos"
+					},
+					"columns": [
+						{
+							"en": "Line",
+							"es": "Línea"
+						},
+						{
+							"en": "Standard cost a month",
+							"es": "Coste estándar al mes"
+						},
+						{
+							"en": "January",
+							"es": "Enero"
+						},
+						{
+							"en": "February",
+							"es": "Febrero"
+						},
+						{
+							"en": "March",
+							"es": "Marzo"
+						},
+						{
+							"en": "April",
+							"es": "Abril"
+						},
+						{
+							"en": "Known",
+							"es": "Qué se sabe"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Screws, usage",
+								"es": "Tornillos, consumo"
+							},
+							{
+								"en": "$2,000",
+								"es": "2.000 $"
+							},
+							{
+								"en": "+60",
+								"es": "+60"
+							},
+							{
+								"en": "-40",
+								"es": "-40"
+							},
+							{
+								"en": "+50",
+								"es": "+50"
+							},
+							{
+								"en": "-70",
+								"es": "-70"
+							},
+							{
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						],
+						[
+							{
+								"en": "Paint, usage",
+								"es": "Pintura, consumo"
+							},
+							{
+								"en": "$8,000",
+								"es": "8.000 $"
+							},
+							{
+								"en": "+50",
+								"es": "+50"
+							},
+							{
+								"en": "+150",
+								"es": "+150"
+							},
+							{
+								"en": "+260",
+								"es": "+260"
+							},
+							{
+								"en": "+380",
+								"es": "+380"
+							},
+							{
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						],
+						[
+							{
+								"en": "Steel, price",
+								"es": "Acero, precio"
+							},
+							{
+								"en": "$10,000",
+								"es": "10.000 $"
+							},
+							{
+								"en": "+1,200",
+								"es": "+1.200"
+							},
+							{
+								"en": "+1,200",
+								"es": "+1.200"
+							},
+							{
+								"en": "+1,200",
+								"es": "+1.200"
+							},
+							{
+								"en": "+1,200",
+								"es": "+1.200"
+							},
+							{
+								"en": "World price up since January, contract signed for two years",
+								"es": "El precio mundial subió en enero, contrato firmado por dos años"
+							}
+						],
+						[
+							{
+								"en": "Glue, usage",
+								"es": "Cola, consumo"
+							},
+							{
+								"en": "$1,000",
+								"es": "1.000 $"
+							},
+							{
+								"en": "0",
+								"es": "0"
+							},
+							{
+								"en": "+10",
+								"es": "+10"
+							},
+							{
+								"en": "-20",
+								"es": "-20"
+							},
+							{
+								"en": "-300",
+								"es": "-300"
+							},
+							{
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						],
+						[
+							{
+								"en": "Packing, efficiency",
+								"es": "Embalaje, eficiencia"
+							},
+							{
+								"en": "$6,000",
+								"es": "6.000 $"
+							},
+							{
+								"en": "-40",
+								"es": "-40"
+							},
+							{
+								"en": "+30",
+								"es": "+30"
+							},
+							{
+								"en": "+60",
+								"es": "+60"
+							},
+							{
+								"en": "+900",
+								"es": "+900"
+							},
+							{
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						],
+						[
+							{
+								"en": "Drilling, efficiency",
+								"es": "Taladrado, eficiencia"
+							},
+							{
+								"en": "$5,000",
+								"es": "5.000 $"
+							},
+							{
+								"en": "-1,000",
+								"es": "-1.000"
+							},
+							{
+								"en": "-1,000",
+								"es": "-1.000"
+							},
+							{
+								"en": "-1,000",
+								"es": "-1.000"
+							},
+							{
+								"en": "-1,000",
+								"es": "-1.000"
+							},
+							{
+								"en": "New drill since January, it needs fewer hours",
+								"es": "Taladro nuevo desde enero, necesita menos horas"
+							}
+						],
+						[
+							{
+								"en": "Assembly, efficiency",
+								"es": "Montaje, eficiencia"
+							},
+							{
+								"en": "$12,000",
+								"es": "12.000 $"
+							},
+							{
+								"en": "-250",
+								"es": "-250"
+							},
+							{
+								"en": "+300",
+								"es": "+300"
+							},
+							{
+								"en": "-280",
+								"es": "-280"
+							},
+							{
+								"en": "+260",
+								"es": "+260"
+							},
+							{
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						],
+						[
+							{
+								"en": "Boxes, usage",
+								"es": "Cajas, consumo"
+							},
+							{
+								"en": "$4,000",
+								"es": "4.000 $"
+							},
+							{
+								"en": "-40",
+								"es": "-40"
+							},
+							{
+								"en": "-90",
+								"es": "-90"
+							},
+							{
+								"en": "-130",
+								"es": "-130"
+							},
+							{
+								"en": "-190",
+								"es": "-190"
+							},
+							{
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Which wood for what?",
+				"es": "¿Qué madera para qué?"
+			},
+			"brief": {
+				"en": "Purchasing and the saw room now sit at one table. Choose the wood for each product so that the whole comes out right, not just the price. Several plans are right.",
+				"es": "Compras y la serrería se sientan ahora a la misma mesa. Elige la madera de cada producto para que cuadre el conjunto, no solo el precio. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "A saw hour costs $20. Standard wood changes nothing: 0 everywhere.",
+					"es": "Una hora de sierra cuesta 20 $. La madera estándar no cambia nada: 0 en todo."
+				},
+				{
+					"en": "Example: knotty wood for benches: $2,200 less for the price, $2,000 more for usage, 100 h x $20 = $2,000 more. Together $1,800 more.",
+					"es": "Ejemplo: madera con nudos para los bancos: 2.200 $ menos en precio, 2.000 $ más en consumo, 100 h x 20 $ = 2.000 $ más. En total, 1.800 $ más."
+				},
+				{
+					"en": "A variance can be unfavourable on purpose, if it brings more elsewhere.",
+					"es": "Una desviación puede ser desfavorable a propósito, si trae más en otro lugar."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The figures come from one trial week each. Hours saved are only money if they are used for something.",
+				"es": "Las cifras salen de una semana de prueba en cada caso. Las horas ahorradas solo son dinero si se usan para algo."
+			},
+			"task": {
+				"type": "register",
+				"register": "woods",
+				"criteria": [
+					{
+						"id": "save",
+						"kind": "total",
+						"column": "grade",
+						"amounts": {
+							"bench": {
+								"cheap": 1800,
+								"standard": 0,
+								"best": -500
+							},
+							"table": {
+								"cheap": 500,
+								"standard": 0,
+								"best": -200
+							},
+							"crate": {
+								"cheap": -800,
+								"standard": 0,
+								"best": 750
+							},
+							"pallet": {
+								"cheap": -600,
+								"standard": 0,
+								"best": 550
+							},
+							"shelf": {
+								"cheap": -100,
+								"standard": 0,
+								"best": -300
+							}
+						},
+						"max": -1800,
+						"show": true,
+						"text": {
+							"en": "Price, usage and hours together cost at least $1,800 less than the standard. Minus means less.",
+							"es": "Precio, consumo y horas cuestan juntos al menos 1.800 $ menos que el estándar. Menos significa que cuesta menos."
+						},
+						"why": {
+							"en": "Add all three parts for each product. A low price may cost more in waste and hours than it saves.",
+							"es": "Suma las tres partes en cada producto. Un precio bajo puede costar más en desperdicio y horas de lo que ahorra."
+						}
+					},
+					{
+						"id": "hours",
+						"kind": "total",
+						"column": "grade",
+						"amounts": {
+							"bench": {
+								"cheap": 100,
+								"standard": 0,
+								"best": -40
+							},
+							"table": {
+								"cheap": 50,
+								"standard": 0,
+								"best": -30
+							},
+							"crate": {
+								"cheap": 5,
+								"standard": 0,
+								"best": -5
+							},
+							"pallet": {
+								"cheap": 10,
+								"standard": 0,
+								"best": -5
+							},
+							"shelf": {
+								"cheap": 15,
+								"standard": 0,
+								"best": -25
+							}
+						},
+						"max": -20,
+						"show": true,
+						"text": {
+							"en": "The saw room needs at least 20 hours less than now.",
+							"es": "La serrería necesita al menos 20 horas menos que ahora."
+						},
+						"why": {
+							"en": "It has been behind since May. Where does clear wood save the most hours?",
+							"es": "Va con retraso desde mayo. ¿Dónde ahorra más horas la madera limpia?"
+						}
+					},
+					{
+						"id": "clear",
+						"kind": "total",
+						"column": "grade",
+						"amounts": {
+							"bench": {
+								"cheap": 0,
+								"standard": 0,
+								"best": 1
+							},
+							"table": {
+								"cheap": 0,
+								"standard": 0,
+								"best": 1
+							},
+							"crate": {
+								"cheap": 0,
+								"standard": 0,
+								"best": 1
+							},
+							"pallet": {
+								"cheap": 0,
+								"standard": 0,
+								"best": 1
+							},
+							"shelf": {
+								"cheap": 0,
+								"standard": 0,
+								"best": 1
+							}
+						},
+						"max": 2,
+						"show": true,
+						"text": {
+							"en": "Clear wood for two products at most: the supplier has no more.",
+							"es": "Madera limpia para dos productos como mucho: el proveedor no tiene más."
+						},
+						"why": {
+							"en": "Give it to the products in which it saves more than it costs.",
+							"es": "Dásela a los productos en los que ahorra más de lo que cuesta."
+						}
+					},
+					{
+						"id": "watch",
+						"kind": "filled",
+						"column": "watch",
+						"min_length": 15,
+						"text": {
+							"en": "For each product it says what you will look at after a month.",
+							"es": "En cada producto pone qué mirarás dentro de un mes."
+						},
+						"why": {
+							"en": "Which variance will be unfavourable on purpose? What must turn favourable in return?",
+							"es": "¿Qué desviación será desfavorable a propósito? ¿Cuál debe volverse favorable a cambio?"
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Against standard wood, per month",
+						"es": "Frente a la madera estándar, al mes"
+					},
+					"columns": [
+						{
+							"en": "Product",
+							"es": "Producto"
+						},
+						{
+							"en": "Wood",
+							"es": "Madera"
+						},
+						{
+							"en": "Price, in $",
+							"es": "Precio, en $"
+						},
+						{
+							"en": "Usage, in $",
+							"es": "Consumo, en $"
+						},
+						{
+							"en": "Saw hours",
+							"es": "Horas de sierra"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Bench",
+								"es": "Banco"
+							},
+							{
+								"en": "Knotty wood",
+								"es": "Madera con nudos"
+							},
+							{
+								"en": "2,200 less",
+								"es": "2.200 menos"
+							},
+							{
+								"en": "2,000 more",
+								"es": "2.000 más"
+							},
+							{
+								"en": "100 more",
+								"es": "100 más"
+							}
+						],
+						[
+							{
+								"en": "Bench",
+								"es": "Banco"
+							},
+							{
+								"en": "Clear wood",
+								"es": "Madera limpia"
+							},
+							{
+								"en": "800 more",
+								"es": "800 más"
+							},
+							{
+								"en": "500 less",
+								"es": "500 menos"
+							},
+							{
+								"en": "40 less",
+								"es": "40 menos"
+							}
+						],
+						[
+							{
+								"en": "Table",
+								"es": "Mesa"
+							},
+							{
+								"en": "Knotty wood",
+								"es": "Madera con nudos"
+							},
+							{
+								"en": "1,200 less",
+								"es": "1.200 menos"
+							},
+							{
+								"en": "700 more",
+								"es": "700 más"
+							},
+							{
+								"en": "50 more",
+								"es": "50 más"
+							}
+						],
+						[
+							{
+								"en": "Table",
+								"es": "Mesa"
+							},
+							{
+								"en": "Clear wood",
+								"es": "Madera limpia"
+							},
+							{
+								"en": "600 more",
+								"es": "600 más"
+							},
+							{
+								"en": "200 less",
+								"es": "200 menos"
+							},
+							{
+								"en": "30 less",
+								"es": "30 menos"
+							}
+						],
+						[
+							{
+								"en": "Crate",
+								"es": "Cajón"
+							},
+							{
+								"en": "Knotty wood",
+								"es": "Madera con nudos"
+							},
+							{
+								"en": "1,000 less",
+								"es": "1.000 menos"
+							},
+							{
+								"en": "100 more",
+								"es": "100 más"
+							},
+							{
+								"en": "5 more",
+								"es": "5 más"
+							}
+						],
+						[
+							{
+								"en": "Crate",
+								"es": "Cajón"
+							},
+							{
+								"en": "Clear wood",
+								"es": "Madera limpia"
+							},
+							{
+								"en": "900 more",
+								"es": "900 más"
+							},
+							{
+								"en": "50 less",
+								"es": "50 menos"
+							},
+							{
+								"en": "5 less",
+								"es": "5 menos"
+							}
+						],
+						[
+							{
+								"en": "Pallet",
+								"es": "Palé"
+							},
+							{
+								"en": "Knotty wood",
+								"es": "Madera con nudos"
+							},
+							{
+								"en": "900 less",
+								"es": "900 menos"
+							},
+							{
+								"en": "100 more",
+								"es": "100 más"
+							},
+							{
+								"en": "10 more",
+								"es": "10 más"
+							}
+						],
+						[
+							{
+								"en": "Pallet",
+								"es": "Palé"
+							},
+							{
+								"en": "Clear wood",
+								"es": "Madera limpia"
+							},
+							{
+								"en": "700 more",
+								"es": "700 más"
+							},
+							{
+								"en": "50 less",
+								"es": "50 menos"
+							},
+							{
+								"en": "5 less",
+								"es": "5 menos"
+							}
+						],
+						[
+							{
+								"en": "Shelf",
+								"es": "Estante"
+							},
+							{
+								"en": "Knotty wood",
+								"es": "Madera con nudos"
+							},
+							{
+								"en": "600 less",
+								"es": "600 menos"
+							},
+							{
+								"en": "200 more",
+								"es": "200 más"
+							},
+							{
+								"en": "15 more",
+								"es": "15 más"
+							}
+						],
+						[
+							{
+								"en": "Shelf",
+								"es": "Estante"
+							},
+							{
+								"en": "Clear wood",
+								"es": "Madera limpia"
+							},
+							{
+								"en": "500 more",
+								"es": "500 más"
+							},
+							{
+								"en": "300 less",
+								"es": "300 menos"
+							},
+							{
+								"en": "25 less",
+								"es": "25 menos"
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Too few orders",
+				"es": "Pocos pedidos"
+			},
+			"brief": {
+				"en": "In September only 300 benches are ordered. The saw room is paid for 800 hours and would show an efficiency variance of $4,000, unfavourable. The plant manager says: “I do not want to see that in the report.” What do you suggest?",
+				"es": "En septiembre solo hay pedidos de 300 bancos. A la serrería se le pagan 800 horas, y saldría una desviación de eficiencia de 4.000 $, desfavorable. El jefe de planta dice: «No quiero ver eso en el informe». ¿Qué propones?"
+			},
+			"sheet": [
+				{
+					"en": "300 benches x 2 h = 600 h allowed. 800 h are paid. 200 h x $20 = $4,000.",
+					"es": "300 bancos x 2 h = 600 h previstas. Se pagan 800 h. 200 h x 20 $ = 4.000 $."
+				},
+				{
+					"en": "The wages are fixed for September: $16,000, whatever is made.",
+					"es": "Los salarios de septiembre son fijos: 16.000 $, se fabrique lo que se fabrique."
+				},
+				{
+					"en": "A bench takes 10 m of wood at $4. 60 finished benches already stand in the yard.",
+					"es": "Un banco lleva 10 m de madera a 4 $. En el patio ya hay 60 bancos terminados."
+				},
+				{
+					"en": "Two machines are waiting for repairs, and only one person can set up the new saw.",
+					"es": "Dos máquinas esperan reparación, y solo una persona sabe preparar la sierra nueva."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows when the orders will come back.",
+				"es": "Nadie sabe cuándo volverán los pedidos."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "full",
+						"level": 0,
+						"label": {
+							"en": "We make 400 benches after all, then the hours fit and the variance is zero",
+							"es": "Fabricamos 400 bancos de todos modos: así las horas cuadran y la desviación es cero"
+						},
+						"why": {
+							"en": "The wages stay the same $16,000. But 100 benches nobody ordered need 1,000 m of wood for $4,000, and then they stand in the yard. The report looks good and the cash is gone.",
+							"es": "Los salarios siguen siendo 16.000 $. Pero 100 bancos que nadie ha pedido llevan 1.000 m de madera por 4.000 $, y luego se quedan en el patio. El informe queda bien y el dinero se ha ido."
+						}
+					},
+					{
+						"id": "soften",
+						"level": 0,
+						"label": {
+							"en": "We raise the standard to 2.67 hours per bench until the orders come back",
+							"es": "Subimos el estándar a 2,67 horas por banco hasta que vuelvan los pedidos"
+						},
+						"why": {
+							"en": "A bench still takes 2 hours. The work has not changed, only the orders have. With a softer standard you would no longer see real waste, and prices would be worked out wrongly.",
+							"es": "Un banco sigue llevando 2 horas. El trabajo no ha cambiado, solo los pedidos. Con un estándar más blando ya no verías el desperdicio real y los precios se calcularían mal."
+						}
+					},
+					{
+						"id": "order",
+						"level": 1,
+						"label": {
+							"en": "We make the 300 that are ordered and explain the variance in the report",
+							"es": "Fabricamos los 300 pedidos y explicamos la desviación en el informe"
+						},
+						"why": {
+							"en": "Right: nothing is made for the yard, and nobody hides anything. But 200 paid hours are left lying. Is there really nothing to repair or to learn?",
+							"es": "Bien: no se fabrica nada para el patio y nadie esconde nada. Pero quedan 200 horas pagadas sin usar. ¿De verdad no hay nada que reparar o que aprender?"
+						}
+					},
+					{
+						"id": "use",
+						"level": 2,
+						"label": {
+							"en": "We make the 300 ordered and use the 200 free hours for repairs and training, shown on their own line",
+							"es": "Fabricamos los 300 pedidos y usamos las 200 horas libres en reparaciones y formación, en una línea aparte"
+						},
+						"why": {
+							"en": "600 hours for 300 benches: the saw room works exactly to the standard. The other 200 are a lack of orders, not of effort. On a line of their own everybody sees that, and sales can do something about it.",
+							"es": "600 horas para 300 bancos: la serrería cumple justo el estándar. Las otras 200 son falta de pedidos, no de esfuerzo. En una línea aparte lo ve todo el mundo, y ventas puede hacer algo."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the school kitchen",
+			"es": "Caso nuevo: la cocina del colegio"
+		},
+		"brief": {
+			"en": "A school kitchen planned 1,000 meals for the week and cooked 1,200. Work out six variances, say where each one arose and what you do. Work on your own.",
+			"es": "La cocina de un colegio planeó 1.000 comidas para la semana y cocinó 1.200. Calcula seis desviaciones, di dónde surgió cada una y qué haces. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Compare with what 1,200 meals may take. Price and rate x what was really bought or worked. Usage and efficiency x the standard price. No signs.",
+				"es": "Compara con lo que pueden llevar 1.200 comidas. Precio y tarifa x lo que se compró o trabajó de verdad. Consumo y eficiencia x el precio estándar. Sin signos."
+			},
+			{
+				"en": "Purchasing took cheaper vegetables this week, unwashed. The kilos too many were mud and peel, and the hours too many all went into washing and peeling.",
+				"es": "Compras trajo esta semana verdura más barata, sin lavar. Los kilos de más eran barro y pieles, y las horas de más se fueron todas en lavar y pelar."
+			},
+			{
+				"en": "A trainee stood in for a sick cook until Friday, on a lower wage, and kept pace with the others. Rice has gone up at all suppliers and will stay dear. A new jug fills the cups with 0.2 litres.",
+				"es": "Alguien en prácticas sustituyó hasta el viernes a un cocinero enfermo, con un salario más bajo, y mantuvo el ritmo de los demás. El arroz ha subido en todos los proveedores y seguirá caro. Una jarra nueva llena los vasos con 0,2 litros."
+			},
+			{
+				"en": "Rule of the kitchen: look into anything above 10% of its standard cost for 1,200 meals, whether more or less. If the cause is known and stays, change the standard.",
+				"es": "Regla de la cocina: se mira todo lo que pase del 10% de su coste estándar para 1.200 comidas, sea de más o de menos. Si la causa se conoce y va a seguir, se cambia el estándar."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "One week is not much. Leftovers were not weighed.",
+			"es": "Una semana es poco. Las sobras no se pesaron."
+		},
+		"task": {
+			"type": "register",
+			"register": "kitchen"
+		},
+		"tables": [
+			{
+				"title": {
+					"en": "One week in the school kitchen",
+					"es": "Una semana en la cocina del colegio"
+				},
+				"columns": [
+					{
+						"en": "What",
+						"es": "Qué"
+					},
+					{
+						"en": "Standard per meal",
+						"es": "Estándar por comida"
+					},
+					{
+						"en": "Standard price",
+						"es": "Precio estándar"
+					},
+					{
+						"en": "Really used",
+						"es": "Consumo real"
+					},
+					{
+						"en": "Really paid",
+						"es": "Precio pagado"
+					}
+				],
+				"rows": [
+					[
+						{
+							"en": "Vegetables",
+							"es": "Verdura"
+						},
+						{
+							"en": "0.5 kg",
+							"es": "0,5 kg"
+						},
+						{
+							"en": "$2 a kg",
+							"es": "2 $ el kg"
+						},
+						{
+							"en": "700 kg",
+							"es": "700 kg"
+						},
+						{
+							"en": "$1.60 a kg",
+							"es": "1,60 $ el kg"
+						}
+					],
+					[
+						{
+							"en": "Labour",
+							"es": "Mano de obra"
+						},
+						{
+							"en": "0.1 h",
+							"es": "0,1 h"
+						},
+						{
+							"en": "$18 an hour",
+							"es": "18 $ la hora"
+						},
+						{
+							"en": "150 h",
+							"es": "150 h"
+						},
+						{
+							"en": "$17 an hour",
+							"es": "17 $ la hora"
+						}
+					],
+					[
+						{
+							"en": "Rice",
+							"es": "Arroz"
+						},
+						{
+							"en": "0.1 kg",
+							"es": "0,1 kg"
+						},
+						{
+							"en": "$1.50 a kg",
+							"es": "1,50 $ el kg"
+						},
+						{
+							"en": "120 kg",
+							"es": "120 kg"
+						},
+						{
+							"en": "$1.80 a kg",
+							"es": "1,80 $ el kg"
+						}
+					],
+					[
+						{
+							"en": "Juice",
+							"es": "Zumo"
+						},
+						{
+							"en": "0.25 litres",
+							"es": "0,25 litros"
+						},
+						{
+							"en": "$1 a litre",
+							"es": "1 $ el litro"
+						},
+						{
+							"en": "240 litres",
+							"es": "240 litros"
+						},
+						{
+							"en": "$1 a litre",
+							"es": "1 $ el litro"
+						}
+					]
+				]
+			}
+		]
+	},
+	"registers": {
+		"split": {
+			"id": "split",
+			"title": {
+				"en": "Where did the $2,900 go?",
+				"es": "¿Adónde fueron los 2.900 $?"
+			},
+			"columns": [
+				{
+					"id": "amount",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Variance in $",
+						"es": "Desviación en $"
+					}
+				},
+				{
+					"id": "dir",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Which way?",
+						"es": "¿Hacia dónde?"
+					},
+					"choices": [
+						{
+							"id": "F",
+							"label": {
+								"en": "Favourable: costs less",
+								"es": "Favorable: cuesta menos"
+							}
+						},
+						{
+							"id": "U",
+							"label": {
+								"en": "Unfavourable: costs more",
+								"es": "Desfavorable: cuesta más"
+							}
+						}
+					]
+				},
+				{
+					"id": "from",
+					"kind": "choice",
+					"width": 220,
+					"label": {
+						"en": "Where did it arise?",
+						"es": "¿Dónde surgió?"
+					},
+					"choices": [
+						{
+							"id": "buy",
+							"label": {
+								"en": "Purchasing",
+								"es": "Compras"
+							}
+						},
+						{
+							"id": "saw",
+							"label": {
+								"en": "Saw room",
+								"es": "Serrería"
+							}
+						},
+						{
+							"id": "shift",
+							"label": {
+								"en": "Shift planning",
+								"es": "Planificación de turnos"
+							}
+						},
+						{
+							"id": "more",
+							"label": {
+								"en": "More than one place",
+								"es": "Más de un lugar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "price",
+					"label": {
+						"en": "Wood price: (paid - standard price) x metres bought",
+						"es": "Precio de la madera: (precio pagado - precio estándar) x metros comprados"
+					}
+				},
+				{
+					"id": "usage",
+					"label": {
+						"en": "Wood usage: (metres used - metres allowed) x standard price",
+						"es": "Consumo de madera: (metros usados - metros previstos) x precio estándar"
+					}
+				},
+				{
+					"id": "wood",
+					"label": {
+						"en": "Wood, both together",
+						"es": "Madera, las dos juntas"
+					}
+				},
+				{
+					"id": "rate",
+					"label": {
+						"en": "Wage rate: (paid - standard rate) x hours worked",
+						"es": "Tarifa: (tarifa pagada - tarifa estándar) x horas trabajadas"
+					}
+				},
+				{
+					"id": "eff",
+					"label": {
+						"en": "Labour efficiency: (hours worked - hours allowed) x standard rate",
+						"es": "Eficiencia: (horas trabajadas - horas previstas) x tarifa estándar"
+					}
+				},
+				{
+					"id": "labour",
+					"label": {
+						"en": "Labour, both together",
+						"es": "Mano de obra, las dos juntas"
+					}
+				},
+				{
+					"id": "all",
+					"label": {
+						"en": "Wood and labour together",
+						"es": "Madera y mano de obra juntas"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"price.amount": {
+						"accept": [
+							2200
+						],
+						"why": {
+							"en": "($3.60 - $4) x 5,500 m: $0.40 saved on each metre, $2,200 in all.",
+							"es": "(3,60 $ - 4 $) x 5.500 m: 0,40 $ ahorrados en cada metro, 2.200 $ en total."
+						},
+						"errors": {
+							"2000": {
+								"en": "The saving counts for every metre bought: 5,500, not 5,000.",
+								"es": "El ahorro vale para cada metro comprado: 5.500, no 5.000."
+							}
+						}
+					},
+					"price.dir": {
+						"accept": [
+							"F"
+						],
+						"why": {
+							"en": "Paid less than the standard price.",
+							"es": "Se pagó menos que el precio estándar."
+						}
+					},
+					"price.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "Purchasing chose the cheaper wood.",
+							"es": "Compras eligió la madera más barata."
+						}
+					},
+					"usage.amount": {
+						"accept": [
+							2000
+						],
+						"why": {
+							"en": "500 benches may take 5,000 m. 500 m too many x $4 = $2,000.",
+							"es": "500 bancos pueden llevar 5.000 m. 500 m de más x 4 $ = 2.000 $."
+						},
+						"errors": {
+							"6000": {
+								"en": "You allowed wood for 400 benches only. 500 were made, so 5,000 m are allowed.",
+								"es": "Solo has contado madera para 400 bancos. Se fabricaron 500, así que corresponden 5.000 m.",
+								"misconception": "plan_is_yardstick"
+							},
+							"1800": {
+								"en": "Use the standard price of $4. The cheap price already stands in the row above.",
+								"es": "Usa el precio estándar de 4 $. El precio barato ya está en la fila de arriba."
+							}
+						}
+					},
+					"usage.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "More wood than allowed.",
+							"es": "Más madera de la prevista."
+						}
+					},
+					"usage.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "The knots came with the cheap wood. The saw room can only cut them out.",
+							"es": "Los nudos venían con la madera barata. La serrería solo puede cortarlos."
+						},
+						"errors": {
+							"saw": {
+								"en": "The wood is wasted there, but the reason was bought. With good boards the team works to the standard.",
+								"es": "La madera se pierde ahí, pero el motivo se compró. Con tablas buenas, el equipo cumple el estándar.",
+								"misconception": "name_is_culprit"
+							}
+						}
+					},
+					"wood.amount": {
+						"accept": [
+							200
+						],
+						"why": {
+							"en": "$2,200 less and $2,000 more: $200 less remain. Check: 500 x $40 = $20,000 allowed, $19,800 paid.",
+							"es": "2.200 $ menos y 2.000 $ más: quedan 200 $ menos. Comprueba: 500 x 40 $ = 20.000 $ previstos, 19.800 $ pagados."
+						},
+						"errors": {
+							"4200": {
+								"en": "One saves and the other costs. Subtract them.",
+								"es": "Una ahorra y la otra cuesta. Réstalas."
+							}
+						}
+					},
+					"wood.dir": {
+						"accept": [
+							"F"
+						],
+						"why": {
+							"en": "A small plus for wood. Now look at what the knots cost in hours.",
+							"es": "Una pequeña ventaja en la madera. Ahora mira lo que costaron los nudos en horas."
+						}
+					},
+					"wood.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "Both parts come from the same purchase.",
+							"es": "Las dos partes vienen de la misma compra."
+						}
+					},
+					"rate.amount": {
+						"accept": [
+							1100
+						],
+						"why": {
+							"en": "($21 - $20) x 1,100 h = $1,100.",
+							"es": "(21 $ - 20 $) x 1.100 h = 1.100 $."
+						},
+						"errors": {
+							"1000": {
+								"en": "The extra dollar was paid for every hour worked: 1,100, not 1,000.",
+								"es": "El dólar de más se pagó por cada hora trabajada: 1.100, no 1.000."
+							}
+						}
+					},
+					"rate.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "An hour cost more than the standard.",
+							"es": "La hora costó más que el estándar."
+						}
+					},
+					"rate.from": {
+						"accept": [
+							"shift"
+						],
+						"why": {
+							"en": "The Saturday bonus raised the average. That is the price of 100 more benches.",
+							"es": "El plus del sábado subió la media. Es el precio de 100 bancos más."
+						}
+					},
+					"eff.amount": {
+						"accept": [
+							2000
+						],
+						"why": {
+							"en": "500 benches may take 1,000 h. 100 h too many x $20 = $2,000.",
+							"es": "500 bancos pueden llevar 1.000 h. 100 h de más x 20 $ = 2.000 $."
+						},
+						"errors": {
+							"6000": {
+								"en": "You allowed hours for 400 benches only. 500 x 2 = 1,000 hours are allowed.",
+								"es": "Solo has contado horas para 400 bancos. Corresponden 500 x 2 = 1.000 horas.",
+								"misconception": "plan_is_yardstick"
+							},
+							"2100": {
+								"en": "Use the standard rate of $20. The extra dollar already stands in the row for the rate.",
+								"es": "Usa la tarifa estándar de 20 $. El dólar de más ya está en la fila de la tarifa."
+							}
+						}
+					},
+					"eff.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "More hours than allowed.",
+							"es": "Más horas de las previstas."
+						}
+					},
+					"eff.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "All 100 hours went into cutting out knots. Whoever scolds the saw room scolds the wrong people.",
+							"es": "Las 100 horas se fueron en cortar nudos. Quien riñe a la serrería riñe a quien no debe."
+						},
+						"errors": {
+							"saw": {
+								"en": "The hours were spent there, yes. What were they spent on, and who brought it in?",
+								"es": "Las horas se gastaron ahí, sí. ¿En qué, y quién lo trajo?",
+								"misconception": "name_is_culprit"
+							}
+						}
+					},
+					"labour.amount": {
+						"accept": [
+							3100
+						],
+						"why": {
+							"en": "$1,100 + $2,000 = $3,100. Check: $23,100 - 1,000 h x $20 = $3,100.",
+							"es": "1.100 $ + 2.000 $ = 3.100 $. Comprueba: 23.100 $ - 1.000 h x 20 $ = 3.100 $."
+						},
+						"errors": {
+							"900": {
+								"en": "Both cost more here. Add them.",
+								"es": "Aquí las dos cuestan más. Súmalas."
+							}
+						}
+					},
+					"labour.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "Both parts cost more.",
+							"es": "Las dos partes cuestan más."
+						}
+					},
+					"labour.from": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "The rate comes from the Saturdays, the hours from the knots.",
+							"es": "La tarifa viene de los sábados; las horas, de los nudos."
+						}
+					},
+					"all.amount": {
+						"accept": [
+							2900
+						],
+						"why": {
+							"en": "$3,100 more and $200 less = $2,900. That is exactly the gap from case 1. If the parts do not add up, look for the slip.",
+							"es": "3.100 $ más y 200 $ menos = 2.900 $. Es justo la diferencia del caso 1. Si las partes no suman el total, busca el error."
+						},
+						"errors": {
+							"10900": {
+								"en": "That is the gap to the plan for 400 benches. Compare with what 500 should cost.",
+								"es": "Esa es la diferencia con el plan para 400 bancos. Compara con lo que deberían costar 500.",
+								"misconception": "plan_is_yardstick"
+							},
+							"3300": {
+								"en": "The wood saved $200. Take that away.",
+								"es": "La madera ahorró 200 $. Réstalos."
+							},
+							"7300": {
+								"en": "You added all four. One of them saves money.",
+								"es": "Has sumado las cuatro. Una de ellas ahorra dinero."
+							}
+						}
+					},
+					"all.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "In all, May cost more than it should have.",
+							"es": "En total, mayo costó más de lo debido."
+						}
+					},
+					"all.from": {
+						"accept": [
+							"more"
+						],
+						"why": {
+							"en": "The cheap wood: $2,200 saved, $4,000 lost. The Saturdays: $1,100.",
+							"es": "La madera barata: 2.200 $ ahorrados, 4.000 $ perdidos. Los sábados: 1.100 $."
+						}
+					}
+				}
+			}
+		},
+		"hunt": {
+			"id": "hunt",
+			"title": {
+				"en": "Eight lines of the April report",
+				"es": "Ocho líneas del informe de abril"
+			},
+			"columns": [
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "chase",
+							"label": {
+								"en": "Look for the cause now",
+								"es": "Buscar la causa ya"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarlo estar"
+							}
+						},
+						{
+							"id": "renew",
+							"label": {
+								"en": "Change the standard",
+								"es": "Cambiar el estándar"
+							}
+						}
+					]
+				},
+				{
+					"id": "reason",
+					"kind": "choice",
+					"width": 360,
+					"label": {
+						"en": "What decides it?",
+						"es": "¿Qué lo decide?"
+					},
+					"choices": [
+						{
+							"id": "size",
+							"label": {
+								"en": "April alone is over the limit",
+								"es": "Abril solo ya pasa del límite"
+							}
+						},
+						{
+							"id": "trend",
+							"label": {
+								"en": "Below the limit, but growing the same way",
+								"es": "Bajo el límite, pero crece siempre hacia el mismo lado"
+							}
+						},
+						{
+							"id": "swing",
+							"label": {
+								"en": "Small, now up, now down",
+								"es": "Pequeña, unas veces más, otras menos"
+							}
+						},
+						{
+							"id": "stays",
+							"label": {
+								"en": "Cause known, and it will stay",
+								"es": "Causa conocida, y va a seguir"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "screws",
+					"label": {
+						"en": "Screws, usage",
+						"es": "Tornillos, consumo"
+					}
+				},
+				{
+					"id": "paint",
+					"label": {
+						"en": "Paint, usage",
+						"es": "Pintura, consumo"
+					}
+				},
+				{
+					"id": "steel",
+					"label": {
+						"en": "Steel, price",
+						"es": "Acero, precio"
+					}
+				},
+				{
+					"id": "glue",
+					"label": {
+						"en": "Glue, usage",
+						"es": "Cola, consumo"
+					}
+				},
+				{
+					"id": "pack",
+					"label": {
+						"en": "Packing, efficiency",
+						"es": "Embalaje, eficiencia"
+					}
+				},
+				{
+					"id": "drill",
+					"label": {
+						"en": "Drilling, efficiency",
+						"es": "Taladrado, eficiencia"
+					}
+				},
+				{
+					"id": "mount",
+					"label": {
+						"en": "Assembly, efficiency",
+						"es": "Montaje, eficiencia"
+					}
+				},
+				{
+					"id": "boxes",
+					"label": {
+						"en": "Boxes, usage",
+						"es": "Cajas, consumo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"screws.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Leave it. Whoever hunts for a cause here finds one every month, a different one each time.",
+							"es": "Déjalo. Quien busque aquí una causa encontrará una cada mes, siempre distinta."
+						},
+						"errors": {
+							"chase": {
+								"en": "What do you want to ask? Last month it was the other way round.",
+								"es": "¿Qué quieres preguntar? El mes pasado era al revés.",
+								"misconception": "explain_everything"
+							},
+							"renew": {
+								"en": "The standard fits: ups and downs cancel out.",
+								"es": "El estándar encaja: las subidas y bajadas se compensan."
+							}
+						}
+					},
+					"screws.reason": {
+						"accept": [
+							"swing"
+						],
+						"why": {
+							"en": "$70 of $2,000 is 3.5%, and the sign keeps changing.",
+							"es": "70 $ de 2.000 $ es un 3,5%, y el signo cambia cada vez."
+						}
+					},
+					"paint.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "Four months in one direction are no accident. A nozzle that wears out looks like this.",
+							"es": "Cuatro meses en la misma dirección no son casualidad. Una boquilla que se desgasta se ve así."
+						},
+						"errors": {
+							"leave": {
+								"en": "It is below the limit in every single month. Read the four months in a row.",
+								"es": "Cada mes por separado está bajo el límite. Lee los cuatro meses seguidos.",
+								"misconception": "small_is_fine"
+							},
+							"renew": {
+								"en": "Then the paint is still gone, only nobody sees it any more. First find out where it goes.",
+								"es": "La pintura se seguiría perdiendo, solo que ya nadie lo vería. Averigua primero adónde va.",
+								"misconception": "standard_as_excuse"
+							}
+						}
+					},
+					"paint.reason": {
+						"accept": [
+							"trend"
+						],
+						"why": {
+							"en": "$380 of $8,000 is 4.75%, just under the limit. But it was $50 in January.",
+							"es": "380 $ de 8.000 $ es un 4,75%, justo bajo el límite. Pero en enero eran 50 $."
+						}
+					},
+					"steel.do": {
+						"accept": [
+							"renew"
+						],
+						"why": {
+							"en": "No one here can bring the world price down. With the old standard this line shouts every month and hides what is new.",
+							"es": "Aquí nadie puede bajar el precio mundial. Con el estándar viejo, esta línea grita cada mes y tapa lo nuevo."
+						},
+						"errors": {
+							"chase": {
+								"en": "The cause is known, and the contract is signed. What would you find?",
+								"es": "La causa se conoce y el contrato está firmado. ¿Qué encontrarías?",
+								"misconception": "fight_old_standard"
+							}
+						}
+					},
+					"steel.reason": {
+						"accept": [
+							"stays"
+						],
+						"why": {
+							"en": "12%, but signed for two years. Asking again brings nothing new.",
+							"es": "12%, pero firmado por dos años. Volver a preguntar no aporta nada."
+						}
+					},
+					"glue.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "Almost a third less glue all at once: do the joints still hold? Ask before a customer finds out.",
+							"es": "Casi un tercio menos de cola de golpe: ¿aguantan las uniones? Pregunta antes de que lo descubra un cliente."
+						},
+						"errors": {
+							"leave": {
+								"en": "Less glue is cheaper today. What does a chair cost that falls apart?",
+								"es": "Menos cola sale más barato hoy. ¿Cuánto cuesta una silla que se deshace?",
+								"misconception": "favourable_is_good"
+							},
+							"renew": {
+								"en": "A new standard after a single month? First find out whether the joints hold.",
+								"es": "¿Un estándar nuevo por un solo mes? Averigua primero si aguantan las uniones.",
+								"misconception": "standard_as_excuse"
+							}
+						}
+					},
+					"glue.reason": {
+						"accept": [
+							"size"
+						],
+						"why": {
+							"en": "$300 of $1,000 is 30%. The limit counts in both directions.",
+							"es": "300 $ de 1.000 $ es un 30%. El límite vale en las dos direcciones."
+						}
+					},
+					"pack.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "Something happened in April. It is fresh, and people still remember.",
+							"es": "Algo pasó en abril. Es reciente, y la gente aún se acuerda."
+						},
+						"errors": {
+							"renew": {
+								"en": "One bad month is no reason for a softer standard.",
+								"es": "Un mes malo no es motivo para un estándar más blando.",
+								"misconception": "standard_as_excuse"
+							}
+						}
+					},
+					"pack.reason": {
+						"accept": [
+							"size"
+						],
+						"why": {
+							"en": "$900 of $6,000 is 15%, after three quiet months.",
+							"es": "900 $ de 6.000 $ es un 15%, después de tres meses tranquilos."
+						}
+					},
+					"drill.do": {
+						"accept": [
+							"renew"
+						],
+						"why": {
+							"en": "The drill has made the old standard too easy. With it, the team could waste 20% of the hours, and the report would still praise it.",
+							"es": "El taladro ha dejado el estándar viejo demasiado fácil. Con él, se podría perder un 20% de las horas y el informe aún daría la enhorabuena."
+						},
+						"errors": {
+							"leave": {
+								"en": "It looks like praise, but it measures against the old drill.",
+								"es": "Parece un elogio, pero se mide contra el taladro viejo.",
+								"misconception": "favourable_is_good"
+							},
+							"chase": {
+								"en": "The cause is known: the new drill.",
+								"es": "La causa se conoce: el taladro nuevo.",
+								"misconception": "fight_old_standard"
+							}
+						}
+					},
+					"drill.reason": {
+						"accept": [
+							"stays"
+						],
+						"why": {
+							"en": "20% less since January, and the drill stays.",
+							"es": "20% menos desde enero, y el taladro se queda."
+						}
+					},
+					"mount.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "Leave it. $260 sounds like a lot, but this line costs $12,000 a month.",
+							"es": "Déjalo. 260 $ parece mucho, pero esta línea cuesta 12.000 $ al mes."
+						},
+						"errors": {
+							"chase": {
+								"en": "Look at the four months: -250, +300, -280, +260. That is how normal months look.",
+								"es": "Mira los cuatro meses: -250, +300, -280, +260. Así son los meses normales.",
+								"misconception": "explain_everything"
+							}
+						}
+					},
+					"mount.reason": {
+						"accept": [
+							"swing"
+						],
+						"why": {
+							"en": "$260 of $12,000 is about 2%, and it swings around zero.",
+							"es": "260 $ de 12.000 $ es alrededor de un 2%, y oscila alrededor de cero."
+						}
+					},
+					"boxes.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "Fewer boxes every month: a better way of packing, or are parts being crammed in? Both are worth knowing.",
+							"es": "Menos cajas cada mes: ¿se embala mejor o se meten las piezas apretadas? Las dos cosas interesan."
+						},
+						"errors": {
+							"leave": {
+								"en": "Small, but growing each month. And saving can have a price too.",
+								"es": "Pequeña, pero crece cada mes. Y ahorrar también puede tener un precio.",
+								"misconception": "small_is_fine"
+							}
+						}
+					},
+					"boxes.reason": {
+						"accept": [
+							"trend"
+						],
+						"why": {
+							"en": "$190 of $4,000 is 4.75%, but it has grown four times.",
+							"es": "190 $ de 4.000 $ es un 4,75%, pero ha crecido cuatro veces."
+						}
+					}
+				}
+			}
+		},
+		"woods": {
+			"id": "woods",
+			"title": {
+				"en": "Your plan",
+				"es": "Tu plan"
+			},
+			"columns": [
+				{
+					"id": "grade",
+					"kind": "choice",
+					"width": 240,
+					"label": {
+						"en": "Which wood?",
+						"es": "¿Qué madera?"
+					},
+					"choices": [
+						{
+							"id": "cheap",
+							"label": {
+								"en": "Knotty wood",
+								"es": "Madera con nudos"
+							}
+						},
+						{
+							"id": "standard",
+							"label": {
+								"en": "Standard wood",
+								"es": "Madera estándar"
+							}
+						},
+						{
+							"id": "best",
+							"label": {
+								"en": "Clear wood",
+								"es": "Madera limpia"
+							}
+						}
+					]
+				},
+				{
+					"id": "watch",
+					"kind": "text",
+					"width": 380,
+					"label": {
+						"en": "What will you look at after a month?",
+						"es": "¿Qué mirarás dentro de un mes?"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "bench",
+					"label": {
+						"en": "Bench",
+						"es": "Banco"
+					}
+				},
+				{
+					"id": "table",
+					"label": {
+						"en": "Table",
+						"es": "Mesa"
+					}
+				},
+				{
+					"id": "crate",
+					"label": {
+						"en": "Crate",
+						"es": "Cajón"
+					}
+				},
+				{
+					"id": "pallet",
+					"label": {
+						"en": "Pallet",
+						"es": "Palé"
+					}
+				},
+				{
+					"id": "shelf",
+					"label": {
+						"en": "Shelf",
+						"es": "Estante"
+					}
+				}
+			]
+		},
+		"kitchen": {
+			"id": "kitchen",
+			"title": {
+				"en": "Six variances in one week",
+				"es": "Seis desviaciones de una semana"
+			},
+			"columns": [
+				{
+					"id": "amount",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 150,
+					"label": {
+						"en": "Variance in $",
+						"es": "Desviación en $"
+					}
+				},
+				{
+					"id": "dir",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Which way?",
+						"es": "¿Hacia dónde?"
+					},
+					"choices": [
+						{
+							"id": "F",
+							"label": {
+								"en": "Favourable: costs less",
+								"es": "Favorable: cuesta menos"
+							}
+						},
+						{
+							"id": "U",
+							"label": {
+								"en": "Unfavourable: costs more",
+								"es": "Desfavorable: cuesta más"
+							}
+						}
+					]
+				},
+				{
+					"id": "from",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "Where did it arise?",
+						"es": "¿Dónde surgió?"
+					},
+					"choices": [
+						{
+							"id": "buy",
+							"label": {
+								"en": "Purchasing",
+								"es": "Compras"
+							}
+						},
+						{
+							"id": "cook",
+							"label": {
+								"en": "The kitchen itself",
+								"es": "La propia cocina"
+							}
+						},
+						{
+							"id": "staff",
+							"label": {
+								"en": "Staff planning",
+								"es": "Planificación del personal"
+							}
+						},
+						{
+							"id": "market",
+							"label": {
+								"en": "The market",
+								"es": "El mercado"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 230,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "chase",
+							"label": {
+								"en": "Look for the cause now",
+								"es": "Buscar la causa ya"
+							}
+						},
+						{
+							"id": "leave",
+							"label": {
+								"en": "Leave it alone",
+								"es": "Dejarlo estar"
+							}
+						},
+						{
+							"id": "renew",
+							"label": {
+								"en": "Change the standard",
+								"es": "Cambiar el estándar"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "vprice",
+					"label": {
+						"en": "Vegetables, price",
+						"es": "Verdura, precio"
+					}
+				},
+				{
+					"id": "vusage",
+					"label": {
+						"en": "Vegetables, usage",
+						"es": "Verdura, consumo"
+					}
+				},
+				{
+					"id": "rate",
+					"label": {
+						"en": "Labour, rate",
+						"es": "Mano de obra, tarifa"
+					}
+				},
+				{
+					"id": "eff",
+					"label": {
+						"en": "Labour, efficiency",
+						"es": "Mano de obra, eficiencia"
+					}
+				},
+				{
+					"id": "rice",
+					"label": {
+						"en": "Rice, price",
+						"es": "Arroz, precio"
+					}
+				},
+				{
+					"id": "juice",
+					"label": {
+						"en": "Juice, usage",
+						"es": "Zumo, consumo"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"vprice.amount": {
+						"accept": [
+							280
+						],
+						"why": {
+							"en": "($1.60 - $2) x 700 kg = $280 less.",
+							"es": "(1,60 $ - 2 $) x 700 kg = 280 $ menos."
+						},
+						"errors": {
+							"240": {
+								"en": "Take all 700 kg that were bought, not the 600 that were allowed.",
+								"es": "Toma los 700 kg comprados, no los 600 previstos."
+							}
+						}
+					},
+					"vprice.dir": {
+						"accept": [
+							"F"
+						],
+						"why": {
+							"en": "Cheaper than the standard.",
+							"es": "Más barata que el estándar."
+						}
+					},
+					"vprice.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "Purchasing chose the unwashed vegetables.",
+							"es": "Compras eligió la verdura sin lavar."
+						}
+					},
+					"vprice.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "23% of the standard cost. $280 saved here cost $740 in waste and hours.",
+							"es": "Un 23% del coste estándar. Los 280 $ ahorrados aquí costaron 740 $ en desperdicio y horas."
+						},
+						"errors": {
+							"leave": {
+								"en": "Look two rows further down before you thank anybody.",
+								"es": "Mira las filas de abajo antes de dar las gracias a nadie.",
+								"misconception": "favourable_is_good"
+							},
+							"renew": {
+								"en": "Should the kitchen peel muddy vegetables for good? Decide that first.",
+								"es": "¿Va a pelar la cocina verdura con barro para siempre? Decide eso primero.",
+								"misconception": "standard_as_excuse"
+							}
+						}
+					},
+					"vusage.amount": {
+						"accept": [
+							200
+						],
+						"why": {
+							"en": "1,200 meals may take 600 kg. 100 kg too many x $2 = $200.",
+							"es": "1.200 comidas pueden llevar 600 kg. 100 kg de más x 2 $ = 200 $."
+						},
+						"errors": {
+							"400": {
+								"en": "Allowed for 1,000 meals. But 1,200 were cooked.",
+								"es": "Calculado para 1.000 comidas. Pero se cocinaron 1.200.",
+								"misconception": "plan_is_yardstick"
+							},
+							"160": {
+								"en": "Use the standard price of $2.",
+								"es": "Usa el precio estándar de 2 $."
+							}
+						}
+					},
+					"vusage.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "More kilos than allowed.",
+							"es": "Más kilos de los previstos."
+						}
+					},
+					"vusage.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "The kilos too many were mud and peel. They came with the delivery.",
+							"es": "Los kilos de más eran barro y pieles. Venían con la entrega."
+						},
+						"errors": {
+							"cook": {
+								"en": "The kitchen threw it away, but it did not order the mud.",
+								"es": "La cocina lo tiró, pero no encargó el barro.",
+								"misconception": "name_is_culprit"
+							}
+						}
+					},
+					"vusage.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "17%, and it belongs to the vegetable price. Talk about both at once.",
+							"es": "Un 17%, y va unida al precio de la verdura. Habla de las dos a la vez."
+						}
+					},
+					"rate.amount": {
+						"accept": [
+							150
+						],
+						"why": {
+							"en": "($17 - $18) x 150 h = $150 less.",
+							"es": "(17 $ - 18 $) x 150 h = 150 $ menos."
+						},
+						"errors": {
+							"120": {
+								"en": "The lower rate held for all 150 hours worked.",
+								"es": "La tarifa más baja valió para las 150 horas trabajadas."
+							},
+							"100": {
+								"en": "That is for the 100 hours of the plan. 150 were worked.",
+								"es": "Eso es para las 100 horas del plan. Se trabajaron 150.",
+								"misconception": "plan_is_yardstick"
+							}
+						}
+					},
+					"rate.dir": {
+						"accept": [
+							"F"
+						],
+						"why": {
+							"en": "An hour cost less.",
+							"es": "La hora costó menos."
+						}
+					},
+					"rate.from": {
+						"accept": [
+							"staff"
+						],
+						"why": {
+							"en": "A trainee stood in for a cook for one week.",
+							"es": "Alguien en prácticas sustituyó a un cocinero durante una semana."
+						}
+					},
+					"rate.do": {
+						"accept": [
+							"leave"
+						],
+						"why": {
+							"en": "7%, below the limit, and over on Friday.",
+							"es": "Un 7%, bajo el límite, y el viernes se acaba."
+						},
+						"errors": {
+							"chase": {
+								"en": "You know the reason, and next week it is gone. Save your time for the vegetables.",
+								"es": "Conoces el motivo y la semana que viene ya no estará. Guarda tu tiempo para la verdura.",
+								"misconception": "explain_everything"
+							},
+							"renew": {
+								"en": "For one week? Then the standard would be wrong again on Monday.",
+								"es": "¿Por una semana? El lunes el estándar volvería a estar mal."
+							}
+						}
+					},
+					"eff.amount": {
+						"accept": [
+							540
+						],
+						"why": {
+							"en": "1,200 meals may take 120 h. 30 h too many x $18 = $540.",
+							"es": "1.200 comidas pueden llevar 120 h. 30 h de más x 18 $ = 540 $."
+						},
+						"errors": {
+							"900": {
+								"en": "Allowed for 1,000 meals. 1,200 x 0.1 = 120 hours are allowed.",
+								"es": "Calculado para 1.000 comidas. Corresponden 1.200 x 0,1 = 120 horas.",
+								"misconception": "plan_is_yardstick"
+							},
+							"510": {
+								"en": "Use the standard rate of $18.",
+								"es": "Usa la tarifa estándar de 18 $."
+							}
+						}
+					},
+					"eff.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "More hours than allowed.",
+							"es": "Más horas de las previstas."
+						}
+					},
+					"eff.from": {
+						"accept": [
+							"buy"
+						],
+						"why": {
+							"en": "All 30 hours were washing and peeling.",
+							"es": "Las 30 horas fueron de lavar y pelar."
+						},
+						"errors": {
+							"cook": {
+								"en": "The kitchen was as quick as ever at everything else.",
+								"es": "En todo lo demás, la cocina fue igual de rápida que siempre.",
+								"misconception": "name_is_culprit"
+							},
+							"staff": {
+								"en": "It is tempting to blame the trainee. But the sheet says who kept pace.",
+								"es": "Es tentador culpar a quien está en prácticas. Pero la hoja dice quién mantuvo el ritmo.",
+								"misconception": "name_is_culprit"
+							}
+						}
+					},
+					"eff.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "25%, the largest of all. Ask the people who peeled.",
+							"es": "Un 25%, la mayor de todas. Pregunta a quienes pelaron."
+						}
+					},
+					"rice.amount": {
+						"accept": [
+							36
+						],
+						"why": {
+							"en": "($1.80 - $1.50) x 120 kg = $36.",
+							"es": "(1,80 $ - 1,50 $) x 120 kg = 36 $."
+						},
+						"errors": {
+							"30": {
+								"en": "That is for the 100 kg of the plan. 120 were bought.",
+								"es": "Eso es para los 100 kg del plan. Se compraron 120.",
+								"misconception": "plan_is_yardstick"
+							}
+						}
+					},
+					"rice.dir": {
+						"accept": [
+							"U"
+						],
+						"why": {
+							"en": "Dearer than the standard.",
+							"es": "Más caro que el estándar."
+						}
+					},
+					"rice.from": {
+						"accept": [
+							"market"
+						],
+						"why": {
+							"en": "All suppliers ask for it.",
+							"es": "Lo piden todos los proveedores."
+						}
+					},
+					"rice.do": {
+						"accept": [
+							"renew"
+						],
+						"why": {
+							"en": "20%, but it is known and it stays. Put $1.80 into the standard.",
+							"es": "Un 20%, pero se conoce y va a seguir. Pon 1,80 $ en el estándar."
+						},
+						"errors": {
+							"chase": {
+								"en": "You already know why. Next week it would be the same again.",
+								"es": "Ya sabes por qué. La semana que viene sería lo mismo otra vez.",
+								"misconception": "fight_old_standard"
+							}
+						}
+					},
+					"juice.amount": {
+						"accept": [
+							60
+						],
+						"why": {
+							"en": "1,200 meals may take 300 litres. 60 litres less x $1 = $60.",
+							"es": "1.200 comidas pueden llevar 300 litros. 60 litros menos x 1 $ = 60 $."
+						},
+						"errors": {
+							"10": {
+								"en": "Compared with 1,000 meals. 1,200 x 0.25 = 300 litres are allowed.",
+								"es": "Comparado con 1.000 comidas. Corresponden 1.200 x 0,25 = 300 litros.",
+								"misconception": "plan_is_yardstick"
+							}
+						}
+					},
+					"juice.dir": {
+						"accept": [
+							"F"
+						],
+						"why": {
+							"en": "Less juice than allowed.",
+							"es": "Menos zumo del previsto."
+						}
+					},
+					"juice.from": {
+						"accept": [
+							"cook"
+						],
+						"why": {
+							"en": "The new jug belongs to the kitchen.",
+							"es": "La jarra nueva es de la cocina."
+						}
+					},
+					"juice.do": {
+						"accept": [
+							"chase"
+						],
+						"why": {
+							"en": "20% less. The children get 0.2 litres instead of the 0.25 they were promised. That is no saving.",
+							"es": "Un 20% menos. Los niños reciben 0,2 litros en vez de los 0,25 prometidos. Eso no es ahorrar."
+						},
+						"errors": {
+							"leave": {
+								"en": "Who pays for this good figure?",
+								"es": "¿Quién paga esta buena cifra?",
+								"misconception": "favourable_is_good"
+							},
+							"renew": {
+								"en": "Then the smaller cup would become the rule, and nobody has decided that.",
+								"es": "Entonces el vaso más pequeño sería la norma, y eso no lo ha decidido nadie.",
+								"misconception": "standard_as_excuse"
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "standard",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Compares with the plan, or with a standard nobody can use.",
+							"es": "Compara con el plan o con un estándar que no sirve."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sets a standard that can be reached and adapts it to the quantity made.",
+							"es": "Fija un estándar alcanzable y lo adapta a la cantidad fabricada."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.metres",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hours",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.flex",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also works out the cost and the gap without a slip.",
+							"es": "Además calcula el coste y la diferencia sin errores."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.metres",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hours",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.cost",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.flex",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.over",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.ice",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "split",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Price and quantity are mixed up.",
+							"es": "Precio y cantidad se confunden."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out the four variances and their direction.",
+							"es": "Calcula las cuatro desviaciones y su dirección."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.price.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.price.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.usage.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.usage.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rate.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rate.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff.dir",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "The parts also add up to the whole.",
+							"es": "Además, las partes suman el total."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.price.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.price.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.usage.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.usage.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wood.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wood.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rate.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rate.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.labour.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.labour.dir",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.all.amount",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.all.dir",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "causes",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Blames the department in whose report the variance stands.",
+							"es": "Culpa al departamento en cuyo informe aparece la desviación."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that the cheap wood caused waste and hours.",
+							"es": "Ve que la madera barata causó desperdicio y horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.usage.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rate.from",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the origin of all seven rows.",
+							"es": "Encuentra el origen de las siete filas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.price.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.usage.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.wood.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rate.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.eff.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.labour.from",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.all.from",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "chase",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Chases everything, or only what is large and unfavourable.",
+							"es": "Lo investiga todo, o solo lo grande y desfavorable."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Tells a trend from noise, looks at favourable ones too, and renews an old standard.",
+							"es": "Distingue una tendencia del ruido, mira también las favorables y renueva un estándar viejo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.screws.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.paint.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glue.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.steel.do",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.screws.reason",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.paint.reason",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.glue.reason",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all eight lines correctly.",
+							"es": "Valora bien las ocho líneas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Looks at the price alone.",
+							"es": "Solo mira el precio."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "The whole comes out cheaper, with the wood there is.",
+							"es": "El conjunto sale más barato, con la madera que hay."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.save",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clear",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "It also frees hours in the saw room and says what to look at.",
+							"es": "Además libera horas en la serrería y dice qué hay que mirar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.save",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.clear",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.hours",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.watch",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "stock",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Makes the figure look good.",
+							"es": "Hace que la cifra quede bien."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Makes only what is ordered.",
+							"es": "Fabrica solo lo que está pedido."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also uses the free hours and shows them openly.",
+							"es": "Además aprovecha las horas libres y las muestra abiertamente."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "split",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.vprice.amount",
+								"eq": true
+							},
+							{
+								"metric": "ok.vprice.dir",
+								"eq": true
+							},
+							{
+								"metric": "ok.vusage.amount",
+								"eq": true
+							},
+							{
+								"metric": "ok.vusage.dir",
+								"eq": true
+							},
+							{
+								"metric": "ok.eff.amount",
+								"eq": true
+							},
+							{
+								"metric": "ok.eff.dir",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "causes",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.vusage.from",
+								"eq": true
+							},
+							{
+								"metric": "ok.rate.from",
+								"eq": true
+							},
+							{
+								"metric": "ok.eff.from",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "chase",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.vprice.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.rate.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.rice.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.juice.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "ideal_standard",
+			"title": {
+				"en": "A standard must show the best that is possible",
+				"es": "Un estándar debe mostrar lo mejor posible"
+			},
+			"explain": {
+				"en": "A standard that nobody can reach makes every month look bad. Then nobody looks at it any more.",
+				"es": "Un estándar que nadie alcanza hace que todos los meses parezcan malos. Entonces ya nadie lo mira."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.ideal_standard",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "past_is_standard",
+			"title": {
+				"en": "Last year’s average is a fair standard",
+				"es": "La media del año pasado es un estándar justo"
+			},
+			"explain": {
+				"en": "It has all the old mistakes in it and calls them normal.",
+				"es": "Contiene todos los errores pasados y los da por normales."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.past_is_standard",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "plan_is_yardstick",
+			"title": {
+				"en": "We compare with the plan",
+				"es": "Comparamos con el plan"
+			},
+			"explain": {
+				"en": "More units need more material. Compare with what the units really made should have cost.",
+				"es": "Más unidades necesitan más material. Compara con lo que deberían haber costado las unidades realmente hechas."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.plan_is_yardstick",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "name_is_culprit",
+			"title": {
+				"en": "Usage is always the fault of whoever does the work",
+				"es": "Del consumo siempre tiene la culpa quien hace el trabajo"
+			},
+			"explain": {
+				"en": "A variance shows where it hurts, not where it began. Follow the material back.",
+				"es": "Una desviación muestra dónde duele, no dónde empezó. Sigue el material hacia atrás."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.name_is_culprit",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "price_alone",
+			"title": {
+				"en": "Cheap wood saves money",
+				"es": "La madera barata ahorra dinero"
+			},
+			"explain": {
+				"en": "Add waste and hours before you decide. For crates it pays, for benches it does not.",
+				"es": "Suma el desperdicio y las horas antes de decidir. En los cajones compensa; en los bancos, no."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.bench.grade",
+						"eq": "cheap"
+					},
+					{
+						"metric": "pick.table.grade",
+						"eq": "cheap"
+					}
+				]
+			}
+		},
+		{
+			"id": "favourable_is_good",
+			"title": {
+				"en": "Favourable is good, so there is nothing to ask",
+				"es": "Favorable es bueno, así que no hay nada que preguntar"
+			},
+			"explain": {
+				"en": "Perhaps something was left out, or somebody else is paying for it. Ask about large favourable ones too.",
+				"es": "Quizá se dejó algo sin hacer, o lo paga otra persona. Pregunta también por las favorables grandes."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.favourable_is_good",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "small_is_fine",
+			"title": {
+				"en": "Below the limit, so all is well",
+				"es": "Bajo el límite, así que todo va bien"
+			},
+			"explain": {
+				"en": "The limit sees one month only. Read several months in a row.",
+				"es": "El límite solo ve un mes. Lee varios meses seguidos."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.small_is_fine",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "explain_everything",
+			"title": {
+				"en": "Every variance needs an explanation",
+				"es": "Toda desviación necesita una explicación"
+			},
+			"explain": {
+				"en": "Small ups and downs are normal. Whoever asks about each of them has no time for the ones that matter.",
+				"es": "Las pequeñas subidas y bajadas son normales. Quien pregunta por todas no tiene tiempo para las que importan."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.explain_everything",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "fight_old_standard",
+			"title": {
+				"en": "The standard stands, so reality must change",
+				"es": "El estándar es el que es, así que debe cambiar la realidad"
+			},
+			"explain": {
+				"en": "If the cause is known and stays, the standard is out of date. Renew it, or it hides what is new.",
+				"es": "Si la causa se conoce y va a seguir, el estándar está anticuado. Renuévalo, o tapará lo nuevo."
+			},
+			"exposed_by": [
+				"s3",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.fight_old_standard",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "standard_as_excuse",
+			"title": {
+				"en": "If the figure hurts, we change the standard",
+				"es": "Si la cifra molesta, cambiamos el estándar"
+			},
+			"explain": {
+				"en": "A new standard needs a cause that is known and stays. Otherwise you only switch off the alarm.",
+				"es": "Un estándar nuevo necesita una causa conocida que vaya a seguir. Si no, solo apagas la alarma."
+			},
+			"exposed_by": [
+				"s3",
+				"s5",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.standard_as_excuse",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "soften"
+					}
+				]
+			}
+		},
+		{
+			"id": "busy_is_efficient",
+			"title": {
+				"en": "Full machines mean we are efficient",
+				"es": "Si las máquinas están llenas, somos eficientes"
+			},
+			"explain": {
+				"en": "Units that nobody has ordered turn cash into stock. Make what is ordered.",
+				"es": "Las unidades que nadie ha pedido convierten el dinero en existencias. Fabrica lo pedido."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "full"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 100,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: what does a packed lunch cost? Everybody guesses quantity and price, then you compare.",
+					"es": "Para empezar: ¿cuánto cuesta un bocadillo hecho en casa? Cada persona estima cantidad y precio, y luego comparáis."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then in pairs: why neither 9 m nor 12 m?",
+					"es": "Caso 1 por separado. Después en parejas: ¿por qué ni 9 m ni 12 m?"
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs. Draw a rectangle, metres across and price upwards, and shade the two parts.",
+					"es": "Caso 2 en parejas. Dibujad un rectángulo, los metros a lo ancho y el precio a lo alto, y sombread las dos partes."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in groups. Each group may chase four lines and must say aloud why it leaves the others.",
+					"es": "Caso 3 en grupos. Cada grupo puede investigar cuatro líneas y debe decir en voz alta por qué deja las demás."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 4 alone. Then compare two plans that both fit.",
+					"es": "Caso 4 por separado. Después comparad dos planes que valgan."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: one plays the plant manager, the other answers in three sentences.",
+					"es": "Caso 5: una persona hace de jefe de planta y la otra responde en tres frases."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: name one figure at your own work that looks good and that you would like to ask about.",
+					"es": "Cierre: nombrad una cifra de vuestro trabajo que parezca buena y por la que os gustaría preguntar."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Purchasing gets a bonus for favourable price variances. What will happen in the saw room, and how would you change the bonus?",
+				"es": "Compras cobra un plus por las desviaciones de precio favorables. ¿Qué pasará en la serrería y cómo cambiarías el plus?"
+			},
+			{
+				"en": "Who should set a standard: the people who do the work, their manager or the finance office?",
+				"es": "¿Quién debe fijar un estándar: quienes hacen el trabajo, su responsable o el departamento financiero?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Management accounting; production management; purchasing",
+				"es": "Contabilidad de gestión; gestión de la producción; compras"
+			}
+		],
+		"reading": [
+			{
+				"cite": "OpenStax (Rice University), Franklin, M., Graybeal, P. and Cooper, D., 'Principles of Accounting, Volume 2: Managerial Accounting', sections 7.4, 8.1 to 8.3 and 8.5, 2019",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Association of Chartered Certified Accountants (ACCA), Cordwell, G., article on measuring planning variances, 'Student Accountant', April 2009, pages 62-63",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Concordia University, Mokabel, I., 'Importance of Managerial Accounting for a Successful Lean Transformation', master's thesis, March 2016 (abstract and passages from chapter 5 read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Saylor Academy, 'Managerial Accounting' v1.0, sections 10.1, 10.3 and 10.6, no date printed",
+				"status": "confirmed"
+			}
+		]
+	}
+}

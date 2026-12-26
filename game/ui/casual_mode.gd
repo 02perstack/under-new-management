@@ -553,7 +553,9 @@ func ask_district() -> void:
 func open_casual_orders() -> void:
 	main.running=false
 	var dialog=ConfirmationDialog.new()
-	dialog.title="Casual Factory"
+	var name: String=main.model.s.workplace.name
+	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
+	dialog.title=L.f("Casual Factory: %s",[L.t(challenge)])
 	dialog.ok_button_text=L.t("Accept order")
 	dialog.cancel_button_text=L.t("Not now")
 	dialog.get_ok_button().theme_type_variation="AccentButton"
@@ -631,8 +633,6 @@ func open_casual_orders() -> void:
 	more_button.toggled.connect(func(on): more.visible=on)
 	# The details make the dialog taller; centring it again keeps its buttons on the screen.
 	dialog.size_changed.connect(dialog.move_to_center)
-	var name: String=main.model.s.workplace.name
-	var challenge: String="First Workshop" if name=="Casual Factory" else name.trim_prefix("Casual Factory / ")
 	var offers: Array=opportunity_board(challenge)
 	var shipped=int(main.model.s.completed)
 	var picker=OptionButton.new()

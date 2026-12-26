@@ -31,7 +31,7 @@ func captions(game) -> Array:
 	var menu: PopupMenu=game.game_menu.get_popup()
 	var out: Array=range(menu.item_count).map(func(i): return menu.get_item_text(i))
 	for button in [game.game_menu,game.orders_toggle,game.optional_toolbar[0],game.cap_button,game.policy_button]+game.business_panel.find_children("*","Button",true,false): out.append(L.t(button.text))
-	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance,game.finance_surface.open_desk,game.hud_panels.talk_to_worker.bind(0),func(): game.operations_desk.safety_management.open()]:
+	for open_page in [game.inventory_surface.open_flow,game.inventory_surface.open_ledger,game.operations_desk.open_desk,game.operations_desk.show_performance,game.finance_surface.open_desk,game.finance_surface.show_daily,game.shift_rituals.show_handover,game.hud_panels.talk_to_worker.bind(0),func(): game.operations_desk.safety_management.open()]:
 		open_page.call()
 		for button in game.report_links.get_children(): out.append(button.text)
 	return out
@@ -288,8 +288,40 @@ func run() -> void:
 	check(find(ma3,"Facts").get_child_count()==28 and text_of(ma3).contains("Spray of hot oil"),"ACC-5725: the failures stand in a table")
 	ma3.queue_free()
 	for frame in 2: await process_frame
+	var pe10: AcceptDialog=Player.open(game,"pe10-rosters-and-overtime")
+	find(pe10,"scenario_s5").pressed.emit()
+	for frame in 3: await process_frame
+	var hours: Array=find(pe10,"Facts").get_children().map(func(l): return l.text)
+	check(hours.has("30") and not hours.any(func(t): return t.ends_with(".0")),"ACC-5725: a whole number in a table has no decimals")
+	find(pe10,"scenario_s3").pressed.emit()
+	for frame in 3: await process_frame
+	var advice: Control=find(pe10,"Facts")
+	var text_cell: Rect2=advice.get_child(3).get_global_rect()
+	check(absf(text_cell.end.x-advice.get_parent().get_global_rect().end.x)<=1.0 and text_cell.size.x>advice.size.x/2,"ACC-5725: one long column uses the free width: %s of %s" % [text_cell,advice.get_parent().get_global_rect()])
+	check(advice.get_global_rect().end.x<=find(pe10,"TaskRibbon").get_parent().get_parent().get_global_rect().end.x+1.0,"ACC-5725: the table stays on the page")
+	ma3=pe10
+	ma3.queue_free()
+	for frame in 2: await process_frame
 	await floor_tasks(game)
+	# A long question and a long answer wrap in a small window; neither pushes the page past its right edge.
 	L.select_locale("es")
+	var before: Vector2i=root.size
+	root.size=Vector2i(960,600)
+	for frame in 4: await process_frame
+	for id in ["op1-daily-meetings","op4-andon-escalation"]:
+		var narrow: AcceptDialog=Player.open(game,id)
+		for page_tab in ["scenario_s1","scenario_s2","scenario_s3"]:
+			find(narrow,page_tab).pressed.emit()
+			for frame in 6: await process_frame
+			var sheet: ScrollContainer=narrow.find_children("*","ScrollContainer",true,false)[0]
+			check(sheet.get_child(0).size.x<=sheet.size.x+1.0,"%s %s fits a small window: %d in %d" % [id,page_tab,sheet.get_child(0).size.x,sheet.size.x])
+			for asked in sheet.find_children("*","Label",true,false).filter(func(l): return l.is_visible_in_tree() and l.text.length()>40):
+				check(asked.size.x>=200,"%s %s: no text squeezed into a strip: %s" % [id,page_tab,asked.text.left(40)])
+		narrow.queue_free()
+		await process_frame
+	await small_tables(game)
+	root.size=before
+	for frame in 4: await process_frame
 	var es: AcceptDialog=Player.open(game,"framework-example")
 	await process_frame
 	text=" ".join(es.find_children("*","Label",true,false).map(func(l): return l.text))
@@ -314,3 +346,20 @@ func run() -> void:
 		for failure in failures: printerr(failure)
 		print("FAIL: %d module player checks failed." % failures.size())
 		quit(1)
+
+## Every table in every lesson stays on the page of the smallest window, in the language that is on.
+func small_tables(game) -> void:
+	for id in Module.list():
+		var tabled: Array=Module.load_file(Module.DIR+id+".json").module.scenarios.filter(func(s): return s.has("tables"))
+		if tabled.is_empty(): continue
+		var tables: AcceptDialog=Player.open(game,id)
+		tables.size=Vector2i(root.get_visible_rect().size)-Player.MARGINS # as in a real window; without one, Godot assumes a 1280 pixel wide screen
+		for s in tabled:
+			find(tables,"scenario_"+str(s.id)).pressed.emit()
+			for frame in 3: await process_frame
+			var card: Control=find(tables,"TaskCard")
+			var room: Control=find(tables,"TaskRibbon").get_parent().get_parent()
+			check(card.get_global_rect().end.x<=room.get_global_rect().end.x+1.0,"ACC-5725: the tables of %s %s stay on a small page: %d in %d" % [id,s.id,card.size.x,room.size.x])
+			if id.begins_with("qu13") and s.id=="s1": check(find(tables,"Facts").get_child(3).position.x<600,"ACC-5725: figures stay beside short labels")
+		tables.queue_free()
+		await process_frame
