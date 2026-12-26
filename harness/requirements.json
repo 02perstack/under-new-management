@@ -31214,5 +31214,25 @@
     ],
     "dependencies": [],
     "next_action": "Repeat the check of known security warnings before the first release."
+  },
+  {
+    "id": "ACC-5862",
+    "description": "A provider makes one browser edition per client organisation with one command; learners see that name and logo without any step of their own.",
+    "acceptance": "Each organisation gets a full copy whose page differs only in the brand; a folder is never overwritten; a wrong file is refused before copying; the game shows the page's brand, prefers one installed by hand and ignores a damaged one.",
+    "release": "v1",
+    "owner": "Integrator",
+    "status": "implemented",
+    "sources": [
+      "harness/provider_web.py",
+      "game/ui/brand_pack.gd",
+      "game/web/page.html",
+      "docs/SELF_HOSTING.md"
+    ],
+    "tests": [
+      "harness/tests/test_provider_web.py",
+      "tests/brand_pack_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A training provider should try it on a real web server."
   }
 ]
