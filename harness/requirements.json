@@ -31946,5 +31946,59 @@
     ],
     "dependencies": [],
     "next_action": "A quality engineer, a safety professional and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5872",
+    "description": "FI2 Standard costing and variances is a draft method module: a fair standard, the budget for what was really made, price and quantity for material and labour, where a variance arose, which ones to chase, and no stock built for the report.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/fi2-standard-costing-and-variances.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "An accounting teacher and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5873",
+    "description": "MA18 Work planning and scheduling is a draft method module: wrench time and backlog, what a job needs before it gets a date, learning from actual hours, a week with room for urgent work, and why full schedule compliance can mislead.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma18-work-planning-and-scheduling.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance planner and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5874",
+    "description": "PE10 Rosters and overtime is a draft method module: people needed for a post around the clock, overtime against one more person, judging shift patterns, a week's roster under several rules, and overtime that has become normal.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/pe10-rosters-and-overtime.json"
+    ],
+    "tests": [
+      "tests/cost_and_roster_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A specialist in occupational health, one in employment law and a native Spanish reader must check the lesson."
   }
 ]

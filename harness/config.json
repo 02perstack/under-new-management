@@ -98,6 +98,7 @@
     "coop_session_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
+    "cost_and_roster_modules_tests.gd",
     "crane_bay_tests.gd",
     "crew_access_tests.gd",
     "crew_development_tests.gd",
@@ -2182,6 +2183,10 @@
     },
     "problem_and_skill_modules_tests.gd": {
       "pattern": "PASS: problem and skill modules \\d+ checks: ACC-5869 ACC-5870 ACC-5871",
+      "count": 1
+    },
+    "cost_and_roster_modules_tests.gd": {
+      "pattern": "PASS: cost and roster modules \\d+ checks: ACC-5872 ACC-5873 ACC-5874",
       "count": 1
     }
   }

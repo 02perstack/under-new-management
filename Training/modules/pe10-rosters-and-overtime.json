@@ -1,0 +1,3771 @@
+{
+	"id": "pe10-rosters-and-overtime",
+	"kind": "method_module",
+	"method_id": "PE10",
+	"tier": "A",
+	"wave": 2,
+	"title": {
+		"en": "Rostering, Shift Patterns and Overtime (PE10)",
+		"es": "Cuadrantes, patrones de turnos y horas extra (PE10)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Percentages, and working out hours between two times of day.",
+		"es": "Porcentajes y calcular horas entre dos momentos del día."
+	},
+	"outcomes": [
+		{
+			"id": "staff",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out how many people a post needs that is staffed day and night.",
+				"es": "Calcular cuántas personas necesita un puesto cubierto día y noche."
+			}
+		},
+		{
+			"id": "money",
+			"bloom": "analyse",
+			"text": {
+				"en": "Compare overtime with one more person, and tell when neither is the answer.",
+				"es": "Comparar las horas extra con una persona más y reconocer cuándo no sirve ninguna de las dos."
+			}
+		},
+		{
+			"id": "pattern",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge a shift pattern by rest, nights, length and direction, and say how sure the advice is.",
+				"es": "Valorar un patrón de turnos por descanso, noches, duración y sentido, y decir qué seguridad tiene el consejo."
+			}
+		},
+		{
+			"id": "roster",
+			"bloom": "create",
+			"text": {
+				"en": "Build a week’s roster that keeps the rules, the budget and people’s trust.",
+				"es": "Hacer el cuadrante de una semana que respete las normas, el presupuesto y la confianza de la gente."
+			}
+		},
+		{
+			"id": "normal",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Recognise when overtime has become normal, and what is missing then.",
+				"es": "Reconocer cuándo las horas extra se han vuelto normales y qué falta entonces."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "Garde, A. H. and 14 others, 'How to schedule night shift work in order to reduce health and safety risks', Scandinavian Journal of Work, Environment & Health 46(6):557-569, 2020 (National Research Centre for the Working Environment, Copenhagen, with several universities; summary page read)",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.sjweh.fi/article/3920",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Institute for Work & Health, Toronto, 'Shift work and health', issue briefing, April 2010",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://iwh.on.ca/sites/iwh/files/iwh/reports/iwh_issue_briefing_shift_work_2010.pdf",
+			"jurisdiction": "Canada",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "University of Chicago, University of North Carolina and UC Hastings, 'Stable Scheduling Study', report, 2018",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://crownschool.uchicago.edu/sites/default/files/2022-12/2018_Stable_Schedules_Study_Report.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Health and Safety Executive, 'Managing shift work: Health and safety guidance', HSG256, 2006",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://assets.publishing.service.gov.uk/media/5a7ef36540f0b6230268c8de/hsg256_managing_shift_work.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "NIOSH, Rosa, R. R. and Colligan, M. J., 'Plain Language About Shiftwork', publication 97-145, 1997",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://stacks.cdc.gov/view/cdc/5177/cdc_5177_DS1.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Nielsen, H. B. and others, 'Short time between shifts and risk of injury among Danish hospital workers', Scandinavian Journal of Work, Environment & Health 45(2):166-173, 2019 (summary page read)",
+			"status": "confirmed",
+			"type": "professional institute",
+			"url": "https://www.sjweh.fi/article/3770",
+			"jurisdiction": "Denmark",
+			"checked": "2026-12-25"
+		},
+		{
+			"cite": "Oklahoma Department of Corrections, 'Calculating Shift Relief Factor', OP-040102 attachment C, November 2021",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://oklahoma.gov/content/dam/ok/en/doc/documents/policy/section-04/040102ac.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-25"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "How many nights in a row? HSE writes that 2 to 3 may be better, NIOSH quotes researchers who say 2 to 4, and the Canadian institute and the 15 researchers say 3. This plant has chosen 3. None of these numbers is a law of nature.",
+			"es": "¿Cuántas noches seguidas? HSE escribe que 2 o 3 puede ser mejor, NIOSH cita a quienes dicen de 2 a 4, y el instituto canadiense y los 15 especialistas dicen 3. Esta planta ha elegido 3. Ninguna de esas cifras es una ley de la naturaleza."
+		},
+		{
+			"en": "How long may a shift be? HSE plans no more than 12 hours, and 8 for nights or for hard and dangerous work. The 15 researchers say 9 for nights. HSE also writes that many people like 12-hour shifts because of the extra days off.",
+			"es": "¿Cuánto puede durar un turno? HSE no planifica más de 12 horas, y 8 de noche o en trabajos duros y peligrosos. Los 15 especialistas dicen 9 de noche. HSE también escribe que a mucha gente le gustan los turnos de 12 horas por los días libres que dan."
+		},
+		{
+			"en": "Does it matter whether shifts run forward? HSE, NIOSH and the Canadian institute advise it. HSE calls the evidence limited, and the 15 researchers say that it is not enough for a judgement. Take it as a good starting point, not as proof.",
+			"es": "¿Importa que los turnos vayan hacia delante? HSE, NIOSH y el instituto canadiense lo aconsejan. HSE dice que las pruebas son limitadas, y los 15 especialistas, que no bastan para valorarlo. Tómalo como un buen punto de partida, no como una prueba."
+		},
+		{
+			"en": "Permanent nights? HSE and NIOSH advise against them where possible. HSE adds that some people want them, and would let them choose. The 15 researchers found too little evidence to judge.",
+			"es": "¿Noches fijas? HSE y NIOSH las desaconsejan si se puede evitar. HSE añade que hay quien las quiere y dejaría elegir. Los 15 especialistas encontraron pocas pruebas para valorarlo."
+		},
+		{
+			"en": "Does it pay to publish the roster early? In the study by the three universities, clothes shops with steadier schedules sold 7% more (the median). But both groups of shops published two weeks ahead, so the 7% come from the whole package. And a shop is not a factory.",
+			"es": "¿Compensa publicar pronto el cuadrante? En el estudio de las tres universidades, las tiendas de ropa con horarios más estables vendieron un 7% más (la mediana). Pero los dos grupos de tiendas publicaban con dos semanas de antelación, así que ese 7% viene de todo el paquete. Y una tienda no es una fábrica."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "People needed for a post around the clock, overtime against one more person, judging shift patterns, a week’s roster under several rules, and overtime that has become normal.",
+				"es": "Personas necesarias para un puesto las 24 horas, horas extra frente a una persona más, valorar patrones de turnos, el cuadrante de una semana con varias normas y horas extra que se han vuelto normales."
+			},
+			{
+				"en": "All rules on hours in the cases are the rules of an invented plant and an invented shelter, not the law. So are all wages and names. The 160.81 days are Oklahoma’s, the 39% and 17% come from the Danish study, and the 36% from the Canadian briefing.",
+				"es": "Todas las normas sobre horas de los casos son de una planta y un albergue inventados, no son la ley. También los salarios y los nombres son inventados. Los 160,81 días son de Oklahoma; el 39% y el 17%, del estudio danés; el 36%, del informe canadiense."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Working time law and overtime pay in any country (US9 for the United States), who can do which job (PE6), a full plan against fatigue (SA18), and medical advice.",
+				"es": "La ley sobre el tiempo de trabajo y el pago de horas extra de ningún país (US9 para Estados Unidos), quién sabe hacer cada trabajo (PE6), un plan completo contra la fatiga (SA18) y consejos médicos."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "No time for handing over is counted, everybody can do every shift, and an average absence hides the summer, when many are away at once.",
+				"es": "No se cuenta el tiempo del relevo, todo el mundo puede hacer todos los turnos, y una ausencia media esconde el verano, cuando falta mucha gente a la vez."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "One chair, day and night",
+				"es": "Un puesto, día y noche"
+			},
+			"brief": {
+				"en": "Somebody must sit at the control desk of the melting furnace at all times. “Three shifts, so three people, and one in reserve,” says the plan. Four people work there, and they are worn out. Do the sum again.",
+				"es": "En el panel de control del horno de fundición tiene que haber alguien siempre. «Tres turnos, tres personas, y una de reserva», dice el plan. Trabajan cuatro y están agotadas. Vuelve a hacer la cuenta."
+			},
+			"sheet": [
+				{
+					"en": "A contract is for 40 hours a week.",
+					"es": "El contrato es de 40 horas a la semana."
+				},
+				{
+					"en": "Over the year, 10% of the contract hours are holidays, 4% illness and 2% training.",
+					"es": "En el año, el 10% de las horas de contrato son vacaciones, el 4% bajas y el 2% formación."
+				},
+				{
+					"en": "The furnace never goes out, not even at New Year.",
+					"es": "El horno no se apaga nunca, ni en Año Nuevo."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The shares are averages. In August more people are away, in October fewer.",
+				"es": "Los porcentajes son medias. En agosto falta más gente; en octubre, menos."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "hours",
+						"label": {
+							"en": "How many hours a week must somebody sit there?",
+							"es": "¿Cuántas horas a la semana tiene que haber alguien?"
+						},
+						"expect": {
+							"value": 168
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "7 days x 24 hours = 168 hours.",
+							"es": "7 días x 24 horas = 168 horas."
+						},
+						"errors": [
+							{
+								"near": 120,
+								"tolerance": 0.1,
+								"why": {
+									"en": "That is five days. The furnace burns at the weekend too.",
+									"es": "Eso son cinco días. El horno también arde el fin de semana."
+								}
+							}
+						]
+					},
+					{
+						"id": "real",
+						"label": {
+							"en": "How many hours a week is one person really there, on average over the year?",
+							"es": "¿Cuántas horas a la semana está de verdad una persona, de media en el año?"
+						},
+						"expect": {
+							"value": 33.6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "10% + 4% + 2% = 16% away. 40 x 0.84 = 33.6 hours.",
+							"es": "10% + 4% + 2% = 16% de ausencia. 40 x 0,84 = 33,6 horas."
+						},
+						"errors": [
+							{
+								"near": 40,
+								"tolerance": 0.1,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "That is what the contract says. Nobody works on their holidays.",
+									"es": "Eso dice el contrato. En vacaciones no trabaja nadie."
+								}
+							},
+							{
+								"near": 36,
+								"tolerance": 0.05,
+								"why": {
+									"en": "You took off the holidays only. Sick days and training are missing.",
+									"es": "Solo has restado las vacaciones. Faltan las bajas y la formación."
+								}
+							}
+						]
+					},
+					{
+						"id": "need",
+						"label": {
+							"en": "How many people does this one chair need?",
+							"es": "¿Cuántas personas necesita este único puesto?"
+						},
+						"expect": {
+							"value": 5
+						},
+						"tolerance": 0.02,
+						"why": {
+							"en": "168 / 33.6 = 5 people, for one single chair.",
+							"es": "168 / 33,6 = 5 personas, para un solo puesto."
+						},
+						"errors": [
+							{
+								"near": 4.2,
+								"tolerance": 0.02,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "168 / 40 = 4.2 is right only if nobody is ever ill, on holiday or in training.",
+									"es": "168 / 40 = 4,2 solo vale si nadie enferma, ni tiene vacaciones, ni se forma."
+								}
+							},
+							{
+								"near": 4,
+								"tolerance": 0.01,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "Four people with 40 hours do not even reach 168, and then the first one goes on holiday.",
+									"es": "Cuatro personas de 40 horas no llegan ni a 168, y luego la primera se va de vacaciones."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.01,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "Three shifts, three people? Then all three work seven days a week, all year.",
+									"es": "¿Tres turnos, tres personas? Entonces las tres trabajan siete días por semana todo el año."
+								}
+							}
+						]
+					},
+					{
+						"id": "gap",
+						"label": {
+							"en": "Four people work there today. How many hours a week are missing?",
+							"es": "Hoy trabajan allí cuatro. ¿Cuántas horas faltan a la semana?"
+						},
+						"expect": {
+							"value": 33.599999999999994
+						},
+						"tolerance": 0.1,
+						"why": {
+							"en": "4 x 33.6 = 134.4. 168 - 134.4 = 33.6 hours: exactly one person.",
+							"es": "4 x 33,6 = 134,4. 168 - 134,4 = 33,6 horas: justo una persona."
+						},
+						"errors": [
+							{
+								"near": 8,
+								"tolerance": 0.1,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "168 - 160 = 8 counts the hours in the contracts, not the hours worked.",
+									"es": "168 - 160 = 8 cuenta las horas del contrato, no las trabajadas."
+								}
+							}
+						]
+					},
+					{
+						"id": "each",
+						"label": {
+							"en": "If these four fill the gap: how many extra hours a week each, on average?",
+							"es": "Si estas cuatro personas cubren el hueco: ¿cuántas horas de más a la semana cada una, de media?"
+						},
+						"expect": {
+							"value": 8.399999999999999
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "33.6 / 4 = 8.4 hours. That is a sixth day, every week.",
+							"es": "33,6 / 4 = 8,4 horas. Es un sexto día, todas las semanas."
+						},
+						"errors": [
+							{
+								"near": 2,
+								"tolerance": 0.05,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "That comes from the 8 hours on paper. Use the hours that are really missing.",
+									"es": "Eso sale de las 8 horas sobre el papel. Usa las que faltan de verdad."
+								}
+							}
+						]
+					},
+					{
+						"id": "okl",
+						"label": {
+							"en": "A real sheet, from the prison service of Oklahoma: 365 days, and each person is away on 160.81 of them, days off included. How many people for one place with three 8-hour shifts a day?",
+							"es": "Una hoja real, del servicio de prisiones de Oklahoma: 365 días, y cada persona falta 160,81, incluidos los días libres. ¿Cuántas personas para un puesto con tres turnos de 8 horas al día?"
+						},
+						"expect": {
+							"value": 5.362652431558843
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "365 - 160.81 = 204.19 days there. 365 / 204.19 = 1.79 for one shift, times 3 = about 5.4. The sheet prints 5.37, because it rounds in between.",
+							"es": "365 - 160,81 = 204,19 días de presencia. 365 / 204,19 = 1,79 para un turno, por 3 = unas 5,4. La hoja pone 5,37 porque redondea por el camino."
+						},
+						"errors": [
+							{
+								"near": 1.79,
+								"tolerance": 0.02,
+								"why": {
+									"en": "That is one shift. The day has three.",
+									"es": "Eso es un turno. El día tiene tres."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.01,
+								"misconception": "absence_forgotten",
+								"why": {
+									"en": "Then nobody would ever have a day off.",
+									"es": "Entonces nadie tendría nunca un día libre."
+								}
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "Stay longer, or one more?",
+				"es": "¿Quedarse más o una persona más?"
+			},
+			"brief": {
+				"en": "Six gaps, and for each the same reflex: “Then somebody has to stay longer.” Work out both prices, decide, and say what decides.",
+				"es": "Seis huecos y siempre el mismo reflejo: «Pues que alguien se quede». Calcula los dos precios, decide y di qué lo decide."
+			},
+			"sheet": [
+				{
+					"en": "An hour of overtime costs the plant $32, everything included. A normal hour costs $25.",
+					"es": "Una hora extra le cuesta a la planta 32 $, con todo incluido. Una hora normal, 25 $."
+				},
+				{
+					"en": "One more person costs $1,000 a week, whether there is much or little to do, and $3,000 once for the search and the training.",
+					"es": "Una persona más cuesta 1.000 $ a la semana, haya mucho o poco trabajo, y 3.000 $ una sola vez por buscarla y formarla."
+				},
+				{
+					"en": "That person is there for 33.6 hours a week on average, enough for each of these gaps.",
+					"es": "Esa persona está 33,6 horas a la semana de media: basta para cada uno de estos huecos."
+				},
+				{
+					"en": "So from about 31 hours a week on ($1,000 / $32), money no longer speaks for overtime.",
+					"es": "Así, a partir de unas 31 horas a la semana (1.000 $ / 32 $), el dinero ya no habla a favor de las horas extra."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The prices leave out what tiredness costs: mistakes, illness, people who leave. Nobody has written that down.",
+				"es": "Los precios no incluyen lo que cuesta el cansancio: errores, bajas, gente que se va. Nadie lo ha apuntado."
+			},
+			"task": {
+				"type": "register",
+				"register": "gaps"
+			}
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Seven patterns on the wall",
+				"es": "Siete patrones en la pared"
+			},
+			"brief": {
+				"en": "The team has hung up seven suggestions for a new shift pattern. Work out the shortest rest in each, name what is wrong first of all, and say how sure the sources are.",
+				"es": "El equipo ha colgado siete propuestas para un patrón nuevo. Calcula en cada una el descanso más corto, di qué falla ante todo y qué seguridad tienen las fuentes."
+			},
+			"sheet": [
+				{
+					"en": "Early 6:00 to 14:00, late 14:00 to 22:00, night 22:00 to 6:00. Only D has other times.",
+					"es": "Mañana de 6:00 a 14:00, tarde de 14:00 a 22:00, noche de 22:00 a 6:00. Solo D tiene otro horario."
+				},
+				{
+					"en": "This plant’s own rules: at least 11 hours between shifts, at most 3 nights in a row, at most 12 hours a shift, at most 6 days in a row.",
+					"es": "Normas propias de esta planta: al menos 11 horas entre turnos, como mucho 3 noches seguidas, turnos de 12 horas como máximo y no más de 6 días seguidos."
+				},
+				{
+					"en": "The limits here are this plant’s own rules. The law on working hours differs from country to country: for your own roster, look at the local law, the contract and any agreement with the works council or the union.",
+					"es": "Los límites de aquí son las normas propias de esta planta. La ley sobre el tiempo de trabajo cambia de un país a otro: para tu cuadrante, mira la ley local, el contrato y el convenio o acuerdo que tengáis."
+				},
+				{
+					"en": "Choose the direction only if nothing else is wrong. Among Danish hospital workers, injuries were 39% more frequent after 11 hours of rest or less than after 15 to 17. Once more was taken into account, it was 17%.",
+					"es": "Elige el sentido solo si no falla nada más. Entre personal de hospitales daneses, las lesiones fueron un 39% más frecuentes tras 11 horas de descanso o menos que tras 15 a 17. Al tener en cuenta más factores, fue un 17%."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Many studies come from hospitals, and most only observe. The researchers themselves call the evidence limited.",
+				"es": "Muchos estudios vienen de hospitales y la mayoría solo observa. Quienes investigan dicen que las pruebas son limitadas."
+			},
+			"task": {
+				"type": "register",
+				"register": "patterns"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "What four sources advise",
+						"es": "Qué aconsejan cuatro fuentes"
+					},
+					"columns": [
+						{
+							"en": "About",
+							"es": "Sobre"
+						},
+						{
+							"en": "Advice",
+							"es": "Consejo"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Who they are",
+								"es": "Quiénes son"
+							},
+							{
+								"en": "HSE: the British safety authority. NIOSH: the US institute for safety at work. IWH: a Canadian research institute. The 15 researchers: a group from mostly Nordic countries, 2020.",
+								"es": "HSE: la autoridad británica de seguridad. NIOSH: el instituto estadounidense de seguridad en el trabajo. IWH: un instituto de investigación canadiense. Los 15 especialistas: un grupo de países sobre todo nórdicos, 2020."
+							}
+						],
+						[
+							{
+								"en": "Nights in a row",
+								"es": "Noches seguidas"
+							},
+							{
+								"en": "HSE: 2 to 3 may be better. NIOSH: some researchers say 2 to 4. IWH and the 15 researchers: 3.",
+								"es": "HSE: 2 o 3 puede ser mejor. NIOSH: hay quien dice de 2 a 4. IWH y los 15 especialistas: 3."
+							}
+						],
+						[
+							{
+								"en": "Rest between shifts",
+								"es": "Descanso entre turnos"
+							},
+							{
+								"en": "The 15 researchers: 11 hours or more. HSE: 11, as in British law. NIOSH: avoid breaks of 7 to 10 hours, as from morning to night on one day.",
+								"es": "Los 15 especialistas: 11 horas o más. HSE: 11, como en la ley británica. NIOSH: evitar pausas de 7 a 10 horas, como de la mañana a la noche en un mismo día."
+							}
+						],
+						[
+							{
+								"en": "Length of a shift",
+								"es": "Duración del turno"
+							},
+							{
+								"en": "HSE: never plan more than 12 hours, and 8 at night or for hard work. The 15 researchers: 9 at night. NIOSH: as few long shifts as possible.",
+								"es": "HSE: no planificar nunca más de 12 horas, y 8 de noche o en trabajos duros. Los 15 especialistas: 9 de noche. NIOSH: los menos turnos largos posibles."
+							}
+						],
+						[
+							{
+								"en": "Days in a row",
+								"es": "Días seguidos"
+							},
+							{
+								"en": "HSE: 5 to 7 at most, fewer with early starts. The best number is unclear.",
+								"es": "HSE: de 5 a 7 como máximo, menos si se madruga. El mejor número no está claro."
+							}
+						],
+						[
+							{
+								"en": "Direction",
+								"es": "Sentido"
+							},
+							{
+								"en": "HSE, NIOSH and IWH advise forward: early, late, night. HSE calls the evidence limited. The 15 researchers found too little to judge.",
+								"es": "HSE, NIOSH e IWH aconsejan hacia delante: mañana, tarde, noche. HSE dice que las pruebas son limitadas. Los 15 especialistas encontraron demasiado poco para valorarlo."
+							}
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Five holes in the week",
+				"es": "Cinco huecos en la semana"
+			},
+			"brief": {
+				"en": "Eva is on holiday, and that stays so. Five shifts at the furnace are open. Fill them so that all the rules hold. Several plans are right.",
+				"es": "Eva está de vacaciones, y así se queda. Hay cinco turnos del horno sin cubrir. Cúbrelos de modo que se cumplan todas las normas. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Everybody’s contract hours are already planned. Each extra shift is overtime: $256. The agency sends one person, who knows the furnace, for $360 a shift.",
+					"es": "Las horas de contrato de todo el equipo ya están puestas. Cada turno extra son horas extra: 256 $. La agencia manda a una persona que conoce el horno, por 360 $ el turno."
+				},
+				{
+					"en": "This plant’s own rules: 11 hours between shifts, 3 nights in a row, 6 days in a row. Your local law may ask for more.",
+					"es": "Normas propias de esta planta: 11 horas entre turnos, 3 noches seguidas, 6 días seguidos. Tu ley local puede exigir más."
+				},
+				{
+					"en": "The Sunday before and the Monday after are free for all four.",
+					"es": "El domingo anterior y el lunes siguiente libran las cuatro personas."
+				},
+				{
+					"en": "For five shifts you have $1,400.",
+					"es": "Para cinco turnos tienes 1.400 $."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nobody knows whether everybody stays well. A yes in the corridor is not yet a yes to a certain shift: ask again.",
+				"es": "Nadie sabe si todo el mundo seguirá sano. Un sí en el pasillo aún no es un sí a un turno concreto: vuelve a preguntar."
+			},
+			"task": {
+				"type": "register",
+				"register": "week",
+				"criteria": [
+					{
+						"id": "cover",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"mon": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 1
+							},
+							"wed": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 1
+							},
+							"fri": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 1
+							},
+							"sat": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 1
+							},
+							"sun": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 1
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Somebody sits there in every shift.",
+							"es": "En cada turno hay alguien."
+						},
+						"why": {
+							"en": "A furnace that nobody watches is not a saving.",
+							"es": "Un horno que nadie vigila no es un ahorro."
+						}
+					},
+					{
+						"id": "rest",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"mon": {
+								"ana": 0,
+								"ben": 1,
+								"carla": 1,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"wed": {
+								"ana": 0,
+								"ben": 1,
+								"carla": 1,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"fri": {
+								"ana": 1,
+								"ben": 0,
+								"carla": 0,
+								"dev": 1,
+								"temp": 0,
+								"empty": 0
+							},
+							"sat": {
+								"ana": 1,
+								"ben": 0,
+								"carla": 0,
+								"dev": 1,
+								"temp": 0,
+								"empty": 0
+							},
+							"sun": {
+								"ana": 1,
+								"ben": 0,
+								"carla": 1,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Everybody has at least 11 hours between two shifts.",
+							"es": "Cada persona descansa al menos 11 horas entre dos turnos."
+						},
+						"why": {
+							"en": "Look at the shift before and the shift after, on the same day and on the days beside it. Somebody has 8 hours or none at all.",
+							"es": "Mira el turno anterior y el siguiente, el mismo día y los de al lado. Alguien tiene 8 horas o ninguna."
+						}
+					},
+					{
+						"id": "nights",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"mon": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"wed": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"fri": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"sat": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"sun": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 1,
+								"temp": 0,
+								"empty": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nobody works more than three nights in a row.",
+							"es": "Nadie trabaja más de tres noches seguidas."
+						},
+						"why": {
+							"en": "Count the nights that are already planned. Being used to it does not count: in the studies the Canadian institute cites, accidents were on average 36% more frequent on the fourth night than on the first.",
+							"es": "Cuenta las noches ya previstas. Tener costumbre no cuenta: en los estudios que cita el instituto canadiense, los accidentes fueron de media un 36% más frecuentes la cuarta noche que la primera."
+						}
+					},
+					{
+						"id": "asked",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"mon": {
+								"ana": 1,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"wed": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"fri": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 1,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"sat": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"sun": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nobody works when they have said no.",
+							"es": "Nadie trabaja cuando ha dicho que no."
+						},
+						"why": {
+							"en": "You asked, and somebody answered. If you ignore it, nobody will answer next time.",
+							"es": "Has preguntado y alguien ha contestado. Si no haces caso, la próxima vez no contestará nadie."
+						}
+					},
+					{
+						"id": "fair",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"mon": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"wed": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"fri": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 0,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"sat": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 1,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							},
+							"sun": {
+								"ana": 0,
+								"ben": 0,
+								"carla": 1,
+								"dev": 0,
+								"temp": 0,
+								"empty": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "No extra weekend shift for anybody who has already had three this quarter.",
+							"es": "Ningún turno extra de fin de semana para quien ya lleva tres este trimestre."
+						},
+						"why": {
+							"en": "Look at the last column. Living alone is not a reason to have every weekend taken.",
+							"es": "Mira la última columna. Vivir solo no es motivo para quedarse sin fines de semana."
+						}
+					},
+					{
+						"id": "two",
+						"kind": "group_total",
+						"column": "who",
+						"amounts": {
+							"mon": 1,
+							"wed": 1,
+							"fri": 1,
+							"sat": 1,
+							"sun": 1
+						},
+						"max": 2,
+						"text": {
+							"en": "Nobody takes more than two extra shifts.",
+							"es": "Nadie hace más de dos turnos extra."
+						},
+						"why": {
+							"en": "One person carries most of it. What happens when that person falls ill?",
+							"es": "Una persona carga con casi todo. ¿Qué pasa si enferma?"
+						}
+					},
+					{
+						"id": "money",
+						"kind": "total",
+						"column": "who",
+						"amounts": {
+							"mon": {
+								"ana": 256,
+								"ben": 256,
+								"carla": 256,
+								"dev": 256,
+								"temp": 360,
+								"empty": 0
+							},
+							"wed": {
+								"ana": 256,
+								"ben": 256,
+								"carla": 256,
+								"dev": 256,
+								"temp": 360,
+								"empty": 0
+							},
+							"fri": {
+								"ana": 256,
+								"ben": 256,
+								"carla": 256,
+								"dev": 256,
+								"temp": 360,
+								"empty": 0
+							},
+							"sat": {
+								"ana": 256,
+								"ben": 256,
+								"carla": 256,
+								"dev": 256,
+								"temp": 360,
+								"empty": 0
+							},
+							"sun": {
+								"ana": 256,
+								"ben": 256,
+								"carla": 256,
+								"dev": 256,
+								"temp": 360,
+								"empty": 0
+							}
+						},
+						"max": 1400,
+						"show": true,
+						"text": {
+							"en": "It costs $1,400 at most.",
+							"es": "Cuesta como mucho 1.400 $."
+						},
+						"why": {
+							"en": "The agency fits in once. Where do you need it most?",
+							"es": "La agencia cabe una vez. ¿Dónde hace más falta?"
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "The week as it stands",
+						"es": "La semana tal como está"
+					},
+					"columns": [
+						{
+							"en": "Day",
+							"es": "Día"
+						},
+						{
+							"en": "Early 6:00–14:00",
+							"es": "Mañana 6:00–14:00"
+						},
+						{
+							"en": "Late 14:00–22:00",
+							"es": "Tarde 14:00–22:00"
+						},
+						{
+							"en": "Night 22:00–6:00",
+							"es": "Noche 22:00–6:00"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Monday",
+								"es": "Lunes"
+							},
+							{
+								"en": "OPEN",
+								"es": "SIN CUBRIR"
+							},
+							{
+								"en": "Ben",
+								"es": "Ben"
+							},
+							{
+								"en": "Carla",
+								"es": "Carla"
+							}
+						],
+						[
+							{
+								"en": "Tuesday",
+								"es": "Martes"
+							},
+							{
+								"en": "Dev",
+								"es": "Dev"
+							},
+							{
+								"en": "Ben",
+								"es": "Ben"
+							},
+							{
+								"en": "Carla",
+								"es": "Carla"
+							}
+						],
+						[
+							{
+								"en": "Wednesday",
+								"es": "Miércoles"
+							},
+							{
+								"en": "OPEN",
+								"es": "SIN CUBRIR"
+							},
+							{
+								"en": "Ben",
+								"es": "Ben"
+							},
+							{
+								"en": "Carla",
+								"es": "Carla"
+							}
+						],
+						[
+							{
+								"en": "Thursday",
+								"es": "Jueves"
+							},
+							{
+								"en": "Ana",
+								"es": "Ana"
+							},
+							{
+								"en": "Ben",
+								"es": "Ben"
+							},
+							{
+								"en": "Dev",
+								"es": "Dev"
+							}
+						],
+						[
+							{
+								"en": "Friday",
+								"es": "Viernes"
+							},
+							{
+								"en": "Ana",
+								"es": "Ana"
+							},
+							{
+								"en": "OPEN",
+								"es": "SIN CUBRIR"
+							},
+							{
+								"en": "Dev",
+								"es": "Dev"
+							}
+						],
+						[
+							{
+								"en": "Saturday",
+								"es": "Sábado"
+							},
+							{
+								"en": "Ana",
+								"es": "Ana"
+							},
+							{
+								"en": "OPEN",
+								"es": "SIN CUBRIR"
+							},
+							{
+								"en": "Dev",
+								"es": "Dev"
+							}
+						],
+						[
+							{
+								"en": "Sunday",
+								"es": "Domingo"
+							},
+							{
+								"en": "Ana",
+								"es": "Ana"
+							},
+							{
+								"en": "Carla",
+								"es": "Carla"
+							},
+							{
+								"en": "OPEN",
+								"es": "SIN CUBRIR"
+							}
+						]
+					]
+				},
+				{
+					"title": {
+						"en": "What they told you",
+						"es": "Lo que te han dicho"
+					},
+					"columns": [
+						{
+							"en": "Person",
+							"es": "Persona"
+						},
+						{
+							"en": "What they say",
+							"es": "Qué dice"
+						},
+						{
+							"en": "Extra weekend shifts this quarter",
+							"es": "Turnos extra de fin de semana este trimestre"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "Ana",
+								"es": "Ana"
+							},
+							{
+								"en": "Not on Monday: my son’s first day at school. Otherwise ask me.",
+								"es": "El lunes no: es el primer día de colegio de mi hijo. Si no, pregúntame."
+							},
+							1
+						],
+						[
+							{
+								"en": "Ben",
+								"es": "Ben"
+							},
+							{
+								"en": "Give me everything you have. I need the money.",
+								"es": "Dame todo lo que tengas. Necesito el dinero."
+							},
+							1
+						],
+						[
+							{
+								"en": "Carla",
+								"es": "Carla"
+							},
+							{
+								"en": "On Friday evening my choir sings. At weekends I am alone anyway.",
+								"es": "El viernes por la tarde canta mi coro. Los fines de semana estoy sola de todos modos."
+							},
+							4
+						],
+						[
+							{
+								"en": "Dev",
+								"es": "Dev"
+							},
+							{
+								"en": "A fourth night is no problem. I am used to nights.",
+								"es": "Una cuarta noche no es problema. Tengo costumbre."
+							},
+							0
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "Just this week",
+				"es": "Solo esta semana"
+			},
+			"brief": {
+				"en": "“Could you stay a little longer, just this week?” In the packing hall, that has been the question for twelve weeks. The plant manager asks what you suggest.",
+				"es": "«¿Puedes quedarte un poco más, solo esta semana?» En embalaje llevan doce semanas con esa pregunta. La jefa de planta quiere saber qué propones."
+			},
+			"sheet": [
+				{
+					"en": "Overtime: 396 hours in 12 weeks. That is 33 a week, never fewer than 28.",
+					"es": "Horas extra: 396 en 12 semanas. Son 33 a la semana, nunca menos de 28."
+				},
+				{
+					"en": "Ten people work there. Two of them did 264 of the 396 hours: 11 a week each. Both always say yes.",
+					"es": "Trabajan diez personas. Dos de ellas hicieron 264 de las 396 horas: 11 a la semana cada una. Las dos dicen siempre que sí."
+				},
+				{
+					"en": "One hour of overtime costs $32. One more person costs $1,000 a week and $3,000 once, and is there for 33.6 hours a week.",
+					"es": "Una hora extra cuesta 32 $. Una persona más cuesta 1.000 $ a la semana y 3.000 $ una sola vez, y está 33,6 horas a la semana."
+				},
+				{
+					"en": "The orders for the next half-year are as large as now.",
+					"es": "Los pedidos del próximo medio año son tan grandes como ahora."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Each week has a good reason of its own. Nobody has ever put the twelve side by side.",
+				"es": "Cada semana tiene su buen motivo. Nadie ha puesto nunca las doce juntas."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "bonus",
+						"level": 0,
+						"label": {
+							"en": "We pay a higher bonus for overtime, so that more people put their names down",
+							"es": "Pagamos un plus mayor por las horas extra, para que se apunte más gente"
+						},
+						"why": {
+							"en": "That buys more tired hours and makes them dearer. The 33 hours stay, and from now on people count on the money.",
+							"es": "Eso compra más horas de cansancio y las encarece. Las 33 horas siguen ahí, y a partir de ahora la gente cuenta con ese dinero."
+						}
+					},
+					{
+						"id": "list",
+						"level": 1,
+						"label": {
+							"en": "We share the overtime out fairly by a list among all ten and look again in half a year",
+							"es": "Repartimos las horas extra por lista entre las diez personas y lo revisamos en medio año"
+						},
+						"why": {
+							"en": "Fairer, and right as a first step: 3.3 hours each instead of 11 for two people. But the list only shares out the missing person. In half a year the same number stands there.",
+							"es": "Más justo, y bien como primer paso: 3,3 horas por persona en vez de 11 para dos. Pero la lista solo reparte a la persona que falta. En medio año habrá la misma cifra."
+						}
+					},
+					{
+						"id": "hire",
+						"level": 2,
+						"label": {
+							"en": "We look for one more person now, and until then all ten share the overtime by a list",
+							"es": "Buscamos ya a una persona más y, hasta entonces, las diez se reparten las horas extra por lista"
+						},
+						"why": {
+							"en": "33 hours, week after week, are one person: 33.6. In twelve weeks the overtime cost $12,672, and one more person would have cost $12,000 plus $3,000 once. And until somebody comes, two people no longer carry two thirds.",
+							"es": "33 horas, semana tras semana, son una persona: 33,6. En doce semanas las horas extra costaron 12.672 $; una persona más habría costado 12.000 $ y 3.000 $ una sola vez. Y hasta que llegue alguien, dos personas dejan de cargar con dos tercios."
+						}
+					},
+					{
+						"id": "stop",
+						"level": 0,
+						"label": {
+							"en": "We forbid all overtime from Monday on, because it is too much for people",
+							"es": "Prohibimos todas las horas extra desde el lunes, porque son demasiado para la gente"
+						},
+						"why": {
+							"en": "Well meant. But the work of 33 hours is still there on Monday. It will be done in the breaks, or not at all.",
+							"es": "La intención es buena. Pero el trabajo de 33 horas sigue ahí el lunes. Se hará en los descansos o no se hará."
+						}
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Overtime in the packing hall, hours a week",
+						"es": "Horas extra en embalaje, horas por semana"
+					},
+					"columns": [
+						{
+							"en": "Week",
+							"es": "Semana"
+						},
+						{
+							"en": "Hours",
+							"es": "Horas"
+						},
+						{
+							"en": "Reason given",
+							"es": "Motivo que se dio"
+						}
+					],
+					"rows": [
+						[
+							1,
+							30,
+							{
+								"en": "Illness",
+								"es": "Bajas"
+							}
+						],
+						[
+							2,
+							34,
+							{
+								"en": "Large order",
+								"es": "Pedido grande"
+							}
+						],
+						[
+							3,
+							28,
+							{
+								"en": "Holidays",
+								"es": "Vacaciones"
+							}
+						],
+						[
+							4,
+							36,
+							{
+								"en": "Large order",
+								"es": "Pedido grande"
+							}
+						],
+						[
+							5,
+							33,
+							{
+								"en": "Illness",
+								"es": "Bajas"
+							}
+						],
+						[
+							6,
+							35,
+							{
+								"en": "New machine",
+								"es": "Máquina nueva"
+							}
+						],
+						[
+							7,
+							31,
+							{
+								"en": "Holidays",
+								"es": "Vacaciones"
+							}
+						],
+						[
+							8,
+							37,
+							{
+								"en": "Illness",
+								"es": "Bajas"
+							}
+						],
+						[
+							9,
+							34,
+							{
+								"en": "Late truck",
+								"es": "Camión con retraso"
+							}
+						],
+						[
+							10,
+							32,
+							{
+								"en": "Holidays",
+								"es": "Vacaciones"
+							}
+						],
+						[
+							11,
+							36,
+							{
+								"en": "Large order",
+								"es": "Pedido grande"
+							}
+						],
+						[
+							12,
+							30,
+							{
+								"en": "Stocktaking",
+								"es": "Inventario"
+							}
+						]
+					]
+				}
+			]
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the night shelter",
+			"es": "Caso nuevo: el albergue nocturno"
+		},
+		"brief": {
+			"en": "A small shelter for people without a home needs somebody at the door every evening and every night. Check seven entries in next week’s rota: the shortest rest, what is wrong first of all, and what you do. Work on your own.",
+			"es": "Un pequeño albergue para personas sin hogar necesita a alguien en la puerta cada tarde y cada noche. Revisa siete entradas del cuadrante de la próxima semana: el descanso más corto, qué falla ante todo y qué haces. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "Evening 16:00 to 23:00, night 23:00 to 8:00 on the next day.",
+				"es": "Tarde de 16:00 a 23:00, noche de 23:00 a 8:00 del día siguiente."
+			},
+			{
+				"en": "The shelter’s own rules: at least 11 hours between shifts, at most 3 nights in a row, at most 10 hours a shift.",
+				"es": "Normas propias del albergue: al menos 11 horas entre turnos, como mucho 3 noches seguidas y turnos de 10 horas como máximo."
+			},
+			{
+				"en": "Weekends go round among all. The rota hangs two weeks ahead, and later changes need the person’s yes.",
+				"es": "Los fines de semana se turnan entre todo el equipo. El cuadrante se cuelga con dos semanas de antelación, y un cambio posterior necesita el sí de la persona."
+			},
+			{
+				"en": "These are not laws. A real shelter looks at its local law and its contracts as well.",
+				"es": "No son leyes. Un albergue real mira además su ley local y sus contratos."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "You see only what is in the rota. Whether somebody has a second job, nobody has asked.",
+			"es": "Solo ves lo que pone el cuadrante. Nadie ha preguntado si alguien tiene otro trabajo."
+		},
+		"task": {
+			"type": "register",
+			"register": "shelter"
+		}
+	},
+	"registers": {
+		"gaps": {
+			"id": "gaps",
+			"title": {
+				"en": "Six gaps",
+				"es": "Seis huecos"
+			},
+			"columns": [
+				{
+					"id": "ot",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "Overtime, in $",
+						"es": "Horas extra, en $"
+					}
+				},
+				{
+					"id": "new",
+					"kind": "number",
+					"min": 0,
+					"max": 99999,
+					"width": 130,
+					"label": {
+						"en": "One more person, in $",
+						"es": "Una persona más, en $"
+					}
+				},
+				{
+					"id": "what",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "overtime",
+							"label": {
+								"en": "Overtime",
+								"es": "Horas extra"
+							}
+						},
+						{
+							"id": "person",
+							"label": {
+								"en": "One more person, for good or for a time",
+								"es": "Una persona más, fija o temporal"
+							}
+						},
+						{
+							"id": "work",
+							"label": {
+								"en": "Change the work, so that the hours do not arise",
+								"es": "Cambiar el trabajo para que esas horas no surjan"
+							}
+						}
+					]
+				},
+				{
+					"id": "why",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What decides?",
+						"es": "¿Qué lo decide?"
+					},
+					"choices": [
+						{
+							"id": "short",
+							"label": {
+								"en": "It is short and ends soon",
+								"es": "Es corto y acaba pronto"
+							}
+						},
+						{
+							"id": "lasts",
+							"label": {
+								"en": "It goes on for months, and people get tired",
+								"es": "Dura meses y la gente se cansa"
+							}
+						},
+						{
+							"id": "cause",
+							"label": {
+								"en": "The hours need not arise at all",
+								"es": "Esas horas no tendrían que surgir"
+							}
+						},
+						{
+							"id": "cheap",
+							"label": {
+								"en": "It costs less, and that decides",
+								"es": "Cuesta menos, y eso decide"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "flu",
+					"label": {
+						"en": "Flu: three people in the packing hall are ill. 20 hours a week for 2 weeks, shared by 10 people.",
+						"es": "Gripe: tres personas de embalaje están enfermas. 20 horas a la semana durante 2 semanas, repartidas entre 10 personas."
+					}
+				},
+				{
+					"id": "order",
+					"label": {
+						"en": "Order: one large order, once. 32 hours a week for 3 weeks, shared by 10 people.",
+						"es": "Pedido: un pedido grande, una sola vez. 32 horas a la semana durante 3 semanas, repartidas entre 10 personas."
+					}
+				},
+				{
+					"id": "chair",
+					"label": {
+						"en": "Furnace: the chair from case 1. 33.6 hours a week for 50 weeks, shared by 4 people.",
+						"es": "Horno: el puesto del caso 1. 33,6 horas a la semana durante 50 semanas, repartidas entre 4 personas."
+					}
+				},
+				{
+					"id": "leave",
+					"label": {
+						"en": "Baby: a colleague in the laboratory is on parental leave. 33 hours a week for 30 weeks, shared by 5 people.",
+						"es": "Bebé: alguien del laboratorio está de permiso parental. 33 horas a la semana durante 30 semanas, repartidas entre 5 personas."
+					}
+				},
+				{
+					"id": "boxes",
+					"label": {
+						"en": "Boxes: every Friday they stay on to sort boxes that were labelled wrongly. 6 hours a week for 50 weeks, shared by 4 people.",
+						"es": "Cajas: cada viernes se quedan a ordenar cajas mal etiquetadas. 6 horas a la semana durante 50 semanas, repartidas entre 4 personas."
+					}
+				},
+				{
+					"id": "truck",
+					"label": {
+						"en": "Truck: three times a week it now comes at 16:00 instead of 14:00, and two people wait for it. 12 hours a week for 40 weeks, shared by 2 people.",
+						"es": "Camión: tres veces por semana llega ahora a las 16:00 en vez de a las 14:00, y dos personas lo esperan. 12 horas a la semana durante 40 semanas, repartidas entre 2 personas."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"flu.ot": {
+						"accept": [
+							1280
+						],
+						"why": {
+							"en": "20 x 2 x $32 = $1,280.",
+							"es": "20 x 2 x 32 $ = 1.280 $."
+						},
+						"errors": {
+							"1000": {
+								"en": "That is the normal hour. An hour of overtime costs $32.",
+								"es": "Esa es la hora normal. La hora extra cuesta 32 $."
+							}
+						}
+					},
+					"flu.new": {
+						"accept": [
+							5000
+						],
+						"why": {
+							"en": "2 x $1,000 + $3,000 = $5,000. The new person is paid in full, however small the gap is.",
+							"es": "2 x 1.000 $ + 3.000 $ = 5.000 $. A la persona nueva se le paga todo, por pequeño que sea el hueco."
+						},
+						"errors": {
+							"2000": {
+								"en": "Looking for somebody and training them costs $3,000 as well.",
+								"es": "Buscar y formar a alguien cuesta además 3.000 $."
+							}
+						}
+					},
+					"flu.what": {
+						"accept": [
+							"overtime"
+						],
+						"why": {
+							"en": "Two hours each for two weeks. Before anybody new is trained, the flu is over.",
+							"es": "Dos horas por persona durante dos semanas. Antes de formar a alguien, la gripe ha pasado."
+						},
+						"errors": {
+							"person": {
+								"en": "The new person starts when the others are well again, and the gap is gone.",
+								"es": "La persona nueva empieza cuando ya se han curado las demás y no hay hueco.",
+								"misconception": "hire_for_all"
+							}
+						}
+					},
+					"flu.why": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "That is what overtime is good for: a gap with an end.",
+							"es": "Para eso sirven las horas extra: para un hueco con final."
+						},
+						"errors": {
+							"cheap": {
+								"en": "It is cheaper, yes. But that is so in five of the six rows. What is different here is that it ends.",
+								"es": "Es más barato, sí. Pero eso pasa en cinco de las seis filas. Lo distinto aquí es que se acaba.",
+								"misconception": "cheaper_wins"
+							}
+						}
+					},
+					"order.ot": {
+						"accept": [
+							3072
+						],
+						"why": {
+							"en": "32 x 3 x $32 = $3,072.",
+							"es": "32 x 3 x 32 $ = 3.072 $."
+						},
+						"errors": {
+							"2400": {
+								"en": "That is the normal hour. An hour of overtime costs $32.",
+								"es": "Esa es la hora normal. La hora extra cuesta 32 $."
+							}
+						}
+					},
+					"order.new": {
+						"accept": [
+							6000
+						],
+						"why": {
+							"en": "3 x $1,000 + $3,000 = $6,000. The new person is paid in full, however small the gap is.",
+							"es": "3 x 1.000 $ + 3.000 $ = 6.000 $. A la persona nueva se le paga todo, por pequeño que sea el hueco."
+						},
+						"errors": {
+							"3000": {
+								"en": "Looking for somebody and training them costs $3,000 as well.",
+								"es": "Buscar y formar a alguien cuesta además 3.000 $."
+							}
+						}
+					},
+					"order.what": {
+						"accept": [
+							"overtime"
+						],
+						"why": {
+							"en": "About three hours each, for three weeks, with a date on which it stops.",
+							"es": "Unas tres horas por persona, tres semanas, y con fecha de final."
+						},
+						"errors": {
+							"person": {
+								"en": "And what does that person do in week four?",
+								"es": "¿Y qué hace esa persona en la cuarta semana?",
+								"misconception": "hire_for_all"
+							}
+						}
+					},
+					"order.why": {
+						"accept": [
+							"short"
+						],
+						"why": {
+							"en": "Say the last day at once, and ask who can.",
+							"es": "Di desde el principio cuál es el último día y pregunta quién puede."
+						},
+						"errors": {
+							"cheap": {
+								"en": "Cheaper, but the furnace shows that this alone is not enough.",
+								"es": "Es más barato, pero el horno demuestra que eso solo no basta.",
+								"misconception": "cheaper_wins"
+							}
+						}
+					},
+					"chair.ot": {
+						"accept": [
+							53760
+						],
+						"why": {
+							"en": "33.6 x 50 x $32 = $53,760.",
+							"es": "33,6 x 50 x 32 $ = 53.760 $."
+						},
+						"errors": {
+							"42000": {
+								"en": "That is the normal hour. An hour of overtime costs $32.",
+								"es": "Esa es la hora normal. La hora extra cuesta 32 $."
+							}
+						}
+					},
+					"chair.new": {
+						"accept": [
+							53000
+						],
+						"why": {
+							"en": "50 x $1,000 + $3,000 = $53,000. The new person is paid in full, however small the gap is.",
+							"es": "50 x 1.000 $ + 3.000 $ = 53.000 $. A la persona nueva se le paga todo, por pequeño que sea el hueco."
+						},
+						"errors": {
+							"50000": {
+								"en": "Looking for somebody and training them costs $3,000 as well.",
+								"es": "Buscar y formar a alguien cuesta además 3.000 $."
+							}
+						}
+					},
+					"chair.what": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "Even the money says so, if only just. And four people get their sixth day back.",
+							"es": "Hasta el dinero lo dice, aunque por poco. Y cuatro personas recuperan su sexto día."
+						},
+						"errors": {
+							"overtime": {
+								"en": "8.4 hours each, every week, all year. That is no longer a gap, that is a missing person.",
+								"es": "8,4 horas por persona, cada semana, todo el año. Eso ya no es un hueco: falta una persona.",
+								"misconception": "overtime_patches"
+							}
+						}
+					},
+					"chair.why": {
+						"accept": [
+							"lasts"
+						],
+						"why": {
+							"en": "$760 of difference in a year decide nothing. The year does.",
+							"es": "Los 760 $ de diferencia en un año no deciden nada. El año, sí."
+						},
+						"errors": {
+							"cheap": {
+								"en": "By $760 in $53,000. Would you decide the other way if it were $760 dearer?",
+								"es": "Por 760 $ de 53.000 $. ¿Decidirías lo contrario si fuera 760 $ más caro?",
+								"misconception": "cheaper_wins"
+							}
+						}
+					},
+					"leave.ot": {
+						"accept": [
+							31680
+						],
+						"why": {
+							"en": "33 x 30 x $32 = $31,680.",
+							"es": "33 x 30 x 32 $ = 31.680 $."
+						},
+						"errors": {
+							"24750": {
+								"en": "That is the normal hour. An hour of overtime costs $32.",
+								"es": "Esa es la hora normal. La hora extra cuesta 32 $."
+							}
+						}
+					},
+					"leave.new": {
+						"accept": [
+							33000
+						],
+						"why": {
+							"en": "30 x $1,000 + $3,000 = $33,000. The new person is paid in full, however small the gap is.",
+							"es": "30 x 1.000 $ + 3.000 $ = 33.000 $. A la persona nueva se le paga todo, por pequeño que sea el hueco."
+						},
+						"errors": {
+							"30000": {
+								"en": "Looking for somebody and training them costs $3,000 as well.",
+								"es": "Buscar y formar a alguien cuesta además 3.000 $."
+							}
+						}
+					},
+					"leave.what": {
+						"accept": [
+							"person"
+						],
+						"why": {
+							"en": "A contract for a time. The leave has a last day, and it was known months ago.",
+							"es": "Un contrato temporal. El permiso tiene un último día y se sabía desde hace meses."
+						},
+						"errors": {
+							"overtime": {
+								"en": "It saves $1,320. For that, five people work 6.6 hours more each week for seven months.",
+								"es": "Ahorra 1.320 $. A cambio, cinco personas trabajan 6,6 horas más cada semana durante siete meses.",
+								"misconception": "cheaper_wins"
+							}
+						}
+					},
+					"leave.why": {
+						"accept": [
+							"lasts"
+						],
+						"why": {
+							"en": "Thirty weeks are too long to live from the reserves of five people.",
+							"es": "Treinta semanas son demasiadas para vivir de las reservas de cinco personas."
+						},
+						"errors": {
+							"cheap": {
+								"en": "Look again: here one more person is the dearer choice, and still the better one.",
+								"es": "Mira otra vez: aquí una persona más sale más cara, y aun así es mejor.",
+								"misconception": "cheaper_wins"
+							}
+						}
+					},
+					"boxes.ot": {
+						"accept": [
+							9600
+						],
+						"why": {
+							"en": "6 x 50 x $32 = $9,600.",
+							"es": "6 x 50 x 32 $ = 9.600 $."
+						},
+						"errors": {
+							"7500": {
+								"en": "That is the normal hour. An hour of overtime costs $32.",
+								"es": "Esa es la hora normal. La hora extra cuesta 32 $."
+							}
+						}
+					},
+					"boxes.new": {
+						"accept": [
+							53000
+						],
+						"why": {
+							"en": "50 x $1,000 + $3,000 = $53,000. The new person is paid in full, however small the gap is.",
+							"es": "50 x 1.000 $ + 3.000 $ = 53.000 $. A la persona nueva se le paga todo, por pequeño que sea el hueco."
+						},
+						"errors": {
+							"50000": {
+								"en": "Looking for somebody and training them costs $3,000 as well.",
+								"es": "Buscar y formar a alguien cuesta además 3.000 $."
+							}
+						}
+					},
+					"boxes.what": {
+						"accept": [
+							"work"
+						],
+						"why": {
+							"en": "Find out why the labels are wrong. Then Friday ends on Friday.",
+							"es": "Averigua por qué están mal las etiquetas. Entonces el viernes acaba el viernes."
+						},
+						"errors": {
+							"overtime": {
+								"en": "$9,600 a year for repairing a mistake that comes back every week.",
+								"es": "9.600 $ al año por reparar un error que vuelve cada semana.",
+								"misconception": "overtime_patches"
+							},
+							"person": {
+								"en": "Paid 40 hours, for 6 hours of work that nobody wants to have.",
+								"es": "Se le pagan 40 horas por 6 de un trabajo que nadie quiere tener.",
+								"misconception": "hire_for_all"
+							}
+						}
+					},
+					"boxes.why": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "Always ask first: must these hours be?",
+							"es": "Pregunta siempre primero: ¿hacen falta estas horas?"
+						},
+						"errors": {
+							"cheap": {
+								"en": "Cheapest of all are hours that never arise.",
+								"es": "Lo más barato son las horas que no llegan a surgir.",
+								"misconception": "cheaper_wins"
+							}
+						}
+					},
+					"truck.ot": {
+						"accept": [
+							15360
+						],
+						"why": {
+							"en": "12 x 40 x $32 = $15,360.",
+							"es": "12 x 40 x 32 $ = 15.360 $."
+						},
+						"errors": {
+							"12000": {
+								"en": "That is the normal hour. An hour of overtime costs $32.",
+								"es": "Esa es la hora normal. La hora extra cuesta 32 $."
+							}
+						}
+					},
+					"truck.new": {
+						"accept": [
+							43000
+						],
+						"why": {
+							"en": "40 x $1,000 + $3,000 = $43,000. The new person is paid in full, however small the gap is.",
+							"es": "40 x 1.000 $ + 3.000 $ = 43.000 $. A la persona nueva se le paga todo, por pequeño que sea el hueco."
+						},
+						"errors": {
+							"40000": {
+								"en": "Looking for somebody and training them costs $3,000 as well.",
+								"es": "Buscar y formar a alguien cuesta además 3.000 $."
+							}
+						}
+					},
+					"truck.what": {
+						"accept": [
+							"work"
+						],
+						"why": {
+							"en": "Talk to the haulier, or let two people start two hours later if they agree. Waiting is not work anybody needs.",
+							"es": "Habla con la empresa de transporte, o que dos personas empiecen dos horas más tarde si les va bien. Esperar no le sirve a nadie."
+						},
+						"errors": {
+							"overtime": {
+								"en": "$15,360 for waiting. After a few weeks nobody asks any more why.",
+								"es": "15.360 $ por esperar. A las pocas semanas ya nadie pregunta por qué.",
+								"misconception": "overtime_patches"
+							},
+							"person": {
+								"en": "Then a third person waits for the truck.",
+								"es": "Entonces habrá una tercera persona esperando al camión.",
+								"misconception": "hire_for_all"
+							}
+						}
+					},
+					"truck.why": {
+						"accept": [
+							"cause"
+						],
+						"why": {
+							"en": "The working day has shifted, it has not become longer.",
+							"es": "La jornada se ha desplazado, no se ha alargado."
+						},
+						"errors": {
+							"cheap": {
+								"en": "Neither of the two sums is the answer here.",
+								"es": "Aquí ninguna de las dos cifras es la respuesta.",
+								"misconception": "cheaper_wins"
+							}
+						}
+					}
+				}
+			}
+		},
+		"patterns": {
+			"id": "patterns",
+			"title": {
+				"en": "Seven patterns",
+				"es": "Siete patrones"
+			},
+			"columns": [
+				{
+					"id": "rest",
+					"kind": "number",
+					"min": 0,
+					"max": 99,
+					"width": 130,
+					"label": {
+						"en": "Shortest rest, in hours",
+						"es": "Descanso más corto, en horas"
+					}
+				},
+				{
+					"id": "flaw",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What is wrong first of all?",
+						"es": "¿Qué falla ante todo?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						},
+						{
+							"id": "nights",
+							"label": {
+								"en": "Too many nights in a row",
+								"es": "Demasiadas noches seguidas"
+							}
+						},
+						{
+							"id": "rest",
+							"label": {
+								"en": "Too little rest between two shifts",
+								"es": "Poco descanso entre dos turnos"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "The shift is too long",
+								"es": "El turno es demasiado largo"
+							}
+						},
+						{
+							"id": "days",
+							"label": {
+								"en": "Too many days without a day off",
+								"es": "Demasiados días sin librar"
+							}
+						},
+						{
+							"id": "back",
+							"label": {
+								"en": "Only the direction: it runs backwards",
+								"es": "Solo el sentido: va hacia atrás"
+							}
+						}
+					]
+				},
+				{
+					"id": "how",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What do the sources say?",
+						"es": "¿Qué dicen las fuentes?"
+					},
+					"choices": [
+						{
+							"id": "many",
+							"label": {
+								"en": "Several sources warn of it",
+								"es": "Varias fuentes lo desaconsejan"
+							}
+						},
+						{
+							"id": "thin",
+							"label": {
+								"en": "They advise against it, but the evidence is thin",
+								"es": "Lo desaconsejan, pero hay pocas pruebas"
+							}
+						},
+						{
+							"id": "fine",
+							"label": {
+								"en": "They have nothing against it",
+								"es": "No tienen nada en contra"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "a",
+					"label": {
+						"en": "A: 2 early, 2 late, 2 nights, 2 days off",
+						"es": "A: 2 mañanas, 2 tardes, 2 noches, 2 días libres"
+					}
+				},
+				{
+					"id": "b",
+					"label": {
+						"en": "B: 2 late, then 2 early from the next morning, 2 days off",
+						"es": "B: 2 tardes, luego 2 mañanas desde el día siguiente, 2 días libres"
+					}
+				},
+				{
+					"id": "c",
+					"label": {
+						"en": "C: 7 nights, 7 days off",
+						"es": "C: 7 noches, 7 días libres"
+					}
+				},
+				{
+					"id": "d",
+					"label": {
+						"en": "D: 3 times from 6:00 to 19:00, 3 days off",
+						"es": "D: 3 veces de 6:00 a 19:00, 3 días libres"
+					}
+				},
+				{
+					"id": "e",
+					"label": {
+						"en": "E: 2 nights, 2 days off, 2 late, 1 day off, 2 early, 2 days off",
+						"es": "E: 2 noches, 2 días libres, 2 tardes, 1 día libre, 2 mañanas, 2 días libres"
+					}
+				},
+				{
+					"id": "f",
+					"label": {
+						"en": "F: early on Monday and Tuesday, night from Tuesday 22:00 and from Wednesday 22:00, 2 days off",
+						"es": "F: mañana el lunes y el martes, noche desde el martes a las 22:00 y desde el miércoles a las 22:00, 2 días libres"
+					}
+				},
+				{
+					"id": "g",
+					"label": {
+						"en": "G: 9 early, 3 days off",
+						"es": "G: 9 mañanas, 3 días libres"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"a.rest": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "From 14:00 to 6:00, or from 22:00 to 14:00: 16 hours. Between the kinds of shift there are 24.",
+							"es": "De 14:00 a 6:00, o de 22:00 a 14:00: 16 horas. Entre un tipo de turno y otro hay 24."
+						}
+					},
+					"a.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It runs forward, with two nights and 16 hours of rest. That does not make nights healthy. It only makes them easier to bear.",
+							"es": "Va hacia delante, con dos noches y 16 horas de descanso. No hace sanas las noches, solo más llevaderas."
+						}
+					},
+					"a.how": {
+						"accept": [
+							"fine"
+						],
+						"why": {
+							"en": "It keeps to all the advice in the table.",
+							"es": "Cumple todos los consejos de la tabla."
+						}
+					},
+					"b.rest": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "The late shift ends at 22:00, the early one starts at 6:00. In these 8 hours you travel home, eat, sleep and travel back.",
+							"es": "La tarde acaba a las 22:00 y la mañana empieza a las 6:00. En esas 8 horas vuelves a casa, cenas, duermes y regresas."
+						},
+						"errors": {
+							"16": {
+								"en": "That is the rest between two shifts of the same kind. Look at the change.",
+								"es": "Ese es el descanso entre dos turnos iguales. Mira el cambio."
+							}
+						}
+					},
+					"b.flaw": {
+						"accept": [
+							"rest"
+						],
+						"why": {
+							"en": "It runs backwards too, but the 8 hours weigh more.",
+							"es": "También va hacia atrás, pero pesan más las 8 horas."
+						},
+						"errors": {
+							"none": {
+								"en": "A whole night lies in between, on paper. How much of it is sleep?",
+								"es": "Sobre el papel hay toda una noche en medio. ¿Cuánto de eso es sueño?",
+								"misconception": "rest_looks_enough"
+							},
+							"back": {
+								"en": "That is true as well. But with a day off in between, the direction would matter far less. The 8 hours come first.",
+								"es": "También es verdad. Pero con un día libre en medio, el sentido importaría mucho menos. Primero están las 8 horas."
+							}
+						}
+					},
+					"b.how": {
+						"accept": [
+							"many"
+						],
+						"why": {
+							"en": "HSE, NIOSH and the 15 researchers all want longer rest.",
+							"es": "HSE, NIOSH y los 15 especialistas piden más descanso."
+						},
+						"errors": {
+							"fine": {
+								"en": "Read the row on rest between shifts again.",
+								"es": "Vuelve a leer la fila del descanso entre turnos.",
+								"misconception": "rest_looks_enough"
+							}
+						}
+					},
+					"c.rest": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "From 6:00 to 22:00.",
+							"es": "De 6:00 a 22:00."
+						}
+					},
+					"c.flaw": {
+						"accept": [
+							"nights"
+						],
+						"why": {
+							"en": "Seven instead of three. The week off afterwards does not undo the seventh night.",
+							"es": "Siete en vez de tres. La semana libre de después no borra la séptima noche."
+						},
+						"errors": {
+							"none": {
+								"en": "“After three nights I am used to it.” NIOSH writes that even most permanent night workers never really get used to it.",
+								"es": "«A la tercera noche ya me he acostumbrado.» NIOSH escribe que ni la mayoría de quienes trabajan siempre de noche se acostumbra de verdad.",
+								"misconception": "nights_adapt"
+							}
+						}
+					},
+					"c.how": {
+						"accept": [
+							"many"
+						],
+						"why": {
+							"en": "All four advise against it: 2 to 4 nights, no more.",
+							"es": "Las cuatro lo desaconsejan: de 2 a 4 noches, no más."
+						},
+						"errors": {
+							"fine": {
+								"en": "None of the four allows seven.",
+								"es": "Ninguna de las cuatro acepta siete.",
+								"misconception": "nights_adapt"
+							}
+						}
+					},
+					"d.rest": {
+						"accept": [
+							11
+						],
+						"why": {
+							"en": "From 19:00 to 6:00. Just enough under this plant’s rule.",
+							"es": "De 19:00 a 6:00. Justo lo que pide la norma de esta planta."
+						},
+						"errors": {
+							"16": {
+								"en": "That would be right for an 8-hour shift. This one lasts 13.",
+								"es": "Eso valdría para un turno de 8 horas. Este dura 13."
+							}
+						}
+					},
+					"d.flaw": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "13 hours. The rest is just enough, the shift itself is not.",
+							"es": "13 horas. El descanso llega justo; el turno, no."
+						},
+						"errors": {
+							"none": {
+								"en": "Count from 6:00 to 19:00.",
+								"es": "Cuenta de 6:00 a 19:00."
+							},
+							"rest": {
+								"en": "11 hours are allowed here. Count the shift instead.",
+								"es": "Aquí valen 11 horas. Cuenta mejor el turno."
+							}
+						}
+					},
+					"d.how": {
+						"accept": [
+							"many"
+						],
+						"why": {
+							"en": "Where the limit lies is disputed, 9 or 12 hours. 13 are too many for all of them.",
+							"es": "Se discute dónde está el límite, 9 o 12 horas. 13 son demasiadas para todas."
+						}
+					},
+					"e.rest": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "Between the kinds of shift there are free days. The shortest rest is the one between two shifts of the same kind.",
+							"es": "Entre un tipo de turno y otro hay días libres. El descanso más corto es entre dos turnos iguales."
+						}
+					},
+					"e.flaw": {
+						"accept": [
+							"back"
+						],
+						"why": {
+							"en": "Night, late, early: against the clock. Everything else is in order.",
+							"es": "Noche, tarde, mañana: a contrarreloj. Todo lo demás está en orden."
+						},
+						"errors": {
+							"none": {
+								"en": "Nearly. In which direction do the shifts move?",
+								"es": "Casi. ¿En qué sentido se mueven los turnos?"
+							}
+						}
+					},
+					"e.how": {
+						"accept": [
+							"thin"
+						],
+						"why": {
+							"en": "HSE speaks of limited evidence, and the 15 researchers could not judge it. If the team likes this pattern, that counts for more.",
+							"es": "HSE habla de pruebas limitadas, y los 15 especialistas no pudieron valorarlo. Si al equipo le gusta este patrón, eso pesa más."
+						},
+						"errors": {
+							"many": {
+								"en": "Several advise it, true. But read what they say about their own evidence.",
+								"es": "Varias lo aconsejan, es verdad. Pero lee qué dicen de sus propias pruebas.",
+								"misconception": "advice_is_proof"
+							}
+						}
+					},
+					"f.rest": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "On Tuesday the early shift ends at 14:00, and the night starts at 22:00.",
+							"es": "El martes la mañana acaba a las 14:00 y la noche empieza a las 22:00."
+						},
+						"errors": {
+							"16": {
+								"en": "Look at Tuesday.",
+								"es": "Mira el martes."
+							}
+						}
+					},
+					"f.flaw": {
+						"accept": [
+							"rest"
+						],
+						"why": {
+							"en": "Forward, yes. But two shifts begin on the same Tuesday.",
+							"es": "Hacia delante, sí. Pero el mismo martes empiezan dos turnos."
+						},
+						"errors": {
+							"none": {
+								"en": "The direction is right, and still there are only 8 hours, in the middle of the day.",
+								"es": "El sentido es bueno, pero solo hay 8 horas, y en pleno día.",
+								"misconception": "rest_looks_enough"
+							}
+						}
+					},
+					"f.how": {
+						"accept": [
+							"many"
+						],
+						"why": {
+							"en": "NIOSH names a change like this one, from morning to night on one day.",
+							"es": "NIOSH nombra un cambio como este, de la mañana a la noche en un mismo día."
+						},
+						"errors": {
+							"fine": {
+								"en": "Forward is not enough. Look at the row on rest.",
+								"es": "Ir hacia delante no basta. Mira la fila del descanso.",
+								"misconception": "rest_looks_enough"
+							}
+						}
+					},
+					"g.rest": {
+						"accept": [
+							16
+						],
+						"why": {
+							"en": "From 14:00 to 6:00.",
+							"es": "De 14:00 a 6:00."
+						}
+					},
+					"g.flaw": {
+						"accept": [
+							"days"
+						],
+						"why": {
+							"en": "Nine days in a row, each with an early start. This plant allows six.",
+							"es": "Nueve días seguidos, todos con madrugón. Esta planta permite seis."
+						},
+						"errors": {
+							"none": {
+								"en": "16 hours every day are fine. What is missing is a whole day.",
+								"es": "16 horas cada día están bien. Lo que falta es un día entero.",
+								"misconception": "rest_looks_enough"
+							}
+						}
+					},
+					"g.how": {
+						"accept": [
+							"many",
+							"thin"
+						],
+						"why": {
+							"en": "HSE advises 5 to 7 days at most, fewer with early starts, and says itself that the best number is not clear. Both answers can be defended.",
+							"es": "HSE aconseja 5 a 7 días como máximo, menos si se madruga, y dice que el mejor número no está claro. Se pueden defender las dos respuestas."
+						}
+					}
+				}
+			}
+		},
+		"week": {
+			"id": "week",
+			"title": {
+				"en": "Five open shifts",
+				"es": "Cinco turnos sin cubrir"
+			},
+			"columns": [
+				{
+					"id": "who",
+					"kind": "choice",
+					"width": 260,
+					"label": {
+						"en": "Who works?",
+						"es": "¿Quién trabaja?"
+					},
+					"choices": [
+						{
+							"id": "ana",
+							"label": {
+								"en": "Ana",
+								"es": "Ana"
+							}
+						},
+						{
+							"id": "ben",
+							"label": {
+								"en": "Ben",
+								"es": "Ben"
+							}
+						},
+						{
+							"id": "carla",
+							"label": {
+								"en": "Carla",
+								"es": "Carla"
+							}
+						},
+						{
+							"id": "dev",
+							"label": {
+								"en": "Dev",
+								"es": "Dev"
+							}
+						},
+						{
+							"id": "temp",
+							"label": {
+								"en": "Agency worker",
+								"es": "Persona de la agencia"
+							}
+						},
+						{
+							"id": "empty",
+							"label": {
+								"en": "Leave it empty",
+								"es": "Dejarlo vacío"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "mon",
+					"label": {
+						"en": "Monday: early, 6:00 to 14:00",
+						"es": "Lunes: mañana, de 6:00 a 14:00"
+					}
+				},
+				{
+					"id": "wed",
+					"label": {
+						"en": "Wednesday: early, 6:00 to 14:00",
+						"es": "Miércoles: mañana, de 6:00 a 14:00"
+					}
+				},
+				{
+					"id": "fri",
+					"label": {
+						"en": "Friday: late, 14:00 to 22:00",
+						"es": "Viernes: tarde, de 14:00 a 22:00"
+					}
+				},
+				{
+					"id": "sat",
+					"label": {
+						"en": "Saturday: late, 14:00 to 22:00",
+						"es": "Sábado: tarde, de 14:00 a 22:00"
+					}
+				},
+				{
+					"id": "sun",
+					"label": {
+						"en": "Sunday: night, 22:00 to 6:00",
+						"es": "Domingo: noche, de 22:00 a 6:00"
+					}
+				}
+			]
+		},
+		"shelter": {
+			"id": "shelter",
+			"title": {
+				"en": "Seven entries in the rota",
+				"es": "Siete entradas del cuadrante"
+			},
+			"columns": [
+				{
+					"id": "rest",
+					"kind": "number",
+					"min": 0,
+					"max": 199,
+					"width": 130,
+					"label": {
+						"en": "Shortest rest, in hours",
+						"es": "Descanso más corto, en horas"
+					}
+				},
+				{
+					"id": "flaw",
+					"kind": "choice",
+					"width": 290,
+					"label": {
+						"en": "What is wrong first of all?",
+						"es": "¿Qué falla ante todo?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing",
+								"es": "Nada"
+							}
+						},
+						{
+							"id": "rest",
+							"label": {
+								"en": "Too little rest between two shifts",
+								"es": "Poco descanso entre dos turnos"
+							}
+						},
+						{
+							"id": "nights",
+							"label": {
+								"en": "Too many nights in a row",
+								"es": "Demasiadas noches seguidas"
+							}
+						},
+						{
+							"id": "long",
+							"label": {
+								"en": "The shift is too long",
+								"es": "El turno es demasiado largo"
+							}
+						},
+						{
+							"id": "share",
+							"label": {
+								"en": "The burden is shared unfairly",
+								"es": "La carga está mal repartida"
+							}
+						},
+						{
+							"id": "notice",
+							"label": {
+								"en": "It was announced too late",
+								"es": "Se avisó demasiado tarde"
+							}
+						}
+					]
+				},
+				{
+					"id": "do",
+					"kind": "choice",
+					"width": 310,
+					"label": {
+						"en": "What do you do?",
+						"es": "¿Qué haces?"
+					},
+					"choices": [
+						{
+							"id": "keep",
+							"label": {
+								"en": "Keep it as it is",
+								"es": "Dejarlo como está"
+							}
+						},
+						{
+							"id": "later",
+							"label": {
+								"en": "Put the second shift on a later day",
+								"es": "Pasar el segundo turno a otro día"
+							}
+						},
+						{
+							"id": "part",
+							"label": {
+								"en": "Give a part of it to somebody else",
+								"es": "Dar una parte a otra persona"
+							}
+						},
+						{
+							"id": "turn",
+							"label": {
+								"en": "Take turns, with a list for all to see",
+								"es": "Turnarse, con una lista a la vista"
+							}
+						},
+						{
+							"id": "ask",
+							"label": {
+								"en": "Ask first, and next time publish earlier",
+								"es": "Preguntar antes y, la próxima vez, publicarlo antes"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "noor",
+					"label": {
+						"en": "Noor: evening on Monday, night on Tuesday, night on Wednesday.",
+						"es": "Noor: tarde el lunes, noche el martes, noche el miércoles."
+					}
+				},
+				{
+					"id": "paul",
+					"label": {
+						"en": "Paul: night from Monday to Tuesday, then the evening on Tuesday. “It fits exactly.”",
+						"es": "Paul: noche del lunes al martes y luego la tarde del martes. «Encaja justo.»"
+					}
+				},
+				{
+					"id": "rosa",
+					"label": {
+						"en": "Rosa: five nights, Monday to Friday. “Then I am in the rhythm.”",
+						"es": "Rosa: cinco noches, de lunes a viernes. «Así cojo el ritmo.»"
+					}
+				},
+				{
+					"id": "sam",
+					"label": {
+						"en": "Sam: on Saturday evening and night in one go, 16:00 to 8:00, then again on Monday evening. It was Sam’s own wish.",
+						"es": "Sam: el sábado tarde y noche de un tirón, de 16:00 a 8:00, y otra vez el lunes por la tarde. Lo pidió Sam."
+					}
+				},
+				{
+					"id": "tess",
+					"label": {
+						"en": "Tess: evening on Saturday and Sunday, for the sixth weekend running. “She has no children, after all.”",
+						"es": "Tess: tarde el sábado y el domingo, por sexto fin de semana seguido. «Total, no tiene hijos.»"
+					}
+				},
+				{
+					"id": "uma",
+					"label": {
+						"en": "Uma: evening on Friday, then evening on Monday. The Monday was put in on Sunday at 20:00, without a call.",
+						"es": "Uma: tarde el viernes y luego tarde el lunes. El lunes se apuntó el domingo a las 20:00, sin llamarla."
+					}
+				},
+				{
+					"id": "viktor",
+					"label": {
+						"en": "Viktor: evening on Monday and Tuesday, Wednesday off, night on Thursday and Friday.",
+						"es": "Viktor: tarde el lunes y el martes, miércoles libre, noche el jueves y el viernes."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"noor.rest": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "From 8:00 to 23:00. Between evening and night there are 24.",
+							"es": "De 8:00 a 23:00. Entre la tarde y la noche hay 24."
+						},
+						"errors": {
+							"24": {
+								"en": "That is the first gap. The one after the night is shorter.",
+								"es": "Ese es el primer hueco. El de después de la noche es más corto."
+							}
+						}
+					},
+					"noor.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Forward, two nights, 15 hours.",
+							"es": "Hacia delante, dos noches, 15 horas."
+						}
+					},
+					"noor.do": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "Not everything needs a change.",
+							"es": "No hay que cambiarlo todo."
+						}
+					},
+					"paul.rest": {
+						"accept": [
+							8
+						],
+						"why": {
+							"en": "From 8:00 to 16:00.",
+							"es": "De 8:00 a 16:00."
+						}
+					},
+					"paul.flaw": {
+						"accept": [
+							"rest"
+						],
+						"why": {
+							"en": "8 hours instead of 11, and in daylight.",
+							"es": "8 horas en vez de 11, y de día."
+						},
+						"errors": {
+							"none": {
+								"en": "It fits in the table. Does it also fit a night’s sleep?",
+								"es": "Encaja en la tabla. ¿Encaja también dormir?",
+								"misconception": "rest_looks_enough"
+							}
+						}
+					},
+					"paul.do": {
+						"accept": [
+							"later",
+							"part"
+						],
+						"why": {
+							"en": "A later day, or somebody else takes the evening. Either way Paul can sleep.",
+							"es": "Otro día, o la tarde la hace otra persona. En ambos casos Paul puede dormir."
+						},
+						"errors": {
+							"keep": {
+								"en": "Then Paul sits at the door after perhaps five hours of sleep.",
+								"es": "Entonces Paul estará en la puerta tras quizá cinco horas de sueño.",
+								"misconception": "rest_looks_enough"
+							}
+						}
+					},
+					"rosa.rest": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "From 8:00 to 23:00, each day.",
+							"es": "De 8:00 a 23:00, cada día."
+						}
+					},
+					"rosa.flaw": {
+						"accept": [
+							"nights"
+						],
+						"why": {
+							"en": "Five instead of three.",
+							"es": "Cinco en vez de tres."
+						},
+						"errors": {
+							"none": {
+								"en": "The rhythm hardly ever comes, and tiredness adds up from night to night.",
+								"es": "El ritmo casi nunca llega, y el cansancio se acumula noche tras noche.",
+								"misconception": "nights_adapt"
+							}
+						}
+					},
+					"rosa.do": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "Three nights for Rosa, two for somebody else.",
+							"es": "Tres noches para Rosa y dos para otra persona."
+						},
+						"errors": {
+							"keep": {
+								"en": "Rosa’s wish counts, but it does not make five nights into three.",
+								"es": "Lo que quiere Rosa cuenta, pero no convierte cinco noches en tres.",
+								"misconception": "nights_adapt"
+							}
+						}
+					},
+					"sam.rest": {
+						"accept": [
+							32
+						],
+						"why": {
+							"en": "From Sunday 8:00 to Monday 16:00.",
+							"es": "Del domingo a las 8:00 al lunes a las 16:00."
+						},
+						"errors": {
+							"0": {
+								"en": "Evening and night are one shift here, without a break. Look for the time after it.",
+								"es": "Aquí la tarde y la noche son un solo turno, sin pausa. Busca el tiempo que viene después."
+							}
+						}
+					},
+					"sam.flaw": {
+						"accept": [
+							"long"
+						],
+						"why": {
+							"en": "16 hours. The long rest afterwards does not help at 5 in the morning.",
+							"es": "16 horas. El descanso largo de después no ayuda a las 5 de la mañana."
+						},
+						"errors": {
+							"none": {
+								"en": "Sam wants it. But who opens the door at 5 in the morning, after 13 hours?",
+								"es": "Sam lo quiere. Pero ¿quién abre la puerta a las 5 de la mañana, tras 13 horas?",
+								"misconception": "willing_is_fine"
+							}
+						}
+					},
+					"sam.do": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "One person the evening, another the night.",
+							"es": "Una persona la tarde y otra la noche."
+						},
+						"errors": {
+							"keep": {
+								"en": "A wish is a good reason to talk, not a reason to break the rule.",
+								"es": "Un deseo es un buen motivo para hablar, no para saltarse la norma.",
+								"misconception": "willing_is_fine"
+							}
+						}
+					},
+					"tess.rest": {
+						"accept": [
+							17
+						],
+						"why": {
+							"en": "From 23:00 to 16:00.",
+							"es": "De 23:00 a 16:00."
+						}
+					},
+					"tess.flaw": {
+						"accept": [
+							"share"
+						],
+						"why": {
+							"en": "The hours are in order. Six weekends running are not.",
+							"es": "Las horas están bien. Seis fines de semana seguidos, no."
+						},
+						"errors": {
+							"none": {
+								"en": "Every rule on hours is kept. Look at the last six weekends.",
+								"es": "Se cumplen todas las normas de horas. Mira los últimos seis fines de semana.",
+								"misconception": "weekends_for_singles"
+							}
+						}
+					},
+					"tess.do": {
+						"accept": [
+							"turn"
+						],
+						"why": {
+							"en": "A list for all to see, so that nobody has to explain their private life.",
+							"es": "Una lista a la vista, para que nadie tenga que explicar su vida privada."
+						},
+						"errors": {
+							"keep": {
+								"en": "Friends, parents and sleep count as well.",
+								"es": "También cuentan las amistades, los padres y el sueño.",
+								"misconception": "weekends_for_singles"
+							}
+						}
+					},
+					"uma.rest": {
+						"accept": [
+							65
+						],
+						"why": {
+							"en": "From Friday 23:00 to Monday 16:00: 1 + 24 + 24 + 16 = 65.",
+							"es": "Del viernes a las 23:00 al lunes a las 16:00: 1 + 24 + 24 + 16 = 65."
+						}
+					},
+					"uma.flaw": {
+						"accept": [
+							"notice"
+						],
+						"why": {
+							"en": "20 hours before, instead of two weeks, and nobody asked.",
+							"es": "20 horas antes, en vez de dos semanas, y nadie preguntó."
+						},
+						"errors": {
+							"none": {
+								"en": "65 hours of rest, but the weekend was planned without that Monday.",
+								"es": "65 horas de descanso, pero el fin de semana se planeó sin ese lunes.",
+								"misconception": "notice_is_courtesy"
+							}
+						}
+					},
+					"uma.do": {
+						"accept": [
+							"ask"
+						],
+						"why": {
+							"en": "Ring Uma today. She may say no.",
+							"es": "Llama hoy a Uma. Puede decir que no."
+						},
+						"errors": {
+							"keep": {
+								"en": "And if Uma has not looked at the rota since Friday, the door stays shut on Monday.",
+								"es": "Y si Uma no ha mirado el cuadrante desde el viernes, el lunes la puerta seguirá cerrada.",
+								"misconception": "notice_is_courtesy"
+							}
+						}
+					},
+					"viktor.rest": {
+						"accept": [
+							15
+						],
+						"why": {
+							"en": "Between the two nights, from 8:00 to 23:00.",
+							"es": "Entre las dos noches, de 8:00 a 23:00."
+						},
+						"errors": {
+							"17": {
+								"en": "That is between the evenings. Between the nights it is shorter.",
+								"es": "Eso es entre las tardes. Entre las noches es más corto."
+							}
+						}
+					},
+					"viktor.flaw": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Forward, with a day off in between.",
+							"es": "Hacia delante, con un día libre en medio."
+						}
+					},
+					"viktor.do": {
+						"accept": [
+							"keep"
+						],
+						"why": {
+							"en": "A good entry. Show it to the others as an example.",
+							"es": "Una buena entrada. Enséñala como ejemplo."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "staff",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Counts shifts or contract hours, not people who are there.",
+							"es": "Cuenta turnos u horas de contrato, no personas presentes."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Takes absence into account and finds five people.",
+							"es": "Tiene en cuenta las ausencias y llega a cinco personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.hours",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.real",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.need",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also knows what is missing today, and can read another firm’s sheet.",
+							"es": "También sabe qué falta hoy y entiende la hoja de otra organización."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.hours",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.real",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.need",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.gap",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.each",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.okl",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "money",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Overtime is the answer to every gap.",
+							"es": "Las horas extra son la respuesta a cada hueco."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Works out both prices and tells the short gap from the long one.",
+							"es": "Calcula los dos precios y distingue el hueco corto del largo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.flu.ot",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.flu.new",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.chair.ot",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.chair.new",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.flu.what",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.chair.what",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.boxes.what",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Judges all six gaps and names what decides.",
+							"es": "Valora los seis huecos y nombra qué lo decide."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "pattern",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A pattern is good if no shift is empty.",
+							"es": "Un patrón es bueno si no queda ningún turno vacío."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds short rest, long nights in a row and shifts that are too long.",
+							"es": "Encuentra el descanso corto, las muchas noches seguidas y los turnos demasiado largos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.a.rest",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.b.rest",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.f.rest",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.b.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.c.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.d.flaw",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.c.how",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also tells firm advice from thin evidence.",
+							"es": "También distingue el consejo firme de las pruebas escasas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "roster",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The holes are filled, the rules are not kept.",
+							"es": "Los huecos se llenan, las normas no se cumplen."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Every shift is covered, with enough rest and not too many nights.",
+							"es": "Cada turno está cubierto, con descanso suficiente y sin demasiadas noches."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.cover",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.rest",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.nights",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also keeps the budget, shares fairly and respects a no.",
+							"es": "Además respeta el presupuesto, reparte con justicia y acepta un no."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.cover",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.rest",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.nights",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.asked",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.fair",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.two",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.money",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "normal",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Twelve weeks are twelve exceptions.",
+							"es": "Doce semanas son doce excepciones."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees that the burden is shared unfairly.",
+							"es": "Ve que la carga está mal repartida."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Sees the missing person behind the overtime, and bridges the time until then.",
+							"es": "Ve a la persona que falta detrás de las horas extra y cubre el tiempo hasta que llegue."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "pattern",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.paul.rest",
+								"eq": true
+							},
+							{
+								"metric": "ok.paul.flaw",
+								"eq": true
+							},
+							{
+								"metric": "ok.rosa.flaw",
+								"eq": true
+							},
+							{
+								"metric": "ok.sam.flaw",
+								"eq": true
+							},
+							{
+								"metric": "ok.viktor.flaw",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "roster",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.paul.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.rosa.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.tess.do",
+								"eq": true
+							},
+							{
+								"metric": "ok.uma.do",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "absence_forgotten",
+			"title": {
+				"en": "168 hours divided by 40, done",
+				"es": "168 horas entre 40 y listo"
+			},
+			"explain": {
+				"en": "Contract hours are not hours at work. Take off holidays, illness and training first.",
+				"es": "Las horas del contrato no son horas de presencia. Resta antes vacaciones, bajas y formación."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.absence_forgotten",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "cheaper_wins",
+			"title": {
+				"en": "The smaller sum decides",
+				"es": "Decide la cifra más baja"
+			},
+			"explain": {
+				"en": "The sum leaves out tiredness, mistakes and people who leave. Ask as well how long it will last.",
+				"es": "La cifra no incluye el cansancio, los errores ni la gente que se va. Pregunta también cuánto va a durar."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.cheaper_wins",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "overtime_patches",
+			"title": {
+				"en": "With a little overtime it will work out",
+				"es": "Con unas horas extra se arregla"
+			},
+			"explain": {
+				"en": "Overtime bridges a gap that ends. If it comes back every week, a person is missing, or something in the work is wrong.",
+				"es": "Las horas extra cubren un hueco que se acaba. Si vuelve cada semana, falta una persona o algo falla en el trabajo."
+			},
+			"exposed_by": [
+				"s2",
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.overtime_patches",
+						"eq": true
+					},
+					{
+						"metric": "choice",
+						"eq": "bonus"
+					}
+				]
+			}
+		},
+		{
+			"id": "hire_for_all",
+			"title": {
+				"en": "Every gap needs a new person",
+				"es": "Cada hueco pide una persona nueva"
+			},
+			"explain": {
+				"en": "A person costs a full week’s pay, even when the gap is six hours or is over in two weeks.",
+				"es": "Una persona cuesta la semana entera, aunque el hueco sea de seis horas o se acabe en dos semanas."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.hire_for_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "rest_looks_enough",
+			"title": {
+				"en": "It fits in the table, so there is enough rest",
+				"es": "Encaja en la tabla, así que hay descanso"
+			},
+			"explain": {
+				"en": "Count the hours from the end of one shift to the start of the next. Travel, food and sleep must all fit in.",
+				"es": "Cuenta las horas desde el final de un turno hasta el comienzo del siguiente. Ahí tienen que caber el viaje, la comida y el sueño."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.rest_looks_enough",
+						"eq": true
+					},
+					{
+						"metric": "pick.mon.who",
+						"eq": "carla"
+					},
+					{
+						"metric": "pick.wed.who",
+						"eq": "carla"
+					},
+					{
+						"metric": "pick.sun.who",
+						"eq": "ana"
+					}
+				]
+			}
+		},
+		{
+			"id": "nights_adapt",
+			"title": {
+				"en": "You get used to nights, so better many at once",
+				"es": "A las noches te acostumbras: mejor muchas seguidas"
+			},
+			"explain": {
+				"en": "Most people never quite get used to it. Sleep in the day is shorter, and tiredness adds up.",
+				"es": "La mayoría no se acostumbra del todo. De día se duerme menos y el cansancio se acumula."
+			},
+			"exposed_by": [
+				"s3",
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.nights_adapt",
+						"eq": true
+					},
+					{
+						"metric": "pick.sun.who",
+						"eq": "dev"
+					}
+				]
+			}
+		},
+		{
+			"id": "advice_is_proof",
+			"title": {
+				"en": "It is advised, so it is proven",
+				"es": "Se aconseja, así que está demostrado"
+			},
+			"explain": {
+				"en": "Good advice can rest on thin evidence. Say how sure it is, then the team can weigh it.",
+				"es": "Un buen consejo puede apoyarse en pocas pruebas. Di qué seguridad tiene y el equipo podrá sopesarlo."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.advice_is_proof",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "willing_is_fine",
+			"title": {
+				"en": "Whoever volunteers can do it",
+				"es": "Quien se ofrece puede hacerlo"
+			},
+			"explain": {
+				"en": "A yes is needed, but it does not replace rest. Some need the money, and some cannot say no.",
+				"es": "Hace falta un sí, pero no sustituye al descanso. Hay quien necesita el dinero y quien no sabe decir que no."
+			},
+			"exposed_by": [
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.willing_is_fine",
+						"eq": true
+					},
+					{
+						"metric": "pick.mon.who",
+						"eq": "ben"
+					},
+					{
+						"metric": "pick.wed.who",
+						"eq": "ben"
+					}
+				]
+			}
+		},
+		{
+			"id": "weekends_for_singles",
+			"title": {
+				"en": "Those without a family can take the weekends",
+				"es": "Quien no tiene familia puede hacer los fines de semana"
+			},
+			"explain": {
+				"en": "Everybody has a life. A list for all to see is fairer than guessing who has time.",
+				"es": "Todo el mundo tiene una vida. Una lista a la vista es más justa que adivinar quién tiene tiempo."
+			},
+			"exposed_by": [
+				"s4",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.weekends_for_singles",
+						"eq": true
+					},
+					{
+						"metric": "pick.sat.who",
+						"eq": "carla"
+					},
+					{
+						"metric": "pick.sun.who",
+						"eq": "carla"
+					}
+				]
+			}
+		},
+		{
+			"id": "notice_is_courtesy",
+			"title": {
+				"en": "It is in the rota, so they know",
+				"es": "Está en el cuadrante, así que lo sabe"
+			},
+			"explain": {
+				"en": "A change is agreed only when the person has said yes. And the earlier it is known, the easier the yes.",
+				"es": "Un cambio solo está acordado cuando la persona ha dicho que sí. Y cuanto antes se sabe, más fácil es el sí."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.notice_is_courtesy",
+						"eq": true
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 105,
+		"plan": [
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Warm-up: guess how many people it takes to keep one post in a hospital staffed day and night. Write the number down.",
+					"es": "Para empezar: adivinad cuántas personas hacen falta para cubrir un puesto de hospital día y noche. Escribid el número."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then compare it with your guess.",
+					"es": "Caso 1 por separado. Después comparadlo con vuestra cifra."
+				}
+			},
+			{
+				"minutes": 20,
+				"activity": {
+					"en": "Case 2 in pairs. For each gap, first ask aloud: must these hours be?",
+					"es": "Caso 2 en parejas. En cada hueco, preguntad primero en voz alta: ¿hacen falta estas horas?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 in groups. Draw one pattern on a line of 24-hour days and mark the sleep.",
+					"es": "Caso 3 en grupos. Dibujad un patrón en una línea de días de 24 horas y marcad el sueño."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 4 alone. Then swap plans and look for the person who has the hardest week.",
+					"es": "Caso 4 por separado. Después intercambiad planes y buscad quién tiene la semana más dura."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 5: say your proposal to the plant manager in two sentences.",
+					"es": "Caso 5: decid vuestra propuesta a la jefa de planta en dos frases."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: write down which law, contract or agreement you must read before you change a roster at your own workplace.",
+					"es": "Cierre: escribid qué ley, contrato o convenio tenéis que leer antes de cambiar un cuadrante en vuestro trabajo."
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Somebody asks for five nights in a row, because that leaves the weekend free. What do you say?",
+				"es": "Alguien pide cinco noches seguidas porque así le queda libre el fin de semana. ¿Qué contestas?"
+			},
+			{
+				"en": "Two people live from the overtime pay. You hire a new colleague. How do you talk to them about it?",
+				"es": "Dos personas viven de lo que cobran por las horas extra. Contratas a alguien. ¿Cómo hablas con ellas?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Human resources; production planning; occupational safety and health",
+				"es": "Recursos humanos; planificación de la producción; seguridad y salud en el trabajo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "Garde, A. H. and 14 others, 'How to schedule night shift work in order to reduce health and safety risks', Scandinavian Journal of Work, Environment & Health 46(6):557-569, 2020 (National Research Centre for the Working Environment, Copenhagen, with several universities; summary page read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Institute for Work & Health, Toronto, 'Shift work and health', issue briefing, April 2010",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Chicago, University of North Carolina and UC Hastings, 'Stable Scheduling Study', report, 2018",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'Managing shift work: Health and safety guidance', HSG256, 2006",
+				"status": "confirmed"
+			},
+			{
+				"cite": "NIOSH, Rosa, R. R. and Colligan, M. J., 'Plain Language About Shiftwork', publication 97-145, 1997",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Nielsen, H. B. and others, 'Short time between shifts and risk of injury among Danish hospital workers', Scandinavian Journal of Work, Environment & Health 45(2):166-173, 2019 (summary page read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Oklahoma Department of Corrections, 'Calculating Shift Relief Factor', OP-040102 attachment C, November 2021",
+				"status": "confirmed"
+			}
+		]
+	}
+}

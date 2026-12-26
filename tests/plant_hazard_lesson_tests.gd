@@ -62,7 +62,7 @@ const SOURCED=[
 	"op7-problem-huddles",
 	"ma15-root-cause-analysis",
 	"pe6-skills-matrix",
-	"qu13-nonconformance-and-capa",
+	"qu13-nonconformance-and-capa","fi2-standard-costing-and-variances","ma18-work-planning-and-scheduling","pe10-rosters-and-overtime",
 	"pj1-critical-path",
 	"pe2-grow-coaching",
 	"pe3-feedback-on-a-mistake",
