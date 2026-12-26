@@ -21,6 +21,23 @@
 - [ ] **Known limitations:** re-check the oldest dated points.
 - [ ] **Suite times:** if one CI machine takes much longer than the others, refresh `harness/suite-seconds.json` ([how](../harness/README.md#parallel-verify-har-010)).
 
+## Known security warnings
+
+Dependabot watches the GitHub Actions and the Python tools (`harness/requirements-tools.txt`). It does not watch the Godot runtime, which is the only third-party code players receive. So before each release:
+
+1. Read the open [Dependabot alerts](https://github.com/02perstack/under-new-management/security/dependabot) and write down for each whether it touches anything we use.
+2. Read Godot's [security advisories](https://github.com/godotengine/godot/security/advisories) and the notes of every Godot release newer than ours.
+3. Compare with the parts list of the release (`Build…-SBOM.spdx.json`, written by `harness/sbom.py`).
+
+**Last check, 25 December 2026** (Godot 4.7.2, tools as in `harness/requirements-tools.txt`):
+
+| Warning | Touches us? | What we do |
+|---|---|---|
+| Pillow up to 13.0.0: a hardware exception in `ImageMath` | No. Pillow only makes and checks pictures during development, and nothing here uses `ImageMath`. | No fixed version exists yet. Update when it does. |
+| Godot: no published advisories | – | 4.8 is out; its release notes have not been compared yet. |
+
+Not covered: the libraries inside Godot (listed in `licenses/GODOT-COPYRIGHT.txt`, without versions) were not checked one by one. An empty list here is not proof that nothing is wrong.
+
 ## Each release
 
 There is no release yet, only the browser preview. The owner approves every release.
@@ -29,6 +46,6 @@ There is no release yet, only the browser preview. The owner approves every rele
 2. Set `config/version` in `project.godot`. The release notes, known limitations, launch guide and support guide must name the same version, or packaging stops. Update `CITATION.cff` too.
 3. In the changelog, rename **Unreleased** to the version and date, and start a new empty **Unreleased**.
 4. Merge to `main` with green checks, then build and test the packages as in [build and publish](DEPLOY.md).
-5. Tag that commit and publish the GitHub release with the ZIP files and their checksums. Do not attach the evidence ZIP.
+5. Tag that commit and publish the GitHub release with the ZIP files, the parts list and their checksums. Do not attach the evidence ZIP.
 6. Download the release on another computer and play it: start, save, quit, continue.
 7. Update the README, the [roadmap](ROADMAP.md) and the supported version in the [security policy](../SECURITY.md).

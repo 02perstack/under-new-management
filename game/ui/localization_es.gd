@@ -7692,7 +7692,7 @@ const PRODUCTION={
 	"Priority brackets":"Soportes prioritarios",
 	"Accept order":"Aceptar pedido",
 	"Invoice due dates":"Vencimientos de facturas",
-	"Casual Factory":"Fábrica casual",
+	"Casual Factory":"Fábrica casual","Casual Factory: %s":"Fábrica casual: %s",
 	"Mounting brackets":"Soportes de montaje",
 	"Pump frame":"Bastidor de bomba",
 	"Breakfast pouch batch":"Lote de bolsas de desayuno",

@@ -192,9 +192,10 @@ static func one(text: String) -> String:
 		text=text.substr(0,counted.get_start())+"1 "+words+text.substr(counted.get_end())
 	return text
 
-## "2h 5m", "45m".
+## "2h 5m", "2h", "45m".
 static func duration(minutes: int) -> String:
-	return "%dh %dm" % [minutes/60,minutes%60] if minutes>=60 else "%dm" % minutes
+	if minutes<60: return "%dm" % minutes
+	return "%dh %dm" % [minutes/60,minutes%60] if minutes%60>0 else "%dh" % (minutes/60)
 
 static var long_pattern: RegEx
 static var point_pattern: RegEx
