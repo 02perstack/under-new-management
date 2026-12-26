@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 ## left and the report's main action at the bottom right.
 
 const L=preload("res://game/ui/localization.gd")
+const Days=preload("res://game/ui/role_day_ui.gd")
 
 func settle(frames: int=6) -> void:
 	for frame in frames: await process_frame
@@ -77,7 +78,6 @@ func run() -> void:
 	game.report_panel.find_child("PanelClose",true,false).pressed.emit()
 	check(not game.report_panel.visible and not game.inspector_history.back(game),"the close button forgets the pages behind it")
 	# From the menu, the close button goes back to the menu; a day in progress asks first, as Back does.
-	const Days=preload("res://game/ui/role_day_ui.gd")
 	var day: String="production_operator"
 	game.shell.open_title()
 	game.shell.open_learning(func(host): Days.show_start(host,day))
