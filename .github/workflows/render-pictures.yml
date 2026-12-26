@@ -1,0 +1,60 @@
+# Renders the realistic floor's pictures on GitHub's machines. It lives on this branch only and never publishes anything:
+# the pictures are downloaded from the run, checked by eye and committed to the game's own branch.
+name: Render realistic pictures
+on:
+  push:
+    branches: [art/render-pictures]
+    paths: ['harness/art_source/cloud_tasks.txt']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.count.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: count
+        run: python3 -c "n=min(40,len(open('harness/art_source/cloud_tasks.txt').read().splitlines())); print('jobs=%s' % list(range(n)))" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    env:
+      JOB: ${{ matrix.job }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Blender 5.3.0 from the Blender Foundation's snap
+        run: |
+          for try in 1 2 3; do sudo snap install blender --classic --channel=latest/beta && break; sleep 20; done
+          blender --version | grep -x "Blender 5.3.0"
+      - name: Fetch the light picture (Poly Haven, CC0)
+        run: |
+          curl -fsSL --retry 3 -A "render-pictures" -o "$RUNNER_TEMP/light.hdr" https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/autoshop_01_2k.hdr
+          echo "d6c700aadd0133186d6c7ac258dfb2bc5b1bfa0ace73483f77cf85fcf4abc932  $RUNNER_TEMP/light.hdr" | sha256sum -c -
+      - name: Render this job's share
+        run: |
+          mkdir -p out; export REAL_THREADS=$(nproc); nproc; failed=0
+          while read -r sides sharp ids levels samples; do
+            began=$SECONDS
+            REAL_SIDES=$sides REAL_SHARP=$sharp blender -b --factory-startup -P harness/art_source/render_real.py -- "$PWD/out" "$RUNNER_TEMP/light.hdr" "$ids" "$levels" "$samples" > log.txt 2>&1 || true
+            if grep -qE "^Traceback|Error:" log.txt || ! grep -q "^REAL " log.txt; then echo "FAILED $ids $sides"; grep -E -A8 "^Traceback|Error:" log.txt | head -30; tail -5 log.txt; failed=1; fi
+            echo "TASK $ids $sides $((SECONDS-began)) s, $(grep -c '^REAL ' log.txt) pictures"
+          done < <(python3 -c "
+          import os; tasks=open('harness/art_source/cloud_tasks.txt').read().splitlines(); print('\n'.join(tasks[int(os.environ['JOB'])::40]))")
+          exit $failed
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pictures-${{ matrix.job }}
+          path: out
+          retention-days: 5
