@@ -17,6 +17,33 @@ static func clearing(model, station: Dictionary) -> bool:
 static func start(game) -> void:
 	open_stage(game,0,8500,[])
 
+## G-164: the districts passed so far, kept on this device so the map can show them and go on from them.
+const PROGRESS="user://industry_circuit.cfg"
+
+static func passed_districts() -> Array:
+	var file:=ConfigFile.new()
+	file.load(PROGRESS)
+	var saved=file.get_value("circuit","history",[])
+	if not saved is Array or saved.size()>STAGES.size(): return []
+	for index in saved.size():
+		var record=saved[index]
+		if not record is Dictionary or record.get("stage")!=index or not Units.whole(record.get("cash"),0,1000000) \
+			or not Units.whole(record.get("on_time"),STAGES[index].on_time,3) or not Units.whole(record.get("paid"),0,3): return []
+	return saved
+
+static func keep(model, result: Dictionary) -> void:
+	var history: Array=model.s.industry_circuit.history.duplicate(true)
+	history.append({"stage":int(model.s.industry_circuit.stage),"cash":result.cash,"on_time":model.on_time(),"paid":result.paid})
+	if history.size()<passed_districts().size(): return
+	var file:=ConfigFile.new()
+	file.set_value("circuit","history",history)
+	file.save(PROGRESS)
+
+## Opens a district with the cash and results of the ones before it.
+static func open_district(game, index: int) -> void:
+	var before: Array=passed_districts().slice(0,index)
+	if before.size()==index: open_stage(game,index,8500 if index==0 else int(before.back().cash),before)
+
 static func open_stage(game, index: int, cash: int, history: Array) -> bool:
 	var stage: Dictionary=STAGES[index]
 	var source=JSON.parse_string(FileAccess.get_file_as_string("res://Training/%s.json" % stage.file))
@@ -68,9 +95,13 @@ static func append_report(game,lines: Array[String]) -> void:
 	for record in context.history:
 		lines.append("%s: %d on time, %d paid, $%d carried forward." % [STAGES[int(record.stage)].name,record.on_time,record.paid,record.cash])
 	if not game.session_ended(): return
+	game.report_link("Back to the circuit map",func(): game.shell.open_circuit())
 	if result.passed:
+		keep(model,result)
 		if index==STAGES.size()-1:
 			lines.insert(2,"Industry Circuit complete. %d paid orders in this district and $%d closing cash." % [result.paid,result.cash])
+			var whole: Array=context.history+[{"on_time":model.on_time(),"paid":result.paid}]
+			lines.insert(3,"The whole circuit: %d districts, %d orders on time, %d paid. Your cash went from $8500 to $%d." % [whole.size(),whole.reduce(func(total,entry): return total+int(entry.on_time),0),whole.reduce(func(total,entry): return total+int(entry.paid),0),result.cash])
 		else:
 			lines.insert(2,"District complete. Carry $%d into the next shop." % result.cash)
 			game.session_panels.pin_report_action(game.report_link("Continue to "+STAGES[index+1].name,func(): advance(game)))

@@ -30816,5 +30816,76 @@
     ],
     "dependencies": [],
     "next_action": "An offer that can run Lean Start out of cash needs a balance plan (G-153); own packaging machines need new art (G-157)."
+  },
+  {
+    "id": "ACC-5808",
+    "description": "The seed box takes up to nine digits, refuses anything else in words and starts with Enter; a seeded shift has a goal and stars (G-160, G-161)",
+    "acceptance": "extension_ui_tests.gd: signs, letters and an empty box disable Start with a reason, Enter starts seed 1, and the ticket shows 0 of 3 on time.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/shell.gd",
+      "game/ui/job_ticket.gd",
+      "game/sim/scenario_stars.gd"
+    ],
+    "tests": [
+      "tests/extension_ui_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5809",
+    "description": "Today's challenge shows its goal, your best result today and the days in a row (G-162)",
+    "acceptance": "seeded_challenge_tests.gd: a streak runs over the end of a month and today does not break it before it is played.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/seeded_challenge.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/seeded_challenge_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Other buildings for seeded shifts change the rules of the local rankings and wait for a decision (G-163)."
+  },
+  {
+    "id": "ACC-5810",
+    "description": "The Industry Circuit opens on its three districts with the results so far, the ticket keeps the commitment and says when it was missed, and the end adds up the whole circuit (G-164)",
+    "acceptance": "industry_campaign_tests.gd: only the first district opens at first, a failed one reads as missed on the ticket, the last report sums three districts and the map shows each result.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/industry_campaign.gd",
+      "game/ui/shell.gd",
+      "game/ui/job_ticket.gd"
+    ],
+    "tests": [
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "One required decision in each of the plastics and aviation districts is new content (G-165)."
+  },
+  {
+    "id": "ACC-5811",
+    "description": "The sandbox opens with $1,000,000, gives each order a shift more and names three things to try (G-166)",
+    "acceptance": "economy_balance_tests.gd: sandbox dates are one shift after the campaign's, and three ideas are open on the ticket.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/simulation.gd",
+      "game/ui/job_ticket.gd",
+      "game/ui/shell.gd"
+    ],
+    "tests": [
+      "tests/economy_balance_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

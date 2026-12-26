@@ -2050,7 +2050,7 @@ func shift_complete_message() -> String:
 		return "Shift complete. Close the report and press Close tutorial to try another plan from the Menu."
 	if host.model.is_campaign() and not host.report_dialogs.is_rush_workshop() and host.model.campaign_cash_blocker().is_empty():
 		return "Shift complete. The orange button in the report is your next step."
-	return "Shift complete. Close the report and press Restart to try another plan."
+	return "Shift complete. Press Replay this shift in the report to try another plan."
 
 
 ## #62: a long notice in a small window gets smaller, never below 12 pixels on screen, then takes two close lines in
