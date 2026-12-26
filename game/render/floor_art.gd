@@ -211,7 +211,7 @@ static func draw_floors(canvas, model, zoom: float) -> void:
 		var kind: String=room_kind(room)
 		var finish: String=meta().get("rooms",{}).get(kind,{}).get("finish","")
 		if finish.is_empty(): continue
-		for tile in room_tiles(model,room): draw_item(canvas,finish,tile,Vector2i.ONE,zoom)
+		for tile in room_tiles(model,room): draw_item(canvas,finish,tile,Vector2i.ONE,zoom,Color(1,1,1,0.62) if RealArt.on else Color.WHITE) # the worn concrete shows through
 	for fixture in fixtures(site):
 		if fixture.item in FLAT: draw_item(canvas,fixture.item,fixture.cell,fixture.size,zoom)
 	for fixture in placed(model):
