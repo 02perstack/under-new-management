@@ -34,7 +34,7 @@ func measures() -> void:
 	var alone: Dictionary=plan.duplicate(true)
 	for worker in alone.workers: worker.skills=[0]
 	var stuck: Dictionary=LayoutTest.run(JSON.stringify(alone))
-	check(stuck.has("error") or (stuck.out<stuck.orders and stuck.finding.text.contains("never left")),"A shop where nobody can assemble says which order never left.")
+	check(stuck.has("error") or (stuck.out<stuck.orders and stuck.finding.text.contains("not delivered")),"A shop where nobody can assemble says which order never left.")
 	check(LayoutTest.run("{").has("error"),"A broken plan is refused, not tested.")
 
 func keeping() -> void:

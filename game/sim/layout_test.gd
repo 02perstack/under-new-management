@@ -47,7 +47,7 @@ static func price(station: Dictionary) -> int:
 static func finding(result: Dictionary, end) -> Dictionary:
 	if result.out<result.orders:
 		for job in end.s.jobs:
-			if job.status!="Delivered": return {"text":L.f("%s never left. %s",[L.t(str(job.name)),L.dynamic(end.reason(job))]),"layer":"machines"}
+			if job.status!="Delivered": return {"text":L.f("%s was not delivered before closing time. %s",[L.t(str(job.name)),L.dynamic(end.reason(job))]),"layer":"machines"}
 	var slowest: int=0
 	for index in result.stations.size():
 		if result.stations[index].busy>result.stations[slowest].busy: slowest=index
