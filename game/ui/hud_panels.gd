@@ -101,7 +101,7 @@ func make_people_panel() -> void:
 	var hire_label=func():
 		if not main.model.s.has("business"): return L.t("Recruiting is available in a business campaign")
 		if main.model.shift_ended(): return L.t("Recruiting opens when the next shift starts")
-		return L.f("Compare candidates and hire · %s + %s/hr",[L.money(People.HIRE_COST),L.money(36)])
+		return L.f("Compare candidates and hire · %s + %s/hr",[L.money(People.hire_cost(main.model)),L.money(36)])
 	hire_button.text=hire_label.call()
 	main.money_labels.append([hire_button,hire_label])
 	hire_button.pressed.connect(func(): main.people_surface.show_hiring())
@@ -583,7 +583,7 @@ func open_customer_bids() -> void:
 		main.refuse("Customer bids are available in campaign businesses.")
 		return
 	if main.model.s.business.has("booked_bid"):
-		main.set_status(str(main.model.s.business.booked_bid.name)+" is already booked for next shift.")
+		main.set_status("%s is already booked for next shift." % main.model.s.business.booked_bid.name)
 		return
 	var dialog=ConfirmationDialog.new()
 	dialog.title="Customer bids"

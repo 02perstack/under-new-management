@@ -353,6 +353,12 @@ static func measures() -> Dictionary:
 		"open_point":func(m): return int(_noted(m,"signed")==2),
 		"signed":func(m): return _noted(m,"signed"),
 		"evidence":func(m): return _noted(m,"evidence"),
+		"signatures":func(m): return _noted(m,"signatures"),
+		"reading_fair":func(m): return int(_noted(m,"reading")==2),
+		"second_switch":func(m): return _noted(m,"second"),
+		"crew_heard":func(m): return _noted(m,"heard"),
+		"health_right":func(m): return int(_noted(m,"health")==2),
+		"finding_kept":func(m): return _on_file(m,"finding"),
 		"quoted_minutes":func(m): return int(_quoted_job(m).get("quote",{}).get("labour_minutes",0)),
 		"took_minutes":func(m): return int(_quoted_job(m).get("labour_minutes",0)),
 		"refit_minutes":func(m): return int(m.quality_metrics().get("rework_minutes",0)),
@@ -1084,6 +1090,16 @@ static func _clear_machine(model, d: Dictionary) -> bool:
 	else: machine.trial_outage_until=int(model.s.minute)+2
 	return int(machine.busy)<0
 
+## A value per person or machine joins the day's own; any other replaces it.
+static func with_carried(setup: Dictionary, carried: Dictionary) -> Dictionary:
+	var joined: Dictionary=setup.duplicate(true)
+	for key in carried:
+		if carried[key] is Dictionary: joined[key]=joined.get(key,{}).merged(carried[key],true)
+		elif key=="dues_by": joined[key]=int(joined.get(key,0))+int(carried[key]) # two reasons for other dates add up
+		elif key=="events": joined[key]=joined.get(key,[])+carried[key]
+		else: joined[key]=carried[key]
+	return joined
+
 static func _setup(model, setup: Dictionary) -> void:
 	model.start_business(int(setup.business),int(setup.get("difficulty",1)))
 	model.s.business.authored_day=true
@@ -1113,7 +1129,8 @@ static func _setup(model, setup: Dictionary) -> void:
 	for index in setup.get("voice",{}): Talk.trust_map(model)[index]=Talk.state_for(model,int(index)).merged({"voice":int(setup.voice[index])},true)
 	for index in setup.get("cells",{}): model.s.stations[int(index)].cell=setup.cells[index].map(func(at): return int(at))
 	for index in setup.get("complex",[]): model.s.jobs[int(index)].spec=2
-	if setup.has("dues"): model.set_due_dates(setup.dues.map(func(due): return int(due)))
+	if setup.has("dues"): model.set_due_dates(setup.dues.map(func(due): return int(due)+int(setup.get("dues_by",0))))
+	for index in setup.get("skills",{}): for kind in setup.skills[index]: if int(kind) not in model.s.workers[int(index)].skills: model.s.workers[int(index)].skills.append(int(kind))
 	if setup.get("scrap_opening",false):
 		model.ensure_material_lots()
 		model.set_material_lot_hold(0,true)
@@ -1245,13 +1262,14 @@ static func run(id: String, spanish: bool=false) -> Dictionary:
 ## player's picks and stops at the first moment not yet answered, so the screen keeps no state of its own.
 ## A role may name one `station` whose hazard the day follows; the measures are read off the running floor. With
 ## `overnight` the day runs on into the next shift, so a choice about people or money is seen to land.
-static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
+## In a career (#540) `carried` changes how the day opens: what the player did in an earlier job.
+static func play(id: String, picks: Array, spanish: bool=false, carried: Dictionary={}) -> Dictionary:
 	var role: Dictionary=entry_for(id)
 	if not role.has("moments"): return {}
 	var model=_case(role.play.setup)
 	if model==null:
 		model=Model.new()
-		_setup(model,role.play.setup)
+		_setup(model,with_carried(role.play.setup,carried))
 	var station: int=int(role.play.get("station",-1))
 	var log: Array[String]=[]
 	var marks: Array[int]=[] # for each pick, how many lines the log held before it
@@ -1262,7 +1280,7 @@ static func play(id: String, picks: Array, spanish: bool=false) -> Dictionary:
 	var low_cash: float=float(model.s.cash)
 	var bare: Array[String]=[] # refusals told only by the simulation's own line; a day should tell them itself
 	var refusals: Array[String]=[] # every decision the simulation refused at once, told or not
-	var due: Array=role.play.get("events",[]).duplicate() # what others do whatever the player picks; later parts of a pick join them
+	var due: Array=role.play.get("events",[])+carried.get("events",[]) # what others do whatever the player picks; later parts of a pick join them
 	for minute in range(int(role.play.length)+1):
 		due=_happen(model,role,due,minute,log,bare,spanish)
 		while next<role.moments.size() and int(role.moments[next].at)==minute:

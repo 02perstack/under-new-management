@@ -399,6 +399,9 @@ func _ready() -> void:
 	if "--market-host" in launch_args: # #132: only when the instructor asks for it
 		load("res://game/market_host.gd").take_over(self)
 		return
+	if "--coop-host" in launch_args: # #209: only when a player asks for it
+		load("res://game/coop_host.gd").share(self)
+		return
 	if "--save-host" in launch_args: # #230: only when the provider asks for it
 		load("res://game/save_host.gd").start_saves(self)
 		return

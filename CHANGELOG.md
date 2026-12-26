@@ -6,6 +6,12 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- Two to six players can run one factory on their own network, each with a duty of their own. What concerns everybody needs a second player who agrees. Others can watch. The factory is saved, and the same codes open it again. See [Play together](docs/PLAY_TOGETHER.md).
+- Role days can be played as a career: four jobs in one company, where a good day opens the next job, you help the person who takes over from you, and what you did comes back later (draft).
+- The people next door notice how you run the business. You can warn them before a loud night or invite them in, and what they think changes what a new hire costs (fictional balance).
+- On a touch screen, one finger selects and drags the floor, and two fingers move and zoom it. No real touch screen has been tried yet.
+- The simple guided mode shows only the machines in the Build bar that your open orders need. The catalogue still has everything.
+- Two new role days: a safety adviser who may order nothing, and a safety consultant who comes for one day. Nobody who does the job has checked them.
 - In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The chapter opens once two people can wire. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.
 - Lean Start has an offer that pays best and takes nearly all your cash. Each offer says what it does to the cash and when the customer pays.
 - The seeded and daily challenges and each Industry Circuit district have their own floor colour. Layouts and rankings are unchanged.

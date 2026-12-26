@@ -12,6 +12,43 @@ func optional(game, caption: String) -> Button:
 		if control.get_meta("source_text","")==caption: return control
 	return null
 
+func bar(game) -> Array: return game.build_tools.filter(func(tool): return tool.is_visible_in_tree())
+
+## #1446: what a new player meets in the Menu and in Build, counted.
+func the_build_bar(game) -> void:
+	var menu: PopupMenu=game.game_menu.get_popup()
+	var entries: int=range(menu.item_count).filter(func(at): return not menu.is_item_separator(at) and menu.get_item_submenu_node(at)==null).size()
+	check(entries==12 and menu.get_item_text(menu.get_item_index(18))==L.t("Full interface"),"the Menu shows 12 entries of 21, and one leads back to everything: %d" % entries)
+	var before: String=JSON.stringify(game.model.s)
+	game.set_build_mode(true)
+	await settle()
+	var kinds: Array=SimpleMode.needed_kinds(game.model)
+	var names: Array=bar(game).map(func(tool): return tool.text)
+	check(bar(game).size()<=5 and bar(game).size()<game.build_tools.size() and game.hud.catalogue_button in bar(game),"Build shows only what the orders need, and the catalogue: "+str(names))
+	for kind in game.model.TYPES.size(): check(game.build_tools[kind].visible==(kind in kinds),"%s is in the bar only while an order needs it" % game.model.TYPES[kind])
+	check(not game.hud.rooms_button.visible,"drawing rooms waits for the full interface")
+	for tool in bar(game):
+		for other in bar(game): check(tool==other or not tool.get_global_rect().intersects(other.get_global_rect()),"%s clears %s" % [tool.text,other.text])
+	var spare: int=range(game.model.TYPES.size()).filter(func(kind): return kind not in kinds)[0]
+	var job: Dictionary=game.model.s.jobs[0]
+	var had=job.get("route")
+	job.route=[spare]
+	var step=job.get("route_index")
+	job.route_index=0
+	game.refresh()
+	check(game.build_tools[spare].visible,"an order that needs %s brings its button" % game.model.TYPES[spare])
+	if had==null: job.erase("route")
+	else: job.route=had
+	if step==null: job.erase("route_index")
+	else: job.route_index=step
+	SimpleMode.set_enabled(game,false)
+	await settle()
+	check(bar(game).size()==game.build_tools.size() and game.hud.rooms_button.visible,"the full interface has the whole bar")
+	SimpleMode.set_enabled(game,true)
+	game.set_build_mode(false)
+	await settle()
+	check(JSON.stringify(game.model.s)==before,"looking at Build changes nothing in the factory")
+
 func run() -> void:
 	L.install()
 	L.select_locale("en")
@@ -44,6 +81,7 @@ func run() -> void:
 	var found: Array=load("res://game/ui/action_search.gd").index(game).map(func(row): return row.caption)
 	check(desks.all(func(entry): return found.count(L.t(entry[0]))>=1),"Find an action still lists every desk: "+str(found))
 	check(game.hud.rail_button("Machines").visible and game.hud.rail_button("Select").visible,"simple mode keeps Select and Machines")
+	await the_build_bar(game)
 	game.hud.speed_chip.pressed.emit()
 	var simple_first: bool=game.speed_picker.get_selected_id()==4
 	game.hud.speed_chip.pressed.emit()

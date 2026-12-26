@@ -4580,6 +4580,7 @@ static func systems() -> Array[Dictionary]:
 		{name="department measure",valid=func(st): return st.get("department_measure","releases") in ["releases","on_time"]},
 		{name="turnaround plan",valid=func(st): return TurnaroundPlan.valid_state(st),advance=func(sim): if sim.s.has(TurnaroundPlan.KEY): TurnaroundPlan.advance(sim)},
 		{name="public crisis",valid=func(st): return PublicCrisis.valid_state(st),advance=func(sim): if sim.s.has(PublicCrisis.KEY): PublicCrisis.advance(sim)},
+		{name="neighbours",valid=func(st): return preload("res://game/sim/neighbours.gd").valid_state(st)},
 		{name="board targets",valid=func(st): return BoardPack.valid_state(st)},
 		{name="investment appraisal",valid=func(st): return InvestmentAppraisal.valid_state(st)},
 		{name="risk register",valid=func(st): return RiskRegister.valid_state(st),advance=func(sim): if sim.s.has(RiskRegister.KEY): RiskRegister.advance(sim)},

@@ -23,7 +23,15 @@ As of 20 December 2026, the production-operator day has interactive moments and 
   (`read_in_this_build: true`); none of this is practitioner approval. Re-read each source with the reviewer.
 * Stop-work authority for operators is a game setting (the sim gives it to the acting floor lead and general manager),
   not a statement about any workplace.
-* A role that lists `moments` can be played on screen (Learn > Role days). All 40 do. Each also keeps its scripted day, `RoleDay.run(id)`.
+* A role that lists `moments` can be played on screen (Learn > Role days). All 42 do. Each also keeps its scripted day, `RoleDay.run(id)`.
+
+## Safety adviser and safety consultant (#442)
+
+Two days added on 25 December 2026. The adviser commands nobody: follow a signature to the machine, say no more than a measurement shows, have the one critical switch tried, win Mara's support for a control that costs money, and keep an awkward finding in the report. The consultant comes from outside for one day: ask what a number without accidents leaves out, let the crew choose who speaks for it, teach at the machine, send a medical question to a doctor, and write what the client does not want to read. Sources are public OSHA and HSE pages, read on 25 December 2026 and paraphrased. The measured dust and the bonus are made up. No safety professional has checked either day.
+
+## A career (#540)
+
+`Training/roles/career.json` links days in one company: operator, then team leader or quality inspector, then shift supervisor or production planner, then plant manager. `needs` is how many goals of a day open the next job; `help` asks what the player does for their successor; each line of `carry` lays a `setup` over a later day when a figure of an earlier one is in range. `tests/career_tests.gd` plays every later day after both outcomes: the same choices end differently, and one set wins after either.
 
 ## Playable days (#452, shared screen)
 

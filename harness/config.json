@@ -73,6 +73,7 @@
     "campaign_tests.gd",
     "capacity_plan_tests.gd",
     "caption_soundscape_tests.gd",
+    "career_tests.gd",
     "case_builder_tests.gd",
     "case_calibration_tests.gd",
     "case_pairs_tests.gd",
@@ -94,6 +95,7 @@
     "controller_tests.gd",
     "controls_reset_tests.gd",
     "controls_wave3_tests.gd",
+    "coop_session_tests.gd",
     "core_build10_tests.gd",
     "core_model_tests.gd",
     "crane_bay_tests.gd",
@@ -243,6 +245,7 @@
     "module_player_tests.gd",
     "muted_keyboard_tests.gd",
     "name_after_cases_tests.gd",
+    "neighbours_tests.gd",
     "new_stage_content_tests.gd",
     "next_shift_warning_tests.gd",
     "no_pass_by_clicking_tests.gd",
@@ -430,6 +433,7 @@
     "three_shifts_tests.gd",
     "time_control_tests.gd",
     "title_doors_tests.gd",
+    "touch_tests.gd",
     "tpm_practice_tests.gd",
     "training_tests.gd",
     "translation_pack_tests.gd",
@@ -2122,6 +2126,22 @@
     },
     "crane_bay_tests.gd": {
       "pattern": "PASS: crane bay \\d+ checks: the hall grows, heavy frames wait for the one lift",
+      "count": 1
+    },
+    "neighbours_tests.gd": {
+      "pattern": "PASS: neighbours \\d+ checks",
+      "count": 1
+    },
+    "touch_tests.gd": {
+      "pattern": "PASS: touch \\d+ checks",
+      "count": 1
+    },
+    "career_tests.gd": {
+      "pattern": "PASS: career \\d+ checks",
+      "count": 1
+    },
+    "coop_session_tests.gd": {
+      "pattern": "PASS: shared factory \\d+ checks",
       "count": 1
     }
   }

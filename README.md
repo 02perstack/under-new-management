@@ -28,7 +28,7 @@ A rush order is at risk. Pay for express parts, train a second person and run th
 - **Walk it:** see the floor from above or in first person, and talk to the crew.
 - **Learn a method by using it:** solve the problem first, then the game tells you that what you did has a name. Topics run from lean and maintenance to supply, finance and leading people.
 - **Practise safety:** hunt for hazards on the floor, run an emergency drill and play 32 short hazard lessons with their sources.
-- **Try a job:** play a day in any of 40 roles, from new starter to chief executive.
+- **Try a job:** play a day in any of 42 roles, from new starter to chief executive.
 - **Train others:** run a timed workshop, design your own cases or host a class market. [See the training tools](docs/TRAINING.md)
 
 ## Play it
