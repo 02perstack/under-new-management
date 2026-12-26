@@ -34,6 +34,8 @@ var marked=Vector2i(-1,-1)
 ## While something is dragged: how far it has moved, in tiles.
 var shift=Vector2i.ZERO
 var underlay_drawing: Callable
+## Set while the building's outline is worked out: a wall inside it is drawn as a block, not as a hole with a rim.
+var inner_as_floor: bool=false
 var geometry=FloorGeometry.new()
 var walls=WallView.new()
 
@@ -50,6 +52,7 @@ func receiving_cell() -> Vector2i: return cell_vec(s.site.receiving)
 func dispatch_cell() -> Vector2i: return cell_vec(s.site.dispatch)
 
 func floor_has(cell: Vector2i) -> bool:
+	if inner_as_floor and structure.has(cell): return true
 	return cell.x>=0 and cell.y>=0 and cell.y<s.site.mask.size() and str(s.site.mask[cell.y]).substr(cell.x,1)=="."
 
 func iso(cell: Vector2) -> Vector2:
@@ -91,6 +94,8 @@ func lay_out(across: int, deep: int) -> bool:
 		var tile=Tile.new()
 		for state in ["normal","hover","pressed","hover_pressed","disabled","focus"]: tile.add_theme_stylebox_override(state,clear)
 		tile.clip_text=true
+		# The letter on a tile is drawn with the floor, so that walls and machines stand in front of it.
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]: tile.add_theme_color_override(state,Color.TRANSPARENT)
 		tile.gui_input.connect(func(event: InputEvent): mouse(tile,event))
 		for moment in [tile.mouse_entered,tile.mouse_exited,tile.focus_entered,tile.focus_exited]: moment.connect(queue_redraw)
 		add_child(tile)
@@ -198,8 +203,14 @@ func _draw() -> void:
 		for y in int(region.bounds[3]):
 			for x in int(region.bounds[2]): diamond(Vector2(int(region.bounds[0])+x,int(region.bounds[1])+y),Color("8f8a76",0.5))
 	for cell in zones: diamond(cell,Color(ZONE_TINTS[zones[cell]],0.42),ZONE_TINTS[zones[cell]].darkened(0.25),1.0)
+	for index in get_child_count():
+		if get_child(index).text not in ["S","H","A","U"]: continue
+		var size: int=roundi(get_theme_default_font_size()*0.9)
+		draw_string(get_theme_default_font(),iso(Vector2(index%columns,int(index/float(columns))))+Vector2(-size*0.33,size*0.36),get_child(index).text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 	for door in [receiving_cell(),dispatch_cell()]: diamond(door,Color("f4bb61"),UiTheme.INK)
+	inner_as_floor=true
 	var edges: Array=walls.segments(self)
+	inner_as_floor=false
 	walls.draw(self,iso,zoom,edges,false)
 	for link in items(draft,"links"):
 		var points: Array=link.get("route",[]) if link.get("route",[]).size()>1 else [link.get("from",[]),link.get("to",[])]

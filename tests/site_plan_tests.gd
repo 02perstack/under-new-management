@@ -78,7 +78,9 @@ func people() -> void:
 	check(names.size()==5 and names.count(names[4])==1 and Scenario.parse(source.text).has("model"),"A new person has a name of their own and the plan starts.")
 
 func painting() -> void:
+	editor.grid.picked=["stations",0]
 	editor.show_group("Walls")
+	check(editor.grid.picked.is_empty() and editor.details.get_child_count()==1,"A painting tool lets go of what was picked.")
 	var steps: int=editor.undo_drafts.size()
 	await drag([Vector2i(5,0),Vector2i(5,1),Vector2i(5,2)])
 	check(plan().site.structure.size()==3 and editor.undo_drafts.size()==steps+1,"A drag builds a wall, in one step to undo: %s" % [plan().site.get("structure")])

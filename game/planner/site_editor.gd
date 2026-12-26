@@ -43,7 +43,7 @@ const GROUPS=[
 	["Walls",[["wall","Wall"],["column","Column"],["door","Inner door"]]],
 	["Machines",[["pick","Select or move"],["station:0","Add Cutting"],["station:1","Add Assembly"],["station:2","Add Inspection"]]],
 	["People",[["pick","Select or move"],["person","Add a person"]]],
-	["Areas",[["storage","Storage area"],["handoff","Handoff area"],["aisle","Aisle"],["erase","Clear area"]]],
+	["Areas",[["storage","Storage area"],["handoff","Handoff area"],["aisle","Aisle area"],["erase","Clear area"]]],
 	["Doors",[["receiving","Entry"],["dispatch","Exit"]]],
 	["Work and checks",[["pick","Select or move"]]]]
 const BRUSH_ORDER=["floor","receiving","dispatch","storage","handoff","aisle","erase"]
@@ -144,6 +144,9 @@ func use_tool(key: String) -> void:
 	brush.select(brush_index(key))
 	measure_start=Vector2i(-1,-1)
 	moving=false
+	if key!="pick": grid.picked=[]
+	grid.queue_redraw()
+	show_details(grid.draft)
 
 ## Opens one group beside the plan and takes up its first tool.
 func show_group(caption: String) -> void:
@@ -1461,16 +1464,18 @@ func clearance_symbol(model, cell: Vector2i, start: Vector2i, finish: Vector2i, 
 	return "■" if model.blocked(cell) else "·"
 
 func dimension(parent: Control, label: String, initial: int) -> SpinBox:
+	var pair=HBoxContainer.new()
+	parent.add_child(pair)
 	var caption=Label.new()
 	caption.text=label
-	parent.add_child(caption)
+	pair.add_child(caption)
 	var field=SpinBox.new()
 	field.custom_minimum_size.x=62
 	field.get_line_edit().accessibility_name=L.f("%s in tiles",[label])
 	field.min_value=4
 	field.max_value=24
 	field.value=initial
-	parent.add_child(field)
+	pair.add_child(field)
 	return field
 
 func open_event_editor() -> void:
@@ -2267,10 +2272,6 @@ func draw_grid() -> void:
 			if at==site.receiving: tile.tooltip_text+=" · "+L.t("Entry")
 			if at==site.dispatch: tile.tooltip_text+=" · "+L.t("Exit")
 			tile.accessibility_name=tile.tooltip_text
-			# Only the letters of areas and supplies are read on the plan; everything else is drawn.
-			var ink: Color=UiTheme.INK if tile.text in ["S","H","A","U"] and stands.is_empty() else Color.TRANSPARENT
-			if tile.has_theme_color_override("font_color") and tile.get_theme_color("font_color")==ink: continue
-			for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color","font_hover_pressed_color"]: tile.add_theme_color_override(state,ink)
 	grid.show_plan(draft,marked,structure)
 	grid.marked=Vector2i(-1,-1)
 	if preflight_tile!=Vector2i(-1,-1): highlight_preflight_tile(preflight_tile)
@@ -2392,7 +2393,7 @@ func show_details(draft: Dictionary) -> void:
 	if grid.picked.is_empty() or grid.picked[1]>=SitePlan.items(draft,grid.picked[0]).size():
 		grid.picked=[]
 		var hint=Label.new()
-		hint.text="Click a machine or a person to change it, or drag it to move it."
+		hint.text="Click a machine or a person to change it, or drag it to move it." if brush_key()=="pick" else ("Click a tile, or drag over several." if brush_key() in PAINTS else "Click a tile on the plan.")
 		hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		details.add_child(hint)
 		return
@@ -2434,7 +2435,7 @@ func machine_facts(draft: Dictionary, index: int) -> String:
 	for other in model.s.stations.size():
 		if int(model.s.stations[other].kind)!=kind-1: continue
 		var path: Array=model.path_between(model.service_cell(other),model.service_cell(index))
-		if not path.is_empty(): steps.append([path.size(),model.station_name(model.s.stations[other])])
+		if not path.is_empty(): steps.append([path.size(),L.t(model.station_name(model.s.stations[other]))])
 	if steps.is_empty(): return words
 	steps.sort()
 	return words+"\n"+L.f("%d steps from %s",[steps[0][0],steps[0][1]])

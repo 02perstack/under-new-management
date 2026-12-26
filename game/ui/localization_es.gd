@@ -12386,7 +12386,7 @@ const MODELS={
 	"People":"Personas","Areas":"Zonas","Doors":"Puertas","Work and checks":"Trabajo y controles","Work":"Trabajo",
 	"Floor on or off":"Poner o quitar suelo","Measure":"Medir","Column":"Columna","Inner door":"Puerta interior","Select or move":"Elegir o mover",
 	"Add Inspection":"Añadir Inspección","Add a person":"Añadir una persona",
-	"Storage area":"Zona de almacén","Handoff area":"Zona de traspaso","Clear area":"Borrar zona","Supply: ":"Suministro: ",
+	"Storage area":"Zona de almacén","Handoff area":"Zona de traspaso","Clear area":"Borrar zona","Aisle area":"Zona de pasillo","Click a tile, or drag over several.":"Haz clic en una casilla o arrastra por varias.","Click a tile on the plan.":"Haz clic en una casilla del plano.","Supply: ":"Suministro: ",
 	"Click a machine or a person to change it, or drag it to move it.":"Haz clic en una máquina o una persona para cambiarla, o arrástrala para moverla.",
 	"Turn":"Girar","All settings…":"Todos los ajustes…",
 	"%d min for each batch":"%d min por lote","Usual minutes for each batch":"Minutos habituales por lote","%d steps from %s":"A %d pasos de %s",
