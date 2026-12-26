@@ -5,7 +5,8 @@ const L=preload("res://game/ui/localization.gd")
 const OrderStatus=preload("res://game/sim/order_status.gd")
 
 ## Traffic is observed on a clone using the site's configured aisle entry limit.
-static func analyze(model, minutes: int) -> Dictionary:
+## With a `film`, every minute is kept too: where each person stood and what they did, the machines at work, the orders out.
+static func analyze(model, minutes: int, film=null) -> Dictionary:
 	var sample=model.copy_model()
 	var result={
 		"minutes":0,"unladen_steps":0,"material_steps":0,"tiles":{},
@@ -25,6 +26,7 @@ static func analyze(model, minutes: int) -> Dictionary:
 			result.blocked_aisle_tiles+=1
 			tile_counts(result.tiles,cell).aisle_blocked=true
 	var transfers=physical_transfers(sample)
+	if film!=null: film.merge({"frames":[frame(sample)],"end":sample})
 	while result.minutes<minutes and not sample.shift_ended():
 		var previous: Array[Vector2i]=[]
 		var carrying: Array[bool]=[]
@@ -33,6 +35,7 @@ static func analyze(model, minutes: int) -> Dictionary:
 			carrying.append(worker.task=="Carrying")
 		sample.tick()
 		result.minutes+=1
+		if film!=null: film.frames.append(frame(sample))
 		# AUD-06: batch-minutes a finished batch spends getting off the site.
 		for job in sample.s.jobs:
 			if job.status=="Ready to dispatch" or (job.status=="In transit" and job.has("dispatch_route") and sample.s.minute<job.delivery_due-sample.TRANSIT_TIME):
@@ -94,6 +97,12 @@ static func analyze(model, minutes: int) -> Dictionary:
 	result.on_time=sample.on_time()-initial_on_time
 	for wait in result.waits: wait.event=event_before(sample,int(wait.order),int(wait.from))
 	return result
+
+static func frame(model) -> Dictionary:
+	var busy: Array=[]
+	for worker in model.s.workers:
+		if worker.task=="Processing" and int(worker.get("station",-1))>=0 and int(worker.station) not in busy: busy.append(int(worker.station))
+	return {"crew":model.s.workers.map(func(worker): return [Vector2(model.cell_vec(worker.cell)),worker.task]),"busy":busy,"out":int(model.s.completed)}
 
 ## #19: one wait on one order at one place; consecutive minutes extend it, so every reported minute is in a record.
 static func record_wait(result: Dictionary, open_waits: Dictionary, model, kind: String, cell: Vector2i, order: int, who: String, failure: String) -> void:

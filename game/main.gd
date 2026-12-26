@@ -959,6 +959,11 @@ func make_report_panel() -> void:
 	moment_button.text="Try a different decision"
 	moment_button.pressed.connect(func(): report_panel.hide(); DecisionMomentUi.open(self))
 	content.add_child(moment_button)
+	var plan_button=Button.new()
+	plan_button.name="BackToPlan"
+	plan_button.text="Back to my plan"
+	plan_button.pressed.connect(func(): report_panel.hide(); open_site_setup())
+	content.add_child(plan_button)
 	report_back=Button.new()
 	report_back.text="Back to floor"
 	report_back.focus_mode=Control.FOCUS_ALL

@@ -1,4 +1,5 @@
 extends Control
+const LayoutTest=preload("res://game/sim/layout_test.gd")
 const CompanyFields=preload("res://game/ui/company_fields.gd")
 const Insights=preload("res://game/ui/report_insights.gd")
 const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
@@ -709,6 +710,7 @@ func open_pause() -> void:
 	session_open=true
 	show_page(PAUSE,"Shift paused")
 	add_action("Resume",close_menu).theme_type_variation="AccentButton" # the one thing most people want here
+	if LayoutTest.on_floor(game.model): add_action("Back to my plan",func(): close_menu(); game.open_site_setup())
 	add_action("Save game",func():
 		close_menu()
 		game.open_save_panel(true)
