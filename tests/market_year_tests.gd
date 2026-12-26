@@ -6,7 +6,7 @@ const Market=preload("res://game/sim/market.gd")
 const Round=preload("res://game/sim/market_round.gd")
 const Rivals=preload("res://game/sim/market_rivals.gd")
 const Session=preload("res://game/sim/market_session.gd")
-const Panel=preload("res://game/ui/market_panel.gd")
+const Figures=preload("res://game/ui/market_panel.gd")
 const Year=preload("res://game/ui/market_year.gd")
 const PageChart=preload("res://game/ui/page_chart.gd")
 const L=preload("res://game/ui/localization.gd")
@@ -14,7 +14,7 @@ const L=preload("res://game/ui/localization.gd")
 var shell
 
 func at(event: String, done: int=0):
-	var market=Panel.opening()
+	var market=Figures.opening()
 	market.season={"done":done}
 	while Season.event(market)!=event: market.season.done+=1
 	return market
@@ -25,7 +25,7 @@ func shift(market) -> void:
 
 func events() -> void:
 	for seed_value in [0,7,41]:
-		var market=Panel.opening(seed_value)
+		var market=Figures.opening(seed_value)
 		var seen: Array=[]
 		for quarter in 10:
 			market.season={"done":quarter}
@@ -33,15 +33,15 @@ func events() -> void:
 		check(range(7).all(func(from): return range(4).all(func(i): return seen.slice(from,from+4).count(seen[from+i])==1)),"No event comes twice within four quarters (%d): %s" % [seed_value,seen])
 		check(Season.answers(market).size()==3,"Three answers.")
 	var orders: Dictionary={}
-	for seed_value in 12: orders[Season.event(Panel.opening(seed_value))]=true
+	for seed_value in 12: orders[Season.event(Figures.opening(seed_value))]=true
 	check(orders.size()>1,"The class number changes the order of the events.")
-	var plain=Panel.opening()
+	var plain=Figures.opening()
 	plain.advance(Market.Model.SHIFT_LENGTH)
 	check(plain.season.is_empty() and plain.outside.is_empty() and plain.report.demand==24,"A market played without quarters has no events.")
 
 ## What each event does, against the same shift without it, and what each answer changes.
 func answers() -> void:
-	var plain=Panel.opening()
+	var plain=Figures.opening()
 	plain.advance(Market.Model.SHIFT_LENGTH)
 	for case in [["rush",29],["slack",18],["cutter",24]]:
 		var market=at(case[0])
@@ -98,7 +98,7 @@ func ends() -> void:
 
 ## The question fits the figures it is asked about.
 func lessons() -> void:
-	var market=Panel.opening()
+	var market=Figures.opening()
 	var firm=func(orders: int, sales: int, profit: float, on_time, revenue: float, cost: float): return {"orders":orders,"sales":sales,"profit":profit,"on_time":on_time,"revenue":revenue,"cost":cost,"price":900,"cash":0}
 	check(Season.lesson(market).is_empty(),"No question before the first quarter.")
 	market.season={"done":1,"history":[{"firms":[firm.call(50,50,500.0,0.9,45000.0,30000.0),firm.call(90,80,300.0,0.5,64000.0,56000.0),firm.call(40,30,900.0,0.9,33000.0,20000.0),firm.call(50,50,400.0,0.8,45000.0,31000.0)]}]}
@@ -130,7 +130,7 @@ func press(key: Key) -> void:
 	await settle()
 
 func screen() -> void:
-	Panel.folder="user://market_year_tests_%d" % Time.get_ticks_usec()
+	Figures.folder="user://market_year_tests_%d" % Time.get_ticks_usec()
 	var game=load("res://main.tscn").instantiate()
 	root.add_child(game)
 	await settle()
@@ -157,7 +157,7 @@ func screen() -> void:
 	var left: int=int(market.season.left)
 	check(left==Round.QUARTER_SHIFTS-market.step and button("Play the rest of the quarter (%d" % left)!=null,"A stopped quarter waits with %d shifts left." % left)
 	# A new start of the game keeps the quarter.
-	var saved=Session.open_local(Panel.folder).market
+	var saved=Session.open_local(Figures.folder).market
 	check(saved.season.left==left and saved.season.choices==market.season.choices and saved.outside==market.outside,"The quarter is in the save.")
 	for meta in ["market","market_store"]: shell.remove_meta(meta)
 	Year.open(shell)
