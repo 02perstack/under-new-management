@@ -32,6 +32,8 @@ func titles(game) -> void:
 		await process_frame
 		var shown: Array=game.get_children().filter(func(child): return child is ConfirmationDialog and not child.is_queued_for_deletion()).map(func(child): return child.title)
 		assert(row[2] in shown,"%s expected, shown: %s" % [row[2],shown])
+		for child in game.get_children(): # only one order window can be open at a time
+			if child is ConfirmationDialog: child.free()
 	L.select_locale("en")
 
 const L=preload("res://game/ui/localization.gd")
