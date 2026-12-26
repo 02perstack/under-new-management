@@ -1682,6 +1682,8 @@ const MESSAGES={
 	"%s equipment: %d ready":"tn",
 	"%s crew: %d qualified":"tn",
 	"%s crew: %d of %d qualified":"tnn",
+	"Decision for this district: %s.":"t",
+	"The customer does not accept these parts: Jay built them and tested them too.":"",
 	"Qualify %d people for %s: one alone cannot wire and test every cabinet.":"nt",
 	"Live test: %d trained in both Electrical and Inspection":"n",
 	"Train one person in both Electrical and Inspection for the live test.":"",

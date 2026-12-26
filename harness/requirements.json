@@ -31124,5 +31124,76 @@
     ],
     "dependencies": [],
     "next_action": "A native speaker checks the Spanish."
+  },
+  {
+    "id": "ACC-5825",
+    "description": "Lean Start is about cash: its best paid offer needs nearly all of it and pays late, and every offer says what it does to the cash (G-153)",
+    "acceptance": "casual_progress_tests.gd: the offer cards show the material cost, the cash left and the payment time; accepting the default offer three times in a row stops for want of cash; the big order is offered once.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5826",
+    "description": "Plastics Moulding and High-Assurance Assembly open with a decision, and doing nothing misses their commitment (G-165). That the builder may not test is a rule of the game; no quality engineer has reviewed it",
+    "acceptance": "industry_campaign_tests.gd: Run asks before the clock starts, an answer is given once and paid, only one answer of each district keeps every promise, and a save with an unknown answer is refused.",
+    "release": "v1",
+    "owner": "Industry Circuit",
+    "status": "implemented",
+    "sources": [
+      "game/sim/industry_campaign.gd",
+      "game/ui/casual_mode.gd",
+      "game/main.gd"
+    ],
+    "tests": [
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A quality engineer should read the rule about who may test."
+  },
+  {
+    "id": "ACC-5827",
+    "description": "The food, moulding and test shops show machines of their own, and the line clearance of Packaging Changeover decides which order to take (G-157)",
+    "acceptance": "floor_art_tests.gd: each of these machines has a picture other than the saw. casual_progress_tests.gd: the challenge says when the filling line stops; the order that prepares during the stop is on time and the one that needs the line is late.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/render/machine_art.gd",
+      "game/render/workshop_3d_scene.gd",
+      "game/ui/casual_mode.gd"
+    ],
+    "tests": [
+      "tests/floor_art_tests.gd",
+      "tests/casual_progress_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
+  },
+  {
+    "id": "ACC-5828",
+    "description": "The short modes can be told apart by the floor: seeded and daily challenges and each circuit district have their own floor colour (G-163). Layouts stay, because rankings compare them",
+    "acceptance": "seeded_challenge_tests.gd: a challenge has another floor colour than Casual and than the next seed. industry_campaign_tests.gd: the three districts have three floor colours.",
+    "release": "v1",
+    "owner": "Casual",
+    "status": "implemented",
+    "sources": [
+      "game/sim/seeded_challenge.gd",
+      "game/sim/industry_campaign.gd"
+    ],
+    "tests": [
+      "tests/seeded_challenge_tests.gd",
+      "tests/industry_campaign_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "None."
   }
 ]

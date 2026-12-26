@@ -174,7 +174,7 @@ static func things(model, state_of: Callable=Callable()) -> Dictionary:
 
 ## Which model a machine is, the middle of its tiles, the way it faces and its scale.
 static func machine_stand(model, station: Dictionary, size: float) -> Dictionary:
-	var id: String=MachineArt.machine_id(station)
+	var id: String="p03" if str(station.get("name",""))=="Filling and labelling line" else MachineArt.machine_id(station) # only the 3D floor has a weigh and label station
 	var tiles: Vector2i=model.footprint_size(station)
 	var front: Vector2=Vector2(Placement.SERVICE[int(station.get("rotation",0))%4])
 	var room: Vector2=Vector2(tiles)*size*0.98
