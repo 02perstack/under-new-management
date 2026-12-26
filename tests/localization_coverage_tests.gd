@@ -829,8 +829,9 @@ func cases_and_projects() -> void:
 	for case in preload("res://game/ui/casual_mode.gd").built_in_cases():
 		check(L.untranslated_parts(case[2]).is_empty(),"the Casual case %s is described in Spanish: %s" % [case[0],case[2].left(90)])
 	var model=business()
+	var seen: Array=[]
 	for method in ProjectPanel.NAMES:
-		ProjectPanel.start(model,method)
+		check(ProjectPanel.start(model,method)=="","a project starts: "+method)
 		var project: Dictionary=model.s[ProjectPanel.R.KEY][-1]
 		check(L.untranslated_parts(str(project.title)).is_empty(),"project title in Spanish: "+str(project.title))
 		for step in ProjectPanel.R.method(method).STEPS:
@@ -838,8 +839,13 @@ func cases_and_projects() -> void:
 				if field[2]=="fixed": continue
 				var words: Array=[field[1]]
 				if field[2]=="choice": words+=field[3].map(func(value): return ("yes" if value else "no") if value is bool else str(value).replace("_"," "))
-				for text in words: check(L.untranslated_parts(text).is_empty(),"%s, %s: '%s' in Spanish" % [method,step,text])
+				seen.append_array(words)
+				for text in words: check(text in ["ID"] or not L.spanish_entry(text).is_empty() or L.dynamic(text)!=text,"%s, %s: '%s' in Spanish" % [method,step,text])
 			project.steps.append({"step":step,"minute":0,"data":{"metric":"Assembly","hypothesis":"Assembly"}})
+	check("Metric" in seen and "Leader" in seen and seen.size()>60,"every project showed its fields (%d)" % seen.size())
+	# a button, a field or a list row shows Spanish only when its exact text is in the tables
+	for text in ["Remove order","Machine","Hazard","Receiving capacity","Transfer (min)","0° · south","East →","Payload (kg)"]:
+		check(not L.spanish_entry(text).is_empty(),"the field or button is in Spanish: "+text)
 	L.select_locale("en")
 
 ## E5: every declared event template has Spanish with the same placeholders in order, a logged line

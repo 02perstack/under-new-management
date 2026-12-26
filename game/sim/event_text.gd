@@ -949,6 +949,21 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	# Fields of the improvement projects (G-222)
+	"Due minute (now %d)":"n",
+	"Measured %s now":"t",
+	# Short words on buttons and fields (G-222)
+	"owner %s":"t",
+	"%d/%d steps":"nn",
+	"process %s = %d/8 (%s)":"ont",
+	"outcome %d/2":"n",
+	"Improve %s":"t",
+	"%d %s in stock":"nt",
+	"transfer %dm / $%d per unit":"nn",
+	"Month %d: forecast %d + safety %d + backlog %d vs stock %d + capacity %d: short %d":"nnnnnnn",
+	"Detour: %d tiles (%s).":"nn",
+	"Rush %sm":"n",
+	"Approximation: %s":"t",
 	# Screens and messages the first list had left out (G-222)
 	"%s; %d other order(s) delayed, %d lose on-time delivery":"tnn",
 	"%s of $%d by minute %d; the next receipt ($%d) arrives at minute %d":"tnnnn",
