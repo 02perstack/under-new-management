@@ -1255,6 +1255,7 @@ func dispatch_order(job: Dictionary) -> int:
 	job.status="In transit"
 	job.dispatched_at=s.minute
 	PublicCrisis.write_slip(self,job)
+	PublicCrisis.load_left(self)
 	var transfer: int=0
 	if s.get("site",{}).has("dispatch"):
 		transfer=route.size()

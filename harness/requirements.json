@@ -31252,5 +31252,24 @@
     ],
     "dependencies": [],
     "next_action": "None."
+  },
+  {
+    "id": "ACC-5863",
+    "description": "Neighbours can be told in advance about loads in the coming night, at most twice a week; three nights of loads without a word shut the gate at night until they hear the facts.",
+    "acceptance": "Two loads in one night count once; a warning reaches the inbox after the second night; facts or an update clear the count and no comment does not; nobody asks about a night they knew of; damaged records are refused; English and Spanish.",
+    "release": "v1",
+    "owner": "Simulation",
+    "status": "implemented",
+    "sources": [
+      "game/sim/public_crisis.gd",
+      "game/ui/public_crisis_page.gd",
+      "game/sim/simulation.gd",
+      "game/ui/localization_es.gd"
+    ],
+    "tests": [
+      "tests/public_crisis_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Fictional balance. Smells, traffic by day and jobs for local people are not modelled. Sites with booked carriers do not have these rules."
   }
 ]

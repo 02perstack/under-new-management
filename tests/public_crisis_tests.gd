@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-## #544: a public crisis (ACC-4400 to ACC-4408): working through a records system outage by stopping or on paper, the
+## #544: a public crisis (ACC-4400 to ACC-4408, ACC-5863): working through a records system outage by stopping or on paper, the
 ## catch-up afterwards, answers to questions from outside that are compared with the records, quiet hours and recovery.
 
 const Model=preload("res://game/sim/simulation.gd")
@@ -22,6 +22,7 @@ func run() -> void:
 	late_customer()
 	incident()
 	night()
+	silence()
 	await screens()
 	if failures.is_empty(): print("PASS: public crisis %d checks: records outage, paper slips, statements, quiet hours, recovery and saves." % checks)
 	quit(1 if not failures.is_empty() else 0)
@@ -286,11 +287,20 @@ func night() -> void:
 	model.s.release_paused=false
 
 	var ruled=model.copy_model()
+	var warned=model.copy_model()
+	check(Crisis.give_notice(warned).is_empty() and Crisis.told(warned.s,Crisis.next_morning(840)),"at 21:59 the neighbours can still hear about tonight")
+	check(not Crisis.give_notice(warned).is_empty(),"once is enough")
+	ticks(warned,250)
+	check(warned.s.jobs.any(func(job): return Crisis.quiet(int(job.get("dispatched_at",0)))) and Crisis.night_loads(warned.s)==0 and Crisis.silent_nights(warned.s)==0,"a load leaves in that night and nobody has to ask")
+	reload(warned)
 	for minute in 200:
 		if Crisis.night_loads(model.s)>0: break
 		model.tick()
 	check(Crisis.night_loads(model.s)==1 and {"kind":"night","ref":0} in Crisis.topics(model),"a load leaves in the night and a neighbour asks")
-	check(Crisis.speak(model,"night",0,"claim").is_empty(),"the player can promise quiet nights")
+	check(Crisis.silent_nights(model.s)==1,"it is a night nobody told them about")
+	reload(model)
+	check(Crisis.speak(model,"night",0,"claim").is_empty() and Crisis.silent_nights(model.s)==0,"the player can promise quiet nights")
+	check(Crisis.notice_issue(model.s).contains("promised"),"a promise leaves no room for notice")
 	model.tick()
 	check(Crisis.statements(model.s)[0].state=="open","the promise stands while it is kept")
 	for minute in 400:
@@ -308,6 +318,48 @@ func night() -> void:
 	ticks(ruled,1330-int(ruled.s.minute))
 	check(ruled.s.jobs.any(func(job): return int(job.get("dispatched_at",0))>=1320),"in the morning the loads leave")
 	check(ruled.s.jobs[int(ready[0].id)].get("dispatched_at",0)>=1320,"so quiet nights cost delivery time")
+
+## One load of the floor's own dispatch leaves at 22:10 of the given night.
+func leave(model, night: int) -> void:
+	model.s.minute=850+night*1440
+	var job: Dictionary=model.new_order(model.s.jobs.size(),0)
+	var door: Vector2i=model.dispatch_cell()
+	job.merge({"status":"Ready to dispatch","cell":[door.x,door.y]},true)
+	model.s.jobs.append(job)
+	check(model.dispatch_order(job)>=0 and Crisis.valid_state(model.s),"the load of night %d leaves" % night)
+
+## Neighbours who hear nothing go to the landlord after the third night; a word, or notice, keeps the gate open.
+func silence() -> void:
+	var start=shop()
+	var silent=start.copy_model()
+	leave(silent,0)
+	leave(silent,0)
+	check(Crisis.silent_nights(silent.s)==1 and Crisis.alerts(silent).is_empty(),"two loads in one night are one night")
+	leave(silent,2)
+	check(Crisis.alerts(silent).map(func(row): return row.issue)==["Neighbours not told"] and not Crisis.gate_shut(silent.s),"after two nights the inbox warns")
+	var spoken=silent.copy_model()
+	leave(silent,3)
+	check(Crisis.gate_shut(silent.s) and Crisis.silent_nights(silent.s)==0 and Crisis.valid_state(silent.s),"after the third the gate is shut")
+	check(Crisis.speak(silent,"night",0,"facts").is_empty() and int(silent.s.public_crisis.gate)==Crisis.next_morning(850+3*1440),"the facts open it from the next morning")
+	check(Crisis.speak(spoken,"night",0,"decline").is_empty() and Crisis.silent_nights(spoken.s)==2,"no comment is no word")
+	check(Crisis.speak(spoken,"night",0,"facts").is_empty() and Crisis.alerts(spoken).is_empty(),"the facts are")
+	leave(spoken,3)
+	check(not Crisis.gate_shut(spoken.s) and Crisis.silent_nights(spoken.s)==1,"and the count starts again")
+
+	var warned=start.copy_model()
+	for night in 5:
+		warned.s.minute=300+night*1440
+		check(Crisis.give_notice(warned).is_empty()==(night<2),"two notices in a week, night %d" % night)
+		if night<2: leave(warned,night)
+	check(Crisis.night_loads(warned.s)==0 and not Crisis.topics(warned).any(func(topic): return topic.kind=="night"),"nobody asks about nights they knew of")
+	warned.s.minute=300+7*1440
+	check(Crisis.notice_issue(warned.s).is_empty(),"a week later there is room again")
+	Crisis.set_quiet_hours(warned,true)
+	check(not Crisis.notice_issue(warned.s).is_empty(),"no notice is needed while loads stay in")
+	for damage in [func(record): record.nights=[],func(record): record.nights=[1321],func(record): record.notice=[1320,1320],func(record): record.notice=[1320+90*1440],func(record): record.nights=[1320,2760,4200]]:
+		var bad: Dictionary=warned.s.duplicate(true)
+		damage.call(bad.public_crisis)
+		check(not Crisis.valid_state(bad),"a damaged record of nights is refused: "+str(bad.public_crisis))
 
 func page(game) -> String:
 	return game.report_text.text
@@ -367,6 +419,16 @@ func screens() -> void:
 	game.alert_inbox.jump(row[0])
 	check(page(game).contains("the records say otherwise") and page(game).contains("The records now: Lot"),"and shows what the records say")
 	game.operations_desk.crisis.show_questions()
+	press(game,"Tell the neighbours about loads in the coming night")
+	check(Crisis.told(game.model.s,Crisis.coming_night(int(game.model.s.minute))) and page(game).contains("The neighbours know that loads may leave"),"notice is given from the questions page")
+	Crisis.section(game.model).nights=[1320,2760]
+	game.model.s.minute=2800
+	game.refresh()
+	row=game.alert_inbox.inbox.filter(func(entry): return entry.issue=="Neighbours not told")
+	check(row.size()==1,"two silent nights reach the inbox")
+	game.alert_inbox.jump(row[0])
+	check(page(game).contains("nobody told the neighbours about: 2"),"and lead to the neighbours: "+page(game))
+	game.operations_desk.crisis.show_questions()
 	press(game,"Keep loads in from 22:00 to 06:00")
 	check(Crisis.quiet_hours(game.model.s),"the quiet-hours rule is on the questions page")
 	# Every line of these pages, the log and the reasons in Spanish.
@@ -381,6 +443,7 @@ func screens() -> void:
 	var mine: Array=game.model.s.event_history.filter(func(event): return ["in public","paper slip","Records system down","quiet","Loads "].any(func(word): return event.text.contains(word))).map(func(event): return str(event.text))
 	check(mine.size()>=5,"the log holds what was done: "+str(mine))
 	for text in mine+["Asked in public about late order 04: said what is not known and promised an update by minute 90.","The public update promised about safety incident: Guard fault at Cutting is due.","Asked in public about loads leaving at night: declined to answer.",
+		"The neighbours know that loads may leave in the coming night.","Loads left on two nights and nobody told the neighbours. After a third night they go to the landlord.","The neighbours went to the landlord, because nobody told them about the loads at night. The gate is shut from 22:00 to 06:00.",
 		"The neighbours were promised quiet nights. The landlord now shuts the gate from 22:00 to 06:00.","The crew know that nobody had checked the machine. They will speak up less readily."]:
 		var shown: String=L.dynamic(text)
 		check(shown!=text and not ["public ","order","incident:","loads","slip","lot "].any(func(word): return shown.contains(word)),"log line in Spanish: "+shown)

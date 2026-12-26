@@ -6,6 +6,7 @@ Under New Management: A Matter of Process (formerly Work in Motion) is a develop
 
 What will be in the next version. From here on, entries are grouped by version; older entries below keep their themes.
 
+- Neighbours notice loads that leave at night. Tell them in the day before, or answer them; after three nights without a word the landlord shuts the gate at night.
 - Whole hours read "1h" instead of "1h 0m", and the Casual order window names the challenge you are playing.
 - Training providers can make one browser edition per client organisation, each with its own name and logo, with one command.
 - In a new campaign the electrical chapter has steps of its own: orders are assembled, wired and inspected. Finished cabinets are tested with the power on, which only a person trained in both Electrical and Inspection may do. The chapter opens once two people can wire. The wiring bench gets a clean floor and a lamp. Campaigns that have already started keep the old steps.

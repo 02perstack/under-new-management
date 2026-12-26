@@ -45,6 +45,7 @@ func open() -> void:
 func open_alert(index: int) -> void:
 	var said: Array=Crisis.statements(s())
 	if index>=0 and index<said.size(): show_topic(said[index].kind,int(said[index].ref))
+	elif index==Crisis.NEIGHBOURS: show_topic("night",0)
 	else: show_records()
 
 # ---------------------------------------------------------------- records system outage
@@ -124,15 +125,32 @@ func show_questions() -> void:
 	lines.append(L.t("WHAT YOU HAVE SAID"))
 	if said.is_empty(): lines.append("  "+L.t("Nothing yet."))
 	for index in range(said.size()-1,-1,-1): lines.append_array(statement_lines(said[index]))
-	lines.append_array(gate_line())
+	lines.append_array(neighbour_lines())
 	quiet_link(show_questions)
+	notice_link(show_questions)
 	desk_links()
 	finish(lines)
 
 func gate_line() -> Array:
 	if not Crisis.gate_shut(s()): return []
 	var until: int=int(s()[Crisis.KEY].gate)
+	if until==Crisis.GATE_SHUT and not Crisis.statements(s()).any(func(entry): return entry.kind=="night" and entry.state=="contradicted"):
+		return ["",L.t("The landlord shuts the gate from 22:00 to 06:00, because loads left on three nights and nobody told the neighbours. It stays so until you have told them the facts.")]
 	return ["",L.t("The landlord shuts the gate from 22:00 to 06:00, because the neighbours were promised quiet nights and did not get them. It stays so until you have told them the facts.") if until==Crisis.GATE_SHUT else L.f("The neighbours have heard the facts. The gate opens at night again from minute %d.",until)]
+
+func neighbour_lines() -> Array:
+	var lines: Array=gate_line()
+	var silent: int=Crisis.silent_nights(s())
+	if silent>0: lines.append_array(["",L.f("Nights with loads that nobody told the neighbours about: %d. After %d they go to the landlord, and the gate is shut at night.",[silent,Crisis.SILENT_NIGHTS])])
+	if Crisis.told(s(),Crisis.coming_night(int(s().minute))): lines.append_array(["",L.t("The neighbours know that loads may leave in the coming night.")])
+	return lines
+
+## Offered while it can be done; the refusal that a player can act on is shown instead.
+func notice_link(reopen: Callable) -> void:
+	if model().s.has("shipping") or not (model().is_business() or Crisis.night_loads(s())>0) or Crisis.quiet_hours(s()) or Crisis.told(s(),Crisis.coming_night(int(s().minute))): return
+	link(L.t("Tell the neighbours about loads in the coming night"),func():
+		var issue: String=Crisis.give_notice(model())
+		act(issue if not issue.is_empty() else L.t("The neighbours know that loads may leave in the coming night."),reopen))
 
 func quiet_link(reopen: Callable) -> void:
 	if model().s.has("shipping") or not (model().is_business() or Crisis.night_loads(s())>0): return
@@ -169,8 +187,9 @@ func show_topic(kind: String, ref: int) -> void:
 		lines.append(L.t("WHAT YOU HAVE SAID"))
 		for index in range(said.size()-1,-1,-1): lines.append_array(statement_lines(said[index]))
 	if kind=="night":
-		lines.append_array(gate_line())
+		lines.append_array(neighbour_lines())
 		quiet_link(func(): show_topic(kind,ref))
+		notice_link(func(): show_topic(kind,ref))
 	link(L.t("Questions from outside"),show_questions)
 	desk_links()
 	finish(lines)
@@ -205,4 +224,4 @@ func known_words(kind: String, ref: int, known: Dictionary) -> String:
 			var incident: Dictionary=s().safety_incidents[ref]
 			return L.f("We stopped %s at minute %d after a safety incident: %s.",[L.dynamic(model().station_name(s().stations[int(incident.station)])),int(incident.minute),L.dynamic(str(incident.hazard)).to_lower()])+" "+(L.t("The controls have been checked.") if known.controlled else L.t("It stays stopped until the controls are checked."))
 		"late": return L.f("Order %02d arrived %d minutes after the promised time.",[ref+1,int(known.late)]) if known.delivered else L.f("Order %02d is %d minutes past the promised time and has not arrived.",[ref+1,int(known.late)])
-	return L.f("%d loads have left between 22:00 and 06:00.",int(known.loads))
+	return L.f("%d loads have left between 22:00 and 06:00 without notice." if s().get(Crisis.KEY,{}).has("notice") else "%d loads have left between 22:00 and 06:00.",int(known.loads))

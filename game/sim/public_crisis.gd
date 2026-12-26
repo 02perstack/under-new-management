@@ -11,6 +11,10 @@ extends RefCounted
 ## check_at; a wrong claim or a missed update comes back as an alert until it is followed up. No score and no draw. Two wrong
 ## claims reach people who saw it: neighbours who were promised quiet nights get the gate shut at night until they hear the facts,
 ## and the crew speak up less after a machine was called safe that nobody had checked.
+##
+## Neighbours: a load that leaves at night without notice is a night nobody told them about (nights, each named by the minute it
+## ends). A word to them clears those; after SILENT_NIGHTS without one they go to the landlord, who shuts the gate as well. Notice
+## given in the day covers the coming night (notice), at most NOTICES_A_WEEK, because every night is no exception.
 
 const Recall=preload("res://game/sim/recall_notice.gd")
 const Inventory=preload("res://game/sim/inventory_policy.gd")
@@ -27,6 +31,9 @@ const QUIET_FROM=22*60
 const QUIET_UNTIL=6*60
 const GATE_SHUT=-1 # the gate is shut at night until the neighbours have heard the facts
 const UNTRUE_VOICE=10 # fictional balance: readiness to speak up that a false word about safety costs each of the crew
+const SILENT_NIGHTS=3 # fictional balance
+const NOTICES_A_WEEK=2 # fictional balance
+const NEIGHBOURS=MAX_STATEMENTS # the alert index of the neighbours, which no statement can have
 const ANSWERS=["facts","unknown","claim","decline"]
 const STATES={"facts":["said"],"decline":["said"],"unknown":["open","due","closed"],"claim":["open","held","contradicted","closed"]}
 const FACTS={"lot":["held","checked","failures","shipped","out"],"recall":["held","checked","failures","shipped","out"],
@@ -124,7 +131,54 @@ static func quiet(minute: int) -> bool:
 	return clock>=QUIET_FROM or clock<QUIET_UNTIL
 
 static func night_loads(state: Dictionary, after: int=-1) -> int:
-	return state.jobs.filter(func(job): return job.has("dispatched_at") and int(job.dispatched_at)>after and quiet(int(job.dispatched_at))).size()
+	return state.jobs.filter(func(job): return job.has("dispatched_at") and int(job.dispatched_at)>after and quiet(int(job.dispatched_at)) and not told(state,next_morning(int(job.dispatched_at)))).size()
+
+## Whether the neighbours had notice of the night that ends at this minute.
+static func told(state: Dictionary, morning: int) -> bool:
+	return state.get(KEY,{}).get("notice",[]).any(func(night): return int(night)==morning)
+
+static func silent_nights(state: Dictionary) -> int:
+	return state.get(KEY,{}).get("nights",[]).size()
+
+static func promised_quiet(state: Dictionary) -> bool:
+	return statements(state).any(func(entry): return entry.kind=="night" and entry.answer=="claim" and entry.state=="open")
+
+## The minute at which the next night that has not begun ends.
+static func coming_night(minute: int) -> int:
+	var wait: int=posmod(QUIET_FROM-minute-8*60,1440)
+	return next_morning(minute+(wait if wait>0 else 1440))
+
+## Why the neighbours cannot be given notice of the coming night; "" when they can.
+static func notice_issue(state: Dictionary) -> String:
+	var night: int=coming_night(int(state.minute))
+	if state.has("shipping"): return "Booked carriers come at their own times."
+	if gate_shut(state) and (int(state[KEY].gate)==GATE_SHUT): return "The gate is shut at night. Tell the neighbours the facts first."
+	if quiet_hours(state): return "Your own rule keeps loads in at night."
+	if promised_quiet(state): return "You promised quiet nights. Tell the neighbours the facts before you ask for an exception."
+	if told(state,night): return "The neighbours already know about the coming night."
+	if state.get(KEY,{}).get("notice",[]).filter(func(told_night): return int(told_night)>night-7*1440).size()>=NOTICES_A_WEEK: return "The neighbours have had two such nights in a week. One more would be no exception."
+	return ""
+
+static func give_notice(model) -> String:
+	var issue: String=notice_issue(model.s)
+	if not issue.is_empty(): return issue
+	section(model).get_or_add("notice",[]).append(coming_night(int(model.s.minute)))
+	model.log_event("The neighbours know that loads may leave in the coming night.")
+	return ""
+
+## A load of the floor's own dispatch has just left.
+static func load_left(model) -> void:
+	var minute: int=int(model.s.minute)
+	if not quiet(minute) or told(model.s,next_morning(minute)) or promised_quiet(model.s): return
+	var nights: Array=section(model).get_or_add("nights",[])
+	if not nights.is_empty() and int(nights.back())==next_morning(minute): return
+	nights.append(next_morning(minute))
+	if nights.size()<SILENT_NIGHTS:
+		if nights.size()==SILENT_NIGHTS-1: model.log_event("Loads left on two nights and nobody told the neighbours. After a third night they go to the landlord.")
+		return
+	section(model).erase("nights")
+	section(model).gate=GATE_SHUT
+	model.log_event("The neighbours went to the landlord, because nobody told them about the loads at night. The gate is shut from 22:00 to 06:00.")
 
 static func quiet_hours(state: Dictionary) -> bool:
 	return state.get(KEY,{}).get("quiet_hours",false)
@@ -256,6 +310,7 @@ static func speak(model, kind: String, ref: int, answer: String) -> String:
 	section(model).statements.append({"kind":kind,"ref":ref,"answer":answer,"minute":minute,"check_at":check_minute(kind,answer,minute),
 		"state":STATES[answer][0],"facts":facts(model,kind,ref)})
 	var name: String=subject(model,kind,ref)
+	if kind=="night" and answer!="decline": model.s[KEY].erase("nights")
 	if kind=="night" and answer=="facts" and gate_shut(model.s) and int(model.s[KEY].gate)==GATE_SHUT: model.s[KEY].gate=next_morning(minute)
 	match answer:
 		"facts": model.log_event("Asked in public about %s: said what the records show." % name)
@@ -308,6 +363,7 @@ static func alerts(model) -> Array[Dictionary]:
 	for event in outages(model.s):
 		var issue: String="Records system down" if event.state=="active" else ("Paper slips to enter" if event.state=="ended" and event.has("slips") and not event.has("entry") else "")
 		if not issue.is_empty(): found.append({"category":"Equipment","entity":"crisis","index":-int(event.id),"issue":issue,"name":"Records system"})
+	if silent_nights(model.s)==SILENT_NIGHTS-1: found.append({"category":"Delivery","entity":"crisis","index":NEIGHBOURS,"issue":"Neighbours not told","name":subject(model,"night",0)})
 	var said: Array=statements(model.s)
 	for index in said.size():
 		if said[index].state not in ["contradicted","due"]: continue
@@ -345,10 +401,22 @@ static func recovery(model) -> Array:
 
 # ---------------------------------------------------------------- saves
 
+## Nights are named by the minute they end, 06:00, and stand in order.
+static func valid_nights(record: Dictionary, minute: int) -> bool:
+	for row in [["nights",next_morning(minute)],["notice",coming_night(minute)]]:
+		if not record.has(row[0]): continue
+		var nights=record[row[0]]
+		if not nights is Array or nights.is_empty() or (row[0]=="nights" and nights.size()>=SILENT_NIGHTS): return false
+		var previous: int=0
+		for night in nights:
+			if not Units.whole(night,previous+1,row[1]) or posmod(int(night)+8*60-QUIET_UNTIL,1440)!=0: return false
+			previous=int(night)
+	return true
+
 static func valid_state(state: Dictionary) -> bool:
 	if not state.has(KEY): return true
 	var record=state[KEY]
-	if not record is Dictionary or record.size()!=(3 if record.has("gate") else 2) or (record.has("gate") and not Units.whole(record.gate,GATE_SHUT,2147483647)) or not record.get("quiet_hours") is bool or not record.get("statements") is Array or record.statements.size()>MAX_STATEMENTS: return false
+	if not record is Dictionary or record.size()!=2+["gate","nights","notice"].filter(func(key): return record.has(key)).size() or not valid_nights(record,int(state.minute)) or (record.has("gate") and not Units.whole(record.gate,GATE_SHUT,2147483647)) or not record.get("quiet_hours") is bool or not record.get("statements") is Array or record.statements.size()>MAX_STATEMENTS: return false
 	var previous: int=0
 	for entry in record.statements:
 		if not entry is Dictionary or entry.size()!=7 or not entry.get("kind") is String or not FACTS.has(entry.kind) or entry.get("answer") not in ANSWERS or entry.get("state") not in STATES[entry.answer]: return false
