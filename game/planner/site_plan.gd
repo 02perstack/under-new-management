@@ -5,6 +5,7 @@ extends Container
 signal pointed(cell: Vector2i, point: Vector2, phase: String)
 signal played(minute: int)
 
+const LayoutTest=preload("res://game/sim/layout_test.gd")
 const MachineArt=preload("res://game/render/machine_art.gd")
 const CrewLook=preload("res://game/render/crew_look.gd")
 const FloorArt=preload("res://game/render/floor_art.gd")
@@ -91,6 +92,7 @@ func _notification(what: int) -> void:
 ## Largest size at which the whole plan shows in `room`, within limits that keep a tile easy to hit.
 func fit(room: Vector2) -> void:
 	var whole: Vector2=_get_minimum_size()/zoom
+	room-=Vector2(2,2) # a rounded size that is one pixel over brings scroll bars, which make the room smaller still
 	var next: float=clampf(minf(room.x/whole.x,room.y/whole.y),0.6,1.5)
 	if is_equal_approx(next,zoom): return
 	zoom=next
@@ -236,7 +238,7 @@ func plate(at: Vector2, words: String, fill: Color=UiTheme.CREAM) -> void:
 	draw_string(font,Vector2(box.position.x+5.0,box.position.y+size*1.02),words,HORIZONTAL_ALIGNMENT_LEFT,-1,size,UiTheme.INK)
 
 func station_name(item: Dictionary) -> String:
-	return str(item.get("name",L.t(Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
+	return LayoutTest.shown_name(str(item.get("name",Model.TYPES[clampi(int(item.get("kind",0)),0,2)])))
 
 func _draw() -> void:
 	if not s.site.has("mask") or get_child_count()==0: return

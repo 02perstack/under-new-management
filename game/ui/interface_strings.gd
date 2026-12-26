@@ -139,7 +139,7 @@ const TEXTS=[
 	"Select a machine on the floor.\nIts front tile is the service point.",
 	"Select a machine to see its current work and available actions.",
 	"Select two to six plans from the same opening minute. Results use one common Ghost.",
-	"Draw your factory. Trying it replaces the unsaved shift.",
+	"Trying it replaces the unsaved shift.",
 	"Setup approved by %s at %dm against %s · %s",
 	"Setup not approved",
 	"Sign off",

@@ -37,6 +37,12 @@ static func run(plan: String) -> Dictionary:
 	result.finding=finding(result,end)
 	return result
 
+## A machine's name in the player's language; a name the player made up stays as it is.
+static func shown_name(name: String) -> String:
+	for machine in Catalogue.machines():
+		if str(machine.name)==name: return L.machine_name(machine)
+	return L.t(name)
+
 ## What a machine costs: its own catalogue price, or the usual price for its step.
 static func price(station: Dictionary) -> int:
 	for machine in Catalogue.machines():
@@ -53,7 +59,7 @@ static func finding(result: Dictionary, end) -> Dictionary:
 		if result.stations[index].busy>result.stations[slowest].busy: slowest=index
 	var station: Dictionary=result.stations[slowest]
 	if station.busy>=result.minutes*PACE_SHARE:
-		return {"text":L.f("%s was at work for %d of the %d minutes. Orders cannot leave faster than it works.",[L.t(station.name),station.busy,result.minutes]),
+		return {"text":L.f("%s was at work for %d of the %d minutes. Orders cannot leave faster than it works.",[shown_name(station.name),station.busy,result.minutes]),
 			"layer":"machines","cell":station.cell}
 	var busiest: Vector2i=busiest_tile(result.walked)
 	return {"text":L.f("No machine was busy all the time. The crew spent %d minutes walking between them.",result.steps),"layer":"walking","cell":busiest}
