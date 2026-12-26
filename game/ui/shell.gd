@@ -38,9 +38,9 @@ const SHORTCUTS={"run":KEY_SPACE,"routes":KEY_V,"rotate":KEY_R,"centre":KEY_HOME
 	"walls":KEY_W,"camera_left":KEY_Q,"camera_right":KEY_E,"move":KEY_M,"dismantle":KEY_DELETE,"narrow":KEY_BRACKETLEFT,"widen":KEY_BRACKETRIGHT,
 	"build":KEY_B,"crew":KEY_P,"orders":KEY_O,"business":KEY_U,"ghost":KEY_G,"find":KEY_K,"eyes":KEY_F}
 ## English captions on the Controls page.
-const SHORTCUT_LABELS={"run":"Run","routes":"Routes","rotate":"Rotate","centre":"Centre","floor":"Floor",
-	"walls":"Cycle walls","camera_left":"Camera left","camera_right":"Camera right","move":"Move site item","dismantle":"Dismantle site item",
-	"narrow":"Narrow site tool","widen":"Widen site tool","build":"Build","crew":"Crew","orders":"Orders","business":"Business","ghost":"Ghost layer","find":"Find an action","eyes":"First person"}
+const SHORTCUT_LABELS={"run":"Run or pause the clock","routes":"Show or hide routes","rotate":"Turn the machine in hand","centre":"Centre the floor","floor":"Move over the floor with the arrow keys",
+	"walls":"Walls up, cut away or down","camera_left":"Turn the view left","camera_right":"Turn the view right","move":"Move a wall, door or room","dismantle":"Take down a wall, door or room",
+	"narrow":"Make the wall or room in hand narrower","widen":"Make the wall or room in hand wider","build":"Open Build","crew":"Open Crew","orders":"Open Orders","business":"Open Business","ghost":"Show or hide the Ghost","find":"Find an action","eyes":"Walk the floor in first person"}
 const TITLE = "title"
 const PAUSE = "pause"
 const LANDING = "landing"
@@ -774,6 +774,11 @@ func finish_page(revision: int) -> void:
 		await get_tree().process_frame
 		if revision!=page_revision or not visible: return
 		update_menu_layout()
+	# G-216: only now is the page as tall as it was, so only now can it go back to where it stood.
+	var owner_now=get_viewport().gui_get_focus_owner()
+	if page_scroll.has(screen) and owner_now==selected and menu_scroll.is_ancestor_of(selected):
+		menu_scroll.scroll_vertical=int(page_scroll[screen])
+		menu_scroll.ensure_control_visible(owner_now)
 
 func update_tab_order() -> Array[Control]:
 	var controls: Array[Control]=[]
@@ -1441,6 +1446,7 @@ func open_settings() -> void:
 	add_mode("Display and accessibility","Window mode, text size, grid contrast and motion.",open_display_settings)
 	add_mode("Audio","Music, workshop sounds and alerts.",open_audio_settings)
 	add_mode("Controls and shortcuts","Change the keys used on the floor.",open_controls)
+	add_settings_section("Game")
 	add_action(L.f("Interface: %s",L.t("Simple guided mode") if SimpleMode.enabled(game) else L.t("Full interface")),func():
 		SimpleMode.toggle(game)
 		open_settings())
@@ -1451,21 +1457,22 @@ func open_settings() -> void:
 		open_settings())
 	var languages: Array=L.languages()
 	var at: int=maxi(0,languages.map(func(row): return row[0]).find(TranslationServer.get_locale()))
-	add_action(L.f("Language: %s",languages[at][1]),func():
-		settings.set_value("accessibility","locale",languages[(at+1)%languages.size()][0])
+	add_settings_section("Language and units")
+	add_choice("Language",languages.map(func(row): return row[1]),at,func(index: int):
+		settings.set_value("accessibility","locale",languages[index][0])
 		store_settings()
 		open_settings())
-	add_action("Translation packs…",func(): TranslationUi.open(self))
 	add_action(L.f("Lengths: %s",L.t("Feet and inches") if L.feet else L.t("Metres")),func():
 		settings.set_value("accessibility","feet",not L.feet)
 		store_settings()
 		open_settings())
 	var symbol: int=maxi(0,L.CURRENCIES.find(L.currency))
-	# Not through L.f: the formatter would replace the example symbols.
-	add_action(L.t("Currency symbol")+": "+L.currency,func():
-		settings.set_value("accessibility","currency",L.CURRENCIES[(symbol+1)%L.CURRENCIES.size()])
+	add_choice("Currency symbol",L.CURRENCIES,symbol,func(index: int):
+		settings.set_value("accessibility","currency",L.CURRENCIES[index])
 		store_settings()
 		open_settings())
+	add_action("Translation packs…",func(): TranslationUi.open(self))
+	add_settings_section("Help")
 	add_action("Save problem report…",open_problem_report)
 	var locale_note=Label.new()
 	locale_note.name="LocaleNote"
@@ -1475,46 +1482,6 @@ func open_settings() -> void:
 
 func open_display_settings() -> void:
 	show_page("display","Display and accessibility")
-	add_settings_section("Window and performance")
-	add_action(L.f("Display: %s",L.t("Fullscreen" if settings.get_value("display","fullscreen",false) else "Windowed")),func():
-		change_setting("display","fullscreen",not settings.get_value("display","fullscreen",false))
-	)
-	if not OS.has_feature("web"):
-		var preferred: int=window_size_index()
-		var dimensions: Vector2i=WINDOW_SIZES[preferred]
-		var resize=func():
-			settings.set_value("display","window_size",(preferred+1)%WINDOW_SIZES.size())
-			apply_window_size()
-			save_settings()
-			open_display_settings()
-		add_action(L.f("Window size: %d × %d",[dimensions.x,dimensions.y]),resize,settings.get_value("display","fullscreen",false))
-	var cap: int=settings.get_value("display","cap",60)
-	add_action(L.f("Frame limit: %s",L.t("Unlimited") if cap==0 else str(cap)),func():
-		change_setting("display","cap",FRAME_CAPS[(FRAME_CAPS.find(cap)+1)%FRAME_CAPS.size()])
-	)
-	add_action(L.f("VSync: %s",L.t("On" if settings.get_value("display","vsync",true) else "Off")),func():
-		change_setting("display","vsync",not settings.get_value("display","vsync",true))
-	)
-	if session_open:
-		var finish: int=int(game.model.s.get("factory_finish",0))
-		add_action(L.f("Factory finish: %s",L.t(["Warm workshop","Cool workshop","Stone workshop"][finish])),func():
-			game.model.set_factory_finish((finish+1)%game.Model.FACTORY_FINISHES)
-			game.queue_redraw()
-			open_display_settings())
-	if session_open: add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
-		close_menu()
-		game.floor_camera.enter_photo_mode())
-	add_settings_section("Readability and motion")
-	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
-	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
-	var text_size=menu_text_size()
-	var index=MENU_TEXT_SIZES.find(text_size)
-	add_action(L.f("Menu text: %s",L.t(["Standard","Large","Extra large"][index])),func():
-		change_setting("accessibility","menu_text_size",MENU_TEXT_SIZES[(index+1)%MENU_TEXT_SIZES.size()])
-	)
-	add_action(L.f("Floor text: %s",L.t(["Standard","Large","Extra large"][floor_text_step()])),func():
-		change_setting("accessibility","floor_text",(floor_text_step()+1)%3)
-	)
 	add_settings_section("Pause the clock when")
 	for choice in [["commitments","A new order arrives: %s"],["deadlines","A delivery is late: %s"],["overdue","An order is overdue and not delivered: %s"],["critical","A fault or incident happens: %s"]]:
 		var state: String="First one in a challenge" if choice[0]=="overdue" else "First time only"
@@ -1522,6 +1489,34 @@ func open_display_settings() -> void:
 		add_action(L.f(choice[1],L.t(state)),func():
 			change_setting("time",choice[0],not settings.get_value("time",choice[0],false))
 		)
+	add_settings_section("Window and performance")
+	var full: bool=settings.get_value("display","fullscreen",false)
+	add_choice("Display",["Windowed","Fullscreen"],int(full),func(index: int): change_setting("display","fullscreen",index==1))
+	if not OS.has_feature("web"):
+		add_choice("Window size",WINDOW_SIZES.map(func(room): return "%d × %d" % [room.x,room.y]),window_size_index(),func(index: int):
+			settings.set_value("display","window_size",index)
+			apply_window_size()
+			save_settings()
+			open_display_settings()).disabled=full
+	var cap: int=settings.get_value("display","cap",60)
+	add_choice("Frame limit",FRAME_CAPS.map(func(limit): return "Unlimited" if limit==0 else str(limit)),FRAME_CAPS.find(cap),func(index: int): change_setting("display","cap",FRAME_CAPS[index]))
+	add_action(L.f("VSync: %s",L.t("On" if settings.get_value("display","vsync",true) else "Off")),func():
+		change_setting("display","vsync",not settings.get_value("display","vsync",true))
+	)
+	if session_open:
+		add_settings_section("This factory")
+		add_choice("Colour of the floor",["Warm workshop","Cool workshop","Stone workshop"],int(game.model.s.get("factory_finish",0)),func(index: int):
+			game.model.set_factory_finish(index)
+			game.queue_redraw())
+		add_action(L.t("Photo mode: hide the interface and pause (Enter saves, Escape leaves)"),func():
+			enter_session() # G-218: closing one page only opens the page before it, and photo mode waits for the floor
+			game.floor_camera.enter_photo_mode())
+	add_settings_section("Readability and motion")
+	add_action(L.f("Motion: %s",L.t("Reduced" if game.reduced_motion else "Smooth")),func(): game.toggle_motion(); open_display_settings())
+	add_action(L.f("Grid contrast: %s",L.t("High" if game.strong_grid else "Normal")),func(): game.toggle_grid_contrast(); open_display_settings())
+	var text_size=menu_text_size()
+	add_choice("Menu text",["Standard","Large","Extra large"],MENU_TEXT_SIZES.find(text_size),func(index: int): change_setting("accessibility","menu_text_size",MENU_TEXT_SIZES[index]))
+	add_choice("Floor text",["Standard","Large","Extra large"],floor_text_step(),func(index: int): change_setting("accessibility","floor_text",index))
 	add_action("Restore display defaults",func():
 		if settings.has_section("display"): settings.erase_section("display")
 		settings.set_value("display","window_size",2)
@@ -1546,6 +1541,24 @@ func floor_text_step() -> int:
 ## two points a step, where a page grows by four.
 func hud_text_extra() -> int:
 	return 2*maxi(floor_text_step(),MENU_TEXT_SIZES.find(menu_text_size()))
+
+## G-216: a setting with its choices in a list, so all of them can be seen before one is picked.
+func add_choice(label: String, options: Array, selected: int, chosen: Callable) -> OptionButton:
+	var row:=HBoxContainer.new()
+	var caption:=Label.new()
+	caption.text=L.t(label)
+	caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	row.add_child(caption)
+	var picker:=OptionButton.new()
+	picker.accessibility_name=caption.text
+	picker.custom_minimum_size.y=theme.default_font_size+20
+	for option in options: picker.add_item(L.t(option))
+	picker.select(selected)
+	picker.item_selected.connect(chosen)
+	row.add_child(picker)
+	menu_box.add_child(row)
+	return picker
 
 func add_settings_section(title: String) -> void:
 	var label=Label.new()
@@ -1661,36 +1674,59 @@ func open_controls() -> void:
 	gamepad_help.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	gamepad_help.text="Controller: D-pad moves, A selects, B goes back, X runs or pauses, Y opens the floor cursor. Shoulders cycle controls. Start opens Pause."
 	menu_box.add_child(gamepad_help)
-	var keys=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X,KEY_O,KEY_P,KEY_U]
+	message.text=L.t("Choose an action, then press its new key. Escape keeps the old one.")
 	for action in SHORTCUTS:
 		var row=HBoxContainer.new()
 		var label=Label.new()
 		label.text=L.t(SHORTCUT_LABELS.get(action,action.capitalize()))
 		label.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 		row.add_child(label)
-		var picker=OptionButton.new()
-		for key in keys:
-			picker.add_item(OS.get_keycode_string(key),key)
-			if key==shortcut(action): picker.select(picker.item_count-1)
-		row.add_child(picker)
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var key_button:=Button.new()
+		key_button.name="Key_"+action
+		key_button.custom_minimum_size=Vector2(theme.default_font_size*8,theme.default_font_size+20)
+		row.add_child(key_button)
 		menu_box.add_child(row)
-		picker.item_selected.connect(func(index: int):
-			var key=picker.get_item_id(index)
+		var show_key=func():
+			key_button.remove_meta("listening")
+			key_button.text=key_name(shortcut(action))
+			key_button.accessibility_name="%s: %s" % [label.text,key_button.text]
+		show_key.call()
+		key_button.pressed.connect(func():
+			key_button.set_meta("listening",true)
+			key_button.text=L.t("Press a key…"))
+		key_button.focus_exited.connect(func(): if key_button.has_meta("listening"): show_key.call())
+		key_button.gui_input.connect(func(event: InputEvent):
+			if not (event is InputEventKey and event.pressed and not event.echo and key_button.has_meta("listening")): return
+			key_button.accept_event()
+			var key: int=event_key(event)
+			if key in [KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_META]: return
+			show_key.call()
+			if key==KEY_ESCAPE: return
+			if not key in SHORTCUT_KEYS:
+				refuse(L.f("%s cannot be used here. Try a letter such as J or N.",key_name(key)))
+				return
 			for other in SHORTCUTS:
 				if other!=action and shortcut(other)==key:
-					picker.select(picker.get_item_index(shortcut(action)))
 					refuse(L.f("That key is assigned to %s. Choose a different key.",L.t(SHORTCUT_LABELS[other])))
 					return
 			settings.set_value("controls",action,key)
 			save_settings()
-			game.refresh()
-		)
+			show_key.call()
+			message.text=L.f("%s: %s",[label.text,key_button.text])
+			game.refresh())
 	add_action("Reset shortcuts",func():
 		if settings.has_section("controls"): settings.erase_section("controls")
 		if settings.has_section_key("accessibility","floor_shortcut"): settings.erase_section_key("accessibility","floor_shortcut")
 		save_settings()
 		open_controls()
 	)
+
+## The keys an action may have: those the floor does not already use for something else.
+const SHORTCUT_KEYS=[KEY_SPACE,KEY_HOME,KEY_F6,KEY_F8,KEY_V,KEY_R,KEY_F,KEY_B,KEY_G,KEY_H,KEY_J,KEY_K,KEY_L,KEY_W,KEY_Q,KEY_E,KEY_M,KEY_DELETE,KEY_BRACKETLEFT,KEY_BRACKETRIGHT,KEY_N,KEY_T,KEY_X,KEY_O,KEY_P,KEY_U]
+
+static func key_name(key: int) -> String:
+	return {KEY_BRACKETLEFT:"[",KEY_BRACKETRIGHT:"]"}.get(key,L.t(OS.get_keycode_string(key)))
 
 func shortcut(action: String) -> int:
 	var fallback: int=SHORTCUTS[action]

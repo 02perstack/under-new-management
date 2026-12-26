@@ -339,6 +339,37 @@ const GAME_MENU=[["Game",[["Save",0],["Load",1],["Restart",2],["Advance to next 
 	["Desks",[["Inventory ledger",8],["Dock appointments",9],["Scheduling rules",10],["Constraint and flow",11],["Outbound desk",12],["Ghost evidence",13],["Finance desk",14],["People desk",15],["Safety and quality desk",16]]],
 	["Help and view",[["Field guide",3],["Find an action",19],["Simple guided mode",18],["Motion",5],["Grid contrast",6]]]]
 const GAME_MENU_TITLES=110
+const DESK_MENU=1
+
+## G-220: the simple mode leaves the desks out. No chapter asks for one, alerts open them, and Find an action still lists them.
+func desk_hidden(_id: int) -> bool: return shell!=null and SimpleMode.enabled(self)
+
+## Fills the Menu again when another set of desks belongs in it. Every entry that stays keeps its text and state.
+func layout_game_menu() -> void:
+	var menu: PopupMenu=game_menu.get_popup()
+	var groups: Array=GAME_MENU.map(func(group): return [group[0],group[1].filter(func(entry): return group!=GAME_MENU[DESK_MENU] or not desk_hidden(entry[1]))])
+	var wanted: Array=[]
+	for group in groups: wanted.append_array(group[1].map(func(entry): return entry[1]))
+	if menu.get_meta("entries",[])==wanted: return
+	menu.set_meta("entries",wanted)
+	var kept: Dictionary={}
+	for index in menu.item_count: kept[menu.get_item_id(index)]=[menu.get_item_text(index),menu.get_item_tooltip(index),menu.is_item_disabled(index)]
+	menu.clear()
+	for at in groups.size():
+		if groups[at][1].is_empty(): continue
+		menu.add_separator(kept.get(GAME_MENU_TITLES+at,[groups[at][0]])[0],GAME_MENU_TITLES+at)
+		for entry in groups[at][1]:
+			var id: int=entry[1]
+			menu.add_item(entry[0],id)
+			if not kept.has(id):
+				if GAME_MENU_TIPS.has(id): menu.set_item_tooltip(menu.item_count-1,L.t(GAME_MENU_TIPS[id]))
+				continue
+			menu.set_item_text(menu.item_count-1,kept[id][0])
+			menu.set_item_tooltip(menu.item_count-1,kept[id][1])
+			menu.set_item_disabled(menu.item_count-1,kept[id][2])
+	var developer=menu.get_node_or_null("DebugMenu")
+	if developer!=null: menu.add_submenu_node_item("Debug menu",developer)
+
 func name_menu_entry(id: int, text: String) -> void: game_menu.get_popup().set_item_text(game_menu.get_popup().get_item_index(id),text)
 
 const GAME_MENU_TIPS={19:"Type an action's name to see its cost and why it is unavailable. Key: K.",18:"Fewer panels and a next-step prompt. Choose it again for the full interface. Hazards stay visible.",8:"Stock by location, lot and state, with every movement.",9:"Inbound dock slots, arrivals and receipts.",
@@ -748,9 +779,7 @@ func make_toolbar() -> void:
 	game_menu.size=Vector2(95,42)
 	ui.add_child(game_menu)
 	var menu=game_menu.get_popup()
-	for group in GAME_MENU:
-		menu.add_separator(group[0],GAME_MENU_TITLES+GAME_MENU.find(group))
-		for entry in group[1]: menu.add_item(entry[0],entry[1])
+	layout_game_menu()
 	menu.id_pressed.connect(handle_game_menu)
 	# #327, #1223: developer exports live in a debug menu that needs a debug build and `-- --debug-menu`; players never see it.
 	if OS.is_debug_build() and "--debug-menu" in OS.get_cmdline_user_args():

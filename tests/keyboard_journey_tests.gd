@@ -201,39 +201,37 @@ func open_controls(game) -> void:
 	shell.open_controls()
 	await settle()
 
-func picker_for(shell, caption: String) -> OptionButton:
+func picker_for(shell, caption: String) -> Button:
 	for row in shell.menu_box.get_children():
 		if row is HBoxContainer and row.get_child_count()>1 and row.get_child(0) is Label and row.get_child(0).text==caption: return row.get_child(1)
 	return null
 
-## Choose a key on a Controls picker by keyboard: focus, Enter opens the list, arrows, Enter.
-func choose_key(picker: OptionButton, code: int, label: String) -> void:
+## Choose a key on the Controls page by keyboard: focus, Enter, then the key itself.
+func choose_key(picker: Button, code: int, label: String) -> void:
 	if not await tab_to(picker,label): return
 	await press(KEY_ENTER)
-	var popup: PopupMenu=picker.get_popup()
-	check(popup.visible,"Enter opens the %s key list" % label)
-	var wanted: int=picker.get_item_index(code)
-	var steps: int=0
-	while popup.get_focused_item()!=wanted and steps<60:
-		key(KEY_DOWN)
-		steps+=1
-		await process_frame
-	await press(KEY_ENTER,3)
+	check(picker.text=="Press a key…","Enter on %s waits for a key: %s" % [label,picker.text])
+	await press(code,3)
 
 ## keyboard_journey_tests.gd:remap_keys
 func remap_keys(game):
 	await open_controls(game)
-	var run_picker: OptionButton=picker_for(game.shell,"Run")
+	var run_picker: Button=picker_for(game.shell,"Run or pause the clock")
 	check(run_picker!=null,"the Controls page lists Run")
 	# B5: the site keys (M, Delete, [ and ]) are on the Controls page with the other shortcuts.
-	for caption in ["Move site item","Dismantle site item","Narrow site tool","Widen site tool"]:
+	for caption in ["Move a wall, door or room","Take down a wall, door or room","Make the wall or room in hand narrower","Make the wall or room in hand wider"]:
 		check(picker_for(game.shell,caption)!=null,"the Controls page lists "+caption)
+	# G-221: a key the floor needs is refused in words, and Escape keeps the old key and the page.
+	await choose_key(run_picker,KEY_TAB,"Run")
+	check(game.shell.shortcut("run")==KEY_SPACE and run_picker.has_focus() and game.shell.message.text.contains("cannot be used here"),"Tab is refused: "+game.shell.message.text)
+	await choose_key(run_picker,KEY_ESCAPE,"Run")
+	check(game.shell.screen=="controls" and run_picker.text=="Space" and game.shell.shortcut("run")==KEY_SPACE,"Escape keeps the old key: "+run_picker.text)
 	await choose_key(run_picker,KEY_J,"Run")
-	check(game.shell.shortcut("run")==KEY_J,"Run is remapped to J by keyboard")
-	var walls: OptionButton=picker_for(game.shell,"Cycle walls")
+	check(game.shell.shortcut("run")==KEY_J and run_picker.text=="J","Run is remapped to J by keyboard")
+	var walls: Button=picker_for(game.shell,"Walls up, cut away or down")
 	await choose_key(walls,KEY_J,"Cycle walls")
-	check(game.shell.shortcut("walls")==KEY_W and game.shell.message.text.contains("assigned to Run."),"a key already used is refused and the earlier choice kept: "+game.shell.message.text)
-	walls=picker_for(game.shell,"Cycle walls")
+	check(game.shell.shortcut("walls")==KEY_W and game.shell.message.text.contains("assigned to Run or pause the clock."),"a key already used is refused and the earlier choice kept: "+game.shell.message.text)
+	walls=picker_for(game.shell,"Walls up, cut away or down")
 	await choose_key(walls,KEY_N,"Cycle walls")
 	check(game.shell.shortcut("walls")==KEY_N,"Cycle walls is remapped to N")
 	game.shell.enter_session()
@@ -263,7 +261,7 @@ func remap_keys(game):
 	await open_controls(game)
 	await activate(menu_button(game.shell,"Reset shortcuts"),"Reset shortcuts")
 	check(game.shell.shortcut("run")==KEY_SPACE and game.shell.shortcut("walls")==KEY_W,"Reset shortcuts restores the defaults")
-	check(menu_button(game.shell,"Reset shortcuts")!=null and picker_for(game.shell,"Run").get_item_text(picker_for(game.shell,"Run").selected)==OS.get_keycode_string(KEY_SPACE),"the Controls page shows the default Run key after reset")
+	check(menu_button(game.shell,"Reset shortcuts")!=null and picker_for(game.shell,"Run or pause the clock").text==OS.get_keycode_string(KEY_SPACE),"the Controls page shows the default Run key after reset")
 	game.queue_free()
 	await settle()
 	game=await new_game()
