@@ -35,8 +35,9 @@ jobs:
           persist-credentials: false
       - name: Install Blender 5.3.0 from the Blender Foundation's snap
         run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libice6 libgl1 libegl1
           for try in 1 2 3; do sudo snap install blender --classic --channel=latest/beta && break; sleep 20; done
-          blender --version | grep -x "Blender 5.3.0"
+          blender --version > version.txt 2>&1 || true; cat version.txt; grep -qE "^Blender 5\.3\.0" version.txt
       - name: Fetch the light picture (Poly Haven, CC0)
         run: |
           curl -fsSL --retry 3 -A "render-pictures" -o "$RUNNER_TEMP/light.hdr" https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/autoshop_01_2k.hdr
@@ -45,6 +46,7 @@ jobs:
         run: |
           mkdir -p out; export REAL_THREADS=$(nproc); nproc; failed=0
           while read -r sides sharp ids levels samples; do
+            [ -n "$ids" ] || continue
             began=$SECONDS
             REAL_SIDES=$sides REAL_SHARP=$sharp blender -b --factory-startup -P harness/art_source/render_real.py -- "$PWD/out" "$RUNNER_TEMP/light.hdr" "$ids" "$levels" "$samples" > log.txt 2>&1 || true
             if grep -qE "^Traceback|Error:" log.txt || ! grep -q "^REAL " log.txt; then echo "FAILED $ids $sides"; grep -E -A8 "^Traceback|Error:" log.txt | head -30; tail -5 log.txt; failed=1; fi
