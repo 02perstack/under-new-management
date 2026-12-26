@@ -31557,5 +31557,91 @@
     ],
     "dependencies": [],
     "next_action": "Player check of the designer with people who have not seen it."
+  },
+  {
+    "id": "ACC-5849",
+    "description": "The site designer can test a layout: it plays the simulated shift on the plan and reports orders on time, the minute the last order is out, steps walked and what the machines cost (#1417).",
+    "acceptance": "Two layouts of one plan give different steps; the same plan gives the same result twice; the test ends when the last order is out; the finding names a tile on the floor; a plan that cannot start says why and nothing plays.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_test.gd",
+      "game/planner/layout_test_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5850",
+    "description": "A tested layout is compared with the version tested before it, and the player keeps building or goes back to it (#1417).",
+    "acceptance": "Each measure shows the change and whether it is better; going back restores the earlier plan as one step that can be undone; the replay can be skipped, and shows at once when movement is off; one floor layer shows at a time.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_test.gd",
+      "game/planner/layout_test_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5851",
+    "description": "The site designer keeps the player's plan, also after it was tried on the floor (#1417).",
+    "acceptance": "Closing and opening the designer shows the last plan; after Try it now the menu and the report offer Back to my plan; opening another plan or a new one can be undone.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/sim/layout_test.gd",
+      "game/planner/layout_test_panel.gd"
+    ],
+    "tests": [
+      "tests/layout_test_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5852",
+    "description": "The site designer offers the machines as a row of pictures with their minutes and price, and shows where the held machine fits (#1417).",
+    "acceptance": "Every machine of the first three steps has a card; pressing or dragging a card places that machine with its catalogue size and minutes; the preview says why a tile is refused; R turns it before and after it is placed.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/planner/site_plan.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd",
+      "tests/ux_faults_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
+  },
+  {
+    "id": "ACC-5853",
+    "description": "The site designer copies machines, answers to keys and marks mistakes where they are (#1417).",
+    "acceptance": "C copies, Delete removes and Ctrl+Z undoes what is picked, never while a text field has the keyboard; a machine nobody can work is marked on the plan, and one press teaches somebody.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/planner/site_editor.gd",
+      "game/planner/site_plan.gd"
+    ],
+    "tests": [
+      "tests/site_plan_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "Player check with people who have not seen the designer."
   }
 ]

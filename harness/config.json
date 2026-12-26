@@ -194,8 +194,10 @@
     "keyboard_journey_tests.gd",
     "language_switch_tests.gd",
     "lateness_cost_tests.gd",
+    "layout_challenge_tests.gd",
     "layout_preflight_residual_tests.gd",
     "layout_routes_tests.gd",
+    "layout_test_tests.gd",
     "layout_tests.gd",
     "lazy_plans_tests.gd",
     "leadership_cases_tests.gd",
@@ -405,8 +407,6 @@
     "site_operations_editor_tests.gd",
     "site_placement_tests.gd",
     "site_plan_tests.gd",
-    "layout_test_tests.gd",
-    "layout_challenge_tests.gd",
     "site_stock_tests.gd",
     "skills_matrix_tests.gd",
     "soundscape_trace_tests.gd",
@@ -2161,12 +2161,12 @@
       "pattern": "PASS: ACC-5847 ACC-5848 ACC-5852 ACC-5853 site designer plan [0-9]+ checks",
       "count": 1
     },
-    "layout_challenge_tests.gd": {
-      "pattern": "PASS: ACC-5854 ACC-5855 layout challenges [0-9]+ checks",
-      "count": 1
-    },
     "layout_test_tests.gd": {
       "pattern": "PASS: ACC-5849 ACC-5850 ACC-5851 layout test [0-9]+ checks",
+      "count": 1
+    },
+    "layout_challenge_tests.gd": {
+      "pattern": "PASS: ACC-5854 ACC-5855 layout challenges [0-9]+ checks",
       "count": 1
     }
   }
