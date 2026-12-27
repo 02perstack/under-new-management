@@ -1,0 +1,3720 @@
+{
+	"id": "tr2-job-instruction",
+	"kind": "method_module",
+	"method_id": "TR2",
+	"tier": "B",
+	"wave": 2,
+	"title": {
+		"en": "Job Instruction: Show, Tell, Do, Review (TR2)",
+		"es": "Enseñar una tarea: mostrar, explicar, hacer, revisar (TR2)"
+	},
+	"review": {
+		"state": "draft",
+		"reviewer": "",
+		"date": ""
+	},
+	"prior_knowledge": {
+		"en": "Adding, dividing and rounding up. No other lesson is needed.",
+		"es": "Sumar, dividir y redondear hacia arriba. No hace falta ninguna otra lección."
+	},
+	"outcomes": [
+		{
+			"id": "break",
+			"bloom": "analyse",
+			"text": {
+				"en": "Break a job down into steps, key points and their reasons.",
+				"es": "Descomponer una tarea en pasos, puntos clave y sus motivos."
+			}
+		},
+		{
+			"id": "read",
+			"bloom": "analyse",
+			"text": {
+				"en": "Tell from what people do and say whether they can do a job, and choose the next step.",
+				"es": "Ver por lo que alguien hace y dice si sabe hacer una tarea, y elegir el paso siguiente."
+			}
+		},
+		{
+			"id": "spread",
+			"bloom": "apply",
+			"text": {
+				"en": "Work out how much to teach at once, and what cramming costs.",
+				"es": "Calcular cuánto enseñar de una vez y cuánto cuesta amontonarlo todo."
+			}
+		},
+		{
+			"id": "plan",
+			"bloom": "create",
+			"text": {
+				"en": "Make a training timetable for several people before a date, within your own hours.",
+				"es": "Hacer un calendario de formación para varias personas antes de una fecha y dentro de tus horas."
+			}
+		},
+		{
+			"id": "judge",
+			"bloom": "evaluate",
+			"text": {
+				"en": "Judge when to step back, when to look again, and what to do if the training has not held.",
+				"es": "Valorar cuándo apartarte, cuándo volver a mirar y qué hacer si la formación no se ha quedado."
+			}
+		}
+	],
+	"sources": [
+		{
+			"cite": "War Manpower Commission, Training Within Industry Service, 'The Training Within Industry Report 1940-1945', September 1945 (chapter 3 and the chapter on Job Instruction read)",
+			"status": "confirmed",
+			"type": "government",
+			"url": "https://www.govinfo.gov/content/pkg/GOVPUB-PR32_5200-00275cf1fd80a1d51995ae716fd38f34/html/GOVPUB-PR32_5200-00275cf1fd80a1d51995ae716fd38f34.htm",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Baddeley, A. D. and Longman, D. J. A., 'The Influence of Length and Frequency of Training Session on the Rate of Learning to Type', Ergonomics 21(8), 1978",
+			"status": "confirmed",
+			"type": "journal",
+			"url": "https://gwern.net/doc/psychology/spaced-repetition/1978-baddeley.pdf",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Bjork, R. A., 'Assessing Our Own Competence: Heuristics and Illusions', in Attention and Performance XVII, 1999, on the site of the University of California, Los Angeles",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://bjorklab.psych.ucla.edu/wp-content/uploads/sites/13/2016/07/Bjork_1999.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Cowan, N., University of Missouri, 'The magical number 4 in short-term memory', Behavioral and Brain Sciences 24, 2001 (abstract read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://memory.psych.missouri.edu/assets/doc/articles/2001/cowan-bbs-2001.pdf",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Pashler, H., McDaniel, M., Rohrer, D. and Bjork, R., 'Learning Styles: Concepts and Evidence', 2008, University of South Florida Digital Commons (abstract read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://digitalcommons.usf.edu/psy_facpub/1765/",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Masters, K., Sultan Qaboos University, 'Edgar Dale's Pyramid of Learning in medical education: A literature review', Medical Teacher 35, 2013",
+			"status": "confirmed",
+			"type": "journal",
+			"url": "https://www.gov.br/capes/pt-br/centrais-de-conteudo/documentos/diretoria-de-educacao-a-distancia/educacao-a-distancia-na-pos-graduacao/26082022_EdgarDalesPyramidofLearninginmedicaleducationAliteraturereview.pdf/@@download/file",
+			"jurisdiction": "Oman",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "University of Twente, Learning & Teaching Portal, 'Learning by Doing: Science or Hype?', 23 October 2026",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.utwente.nl/en/learning-teaching/news-events/2026/10/1240178/learning-by-doing-science-or-hype",
+			"jurisdiction": "Netherlands",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Saint Louis University School of Medicine, 'Evidence-Based Methods for Clinical Skills Teaching', 1 July 2025",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.slu.edu/medicine/about/faculty-resources/cedar/posts/clinical-skills-teaching.php",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Bianchi, N. and Giorcelli, M., 'The Dynamics and Spillovers of Management Interventions: Evidence from the Training Within Industry Program', Northwestern University, Institute for Policy Research, 2021 (abstract read)",
+			"status": "confirmed",
+			"type": "university",
+			"url": "https://www.ipr.northwestern.edu/our-work/working-papers/2021/wp-21-29.html",
+			"jurisdiction": "United States",
+			"checked": "2026-12-27"
+		},
+		{
+			"cite": "Health and Safety Executive, 'New to the job: health and safety', updated 1 November 2024",
+			"status": "confirmed",
+			"type": "regulator",
+			"url": "https://www.hse.gov.uk/vulnerable-workers/new-to-the-job.htm",
+			"jurisdiction": "United Kingdom",
+			"checked": "2026-12-27"
+		}
+	],
+	"disagreements": [
+		{
+			"en": "Learning styles: many courses teach that some people learn by seeing and others by hearing. A review of the research found that people do have preferences. It found virtually no evidence that they learn more when the teaching matches them. The authors add that not every version has been tested.",
+			"es": "Estilos de aprendizaje: muchos cursos enseñan que unas personas aprenden viendo y otras oyendo. Una revisión de los estudios halló que sí hay preferencias. No halló casi ninguna prueba de que se aprenda más cuando la enseñanza se ajusta a ellas. Sus autores añaden que no se han probado todas las versiones."
+		},
+		{
+			"en": "“We remember 10% of what we read and 90% of what we do”: a review of the medical literature found no credible evidence behind these figures. Those who quote them do not even agree on them. Doing the job yourself still matters. It just has no fixed percentage.",
+			"es": "«Recordamos el 10% de lo que leemos y el 90% de lo que hacemos»: una revisión de textos médicos no halló ninguna prueba creíble de esas cifras. Quienes las citan ni siquiera coinciden en ellas. Hacer la tarea sigue siendo importante. Solo que no tiene un porcentaje fijo."
+		},
+		{
+			"en": "Show first, or tell while you show? The American wartime programme tells, shows and explains one step at a time. A method from medicine first shows the whole job without a word. This lesson leaves the choice to you.",
+			"es": "¿Primero mostrar, o explicar mientras muestras? El programa estadounidense de los años de guerra dice, muestra y explica un paso cada vez. Un método de la medicina muestra primero toda la tarea sin hablar. Esta lección te deja elegir."
+		},
+		{
+			"en": "Are mistakes allowed? The wartime programme wanted the job right the first time. Bjork writes that practice which feels harder, with breaks and some forgetting, often lasts longer. This lesson allows no mistakes where somebody could get hurt, and spreads out the practice.",
+			"es": "¿Se permiten errores? El programa de la guerra quería la tarea bien hecha a la primera. Bjork escribe que la práctica que parece más difícil, con pausas y algún olvido, suele durar más. Esta lección no admite errores donde alguien podría hacerse daño, y reparte la práctica."
+		},
+		{
+			"en": "How much at once? Cowan’s review gives three to five things that we can hold in mind for a moment. The older “seven” was meant as a rough estimate. Neither comes from job training. The wartime programme gives no number: no more than the learner can master.",
+			"es": "¿Cuánto de una vez? La revisión de Cowan da de tres a cinco cosas que podemos retener un momento. El «siete» anterior era una estimación. Ninguna de las dos cifras viene de enseñar tareas. El programa de la guerra no da un número: no más de lo que se pueda dominar."
+		},
+		{
+			"en": "Did the wartime programme work? A study of all 11,575 American firms that applied found lasting gains in those that were trained. But job instruction was only one of several courses, so this does not prove that the four steps alone did it.",
+			"es": "¿Funcionó el programa de la guerra? Un estudio de las 11.575 empresas estadounidenses que lo solicitaron halló mejoras duraderas en las que recibieron formación. Pero enseñar tareas era solo uno de varios cursos, así que no prueba que se deba solo a los cuatro pasos."
+		}
+	],
+	"scope": {
+		"covers": [
+			{
+				"en": "Breaking a job down, how much to show at once, spreading practice, signs that somebody can do it, a training timetable, stepping back and looking again.",
+				"es": "Descomponer una tarea, cuánto mostrar de una vez, repartir la práctica, señales de que alguien sabe hacerlo, un calendario de formación, apartarse y volver a mirar."
+			},
+			{
+				"en": "The four steps, the key points and the timetable come from the American wartime programme Training Within Industry. In its words, step 3 goes on until you know that the learner knows.",
+				"es": "Los cuatro pasos, los puntos clave y el calendario vienen de Training Within Industry, el programa estadounidense de los años de guerra. Según él, el paso 3 sigue hasta que sepas que la otra persona sabe."
+			},
+			{
+				"en": "The hours in case 3 are those of the study. All other figures, names and jobs are the lesson’s own. So are the rules “at most four at a time” and “9 of 10 the next morning”.",
+				"es": "Las horas del caso 3 son las del estudio. Las demás cifras, los nombres y las tareas son de la lección. También las reglas «como mucho cuatro cada vez» y «9 de 10 a la mañana siguiente»."
+			}
+		],
+		"not_covered": [
+			{
+				"en": "Who should learn what (PE6), how the best way of working is found and written down (LE4), talking about mistakes (PE3), and training that the law requires, for example for forklifts.",
+				"es": "Quién debe aprender qué (PE6), cómo se halla y se escribe la mejor forma de trabajar (LE4), hablar de los errores (PE3) y la formación que exige la ley, por ejemplo para carretillas."
+			}
+		],
+		"simplifications": [
+			{
+				"en": "The postmen learned to type codes. Other jobs may take practice differently, so use the direction, not the exact hours.",
+				"es": "Los carteros aprendieron a teclear códigos. En otras tareas la práctica puede funcionar de otra manera: quédate con la dirección, no con las horas exactas."
+			},
+			{
+				"en": "Where the method stops working: when the work is different every time and needs judgement, such as finding a fault. Or when the job itself is unsafe: then change the job first, not the person.",
+				"es": "Dónde deja de valer el método: cuando el trabajo cambia cada vez y pide criterio, como buscar una avería. O cuando la propia tarea es peligrosa: entonces cambia primero la tarea, no a la persona."
+			}
+		]
+	},
+	"scenarios": [
+		{
+			"id": "s1",
+			"difficulty": 1,
+			"follow_up": false,
+			"title": {
+				"en": "Ten sentences from the best worker",
+				"es": "Diez frases de quien mejor lo hace"
+			},
+			"brief": {
+				"en": "Nora has been sealing bags of screws for years, and nobody does it better. Tomorrow you will teach her job to somebody new. You watched her and wrote down what she said. Sort it before you begin.",
+				"es": "Nora lleva años cerrando bolsas de tornillos y nadie lo hace mejor. Mañana enseñarás su tarea a alguien nuevo. La has observado y has apuntado lo que decía. Ordénalo antes de empezar."
+			},
+			"sheet": [
+				{
+					"en": "A step is something that moves the work on. “Press the lever” is one.",
+					"es": "Un paso es algo que hace avanzar el trabajo. «Baja la palanca» es uno."
+				},
+				{
+					"en": "A key point says how to do a step so that the work does not fail, nobody gets hurt, or it becomes easier. A key point always gets its reason.",
+					"es": "Un punto clave dice cómo hacer un paso para que el trabajo no salga mal, nadie se haga daño o resulte más fácil. Un punto clave siempre lleva su motivo."
+				},
+				{
+					"en": "Everything else can wait. The less you say, the more is remembered.",
+					"es": "Todo lo demás puede esperar. Cuanto menos dices, más se recuerda."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Nora only said what came to her mind. People who have known a job for a long time often forget what was hard at the start.",
+				"es": "Nora solo dijo lo que se le ocurrió. Quien conoce una tarea desde hace mucho suele olvidar qué era difícil al principio."
+			},
+			"task": {
+				"type": "register",
+				"register": "job"
+			}
+		},
+		{
+			"id": "s2",
+			"difficulty": 2,
+			"follow_up": false,
+			"title": {
+				"en": "“All clear!” Is it?",
+				"es": "«¡Todo claro!» ¿Seguro?"
+			},
+			"brief": {
+				"en": "You have shown the sealer to seven people. Yesterday, straight after your demonstration, they practised with you, and this morning those who had practised worked without you. What do you really know about each of them, and what do you do next?",
+				"es": "Has enseñado la selladora a siete personas. Ayer, justo después de tu demostración, practicaron contigo, y esta mañana quienes habían practicado trabajaron sin ti. ¿Qué sabes de verdad de cada una y qué haces ahora?"
+			},
+			"sheet": [
+				{
+					"en": "The rule of this lesson: somebody can do it when at least 9 of 10 bags are good the next morning, without you, and they can give the reason for all 5 key points.",
+					"es": "La regla de esta lección: alguien sabe hacerlo cuando a la mañana siguiente, sin ti, salen bien al menos 9 de 10 bolsas y sabe decir el motivo de los 5 puntos clave."
+				},
+				{
+					"en": "Those who have not touched the machine yet have a dash in the table.",
+					"es": "Quien todavía no ha tocado la máquina tiene una raya en la tabla."
+				},
+				{
+					"en": "While they practise, let them say each key point and why. That is how you hear what is missing.",
+					"es": "Mientras practican, que digan cada punto clave y su porqué. Así oyes lo que falta."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Ten bags are few. One lucky or unlucky morning can shift the figure by a bag or two.",
+				"es": "Diez bolsas son pocas. Una mañana con suerte o sin ella puede mover la cifra una o dos bolsas."
+			},
+			"task": {
+				"type": "register",
+				"register": "signs"
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Good bags of 10, and key points with their reason, of 5",
+						"es": "Bolsas buenas de 10, y puntos clave con su motivo, de 5"
+					},
+					"columns": [
+						{
+							"en": "Name",
+							"es": "Nombre"
+						},
+						{
+							"en": "Yesterday, with you",
+							"es": "Ayer, contigo"
+						},
+						{
+							"en": "This morning, without you",
+							"es": "Esta mañana, sin ti"
+						},
+						{
+							"en": "Reasons, of 5",
+							"es": "Motivos, de 5"
+						}
+					],
+					"rows": [
+						[
+							"Ida",
+							"–",
+							"–",
+							0
+						],
+						[
+							"Jon",
+							10,
+							5,
+							4
+						],
+						[
+							"Mei",
+							9,
+							10,
+							5
+						],
+						[
+							"Omar",
+							10,
+							10,
+							1
+						],
+						[
+							"Pia",
+							"–",
+							"–",
+							5
+						],
+						[
+							"Rui",
+							6,
+							9,
+							5
+						],
+						[
+							"Tam",
+							10,
+							10,
+							5
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s3",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "How much at once, how much a day?",
+				"es": "¿Cuánto de una vez, cuánto al día?"
+			},
+			"brief": {
+				"en": "Your dispatch team will soon have to type in address codes. How should they practise? The British Post Office had the same question and tried four schedules with 72 postmen. Work out what that means for you.",
+				"es": "Tu equipo de envíos tendrá que teclear pronto códigos de direcciones. ¿Cómo debería practicar? El servicio postal británico tuvo la misma pregunta y probó cuatro horarios con 72 carteros. Calcula qué significa para ti."
+			},
+			"sheet": [
+				{
+					"en": "Assume that your people learn as fast as the postmen did.",
+					"es": "Supón que tu gente aprende tan rápido como los carteros."
+				},
+				{
+					"en": "Count whole working days: whoever needs a little of day 13 is ready on day 13.",
+					"es": "Cuenta días de trabajo enteros: quien necesita un poco del día 13 está listo el día 13."
+				},
+				{
+					"en": "The lesson’s rule: at most 4 new key points at a time.",
+					"es": "La regla de la lección: como mucho 4 puntos clave nuevos cada vez."
+				},
+				{
+					"en": "Those with four hours a day liked their schedule best of all. But they needed the most hours.",
+					"es": "A quienes practicaban cuatro horas al día les gustó más su horario. Pero fueron quienes necesitaron más horas."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours are averages. With two single hours a day, the slowest postman needed 46 hours, the fastest 34.",
+				"es": "Las horas son medias. Con dos horas sueltas al día, el cartero más lento necesitó 46 horas y el más rápido, 34."
+			},
+			"task": {
+				"type": "calculation",
+				"items": [
+					{
+						"id": "rounds",
+						"label": {
+							"en": "The new job has 14 key points. You show at most 4 new ones at a time. How many rounds do you need?",
+							"es": "La tarea nueva tiene 14 puntos clave. Muestras como mucho 4 nuevos cada vez. ¿Cuántas rondas necesitas?"
+						},
+						"expect": {
+							"value": 4
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "4 + 4 + 4 + 2 = 14. After each round they do it themselves.",
+							"es": "4 + 4 + 4 + 2 = 14. Después de cada ronda lo hacen ellos."
+						},
+						"errors": [
+							{
+								"near": 3.5,
+								"tolerance": 0.05,
+								"why": {
+									"en": "There is no half round. After three rounds two key points are missing.",
+									"es": "No hay media ronda. Tras tres rondas faltan dos puntos clave."
+								}
+							},
+							{
+								"near": 3,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Three rounds are 12 key points. Two are missing.",
+									"es": "Tres rondas son 12 puntos clave. Faltan dos."
+								}
+							},
+							{
+								"near": 1,
+								"tolerance": 0.05,
+								"misconception": "all_at_once",
+								"why": {
+									"en": "You can say 14 things in one go. How many would you still know yourself afterwards?",
+									"es": "Puedes decir 14 cosas de una vez. ¿Cuántas recordarías tú después?"
+								}
+							},
+							{
+								"near": 2,
+								"tolerance": 0.05,
+								"misconception": "all_at_once",
+								"why": {
+									"en": "That would be seven at a time. The old “seven” was only a rough estimate, and newer work comes to about four.",
+									"es": "Serían siete cada vez. El viejo «siete» era solo una estimación, y los trabajos más nuevos dan unos cuatro."
+								}
+							}
+						]
+					},
+					{
+						"id": "slow",
+						"label": {
+							"en": "After how many whole working days could the postmen with one hour a day do it?",
+							"es": "¿Tras cuántos días de trabajo enteros sabían hacerlo los carteros con una hora al día?"
+						},
+						"expect": {
+							"value": 35
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "34.9 hours at one hour a day: on day 35.",
+							"es": "34,9 horas a una hora al día: el día 35."
+						},
+						"errors": [
+							{
+								"near": 34.9,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Round up: after 34 days a little is still missing.",
+									"es": "Redondea hacia arriba: tras 34 días aún falta un poco."
+								}
+							}
+						]
+					},
+					{
+						"id": "fast",
+						"label": {
+							"en": "And after how many whole working days with four hours a day?",
+							"es": "¿Y tras cuántos días de trabajo enteros con cuatro horas al día?"
+						},
+						"expect": {
+							"value": 13
+						},
+						"tolerance": 0,
+						"why": {
+							"en": "49.7 / 4 = 12.4, so on day 13.",
+							"es": "49,7 / 4 = 12,4, es decir, el día 13."
+						},
+						"errors": [
+							{
+								"near": 12.4,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Round up: on day 12 a little is still missing.",
+									"es": "Redondea hacia arriba: el día 12 aún falta un poco."
+								}
+							},
+							{
+								"near": 12,
+								"tolerance": 0.03,
+								"why": {
+									"en": "12 days are 48 hours. They needed 49.7.",
+									"es": "12 días son 48 horas. Necesitaron 49,7."
+								}
+							},
+							{
+								"near": 9,
+								"tolerance": 0.3,
+								"misconception": "more_a_day",
+								"why": {
+									"en": "That is 34.9 / 4. But with four hours a day they needed more hours: 49.7.",
+									"es": "Eso es 34,9 / 4. Pero con cuatro horas al día necesitaron más horas: 49,7."
+								}
+							}
+						]
+					},
+					{
+						"id": "extra",
+						"label": {
+							"en": "How many more hours of training did each person need with four hours a day than with one?",
+							"es": "¿Cuántas horas de formación más necesitó cada persona con cuatro horas al día que con una?"
+						},
+						"expect": {
+							"value": 14.8
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "49.7 - 34.9 = 14.8 hours more for the same skill.",
+							"es": "49,7 - 34,9 = 14,8 horas más para la misma habilidad."
+						},
+						"errors": [
+							{
+								"near": 0,
+								"tolerance": 0.05,
+								"misconception": "more_a_day",
+								"why": {
+									"en": "The same skill, but not the same hours. Look at the table again.",
+									"es": "La misma habilidad, pero no las mismas horas. Vuelve a mirar la tabla."
+								}
+							},
+							{
+								"near": -14.8,
+								"tolerance": 0.05,
+								"misconception": "more_a_day",
+								"why": {
+									"en": "The other way round: whoever crammed needed more hours.",
+									"es": "Al revés: quienes lo hicieron todo seguido necesitaron más horas."
+								}
+							}
+						]
+					},
+					{
+						"id": "cheap",
+						"label": {
+							"en": "Your people must be able to do it after 25 working days. How many hours does the schedule take that is ready in time and costs the fewest hours?",
+							"es": "Tu gente tiene que saber hacerlo tras 25 días de trabajo. ¿Cuántas horas necesita el horario que llega a tiempo con menos horas?"
+						},
+						"expect": {
+							"value": 42.6
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "Two single hours a day: 42.6 / 2 = 21.3, so on day 22. In time, and no other one that is in time takes fewer hours.",
+							"es": "Dos horas sueltas al día: 42,6 / 2 = 21,3, es decir, el día 22. Llega a tiempo, y ningún otro que llegue necesita menos horas."
+						},
+						"errors": [
+							{
+								"near": 34.9,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Fewest hours, but ready on day 35. You have 25.",
+									"es": "Menos horas, pero listo el día 35. Tienes 25."
+								}
+							},
+							{
+								"near": 43.2,
+								"tolerance": 0.05,
+								"why": {
+									"en": "In time, on day 22. But two single hours a day take a little less.",
+									"es": "Llega a tiempo, el día 22. Pero con dos horas sueltas al día hace falta un poco menos."
+								}
+							},
+							{
+								"near": 49.7,
+								"tolerance": 0.05,
+								"misconception": "more_a_day",
+								"why": {
+									"en": "Ready first, on day 13. But nobody needs it before day 25, and it costs the most hours.",
+									"es": "El primero en llegar, el día 13. Pero nadie lo necesita antes del 25, y es el que más horas cuesta."
+								}
+							}
+						]
+					},
+					{
+						"id": "trainer",
+						"label": {
+							"en": "You have 18 people in three groups, each with its own trainer. How many trainer hours does your answer to the last question save compared with four hours a day?",
+							"es": "Tienes 18 personas en tres grupos, cada uno con su formador. ¿Cuántas horas de formador ahorra tu última respuesta frente a cuatro horas al día?"
+						},
+						"expect": {
+							"value": 21.3
+						},
+						"tolerance": 0.05,
+						"why": {
+							"en": "49.7 - 42.6 = 7.1 hours a group, times 3 = 21.3.",
+							"es": "49,7 - 42,6 = 7,1 horas por grupo, por 3 = 21,3."
+						},
+						"errors": [
+							{
+								"near": 7.1,
+								"tolerance": 0.05,
+								"why": {
+									"en": "That is one group. You have three.",
+									"es": "Eso es un grupo. Tienes tres."
+								}
+							},
+							{
+								"near": 127.8,
+								"tolerance": 0.05,
+								"why": {
+									"en": "Those are the hours of all 18 learners. A trainer teaches six at once.",
+									"es": "Esas son las horas de las 18 personas que aprenden. Un formador enseña a seis a la vez."
+								}
+							}
+						]
+					}
+				]
+			},
+			"tables": [
+				{
+					"title": {
+						"en": "Postmen in England learn to type (published in 1978): four schedules",
+						"es": "Carteros de Inglaterra aprenden a teclear (publicado en 1978): cuatro horarios"
+					},
+					"columns": [
+						{
+							"en": "Training a day",
+							"es": "Formación al día"
+						},
+						{
+							"en": "Hours a day",
+							"es": "Horas al día"
+						},
+						{
+							"en": "Hours until they knew the whole keyboard (average)",
+							"es": "Horas hasta conocer todo el teclado (media)"
+						}
+					],
+					"rows": [
+						[
+							{
+								"en": "1 hour",
+								"es": "1 hora"
+							},
+							1,
+							34.9
+						],
+						[
+							{
+								"en": "1 hour in the morning, 1 in the afternoon",
+								"es": "1 hora por la mañana y 1 por la tarde"
+							},
+							2,
+							42.6
+						],
+						[
+							{
+								"en": "2 hours in one go",
+								"es": "2 horas seguidas"
+							},
+							2,
+							43.2
+						],
+						[
+							{
+								"en": "2 hours in the morning, 2 in the afternoon",
+								"es": "2 horas por la mañana y 2 por la tarde"
+							},
+							4,
+							49.7
+						]
+					]
+				}
+			]
+		},
+		{
+			"id": "s4",
+			"difficulty": 3,
+			"follow_up": false,
+			"title": {
+				"en": "Four weeks until the start",
+				"es": "Cuatro semanas hasta el comienzo"
+			},
+			"brief": {
+				"en": "In four weeks a large order starts in the second hall, on two shifts. You are the only trainer there. Decide who learns when. Several plans work.",
+				"es": "Dentro de cuatro semanas empieza un pedido grande en la segunda nave, en dos turnos. Allí solo enseñas tú. Decide quién aprende y cuándo. Valen varios planes."
+			},
+			"sheet": [
+				{
+					"en": "Three people must be able to seal by the start. On each shift, one of them must be ready after week 2, so that there is time to look again and help.",
+					"es": "Al empezar, tres personas deben saber usar la selladora. En cada turno, una de ellas debe estar lista tras la semana 2, para que haya tiempo de volver a mirar y ayudar."
+				},
+				{
+					"en": "Besides Tess, one more person must be able to run the label printer by the start.",
+					"es": "Además de Tess, otra persona debe saber usar la impresora de etiquetas al empezar."
+				},
+				{
+					"en": "You have 10 hours for training in weeks 1 and 2, and 10 more in weeks 3 and 4. You teach one person at a time.",
+					"es": "Tienes 10 horas para enseñar en las semanas 1 y 2, y otras 10 en las semanas 3 y 4. Enseñas a una persona cada vez."
+				},
+				{
+					"en": "The hours for each person are in the table. The last Friday would be outside your 20 hours, but then nobody sees whether it has lasted until Monday.",
+					"es": "Las horas de cada persona están en la tabla. El último viernes quedaría fuera de tus 20 horas, pero entonces nadie ve si el lunes se ha quedado."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "The hours are your own estimates. Lars says that he knows such a machine. You have not seen it yet.",
+				"es": "Las horas son estimaciones tuyas. Lars dice que conoce una máquina así. Tú aún no lo has visto."
+			},
+			"task": {
+				"type": "register",
+				"register": "table",
+				"criteria": [
+					{
+						"id": "early",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 1,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 1,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "On the early shift, somebody can seal after week 2.",
+							"es": "En el turno de mañana, alguien sabe usar la selladora tras la semana 2."
+						},
+						"why": {
+							"en": "Who has the shortest way to go, and is there?",
+							"es": "¿A quién le queda menos por aprender y además está?"
+						}
+					},
+					{
+						"id": "late",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 1,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 1,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "On the late shift, somebody can seal after week 2.",
+							"es": "En el turno de tarde, alguien sabe usar la selladora tras la semana 2."
+						},
+						"why": {
+							"en": "If training ends on the last day, when will you see whether it has lasted?",
+							"es": "Si la formación acaba el último día, ¿cuándo verás si se ha quedado?"
+						}
+					},
+					{
+						"id": "three",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							}
+						},
+						"min": 3,
+						"text": {
+							"en": "Three people can seal before the start.",
+							"es": "Tres personas saben usar la selladora antes del comienzo."
+						},
+						"why": {
+							"en": "Two shifts and one spare: who comes third?",
+							"es": "Dos turnos y alguien de reserva: ¿quién es la tercera persona?"
+						}
+					},
+					{
+						"id": "print",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 1,
+								"b": 1,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							}
+						},
+						"min": 1,
+						"text": {
+							"en": "One more person besides Tess can run the printer.",
+							"es": "Además de Tess, otra persona sabe usar la impresora."
+						},
+						"why": {
+							"en": "What happens on the day Tess is ill?",
+							"es": "¿Qué pasa el día que Tess esté enferma?"
+						}
+					},
+					{
+						"id": "first",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 3,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 6,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 6,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 6,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 4,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 4,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 4,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							}
+						},
+						"max": 10,
+						"show": true,
+						"text": {
+							"en": "Weeks 1 and 2 need at most 10 of your hours.",
+							"es": "Las semanas 1 y 2 necesitan como mucho 10 de tus horas."
+						},
+						"why": {
+							"en": "What can wait until week 3?",
+							"es": "¿Qué puede esperar a la semana 3?"
+						}
+					},
+					{
+						"id": "second",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 0,
+								"b": 3,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 0,
+								"b": 6,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 0,
+								"b": 6,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 0,
+								"b": 6,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 0,
+								"b": 4,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 0,
+								"b": 4,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 0,
+								"b": 4,
+								"c": 0,
+								"no": 0
+							}
+						},
+						"max": 10,
+						"show": true,
+						"text": {
+							"en": "Weeks 3 and 4 need at most 10 of your hours.",
+							"es": "Las semanas 3 y 4 necesitan como mucho 10 de tus horas."
+						},
+						"why": {
+							"en": "Three people can seal, one more can print. Does anybody else have to learn it before the start?",
+							"es": "Tres personas en la selladora y una más en la impresora. ¿Hace falta que alguien más aprenda antes del comienzo?"
+						}
+					},
+					{
+						"id": "gap",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"kim": {
+								"a": 1,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"noa": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"gil": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"zoe": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"yan": {
+								"a": 0,
+								"b": 0,
+								"c": 0,
+								"no": 0
+							},
+							"tess": {
+								"a": 1,
+								"b": 1,
+								"c": 1,
+								"no": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "You teach nobody who is away, and nobody what they can do already.",
+							"es": "No enseñas a nadie que no está, ni a nadie lo que ya sabe."
+						},
+						"why": {
+							"en": "Compare the names with the holidays, and with what each person can do.",
+							"es": "Compara los nombres con las vacaciones y con lo que ya sabe cada persona."
+						}
+					},
+					{
+						"id": "friday",
+						"kind": "total",
+						"column": "when",
+						"amounts": {
+							"lars": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							},
+							"kim": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							},
+							"noa": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							},
+							"gil": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							},
+							"zoe": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							},
+							"yan": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							},
+							"tess": {
+								"a": 0,
+								"b": 0,
+								"c": 1,
+								"no": 0
+							}
+						},
+						"max": 0,
+						"text": {
+							"en": "Nobody learns everything on the last Friday.",
+							"es": "Nadie lo aprende todo el último viernes."
+						},
+						"why": {
+							"en": "Think of Jon in case 2: what was left the next morning?",
+							"es": "Piensa en Jon, del caso 2: ¿qué quedaba a la mañana siguiente?"
+						}
+					},
+					{
+						"id": "say",
+						"kind": "filled",
+						"column": "say",
+						"min_length": 15,
+						"text": {
+							"en": "There is a sentence for each person, also for those who have to wait.",
+							"es": "Hay una frase para cada persona, también para quien tiene que esperar."
+						},
+						"why": {
+							"en": "First find out what the person can do already. And tell those who wait why.",
+							"es": "Primero averigua qué sabe ya la persona. Y a quien espera, dile por qué."
+						}
+					}
+				]
+			}
+		},
+		{
+			"id": "s5",
+			"difficulty": 4,
+			"follow_up": false,
+			"title": {
+				"en": "The seams on the late shift",
+				"es": "Los cierres del turno de tarde"
+			},
+			"brief": {
+				"en": "The order has been running for two weeks. Six of the last 200 bags from the late shift were open, and one of 200 from the early shift. On the late shift, Noa does the sealing. The plant manager asks what you will do.",
+				"es": "El pedido lleva dos semanas en marcha. De las últimas 200 bolsas del turno de tarde, seis estaban abiertas; de las 200 del turno de mañana, una. En el turno de tarde cierra Noa. La jefa de planta pregunta qué vas a hacer."
+			},
+			"sheet": [
+				{
+					"en": "Both shifts use the same sealer and the same bags. Until this is settled, every bag is tested before it leaves.",
+					"es": "Los dos turnos usan la misma selladora y las mismas bolsas. Hasta que se aclare, se prueba cada bolsa antes de que salga."
+				},
+				{
+					"en": "You trained Noa and looked in on the first two days. Everything was fine. Since then nobody has watched.",
+					"es": "Tú enseñaste a Noa y pasaste a mirar los dos primeros días. Todo iba bien. Desde entonces nadie ha mirado."
+				},
+				{
+					"en": "An adviser offers a test for $900. It shows whether somebody learns by seeing, hearing or doing. His leaflet says: “We remember 10% of what we read and 90% of what we do.”",
+					"es": "Un asesor ofrece un test por 900 $. Dice si alguien aprende viendo, oyendo o haciendo. En su folleto pone: «Recordamos el 10% de lo que leemos y el 90% de lo que hacemos»."
+				}
+			],
+			"data": {},
+			"imperfect": {
+				"en": "Six of 200 and one of 200 are small numbers. And nobody has seen yet what Noa really does.",
+				"es": "Seis de 200 y una de 200 son cifras pequeñas. Y nadie ha visto aún qué hace Noa de verdad."
+			},
+			"task": {
+				"type": "decision",
+				"options": [
+					{
+						"id": "watch",
+						"level": 2,
+						"label": {
+							"en": "Tonight Noa seals ten bags and tells me why at each step. What is missing I teach again",
+							"es": "Esta noche Noa cierra diez bolsas y me dice el porqué de cada paso. Lo que falte lo vuelvo a enseñar"
+						},
+						"why": {
+							"en": "You see what is really missing, and it takes half an hour. Perhaps the three fingers at the top have been forgotten. If Noa does everything right, look at the machine and the bags in the evening. After that, look in after an hour, the next day and at the end of the week, and then less and less.",
+							"es": "Ves qué falta de verdad, y lleva media hora. Quizá se han olvidado los tres dedos de arriba. Si Noa lo hace todo bien, mira la máquina y las bolsas por la tarde. Después pásate al cabo de una hora, al día siguiente y al final de la semana, y luego cada vez menos."
+						}
+					},
+					{
+						"id": "beside",
+						"level": 1,
+						"label": {
+							"en": "I stand beside Noa for the whole week, until not a single bag comes open any more",
+							"es": "Me quedo toda la semana al lado de Noa, hasta que no se abra ni una sola bolsa"
+						},
+						"why": {
+							"en": "You do look, and that is right. But a week costs you 40 hours, and with somebody always there, nobody learns whether it works alone. Half an hour shows you the gap.",
+							"es": "Miras, y eso está bien. Pero una semana te cuesta 40 horas, y con alguien siempre al lado no se sabe si funciona sin ayuda. En media hora ves lo que falta."
+						}
+					},
+					{
+						"id": "style",
+						"level": 0,
+						"label": {
+							"en": "We buy the test, find out how Noa learns best, and teach everything again in that way",
+							"es": "Compramos el test, vemos cómo aprende mejor Noa y se lo enseñamos todo otra vez así"
+						},
+						"why": {
+							"en": "People have preferences, but there is virtually no evidence that they learn more when the teaching matches them. The figures in the leaflet have no credible research behind them either. And you still do not know what Noa does at the sealer.",
+							"es": "La gente tiene preferencias, pero no hay casi ninguna prueba de que aprenda más cuando la enseñanza se ajusta a ellas. Las cifras del folleto tampoco tienen detrás ningún estudio creíble. Y sigues sin saber qué hace Noa en la selladora."
+						}
+					},
+					{
+						"id": "careful",
+						"level": 0,
+						"label": {
+							"en": "Noa was trained and has signed for it. I ask Noa to take more care with the seams",
+							"es": "Noa recibió la formación y la firmó. Le pido que ponga más cuidado con los cierres"
+						},
+						"why": {
+							"en": "A signature shows that you taught, not that anything has stayed. More care with what? The wartime trainers said it plainly: if the worker has not learned, the instructor has not taught.",
+							"es": "Una firma demuestra que enseñaste, no que se haya quedado algo. ¿Más cuidado con qué? En el programa de la guerra lo decían claro: si no se ha aprendido, es que no se ha enseñado."
+						}
+					}
+				]
+			}
+		}
+	],
+	"follow_up_case": {
+		"id": "f1",
+		"difficulty": 3,
+		"follow_up": true,
+		"title": {
+			"en": "New case: the town library",
+			"es": "Caso nuevo: la biblioteca municipal"
+		},
+		"brief": {
+			"en": "Eight helpers cover new books with clear sticky film. You showed it to all of them. For each one, say which key point is missing, what you do next, and when you look again. Work on your own.",
+			"es": "Ocho personas forran libros nuevos con lámina adhesiva transparente. Se lo enseñaste a todas. Para cada una, di qué punto clave falta, qué haces ahora y cuándo vuelves a mirar. Trabaja por tu cuenta."
+		},
+		"sheet": [
+			{
+				"en": "The sheet says: cut away from your hand, or you cut yourself. Peel off the backing paper a hand’s width at a time, or you get bubbles.",
+				"es": "La hoja dice: corta alejando la cuchilla de la mano, o te cortas. Quita el papel de detrás palmo a palmo, o salen burbujas."
+			},
+			{
+				"en": "Smooth from the middle outwards, or the air stays inside. Turn the book, do not walk round it: that saves you time and steps.",
+				"es": "Alisa del centro hacia fuera, o el aire se queda dentro. Gira el libro y no des tú la vuelta: así ahorras tiempo y pasos."
+			},
+			{
+				"en": "Somebody can do it when it still goes well the next morning without you, and they know the reasons.",
+				"es": "Alguien sabe hacerlo cuando a la mañana siguiente sigue saliendo bien sin ti y conoce los motivos."
+			},
+			{
+				"en": "Whoever is newly alone gets a visit within the first hour, then every day. After some weeks without a fault, once a week is enough.",
+				"es": "A quien empieza a trabajar por su cuenta lo visitas en la primera hora y luego cada día. Tras unas semanas sin fallos, basta con una vez por semana."
+			}
+		],
+		"data": {},
+		"imperfect": {
+			"en": "You wrote these notes in passing. Five books show little.",
+			"es": "Apuntaste estas notas al pasar. Cinco libros dicen poco."
+		},
+		"task": {
+			"type": "register",
+			"register": "books"
+		}
+	},
+	"registers": {
+		"job": {
+			"id": "job",
+			"title": {
+				"en": "What Nora says while she works",
+				"es": "Lo que dice Nora mientras trabaja"
+			},
+			"columns": [
+				{
+					"id": "kind",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What is it?",
+						"es": "¿Qué es?"
+					},
+					"choices": [
+						{
+							"id": "step",
+							"label": {
+								"en": "A step: it moves the work on",
+								"es": "Un paso: hace avanzar el trabajo"
+							}
+						},
+						{
+							"id": "key",
+							"label": {
+								"en": "A key point: how to do a step",
+								"es": "Un punto clave: cómo hacer un paso"
+							}
+						},
+						{
+							"id": "out",
+							"label": {
+								"en": "Leave it out for now",
+								"es": "De momento, dejarlo fuera"
+							}
+						}
+					]
+				},
+				{
+					"id": "because",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "Why does it matter?",
+						"es": "¿Por qué importa?"
+					},
+					"choices": [
+						{
+							"id": "break",
+							"label": {
+								"en": "The work fails without it",
+								"es": "Sin eso, el trabajo sale mal"
+							}
+						},
+						{
+							"id": "hurt",
+							"label": {
+								"en": "Somebody could get hurt",
+								"es": "Alguien podría hacerse daño"
+							}
+						},
+						{
+							"id": "easy",
+							"label": {
+								"en": "It makes the work easier",
+								"es": "Hace el trabajo más fácil"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "No reason needed: a step, or left out",
+								"es": "No hace falta motivo: es un paso o queda fuera"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "fill",
+					"label": {
+						"en": "“Put 50 screws in the bag.”",
+						"es": "«Mete 50 tornillos en la bolsa»."
+					}
+				},
+				{
+					"id": "free",
+					"label": {
+						"en": "“Leave three fingers free at the top, or a screw gets into the seam and it opens.”",
+						"es": "«Deja tres dedos libres arriba; si no, un tornillo se mete en el cierre y se abre»."
+					}
+				},
+				{
+					"id": "hands",
+					"label": {
+						"en": "“Hold the bag at its sides. The bar is at 180 °C. But everybody knows that.”",
+						"es": "«Sujeta la bolsa por los lados. La barra está a 180 °C. Pero eso lo sabe cualquiera»."
+					}
+				},
+				{
+					"id": "press",
+					"label": {
+						"en": "“Press the lever down.”",
+						"es": "«Baja la palanca»."
+					}
+				},
+				{
+					"id": "count",
+					"label": {
+						"en": "“Count slowly to three before you let go. If you are quicker, the seam opens in the truck.”",
+						"es": "«Cuenta despacio hasta tres antes de soltar. Si vas más rápido, el cierre se abre en el camión»."
+					}
+				},
+				{
+					"id": "shelf",
+					"label": {
+						"en": "“Rest the bag on the little shelf. Then your arm does not get tired.”",
+						"es": "«Apoya la bolsa en la repisa. Así no se te cansa el brazo»."
+					}
+				},
+				{
+					"id": "test",
+					"label": {
+						"en": "“Test the seam.”",
+						"es": "«Prueba el cierre»."
+					}
+				},
+				{
+					"id": "pull",
+					"label": {
+						"en": "“Pull with both hands. If you only look, a bad seam seems good.”",
+						"es": "«Tira con las dos manos. Si solo miras, un cierre malo parece bueno»."
+					}
+				},
+				{
+					"id": "bought",
+					"label": {
+						"en": "“We have had this machine since 2019. The old one was blue.”",
+						"es": "«Tenemos esta máquina desde 2019. La vieja era azul»."
+					}
+				},
+				{
+					"id": "wire",
+					"label": {
+						"en": "“Once a year the technician changes the heating wire.”",
+						"es": "«Una vez al año, la técnica cambia el hilo que calienta»."
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"fill.kind": {
+						"accept": [
+							"step"
+						],
+						"why": {
+							"en": "Without it there is nothing to seal.",
+							"es": "Sin eso no hay nada que cerrar."
+						}
+					},
+					"fill.because": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It only says what comes next. The reasons belong to the key points.",
+							"es": "Solo dice qué viene después. Los motivos van con los puntos clave."
+						}
+					},
+					"free.kind": {
+						"accept": [
+							"key"
+						],
+						"why": {
+							"en": "The step is to fill the bag. This says how.",
+							"es": "El paso es llenar la bolsa. Esto dice cómo."
+						},
+						"errors": {
+							"step": {
+								"en": "Is this what you do, or how you do it? Among the steps it gets lost.",
+								"es": "¿Es lo que haces o cómo lo haces? Entre los pasos se pierde.",
+								"misconception": "all_equal"
+							}
+						}
+					},
+					"free.because": {
+						"accept": [
+							"break"
+						],
+						"why": {
+							"en": "A screw in the seam, and the bag opens.",
+							"es": "Con un tornillo en el cierre, la bolsa se abre."
+						},
+						"errors": {
+							"none": {
+								"en": "Without the reason, this is the first thing people drop when they are in a hurry.",
+								"es": "Sin el motivo, es lo primero que se deja de hacer con prisas.",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"hands.kind": {
+						"accept": [
+							"key"
+						],
+						"why": {
+							"en": "Safety is always a key point.",
+							"es": "La seguridad siempre es un punto clave."
+						},
+						"errors": {
+							"step": {
+								"en": "Is this what you do, or how you do it? Among the steps it gets lost.",
+								"es": "¿Es lo que haces o cómo lo haces? Entre los pasos se pierde.",
+								"misconception": "all_equal"
+							},
+							"out": {
+								"en": "Everybody, on the first day too? Nora has known it for so long that she no longer hears herself say it.",
+								"es": "¿Cualquiera, también el primer día? Nora lo sabe desde hace tanto que ya no se oye decirlo.",
+								"misconception": "obvious"
+							}
+						}
+					},
+					"hands.because": {
+						"accept": [
+							"hurt"
+						],
+						"why": {
+							"en": "The bar burns.",
+							"es": "La barra quema."
+						},
+						"errors": {
+							"none": {
+								"en": "Without the reason, this is the first thing people drop when they are in a hurry.",
+								"es": "Sin el motivo, es lo primero que se deja de hacer con prisas.",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"press.kind": {
+						"accept": [
+							"step"
+						],
+						"why": {
+							"en": "The machine starts to seal.",
+							"es": "La máquina empieza a cerrar."
+						}
+					},
+					"press.because": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It only says what comes next. The reasons belong to the key points.",
+							"es": "Solo dice qué viene después. Los motivos van con los puntos clave."
+						}
+					},
+					"count.kind": {
+						"accept": [
+							"key"
+						],
+						"why": {
+							"en": "The step is to press the lever. This says how long.",
+							"es": "El paso es bajar la palanca. Esto dice cuánto tiempo."
+						},
+						"errors": {
+							"step": {
+								"en": "Is this what you do, or how you do it? Among the steps it gets lost.",
+								"es": "¿Es lo que haces o cómo lo haces? Entre los pasos se pierde.",
+								"misconception": "all_equal"
+							}
+						}
+					},
+					"count.because": {
+						"accept": [
+							"break"
+						],
+						"why": {
+							"en": "Let go too early, and the seam does not hold.",
+							"es": "Si sueltas antes, el cierre no aguanta."
+						},
+						"errors": {
+							"none": {
+								"en": "Without the reason, this is the first thing people drop when they are in a hurry.",
+								"es": "Sin el motivo, es lo primero que se deja de hacer con prisas.",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"shelf.kind": {
+						"accept": [
+							"key"
+						],
+						"why": {
+							"en": "A trick that makes a step easier is a key point too.",
+							"es": "Un truco que facilita un paso también es un punto clave."
+						},
+						"errors": {
+							"step": {
+								"en": "Is this what you do, or how you do it? Among the steps it gets lost.",
+								"es": "¿Es lo que haces o cómo lo haces? Entre los pasos se pierde.",
+								"misconception": "all_equal"
+							},
+							"out": {
+								"en": "Such tricks take years to find. Pass them on.",
+								"es": "Estos trucos se tardan años en descubrir. Transmítelos."
+							}
+						}
+					},
+					"shelf.because": {
+						"accept": [
+							"easy"
+						],
+						"why": {
+							"en": "The bag turns out just as well without the shelf. The arm does not.",
+							"es": "La bolsa sale igual de bien sin la repisa. El brazo, no."
+						},
+						"errors": {
+							"none": {
+								"en": "Without the reason, this is the first thing people drop when they are in a hurry.",
+								"es": "Sin el motivo, es lo primero que se deja de hacer con prisas.",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"test.kind": {
+						"accept": [
+							"step"
+						],
+						"why": {
+							"en": "It ends the job: this bag may go, or it may not.",
+							"es": "Termina el trabajo: esta bolsa puede salir o no."
+						}
+					},
+					"test.because": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "It only says what comes next. The reasons belong to the key points.",
+							"es": "Solo dice qué viene después. Los motivos van con los puntos clave."
+						}
+					},
+					"pull.kind": {
+						"accept": [
+							"key"
+						],
+						"why": {
+							"en": "The step is to test. This says how.",
+							"es": "El paso es probar. Esto dice cómo."
+						},
+						"errors": {
+							"step": {
+								"en": "Is this what you do, or how you do it? Among the steps it gets lost.",
+								"es": "¿Es lo que haces o cómo lo haces? Entre los pasos se pierde.",
+								"misconception": "all_equal"
+							}
+						}
+					},
+					"pull.because": {
+						"accept": [
+							"break"
+						],
+						"why": {
+							"en": "With a glance, bad bags get through.",
+							"es": "Con solo mirar, pasan bolsas malas."
+						},
+						"errors": {
+							"none": {
+								"en": "Without the reason, this is the first thing people drop when they are in a hurry.",
+								"es": "Sin el motivo, es lo primero que se deja de hacer con prisas.",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"bought.kind": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "A nice story for the break.",
+							"es": "Una historia bonita para el descanso."
+						},
+						"errors": {
+							"step": {
+								"en": "True, but does anybody need it to seal the first bag?",
+								"es": "Es verdad, pero ¿hace falta para cerrar la primera bolsa?",
+								"misconception": "tell_all"
+							},
+							"key": {
+								"en": "True, but does anybody need it to seal the first bag?",
+								"es": "Es verdad, pero ¿hace falta para cerrar la primera bolsa?",
+								"misconception": "tell_all"
+							}
+						}
+					},
+					"bought.because": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "What is left out needs no reason.",
+							"es": "Lo que se deja fuera no necesita motivo."
+						}
+					},
+					"wire.kind": {
+						"accept": [
+							"out"
+						],
+						"why": {
+							"en": "That is another person’s job. Say it when somebody asks.",
+							"es": "Es trabajo de otra persona. Dilo cuando alguien pregunte."
+						},
+						"errors": {
+							"step": {
+								"en": "True, but does anybody need it to seal the first bag?",
+								"es": "Es verdad, pero ¿hace falta para cerrar la primera bolsa?",
+								"misconception": "tell_all"
+							},
+							"key": {
+								"en": "True, but does anybody need it to seal the first bag?",
+								"es": "Es verdad, pero ¿hace falta para cerrar la primera bolsa?",
+								"misconception": "tell_all"
+							}
+						}
+					},
+					"wire.because": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "What is left out needs no reason.",
+							"es": "Lo que se deja fuera no necesita motivo."
+						}
+					}
+				}
+			}
+		},
+		"signs": {
+			"id": "signs",
+			"title": {
+				"en": "Seven people at the sealer",
+				"es": "Siete personas en la selladora"
+			},
+			"columns": [
+				{
+					"id": "sign",
+					"kind": "choice",
+					"width": 300,
+					"label": {
+						"en": "What do you know?",
+						"es": "¿Qué sabes?"
+					},
+					"choices": [
+						{
+							"id": "none",
+							"label": {
+								"en": "Nothing yet: nobody has seen it done",
+								"es": "Todavía nada: nadie lo ha visto hacer"
+							}
+						},
+						{
+							"id": "part",
+							"label": {
+								"en": "Something is still missing",
+								"es": "Aún falta algo"
+							}
+						},
+						{
+							"id": "can",
+							"label": {
+								"en": "This person can do it",
+								"es": "Esta persona sabe hacerlo"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 340,
+					"label": {
+						"en": "What do you do next?",
+						"es": "¿Qué haces ahora?"
+					},
+					"choices": [
+						{
+							"id": "do",
+							"label": {
+								"en": "Let them do it now, step by step",
+								"es": "Que lo haga ahora, paso a paso"
+							}
+						},
+						{
+							"id": "again",
+							"label": {
+								"en": "Show the missing point again, then let them try",
+								"es": "Mostrar otra vez lo que falta y que lo intente"
+							}
+						},
+						{
+							"id": "explain",
+							"label": {
+								"en": "Let them do it and say why",
+								"es": "Que lo haga y diga por qué"
+							}
+						},
+						{
+							"id": "alone",
+							"label": {
+								"en": "Step back: they work alone, and I look in now and then",
+								"es": "Apartarme: trabaja por su cuenta y paso a mirar de vez en cuando"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "ida",
+					"label": {
+						"en": "Ida nods at every sentence: “Yes, yes, all clear.”",
+						"es": "Ida asiente a cada frase: «Sí, sí, todo claro»."
+					}
+				},
+				{
+					"id": "jon",
+					"label": {
+						"en": "Jon was perfect yesterday. This morning there were screws in five seams",
+						"es": "Ayer a Jon le salió perfecto. Esta mañana había tornillos en cinco cierres"
+					}
+				},
+				{
+					"id": "mei",
+					"label": {
+						"en": "Mei tests every seam without being told",
+						"es": "Mei prueba cada cierre sin que nadie se lo diga"
+					}
+				},
+				{
+					"id": "omar",
+					"label": {
+						"en": "Omar counts to three. Why? “That is how you do it.”",
+						"es": "Omar cuenta hasta tres. ¿Por qué? «Se hace así»."
+					}
+				},
+				{
+					"id": "pia",
+					"label": {
+						"en": "Pia recites every key point with its reason, word for word. She has not touched the lever yet",
+						"es": "Pia recita cada punto clave con su motivo, palabra por palabra. Aún no ha tocado la palanca"
+					}
+				},
+				{
+					"id": "rui",
+					"label": {
+						"en": "Rui is the slowest and has asked eight questions",
+						"es": "Rui es quien va más despacio y ha hecho ocho preguntas"
+					}
+				},
+				{
+					"id": "tam",
+					"label": {
+						"en": "Tam has sealed for two weeks now, every bag good. You still stand there for half of each shift",
+						"es": "Tam lleva dos semanas cerrando bolsas, todas buenas. Sigues a su lado la mitad de cada turno"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"ida.sign": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "A nod is polite. It shows nothing.",
+							"es": "Asentir es cortés. No demuestra nada."
+						},
+						"errors": {
+							"can": {
+								"en": "What have you seen Ida do so far?",
+								"es": "¿Qué le has visto hacer a Ida hasta ahora?",
+								"misconception": "nod_is_yes"
+							}
+						}
+					},
+					"ida.next": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "One step, then the next. After three bags you will know more than after ten nods.",
+							"es": "Un paso y luego el siguiente. Tras tres bolsas sabrás más que tras diez «sí»."
+						},
+						"errors": {
+							"alone": {
+								"en": "A hot bar, and all you have is a “yes”?",
+								"es": "Una barra caliente, ¿y solo tienes un «sí»?",
+								"misconception": "nod_is_yes"
+							}
+						}
+					},
+					"jon.sign": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "10 yesterday, 5 today. Straight after being shown, copying is easy.",
+							"es": "Ayer 10, hoy 5. Justo después de verlo, copiar es fácil."
+						},
+						"errors": {
+							"can": {
+								"en": "Which figure tells you more about next week: yesterday’s or this morning’s?",
+								"es": "¿Qué cifra te dice más sobre la semana que viene: la de ayer o la de esta mañana?",
+								"misconception": "good_day"
+							}
+						}
+					},
+					"jon.next": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "The free space at the top is missing. Show just that, and look again tomorrow.",
+							"es": "Falta el espacio libre de arriba. Muestra solo eso y vuelve a mirar mañana."
+						},
+						"errors": {
+							"alone": {
+								"en": "Half of the bags from this morning are open.",
+								"es": "La mitad de las bolsas de esta mañana están abiertas.",
+								"misconception": "good_day"
+							},
+							"explain": {
+								"en": "Jon knows four reasons of five. What has gone is one movement.",
+								"es": "Jon sabe cuatro motivos de cinco. Lo que se ha perdido es un gesto."
+							}
+						}
+					},
+					"mei.sign": {
+						"accept": [
+							"can"
+						],
+						"why": {
+							"en": "10 of 10 this morning, alone, and all five reasons.",
+							"es": "10 de 10 esta mañana, por su cuenta, y los cinco motivos."
+						}
+					},
+					"mei.next": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "Say whom to ask, and look in after the first hour.",
+							"es": "Dile a quién preguntar y pásate tras la primera hora."
+						}
+					},
+					"omar.sign": {
+						"accept": [
+							"part"
+						],
+						"why": {
+							"en": "Every bag is good, but he knows one reason of five. What happens on the day he is in a hurry?",
+							"es": "Todas las bolsas están bien, pero sabe un motivo de cinco. ¿Qué pasará el día que tenga prisa?"
+						},
+						"errors": {
+							"can": {
+								"en": "He copies you. What will he do when the bags are thicker one day?",
+								"es": "Te copia. ¿Qué hará el día que las bolsas sean más gruesas?",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"omar.next": {
+						"accept": [
+							"explain"
+						],
+						"why": {
+							"en": "His hands can do it. Now the head has to come along.",
+							"es": "Las manos ya saben. Ahora falta la cabeza."
+						},
+						"errors": {
+							"alone": {
+								"en": "He copies you. What will he do when the bags are thicker one day?",
+								"es": "Te copia. ¿Qué hará el día que las bolsas sean más gruesas?",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"pia.sign": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "She can say it. Whether she can do it, nobody has seen.",
+							"es": "Sabe decirlo. Si sabe hacerlo, nadie lo ha visto."
+						},
+						"errors": {
+							"can": {
+								"en": "Would you ride with somebody who only knows the driving book by heart?",
+								"es": "¿Te subirías al coche de alguien que solo se sabe de memoria el libro de conducir?",
+								"misconception": "talk_is_skill"
+							}
+						}
+					},
+					"pia.next": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "She has the words. Now the hands.",
+							"es": "Ya tiene las palabras. Ahora, las manos."
+						},
+						"errors": {
+							"alone": {
+								"en": "Would you ride with somebody who only knows the driving book by heart?",
+								"es": "¿Te subirías al coche de alguien que solo se sabe de memoria el libro de conducir?",
+								"misconception": "talk_is_skill"
+							},
+							"explain": {
+								"en": "She has said it all already. What is missing is the doing.",
+								"es": "Ya lo ha dicho todo. Lo que falta es hacerlo."
+							}
+						}
+					},
+					"rui.sign": {
+						"accept": [
+							"can"
+						],
+						"why": {
+							"en": "From 6 to 9 overnight, and all five reasons. It has stayed.",
+							"es": "De 6 a 9 de un día para otro, y los cinco motivos. Se le ha quedado."
+						},
+						"errors": {
+							"part": {
+								"en": "What exactly is missing? Speed comes with practice.",
+								"es": "¿Qué falta exactamente? La rapidez viene con la práctica.",
+								"misconception": "slow_is_weak"
+							}
+						}
+					},
+					"rui.next": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "Rui asks when something is unclear. You want exactly that from somebody who works alone.",
+							"es": "Rui pregunta cuando algo no está claro. Es justo lo que quieres de alguien que trabaja por su cuenta."
+						},
+						"errors": {
+							"do": {
+								"en": "Eight questions are no fault. They are the reason why all five key points are there.",
+								"es": "Ocho preguntas no son un defecto. Por ellas están los cinco puntos clave.",
+								"misconception": "slow_is_weak"
+							},
+							"again": {
+								"en": "Eight questions are no fault. They are the reason why all five key points are there.",
+								"es": "Ocho preguntas no son un defecto. Por ellas están los cinco puntos clave.",
+								"misconception": "slow_is_weak"
+							},
+							"explain": {
+								"en": "Eight questions are no fault. They are the reason why all five key points are there.",
+								"es": "Ocho preguntas no son un defecto. Por ellas están los cinco puntos clave.",
+								"misconception": "slow_is_weak"
+							}
+						}
+					},
+					"tam.sign": {
+						"accept": [
+							"can"
+						],
+						"why": {
+							"en": "Two weeks, every bag good, every reason known.",
+							"es": "Dos semanas, todas las bolsas bien y todos los motivos claros."
+						}
+					},
+					"tam.next": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "Somebody else needs your hours now.",
+							"es": "Tus horas le hacen falta ahora a otra persona."
+						},
+						"errors": {
+							"do": {
+								"en": "What could Tam still learn from it? And who is waiting for you meanwhile?",
+								"es": "¿Qué más puede aprender Tam así? ¿Y quién te espera mientras tanto?",
+								"misconception": "always_beside"
+							},
+							"again": {
+								"en": "What could Tam still learn from it? And who is waiting for you meanwhile?",
+								"es": "¿Qué más puede aprender Tam así? ¿Y quién te espera mientras tanto?",
+								"misconception": "always_beside"
+							},
+							"explain": {
+								"en": "What could Tam still learn from it? And who is waiting for you meanwhile?",
+								"es": "¿Qué más puede aprender Tam así? ¿Y quién te espera mientras tanto?",
+								"misconception": "always_beside"
+							}
+						}
+					}
+				}
+			}
+		},
+		"table": {
+			"id": "table",
+			"title": {
+				"en": "Your training timetable",
+				"es": "Tu calendario de formación"
+			},
+			"columns": [
+				{
+					"id": "when",
+					"kind": "choice",
+					"width": 320,
+					"label": {
+						"en": "When do you teach this person?",
+						"es": "¿Cuándo enseñas a esta persona?"
+					},
+					"choices": [
+						{
+							"id": "a",
+							"label": {
+								"en": "Weeks 1 and 2, an hour at a time",
+								"es": "Semanas 1 y 2, de hora en hora"
+							}
+						},
+						{
+							"id": "b",
+							"label": {
+								"en": "Weeks 3 and 4, an hour at a time",
+								"es": "Semanas 3 y 4, de hora en hora"
+							}
+						},
+						{
+							"id": "c",
+							"label": {
+								"en": "All in one go, on the last Friday",
+								"es": "Todo seguido, el último viernes"
+							}
+						},
+						{
+							"id": "no",
+							"label": {
+								"en": "Not before the start",
+								"es": "No antes del comienzo"
+							}
+						}
+					]
+				},
+				{
+					"id": "say",
+					"kind": "text",
+					"width": 320,
+					"label": {
+						"en": "What you first ask this person, or tell them",
+						"es": "Lo primero que preguntas a esta persona, o lo que le dices"
+					}
+				}
+			],
+			"rows": [
+				{
+					"id": "lars",
+					"label": {
+						"en": "Lars, early shift: sealer, 3 hours. Used one like it in his last job",
+						"es": "Lars, turno de mañana: selladora, 3 horas. Usaba una parecida en su trabajo anterior"
+					}
+				},
+				{
+					"id": "kim",
+					"label": {
+						"en": "Kim, early shift: sealer, 6 hours. On holiday in weeks 1 and 2",
+						"es": "Kim, turno de mañana: selladora, 6 horas. De vacaciones en las semanas 1 y 2"
+					}
+				},
+				{
+					"id": "noa",
+					"label": {
+						"en": "Noa, late shift: sealer, 6 hours",
+						"es": "Noa, turno de tarde: selladora, 6 horas"
+					}
+				},
+				{
+					"id": "gil",
+					"label": {
+						"en": "Gil, late shift: sealer, 6 hours",
+						"es": "Gil, turno de tarde: selladora, 6 horas"
+					}
+				},
+				{
+					"id": "zoe",
+					"label": {
+						"en": "Zoe, early shift: label printer, 4 hours",
+						"es": "Zoe, turno de mañana: impresora de etiquetas, 4 horas"
+					}
+				},
+				{
+					"id": "yan",
+					"label": {
+						"en": "Yan, late shift: label printer, 4 hours",
+						"es": "Yan, turno de tarde: impresora de etiquetas, 4 horas"
+					}
+				},
+				{
+					"id": "tess",
+					"label": {
+						"en": "Tess, early shift: has run the label printer for a year. Would like to hear it all again, 4 hours",
+						"es": "Tess, turno de mañana: lleva un año con la impresora de etiquetas. Le gustaría oírlo todo otra vez, 4 horas"
+					}
+				}
+			]
+		},
+		"books": {
+			"id": "books",
+			"title": {
+				"en": "Eight helpers cover books",
+				"es": "Ocho personas forran libros"
+			},
+			"columns": [
+				{
+					"id": "miss",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "Which key point is missing?",
+						"es": "¿Qué punto clave falta?"
+					},
+					"choices": [
+						{
+							"id": "break",
+							"label": {
+								"en": "One that decides whether the book turns out well",
+								"es": "Uno del que depende que el libro quede bien"
+							}
+						},
+						{
+							"id": "hurt",
+							"label": {
+								"en": "One that keeps somebody from getting hurt",
+								"es": "Uno que evita que alguien se haga daño"
+							}
+						},
+						{
+							"id": "easy",
+							"label": {
+								"en": "One that makes the work easier",
+								"es": "Uno que hace el trabajo más fácil"
+							}
+						},
+						{
+							"id": "none",
+							"label": {
+								"en": "None, or nothing has been seen yet",
+								"es": "Ninguno, o aún no se ha visto nada"
+							}
+						}
+					]
+				},
+				{
+					"id": "next",
+					"kind": "choice",
+					"width": 330,
+					"label": {
+						"en": "What do you do next?",
+						"es": "¿Qué haces ahora?"
+					},
+					"choices": [
+						{
+							"id": "do",
+							"label": {
+								"en": "Let them do it now, step by step",
+								"es": "Que lo haga ahora, paso a paso"
+							}
+						},
+						{
+							"id": "again",
+							"label": {
+								"en": "Show the missing point again, then let them try",
+								"es": "Mostrar otra vez lo que falta y que lo intente"
+							}
+						},
+						{
+							"id": "explain",
+							"label": {
+								"en": "Let them do it and say why",
+								"es": "Que lo haga y diga por qué"
+							}
+						},
+						{
+							"id": "alone",
+							"label": {
+								"en": "Step back: they work alone",
+								"es": "Apartarme: trabaja por su cuenta"
+							}
+						}
+					]
+				},
+				{
+					"id": "check",
+					"kind": "choice",
+					"width": 280,
+					"label": {
+						"en": "When do you look again?",
+						"es": "¿Cuándo vuelves a mirar?"
+					},
+					"choices": [
+						{
+							"id": "stay",
+							"label": {
+								"en": "I am not going yet",
+								"es": "Todavía no me voy"
+							}
+						},
+						{
+							"id": "soon",
+							"label": {
+								"en": "Within the first hour, then every day",
+								"es": "En la primera hora y luego cada día"
+							}
+						},
+						{
+							"id": "rare",
+							"label": {
+								"en": "Once a week is enough",
+								"es": "Basta con una vez por semana"
+							}
+						}
+					]
+				}
+			],
+			"rows": [
+				{
+					"id": "ada",
+					"label": {
+						"en": "Ada cuts the film with her thumb in front of the blade. Her five books look perfect",
+						"es": "Ada corta la lámina con el pulgar delante de la cuchilla. Sus cinco libros han quedado perfectos"
+					}
+				},
+				{
+					"id": "ben",
+					"label": {
+						"en": "Ben pulls off all the backing paper at once. Four of his five books have bubbles",
+						"es": "Ben quita de golpe todo el papel de detrás. Cuatro de sus cinco libros tienen burbujas"
+					}
+				},
+				{
+					"id": "cleo",
+					"label": {
+						"en": "Cleo: five of five good yesterday, straight after you. This morning two of five, smoothed from the edge inwards",
+						"es": "Cleo: ayer, justo después de ti, cinco de cinco bien. Esta mañana, dos de cinco, alisados del borde hacia dentro"
+					}
+				},
+				{
+					"id": "dan",
+					"label": {
+						"en": "Dan can say every key point with its reason. So far he has only watched",
+						"es": "Dan sabe decir cada punto clave con su motivo. Hasta ahora solo ha mirado"
+					}
+				},
+				{
+					"id": "fay",
+					"label": {
+						"en": "Fay: five of five this morning, without you, all by the sheet. Why from the middle? “No idea.”",
+						"es": "Fay: esta mañana, cinco de cinco sin ti, todo según la hoja. ¿Por qué desde el centro? «Ni idea»."
+					}
+				},
+				{
+					"id": "gus",
+					"label": {
+						"en": "Gus: five of five this morning, without you, with every reason. He is the slowest and has asked six questions. Tomorrow is his first day alone",
+						"es": "Gus: esta mañana, cinco de cinco sin ti y con todos los motivos. Es el más lento y ha hecho seis preguntas. Mañana es su primer día por su cuenta"
+					}
+				},
+				{
+					"id": "hana",
+					"label": {
+						"en": "Hana has covered books alone for three months. Every check was good, and she knows every reason. You still look over her shoulder each morning",
+						"es": "Hana lleva tres meses forrando libros por su cuenta. Todas las revisiones salieron bien y sabe todos los motivos. Sigues mirando por encima de su hombro cada mañana"
+					}
+				},
+				{
+					"id": "ivo",
+					"label": {
+						"en": "Ivo walks round the table for every fold instead of turning the book. The books are good, but each one takes him twice as long",
+						"es": "Ivo da la vuelta a la mesa en cada doblez en vez de girar el libro. Los libros quedan bien, pero con cada uno tarda el doble"
+					}
+				}
+			],
+			"answer": {
+				"cells": {
+					"ada.miss": {
+						"accept": [
+							"hurt"
+						],
+						"why": {
+							"en": "The blade must run away from the hand. Five good books do not change that.",
+							"es": "La cuchilla debe alejarse de la mano. Cinco libros buenos no cambian eso."
+						},
+						"errors": {
+							"none": {
+								"en": "Look at the thumb, not at the book.",
+								"es": "Mira el pulgar, no el libro.",
+								"misconception": "good_result"
+							}
+						}
+					},
+					"ada.next": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "Stop at once, show the cut again, and watch Ada do it.",
+							"es": "Para enseguida, muestra otra vez el corte y mira cómo lo hace Ada."
+						},
+						"errors": {
+							"alone": {
+								"en": "Look at the thumb, not at the book.",
+								"es": "Mira el pulgar, no el libro.",
+								"misconception": "good_result"
+							}
+						}
+					},
+					"ada.check": {
+						"accept": [
+							"stay"
+						],
+						"why": {
+							"en": "As long as something is missing, you stay.",
+							"es": "Mientras falte algo, te quedas."
+						}
+					},
+					"ben.miss": {
+						"accept": [
+							"break"
+						],
+						"why": {
+							"en": "Peeled off bit by bit, the film lies flat.",
+							"es": "Si el papel se quita poco a poco, la lámina queda lisa."
+						}
+					},
+					"ben.next": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "Show only the peeling, a hand’s width at a time.",
+							"es": "Muestra solo cómo se quita el papel, un palmo cada vez."
+						},
+						"errors": {
+							"explain": {
+								"en": "Why the bubbles come is good to know. But first Ben must see how it is done.",
+								"es": "Saber por qué salen burbujas está bien. Pero antes Ben tiene que ver cómo se hace."
+							}
+						}
+					},
+					"ben.check": {
+						"accept": [
+							"stay"
+						],
+						"why": {
+							"en": "As long as something is missing, you stay.",
+							"es": "Mientras falte algo, te quedas."
+						}
+					},
+					"cleo.miss": {
+						"accept": [
+							"break"
+						],
+						"why": {
+							"en": "From the edge inwards, the air stays inside.",
+							"es": "Del borde hacia dentro, el aire se queda atrapado."
+						}
+					},
+					"cleo.next": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "One key point has gone overnight. Show that one, and look again tomorrow.",
+							"es": "De un día para otro se ha perdido un punto clave. Muestra ese y vuelve a mirar mañana."
+						},
+						"errors": {
+							"alone": {
+								"en": "Yesterday Cleo copied you. This morning shows what has stayed.",
+								"es": "Ayer Cleo te copió. Esta mañana se ve lo que ha quedado.",
+								"misconception": "good_day"
+							}
+						}
+					},
+					"cleo.check": {
+						"accept": [
+							"stay"
+						],
+						"why": {
+							"en": "Three of five books were bad this morning.",
+							"es": "Esta mañana han salido mal tres de cinco libros."
+						},
+						"errors": {
+							"rare": {
+								"en": "Yesterday Cleo copied you. This morning shows what has stayed.",
+								"es": "Ayer Cleo te copió. Esta mañana se ve lo que ha quedado.",
+								"misconception": "good_day"
+							}
+						}
+					},
+					"dan.miss": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "He says them all. Whether he does them, nobody has seen.",
+							"es": "Los dice todos. Si los hace, nadie lo ha visto."
+						}
+					},
+					"dan.next": {
+						"accept": [
+							"do"
+						],
+						"why": {
+							"en": "The first book, step by step, with you beside him.",
+							"es": "El primer libro, paso a paso, contigo al lado."
+						},
+						"errors": {
+							"alone": {
+								"en": "He has covered no book yet.",
+								"es": "Todavía no ha forrado ningún libro.",
+								"misconception": "talk_is_skill"
+							},
+							"explain": {
+								"en": "He has explained enough. Now the hands.",
+								"es": "Ya ha explicado bastante. Ahora, las manos."
+							}
+						}
+					},
+					"dan.check": {
+						"accept": [
+							"stay"
+						],
+						"why": {
+							"en": "As long as something is missing, you stay.",
+							"es": "Mientras falte algo, te quedas."
+						}
+					},
+					"fay.miss": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "In the work, nothing is missing. The reason is.",
+							"es": "En el trabajo no falta nada. Falta el motivo."
+						}
+					},
+					"fay.next": {
+						"accept": [
+							"explain"
+						],
+						"why": {
+							"en": "Let her cover a book and tell you why at each step. Help with the reasons that are missing.",
+							"es": "Que forre un libro y te diga por qué en cada paso. Ayuda con los motivos que falten."
+						},
+						"errors": {
+							"alone": {
+								"en": "What will Fay do with a book that is not on the sheet?",
+								"es": "¿Qué hará Fay con un libro que no sale en la hoja?",
+								"misconception": "no_reason"
+							}
+						}
+					},
+					"fay.check": {
+						"accept": [
+							"stay"
+						],
+						"why": {
+							"en": "As long as something is missing, you stay.",
+							"es": "Mientras falte algo, te quedas."
+						}
+					},
+					"gus.miss": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Slow is not a missing key point.",
+							"es": "Ir despacio no es un punto clave que falta."
+						}
+					},
+					"gus.next": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "Tell him whom to ask when you are not there.",
+							"es": "Dile a quién preguntar cuando no estés."
+						},
+						"errors": {
+							"do": {
+								"en": "He can do it, and he can say why. Speed comes by itself.",
+								"es": "Sabe hacerlo y sabe decir por qué. La rapidez viene sola.",
+								"misconception": "slow_is_weak"
+							},
+							"again": {
+								"en": "He can do it, and he can say why. Speed comes by itself.",
+								"es": "Sabe hacerlo y sabe decir por qué. La rapidez viene sola.",
+								"misconception": "slow_is_weak"
+							},
+							"explain": {
+								"en": "He can do it, and he can say why. Speed comes by itself.",
+								"es": "Sabe hacerlo y sabe decir por qué. La rapidez viene sola.",
+								"misconception": "slow_is_weak"
+							}
+						}
+					},
+					"gus.check": {
+						"accept": [
+							"soon"
+						],
+						"why": {
+							"en": "The first day alone is when questions come up.",
+							"es": "El primer día por su cuenta es cuando surgen las preguntas."
+						},
+						"errors": {
+							"stay": {
+								"en": "What are you waiting for? Everything you need to see, you have seen.",
+								"es": "¿A qué esperas? Ya has visto todo lo que tenías que ver.",
+								"misconception": "slow_is_weak"
+							}
+						}
+					},
+					"hana.miss": {
+						"accept": [
+							"none"
+						],
+						"why": {
+							"en": "Three months of good checks.",
+							"es": "Tres meses de revisiones buenas."
+						}
+					},
+					"hana.next": {
+						"accept": [
+							"alone"
+						],
+						"why": {
+							"en": "She has long been able to. Now you only have to let go.",
+							"es": "Hace tiempo que sabe. Ahora solo tienes que soltar."
+						},
+						"errors": {
+							"do": {
+								"en": "What would you show her that she does not do already?",
+								"es": "¿Qué le enseñarías que no haga ya?",
+								"misconception": "always_beside"
+							},
+							"again": {
+								"en": "What would you show her that she does not do already?",
+								"es": "¿Qué le enseñarías que no haga ya?",
+								"misconception": "always_beside"
+							},
+							"explain": {
+								"en": "What would you show her that she does not do already?",
+								"es": "¿Qué le enseñarías que no haga ya?",
+								"misconception": "always_beside"
+							}
+						}
+					},
+					"hana.check": {
+						"accept": [
+							"rare"
+						],
+						"why": {
+							"en": "Now and then is enough. But not never: habits creep in.",
+							"es": "Basta con mirar de vez en cuando. Pero no nunca: se cuelan costumbres."
+						},
+						"errors": {
+							"stay": {
+								"en": "After three months without a fault? Dan and Ben need you more.",
+								"es": "¿Tras tres meses sin un fallo? Dan y Ben te necesitan más.",
+								"misconception": "always_beside"
+							},
+							"soon": {
+								"en": "After three months without a fault? Dan and Ben need you more.",
+								"es": "¿Tras tres meses sin un fallo? Dan y Ben te necesitan más.",
+								"misconception": "always_beside"
+							}
+						}
+					},
+					"ivo.miss": {
+						"accept": [
+							"easy"
+						],
+						"why": {
+							"en": "Turn the book, not yourself. The book is as good either way.",
+							"es": "Gira el libro, no des tú la vuelta. El libro queda igual de bien."
+						},
+						"errors": {
+							"none": {
+								"en": "The books are good. And the long way round the table?",
+								"es": "Los libros están bien. ¿Y tanta vuelta a la mesa?",
+								"misconception": "good_result"
+							}
+						}
+					},
+					"ivo.next": {
+						"accept": [
+							"again"
+						],
+						"why": {
+							"en": "One movement, shown once, saves many steps a day.",
+							"es": "Un gesto, mostrado una vez, ahorra muchos pasos al día."
+						},
+						"errors": {
+							"alone": {
+								"en": "The books are good. And the long way round the table?",
+								"es": "Los libros están bien. ¿Y tanta vuelta a la mesa?",
+								"misconception": "good_result"
+							}
+						}
+					},
+					"ivo.check": {
+						"accept": [
+							"stay"
+						],
+						"why": {
+							"en": "As long as something is missing, you stay.",
+							"es": "Mientras falte algo, te quedas."
+						}
+					}
+				}
+			}
+		}
+	},
+	"rubric": {
+		"outcomes": [
+			{
+				"id": "break",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Everything is said, and nothing stands out.",
+							"es": "Se dice todo y nada destaca."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Finds the key points with their reasons, and leaves out what can wait.",
+							"es": "Halla los puntos clave con sus motivos y deja fuera lo que puede esperar."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:ok.hands.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.hands.because",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.count.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.count.because",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.pull.kind",
+									"eq": true
+								},
+								{
+									"metric": "s1:ok.bought.kind",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Sorts all ten sentences correctly.",
+							"es": "Ordena bien las diez frases."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s1:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "read",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "A nod or one good day is enough.",
+							"es": "Basta con un «sí» o con un buen día."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Sees who only copies, who only talks and who can do it.",
+							"es": "Ve quién solo copia, quién solo habla y quién sabe hacerlo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:ok.ida.sign",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.jon.sign",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.omar.sign",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.pia.sign",
+									"eq": true
+								},
+								{
+									"metric": "s2:ok.rui.sign",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Also chooses the right next step for all seven.",
+							"es": "También elige bien el paso siguiente para las siete personas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s2:cells_pct",
+									"gte": 100
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "spread",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "Everything at once, as fast as possible.",
+							"es": "Todo de una vez y cuanto antes."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Knows how much fits at once, and what cramming costs.",
+							"es": "Sabe cuánto cabe de una vez y cuánto cuesta amontonarlo."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.rounds",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.extra",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the schedule that is in time with the fewest hours.",
+							"es": "Halla el horario que llega a tiempo con menos horas."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s3:ok.rounds",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.slow",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.fast",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.extra",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.cheap",
+									"eq": true
+								},
+								{
+									"metric": "s3:ok.trainer",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "plan",
+				"weight": 2,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "On the day of the start, somebody is missing at a machine.",
+							"es": "El día del comienzo falta alguien en una máquina."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "By the start enough people can do each job.",
+							"es": "Al empezar hay bastante gente que sabe hacer cada tarea."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.three",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.print",
+									"eq": true
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Within your hours, with time left to look again on both shifts.",
+							"es": "Dentro de tus horas y con tiempo para volver a mirar en los dos turnos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s4:crit.three",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.print",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.early",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.late",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.first",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.second",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.gap",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.friday",
+									"eq": true
+								},
+								{
+									"metric": "s4:crit.say",
+									"eq": true
+								}
+							]
+						}
+					}
+				]
+			},
+			{
+				"id": "judge",
+				"weight": 1,
+				"levels": [
+					{
+						"level": 0,
+						"name": {
+							"en": "Not yet",
+							"es": "Aún no"
+						},
+						"descriptor": {
+							"en": "The person or their “type” is to blame.",
+							"es": "La culpa es de la persona o de su «tipo»."
+						}
+					},
+					{
+						"level": 1,
+						"name": {
+							"en": "Partly",
+							"es": "Parcial"
+						},
+						"descriptor": {
+							"en": "Goes there and looks.",
+							"es": "Va allí y mira."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 1
+								}
+							]
+						}
+					},
+					{
+						"level": 2,
+						"name": {
+							"en": "Secure",
+							"es": "Seguro"
+						},
+						"descriptor": {
+							"en": "Finds the gap, teaches just that, and looks again less and less often.",
+							"es": "Halla lo que falta, enseña solo eso y vuelve a mirar cada vez menos."
+						},
+						"when": {
+							"all": [
+								{
+									"metric": "s5:decision_level",
+									"gte": 2
+								}
+							]
+						}
+					}
+				]
+			}
+		],
+		"pass": {
+			"min_pct": 60,
+			"min_each_level": 1
+		},
+		"follow_up": {
+			"scenario": "f1",
+			"required": true,
+			"outcomes": [
+				{
+					"id": "break",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.ada.miss",
+								"eq": true
+							},
+							{
+								"metric": "ok.ben.miss",
+								"eq": true
+							},
+							{
+								"metric": "ok.ivo.miss",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "read",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.cleo.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.dan.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.fay.next",
+								"eq": true
+							},
+							{
+								"metric": "ok.gus.next",
+								"eq": true
+							}
+						]
+					}
+				},
+				{
+					"id": "judge",
+					"when": {
+						"all": [
+							{
+								"metric": "ok.gus.check",
+								"eq": true
+							},
+							{
+								"metric": "ok.hana.check",
+								"eq": true
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	"misconceptions": [
+		{
+			"id": "tell_all",
+			"title": {
+				"en": "The more I tell them, the more they know",
+				"es": "Cuanto más cuento, más sabrán"
+			},
+			"explain": {
+				"en": "Every extra sentence covers up a key point. What is not needed for the first piece can wait.",
+				"es": "Cada frase de más tapa un punto clave. Lo que no hace falta para la primera pieza puede esperar."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.tell_all",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "all_equal",
+			"title": {
+				"en": "It is all equally important",
+				"es": "Todo es igual de importante"
+			},
+			"explain": {
+				"en": "Steps say what, key points say how. Whoever hears ten equal sentences does not know which one the bag depends on.",
+				"es": "Los pasos dicen qué; los puntos clave, cómo. Quien oye diez frases iguales no sabe de cuál depende la bolsa."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_equal",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "obvious",
+			"title": {
+				"en": "Nobody needs to be told that",
+				"es": "Eso no hace falta decirlo"
+			},
+			"explain": {
+				"en": "What is obvious to you is new to somebody on the first day. The British safety authority says that new starters may not understand “obvious” rules.",
+				"es": "Lo que para ti es obvio es nuevo para alguien el primer día. La autoridad británica de seguridad dice que la gente nueva puede no entender las reglas «obvias»."
+			},
+			"exposed_by": [
+				"s1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.obvious",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "no_reason",
+			"title": {
+				"en": "They only have to do it, not know why",
+				"es": "Basta con que lo hagan; no hace falta saber por qué"
+			},
+			"explain": {
+				"en": "Without the reason, a key point is just a whim of yours. It goes first when time is short, and nobody can cope when something changes.",
+				"es": "Sin el motivo, un punto clave parece un capricho tuyo. Es lo primero que cae cuando falta tiempo, y nadie sabe qué hacer cuando algo cambia."
+			},
+			"exposed_by": [
+				"s1",
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.no_reason",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "nod_is_yes",
+			"title": {
+				"en": "They nodded, so they have understood",
+				"es": "Ha asentido, así que lo ha entendido"
+			},
+			"explain": {
+				"en": "Hardly anybody admits on the first day that something is unclear. Do not ask “All clear?”. Ask them to show you.",
+				"es": "Casi nadie reconoce el primer día que algo no está claro. No preguntes «¿Todo claro?». Pide que te lo muestre."
+			},
+			"exposed_by": [
+				"s2"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.nod_is_yes",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "good_day",
+			"title": {
+				"en": "It worked straight away, so it is learned",
+				"es": "Le ha salido a la primera, así que ya lo sabe"
+			},
+			"explain": {
+				"en": "Straight after your demonstration, everybody copies well. What counts is the next morning, without you.",
+				"es": "Justo después de tu demostración, cualquiera copia bien. Lo que cuenta es la mañana siguiente, sin ti."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.good_day",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "talk_is_skill",
+			"title": {
+				"en": "Whoever can explain it can do it",
+				"es": "Quien sabe explicarlo sabe hacerlo"
+			},
+			"explain": {
+				"en": "Words and hands learn separately. You need to see both.",
+				"es": "Las palabras y las manos aprenden por separado. Tienes que ver las dos cosas."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.talk_is_skill",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "slow_is_weak",
+			"title": {
+				"en": "Whoever is slow and asks a lot has not understood",
+				"es": "Quien va despacio y pregunta mucho no lo ha entendido"
+			},
+			"explain": {
+				"en": "First right, then fast. Questions show that somebody is thinking along.",
+				"es": "Primero bien, luego rápido. Las preguntas muestran que alguien está pensando."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.slow_is_weak",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "always_beside",
+			"title": {
+				"en": "The longer I stay beside them, the better",
+				"es": "Cuanto más tiempo me quede al lado, mejor"
+			},
+			"explain": {
+				"en": "Look often at first, then less and less. Otherwise nobody learns to work without you, and others wait for your time.",
+				"es": "Al principio mira a menudo, luego cada vez menos. Si no, nadie aprende a trabajar sin ti y otras personas esperan tu tiempo."
+			},
+			"exposed_by": [
+				"s2",
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.always_beside",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "good_result",
+			"title": {
+				"en": "The piece is good, so the way of doing it is good",
+				"es": "La pieza está bien, así que la forma de hacerla también"
+			},
+			"explain": {
+				"en": "A finger in front of the blade cannot be seen in the finished book. Watch the hands too.",
+				"es": "Un dedo delante de la cuchilla no se ve en el libro terminado. Mira también las manos."
+			},
+			"exposed_by": [
+				"f1"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.good_result",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "all_at_once",
+			"title": {
+				"en": "Show it all once, then they have seen it",
+				"es": "Lo muestro todo una vez y ya lo han visto"
+			},
+			"explain": {
+				"en": "Only a few new things stay in mind at once. Show a little, let them do it, then show the next part.",
+				"es": "Solo unas pocas cosas nuevas se retienen a la vez. Muestra un poco, deja que lo hagan y luego muestra lo siguiente."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.all_at_once",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "more_a_day",
+			"title": {
+				"en": "Twice as much a day, done in half the time",
+				"es": "El doble al día y listo en la mitad de tiempo"
+			},
+			"explain": {
+				"en": "More hours a day finish earlier, but take more hours in all. The postmen with four hours a day needed 14.8 hours more.",
+				"es": "Con más horas al día se acaba antes, pero hacen falta más horas en total. Los carteros con cuatro horas al día necesitaron 14,8 horas más."
+			},
+			"exposed_by": [
+				"s3"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "misconception.more_a_day",
+						"eq": true
+					}
+				]
+			}
+		},
+		{
+			"id": "last_day",
+			"title": {
+				"en": "Best done just before the start, while it is fresh",
+				"es": "Mejor justo antes de empezar, así está fresco"
+			},
+			"explain": {
+				"en": "What was learned in one go on Friday is partly gone by Monday, and nobody has time left to notice.",
+				"es": "Lo aprendido de golpe el viernes se ha perdido en parte el lunes, y ya no queda tiempo para darse cuenta."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.lars.when",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.kim.when",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.noa.when",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.gil.when",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.zoe.when",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.yan.when",
+						"eq": "c"
+					},
+					{
+						"metric": "pick.tess.when",
+						"eq": "c"
+					}
+				]
+			}
+		},
+		{
+			"id": "no_time_to_check",
+			"title": {
+				"en": "Ready on the day of the start is early enough",
+				"es": "Basta con que esté listo el día del comienzo"
+			},
+			"explain": {
+				"en": "Training ends only when you have looked again. Plan the time for it.",
+				"es": "La formación termina cuando has vuelto a mirar. Cuenta con ese tiempo."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.lars.when",
+						"eq": "b"
+					}
+				]
+			}
+		},
+		{
+			"id": "everybody_again",
+			"title": {
+				"en": "A little extra training never hurts",
+				"es": "Un poco más de formación nunca viene mal"
+			},
+			"explain": {
+				"en": "Your hours are limited. An hour for what somebody can do already is missing for somebody who cannot do it yet.",
+				"es": "Tus horas son limitadas. Una hora dedicada a lo que alguien ya sabe le falta a quien todavía no sabe."
+			},
+			"exposed_by": [
+				"s4"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "pick.tess.when",
+						"eq": "a"
+					},
+					{
+						"metric": "pick.tess.when",
+						"eq": "b"
+					}
+				]
+			}
+		},
+		{
+			"id": "signed_is_learned",
+			"title": {
+				"en": "Trained and signed: now it is up to them",
+				"es": "Formación hecha y firmada: ahora es cosa suya"
+			},
+			"explain": {
+				"en": "Check again after a while. If something is missing, teach that part again.",
+				"es": "Vuelve a mirar pasado un tiempo. Si falta algo, enseña otra vez esa parte."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "careful"
+					}
+				]
+			}
+		},
+		{
+			"id": "learning_types",
+			"title": {
+				"en": "Everybody has a learning type, and I must teach to it",
+				"es": "Cada persona tiene un tipo de aprendizaje y debo enseñar según él"
+			},
+			"explain": {
+				"en": "Preferences exist, but there is virtually no evidence that matching them helps. Show, tell and let everybody do it.",
+				"es": "Hay preferencias, pero casi ninguna prueba de que ajustarse a ellas ayude. Muestra, explica y deja que todo el mundo lo haga."
+			},
+			"exposed_by": [
+				"s5"
+			],
+			"detect": {
+				"any": [
+					{
+						"metric": "choice",
+						"eq": "style"
+					}
+				]
+			}
+		}
+	],
+	"instructor": {
+		"session_minutes": 90,
+		"plan": [
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Warm-up in pairs: teach each other to fold a paper boat or tie a knot, using words only. Then once more, showing and telling. What was different?",
+					"es": "Para empezar, en parejas: enseñaos a doblar un barco de papel o a hacer un nudo solo con palabras. Después otra vez, mostrando y explicando. ¿Qué ha cambiado?"
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 1 alone. Then each person breaks down the boat or the knot: at most five steps, with key points and reasons.",
+					"es": "Caso 1 por separado. Después cada persona descompone el barco o el nudo: como mucho cinco pasos, con puntos clave y motivos."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 2 in pairs. For each name, say aloud what you would ask this person to do.",
+					"es": "Caso 2 en parejas. Con cada nombre, decid en voz alta qué le pediríais que hiciera."
+				}
+			},
+			{
+				"minutes": 15,
+				"activity": {
+					"en": "Case 3 alone, then compare. Who has ever learned something in one long day, and what is left of it?",
+					"es": "Caso 3 por separado y luego comparad. ¿Quién ha aprendido algo en un solo día largo, y qué queda de ello?"
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "Case 4 in threes. Put two different plans side by side.",
+					"es": "Caso 4 en tríos. Poned dos planes distintos uno al lado del otro."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Case 5: say your answer to the plant manager aloud, in two sentences.",
+					"es": "Caso 5: decid en voz alta vuestra respuesta a la jefa de planta, en dos frases."
+				}
+			},
+			{
+				"minutes": 10,
+				"activity": {
+					"en": "New case alone.",
+					"es": "Caso nuevo por separado."
+				}
+			},
+			{
+				"minutes": 5,
+				"activity": {
+					"en": "Close: make the boat or the knot again, without help. What has stayed after an hour?",
+					"es": "Cierre: haced otra vez el barco o el nudo, sin ayuda. ¿Qué ha quedado después de una hora?"
+				}
+			}
+		],
+		"discussion": [
+			{
+				"en": "Think of a job that you know well. Which key point would you forget to mention, because you no longer notice it?",
+				"es": "Piensa en una tarea que conoces bien. ¿Qué punto clave olvidarías decir porque ya no lo notas?"
+			},
+			{
+				"en": "Your best worker does not like teaching, and somebody who is only good does. Who teaches the new people, and what would you need to help with?",
+				"es": "A quien mejor trabaja no le gusta enseñar, y a alguien que solo es bueno, sí. ¿Quién enseña a la gente nueva y en qué tendrías que ayudar?"
+			}
+		],
+		"course_topics": [
+			{
+				"en": "Training and development; operations supervision; occupational safety",
+				"es": "Formación y desarrollo; supervisión de operaciones; seguridad en el trabajo"
+			}
+		],
+		"reading": [
+			{
+				"cite": "War Manpower Commission, Training Within Industry Service, 'The Training Within Industry Report 1940-1945', September 1945 (chapter 3 and the chapter on Job Instruction read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Baddeley, A. D. and Longman, D. J. A., 'The Influence of Length and Frequency of Training Session on the Rate of Learning to Type', Ergonomics 21(8), 1978",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bjork, R. A., 'Assessing Our Own Competence: Heuristics and Illusions', in Attention and Performance XVII, 1999, on the site of the University of California, Los Angeles",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Cowan, N., University of Missouri, 'The magical number 4 in short-term memory', Behavioral and Brain Sciences 24, 2001 (abstract read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Pashler, H., McDaniel, M., Rohrer, D. and Bjork, R., 'Learning Styles: Concepts and Evidence', 2008, University of South Florida Digital Commons (abstract read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Masters, K., Sultan Qaboos University, 'Edgar Dale's Pyramid of Learning in medical education: A literature review', Medical Teacher 35, 2013",
+				"status": "confirmed"
+			},
+			{
+				"cite": "University of Twente, Learning & Teaching Portal, 'Learning by Doing: Science or Hype?', 23 October 2026",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Saint Louis University School of Medicine, 'Evidence-Based Methods for Clinical Skills Teaching', 1 July 2025",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Bianchi, N. and Giorcelli, M., 'The Dynamics and Spillovers of Management Interventions: Evidence from the Training Within Industry Program', Northwestern University, Institute for Policy Research, 2021 (abstract read)",
+				"status": "confirmed"
+			},
+			{
+				"cite": "Health and Safety Executive, 'New to the job: health and safety', updated 1 November 2024",
+				"status": "confirmed"
+			}
+		]
+	}
+}

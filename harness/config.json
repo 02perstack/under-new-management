@@ -132,6 +132,7 @@
     "equipment_audio_tests.gd",
     "equipment_dispatch_tests.gd",
     "escape_keys_tests.gd",
+    "evidence_and_training_modules_tests.gd",
     "executive_desk_tests.gd",
     "experiment_evidence_tests.gd",
     "extension_ui_tests.gd",
@@ -2202,6 +2203,10 @@
     },
     "risk_and_flow_modules_tests.gd": {
       "pattern": "PASS: risk and flow modules \\d+ checks: ACC-5879 ACC-5880 ACC-5881",
+      "count": 1
+    },
+    "evidence_and_training_modules_tests.gd": {
+      "pattern": "PASS: evidence and training modules \\d+ checks: ACC-5887 ACC-5888 ACC-5889",
       "count": 1
     }
   }
