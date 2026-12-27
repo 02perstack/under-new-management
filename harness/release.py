@@ -112,16 +112,17 @@ def uncovered_assets(names, notices):
             and (n.lower().endswith(FONTS) or not any(n.startswith(c + '/') for c in covered))]
 
 
-def pck_names(data):
-    """File list of a Godot 4.7 resource pack."""
+def pck_files(data):
+    """Path and MD5 of each file in a Godot 4.7 resource pack."""
     if data[:4] != b'GDPC' or struct.unpack_from('<I', data, 4)[0] != 4: raise ValueError('Unknown resource pack format')
     offset = struct.unpack_from('<Q', data, 32)[0]
-    count, offset, names = struct.unpack_from('<I', data, offset)[0], offset + 4, []
+    count, offset, found = struct.unpack_from('<I', data, offset)[0], offset + 4, {}
     for _ in range(count):
         length = struct.unpack_from('<I', data, offset)[0]
-        names.append(data[offset + 4:offset + 4 + length].rstrip(b'\0').decode().removeprefix('res://'))
+        name = data[offset + 4:offset + 4 + length].rstrip(b'\0').decode().removeprefix('res://')
+        found[name] = data[offset + 4 + length + 16:offset + 4 + length + 32].hex()
         offset += 4 + length + 36  # offset, size, md5, flags
-    return names
+    return found
 
 
 def check_private(archive, prefix=''):
@@ -136,7 +137,7 @@ def check_private(archive, prefix=''):
             if name.endswith(('.exe', '.wasm')): continue  # the engine, from the checksum-pinned templates
             data = z.read(member)
             if name.endswith('.pck'):
-                bad += [f'{name}: {n}' for n in pck_names(data) if PRIVATE.search(n) or n.startswith(NOT_IN_PACK)]
+                bad += [f'{name}: {n}' for n in pck_files(data) if PRIVATE.search(n) or n.startswith(NOT_IN_PACK)]
             if SECRETS.search(data): bad.append(name + ': credential')
             if not name.startswith('tests/') and HOME_PATH.search(data): bad.append(name + ': home folder path')
             if name.endswith('.json') and not name.startswith('fixtures/') and b'"current":' in data and b'"ghost":' in data:
