@@ -35,8 +35,9 @@ func completion_record() -> void:
 	L.select_locale("es")
 	page=Record.completion_record({"learner_id":"abc","display_name":"Sam <b>","attempts":[done,second,left,lesson]})
 	assert(page.html.contains('lang="es"') and page.html.contains("Sam &lt;b&gt;") and page.html.contains("El pedido urgente") and page.html.contains("Lin (Día de un puesto)"),page.html)
-	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised"]:
+	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised","3 of 4","Protect a premium promise"]:
 		assert(not page.html.contains(english),"#1004: no English on the printed record: "+english)
+	assert(page.html.contains("Protege una promesa") and page.html.contains("3 de 4") and page.html.contains("Casos distintos: 1."),page.html)
 	L.select_locale("en")
 
 ## #33: transfer is marked by a person, listed apart from practice, with hints and interruptions shown; never inferred.

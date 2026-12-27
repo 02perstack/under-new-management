@@ -234,7 +234,7 @@ static func completion_record(record: Dictionary) -> Dictionary:
 			"not recorded" if a.get("outcome_score")==null else "%d/100" % int(a.outcome_score),
 			"not assessed" if a.get("process_score")==null else "%d/100" % int(a.process_score)])
 	var heads: Array=["Case","Case version","Completed","Game result","Assessed score"]
-	var practised: Array=cases.keys().filter(func(case): return not concepts(case).is_empty()).map(func(case): return "%s: %s" % [case,"; ".join(concepts(case))])
+	var practised: Array=cases.keys().filter(func(case): return not concepts(case).is_empty()).map(func(case): return "%s: %s" % [L.dynamic(case),"; ".join(concepts(case).map(func(goal): return L.dynamic(goal)))])
 	var notice: String="This is a completion record. It is not proof of accreditation or competence."
 	var transfer: Array=transfer_lines(record)
 	var lines: Array=[title,notice,summary]
