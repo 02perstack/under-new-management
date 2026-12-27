@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 from harness import perf_release, release
+from harness.artifacts import pack_differences
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,11 +18,12 @@ def tracked():
 
 
 def pck(*names):
-    """A resource pack directory in the format 4 layout, with no file bodies."""
+    """A resource pack directory in the format 4 layout, with no file bodies. A pair gives a file's MD5 as well."""
     table = struct.pack('<I', len(names))
     for name in names:
+        name, md5 = name if isinstance(name, tuple) else (name, bytes(16))
         raw = name.encode()
-        table += struct.pack('<I', len(raw)) + raw + bytes(36)
+        table += struct.pack('<I', len(raw)) + raw + bytes(16) + md5 + bytes(4)
     return b'GDPC' + struct.pack('<5I2Q', 4, 4, 7, 2, 2, 40, 40) + table
 
 
@@ -54,6 +56,19 @@ class PackageContentTests(unittest.TestCase):
         self.assertIn('Art/Real/*.json', re.search(r'^include_filter="(.*)"', windows, re.M)[1])
         self.assertNotIn('Art/Real', re.search(r'^exclude_filter="(.*)"', windows, re.M)[1])
         self.assertIn('Art/Real/*', re.search(r'^exclude_filter="(.*)"', web, re.M)[1].split(', '))
+
+    def test_both_packs_hold_the_same_game_and_only_the_realistic_pictures_may_be_missing_in_the_browser(self):
+        same = [('game/main.gdc', b'a' * 16), ('.godot/imported/crew.webp-0a.ctex', b'b' * 16)]
+        pictures = ['Art/Real/pictures.json', 'Art/Real/m00_a.webp.import', '.godot/imported/m00_a.webp-0a1b.ctex']
+        self.assertEqual([], pack_differences(pck(*same, *pictures), pck(*same)))
+        self.assertEqual([], pack_differences(pck(*same, *pictures), pck(*same, *pictures)))
+        index = '.godot/uid_cache.bin'  # names the files of its pack
+        self.assertEqual([], pack_differences(pck(*same, *pictures, index), pck(*same, (index, b'e' * 16))))
+        self.assertEqual([index], pack_differences(pck(*same, index), pck(*same, (index, b'e' * 16))))
+        for name, web in (('changed', [('game/main.gdc', b'c' * 16), same[1]]), ('missing', same[:1]), ('extra', [*same, 'game/debug.gdc'])):
+            with self.subTest(name=name): self.assertEqual(1, len(pack_differences(pck(*same, *pictures), pck(*web))))
+        self.assertEqual(['Art/Real/pictures.json'], pack_differences(pck(*same, *pictures), pck(*same, ('Art/Real/pictures.json', b'd' * 16))))
+        self.assertEqual(pictures[1:2], pack_differences(pck(*same), pck(*same, pictures[1])))  # Windows must have them all
 
     def check(self, members):
         with tempfile.TemporaryDirectory() as temp:
