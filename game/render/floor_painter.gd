@@ -20,6 +20,8 @@ const FLOOR_TEAL = UiTheme.FLOOR_TEAL
 static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex): return Color(hex))
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
+const RealArt = preload("res://game/render/real_art.gd")
+const OWNER_LOOK={"hair_style":1,"headwear":"hard_hat","glasses":false,"ppe":[]}
 const MachineArt = preload("res://game/render/machine_art.gd")
 const MotionArt = preload("res://game/render/motion_art.gd")
 const SectorArt = preload("res://game/render/sector_art.gd")
@@ -253,19 +255,21 @@ func block(p: Vector2, height: float, color: Color, scale_value: float = 1.0) ->
 func draw_backdrop(canvas: CanvasItem) -> void:
 	var solid: bool=main.floor_3d.on  # the 3D models stand behind this layer, so only its marks are drawn
 	if main.floor_3d.eyes: return
+	var real: bool=RealArt.on and not solid
 	if not solid: canvas.draw_rect(Rect2(Vector2.ZERO,main.size),UiTheme.GROUND)
 	main.wall_view.set_site(main.model.site_width(),main.model.site_height())
 	main.floor_geometry.prepare(main.model.site_width(),main.model.site_height(),main.model.s.get("site",{}).get("mask",[]),main.wall_view.turn,int(main.model.s.get("factory_finish",0)))
-	if not solid: draw_yard(canvas)
+	if real: draw_real_ground(canvas)
+	elif not solid: draw_yard(canvas)
 	canvas.draw_set_transform(main.origin+main.pan,0.0,Vector2.ONE*main.zoom)
-	if not solid: canvas.draw_mesh(main.floor_geometry.mesh,null)
-	if not solid or main.build_mode or main.strong_grid: canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
+	if not solid and not real: canvas.draw_mesh(main.floor_geometry.mesh,null)
+	if not (solid or real) or main.build_mode or main.strong_grid: canvas.draw_multiline(main.floor_geometry.seams,Color("514c44") if main.build_mode or main.strong_grid else Color("a59e8e"))
 	canvas.draw_set_transform(Vector2.ZERO)
 	if not solid: FloorArt.draw_floors(canvas,main.model,main.zoom)
 	if LENS_WASH.has(main.floor_view):
 		canvas.draw_mesh(main.floor_geometry.mesh,null,Transform2D(0.0,Vector2.ONE*main.zoom,0.0,main.origin+main.pan),LENS_WASH[main.floor_view])
 	# Window light falls only on occupied floor tiles. Cache with the static floor.
-	if not solid and not main.build_mode and not main.strong_grid:
+	if not solid and not real and not main.build_mode and not main.strong_grid:
 		for x in range(main.model.site_width()):
 			for y in range(mini(5,main.model.site_height())):
 				if not main.model.floor_has(Vector2i(x,y)): continue
@@ -297,7 +301,7 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 	var wall_focus=main.floor_camera.wall_focus_cell()
 	if not solid: main.wall_view.draw(canvas,main.floor_camera.iso,main.zoom,walls,false,wall_focus)
 	# Storage stands against the back walls, so it draws after them and the walls never cut it off.
-	if not solid: SectorArt.draw_dressing(canvas,main.model,main.zoom)
+	if not solid and not real: SectorArt.draw_dressing(canvas,main.model,main.zoom)
 	for structure in main.model.s.get("site",{}).get("structure",[]):
 		var point: Vector2=main.floor_camera.iso(Vector2(main.model.cell_vec(structure.tile)))
 		match structure.kind:
@@ -327,6 +331,33 @@ func draw_backdrop(canvas: CanvasItem) -> void:
 		var p=main.floor_camera.iso(Vector2(-0.6,y))
 		Batched.line(canvas,p+Vector2(-9,0),p+Vector2(0,5),FLOOR_GOLD.darkened(0.3),3,true)
 
+
+## The realistic floor's ground: asphalt all round and concrete inside, both lying still under the camera.
+func draw_real_ground(canvas: CanvasItem) -> void:
+	canvas.texture_repeat=CanvasItem.TEXTURE_REPEAT_ENABLED
+	var view: Vector2=main.wall_view.view_size()
+	var origin: Vector2=main.origin+main.pan
+	RealArt.ground(canvas,"ground_asphalt",Vector2(-40,-40),view+Vector2(40,40),origin,main.zoom)
+	if main.floor_geometry.mask.is_empty():
+		RealArt.ground(canvas,"ground_concrete",Vector2(-0.5,-0.5),view-Vector2(0.5,0.5),origin,main.zoom)
+		RealArt.ground(canvas,"ground_wear",Vector2(-0.5,-0.5),view-Vector2(0.5,0.5),origin,main.zoom,RealArt.WEAR)
+	else:
+		for y in main.model.site_height():
+			for x in main.model.site_width():
+				if not main.model.floor_has(Vector2i(x,y)): continue
+				var at: Vector2=main.floor_geometry.view_cell(x,y)
+				RealArt.ground(canvas,"ground_concrete",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom)
+				RealArt.ground(canvas,"ground_wear",at-Vector2(0.5,0.5),at+Vector2(0.5,0.5),origin,main.zoom,RealArt.WEAR)
+
+## What the shift does to the floor: worn walking lines, scraps round the machines and the sun as it moves.
+func draw_real_marks(walls: Array) -> void:
+	RealArt.path(main,main.model,main.floor_camera.iso,main.zoom)
+	var clock: Dictionary=main.model.calendar_snapshot()
+	for wall in walls:
+		if wall.kind!="room" and not main.wall_view.faces_camera(wall): RealArt.sunlight(main,main.floor_camera.iso(wall.a),main.floor_camera.iso(wall.b),wall.a.distance_to(wall.b),float(clock.hour)+float(clock.minute)/60.0,main.zoom)
+	for st in main.model.s.stations:
+		var span: Vector2=Vector2(main.model.footprint_size(st))
+		RealArt.litter(main,st,main.model,main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])+(span-Vector2.ONE)*0.5),Vector2(31,15.5)*(0.5+0.35*(span.x+span.y)*0.5+0.15),main.zoom)
 
 ## #73: the yard around the building, with a road beyond the dispatch end.
 func draw_yard(canvas: CanvasItem) -> void:
@@ -428,6 +459,9 @@ func _draw() -> void:
 	icon_rects.assign(main.inventory_surface.pictogram_marks().map(main.inventory_surface.pictogram_rect))
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
+	if RealArt.on:
+		RealArt.next_frame()
+		draw_real_marks(walls)
 	draw_receiving_and_docks(walls,wall_focus)
 	draw_links_and_batches()
 	draw_floor_objects()
@@ -520,8 +554,8 @@ func draw_receiving_and_docks(walls: Array, wall_focus) -> void:
 	plate_requests.clear()
 	var receiving=main.floor_camera.iso(Vector2(main.model.receiving_cell()))
 	var clear: float=0.0 if main.floor_3d.on else 1.0
-	diamond(receiving,Color(Color("737853"),clear),FLOOR_GOLD)
-	draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
+	diamond(receiving,Color(Color("737853"),0.0 if RealArt.on else clear),FLOOR_GOLD)
+	if not RealArt.stock(main,receiving,main.zoom,main.model.s.get("supply",{}).get("stock",[]).reduce(func(sum,n): return sum+int(n),0)): draw_workshop_sprite(main.workshop_art.pallet,receiving,122.0)
 	var dock_size: int=maxi(11+floor_text_extra(),main.hud.figure_body)
 	var receiving_text: String=L.t("Receiving").to_upper()
 	var dock_width=main.font.get_string_size(receiving_text,HORIZONTAL_ALIGNMENT_LEFT,-1,dock_size).x
@@ -591,9 +625,10 @@ func draw_links_and_batches() -> void:
 		Batched.circle(main,end,3*main.zoom,stripe)
 	if main.keyboard_floor:
 		diamond(main.floor_camera.iso(Vector2(main.hover)),Color(1,1,1,0.16),Color.WHITE)
-	if main.ghost!=null:
+	if main.ghost!=null and (show_ghost or not RealArt.on):
 		for st in main.ghost.s.stations:
 			diamond(main.floor_camera.iso(Vector2(st.cell[0],st.cell[1])),Color(0.4,0.85,0.8,0.04),Color(0.4,0.85,0.8,0.55))
+	var on_tile: Dictionary={}
 	for j in main.model.floor_jobs():
 		if j.status in ["Waiting","Blocked output","Ready to dispatch"] or (j.status=="Assigned" and main.model.s.workers.any(func(worker): return worker.job==j.id and worker.task=="To pickup")):
 			var p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+Vector2((j.id%3-1)*8,-j.id%2*5)
@@ -604,6 +639,10 @@ func draw_links_and_batches() -> void:
 			if j.has("outbound_cart_progress") and not j.get("outbound_cart_empty",false):
 				draw_outbound_cart(p)
 				p.y-=5*main.zoom
+			if RealArt.on: # batches on one tile stand side by side, then on top of each other
+				var place: int=int(on_tile.get(j.cell,0))
+				on_tile[j.cell]=place+1
+				if not main.handoffs.has(int(j.id)): p=main.floor_camera.iso(Vector2(j.cell[0],j.cell[1]))+(RealArt.SPOTS[place%4]-Vector2(0,9*(place/4)))*main.zoom
 			draw_batch(p,54.0,j)
 		elif internal_dispatch(j):
 			var p=dispatch_batch_position(j)
@@ -642,13 +681,13 @@ func draw_floor_objects() -> void:
 			var st=main.model.s.stations[obj.index]
 			var p=main.floor_camera.iso(Vector2(st.cell[0],st.cell[1]))
 			var c=COLORS[st.kind]
-			var solid: bool=main.floor_3d.on
+			var solid: bool=main.floor_3d.on or RealArt.on
 			if not solid: diamond(p+Vector2(5,4)*main.zoom,Color(0.18,0.14,0.1,0.24))
 			for tile in main.model.station_cells(st):
 				if solid and obj.index==main.selected_station: diamond(main.floor_camera.iso(Vector2(tile)),Color(FLOOR_GOLD,0.18),FLOOR_GOLD)
 				if not solid: diamond(main.floor_camera.iso(Vector2(tile)),Color("466151") if obj.index==main.selected_station else Color("96998d"),FLOOR_GOLD if obj.index==main.selected_station else Color("797f74"))
-				if not st.has("shape"): machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
-			diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
+				if not st.has("shape") and not solid: machine_mount(main.floor_camera.iso(Vector2(tile)),int(st.kind))
+			if not RealArt.on or main.build_mode or obj.index==main.selected_station: diamond(main.floor_camera.iso(Vector2(main.model.service_cell(obj.index))),Color(0.4,0.8,0.7,0.08),Color("6c8c84"))
 			if not solid: SectorArt.draw_mat(main,main.model,st,main.zoom)
 			if st.has("shape"):
 				# HC-11: the catalogue sprite fills the whole box, so a shaped machine is built from its own tiles.
@@ -666,7 +705,8 @@ func draw_floor_objects() -> void:
 					Batched.line(main,start+Vector2.DOWN*main.zoom,end+Vector2.DOWN*main.zoom,Color("f5ddac"),0.75*main.zoom,true)
 			var activity: String=main.model.station_activity(obj.index)
 			var state: String=machine_state(obj.index)
-			draw_station_status(p+Vector2(20,-21)*main.zoom,activity,state)
+			# Realistic floor: the moving machine, its lamp and its bar say "working"; every other state keeps its sign.
+			if not RealArt.on or state!="working": draw_station_status(p+Vector2(20,-21)*main.zoom,activity,state)
 			draw_stack_light(p+Vector2(-27,-22)*main.zoom,signal_state(activity,state))
 			var level: int=main.model.station_level(st)
 			for tier in range(1,level):
@@ -677,9 +717,10 @@ func draw_floor_objects() -> void:
 				var w=main.model.s.workers[st.busy]
 				var total: int=w.get("processing_total",main.model.processing_time(main.model.s.jobs[w.job]))
 				var amount=clampf(1.0-float(w.remaining)/maxi(1,total),0.0,1.0)
-				bar_rects.append(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46,4)*main.zoom))
+				var bar: Vector2=Vector2(30,2) if RealArt.on else Vector2(46,4)
+				bar_rects.append(Rect2(p+Vector2(-bar.x*0.5,19)*main.zoom,bar*main.zoom))
 				main.draw_rect(bar_rects.back(),PROGRESS_TRACK)
-				main.draw_rect(Rect2(p+Vector2(-23,19)*main.zoom,Vector2(46*amount,4)*main.zoom),c)
+				main.draw_rect(Rect2(bar_rects.back().position,Vector2(bar.x*amount,bar.y)*main.zoom),c)
 				if not solid and state=="working" and activity=="Working":
 					var ms: int=Time.get_ticks_msec()
 					MotionArt.draw(main,p,main.zoom,st.kind,activity,amount,float(ms)/1000.0,main.running and not main.reduced_motion,ms/120)
@@ -692,27 +733,49 @@ func draw_floor_objects() -> void:
 		else:
 			var w=main.model.s.workers[obj.index]
 			var p=main.floor_camera.worker_screen_position(w)
-			if not main.floor_3d.on: Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
+			if not main.floor_3d.on and not RealArt.on: Batched.circle(main,p+Vector2(0,3),8*main.zoom,Color(0,0,0,0.25))
 			var taking_steps: bool=main.running and not main.reduced_motion and (not w.path.is_empty() or Model.IdleDuties.walking(w)) and not w.has("aisle_wait_tile") and main.model.within_worker_calendar(w)
 			var step: int=floori(Time.get_ticks_msec()/190.0)+obj.index if taking_steps else 0
 			if w.task in ["Training","Mentoring"] and not taking_steps:
 				step=floori(Time.get_ticks_msec()/340.0)
-			if not main.floor_3d.on: CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
+			if not main.floor_3d.on and not draw_real_worker(w,obj.index,p,taking_steps): CrewLook.draw_worker(main,p,main.zoom,w,main.workshop_art.crew_texture(obj.index,w.task,taking_steps,step),true,
 				CrewLook.motion_for(str(w.task),taking_steps,step,w.path.size(),main.running and not main.reduced_motion and (w.task not in ["Training","Mentoring"] or Practice.present(main.model,w))))
 			# #73: a carried batch shows the same product label as one standing on the floor.
 			if w.task=="Carrying" and int(w.job)>=0:
 				var look: Dictionary=product_look(main.model.s.jobs[w.job])
-				if not look.is_empty(): draw_marker_shape(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look.shape,look.colour)
-			for skill in w.skills.size():
+				if not look.is_empty(): draw_product_mark(p+Vector2(0,-15)*main.zoom,4.0*main.zoom,look)
+			for skill in w.skills.size() if not RealArt.on or obj.index==main.selected_worker else 0:
 				main.draw_rect(Rect2(p+Vector2(-10+skill*7,6)*main.zoom,Vector2(5,3)*main.zoom),COLORS[int(w.skills[skill])])
 			draw_crew_markers(main.font,p,obj.index)
+
+## What the picture shows a worker doing: their task, or their duty between two tasks, or how tired they are.
+func real_task(w: Dictionary) -> String:
+	if Model.IdleDuties.working(w): return "Cleaning" if Model.IdleDuties.label(w)!="Calibrating" else "Processing"
+	if w.task=="Available" and int(w.get("wellbeing",{}).get("fatigue",0))>=Wellbeing.TIRED: return "Tired"
+	return str(w.task)
+
+## The realistic picture of a worker, turned the way they walk or towards the station they work at.
+func draw_real_worker(w: Dictionary, index: int, p: Vector2, moving: bool) -> bool:
+	if not RealArt.on: return false
+	var heading:=Vector2.ZERO
+	if not w.path.is_empty(): heading=main.floor_camera.iso(Vector2(w.path[0][0],w.path[0][1]) if w.path[0] is Array else Vector2(w.path[0]))-p
+	elif int(w.get("station",-1))>=0 and int(w.station)<main.model.s.stations.size():
+		var cell: Array=main.model.s.stations[int(w.station)].cell
+		heading=main.floor_camera.iso(Vector2(cell[0],cell[1]))-p
+	var look: Dictionary=CrewLook.appearance(w)
+	var still: bool=main.reduced_motion or not main.running
+	return RealArt.person(main,p,main.zoom,CrewLook.look_key(w),look,RealArt.frame_name(real_task(w),moving,heading,0 if still else Time.get_ticks_msec()+index*170),
+		heading.x<0.0,{"skin":Color(CrewLook.SKIN[int(look.skin)]),"hair":Color(CrewLook.HAIR[int(look.hair_colour)])})
 
 ## The owner, overhead walls, daylight, selection, tracked order, badges, overlays and placement preview.
 func draw_overlays(walls: Array, wall_focus) -> void:
 	var op=main.floor_camera.iso(main.owner_pos)
-	if not main.floor_3d.on: Batched.circle(main,op,8*main.zoom,Color("17272d"))
-	if main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
-	if names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
+	if RealArt.person(main,op,main.zoom,"logistics",OWNER_LOOK,"front_stand0",false,{"skin":Color(CrewLook.SKIN[2]),"hair":Color(CrewLook.HAIR[0])}): pass
+	elif not main.floor_3d.on: Batched.circle(main,op,8*main.zoom,Color("17272d"))
+	if not RealArt.on and main.workshop_art.workers.size()>4: draw_workshop_sprite(main.workshop_art.workers[4],op,91.0)
+	if RealArt.on:
+		if names_shown(): floor_tag(op+Vector2(-13,10)*main.zoom,L.t("YOU"))
+	elif names_shown(): main.draw_string(main.font,op+Vector2(-13,20)*main.zoom,L.t("YOU"),HORIZONTAL_ALIGNMENT_LEFT,-1,11+floor_text_extra(),Color("234e45"))
 	FloorArt.draw_overhead(main,main.model,main.zoom)
 	if not main.floor_3d.on: SectorArt.draw_crane(main,main.model,main.zoom)
 	if not main.floor_3d.on: main.wall_view.draw(main,main.floor_camera.iso,main.zoom,walls,true,wall_focus)
@@ -897,6 +960,16 @@ static func material_state(model, job: Dictionary) -> String:
 	return "busy" if job.status in ["Assigned","Automated transfer","In transit"] else "waiting"
 
 
+## The product label of a batch. On the realistic floor it is printed on a paper job ticket.
+func draw_product_mark(centre: Vector2, radius: float, look: Dictionary) -> void:
+	if RealArt.on:
+		var paper:=Rect2(centre-Vector2(0.8,1.0)*radius,Vector2(1.6,2.0)*radius)
+		main.draw_rect(paper,Color("f3f0e6"))
+		Batched.rect(main,paper,Color(MARKER_OUTLINE,0.6),false,maxf(0.5,0.4*main.zoom))
+		radius*=0.5
+	draw_marker_shape(centre,radius,look.shape,look.colour)
+
+
 func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 	if main.tracked_order>=0 and int(job.get("id",-1))==main.tracked_order:
 		var radius=size*0.41*main.zoom
@@ -904,9 +977,10 @@ func draw_batch(point: Vector2, size: float, job: Dictionary) -> void:
 		Batched.arc(main,point,radius,0,TAU,24,FLOOR_GOLD,2.5*main.zoom,true)
 	var look: Dictionary=product_look(job)
 	var texture: Texture2D=main.workshop_art.crate
-	if texture!=null and not main.floor_3d.on:
+	if RealArt.on and RealArt.batch(main,point,main.zoom,job,size/54.0*0.8): pass
+	elif texture!=null and not main.floor_3d.on:
 		main.draw_texture_rect(texture,Rect2(point-Vector2(0.5,0.672)*size*main.zoom,Vector2.ONE*size*main.zoom),false,look.get("tint",Color.WHITE))
-	if not look.is_empty(): draw_marker_shape(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look.shape,look.colour)
+	if not look.is_empty(): draw_product_mark(point+Vector2(0,-size*0.2)*main.zoom,size*0.09*main.zoom,look)
 	match material_state(main.model,job):
 		"held":
 			var at: Vector2=point+Vector2(size*0.22,-size*0.42)*main.zoom
@@ -929,6 +1003,9 @@ static func signal_state(activity: String, state: String) -> String:
 
 func draw_stack_light(point: Vector2, state: String) -> void:
 	var zoom: float=main.zoom
+	if RealArt.on:
+		RealArt.stack_light(main,point+Vector2(0,10)*zoom,zoom,STACK_LAMPS[state],LAMP_COLOURS)
+		return
 	Batched.line(main,point,point+Vector2(0,10)*zoom,LABEL_INK,2.0*zoom,true)
 	for lamp in 3:
 		var rect=Rect2(point+Vector2(-3,-5.0*(lamp+1))*zoom,Vector2(6,4.4)*zoom)
@@ -1103,8 +1180,8 @@ func machine_state(index: int) -> String:
 
 
 func draw_station_status(point: Vector2, activity: String, state: String="") -> void:
-	var radius: float=5.0*main.zoom
-	Batched.circle(main,point,radius+2.0*main.zoom,LABEL_INK)
+	var radius: float=(3.4 if RealArt.on else 5.0)*main.zoom
+	Batched.circle(main,point,radius+(1.2 if RealArt.on else 2.0)*main.zoom,LABEL_INK)
 	var diagonal=Vector2.ONE*radius*0.65
 	if state=="failed":
 		Batched.circle(main,point,radius+0.6*main.zoom,NOTICE_RED)

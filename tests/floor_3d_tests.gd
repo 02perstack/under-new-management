@@ -5,6 +5,9 @@ extends "res://tests/test_case.gd"
 const Scene=preload("res://game/render/workshop_3d_scene.gd")
 const SafetyWalk=preload("res://game/sim/safety_walk.gd")
 const L=preload("res://game/ui/localization.gd")
+const SitePlan=preload("res://game/planner/site_plan.gd")
+const SaveThumbnail=preload("res://game/ui/save_thumbnail.gd")
+const RealArt=preload("res://game/render/real_art.gd")
 
 var game
 var floor_3d
@@ -37,6 +40,7 @@ func run() -> void:
 	await finishes()
 	await sharp()
 	await same_play()
+	one_floor_at_a_time()
 	await first_person()
 	await training()
 	await other_floor()
@@ -115,6 +119,26 @@ func same_play() -> void:
 		results.append(hash(var_to_str(game.model.s)))
 	check(results[0]==results[1],"a shift played in 3D ends the same as on the flat floor")
 	check(floor_3d.scene.figures.has("owner"),"you stand on the floor")
+
+## The view menu switches the 3D floor on over whichever flat floor was chosen, and gives that one back afterwards.
+func one_floor_at_a_time() -> void:
+	game.floor_camera.set_floor_look(2)
+	check(RealArt.on and not floor_3d.on,"the realistic floor is shown")
+	game.zoom_camera(3.0)
+	game.hud.lens_menu.id_pressed.emit(103)
+	floor_3d.load_some(INF)
+	check(floor_3d.on and not RealArt.on,"the 3D floor takes its place and nothing realistic is drawn over it")
+	check(game.zoom<=game.floor_camera.MAX_ZOOM,"the camera comes back to where the 3D floor may be seen from")
+	game.hud.lens_menu.id_pressed.emit(103)
+	check(RealArt.on and not floor_3d.on and game.floor_camera.floor_look()==2,"without the 3D floor the realistic one is back")
+	for other in [SitePlan,SaveThumbnail]:
+		var canvas: Control=other.new()
+		check(RealArt.covers(game) and RealArt.covers(game.floor_backdrop) and not RealArt.covers(canvas),"only the live floor is realistic, not "+other.resource_path)
+		canvas.free()
+	game.floor_camera.set_floor_look(1)
+	check(not RealArt.on,"and the drawn one can be chosen")
+	floor_3d.set_on(true)
+	floor_3d.load_some(INF)
 
 func face(cell: Vector2) -> void:
 	floor_3d.heading=Scene.facing(cell-floor_3d.at)+PI
