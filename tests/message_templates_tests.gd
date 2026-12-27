@@ -10,7 +10,7 @@ const Packs=preload("res://game/ui/translation_pack.gd")
 const Interface=preload("res://game/ui/interface_strings.gd")
 
 ## Spanish-only regex patterns still left (#999). Converting one lowers this; a new one fails the suite.
-const PATTERNS_LEFT=148
+const PATTERNS_LEFT=147
 
 func sample(template: String) -> Array:
 	return EventText.kinds(template).map(func(kind): return 7 if kind=="d" else "Ana")
@@ -30,6 +30,11 @@ func run() -> void:
 		check(not (Es.EVENTS.has(template) and other_keys.has(template)) and template not in EventText.TEMPLATES,"declared once: "+template)
 		var line: String=template % sample(template)
 		check(L.dynamic(line)==L.f(template,sample(template)),"a logged line translates through its template: "+line+" -> "+L.dynamic(line))
+	# #1004: a shorter template used to take these lines apart and leave half of each in English.
+	for whole in [["Ana Ruiz and Jo are assigned to 30m of Welding practice. Sign-off follows.","Ana Ruiz y Jo dedicarán 30 min a practicar Soldadura. Después se requiere aprobación."],
+		["This huddle is already recorded.","Esta reunión ya está registrada."],
+		["No operator qualified for Turning is available for Shaft.","No hay ningún operario cualificado para Turning disponible para Shaft."]]:
+		check(L.dynamic(whole[0])==whole[1],"#1004: the whole line is in Spanish: "+L.dynamic(whole[0]))
 	check(Es.PATTERNS.size()<=PATTERNS_LEFT,"#999: no new Spanish-only pattern (%d left)" % Es.PATTERNS.size())
 	check(EventText.MESSAGES.size()>=350,"#83: the converted messages are declared (%d)" % EventText.MESSAGES.size())
 

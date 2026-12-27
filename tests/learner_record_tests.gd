@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
 
 const Record=preload("res://game/sim/learner_record.gd")
+const L=preload("res://game/ui/localization.gd")
 const Model=preload("res://game/sim/simulation.gd")
 const Dialogs=preload("res://game/ui/report_dialogs.gd")
 const Exchange=preload("res://game/ui/document_exchange.gd")
@@ -26,6 +27,17 @@ func completion_record() -> void:
 	assert(not Record.concepts("The Rush Order").is_empty() and page.text.contains(Record.concepts("The Rush Order")[0]))
 	assert(Record.concepts("No such case").is_empty())
 	assert(page.html.contains("Sam &lt;b&gt;") and not page.html.contains("Sam <b>") and page.html.contains("80/100"))
+	var lesson: Dictionary=done.duplicate()
+	lesson.attempt_id="p4"
+	lesson.scenario="lin"
+	lesson.lesson={"kind":"role_day","id":"lin","title":"Lin","result":"3 of 4"}
+	L.install()
+	L.select_locale("es")
+	page=Record.completion_record({"learner_id":"abc","display_name":"Sam <b>","attempts":[done,second,left,lesson]})
+	assert(page.html.contains('lang="es"') and page.html.contains("Sam &lt;b&gt;") and page.html.contains("El pedido urgente") and page.html.contains("Lin (Día de un puesto)"),page.html)
+	for english in ["Completion record","Case version","Game result","Assessed score","completed attempts","Lessons finished","Role day","not assessed","Concepts practised"]:
+		assert(not page.html.contains(english),"#1004: no English on the printed record: "+english)
+	L.select_locale("en")
 
 ## #33: transfer is marked by a person, listed apart from practice, with hints and interruptions shown; never inferred.
 func transfer_evidence() -> void:

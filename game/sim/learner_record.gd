@@ -217,8 +217,8 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	var lessons: Array=hazards.keys().map(func(name): return "%s: first answer %s, %d answers in all" % [name,"not defensible" if not hazards[name][0].hazard.defensible else "defensible" if hazards[name][0].hazard.get("cost_named",true) else "defensible, its cost not named",hazards[name].size()])
 	var finished:={} # one line per lesson: its latest result
 	for a in record.attempts.filter(func(a): return a.has("lesson")): finished.get_or_add(a.scenario,[]).append(a)
-	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [tries[-1].lesson.title,LESSON_KINDS[tries[-1].lesson.kind],tries[-1].lesson.result,str(tries[-1].get("finished","")).left(10),
-		"" if tries.size()==1 else ", finished %d times" % tries.size()])
+	var other: Array=finished.values().map(func(tries): return "%s (%s): %s, %s%s" % [L.dynamic(tries[-1].lesson.title),L.t(LESSON_KINDS[tries[-1].lesson.kind]),L.dynamic(tries[-1].lesson.result),str(tries[-1].get("finished","")).left(10),
+		"" if tries.size()==1 else L.f(", finished %d times",[tries.size()])])
 	# One line per case, its latest run last; every run an assessor scored keeps a line of its own.
 	var groups:={}
 	for a in done:
@@ -244,14 +244,14 @@ static func completion_record(record: Dictionary) -> Dictionary:
 	if not practised.is_empty(): lines.append_array(["Concepts practised"]+practised)
 	if not lessons.is_empty(): lines.append_array(["Hazard lessons answered"]+lessons)
 	lines.append_array(transfer)
-	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [Report.escape(notice),Report.escape(summary)]]
-	if hidden>0: body.append("<p>%d earlier attempts are not listed.</p>" % hidden)
-	body.append(table(heads,rows))
-	if not other.is_empty(): body.append("<h2>Lessons finished</h2><ul>"+"".join(other.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
-	if not practised.is_empty(): body.append("<h2>Concepts practised</h2><ul>"+"".join(practised.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
-	if not lessons.is_empty(): body.append("<h2>Hazard lessons answered</h2><ul>"+"".join(lessons.map(func(line): return "<li>"+Report.escape(line)+"</li>"))+"</ul>")
+	var body: Array=["<p><strong>%s</strong></p><p>%s</p>" % [said(notice),said(summary)]]
+	if hidden>0: body.append("<p>%s</p>" % said("%d earlier attempts are not listed." % hidden))
+	body.append(table(heads,rows.map(func(row): return row.map(func(cell): return L.dynamic(cell)))))
+	if not other.is_empty(): body.append("<h2>%s</h2><ul>" % said("Lessons finished")+"".join(other.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
+	if not practised.is_empty(): body.append("<h2>%s</h2><ul>" % said("Concepts practised")+"".join(practised.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
+	if not lessons.is_empty(): body.append("<h2>%s</h2><ul>" % said("Hazard lessons answered")+"".join(lessons.map(func(line): return "<li>"+said(line)+"</li>"))+"</ul>")
 	body.append("<h2>%s</h2>" % Report.escape(transfer[0])+"".join(transfer.slice(1).map(func(line): return "<p>"+Report.escape(line)+"</p>")))
-	return {"text":"\n".join(lines),"html":printable(title,body)}
+	return {"text":"\n".join(lines),"html":printable(L.dynamic(title),body)}
 
 ## #33: transfer evidence apart from practice. Every attempt a person marked as transfer is listed, an interrupted one
 ## too, with the hints the game recorded; nothing is inferred from completed practice.
@@ -274,13 +274,17 @@ static func certificate(record: Dictionary, level: String, mean: float, rule: Di
 	var lines: Array=["%s passed the %s level with a mean assessed score of %d/100 (pass mark %d)." % [who,level,roundi(mean),int(rule.min_score)],
 		"Cases: %s." % ", ".join(rule.mandatory_cases),
 		"The pass mark is a proposal awaiting course-owner agreement. This is not an accreditation or proof of competence."]
-	return {"text":"\n".join([title]+lines),"html":printable(title,lines.map(func(line): return "<p>"+Report.escape(line)+"</p>"))}
+	return {"text":"\n".join([title]+lines),"html":printable(L.dynamic(title),lines.map(func(line): return "<p>"+said(line)+"</p>"))}
+
+## A line of a printed page, in the language of the game.
+static func said(line: String) -> String:
+	return Report.escape(L.dynamic(line))
 
 static func table(heads: Array, rows: Array) -> String:
-	var out: String="<table><thead><tr>"+"".join(heads.map(func(h): return '<th scope="col">'+Report.escape(h)+"</th>"))+"</tr></thead><tbody>"
+	var out: String="<table><thead><tr>"+"".join(heads.map(func(h): return '<th scope="col">'+Report.escape(L.t(h))+"</th>"))+"</tr></thead><tbody>"
 	for row in rows: out+="<tr>"+"".join(row.map(func(c): return "<td>"+Report.escape(c)+"</td>"))+"</tr>"
 	return out+"</tbody></table>"
 
 ## One A4 page for a browser to print. `body` is already escaped HTML.
-static func printable(title: String, body: Array, lang: String="en") -> String:
-	return '<!doctype html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>@page{size:A4;margin:12mm}body{font:11px/1.35 system-ui,sans-serif;color:#193836;max-width:180mm;margin:auto;font-variant-numeric:tabular-nums}h1{font-size:17px;border-bottom:3px solid #d98b39}h2{font-size:13px;margin:8px 0 4px;break-after:avoid}table{border-collapse:collapse;width:100%%}th,td{border:1px solid #9eb4ad;padding:2px 5px;text-align:left;overflow-wrap:break-word}th{background:#dcebe4}tr:nth-child(even){background:#f5f7ef}tr,svg{break-inside:avoid}svg{width:100%%;height:auto}@media screen{body{font-size:15px;padding:3vw}th,td{padding:6px}h1{font-size:24px}h2{font-size:19px}}</style><main><h1>%s</h1>%s</main></html>' % [lang,Report.escape(title),Report.escape(title),"\n".join(body)]
+static func printable(title: String, body: Array) -> String:
+	return '<!doctype html><html lang="%s"><meta charset="utf-8"><title>%s</title><style>@page{size:A4;margin:12mm}body{font:11px/1.35 system-ui,sans-serif;color:#193836;max-width:180mm;margin:auto;font-variant-numeric:tabular-nums}h1{font-size:17px;border-bottom:3px solid #d98b39}h2{font-size:13px;margin:8px 0 4px;break-after:avoid}table{border-collapse:collapse;width:100%%}th,td{border:1px solid #9eb4ad;padding:2px 5px;text-align:left;overflow-wrap:break-word}th{background:#dcebe4}tr:nth-child(even){background:#f5f7ef}tr,svg{break-inside:avoid}svg{width:100%%;height:auto}@media screen{body{font-size:15px;padding:3vw}th,td{padding:6px}h1{font-size:24px}h2{font-size:19px}}</style><main><h1>%s</h1>%s</main></html>' % ["es" if L.spanish() else "en",Report.escape(title),Report.escape(title),"\n".join(body)]
