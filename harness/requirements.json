@@ -32275,5 +32275,59 @@
     ],
     "dependencies": [],
     "next_action": "A trainer for industry must check the lesson and compare the four trial averages with the printed 1978 article, and a native Spanish reader must check the Spanish."
+  },
+  {
+    "id": "ACC-5890",
+    "description": "SA15 lagging and leading safety indicators is a draft method module: how much of a fall in injuries can be luck, what nine figures really count and how each could be polished, which figures went before the injuries, red lines and what happens at red, and choosing a contractor by the danger instead of the rate.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/sa15-leading-lagging-indicators.json"
+    ],
+    "tests": [
+      "tests/signals_and_spares_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A safety professional, a statistician and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5891",
+    "description": "MA13 Weibull analysis is a draft method module: ages and median ranks from a log, shape and scale, parts that have not failed, early, random, wear-out and mixed failures, service ages within safety, cost and crew hours, and a proposal that rests on three failures.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma13-weibull-analysis.json"
+    ],
+    "tests": [
+      "tests/signals_and_spares_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A reliability engineer and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5892",
+    "description": "MA16 critical spares and min-max stock is a draft method module: what the first and the second spare save, spares sorted by how badly they are missed and by yearly value, a stock list with money to free, minimums and maximums run for a year, and an offer to hold a part elsewhere.",
+    "acceptance": "Every figure and every right plan is worked out again in the test from the lesson's own sheet; each named misconception is triggered by a wrong answer; the label stays not reviewed.",
+    "release": "v1",
+    "owner": "Training",
+    "status": "implemented",
+    "sources": [
+      "Training/modules/ma16-critical-spares-min-max.json"
+    ],
+    "tests": [
+      "tests/signals_and_spares_modules_tests.gd",
+      "tests/misconception_exposure_tests.gd",
+      "tests/lazy_plans_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "A maintenance planner and a native Spanish reader must check the lesson."
   }
 ]

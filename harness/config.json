@@ -409,6 +409,7 @@
     "shift_problems_tests.gd",
     "shift_rituals_tests.gd",
     "shift_summary_tests.gd",
+    "signals_and_spares_modules_tests.gd",
     "simple_mode_tests.gd",
     "site_editor_tests.gd",
     "site_market_tests.gd",
@@ -2207,6 +2208,10 @@
     },
     "evidence_and_training_modules_tests.gd": {
       "pattern": "PASS: evidence and training modules \\d+ checks: ACC-5887 ACC-5888 ACC-5889",
+      "count": 1
+    },
+    "signals_and_spares_modules_tests.gd": {
+      "pattern": "PASS: signals and spares modules \\d+ checks: ACC-5890 ACC-5891 ACC-5892",
       "count": 1
     }
   }
