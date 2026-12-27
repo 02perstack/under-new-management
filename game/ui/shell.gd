@@ -1540,7 +1540,7 @@ func open_display_settings() -> void:
 			game.floor_camera.enter_photo_mode())
 	var looks: Array=["3D","Drawn"]
 	if game.floor_camera.RealArt.available(): looks.append("Realistic")
-	elif game.RealDownload.offered(): looks.append("Realistic (about 86 MB to download)")
+	elif game.RealDownload.offered(): looks.append("Realistic (about 90 MB to download)")
 	add_choice("Floor pictures",looks,game.floor_camera.floor_look(),func(index: int):
 		if index==2 and not game.floor_camera.RealArt.available():
 			fetch_real_floor()
@@ -1587,9 +1587,8 @@ func fetch_real_floor() -> void:
 	var download=game.RealDownload.new()
 	download.name="RealDownload"
 	add_child(download)
-	message.text=L.t("Downloading the realistic pictures. You can go on playing.")
-	download.progress.connect(func(done: int, total: int):
-		if total>0 and visible and screen=="display": message.text=L.f("Downloading the realistic pictures: %s%%",str(100*done/total)))
+	download.progress.connect(func(done: int):
+		if visible and screen=="display": message.text=L.f("Downloading the realistic pictures: %s of about 90 MB. You can go on playing.",str(done/1000000)))
 	download.finished.connect(func(ok: bool):
 		if ok: game.floor_camera.set_floor_look(2)
 		var said:=L.t("The realistic pictures are ready, and the floor shows them now." if ok else "The realistic pictures could not be downloaded. Check the connection and choose them again.")

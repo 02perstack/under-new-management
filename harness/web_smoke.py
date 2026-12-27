@@ -33,6 +33,19 @@ USERFS_JS = """() => new Promise((done, fail) => {
     };
   };
 })"""
+SAVED_JS = """([name, bytes, text]) => new Promise(done => {
+  const open = indexedDB.open('/userfs');
+  open.onsuccess = () => {
+    let found = false;
+    open.result.transaction('FILE_DATA').objectStore('FILE_DATA').openCursor().onsuccess = e => {
+      const c = e.target.result;
+      if (!c) { open.result.close(); done(found); return; }
+      const data = c.value.contents;
+      if (data && c.key.includes(name) && data.length >= bytes) found = !text || new TextDecoder().decode(data).includes(text);
+      c.continue();
+    };
+  };
+})"""
 DENY_STORAGE_JS = "IDBFactory.prototype.open = function () { throw new DOMException('denied', 'SecurityError'); };"
 NO_WEBGL_JS = 'HTMLCanvasElement.prototype.getContext = () => null;'
 NO_WASM_JS = 'delete window.WebAssembly;'
@@ -249,6 +262,28 @@ def phone(player):
     return 'a phone is told what to expect before the download starts'
 
 
+def realistic_floor(player):
+    page, asked = player.page, []
+    page.on('request', lambda request: asked.append(request.url) if 'real-floor-' in request.url else None)
+    to_floor_pictures = ['Tab'] * 6 + ['Enter', 'Enter'] + ['Tab'] * 7  # Settings, Display and accessibility
+    def saved(setting, timeout=20000): page.wait_for_function(SAVED_JS, arg=['view_settings.cfg', 0, setting], timeout=timeout)
+    player.boot()
+    check(not asked, 'the realistic pictures were downloaded before anybody chose them')
+    player.keys('Enter', *to_floor_pictures, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter')  # Enter workshop; Realistic
+    saved('real_floor=true', 240000)  # set when all of it has arrived
+    page.wait_for_function(SAVED_JS, arg=['real-floor-', 80_000_000, ''], timeout=60000)
+    page.screenshot(path=player.out / 'realistic-chosen.png')
+    check(len(asked) == 1, f'one download was expected: {asked}')
+    player.boot(reload=True)
+    player.keys(*to_floor_pictures, 'Enter', 'ArrowUp', 'Enter')  # Drawn; without the pictures these keys would lead to 3D
+    saved('real_floor=false')
+    player.keys('Enter', 'ArrowDown', 'Enter')  # Realistic again
+    saved('real_floor=true')
+    page.screenshot(path=player.out / 'realistic-after-reload.png')
+    check(len(asked) == 1, f'the pictures were downloaded again after a reload: {asked}')
+    return 'the realistic pictures are downloaded once, when they are chosen, and are still there after a reload'
+
+
 def window_shapes(player, name):
     for width, height in SHAPES:
         player.page.set_viewport_size({'width': width, 'height': height})
@@ -285,6 +320,7 @@ PAGES = (  # name, check of one fresh page, browser options; each check returns 
     ('no-wasm-spanish', functools.partial(unsupported, NO_WASM_JS, 'no tiene WebAssembly'), {'locale': 'es-ES'}),
     ('storage-denied', storage_denied, {}),
     ('phone', phone, PHONE),
+    ('realistic-floor', realistic_floor, {}),
     ('preview', preview, {}),
 )
 

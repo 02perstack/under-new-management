@@ -4,7 +4,7 @@ extends Node
 ## The zip is named after the picture list in the game, so a newer game never uses older pictures.
 const RealArt=preload("res://game/render/real_art.gd")
 
-signal progress(done: int, total: int)
+signal progress(done: int)
 signal finished(ok: bool)
 
 static func file_name() -> String:
@@ -14,11 +14,11 @@ static func offered() -> bool:
 	return OS.has_feature("web") and not RealArt.available() and FileAccess.file_exists(RealArt.LIST)
 
 ## Adds a zip fetched earlier to the game's files; one of an older version or one that broke off is removed. True when the pictures are there.
-static func mount(folder: String="user://") -> bool:
+static func mount() -> bool:
 	if RealArt.available(): return true
-	for name in DirAccess.get_files_at(folder):
-		if name.begins_with("real-floor-") and name!=file_name(): DirAccess.remove_absolute(folder.path_join(name))
-	var path:=folder.path_join(file_name())
+	for name in DirAccess.get_files_at("user://"):
+		if name.begins_with("real-floor-") and name!=file_name(): DirAccess.remove_absolute("user://"+name)
+	var path:="user://"+file_name()
 	if not FileAccess.file_exists(path): return false
 	if ProjectSettings.load_resource_pack(path,false) and RealArt.available(): return true
 	DirAccess.remove_absolute(path)
@@ -26,19 +26,24 @@ static func mount(folder: String="user://") -> bool:
 
 var request: HTTPRequest
 
-func fetch(url: String="") -> void:
-	if url.is_empty(): url=str(JavaScriptBridge.eval("new URL('%s',document.baseURI).href" % file_name()))
+func fetch() -> void:
+	var url:=str(JavaScriptBridge.eval("new URL('%s',document.baseURI).href" % file_name()))
 	request=HTTPRequest.new()
-	request.download_file="user://"+file_name()
+	request.download_chunk_size=4<<20 # a browser reads one piece a frame, and the standard 64 KB would take 1,400 frames
 	add_child(request)
-	request.request_completed.connect(func(result: int, code: int, _headers, _body):
-		var ok:=result==HTTPRequest.RESULT_SUCCESS and code==200 and mount()
-		if not ok: DirAccess.remove_absolute(request.download_file)
+	# In memory first: a browser gives no total size, and then Godot 4.7 removes the file of a finished download_file.
+	request.request_completed.connect(func(result: int, code: int, _headers, body: PackedByteArray):
+		var ok:=result==HTTPRequest.RESULT_SUCCESS and code==200 and store(body) and mount()
+		if not ok: push_warning("Realistic pictures not loaded: result %d, HTTP %d, %d bytes" % [result,code,body.size()])
 		finished.emit(ok)
 		queue_free())
 	if request.request(url)!=OK:
 		finished.emit(false)
 		queue_free()
 
+func store(body: PackedByteArray) -> bool:
+	var file:=FileAccess.open("user://"+file_name(),FileAccess.WRITE)
+	return file!=null and file.store_buffer(body)
+
 func _process(_delta: float) -> void:
-	if request!=null: progress.emit(request.get_downloaded_bytes(),request.get_body_size())
+	if request!=null: progress.emit(request.get_downloaded_bytes())
