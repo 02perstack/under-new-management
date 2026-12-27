@@ -31127,6 +31127,22 @@
     "next_action": "A native speaker checks the Spanish."
   },
   {
+    "id": "ACC-5719",
+    "description": "The realistic floor draws machines, people and batches from pictures that follow the work, the wear and the upkeep (G-001, T-118)",
+    "acceptance": "real_floor_tests.gd: a machine goes through its steps with its batch, a batch never looks less finished, and people show what they are doing.",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "status": "implemented",
+    "sources": [
+      "game/render/real_art.gd"
+    ],
+    "tests": [
+      "tests/real_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The owner looks at the floor and decides whether it becomes the floor a new player sees; the browser version leaves the pictures out."
+  },
+  {
     "id": "ACC-5825",
     "description": "Lean Start is about cash: its best paid offer needs nearly all of it and pays late, and every offer says what it does to the cash (G-153)",
     "acceptance": "casual_progress_tests.gd: the offer cards show the material cost, the cash left and the payment time; accepting the default offer three times in a row stops for want of cash; the big order is offered once.",
@@ -32200,5 +32216,27 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-5886",
+    "description": "#1004 (G-222): the printed shift debrief and the printed completion record are in the language of the game, and about 45 messages that were in English or half in Spanish are whole Spanish sentences",
+    "acceptance": "debrief_board_tests.gd and learner_record_tests.gd: with Spanish chosen, both pages are marked as Spanish and hold none of the listed English headings, states and results. message_templates_tests.gd: three lines that a shorter template took apart come back whole. test_spanish_complete.py: an error message a page can show has a Spanish entry.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/debrief_board.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/debrief_board_tests.gd",
+      "tests/learner_record_tests.gd",
+      "tests/message_templates_tests.gd",
+      "harness/tests/test_spanish_complete.py"
+    ],
+    "dependencies": [],
+    "next_action": "A native speaker reads the new Spanish; not reviewed by a person."
   }
 ]
