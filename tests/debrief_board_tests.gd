@@ -82,7 +82,7 @@ func run() -> void:
 	L.select_locale("es")
 	page=board.page(game.model,game.ghost,"We will ship <two>.")
 	check(page.contains('lang="es"') and page.contains("Cronología de los pedidos") and page.contains("40 minutos registrados") and page.contains("Ghost (sin cambios)"),"#1004: the printed debrief is in Spanish")
-	for english in ["Shift debrief","Order timeline","Comparison with Ghost","minutes recorded","Your shift","Released","still open","not released","Delivery on time","(simulated)"]:
+	for english in ["Shift debrief","Order timeline","Comparison with Ghost","minutes recorded","Your shift","Released","still open","not released","Delivery on time","(simulated)"," of ","Measure"]:
 		check(not page.contains(english),"#1004: no English on the printed debrief: "+english)
 	L.select_locale("en")
 	# ACC-3744: the board fits the window at each size, with its buttons in view and the floor's own panels out of the way.

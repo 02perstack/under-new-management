@@ -950,6 +950,7 @@ const TEMPLATES=[
 ## A pack translates the English template like any other message.
 const MESSAGES={
 	# Lines that were half in Spanish or not at all (#1004)
+	"%d of %d":"nn",
 	"No area %s.":"o",
 	"No operator qualified for %s is available for %s.":"to",
 	"Waiting for the %s fixture.":"o",

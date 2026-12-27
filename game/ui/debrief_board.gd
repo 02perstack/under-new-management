@@ -212,7 +212,7 @@ static func page(model, ghost, prediction: String) -> String:
 		body.append("<p>%s</p>" % L.t("No Ghost covering the same period was recorded."))
 	else:
 		var rows: Array=Board.gather(model,ghost,prediction).rows.map(func(row): return [row.label,row.outcome_text,row.ghost_text].map(func(cell): return L.dynamic(str(cell))))
-		body.append(Record.table(["Measure","Your shift","Ghost (unchanged)"],rows))
+		body.append(Record.table(["Metric","Your shift","Ghost (unchanged)"],rows))
 	return Record.printable(L.t("Shift debrief"),body)
 
 static func wip_chart(model, ghost, start: int, horizon: int) -> String:
