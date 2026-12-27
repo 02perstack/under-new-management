@@ -33,7 +33,7 @@ func run() -> void:
 	# #1004: a shorter template used to take these lines apart and leave half of each in English.
 	for whole in [["Ana Ruiz and Jo are assigned to 30m of Welding practice. Sign-off follows.","Ana Ruiz y Jo dedicarán 30 min a practicar Soldadura. Después se requiere aprobación."],
 		["This huddle is already recorded.","Esta reunión ya está registrada."],
-		["No operator qualified for Turning is available for Shaft.","No hay ningún operario cualificado para Turning disponible para Shaft."]]:
+		["No operator qualified for Welding is available for Shaft.","No hay ningún operario cualificado para Soldadura disponible para Shaft."]]:
 		check(L.dynamic(whole[0])==whole[1],"#1004: the whole line is in Spanish: "+L.dynamic(whole[0]))
 	check(Es.PATTERNS.size()<=PATTERNS_LEFT,"#999: no new Spanish-only pattern (%d left)" % Es.PATTERNS.size())
 	check(EventText.MESSAGES.size()>=350,"#83: the converted messages are declared (%d)" % EventText.MESSAGES.size())
