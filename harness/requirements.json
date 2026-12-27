@@ -31140,7 +31140,7 @@
       "tests/real_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "The owner looks at the floor and decides whether it becomes the floor a new player sees; the browser version leaves the pictures out."
+    "next_action": "The owner looks at the floor in a release candidate."
   },
   {
     "id": "ACC-5825",
@@ -32346,5 +32346,28 @@
     ],
     "dependencies": [],
     "next_action": "A maintenance planner and a native Spanish reader must check the lesson."
+  },
+  {
+    "id": "ACC-5893",
+    "description": "A new player on Windows sees the realistic floor first, a player from before keeps their floor, and the browser version fetches the realistic pictures as a download of its own (owner decision, 27 December 2026)",
+    "acceptance": "controls_reset_tests.gd: new view settings give the realistic floor, settings from before give the floor they had, and Restore display defaults gives the standard floor. test_package_content.py: the browser build leaves the pictures out of its first download, and the separate zip holds each of them under the path and the name the game looks for. web_smoke.py: in Chrome the choice fetches the zip, the floor shows it, and it is still there after a reload.",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "status": "implemented",
+    "sources": [
+      "game/ui/floor_camera.gd",
+      "game/render/real_download.gd",
+      "game/ui/shell.gd",
+      "harness/real_pack.py"
+    ],
+    "tests": [
+      "tests/controls_reset_tests.gd",
+      "harness/tests/test_package_content.py",
+      "harness/web_smoke.py"
+    ],
+    "dependencies": [
+      "ACC-5719"
+    ],
+    "next_action": "The owner tries the download in the browser preview; only Chrome is tested, and only automatically."
   }
 ]

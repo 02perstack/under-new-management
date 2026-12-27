@@ -12,7 +12,7 @@ import sys
 import tempfile
 import zipfile
 
-from . import sbom
+from . import real_pack, sbom
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TEMPLATES = Path(os.environ.get('GODOT_TEMPLATES', Path(os.environ.get('APPDATA', Path.home())) / 'Godot/export_templates'))
@@ -308,6 +308,7 @@ def execute(p):
     for preset, rel in PRESETS:
         (p.work / rel).parent.mkdir(parents=True, exist_ok=True)
         run(p.export_cmd(preset, rel), env, p.work / (rel.split('/')[0] + '-export.log'), p.root)
+    print('realistic pictures', real_pack.pack(p.work / WEB_DIR, p.root).name)
     unchanged = source_digest(p.root) == digest
     with open(p.work / 'provenance.json', 'w', encoding='utf-8', newline='') as f:
         json.dump({'source_sha256': digest, 'unchanged': unchanged, 'tag': p.tag, 'commit': commit}, f, indent=1)

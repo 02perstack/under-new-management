@@ -38,7 +38,7 @@ The whole game from source (debug build) in a window on one laptop (Intel Iris X
 | Drawn | 24.5 to 26 ms | 78 MB |
 | Realistic | 25.4 ms (25.9 ms at 1920 × 1080) | 435 MB |
 
-The realistic floor loads a picture when it is first needed and lets go of machine pictures that have not been drawn for 600 frames. Its pictures add about 86 MB to the Windows package. The browser version leaves them out.
+The realistic floor loads a picture when it is first needed and lets go of machine pictures that have not been drawn for 600 frames. Its pictures add about 86 MB to the Windows package. The browser version fetches them only when a player chooses them; its memory use and speed with them have not been measured.
 
 ## Browser release build, 2026-12-11
 Headless Chrome 158, 1440×900, Intel Iris Xe (Direct3D11), Windows 11. 50 workers, 22 stations. "Before" is commit `50567ed`, "after" is `943c437`, run back to back. A leftover test process was using one processor core during both; the machine was otherwise quiet (1–7% load at the start of each run). Frames are timed over up to 15 seconds.
