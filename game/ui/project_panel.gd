@@ -107,23 +107,23 @@ static func parse(kind: String, text: String):
 		return rows
 	return text
 
-static func add_label(main, text: String) -> void:
+static func add_label(links: Node, text: String) -> void:
 	var label:=Label.new()
 	label.text=L.dynamic(text) # some labels name what the player typed
 	label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	main.report_links.add_child(label)
+	links.add_child(label)
 
-static func add_input(main, key: String, label: String) -> LineEdit:
-	add_label(main,label)
+static func add_input(links: Node, key: String, label: String) -> LineEdit:
+	add_label(links,label)
 	var edit:=LineEdit.new()
 	edit.name=key
 	edit.max_length=160
 	edit.accessibility_name=label
-	main.report_links.add_child(edit)
+	links.add_child(edit)
 	return edit
 
-static func add_choice(main, key: String, label: String, choices: Array) -> OptionButton:
-	add_label(main,label)
+static func add_choice(links: Node, key: String, label: String, choices: Array) -> OptionButton:
+	add_label(links,label)
 	var pick:=OptionButton.new()
 	pick.name=key
 	pick.accessibility_name=label
@@ -131,35 +131,34 @@ static func add_choice(main, key: String, label: String, choices: Array) -> Opti
 	for value in choices:
 		pick.add_item(choice_text(value))
 		pick.set_item_metadata(pick.item_count-1,value)
-	main.report_links.add_child(pick)
+	links.add_child(pick)
 	return pick
 
-## The screen: `dialogs` is report_dialogs.gd's instance (it owns the report text, links and open call).
-static func show(dialogs, main) -> void:
-	main.running=false
+## The screen: `dialogs` is report_dialogs.gd's instance (it owns the report's text, links and open call, which pauses), `current` gives the
+## model of the moment, because a load replaces it (#80).
+static func show(dialogs, current: Callable) -> void:
 	dialogs.clear_report_links()
 	for key in NAMES:
 		dialogs.report_link(L.f("Start %s project",[L.t(NAMES[key])]),func():
-			start(main.model,key)
-			show(dialogs,main))
-	var list: Array=main.model.s.get(R.KEY,[])
+			start(current.call(),key)
+			show(dialogs,current))
+	var list: Array=current.call().s.get(R.KEY,[])
 	for id in list.size():
-		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.dynamic(str(list[id].title))]),func(): show(dialogs,main),func(): show_project(dialogs,main,id))
-	main.report_text.text="\n\n".join(lines(main.model))
+		dialogs.report_navigation_link(L.f("Open %d · %s",[id+1,L.dynamic(str(list[id].title))]),func(): show(dialogs,current),func(): show_project(dialogs,current,id))
+	dialogs.say_report("\n\n".join(lines(current.call())))
 	dialogs.open_detail_report()
 
 ## One project. A refused entry keeps the typed text and puts the reason above the record.
-static func show_project(dialogs, main, id: int) -> void:
-	main.running=false
+static func show_project(dialogs, current: Callable, id: int) -> void:
 	dialogs.clear_report_links()
-	var p: Dictionary=main.model.s[R.KEY][id]
+	var p: Dictionary=current.call().s[R.KEY][id]
 	if not p.closed:
 		var step_name: String=R.method(p.method).STEPS[p.steps.size()]
-		var specs: Array=fields(p,int(main.model.s.minute))
+		var specs: Array=fields(p,int(current.call().s.minute))
 		var inputs: Dictionary={}
 		for f in specs:
-			if f[2]=="choice": inputs[f[0]]=add_choice(main,f[0],f[1],f[3])
-			elif f[2]!="fixed": inputs[f[0]]=add_input(main,f[0],f[1])
+			if f[2]=="choice": inputs[f[0]]=add_choice(dialogs.links(),f[0],f[1],f[3])
+			elif f[2]!="fixed": inputs[f[0]]=add_input(dialogs.links(),f[0],f[1])
 		var events: Array=p.evidence.filter(func(e): return e.kind=="event").map(func(e): return str(e.ref).replace(";",","))
 		if inputs.has("evidence"): inputs.evidence.text="; ".join(events)
 		dialogs.report_link(L.f("Record %s",[L.t(step_name)]),func():
@@ -172,15 +171,15 @@ static func show_project(dialogs, main, id: int) -> void:
 					if f[2]=="number" and inputs[f[0]].text.strip_edges()!="": error+="\n"+L.number_help(inputs[f[0]].text)
 					break
 				data[f[0]]=value
-			if error.is_empty(): error=R.step(main.model,id,step_name,data)
-			if error.is_empty(): show_project(dialogs,main,id)
-			else: main.report_text.text=error+"\n\n"+detail(p))
-	var kind:=add_choice(main,"evidence_kind","Evidence kind",R.EVIDENCE_KINDS)
-	var ref:=add_input(main,"evidence_ref","Evidence reference (what and where)")
+			if error.is_empty(): error=R.step(current.call(),id,step_name,data)
+			if error.is_empty(): show_project(dialogs,current,id)
+			else: dialogs.say_report(error+"\n\n"+detail(p)))
+	var kind:=add_choice(dialogs.links(),"evidence_kind","Evidence kind",R.EVIDENCE_KINDS)
+	var ref:=add_input(dialogs.links(),"evidence_ref","Evidence reference (what and where)")
 	dialogs.report_link("Link evidence",func():
-		var error: String=R.link(main.model,id,str(kind.get_selected_metadata()),ref.text)
-		if error.is_empty(): show_project(dialogs,main,id)
-		else: main.report_text.text=error+"\n\n"+detail(p))
-	if p.evidence.any(func(e): return e.kind=="event"): dialogs.report_navigation_link("Open the pinned events",func(): show_project(dialogs,main,id),dialogs.show_rca_evidence)
-	main.report_text.text=detail(p)
+		var error: String=R.link(current.call(),id,str(kind.get_selected_metadata()),ref.text)
+		if error.is_empty(): show_project(dialogs,current,id)
+		else: dialogs.say_report(error+"\n\n"+detail(p)))
+	if p.evidence.any(func(e): return e.kind=="event"): dialogs.report_navigation_link("Open the pinned events",func(): show_project(dialogs,current,id),dialogs.show_rca_evidence)
+	dialogs.say_report(detail(p))
 	dialogs.open_detail_report()

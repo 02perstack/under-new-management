@@ -12,7 +12,9 @@ const SitePlacement = preload("res://game/sim/site_placement.gd")
 const IdleDuties = preload("res://game/sim/idle_duties.gd")
 const FLOOR_VIEWS=["Floor","Flow","Capacity","Quality","Logistics","Services"]
 const DEFAULT_ZOOM = 1.25
+const RealArt=preload("res://game/render/real_art.gd")
 const MAX_ZOOM = 1.5
+const REAL_MAX_ZOOM = 3.0 # the realistic pictures are four times as fine
 const VIEW_SETTINGS_PATH="user://view_settings.cfg"
 const L = preload("res://game/ui/localization.gd")
 const UiTheme=preload("res://game/ui/ui_theme.gd")
@@ -25,6 +27,8 @@ var main
 ## PX-035: the tile last picked and which of its stacked objects is active (cycled by clicking again or C).
 var pick_cell: Vector2i=Vector2i(-1,-1)
 var pick_index: int=0
+## The look chosen for the flat floor: the realistic pictures, or the drawn ones. It is kept while the 3D floor is shown.
+var realistic: bool=false
 ## HF-23 drag: the machine pressed in Build mode and the tile the press started on.
 var drag_station: int=-1
 var drag_origin: Vector2i=Vector2i(-1,-1)
@@ -116,6 +120,23 @@ func toggle_grid_contrast() -> void:
 	save_view_settings()
 
 
+## The floor's look: 0 the 3D floor, 1 the drawn pictures, 2 the realistic ones (real_art.gd).
+func floor_look() -> int:
+	return 0 if main.floor_3d.wanted else 2 if realistic else 1
+
+
+func set_floor_look(look: int) -> void:
+	if look>0: realistic=look==2 and RealArt.available()
+	main.floor_3d.set_on(look==0)
+	save_view_settings()
+
+
+## Called whenever the 3D floor appears or goes, however it was switched, so the two are never drawn over each other.
+func show_flat(flat: bool) -> void:
+	RealArt.on=realistic and flat
+	if not RealArt.on and main.zoom>MAX_ZOOM: zoom_camera(0.0)
+
+
 func update_view_labels() -> void:
 	var menu: PopupMenu=main.game_menu.get_popup()
 	menu.set_item_text(menu.get_item_index(5),"Motion: reduced" if main.reduced_motion else "Motion: smooth")
@@ -129,6 +150,7 @@ func save_view_settings() -> void:
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
 	settings.set_value("view","floor_3d",main.floor_3d.wanted)
+	settings.set_value("view","real_floor",realistic)
 	if settings.save(VIEW_SETTINGS_PATH)!=OK:
 		main.set_status("View preference changed for this session. Could not save it.")
 
@@ -829,7 +851,7 @@ func rotate_camera(step: int) -> void:
 func zoom_camera(amount: float, anchor: Vector2=middle(ZOOM_ANCHOR)) -> void:
 	# B5: keep the exact point under the cursor still, not the centre of its tile.
 	var cell: Vector2=floor_point(anchor)
-	main.zoom=clampf(main.zoom+amount,0.7,MAX_ZOOM)
+	main.zoom=clampf(main.zoom+amount,0.7,REAL_MAX_ZOOM if RealArt.on else MAX_ZOOM)
 	main.pan+=anchor-iso(cell)
 	main.queue_redraw()
 

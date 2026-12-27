@@ -630,7 +630,7 @@ func show_capital() -> void:
 				var choice: String=row[0]
 				link(L.f(row[1],id),func(): act(Capital.decide(model(),id,choice),show_capital))
 			if project.get("variation",{}).get("state","")=="open":
-				var why: LineEdit=ProjectPanel.add_input(main,"variation_"+id,L.f("%s: reason for your answer to the variation",id))
+				var why: LineEdit=ProjectPanel.add_input(main.report_links,"variation_"+id,L.f("%s: reason for your answer to the variation",id))
 				why.max_length=120
 				for row in Capital.variation_options(model(),project):
 					var choice: String=row.choice
@@ -887,7 +887,7 @@ func hoshin_block(lines: Array) -> void:
 		for level in Hoshin.LEVELS:
 			var with: String=level
 			link(L.f("%s: catch-ball with %s (agree the target)",[id,L.dynamic(with)]),func(): act(Hoshin.catchball(model(),id,with,int(objective.target),"Target discussed and agreed with "+with),show_review))
-		var action: LineEdit=ProjectPanel.add_input(main,"action_"+id,L.f("%s: action the owner will take",id))
+		var action: LineEdit=ProjectPanel.add_input(main.report_links,"action_"+id,L.f("%s: action the owner will take",id))
 		action.max_length=120
 		link(L.f("%s: record the action",id),func(): act(Hoshin.set_action(model(),id,action.text),show_review))
 		link(L.f("%s: review against the scorecard",id),func(): act(Hoshin.review(model(),id),show_review))

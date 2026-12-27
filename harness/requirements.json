@@ -17285,7 +17285,8 @@
     "sources": [
       "game/ui/shift_plan_ui.gd",
       "game/ui/regional_network_ui.gd",
-      "game/ui/scorm.gd"
+      "game/ui/scorm.gd",
+      "game/ui/project_panel.gd"
     ],
     "tests": [
       "tests/panel_callbacks_tests.gd",
@@ -31124,6 +31125,22 @@
     ],
     "dependencies": [],
     "next_action": "A native speaker checks the Spanish."
+  },
+  {
+    "id": "ACC-5719",
+    "description": "The realistic floor draws machines, people and batches from pictures that follow the work, the wear and the upkeep (G-001, T-118)",
+    "acceptance": "real_floor_tests.gd: a machine goes through its steps with its batch, a batch never looks less finished, and people show what they are doing.",
+    "release": "v1",
+    "owner": "Art, accessibility, sound",
+    "status": "implemented",
+    "sources": [
+      "game/render/real_art.gd"
+    ],
+    "tests": [
+      "tests/real_floor_tests.gd"
+    ],
+    "dependencies": [],
+    "next_action": "The owner looks at the floor and decides whether it becomes the floor a new player sees; the browser version leaves the pictures out."
   },
   {
     "id": "ACC-5825",

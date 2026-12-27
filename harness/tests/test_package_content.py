@@ -49,6 +49,12 @@ class PackageContentTests(unittest.TestCase):
         for line in filters:
             for pattern in ('docs/*', 'fixtures/*', 'harness/*'): self.assertIn(pattern, line)
 
+    def test_the_realistic_floor_is_whole_in_the_package_and_left_out_of_the_browser_version(self):
+        windows, web = (ROOT / 'export_presets.cfg').read_text(encoding='utf-8').split('[preset.1]')
+        self.assertIn('Art/Real/*.json', re.search(r'^include_filter="(.*)"', windows, re.M)[1])
+        self.assertNotIn('Art/Real', re.search(r'^exclude_filter="(.*)"', windows, re.M)[1])
+        self.assertIn('Art/Real/*', re.search(r'^exclude_filter="(.*)"', web, re.M)[1].split(', '))
+
     def check(self, members):
         with tempfile.TemporaryDirectory() as temp:
             archive = Path(temp) / 'p.zip'
