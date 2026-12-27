@@ -21,7 +21,6 @@ static var COLORS: Array=WorkplaceCatalogue.stage_column("color").map(func(hex):
 const Wellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const CrewLook = preload("res://game/render/crew_look.gd")
 const RealArt = preload("res://game/render/real_art.gd")
-const CrewWellbeing = preload("res://game/sim/crew_wellbeing.gd")
 const OWNER_LOOK={"hair_style":1,"headwear":"hard_hat","glasses":false,"ppe":[]}
 const MachineArt = preload("res://game/render/machine_art.gd")
 const MotionArt = preload("res://game/render/motion_art.gd")
@@ -460,7 +459,9 @@ func _draw() -> void:
 	icon_rects.assign(main.inventory_surface.pictogram_marks().map(main.inventory_surface.pictogram_rect))
 	var walls: Array=wall_segments()
 	var wall_focus=main.floor_camera.wall_focus_cell()
-	if RealArt.on: draw_real_marks(walls)
+	if RealArt.on:
+		RealArt.next_frame()
+		draw_real_marks(walls)
 	draw_receiving_and_docks(walls,wall_focus)
 	draw_links_and_batches()
 	draw_floor_objects()
@@ -750,7 +751,7 @@ func draw_floor_objects() -> void:
 ## What the picture shows a worker doing: their task, or their duty between two tasks, or how tired they are.
 func real_task(w: Dictionary) -> String:
 	if Model.IdleDuties.working(w): return "Cleaning" if Model.IdleDuties.label(w)!="Calibrating" else "Processing"
-	if w.task=="Available" and int(w.get("wellbeing",{}).get("fatigue",0))>=CrewWellbeing.TIRED: return "Tired"
+	if w.task=="Available" and int(w.get("wellbeing",{}).get("fatigue",0))>=Wellbeing.TIRED: return "Tired"
 	return str(w.task)
 
 ## The realistic picture of a worker, turned the way they walk or towards the station they work at.

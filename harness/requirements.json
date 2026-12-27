@@ -31131,7 +31131,7 @@
     "acceptance": "real_floor_tests.gd: a machine goes through its steps with its batch, a batch never looks less finished, and people show what they are doing.",
     "release": "v1",
     "owner": "Art, accessibility, sound",
-    "status": "open",
+    "status": "implemented",
     "sources": [
       "game/render/real_art.gd"
     ],
@@ -31139,7 +31139,7 @@
       "tests/real_floor_tests.gd"
     ],
     "dependencies": [],
-    "next_action": "Finish the machine pictures, measure the browser version and choose when it is switched on."
+    "next_action": "The owner looks at the floor and decides whether it becomes the floor a new player sees; the browser version leaves the pictures out."
   },
   {
     "id": "ACC-5825",

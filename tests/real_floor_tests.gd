@@ -10,6 +10,7 @@ func run() -> void:
 	batches()
 	people()
 	pictures()
+	memory()
 	if failures.is_empty(): print("PASS: real floor %d checks: footsteps, moving machines, batches and people follow the shift" % checks)
 	quit(0 if failures.is_empty() else 1)
 
@@ -47,6 +48,10 @@ func machines() -> void:
 	check(RealArt.work_step("m01",0.0,0)==0 and RealArt.work_step("m01",1.0,0)==3,"from its first step to its last")
 	check(RealArt.work_step("m01",0.5,0)==RealArt.work_step("m01",0.5,5000),"a cut follows the batch and not the clock on the wall")
 	check(RealArt.work_step("m13",0.5,0)!=RealArt.work_step("m13",0.5,140),"a press repeats its stroke")
+	check(RealArt.work_step("m59",0.5,0)==RealArt.work_step("m59",0.5,5000),"a hoist lowers one cover for a batch, not two a second")
+	check(RealArt.work_step("m32",0.5,0)==RealArt.work_step("m32",0.5,140) and RealArt.work_step("m32",0.5,0)!=RealArt.work_step("m32",0.5,700),"a welding robot stays at a joint before it goes to the next")
+	for id in RealArt.BY_PROGRESS+RealArt.STROKES: check(RealArt.picture(id+"_a0").has("work"),id+" has the working pictures its pace is for")
+	check(RealArt.BY_PROGRESS.all(func(id): return id not in RealArt.STROKES),"no machine has two paces")
 
 func batches() -> void:
 	var route: Array=[3,4,1,6,2]
@@ -64,6 +69,17 @@ func people() -> void:
 	check(RealArt.frame_name("Cleaning",false,Vector2.DOWN,0)=="toward_sweep0","somebody who cleans sweeps")
 	check(RealArt.frame_name("Tired",false,Vector2.UP,0)=="away_tired0","an exhausted person shows it")
 	check(RealArt.frame_name("Carrying",true,Vector2.DOWN,95)=="toward_carry1","a carrier walks with the box")
+
+## A machine that changes its condition shows another picture; the one before must not stay in memory for good.
+func memory() -> void:
+	RealArt.texture("ground_concrete")
+	RealArt.texture("m01_a0")
+	for frame in RealArt.KEEP*3:
+		RealArt.next_frame()
+		RealArt.texture("m01_a1")
+	check(not RealArt._textures.has("m01_a0"),"a machine's picture that is no longer shown is let go")
+	check(RealArt._textures.has("m01_a1"),"the one that is shown stays")
+	check(RealArt._textures.has("ground_concrete"),"and so does the ground, which the still layer goes on showing")
 
 ## A missing picture is not an error in the game: the old drawing stands in, and one drawn machine among real ones looks wrong.
 func pictures() -> void:

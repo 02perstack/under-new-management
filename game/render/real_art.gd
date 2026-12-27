@@ -21,7 +21,31 @@ static func picture(id: String) -> Dictionary:
 
 static func texture(id: String) -> Texture2D:
 	if not _textures.has(id): _textures[id]=load("%s/%s.webp" % [FOLDER,id])
+	if id.begins_with("m"): _seen[id]=_frame
 	return _textures[id]
+
+## False in a build that leaves the pictures out, as the browser version does because of its download size.
+static func available() -> bool:
+	return FileAccess.file_exists(LIST)
+
+## Only the live floor and its still layer are realistic. The site designer and the saves' small pictures share the drawing of
+## machines and racks, but keep their drawn style.
+static func covers(canvas) -> bool:
+	return on and ("floor_painter" in canvas or ("host" in canvas and "floor_painter" in canvas.host))
+
+## Counts the floor's frames and lets go of machine pictures no machine has shown for KEEP of them. A machine has eight pictures of up
+## to 18 MB, one for each condition, and all of them together would fill a small computer. Everything else is drawn into the still
+## layer, which goes on showing a picture without asking for it, so it stays.
+const KEEP=600
+static var _frame: int=0
+static var _seen: Dictionary={}
+static func next_frame() -> void:
+	_frame+=1
+	if _frame%KEEP!=0: return
+	for id in _seen.keys():
+		if _frame-int(_seen[id])>KEEP:
+			_textures.erase(id)
+			_seen.erase(id)
 
 ## 0 clean, 1 used, 2 service overdue, 3 broken or left far too long. The steps are the ones the game itself warns at.
 static func condition(station: Dictionary, model) -> int:
@@ -32,7 +56,7 @@ static func condition(station: Dictionary, model) -> int:
 
 ## Draws a machine's picture with its footprint's top corner at `top`. False when there is none, and the drawn sprite stands in.
 static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, view_size: Vector2i, footprint: Vector2i, zoom: float, step: int=-1, tint: Color=Color.WHITE) -> bool:
-	if not on: return false
+	if not covers(canvas): return false
 	var name: String="%s_%s%d" % [id,"b" if footprint.x!=footprint.y and view_size==Vector2i(footprint.y,footprint.x) else "a",level]
 	var rec: Dictionary=picture(name)
 	if rec.is_empty(): return false
@@ -52,12 +76,14 @@ static func machine(canvas: CanvasItem, id: String, level: int, top: Vector2, vi
 	canvas.draw_texture_rect_region(strip,Rect2(corner+hole.position*scale,hole.size*scale),Rect2(wide*(step%int(rec.work[4])),0,wide,strip.get_height()))
 	return true
 
-## Which moving picture a machine shows: -1 at rest. A cut, an assembly or a measurement follows the batch's own progress, also while
-## the shift is paused; a press, drill, welder, grinder or soldering iron repeats its stroke while the clock runs.
-const BY_PROGRESS=["m01","m50","m70"]
+## Which moving picture a machine shows: -1 at rest. What builds up (a loom, a coat of paint, a pressure, a cover on its hoist) follows
+## the batch's own progress, also while the shift is paused. A press or a wheel repeats its stroke while the clock runs, and all others
+## (a torch from joint to joint, a gantry over its plate) go through their steps at a pace the eye can follow.
+const BY_PROGRESS=["m01","m42","m44","m46","m47","m50","m51","m54","m56","m57","m59","m61","m64","m66","m67","m69","m70","m71","m73","m74","m75","m76","m77","m79"]
+const STROKES=["m13","m14","m15","m33","m40","m41","m43","m48","m49","m78"]
 static func work_step(id: String, progress: float, ms: int) -> int:
 	if progress<0.0: return -1
-	return clampi(int(progress*4.0),0,3) if id in BY_PROGRESS else (ms/140)%4
+	return clampi(int(progress*4.0),0,3) if id in BY_PROGRESS else (ms/(140 if id in STROKES else 700))%4
 
 ## How far a machine's batch is, 0 to 1, or -1 when nobody works at it.
 static func progress(station: Dictionary, model) -> float:
@@ -74,7 +100,7 @@ static func side(out: Vector2) -> String:
 
 ## One picture with the vehicle's middle, or the door's sill, at `at`.
 static func turned(canvas: CanvasItem, id: String, heads: String, at: Vector2, zoom: float) -> bool:
-	if not on: return false
+	if not covers(canvas): return false
 	var name: String="%s_%s0" % [id,heads]
 	var rec: Dictionary=picture(name)
 	if rec.is_empty(): return false
@@ -97,7 +123,7 @@ const DRIVER_COLOURS={"skin":Color("a06a47"),"hair":Color("2a2420")}
 const HEIGHT=37.97 # picture units a metre of height takes
 
 static func vehicle(canvas: CanvasItem, id: String, centre: Vector2, heading: Vector2, zoom: float, loaded: bool, lift_m: float, driven: bool) -> bool:
-	if not on: return false
+	if not covers(canvas): return false
 	var heads: String=side(heading)
 	var full: String="loaded" if loaded else "empty"
 	var lifts: bool=not picture("%s_carriage_%s_%s0" % [id,full,heads]).is_empty()
@@ -241,7 +267,7 @@ static func frame_name(task: String, moving: bool, heading: Vector2, ms: int) ->
 
 ## Draws a worker with their feet at `foot`. False when there is no picture for their clothes, and the drawn figure stands in.
 static func person(canvas: CanvasItem, foot: Vector2, zoom: float, dress: String, look: Dictionary, frame: String, mirror: bool, colours: Dictionary, tint: Color=Color.WHITE) -> bool:
-	if not on: return false
+	if not covers(canvas): return false
 	var cut: String=HAIR_CUTS[int(look.hair_style)%HAIR_CUTS.size()]
 	var sex: String="f" if cut in WOMEN else "m"
 	var body: String="crew_%s_%s" % [dress,sex]

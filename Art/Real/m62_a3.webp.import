@@ -17,7 +17,7 @@ dest_files=["res://.godot/imported/m62_a3.webp-0489e135f3cd93d5c3612bf89e467649.
 
 compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.85
+compress/lossy_quality=0.75
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

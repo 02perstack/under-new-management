@@ -27,6 +27,8 @@ var main
 ## PX-035: the tile last picked and which of its stacked objects is active (cycled by clicking again or C).
 var pick_cell: Vector2i=Vector2i(-1,-1)
 var pick_index: int=0
+## The look chosen for the flat floor: the realistic pictures, or the drawn ones. It is kept while the 3D floor is shown.
+var realistic: bool=false
 ## HF-23 drag: the machine pressed in Build mode and the tile the press started on.
 var drag_station: int=-1
 var drag_origin: Vector2i=Vector2i(-1,-1)
@@ -120,13 +122,19 @@ func toggle_grid_contrast() -> void:
 
 ## The floor's look: 0 the 3D floor, 1 the drawn pictures, 2 the realistic ones (real_art.gd).
 func floor_look() -> int:
-	return 0 if main.floor_3d.wanted else 2 if RealArt.on else 1
+	return 0 if main.floor_3d.wanted else 2 if realistic else 1
 
 
 func set_floor_look(look: int) -> void:
-	RealArt.on=look==2
+	if look>0: realistic=look==2 and RealArt.available()
 	main.floor_3d.set_on(look==0)
 	save_view_settings()
+
+
+## Called whenever the 3D floor appears or goes, however it was switched, so the two are never drawn over each other.
+func show_flat(flat: bool) -> void:
+	RealArt.on=realistic and flat
+	if not RealArt.on and main.zoom>MAX_ZOOM: zoom_camera(0.0)
 
 
 func update_view_labels() -> void:
@@ -142,7 +150,7 @@ func save_view_settings() -> void:
 	settings.set_value("view","reduced_motion",main.reduced_motion)
 	settings.set_value("view","strong_grid",main.strong_grid)
 	settings.set_value("view","floor_3d",main.floor_3d.wanted)
-	settings.set_value("view","real_floor",RealArt.on)
+	settings.set_value("view","real_floor",realistic)
 	if settings.save(VIEW_SETTINGS_PATH)!=OK:
 		main.set_status("View preference changed for this session. Could not save it.")
 

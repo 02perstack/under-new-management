@@ -14,7 +14,7 @@ Checks that need a person are in the [version 1 checklist](V1_RELEASE_CHECKLIST.
 
 ## How progress is counted
 
-Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1662 rows, 1622 marked implemented, 40 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
+Two separate measures, never combined into a completion figure: **implementation** (`harness/requirements.json`: 1662 rows, 1623 marked implemented, 39 open) and **acceptance** (revision-bound harness records plus human review; no V1 release gate is verified). Some human checks are owner-reported as done on 2026-12-07 with no evidence record; they are not counted as verified.
 
 ## Speed on a large site
 Measured on one developer machine only; figures and method in [PERFORMANCE.md](PERFORMANCE.md). No worker count is claimed as supported, and no minimum hardware is established.
@@ -25,6 +25,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 - Saves live in the browser's storage for one web address. Clearing site data, private windows or a changed address lose them. Windows and browser saves are separate; move one with **Export portable save…** and **Import portable save…**.
 - Where Windows opens a file window, the browser downloads the file, and opening a file shows a small "Open JSON file" box on the page first.
 - The browser's title menu has no **Quit**.
+- The realistic floor pictures (**Settings → Window and performance → Floor pictures**) are only in the Windows version. They would make the browser download about three times as large, so the browser offers the 3D floor and the drawn floor.
 - If the browser blocks storage, the page says so and saves are lost when it closes.
 - **Tested at the public address** on 25 December 2026, by a script on one Windows 11 computer, in Chrome 159 and Edge 159: the first shift, save, reload, **Continue**, export and import, and one case file, method module and the role day list. One role day was opened in Chrome. The smoke test of every change uses Chrome only, at a local address.
 - **Not tested:** Firefox, Safari, phones, tablets, touch and sound.
@@ -34,6 +35,7 @@ The largest sample site (50 workers) **does not hold 60 frames a second in the b
 These pass their tests, but a player can use only part of them ([#1041](https://github.com/02perstack/under-new-management/issues/1041)).
 - **Role days:** All 42 roles can be played from **Learn → Role days**. Each day is a simplification with a few decisions, not training for the job. Nobody who does any of these jobs has checked its day ([ROLE_DAYS.md](ROLE_DAYS.md), [#451](https://github.com/02perstack/under-new-management/issues/451)).
 - **3D floor, first person and model library** (**Lenses**): a machine larger than its tiles is drawn smaller, buildings outside are scenery, sector decoration is left out, and nobody has reviewed the models' technical accuracy. First person by touch and by controller was tested with simulated input only, not on a real phone or controller. The free 3D view is for looking only.
+- **Realistic floor** (Windows only, off until you choose it): the pictures were made on a computer from the project's own models. They show no real maker's machine, and nobody has reviewed their technical accuracy. The site designer and the pictures beside saves keep the drawn style. The floor needs about 440 MB of graphics memory on the largest sample site.
 - **Safety management:** all ten tabs, including emergency drills ([#448](https://github.com/02perstack/under-new-management/issues/448)) and the safety walk ([#533](https://github.com/02perstack/under-new-management/issues/533)), open from **Menu → Safety and quality desk → Safety management**. No person is recorded as having played the six newest. The content is a draft that no qualified person has reviewed.
 - **Learner record:** finished case files, method modules, role days and dilemmas are listed with their date and result. The answers given in them are not kept there. Lessons finished before this was added are not there.
 - **Hazard lessons:** each answer is written to the learner record, without a score. Answers given before this was added are not there. A hazard lesson stays hidden until it records three checked sources from universities or professional institutes ([#1224](https://github.com/02perstack/under-new-management/issues/1224)). All 32 do, so all 32 can be opened. No qualified person has reviewed any of them.

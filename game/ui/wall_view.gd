@@ -201,7 +201,7 @@ func draw(canvas: CanvasItem, iso: Callable, zoom: float, walls: Array, front: b
 			Batched.line(canvas,start,finish,INK,maxf(2.0,4.0*zoom),true)
 			Batched.line(canvas,start,finish,CAP,maxf(1.0,1.6*zoom),true)
 			continue
-		if RealArt.on:
+		if RealArt.covers(canvas):
 			var kind: String="room" if segment.kind=="room" else "out" if front else "back"
 			if lift<FULL_HEIGHT: kind="roomstub" if segment.kind=="room" else "stub"
 			if RealArt.wall(canvas,kind,start,finish,segment.a.distance_to(segment.b),zoom): continue

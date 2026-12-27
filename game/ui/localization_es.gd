@@ -12246,7 +12246,7 @@ const MODELS={
 	"Looking around":"Mirando alrededor",
 	"Wheels":"Ruedas",
 	"3D view":"Vista 3D",
-	"Floor pictures":"Imágenes de la planta","3D":"3D","Drawn":"Dibujadas","Realistic (unfinished)":"Realistas (sin terminar)",
+	"Floor pictures":"Imágenes de la planta","3D":"3D","Drawn":"Dibujadas","Realistic":"Realistas",
 	"3D floor":"Planta en 3D",
 	"First person":"Primera persona",
 	"Walk the floor in first person":"Recorrer la planta en primera persona",

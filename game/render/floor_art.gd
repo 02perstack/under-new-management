@@ -149,7 +149,7 @@ static func draw_item(canvas, id: String, cell: Vector2i, size: Vector2i, zoom: 
 	if rec.is_empty() or texture(id)==null: return false
 	var fp: Dictionary=SpriteArt.footprint_corners(canvas,cell,size)
 	var at: Dictionary=SpriteArt.placement(rec,fp.corners,fp.view_size,zoom,base_scale())
-	if tint==Color.WHITE and RealArt.on and RealArt.machine(canvas,id,0,at.top,fp.view_size,Vector2i(int(rec.footprint[0]),int(rec.footprint[1])),zoom): return true
+	if tint==Color.WHITE and RealArt.machine(canvas,id,0,at.top,fp.view_size,Vector2i(int(rec.footprint[0]),int(rec.footprint[1])),zoom): return true
 	SpriteArt.blit(canvas,SpriteArt.pick(canvas,FOLDER,id,at.scale),rec,at.top,at.scale,at.mirror,tint)
 	return true
 
@@ -211,7 +211,7 @@ static func draw_floors(canvas, model, zoom: float) -> void:
 		var kind: String=room_kind(room)
 		var finish: String=meta().get("rooms",{}).get(kind,{}).get("finish","")
 		if finish.is_empty(): continue
-		for tile in room_tiles(model,room): draw_item(canvas,finish,tile,Vector2i.ONE,zoom,Color(1,1,1,0.62) if RealArt.on else Color.WHITE) # the worn concrete shows through
+		for tile in room_tiles(model,room): draw_item(canvas,finish,tile,Vector2i.ONE,zoom,Color(1,1,1,0.62) if RealArt.covers(canvas) else Color.WHITE) # the worn concrete shows through
 	for fixture in fixtures(site):
 		if fixture.item in FLAT: draw_item(canvas,fixture.item,fixture.cell,fixture.size,zoom)
 	for fixture in placed(model):
