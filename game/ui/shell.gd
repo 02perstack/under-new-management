@@ -324,6 +324,7 @@ func open_start() -> void:
 	if not returning:
 		settings.set_value("player","seen_landing",true)
 		save_settings()
+		game.floor_camera.set_floor_look(game.floor_camera.standard_look())
 		open_landing()
 	else: open_title()
 

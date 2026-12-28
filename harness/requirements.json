@@ -32350,7 +32350,7 @@
   {
     "id": "ACC-5893",
     "description": "A new player on Windows sees the realistic floor first, a player from before keeps their floor, and the browser version fetches the realistic pictures as a download of its own (owner decision, 27 December 2026)",
-    "acceptance": "controls_reset_tests.gd: new view settings give the realistic floor, settings from before give the floor they had, and Restore display defaults gives the standard floor. test_package_content.py: the browser build leaves the pictures out of its first download, and the separate zip holds each of them under the path and the name the game looks for. web_smoke.py: in Chrome the choice fetches the zip, the floor shows it, and it is still there after a reload.",
+    "acceptance": "shift_glance_tests.gd: the first launch gives the realistic floor and a later launch changes nothing. controls_reset_tests.gd: a player from before keeps their floor, also without saved view settings, and Restore display defaults gives the standard floor. test_package_content.py: the browser build leaves the pictures out of its first download, and the separate zip holds each of them under the path and the name the game looks for. web_smoke.py: in Chrome the choice fetches the zip, the floor shows it, and it is still there after a reload.",
     "release": "v1",
     "owner": "Art, accessibility, sound",
     "status": "implemented",
@@ -32362,6 +32362,7 @@
     ],
     "tests": [
       "tests/controls_reset_tests.gd",
+      "tests/shift_glance_tests.gd",
       "harness/tests/test_package_content.py",
       "harness/web_smoke.py"
     ],

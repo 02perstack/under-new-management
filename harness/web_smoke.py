@@ -266,19 +266,23 @@ def realistic_floor(player):
     page, asked = player.page, []
     page.on('request', lambda request: asked.append(request.url) if 'real-floor-' in request.url else None)
     to_floor_pictures = ['Tab'] * 6 + ['Enter', 'Enter'] + ['Tab'] * 7  # Settings, Display and accessibility
-    def saved(setting, timeout=20000): page.wait_for_function(SAVED_JS, arg=['view_settings.cfg', 0, setting], timeout=timeout)
+    def saved(name, size, text, seconds=20):
+        for _ in range(seconds):  # wait_for_function takes a promise for a yes, evaluate waits for its answer
+            if page.evaluate(SAVED_JS, [name, size, text]): return
+            player.wait(1000)
+        check(False, f'not in browser storage after {seconds} seconds: {name} {text}')
     player.boot()
     check(not asked, 'the realistic pictures were downloaded before anybody chose them')
     player.keys('Enter', *to_floor_pictures, 'Enter', 'ArrowDown', 'ArrowDown', 'Enter')  # Enter workshop; Realistic
-    saved('real_floor=true', 240000)  # set when all of it has arrived
-    page.wait_for_function(SAVED_JS, arg=['real-floor-', 80_000_000, ''], timeout=60000)
+    saved('view_settings.cfg', 0, 'real_floor=true', 240)  # set when all of it has arrived
+    saved('real-floor-', 80_000_000, '')
     page.screenshot(path=player.out / 'realistic-chosen.png')
     check(len(asked) == 1, f'one download was expected: {asked}')
     player.boot(reload=True)
     player.keys(*to_floor_pictures, 'Enter', 'ArrowUp', 'Enter')  # Drawn; without the pictures these keys would lead to 3D
-    saved('real_floor=false')
+    saved('view_settings.cfg', 0, 'real_floor=false')
     player.keys('Enter', 'ArrowDown', 'Enter')  # Realistic again
-    saved('real_floor=true')
+    saved('view_settings.cfg', 0, 'real_floor=true')
     page.screenshot(path=player.out / 'realistic-after-reload.png')
     check(len(asked) == 1, f'the pictures were downloaded again after a reload: {asked}')
     return 'the realistic pictures are downloaded once, when they are chosen, and are still there after a reload'

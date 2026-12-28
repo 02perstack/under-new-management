@@ -175,17 +175,18 @@ func settings(game) -> void:
 	check(shell.menu_text_size()==Shell.MENU_TEXT_SIZES[0] and shell.floor_text_step()==0,"both text sizes are standard again")
 	check(not game.reduced_motion and not game.strong_grid,"motion and grid are standard again")
 	check(game.floor_camera.floor_look()==game.floor_camera.standard_look(),"the floor is the one a new player sees")
-	first_floor(game.floor_camera)
+	first_floor(game)
 	check(["commitments","deadlines","overdue","critical"].all(func(key): return not shell.settings.get_value("time",key,false)),"the reasons to pause are standard again")
 	check(shell.settings.get_value("accessibility","locale","")=="en","the language stays")
 	check(shell.message.text.begins_with("Restored."),"and the page says so: "+shell.message.text)
 
 ## The owner's choice of 27 December 2026: a new player sees the realistic floor first, and nobody who played before loses theirs.
-func first_floor(camera) -> void:
+func first_floor(game) -> void:
+	var camera=game.floor_camera
 	var look:=func(saved: Dictionary) -> int:
 		var settings:=ConfigFile.new()
 		for key in saved: settings.set_value("view",key,saved[key])
 		return camera.saved_look(settings)
-	check(camera.RealArt.available() and look.call({})==2,"a new player sees the realistic floor")
+	check(look.call({})==0,"somebody who played before and never changed the view keeps the 3D floor")
 	check(look.call({"floor_3d":true})==0 and look.call({"floor_3d":false})==1,"settings from before it came keep the 3D or the drawn floor")
 	check(look.call({"floor_3d":false,"real_floor":true})==2 and look.call({"floor_3d":true,"real_floor":true})==0,"a choice of today stays")

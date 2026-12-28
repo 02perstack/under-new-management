@@ -125,9 +125,8 @@ static func standard_look() -> int:
 	return 2 if RealArt.available() else 0
 
 
-## The floor of the saved view settings. Somebody who played before the realistic floor came keeps the floor they had.
+## The floor of the saved view settings. Somebody who played before the realistic floor came may have no such file, and keeps the 3D floor.
 static func saved_look(settings: ConfigFile) -> int:
-	if not settings.has_section("view"): return standard_look()
 	if settings.get_value("view","floor_3d",true)==true: return 0
 	return 2 if settings.get_value("view","real_floor",false)==true and RealArt.available() else 1
 
