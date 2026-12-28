@@ -949,6 +949,24 @@ const TEMPLATES=[
 ## o = a name or label shown exactly as written, t = text translated in turn, l = a ", " list of such text, n = a number.
 ## A pack translates the English template like any other message.
 const MESSAGES={
+	# Lines that were half in Spanish or not at all (#1004)
+	"%d of %d":"nn",
+	"No area %s.":"o",
+	"No operator qualified for %s is available for %s.":"to",
+	"Waiting for the %s fixture.":"o",
+	"%s %s added (%s).":"ott",
+	"Emergency route blocked: %s at %s.":"tt",
+	"%s recorded.":"t",
+	"Use at most %d outages.":"n",
+	"%s now supplies %s.":"ot",
+	"%s is now in place.":"t",
+	"Automatic check at %s calibrated by %s. Next due at %dm.":"ton",
+	"%s and %s are assigned to %dm of %s practice. Sign-off follows.":"oont",
+	"Suggested, not applied: train %s in %s (%s)":"ott",
+	"only %d qualified (minimum %d)":"nn",
+	"%s: %s (+%d of %d possible, capability %d/%d).":"otnnnn",
+	"%s has had no catch-ball":"o",
+	"%s has no owner":"t",
 	# Fields of the improvement projects (G-222)
 	"Due minute (now %d)":"n",
 	"Measured %s now":"t",

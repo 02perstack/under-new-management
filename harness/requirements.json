@@ -32215,5 +32215,27 @@
     ],
     "dependencies": [],
     "next_action": "Automated checks and scripted screenshots of the real game; not played or reviewed by a person."
+  },
+  {
+    "id": "ACC-5886",
+    "description": "#1004 (G-222): the printed shift debrief and the printed completion record are in the language of the game, and about 45 messages that were in English or half in Spanish are whole Spanish sentences",
+    "acceptance": "debrief_board_tests.gd and learner_record_tests.gd: with Spanish chosen, both pages are marked as Spanish and hold none of the listed English headings, states and results. message_templates_tests.gd: three lines that a shorter template took apart come back whole. test_spanish_complete.py: an error message a page can show has a Spanish entry.",
+    "release": "v1",
+    "owner": "Interface",
+    "status": "implemented",
+    "sources": [
+      "game/ui/debrief_board.gd",
+      "game/sim/learner_record.gd",
+      "game/ui/localization_es.gd",
+      "game/sim/event_text.gd"
+    ],
+    "tests": [
+      "tests/debrief_board_tests.gd",
+      "tests/learner_record_tests.gd",
+      "tests/message_templates_tests.gd",
+      "harness/tests/test_spanish_complete.py"
+    ],
+    "dependencies": [],
+    "next_action": "A native speaker reads the new Spanish; not reviewed by a person."
   }
 ]

@@ -122,7 +122,7 @@ static func report(records: Array, cases: Array, client: String="", brand: Dicti
 		for row in learner_rows: lines.append(L.f("%s · %s (%s): %s. %s. Answers given: %d",row))
 		body.append("<h2>%s</h2>" % Report.escape(L.t("By lesson"))+LearnerRecord.table(lesson_heads,lesson_rows))
 		body.append("<h2>%s</h2>" % Report.escape(L.t("By learner"))+LearnerRecord.table(learner_heads,learner_rows))
-	return {"text":"\n".join(lines),"html":LearnerRecord.printable(title,body,"es" if L.spanish() else "en"),"empty":found.is_empty()}
+	return {"text":"\n".join(lines),"html":LearnerRecord.printable(title,body),"empty":found.is_empty()}
 
 ## Every answer on its own row. A name that a spreadsheet would run as a formula is kept as plain text.
 static func csv(records: Array, cases: Array, client: String="") -> String:

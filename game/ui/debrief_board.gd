@@ -201,32 +201,32 @@ static func page(model, ghost, prediction: String) -> String:
 	var horizon: int=int(model.s.minute)
 	# Both branches are compared over the same period or not at all.
 	if ghost!=null and int(ghost.s.minute)!=horizon: ghost=null
-	var body: Array=["<p>Minute %d to %d (simulated).</p>" % [start,horizon]]
+	var body: Array=["<p>%s</p>" % L.f("From %s to %s on the shift clock (simulated).",[L.clock(start),L.clock(horizon)])]
 	var actual: Dictionary=preload("res://game/ui/report_insights.gd").totals(model)
 	body.append(Record.table(["Shipped","On time","Late","Overdue"],[[str(model.s.completed),str(actual.on_time),str(actual.late),str(actual.overdue)]]))
-	if not prediction.is_empty(): body.append("<p><strong>Prediction</strong> "+Report.escape(prediction)+"</p>")
-	body.append("<h2>Work in progress</h2>"+wip_chart(model,ghost,start,horizon))
-	body.append("<h2>Order timeline</h2>"+order_timeline(model,start,horizon))
-	body.append("<h2>Comparison with Ghost</h2>")
+	if not prediction.is_empty(): body.append("<p><strong>%s</strong> " % L.t("Prediction")+Report.escape(prediction)+"</p>")
+	body.append("<h2>%s</h2>" % L.t("Work in progress")+wip_chart(model,ghost,start,horizon))
+	body.append("<h2>%s</h2>" % L.t("Order timeline")+order_timeline(model,start,horizon))
+	body.append("<h2>%s</h2>" % L.t("Comparison with Ghost"))
 	if ghost==null:
-		body.append("<p>No Ghost covering the same period was recorded.</p>")
+		body.append("<p>%s</p>" % L.t("No Ghost covering the same period was recorded."))
 	else:
-		var rows: Array=Board.gather(model,ghost,prediction).rows.map(func(row): return [row.label,row.outcome_text,row.ghost_text])
-		body.append(Record.table(["Measure","Your shift","Ghost (unchanged)"],rows))
-	return Record.printable("Shift debrief",body)
+		var rows: Array=Board.gather(model,ghost,prediction).rows.map(func(row): return [row.label,row.outcome_text,row.ghost_text].map(func(cell): return L.dynamic(str(cell))))
+		body.append(Record.table(["Metric","Your shift","Ghost (unchanged)"],rows))
+	return Record.printable(L.t("Shift debrief"),body)
 
 static func wip_chart(model, ghost, start: int, horizon: int) -> String:
 	var mine: Array=Flow.wip_series(model,horizon)
 	if mine.is_empty():
 		var average=Flow.capture(model).average_wip
-		return "<p>No minute-by-minute history was recorded.%s</p>" % ("" if average==null else " Average work in progress: %.1f." % average)
+		return "<p>%s</p>" % L.t("No minute-by-minute history was recorded.")+("" if average==null else "<p>%s</p>" % L.f("Average work in progress: %s.",[L.num(snappedf(average,0.1))]))
 	var theirs: Array=[] if ghost==null else Flow.wip_series(ghost,horizon)
 	var top: int=1
 	for point in mine+theirs: top=maxi(top,point[1])
 	var span: float=maxf(1.0,horizon-start)
 	var total: int=0
 	for point in mine: total+=point[1]
-	var out: String='<svg viewBox="0 0 600 130" role="img" aria-label="Work in progress by minute"><path d="M30 5V110H595" fill="none" stroke="#666"/><text x="2" y="12">%d</text><text x="2" y="112">0</text><text x="30" y="124">%dm</text><text x="565" y="124">%dm</text>' % [top,start,horizon]
+	var out: String='<svg viewBox="0 0 600 130" role="img" aria-label="%s"><path d="M30 5V110H595" fill="none" stroke="#666"/><text x="2" y="12">%d</text><text x="2" y="112">0</text><text x="30" y="124">%s</text><text x="560" y="124">%s</text>' % [L.t("Work in progress by minute"),top,L.clock(start),L.clock(horizon)]
 	for line in [[theirs,'stroke="#b4561f" stroke-dasharray="4 3"'],[mine,'stroke="#11615c"']]:
 		# A gap in the record lifts the pen: nothing is drawn across minutes nobody observed.
 		var d: String=""
@@ -236,7 +236,7 @@ static func wip_chart(model, ghost, start: int, horizon: int) -> String:
 			d+=("L"+at) if point[0]==last+1 else ("M"+at+"h1")
 			last=point[0]
 		if not d.is_empty(): out+='<path d="%s" fill="none" stroke-width="2" %s/>' % [d,line[1]]
-	return out+"</svg><p>Solid: your shift. Dashed: Ghost. %d minutes recorded, average %.1f, highest %d." % [mine.size(),float(total)/mine.size(),mine.map(func(p): return p[1]).max()]+"</p>"
+	return out+"</svg><p>%s</p>" % L.f("Solid: your shift. Dashed: Ghost. %d minutes recorded, average %s, highest %d.",[mine.size(),L.num(snappedf(float(total)/mine.size(),0.1)),mine.map(func(p): return p[1]).max()])
 
 static func order_timeline(model, start: int, horizon: int) -> String:
 	var orders: Array=model.s.jobs.filter(func(job): return not job.has("component_for"))
@@ -247,9 +247,9 @@ static func order_timeline(model, start: int, horizon: int) -> String:
 	var rows: Array=orders.slice(0,PAGE_ORDERS).map(func(job):
 		var finished: int=int(job.finished)
 		var done: bool=finished>=0 and finished<=horizon
-		var result: String=("on time" if finished<=int(job.due) else "late") if done else ("overdue" if int(job.due)<=horizon else "open")
-		return ["%02d %s" % [int(job.id)+1,job.name],"not released" if int(job.started)<0 else "%dm" % int(job.started),
-			"%dm" % int(job.due),"%dm" % finished if done else "-",result])
+		var result: String=("on time" if finished<=int(job.due) else "late") if done else ("Overdue" if int(job.due)<=horizon else "still open")
+		return ["%02d %s" % [int(job.id)+1,L.job(job.name)],L.t("not released") if int(job.started)<0 else L.clock(int(job.started)),
+			L.clock(int(job.due)),L.clock(finished) if done else "-",L.t(result)])
 	var out: String=Record.table(["Order","Released","Due","Delivered","Result"],rows)
-	if orders.size()>rows.size(): out+="<p>%d more orders are not listed.</p>" % (orders.size()-rows.size())
+	if orders.size()>rows.size(): out+="<p>%s</p>" % L.f("%d more orders are not listed.",[orders.size()-rows.size()])
 	return out

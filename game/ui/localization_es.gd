@@ -6,6 +6,53 @@ extends RefCounted
 ## {n} inserts capture n unchanged, {tn} translates it, {ln} translates a ", " separated list.
 
 const UI={
+	# The printed debrief and completion record, and lines still in English (#1004)
+	"Brand pack is too large.":"El paquete de marca es demasiado grande.",
+	"Brand pack is not valid JSON.":"El paquete de marca no es un JSON válido.",
+	"Expected a version 1 brand pack with a name and a logo.":"Se esperaba un paquete de marca de la versión 1 con un nombre y un logotipo.",
+	"The provider name is 1–60 characters without links.":"El nombre del proveedor tiene de 1 a 60 caracteres y no lleva enlaces.",
+	"The logo must be PNG image data.":"El logotipo debe ser una imagen PNG.",
+	"The logo can be at most 1024 × 512 pixels.":"El logotipo puede medir como máximo 1024 × 512 píxeles.",
+	"Translation pack exceeds the 8 MiB limit.":"El paquete de traducción supera el límite de 8 MiB.",
+	"Translation pack is not valid JSON.":"El paquete de traducción no es un JSON válido.",
+	"Expected a version 1 translation pack.":"Se esperaba un paquete de traducción de la versión 1.",
+	"Use a language code such as fr or pt_BR. English and Spanish are built in.":"Usa un código de idioma como fr o pt_BR. El inglés y el español ya están incluidos.",
+	"The language needs a name of up to 40 characters.":"El idioma necesita un nombre de hasta 40 caracteres.",
+	"A pack holds up to 20000 messages.":"Un paquete admite hasta 20 000 mensajes.",
+	"Every message is text.":"Todos los mensajes deben ser texto.",
+	"The pack has no translated messages.":"El paquete no tiene mensajes traducidos.",
+	"Invalid number formats.":"Los formatos de número no son válidos.",
+	"Choose different decimal and grouping marks.":"Elige signos distintos para los decimales y los millares.",
+	"Use a currency symbol or three-letter code and before or after.":"Usa un símbolo de moneda o un código de tres letras, delante o detrás.",
+	"Eight languages are already installed.":"Ya hay ocho idiomas instalados.",
+	"Could not write the translation pack.":"No se ha podido guardar el paquete de traducción.",
+	"First-check pass gates are 1–10,000 checks.":"El mínimo de inspecciones aprobadas a la primera va de 1 a 10 000.",
+	"First-check failure gates are 0–10,000 checks.":"El máximo de inspecciones rechazadas a la primera va de 0 a 10 000.",
+	"A first-check failure gate also needs a first-check pass gate.":"Un máximo de rechazos a la primera también necesita un mínimo de aprobadas a la primera.",
+	"Machine wear gates are 0–10,000 minutes.":"El límite de desgaste de las máquinas va de 0 a 10 000 minutos.",
+	"A machine wear gate also needs at least one order on time.":"Un límite de desgaste también necesita al menos un pedido a tiempo.",
+	"Safety sign-off gates are 0–10,080 minutes.":"El límite para la aprobación de seguridad va de 0 a 10 080 minutos.",
+	"A gate on delayed orders is 1–10,000 orders and needs a supply delay.":"El límite de pedidos retrasados va de 1 a 10 000 y necesita un retraso del suministro.",
+	"A variant's supply delay needs a minute, a material and 1–220 minutes of delay.":"El retraso de suministro de una variante necesita un minuto, un material y de 1 a 220 minutos de retraso.",
+	"This huddle is already recorded.":"Esta reunión ya está registrada.",
+	"PPE":"EPI",
+	"Measured":"Medido",
+	"Completed":"Terminado",
+	"Case version":"Versión del caso",
+	"Game result":"Resultado del juego",
+	"Assessed score":"Puntuación evaluada",
+	"Due":"Vence",
+	"Ghost (unchanged)":"Ghost (sin cambios)",
+	"Order timeline":"Cronología de los pedidos",
+	"Comparison with Ghost":"Comparación con el Ghost",
+	"No Ghost covering the same period was recorded.":"No se ha registrado ningún Ghost del mismo periodo.",
+	"No minute-by-minute history was recorded.":"No se ha registrado el historial minuto a minuto.",
+	"still open":"sin entregar",
+	", finished %d times":", terminada %d veces",
+	"Dilemma":"Dilema",
+	"From %s to %s on the shift clock (simulated).":"De %s a %s en el reloj del turno (simulado).",
+	"Solid: your shift. Dashed: Ghost. %d minutes recorded, average %s, highest %d.":"Línea continua: tu turno. Línea discontinua: Ghost. %d minutos registrados, media %s, máximo %d.",
+	"%d more orders are not listed.":"Hay %d pedidos más que no aparecen.",
 	# Choices and steps of the improvement projects (G-222)
 	"target":"objetivo",
 	"cause":"causa",
@@ -643,7 +690,7 @@ const UI={
 	"Your shift":"Tu turno",
 	"Shift debrief":"Repaso del turno",
 	"Work in progress by minute":"Trabajo en curso por minuto",
-	"not released":"sin lanzar",
+	"not released":"sin liberar",
 	"simulated minute":"minuto simulado",
 	"Portfolio approved":"Cartera aprobada",
 	"Single supplier":"Proveedor único",
@@ -5131,7 +5178,6 @@ const PLACES={
 }
 
 const PATTERNS=[
-	["^(.+) and (.+) are assigned to ([0-9]+)m of (.+) practice[.] Sign-off follows[.]$","{1} y {2} practicarán {t4} durante {3} min. Después se requiere aprobación."],
 	# #108/#110 huddle and handover facts and results
 	# shortcut: the system name stays in English; translate the registered names if Spanish players need them.
 	["^(\\d+m\\s+)(.+)$","{1}{t2}"],
@@ -5299,6 +5345,23 @@ const PATTERNS=[
 
 ## #83/#999: Spanish for the composed messages in EventText.MESSAGES (moved from PATTERNS; keyed by English template).
 const EVENTS={
+	# Lines that were half in Spanish or not at all (#1004)
+	"No area %s.":"No existe el área %s.",
+	"No operator qualified for %s is available for %s.":"No hay ningún operario cualificado para %s disponible para %s.",
+	"Waiting for the %s fixture.":"Esperando el utillaje %s.",
+	"%s %s added (%s).":"%s %s añadido (%s).",
+	"Emergency route blocked: %s at %s.":"Ruta de emergencia bloqueada: %s en %s.",
+	"%s recorded.":"Registrado: %s.",
+	"Use at most %d outages.":"Usa como máximo %d cortes.",
+	"%s now supplies %s.":"%s suministra ahora: %s.",
+	"%s is now in place.":"Ya está instalado: %s.",
+	"Automatic check at %s calibrated by %s. Next due at %dm.":"Control automático en %s calibrado por %s. Próxima calibración a los %dm.",
+	"%s and %s are assigned to %dm of %s practice. Sign-off follows.":"%s y %s dedicarán %d min a practicar %s. Después se requiere aprobación.",
+	"Suggested, not applied: train %s in %s (%s)":"Sugerencia sin aplicar: formar a %s en %s (%s)",
+	"only %d qualified (minimum %d)":"solo %d con cualificación (mínimo %d)",
+	"%s: %s (+%d of %d possible, capability %d/%d).":"%s: %s (+%d de %d posibles, capacidad %d/%d).",
+	"%s has had no catch-ball":"%s no ha tenido catch-ball",
+	"%s has no owner":"%s no tiene responsable",
 	# Fields of the improvement projects (G-222)
 	"Due minute (now %d)":"Minuto límite (ahora %d)",
 	"Measured %s now":"%s medido ahora",
@@ -5346,7 +5409,7 @@ const EVENTS={
 	"processing ÷ lead time %s%% (value-added only where activity evidence says so)":"proceso ÷ plazo %s %% (solo es valor añadido donde las pruebas de la actividad lo dicen)",
 	"Mean lead time %s min":"Plazo medio %s min",
 	"average WIP %s by Little's law over %d min.":"trabajo en curso medio %s según la ley de Little en %d min.",
-	"%d completed attempts of %d different cases. %d incomplete attempts are not counted.":"%d intentos terminados de %d casos distintos. No se cuentan %d intentos sin terminar.",
+	"%d completed attempts of %d different cases. %d incomplete attempts are not counted.":"Intentos terminados: %d. Casos distintos: %d. Intentos sin terminar, que no cuentan: %d.",
 	"%s: first answer not defensible, %d answers in all":"%s: la primera respuesta no se puede defender; %d respuestas en total",
 	"%s: first answer defensible, %d answers in all":"%s: la primera respuesta se puede defender; %d respuestas en total",
 	"%s: first answer defensible, its cost not named, %d answers in all":"%s: la primera respuesta se puede defender, pero sin nombrar su coste; %d respuestas en total",
